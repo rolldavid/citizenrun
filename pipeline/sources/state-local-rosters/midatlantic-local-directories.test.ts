@@ -398,6 +398,17 @@ describe('SC — BCDCOG 2026 Regional Directory and Anderson County PDFs', () =>
       'Charleston/City Council[District 10]:Stephen Bowden',
       'Charleston Water System/Commissioners of Public Works[]:Thomas B. Pritchard',
     ]);
+
+    // Pre-election edition guard (2026-03 < 2026-11-03): holds Dec 2026 seats even on an October
+    // read date while preserving staggered 2027/2028/2029 seats.
+    const staleRows = parseScBcdcogRegionalDirectory(pages, {
+      ...makeCtx('sc-bcdcog-regional-directory', 'SC', 'Charleston'),
+      readOn: '2026-10-15',
+      editionDate: '2026-03',
+      lastElectionDate: '2026-11-03',
+    });
+    expect(staleRows.some((r) => r.holder?.full === 'Kathleen G. Wilson')).toBe(false);
+    expect(staleRows.some((r) => r.holder?.full === 'Thomas B. Pritchard')).toBe(true);
   });
 
   it('scopes Anderson County 2024 PDF strictly to water/sewer and watershed districts', () => {

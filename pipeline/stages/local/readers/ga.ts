@@ -40,6 +40,10 @@ import {
   readGaGmaCities,
 } from '../../../sources/state-local-rosters/ga-gma-cities.ts';
 import {
+  GA_CANCELLED_ELECTION_NOTICES_SOURCE,
+  readGaCancelledElectionNotices,
+} from '../../../sources/state-local-rosters/south-local-ga-ar-ms-la.ts';
+import {
   GA_PACGA_PROSECUTORS,
   readGaPacgaProsecutors,
 } from '../../../sources/state-local-rosters/ga-pacga-prosecutors.ts';
@@ -58,6 +62,7 @@ export const READERS: readonly DirectoryReader[] = [
   [GA_DEMOCRATIC_OFFICERS.key, (ctx) => readGaDemocraticOfficers(ctx)],
   [GA_ETHICS_LOCAL_FILINGS.key, (ctx) => readGaEthicsLocalFilings(ctx)],
   [GA_GMA_CITIES.key, (ctx) => readGaGmaCities(ctx)],
+  [GA_CANCELLED_ELECTION_NOTICES_SOURCE.key, (ctx) => readGaCancelledElectionNotices(ctx)],
   ...countyLocalDirectoryReaders('GA'),
 ];
 

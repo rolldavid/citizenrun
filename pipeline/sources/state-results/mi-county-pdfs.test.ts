@@ -8,6 +8,7 @@ import {
   MI_COUNTY_PDF_CATALOG,
   MI_ODD_YEAR_MUNICIPAL_PDFS,
   MI_RESULTS_SITE_COUNTIES,
+  MI_SUPPLEMENTAL_COUNTY_RESULT_FILES,
   MiMultiCountySchoolAggregator,
   findMiCountyPdfEntry,
   normalizeMiSchoolContestKey,
@@ -731,6 +732,55 @@ describe('mi-county-pdfs catalog and readers', () => {
         seats: 1,
         winners: [],
       });
+    });
+
+    it('registers expanded Michigan county result addresses and marks election-night prints as requiring second proof', () => {
+      const totalCatalogFiles = MI_COUNTY_PDF_CATALOG.reduce(
+        (sum, entry) => sum + Object.keys(entry.files).length,
+        0,
+      );
+      expect(totalCatalogFiles + MI_SUPPLEMENTAL_COUNTY_RESULT_FILES.length).toBeGreaterThanOrEqual(
+        95,
+      );
+
+      // Montcalm 2024, Menominee 2024, and Mackinac 2024 MUST be marked election-night prints requiring second proof.
+      for (const slug of ['montcalm', 'menominee', 'mackinac']) {
+        const entry = findMiCountyPdfEntry(slug);
+        const file2024 = entry?.files['2024'];
+        expect(file2024, slug).toBeDefined();
+        expect(file2024?.verified, slug).toBe(false);
+        expect(file2024?.electionNightPrint, slug).toBe(true);
+        expect(file2024?.requiresSecondProof, slug).toBe(true);
+      }
+
+      // None of the election-night prints or refused Charlevoix file may appear in verifiedMiCountyFiles().
+      const allVerified = verifiedMiCountyFiles();
+      expect(
+        allVerified.some(
+          (item) =>
+            item.year === '2024' && ['montcalm', 'menominee', 'mackinac'].includes(item.entry.slug),
+        ),
+      ).toBe(false);
+      expect(allVerified.some((item) => item.entry.slug === 'charlevoix')).toBe(false);
+
+      // Newly added open 2026 county files include Muskegon, Bay, Chippewa, Missaukee, and Montcalm.
+      expect(findMiCountyPdfEntry('muskegon')?.files['2026']?.url).toBe(
+        'https://co.muskegon.mi.us/DocumentCenter/View/22403/2026-11-03_Cumulative_Results',
+      );
+      expect(findMiCountyPdfEntry('bay')?.files['2026']?.url).toContain('baycountymi.gov');
+      expect(findMiCountyPdfEntry('chippewa')?.files['2026']?.url).toContain(
+        'chippewacountymi.gov',
+      );
+      expect(findMiCountyPdfEntry('missaukee')?.files['2026']?.url).toContain('missaukee.org');
+      expect(findMiCountyPdfEntry('montcalm')?.files['2026']?.url).toBe(
+        'https://www.montcalm.us/DocumentCenter/View/6395',
+      );
+
+      // Every supplemental file uses HTTPS and covers second-proof counties including Shiawassee and Marquette.
+      expect(MI_SUPPLEMENTAL_COUNTY_RESULT_FILES.length).toBeGreaterThanOrEqual(14);
+      for (const file of MI_SUPPLEMENTAL_COUNTY_RESULT_FILES) {
+        expect(file.url.startsWith('https://'), `${file.county} ${file.year}`).toBe(true);
+      }
     });
   });
 });

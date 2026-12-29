@@ -351,6 +351,19 @@ describe('FL county and league directory parsers', () => {
       'Indian River County Hospital District|Allen Jones|2028',
       'City of Fellsmere|Ben Baker|2027',
     ]);
+
+    // Pre-election edition guard (2026-08-31 < 2026-11-03): holds 2026 seats even before mid-Nov
+    // expiry while keeping staggered 2027/2028 seats intact.
+    const staleRows = parseIndianRiverPdf(pages, {
+      ...mkCtx('fl-indian-river-local-directory', 'Indian River'),
+      readOn: '2026-10-15',
+      editionDate: '2026-08-31',
+      lastElectionDate: '2026-11-03',
+    });
+    expect(staleRows.map((r) => `${r.unit.name}|${r.holder?.full ?? ''}|${s(r.termEnd)}`)).toEqual([
+      'Indian River County Hospital District|Allen Jones|2028',
+      'City of Fellsmere|Ben Baker|2027',
+    ]);
   });
 
   it('Hendry DOCX: extracts XML paragraphs, skips landowner/appointed/vacant seats, and strips emails', () => {

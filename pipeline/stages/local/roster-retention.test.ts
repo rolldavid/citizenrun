@@ -20,6 +20,7 @@ import {
   evaluateRosterTurnover,
   evaluateSpecialDistrictSeatRetention,
   evaluateWvCharlestonTermStop,
+  filterRowsForStaleDirectoryEdition,
   indexCertifiedWinnersByOffice,
   isDeferredNyCountyEdition,
   isDirectoryEditionCurrent,
@@ -1027,6 +1028,21 @@ describe('roster retention helpers', () => {
     expect(isTermCurrentForElection('11/2024', '2024-11-05', '2026-12-26')).toBe(false);
     expect(isTermCurrentForElection('11/2024', null, '2026-12-26')).toBe(false);
     expect(isTermCurrentForElection('2028-12-08', '2026-11-03', '2026-12-26')).toBe(true);
+
+    // Pre-election edition row filter: holds seats up in the last vote and undated rows,
+    // while keeping staggered seats whose term extends beyond the handover window.
+    const sampleRows = [
+      { id: 'up-dec', termEnd: '2026-12-31' },
+      { id: 'up-jan', termEnd: '2027-01-04' },
+      { id: 'undated', termEnd: null },
+      { id: 'staggered-2028', termEnd: '2028-12-31' },
+    ];
+    expect(
+      filterRowsForStaleDirectoryEdition(sampleRows, '2026-03-30', '2026-11-03').map((r) => r.id),
+    ).toEqual(['staggered-2028']);
+    expect(
+      filterRowsForStaleDirectoryEdition(sampleRows, '2026-12-01', '2026-11-03').map((r) => r.id),
+    ).toEqual(['up-dec', 'up-jan', 'undated', 'staggered-2028']);
   });
 
   it('compares directory editions body by body and retains any missing board on its own', () => {

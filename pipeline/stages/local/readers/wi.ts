@@ -57,6 +57,18 @@ import {
   WI_APPEALS_JUDGES,
   readWiAppealsJudges,
 } from '../../../sources/state-local-rosters/wi-appeals-judges.ts';
+import {
+  WI_CESA4_SCHOOL_DIRECTORY,
+  readWiCesa4SchoolDirectory,
+} from '../../../sources/state-local-rosters/wi-cesa4-schools.ts';
+import {
+  WI_FOREST_SUPERVISORS,
+  readWiForestSupervisors,
+} from '../../../sources/state-local-rosters/wi-forest-supervisors.ts';
+import {
+  WI_FLORENCE_TOWN_PAGES,
+  readWiFlorenceTownPages,
+} from '../../../sources/state-local-rosters/wi-local-board-pages.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../../../sources/state-local-rosters/wi.ts';
 
 export const READERS: readonly DirectoryReader[] = [
@@ -71,6 +83,9 @@ export const READERS: readonly DirectoryReader[] = [
   [WI_MADISON_COUNCIL.key, readMadisonCouncil],
   [WI_MILWAUKEE_COUNCIL.key, readMilwaukeeCouncil],
   [WI_DANE_SUPERVISORS.key, readWiDaneSupervisors],
+  [WI_FOREST_SUPERVISORS.key, readWiForestSupervisors],
+  [WI_CESA4_SCHOOL_DIRECTORY.key, readWiCesa4SchoolDirectory],
+  [WI_FLORENCE_TOWN_PAGES.key, readWiFlorenceTownPages],
   ...wiTownBooks.map((s): DirectoryReader => [s.key, (ctx) => readWiTownBoards(ctx, s)]),
   [WI_VILAS_TOWNS.key, readWiVilasTowns],
   [WI_WCCA_CLERKS.key, readWiWccaClerks],

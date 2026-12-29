@@ -38,6 +38,11 @@ import {
 } from './ia-appointed-townships.ts';
 import type { IowaAppointedTownshipsFile } from './ia-appointed-townships.ts';
 import {
+  IL_VACANT_TOWNSHIP_ASSESSORS_FILE,
+  IllinoisVacantTownshipAssessorsFileSchema,
+} from './il-vacant-township-assessors.ts';
+import type { IllinoisVacantTownshipAssessorsFile } from './il-vacant-township-assessors.ts';
+import {
   loadFecMappingSource,
   loadMotionRules,
   loadRubricFiles,
@@ -2958,6 +2963,7 @@ export const COUNTY_DIRECTORY_SHAPES = [
   'midatlantic_local_directory',
   'south_local_directory',
   'id_or_local_directory',
+  'nj_county_directory',
   'wy_budget_forms',
   'wy_county_directory',
 ] as const;
@@ -3060,6 +3066,7 @@ export const CountyLocalDirectoryEntrySchema = z
     title_after_name: z.boolean().default(false),
     name_order: z.enum(['first_last', 'last_first']).default('first_last'),
     max_bytes: z.int().min(1_000_000).max(50_000_000).nullable().default(null),
+    enabled: z.boolean().optional(),
     notes: text(1000).nullable().default(null),
   })
   .superRefine((entry, ctx) => {
@@ -3437,6 +3444,18 @@ export async function loadIowaAppointedTownships(
   return deepFreeze(file);
 }
 
+/** Loads `<dir>/il-vacant-township-assessors.yaml`, or null when absent; throws DataFileError on invalid entries. */
+export async function loadIlVacantTownshipAssessors(
+  dir: string = dataDir(),
+): Promise<IllinoisVacantTownshipAssessorsFile | null> {
+  const path = join(dir, IL_VACANT_TOWNSHIP_ASSESSORS_FILE);
+  if (!existsSync(path)) {
+    return null;
+  }
+  const file = await readYamlFile(path, IllinoisVacantTownshipAssessorsFileSchema);
+  return deepFreeze(file);
+}
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -3495,6 +3514,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     seasonFilings: loadSeasonFilings,
     specialWatchList: loadSpecialWatchList,
     iaAppointedTownships: loadIowaAppointedTownships,
+    ilVacantTownshipAssessors: loadIlVacantTownshipAssessors,
     ipedsCollegeBoards: validateIpedsCollegeBoardsFile,
   });
 

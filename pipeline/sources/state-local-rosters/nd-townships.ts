@@ -114,19 +114,73 @@ function mchenry(html: string) {
   return entries;
 }
 
+const ND_NON_BOARD_ROLE_RE =
+  /^(?:assessor|road\s+overseer|fire\s+director|weed\s+(?:control|officer|inspector)|zoning(?:\s+administrator)?|constable)$/iu;
+
+const ND_MERGED_CLERK_TREASURER_RE = /^clerk\s*[/&-]\s*treasurer$|^clerk\s+treasurer$/iu;
+
+/**
+ * Normalizes a North Dakota township officer title:
+ * - Fixes common spelling errors (e.g. `Chariman` -> `Chairman`, `Supervisior` -> `Supervisor`).
+ * - Strips co-listed non-board duties (e.g. `Chairman / Road Overseer` -> `Chairman`,
+ *   `Supervisor / Fire Director` -> `Supervisor`) and ignores pure non-board titles.
+ * - Never splits merged `Clerk/Treasurer` (NDCC 58-05-02).
+ */
+export function normalizeNdTownshipTitle(
+  rawTitle: string,
+  pdf: boolean,
+): 'Chairman' | 'Supervisor' | 'Clerk' | 'Treasurer' | null {
+  const cleaned = words(rawTitle);
+  if (cleaned === '') return null;
+  if (ND_MERGED_CLERK_TREASURER_RE.test(cleaned)) return null;
+
+  const parts = cleaned
+    .split('/')
+    .map((p) => words(p))
+    .filter((p) => p !== '');
+  if (parts.length === 0) return null;
+
+  let hasChair = false;
+  let hasSupervisor = false;
+  let hasClerk = false;
+  let hasTreasurer = false;
+
+  for (const part of parts) {
+    if (ND_NON_BOARD_ROLE_RE.test(part)) continue;
+    if (/^(?:chair(?:man|woman|person|men)?|chariman|chiarman|chairpeson)$/iu.test(part)) {
+      hasChair = true;
+    } else if (/^(?:supervis(?:or|ior|er)|suprvisor)$/iu.test(part)) {
+      hasSupervisor = true;
+    } else if (/^clerk$/iu.test(part)) {
+      hasClerk = true;
+    } else if (/^(?:treasurer|tresurer|treasuer)$/iu.test(part)) {
+      hasTreasurer = true;
+    } else {
+      // Unknown or disqualified role (e.g. "Former Chairman", "Acting Supervisor").
+      return null;
+    }
+  }
+
+  // Never split a merged Clerk/Treasurer into either separate office.
+  if (hasClerk && hasTreasurer) return null;
+  if (hasChair) return 'Chairman';
+  if (hasSupervisor) return pdf ? 'Supervisor' : null;
+  if (hasClerk) return 'Clerk';
+  if (hasTreasurer) return 'Treasurer';
+  return null;
+}
+
 export function ndOfficer(s: Source, entry: Entry, day: string) {
-  const { town, title, name, years } = entry;
+  const { town, name, years } = entry;
   const pdf = s.county === 'Stutsman';
+  const title = normalizeNdTownshipTitle(entry.title, pdf);
+  if (title === null) return null;
   const single = title === 'Clerk' || title === 'Treasurer';
-  if (
-    !ndPeriod(day) ||
-    !town ||
-    !/^[A-Za-z.' -]+$/.test(town) ||
-    (!single && title !== 'Chairman' && !(pdf && title === 'Supervisor'))
-  )
-    return null;
+  if (!ndPeriod(day) || !town || !/^[A-Za-z.' -]+$/.test(town)) return null;
   const term = pdf ? /^(202[456])-(202[789])$/.exec(years) : null;
-  if (pdf && (!term || Number(term[2]) - Number(term[1]) !== (single ? 2 : 3))) return null;
+  const maxSpan = single ? 2 : 3;
+  const span = term ? Number(term[2]) - Number(term[1]) : 0;
+  if (pdf && (!term || span < 1 || span > maxSpan)) return null;
   if (!pdf && years) return null;
   const holder = holderName(name);
   if (
@@ -156,6 +210,22 @@ export function ndOfficer(s: Source, entry: Entry, day: string) {
   return rowCarriesContact(row) ? null : row;
 }
 
+function acceptNdOfficeBucket(
+  candidates: readonly DirectoryRow[],
+  maxSeats: number,
+): readonly DirectoryRow[] {
+  const unique: DirectoryRow[] = [];
+  const seenNames = new Set<string>();
+  for (const row of candidates) {
+    const key = nameKey(row.holder?.first ?? null, row.holder?.last ?? null);
+    if (key === null || seenNames.has(key)) continue;
+    seenNames.add(key);
+    unique.push(row);
+  }
+  // Final sanity guard: never emit more holders than seats for an office.
+  return unique.length <= maxSeats ? unique : [];
+}
+
 export function parseNdTownships(
   s: Source,
   data: string | readonly Line[],
@@ -177,30 +247,28 @@ export function parseNdTownships(
   }
   const rows: DirectoryRow[] = [];
   for (const group of groups.values()) {
-    const titles = group
-      .map((e) => e.title)
-      .filter((t) => t !== 'Assessor')
-      .sort()
-      .join('|');
-    const board = pdf ? ['Chairman', 'Supervisor', 'Supervisor'] : ['', '', 'Chairman'];
-    const combined = pdf ? 'Clerk/Treasurer' : 'Clerk-Treasurer';
-    if (
-      titles !== [...board, 'Clerk', 'Treasurer'].sort().join('|') &&
-      titles !== [...board, combined].sort().join('|')
-    )
-      continue;
-    const named = group.map((e) => ndOfficer(s, e, day)).filter((r) => r !== null);
-    if (
-      new Set(named.map((r) => nameKey(r.holder?.first ?? null, r.holder?.last ?? null))).size !==
-      named.length
-    )
-      continue;
-    const members = named.filter(
-      (r) => r.officeTitle === 'Chairman' || r.officeTitle === 'Supervisor',
-    );
-    if (!pdf || (members.length === 3 && new Set(members.map((r) => r.termEnd)).size === 3))
-      rows.push(...members);
-    rows.push(...named.filter((r) => r.officeTitle === 'Clerk' || r.officeTitle === 'Treasurer'));
+    // Parse each line independently so one unknown/non-board title, empty cell, expired term, or
+    // duplicate person drops only that line rather than the whole township. One person may hold
+    // two distinct offices (e.g. Chairman and Clerk); two supervisors may share the same end year.
+    const boardCandidates: DirectoryRow[] = [];
+    const clerkCandidates: DirectoryRow[] = [];
+    const treasurerCandidates: DirectoryRow[] = [];
+
+    for (const entry of group) {
+      const parsed = ndOfficer(s, entry, day);
+      if (parsed === null) continue;
+      if (parsed.officeTitle === 'Chairman' || parsed.officeTitle === 'Supervisor') {
+        boardCandidates.push(parsed);
+      } else if (parsed.officeTitle === 'Clerk') {
+        clerkCandidates.push(parsed);
+      } else if (parsed.officeTitle === 'Treasurer') {
+        treasurerCandidates.push(parsed);
+      }
+    }
+
+    rows.push(...acceptNdOfficeBucket(boardCandidates, pdf ? 3 : 1));
+    rows.push(...acceptNdOfficeBucket(clerkCandidates, 1));
+    rows.push(...acceptNdOfficeBucket(treasurerCandidates, 1));
   }
   if (!rows.length) return bad;
   return {

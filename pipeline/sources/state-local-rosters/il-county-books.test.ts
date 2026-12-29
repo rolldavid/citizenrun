@@ -46,9 +46,9 @@ function rotatedItem(x: number, y: number, str: string): PdfItem {
 }
 
 describe('Illinois county books, township pages, highway commissioners, and Quad Cities register', () => {
-  it('registers all 29 verified Illinois county book profiles with May 2027 turnover guards on municipal lists', () => {
+  it('registers all 47 verified Illinois county book profiles with May 2027 turnover guards on municipal lists', () => {
     const ilBooks = countyLocalDirectories('IL').filter((e) => e.shape === 'il_county_book');
-    expect(ilBooks).toHaveLength(29);
+    expect(ilBooks).toHaveLength(47);
 
     const municipalKinds = new Set([
       'city',
@@ -811,6 +811,82 @@ describe('Quad Cities / Bi-State Regional Commission parser (Rock Island and Mer
       'Alice Carter',
       'Clara Nguyen',
       'Frank Miller',
+    ]);
+  });
+
+  it('reads Rock Island, Mercer, and Henry Illinois townships tagged by each township county and skips contracted/vacant rows', () => {
+    const entry = getIlEntry('il-quad-cities-regional-directory');
+    expect(entry.expected_kinds).toContain('township');
+
+    const pages: PdfLine[][] = [
+      // Page 1: Henry County Townships
+      [
+        pdfRow(780, [[200, 'Township Officials (Illinois Only)']]),
+        pdfRow(760, [[36, 'Henry County Townships']]),
+        pdfRow(740, [[36, 'Andover']]),
+        pdfRow(720, [
+          [36, 'Supervisor ................... Nora Bennett ............ Andover ... 309-555-0111'],
+        ]),
+        pdfRow(700, [
+          [36, 'Clerk ........................ Paul Rivera ............. Andover ... 309-555-0112'],
+        ]),
+        pdfRow(680, [
+          [
+            36,
+            'Assessor (multiple township) .. Quinn Patel ............ Cambridge . clerk@example.test',
+          ],
+        ]),
+        pdfRow(660, [
+          [36, 'Road Commissioner ............ Sam Walsh ............... Andover ... 309-555-0114'],
+        ]),
+      ],
+      // Page 2: Mercer County Townships
+      [
+        pdfRow(780, [[200, 'Township Officials (Illinois Only)']]),
+        pdfRow(760, [[36, 'Mercer County Townships']]),
+        pdfRow(740, [[36, 'Abington']]),
+        pdfRow(720, [[36, 'Supervisor ................... Tina Foster ............. Seaton']]),
+        pdfRow(700, [[36, 'Clerk ........................ Victor Stone ............ Seaton']]),
+        pdfRow(680, [
+          [36, 'Assessor (multiple township-contracted) .. Hired Contractor .. Seaton'],
+        ]),
+        pdfRow(660, [[36, 'Road Commissioner ............ Wendy Brooks ............ Seaton']]),
+      ],
+      // Page 3: Rock Island County Townships
+      [
+        pdfRow(780, [[200, 'Township Officials (Illinois Only)']]),
+        pdfRow(760, [[36, 'Rock Island County Townships']]),
+        pdfRow(740, [[36, 'Bowling']]),
+        pdfRow(720, [[36, 'Supervisor (appointed) ....... Skipped Appointee ....... Milan']]),
+        pdfRow(700, [[36, 'Clerk ........................ Xavier Diaz ............. Milan']]),
+        pdfRow(680, [[36, 'Assessor (elected) ........... Yara Chen ............... Milan']]),
+        pdfRow(660, [[36, 'Assessor ..................... Vacant']]),
+        pdfRow(640, [[36, 'Road Commissioner ............ Owen Park ............... Milan']]),
+      ],
+    ];
+
+    const parsed = parseIlQuadCitiesPages(pages, entry, entry.landing_url, '2026-12-29');
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(
+      parsed.rows.map((r) => [
+        r.unit.county,
+        r.unit.name,
+        r.unit.kind,
+        r.officeTitle,
+        r.holder?.full,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['Henry', 'Andover', 'township', 'Supervisor', 'Nora Bennett', '2029-05'],
+      ['Henry', 'Andover', 'township', 'Clerk', 'Paul Rivera', '2029-05'],
+      ['Henry', 'Andover', 'township', 'Assessor', 'Quinn Patel', '2029-12-31'],
+      ['Henry', 'Andover', 'township', 'Highway Commissioner', 'Sam Walsh', '2029-05'],
+      ['Mercer', 'Abington', 'township', 'Supervisor', 'Tina Foster', '2029-05'],
+      ['Mercer', 'Abington', 'township', 'Clerk', 'Victor Stone', '2029-05'],
+      ['Mercer', 'Abington', 'township', 'Highway Commissioner', 'Wendy Brooks', '2029-05'],
+      ['Rock Island', 'Bowling', 'township', 'Clerk', 'Xavier Diaz', '2029-05'],
+      ['Rock Island', 'Bowling', 'township', 'Assessor', 'Yara Chen', '2029-12-31'],
+      ['Rock Island', 'Bowling', 'township', 'Highway Commissioner', 'Owen Park', '2029-05'],
     ]);
   });
 });

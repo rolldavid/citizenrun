@@ -100,6 +100,70 @@ const NORMALIZED_STATE_MANAGED_NAMES: ReadonlySet<string> = new Set(
 );
 
 /**
+ * The three Texas military-reservation school districts governed by appointed boards (never
+ * elected school boards) that must be excluded from Texas school board page overrides and readers.
+ */
+export const TX_MILITARY_SCHOOL_DISTRICTS: readonly {
+  readonly teaNumber: string;
+  readonly shortName: string;
+  readonly fullName: string;
+}[] = Object.freeze([
+  {
+    teaNumber: '015906',
+    shortName: 'Randolph Field ISD',
+    fullName: 'Randolph Field Independent School District',
+  },
+  {
+    teaNumber: '015913',
+    shortName: 'Lackland ISD',
+    fullName: 'Lackland Independent School District',
+  },
+  {
+    teaNumber: '015914',
+    shortName: 'Fort Sam Houston ISD',
+    fullName: 'Fort Sam Houston Independent School District',
+  },
+]);
+
+const TX_MILITARY_TEA_NUMBERS: ReadonlySet<string> = new Set(
+  TX_MILITARY_SCHOOL_DISTRICTS.map((d) => d.teaNumber),
+);
+
+const NORMALIZED_MILITARY_NAMES: ReadonlySet<string> = new Set(
+  TX_MILITARY_SCHOOL_DISTRICTS.flatMap((d) => [
+    normalizeTxSchoolDistrictName(d.shortName),
+    normalizeTxSchoolDistrictName(d.fullName),
+    normalizeTxSchoolDistrictName(d.shortName.replace(/^Fort\s+/u, 'Ft ')),
+    normalizeTxSchoolDistrictName(d.fullName.replace(/^Fort\s+/u, 'Ft ')),
+  ]),
+);
+
+/**
+ * Returns true when a Texas school district is one of the 3 military-reservation appointed school
+ * boards (Randolph Field ISD, Lackland ISD, Fort Sam Houston ISD).
+ */
+export function isTxMilitarySchoolDistrict(input: {
+  readonly state?: string | null;
+  readonly unitName?: string | null;
+  readonly teaDistrictNumber?: string | null;
+}): boolean {
+  if (
+    input.state !== undefined &&
+    input.state !== null &&
+    input.state.trim().toUpperCase() !== 'TX'
+  ) {
+    return false;
+  }
+  const teaNum = input.teaDistrictNumber?.trim();
+  if (teaNum !== undefined && teaNum !== '' && TX_MILITARY_TEA_NUMBERS.has(teaNum)) {
+    return true;
+  }
+  const rawName = input.unitName?.trim();
+  if (rawName === undefined || rawName === '') return false;
+  return NORMALIZED_MILITARY_NAMES.has(normalizeTxSchoolDistrictName(rawName));
+}
+
+/**
  * Returns true when a school district is one of the 8 Texas districts under TEA state management
  * (board of managers or conservatorship) and must be excluded from elected school board readers.
  */

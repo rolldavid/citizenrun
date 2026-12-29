@@ -135,11 +135,9 @@ export function ndSeats(input: {
       .join('|');
     if (titles !== 'Clerk' && titles !== 'Treasurer') {
       if (rows[0]?.directory === ndTownships[0].key) {
-        if (
-          titles !== 'Chairman|Supervisor|Supervisor' ||
-          new Set(rows.map((r) => r.term_end)).size !== 3
-        )
-          continue;
+        const chairCount = rows.filter((r) => r.office_title === 'Chairman').length;
+        const supCount = rows.filter((r) => r.office_title === 'Supervisor').length;
+        if (rows.length !== 3 || chairCount > 1 || chairCount + supCount !== 3) continue;
       } else if (titles !== 'Chairman') continue;
     }
     for (const row of rows) out.set(row, target);

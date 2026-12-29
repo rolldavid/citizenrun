@@ -16,6 +16,10 @@ import { looksPersonal } from '@citizenrun/shared';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  filterRowsForStaleDirectoryEdition,
+  isDirectoryEditionCurrent,
+} from '../../stages/local/roster-retention.ts';
+import {
   cleanHolder,
   finalizeDirectoryRead,
   isPdfBytes,
@@ -43,6 +47,8 @@ export type FlParseContext = {
   readonly county: string;
   readonly sourceUrl: string;
   readonly readOn: string;
+  readonly editionDate?: string | null;
+  readonly lastElectionDate?: string | null;
 };
 
 const VACANT_RE =
@@ -1656,7 +1662,17 @@ export function parseIndianRiverPdf(
     }
   }
 
-  return dedupeFlRows(rows);
+  const deduped = dedupeFlRows(rows);
+  const editionDate = ctx.editionDate ?? null;
+  const lastElection = ctx.lastElectionDate ?? null;
+  if (
+    editionDate !== null &&
+    lastElection !== null &&
+    !isDirectoryEditionCurrent(editionDate, lastElection)
+  ) {
+    return [...filterRowsForStaleDirectoryEdition(deduped, editionDate, lastElection)];
+  }
+  return deduped;
 }
 
 // --- 11. Hendry County SOE DOCX Rosters (Special Districts, Cities, School Board) ---
@@ -3165,8 +3181,17 @@ function finalizeFl(
   sourceUrl: string,
   allRows: readonly DirectoryRow[],
   documents: number,
+  editionDate: string | null = null,
+  lastElectionDate: string | null = null,
 ): DirectoryRead {
-  return finalizeDirectoryRead(directory, sourceUrl, dedupeFlRows(allRows), documents);
+  const deduped = dedupeFlRows(allRows);
+  const filtered =
+    editionDate !== null &&
+    lastElectionDate !== null &&
+    !isDirectoryEditionCurrent(editionDate, lastElectionDate)
+      ? filterRowsForStaleDirectoryEdition(deduped, editionDate, lastElectionDate)
+      : deduped;
+  return finalizeDirectoryRead(directory, sourceUrl, filtered, documents);
 }
 
 /** Dispatches a `shape: 'fl_soe_directory'` entry from `data/county-local-directories.yaml`. */
@@ -3185,6 +3210,8 @@ export async function readFlSoeDirectory(
     county,
     sourceUrl,
     readOn,
+    editionDate: entry.edition_date,
+    lastElectionDate: entry.last_election_date,
   });
 
   // 1. Palm Beach League of Cities
@@ -3344,7 +3371,7 @@ export async function readFlSoeDirectory(
     if (!isPdfBytes(pdf.bytes)) return { kind: 'format', directory: dir, url: pdf.finalUrl };
     const pages = await pdfPageLines(pdf.bytes);
     const rows = parseIndianRiverPdf(pages, mkCtx(pdf.finalUrl));
-    return finalizeFl(dir, pdf.finalUrl, rows, 1);
+    return finalizeFl(dir, pdf.finalUrl, rows, 1, entry.edition_date, entry.last_election_date);
   }
 
   // 11. Hendry County SOE (landing -> 3 DOCX files: Special Districts, City Officials, County Officials)

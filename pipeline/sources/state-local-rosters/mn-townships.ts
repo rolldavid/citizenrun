@@ -204,8 +204,71 @@ export function townshipYear(day: string, years?: string) {
 const unsafe =
   /\b(?:unknown|vacant|vacancy|none|open|unfilled|pending|tbd|appointment|appointed|elect|deceased|acting|resigned|interim|former|clerk|supervisor|treasurer|township|chair|office|deputy|assistant)\b/i;
 
+const MN_NON_BOARD_ROLE_RE =
+  /^(?:assessor|road\s+overseer|fire\s+director|deputy[-\s]*clerk|deputy[-\s]*treasurer|weed\s+(?:control|inspector|officer)|zoning(?:\s+administrator)?|constable)$/iu;
+
+const MN_MERGED_CLERK_TREASURER_RE = /^clerk\s*[/&-]\s*treasurer$|^clerk\s+treasurer$/iu;
+
+/**
+ * Normalizes a Minnesota township title per line:
+ * - Fixes common spelling errors (e.g. `Chariman` -> `Chairman`/`Chairperson`, `Supervisior` -> `Supervisor`).
+ * - Strips co-listed non-board duties (`Road Overseer`, `Fire Director`, `Assessor`, etc.) and ignores
+ *   pure non-board titles or merged `Clerk-Treasurer` / `Clerk/Treasurer` rows.
+ */
+export function normalizeMnTownshipTitle(
+  rawTitle: string,
+  county: Source['county'],
+): 'Chairperson' | 'Chairman' | 'Supervisor' | 'Clerk' | 'Treasurer' | null {
+  const cleaned = words(rawTitle);
+  if (cleaned === '') return null;
+  if (MN_MERGED_CLERK_TREASURER_RE.test(cleaned)) return null;
+
+  const chairCanonical: 'Chairperson' | 'Chairman' =
+    county === 'Morrison' || county === 'Polk' || county === 'Becker' ? 'Chairperson' : 'Chairman';
+
+  const parts = cleaned
+    .split('/')
+    .map((p) => words(p))
+    .filter((p) => p !== '');
+  if (parts.length === 0) return null;
+
+  let hasChair = false;
+  let hasSupervisor = false;
+  let hasClerk = false;
+  let hasTreasurer = false;
+
+  for (const part of parts) {
+    if (MN_NON_BOARD_ROLE_RE.test(part)) continue;
+    if (/^(?:chair(?:man|woman|person|men)?|chariman|chiarman|chairpeson)$/iu.test(part)) {
+      hasChair = true;
+    } else if (/^(?:supervis(?:or|ior|er)|suprvisor)$/iu.test(part)) {
+      hasSupervisor = true;
+    } else if (/^clerk$/iu.test(part)) {
+      hasClerk = true;
+    } else if (/^(?:treasurer|tresurer|treasuer)$/iu.test(part)) {
+      hasTreasurer = true;
+    } else {
+      return null;
+    }
+  }
+
+  if (hasClerk && hasTreasurer) return null;
+  if (county === 'Mower') {
+    if (hasClerk) return 'Clerk';
+    if (hasTreasurer) return 'Treasurer';
+    return null;
+  }
+  if (hasChair) return chairCanonical;
+  if (hasSupervisor) return 'Supervisor';
+  if (hasClerk) return 'Clerk';
+  if (hasTreasurer) return 'Treasurer';
+  return null;
+}
+
 export function townshipOfficer(entry: Entry, s: Source, day: string) {
-  const { town, title, name, years } = entry;
+  const { town, name, years } = entry;
+  const title = normalizeMnTownshipTitle(entry.title, s.county);
+  if (title === null) return null;
   const holder = holderName(name);
   if (!holder || holder.full !== name || unsafe.test(name) || hasUnsafeComma(name, holder))
     return null;
@@ -307,6 +370,22 @@ export function parseTownshipPages(pages: readonly Line[], s: Source, day: strin
   if (!entries?.length) return invalid;
   return registerEntries(entries, s, day);
 }
+function acceptMnOfficeBucket(
+  candidates: readonly DirectoryRow[],
+  maxSeats: number,
+): readonly DirectoryRow[] {
+  const unique: DirectoryRow[] = [];
+  const seenNames = new Set<string>();
+  for (const row of candidates) {
+    const key = row.holder?.full.toLowerCase();
+    if (!key || seenNames.has(key)) continue;
+    seenNames.add(key);
+    unique.push(row);
+  }
+  // Final sanity guard: never emit more holders than seats for an office.
+  return unique.length <= maxSeats ? unique : [];
+}
+
 function registerEntries(entries: readonly Entry[], s: Source, day: string): DirectoryRead {
   const { key: directory, url } = s;
   const invalid = { kind: 'format', directory, url } as const;
@@ -319,49 +398,31 @@ function registerEntries(entries: readonly Entry[], s: Source, day: string): Dir
   }
   const rows: DirectoryRow[] = [];
   for (const group of groups.values()) {
-    const officers = group.map((e) => townshipOfficer(e, s, day));
-    if (s.county === 'Norman' || s.county === 'Polk') {
-      const years = group
-        .filter((e) => e.title !== 'Clerk' && e.title !== 'Treasurer')
-        .map((e) => e.years.slice(-4))
-        .sort();
-      const verified =
-        day < '2027-03-09' ? officers : group.map((e) => townshipOfficer(e, s, '2026-12-20'));
-      if (years.join(',') !== '2027,2028,2029' || verified.some((r) => !r)) continue;
+    // Parse each line independently so an unknown/non-board title, empty cell, expired term, or
+    // duplicate person drops only that line instead of the entire township. Two supervisors may
+    // share the same end year, and one person may hold two distinct offices (e.g. Supervisor and
+    // Clerk). March 2026 turnover holds stay enforced inside `townshipOfficer` / `townshipYear`.
+    const boardCandidates: DirectoryRow[] = [];
+    const clerkCandidates: DirectoryRow[] = [];
+    const treasurerCandidates: DirectoryRow[] = [];
+
+    for (const entry of group) {
+      const row = townshipOfficer(entry, s, day);
+      if (row === null) continue;
+      if (row.officeTitle === 'Clerk') {
+        clerkCandidates.push(row);
+      } else if (row.officeTitle === 'Treasurer') {
+        treasurerCandidates.push(row);
+      } else if (s.county !== 'Mower') {
+        boardCandidates.push(row);
+      }
     }
-    const names = new Set(officers.map((x) => x?.holder?.full.toLowerCase()).filter(Boolean));
-    if (names.size !== officers.filter(Boolean).length) continue;
-    const titles = group
-      .map((e) => e.title)
-      .sort()
-      .join('|');
-    if (s.county === 'Mower') {
-      if (titles !== 'Clerk|Treasurer') continue;
-    } else {
-      // Minn. Stat. 366.01 subd. 1: the town supervisors constitute the town board.
-      // Require one chair, two supervisors and two separate town officers.
-      if (
-        titles !==
-        (s.county === 'Morrison' || s.county === 'Polk' || s.county === 'Becker'
-          ? 'Chairperson'
-          : 'Chairman') +
-          '|Clerk|Supervisor|Supervisor|Treasurer'
-      )
-        continue;
+
+    if (s.county !== 'Mower') {
+      rows.push(...acceptMnOfficeBucket(boardCandidates, 3));
     }
-    const board = officers.filter(
-      (o) => o && o.officeTitle !== 'Clerk' && o.officeTitle !== 'Treasurer',
-    );
-    const complete =
-      board.length === 3 &&
-      (s.county !== 'Becker' ||
-        board
-          .map((r) => r?.termEnd)
-          .sort()
-          .join(',') === '2027,2028,2029');
-    for (const row of officers)
-      if (row && (row.officeTitle === 'Clerk' || row.officeTitle === 'Treasurer' || complete))
-        rows.push(row);
+    rows.push(...acceptMnOfficeBucket(clerkCandidates, 1));
+    rows.push(...acceptMnOfficeBucket(treasurerCandidates, 1));
   }
   if ((s.county === 'Norman' || s.county === 'Polk' || s.county === 'Becker') && !rows.length)
     return invalid;

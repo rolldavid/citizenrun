@@ -24,6 +24,7 @@ import {
   extractCsvLines,
   extractHtmlLines,
   extractPdfTextLines,
+  isOfficeTitleAsPersonName,
   matchCountyBodyToCensusUnit,
   normalizePrintedBodyName,
   nthWeekdayOfMonth,
@@ -114,7 +115,7 @@ function makeHolding(
 }
 
 describe('county-local-directories register and reader wiring', () => {
-  it('loads all 470 county lists across 31 states with unique keys and 1-line reader export', () => {
+  it('loads all 497 county lists across 32 states with unique keys and 1-line reader export', () => {
     const allEntries = countyLocalDirectories();
     const caEntries = countyLocalDirectories('CA');
     const wiEntries = countyLocalDirectories('WI');
@@ -131,22 +132,22 @@ describe('county-local-directories register and reader wiring', () => {
     const ohEntries = countyLocalDirectories('OH');
     const moEntries = countyLocalDirectories('MO');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(470);
+    expect(allEntries).toHaveLength(497);
     expect(caEntries).toHaveLength(16);
     expect(wiEntries).toHaveLength(39);
     expect(nyEntries).toHaveLength(33);
     expect(miEntries).toHaveLength(28);
-    expect(ilEntries).toHaveLength(43);
+    expect(ilEntries).toHaveLength(61);
     expect(mnEntries).toHaveLength(48);
     expect(ndEntries).toHaveLength(25);
     expect(sdEntries).toHaveLength(17);
     expect(ksEntries).toHaveLength(37);
     expect(ohEntries).toHaveLength(32);
-    expect(moEntries).toHaveLength(17);
+    expect(moEntries).toHaveLength(19);
     expect(waEntries).toHaveLength(6);
     expect(txEntries).toHaveLength(6);
     expect(orEntries).toHaveLength(4);
-    expect(countyLocalDirectories('GA')).toHaveLength(15);
+    expect(countyLocalDirectories('GA')).toHaveLength(17);
     expect(countyLocalDirectories('MT')).toHaveLength(2);
     expect(countyLocalDirectories('SC')).toHaveLength(4);
     expect(countyLocalDirectories('VA')).toHaveLength(4);
@@ -162,6 +163,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(countyLocalDirectories('LA')).toHaveLength(1);
     expect(countyLocalDirectories('MS')).toHaveLength(1);
     expect(countyLocalDirectories('TN')).toHaveLength(18);
+    expect(countyLocalDirectories('NJ')).toHaveLength(5);
     expect(allEntries.map((e) => e.directory)).toEqual([...SOURCE_IDS]);
     expect(caEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('ca-')),
@@ -190,8 +192,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ohEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('oh-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(470);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(470);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(497);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(497);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
@@ -205,14 +207,14 @@ describe('county-local-directories register and reader wiring', () => {
     expect(wiReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('wi-')));
     expect(wiEntries.every((e) => e.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wiEntries.every((e) => e.expected_refresh_by === '2027-07-31')).toBe(true);
-    expect(wiEntries.filter((e) => e.county_board !== null)).toHaveLength(27);
+    expect(wiEntries.filter((e) => e.county_board !== null)).toHaveLength(29);
 
     const miReaders = countyLocalDirectoryReaders('MI');
     expect(miReaders).toHaveLength(28);
     expect(miReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('mi-')));
 
     const ilReaders = countyLocalDirectoryReaders('IL');
-    expect(ilReaders).toHaveLength(43);
+    expect(ilReaders).toHaveLength(61);
     expect(ilReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('il-')));
 
     const mnReaders = countyLocalDirectoryReaders('MN');
@@ -256,7 +258,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(countyLocalDirectoryReaders('SD')).toHaveLength(17);
     expect(countyLocalDirectoryReaders('KS')).toHaveLength(37);
     expect(countyLocalDirectoryReaders('OH')).toHaveLength(32);
-    expect(countyLocalDirectoryReaders('MO')).toHaveLength(17);
+    expect(countyLocalDirectoryReaders('MO')).toHaveLength(19);
     expect(countyLocalDirectoryReaders('FL')).toHaveLength(31);
     expect(countyLocalDirectoryReaders('FL').map(([key]) => key)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('fl-')),
@@ -268,7 +270,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(countyLocalDirectoryReaders('WV')).toHaveLength(11);
     expect(countyLocalDirectoryReaders('AL')).toHaveLength(3);
     expect(countyLocalDirectoryReaders('AR')).toHaveLength(2);
-    expect(countyLocalDirectoryReaders('GA')).toHaveLength(15);
+    expect(countyLocalDirectoryReaders('GA')).toHaveLength(17);
     expect(countyLocalDirectoryReaders('KY')).toHaveLength(5);
     expect(countyLocalDirectoryReaders('LA')).toHaveLength(1);
     expect(countyLocalDirectoryReaders('MS')).toHaveLength(1);
@@ -3817,7 +3819,7 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
         cell('City Administrator', 306, 510),
       ],
       [cell('Mayor', 306, 495), cell('PO Box 1, Sample Hall', 431, 495)],
-      [cell('City of New Richland', 20, 475)],
+      [cell('City of New Richland', 20, 497)],
       [cell('Clara Nguyen', 139, 460), cell('Mayor', 306, 460), cell('Sample PO Box 2', 431, 460)],
       [cell('City of Waldorf', 20, 440)],
       [cell('Devon Reid', 139, 425), cell('Mayor', 306, 425), cell('Sample PO Box 3', 431, 425)],
@@ -4023,5 +4025,115 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
           line.includes('county_local_directory_empty') && line.includes('mn-empty-warning-test'),
       ),
     ).toBe(true);
+  });
+
+  it('rejects office titles used as person names while accepting real surnames like Clerk or Marshall', () => {
+    for (const bad of [
+      'Supervisor B',
+      'Supervisor',
+      'Trustee 1',
+      'Clerk A',
+      'Treasurer',
+      'Chair',
+      'Chairman',
+      'Chairperson',
+      'Assessor',
+      'Commissioner 2',
+      'Auditor',
+      'Mayor',
+      'Alderman 3',
+      'Councilman A',
+    ]) {
+      expect(isOfficeTitleAsPersonName(bad), bad).toBe(true);
+    }
+    for (const real of ['Jane Clerk', 'Robert Marshall', 'Mary Mayor', 'Alex Alderman']) {
+      expect(isOfficeTitleAsPersonName(real), real).toBe(false);
+    }
+
+    const entry = makeEntry({
+      directory: 'mn-sample-local-directory',
+      state: 'MN',
+      county: 'Sample',
+      county_geoid: '27999',
+      shape: 'table',
+      edition_date: '2026',
+      last_election_date: null,
+      expected_kinds: ['township'],
+    });
+    const parsed = parseCountyLocalDirectory({
+      entry,
+      lines: [
+        'Pinewood Township',
+        'Supervisor | Supervisor B | 2028',
+        'Trustee | Trustee 1 | 2028',
+        'Clerk | Clerk A | 2028',
+        'Clerk | Jane Clerk | 2028',
+        'Treasurer | Robert Marshall | 2028',
+      ],
+      sourceUrl: entry.edition_link.direct_url,
+      readOn: '2026-12-29',
+    });
+    expect(parsed.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Clerk', 'Jane Clerk'],
+      ['Treasurer', 'Robert Marshall'],
+    ]);
+  });
+
+  it('disables mn-roseau-local-directory in configuration, parser, and networked reader', async () => {
+    const roseau = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-roseau-local-directory',
+    );
+    expect(roseau).toBeDefined();
+    expect(roseau?.enabled).toBe(false);
+    if (!roseau) return;
+
+    const parsed = parseCountyLocalDirectory({
+      entry: roseau,
+      lines: ['Cedar Township', 'Supervisor | Supervisor B', 'Clerk | Jane Clerk'],
+      sourceUrl: roseau.edition_link.direct_url,
+      readOn: '2026-12-29',
+    });
+    expect(parsed.rows).toEqual([]);
+    expect(parsed.diagnostics.guardFailed).toBe(true);
+
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, {}),
+      now: new Date('2026-12-29T00:00:00.000Z'),
+    });
+    expect(await readCountyLocalDirectory(ctx, roseau)).toEqual({
+      kind: 'deferred',
+      directory: 'mn-roseau-local-directory',
+    });
+  });
+
+  it('extracts Putnam County NY officer names before Term of / Even Year Law and blocks Even Year Law as a person name', () => {
+    const putnam = countyLocalDirectories('NY').find(
+      (e) => e.directory === 'ny-putnam-local-directory',
+    );
+    expect(putnam).toBeDefined();
+    if (!putnam) return;
+
+    const parsed = parseCountyLocalDirectory({
+      entry: putnam,
+      lines: [
+        'Town of Carmel',
+        'Supervisor, Jordan Example, Term of 1 year, expires 2026* Even Year Law',
+        'Town Clerk, Morgan Sample, Term of 4 years, expires 2027',
+        'Town Board',
+        'Even Year Law',
+        'Taylor Placeholder, Term of 2 years, expires 2028* Even Year Law',
+      ],
+      sourceUrl: putnam.edition_link.direct_url,
+      readOn: '2026-12-29',
+    });
+
+    expect(parsed.rows.map((r) => [r.officeTitle, r.holder?.full, r.termEnd])).toEqual([
+      ['Supervisor', 'Jordan Example', '2026'],
+      ['Clerk', 'Morgan Sample', '2027'],
+      ['Councilmember', 'Taylor Placeholder', '2028'],
+    ]);
+    expect(parsed.rows.some((r) => /even\s+year\s+law/iu.test(r.holder?.full ?? ''))).toBe(false);
   });
 });

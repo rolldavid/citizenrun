@@ -549,6 +549,7 @@ describe('runStateResults', () => {
       'nd-results',
       'ne-sos-results',
       'nh-sos-results',
+      'nj-county-results',
       'nj-dos-results',
       'nm-sos-results',
       'nv-clark-results',

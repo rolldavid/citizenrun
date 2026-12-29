@@ -36,6 +36,14 @@ import {
   type HolderName,
 } from './types.ts';
 import { pdfItems, type PdfItem } from './va.ts';
+import {
+  isIlCountyAssessorDirectory,
+  readIlCountyAssessorDirectory,
+} from './il-county-assessors.ts';
+import {
+  isIlSingleOfficeDirectory,
+  readIlSingleOfficeDirectory,
+} from './il-township-single-office.ts';
 
 /** Maximum elected trustees on an Illinois township board (60 ILCS 1/50-5). */
 export const IL_TOWNSHIP_MAX_TRUSTEES = 4;
@@ -2884,6 +2892,48 @@ export function parseIlHighwayCommissionersHtml(
 // --- 29. Bi-State Regional Commission / Quad Cities Directory PDF (Rock Island & Mercer IL ONLY) ---
 
 const BI_STATE_ALLOWED_COUNTY_RE = /^(Rock Island|Mercer)\s+County,\s*Illinois$/iu;
+const BI_STATE_TOWNSHIP_COUNTY_RE = /^(Henry|Mercer|Rock Island)\s+County\s+Townships$/iu;
+
+function classifyBiStateTownshipRole(
+  rawRole: string,
+): { readonly officeTitle: string; readonly termEnd: string } | null {
+  const role = words(rawRole);
+  // Skip interim, appointed, or contracted/hired assessor & supervisor annotations.
+  if (/\b(?:interim|appointed|contracted)\b/iu.test(role)) return null;
+  if (/^Supervisor$/iu.test(role)) {
+    return { officeTitle: 'Supervisor', termEnd: '2029-05' };
+  }
+  if (/^Clerk$/iu.test(role)) {
+    return { officeTitle: 'Clerk', termEnd: '2029-05' };
+  }
+  if (/^(?:Road|Highway)\s+Commissioner$/iu.test(role)) {
+    return { officeTitle: 'Highway Commissioner', termEnd: '2029-05' };
+  }
+  if (/^Assessor(?:\s*\((?:elected|multiple\s+township(?:\s*-\s*elected)?)\))?$/iu.test(role)) {
+    return { officeTitle: 'Assessor', termEnd: '2029-12-31' };
+  }
+  return null;
+}
+
+function cleanBiStateTownshipHeading(line: string): string | null {
+  const cleaned = words(line)
+    .replace(/\s*\([^)]*\)\s*/gu, ' ')
+    .replace(/\s+https?:\/\/\S+.*$/iu, '')
+    .replace(/\s+www\.\S+.*$/iu, '')
+    .replace(/\s+\b(?:township|twp\.?)\b$/iu, '')
+    .trim();
+  if (cleaned === '' || cleaned.length < 2 || cleaned.length > 45) return null;
+  if (/\d|@|\.{2,}/u.test(cleaned)) return null;
+  if (
+    /^(?:Township\s+Officials|Terms\s+become|except\s+township|January\s+1|Illinois\s+Only|Supervisor|Clerk|Assessor|Road\s+Commissioner|Highway\s+Commissioner|County\s+Townships)/iu.test(
+      cleaned,
+    )
+  ) {
+    return null;
+  }
+  if (!/^[A-Za-z][A-Za-z .'-]+$/u.test(cleaned)) return null;
+  return normalizeCase(cleaned);
+}
 
 function splitBiStateColumnLines(page: readonly PdfLine[]): string[] {
   const out: string[] = [];
@@ -2911,10 +2961,13 @@ function splitBiStateColumnLines(page: readonly PdfLine[]): string[] {
 }
 
 /**
- * Parses the Bi-State Regional Commission Public Officials Directory PDF strictly for
- * Rock Island County and Mercer County in Illinois. Henry County (including Coal Valley, which
- * prints `Henry & Rock Island Counties, Illinois` and is covered by `il-henry-local-directory`)
- * and all Iowa counties are strictly excluded.
+ * Parses the Bi-State Regional Commission Public Officials Directory PDF:
+ * - Municipalities section: strictly Rock Island County and Mercer County in Illinois (Henry
+ *   County municipalities and all Iowa counties are excluded so Henry stays on its county handbook).
+ * - Townships section (`Township Officials (Illinois Only)`): Rock Island, Mercer, and Henry
+ *   County townships in Illinois, each tagged with its own county (`Rock Island`, `Mercer`, or
+ *   `Henry`) rather than Rock Island's FIPS, reading elected Supervisor, Clerk, Highway
+ *   Commissioner (`Road Commissioner`), and Assessor rows with terms to 2029.
  */
 export function parseIlQuadCitiesPages(
   pages: readonly (readonly PdfLine[])[],
@@ -2935,8 +2988,76 @@ export function parseIlQuadCitiesPages(
     expiredTermRows: 0,
   };
 
+  let activeTownshipCounty: string | null = null;
+  let activeTownshipName: string | null = null;
+
   for (const page of pages) {
     const rawLines = splitBiStateColumnLines(page);
+    if (rawLines.length < 3) continue;
+
+    // Township Officials (Illinois Only) pages: Henry, Mercer, and Rock Island counties.
+    if (
+      entry.expected_kinds.includes('township') &&
+      rawLines.some((l) => /^Township\s+Officials\s*\(Illinois\s+Only\)$/iu.test(l))
+    ) {
+      for (const line of rawLines) {
+        if (/^Township\s+Officials\s*\(Illinois\s+Only\)$/iu.test(line)) continue;
+        if (/^\d{1,3}$/u.test(line)) continue;
+        if (
+          /^(?:Terms\s+become\s+effective|except\s+township\s+assessor|succeeding\s+January)/iu.test(
+            line,
+          )
+        ) {
+          continue;
+        }
+        const countyMatch = BI_STATE_TOWNSHIP_COUNTY_RE.exec(line);
+        if (countyMatch?.[1] !== undefined) {
+          activeTownshipCounty = normalizeCase(countyMatch[1]);
+          activeTownshipName = null;
+          continue;
+        }
+        if (activeTownshipCounty === null) continue;
+
+        const roleMatch =
+          /^(Supervisor(?:\s*\([^)]*\))?|Clerk|Road\s+Commissioner|Highway\s+Commissioner|Assessor(?:\s*\([^)]*\))?)\s*\.{2,}\s*(.+)$/iu.exec(
+            line,
+          );
+        if (roleMatch?.[1] !== undefined && roleMatch[2] !== undefined) {
+          if (activeTownshipName === null) continue;
+          const classified = classifyBiStateTownshipRole(roleMatch[1]);
+          if (classified === null) continue;
+          const rest = roleMatch[2];
+          // Name sits before the next dotted leader, email, or phone token.
+          const rawName = (rest.split(/\.{2,}/u)[0] ?? rest)
+            .replace(/\S+@\S+/gu, '')
+            .replace(/\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/gu, '')
+            .trim();
+          if (rawName === '' || /^Vacant\b/iu.test(rawName)) continue;
+          const holder = parsePersonName(rawName);
+          if (holder !== null) {
+            emitIlRow(ctx, {
+              unitName: activeTownshipName,
+              unitKind: 'township',
+              county: activeTownshipCounty,
+              officeTitle: classified.officeTitle,
+              bodyName: null,
+              seat: null,
+              role: null,
+              holder,
+              termEnd: classified.termEnd,
+            });
+          }
+          continue;
+        }
+
+        const townHeading = cleanBiStateTownshipHeading(line);
+        if (townHeading !== null) {
+          activeTownshipName = townHeading;
+        }
+      }
+      continue;
+    }
+
     if (rawLines.length < 4 || rawLines[0] !== 'Municipalities') continue;
 
     const countyIdx = rawLines.findIndex((l) => /Count(?:y|ies),\s*(?:Illinois|Iowa)$/iu.test(l));
@@ -3147,6 +3268,12 @@ export async function readIlCountyBook(
   ctx: RunContext,
   entry: CountyLocalDirectoryEntry,
 ): Promise<DirectoryRead> {
+  if (isIlSingleOfficeDirectory(entry.directory)) {
+    return readIlSingleOfficeDirectory(ctx, entry);
+  }
+  if (isIlCountyAssessorDirectory(entry.directory)) {
+    return readIlCountyAssessorDirectory(ctx, entry);
+  }
   const readOn = ctx.now.toISOString().slice(0, 10);
   if (entry.effective_from !== null && entry.effective_from > readOn) {
     return { kind: 'deferred', directory: entry.directory };

@@ -693,7 +693,7 @@ sources:
   - url: https://www.oklahoma.gov/elections/candidates/candidate-filing.html
   - url: https://www.sos.alabama.gov/alabama-votes/voter/election-data
   - url: https://www.armunileague.org/wp-content/uploads/2025/11/AML_Directory_2025_11_03.pdf
-  - url: https://enr-results.sos.arkansas.gov/
+  - url: https://www.sos.arkansas.gov/elections/research/election-results
   - url: https://results.sos.ga.gov/cdn/results/Georgia/export-11032026GeneralAndSpecialElection.json
   - url: https://apps.dca.ga.gov/development/research/programs/documents/2017CityCatalogFinal.pdf
   - url: https://open.ga.gov/openga/salaryTravel/index
@@ -1178,6 +1178,8 @@ sources:
   - url: https://electionresults.utah.gov/cdn/results/Utah/export-general11042025.json
   - url: https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S202_2022050420220504.html
     quote: 'the board of education of a school district with a student population of 50,000 or more students but fewer than 100,000 students: (A) except as provided in Subsection (1)(d)(i)(B), comprises seven members;'
+  - url: https://unioncountyvotes.com/elected-officials/
+    quote: Union County Clerk elected municipal officials directory listing 11 City of Linden council seats.
 sizes:
   - state: AL
     unit_key: census:122559
@@ -140423,6 +140425,1137 @@ sizes:
     source: 682
     derived_from: 'state layer of commissioner districts: 9 districts in the state layer of 2021 county commissioner districts; gtcountymi.gov Board of Commissioners agrees (Districts 1 to 9)'
     arrangement: district
+    grade: A
+  - state: NJ
+    unit_key: census:109068
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:109091
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130835
+    office_type_id: city-council
+    seats: 10
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2024:10 2023:10)'
+    as_of: 2024
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130850
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130854
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130855
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130867
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:8 2025:8 2024:8 2023:8)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170135
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170148
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170150
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170158
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170180
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:8 2025:8 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170201
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:184024
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:184036
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:186539
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2025:8 2024:8 2023:16)'
+    as_of: 2025
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:193724
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2024:4 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:208757
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:208761
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:208765
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:225080
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:109066
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:109096
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2024:7 2023:7)'
+    as_of: 2024
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:109102
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:109106
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130813
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130833
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130839
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:9 2024:9 2023:9)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130853
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170120
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170159
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170161
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170163
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170164
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170197
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2025:7 2024:6 2023:6)'
+    as_of: 2025
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170198
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170203
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170219
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170220
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:184020
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:184042
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:190894
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:193731
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:204931
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:204932
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:208760
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:208763
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2025:6 2024:6 2023:6)'
+    as_of: 2025
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:211390
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:225079
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:3 2025:3 2024:3 2023:3)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:225827
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130887
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2025:7 2024:7 2023:7)'
+    as_of: 2025
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130888
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2025:7 2023:7)'
+    as_of: 2025
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:109141
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2024:6 2023:6)'
+    as_of: 2024
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170257
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170308
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170331
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170351
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:186571
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2024:7 2023:7)'
+    as_of: 2024
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:193749
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:208784
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:212068
+    office_type_id: township-board
+    seats: 8
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:8 2025:8 2024:8 2023:8)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130899
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170352
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170329
+    office_type_id: township-board
+    seats: 8
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:8 2025:8 2024:8 2023:8)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:109142
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:193743
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170330
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:184019
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:109131
+    office_type_id: township-board
+    seats: 8
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:8 2025:8 2024:8 2023:8)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:184021
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170353
+    office_type_id: township-board
+    seats: 8
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:8 2025:8 2024:8 2023:8)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130893
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:5 2025:5 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170276
+    office_type_id: township-board
+    seats: 3
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2023:3)'
+    as_of: 2023
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170322
+    office_type_id: township-board
+    seats: 8
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:8 2025:8 2024:8 2023:8)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170291
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170305
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170312
+    office_type_id: township-board
+    seats: 8
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:8 2023:8)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:184022
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:213193
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:186570
+    office_type_id: township-board
+    seats: 9
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:9 2025:9 2024:9 2023:9)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:184023
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170271
+    office_type_id: township-board
+    seats: 8
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:8 2025:8 2024:8 2023:8)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:184026
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170324
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130905
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170316
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170326
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2025:6 2024:6 2023:6)'
+    as_of: 2025
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130891
+    office_type_id: township-board
+    seats: 9
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:9 2025:9 2024:9 2023:9)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170310
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170285
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170342
+    office_type_id: township-board
+    seats: 4
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:4 2025:4 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:184045
+    office_type_id: township-board
+    seats: 8
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:8 2025:8 2023:8)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170311
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170309
+    office_type_id: township-board
+    seats: 10
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:10 2025:10 2024:10 2023:10)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:193751
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:5 2023:5)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170266
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130896
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170328
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170255
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:109160
+    office_type_id: township-board
+    seats: 10
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:10 2025:10 2024:10 2023:10)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130902
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:8)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:109130
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:184037
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2023:5)'
+    as_of: 2023
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170333
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130903
+    office_type_id: township-board
+    seats: 8
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:8 2025:8 2024:8 2023:8)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170258
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:170296
+    office_type_id: township-board
+    seats: 6
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:6 2025:6 2024:6 2023:6)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:109165
+    office_type_id: township-board
+    seats: 11
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:11 2025:11 2024:11 2023:10)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:139282
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:208785
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:7 2025:7 2024:7 2023:7)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:109137
+    office_type_id: township-board
+    seats: 9
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2025:9 2024:9 2023:9)'
+    as_of: 2025
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:130897
+    office_type_id: township-board
+    seats: 10
+    basis: official_source
+    source: 430
+    derived_from: 'NJ DLGS municipal budget workbook governing body count including mayor (2026:10 2025:10 2024:10 2023:10)'
+    as_of: 2026
+    mayor_in_number: true
+    grade: A
+  - state: NJ
+    unit_key: census:190901
+    office_type_id: city-council
+    seats: 11
+    basis: official_source
+    source: 821
+    derived_from: 'Union County Clerk elected officials list names 10 ward council members and 1 council president (11 council seats)'
+    arrangement: mixed
+    as_of: 2027
+    replaces_default: true
     grade: A
 removals:
   - state: AL

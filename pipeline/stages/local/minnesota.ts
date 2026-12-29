@@ -142,18 +142,6 @@ export function townshipSeats(input: {
       const validWithChair = chairCount === 1 && supervisorCount === target.seats - 1;
       const validWithoutChair = chairCount === 0 && supervisorCount === target.seats;
       if (!validWithChair && !validWithoutChair) continue;
-      const first = rows[0];
-      if (
-        target.seats === 3 &&
-        (first?.directory === 'mn-27107-townships' ||
-          first?.directory === 'mn-27119-townships' ||
-          first?.directory === 'mn-27005-townships') &&
-        rows
-          .map((row) => row.quote.slice(-4))
-          .sort()
-          .join(',') !== '2027,2028,2029'
-      )
-        continue;
     }
     const placed: Target = { slug: target.slug, unit: target.unit };
     for (const row of rows) placements.set(row, placed);
