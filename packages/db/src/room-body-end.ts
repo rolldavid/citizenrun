@@ -193,7 +193,7 @@ export async function withdrawKeptRoomMessages(
       );
       if ((taken.rowCount ?? 0) > 0) {
         await refreshLastMessage(tx, roomId);
-        await emitRoomChange(tx, roomId, true);
+        await emitRoomChange(tx, roomId, { reset: true });
       }
       return taken.rowCount ?? 0;
     });

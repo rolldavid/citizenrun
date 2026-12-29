@@ -10,6 +10,7 @@ export const OS_EVENT_TYPES = [
   'unread',
   'session_ended',
   'room',
+  'room_reply',
   'room_out',
   'room_shut',
   'rooms_reset',
@@ -39,6 +40,13 @@ export const OsEventSchema = z
       v: z.number().int().min(0),
       g: z.literal(1).optional(),
       z: z.literal(1).optional(),
+    }),
+    // Somebody was answered in a room: for this one person alone, and never who wrote or what.
+    z.object({
+      u: z.uuid(),
+      t: z.literal(os.room_reply),
+      r: z.uuid(),
+      v: z.number().int().min(0),
     }),
     z.object({ u: z.uuid(), t: z.literal(os.room_out), r: z.uuid() }),
     z.object({ t: z.literal(os.room_shut), r: z.uuid() }),

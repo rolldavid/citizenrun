@@ -123,7 +123,15 @@ async function requireWordsLeft(tx: Tx, sender: Sender, now: Date): Promise<void
   }
 }
 
-/** The checks of what is written, all before the room is locked. Returns the word list that holds it. */
+/** What the checks before the lock found. */
+type Judged = {
+  /** The word list that holds it. */
+  heldBy: KeywordListName | null;
+  /** Whom it answers; null for nobody else. */
+  answered: string | null;
+};
+
+/** The checks of what is written, all before the room is locked. */
 async function judge(
   deps: Deps,
   opened: OpenedRoom,
@@ -133,8 +141,9 @@ async function judge(
     replyToId: string | null;
   },
   now: Date,
-): Promise<KeywordListName | null> {
+): Promise<Judged> {
   const { facts } = opened;
+  let answered: string | null = null;
   const { body, replyToId, shared, uploadId } = message;
   const discussion = facts.kind === 'discussion';
   if (discussion && isNewAccount(sender.createdAt, now)) {
@@ -157,12 +166,15 @@ async function judge(
     if (here === null) {
       throw new ApiError('invalid_request', { fields: { replyToId: 'invalid_value' } });
     }
+    const author = target.get(replyToId)?.senderId ?? null;
+    answered = author === sender.userId ? null : author;
   }
   if (shared !== undefined && !(await isPublicRecord(deps.db, shared))) {
     throw new ApiError('shared_item_unavailable');
   }
   // The word lists look at discussions only; a group is private to its members.
-  return discussion && body !== null ? matchKeywordLists(body) : null;
+  const heldBy = discussion && body !== null ? matchKeywordLists(body) : null;
+  return { heldBy, answered };
 }
 
 /** The stored message as its author sees it. */
@@ -187,9 +199,8 @@ async function ownView(
 type Stored = { id: string; same: boolean };
 
 /** What was looked at before the room is locked. */
-type Prepared = {
+type Prepared = Judged & {
   opened: OpenedRoom;
-  heldBy: KeywordListName | null;
   kinds: readonly AttachmentKind[];
 };
 
@@ -236,9 +247,9 @@ export async function sendRoomMessage(
       return { answer: await viewed(opened, stored) };
     }
     requireMayWrite(opened.facts, opened.standing, message.epoch, now);
-    const heldBy = await judge(deps, opened, sender, { body, replyToId, shared, uploadId }, now);
+    const judged = await judge(deps, opened, sender, { body, replyToId, shared, uploadId }, now);
     const kinds = uploadId === undefined ? [] : await attachmentKindsNow(deps);
-    return { ready: { opened, heldBy, kinds } };
+    return { ready: { opened, kinds, ...judged } };
   });
   if (before.answer !== undefined) {
     return before.answer;
@@ -261,7 +272,7 @@ type Content = Parameters<typeof findSentRoomMessage>[1];
 async function storeMessage(
   deps: Deps,
   input: { id: string; sender: Sender; content: Content; message: RoomMessageInput; now: Date },
-  { opened, heldBy, kinds }: Prepared,
+  { opened, heldBy, answered, kinds }: Prepared,
 ): Promise<Stored | null> {
   const { id, sender, content, message, now } = input;
   const { roomId, senderId, replyToId } = content;
@@ -310,7 +321,7 @@ async function storeMessage(
         return null;
       }
       await insertRoomMessage(tx, { ...content, id, epoch, status, now });
-      await emitRoomChange(tx, roomId);
+      await emitRoomChange(tx, roomId, { answered: status === 'sent' ? answered : null });
       if (heldBy !== null) {
         await flagRoomMessage(tx, { messageId: id, source: 'keyword', label: heldBy, now });
       }

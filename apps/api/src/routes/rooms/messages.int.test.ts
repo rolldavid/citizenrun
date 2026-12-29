@@ -8,7 +8,7 @@ import {
   users,
 } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
-import { insertPerson, makeSuppression } from '@citizenrun/db/testing';
+import { captureOsEvents, insertPerson, makeSuppression } from '@citizenrun/db/testing';
 import {
   DISCUSSION_MESSAGES_PER_DAY_NEW_ACCOUNT,
   DiscussionDoorSchema,
@@ -332,6 +332,27 @@ describe('sending into a discussion', () => {
       429,
       'daily_limit_reached',
     ]);
+  });
+
+  it('tells the one person it answers beside the room, and not for a held or an own message', async () => {
+    const [a, b] = people();
+    const { roomId } = await discussionOf(testApp, [a, b]);
+    const asked = await say(testApp, a, roomId, 'Who is coming?');
+    const capture = await captureOsEvents(db());
+    try {
+      await say(testApp, b, roomId, { body: 'I am', replyToId: asked.id });
+      await say(testApp, b, roomId, { body: `You ${FIXTURE_SLUR}`, replyToId: asked.id });
+      await say(testApp, a, roomId, { body: 'Good', replyToId: asked.id });
+      await say(testApp, b, roomId, 'To all');
+      await capture.flush();
+      const told = capture.events.filter(({ t }) => t === 'room' || t === 'room_reply');
+      expect(told.filter(({ t }) => t === 'room')).toHaveLength(4);
+      expect(told.filter(({ t }) => t === 'room_reply')).toEqual([
+        { u: a.id, t: 'room_reply', r: roomId, v: 2 },
+      ]);
+    } finally {
+      await capture.stop();
+    }
   });
 
   it('takes no reply to what is not there, and only public records', async () => {

@@ -444,7 +444,7 @@ export async function applyRoomState(
   if (state === 'hidden') {
     await emitEvent(tx, { t: 'room_shut', r: roomId });
   } else {
-    await emitRoomChange(tx, roomId, reset);
+    await emitRoomChange(tx, roomId, { reset });
   }
   return { from: room.state };
 }
