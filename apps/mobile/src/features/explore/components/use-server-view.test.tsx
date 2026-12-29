@@ -54,6 +54,8 @@ describe('useServerView', () => {
     hook.rerender({ drawn: true });
     hook.rerender({ drawn: true });
     expect(removals()).toBe(1);
+    // The focus on a tile of the view goes to the app's list.
+    expect(linksFake.calls).toContainEqual({ op: 'removePublicHero', list: 'explore.grid' });
   });
 
   it("waits for the app's faces, without which the grid draws no tile", () => {

@@ -30,7 +30,7 @@ export type LinksFakeCall =
   | { op: 'fontsReady'; faces: readonly PageFontFace[] }
   | { op: 'followAppTarget'; href: string }
   | { op: 'sendBeacon'; nudgeId: NudgeId; target: BeaconTarget | null }
-  | { op: 'removePublicHero' }
+  | { op: 'removePublicHero'; list?: string }
   | { op: 'keepAddress' }
   | { op: 'releaseAddress' }
   | { op: 'runViewTransition'; name: string | null }
@@ -164,8 +164,8 @@ export const links: Links = {
   },
   readPublicPageData: () => state.publicPageData,
   pageViewer: () => state.pageViewer,
-  removePublicHero: () => {
-    calls.push({ op: 'removePublicHero' });
+  removePublicHero: (list) => {
+    calls.push({ op: 'removePublicHero', ...(list === undefined ? {} : { list }) });
   },
   keepAddress: () => {
     calls.push({ op: 'keepAddress' });

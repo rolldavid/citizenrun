@@ -851,7 +851,7 @@ describe('app hand-over', () => {
   });
 
   it('remove the hero', () => {
-    const hero = element('');
+    const hero = { ...element(''), contains: () => false };
     pageWith('os-hero', hero);
     web.removePublicHero();
     expect(hero.remove).toHaveBeenCalledTimes(1);

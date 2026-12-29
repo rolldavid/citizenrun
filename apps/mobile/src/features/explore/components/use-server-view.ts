@@ -4,6 +4,8 @@ import { publicPageDataRoute } from '@/lib/public-page-data';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { useFontsReady } from '@/ui/fonts';
 
+import { EXPLORE_TEST_IDS } from './explore-test-ids';
+
 /** How long a drawn grid waits for the app's faces: past this they are not coming, and the app counts. */
 export const FACES_WAIT_MS = 3_000;
 
@@ -29,6 +31,7 @@ export function useServerView(drawn: boolean): void {
   usePublicHeroRemoval({
     tookPageData: true,
     chromeShown: false,
+    list: EXPLORE_TEST_IDS.grid,
     ready: publicPageDataRoute() !== 'explore' || (drawn && (hasFaces || waited)),
   });
 }

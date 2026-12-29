@@ -28,6 +28,7 @@ import type {
   ViewTransitionOutcome,
   ViewTransitionRequest,
 } from './types';
+import { removeView } from './hand-focus';
 import { isTransitionName, viewTransitionCss } from './view-transition';
 
 const TEXT_FIELD_TAGS: readonly string[] = ['INPUT', 'TEXTAREA', 'SELECT'];
@@ -587,8 +588,9 @@ export const links: Links = {
   },
   readPublicPageData: readPageData,
   pageViewer: readPageViewer,
-  removePublicHero: () => {
-    document.getElementById('os-hero')?.remove();
+  removePublicHero: (list) => {
+    const view = document.getElementById('os-hero');
+    if (view !== null) removeView(view, list);
   },
   keepAddress,
   sendBeacon: beacon,

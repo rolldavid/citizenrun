@@ -126,8 +126,9 @@ export interface Links {
   /** Web: whether the server read a session with this page load's request; null where the page does not say.
    *  It is for the first frame only: E-ME-01 decides who is here. Phones: null. */
   pageViewer(): PageViewer | null;
-  /** Web: removes #os-hero. Idempotent. Phones: does nothing. */
-  removePublicHero(): void;
+  /** Web: removes #os-hero, and gives the focus a link in it had to the same link of the app, or else to the
+   *  list whose test id is given. Idempotent. Phones: does nothing. */
+  removePublicHero(list?: string): void;
   /** Web: until the returned function is called, what the router writes over the current history entry
    *  leaves the address as it stands; for the time the navigator is gone and starts again on its first
    *  route. Phones: returns a function that does nothing. */
