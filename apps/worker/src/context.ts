@@ -1,7 +1,7 @@
 import type { ScreeningClient } from '@citizenrun/ai';
 import { createFlagReader } from '@citizenrun/db';
 import type { Db, Enqueue, FlagReader } from '@citizenrun/db';
-import type { JobName, Logger, Mailer } from '@citizenrun/shared';
+import type { CHATS_CLIENT_MIN, JobName, Logger, Mailer } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import type { DeadLetterSource } from './boss.ts';
@@ -60,6 +60,8 @@ export type JobContext = {
   /** The worker's outbound fetch (INV-39), built once at boot; tests pass a fake. */
   outbound: OutboundFetch;
   env: WorkerEnv;
+  /** Which builds have Chats, in place of CHATS_CLIENT_MIN; for tests. */
+  chatsClientMin?: typeof CHATS_CLIENT_MIN;
   /** Keeps a long job alive; handlers call it once per batch of work. */
   touch(): Promise<void>;
 };
@@ -84,6 +86,7 @@ export type WorkerRuntime = {
   classifier?: ImageClassifier;
   knownMaterial?: KnownMaterialMatcher;
   flags?: FlagReader;
+  chatsClientMin?: typeof CHATS_CLIENT_MIN;
   clock: { now(): Date };
   abort: AbortController;
 };
@@ -173,6 +176,7 @@ export function createJobContext(
     keys: extras.keys,
     outbound: extras.outbound,
     env: runtime.env,
+    ...(runtime.chatsClientMin && { chatsClientMin: runtime.chatsClientMin }),
     touch,
   };
 }

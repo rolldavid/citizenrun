@@ -99,7 +99,7 @@ export async function pushMessage(
   }
   const previewsOn = resolveNotificationSettings(recipient.notification_settings).messagePreviews;
   // Step 3 (P-07): no device, no push and no ticket.
-  const tokens = await loadTokens(ctx, recipient.id, sessionIds);
+  const tokens = await loadTokens(ctx, recipient.id, sessionIds, 'message');
   if (tokens.length === 0) {
     return;
   }

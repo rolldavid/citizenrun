@@ -1,8 +1,9 @@
-import { listedNotificationSql } from '@citizenrun/db';
-import type { Tx } from '@citizenrun/db';
+import { drawnByEveryApp, listedNotificationSql } from '@citizenrun/db';
+import type { NoticeReader, Tx } from '@citizenrun/db';
 import {
   BRAND,
   assertNever,
+  clientHasChats,
   createI18n,
   ignoresQuietHours,
   newId,
@@ -50,6 +51,7 @@ const PUSH_TYPES: ReadonlySet<string> = new Set<PushType>([
   'report_outcome',
   'public_declaration',
   'new_filing',
+  'candidacy_changed',
   'claim_prompt',
   'new_registration',
   'new_vote',
@@ -61,6 +63,9 @@ const PUSH_TYPES: ReadonlySet<string> = new Set<PushType>([
   'government_ends',
   'account_notice',
 ]);
+
+// What an app cannot draw is settled for each device (loadTokens).
+const ANY_APP: NoticeReader = { hasChats: true };
 
 function isPushType(type: string): type is PushType {
   return PUSH_TYPES.has(type);
@@ -91,21 +96,33 @@ export async function loadRecipient(ctx: JobContext, userId: string): Promise<Re
   return user ?? null;
 }
 
-/** The recipient's devices, restricted to `sessionIds` when given; index push_tokens_user. */
+/**
+ * The recipient's devices, restricted to `sessionIds` when given, and for a `type` an older app does not
+ * know to those whose app draws it; index push_tokens_user.
+ */
 export async function loadTokens(
   ctx: JobContext,
   userId: string,
   sessionIds: readonly string[] | null,
+  type: string,
 ): Promise<QuietTokenRow[]> {
   const sessions =
     sessionIds === null ? sql`` : sql` and session_id = any(${sql.param(sessionIds)}::uuid[])`;
-  const rows = await ctx.db.execute<{ token: string; session_id: string; timezone: string | null }>(
-    sql`select token, session_id, timezone from push_tokens
+  const rows = await ctx.db.execute<{
+    token: string;
+    session_id: string;
+    timezone: string | null;
+    platform: 'ios' | 'android' | 'web';
+    client_version: string | null;
+  }>(
+    sql`select token, session_id, timezone, platform, client_version from push_tokens
         where user_id = ${userId}::uuid${sessions}
         order by token`,
     'objects',
   );
-  return rows.map((row) => ({
+  const draws = (row: (typeof rows)[number]): boolean =>
+    drawnByEveryApp(type) || clientHasChats(row.platform, row.client_version, ctx.chatsClientMin);
+  return rows.filter(draws).map((row) => ({
     token: row.token,
     sessionId: row.session_id,
     timezone: row.timezone,
@@ -273,7 +290,7 @@ async function listed(ctx: JobContext, recipientId: string, id: string): Promise
   // index: notifications_pkey
   const rows = await ctx.db.execute<{ one: number }>(
     sql`select 1 as one from notifications n
-        where n.id = ${id}::uuid and ${listedNotificationSql(recipientId)}`,
+        where n.id = ${id}::uuid and ${listedNotificationSql(recipientId, ANY_APP)}`,
     'objects',
   );
   return rows.length > 0;
@@ -332,7 +349,7 @@ async function pushNotification(
   if (!resolveNotificationSetting(recipient.notification_settings, type, 'push')) {
     return;
   }
-  const tokens = await loadTokens(ctx, recipient.id, payload.sessionIds);
+  const tokens = await loadTokens(ctx, recipient.id, payload.sessionIds, type);
   if (tokens.length === 0) {
     return;
   }
@@ -404,7 +421,7 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
           from notifications n
           where n.user_id = ${recipient.id}::uuid and n.id >= ${floor}::uuid and n.type = ${payload.type}
             and n.pushed_at is null and n.read_at is null
-            and ${listedNotificationSql(recipient.id)}
+            and ${listedNotificationSql(recipient.id, ANY_APP)}
           order by n.id desc
           limit ${PUSH_GROUP_MAX_ROWS}`,
       'objects',
@@ -417,7 +434,7 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
   if (!resolveNotificationSetting(recipient.notification_settings, type, 'push')) {
     return;
   }
-  const tokens = await loadTokens(ctx, recipient.id, payload.sessionIds);
+  const tokens = await loadTokens(ctx, recipient.id, payload.sessionIds, type);
   if (tokens.length === 0) {
     return;
   }

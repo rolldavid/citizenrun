@@ -7,6 +7,7 @@ import {
   personTakenDown,
   readAlertMoney,
   readAlertVotes,
+  readMergedPeople,
   readStandingNews,
   reminderClosed,
   secondsUntilClosed,
@@ -20,7 +21,7 @@ import {
   SuspendedReasonSchema,
   usesGenericAlert,
 } from '@citizenrun/shared';
-import type { Logger, SuspendedReason } from '@citizenrun/shared';
+import type { CandidacyNews, Logger, SuspendedReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { PUSH_DELIVERY } from '../../lib/push-text/delivery.ts';
 import type {
@@ -74,6 +75,13 @@ type Parsed =
     }
   | { type: 'deadline_changed' | 'government_ends'; id: string; officeId: string; runId: string }
   | { type: 'new_filing'; id: string; officeId: string; personId: string }
+  | {
+      type: 'candidacy_changed';
+      id: string;
+      officeId: string;
+      personId: string;
+      news: CandidacyNews;
+    }
   | { type: 'claim_prompt'; id: string; officeId: string; personId: string }
   | { type: 'new_registration'; id: string; officeId: string; personId: string }
   | {
@@ -272,6 +280,18 @@ function parseRow(row: StoredNotification): Parsed | null {
             id: row.id,
             officeId: target.data.id,
             personId: target.data.person_id,
+          }
+        : null;
+    }
+    case 'candidacy_changed': {
+      const target = targetSchemaFor('candidacy_changed').safeParse(row.target);
+      return target.success
+        ? {
+            type: 'candidacy_changed',
+            id: row.id,
+            officeId: target.data.office_id,
+            personId: target.data.person_id,
+            news: target.data.news,
           }
         : null;
     }
@@ -492,19 +512,81 @@ const RUNNER_TYPES: ReadonlySet<string> = new Set<Parsed['type']>([
   'claim_prompt',
   'new_filing',
   'new_registration',
+  'candidacy_changed',
   'public_declaration',
 ]);
 
+/** Whether the recipient follows the office of a row, or the person of news that followers of a person hear. */
+type Follows = (row: Parsed) => boolean;
+
+// The types that go to the followers of the person too, while the switch is on (D-1180).
+const PERSON_TYPES: ReadonlySet<string> = new Set<Parsed['type']>([
+  'new_filing',
+  'new_registration',
+  'candidacy_changed',
+]);
+
+// Read for the types that word a count by it, and for an office whose run has ended.
+async function loadFollows(
+  db: Db,
+  recipientId: string,
+  parsed: readonly Parsed[],
+  { runs, switches }: { runs: readonly Run[]; switches: AlertSwitches },
+): Promise<{ office: (officeId: string) => boolean; any: Follows }> {
+  const ended = new Set(runs.filter((run) => !run.open).map((run) => run.officeId));
+  const offices = [
+    ...new Set(
+      parsed.flatMap((row) =>
+        'officeId' in row &&
+        (PERSON_TYPES.has(row.type) || (RUNNER_TYPES.has(row.type) && ended.has(row.officeId)))
+          ? [row.officeId]
+          : [],
+      ),
+    ),
+  ];
+  const wanted = parsed.flatMap((row) =>
+    PERSON_TYPES.has(row.type) && 'personId' in row && row.personId !== null ? [row.personId] : [],
+  );
+  const people =
+    wanted.length > 0 && (await switches.isOn('activity_reader_on'))
+      ? await readMergedPeople(db, wanted)
+      : new Map<string, string[]>();
+  const targets = [...offices, ...[...people.values()].flat()];
+  if (targets.length === 0) {
+    return { office: () => false, any: () => false };
+  }
+  // index: follows_pkey
+  const rows = await db.execute<{ target_type: string; id: string }>(
+    sql`select f.target_type, f.target_id as id from follows f
+        where f.follower_id = ${recipientId}::uuid and f.target_type in ('office', 'person')
+          and f.target_id = any(${sql.param(targets)}::uuid[])`,
+    'objects',
+  );
+  const followed = new Set(rows.map((row) => `${row.target_type}:${row.id}`));
+  const office = (officeId: string): boolean => followed.has(`office:${officeId}`);
+  return {
+    office,
+    any: (row) =>
+      ('officeId' in row && office(row.officeId)) ||
+      (PERSON_TYPES.has(row.type) &&
+        'personId' in row &&
+        row.personId !== null &&
+        (people.get(row.personId) ?? []).some((id) => followed.has(`person:${id}`))),
+  };
+}
+
 /**
  * The rows of RUNNER_TYPES that lost their reason: the run that was open when the row was written
- * has ended, and, but for a prompt, the recipient does not follow the office. A later run for the
- * office does not take its place. Asked only of an office with an ended run, or a prompt with none.
+ * has ended, and, but for a prompt, the recipient follows neither the office nor the person it tells
+ * of (`follows`). A later run for the office does not take its place. Asked only of an office with an
+ * ended run, or a prompt with none.
  */
 async function loadLapsed(
   db: Db,
   recipientId: string,
   parsed: readonly Parsed[],
   runs: readonly Run[],
+  follows: Follows,
 ): Promise<ReadonlySet<string>> {
   const asked = parsed.flatMap((row) => {
     if (!RUNNER_TYPES.has(row.type) || !('officeId' in row)) {
@@ -513,25 +595,21 @@ async function loadLapsed(
     const prompt = row.type === 'claim_prompt';
     const own = runs.filter((run) => run.officeId === row.officeId);
     const doubtful = own.some((run) => !run.open) || (prompt && own.length === 0);
-    return doubtful ? [{ id: row.id, officeId: row.officeId, prompt }] : [];
+    const followed = !prompt && follows(row);
+    return doubtful && !followed ? [{ id: row.id, officeId: row.officeId }] : [];
   });
   if (asked.length === 0) {
     return new Set();
   }
-  // index: notifications_pkey; declarations_one_open; follows_pkey
+  // index: notifications_pkey; declarations_one_open
   const rows = await db.execute<{ id: string }>(
     sql`select a.id
         from unnest(${sql.param(asked.map((row) => row.id))}::uuid[],
-                    ${sql.param(asked.map((row) => row.officeId))}::uuid[],
-                    ${sql.param(asked.map((row) => row.prompt))}::boolean[]) as a(id, office_id, prompt)
+                    ${sql.param(asked.map((row) => row.officeId))}::uuid[]) as a(id, office_id)
         left join notifications n on n.id = a.id
         where not exists (select 1 from declarations d
                           where d.user_id = ${recipientId}::uuid and d.office_id = a.office_id
-                            and d.ended_at is null and d.created_at <= n.created_at)
-          and (a.prompt
-               or not exists (select 1 from follows f
-                              where f.follower_id = ${recipientId}::uuid
-                                and f.target_type = 'office' and f.target_id = a.office_id))`,
+                            and d.ended_at is null and d.created_at <= n.created_at)`,
     'objects',
   );
   return new Set(rows.map((row) => row.id));
@@ -540,8 +618,8 @@ async function loadLapsed(
 /**
  * The render input for rows of one recipient, newest first: a fixed number of queries for the
  * whole set, whatever its size and types. Rows whose target fails its schema, whose office is gone,
- * whose actor has no handle or whose deadline or last day no row states any more are left out; a target that
- * fails logs `notify.push.target_invalid` with the row's id, and an unknown deadline
+ * whose actor has no handle or whose deadline or last day no row states any more are left out; a
+ * target that fails logs `notify.push.target_invalid` with the row's id, and an unknown deadline
  * `notify.push.skipped` `deadline_unknown`. `now` tells which filing tracks have closed. A
  * suspension notice while the support address is not known is left out with `notify.push.skipped`
  * `no_support_email`: its sentence names that address. A row about the recipient's own run is left
@@ -610,10 +688,11 @@ export async function loadPushRows(
       loadEndDays(db, endingOfficeIds),
     ]);
 
-  const [issueNames, lapsed] = await Promise.all([
+  const [issueNames, follows] = await Promise.all([
     loadIssueNames(db, parsed, votes),
-    loadLapsed(db, recipientId, parsed, runs),
+    loadFollows(db, recipientId, parsed, { runs, switches }),
   ]);
+  const lapsed = await loadLapsed(db, recipientId, parsed, runs, follows.any);
   // At most one run for an office is open (declarations_one_open).
   const openRuns = new Map(runs.filter((run) => run.open).map((run) => [run.officeId, run]));
   const newestRuns = new Map([...runs].reverse().map((run) => [run.officeId, run]));
@@ -675,6 +754,7 @@ export async function loadPushRows(
       case 'deadline_changed':
       case 'government_ends':
       case 'new_filing':
+      case 'candidacy_changed':
       case 'claim_prompt':
       case 'new_registration':
       case 'new_vote':
@@ -698,6 +778,7 @@ export async function loadPushRows(
     const ruling = declaration ?? newestRuns.get(row.officeId) ?? null;
     const generic = usesGenericAlert(ruling);
     const declared = declaration !== null;
+    const byOffice = ruling !== null || follows.office(row.officeId);
     switch (row.type) {
       case 'public_declaration': {
         const actorHandle = handles.get(row.actorId);
@@ -764,8 +845,27 @@ export async function loadPushRows(
             id: row.id,
             office,
             personSlug: person.slug,
+            personName: person.name,
             declared,
             generic,
+            byOffice,
+          });
+        }
+        break;
+      }
+      case 'candidacy_changed': {
+        const person = people.get(row.personId);
+        if (person !== undefined) {
+          out.push({
+            type: row.type,
+            id: row.id,
+            office,
+            personSlug: person.slug,
+            personName: person.name,
+            news: row.news,
+            declared,
+            generic,
+            byOffice,
           });
         }
         break;
@@ -821,7 +921,6 @@ export async function loadPushRows(
             }),
             vote: {
               option: vote.option,
-              voteBasis: vote.voteBasis,
               measureIdentifier: vote.measureIdentifier,
               measureTitle: vote.measureTitle,
             },

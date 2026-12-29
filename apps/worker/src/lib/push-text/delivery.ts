@@ -16,6 +16,7 @@ export const PUSH_DELIVERY = {
   public_declaration: { ttl: 3_600, priority: 'normal', channelId: 'civic' },
   new_filing: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
   claim_prompt: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
+  candidacy_changed: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
   new_registration: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
   new_vote: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
   new_money: { ttl: 86_400, priority: 'normal', channelId: 'civic' },

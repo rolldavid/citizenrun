@@ -72,6 +72,8 @@ export type RunJobOverrides = {
   knownMaterial?: KnownMaterialMatcher;
   /** Default: a new flag reader on the test database, timed by the call's clock. */
   flags?: FlagReader;
+  /** Which builds have Chats; default CHATS_CLIENT_MIN. */
+  chatsClientMin?: JobContext['chatsClientMin'];
   /** The job's metadata: drives `isFinalAttempt` and the replay key. */
   job?: Partial<{ id: string; retryCount: number; createdOn: Date }>;
   retryCount?: number;
@@ -102,6 +104,8 @@ type ContextOverrides = {
   classifier?: ImageClassifier;
   knownMaterial?: KnownMaterialMatcher;
   flags?: FlagReader;
+  /** Which builds have Chats; default CHATS_CLIENT_MIN. */
+  chatsClientMin?: JobContext['chatsClientMin'];
 };
 
 const DEFAULT_RUN_QUEUED_MAX = 50;
@@ -202,6 +206,7 @@ async function testRuntime(input: {
     classifier: context.classifier ?? new FakeClassifier(),
     knownMaterial: context.knownMaterial ?? stubKnownMaterial(),
     flags: context.flags ?? createFlagReader(getTestDb(), input.clock),
+    ...(context.chatsClientMin && { chatsClientMin: context.chatsClientMin }),
     clock: input.clock,
     abort: new AbortController(),
   };
@@ -273,6 +278,7 @@ function contextOverrides(options: ContextOverrides): ContextOverrides {
     ...(options.classifier === undefined ? {} : { classifier: options.classifier }),
     ...(options.knownMaterial === undefined ? {} : { knownMaterial: options.knownMaterial }),
     ...(options.flags === undefined ? {} : { flags: options.flags }),
+    ...(options.chatsClientMin === undefined ? {} : { chatsClientMin: options.chatsClientMin }),
   };
 }
 

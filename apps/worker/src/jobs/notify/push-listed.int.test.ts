@@ -257,8 +257,8 @@ describe('J-notify.push over several loads of one day', () => {
 
   it.each([
     [['Fixture One', 'Fixture One'], /^Fixture One has raised /],
-    [['Fixture One', 'Fixture Two', 'Fixture One'], / for 2 people /],
-    [['Fixture One', 'Fixture Two', 'Fixture Three'], / for 3 people /],
+    [['Fixture One', 'Fixture Two', 'Fixture One'], / for 2 people\.$/],
+    [['Fixture One', 'Fixture Two', 'Fixture Three'], / for 3 people\.$/],
   ])('money loads of %j count each person once', async (people, words) => {
     const userId = await recipient();
     await insertMoneyLoads(db(), { userId, now: new Date(DAY), people });

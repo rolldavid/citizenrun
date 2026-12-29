@@ -1,4 +1,4 @@
-import { BRAND, SuspendedReasonSchema, createI18n } from '@citizenrun/shared';
+import { BRAND, CandidacyNewsSchema, SuspendedReasonSchema, createI18n } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { renderPush } from './render.ts';
 import type { PushOfficeFacts, PushRow, RenderedPush } from './render.ts';
@@ -675,8 +675,10 @@ describe('renderPush, filings', () => {
       id: rowId(),
       office,
       personSlug: 'fixture-filer-0a1b2c3d',
+      personName: 'Fixture Filer',
       declared: true,
       generic: false,
+      byOffice: true,
       ...overrides,
     };
   }
@@ -691,10 +693,10 @@ describe('renderPush, filings', () => {
     };
   }
 
-  it('one new filing names the office and opens the person page', () => {
+  it('one new filing names the person and the office and opens the person page', () => {
     const row = filing();
     const push = renderPush([row], ctx);
-    expect(push.body).toBe('Someone filed for Fixture County Treasurer.');
+    expect(push.body).toBe('Fixture Filer filed for Fixture County Treasurer.');
     expect(push.title).toBeNull();
     expect(push.data).toEqual({ url: '/c/fixture-filer-0a1b2c3d', nid: row.id, t: 'new_filing' });
     expect(push).toMatchObject({
@@ -715,10 +717,15 @@ describe('renderPush, filings', () => {
 
   it('new filings of several offices are summed up', () => {
     expect(renderPush([filing(), filing(CLERK)], ctx).body).toBe(
-      '2 new filings in offices you follow.',
+      '2 new filings in races you follow.',
     );
     expect(renderPush([filing(), filing(CLERK), filing()], ctx).body).toBe(
-      '3 new filings in offices you follow.',
+      '3 new filings in races you follow.',
+    );
+    // Only people are followed: no word of a race the reader never followed.
+    const alone = { byOffice: false };
+    expect(renderPush([filing(TREASURER, alone), filing(CLERK, alone)], ctx).body).toBe(
+      '2 new filings by candidates you follow.',
     );
   });
 
@@ -727,7 +734,7 @@ describe('renderPush, filings', () => {
       '1 person filed for Fixture Office.',
     );
     expect(t('notifications:newFiling.pushMany', { count: 1 })).toBe(
-      '1 new filing in offices you follow.',
+      '1 new filing in races you follow.',
     );
   });
 
@@ -737,6 +744,7 @@ describe('renderPush, filings', () => {
     expect(push.data.url).toBe('/profile');
     expect(strings(push)).not.toContain('Fixture County Treasurer');
     expect(strings(push)).not.toContain('fixture-filer');
+    expect(strings(push)).not.toContain('Fixture Filer');
   });
 
   it('a new filing after a private run says nothing of running, also beside other rows', () => {
@@ -782,6 +790,84 @@ describe('renderPush, filings', () => {
   });
 });
 
+describe('renderPush, changes of a candidacy', () => {
+  function change(
+    overrides: Partial<Extract<PushRow, { type: 'candidacy_changed' }>> = {},
+  ): Extract<PushRow, { type: 'candidacy_changed' }> {
+    return {
+      type: 'candidacy_changed',
+      id: rowId(),
+      office: TREASURER,
+      personSlug: 'fixture-filer-0a1b2c3d',
+      personName: 'Fixture Filer',
+      news: 'withdrawn',
+      declared: false,
+      generic: false,
+      byOffice: false,
+      ...overrides,
+    };
+  }
+
+  it('each news has its one sentence', () => {
+    const says = {
+      qualified: 'Fixture Filer qualified as a candidate for Fixture County Treasurer.',
+      on_ballot: 'Fixture Filer is on the ballot for Fixture County Treasurer.',
+      advanced: 'Fixture Filer advanced in the race for Fixture County Treasurer.',
+      withdrawn: 'Fixture Filer is no longer running for Fixture County Treasurer.',
+      disqualified: 'Fixture Filer was disqualified from the race for Fixture County Treasurer.',
+      again: 'Fixture Filer is a candidate for Fixture County Treasurer again.',
+    } as const;
+    for (const news of CandidacyNewsSchema.options) {
+      expect(renderPush([change({ news })], ctx).body, news).toBe(says[news]);
+    }
+  });
+
+  it('opens the person page, and its replace key names neither the office nor the person', () => {
+    const row = change();
+    const push = renderPush([row], ctx);
+    expect(push.title).toBeNull();
+    expect(push.data).toEqual({
+      url: '/c/fixture-filer-0a1b2c3d',
+      nid: row.id,
+      t: 'candidacy_changed',
+    });
+    expect(push).toMatchObject({
+      ttl: 86_400,
+      priority: 'normal',
+      channelId: 'civic',
+      collapseId: 'n:candidacy_changed',
+    });
+  });
+
+  it('several are counted, by the race whenever an office is among them', () => {
+    const push = renderPush([change(), change({ office: CLERK }), change()], ctx);
+    expect(push.body).toBe('3 updates about candidates you follow.');
+    expect(push.data.url).toBe('/activity');
+    expect(renderPush([change(), change({ byOffice: true })], ctx).body).toBe(
+      '2 updates in races you follow.',
+    );
+  });
+
+  it('a change in the race of a private run is nameless, also beside other rows', () => {
+    const nameless = { byOffice: true, declared: true, generic: true };
+    for (const rows of [
+      [change(nameless)],
+      [change({ office: CLERK }), change(nameless)],
+      [change(nameless), change(nameless)],
+    ]) {
+      const push = renderPush(rows, ctx);
+      expect(push.body).toBe("A candidate's status changed for an office you're running for.");
+      expect(push.data.url).toBe('/profile');
+      for (const word of ['Fixture', 'fixture', 'no longer', TREASURER.id, CLERK.id]) {
+        expect(strings(push)).not.toContain(word);
+      }
+    }
+    expect(renderPush([change({ ...nameless, declared: false })], ctx).body).toBe(
+      "A candidate's status changed for one of your offices.",
+    );
+  });
+});
+
 describe('renderPush, registrations, votes and money', () => {
   const PERSON_A = '0190a000-0000-7000-8000-0000000000d1';
   const PERSON_B = '0190a000-0000-7000-8000-0000000000d2';
@@ -820,7 +906,6 @@ describe('renderPush, registrations, votes and money', () => {
       issueNames: [],
       vote: {
         option: 'yes',
-        voteBasis: 'named',
         measureIdentifier: 'H.R. 12',
         measureTitle: 'Fixture Measure Act',
       },
@@ -934,13 +1019,6 @@ describe('renderPush, registrations, votes and money', () => {
     }
   });
 
-  it('a vote worked out from the result says so first, and is never called recorded', () => {
-    const vote = { ...voteRow().vote, voteBasis: 'tally_derived' as const };
-    expect(renderPush([voteRow({ vote })], ctx).body).toBe(
-      'Worked out from the result: Fixture Holder voted yes on H.R. 12 "Fixture Measure Act". Fixture County Treasurer. Vote of Feb 26, 2027.',
-    );
-  });
-
   it('several votes carry the headline vote and their number, with the issues when chosen, and no day', () => {
     expect(renderPush([voteRow({ rollCallCount: 4 })], ctx).body).toBe(
       'Fixture Holder voted yes on H.R. 12 "Fixture Measure Act". Fixture County Treasurer. 3 more new votes.',
@@ -1023,7 +1101,7 @@ describe('renderPush, registrations, votes and money', () => {
     const runoff = { ...row, id: rowId(), electionDate: '2026-12-01' };
     expect(renderPush([runoff, row], ctx).body).toContain('The Dec 1, 2026 election');
     const both = renderPush([row, { ...row, id: rowId(), office: CLERK }], ctx);
-    expect(both.body).toBe('Certified results for 2 offices you follow.');
+    expect(both.body).toBe('Certified results for 2 offices.');
     expect(strings(both)).not.toContain('Fixture County');
   });
 
@@ -1053,7 +1131,7 @@ describe('renderPush, registrations, votes and money', () => {
       'Fixture Holder and 1 more person, Fixture County Treasurer.',
     );
     const both = renderPush([row, { ...row, id: rowId(), office: CLERK }], ctx);
-    expect(both.body).toContain('2 offices you follow');
+    expect(both.body).toContain('2 offices');
     expect(strings(both)).not.toContain('Fixture Holder');
   });
 
@@ -1067,7 +1145,7 @@ describe('renderPush, registrations, votes and money', () => {
       summary,
     } as const;
     const push = renderPush([many], ctx);
-    expect(push.body).toBe('Certified results for 12 offices you follow.');
+    expect(push.body).toBe('Certified results for 12 offices.');
     expect(push.data.url).toBe('/activity');
     // One of the many may be an office of a private run: the push holds none of their ids.
     expect(push.collapseId).toBe(`n:result_certified:${many.id}`);
@@ -1090,7 +1168,7 @@ describe('renderPush, registrations, votes and money', () => {
       ],
       ctx,
     );
-    expect(holders.body).toBe('New people in 12 offices you follow.');
+    expect(holders.body).toBe('New people in 12 offices.');
     expect(strings(holders)).not.toContain('Fixture');
     expect(strings(holders)).not.toContain(TREASURER.id);
   });
@@ -1117,7 +1195,7 @@ describe('renderPush, registrations, votes and money', () => {
 
   it('money for several people is summed up; the plural forms read from the catalog', () => {
     expect(renderPush([moneyRow(), moneyRow({ personId: PERSON_B })], ctx).body).toBe(
-      'New campaign money reports for 2 people in races you follow.',
+      'New campaign money reports for 2 people.',
     );
     expect(renderPush([moneyRow(), moneyRow({ office: CLERK })], ctx).body).toContain('has raised');
   });
