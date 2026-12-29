@@ -347,7 +347,7 @@ describe('a removal by the platform', () => {
       const { id: reportId } = await insertReport(db(), { targetType, targetId, reason });
       await tx(async (t) => {
         await lockRoom(t, roomId);
-        const anchor = targetType === 'room' ? null : { position: held.position };
+        const anchor = targetType === 'room' ? null : { position: held.position ?? 0 };
         await attachRoomReportContext(t, { reportId, roomId, floor: 0, anchor });
       });
       return reportId;
