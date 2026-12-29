@@ -132,9 +132,10 @@ test.describe('a member who acts', () => {
     await expect(anyNudge(page)).toHaveCount(0);
     const after = await boxOf(now);
     for (const side of ['x', 'y', 'width', 'height'] as const) {
-      expect(Math.abs(after[side] - before[side]), `${side} of who holds the office`).toBeLessThanOrEqual(
-        STILL_PX,
-      );
+      expect(
+        Math.abs(after[side] - before[side]),
+        `${side} of who holds the office`,
+      ).toBeLessThanOrEqual(STILL_PX);
     }
 
     // Another office in the same visit, opened from Explore.

@@ -274,18 +274,14 @@ export const office = {
   field: {
     termYears: 'Term',
     termLimitTerms: 'Term limit',
-    payAnnualCents: 'Pay a year',
-    payAmountCents: 'Pay',
     payChangeNote: 'Pay changes',
     benefits: 'Benefits',
     hoursPerWeek: 'Hours',
-    filingFeeCents: 'Filing fee',
     filingDeadline: 'Filing deadline',
     fitsDayJob: 'Fits around a job',
     termPayCents: 'Pay over one term',
     effectiveHourlyCents: 'Pay per hour',
     payMaxCents: 'Can rise to',
-    payMinCents: 'Least the law allows',
   },
   filing: {
     noFee: 'No fee',
@@ -310,9 +306,6 @@ export const office = {
   partySelection: {
     caucus: 'Filled at a party caucus, not by filing.',
     partyMeeting: 'Filled at a party meeting, not by filing.',
-  },
-  sources: {
-    title: 'Sources',
   },
   share: {
     toFollowers: 'Share with your followers',

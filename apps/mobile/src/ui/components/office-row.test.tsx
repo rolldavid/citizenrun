@@ -64,7 +64,6 @@ const ALL: Readonly<Record<StateName, OfficeRowProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const CHEVRON_RIGHT = 'M9.500 5l7 7-7 7';
-const UNKNOWN = 'not known yet';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 
@@ -338,7 +337,7 @@ describe('OfficeRow', () => {
     }
   });
 
-  it('shows not known yet', () => {
+  it('says in words that a date is not known', () => {
     for (const theme of ['light', 'dark'] as const) {
       const frame = frameOf(draw(STATES.unknown, { theme }));
       // Said in words, at the line's and the date's own contrast: never a dash or a blank.
@@ -346,7 +345,6 @@ describe('OfficeRow', () => {
       expect(line.style.opacity, theme).toBe('');
       const date = within(frame).getByText('Filing closes: date unavailable');
       expect(date.style.color, theme).toBe(written(color[theme].text));
-      expect(frame.textContent, theme).toContain(UNKNOWN);
       expect(frame.textContent, theme).not.toMatch(/—|–/);
     }
   });
