@@ -6,6 +6,7 @@ import type { JSX, ReactElement } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { personSectionFixtures as sections } from '@/features/funding/fixtures';
+import { recordSectionFixtures } from '@/features/record/fixtures';
 import { loadPersonFunding } from '@/features/profile/components/funding-parts';
 import { PersonDocumentTitle } from '@/features/profile/components/person-document-title';
 import { loadPersonPage } from '@/features/profile/components/person-page-loader';
@@ -1214,6 +1215,27 @@ describe('The Record on the person page', () => {
     const page = screen.getByTestId('person.screen').textContent;
     expect(page).not.toMatch(/\$\s?\d/u);
     expect(page).not.toMatch(/\d+ (of \d+ )?(votes?|measures)/u);
+  });
+
+  it('an office that casts no votes has a row for its record only where that holds something', () => {
+    setViewport(...COMPACT);
+    const base = dataOf(sections.personRecordOnly);
+    const without = (model: (typeof recordSectionFixtures)['recordExecutiveGovernor']) =>
+      withData(sections.personRecordOnly, {
+        person: {
+          ...base.person,
+          record: { coverage: 'no_recorded_votes', countedVotes: 0, topicsWithCounts: 0 },
+        },
+        record: { href: '/c/carol-wynn/record', section: { model } },
+      });
+    draw(without(recordSectionFixtures.recordExecutiveGovernor));
+    expect(partIds()).toContain('record');
+    expect(partIds()).not.toContain('votes');
+    openParts('record');
+    expect(screen.getByTestId('record.section').textContent).toMatch(/signed into law/u);
+    draw(without(recordSectionFixtures.recordNoRecordedVotes));
+    expect(partIds()).not.toContain('record');
+    expect(screen.getByTestId('person.screen').textContent).not.toMatch(/recorded votes/u);
   });
 
   it('the Record alone where Funding is off', () => {

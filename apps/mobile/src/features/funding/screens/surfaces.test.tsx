@@ -194,7 +194,7 @@ const SECTION_TABS = ['person.part-votes', 'person.part-record', 'person.part-mo
 
 /**
  * The ids one fixture draws, in the whole document: a sheet stands outside the screen's own view.
- * The sections behind a person's tabs are opened in turn, and what each draws counts as well.
+ * The sections behind a person's rows are opened in turn, and what each draws counts as well.
  * A fixture that cannot be drawn shows nothing here; the registry's own test is where that fails.
  */
 function idsOf(screen: string, fixture: string): string[] {
@@ -300,6 +300,7 @@ describe('nothing leaks to other surfaces', () => {
               'personSectionsInline',
               'personTrackRecord',
               'personTrackRecordState',
+              'personTrackRecordNotKnown',
               'personFilled',
             ]
           : [],
