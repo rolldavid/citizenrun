@@ -1,4 +1,5 @@
 import { WS_CLOSE } from '@citizenrun/shared';
+import type { ChatsUnread, RoomView } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,13 +9,15 @@ import { liveRooms } from '@/lib/realtime/live-rooms';
 import { liveThread } from '@/lib/realtime/live-thread';
 import { createRoomsElsewhere } from '@/lib/realtime/rooms-elsewhere';
 import { queryClient } from '@/platform/query-client';
-import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubRoute } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
 
-import { ROOM_ID, SUBJECT, roomServer } from './__fixtures__/room-server';
+import { ROOM_ID, SUBJECT, roomMessage, roomServer } from './__fixtures__/room-server';
 import type { RoomServer } from './__fixtures__/room-server';
-import { useChatsUnread } from './use-chats';
+import { roomKeys } from './room-store';
+import type { RoomWindow } from './room-window';
+import { chatsKeys, useChatsUnread } from './use-chats';
 import { useConversationActions } from './use-conversation-actions';
 import { useRoomActions } from './use-room-actions';
 import { useRoomRead } from './use-room-read';
@@ -66,8 +69,10 @@ afterEach(() => {
   liveRooms.carry(() => false);
 });
 
+const asked = (): number => stub.requests.filter(({ path }) => path === COUNTS).length;
+
 async function menu<T>(use: () => T) {
-  const { result, client } = renderHookWithClient(() => ({
+  const { result, client, rerender } = renderHookWithClient(() => ({
     count: useChatsUnread()?.threads ?? 0,
     it: use(),
   }));
@@ -76,6 +81,7 @@ async function menu<T>(use: () => T) {
   });
   return {
     client,
+    rerender,
     it: () => result.current.it,
     becomes: (count: number) =>
       waitFor(() => {
@@ -136,6 +142,8 @@ describe('the number on Chats follows at once', () => {
       now().room.seen(5);
     });
     await becomes(2);
+    // It is taken off here: the server is not asked for it.
+    expect(asked()).toBe(1);
     await act(() => now().dm.markRead(MESSAGE));
     await becomes(1);
   });
@@ -169,6 +177,114 @@ describe('the number on Chats follows at once', () => {
       await becomes(2 - at);
       expect(isRenewed()).toBe(true);
     }
+  });
+});
+
+const EMPTY: RoomWindow = {
+  messages: [],
+  pending: [],
+  hasBefore: false,
+  hasAfter: false,
+  revision: 1,
+  arrived: [],
+};
+
+describe('a room that is read', () => {
+  const READ = `/v1/rooms/${ROOM_ID}/read`;
+  const marks = (): number => stub.requests.filter(({ path }) => path === READ).length;
+  const step = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+  async function reading(room: Partial<RoomView> = {}) {
+    server = roomServer(40, { lastReadPosition: 2, latestPosition: 5, ...room });
+    stub.use([counts, ...server.routes()]);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date('2026-12-29T12:00:00.000Z'));
+    const page = await menu(() => useRoomRead(server.room));
+    const see = (position: number): void => {
+      page.rerender();
+      act(() => {
+        page.it().seen(position);
+      });
+    };
+    return { ...page, see };
+  }
+
+  it('asks for no count at its marks, however many follow each other', async () => {
+    const { see, becomes } = await reading();
+    for (let position = 5; position < 15; position += 1) {
+      server.room = { ...server.room, latestPosition: position };
+      see(position);
+      await step(10_000);
+    }
+    expect(marks()).toBe(10);
+    expect(asked()).toBe(1);
+    // It is one chat, however much of it was read.
+    await becomes(2);
+  });
+
+  it('is counted by the next regular read, whatever was taken off here', async () => {
+    const { see, becomes } = await reading();
+    see(5);
+    await becomes(2);
+    // The server knows better: it was read on another device before, and another chat has something new.
+    await step(300_000 * 1.2);
+    expect(asked()).toBe(2);
+    await becomes(3);
+  });
+
+  it('is not taken off for a message that came after the count', async () => {
+    const { client, see, becomes } = await reading({ lastReadPosition: 4 });
+    const came = new Date(Date.now() + 5_000).toISOString();
+    client.setQueryData<RoomWindow>(roomKeys.messages(ROOM_ID), {
+      ...EMPTY,
+      messages: [roomMessage(4), roomMessage(5, { sentAt: came })],
+    });
+    see(5);
+    await step(20);
+    expect(marks()).toBe(1);
+    await becomes(3);
+  });
+
+  it('is taken off once for what waited, though it is read in parts', async () => {
+    const { client, see, becomes } = await reading({ latestPosition: 6 });
+    const came = new Date(Date.now() + 5_000).toISOString();
+    client.setQueryData<RoomWindow>(roomKeys.messages(ROOM_ID), {
+      ...EMPTY,
+      messages: [3, 4, 5].map((n) => roomMessage(n)).concat(roomMessage(6, { sentAt: came })),
+    });
+    see(4);
+    await step(20);
+    await becomes(3);
+    server.room = { ...server.room, lastReadPosition: 4 };
+    see(6);
+    await becomes(2);
+  });
+
+  it('is put back while the server has not heard of it, and is gone once it has', async () => {
+    const { see, becomes } = await reading();
+    server.instead[`POST ${READ}`] = apiError(500, 'internal');
+    see(5);
+    await step(50);
+    await becomes(3);
+    server.instead[`POST ${READ}`] = null;
+    await step(11_000);
+    expect(marks()).toBe(2);
+    await becomes(2);
+    expect(asked()).toBe(1);
+  });
+
+  it('is never counted where it is muted, and nothing is counted below none', async () => {
+    const muted = await reading({ muted: true });
+    muted.see(5);
+    await step(20);
+    await muted.becomes(3);
+    muted.client.setQueryData<ChatsUnread>(chatsKeys.unread(), (held) =>
+      held === undefined ? held : { ...held, discussions: 0, threads: 0 },
+    );
+    server.room = { ...server.room, muted: false, latestPosition: 9 };
+    muted.see(9);
+    await step(20);
+    await muted.becomes(0);
   });
 });
 

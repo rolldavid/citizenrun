@@ -9,8 +9,9 @@ import { holdLive } from '@/lib/realtime/live-session';
 import { holdSession } from '@/lib/session-generation';
 import { whenFree } from '@/lib/when-free';
 
+import { countedAt, putBackOnCount, takeOffCount } from './count-read';
 import { roomRequests } from './room-requests';
-import { changeChat, chatsKeys } from './use-chats';
+import { changeChat } from './use-chats';
 import { changeRoom } from './room-store';
 
 /** How often the server hears how far a room was read, at most. */
@@ -27,7 +28,23 @@ type Reading = {
   isOpen: boolean;
   timer: ReturnType<typeof setTimeout> | null;
   isSameSession: (() => boolean) | null;
+  /** The server's last count, how far it knew this room as read, and whether it was taken off since. */
+  count: { at: number; from: number; isOff: boolean };
 };
+
+/** The room was read to its end: it counts no more. `from`: as far as the server knows it as read. */
+function takeOff(now: Reading, room: RoomView, from: number, client: QueryClient): void {
+  const at = countedAt(client);
+  if (now.count.at !== at) now.count = { at, from, isOff: false };
+  if (!now.count.isOff) now.count.isOff = takeOffCount(client, room, now.count.from);
+}
+
+function putBack(now: Reading, room: RoomView, client: QueryClient): void {
+  const { at, isOff } = now.count;
+  if (!isOff || at !== countedAt(client)) return;
+  putBackOnCount(client, room.kind);
+  now.count.isOff = false;
+}
 
 /** Tells what is left. It stands outside the hook because it calls itself. */
 function tell(now: Reading, room: RefObject<RoomView | null>, client: QueryClient): void {
@@ -50,13 +67,14 @@ function tell(now: Reading, room: RefObject<RoomView | null>, client: QueryClien
   }));
   whenFree(() => roomRequests.read(id, epoch, told), holdLive(client)).then(
     () => {
-      // The try before this one put the mark of the list back.
-      if (now.failures > 0 && now.isOpen && told >= (room.current?.latestPosition ?? 0)) {
-        changeChat(client, kind, id, { unread: false });
+      if (told >= (room.current?.latestPosition ?? 0)) {
+        // The try before this one put the mark of the list back.
+        if (now.failures > 0 && now.isOpen) changeChat(client, kind, id, { unread: false });
+        // A count that came meanwhile does not know of it.
+        takeOff(now, member, before, client);
       }
       now.failures = 0;
       now.restUntil = 0;
-      void client.invalidateQueries({ queryKey: chatsKeys.unread() });
     },
     () => {
       // One that was told since, further on, stands for this one.
@@ -66,6 +84,7 @@ function tell(now: Reading, room: RefObject<RoomView | null>, client: QueryClien
         held.lastReadPosition === told ? { ...held, lastReadPosition: before } : held,
       );
       changeChat(client, kind, id, { unread: true });
+      putBack(now, member, client);
       if (!now.isOpen) return;
       const most = Math.min(REST_MOST_MS, READ_EVERY_MS * 2 ** now.failures);
       const pause = most * (0.5 + 0.5 * Math.random());
@@ -103,6 +122,7 @@ export function useRoomRead(room: RoomView | null): {
     isOpen: true,
     timer: null,
     isSameSession: null,
+    count: { at: -1, from: 0, isOff: false },
   });
   useEffect(() => {
     latest.current = room;
@@ -118,10 +138,15 @@ export function useRoomRead(room: RoomView | null): {
       if (member === null) return;
       now.told = Math.max(now.told, member.lastReadPosition);
       if (position <= Math.max(now.told, now.reached)) return;
+      // From where the count of now knew it, though it is read in parts.
+      if (now.count.at !== countedAt(client)) {
+        now.count = { at: countedAt(client), from: now.told, isOff: false };
+      }
       now.reached = position;
       now.isSameSession = holdSession();
       if (position >= member.latestPosition) {
         changeChat(client, member.kind, member.id, { unread: false });
+        takeOff(now, member, now.told, client);
       }
       const wait = Math.max(now.at + READ_EVERY_MS, now.restUntil) - Date.now();
       if (wait <= 0) leave();
