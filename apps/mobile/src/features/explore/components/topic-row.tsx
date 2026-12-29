@@ -149,6 +149,26 @@ function Cell({
   );
 }
 
+/**
+ * Where the topic with `id` begins in the line; null until every chip before it is
+ * measured. It is counted from the widths: a browser reports no chip that only moves, as those do when a heart
+ * changes the order.
+ */
+export function startOf(
+  topics: readonly Pick<Topic, 'id'>[],
+  id: string,
+  widths: ReadonlyMap<string, number>,
+): number | null {
+  let start = 0;
+  for (const topic of topics) {
+    if (topic.id === id) return start;
+    const width = widths.get(topic.id);
+    if (width === undefined) return null;
+    start += width + LINE_GAP;
+  }
+  return null;
+}
+
 /** A phone's row: every topic in one line that scrolls sideways from edge to edge. */
 export function ScrollingTopics({
   topics,
@@ -165,17 +185,23 @@ export function ScrollingTopics({
   const reduced = useReducedMotion();
   const keys = useRowKeys(topics, selectedId);
   const scroller = useRef<ScrollViewInstance>(null);
-  const view = useRef({ places: new Map<string, { x: number; width: number }>(), width: 0, at: 0 });
+  const view = useRef({ widths: new Map<string, number>(), width: 0, at: 0 });
   // The chosen topic comes into the row's window: one from the panel, and one that was chosen before
   // the row was there, once the row is measured. A heart moves nothing here.
   const [measured, setMeasured] = useState(false);
+  const latest = useRef(topics);
   useEffect(() => {
-    const { places, width, at } = view.current;
-    const place = places.get(selectedId);
-    if (place === undefined || width === 0) return;
-    const end = place.x + place.width + gutter + coveredEnd - width;
-    if (place.x - gutter < at) {
-      scroller.current?.scrollTo({ x: Math.max(0, place.x - gutter), animated: !reduced });
+    latest.current = topics;
+  });
+  useEffect(() => {
+    const { widths, width, at } = view.current;
+    const start = startOf(latest.current, selectedId, widths);
+    const own = widths.get(selectedId);
+    if (start === null || own === undefined || width === 0) return;
+    // The line begins a gutter in.
+    const end = start + own + 2 * gutter + coveredEnd - width;
+    if (start < at) {
+      scroller.current?.scrollTo({ x: start, animated: !reduced });
     } else if (end > at) {
       scroller.current?.scrollTo({ x: end, animated: !reduced });
     }
@@ -189,7 +215,7 @@ export function ScrollingTopics({
       scrollEventThrottle={16}
       onLayout={(event) => {
         view.current.width = event.nativeEvent.layout.width;
-        if (view.current.places.has(selectedId)) setMeasured(true);
+        if (view.current.widths.size >= topics.length) setMeasured(true);
       }}
       onScroll={(event) => {
         view.current.at = event.nativeEvent.contentOffset.x;
@@ -216,9 +242,9 @@ export function ScrollingTopics({
             <View
               key={topic.id}
               onLayout={(event) => {
-                const { x, width } = event.nativeEvent.layout;
-                view.current.places.set(topic.id, { x, width });
-                if (topic.id === selectedId && view.current.width > 0) setMeasured(true);
+                const { widths, width } = view.current;
+                widths.set(topic.id, event.nativeEvent.layout.width);
+                if (widths.size >= topics.length && width > 0) setMeasured(true);
               }}
             >
               <Cell topic={topic} row={{ selectedId, onFilter, onHeart }} keys={keys} />

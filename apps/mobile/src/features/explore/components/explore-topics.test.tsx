@@ -16,7 +16,7 @@ import type { ExploreReadyData } from '../view-models/explore.types';
 import { loadAllTopics } from './all-topics-loader';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { ExploreTopics } from './explore-topics';
-import { countFitting } from './topic-row';
+import { countFitting, startOf } from './topic-row';
 
 // See explore-screen.test.tsx: the module builds are the ones that run on the web.
 vi.mock('react-native-safe-area-context', () =>
@@ -189,6 +189,29 @@ describe('countFitting', () => {
 
   it('keeps "All issues" in the narrowest line', () => {
     expect(countFitting(topics, widths, 40)).toBe(1);
+  });
+});
+
+describe('startOf', () => {
+  const widths = new Map([
+    ['all', 100],
+    ['a', 80],
+    ['b', 120],
+  ]);
+  const line = (...ids: string[]) => ids.map((id) => ({ id }));
+
+  it('counts the chips before a topic in the order they stand in now', () => {
+    const gap = (startOf(line('all', 'a', 'b'), 'a', widths) ?? 0) - 100;
+    expect(gap).toBeGreaterThan(0);
+    expect(startOf(line('all', 'a', 'b'), 'all', widths)).toBe(0);
+    expect(startOf(line('all', 'a', 'b'), 'b', widths)).toBe(180 + 2 * gap);
+    // A heart has moved it forward, and no chip was measured again.
+    expect(startOf(line('all', 'b', 'a'), 'b', widths)).toBe(100 + gap);
+  });
+
+  it('knows no place before the chips in front are measured, and none of a topic that is not there', () => {
+    expect(startOf(line('all', 'new', 'b'), 'b', widths)).toBeNull();
+    expect(startOf(line('all', 'a'), 'b', widths)).toBeNull();
   });
 });
 
