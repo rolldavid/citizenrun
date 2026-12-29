@@ -14,8 +14,6 @@ import { partyWords } from '@/ui/present';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
 
-type LastBallot = NonNullable<OfficeDetail['lastBallot']>;
-
 /** The rows drawn at first; the rest are one tap away. */
 const FIRST_ROWS = 5;
 

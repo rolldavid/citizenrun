@@ -220,7 +220,7 @@ describe('a term that ended with no successor on file', () => {
     expect(read.featured).toBeNull();
     expect(personPreviewStatus(read.person, testApp.deps.clock.now()).status).toBe('none');
     expect(read.officePage).not.toContain(NAME);
-    expect(read.officePage).not.toContain('Who holds it now');
+    expect(read.officePage).toContain('<dt>Who holds it now</dt><dd>Holder not listed</dd>');
     expect(read.personPage).not.toContain('holds the office of');
     expect(subtitleOf(read.personPage)).toBe('');
   });

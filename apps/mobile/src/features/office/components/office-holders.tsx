@@ -1,9 +1,4 @@
-import {
-  formatNumber,
-  holdersNotKnownText,
-  saysSeatsNotKnown,
-  sentOrNull,
-} from '@citizenrun/shared';
+import { formatNumber, holdersNotKnownText, sentOrNull } from '@citizenrun/shared';
 import { Fragment } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';

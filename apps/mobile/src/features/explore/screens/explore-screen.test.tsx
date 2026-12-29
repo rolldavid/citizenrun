@@ -458,8 +458,8 @@ describe('ExploreScreenView', () => {
     // One of them is likely open: its name goes on to say why, as its tile and its row do.
     const LIKELY = ' Likely open seat: the holder is not on the candidate list.';
     const names = offices.map(nameOf);
-    expect(names.map((name) => name?.replace(LIKELY, ''))).toEqual(altTexts(vm));
-    expect(names.filter((name) => name?.endsWith(LIKELY))).toHaveLength(1);
+    expect(names.map((name) => name.replace(LIKELY, ''))).toEqual(altTexts(vm));
+    expect(names.filter((name) => name.endsWith(LIKELY))).toHaveLength(1);
     // Each cell is a thumbnail, drawn under its link.
     expect(grid.querySelectorAll('svg text').length).toBeGreaterThanOrEqual(10);
     expect(nativeWords(grid)).not.toContain('Fixture County Treasurer');

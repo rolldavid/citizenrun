@@ -64,7 +64,6 @@ const RUBRIC_PATH = '/v1/rubric';
 const SERVICE_PATH = `/v1/people/${ID}/service`;
 const DOCUMENTS_PATH = `/v1/people/${ID}/documents`;
 const REPLY_PATH = `/v1/people/${ID}/replies/climate`;
-const OFFICIAL = 'https://clerk.example.org/journal/2025/101';
 
 // Climate before rent and housing: not the order of the issue list, so a client sort would show.
 const RECORD: PersonRecord = record({

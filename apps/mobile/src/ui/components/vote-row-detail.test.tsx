@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, rule, size, space } from '@/ui/tokens';
+import { rule, size, space } from '@/ui/tokens';
 
 import { VoteRowDetail } from './vote-row-detail';
 import type { VoteRowDetailProps } from './vote-row-detail';
@@ -43,13 +43,6 @@ const PRESSABLE = '[role="button"], [role="link"], a, button';
 afterEach(() => {
   vi.useRealTimers();
 });
-
-/** A color as the page writes it back, so a token and a rendered color compare. */
-function written(value: string): string {
-  const probe = document.createElement('span');
-  probe.style.color = value;
-  return probe.style.color;
-}
 
 function kebab(name: string): string {
   return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);

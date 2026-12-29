@@ -8,7 +8,6 @@ import * as fixtures from '@/features/profile/view-models/person.fixtures';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { loadTrackRecordParts } from '@/features/track-record';
 import { NowOverrideContext } from '@/lib/now';
-import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 

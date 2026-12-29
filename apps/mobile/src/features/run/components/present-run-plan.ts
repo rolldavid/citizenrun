@@ -155,6 +155,8 @@ export function stepDateDisputed(step: RunPlanStep, dispute: WindowDispute | nul
     case 'petition_opens':
     case 'petition_due':
       return dispute?.petition === true;
+    case 'election_date':
+    case undefined:
     default:
       return false;
   }

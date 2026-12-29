@@ -1,4 +1,4 @@
-import { deadlineChangedRow, deadlineReminderRow, filingTracks } from '@citizenrun/db';
+import { deadlineChangedRow, deadlineReminderRow, elections, filingTracks } from '@citizenrun/db';
 import {
   getTestDb,
   insertDeclaration,
@@ -54,6 +54,7 @@ async function reminderFor(
   electionId: string,
   declarationId: string | null,
   closesOn: string = CLOSES_ON,
+  unsettled = false,
 ): Promise<string> {
   const row = await insertNotification(getTestDb(), {
     userId,
@@ -64,7 +65,8 @@ async function reminderFor(
       days: 14,
       threshold: 14,
       closesOn,
-      closesTime: '17:00',
+      closesTime: unsettled ? null : '17:00',
+      ...(unsettled ? { unsettled } : {}),
     }),
   });
   return row.id;
@@ -96,7 +98,12 @@ describe('loadDeadlineEmailFacts', () => {
       },
       office: { title: office.title, slug: office.slug, timezone: 'America/New_York' },
       declaration: { isOpen: true, isPublic: false, nameInAlerts: true },
-      reminder: { electionId: election.id, closesOn: CLOSES_ON, closesTime: '17:00' },
+      reminder: {
+        electionId: election.id,
+        closesOn: CLOSES_ON,
+        closesTime: '17:00',
+        unsettled: false,
+      },
       governmentEnd: null,
       track: { confidence: 'low', sourceUrl: null },
     });
@@ -171,8 +178,46 @@ describe('loadDeadlineEmailFacts', () => {
       electionId: election.id,
       closesOn: CLOSES_ON,
       closesTime: '12:00',
+      unsettled: false,
     });
     expect(facts?.track).toEqual({ confidence: 'low', sourceUrl: null });
+  });
+
+  it('never gives a day its sources differ on as one to be named', async () => {
+    const db = getTestDb();
+    const { office, election } = await partisanOffice();
+    const user = await insertUser(db);
+    const declared = await insertDeclaration(db, {
+      userId: user.id,
+      officeId: office.id,
+      ballotLine: 'independent',
+    });
+    const settled = await reminderFor(user.id, office.id, election.id, declared.id);
+    const open = await reminderFor(user.id, office.id, election.id, declared.id, CLOSES_ON, true);
+    const factsOf = (id: string) => loadDeadlineEmailFacts(db, id, 'deadline_reminder', NOW);
+    // While every source gives one day, only the reminder of that day is sent.
+    expect((await factsOf(settled))?.reminder).toMatchObject({ unsettled: false });
+    expect((await factsOf(open))?.reminder).toBeNull();
+    const conflict = {
+      track: 'independent',
+      field: 'closes_on',
+      computed: { value: CLOSES_ON, rule_citation: 'Fixture Code 1-2' },
+      scraped: {
+        value: '2027-04-08',
+        source_url: 'https://elections.example.test/calendar',
+        quote: null,
+        checked_at: '2027-03-01T00:00:00Z',
+      },
+    };
+    await db
+      .update(elections)
+      .set({ deadlineConflict: [conflict] })
+      .where(eq(elections.id, election.id));
+    // Now the one that names the day is not sent, and the other says only that it is not settled.
+    expect((await factsOf(settled))?.reminder).toBeNull();
+    const facts = await factsOf(open);
+    expect(facts?.reminder).toMatchObject({ unsettled: true, closesTime: null });
+    expect(facts?.track).toBeNull();
   });
 
   it('holds no reminder when no row states the deadline any more', async () => {

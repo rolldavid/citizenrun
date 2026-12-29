@@ -534,6 +534,19 @@ async function world(): Promise<World> {
       takesOfficeBasis: 'unknown_start',
     });
   }
+  // It votes again, and nobody disputes the day filing closes: only such a day is sent with its source.
+  const again = await insertElection(db, {
+    officeId: board.id,
+    kind: 'general',
+    electionDate: day(150),
+  });
+  await insertFilingTrack(db, {
+    electionId: again.id,
+    opensOn: day(-5),
+    closesOn: day(50),
+    sourceUrl: `${SITE}/sure-track`,
+  });
+  await db.update(offices).set({ nextElectionId: again.id }).where(eq(offices.id, board.id));
   // A race that the law decided without a vote.
   const alone = await insertOffice(db, { seats: 1 });
   const declared = await insertResult(db, {
@@ -743,6 +756,11 @@ describe('the addresses of an office answer and a person answer', () => {
           { sourceUrl: null, person: { name: 'Ida Holm' } },
         ],
       },
+    });
+    expect(office[5]).toMatchObject({
+      filingDeadline: { date: day(50) },
+      fieldMeta: { filingDeadline: { sourceUrl: null, sourceWithheld: true } },
+      winPath: { ballot: { deadline: { date: day(50) }, proof: { sourceUrl: null } } },
     });
     expect(person[0]).toMatchObject({
       facts: [{ values: ['Farmer'], sourceUrl: null, sourceWithheld: true }],

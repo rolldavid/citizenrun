@@ -10,7 +10,7 @@ import type {
   RecordDocumentsProps,
   RecordExecutiveProps,
 } from '@/ui/present/present-record';
-import { size, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 import { CommitteeList } from './committee-list';
 import { DocumentRow } from './document-row';

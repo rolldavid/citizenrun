@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { motion } from '@/ui/motion';
 import { color, size } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 

@@ -138,7 +138,7 @@ describe('closingDayNotKnown', () => {
         retiredAt: null,
         jurisdiction: { timezone: 'America/New_York' },
         ...over,
-      } as Office,
+      },
       NOW,
     );
 

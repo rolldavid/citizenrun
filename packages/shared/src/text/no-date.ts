@@ -82,6 +82,8 @@ export function noDateText(
       return from === null || to === null
         ? null
         : t('office:noDate.window', { when: windowText(from, to, t, locale) });
+    case 'year_unknown':
+    case 'part_unknown':
     default:
       return null;
   }

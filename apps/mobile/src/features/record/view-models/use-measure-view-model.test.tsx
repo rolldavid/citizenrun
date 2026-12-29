@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetSessionPresence } from '@/lib/session-state';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
-import type { ApiStub, RecordedRequest, StubRoute } from '@/test/api-stub';
+import type { ApiStub, StubRoute } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
 
@@ -19,16 +19,11 @@ vi.mock('expo-constants', () => ({
 const MEASURE = measureDetail({ n: 101 });
 const SLUG = MEASURE.slug;
 const PATH = `/v1/measures/${SLUG}`;
-const OFFICIAL = 'https://legislature.example.org/bills/zz-101';
 
 let stub: ApiStub;
 
 function answer(reply: StubRoute['reply'] = json(200, MEASURE), more: StubRoute[] = []): void {
   stub.use([{ method: 'GET', path: PATH, reply }, ...more]);
-}
-
-function gets(): RecordedRequest[] {
-  return stub.requests.filter((request) => request.method === 'GET');
 }
 
 function render(input: { slug?: string; focus?: ItemFocus } = {}) {

@@ -1,5 +1,4 @@
 import type { PersonDetail, PersonRecord, RecordTopic, RecordVoteRow } from '@citizenrun/shared';
-import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { Paged } from '@/lib/view-models/common.types';
@@ -71,7 +70,6 @@ export function useRecordIssueViewModel(
   lookupOwner: 'viewModel' | 'screen' = 'viewModel',
 ): RecordIssueViewModel {
   const { slug, issueId, focus } = input;
-  const client = useQueryClient();
   const personQuery = usePersonBySlugQuery(slug);
   const detail = personQuery.data;
   const shown = detail !== undefined && recordShownFor(detail);
