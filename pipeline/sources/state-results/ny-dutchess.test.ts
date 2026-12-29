@@ -38,7 +38,7 @@ function makeNyResult(overrides: Partial<BResult>): BResult {
     total_votes: 1000,
     winner_votes: 620,
     margin_votes: 240,
-    turnout_class: 'low',
+    turnout_class: 'odd_year_general',
     yes_votes: null,
     no_votes: null,
     retained: null,
@@ -125,7 +125,7 @@ describe('ny-dutchess-results', () => {
 
     const parsed = await parseDutchessSummaryPdf(pdf, {
       electionDate: '2026-11-03',
-      fileUrl: DUTCHESS_OFFICIAL_SUMMARY_PDFS['2026-11-03']?.url,
+      fileUrl: DUTCHESS_OFFICIAL_SUMMARY_PDFS['2026-11-03']?.url ?? null,
     });
     expect(parsed.official).toBe(true);
     expect(parsed.certifiedOn).toBe('2026-12-15');
