@@ -437,9 +437,11 @@ describe('a sanction', () => {
       .update(roomInvitations)
       .set({ status: 'pending' })
       .where(eq(roomInvitations.id, invitationId));
-    expect(await tx((t) => acceptInvitation(t, { invitationId, userId: other, now: NOW }))).toEqual(
-      { outcome: 'closed' },
-    );
+    expect(
+      await tx((t) =>
+        acceptInvitation(t, { invitationId, userId: other, joinsOpen: true, now: NOW }),
+      ),
+    ).toEqual({ outcome: 'closed' });
   });
 
   it('a going owner who gave the group away meanwhile ends as an admin does, not as its owner', async () => {

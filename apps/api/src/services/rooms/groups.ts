@@ -37,6 +37,7 @@ import type {
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { countWindow } from '../../middleware/rate-limit-store.ts';
@@ -216,6 +217,10 @@ export async function makeGroup(
   if (repeated) {
     await requireFirstContacts(deps, actor, invitees.length, now);
     return answer(200, await sendInvitations(deps, actor, roomId, invitees, now));
+  }
+  // Read before the transaction: a request holds one connection at a time (D-138).
+  if (!(await flagsOf(deps).isOn('room_joins_open'))) {
+    throw new ApiError('room_paused');
   }
   const limit = isNewAccount(actor.createdAt, now)
     ? GROUPS_PER_DAY.newAccount
@@ -436,8 +441,10 @@ export async function acceptInvite(
   input: { actor: Actor; invitationId: string; now: Date },
 ): Promise<RoomView> {
   const { actor, invitationId, now } = input;
+  // Read before the transaction: a request holds one connection at a time (D-138).
+  const joinsOpen = await flagsOf(deps).isOn('room_joins_open');
   const result = await change(deps, (tx) =>
-    acceptInvitation(tx, { invitationId, userId: actor.userId, now }),
+    acceptInvitation(tx, { invitationId, userId: actor.userId, joinsOpen, now }),
   );
   switch (result.outcome) {
     case 'joined': {
@@ -454,6 +461,8 @@ export async function acceptInvite(
       throw new ApiError('group_full');
     case 'chat_limit':
       throw new ApiError('chat_limit');
+    case 'paused':
+      throw new ApiError('room_paused');
     case 'not_found':
       throw new ApiError('not_found');
   }

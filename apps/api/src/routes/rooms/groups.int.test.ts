@@ -161,6 +161,27 @@ describe('making a group', () => {
     expect(await db().select().from(rooms)).toHaveLength(2);
   });
 
+  it('waits while joining is closed, and so does coming into one', async () => {
+    const [a, b, c] = people();
+    const createKey = newId();
+    const made = groupOf(await tryGroup(testApp, a, [b, c], { createKey }));
+    const [first, second] = [await invitationOf(testApp, b), await invitationOf(testApp, c)];
+    expect((await accept(testApp, b, first)).status).toBe(200);
+    await turn(testApp, 'room_joins_open', false);
+    expect(errorOf(await tryGroup(testApp, a, [b]))).toEqual([503, 'room_paused']);
+    expect(await db().select().from(rooms)).toHaveLength(1);
+    expect(errorOf(await accept(testApp, c, second))).toEqual([503, 'room_paused']);
+    await seatsMatch(made.room.id, 2);
+    // What was done before is answered as before, and the invitation is still there.
+    expect(groupOf(await tryGroup(testApp, a, [b, c], { createKey }), 200).room.id).toBe(
+      made.room.id,
+    );
+    expect((await accept(testApp, b, first)).status).toBe(200);
+    expect(await inbox(c)).toHaveLength(1);
+    await turn(testApp, 'room_joins_open', true);
+    expect((await accept(testApp, c, second)).status).toBe(200);
+  });
+
   it('refuses a bad name and somebody who takes no messages, and makes nothing', async () => {
     const [a, b, c] = people();
     for (const name of ['', '   ', 'x'.repeat(81), 'join example.org now', 'a\u202Eb']) {

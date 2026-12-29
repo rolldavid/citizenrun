@@ -575,14 +575,15 @@ export type AcceptOutcome =
   | { outcome: 'closed' }
   | { outcome: 'full' }
   | { outcome: 'chat_limit' }
+  | { outcome: 'paused' }
   | { outcome: 'not_found' };
 
 /** Brings an invited person in. They see what is written from now on, and nothing from before. */
 export async function acceptInvitation(
   tx: Tx,
-  input: { invitationId: string; userId: string; now: Date },
+  input: { invitationId: string; userId: string; joinsOpen: boolean; now: Date },
 ): Promise<AcceptOutcome> {
-  const { invitationId, userId, now } = input;
+  const { invitationId, userId, joinsOpen, now } = input;
   const id = sql`${invitationId}::uuid`;
   const user = sql`${userId}::uuid`;
   // index: room_invitations_pkey
@@ -626,6 +627,10 @@ export async function acceptInvitation(
   }
   if (!row.open) {
     return { outcome: 'closed' };
+  }
+  // The invitation stays open for the time after.
+  if (!joinsOpen) {
+    return { outcome: 'paused' };
   }
   if (!row.free) {
     return { outcome: 'full' };
