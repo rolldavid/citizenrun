@@ -220,7 +220,12 @@ function ruleDateContests(
 function cycleMeta(via: DerivedVia, fallbackCheckedAt: string): FieldMetaRow {
   const ruleCitation = via.ruleCitation === null ? {} : { rule_citation: via.ruleCitation };
   const resultKey = via.cycle.result_key;
-  if (via.fromPageDate === true || via.cycle.basis === 'page' || resultKey === null) {
+  if (
+    via.fromPageDate === true ||
+    via.cycle.basis === 'page' ||
+    via.cycle.election_date !== undefined ||
+    resultKey === null
+  ) {
     return {
       source_url: via.cycle.citation.sourceUrl,
       quote: via.cycle.citation.quote,

@@ -390,11 +390,11 @@ export function parseMtOpiExpiredTrustees(
     const rawTrustee = cellText(row[trusteeCol]);
     if (rawSystem === '' || rawTrustee === '') continue;
 
-    const termEnd = parseOpiDate(row[termEndCol]);
-    if (termEnd === null || termEnd >= opts.readOn || termEnd < minExpiredDate) continue;
+    const endedOn = parseOpiDate(row[termEndCol]);
+    if (endedOn === null || endedOn >= opts.readOn || endedOn < minExpiredDate) continue;
 
     const termStart = termStartCol >= 0 ? parseOpiDate(row[termStartCol]) : null;
-    if (termStart !== null && termStart > termEnd) continue;
+    if (termStart !== null && termStart > endedOn) continue;
 
     const cleanedName = normalizeTrusteeName(rawTrustee);
     if (cleanedName === '' || BLOCKED_NAME_RE.test(cleanedName)) continue;
@@ -412,12 +412,12 @@ export function parseMtOpiExpiredTrustees(
     const systemName = normalizeMtSchoolSystemName(rawSystem);
     const key = `${systemName.toLowerCase()}|${nameKey(holder.first, holder.last) ?? holder.full.toLowerCase()}`;
     const existing = deduped.get(key);
-    if (existing !== undefined && existing.expiredTermEnd >= termEnd) continue;
+    if (existing !== undefined && existing.expiredTermEnd >= endedOn) continue;
     deduped.set(key, {
       systemName,
       holder,
       termStart,
-      expiredTermEnd: termEnd,
+      expiredTermEnd: endedOn,
     });
   }
 
