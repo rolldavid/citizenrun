@@ -10,13 +10,6 @@ export type ChatsList = {
   refreshSeconds: number;
 };
 
-/** The server's order: the newest activity first, then the kind, then the id. */
-function compare(a: ChatThread, b: ChatThread): number {
-  if (a.activityAt !== b.activityAt) return a.activityAt > b.activityAt ? -1 : 1;
-  if (a.kind !== b.kind) return a.kind < b.kind ? -1 : 1;
-  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-}
-
 export function chatKey({ kind, id }: Pick<ChatThread, 'kind' | 'id'>): string {
   return `${kind}:${id}`;
 }
@@ -47,7 +40,7 @@ export function withHead(list: ChatsList | undefined, page: ChatsPage): ChatsLis
   if (list === undefined || page.nextCursor === null || last === undefined) return head;
   if (last.activityAt > list.asOf) return head;
   const isNew = notIn(page.threads);
-  const below = list.threads.filter((row) => compare(row, last) > 0 && isNew(row));
+  const below = list.threads.filter((row) => row.activityAt <= last.activityAt && isNew(row));
   if (below.length === 0) return head;
   return { ...head, threads: [...page.threads, ...below], nextCursor: list.nextCursor };
 }

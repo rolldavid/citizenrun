@@ -84,18 +84,21 @@ describe('the list of chats', () => {
     expect(ids(withHead(undefined, page([thread('b', 8)])))).toEqual(['b']);
   });
 
-  it('orders equal times by kind and id, as the server does', () => {
+  it('keeps the read rows of the very time a head ends at, in the order they were read', () => {
+    // The server puts direct messages first, then groups, then discussions.
+    const direct = thread('x', 5, { kind: 'dm' });
+    const group = thread('y', 5, { kind: 'group' });
+    const discussion = thread('c', 5);
     const list = firstPage(
-      page([thread('b', 9, { kind: 'dm' }), thread('a', 9), thread('c', 9), thread('d', 5)], {
-        nextCursor: 'one',
-        asOf: at(10),
-      }),
+      page([direct, group, discussion, thread('d', 4)], { nextCursor: 'one', asOf: at(10) }),
     );
-    const next = withHead(
-      list,
-      page([thread('b', 9, { kind: 'dm' }), thread('a', 9)], { nextCursor: 'n', asOf: at(11) }),
-    );
-    expect(ids(next)).toEqual(['b', 'a', 'c', 'd']);
+    for (const head of [
+      [thread('n', 11), direct],
+      [thread('n', 11), direct, group],
+    ]) {
+      const next = withHead(list, page(head, { nextCursor: 'new', asOf: at(12) }));
+      expect([ids(next), next.nextCursor]).toEqual([['n', 'x', 'y', 'c', 'd'], 'one']);
+    }
   });
 
   it('changes and takes out one row, and tells the same id of two kinds apart', () => {
