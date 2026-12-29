@@ -29,6 +29,8 @@ type Harness = {
   dispatched: WsServerFrame[];
   others: unknown[];
   closed: number[];
+  /** For each opening, whether many others may open at the same moment. */
+  crowds: boolean[];
   counts: { opens: number; sessionEnded: number; clientHeader: number };
   setRandom(value: number): void;
   setOpenThrows(value: boolean): void;
@@ -46,6 +48,7 @@ function harness(
   const dispatched: WsServerFrame[] = [];
   const others: unknown[] = [];
   const closed: number[] = [];
+  const crowds: boolean[] = [];
   const counts = { opens: 0, sessionEnded: 0, clientHeader: 0 };
   const poller: RecordingPoller = {
     running: false,
@@ -94,7 +97,8 @@ function harness(
     onClosed: (code) => {
       closed.push(code);
     },
-    onOpen: () => {
+    onOpen: (isCrowd) => {
+      crowds.push(isCrowd);
       counts.opens += 1;
     },
     onSessionEnded: () => {
@@ -112,6 +116,7 @@ function harness(
     dispatched,
     others,
     closed,
+    crowds,
     counts,
     setRandom: (value) => {
       random = value;
@@ -396,6 +401,55 @@ describe('createRealtimeConnection', () => {
       await expectNextSocketAfter(h, 500);
       h.connection.stop();
     }
+  });
+
+  it('spreads the first try after a socket was lost over seconds, and no later one', async () => {
+    for (const lose of [
+      (h: Harness): Promise<void> => {
+        h.latest().serverClose(1006);
+        return Promise.resolve();
+      },
+      // No answer to a ping.
+      () => advance(35_000),
+    ]) {
+      const h = harness({ random: 0.5, answerPings: false });
+      await startOpen(h);
+      const before = h.sockets.length;
+      await lose(h);
+      expect(h.connection.state()).toBe('waiting');
+      await expectNextSocketAfter(h, 3_000);
+      expect(h.sockets).toHaveLength(before + 1);
+      // It was refused: the pauses grow from here as ever.
+      h.latest().failOpen();
+      await expectNextSocketAfter(h, 1_500);
+      h.connection.stop();
+    }
+  });
+
+  it('says of an opening whether the server had every app open one', async () => {
+    const h = harness();
+    const socket = await startOpen(h);
+    expect(h.crowds).toEqual([false]);
+    socket.serverClose(1001);
+    await advance(0);
+    h.latest().serverOpen();
+    expect(h.crowds).toEqual([false, true]);
+    // The person came back to the app by themselves.
+    h.connection.focusChanged(false);
+    await advance(60_000);
+    h.connection.focusChanged(true);
+    h.latest().serverOpen();
+    expect(h.crowds).toEqual([false, true, false]);
+    // So does one whose network was gone, and one who signs in.
+    h.latest().serverClose(1006);
+    h.connection.onlineChanged(false);
+    h.connection.onlineChanged(true);
+    h.latest().serverOpen();
+    h.connection.stop();
+    h.connection.start();
+    h.latest().serverOpen();
+    expect(h.crowds).toEqual([false, true, false, false, false]);
+    h.connection.stop();
   });
 
   it('backoff grows and is capped', async () => {

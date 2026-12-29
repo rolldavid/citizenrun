@@ -17,16 +17,32 @@ import { liveKeys } from './query-keys';
 import { createRoomsElsewhere } from './rooms-elsewhere';
 import { systemTimers } from './timers';
 
+/** Where every app reads again because the server said so, each does it within this much time. */
+const RESYNC_SPREAD_MS = 5_000;
+
 type Runtime = {
   queryClient: QueryClient;
   connection: RealtimeConnection;
   rooms: ReturnType<typeof createRoomsElsewhere>;
+  /** Forgets what was still to be read again. */
+  settle: () => void;
   subscribeCache: (onChange: () => void) => () => void;
 };
 
 function createRuntime(queryClient: QueryClient): Runtime {
   const dispatcher = createDispatcher(queryClient, liveThread);
   const poller = createPoller({ queryClient, liveThread, timers: systemTimers });
+  let resyncTimer: ReturnType<typeof systemTimers.setTimeout> | null = null;
+  const settle = (): void => {
+    if (resyncTimer !== null) systemTimers.clearTimeout(resyncTimer);
+    resyncTimer = null;
+  };
+  const resyncSoon = (): void => {
+    resyncTimer ??= systemTimers.setTimeout(() => {
+      resyncTimer = null;
+      dispatcher.resync();
+    }, Math.random() * RESYNC_SPREAD_MS);
+  };
   // The session ended (WS_CLOSE.sessionEnded), but one may exist again: a sign-in that replaced the
   // cookie, a newly adopted token. A 401 here makes the mutator sign the person out, and the session
   // effect stops the connection. A 4401 for an end this device asked for (an account deletion) is
@@ -42,11 +58,20 @@ function createRuntime(queryClient: QueryClient): Runtime {
     openSocket: (clientHeader) => session.openRealtimeSocket(clientHeader),
     clientHeader: () => session.client.header,
     dispatch: (frame) => {
-      dispatcher.dispatch(frame);
-      if (frame.type === 'resync') liveRooms.reader()?.opened();
+      if (frame.type !== 'resync') {
+        dispatcher.dispatch(frame);
+        return;
+      }
+      resyncSoon();
+      // The room on screen spreads its own question.
+      liveRooms.reader()?.opened();
     },
-    onOpen: () => {
-      dispatcher.resync();
+    onOpen: (isCrowd) => {
+      if (isCrowd) resyncSoon();
+      else {
+        settle();
+        dispatcher.resync();
+      }
       liveRooms.reader()?.opened();
     },
     onOther: (raw) => liveRooms.reader()?.frame(raw),
@@ -64,6 +89,7 @@ function createRuntime(queryClient: QueryClient): Runtime {
     queryClient,
     connection,
     rooms,
+    settle,
     subscribeCache: (onChange) => queryClient.getQueryCache().subscribe(onChange),
   };
 }
@@ -73,7 +99,7 @@ export function useLiveUpdates(): void {
   // The platform module's client, the one the provider holds: the root view-model runs above the
   // provider, as useMe does.
   const [runtime] = useState(() => createRuntime(queryClientModule.get()));
-  const { connection, rooms } = runtime;
+  const { connection, rooms, settle } = runtime;
 
   // A session exists while GET /v1/me has data: a sign-out clears the cache.
   const signedIn = useSyncExternalStore(
@@ -106,9 +132,10 @@ export function useLiveUpdates(): void {
       unsubscribeOnline();
       connection.stop();
       rooms.stop();
+      settle();
       push.setForegroundFilter(() => true);
     };
-  }, [connection, rooms]);
+  }, [connection, rooms, settle]);
 
   useEffect(() => {
     if (painted && signedIn) {
@@ -118,6 +145,7 @@ export function useLiveUpdates(): void {
     } else {
       connection.stop();
       rooms.stop();
+      settle();
     }
-  }, [painted, signedIn, connection, rooms]);
+  }, [painted, signedIn, connection, rooms, settle]);
 }

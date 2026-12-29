@@ -290,6 +290,56 @@ describe('useLiveUpdates', () => {
     }
   });
 
+  it('reads everything again at a moment of its own where every app was told to', async () => {
+    liveThread.set(C1);
+    await renderConnected();
+    vi.mocked(Math.random).mockReturnValue(0.5);
+    const all = (): number[] =>
+      (['conversation', 'messages', 'counts', 'me'] as const).map((name) => callsOf(name));
+    await serverSend(socketAt(0), { type: 'resync' });
+    // Told twice, it reads once.
+    await serverSend(socketAt(0), { type: 'resync' });
+    await advance(2_400);
+    expect(all()).toEqual([0, 0, 0, 0]);
+    await advance(200);
+    expect(all()).toEqual([1, 1, 1, 1]);
+    await advance(10_000);
+    expect(all()).toEqual([1, 1, 1, 1]);
+
+    // A deploy: the socket is back, and what was missed is asked for a little later.
+    resetCalls();
+    await serverClose(socketAt(0), 1001);
+    await advance(2_500);
+    await accept(socketAt(1));
+    expect(callsOf('counts')).toBe(0);
+    await advance(2_600);
+    expect(callsOf('counts')).toBe(1);
+
+    // Back in the app after a while, one person alone reads at once.
+    act(() => {
+      queryClientFake.setFocused(false);
+    });
+    await advance(61_000);
+    act(() => {
+      queryClientFake.setFocused(true);
+    });
+    await advance(0);
+    resetCalls();
+    await accept(socketAt(2));
+    expect(callsOf('counts')).toBe(1);
+  });
+
+  it('reads nothing for a session that ended meanwhile', async () => {
+    const { unmount } = await renderConnected();
+    vi.mocked(Math.random).mockReturnValue(0.5);
+    await serverSend(socketAt(0), { type: 'resync' });
+    unmount();
+    resetCalls();
+    const reads = vi.spyOn(client, 'invalidateQueries');
+    await advance(10_000);
+    expect(reads).not.toHaveBeenCalled();
+  });
+
   it('an unread frame sets the Messages counts and a notification frame sets the Activity count', async () => {
     await renderConnected();
     await serverSend(socketAt(0), { type: 'unread', messages: 3, requests: 1 });
