@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { CHATS_PATH, CHAT_REQUESTS_PATH } from '@/lib/chat-paths';
 import { useMe } from '@/features/system';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { assertRouterPath } from '@/lib/router-path';
@@ -218,8 +219,8 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
         onPick,
         onClose,
       },
-      inboxHref: '/messages',
-      requestsHref: '/messages/requests',
+      inboxHref: CHATS_PATH,
+      requestsHref: CHAT_REQUESTS_PATH,
       onNewMessage,
       onRefresh,
       toast,

@@ -383,19 +383,19 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(screen.getByRole('tablist').getAttribute('aria-label')).toBe('Message boxes');
     fireEvent.click(requests);
     // A box replaces the other, so Back never walks between them.
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages/requests' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats/requests' }]);
 
     resetRouterMock();
     draw('requestsReady');
     fireEvent.click(screen.getByTestId('messages.tabs-inbox'));
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
 
     // A state with no data still leads to the other box, and shows no count.
     resetRouterMock();
     draw('inboxLoading');
     expect(screen.getByTestId('messages.requests-tab').getAttribute('aria-label')).toBe('Requests');
     fireEvent.click(screen.getByTestId('messages.requests-tab'));
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages/requests' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats/requests' }]);
   });
 
   it('the row of tabs ends where the conversations begin, so a phone reads it first', () => {
@@ -419,7 +419,7 @@ describe('InboxScreenView and RequestsScreenView', () => {
     draw('inboxReady');
     // Opened by its address: Back leads home.
     fireEvent.click(screen.getByTestId('shell.app-bar-back'));
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
     resetRouterMock();
     setCanGoBack(true);
     draw('inboxReady');
@@ -798,7 +798,7 @@ describe('the inbox nudge', () => {
     setViewerPresence('signedIn');
     // The announcement bar was closed: nothing holds an inline nudge back.
     storageFake.seed({ 'appBar.closedAt': new Date().toISOString() });
-    setRoute('/messages');
+    setRoute('/chats');
   });
 
   afterEach(() => {
@@ -842,7 +842,7 @@ describe('the inbox nudge', () => {
   });
 
   it('requests get no slot', () => {
-    setRoute('/messages/requests');
+    setRoute('/chats/requests');
     for (const name of ['requestsReady', 'requestsEmpty']) {
       draw(name);
       expect(nudges(), name).toEqual([]);

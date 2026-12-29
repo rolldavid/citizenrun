@@ -81,7 +81,7 @@ function conversation(
 }
 
 function entry(item: ConversationView): ConversationEntry {
-  return { conversation: item, href: `/messages/${item.id}` };
+  return { conversation: item, href: `/chats/dm/${item.id}` };
 }
 
 const INBOX_ROWS: readonly ConversationEntry[] = [
@@ -232,8 +232,8 @@ const READY_DATA: InboxReady = {
   dmsOpen: { enabled: true, message: null },
   selectedId: null,
   picker: CLOSED_PICKER,
-  inboxHref: '/messages',
-  requestsHref: '/messages/requests',
+  inboxHref: '/chats',
+  requestsHref: '/chats/requests',
   onNewMessage: noop,
   onRefresh: noop,
   toast: null,

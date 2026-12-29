@@ -13,7 +13,7 @@ const READ = {
   preview: 'Bring ID and the filing form.',
   ageLabel: '3 h',
   unread: false,
-  href: '/messages/fixture-conversation-dana',
+  href: '/chats/dm/fixture-conversation-dana',
 } as const;
 
 /** A name of 60 characters, a handle of 30 and a preview of 140. */
@@ -29,7 +29,7 @@ export const STATES = {
     preview: 'Are you thinking of running?',
     ageLabel: '12 min',
     unread: true,
-    href: '/messages/fixture-conversation-renee',
+    href: '/chats/dm/fixture-conversation-renee',
     testID: 'gallery.conversation-row-unread',
   },
   muted: { ...READ, muted: true, testID: 'gallery.conversation-row-muted' },
@@ -60,7 +60,7 @@ export const STATES = {
     person: RENEE,
     preview: 'The form is at https://example.test/a',
     unread: true,
-    href: '/messages/fixture-conversation-renee',
+    href: '/chats/dm/fixture-conversation-renee',
     testID: 'gallery.conversation-row-request-with-link',
   },
   // The open thread, in the list beside it.

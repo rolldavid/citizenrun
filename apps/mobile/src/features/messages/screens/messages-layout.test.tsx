@@ -174,7 +174,7 @@ beforeAll(async () => {
 describe('MessagesLayout', () => {
   it('renders the stack only where two panes do not fit', () => {
     for (const viewport of [COMPACT, NARROW]) {
-      setRoute('/messages');
+      setRoute('/chats');
       draw(viewport);
       expect(screen.getByTestId('test.stack')).toBeTruthy();
       expect(screen.queryByTestId('messages.list-pane')).toBeNull();
@@ -185,7 +185,7 @@ describe('MessagesLayout', () => {
   });
 
   it('expanded renders the list pane and the stack', () => {
-    setRoute('/messages');
+    setRoute('/chats');
     draw(EXPANDED);
     const pane = screen.getByTestId('messages.list-pane');
     const stack = screen.getByTestId('test.stack');
@@ -202,7 +202,7 @@ describe('MessagesLayout', () => {
   });
 
   it('a tablet has the two panes too, with a narrower list', () => {
-    setRoute(`/messages/${THREAD}`);
+    setRoute(`/chats/dm/${THREAD}`);
     draw(EXPANDED);
     expect(screen.getByTestId('messages.list-pane').style.width).toBe('360px');
     draw(MEDIUM);
@@ -212,7 +212,7 @@ describe('MessagesLayout', () => {
   });
 
   it('the pane remembers the box', () => {
-    setRoute('/messages/requests');
+    setRoute('/chats/requests');
     draw(EXPANDED);
     expect(lastInput()).toEqual({ box: 'requests', selectedId: null, share: false });
     expect(selectedTab()).toBe('messages.requests-tab');
@@ -220,7 +220,7 @@ describe('MessagesLayout', () => {
 
     // A thread opened from Requests: the pane keeps that box and marks the thread's row.
     act(() => {
-      setRoute(`/messages/${THREAD}`);
+      setRoute(`/chats/dm/${THREAD}`);
     });
     expect(lastInput()).toEqual({ box: 'requests', selectedId: THREAD, share: false });
     expect(selectedTab()).toBe('messages.requests-tab');
@@ -229,31 +229,31 @@ describe('MessagesLayout', () => {
 
     // Back on the inbox, then on a thread: the inbox is the box it keeps.
     act(() => {
-      setRoute('/messages');
+      setRoute('/chats');
     });
     expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: false });
     act(() => {
-      setRoute(`/messages/${THREAD}`);
+      setRoute(`/chats/dm/${THREAD}`);
     });
     expect(lastInput()).toEqual({ box: 'inbox', selectedId: THREAD, share: false });
     expect(selectedTab()).toBe('messages.tabs-inbox');
 
     // A pair with no conversation yet is no row: nothing is marked.
     act(() => {
-      setRoute('/messages/to-01890000-0000-7000-8000-000000002802');
+      setRoute('/chats/dm/to-01890000-0000-7000-8000-000000002802');
     });
     expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: false });
   });
 
   it('a first render on a thread uses the inbox', () => {
-    setRoute(`/messages/${THREAD}`);
+    setRoute(`/chats/dm/${THREAD}`);
     draw(EXPANDED);
     expect(lastInput()).toEqual({ box: 'inbox', selectedId: THREAD, share: false });
     expect(selectedTab()).toBe('messages.tabs-inbox');
   });
 
   it('the share request reaches the pane', () => {
-    setRoute('/messages', { share: '1' });
+    setRoute('/chats', { share: '1' });
     draw(EXPANDED);
     expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: true });
   });
@@ -266,7 +266,7 @@ describe('a window that changes its width', () => {
       [EXPANDED, NARROW, EXPANDED],
     ] as const) {
       cleanup();
-      setRoute('/messages');
+      setRoute('/chats');
       setViewport(first[0], first[1]);
       renderWithProviders(
         <MessagesLayout>

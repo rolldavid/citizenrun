@@ -2,6 +2,7 @@ import { assertNever } from '@citizenrun/shared';
 import { useEffect } from 'react';
 import type { JSX } from 'react';
 
+import { NO_BADGES } from '@/lib/nav-items';
 import { SCREEN_FIXTURES } from '@/features/dev/screen-fixtures';
 import type { ScreenRegistryEntry, ScreenShell } from '@/features/dev/screen-fixtures';
 import { HomeScreenView } from '@/features/feed';
@@ -42,7 +43,6 @@ export type FixtureScreenProps = FixtureViewProps & {
 };
 
 const BARE: ScreenShell = { mode: 'bare' };
-const NO_UNREAD = { messages: 0, activity: 0 };
 
 /** The shell around a fixture leads nowhere. */
 function stay(): void {
@@ -72,8 +72,9 @@ export function FixtureView({
           active={shell.active}
           onNavigate={stay}
           onReselect={stay}
-          unread={NO_UNREAD}
+          unread={NO_BADGES}
           viewer={{ ...ACCOUNT, inSettings: screen.startsWith('settings') }}
+          search={null}
           topBar={null}
           banner={null}
         >

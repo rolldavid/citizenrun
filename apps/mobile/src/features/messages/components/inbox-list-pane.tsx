@@ -4,6 +4,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { TextInstance, ViewStyle } from 'react-native';
 
+import { CHATS_PATH, CHAT_REQUESTS_PATH } from '@/lib/chat-paths';
 import { goBack } from '@/lib/navigation';
 import { drawnState } from '@/lib/on-demand';
 import type { DrawnState } from '@/lib/on-demand';
@@ -33,8 +34,8 @@ export type InboxListPaneProps = {
 };
 
 /** Where each box is, for the tabs of a state that carries no data. */
-const INBOX_HREF = '/messages';
-const REQUESTS_HREF = '/messages/requests';
+const INBOX_HREF = CHATS_PATH;
+const REQUESTS_HREF = CHAT_REQUESTS_PATH;
 /** Where Back leads when Messages was opened by its address. */
 const HOME = '/';
 

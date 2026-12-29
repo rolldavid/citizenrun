@@ -183,7 +183,7 @@ describe('runPendingAction', () => {
     const action = { kind: 'message', userId: profile.id, handle: profile.handle } as const;
     answer(`/v1/users/${profile.handle}`, json(200, profile), 'GET');
     await press(action, `/u/${profile.handle}`);
-    expect(routerCalls).toEqual([{ op: 'push', path: `/messages/to-${profile.id}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/to-${profile.id}` }]);
     expect(recipientFor(profile.id)?.handle).toBe(profile.handle);
 
     answer(`/v1/users/${profile.handle}`, json(200, { ...profile, canMessage: false }), 'GET');
@@ -202,7 +202,7 @@ describe('runPendingAction', () => {
     expect(stub.requests.map((request) => `${request.method} ${request.path}`)).toEqual([
       `POST ${path}`,
     ]);
-    expect(routerCalls).toEqual([{ op: 'push', path: `/messages/${thread}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/${thread}` }]);
     expect(pendingActionResult()).toMatchObject({ action, status: 'done' });
 
     // With no thread to open, the page stays; a person who takes no offers is said to take none.

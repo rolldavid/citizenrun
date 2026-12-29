@@ -57,7 +57,7 @@ function conversation(fields: Partial<ConversationView> = {}): ConversationView 
 
 function entry(fields: Partial<ConversationView> = {}): ConversationEntry {
   const item = conversation(fields);
-  return { conversation: item, href: `/messages/${item.id}` };
+  return { conversation: item, href: `/chats/dm/${item.id}` };
 }
 
 function previewOf(fields: Partial<ConversationLastMessage>): string | null {
@@ -128,7 +128,7 @@ describe('presentConversationRow', () => {
     expect(presentConversationRow(row, t, ctx, null).selected).toBe(false);
     const props = presentConversationRow(row, t, ctx, null);
     expect(props.testID).toBe('messages.row');
-    expect(props.href).toBe(`/messages/${ID}`);
+    expect(props.href).toBe(`/chats/dm/${ID}`);
   });
 
   it('the person, the preview and the marks', () => {

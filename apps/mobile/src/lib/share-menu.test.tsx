@@ -562,7 +562,7 @@ describe('useShareMenu', () => {
       expect(hook.result.current.vm.open).toBe(false);
       expect(peekPendingShare()).toBe(item);
       expect(navigateTo).toHaveBeenCalledTimes(1);
-      expect(navigateTo).toHaveBeenCalledWith('/messages?share=1');
+      expect(navigateTo).toHaveBeenCalledWith('/chats?share=1');
     });
 
     it('the extras report no share event', async () => {

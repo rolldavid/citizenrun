@@ -411,7 +411,7 @@ describe('usePersonViewModel', () => {
       type: 'person',
       person: { id: CAROL.id, slug: CAROL.slug },
     });
-    expect(routerCalls.at(-1)).toMatchObject({ path: '/messages?share=1' });
+    expect(routerCalls.at(-1)).toMatchObject({ path: '/chats?share=1' });
   });
 
   it('a visitor is offered no Send in a message', async () => {

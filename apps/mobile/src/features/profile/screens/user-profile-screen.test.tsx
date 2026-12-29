@@ -401,8 +401,8 @@ describe('UserProfileScreenView', () => {
       expect(box.style.borderRadius).toBe(follow.style.borderRadius);
     }
     // A conversation the two already have is where the link leads.
-    draw(withData(fixtures.userCanMessage, { messageHref: '/messages/c1' }));
-    expect(screen.getByTestId('profile.message-button').getAttribute('href')).toBe('/messages/c1');
+    draw(withData(fixtures.userCanMessage, { messageHref: '/chats/dm/c1' }));
+    expect(screen.getByTestId('profile.message-button').getAttribute('href')).toBe('/chats/dm/c1');
   });
 
   it('userDefault, userOwn, userBlocked and userSignedOut show no Message', () => {
@@ -429,8 +429,8 @@ describe('UserProfileScreenView', () => {
     const base = fixtures.userDefault.data.profile;
     draw(withData(fixtures.userDefault, { profile: { ...base, canMessage: true } }));
     expect(screen.queryByTestId('profile.message-button')).toBeNull();
-    draw(withData(fixtures.userDefault, { messageHref: '/messages/c1' }));
-    expect(screen.getByTestId('profile.message-button').getAttribute('href')).toBe('/messages/c1');
+    draw(withData(fixtures.userDefault, { messageHref: '/chats/dm/c1' }));
+    expect(screen.getByTestId('profile.message-button').getAttribute('href')).toBe('/chats/dm/c1');
   });
 
   it('the Message button follows Follow in the actions', () => {

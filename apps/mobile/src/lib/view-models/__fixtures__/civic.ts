@@ -284,7 +284,11 @@ export function fixtureDeclarationDetail(
       whereToFile: { value: null, meta: null },
       electionOffice: null,
       fee: { value: null, meta: null },
-      signatures: { required: { value: null, meta: null }, rowsPerSheet: null, sheetsToPrint: null },
+      signatures: {
+        required: { value: null, meta: null },
+        rowsPerSheet: null,
+        sheetsToPrint: null,
+      },
       petition: { required: null, collected: null, updatedAt: null, due: null },
       costToRun: {
         filingFeeCents: null,
@@ -807,8 +811,18 @@ export const fixtureWinPathAllKnown: WinPath = {
           outside: [],
           industries: {
             top: [
-              { code: 'zz-fixture-real-estate', kind: 'industry', name: 'Real estate', shareBp: 1800 },
-              { code: 'zz-fixture-public-employees', kind: 'interest_group', name: 'Public employees', shareBp: 900 },
+              {
+                code: 'zz-fixture-real-estate',
+                kind: 'industry',
+                name: 'Real estate',
+                shareBp: 1800,
+              },
+              {
+                code: 'zz-fixture-public-employees',
+                kind: 'interest_group',
+                name: 'Public employees',
+                shareBp: 900,
+              },
             ],
             classifiedShareBp: 6200,
             proof: winProof(MONEY_SOURCE),
@@ -925,4 +939,3 @@ export const fixtureFinanceReports: FinanceReportView[] = [
     confidence: 'high',
   },
 ];
-

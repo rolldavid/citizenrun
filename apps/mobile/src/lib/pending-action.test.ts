@@ -112,6 +112,8 @@ describe('returnPathOf', () => {
   const cases: [AccountAction, string, string][] = [
     [RUN, '/office/wren-county-clerk', '/explore'],
     [{ kind: 'follow_person', personId: ID, slug: 'dana-example' }, '/c/dana-example', '/explore'],
+    [{ kind: 'discuss_office', officeId: ID, slug: 'one' }, '/office/one', '/explore'],
+    [{ kind: 'discuss_person', personId: ID, slug: 'one' }, '/c/one', '/explore'],
     [{ kind: 'follow_user', userId: ID, handle: 'test_bell' }, '/u/test_bell', '/explore'],
     [{ kind: 'message', userId: ID, handle: 'test_bell' }, '/u/test_bell', '/u/test_bell'],
     [{ kind: 'help', userId: ID, handle: 'test_bell' }, '/u/test_bell', '/explore'],
@@ -149,6 +151,17 @@ describe('what the device keeps', () => {
     expect(next.get('action.pending', NOW)).toEqual(help);
   });
 
+  it('keeps a press on Discuss by its public id and slug, and no name', () => {
+    for (const action of [
+      { kind: 'discuss_office', officeId: ID, slug: 'one' },
+      { kind: 'discuss_person', personId: ID, slug: 'one' },
+    ]) {
+      const kept = { ...record, action };
+      expect(rule?.isValid(kept)).toBe(true);
+      expect(rule?.normalize({ ...kept, action: { ...action, name: 'A name' } })).toEqual(kept);
+    }
+  });
+
   it('refuses a value that is not one, so none can name another page', () => {
     const wrong: unknown[] = [
       null,
@@ -161,6 +174,8 @@ describe('what the device keeps', () => {
       { ...record, action: { ...RUN, slug: '/evil.test' } },
       { ...record, action: { ...RUN, slug: '..' } },
       { ...record, action: { kind: 'follow_user', userId: ID, handle: 'a/b/c' } },
+      { ...record, action: { kind: 'discuss_office', personId: ID, slug: 'one' } },
+      { ...record, action: { kind: 'discuss_person', personId: ID, slug: '../one' } },
       { ...record, action: { kind: 'like_post', postId: `${ID}?x=1` } },
     ];
     for (const value of wrong) {

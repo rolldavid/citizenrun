@@ -31,6 +31,14 @@ async function carryOut(
     : { ok: false, code: failureCode(code.failure) };
 }
 
+const OPENS_ITS_PAGE: ReadonlySet<PendingAction['kind']> = new Set([
+  'comment',
+  'message',
+  'run',
+  'discuss_office',
+  'discuss_person',
+]);
+
 let running = false;
 
 async function finish(record: PendingActionRecord, path: Href, client: QueryClient): Promise<void> {
@@ -63,9 +71,9 @@ async function finish(record: PendingActionRecord, path: Href, client: QueryClie
     });
     return;
   }
-  // A comment and a message are finished by the page they open, and a Run by the question, so they
-  // report nothing.
-  if (action.kind !== 'comment' && action.kind !== 'message' && action.kind !== 'run') {
+  // A comment, a message and a chat are finished by the page they open, and a Run by the question, so
+  // they report nothing.
+  if (!OPENS_ITS_PAGE.has(action.kind)) {
     setPendingActionResult({ action, status: 'done', errorCode: null, onRetry, onDismiss });
   }
   if (outcome.opens !== null) {

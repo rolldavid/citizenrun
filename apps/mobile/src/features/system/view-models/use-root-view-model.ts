@@ -1,4 +1,4 @@
-import { BRAND, routeClassOf } from '@citizenrun/shared';
+import { BRAND, routeClassOf, START_PATH } from '@citizenrun/shared';
 import { onlineManager } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
@@ -13,7 +13,9 @@ import {
   dismissTo,
   navigateTo,
   navTargetFor,
+  openDestination,
   rememberTabItem,
+  requestSearchFocus,
   replaceWith,
   signInHref,
   tabItemOf,
@@ -41,9 +43,9 @@ import { queryClient } from '@/platform/query-client';
 import { session } from '@/platform/session';
 import { storage } from '@/platform/storage';
 import { FONT_FACES } from '@/ui/fonts';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 
 import { runColdStartAgeCheck } from '../data/age-signal';
-import { useMe } from '../data/me';
 import { writeUnreadNotificationsToCache } from '../data/me-unread';
 import { runPendingAction } from '../data/pending-action-runner';
 import { handleUnauthorized, handleUpgradeRequired } from '../data/session-events';
@@ -63,8 +65,7 @@ import {
   useCreateDialogOpen,
 } from './create-dialog-store';
 import { useGuardState } from './guard-state';
-import { openCreate } from './open-create';
-import { buildShell, guardSessionOf, homeHoldsSplash, systemScreenFor } from './root.build';
+import { buildShell, guardSessionOf, movedPageHoldsSplash, systemScreenFor } from './root.build';
 import type { NavItem, RootViewModel } from './root.types';
 import { buildSuspended } from './suspended.build';
 import { markContinued } from './suspension-visit';
@@ -80,7 +81,7 @@ export function useRootViewModel(): RootViewModel {
   const fontsReady = useFontsReadyAnswer();
   const g = useGuardState();
   const { path, me, routeClass } = g;
-  const { breakpoint } = g.input;
+  const { breakpoint } = useBreakpoint();
   const createDialogOpen = useCreateDialogOpen();
   const createDialogBehind = useCreateDialogBehind(path);
   // The suspension visit is memory outside React; Continue renders again through this.
@@ -149,16 +150,8 @@ export function useRootViewModel(): RootViewModel {
     path,
   });
 
-  // D-195: the splash goes once the app has started, except where Home lets it go with its first feed.
-  const { source: meSource } = useMe();
-  const splashDone =
-    boot === 'ready' &&
-    !homeHoldsSplash({
-      path,
-      session: g.input.session,
-      system,
-      meUnavailable: meSource.status === 'error' || meSource.fetchStatus === 'paused',
-    });
+  // D-195: the splash goes once the app has started and stands on the page the person will see.
+  const splashDone = boot === 'ready' && !movedPageHoldsSplash({ path, system });
   useEffect(() => {
     if (splashDone) void SplashScreen.hideAsync();
   }, [splashDone]);
@@ -187,8 +180,9 @@ export function useRootViewModel(): RootViewModel {
     session: guardSession,
     me,
     unreadActivity,
-    unreadMessages: messagesBadgeCount(unreadMessageCounts),
+    unreadChats: messagesBadgeCount(unreadMessageCounts),
     showGetAppBar,
+    keysSupported: links.keysSupported,
   });
 
   // Only a visitor's rail links the page, and only a wide window has the rail.
@@ -239,15 +233,15 @@ export function useRootViewModel(): RootViewModel {
     createDialogOpen,
     createDialogBehind,
     onNavigate: (item: NavItem) => {
-      if (item === 'post' && shell.signedIn) {
-        openCreate(breakpoint);
-        return;
-      }
       // Where the rail of an account stands before Me has come, its rows lead where they always do.
-      navigateTo(navTargetFor(item, shell.viewer === 'account'));
+      openItem(item, shell.viewer === 'account');
     },
     onReselect: (item: NavItem) => {
       dismissTo(tabRootFor(item));
+    },
+    onSearch: () => {
+      requestSearchFocus();
+      openItem('explore', shell.viewer === 'account');
     },
     onCloseCreateDialog: closeCreateDialog,
     onHowWeCount: methodOpen ? openHowWeCount : null,
@@ -265,6 +259,13 @@ export function useRootViewModel(): RootViewModel {
   };
 }
 
+/** Opens a destination, or the way to an account where the destination needs one. */
+function openItem(item: NavItem, hasAccount: boolean): void {
+  const target = navTargetFor(item, hasAccount);
+  if (target === tabRootFor(item)) openDestination(item);
+  else navigateTo(target);
+}
+
 function openHowWeCount(): void {
   navigateTo('/how-we-count');
 }
@@ -272,7 +273,7 @@ function openHowWeCount(): void {
 /** Opens sign-in, which comes back to the page the person is on. */
 function signInFromHere(): void {
   const path = currentPath();
-  navigateTo(signInHref(routeClassOf(path) === 'unknown' ? '/' : path));
+  navigateTo(signInHref(routeClassOf(path) === 'unknown' ? START_PATH : path));
 }
 
 // A second press while the first is on its way changes nothing.
@@ -285,7 +286,7 @@ async function logOut(): Promise<void> {
   try {
     const { endSession } = await import('../data/end-session');
     await endSession();
-    replaceWith('/');
+    replaceWith(START_PATH);
   } catch (error) {
     // Its file did not arrive: the person is still logged in, and hears it.
     reportOptimisticFailure({ action: 'logOut', code: 'internal' });

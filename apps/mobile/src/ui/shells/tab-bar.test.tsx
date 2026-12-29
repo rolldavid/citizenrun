@@ -8,12 +8,11 @@ import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Text } from '@/ui/components/text';
-import { color, radius, rule, size, space } from '@/ui/tokens';
+import { color, rule, size, space } from '@/ui/tokens';
 
 import { useBottomChromeHeight, useReportBottomChrome } from './bottom-chrome';
 import { subscribeReselect } from './reselect';
 import { TabBar } from './tab-bar';
-import { drawnShadow } from '../components/__fixtures__/drawn-shadow';
 import type { TabBarProps } from './tab-bar';
 import { GROUND, PREVIEW, STATES } from './tab-bar.fixtures';
 
@@ -38,8 +37,9 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 type StateName = keyof typeof STATES;
 
 const STATE_NAMES = [
-  'homeActive',
   'exploreActive',
+  'campaignsActive',
+  'chatsActive',
   'activityActive',
   'profileActive',
   'activityUnread',
@@ -47,9 +47,10 @@ const STATE_NAMES = [
   'activityUnreadOne',
   'activityActiveUnread',
   'activityUnreadMax',
+  'bothUnread',
 ] as const;
 
-const TABS = ['home', 'explore', 'post', 'activity', 'profile'] as const;
+const TABS = ['explore', 'campaigns', 'chats', 'activity', 'profile'] as const;
 
 /** What a phone sends with its keyboard events; the bar reads none of it. */
 const KEYBOARD_FRAME: KeyboardEvent = {
@@ -81,7 +82,7 @@ function drawState(state: StateName, options: RenderWithProvidersOptions = {}): 
 }
 
 function drawBar(props: Partial<TabBarProps> = {}, options: RenderWithProvidersOptions = {}): void {
-  draw(<TabBar {...STATES.homeActive} {...props} />, options);
+  draw(<TabBar {...STATES.exploreActive} {...props} />, options);
 }
 
 function tab(item: (typeof TABS)[number]): HTMLElement {
@@ -166,36 +167,48 @@ describe('TabBar', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the nine states', () => {
+  it('the fixtures hold every state', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
-    expect(STATES.homeActive).toMatchObject({ active: 'home', unreadActivity: 0 });
-    expect(STATES.exploreActive.active).toBe('explore');
+    expect(STATES.exploreActive).toMatchObject({
+      active: 'explore',
+      unread: { chats: 0, activity: 0 },
+    });
+    expect(STATES.campaignsActive.active).toBe('campaigns');
+    expect(STATES.chatsActive.active).toBe('chats');
+    expect(STATES.bothUnread.unread).toEqual({ chats: 2, activity: 3 });
     expect(STATES.activityActive.active).toBe('activity');
     expect(STATES.profileActive.active).toBe('profile');
-    expect(STATES.activityUnread.unreadActivity).toBe(3);
-    expect(STATES.activityUnreadOverflow.unreadActivity).toBe(120);
-    expect(STATES.activityUnreadOne).toMatchObject({ active: 'home', unreadActivity: 1 });
-    expect(STATES.activityActiveUnread).toMatchObject({ active: 'activity', unreadActivity: 5 });
-    expect(STATES.activityUnreadMax).toMatchObject({ active: 'home', unreadActivity: 1000 });
+    expect(STATES.activityUnread.unread.activity).toBe(3);
+    expect(STATES.activityUnreadOverflow.unread.activity).toBe(120);
+    expect(STATES.activityUnreadOne).toMatchObject({
+      active: 'explore',
+      unread: { chats: 0, activity: 1 },
+    });
+    expect(STATES.activityActiveUnread).toMatchObject({
+      active: 'activity',
+      unread: { chats: 0, activity: 5 },
+    });
+    expect(STATES.activityUnreadMax).toMatchObject({
+      active: 'explore',
+      unread: { chats: 0, activity: 1000 },
+    });
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
 
-  it('has five links in order and no Messages', () => {
-    drawState('homeActive');
+  it('has the five destinations in order', () => {
+    drawState('exploreActive');
     const links = screen.getAllByRole('link');
     expect(links.map((link) => link.getAttribute('aria-label'))).toEqual([
-      'Home',
       'Explore',
-      'Post',
+      'Campaigns',
+      'Chats',
       'Activity',
       'Profile',
     ]);
     expect(links.map((link) => link.getAttribute('data-testid'))).toEqual(
       TABS.map((item) => `shell.tab-${item}`),
     );
-    expect(screen.queryByRole('link', { name: /Messages/ })).toBeNull();
-    expect(screen.queryByText('Messages')).toBeNull();
     // The cells are links in a navigation landmark, never tabs.
     expect(screen.getByRole('navigation', { name: 'Main' }).contains(links[0] ?? null)).toBe(true);
     expect(screen.queryByRole('tablist')).toBeNull();
@@ -205,14 +218,16 @@ describe('TabBar', () => {
 
   it('marks the active tab with aria-current', () => {
     const active = {
-      homeActive: 'home',
       exploreActive: 'explore',
+      campaignsActive: 'campaigns',
+      chatsActive: 'chats',
       activityActive: 'activity',
       profileActive: 'profile',
     } as const;
     for (const state of [
-      'homeActive',
       'exploreActive',
+      'campaignsActive',
+      'chatsActive',
       'activityActive',
       'profileActive',
     ] as const) {
@@ -224,62 +239,69 @@ describe('TabBar', () => {
       }
       expect(document.querySelectorAll('[aria-selected]'), state).toHaveLength(0);
     }
-    drawBar({ active: 'post' });
-    expect(tab('post').getAttribute('aria-current')).toBe('page');
-    // Messages has no tab, so on its screens no tab is the current one.
-    drawBar({ active: 'messages' });
+    // On a page that belongs to no destination, no tab is the current one.
+    drawBar({ active: null });
     expect(document.querySelectorAll('[aria-current]')).toHaveLength(0);
   });
 
   it('draws the active tab filled in the brand text color in a soft blue pill, the others outlined in the secondary color', () => {
     for (const theme of ['light', 'dark'] as const) {
-      drawState('exploreActive', { theme });
-      expect(iconOf(tab('explore')), theme).toMatchObject({
+      drawState('campaignsActive', { theme });
+      expect(iconOf(tab('campaigns')), theme).toMatchObject({
         stroke: color[theme].brandText,
         fill: color[theme].brandText,
       });
-      expect(iconOf(tab('home')), theme).toMatchObject({
+      expect(iconOf(tab('explore')), theme).toMatchObject({
         stroke: color[theme].textSecondary,
         fill: 'none',
       });
-      expect(within(tab('explore')).getByText('Explore').style.color, theme).toBe(
+      expect(within(tab('campaigns')).getByText('Campaigns').style.color, theme).toBe(
         written(color[theme].brandText),
       );
       // The active icon stands in a round pill of the blue tint; an idle one has no fill.
-      const pill = tab('explore').querySelector<HTMLElement>('[style*="background-color"]');
+      const pill = tab('campaigns').querySelector<HTMLElement>('[style*="background-color"]');
       expect(pill?.style.backgroundColor, theme).toBe(written(color[theme].tintBlue));
       expect(pill?.style.borderRadius, theme).toBe('9999px');
       expect(pill?.querySelector('svg'), theme).not.toBeNull();
-      expect(tab('home').querySelector('[style*="background-color"]'), theme).toBeNull();
-      expect(within(tab('home')).getByText('Home').style.color, theme).toBe(
+      expect(tab('explore').querySelector('[style*="background-color"]'), theme).toBeNull();
+      expect(within(tab('explore')).getByText('Explore').style.color, theme).toBe(
         written(color[theme].textSecondary),
       );
     }
     // The filled icon is another drawing of the same icon, and the active label is the stronger face.
-    drawState('homeActive');
-    const filled = iconOf(tab('home')).d;
-    const strong = within(tab('home')).getByText('Home').style.fontFamily;
     drawState('exploreActive');
-    expect(iconOf(tab('home')).d).not.toBe(filled);
-    expect(within(tab('home')).getByText('Home').style.fontFamily).not.toBe(strong);
-    expect(within(tab('explore')).getByText('Explore').style.fontFamily).toBe(strong);
+    const filled = iconOf(tab('explore')).d;
+    const strong = within(tab('explore')).getByText('Explore').style.fontFamily;
+    drawState('campaignsActive');
+    expect(iconOf(tab('explore')).d).not.toBe(filled);
+    expect(within(tab('explore')).getByText('Explore').style.fontFamily).not.toBe(strong);
+    expect(within(tab('campaigns')).getByText('Campaigns').style.fontFamily).toBe(strong);
     // No cell is a filled block for being active: the pill holds the icon alone.
-    expect(tab('explore').querySelectorAll('[style*="background-color"]')).toHaveLength(1);
-    expect(tab('explore').querySelector('[style*="background-color"]')?.textContent).toBe('');
+    expect(tab('campaigns').querySelectorAll('[style*="background-color"]')).toHaveLength(1);
+    expect(tab('campaigns').querySelector('[style*="background-color"]')?.textContent).toBe('');
   });
 
-  it('draws Post as a brand block with a plus and no label', () => {
-    for (const theme of ['light', 'dark'] as const) {
-      drawState('homeActive', { theme });
-      const post = tab('post');
-      expect(post.textContent, theme).toBe('');
-      const block = post.querySelector<HTMLElement>('[style*="background-color"]');
-      expect(block?.style.backgroundColor, theme).toBe(written(color[theme].brand));
-      expect(block?.style.boxShadow, theme).toBe(drawnShadow(theme, 'brand'));
-      expect(block?.style.width, theme).toBe(`${String(size.postTabBlock.width)}px`);
-      expect(block?.style.height, theme).toBe(`${String(size.postTabBlock.height)}px`);
-      expect(block?.style.borderRadius, theme).toBe(`${String(radius.tile)}px`);
-      expect(iconOf(post).stroke, theme).toBe(color[theme].onBrand);
+  it('names both counts, each on its own item, and never adds them up', () => {
+    drawState('bothUnread');
+    const chats = screen.getByRole('link', { name: 'Chats, 2 unread' });
+    const activity = screen.getByRole('link', { name: 'Activity, 3 unread' });
+    expect(chats).toBe(tab('chats'));
+    expect(activity).toBe(tab('activity'));
+    expect(within(cellOf(chats)).getByTestId('messages.unread-badge').textContent).toBe('2');
+    expect(within(cellOf(activity)).getByText('3')).toBeDefined();
+    expect(screen.queryByText('5')).toBeNull();
+  });
+
+  it('keeps every word whole with large text: cells as wide as their words, on one line', () => {
+    const cells = (): (string | undefined)[] =>
+      TABS.map((item) => tab(item).parentElement?.style.flexBasis);
+    drawState('exploreActive');
+    expect(new Set(cells())).toEqual(new Set(['0%']));
+    drawState('exploreActive', { textScale: 1.3 });
+    expect(new Set(cells())).toEqual(new Set(['auto']));
+    for (const item of TABS) {
+      const word = tab(item).querySelector<HTMLElement>('[style*="font-size"]');
+      expect(window.getComputedStyle(word ?? tab(item)).whiteSpace, item).toBe('nowrap');
     }
   });
 
@@ -300,9 +322,9 @@ describe('TabBar', () => {
     expect(overflow.textContent).toBe('Activity');
 
     // One unread reads the same way, and none draws no badge and no count in the name.
-    drawBar({ unreadActivity: 1 });
+    drawBar({ unread: { chats: 0, activity: 1 } });
     expect(screen.getByRole('link', { name: 'Activity, 1 unread' })).toBe(tab('activity'));
-    drawBar({ unreadActivity: 0 });
+    drawBar({ unread: { chats: 0, activity: 0 } });
     expect(tab('activity').getAttribute('aria-label')).toBe('Activity');
     expect(tab('activity').textContent).toBe('Activity');
   });
@@ -310,27 +332,27 @@ describe('TabBar', () => {
   it('changing tabs plays the selection haptic', () => {
     const onNavigate = vi.fn();
     const onReselect = vi.fn();
-    drawBar({ active: 'home', onNavigate, onReselect });
-    fireEvent.click(tab('explore'));
+    drawBar({ active: 'explore', onNavigate, onReselect });
+    fireEvent.click(tab('campaigns'));
     expect(onNavigate).toHaveBeenCalledTimes(1);
-    expect(onNavigate).toHaveBeenCalledWith('explore');
+    expect(onNavigate).toHaveBeenCalledWith('campaigns');
     expect(onReselect).not.toHaveBeenCalled();
     expect(hapticsFake.calls).toEqual([{ method: 'selection' }]);
 
     vi.advanceTimersByTime(1000);
-    fireEvent.click(tab('post'));
-    expect(onNavigate).toHaveBeenLastCalledWith('post');
+    fireEvent.click(tab('profile'));
+    expect(onNavigate).toHaveBeenLastCalledWith('profile');
     expect(hapticsFake.calls).toEqual([{ method: 'selection' }, { method: 'selection' }]);
   });
 
   it('Enter on a cell navigates, as a click does', () => {
     const onNavigate = vi.fn();
-    drawBar({ active: 'home', onNavigate, onReselect: vi.fn() });
+    drawBar({ active: 'explore', onNavigate, onReselect: vi.fn() });
     // A cell is a link with no address: no browser follows it on Enter, so the cell presses itself.
-    fireEvent.keyDown(tab('explore'), { key: 'Enter' });
-    fireEvent.keyUp(tab('explore'), { key: 'Enter' });
+    fireEvent.keyDown(tab('campaigns'), { key: 'Enter' });
+    fireEvent.keyUp(tab('campaigns'), { key: 'Enter' });
     expect(onNavigate).toHaveBeenCalledTimes(1);
-    expect(onNavigate).toHaveBeenCalledWith('explore');
+    expect(onNavigate).toHaveBeenCalledWith('campaigns');
   });
 
   it('the active tab reselects without a haptic', () => {
@@ -338,13 +360,13 @@ describe('TabBar', () => {
     const onReselect = vi.fn();
     const home = vi.fn();
     const explore = vi.fn();
-    const stopHome = subscribeReselect('home', home);
-    const stopExplore = subscribeReselect('explore', explore);
-    drawBar({ active: 'home', onNavigate, onReselect });
-    fireEvent.click(tab('home'));
+    const stopHome = subscribeReselect('explore', home);
+    const stopExplore = subscribeReselect('campaigns', explore);
+    drawBar({ active: 'explore', onNavigate, onReselect });
+    fireEvent.click(tab('explore'));
     expect(home).toHaveBeenCalledTimes(1);
     expect(onReselect).toHaveBeenCalledTimes(1);
-    expect(onReselect).toHaveBeenCalledWith('home');
+    expect(onReselect).toHaveBeenCalledWith('explore');
     expect(home.mock.invocationCallOrder[0]).toBeLessThan(
       onReselect.mock.invocationCallOrder[0] ?? 0,
     );
@@ -367,25 +389,26 @@ describe('TabBar', () => {
       };
     });
     cleanup();
-    const view = renderWithProviders(<TabBar {...STATES.homeActive} />);
-    expect([...listeners.keys()].sort()).toEqual(['keyboardDidHide', 'keyboardDidShow']);
-    expect(screen.getByTestId('shell.tab-home')).toBeDefined();
+    const view = renderWithProviders(<TabBar {...STATES.exploreActive} />);
+    const heard = ['keyboardDidHide', 'keyboardDidShow', 'keyboardWillHide'];
+    expect([...listeners.keys()].sort()).toEqual(heard);
+    expect(screen.getByTestId('shell.tab-explore')).toBeDefined();
 
     act(() => {
       listeners.get('keyboardDidShow')?.(KEYBOARD_FRAME);
     });
-    expect(screen.queryByTestId('shell.tab-home')).toBeNull();
+    expect(screen.queryByTestId('shell.tab-explore')).toBeNull();
     expect(screen.queryByRole('navigation')).toBeNull();
 
     act(() => {
       listeners.get('keyboardDidHide')?.(KEYBOARD_FRAME);
     });
-    expect(screen.getByTestId('shell.tab-home')).toBeDefined();
+    expect(screen.getByTestId('shell.tab-explore')).toBeDefined();
 
     // The bar stops listening when it leaves.
     expect(removed).toEqual([]);
     view.unmount();
-    expect(removed.sort()).toEqual(['keyboardDidHide', 'keyboardDidShow']);
+    expect(removed.sort()).toEqual(heard);
   });
 
   it('the height covered at the bottom edge follows its reporters', () => {
@@ -432,7 +455,7 @@ describe('TabBar', () => {
     view.rerender(
       <>
         <Covered />
-        <TabBar {...STATES.homeActive} />
+        <TabBar {...STATES.exploreActive} />
       </>,
     );
     view.rerender(<Covered />);
@@ -441,7 +464,7 @@ describe('TabBar', () => {
 
   it('is the bar: a rule on top, the height of the token and the space above the icons', () => {
     for (const theme of ['light', 'dark'] as const) {
-      drawState('homeActive', { theme });
+      drawState('exploreActive', { theme });
       const bar = screen.getByRole('navigation');
       expect(bar.style.minHeight, theme).toBe(`${String(size.tabBar)}px`);
       expect(bar.style.paddingTop, theme).toBe(`${String(space.x1)}px`);
@@ -480,7 +503,13 @@ describe('TabBar', () => {
       const ids = [...document.querySelectorAll('[data-testid]')].map((element) =>
         element.getAttribute('data-testid'),
       );
-      expect(ids, state).toEqual(TABS.map((item) => `shell.tab-${item}`));
+      expect(ids, state).toEqual(
+        TABS.flatMap((item) =>
+          item === 'chats' && STATES[state].unread.chats > 0
+            ? [`shell.tab-${item}`, 'messages.unread-badge']
+            : [`shell.tab-${item}`],
+        ),
+      );
       for (const id of ids) {
         expect(id, state).toMatch(TEST_ID);
       }
@@ -489,7 +518,7 @@ describe('TabBar', () => {
 
   it('respects reduced motion', () => {
     drawBar({}, { reducedMotion: true, theme: 'light' });
-    const reduced = tab('explore');
+    const reduced = tab('campaigns');
     fireEvent.keyDown(reduced, { key: 'Enter' });
     for (const part of [reduced, ...reduced.querySelectorAll<HTMLElement>('*')]) {
       expect(AT_REST).toContain(part.style.transform);
@@ -504,7 +533,7 @@ describe('TabBar', () => {
 
     // The same press moves the cell's content where motion is allowed, and paints nothing.
     drawBar({}, { theme: 'light' });
-    const moving = tab('explore');
+    const moving = tab('campaigns');
     fireEvent.keyDown(moving, { key: 'Enter' });
     expect(
       [...moving.querySelectorAll<HTMLElement>('*')].map((part) => part.style.transform),
@@ -547,7 +576,7 @@ describe('TabBar', () => {
       expect(twin?.querySelector('[aria-hidden="true"]'), theme).not.toBeNull();
       expect((twin as HTMLElement | null | undefined)?.style.overflow, theme).toBe('hidden');
       // No other tab has a badge.
-      for (const item of ['home', 'explore', 'post', 'profile'] as const) {
+      for (const item of ['explore', 'campaigns', 'chats', 'profile'] as const) {
         expect(cellOf(tab(item)).querySelector('[style*="position: absolute"]'), item).toBeNull();
       }
     }
@@ -584,7 +613,7 @@ describe('TabBar', () => {
   });
 
   it('zero draws no badge', () => {
-    drawState('homeActive');
+    drawState('exploreActive');
     const activity = tab('activity');
     expect(activity.getAttribute('aria-label')).toBe('Activity');
     expect(activity.textContent).toBe('Activity');
@@ -598,7 +627,7 @@ describe('TabBar', () => {
     cleanup();
     const view = renderWithProviders(<TabBar {...STATES.activityUnread} />);
     expect(within(cellOf(tab('activity'))).getByText('3')).toBeDefined();
-    view.rerender(<TabBar {...STATES.activityUnread} unreadActivity={4} />);
+    view.rerender(<TabBar {...STATES.activityUnread} unread={{ chats: 0, activity: 4 }} />);
     // The new count stands in the very next render, and nothing of the old one is left.
     expect(within(cellOf(tab('activity'))).getByText('4')).toBeDefined();
     expect(within(cellOf(tab('activity'))).queryByText('3')).toBeNull();
@@ -610,17 +639,17 @@ describe('TabBar', () => {
       expect(['', 'transform']).toContain(part.style.transitionProperty);
     }
     // The last unread read: the badge goes with it.
-    view.rerender(<TabBar {...STATES.activityUnread} unreadActivity={0} />);
+    view.rerender(<TabBar {...STATES.activityUnread} unread={{ chats: 0, activity: 0 }} />);
     expect(tab('activity').textContent).toBe('Activity');
     expect(cellOf(tab('activity')).textContent).toBe('Activity');
   });
 
   it('changing the active tab is a cut', () => {
     cleanup();
-    const view = renderWithProviders(<TabBar {...STATES.homeActive} />);
-    view.rerender(<TabBar {...STATES.exploreActive} />);
-    expect(tab('explore').getAttribute('aria-current')).toBe('page');
-    expect(tab('home').getAttribute('aria-current')).toBeNull();
+    const view = renderWithProviders(<TabBar {...STATES.exploreActive} />);
+    view.rerender(<TabBar {...STATES.campaignsActive} />);
+    expect(tab('campaigns').getAttribute('aria-current')).toBe('page');
+    expect(tab('explore').getAttribute('aria-current')).toBeNull();
     for (const part of screen.getByRole('navigation').querySelectorAll<HTMLElement>('*')) {
       expect(part.style.animationName).toBe('');
       // The only transition in the bar is the press, on transform.

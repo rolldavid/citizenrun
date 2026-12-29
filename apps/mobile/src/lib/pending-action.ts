@@ -26,8 +26,10 @@ export function pageOfAction(action: AccountAction): Href {
     case 'run':
     case 'follow_office':
     case 'bookmark_office':
+    case 'discuss_office':
       return `/office/${action.slug}`;
     case 'follow_person':
+    case 'discuss_person':
       return `/c/${action.slug}`;
     case 'follow_user':
     case 'message':

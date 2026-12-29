@@ -3,6 +3,7 @@ import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { CHATS_PATH, CHAT_REQUESTS_PATH } from '@/lib/chat-paths';
 import { NudgeSlot } from '@/features/nudges';
 import { useNow } from '@/lib/now';
 import { Banner } from '@/ui/components/banner';
@@ -177,7 +178,7 @@ export function ReadyBox({ data, box, variant, refreshing, stale }: ReadyProps):
           onRetryMore={conversations.onRetryMore}
           onRefresh={data.onRefresh}
           refreshing={refreshing}
-          restoreKey={box === 'inbox' ? '/messages#inbox' : '/messages/requests#requests'}
+          restoreKey={box === 'inbox' ? `${CHATS_PATH}#inbox` : `${CHAT_REQUESTS_PATH}#requests`}
           testID={box === 'inbox' ? 'messages.inbox' : 'messages.requests'}
         />
       </View>

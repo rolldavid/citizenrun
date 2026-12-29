@@ -440,7 +440,7 @@ describe('the person page decisions', () => {
 
   it("messageHref follows the owner's message setting", () => {
     const claimed = person({ claimed: true, claimedBy: { ...OWNER, id: 'u1' } });
-    expect(messageHrefFor(claimed, ownerProfile(true))).toBe('/messages/to-u1');
+    expect(messageHrefFor(claimed, ownerProfile(true))).toBe('/chats/dm/to-u1');
     expect(messageHrefFor(claimed, ownerProfile(false))).toBeNull();
     expect(messageHrefFor(claimed, null)).toBeNull();
   });

@@ -38,7 +38,13 @@ describe('guardSessionOf', () => {
 });
 
 describe('systemScreenFor', () => {
-  const base = { upgradeBlocked: false, guard: STAY, minorEnded: false, me: null, path: '/' };
+  const base = {
+    upgradeBlocked: false,
+    guard: STAY,
+    minorEnded: false,
+    me: null,
+    path: '/explore',
+  };
 
   it('shows the system screens in their order', () => {
     const needsTerms = changedTerms();
@@ -58,7 +64,7 @@ describe('systemScreenFor', () => {
 
 describe('the suspended screen and banner', () => {
   const SUSPENSION = { reason: 'spam', since: '2027-02-01T00:00:00.000Z' } as const;
-  const base = { upgradeBlocked: false, guard: STAY, minorEnded: false, path: '/' };
+  const base = { upgradeBlocked: false, guard: STAY, minorEnded: false, path: '/explore' };
 
   function suspendedMe() {
     return fixtureMe({ status: 'suspended', suspension: SUSPENSION });
@@ -75,14 +81,15 @@ describe('the suspended screen and banner', () => {
     expect(first).toBe('suspended');
     expect(
       buildShell({
-        path: '/',
+        path: '/explore',
         system: first,
         presence: 'present',
         session,
         me,
         unreadActivity: 0,
-        unreadMessages: 0,
+        unreadChats: 0,
         showGetAppBar: false,
+        keysSupported: true,
       }).suspended,
     ).toEqual(SUSPENSION);
 
@@ -90,18 +97,19 @@ describe('the suspended screen and banner', () => {
     const after = systemScreenFor({ ...base, me });
     expect(after).toBeNull();
     const shell = buildShell({
-      path: '/',
+      path: '/explore',
       system: after,
       presence: 'present',
       session,
       me,
       unreadActivity: 0,
-      unreadMessages: 0,
+      unreadChats: 0,
       showGetAppBar: false,
+      keysSupported: true,
     });
     expect(shell.suspended).toEqual(SUSPENSION);
     expect(shell.mode).toBe('app');
-    expect(shell.active).toBe('home');
+    expect(shell.active).toBe('explore');
   });
 
   it('an active account has neither', () => {
@@ -109,14 +117,15 @@ describe('the suspended screen and banner', () => {
     expect(systemScreenFor({ ...base, me })).toBeNull();
     expect(
       buildShell({
-        path: '/',
+        path: '/explore',
         system: null,
         presence: 'present',
         session: guardSessionOf('present', me),
         me,
         unreadActivity: 0,
-        unreadMessages: 0,
+        unreadChats: 0,
         showGetAppBar: false,
+        keysSupported: true,
       }).suspended,
     ).toBeNull();
   });
@@ -148,8 +157,9 @@ describe('the suspended screen and banner', () => {
         session: guardSessionOf('present', me),
         me,
         unreadActivity: 0,
-        unreadMessages: 0,
+        unreadChats: 0,
         showGetAppBar: false,
+        keysSupported: true,
       });
       expect(shell.mode).toBe('bare');
       expect(shell.active).toBeNull();
@@ -176,14 +186,15 @@ describe('buildShell', () => {
   it('copies the announcement bar flag', () => {
     expect(
       buildShell({
-        path: '/',
+        path: '/explore',
         system: null,
         presence: 'present',
         session: signedIn,
         me: null,
         unreadActivity: 0,
-        unreadMessages: 0,
+        unreadChats: 0,
         showGetAppBar: true,
+        keysSupported: true,
       }).showGetAppBar,
     ).toBe(true);
   });
@@ -191,66 +202,71 @@ describe('buildShell', () => {
   it('builds the shell with its empty members', () => {
     expect(
       buildShell({
-        path: '/',
+        path: '/explore',
         system: null,
         presence: 'present',
         session: signedIn,
         me: null,
         unreadActivity: 0,
-        unreadMessages: 0,
+        unreadChats: 0,
         showGetAppBar: false,
+        keysSupported: true,
       }),
     ).toEqual({
       mode: 'app',
-      active: 'home',
-      unread: { messages: 0, activity: 0 },
+      active: 'explore',
+      unread: { chats: 0, activity: 0 },
       viewer: 'account',
       account: null,
       page: null,
       searchKey: true,
+      searchControl: false,
       signedIn: true,
       showGetAppBar: false,
       suspended: null,
     });
     expect(
       buildShell({
-        path: '/',
+        path: '/explore',
         system: 'adultsOnly',
         presence: 'present',
         session: signedIn,
         me: null,
         unreadActivity: 0,
-        unreadMessages: 0,
+        unreadChats: 0,
         showGetAppBar: false,
+        keysSupported: true,
       }).mode,
     ).toBe('bare');
     expect(
       buildShell({
-        path: '/',
+        path: '/explore',
         system: 'update',
         presence: 'present',
         session: signedIn,
         me: null,
         unreadActivity: 0,
-        unreadMessages: 0,
+        unreadChats: 0,
         showGetAppBar: false,
+        keysSupported: true,
       }).mode,
     ).toBe('bare');
     // The agreements sheet stands over the navigator, so the shell stays.
     expect(
       buildShell({
-        path: '/',
+        path: '/explore',
         system: 'agreements',
         presence: 'present',
         session: signedIn,
         me: null,
         unreadActivity: 0,
-        unreadMessages: 0,
+        unreadChats: 0,
         showGetAppBar: false,
+        keysSupported: true,
       }),
     ).toMatchObject({
       mode: 'app',
-      active: 'home',
+      active: 'explore',
     });
     expect(
       buildShell({
@@ -260,32 +276,35 @@ describe('buildShell', () => {
         session: signedIn,
         me: null,
         unreadActivity: 0,
-        unreadMessages: 0,
+        unreadChats: 0,
         showGetAppBar: false,
+        keysSupported: true,
       }).active,
     ).toBe('profile');
     expect(
       buildShell({
-        path: '/',
+        path: '/explore',
         system: null,
         presence: 'present',
         session: { kind: 'pending' },
         me: null,
         unreadActivity: 0,
-        unreadMessages: 0,
+        unreadChats: 0,
         showGetAppBar: false,
+        keysSupported: true,
       }).signedIn,
     ).toBe(false);
     expect(
       buildShell({
-        path: '/',
+        path: '/explore',
         system: null,
         presence: 'absent',
         session: { kind: 'none' },
         me: null,
         unreadActivity: 0,
-        unreadMessages: 0,
+        unreadChats: 0,
         showGetAppBar: false,
+        keysSupported: true,
       }).signedIn,
     ).toBe(false);
   });
@@ -294,8 +313,9 @@ describe('buildShell', () => {
     system: null,
     me: null,
     unreadActivity: 0,
-    unreadMessages: 0,
+    unreadChats: 0,
     showGetAppBar: false,
+    keysSupported: true,
   } as const;
   const asVisitor = { ...input, presence: 'absent', session: { kind: 'none' } } as const;
   const asAccount = { ...input, presence: 'present', session: signedIn } as const;
@@ -326,36 +346,38 @@ describe('buildShell', () => {
       durationMs: null,
     } as const;
     const me = fixtureMe({ name: 'Carol Wynn', handle: 'carol_wynn', avatar });
-    expect(buildShell({ ...asAccount, path: '/', me }).account).toEqual({
+    expect(buildShell({ ...asAccount, path: '/explore', me }).account).toEqual({
       name: 'Carol Wynn',
       handle: 'carol_wynn',
       image: { key: 'small', url: 'https://example.test/small.jpg' },
     });
     const large = fixtureMe({ avatar: { ...avatar, thumb: null } });
-    expect(buildShell({ ...asAccount, path: '/', me: large }).account?.image).toEqual({
+    expect(buildShell({ ...asAccount, path: '/explore', me: large }).account?.image).toEqual({
       key: 'large',
       url: 'https://example.test/large.jpg',
     });
     const none = fixtureMe({ avatar: null });
-    expect(buildShell({ ...asAccount, path: '/', me: none }).account?.image).toBeNull();
-    expect(buildShell({ ...asAccount, path: '/' }).account).toBeNull();
+    expect(buildShell({ ...asAccount, path: '/explore', me: none }).account?.image).toBeNull();
+    expect(buildShell({ ...asAccount, path: '/explore' }).account).toBeNull();
   });
 
-  it('the landing page is bare, with the search key once a visitor is known', () => {
-    expect(buildShell({ ...asVisitor, path: '/' })).toMatchObject({
-      mode: 'bare',
-      active: null,
-      searchKey: true,
-    });
-    // Until it is known who is here, `/` may be the landing page: no rail that would then go.
-    expect(
-      buildShell({ ...input, path: '/', presence: 'unknown', session: { kind: 'pending' } }),
-    ).toMatchObject({ mode: 'bare', searchKey: false });
-    expect(buildShell({ ...asAccount, path: '/' })).toMatchObject({
-      mode: 'app',
-      active: 'home',
-      searchKey: true,
-    });
+  it('the start stands in the frame of Explore, whoever is here, so nothing moves on the way there', () => {
+    for (const who of [asVisitor, asAccount]) {
+      expect(buildShell({ ...who, path: '/' })).toMatchObject({ mode: 'app', active: 'explore' });
+    }
+  });
+
+  it('shows the way to search on every page of the shell without a search field', () => {
+    for (const path of ['/chats', '/activity', '/profile', '/settings', '/office/x', '/nowhere']) {
+      expect(buildShell({ ...asAccount, path }).searchControl, path).toBe(true);
+    }
+    for (const path of ['/explore', '/campaigns', '/sign-in']) {
+      expect(buildShell({ ...asAccount, path }).searchControl, path).toBe(false);
+    }
+    expect(buildShell({ ...asVisitor, path: '/office/x' }).searchControl).toBe(true);
+    // No row comes and goes before it is known who is here.
+    const unknown = { ...input, presence: 'unknown', session: { kind: 'pending' } } as const;
+    expect(buildShell({ ...unknown, path: '/office/x' }).searchControl).toBe(false);
   });
 
   it('a visitor is in Explore on every page that is no row of their own', () => {
@@ -393,6 +415,12 @@ describe('buildShell', () => {
     });
   });
 
+  it('the search key is off where the page hears no keys', () => {
+    expect(buildShell({ ...asAccount, path: '/activity', keysSupported: false }).searchKey).toBe(
+      false,
+    );
+  });
+
   it('the search key is off where the shell is bare', () => {
     for (const path of ['/welcome', '/sign-in']) {
       expect(buildShell({ ...asVisitor, path }).searchKey, path).toBe(false);
@@ -409,8 +437,9 @@ describe('buildShell', () => {
           session: signedIn,
           me: null,
           unreadActivity: 0,
-          unreadMessages: 0,
+          unreadChats: 0,
           showGetAppBar: false,
+          keysSupported: true,
         });
         expect(shell.mode).toBe('bare');
         expect(shell.active).toBeNull();
@@ -424,8 +453,9 @@ describe('buildShell', () => {
         session: { kind: 'none' },
         me: null,
         unreadActivity: 0,
-        unreadMessages: 0,
+        unreadChats: 0,
         showGetAppBar: false,
+        keysSupported: true,
       }).mode,
     ).toBe('bare');
   });
@@ -434,16 +464,17 @@ describe('buildShell', () => {
     const me = fixtureMe({ unreadNotifications: 7 });
     expect(
       buildShell({
-        path: '/',
+        path: '/explore',
         system: null,
         presence: 'present',
         session: signedIn,
         me,
         unreadActivity: 7,
-        unreadMessages: 0,
+        unreadChats: 0,
         showGetAppBar: false,
+        keysSupported: true,
       }).unread,
-    ).toEqual({ messages: 0, activity: 7 });
+    ).toEqual({ chats: 0, activity: 7 });
   });
 
   it('a large count passes through', () => {
@@ -451,29 +482,31 @@ describe('buildShell', () => {
     const me = fixtureMe({ unreadNotifications: 1000 });
     expect(
       buildShell({
-        path: '/',
+        path: '/explore',
         system: null,
         presence: 'present',
         session: signedIn,
         me,
         unreadActivity: 1000,
-        unreadMessages: 0,
+        unreadChats: 0,
         showGetAppBar: false,
+        keysSupported: true,
       }).unread.activity,
     ).toBe(1000);
   });
 
-  it('the Messages badge shows unread active conversations only', () => {
+  it('the Chats badge shows unread active conversations only', () => {
     const shell = buildShell({
-      path: '/',
+      path: '/explore',
       system: null,
       presence: 'present',
       session: signedIn,
       me: fixtureMe(),
       unreadActivity: 2,
-      unreadMessages: messagesBadgeCount({ messages: 3, requests: 5 }),
+      unreadChats: messagesBadgeCount({ messages: 3, requests: 5 }),
       showGetAppBar: false,
+      keysSupported: true,
     });
-    expect(shell.unread).toEqual({ messages: 3, activity: 2 });
+    expect(shell.unread).toEqual({ chats: 3, activity: 2 });
   });
 });

@@ -216,12 +216,12 @@ describe('useInboxViewModel', () => {
     expect(ok.box).toBe('requests');
     expect(ok.selectedId).toBe(WITH_DANA.id);
     expect(ok.conversations.items).toEqual([
-      { conversation: WITH_DANA, href: `/messages/${WITH_DANA.id}` },
+      { conversation: WITH_DANA, href: `/chats/dm/${WITH_DANA.id}` },
     ]);
     expect(ok.conversations.status).toBe('end');
     expect(ok.dmsOpen).toEqual({ enabled: true, message: null });
-    expect(ok.inboxHref).toBe('/messages');
-    expect(ok.requestsHref).toBe('/messages/requests');
+    expect(ok.inboxHref).toBe('/chats');
+    expect(ok.requestsHref).toBe('/chats/requests');
     expect(ok.picker.open).toBe(false);
     expect(ok.toast).toBeNull();
     // On Requests with the picker closed, the inbox is not asked for.
@@ -335,7 +335,7 @@ describe('useInboxViewModel', () => {
     await run(() => {
       data(hook.result.current).picker.onPick(DANA.id);
     });
-    expect(routerCalls).toEqual([{ op: 'push', path: `/messages/${WITH_DANA.id}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/${WITH_DANA.id}` }]);
     expect(data(hook.result.current).picker.open).toBe(false);
     expect(recipientFor(DANA.id)).toEqual(DANA);
   });
@@ -362,7 +362,7 @@ describe('useInboxViewModel', () => {
     await run(() => {
       data(hook.result.current).picker.onPick(JO.id);
     });
-    expect(routerCalls).toEqual([{ op: 'push', path: `/messages/to-${JO.id}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/to-${JO.id}` }]);
     expect(recipientFor(JO.id)).toEqual(JO);
   });
 
@@ -456,7 +456,7 @@ describe('useInboxViewModel', () => {
     await run(() => {
       data(hook.result.current).picker.onPick(DANA.id);
     });
-    expect(routerCalls).toEqual([{ op: 'push', path: `/messages/${WITH_DANA.id}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/${WITH_DANA.id}` }]);
     expect(data(hook.result.current).picker.open).toBe(false);
     expect(takePendingShare({ userId: DANA.id })).toBeNull();
     expect(takePendingShare({ conversationId: WITH_DANA.id })).toBe(POST_ITEM);

@@ -62,34 +62,34 @@ function page(items: ConversationView[], nextCursor: string | null = null): Conv
 
 describe('inboxRouteInputFor', () => {
   it('route input', () => {
-    expect(inboxRouteInputFor('/messages', {}, 'requests')).toEqual({
+    expect(inboxRouteInputFor('/chats', {}, 'requests')).toEqual({
       box: 'inbox',
       selectedId: null,
       share: false,
     });
-    expect(inboxRouteInputFor('/messages/requests', {}, 'inbox')).toEqual({
+    expect(inboxRouteInputFor('/chats/requests', {}, 'inbox')).toEqual({
       box: 'requests',
       selectedId: null,
       share: false,
     });
-    expect(inboxRouteInputFor(`/messages/${CONVERSATION}`, {}, 'requests')).toEqual({
+    expect(inboxRouteInputFor(`/chats/dm/${CONVERSATION}`, {}, 'requests')).toEqual({
       box: 'requests',
       selectedId: CONVERSATION,
       share: false,
     });
-    expect(inboxRouteInputFor(`/messages/to-${OTHER}`, {}, 'inbox')).toEqual({
+    expect(inboxRouteInputFor(`/chats/dm/to-${OTHER}`, {}, 'inbox')).toEqual({
       box: 'inbox',
       selectedId: null,
       share: false,
     });
-    expect(inboxRouteInputFor('/messages/requests/', {}, 'inbox')).toEqual({
+    expect(inboxRouteInputFor('/chats/requests/', {}, 'inbox')).toEqual({
       box: 'requests',
       selectedId: null,
       share: false,
     });
-    expect(inboxRouteInputFor('/messages/', {}, 'requests').box).toBe('inbox');
+    expect(inboxRouteInputFor('/chats/dm/', {}, 'requests').box).toBe('inbox');
     expect(
-      inboxRouteInputFor('/messages/0189ABCD-0000-7000-8000-00000000300A', {}, 'inbox'),
+      inboxRouteInputFor('/chats/dm/0189ABCD-0000-7000-8000-00000000300A', {}, 'inbox'),
     ).toEqual({
       box: 'inbox',
       selectedId: null,
@@ -98,12 +98,12 @@ describe('inboxRouteInputFor', () => {
   });
 
   it('reads share=1 only', () => {
-    expect(inboxRouteInputFor('/messages', { share: '1' }, 'inbox').share).toBe(true);
-    expect(inboxRouteInputFor('/messages', { share: ['1'] }, 'inbox').share).toBe(true);
-    expect(inboxRouteInputFor('/messages', { share: ['0', '1'] }, 'inbox').share).toBe(false);
-    expect(inboxRouteInputFor('/messages', { share: '0' }, 'inbox').share).toBe(false);
-    expect(inboxRouteInputFor('/messages', {}, 'inbox').share).toBe(false);
-    expect(inboxRouteInputFor('/messages', { share: [] }, 'inbox').share).toBe(false);
+    expect(inboxRouteInputFor('/chats', { share: '1' }, 'inbox').share).toBe(true);
+    expect(inboxRouteInputFor('/chats', { share: ['1'] }, 'inbox').share).toBe(true);
+    expect(inboxRouteInputFor('/chats', { share: ['0', '1'] }, 'inbox').share).toBe(false);
+    expect(inboxRouteInputFor('/chats', { share: '0' }, 'inbox').share).toBe(false);
+    expect(inboxRouteInputFor('/chats', {}, 'inbox').share).toBe(false);
+    expect(inboxRouteInputFor('/chats', { share: [] }, 'inbox').share).toBe(false);
   });
 });
 
@@ -113,7 +113,7 @@ describe('conversationEntries', () => {
     const b = conversation(2, user(2));
     const entries = conversationEntries([page([a, b], 'next'), page([b])]);
     expect(entries.map((entry) => entry.conversation.id)).toEqual([a.id, b.id]);
-    expect(entries[0]?.href).toBe(`/messages/${a.id}`);
+    expect(entries[0]?.href).toBe(`/chats/dm/${a.id}`);
     expect(entries[1]?.conversation).toBe(b);
   });
 
@@ -252,13 +252,13 @@ describe('pickOutcome', () => {
     const found: ConversationLookup = { conversation: existing, startMode: null };
     expect(pickOutcome(found, user(1).id)).toEqual({
       kind: 'open',
-      href: `/messages/${existing.id}`,
+      href: `/chats/dm/${existing.id}`,
       target: { conversationId: existing.id },
     });
     for (const startMode of ['active', 'request'] as const) {
       expect(pickOutcome({ conversation: null, startMode }, OTHER)).toEqual({
         kind: 'open',
-        href: `/messages/to-${OTHER}`,
+        href: `/chats/dm/to-${OTHER}`,
         target: { userId: OTHER },
       });
     }

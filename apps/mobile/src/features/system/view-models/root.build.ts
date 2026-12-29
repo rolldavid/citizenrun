@@ -1,4 +1,4 @@
-import { routeClassOf } from '@citizenrun/shared';
+import { movedPath, routeClassOf } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 
 import { activeItemFor, shellModeFor } from '@/lib/navigation';
@@ -62,19 +62,14 @@ export function systemReplacesNavigator(system: SystemScreenId | null): boolean 
 }
 
 /**
- * Whether the splash is Home's to let go (D-195): Home is the first screen of a person who is signed
- * in and done with onboarding. While Me is on its way that is not known yet, so the splash waits; a Me
- * that does not come holds nothing.
+ * Whether the splash stays up: the address the app started from leads on to another page, which is
+ * the first one to be seen. A system screen that stands in the way shows itself.
  */
-export function homeHoldsSplash(input: {
+export function movedPageHoldsSplash(input: {
   path: string;
-  session: GuardSession;
   system: SystemScreenId | null;
-  meUnavailable: boolean;
 }): boolean {
-  if (input.path !== '/' || systemReplacesNavigator(input.system)) return false;
-  if (input.session.kind === 'ready') return input.session.onboardingStep === 'done';
-  return input.session.kind === 'pending' && !input.meUnavailable;
+  return movedPath(input.path) !== null && !systemReplacesNavigator(input.system);
 }
 
 /** The shell's banner: Me.suspension while the account is suspended. */
@@ -98,6 +93,8 @@ function accountOf(me: Me | null): RootViewModel['shell']['account'] {
   };
 }
 
+/** The pages that have a search field themselves. */
+const PAGES_WITH_SEARCH: ReadonlySet<string> = new Set(['/explore', '/campaigns']);
 const METHOD_PATH = '/how-we-count';
 const SETTINGS_PATH = '/settings';
 
@@ -106,7 +103,7 @@ function pageOf(path: string): RootViewModel['shell']['page'] {
   return path === SETTINGS_PATH || path.startsWith(`${SETTINGS_PATH}/`) ? 'settings' : null;
 }
 
-/** A visitor has no Home: every page that is no other row of their rail was reached from Explore. */
+/** Every page that is no other row of a visitor's rail was reached from Explore. */
 function visitorItem(path: string, page: RootViewModel['shell']['page']): NavItem | null {
   return page === null && routeClassOf(path) !== 'unknown' ? 'explore' : null;
 }
@@ -119,21 +116,20 @@ export function buildShell(input: {
   session: GuardSession;
   me: Me | null;
   unreadActivity: number;
-  unreadMessages: number;
+  unreadChats: number;
   showGetAppBar: boolean;
+  /** Whether the page hears a keyboard's keys; no phone app does. */
+  keysSupported: boolean;
 }): RootViewModel['shell'] {
   const replacesNavigator = systemReplacesNavigator(input.system);
   const viewer = viewerOf(input.presence, input.session);
-  // The landing page draws its own header. Until it is known who is here, `/` may be that page.
-  const landing = input.path === '/' && viewer !== 'account';
   // The not-found page keeps the shell, so there is always a way on.
   const lost = routeClassOf(input.path) === 'unknown';
-  const mode =
-    replacesNavigator || landing
-      ? 'bare'
-      : lost
-        ? 'app'
-        : shellModeFor(input.path, replacesNavigator);
+  const mode = replacesNavigator
+    ? 'bare'
+    : lost
+      ? 'app'
+      : shellModeFor(input.path, replacesNavigator);
   const page = pageOf(input.path);
   const active = activeItemFor(input.path);
   return {
@@ -144,11 +140,12 @@ export function buildShell(input: {
         : viewer === 'visitor'
           ? visitorItem(input.path, page)
           : active,
-    unread: { messages: input.unreadMessages, activity: input.unreadActivity },
+    unread: { chats: input.unreadChats, activity: input.unreadActivity },
     viewer,
     account: accountOf(input.me),
     page,
-    searchKey: !replacesNavigator && (mode === 'app' || (landing && viewer === 'visitor')),
+    searchKey: mode === 'app' && input.keysSupported,
+    searchControl: mode === 'app' && viewer !== 'unknown' && !PAGES_WITH_SEARCH.has(input.path),
     signedIn: input.session.kind === 'ready',
     showGetAppBar: input.showGetAppBar,
     suspended: suspensionOf(input.me),

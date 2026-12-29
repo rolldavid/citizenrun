@@ -137,7 +137,7 @@ afterEach(() => {
 
 async function expectDeletedAndSignedOut(hook: ReturnType<typeof render>, me: Me): Promise<void> {
   await waitFor(() => {
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
   });
   expect(deletes().map(({ path, body }) => ({ path, body }))).toEqual([
     { path: '/v1/me', body: null },
@@ -214,7 +214,7 @@ describe('useSettingsDeleteAccountViewModel', () => {
       readyData(hook.result.current).reauth.code?.onSubmit('123456');
     });
     await waitFor(() => {
-      expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
     });
     expect(deletes()).toHaveLength(1);
     expect(sessionFake.calls).toEqual([

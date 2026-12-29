@@ -523,6 +523,8 @@ export const common = {
       share: 'Share',
     },
     post: { more: 'more' },
+    // Over Explore, for somebody who opened the old address of the page to make a post.
+    retiredPosting: 'Posting is no longer part of {{appName}}.',
     // What a press on Follow or Following came to, and what it means for the discussion.
     followed: {
       joined: 'Following. Discussion added to Chats.',
@@ -559,12 +561,13 @@ export const common = {
     nav: {
       main: 'Main',
       skipToContent: 'Skip to content',
-      home: 'Home',
       explore: 'Explore',
-      post: 'Post',
-      activity: 'Activity',
+      campaigns: 'Campaigns',
+      chats: 'Chats',
       messages: 'Messages',
+      activity: 'Activity',
       profile: 'Profile',
+      search: 'Search',
       method: 'How we count',
       back: 'Back',
       itemUnread_one: '{{item}}, {{count}} unread',
@@ -585,6 +588,7 @@ export const common = {
       saveOffice: 'Create an account to save this office',
       followCandidate: 'Create an account to follow this candidate',
       followUser: 'Create an account to follow {{name}}',
+      discuss: 'Sign in to chat',
       like: 'Create an account to like this post',
       comment: 'Create an account to comment',
       message: 'Create an account to message {{name}}',
@@ -595,6 +599,8 @@ export const common = {
       saveBody: 'It takes under a minute. We bring you back here and save it for you.',
       likeBody: 'It takes under a minute. We bring you back here and like it for you.',
       commentBody: 'It takes under a minute. We bring you back here to write your comment.',
+      discussBody:
+        'Anyone signed in can join. Other members will see your name when you send a message.',
       messageBody: 'It takes under a minute. Then you can write your message.',
       helpBody: 'It takes under a minute. Then we tell them that you want to help.',
       postBody: 'It takes under a minute. Then you can make your post.',
@@ -606,6 +612,8 @@ export const common = {
       followOffice: 'Follow {{office}}',
       saveOffice: 'Save {{office}}',
       followPerson: 'Follow {{name}}',
+      discussion: 'Community discussion',
+      discuss: 'Join the chat about {{name}}',
       message: 'Message {{name}}',
       help: 'Offer to help {{name}}',
       like: 'Like this post',
@@ -615,6 +623,7 @@ export const common = {
       followOfficePlain: 'Follow this office',
       saveOfficePlain: 'Save this office',
       followPersonPlain: 'Follow this person',
+      discussPlain: 'Join the chat',
       messagePlain: 'Message this person',
       helpPlain: 'Offer to help this person',
     },
@@ -630,6 +639,7 @@ export const common = {
       gone: 'That is no longer listed, so nothing was done.',
       messageRefused: 'You cannot message this person.',
       messageFailed: 'The conversation did not open. Try again.',
+      discussClosed: 'You cannot join this chat right now.',
     },
     dailyLimit: {
       visitorTitle: 'Sign up to keep reading',

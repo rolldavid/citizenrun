@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useWindowBottomInset } from '@/ui/shells/bottom-inset';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { rule, size, space } from '@/ui/tokens';
@@ -94,12 +95,13 @@ function Sections({
 function SheetFoot({ children }: { children: ReactNode }): JSX.Element {
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
+  const windowBottom = useWindowBottomInset();
   return (
     <View
       style={{
         marginLeft: -(layout.gutter + insets.left),
         marginRight: -(layout.gutter + insets.right),
-        marginBottom: -(space.x6 + insets.bottom),
+        marginBottom: -(space.x6 + windowBottom),
       }}
     >
       {children}

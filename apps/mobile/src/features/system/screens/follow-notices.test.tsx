@@ -39,8 +39,9 @@ const said = (): string | null => screen.queryByTestId('follow-notice')?.textCon
 beforeEach(() => {
   renderWithProviders(
     <>
-      <ToastHost />
-      <FollowNotices />
+      <ToastHost>
+        <FollowNotices />
+      </ToastHost>
     </>,
   );
 });
@@ -57,7 +58,7 @@ describe('FollowNotices', () => {
     say(true, { following: true, chat: { state: 'joined', roomId: ROOM } });
     expect(said()).toContain('Following. Discussion added to Chats.');
     fireEvent.click(screen.getByRole('button', { name: 'Open chat' }));
-    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/${ROOM}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/discussion/${ROOM}` }]);
   });
 
   it.each([

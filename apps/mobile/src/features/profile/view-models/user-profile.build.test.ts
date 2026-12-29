@@ -196,7 +196,7 @@ describe('userFollowEvent', () => {
 
   it('passes the Message link through as given', () => {
     expect(build({}).messageHref).toBeNull();
-    expect(build({ messageHref: '/messages/c1' }).messageHref).toBe('/messages/c1');
+    expect(build({ messageHref: '/chats/dm/c1' }).messageHref).toBe('/chats/dm/c1');
   });
 });
 

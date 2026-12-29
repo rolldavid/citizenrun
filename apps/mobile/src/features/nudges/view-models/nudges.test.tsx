@@ -179,7 +179,7 @@ afterEach(async () => {
 describe('TEST-nudges', () => {
   it('one inline nudge per screen', () => {
     closeBarNow();
-    setRoute('/messages');
+    setRoute('/chats');
     renderWithProviders(
       <>
         <NudgeProbe slot="messages_inbox" />
@@ -244,7 +244,7 @@ describe('TEST-nudges', () => {
 
   it('dismissed stays quiet 30 days', () => {
     closeBarNow();
-    setRoute('/messages');
+    setRoute('/chats');
     const first = renderWithProviders(<NudgeProbe slot="messages_inbox" />);
     expect(shown('messages_inbox')).toBe(true);
 
@@ -320,7 +320,7 @@ describe('TEST-nudges', () => {
     }
     run.unmount();
 
-    setRoute('/messages');
+    setRoute('/chats');
     renderWithProviders(<NudgeProbe slot="messages_inbox" />);
     act(() => {
       nudges.get('messages_inbox')?.onDismiss();
@@ -367,7 +367,7 @@ describe('TEST-nudges', () => {
 
   it('nothing offers the app on the web while no store has it', () => {
     linksFake.appOffered = false;
-    setRoute('/messages');
+    setRoute('/chats');
     renderWithProviders(
       <>
         <BarProbe />
@@ -393,7 +393,7 @@ describe('TEST-nudges', () => {
     const slots: readonly [InlineNudgeId, string][] = [
       ['after_run', '/office/x/run'],
       ['after_follow_office', '/office/x'],
-      ['messages_inbox', '/messages'],
+      ['messages_inbox', '/chats'],
       ['after_post', '/'],
       ['activity_empty', '/activity'],
     ];

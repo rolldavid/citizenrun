@@ -124,7 +124,7 @@ describe('useSettingsViewModel', () => {
     expect(stub.requests).toEqual([]);
 
     await waitFor(() => {
-      expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
     });
     // The server is told once the person is out.
     await waitFor(() => {
@@ -147,7 +147,7 @@ describe('useSettingsViewModel', () => {
     });
 
     await waitFor(() => {
-      expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
     });
     expect(sessionFake.calls).toContainEqual({ op: 'endLocal', reason: 'logout' });
   });

@@ -6,7 +6,7 @@ import { setViewport } from '@/test/render';
 import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 
 import { legacy_subscribe, redirectSystemPath } from '../../app/+native-intent';
-import MessagesRouteLayout from '../../app/messages/_layout';
+import ChatsRouteLayout from '../../app/chats/_layout';
 import RunPlanRoute from '../../app/office/[slug]/run';
 import { markNavigationReady, resetNavigationState, trackCurrentPath } from './navigation';
 import { openStartLink, resetStartLink } from './start-link';
@@ -22,8 +22,15 @@ vi.mock('expo-router/_ctx', () => ({
     asked.push(file);
   },
 }));
+vi.mock('@/features/system', () => ({
+  OverTabBar: ({ children }: { children: ReactNode }): ReactNode => (
+    <div data-testid="over-tab-bar">{children}</div>
+  ),
+}));
 vi.mock('@/features/messages/screens/messages-layout', () => ({
-  MessagesLayout: ({ children }: { children: ReactNode }): ReactNode => children,
+  MessagesLayout: ({ children }: { children: ReactNode }): ReactNode => (
+    <div data-testid="messages-layout">{children}</div>
+  ),
 }));
 vi.mock('@/features/messages/components/thread-ready-loader', () => ({
   loadThreadReady: (): Promise<void> => {
@@ -41,11 +48,16 @@ afterEach(() => {
   resetStartLink();
 });
 
-describe('the messages layout', () => {
+describe('the chats layout', () => {
+  it('stands every page of Chats over the one bar, an open conversation too', () => {
+    const { getByTestId } = render(<ChatsRouteLayout />);
+    expect(getByTestId('over-tab-bar').contains(getByTestId('messages-layout'))).toBe(true);
+  });
+
   it('asks for all of the code of the thread as the inbox opens', async () => {
-    render(<MessagesRouteLayout />);
+    render(<ChatsRouteLayout />);
     await vi.waitFor(() => {
-      expect([...asked].sort()).toEqual(['./messages/[id].tsx', 'thread-ready']);
+      expect([...asked].sort()).toEqual(['./chats/dm/[id].tsx', 'thread-ready']);
     });
   });
 });
@@ -65,7 +77,7 @@ describe('a link over the plan', () => {
     openPlan(390);
     legacy_subscribe(() => undefined);
     openStartLink();
-    expect(redirectSystemPath({ path: '/messages', initial: false })).toBe('/messages');
+    expect(redirectSystemPath({ path: '/messages', initial: false })).toBe('/chats');
     expect(routerCalls).toEqual([{ op: 'dismissTo', path: OFFICE }]);
   });
 
@@ -73,7 +85,7 @@ describe('a link over the plan', () => {
     openPlan(1024);
     legacy_subscribe(() => undefined);
     openStartLink();
-    expect(redirectSystemPath({ path: '/messages', initial: false })).toBe('/messages');
+    expect(redirectSystemPath({ path: '/messages', initial: false })).toBe('/chats');
     expect(routerCalls).toEqual([]);
   });
 
@@ -85,6 +97,6 @@ describe('a link over the plan', () => {
     expect(routerCalls).toEqual([]);
     openStartLink();
     expect(routerCalls).toEqual([{ op: 'dismissTo', path: OFFICE }]);
-    expect(opened).toEqual(['/messages']);
+    expect(opened).toEqual(['/chats']);
   });
 });

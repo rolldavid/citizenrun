@@ -325,7 +325,7 @@ describe('usePostViewModel', () => {
       dataOf(hook.result.current).confirmDelete?.onConfirm();
     });
     await waitFor(() => {
-      expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
     });
     expect(requests('DELETE', POST_PATH)).toHaveLength(1);
   });
@@ -442,7 +442,7 @@ describe('usePostViewModel', () => {
       dataOf(hook.result.current).block.onConfirm();
     });
     await waitFor(() => {
-      expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
     });
   });
 
@@ -519,7 +519,7 @@ describe('usePostViewModel', () => {
       retry?.();
     });
     expect(storage.get('draft:post')?.text).toBe('A fixture caption to post again');
-    expect(routerCalls).toEqual([{ op: 'push', path: '/create' }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: '/explore' }]);
 
     hook.unmount();
     queryClient.get().clear();
@@ -645,7 +645,7 @@ describe('usePostViewModel', () => {
       dataOf(hook.result.current).shareMenu.extraItems[1]?.onSelect();
     });
     expect(peekPendingShare()).toMatchObject({ type: 'post', post: { id: BELL_POST.id } });
-    expect(routerCalls.at(-1)).toMatchObject({ path: '/messages?share=1' });
+    expect(routerCalls.at(-1)).toMatchObject({ path: '/chats?share=1' });
     resetShareHandoff();
 
     // A visitor is offered neither.

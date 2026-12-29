@@ -204,7 +204,7 @@ describe("a user's profile fixtures", () => {
   it('Message: only where the account may be messaged', () => {
     const can = userData(userFixtures.userCanMessage);
     expect(can.profile.canMessage).toBe(true);
-    expect(can.messageHref).toBe(`/messages/to-${can.profile.id}`);
+    expect(can.messageHref).toBe(`/chats/dm/to-${can.profile.id}`);
     expect(userData(userFixtures.userShareMenu)).toMatchObject({
       profile: { canMessage: true },
       messageHref: can.messageHref,
@@ -360,7 +360,7 @@ describe("a person's page fixtures", () => {
         // A claimed profile's owner, never the viewer's own profile.
         expect(vm.data.person.viewer.isOwner, name).toBe(false);
         expect(vm.data.messageHref, name).toBe(
-          `/messages/to-${vm.data.person.claimedBy?.id ?? ''}`,
+          `/chats/dm/to-${vm.data.person.claimedBy?.id ?? ''}`,
         );
       } else {
         expect(vm.data.messageHref, name).toBeNull();

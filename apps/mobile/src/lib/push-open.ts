@@ -1,12 +1,14 @@
+import { movedPath } from '@citizenrun/shared';
 import { markNotificationsRead } from '@citizenrun/shared/api';
 
 import type { PushData } from '@/platform/push';
 
 import { safeInternalPath } from './navigation';
 
-/** The in-app path a push opens: its url when safe, otherwise "/". */
+/** The in-app path a push opens: its url when safe, otherwise the first page. An old address is led on. */
 export function pushTarget(data: PushData): string {
-  return safeInternalPath(data.url);
+  const path = safeInternalPath(data.url);
+  return movedPath(path) ?? path;
 }
 
 /** Marks the push's notification group read through E-NOTIF-02 and answers the new unread count, or null on any failure. */
