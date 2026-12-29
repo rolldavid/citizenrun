@@ -7293,6 +7293,12 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/explore/exploreDailyLimit',
     auth: 'none',
   },
+  // The own districts, the rest of the state and the country, each named where it begins.
+  {
+    id: 'explore-explore-phases',
+    path: '/dev/screens/explore/explorePhases',
+    auth: 'none',
+  },
   // The topics: the first visit, a heart that was not saved, a changed order, no match, no catalog,
   // and all of them open.
   {

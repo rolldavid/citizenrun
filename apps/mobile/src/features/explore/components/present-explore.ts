@@ -51,19 +51,29 @@ function chosenIssueLabel(data: ExploreReadyData, t: TFunction): string | null {
   return issueShortName(id, t) ?? data.issues.find((each) => each.id === id)?.name ?? null;
 }
 
-/** The name of the state the grid's first office is in; null when no office or no such state is known. */
+/**
+ * The name of the state the grid's list is of, as the answer names it or as its first office does; null
+ * when none is known.
+ */
 function stateName(data: ExploreReadyData, t: TFunction): string | null {
   const first = data.grid.items.find((cell) => cell.kind === 'office');
-  const code = first?.kind === 'office' ? first.office.office.state : undefined;
+  const code =
+    data.grid.state ?? (first?.kind === 'office' ? first.office.office.state : undefined);
   if (code === undefined || !KNOWN_STATES.has(code)) {
     return null;
   }
   return t(`common:state.${code.toLowerCase()}`);
 }
 
-/** The scope in force: the chosen one, else the viewer's districts, else the whole country. */
+/**
+ * The scope the list begins with: the chosen one, else the viewer's districts, or the first part of the
+ * list that has something where they have nothing, else the whole country.
+ */
 function scopeOf(data: ExploreReadyData): ExploreScope {
-  return data.filters.scope ?? (data.hasLocation && !data.grid.isStandIn ? 'mine' : 'nation');
+  const { filters, grid, hasLocation } = data;
+  if (filters.scope !== null) return filters.scope;
+  if (!hasLocation || grid.isStandIn) return 'nation';
+  return grid.items[0]?.phase ?? 'mine';
 }
 
 /** What stands between a heading and its count. */
@@ -85,10 +95,9 @@ export function presentKind(kind: ExploreKind, t: TFunction): string {
   }
 }
 
-/** Where the offices of the grid are, and the issue they touch when one is chosen. */
-function scopeWords(data: ExploreReadyData, t: TFunction): string {
+/** Where the offices of a part of the grid are, and the issue they touch when one is chosen. */
+function scopeWords(scope: ExploreScope, data: ExploreReadyData, t: TFunction): string {
   const issue = chosenIssueLabel(data, t);
-  const scope = scopeOf(data);
   switch (scope) {
     case 'mine': {
       const code = data.visitor?.zip.code ?? null;
@@ -134,10 +143,41 @@ export function presentResultsHead(
     const kinds = EXPLORE_KINDS.filter((kind) => show[kind]).map((kind) => presentKind(kind, t));
     return { title: kinds.join(BETWEEN), count: null };
   }
+  const scope = scopeOf(data);
+  // The offices of the person's own districts are what is counted when no scope is chosen.
+  const counted = data.filters.scope !== null || data.grid.source === 'offices' || scope === 'mine';
   return {
-    title: scopeWords(data, t),
-    count: data.total === null ? null : `${BEFORE_COUNT}${formatNumber(data.total, locale)}`,
+    title: scopeWords(scope, data, t),
+    count:
+      data.total === null || !counted ? null : `${BEFORE_COUNT}${formatNumber(data.total, locale)}`,
   };
+}
+
+/** The heading over the part of the list that follows another one. */
+function phaseHeading(phase: ExplorePhase, data: ExploreReadyData, t: TFunction): string {
+  const state = phase === 'state' ? stateName(data, t) : null;
+  if (state === null) return scopeWords(phase, data, t);
+  const issue = chosenIssueLabel(data, t);
+  return issue === null
+    ? t('explore:results.moreState', { state })
+    : t('explore:results.moreStateIssue', { state, issue });
+}
+
+/**
+ * The heading that stands before each cell of the grid where one part of the list ends and the next
+ * begins; null before every other cell. The heading over the list names its first part. A list without
+ * offices is of kinds and says no place.
+ */
+export function presentPhaseHeadings(
+  data: ExploreReadyData,
+  t: TFunction,
+): readonly (string | null)[] {
+  let current: ExplorePhase = scopeOf(data);
+  return data.grid.items.map(({ phase }) => {
+    if (phase === undefined || phase === current || !data.filters.show.office) return null;
+    current = phase;
+    return phaseHeading(phase, data, t);
+  });
 }
 
 /**
@@ -362,7 +402,7 @@ export function presentFilterButtonLabel(count: number, t: TFunction): string {
  * The selected place as C-MapSheet draws it. A place with no name takes its first office's title.
  * A state, a county, a city or a township lists its offices by level of government, the place's
  * own level first; anything else lists its own offices, each with its level's mark. A row carries
- * its lead issue only in "My issues" mode. What could not be read says so in the failure's own
+ * its lead issue only where the map is colored by one. What could not be read says so in the failure's own
  * sentence, with a button that reads it again; an area that is too large gets the zoom-in sentence.
  */
 export function presentSheet(

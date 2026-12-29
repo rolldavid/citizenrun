@@ -599,6 +599,30 @@ describe('MediaGrid', () => {
     expect(thumbnailsIn(draw(STATES.threeColumns, 541))).toHaveLength(6);
   });
 
+  it('a heading stands across the whole grid, over tiles and over row cards', () => {
+    const [first, second, third] = STATES.explore.cells;
+    if (first === undefined || second === undefined || third === undefined) {
+      throw new Error('the fixture has too few cells');
+    }
+    const words = 'More offices in Fixture State';
+    const cells = [
+      first,
+      second,
+      { kind: 'heading', id: 'phase-state', text: words },
+      third,
+    ] as const;
+    const grid = draw({ ...STATES.explore, cells }, 360);
+    const heading = within(grid).getByRole('heading', { name: words, level: 2 });
+    expect(spans()).toEqual([1, 1, 2, 1]);
+    // It is no cell: nothing of it can be pressed, and what follows it stands after it.
+    expect(heading.closest('a, button')).toBeNull();
+    expect(within(grid).getAllByRole('link')).toHaveLength(3);
+    const after = within(grid).getByTestId(`${STATES.explore.testID}-${third.id}`);
+    expect(heading.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    draw({ ...STATES.explore, cells }, 359);
+    expect(spans()).toEqual([2, 2, 2, 2]);
+  });
+
   it('a hidden grid keeps its cells', () => {
     const grid = draw(STATES.explore, 360);
     expect(thumbnailsIn(grid)).toHaveLength(6);

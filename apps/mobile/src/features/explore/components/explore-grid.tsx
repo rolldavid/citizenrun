@@ -28,7 +28,7 @@ import type { ExploreCell, ExploreReadyData } from '../view-models/explore.types
 import { candidateCellPresenter } from './candidate-cell';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { ExploreVisitorNotice } from './explore-visitor-notice';
-import { exploreCellPresenter } from './present-explore';
+import { exploreCellPresenter, presentPhaseHeadings } from './present-explore';
 import { useExploreT } from './use-explore-t';
 
 export type ExploreGridProps = {
@@ -284,26 +284,37 @@ export function ExploreGrid({
   );
   // And one that keeps each candidate's cell.
   const presentCandidate = useMemo(() => candidateCellPresenter(t, ctx, colors), [t, ctx, colors]);
-  const cells = useMemo(() => {
+  const drawnCells = useMemo(() => {
     const wait: ReactElement<{ width: number }> = <CellWait width={0} flush={edge} />;
-    return grid.items.flatMap((cell: ExploreCell): MediaGridProps['cells'][number][] => {
+    return grid.items.map((cell: ExploreCell): MediaGridProps['cells'][number] => {
       switch (cell.kind) {
         case 'office': {
           const drawn = present(cell.office);
           // A canvas waits for the app's faces; a photo waits for nothing.
-          return [fontsReady ? drawn : { ...drawn, canvas: wait }];
+          return fontsReady ? drawn : { ...drawn, canvas: wait };
         }
         case 'post':
-          return [presentPostCell(cell, t)];
+          return presentPostCell(cell, t);
         case 'candidate': {
           const drawn = presentCandidate(cell);
-          return [fontsReady ? drawn : { ...drawn, canvas: wait }];
+          return fontsReady ? drawn : { ...drawn, canvas: wait };
         }
         default:
           return assertNever(cell);
       }
     });
   }, [grid.items, present, presentCandidate, t, fontsReady, edge]);
+  // The part of the list that begins at a cell is named over it.
+  const cells = useMemo(() => {
+    const headings = presentPhaseHeadings(data, t);
+    return drawnCells.flatMap((cell, index): MediaGridProps['cells'][number][] => {
+      const text = headings[index] ?? null;
+      const phase = grid.items[index]?.phase;
+      return text === null || phase === undefined
+        ? [cell]
+        : [{ kind: 'heading', id: `phase-${phase}`, text }, cell];
+    });
+  }, [drawnCells, grid.items, data, t]);
 
   const header = <GridHeader data={data} edge={edge} />;
   // The day's reading is done: trying again helps no one, so the grid ends where it stands.

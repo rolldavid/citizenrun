@@ -2,6 +2,7 @@
 import type {
   CandidacyView,
   ErrorCode,
+  ExplorePhase,
   GeoSuggestion,
   Issue,
   Level,
@@ -62,10 +63,12 @@ export const DEFAULT_EXPLORE_FILTERS: ExploreFilters = {
   sort: 'opportunity',
 };
 
-export type ExploreCell =
+/** `phase`: the part of the list the cell stands in; left out where the answer does not say it. */
+export type ExploreCell = { phase?: ExplorePhase } & (
   | { kind: 'office'; office: OfficeEntry } // SCR-explore
   | { kind: 'post'; post: PostView; href: Href } // SCR-explore: a post cell, '/p/<id>'
-  | { kind: 'candidate'; candidacy: CandidacyView; office: OfficeSummary; href: Href }; // SCR-explore: '/c/<slug>'
+  | { kind: 'candidate'; candidacy: CandidacyView; office: OfficeSummary; href: Href } // SCR-explore: '/c/<slug>'
+);
 
 /** A person among the results, with the office they hold or run for; null where neither is known. */
 export type FoundPerson = PersonEntry & { office: PersonOffice | null };
@@ -230,6 +233,8 @@ export type ExploreReadyData = {
     updatesReady: boolean;
     /** The list on screen begins with everyone's first page, given while the person's own could not be read. */
     isStandIn: boolean;
+    /** The state whose offices the phase `state` holds; null where the answer names none. */
+    state: string | null;
     onShowUpdated: () => void;
   };
   /** The offices the heading counts: the list's own total, or the districts' behind the mixed grid (D-518). */

@@ -1338,6 +1338,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
               liveRef.current.scrolled = Math.max(0, offset);
             },
             updatesReady: isOpeningList && updatesReady,
+            state: source === 'mix' ? (mix.data?.pages.at(-1)?.state ?? null) : null,
             isStandIn,
             onShowUpdated: showUpdated,
           },

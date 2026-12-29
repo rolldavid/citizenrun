@@ -66,6 +66,9 @@ export const explore = {
     nation: 'Offices across the country',
     place: 'Offices in {{place}}',
     zip: 'Offices near {{zip}}',
+    // Over the part of the list that comes after the reader's own districts.
+    moreState: 'More offices in {{state}}',
+    moreStateIssue: 'More offices in {{state}} that touch {{issue}}',
     mineIssue: 'Offices in your districts that touch {{issue}}',
     stateIssue: 'Offices in {{state}} that touch {{issue}}',
     nationIssue: 'Offices across the country that touch {{issue}}',

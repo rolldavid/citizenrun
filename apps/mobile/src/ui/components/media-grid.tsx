@@ -20,6 +20,7 @@ import { GridSkeletons } from './media-grid-loading';
 import { Pressable } from './pressable';
 import { SharedItemCard } from './shared-item-card';
 import type { SharedItemCardProps } from './shared-item-card';
+import { Text } from './text';
 
 /** A cell that holds a canvas: its thumbnail, the card's alt text, and its row card. */
 type CanvasCell = {
@@ -47,6 +48,9 @@ type PhotoCell = {
   mark?: 'slides' | 'video';
 };
 
+/** A heading across the whole grid, over the cells that follow it. */
+type HeadingCell = { kind: 'heading'; id: string; text: string };
+
 export type MediaGridProps = {
   /**
    * Default 'tiles': 4:5 cells, each by itself, rounded except where the grid runs across a
@@ -58,7 +62,7 @@ export type MediaGridProps = {
   columns?: 2 | 3 | 4 | 5;
   /** Of 'tiles'. Default 'x2'. */
   gap?: 'pip' | 'x2';
-  cells: readonly (CanvasCell | SlideCell | PhotoCell)[];
+  cells: readonly (CanvasCell | SlideCell | PhotoCell | HeadingCell)[];
   /** Called with a canvas cell's id while the pointer or the focus is on it, and with null after. */
   onCellHover?: (id: string | null) => void;
   /** The canvas cells drawn as they are under a pointer: what is marked beside the grid. */
@@ -78,11 +82,12 @@ export type MediaGridProps = {
   | 'testID'
 >;
 
-/** One item of the grid's list: a canvas cell, drawn as its canvas or as its row card, or a photo cell. */
+/** One item of the grid's list: a canvas cell, drawn as its canvas or as its row card, a photo cell, or a heading. */
 type GridItem =
   | { type: 'canvas'; cell: CanvasCell | SlideCell; marked: boolean }
   | { type: 'row'; cell: CanvasCell }
-  | { type: 'photo'; cell: PhotoCell };
+  | { type: 'photo'; cell: PhotoCell }
+  | { type: 'heading'; cell: HeadingCell };
 
 /** 4:5, the shape of a tile and of every canvas. */
 const CELL_RATIO = 4 / 5;
@@ -90,6 +95,8 @@ const CELL_RATIO = 4 / 5;
 const RING_ROOM = rule.focus + rule.focusGap;
 
 const ROOT: ViewStyle = { flex: 1, alignSelf: 'stretch' };
+/** More room over a heading than under it: it belongs to the cells that follow. */
+const HEADING: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x1 };
 // The line of a cell under a pointer or with the focus. Where the focus ring is drawn inside the
 // cell it lies on that ring, over what the cell shows, and is drawn as the ring.
 const OUTLINE: ViewStyle = {
@@ -417,11 +424,13 @@ export function MediaGrid({
   }
 
   const items: GridItem[] = cells.map((cell) =>
-    cell.kind === 'photo'
-      ? { type: 'photo', cell }
-      : narrow && cell.kind === 'canvas'
-        ? { type: 'row', cell }
-        : { type: 'canvas', cell, marked: marked?.includes(cell.id) ?? false },
+    cell.kind === 'heading'
+      ? { type: 'heading', cell }
+      : cell.kind === 'photo'
+        ? { type: 'photo', cell }
+        : narrow && cell.kind === 'canvas'
+          ? { type: 'row', cell }
+          : { type: 'canvas', cell, marked: marked?.includes(cell.id) ?? false },
   );
   const shapeAt = (index: number): CellShape =>
     square
@@ -446,14 +455,21 @@ export function MediaGrid({
             keyOf={(item) => item.cell.id}
             typeOf={(item) => item.type}
             columns={columns}
-            spanOf={(item) => (item.type === 'row' ? columns : 1)}
+            spanOf={(item) => (item.type === 'row' || item.type === 'heading' ? columns : 1)}
             separator="none"
             loadingShape={rows ? 'row' : 'cell'}
             inset={inset}
             status={status}
             renderItem={(item, index) => (
               <View style={slot}>
-                {item.type === 'photo' ? (
+                {item.type === 'heading' ? (
+                  // Over tiles that touch the window's edges it keeps to the gutter, as the grid's header does.
+                  <View style={[HEADING, flush ? { paddingHorizontal: layout.gutter } : null]}>
+                    <Text role="label" heading={2} testID={`${testID}-${item.cell.id}`}>
+                      {item.cell.text}
+                    </Text>
+                  </View>
+                ) : item.type === 'photo' ? (
                   <PhotoCellView
                     cell={item.cell}
                     shape={shapeAt(index)}

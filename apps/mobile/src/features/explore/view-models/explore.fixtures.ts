@@ -436,6 +436,7 @@ const GRID_DATA: ExploreReadyData = {
     errorCode: null,
     onScrolled: noop,
     updatesReady: false,
+    state: null,
     isStandIn: false,
     onShowUpdated: noop,
   },
@@ -1074,6 +1075,21 @@ export const exploreFiltersSet = ready({
     },
   },
 }) satisfies ExploreViewModel;
+/** One topic over the own districts, then the rest of the state, then the country: each named. */
+export const explorePhases = ready({
+  ...exploreGrid.data,
+  selectedIssueId: 'rent-housing',
+  total: 4,
+  grid: {
+    ...exploreGrid.data.grid,
+    state: 'NC',
+    items: exploreGrid.data.grid.items.map((cell, index) => ({
+      ...cell,
+      phase: index < 4 ? 'mine' : index < 7 ? 'state' : 'nation',
+    })),
+  },
+}) satisfies ExploreViewModel;
+
 
 /** The first visit: no heart was pressed on this device yet. */
 export const exploreTopicsHint = ready({

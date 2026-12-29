@@ -410,7 +410,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(67);
+    expect(Object.keys(FIXTURES)).toHaveLength(68);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -623,6 +623,38 @@ describe('ExploreScreenView', () => {
     expect(nameOf(button)).toBe('Show updated offices');
     fireEvent.click(button);
     expect(onShowUpdated).toHaveBeenCalledTimes(1);
+  });
+
+  it('says nothing of following over offices that stand in for the own list', () => {
+    const { grid } = fixtures.exploreGrid.data;
+    for (const viewport of [COMPACT, EXPANDED]) {
+      const data = { grid: { ...grid, isStandIn: true, run: 980 + viewport[0] } };
+      draw(withData(fixtures.exploreGrid, data), viewport);
+      const cells = gridAt(Math.min(viewport[0], 664));
+      expect(within(cells).getAllByRole('link').length).toBeGreaterThan(0);
+      expect(within(cells).queryByRole('button', { name: /follow|save/iu })).toBeNull();
+      expect(cells.textContent).not.toMatch(/follow/iu);
+    }
+  });
+
+  it('names the rest of the state and the country where they begin, on every width', () => {
+    const { data } = fixtures.explorePhases;
+    for (const viewport of [COMPACT, [820, 1180], EXPANDED] as const) {
+      draw(
+        withData(fixtures.explorePhases, { grid: { ...data.grid, run: 991 + viewport[0] } }),
+        viewport,
+      );
+      gridAt(Math.min(viewport[0], 664));
+      const names = screen.getAllByRole('heading').map((heading) => heading.textContent);
+      const own = names.findIndex((name) =>
+        name.startsWith('Offices in your districts that touch Rent'),
+      );
+      expect(own).toBeGreaterThan(-1);
+      expect(names.slice(own + 1, own + 3)).toEqual([
+        'More offices in North Carolina that touch Rent',
+        'Offices across the country that touch Rent',
+      ]);
+    }
   });
 
   it('tells the view-model how far the list is scrolled', () => {

@@ -179,19 +179,21 @@ export function toExploreCell(
   item: ExploreItem,
   office: (o: OfficeSummary) => OfficeEntry,
 ): ExploreCell | null {
+  const phase = item.phase === undefined ? {} : { phase: item.phase };
   // A kind this build does not know matches no case and gives null.
   switch (item.kind) {
     case 'office':
-      return { kind: 'office', office: office(item.office) };
+      return { kind: 'office', office: office(item.office), ...phase };
     case 'post':
       if (item.post.media.length === 0) return null;
-      return { kind: 'post', post: item.post, href: `/p/${item.post.id}` };
+      return { kind: 'post', post: item.post, href: `/p/${item.post.id}`, ...phase };
     case 'candidate':
       return {
         kind: 'candidate',
         candidacy: item.candidacy,
         office: item.office,
         href: `/c/${item.candidacy.person.slug}`,
+        ...phase,
       };
     default:
       return null;

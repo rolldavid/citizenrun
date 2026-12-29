@@ -1,6 +1,6 @@
 import { canvasColorsFrom, runAgainstAltText } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
-import type { OfficeSummary, TFunction } from '@citizenrun/shared';
+import type { ExplorePhase, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { OfficeEntry } from '@/lib/view-models/common.types';
@@ -31,6 +31,7 @@ import {
   presentExploreCell,
   presentFilterButtonLabel,
   presentNearMeFailure,
+  presentPhaseHeadings,
   presentKind,
   presentResultsHead,
   presentSheet,
@@ -150,6 +151,79 @@ describe('presentResultsHead', () => {
     expect(
       headOf({ ...FILTERED, total: null, filters: { ...FILTERED.filters, scope: 'state' } }),
     ).toBe('My state');
+  });
+});
+
+describe('presentPhaseHeadings', () => {
+  const phased = (
+    phases: readonly (ExplorePhase | undefined)[],
+    change: Partial<ExploreReadyData> = {},
+  ): ExploreReadyData => ({
+    ...MIXED,
+    hasLocation: true,
+    total: 4,
+    ...change,
+    grid: {
+      ...MIXED.grid,
+      state: 'NC',
+      items: phases.map((phase, index) => ({
+        kind: 'office',
+        office: entryOf(index % 4),
+        ...(phase === undefined ? {} : { phase }),
+      })),
+      ...change.grid,
+    },
+  });
+
+  it('names each part of the list where it begins', () => {
+    const data = phased(['mine', 'mine', 'state', 'state', 'nation', 'nation']);
+    expect(headOf(data)).toBe('Offices in your districts\u00a0·\u00a04');
+    expect(presentPhaseHeadings(data, t)).toEqual([
+      null,
+      null,
+      'More offices in North Carolina',
+      null,
+      'Offices across the country',
+      null,
+    ]);
+  });
+
+  it('names the chosen topic as the heading over the list does', () => {
+    const data = phased(['mine', 'state', 'nation'], { selectedIssueId: 'rent-housing' });
+    expect(presentPhaseHeadings(data, t)).toEqual([
+      null,
+      'More offices in North Carolina that touch Rent',
+      'Offices across the country that touch Rent',
+    ]);
+  });
+
+  it('a part with nothing in it has no heading, and the list begins with the first that has', () => {
+    expect(presentPhaseHeadings(phased(['mine', 'nation']), t)).toEqual([
+      null,
+      'Offices across the country',
+    ]);
+    const none = phased(['state', 'nation'], { total: 0 });
+    expect(headOf(none)).toBe('Offices in North Carolina');
+    expect(presentPhaseHeadings(none, t)).toEqual([null, 'Offices across the country']);
+  });
+
+  it('says where the own districts begin after the offices that stood in for them', () => {
+    const { grid } = phased(['nation', 'nation', 'mine', 'state']);
+    const data = phased([], { grid: { ...grid, isStandIn: true } });
+    expect(headOf({ ...data, total: null })).toBe('Offices across the country');
+    expect(presentPhaseHeadings(data, t)).toEqual([
+      null,
+      null,
+      'Offices in your districts',
+      'More offices in North Carolina',
+    ]);
+  });
+
+  it('guesses no part an answer does not name, and says no place over a list without offices', () => {
+    expect(presentPhaseHeadings(phased([undefined, undefined]), t)).toEqual([null, null]);
+    const show = { office: false, candidate: true, post: true };
+    const kinds = phased(['mine', 'nation'], { filters: { ...MIXED.filters, show } });
+    expect(presentPhaseHeadings(kinds, t)).toEqual([null, null]);
   });
 });
 

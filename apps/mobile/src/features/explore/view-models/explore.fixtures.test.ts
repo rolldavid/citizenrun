@@ -90,6 +90,7 @@ describe('the Explore fixtures', () => {
         'exploreVisitorDailyLimit',
         'exploreDailyLimit',
         'exploreHeartFailed',
+        'explorePhases',
         'exploreTopicEmpty',
         'exploreTopicsFailed',
         'exploreTopicsHint',
