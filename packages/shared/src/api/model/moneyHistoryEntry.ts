@@ -40,6 +40,7 @@ export interface MoneyHistoryEntry {
   raisedCents: number | null;
   raisedNotKnown: MoneyHistoryEntryRaisedNotKnown;
   totalsConflict: boolean;
+  severalCampaigns: boolean;
   /** @nullable */
   smallDonors: MoneyHistoryEntrySmallDonors;
   /** @nullable */

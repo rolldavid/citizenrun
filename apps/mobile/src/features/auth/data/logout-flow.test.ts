@@ -8,7 +8,8 @@ import type { ApiStub, StubReply } from '@/test/api-stub';
 import { pushFake } from '@/test/platform/push';
 import { sessionFake } from '@/test/platform/session';
 
-import { LOGOUT_TIMEOUT_MS, PUSH_TOKEN_READ_MS, logout } from './logout';
+import { LOGOUT_TIMEOUT_MS, PUSH_TOKEN_READ_MS, resetLogoutTries } from './confirm-logouts';
+import { logout } from './logout';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({
@@ -37,7 +38,15 @@ beforeEach(() => {
   setSessionPresence('present');
 });
 
+/** The device is done before the server is asked: waits until it was. */
+async function asked(times: number): Promise<void> {
+  await vi.waitFor(() => {
+    expect(stub.requests).toHaveLength(times);
+  });
+}
+
 afterEach(() => {
+  resetLogoutTries();
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -46,7 +55,7 @@ afterEach(() => {
 });
 
 describe('logout', () => {
-  it('ends the session after the request answers', async () => {
+  it('is over on this device before the server is asked', async () => {
     const endedBeforeAnswer: number[] = [];
     answer(() => {
       endedBeforeAnswer.push(endLocalCalls().length);
@@ -56,7 +65,9 @@ describe('logout', () => {
 
     await logout();
 
-    expect(endedBeforeAnswer).toEqual([0]);
+    expect(endedBeforeAnswer).toEqual([]);
+    await asked(1);
+    expect(endedBeforeAnswer).toEqual([1]);
     expect(endLocalCalls()).toEqual([{ op: 'endLocal', reason: 'logout' }]);
     expect(getSessionPresence()).toBe('absent');
     expect(peekRememberedNext()).toBeNull();
@@ -66,29 +77,28 @@ describe('logout', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     answer({ kind: 'hang' });
 
-    const done = logout();
+    await logout();
+    expect(endLocalCalls()).toEqual([{ op: 'endLocal', reason: 'logout' }]);
     await vi.advanceTimersByTimeAsync(LOGOUT_TIMEOUT_MS - 1);
-    expect(endLocalCalls()).toEqual([]);
     expect(stub.requests).toHaveLength(1);
     expect(stub.requests[0]?.hasSignal).toBe(true);
     const init = vi.mocked(fetch).mock.calls[0]?.[1];
     expect(init?.signal?.aborted).toBe(false);
 
     await vi.advanceTimersByTimeAsync(1);
-    await done;
 
     expect(LOGOUT_TIMEOUT_MS).toBe(5_000);
     expect(init?.signal?.aborted).toBe(true);
-    expect(endLocalCalls()).toEqual([{ op: 'endLocal', reason: 'logout' }]);
   });
 
   it('ends the session when the request fails', async () => {
     answer((index) => (index === 0 ? apiError(500, 'internal') : { kind: 'network_error' }));
 
     await logout();
+    await asked(1);
     await logout();
-
-    expect(stub.requests).toHaveLength(2);
+    // The one before is still not confirmed, so it goes along.
+    await asked(3);
     expect(endLocalCalls()).toEqual([
       { op: 'endLocal', reason: 'logout' },
       { op: 'endLocal', reason: 'logout' },
@@ -100,6 +110,7 @@ describe('logout', () => {
     pushFake.scriptToken(null);
     answer({ kind: 'empty', status: 204 });
     await logout();
+    await asked(1);
     expect(stub.requests.map((request) => [request.method, request.path, request.body])).toEqual([
       ['POST', '/v1/auth/logout', {}],
     ]);
@@ -110,6 +121,7 @@ describe('logout', () => {
     answer({ kind: 'empty', status: 204 });
 
     await logout();
+    await asked(1);
 
     expect(stub.requests.map((request) => [request.method, request.path, request.body])).toEqual([
       ['POST', '/v1/auth/logout', { pushToken: 'ExponentPushToken[fake]' }],
@@ -122,6 +134,7 @@ describe('logout', () => {
     answer({ kind: 'empty', status: 204 });
 
     await logout();
+    await asked(1);
 
     expect(stub.requests.map((request) => request.body)).toEqual([{}]);
     expect(endLocalCalls()).toEqual([{ op: 'endLocal', reason: 'logout' }]);
@@ -132,7 +145,8 @@ describe('logout', () => {
     vi.spyOn(push, 'getToken').mockReturnValue(new Promise<string | null>(() => undefined));
     answer({ kind: 'hang' });
 
-    const done = logout();
+    await logout();
+    expect(endLocalCalls()).toEqual([{ op: 'endLocal', reason: 'logout' }]);
     await vi.advanceTimersByTimeAsync(PUSH_TOKEN_READ_MS - 1);
     expect(stub.requests).toEqual([]);
 
@@ -140,14 +154,12 @@ describe('logout', () => {
     expect(stub.requests.map((request) => [request.method, request.path, request.body])).toEqual([
       ['POST', '/v1/auth/logout', {}],
     ]);
-    expect(endLocalCalls()).toEqual([]);
 
+    const init = vi.mocked(fetch).mock.calls[0]?.[1];
     await vi.advanceTimersByTimeAsync(LOGOUT_TIMEOUT_MS - PUSH_TOKEN_READ_MS - 1);
-    expect(endLocalCalls()).toEqual([]);
+    expect(init?.signal?.aborted).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
-    await done;
-
+    expect(init?.signal?.aborted).toBe(true);
     expect(PUSH_TOKEN_READ_MS).toBe(1_000);
-    expect(endLocalCalls()).toEqual([{ op: 'endLocal', reason: 'logout' }]);
   });
 });

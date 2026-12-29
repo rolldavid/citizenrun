@@ -1291,6 +1291,187 @@ describe('resolveInventoryContest', () => {
     ).toMatchObject({ unitKey: 'census:410501' });
   });
 
+  it('places Kansas compound letter/precinct/subdistrict seat labels and Water District / Community College variants', () => {
+    const ksRules: readonly LocalContestRule[] = [
+      rule({
+        state: 'KS',
+        source: 'ks-local-results',
+        office_pattern: '^USD (?<usd>\\d{3})(?: \\([^)]*\\))? - Board of Education$',
+        office_type_id: 'school-board',
+        unit_kind: 'school_district',
+        unit_from: 'usd',
+        strip_words: [],
+        district_from: 'district',
+        title: 'Board of Education',
+      }),
+      rule({
+        state: 'KS',
+        source: 'ks-local-results',
+        office_pattern: '^(?<unit>.+) - City Council$',
+        office_type_id: 'city-council',
+        unit_kind: 'city',
+        unit_from: 'unit',
+        strip_words: [],
+        district_from: 'district',
+        title: 'City Council',
+      }),
+      rule({
+        state: 'KS',
+        source: 'ks-local-results',
+        office_pattern: '^(?<unit>.+Community (?:Junior )?College) - Board of Trustees$',
+        office_type_id: 'community-college-board',
+        unit_kind: 'school_district',
+        unit_from: 'unit',
+        strip_words: ['district'],
+        district_from: 'district',
+        title: 'Board of Trustees',
+      }),
+      rule({
+        state: 'KS',
+        source: 'ks-local-results',
+        office_pattern: '^(?<unit>.+) - Water District Board$',
+        office_type_id: 'water-district-board',
+        unit_kind: 'special_district',
+        unit_from: 'unit',
+        strip_words: [],
+        district_from: 'district',
+        title: 'Board Member',
+      }),
+    ];
+    const ksUnits: readonly UnitIndexEntry[] = [
+      {
+        key: 'census:213436',
+        kind: 'school_district',
+        name: 'Caney Valley Unified School District 436',
+        folded: foldUnitName('Caney Valley Unified School District 436', []),
+        countyGeoids: ['20125'],
+        active: true,
+      },
+      {
+        key: 'census:164800',
+        kind: 'city',
+        name: 'Osawatomie city',
+        folded: foldUnitName('Osawatomie city', []),
+        countyGeoids: ['20121'],
+        active: true,
+      },
+      {
+        key: 'census:210341',
+        kind: 'school_district',
+        name: 'Butler County Community College',
+        folded: foldUnitName('Butler County Community College', []),
+        countyGeoids: ['20015'],
+        active: true,
+      },
+      {
+        key: 'census:105315',
+        kind: 'school_district',
+        name: 'Kansas City Community College District',
+        folded: foldUnitName('Kansas City Community College District', []),
+        countyGeoids: ['20209'],
+        active: true,
+      },
+      {
+        key: 'census:148355',
+        kind: 'special_district',
+        name: 'Water District No. 1 of Johnson County',
+        folded: foldUnitName('Water District No. 1 of Johnson County', []),
+        countyGeoids: ['20091'],
+        active: true,
+      },
+    ];
+
+    expect(
+      placeGroup(
+        group({
+          source: 'ks-local-results',
+          officeText: 'USD 436 (Caney Valley) - Board of Education',
+          districtText: 'District B Position 5',
+          jurisdictionText: null,
+          countyFips: null,
+        }),
+        ksRules,
+        ksUnits,
+        'KS',
+      ),
+    ).toMatchObject({
+      key: 'KS|census:213436|school-board|district-b-position-5',
+      label: 'DISTRICT B POSITION 5',
+    });
+
+    expect(
+      placeGroup(
+        group({
+          source: 'ks-local-results',
+          officeText: 'Osawatomie - City Council',
+          districtText: 'Precinct 2 Position 2',
+          jurisdictionText: 'Miami County',
+          countyFips: '20121',
+        }),
+        ksRules,
+        ksUnits,
+        'KS',
+      ),
+    ).toMatchObject({
+      key: 'KS|census:164800|city-council|precinct-2-position-2',
+      label: 'PRECINCT 2 POSITION 2',
+    });
+
+    expect(
+      placeGroup(
+        group({
+          source: 'ks-local-results',
+          officeText: 'Butler Community College - Board of Trustees',
+          districtText: 'District 1 Position 4',
+          jurisdictionText: null,
+          countyFips: null,
+        }),
+        ksRules,
+        ksUnits,
+        'KS',
+      ),
+    ).toMatchObject({
+      key: 'KS|census:210341|community-college-board|district-1-position-4',
+      unitKey: 'census:210341',
+    });
+
+    expect(
+      placeGroup(
+        group({
+          source: 'ks-local-results',
+          officeText: 'Kansas City KS Community College - Board of Trustees',
+          districtText: null,
+          jurisdictionText: null,
+          countyFips: null,
+        }),
+        ksRules,
+        ksUnits,
+        'KS',
+      ),
+    ).toMatchObject({
+      key: 'KS|census:105315|community-college-board|all',
+      unitKey: 'census:105315',
+    });
+
+    expect(
+      placeGroup(
+        group({
+          source: 'ks-local-results',
+          officeText: 'Water District 1 of Johnson County - Water District Board',
+          districtText: 'Position 3',
+          jurisdictionText: null,
+          countyFips: null,
+        }),
+        ksRules,
+        ksUnits,
+        'KS',
+      ),
+    ).toMatchObject({
+      key: 'KS|census:148355|water-district-board|position-3',
+      unitKey: 'census:148355',
+    });
+  });
+
   it('places CT City/Town Council on both consolidated cities and towns without city/town conflict', () => {
     const ctCouncilRule: LocalContestRule = {
       state: 'CT',

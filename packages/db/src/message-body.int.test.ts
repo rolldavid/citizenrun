@@ -865,6 +865,23 @@ describe('L-message-body: report context', () => {
   });
 });
 
+// The pages of an export's messages, as the conversations they are of.
+async function exportedConversations(userId: string) {
+  const out: { conversationId: string; otherHandle: string | null; messages: object[] }[] = [];
+  await selectExportMessages(db(), userId, (page) => {
+    for (const { conversationId, otherHandle, ...message } of page) {
+      const last = out.at(-1);
+      if (last?.conversationId === conversationId) {
+        last.messages.push(message);
+      } else {
+        out.push({ conversationId, otherHandle, messages: [message] });
+      }
+    }
+    return Promise.resolve();
+  });
+  return out;
+}
+
 describe('L-message-body: export and retention', () => {
   it("selectExportMessages lists the visible, unremoved messages after cleared_at with the other member's handle", async () => {
     const owner = await insertUser(db());
@@ -913,7 +930,7 @@ describe('L-message-body: export and retention', () => {
       status: 'blocked',
       createdAt: ago(10 * MINUTE_MS),
     });
-    const result = await selectExportMessages(db(), owner.id);
+    const result = await exportedConversations(owner.id);
     expect(result).toEqual([
       {
         conversationId: c.id,
@@ -953,7 +970,7 @@ describe('L-message-body: export and retention', () => {
 
     // A conversation goes for both when either account is being deleted, whatever a report keeps.
     await db().update(users).set({ status: 'deleting' }).where(eq(users.id, friend.id));
-    expect(await selectExportMessages(db(), owner.id)).toEqual([]);
+    expect(await exportedConversations(owner.id)).toEqual([]);
   });
 
   it('selectReportedMessages names the reported message and the captured photos', async () => {

@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   NH_DEMOCRATIC_OFFICERS,
   readNhDemocraticOfficers,
@@ -31,6 +32,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NH_CONCORD_COUNCIL.key, readNhConcordCouncil],
   [NH_DEMOCRATIC_OFFICERS.key, (ctx) => readNhDemocraticOfficers(ctx)],
   [NH_SOS_COUNTY_ROSTER.key, (ctx) => readNhSosCountyRoster(ctx)],
+  civicPatchVerifiedReader('NH'),
 ];
 
 export const GATED_READERS: readonly string[] = [NH_DEMOCRATIC_OFFICERS.key];

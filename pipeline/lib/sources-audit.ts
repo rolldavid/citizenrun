@@ -122,6 +122,10 @@ export const SHARED_CRAWL_ADAPTER_URLS: Readonly<Record<string, readonly string[
     'ia-idals-swcd-commissioners',
     'ia-idals-swcd-websites',
   ],
+  'https://emr.sos.texas.gov/cpc-filings/cpc-contact-report.aspx': [
+    'tx-sos-precinct-chairs',
+    'tx-sos-republican-county-chairs',
+  ],
 };
 
 export type DuplicateAdapterUrl = {

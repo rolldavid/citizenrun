@@ -865,13 +865,24 @@ describe('loadBundle', () => {
       { now: LATER },
     );
     expect(result.status).toBe('loaded');
-    const stale = await query<{ id: string; districts_stale_at: string | null }>(
-      sql`select id, ${iso('districts_stale_at')} as districts_stale_at from users
+    const stale = await query<{
+      id: string;
+      districts_stale_at: string | null;
+      feed_revision: number;
+    }>(
+      sql`select id, ${iso('districts_stale_at')} as districts_stale_at, feed_revision from users
           where id in (${near.id}::uuid, ${far.id}::uuid)`,
     );
     const byId = new Map(stale.map((user) => [user.id, user.districts_stale_at]));
     expect(byId.get(near.id)).toBe(LATER.toISOString());
     expect(byId.get(far.id)).toBeNull();
+    // The stored feed of the one whose districts moved is not served again.
+    expect(new Map(stale.map((user) => [user.id, user.feed_revision]))).toEqual(
+      new Map([
+        [near.id, 1],
+        [far.id, 0],
+      ]),
+    );
     const [stored] = await query<{ geom_hash: string }>(
       sql`select geom_hash from districts where source_key = ${ALDER_DISTRICT}`,
     );

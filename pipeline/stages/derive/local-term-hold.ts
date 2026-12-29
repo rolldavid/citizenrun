@@ -15,6 +15,10 @@ export const NO_HOLD_PAST_TERM_END: Readonly<Record<string, string>> = Object.fr
     'https://www.mohave.gov/departments/school-superintendent/documents/governing-board-members/',
   'az-lapaz-district-boards':
     'https://www.lapaz.gov/DocumentCenter/View/9352/SPECIAL-DIST-BOARD-MEMBERS--rev-9-2025',
+  'az-unopposed-boards':
+    'https://public.destinyhosted.com/agenda_publish.cfm?mt=ALL&id=92827&get_month=8&get_year=2026',
+  'az-precinct-officers':
+    'https://github.com/openelections/openelections-data-az/tree/master/2026/counties',
   'ks-ike-lab-county-officers': 'https://www.ike-lab.com/complete_elex_2024_gen_cotwp_list.html',
 });
 

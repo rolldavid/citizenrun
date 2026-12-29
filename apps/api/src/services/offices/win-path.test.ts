@@ -100,6 +100,7 @@ function general(overrides: Partial<OfficeLastResult> = {}): OfficeLastResult {
     marginVotes: 5400,
     marginPoints: 10.4,
     contested: true,
+    nobodyElseRan: false,
     certified: true,
     sourceUrl: 'https://example.test/fixture-results',
     checkedAt: CHECKED,
@@ -140,6 +141,7 @@ function withTrack(track: {
         filing_deadline_time: '12:00',
         proof: null,
         headline_opens_on: null,
+        headline_opening_not_set: null,
         headline_fee_cents: track.fee,
         headline_signatures: track.signatures,
         headline_where_to_file: track.whereToFile ?? null,
@@ -333,7 +335,12 @@ describe('resultPart', () => {
   });
 
   it('W2 and W3: unopposed and unofficial results are passed as the general', () => {
-    const unopposed = general({ contested: false, marginVotes: null, marginPoints: null });
+    const unopposed = general({
+      contested: false,
+      nobodyElseRan: true,
+      marginVotes: null,
+      marginPoints: null,
+    });
     expect(resultPart({ summary: summary({ lastResult: unopposed }), row: ROW })).toMatchObject({
       status: 'known',
       general: { contested: false },
@@ -729,6 +736,8 @@ describe('buildWinPath', () => {
       holders: [],
       benchmark: {
         medianReceiptsCents: null,
+        medianSpentCents: null,
+        spentSample: null,
         sample: 3,
         cycles: [2024, 2022],
         groupLevel: 'state',

@@ -279,15 +279,41 @@ function placeOn(
       return district === null
         ? null
         : withTitle(ofType, `State Board of Education, District ${String(district)}`, row, parse);
-    case 'judicial_district':
-      return district === null
-        ? null
-        : withTitle(ofType, `District Judge, ${ordinal(district)} Judicial District`, row, parse);
+    case 'judicial_district': {
+      if (district === null) {
+        return null;
+      }
+      const baseTitle = `District Judge, ${ordinal(district)} Judicial District`;
+      if (parts.division !== null) {
+        return (
+          withTitle(ofType, `${baseTitle}, Division ${String(parts.division)}`, row, parse) ??
+          withTitle(ofType, baseTitle, row, parse)
+        );
+      }
+      return (
+        withTitle(ofType, baseTitle, row, parse) ??
+        withTitle(ofType, `${baseTitle}, Division 1`, row, parse)
+      );
+    }
     case 'magistrate_position': {
+      if (district === null) {
+        return null;
+      }
       const county = ksMagistrateCounty(district, parts.position);
-      return county === null
-        ? null
-        : withTitle(ofType, `${county} County District Magistrate Judge`, row, parse);
+      if (county !== null) {
+        const placed = withTitle(ofType, `${county} County District Magistrate Judge`, row, parse);
+        if (placed !== null) {
+          return placed;
+        }
+      }
+      const baseTitle = `District Magistrate Judge, ${ordinal(district)} Judicial District`;
+      if (parts.position !== null) {
+        return withTitle(ofType, `${baseTitle}, Position ${String(parts.position)}`, row, parse);
+      }
+      return (
+        withTitle(ofType, baseTitle, row, parse) ??
+        withTitle(ofType, `${baseTitle}, Position 1`, row, parse)
+      );
     }
   }
 }

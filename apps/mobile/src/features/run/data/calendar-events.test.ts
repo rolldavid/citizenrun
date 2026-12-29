@@ -30,6 +30,7 @@ const TRACK = {
   id: '01890000-0000-7000-8000-000000000501',
   track: 'nonpartisan',
   opensOn: '2026-12-01',
+  openingBasis: null,
   closesOn: '2027-01-15',
   closesTime: '12:00',
   timezone: 'America/New_York',

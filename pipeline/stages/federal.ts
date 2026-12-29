@@ -24,6 +24,15 @@ export const HOUSE_TERM: CitedNode & { readonly value: 2 } = {
   citation: 'U.S. Constitution, Article I, Section 2',
 };
 
+/** The four-year statutory term of the Resident Commissioner of Puerto Rico (48 U.S.C. § 891). */
+export const PR_RESIDENT_COMMISSIONER_TERM: CitedNode & { readonly value: 4 } = {
+  value: 4,
+  source_url: 'https://uscode.house.gov/us/usc/t48/s891/',
+  quote:
+    'The qualified electors of Puerto Rico shall choose a Resident Commissioner to the United States at each general election, whose term of office shall be four years from the 3d of January following such general election',
+  citation: '48 U.S.C. 891',
+};
+
 export const SENATE_TERM: CitedNode & { readonly value: 6 } = {
   value: 6,
   source_url: 'https://www.archives.gov/founding-docs/amendments-11-27',
@@ -184,6 +193,16 @@ export const HOUSE_ELECTION_DAY: Citation = {
   validTo: null,
 };
 
+/** The quadrennial election of the Resident Commissioner of Puerto Rico (48 U.S.C. 891). */
+export const PR_RESIDENT_COMMISSIONER_ELECTION_DAY: Citation = {
+  citation: '48 U.S.C. 891',
+  sourceUrl: 'https://uscode.house.gov/us/usc/t48/s891/',
+  quote:
+    'The qualified electors of Puerto Rico shall choose a Resident Commissioner to the United States at each general election, whose term of office shall be four years from the 3d of January following such general election',
+  validFrom: '1934-06-05',
+  validTo: null,
+};
+
 /** A Senator is elected at the regular election of Representatives (2 U.S.C. 1), as last amended on 1934-06-05. */
 export const SENATE_ELECTION_DAY: Citation = {
   citation: '2 U.S.C. 1',
@@ -315,6 +334,7 @@ export function groundFederalTerms(ctx: RunContext): Promise<FederalMarks> {
 export type FederalOffice = {
   readonly officeTypeId: 'us-house' | 'us-senate';
   readonly senateClass: 1 | 2 | 3 | null;
+  readonly residentCommissioner?: boolean;
 };
 
 /**
@@ -353,7 +373,10 @@ export function senateClassOf(ref: OfficeRefRow): 1 | 2 | 3 {
 /** The federal office of a congressional office ref, or null for any other office. */
 export function federalOfficeOf(ref: OfficeRefRow): FederalOffice | null {
   if (ref.office_type_id === 'us-house') {
-    return { officeTypeId: 'us-house', senateClass: null };
+    const residentCommissioner = ref.jurisdiction_key === 'state:PR' || ref.term_years === 4;
+    return residentCommissioner
+      ? { officeTypeId: 'us-house', senateClass: null, residentCommissioner: true }
+      : { officeTypeId: 'us-house', senateClass: null };
   }
   if (ref.office_type_id === 'us-senate') {
     return { officeTypeId: 'us-senate', senateClass: senateClassOf(ref) };
@@ -368,7 +391,7 @@ function mod(a: number, n: number): number {
 /** Whether the office's seat is up at the regular general election of `year`. */
 function electedIn(office: FederalOffice, year: number): boolean {
   if (office.officeTypeId === 'us-house') {
-    return year % 2 === 0;
+    return office.residentCommissioner === true ? year % 4 === 0 : year % 2 === 0;
   }
   if (office.senateClass === null) {
     throw new TypeError('a Senate office needs its class');
@@ -381,7 +404,12 @@ function generalOn(office: FederalOffice, date: string): WindowContest {
     date,
     kind: 'general',
     party: null,
-    dateCitation: office.officeTypeId === 'us-house' ? HOUSE_ELECTION_DAY : SENATE_ELECTION_DAY,
+    dateCitation:
+      office.officeTypeId === 'us-house'
+        ? office.residentCommissioner === true
+          ? PR_RESIDENT_COMMISSIONER_ELECTION_DAY
+          : HOUSE_ELECTION_DAY
+        : SENATE_ELECTION_DAY,
     electsOutright: false,
     seatsUp: 1,
   };

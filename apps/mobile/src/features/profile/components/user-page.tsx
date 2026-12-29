@@ -6,7 +6,7 @@ import { ScrollView, View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
-import { useNow } from '@/lib/now';
+import { useOfficeNow } from '@/lib/filing-clock';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Menu } from '@/ui/components/menu';
 import { OfficeRow } from '@/ui/components/office-row';
@@ -101,7 +101,7 @@ function Scrolled({ children }: { children: ReactNode }): JSX.Element {
  */
 export function UserPage({ vm, onBack }: { vm: ReadyUser; onBack: () => void }): JSX.Element {
   const { t, locale } = useUserT();
-  const now = useNow();
+  const now = useOfficeNow(vm.data.running.map(({ entry }) => entry.office));
   const ctx = useMemo<CardContext>(() => ({ locale, now }), [locale, now]);
   const compact = useBreakpoint().breakpoint === 'compact';
   const anchor = useRef<HostInstance>(null);

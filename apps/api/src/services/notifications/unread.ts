@@ -1,4 +1,4 @@
-import { hiddenAlertIds, listedNotificationSql } from '@citizenrun/db';
+import { alertTypesOn, hiddenAlertIds, listedNotificationSql } from '@citizenrun/db';
 import type { AlertSwitches, Db, Tx } from '@citizenrun/db';
 import { UNREAD_NOTIFICATIONS_CAP } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -8,9 +8,16 @@ import { sql } from 'drizzle-orm';
 // The row test is the list's own (listedNotificationSql); a vote's or a total's row is counted
 // while the alert reads show it (hiddenAlertIds), as the list shows it.
 
+type AlertDbRow = { id: string; type: string; target: unknown };
+
+/** The vote and money rows one step reads. */
+const ALERT_STEP = UNREAD_NOTIFICATIONS_CAP;
+
 /**
  * Rows of the user with read_at null that Activity lists, counted up to UNREAD_NOTIFICATIONS_CAP.
- * In a transaction, `switches` is what `readAhead` read before it opened.
+ * The vote and money rows are read newest first, ALERT_STEP at a time, past those that are hidden,
+ * until the cap is reached or none is left; when the other rows reach it, none of them is read. In a
+ * transaction, `switches` is what `readAhead` read before it opened.
  */
 export async function countUnreadNotifications(
   db: Db | Tx,
@@ -28,14 +35,24 @@ export async function countUnreadNotifications(
         ) t`,
     'objects',
   );
-  // index: notifications_unread
-  const alerts = await db.execute<{ id: string; type: string; target: unknown }>(
-    sql`select n.id, n.type, n.target from notifications n
-        where n.user_id = ${userId}::uuid and n.read_at is null
-          and n.type in ('new_vote', 'new_money') and ${listed}
-        limit ${UNREAD_NOTIFICATIONS_CAP}`,
-    'objects',
-  );
-  const hidden = await hiddenAlertIds(db, alerts, switches);
-  return Math.min((rows[0]?.n ?? 0) + alerts.length - hidden.length, UNREAD_NOTIFICATIONS_CAP);
+  let shown = rows[0]?.n ?? 0;
+  const types = await alertTypesOn(switches);
+  let before: string | null = null;
+  let more = types.length > 0;
+  while (more && shown < UNREAD_NOTIFICATIONS_CAP) {
+    // index: notifications_unread
+    const alerts: AlertDbRow[] = await db.execute<AlertDbRow>(
+      sql`select n.id, n.type, n.target from notifications n
+          where n.user_id = ${userId}::uuid and n.read_at is null
+            and n.type = any(${sql.param(types)}::text[])
+            ${before === null ? sql`` : sql`and n.id < ${before}::uuid`} and ${listed}
+          order by n.id desc
+          limit ${ALERT_STEP}`,
+      'objects',
+    );
+    shown += alerts.length - (await hiddenAlertIds(db, alerts, switches)).length;
+    before = alerts.at(-1)?.id ?? null;
+    more = alerts.length === ALERT_STEP;
+  }
+  return Math.min(shown, UNREAD_NOTIFICATIONS_CAP);
 }

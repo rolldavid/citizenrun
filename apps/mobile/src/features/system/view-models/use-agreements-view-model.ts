@@ -2,6 +2,7 @@ import type { ErrorCode } from '@citizenrun/shared';
 import { useRef, useState } from 'react';
 
 import { publicPageUrl } from '@/lib/navigation';
+import { holdSession } from '@/lib/session-generation';
 import { failureCode, useIsOnline } from '@/lib/view-models/query';
 import { ageAssurance } from '@/platform/age-assurance';
 import { queryClient } from '@/platform/query-client';
@@ -10,8 +11,8 @@ import { recordAgreements } from '../data/consents';
 import { useMe } from '../data/me';
 
 import type { AgreementsViewModel } from './agreements.types';
+import { useAgreementsNeeded } from './use-agreements-needed';
 
-const NONE: AgreementsViewModel['needed'] = [];
 const DELETE_HREF = '/settings/delete-account';
 
 // D-350; PM-age-assurance
@@ -33,7 +34,7 @@ export function useAgreementsViewModel(): AgreementsViewModel {
   const [errorCode, setErrorCode] = useState<ErrorCode | null>(null);
   const saving = useRef(false);
 
-  const needed = me?.consents.needed ?? NONE;
+  const needed = useAgreementsNeeded();
 
   const onAgree = (): void => {
     if (saving.current || me === null) return;
@@ -45,8 +46,15 @@ export function useAgreementsViewModel(): AgreementsViewModel {
     saving.current = true;
     setStatus('saving');
     setErrorCode(null);
+    const isSameSession = holdSession();
     void (async () => {
       await acknowledgeWhereRequired();
+      if (!isSameSession()) {
+        // Nobody agrees for the person who came since.
+        saving.current = false;
+        setStatus('idle');
+        return;
+      }
       const outcome = await recordAgreements(needed, me, queryClient.get());
       saving.current = false;
       if (outcome.ok) {

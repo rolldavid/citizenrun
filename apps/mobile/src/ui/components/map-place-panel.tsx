@@ -33,6 +33,16 @@ import { Text } from './text';
 /** Something that could not be read: the sentence that says so, and the button that reads it again. */
 type Retry = { text: string; retry: { label: string; onPress: () => void } };
 
+/** The way to the rows after those shown: "Show more", or after a failure "Try again". */
+type More = {
+  label: string;
+  onPress: () => void;
+  /** How many of how many are shown: "20 of 41". */
+  shown?: string | null;
+  /** The page that was asked for did not come: the sentence that says so, over the button. */
+  failed?: string;
+};
+
 export type MapPlaceProps = {
   /**
    * The selected place and its count ("1 of 6 offices"); null while it loads. A place whose name is
@@ -60,6 +70,8 @@ export type MapPlaceProps = {
     level?: { id: LevelId; label: string };
     href: string;
   }[];
+  /** With `offices`: what stands after the last row while there are more; null or left out: none. */
+  more?: (More & { busy: boolean }) | null;
   /**
    * The place's offices by level of government (D-1087). With it the sheet draws one group per
    * level in place of `offices`: a head that opens and closes, the group's rows, and the button
@@ -79,8 +91,8 @@ export type MapPlaceProps = {
     expected?: number;
     /** The rows could not be read: the sentence that says so and the way to try again. */
     failed?: Retry | null;
-    /** "Show all 7" or "Show more"; null when every row is shown. */
-    more: { label: string; onPress: () => void } | null;
+    /** "Show all 7", "Show more" or "Try again"; null when every row is shown. */
+    more: More | null;
   }[];
   /**
    * True for the panel over the side of the wide map: focus moves to its heading as it opens on a
@@ -154,12 +166,10 @@ const GROUP_HEAD: ViewStyle = {
   paddingVertical: space.x2,
 };
 const GROUP_WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+const MORE: ViewStyle = { alignItems: 'flex-start', paddingBottom: space.x2 };
+const MORE_SAID: ViewStyle = { paddingTop: space.x2 };
 // The button's words stand on the panel's own edge: its padding hangs outside.
-const GROUP_MORE: ViewStyle = {
-  alignItems: 'flex-start',
-  marginLeft: -space.x2,
-  paddingBottom: space.x2,
-};
+const MORE_BUTTON: ViewStyle = { marginLeft: -space.x2 };
 const CAUTION: ViewStyle = { paddingVertical: space.x3 };
 // As high as what it holds, and no higher than its box: the rows scroll from there.
 const PANEL: ViewStyle = {
@@ -391,6 +401,87 @@ function MapSheetRow({
   );
 }
 
+/**
+ * Where the focus goes when "Show more" or "Try again" brings rows: to the first of them, which
+ * stands where the button stood. Rows of another place are not brought, however late they come.
+ */
+function useBrought(offices: readonly Office[]): {
+  linkRef: (index: number) => { linkRef?: Ref<ViewInstance> };
+  onAsk: () => void;
+} {
+  const next = useRef<ViewInstance>(null);
+  const [asked, setAsked] = useState<{ from: number; after: string } | null>(null);
+  // Another list stands here now, or this one in another order: nothing is awaited any more.
+  if (asked !== null && offices[asked.from - 1]?.id !== asked.after) setAsked(null);
+  const from = asked !== null && offices.length > asked.from ? asked.from : null;
+  useEffect(() => {
+    if (from !== null) next.current?.focus();
+  }, [from]);
+  return {
+    linkRef: (index) => (index === from ? { linkRef: next } : {}),
+    onAsk: () => {
+      const last = offices.at(-1);
+      setAsked(last === undefined ? null : { from: offices.length, after: last.id });
+    },
+  };
+}
+
+/**
+ * After the last row while there are more: how many are shown, what did not load, and the one button
+ * that brings the rest or asks for it again. The button stays the same one, so it keeps the focus.
+ */
+function MoreRow({
+  more,
+  busy,
+  sides,
+  name,
+  onAsk,
+  testID,
+}: {
+  more: More;
+  busy: boolean;
+  sides: ViewStyle;
+  /** What the button's accessible name adds where more than one stands in the list. */
+  name?: string;
+  onAsk: () => void;
+  testID: string;
+}): JSX.Element {
+  const { shown = null, failed } = more;
+  return (
+    <View style={[MORE, sides]}>
+      {/* It stands before a failure does, so a screen reader hears the sentence arrive. */}
+      <View aria-live="polite">
+        {failed === undefined ? null : (
+          <View style={MORE_SAID}>
+            <Text role="body">{failed}</Text>
+          </View>
+        )}
+      </View>
+      {shown === null ? null : (
+        <View style={MORE_SAID}>
+          <Text role="caption" tone="secondary" tabular={true}>
+            {shown}
+          </Text>
+        </View>
+      )}
+      <View style={MORE_BUTTON}>
+        <Button
+          variant="quiet"
+          size="sm"
+          label={more.label}
+          {...(name === undefined ? {} : { accessibilityLabel: `${more.label}, ${name}` })}
+          busy={busy}
+          onPress={() => {
+            onAsk();
+            more.onPress();
+          }}
+          testID={`${testID}-more`}
+        />
+      </View>
+    </View>
+  );
+}
+
 type Group = NonNullable<MapPlaceProps['groups']>[number];
 
 type GroupProps = {
@@ -407,13 +498,7 @@ type GroupProps = {
 function LevelGroup({ group, gutter, onHoverOffice, testID }: GroupProps): JSX.Element {
   const sides: ViewStyle = { paddingHorizontal: gutter };
   const id = `${testID}-group-${group.level}`;
-  // "Show all" leaves with the rows it brings: the first of them takes the focus it held.
-  const next = useRef<ViewInstance>(null);
-  const [from, setFrom] = useState<number | null>(null);
-  const brought = from !== null && group.offices.length > from;
-  useEffect(() => {
-    if (brought) next.current?.focus();
-  }, [brought]);
+  const { linkRef, onAsk } = useBrought(group.offices);
   return (
     <View testID={id}>
       <View style={INSIDE}>
@@ -469,24 +554,18 @@ function LevelGroup({ group, gutter, onHoverOffice, testID }: GroupProps): JSX.E
                   onHoverOffice={onHoverOffice}
                   testID={testID}
                   grouped={true}
-                  {...(index === from ? { linkRef: next } : {})}
+                  {...linkRef(index)}
                 />
               ))}
           {group.more === null ? null : (
-            <View style={[GROUP_MORE, sides]}>
-              <Button
-                variant="quiet"
-                size="sm"
-                label={group.more.label}
-                accessibilityLabel={`${group.more.label}, ${group.heading}`}
-                busy={group.loading}
-                onPress={() => {
-                  setFrom(group.offices.length);
-                  group.more?.onPress();
-                }}
-                testID={`${id}-more`}
-              />
-            </View>
+            <MoreRow
+              more={group.more}
+              busy={group.loading}
+              sides={sides}
+              name={group.heading}
+              onAsk={onAsk}
+              testID={id}
+            />
           )}
         </>
       ) : null}
@@ -497,7 +576,7 @@ function LevelGroup({ group, gutter, onHoverOffice, testID }: GroupProps): JSX.E
 
 type ContentProps = Pick<
   MapPlaceProps,
-  'offices' | 'groups' | 'status' | 'emptyText' | 'retry' | 'testID'
+  'offices' | 'more' | 'groups' | 'status' | 'emptyText' | 'retry' | 'testID'
 > & {
   onHoverOffice: MapPlaceProps['onHoverOffice'];
   gutter: number;
@@ -521,6 +600,7 @@ function Caution({ text, gutter }: { text: string; gutter: number }): JSX.Elemen
 /** What stands under the header: the rows, the loading rows or the empty line, then the caution. */
 export function Content({
   offices,
+  more = null,
   groups,
   status,
   emptyText,
@@ -532,6 +612,7 @@ export function Content({
   onFirstHeight,
 }: ContentProps): JSX.Element {
   const sides: ViewStyle = { paddingHorizontal: gutter };
+  const { linkRef, onAsk } = useBrought(offices);
   const first =
     onFirstHeight === undefined
       ? {}
@@ -541,7 +622,10 @@ export function Content({
             onFirstHeight(event.nativeEvent.layout.height);
           },
         };
-  const none = status === 'empty' || (groups === undefined ? offices : groups).length === 0;
+  // With more to come no list is empty, whatever its first page held.
+  const none =
+    status === 'empty' ||
+    (groups === undefined ? offices.length === 0 && more === null : groups.length === 0);
   let list: ReactNode;
   if (status === 'loading') {
     list = LOADING_ROWS.map((index) => (
@@ -578,6 +662,7 @@ export function Content({
           gutter={gutter}
           onHoverOffice={onHoverOffice}
           testID={testID}
+          {...linkRef(index)}
         />
       </View>
     ));
@@ -585,6 +670,9 @@ export function Content({
   return (
     <>
       {list}
+      {none || status === 'loading' || more === null || groups !== undefined ? null : (
+        <MoreRow more={more} busy={more.busy} sides={sides} onAsk={onAsk} testID={testID} />
+      )}
       {/* Said of offices: with none there is nothing to confirm. */}
       {status === 'loading' || none ? null : <Caution text={caution} gutter={gutter} />}
     </>
@@ -617,6 +705,7 @@ export function dismissal(
 export function MapPlacePanel({
   place,
   offices,
+  more = null,
   groups,
   focusHeading,
   status,
@@ -669,6 +758,7 @@ export function MapPlacePanel({
       >
         <Content
           offices={offices}
+          more={more}
           {...(groups === undefined ? {} : { groups })}
           status={status}
           emptyText={emptyText}

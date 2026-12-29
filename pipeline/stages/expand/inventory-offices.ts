@@ -26,6 +26,9 @@ export type InventoryUnitOffice = {
   readonly slug: string;
   readonly title?: string;
   readonly identity?: string;
+  readonly districtKey?: string;
+  readonly seats?: number;
+  readonly bodySize?: number | null;
   /** Template properties inherited when a template `placeholder: true` office is replaced. */
   readonly templateKey?: string | null;
   readonly termYears?: number | null;

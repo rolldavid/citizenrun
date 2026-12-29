@@ -20,7 +20,7 @@ import { SourcesRegion } from '../regions/sources.tsx';
 // a wash panel holding the ring with the day count inside it and, beside it, what the count means
 // and when filing closes, then the office and its place, the two fact tiles, and the source lines.
 // The ring is a track and one arc for the days left out of thirty; it never changes color. At seven
-// days or fewer the caption sits on the canvas's one coral pill.
+// days or fewer of open filing the caption sits on the canvas's one coral pill.
 
 export type DeadlineCanvasProps = { model: DeadlineModel; colors: CanvasColors; width: number };
 
@@ -86,6 +86,8 @@ const CLOSES_STEPS: readonly (readonly [number, number])[] = [
   [TYPE.caption, BLOCK.closesLines],
   [TYPE.caption, CLOSES_LINES_AT_SMALLEST],
 ];
+/** The word in the ring on the last day: 92, 76 or 64. */
+const TODAY_SIZES: readonly number[] = [TYPE.title[0][0], TYPE.title[1][0], TYPE.title[2][0]];
 const OFFICE_SIZE = TYPE.posterSecond;
 
 type Line = { text: string; baseline: number };
@@ -121,8 +123,9 @@ function ringArc(share: number): string {
 /** Every line of the Deadline canvas above its fact tiles, and the ring's arc. */
 export function layoutDeadline(model: DeadlineModel): DeadlineLayout {
   const share = Math.min(Math.max(model.days, 0), RING_DAYS) / RING_DAYS;
-  const countText = String(model.days);
-  const countSize = fitOneLine(countText, 'bold', TYPE.ringNumber, COUNT_WIDTH);
+  const countText = model.today ?? String(model.days);
+  const countSizes = model.today === null ? TYPE.ringNumber : TODAY_SIZES;
+  const countSize = fitOneLine(countText, 'bold', countSizes, COUNT_WIDTH);
 
   // The closing line takes the first step at which it wraps whole.
   const closes = fitWrapped(model.closes, 'title', CLOSES_STEPS, SIDE_WIDTH);
@@ -132,7 +135,7 @@ export function layoutDeadline(model: DeadlineModel): DeadlineLayout {
   const captionBaseline = RING.cy - blockHeight / 2 + BLOCK.captionBaseline;
   const closesFirst = captionBaseline + BLOCK.gap + closesSize;
 
-  const flagged = model.days <= FLAG_DAYS;
+  const flagged = model.open && model.days <= FLAG_DAYS;
   const captionSize = flagged
     ? fitOneLine(model.caption, 'medium', FLAG_SIZES, SIDE_WIDTH - FLAG.room)
     : fitOneLine(model.caption, 'medium', CAPTION_SIZES, SIDE_WIDTH);

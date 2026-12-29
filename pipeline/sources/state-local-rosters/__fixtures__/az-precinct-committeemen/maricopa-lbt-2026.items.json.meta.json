@@ -1,0 +1,10 @@
+{
+  "url": "https://mccobagenda.databankcloud.com/AgendaOnline/Documents/DownloadFileBytes/2026%20LBT%20PC%20ELECTIONS%20TO%20BE%20CANCELLED.PDF.pdf?documentType=2&meetingId=4667&itemId=268214&publishId=152164&isSection=False&isAttachment=True",
+  "fetchedAt": "2026-12-27T12:08:34.261Z",
+  "sha256": "02755ca509e2cd2ca9c53a6619bdce4b19266984f78da81b473efefaa0f93abc",
+  "contentType": "application/json",
+  "originalSha256": "c8a2f84702575c235454f90ec0095e939ededc8f1e6a4411c09298af867fea08",
+  "transformations": [
+    "Extracted full 1-page unpdf positioned text items from Maricopa LBT PC cancellation PDF (11 rows, no PII)"
+  ]
+}

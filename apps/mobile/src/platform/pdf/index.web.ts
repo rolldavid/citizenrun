@@ -135,10 +135,15 @@ export const pdf: PdfModule = {
   fill,
   output,
   discard,
+  discardAll: () => {
+    for (const [id, { fileName }] of [...documents]) discard({ id, fileName, byteLength: 0 });
+  },
   // D-174: the web never stores form details
   remember: () => Promise.resolve(),
   loadRemembered: () => Promise.resolve(null),
   forgetRemembered: () => Promise.resolve(),
+  isForgetPending: () => false,
+  tidy: () => Promise.resolve(),
 };
 
 export type * from './types';

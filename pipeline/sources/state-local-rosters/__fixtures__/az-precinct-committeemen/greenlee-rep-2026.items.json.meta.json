@@ -1,0 +1,11 @@
+{
+  "url": "https://greenlee.az.gov/wp-content/uploads/2026/11/Precinct-Committeemen-Reps-2026.pdf",
+  "fetchedAt": "2026-12-27T12:08:42.421Z",
+  "sha256": "1b099a47c887304587dffde836380a535e04786f403b0e577afcd7c5ae5330ed",
+  "contentType": "application/json",
+  "originalSha256": "6c0daa705c17148de66b2474831e30252275c85050dfca068c3df54844a152f1",
+  "transformations": [
+    "Extracted unpdf positioned text items from page 1 of Greenlee County Republican PC PDF",
+    "Removed all Address column items (x >= 400) and omitted page 2 (Phone # overflow) so zero PII is stored"
+  ]
+}

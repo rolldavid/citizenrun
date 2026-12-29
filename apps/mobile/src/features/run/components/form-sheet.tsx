@@ -193,6 +193,11 @@ export function FormSheet({ data, t, ctx }: BlockProps): JSX.Element {
         />
       );
       break;
+    case 'forget_failed':
+      failure = (
+        <Notice kind="error" text={t('common:device.pdf.forgetFailed')} testID="run.fill-failure" />
+      );
+      break;
     case 'value_too_long':
       // Its field says so.
       break;

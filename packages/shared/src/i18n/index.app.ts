@@ -1,69 +1,28 @@
 import type { i18n } from 'i18next';
-import { auth } from './en/auth.ts';
-import { cards } from './en/cards.ts';
-import { common } from './en/common.ts';
-import { desks } from './en/desks.ts';
-import { errors } from './en/errors.ts';
-import { explore } from './en/explore.ts';
-import { feed } from './en/feed.ts';
-import { native } from './en/native.ts';
-import { notifications } from './en/notifications.ts';
-import { office } from './en/office.ts';
-import { system } from './en/system.ts';
-import { onboarding } from './en/onboarding.ts';
-import { profile } from './en/profile.ts';
-import { settings } from './en/settings.ts';
-import { share } from './en/share.ts';
-import { calendar } from './en/calendar.ts';
-import { run } from './en/run.ts';
-import { forms } from './en/forms.ts';
-import { activity } from './en/activity.ts';
-import { post } from './en/post.ts';
-import { safety } from './en/safety.ts';
-import { messages } from './en/messages.ts';
-import { nudges } from './en/nudges.ts';
+import { CORE } from './app-catalogs.ts';
 import { initI18n } from './create.ts';
 import type { I18nOptions } from './create.ts';
+import { heldWords, onWords } from './held-words.ts';
 
 // The app's i18n (the app entry, index.app.ts of the package). It holds every catalog but the
 // record, funding and method ones, which only the money screens, the office page's funding lines and
 // the About screen's two rows read: those three load on demand through loadRecordCatalogs(), so no
 // route that draws none of them carries them (D-448). The words of the share window and of shared
-// cards (`en/on-demand/`) load through loadShareCatalogs(). The full root (index.ts) holds all of
-// them from the start, for the API, the worker and the tests, and joins the words only the server
-// writes (`en/server/`: emails, pushes, alerts and its own pages), which the app never holds.
+// cards (`en/on-demand/`) load through loadShareCatalogs(), those of the phone's calendar through
+// loadCalendarWords(), those of the office page's parts through loadOfficePageWords(). The full root
+// (index.ts) holds all of them from the start, for the API, the worker and the tests, and joins the
+// words only the server writes (`en/server/`: emails, pushes, alerts and its own pages), which the app
+// never holds.
+//
+// The web app holds fewer from the start: its Metro configuration puts first-catalogs.ts in the place
+// of app-catalogs.ts, and its Babel configuration has every module that writes a key of another
+// catalog import that catalog's file under `words/`, so the words arrive with the code that draws them.
 
 export * from './format/index.ts';
 export { pluralCategory } from './format/plural-category.ts';
 export type { Namespace } from './index.ts';
 
 export const RECORD_NAMESPACES = ['record', 'funding', 'method'] as const;
-
-const CORE = {
-  common,
-  errors,
-  native,
-  notifications,
-  system,
-  auth,
-  onboarding,
-  settings,
-  profile,
-  office,
-  desks,
-  feed,
-  explore,
-  cards,
-  share,
-  calendar,
-  run,
-  forms,
-  activity,
-  post,
-  safety,
-  messages,
-  nudges,
-};
 
 /** The catalogs the app holds from the start, as the app reads them (`common`'s state names). */
 export const RESOURCES = { en: CORE } as const;
@@ -79,6 +38,10 @@ function join(instance: i18n, group: Group): void {
     instance.addResourceBundle('en', namespace, words, true, true);
   }
 }
+
+onWords((namespace, words) => {
+  for (const instance of made) join(instance, { [namespace]: words });
+});
 
 /** A group of words the app loads once. A try that fails is forgotten, so the next one asks again. */
 function onDemand(fetchGroup: () => Promise<Group>): {
@@ -114,14 +77,24 @@ const shares = onDemand(async () => {
   return { cards: sharedCards, share: shareWindow };
 });
 
+const calendarWords = onDemand(() => import('./device-calendar-catalog.ts'));
+
+const officePageWords = onDemand(() => import('./office-page-catalog.ts'));
+
 /**
  * A new i18next instance, initialised synchronously, with every catalog the app holds from the
  * start and the words that have loaded since; an instance made before they do is given them as
  * they load.
  */
 export function createI18n(options?: I18nOptions): i18n {
-  const instance = initI18n({ en: { ...CORE } }, Object.keys(CORE), options);
-  for (const group of [records.held(), shares.held()]) {
+  const start: Group = { ...CORE, ...heldWords() };
+  const instance = initI18n({ en: { ...start } }, Object.keys(start), options);
+  for (const group of [
+    records.held(),
+    shares.held(),
+    calendarWords.held(),
+    officePageWords.held(),
+  ]) {
     if (group !== null) join(instance, group);
   }
   made.add(instance);
@@ -144,4 +117,14 @@ export function recordCatalogsLoaded(): boolean {
  */
 export function loadShareCatalogs(): Promise<void> {
   return shares.load();
+}
+
+/** Loads the words of the phone's calendar once, for the run plan's content and the dates that stay. */
+export function loadCalendarWords(): Promise<void> {
+  return calendarWords.load();
+}
+
+/** Loads the words of the office page's parts once; what draws a loaded office waits for them. */
+export function loadOfficePageWords(): Promise<void> {
+  return officePageWords.load();
 }

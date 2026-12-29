@@ -56,7 +56,7 @@ const OVER: ViewStyle = { position: 'absolute', top: 0, left: 0 };
  */
 export function LandingCard({ entry, width }: { entry: OfficeEntry; width: number }): JSX.Element {
   const theme = useTheme();
-  const { t, ctx } = useLandingText();
+  const { t, ctx } = useLandingText([entry.office]);
   const colors = useCanvasColors();
   const fontsReady = useFontsReady();
   const { office, href, actions } = entry;

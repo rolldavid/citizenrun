@@ -1416,6 +1416,14 @@ const PILOT_EXPECT: Readonly<
       { officeType: 'state-house', highest: 125 },
     ],
     pensionBoard: true,
+    // Elected district magistrate judge contests are canvassed by the county board, which the
+    // county election officer may set on any business day up to the thirteenth after the election
+    // (K.S.A. 20-336, 25-3104): no fixed day.
+    certificationNotFixed: [
+      'district-magistrate-judge-district-18-position-1',
+      'district-magistrate-judge-district-19-position-1',
+      'district-magistrate-judge-district-27',
+    ],
   },
   AK: {
     name: 'Alaska',

@@ -3,6 +3,7 @@
 import { addDays } from '@citizenrun/rules';
 import type { BOffice, BJurisdiction } from '@citizenrun/shared';
 import { parse } from 'csv-parse/sync';
+import { scheduledYearUrl } from '../../collect/recipes/named/aspnet.ts';
 import { SnapshotSidecarSchema } from '../../crawlers/archiver.ts';
 import { bodySha256, indexRawFilings, snapshotsOfDay } from '../../filings/raw-snapshot.ts';
 import { BucketJsonError } from '../../lib/bucket.ts';
@@ -176,6 +177,82 @@ export function compareWaSchedule(
   return counts.source_rows ? counts : null;
 }
 
+const STEM_PART_RE = /^(\d{6}Z)(?:-(\d{4}))?$/u;
+
+function parseWaScheduleStem(
+  stem: string,
+): { readonly time: string; readonly year: number | null } | null {
+  const match = STEM_PART_RE.exec(stem);
+  if (match?.[1] === undefined) return null;
+  const year = match[2] !== undefined ? Number(match[2]) : null;
+  if (year !== null && (!Number.isInteger(year) || year < 2000 || year > 2100)) return null;
+  return { time: match[1], year };
+}
+
+function isValidWaScheduleUrl(metaUrl: string, stemYear: number | null): boolean {
+  if (stemYear !== null) {
+    return metaUrl === scheduledYearUrl(url, stemYear);
+  }
+  if (metaUrl === url) return true;
+  try {
+    const parsed = new URL(metaUrl);
+    if (
+      parsed.origin + parsed.pathname !== url ||
+      [...parsed.searchParams.keys()].join(',') !== 'y'
+    ) {
+      return false;
+    }
+    const y = parsed.searchParams.get('y') ?? '';
+    return /^\d{4}$/u.test(y) && Number(y) >= 2000 && Number(y) <= 2100;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Selects the stem to verify for Washington precinct committee officers on `day`.
+ *
+ * When a day holds per-year captures (`<HHMMSS>Z-2026`..`-2032`), prefer the newest capture batch's
+ * nearest even-year export (`>= now.getUTCFullYear()`, since WA PCOs are elected on even years),
+ * falling back to another even-year export or the legacy bare `<HHMMSS>Z` stem.
+ */
+function selectWaScheduleStem(stems: readonly string[], now: Date): string | undefined {
+  if (stems.length === 0) return undefined;
+  const parsed = stems
+    .map((stem) => ({ stem, info: parseWaScheduleStem(stem) }))
+    .filter(
+      (
+        entry,
+      ): entry is {
+        readonly stem: string;
+        readonly info: { readonly time: string; readonly year: number | null };
+      } => entry.info !== null,
+    );
+  if (parsed.length === 0) return [...stems].sort().at(-1);
+
+  const latestTime = [...new Set(parsed.map((p) => p.info.time))].sort().at(-1);
+  const latestBatch = parsed.filter((p) => p.info.time === latestTime);
+  const bare = latestBatch.find((p) => p.info.year === null);
+  const yearEntries = latestBatch
+    .filter(
+      (
+        p,
+      ): p is {
+        readonly stem: string;
+        readonly info: { readonly time: string; readonly year: number };
+      } => p.info.year !== null,
+    )
+    .sort((a, b) => a.info.year - b.info.year);
+
+  if (yearEntries.length === 0) return bare?.stem;
+
+  const currentYear = now.getUTCFullYear();
+  const evenUpcoming = yearEntries.find((p) => p.info.year % 2 === 0 && p.info.year >= currentYear);
+  if (evenUpcoming !== undefined) return evenUpcoming.stem;
+  const anyEven = [...yearEntries].reverse().find((p) => p.info.year % 2 === 0);
+  return anyEven?.stem ?? bare?.stem ?? yearEntries[yearEntries.length - 1]?.stem;
+}
+
 // Only the newest capture is eligible. A broken or missing newest copy must not
 // silently select older observations. Resolve the archiver's unchanged pointer by hash.
 export async function waSchedule(
@@ -188,30 +265,33 @@ export async function waSchedule(
   const day = [...index.keys()].sort().at(-1);
   if (!day || day < addDays(now.toISOString().slice(0, 10), -7)) return { unavailable: 1 };
   const invalid = { invalid_capture: 1 };
-  const entry = index.get(day),
-    stem = entry && [...entry.sidecars.keys()].sort().at(-1);
+  const entry = index.get(day);
+  const stem = entry && selectWaScheduleStem([...entry.sidecars.keys()], now);
   const key = stem && entry.sidecars.get(stem);
-  if (!key) return invalid;
+  if (!key || !stem) return invalid;
+  const stemInfo = parseWaScheduleStem(stem);
+  if (stemInfo === null) return invalid;
   try {
     const meta = await bucket.getJson(key, SnapshotSidecarSchema);
     if (
       !meta ||
       meta.status !== 200 ||
-      meta.url !== url ||
+      !isValidWaScheduleUrl(meta.url, stemInfo.year) ||
       meta.fetched_at.slice(0, 10) !== day ||
-      meta.fetched_at.slice(11, 19).replaceAll(':', '') + 'Z' !== stem ||
+      meta.fetched_at.slice(11, 19).replaceAll(':', '') + 'Z' !== stemInfo.time ||
       Date.parse(meta.fetched_at) > now.getTime() ||
       meta.bytes > 20_000_000
     )
       return invalid;
-    const [snap] = await snapshotsOfDay(bucket, index, day);
-    if (
-      !snap ||
-      snap.fetchedAt !== meta.fetched_at ||
-      snap.sha256 !== meta.sha256 ||
-      !snap.bodyKey.endsWith('.csv')
-    )
-      return invalid;
+    const snapshots = await snapshotsOfDay(bucket, index, day);
+    const snap = snapshots.find(
+      (candidate) =>
+        candidate.url === meta.url &&
+        candidate.fetchedAt === meta.fetched_at &&
+        candidate.sha256 === meta.sha256 &&
+        candidate.bodyKey.endsWith('.csv'),
+    );
+    if (!snap) return invalid;
     const bytes = await bucket.getBytes(snap.bodyKey);
     if (!bytes || bytes.length !== meta.bytes || bodySha256(bytes) !== meta.sha256) return invalid;
     return compareWaSchedule(bytes, offices, units) ?? { format: 1 };

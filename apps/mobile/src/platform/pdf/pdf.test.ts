@@ -20,6 +20,7 @@ const fsState = vi.hoisted(() => ({
   deletedDirs: [] as string[],
   previewed: [] as string[],
   failWrite: false,
+  failCreate: false,
 }));
 
 vi.mock('expo-file-system', () => {
@@ -64,6 +65,15 @@ vi.mock('expo-file-system', () => {
     get exists(): boolean {
       return fsState.files.has(this.uri);
     }
+    create(): void {
+      if (fsState.failCreate) throw new Error('fixture create failure');
+      if (this.exists) throw new Error('fixture: file exists');
+      fsState.files.set(this.uri, new Uint8Array());
+    }
+    delete(): void {
+      if (!this.exists) throw new Error('fixture: no such file');
+      fsState.files.delete(this.uri);
+    }
     write(content: Uint8Array): Promise<void> {
       if (fsState.failWrite) return Promise.reject(new Error('fixture write failure'));
       if (!fsState.dirs.has(parentOf(this.uri))) {
@@ -77,7 +87,11 @@ vi.mock('expo-file-system', () => {
       return Promise.resolve();
     }
   }
-  return { Directory, File, Paths: { cache: { uri: root } } };
+  return {
+    Directory,
+    File,
+    Paths: { cache: { uri: root }, document: { uri: 'file:///fixture-documents' } },
+  };
 });
 
 // The filler stays the real module. It is loaded once, while the file is collected, and kept across
@@ -117,6 +131,8 @@ const secure = vi.hoisted(() => {
   const failOn = { get: 0, set: 0, delete: 0 };
   const failAll = { get: false, set: false, delete: false };
   const seen = { get: 0, set: 0, delete: 0 };
+  /** Asked before each write is done, so a case can hold one back. */
+  const state: { gate: ((key: string) => Promise<void> | null) | null } = { gate: null };
   function record(op: StoreCall['op'], key: string, options: StoreOptions | undefined): void {
     calls.push({ op, key, options });
     seen[op] += 1;
@@ -126,6 +142,12 @@ const secure = vi.hoisted(() => {
   }
   return {
     WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+    get gate() {
+      return state.gate;
+    },
+    set gate(next) {
+      state.gate = next;
+    },
     values,
     calls,
     failOn,
@@ -140,8 +162,13 @@ const secure = vi.hoisted(() => {
     setItemAsync: (key: string, value: string, options?: StoreOptions): Promise<void> =>
       new Promise((resolve) => {
         record('set', key, options);
-        values.set(key, value);
-        resolve();
+        const write = (): void => {
+          values.set(key, value);
+          resolve();
+        };
+        const held = state.gate?.(key) ?? null;
+        if (held === null) write();
+        else void held.then(write);
       }),
     deleteItemAsync: (key: string, options?: StoreOptions): Promise<void> =>
       new Promise((resolve) => {
@@ -170,6 +197,39 @@ const EMPTY: FormFillValues = {
   election_date: null,
   party: null,
 };
+
+type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void };
+
+function deferred<T>(): Deferred<T> {
+  let resolve: (value: T) => void = () => undefined;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
+const OWNER = '01890000-0000-7000-8000-000000004001';
+const OTHER = '01890000-0000-7000-8000-000000004002';
+
+/** The person who is here. */
+let person: string | null = OWNER;
+/** Moves the session on, in the module graph of the case. */
+let nextSession: () => void = () => undefined;
+
+async function sayWhoIsHere(): Promise<void> {
+  const generation = await import('@/lib/session-generation');
+  nextSession = generation.advanceSession;
+  generation.readSessionPersonWith(() =>
+    person === null ? null : { id: person, signedInAt: '2027-03-10T12:00:00.000Z' },
+  );
+}
+
+/** The module of the next process: nothing of this one is in its memory. */
+async function restart(): Promise<PdfModule> {
+  vi.resetModules();
+  await sayWhoIsHere();
+  return (await vi.importActual<typeof NativeIndex>('./index.native')).pdf;
+}
 
 let shared: typeof Shared;
 let blank: Uint8Array;
@@ -276,6 +336,9 @@ beforeEach(async () => {
   fsState.deletedDirs = [];
   fsState.previewed = [];
   fsState.failWrite = false;
+  fsState.failCreate = false;
+  person = OWNER;
+  secure.gate = null;
   secure.values.clear();
   secure.calls.length = 0;
   for (const op of ['get', 'set', 'delete'] as const) {
@@ -288,6 +351,7 @@ beforeEach(async () => {
   constructedXhr = 0;
   consoleSpies = CONSOLE_METHODS.map((method) => vi.spyOn(console, method));
   vi.resetModules();
+  await sayWhoIsHere();
   pdf = (await vi.importActual<typeof NativeIndex>('./index.native')).pdf;
   shared = await vi.importActual<typeof Shared>('@/platform/shared');
 });
@@ -551,7 +615,7 @@ describe('pdf on phones', () => {
   });
 
   it('unreadable details forget everything', async () => {
-    const valid = JSON.stringify(EMPTY);
+    const valid = JSON.stringify({ owner: OWNER, ...EMPTY });
     const cases: Record<string, string>[] = [
       { [REMEMBER_COUNT_KEY]: 'x', [rememberChunkKey(0)]: valid },
       { [REMEMBER_COUNT_KEY]: '101', [rememberChunkKey(0)]: valid },
@@ -559,8 +623,10 @@ describe('pdf on phones', () => {
       { [REMEMBER_COUNT_KEY]: '1', [rememberChunkKey(0)]: '{"name":' },
       {
         [REMEMBER_COUNT_KEY]: '1',
-        [rememberChunkKey(0)]: JSON.stringify({ ...EMPTY, extra: null }),
+        [rememberChunkKey(0)]: JSON.stringify({ owner: OWNER, ...EMPTY, extra: null }),
       },
+      // an earlier version named nobody
+      { [REMEMBER_COUNT_KEY]: '1', [rememberChunkKey(0)]: JSON.stringify(EMPTY) },
     ];
     for (const stored of cases) {
       secure.values.clear();
@@ -624,6 +690,186 @@ describe('pdf on phones', () => {
       Array.from({ length: 100 }, (_, index) => rememberChunkKey(index)),
     );
     for (const call of deleted) expect(call.options).toEqual(SECURE);
+  });
+
+  const LONG: FormFillValues = { ...EMPTY, name: 'Fixture Runner', address: 'a'.repeat(1700) };
+  const MARK = 'file:///fixture-documents/pdf-details-unfinished-v1';
+
+  function deletes(): number {
+    return secure.calls.filter((call) => call.op === 'delete').length;
+  }
+
+  function stored(): string {
+    return [...secure.values.values()].join('');
+  }
+
+  it('forgetting while a save is under way is final, wherever the save stands', async () => {
+    // Four chunks and the count: the save is held back at each of them in turn.
+    for (const at of [0, 1, 2, 3, REMEMBER_COUNT_KEY]) {
+      for (const how of ['forget', 'next session'] as const) {
+        const held = deferred<null>();
+        const reached = deferred<null>();
+        const key = typeof at === 'number' ? rememberChunkKey(at) : at;
+        secure.gate = (asked) => {
+          if (asked !== key) return null;
+          reached.resolve(null);
+          return held.promise.then(() => undefined);
+        };
+        const saving = pdf.remember(LONG).then(
+          () => 'stored',
+          () => 'refused',
+        );
+        await reached.promise;
+        if (how === 'next session') nextSession();
+        const forgotten = pdf.forgetRemembered();
+        held.resolve(null);
+        expect(await saving, `${key} ${how}`).toBe('refused');
+        await forgotten;
+        secure.gate = null;
+        expect(stored(), `${key} ${how}`).toBe('');
+        expect(pdf.isForgetPending()).toBe(false);
+        await expect(pdf.loadRemembered()).resolves.toBeNull();
+      }
+    }
+    // A save after that is a new one.
+    await pdf.remember(LONG);
+    await expect(pdf.loadRemembered()).resolves.toEqual(LONG);
+  });
+
+  it('a save that waited for its turn is refused once the session has moved on', async () => {
+    const first = pdf.remember({ ...EMPTY, name: 'Fixture Runner' });
+    const second = pdf.remember(LONG);
+    nextSession();
+    await expect(first).rejects.toMatchObject({ code: 'pdf.remember_failed' });
+    await expect(second).rejects.toMatchObject({ code: 'pdf.remember_failed' });
+    expect(stored()).toBe('');
+  });
+
+  it('what one person had remembered is not given to the next', async () => {
+    await pdf.remember(LONG);
+    person = null; // Me has not come yet
+    await expect(pdf.loadRemembered()).resolves.toBeNull();
+    person = OWNER;
+    await expect(pdf.loadRemembered()).resolves.toEqual(LONG);
+    person = OTHER;
+    await expect(pdf.loadRemembered()).resolves.toBeNull();
+    expect(stored()).toBe('');
+    person = null;
+    await expect(pdf.remember(LONG)).rejects.toMatchObject({ code: 'pdf.remember_failed' });
+    expect(stored()).toBe('');
+  });
+
+  it('a removal that fails is known, blocks reading and is finished later', async () => {
+    await pdf.remember(LONG);
+    secure.failAll.delete = true;
+    await pdf.forgetRemembered();
+    expect(pdf.isForgetPending()).toBe(true);
+    await expect(pdf.loadRemembered()).resolves.toBeNull();
+    await expect(pdf.remember(LONG)).rejects.toMatchObject({ code: 'pdf.remember_failed' });
+
+    // The app is closed and opened while the phone still refuses, then once more when it does not.
+    const still = await restart();
+    await still.tidy();
+    expect(still.isForgetPending()).toBe(true);
+    await expect(still.loadRemembered()).resolves.toBeNull();
+    secure.failAll.delete = false;
+    const later = await restart();
+    await later.tidy();
+    expect(later.isForgetPending()).toBe(false);
+    expect(stored()).toBe('');
+    await later.remember(LONG);
+    await expect(later.loadRemembered()).resolves.toEqual(LONG);
+  });
+
+  it('a phone that can neither delete nor note it reads nothing in this process', async () => {
+    await pdf.remember(LONG);
+    secure.failAll.delete = true;
+    fsState.failCreate = true;
+    await pdf.forgetRemembered();
+    expect(pdf.isForgetPending()).toBe(true);
+    await expect(pdf.loadRemembered()).resolves.toBeNull();
+  });
+
+  it('a save cut short by the end of the process leaves nothing', async () => {
+    const reached = deferred<null>();
+    secure.gate = (key) => {
+      if (key !== rememberChunkKey(2)) return null;
+      reached.resolve(null);
+      return new Promise(() => undefined);
+    };
+    void pdf.remember(LONG);
+    await reached.promise;
+    expect(stored()).toContain('Fixture Runner');
+    expect(fsState.files.has(MARK)).toBe(true);
+    secure.gate = null;
+    const next = await restart();
+    await next.tidy();
+    expect(stored()).toBe('');
+    expect(fsState.files.has(MARK)).toBe(false);
+  });
+
+  it('without room for the note nothing is stored', async () => {
+    fsState.failCreate = true;
+    await expect(pdf.remember(LONG)).rejects.toMatchObject({ code: 'pdf.remember_failed' });
+    expect(secure.calls.some((call) => call.op === 'set')).toBe(false);
+  });
+
+  it('a save and a forget delete what is there and no more', async () => {
+    await pdf.remember(LONG); // the first one looks at every key: it is not known what is there
+    secure.calls.length = 0;
+    await pdf.remember(LONG);
+    expect(deletes()).toBe(1); // the count
+    secure.calls.length = 0;
+    await pdf.remember({ ...EMPTY, name: 'Fixture Runner' });
+    expect(deletes()).toBe(4); // the count and the three chunks too many
+    secure.calls.length = 0;
+    await pdf.forgetRemembered();
+    expect(deletes()).toBe(2);
+    expect(stored()).toBe('');
+  });
+
+  it('text of many bytes comes back whole', async () => {
+    const values: FormFillValues = { ...EMPTY, name: 'Zo\u00eb \u{1F5F3}'.repeat(300) };
+    await pdf.remember(values);
+    await expect((await restart()).loadRemembered()).resolves.toEqual(values);
+  });
+
+  it('a filled form an ended process left goes at the start', async () => {
+    fsState.dirs.add(`${CACHE}/pdf`);
+    fsState.dirs.add(`${CACHE}/pdf/old`);
+    fsState.files.set(`${CACHE}/pdf/old/form.pdf`, new Uint8Array([1]));
+    await pdf.tidy();
+    expect(pdfFiles()).toEqual([]);
+    expect(secure.calls).toEqual([]);
+  });
+
+  it('the end of a session removes the filled forms, one being printed once that is over', async () => {
+    const printed = await filledDocument();
+    await filledDocument();
+    const window = deferred<null>();
+    printing.printAsync.mockReturnValue(window.promise);
+    const printingNow = pdf.output(printed, 'print');
+    pdf.discardAll();
+    expect(pdfFiles()).toEqual([`${CACHE}/pdf/${printed.id}/Fixture-Declaration-of-Candidacy.pdf`]);
+    await expect(pdf.output(printed, 'share')).resolves.toBe('failed');
+    window.resolve(null);
+    await expect(printingNow).resolves.toBe('done');
+    expect(pdfFiles()).toEqual([]);
+  });
+
+  it('a form that is still being filled when the session ends is not written', async () => {
+    const network = spyNetwork();
+    const answer = deferred<Response>();
+    network.mockReturnValue(answer.promise);
+    const filling = pdf.fill(
+      form,
+      { ...EMPTY, name: 'Fixture Runner' },
+      { copies: 1, packetNotice: PACKET_NOTICE },
+    );
+    nextSession();
+    answer.resolve(new Response(blank.slice(), { status: 200 }));
+    await expect(filling).resolves.toEqual({ kind: 'failed', code: 'pdf.write_failed' });
+    expect(pdfFiles()).toEqual([]);
   });
 
   it('nothing is logged', async () => {

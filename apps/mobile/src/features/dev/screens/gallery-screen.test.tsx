@@ -117,6 +117,9 @@ import * as campaignMoneyFixtures from '@/ui/components/campaign-money.fixtures'
 import * as giftFiguresFixtures from '@/ui/components/gift-figures.fixtures';
 import * as moneyHistoryFixtures from '@/ui/components/money-history.fixtures';
 import * as outsideTotalsFixtures from '@/ui/components/outside-totals.fixtures';
+import * as campaignTotalsFixtures from '@/ui/components/campaign-totals.fixtures';
+import * as raceMoneyFixtures from '@/ui/components/race-money.fixtures';
+import * as seatMoneyFixtures from '@/ui/components/seat-money.fixtures';
 import * as raceOutsideFixtures from '@/ui/components/race-outside.fixtures';
 import * as trackRecordFixtures from '@/ui/components/track-record.fixtures';
 import * as moneyRowFixtures from '@/ui/components/money-row.fixtures';
@@ -592,6 +595,11 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(fundingFooterFixtures.STATES),
   },
   {
+    id: 'C-CampaignTotals',
+    slug: 'campaign-totals',
+    states: Object.keys(campaignTotalsFixtures.STATES),
+  },
+  {
     id: 'C-CampaignMoney',
     slug: 'campaign-money',
     states: Object.keys(campaignMoneyFixtures.STATES),
@@ -603,6 +611,8 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     slug: 'outside-totals',
     states: Object.keys(outsideTotalsFixtures.STATES),
   },
+  { id: 'C-RaceMoney', slug: 'race-money', states: Object.keys(raceMoneyFixtures.STATES) },
+  { id: 'C-SeatMoney', slug: 'seat-money', states: Object.keys(seatMoneyFixtures.STATES) },
   { id: 'C-RaceOutside', slug: 'race-outside', states: Object.keys(raceOutsideFixtures.STATES) },
   { id: 'C-TrackRecord', slug: 'track-record', states: Object.keys(trackRecordFixtures.STATES) },
   {
@@ -1000,10 +1010,13 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-MoneyRowDetail',
       'C-ReceiptLinks',
       'C-FundingFooter',
+      'C-CampaignTotals',
       'C-CampaignMoney',
       'C-GiftFigures',
       'C-MoneyHistory',
       'C-OutsideTotals',
+      'C-RaceMoney',
+      'C-SeatMoney',
       'C-RaceOutside',
       'C-TrackRecord',
       'C-FundingPointer',

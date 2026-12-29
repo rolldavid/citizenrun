@@ -1,4 +1,8 @@
+import type { BOffice, BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { office } from '../../bundle/testing/rows.ts';
+import { deriveHolders } from '../../stages/derive/holders.ts';
+import { result } from '../../stages/derive/zz-derive.fixtures.ts';
 import {
   AL_FOUR_YEAR_SCHOOL_BOARDS,
   AL_JUDICIAL_TERM_START_2026,
@@ -6,7 +10,9 @@ import {
   alCommissionTermYears,
   alJudicialTermStart,
   alSchoolBoardTermYears,
+  alSeatCycleForOffice,
   alSeatLookupKey,
+  alSeatNextRegularElectionDate,
   alSeatTermYearsForOffice,
   alTermStartDate,
   loadAlSeatsAndCycles,
@@ -291,5 +297,167 @@ describe('Alabama seats-and-cycles rules and certified winner seating', () => {
         null,
       ),
     ).toBe(6);
+  });
+
+  it('corrects the five mid-term vacancy rows in data/al-seats-and-cycles.csv and enforces unexpired term ends in deriveHolders', async () => {
+    const rows = await loadAlSeatsAndCycles();
+    const vacancyRows = rows.filter((r) => r.isVacancyCycle);
+    expect(vacancyRows).toHaveLength(18);
+
+    const findSeat = (family: string, place: string, seat: string) =>
+      rows.find((r) => r.family === family && r.countyOrCircuit === place && r.seat === seat);
+
+    // Five seats whose latest vote filled a mid-term vacancy keep their original regular cycle end.
+    expect(findSeat('county commission', 'FRANKLIN', '1')).toMatchObject({
+      lastVote: 2026,
+      termYears: 4,
+      nextVote: 2028,
+    });
+    expect(findSeat('county school board', 'CHEROKEE', '1')).toMatchObject({
+      lastVote: 2024,
+      termYears: 6,
+      nextVote: 2028,
+    });
+    expect(findSeat('county school board', 'CHEROKEE', '2')).toMatchObject({
+      lastVote: 2024,
+      termYears: 6,
+      nextVote: 2028,
+    });
+    expect(findSeat('county school board', 'ESCAMBIA', '4')).toMatchObject({
+      lastVote: 2024,
+      termYears: 6,
+      nextVote: 2028,
+    });
+    expect(findSeat('county school board', 'MORGAN', '1')).toMatchObject({
+      lastVote: 2026,
+      termYears: 6,
+      nextVote: 2030,
+    });
+
+    const franklinOffice: BOffice = office('al-franklin-county-commission-district-1', {
+      jurisdiction_key: 'county:01059',
+      district_key: 'county:01059:district-1',
+      office_type_id: 'county-commission',
+      title: 'Franklin County Commission, District 1',
+      seats: 1,
+      body_size: 4,
+      term_years: 4,
+      partisan: true,
+      placeholder: false,
+    });
+    const cherokeeOffice: BOffice = {
+      ...franklinOffice,
+      source_key: 'al-cherokee-county-board-of-education-district-1',
+      slug: 'al-cherokee-county-board-of-education-district-1',
+      jurisdiction_key: 'school:0100750',
+      district_key: 'school:0100750:district-1',
+      office_type_id: 'school-board',
+      title: 'Cherokee County Board of Education, District 1',
+      term_years: 6,
+    };
+    const morganOffice: BOffice = {
+      ...cherokeeOffice,
+      source_key: 'al-morgan-county-board-of-education-district-1',
+      slug: 'al-morgan-county-board-of-education-district-1',
+      jurisdiction_key: 'school:0102490',
+      district_key: 'school:0102490:district-1',
+      title: 'Morgan County Board of Education, District 1',
+    };
+
+    expect(
+      alSeatCycleForOffice({
+        state: 'AL',
+        officeTypeId: franklinOffice.office_type_id,
+        title: franklinOffice.title,
+        slug: franklinOffice.slug,
+      })?.nextVote,
+    ).toBe(2028);
+    expect(
+      alSeatNextRegularElectionDate(
+        {
+          state: 'AL',
+          officeTypeId: franklinOffice.office_type_id,
+          title: franklinOffice.title,
+          slug: franklinOffice.slug,
+        },
+        2026,
+      ),
+    ).toBe('2028-11-07');
+    expect(
+      alSeatNextRegularElectionDate(
+        {
+          state: 'AL',
+          officeTypeId: cherokeeOffice.office_type_id,
+          title: cherokeeOffice.title,
+          slug: cherokeeOffice.slug,
+        },
+        2024,
+      ),
+    ).toBe('2028-11-07');
+    expect(
+      alSeatNextRegularElectionDate(
+        {
+          state: 'AL',
+          officeTypeId: morganOffice.office_type_id,
+          title: morganOffice.title,
+          slug: morganOffice.slug,
+        },
+        2026,
+      ),
+    ).toBe('2030-11-05');
+
+    const franklinResult: BResult = result(franklinOffice.slug, '2026-11-03', {
+      source_key: 'al:2026-11-03:general:franklin-comm-1',
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2026-11/2026.zip',
+      candidates: [{ name: 'Alex Morgan', party: 'republican', votes: 3200, winner: true }],
+    });
+    const cherokeeResult: BResult = result(cherokeeOffice.slug, '2024-11-05', {
+      source_key: 'al:2024-11-05:general:cherokee-boe-1',
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-data/2024-11/2024.zip',
+      candidates: [{ name: 'Jordan Lee', party: 'republican', votes: 2100, winner: true }],
+    });
+
+    const commissionRule = {
+      kind: 'days_after_election' as const,
+      days: null,
+      nth_weekday: { n: 2, weekday: 'wed' as const },
+    };
+
+    // Franklin commission 1 (2026 vacancy vote) gets exact unexpired term end in 2028, NOT 2030.
+    const derived2026 = deriveHolders({
+      today: '2026-12-27',
+      state: 'AL',
+      offices: [franklinOffice, cherokeeOffice],
+      termStarts: new Map([[franklinOffice.slug, commissionRule]]),
+      results: [franklinResult, cherokeeResult],
+      resultsCheckedAt: '2026-12-27T00:00:00.000Z',
+      datasetOf: () => 'al-sos',
+      holders: [],
+      people: new Map(),
+    });
+    const franklinHolder = derived2026.officeholders.find(
+      (h) => h.office_key === franklinOffice.slug,
+    );
+    expect(franklinHolder).toMatchObject({
+      since: '2026-11-11',
+      term_end: '2028-11-15',
+    });
+    // Cherokee school 1 (2024 vacancy vote, no fixed start day) is seated through 2028...
+    expect(
+      derived2026.officeholders.find((h) => h.office_key === cherokeeOffice.slug),
+    ).toBeDefined();
+    // ...and expires in 2029 (after the 2028 regular cycle), NOT 2031!
+    const derived2029 = deriveHolders({
+      today: '2029-06-01',
+      state: 'AL',
+      offices: [cherokeeOffice],
+      termStarts: new Map(),
+      results: [cherokeeResult],
+      resultsCheckedAt: '2029-06-01T00:00:00.000Z',
+      datasetOf: () => 'al-sos',
+      holders: [],
+      people: new Map(),
+    });
+    expect(derived2029.officeholders).toHaveLength(0);
   });
 });

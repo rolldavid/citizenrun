@@ -1,5 +1,5 @@
 import { assertNever, formatDate } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
+import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
 import { clipText, fitTitle, layoutText, measureText } from '../layout-text.ts';
@@ -101,6 +101,30 @@ function votesSentence(data: RunAgainstData, t: TFunction): string | null {
     : t('cards:alt.votes', { count: votesToWin });
 }
 
+/** The short sentence of the days filing opens and closes, or why none is to come; else null. */
+function closesSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
+  const filing = filingCount(office, ctx);
+  switch (filing.kind) {
+    case 'countable':
+    case 'closes':
+      return t('cards:alt.closesShort', { date: formatDate(filing.date, ctx.locale, 'short') });
+    case 'opens':
+      return t('cards:alt.opensAndCloses', {
+        opens: formatDate(filing.opensOn, ctx.locale, 'short'),
+        closes: formatDate(filing.date, ctx.locale, 'short'),
+      });
+    case 'filledAt':
+    case 'retired':
+      return deadlineAltSentence(office, t, ctx);
+    case 'closed':
+    case 'noElection':
+    case 'unknown':
+      return null;
+    default:
+      return assertNever(filing);
+  }
+}
+
 /**
  * The pay and votes sentences of the card's alt text, each null when not known, and the short closing
  * sentence, or why none is to come: a party fills the seat itself, or the office is no longer listed.
@@ -111,17 +135,11 @@ export function previewDealSentences(
   ctx: CardContext,
 ): { pay: string | null; votes: string | null; closes: string | null } {
   const { office } = data;
-  const filing = filingCount(office, ctx);
   return {
     pay: officePay(office) === null ? null : payAltSentence(office, t, ctx),
     votes: votesSentence(data, t),
     // Only a deadline that is still ahead is said: today's counts, a closed filing does not.
-    closes:
-      filing.kind === 'countable'
-        ? t('cards:alt.closesShort', { date: formatDate(filing.date, ctx.locale, 'short') })
-        : filing.kind === 'filledAt' || filing.kind === 'retired'
-          ? deadlineAltSentence(office, t, ctx)
-          : null,
+    closes: closesSentence(office, t, ctx),
   };
 }
 

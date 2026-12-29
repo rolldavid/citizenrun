@@ -180,6 +180,7 @@ const VIEWS: {
     cycle: 2026,
     totalReceiptsCents: 4_321_000,
     asOf: '2026-09-30',
+    before: null,
     sourceUrl: 'https://filings.example.test/6',
   },
   government_ends: {

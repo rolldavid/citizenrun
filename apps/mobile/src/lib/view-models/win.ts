@@ -1,4 +1,4 @@
-import { parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
+import { parseSafeUrl, SOURCE_URL_MAX, soleRunOf } from '@citizenrun/shared';
 import type {
   CampaignLinkView,
   FinanceReportView,
@@ -181,7 +181,7 @@ function resultSpeaks(part: WinPath['result']): boolean {
     return true;
   }
   const { general } = part;
-  return general !== null && (general.contested === false || general.marginVotes !== null);
+  return general !== null && (soleRunOf(general) !== null || general.marginVotes !== null);
 }
 
 /** Whether the money part gives the headline a sentence: the first holder's total is known. */

@@ -1956,40 +1956,217 @@ describe('useExploreViewModel', () => {
     expect(county()).toMatchObject({ failed: false, loading: false, more: null });
   });
 
-  it('the place sheet reads every page of the place', async () => {
+  describe('the list of one district', () => {
+    const WARD: MapSelection = {
+      kind: 'district',
+      districtId: 'd-fixture-ward',
+      tileId: 9,
+      level: 'county',
+      districtKind: null,
+      name: 'Fixture Ward',
+      officeCount: null,
+      outline: null,
+    };
+    const OTHER: MapSelection = { ...WARD, districtId: 'd-fixture-other', tileId: 10 };
+    /** Forty-one offices; the second page starts with the last office of the first. */
+    const seats = Array.from({ length: 41 }, (_, index) => ({
+      ...TREASURER,
+      id: `01890000-0000-7000-8000-0000000${String(41_000 + index)}`,
+      slug: `fixture-seat-${String(index)}`,
+    }));
+    const PAGES: Readonly<Record<string, object>> = {
+      first: { ...officePage(seats.slice(0, 20), 41), nextCursor: 'second' },
+      second: { ...officePage(seats.slice(19, 40), null), nextCursor: 'third' },
+      third: officePage(seats.slice(40), null),
+    };
+    const choose = (hook: Hook, selection: MapSelection): void => {
+      act(() => {
+        propsOf(hook).onSelectionChange(selection, 'press');
+      });
+    };
+    const sheetOf = (hook: Hook) => {
+      const { sheet } = dataOf(hook).map;
+      if (sheet === null) throw new Error('nothing is chosen');
+      return sheet;
+    };
+    const cursors = (district: string): (string | undefined)[] =>
+      requests('GET', '/v1/offices')
+        .filter(({ query }) => query.district === district)
+        .map(({ query }) => query.cursor);
+
+    it('reads the next page when it is asked for, and a page that failed from its own cursor', async () => {
+      let refused = 0;
+      useRoutes({
+        'GET /v1/offices': ({ query }) => {
+          if (query.district === undefined) return json(200, officePage([], 0));
+          if (query.cursor === 'second' && refused === 0) {
+            refused += 1;
+            return apiError(500, 'internal');
+          }
+          return json(200, PAGES[query.cursor ?? 'first']);
+        },
+      });
+      const hook = await withMap();
+      choose(hook, WARD);
+      await until(() => sheetOf(hook).offices.status === 'ready');
+      // Nothing reads on by itself.
+      await tick(2000);
+      expect(cursors('d-fixture-ward')).toEqual([undefined]);
+      expect(sheetOf(hook)).toMatchObject({ listTotal: 41, errorCode: null });
+      expect(sheetOf(hook).offices.items).toHaveLength(20);
+      act(() => {
+        sheetOf(hook).offices.onEndReached();
+      });
+      await until(() => sheetOf(hook).offices.status === 'moreFailed');
+      expect(sheetOf(hook).offices.items).toHaveLength(20);
+      expect(sheetOf(hook)).toMatchObject({ listTotal: 41, errorCode: null });
+      act(() => {
+        sheetOf(hook).offices.onRetryMore();
+      });
+      await until(() => sheetOf(hook).offices.status === 'ready');
+      expect(cursors('d-fixture-ward')).toEqual([undefined, 'second', 'second']);
+      expect(sheetOf(hook).offices.items).toHaveLength(40);
+      act(() => {
+        sheetOf(hook).offices.onEndReached();
+      });
+      await until(() => sheetOf(hook).offices.status === 'end');
+      const ids = sheetOf(hook).offices.items.map((entry) => entry.office.id);
+      expect(ids).toEqual(seats.map(({ id }) => id));
+      // Every row is there: nothing is said of how many are.
+      expect(sheetOf(hook).listTotal).toBeNull();
+    });
+
+    it('a number lower than the rows is not said, and neither is the number of a part', async () => {
+      useRoutes({
+        'GET /v1/offices': ({ query }) =>
+          query.district === undefined
+            ? json(200, officePage([], 0))
+            : json(200, {
+                ...officePage(seats.slice(0, 20), query.district === 'd-fixture-ward' ? 3 : null),
+                nextCursor: 'second',
+              }),
+      });
+      const hook = await withMap();
+      choose(hook, WARD);
+      await until(() => sheetOf(hook).offices.status === 'ready');
+      expect(sheetOf(hook).listTotal).toBeNull();
+      choose(hook, OTHER);
+      await until(
+        () => cursors('d-fixture-other').length === 1 && sheetOf(hook).offices.items.length === 20,
+      );
+      // Twenty are read and more are to come: "1 of 20 offices" would be a wrong count.
+      expect(sheetOf(hook)).toMatchObject({ listTotal: null, place: { of: null } });
+    });
+
+    it('an answer that comes late stays with the place it was asked for', async () => {
+      let answer = (): void => undefined;
+      const ready = new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      useRoutes({
+        'GET /v1/offices': ({ query }) => {
+          if (query.district === 'd-fixture-other') return json(200, officePage([WATER], 1));
+          if (query.district === undefined) return json(200, officePage([], 0));
+          return query.cursor === undefined
+            ? json(200, PAGES['first'])
+            : { kind: 'held', ready, reply: json(200, PAGES['second']) };
+        },
+      });
+      const hook = await withMap();
+      choose(hook, WARD);
+      await until(() => sheetOf(hook).offices.status === 'ready');
+      act(() => {
+        sheetOf(hook).offices.onEndReached();
+      });
+      await until(() => sheetOf(hook).offices.status === 'loadingMore');
+      expect(cursors('d-fixture-ward')).toEqual([undefined, 'second']);
+      choose(hook, OTHER);
+      await until(() => sheetOf(hook).offices.status === 'end');
+      answer();
+      await tick(50);
+      expect(sheetOf(hook).offices.items.map(({ office }) => office.id)).toEqual([WATER.id]);
+    });
+
+    it('a place with no office is empty, and stays so', async () => {
+      useRoutes({ 'GET /v1/offices': json(200, officePage([], 0)) });
+      const hook = await withMap();
+      choose(hook, WARD);
+      await until(() => sheetOf(hook).offices.status === 'end');
+      await tick(2000);
+      expect(sheetOf(hook).offices).toMatchObject({ items: [], status: 'end' });
+      expect(cursors('d-fixture-ward')).toEqual([undefined]);
+    });
+  });
+
+  it.each([
+    { name: 'one press shows the whole list', count: 24, total: 24, more: 'all' },
+    { name: 'the list is longer than one press shows', count: 45, total: 45, more: 'next' },
+    { name: 'the list has fewer than were counted', count: 6, total: 5, more: 'next' },
+    { name: 'the list does not say how long it is', count: 5, total: null, more: 'next' },
+  ] as const)('offers to show all only what one press shows: $name', async (row) => {
     useRoutes({
-      'GET /v1/offices': (request) =>
-        request.query.cursor === 'second'
-          ? json(200, officePage([WATER, SCHOOL], null))
-          : json(200, { ...officePage([TREASURER, COMMISSION], 4), nextCursor: 'second' }),
+      'GET /v1/map/places/d-fixture-county': json(200, {
+        ...COUNTY_PLACE,
+        total: row.count,
+        groups: [{ level: 'county', count: row.count, approximate: 0, types: [] }],
+      } satisfies MapPlace),
+      'GET /v1/offices': ({ query }) =>
+        query.place === undefined
+          ? json(200, officePage([], 0))
+          : json(200, {
+              ...officePage([TREASURER, COMMISSION, WARD_3, SCHOOL], row.total),
+              nextCursor: 'rest',
+            }),
     });
     const hook = await withMap();
     act(() => {
-      propsOf(hook).onSelectionChange(
-        {
-          kind: 'district',
-          districtId: 'd-fixture-county',
-          tileId: 9,
-          level: 'county',
-          districtKind: null,
-          name: 'Fixture County',
-          officeCount: null,
-          outline: null,
-        },
-        'press',
-      );
+      propsOf(hook).onSelectionChange(COUNTY_SELECTION, 'press');
     });
-    await until(() => dataOf(hook).map.sheet?.offices.status === 'end');
-    expect(requests('GET', '/v1/offices').map((request) => request.query)).toEqual([
-      { district: 'd-fixture-county', sort: 'opportunity', limit: '20' },
-      { district: 'd-fixture-county', sort: 'opportunity', limit: '20', cursor: 'second' },
-    ]);
-    expect(dataOf(hook).map.sheet?.offices.items.map((entry) => entry.office.id)).toEqual([
-      TREASURER.id,
-      COMMISSION.id,
-      WATER.id,
-      SCHOOL.id,
-    ]);
+    const county = (): ExplorePlaceGroup | undefined => dataOf(hook).map.sheet?.byLevel?.groups[0];
+    await until(() => county()?.offices.length === 3);
+    expect(county()).toMatchObject({ count: row.count, more: row.more });
+  });
+
+  it('a level whose count is older than its rows still shows them all, and reads a failed page again', async () => {
+    let refused = 0;
+    useRoutes({
+      'GET /v1/map/places/d-fixture-county': json(200, {
+        ...COUNTY_PLACE,
+        total: 3,
+        groups: [{ level: 'county', count: 3, approximate: 0, types: [] }],
+      } satisfies MapPlace),
+      'GET /v1/offices': ({ query }) => {
+        if (query.place === undefined) return json(200, officePage([], 0));
+        if (query.cursor === undefined) {
+          const page = officePage([TREASURER, COMMISSION, WARD_3, SCHOOL], null);
+          return json(200, { ...page, nextCursor: 'rest' });
+        }
+        refused += 1;
+        return refused === 1 ? apiError(500, 'internal') : json(200, officePage([WATER], null));
+      },
+    });
+    const hook = await withMap();
+    act(() => {
+      propsOf(hook).onSelectionChange(COUNTY_SELECTION, 'press');
+    });
+    const county = (): ExplorePlaceGroup | undefined => dataOf(hook).map.sheet?.byLevel?.groups[0];
+    await until(() => county()?.offices.length === 3);
+    // Three are counted and four are read: the fourth and what follows are one press away, and no
+    // number is promised.
+    expect(county()).toMatchObject({ count: 4, more: 'next', moreFailed: false });
+    act(() => {
+      county()?.onMore();
+    });
+    await until(() => county()?.moreFailed === true);
+    expect(county()).toMatchObject({ failed: false, loading: false, more: 'next' });
+    expect(county()?.offices).toHaveLength(4);
+    act(() => {
+      county()?.onRetry();
+    });
+    await until(() => county()?.offices.length === 5);
+    expect(county()).toMatchObject({ count: 5, more: null, moreFailed: false });
+    const asked = requests('GET', '/v1/offices').filter(({ query }) => query.place !== undefined);
+    expect(asked.map(({ query }) => query.cursor)).toEqual([undefined, 'rest', 'rest']);
   });
 
   it('hovering a sheet row highlights its district', async () => {

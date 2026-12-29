@@ -456,6 +456,7 @@ const STATUTE_POWERS: Record<string, readonly PowerRef[]> = {
   'alameda-contra-costa-transit-district-director': [
     ['transit-service-fares', 3, section('PUC', '25807')],
   ],
+  'community-planning-group-member': [['zoning-land-use', 1, section('GOV', '31010')]],
 };
 
 const RATES_MUD =
@@ -509,6 +510,10 @@ const TERM_STARTS: Record<string, readonly [unknown, string] | null> = {
   'library-district-board': null,
   'california-water-district-resident-director-5': null,
   'california-water-district-resident-director-7': null,
+  'community-planning-group-member': [
+    { kind: 'on_or_after', month: 1, from_day: 2, weekday: 'mon', year_offset: 1 },
+    'https://www.sandiegocounty.gov/content/sdc/pds/CommunityGroups.html',
+  ],
   'water-conservation-district-board': null,
 };
 

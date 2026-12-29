@@ -2,6 +2,7 @@ import { pushTickets, pushTokens } from '@citizenrun/db';
 import {
   captureLogs,
   getTestDb,
+  insertDeclaration,
   insertJurisdiction,
   insertNotification,
   insertOffice,
@@ -145,6 +146,11 @@ describe('J-notify.push-receipts', () => {
     const office = await insertOffice(db, { jurisdictionId: jurisdiction.id });
     const user = await insertUser(db);
     await insertPushToken(db, { userId: user.id, timezone: 'America/Chicago' });
+    const own = await insertDeclaration(db, {
+      userId: user.id,
+      officeId: office.id,
+      public: true,
+    });
     const notification = await insertNotification(db, {
       userId: user.id,
       type: 'deadline_changed',
@@ -152,7 +158,7 @@ describe('J-notify.push-receipts', () => {
         type: 'office',
         id: office.id,
         office_id: office.id,
-        declaration_id: newId(),
+        declaration_id: own.id,
         bundle_id: null,
         fields: ['fee_cents'],
         old: [5000],

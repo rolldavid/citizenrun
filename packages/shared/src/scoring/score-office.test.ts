@@ -334,6 +334,7 @@ function stageResult(
     winnerVotes,
     marginVotes: winnerVotes / 10,
     contested: true,
+    hadOpponent: true,
     certified: true,
     sourceUrl: `https://example.test/fixture-result-${id}`,
     checkedAt: '2027-01-04T00:00:00.000Z',

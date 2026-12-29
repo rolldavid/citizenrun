@@ -1,0 +1,10 @@
+{
+  "url": "https://stangop.org/about-us/",
+  "fetchedAt": "2026-12-27T11:23:00.000Z",
+  "sha256": "ee80e7d307527c53b44485078108fd3abae78cf6c6654815b634e1215e94cc6c",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "f149a9ad230a951a43a928e3e7688533b11052695254b994be2471dc490f35bb",
+  "transformations": [
+    "cut to the central committee membership table including district, vacant, ex-officio, associate, and alternate rows"
+  ]
+}

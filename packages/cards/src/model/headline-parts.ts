@@ -37,7 +37,7 @@ export type HeadlineModel = {
       };
   bottom:
     | { kind: 'pager'; note: string; pages: number }
-    | { kind: 'facts'; facts: [FactModel, FactModel]; sources: SourceLines }
+    | { kind: 'facts'; facts: [FactModel, FactModel] | [FactModel]; sources: SourceLines }
     | { kind: 'sources'; sources: SourceLines }
     | { kind: 'none' };
 };

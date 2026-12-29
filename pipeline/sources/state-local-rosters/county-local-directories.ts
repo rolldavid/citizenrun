@@ -42,8 +42,19 @@ import {
   isHeldByIlMunicipalTurnover,
   readIlCountyBook,
 } from './il-county-books.ts';
+import { readCaRegistrarDirectory } from './ca-registrar-directories.ts';
+import { readCaVoterFeedDirectory } from './ca-voter-feed.ts';
+import { readFlSoeDirectory } from './fl-soe-directories.ts';
+import { readMidAtlanticLocalDirectory } from './midatlantic-local-directories.ts';
+import { readSouthLocalDirectory } from './south-local-directories.ts';
+import { readIdOrLocalDirectory } from './id-or-local-directories.ts';
+import { readWyBudgetForms } from './wy-budget-forms.ts';
+import { readWyCountyDirectory } from './wy-county-directories.ts';
 import { readMiWiCountyBook } from './mi-wi-county-books.ts';
+import { readMidwestLocalDirectory } from './midwest-local-directories.ts';
 import { readMnCountyTownPages } from './mn-county-town-pages.ts';
+import { readMoLocalDirectory } from './mo-local-directories.ts';
+import { readOhCountyDirectory } from './oh-county-directories.ts';
 import { readPlainsCountyDirectory } from './plains-county-directories.ts';
 import {
   directoryRow,
@@ -160,8 +171,19 @@ export const SOURCE_IDS = [
   'sc-georgetown-local-directory',
   'va-accomack-town-directory',
   'va-accomack-local-directory',
+  'wy-audit-special-district-budgets',
   'wy-uinta-local-directory',
   'wy-weston-local-directory',
+  'wy-carbon-local-directory',
+  'wy-park-local-directory',
+  'wy-crook-local-directory',
+  'wy-platte-local-directory',
+  'wy-teton-local-directory',
+  'wy-albany-local-directory',
+  'wy-sheridan-local-directory',
+  'wy-converse-local-directory',
+  'wy-johnson-local-directory',
+  'wy-niobrara-local-directory',
   'wi-langlade-local-directory',
   'mi-alcona-directory',
   'mi-barry-directory',
@@ -340,6 +362,187 @@ export const SOURCE_IDS = [
   'ks-shawnee-townships-directory',
   'ks-meade-townships-directory',
   'ks-geary-townships-directory',
+  'oh-auglaize-townships-directory',
+  'oh-belmont-townships-directory',
+  'oh-brown-townships-directory',
+  'oh-clinton-townships-directory',
+  'oh-coshocton-townships-directory',
+  'oh-defiance-townships-directory',
+  'oh-hardin-townships-directory',
+  'oh-hocking-townships-directory',
+  'oh-holmes-townships-directory',
+  'oh-huron-townships-directory',
+  'oh-jackson-townships-directory',
+  'oh-knox-local-directory',
+  'oh-logan-townships-directory',
+  'oh-marion-townships-directory',
+  'oh-putnam-townships-directory',
+  'oh-scioto-townships-directory',
+  'oh-union-townships-directory',
+  'oh-vinton-townships-directory',
+  'oh-warren-local-directory',
+  'oh-washington-townships-directory',
+  'ks-barton-cities-directory',
+  'ks-bourbon-local-directory',
+  'ks-ellsworth-townships-directory',
+  'ks-ford-townships-directory',
+  'ks-franklin-townships-directory',
+  'ks-franklin-cities-directory',
+  'ks-nemaha-townships-directory',
+  'ks-pratt-local-directory',
+  'ks-smith-townships-directory',
+  'ks-stafford-townships-directory',
+  'ks-sumner-townships-directory',
+  'ks-thomas-townships-directory',
+  'sd-clay-townships-directory',
+  'sd-davison-townships-directory',
+  'sd-deuel-townships-directory',
+  'sd-grant-townships-directory',
+  'sd-kingsbury-townships-directory',
+  'sd-lake-townships-directory',
+  'sd-lincoln-townships-directory',
+  'sd-mccook-townships-directory',
+  'sd-miner-townships-directory',
+  'nd-burke-townships-directory',
+  'nd-eddy-townships-directory',
+  'nd-renville-townships-directory',
+  'nd-towner-townships-directory',
+  'nd-walsh-cities-directory',
+  'nd-ward-local-directory',
+  'oh-butler-local-directory',
+  'oh-gallia-local-directory',
+  'oh-muskingum-villages-directory',
+  'oh-noble-townships-directory',
+  'oh-paulding-townships-directory',
+  'oh-wayne-townships-directory',
+  'oh-wyandot-townships-directory',
+  'mo-knox-municipal-directory',
+  'mn-olmsted-march-2024-townships',
+  'oh-mahoning-local-directory',
+  'oh-morrow-local-directory',
+  'oh-ottawa-local-directory',
+  'oh-sandusky-villages-directory',
+  'oh-trumbull-school-boards',
+  'mo-bates-townships-directory',
+  'mo-texas-townships-directory',
+  'mo-vernon-townships-directory',
+  'mo-daviess-local-directory',
+  'mo-barton-townships-directory',
+  'mo-boonslick-region-municipal-directory',
+  'mo-meramec-region-municipal-directory',
+  'mo-semorpc-municipal-directory',
+  'mo-scocog-municipal-directory',
+  'mo-jackson-school-boards',
+  'mo-polk-special-districts',
+  'mo-pettis-local-directory',
+  'mo-audrain-municipal-directory',
+  'mo-andrew-municipal-directory',
+  'mo-ralls-municipal-directory',
+  'mo-carroll-municipal-directory',
+  'ca-contra-costa-local-directory',
+  'ca-shasta-local-directory',
+  'ca-san-bernardino-local-directory',
+  'ca-sacramento-local-directory',
+  'ca-santa-cruz-local-directory',
+  'ca-sonoma-special-district-directory',
+  'fl-palm-beach-league-cities',
+  'fl-broward-league-cities',
+  'fl-orange-local-directory',
+  'fl-volusia-local-directory',
+  'fl-manatee-local-directory',
+  'fl-seminole-local-directory',
+  'fl-gadsden-local-directory',
+  'fl-escambia-local-directory',
+  'fl-putnam-local-directory',
+  'fl-indian-river-local-directory',
+  'fl-hendry-local-directory',
+  'fl-bradford-local-directory',
+  'fl-dixie-local-directory',
+  'fl-highlands-local-directory',
+  'fl-gilchrist-local-directory',
+  'fl-hamilton-local-directory',
+  'fl-citrus-local-directory',
+  'fl-brevard-special-districts',
+  'fl-franklin-local-directory',
+  'fl-gulf-local-directory',
+  'fl-madison-local-directory',
+  'fl-jefferson-local-directory',
+  'fl-taylor-local-directory',
+  'fl-union-local-directory',
+  'fl-leon-school-board',
+  'fl-washington-school-board',
+  'fl-jackson-school-board',
+  'fl-lafayette-school-board',
+  'fl-st-lucie-school-board',
+  'fl-liberty-school-board',
+  'fl-holmes-school-board',
+  'de-udel-municipal-directory',
+  'md-frederick-local-directory',
+  'md-carroll-local-directory',
+  'va-northampton-local-directory',
+  'va-greensville-jarratt-directory',
+  'sc-bcdcog-regional-directory',
+  'sc-anderson-local-directory',
+  'wv-region3-regional-directory',
+  'wv-sos-school-boards',
+  'wv-fayette-municipalities',
+  'wv-region4-regional-directory',
+  'wv-region6-regional-directory',
+  'wv-region9-regional-directory',
+  'wv-middlebourne-town-directory',
+  'wv-cairo-town-directory',
+  'wv-clearview-village-directory',
+  'wv-flatwoods-town-directory',
+  'wv-elkins-city-directory',
+  'al-cahaba-valley-fire-district',
+  'al-jefferson-constables',
+  'al-warc-regional-directory',
+  'ar-crawford-local-directory',
+  'ar-ashley-municipalities',
+  'ga-dekalb-local-directory',
+  'ga-houston-local-directory',
+  'ga-effingham-local-directory',
+  'ga-fayette-local-directory',
+  'ga-forsyth-local-directory',
+  'ga-henry-local-directory',
+  'ga-oconee-local-directory',
+  'ga-talbot-local-directory',
+  'ga-walker-local-directory',
+  'ga-coastal-rc-regional-directory',
+  'ga-walton-local-directory',
+  'ga-washington-municipalities',
+  'ga-madison-municipalities',
+  'ky-boone-local-directory',
+  'ky-pennyrile-regional-directory',
+  'ky-hopkins-city-mayors',
+  'ky-pike-local-directory',
+  'ky-floyd-local-directory',
+  'la-jackson-municipalities',
+  'ms-rankin-local-directory',
+  'tn-sullivan-local-directory',
+  'tn-dyer-local-directory',
+  'tn-wilson-local-directory',
+  'tn-tipton-local-directory',
+  'tn-monroe-local-directory',
+  'tn-dekalb-local-directory',
+  'tn-hamilton-local-directory',
+  'tn-hardin-local-directory',
+  'tn-hardeman-local-directory',
+  'tn-johnson-local-directory',
+  'tn-crockett-cities-directory',
+  'tn-crockett-school-boards',
+  'tn-montgomery-local-directory',
+  'tn-humphreys-school-board',
+  'tn-scott-local-directory',
+  'tn-scott-school-board',
+  'tn-van-buren-local-directory',
+  'tn-unicoi-local-directory',
+  'or-clatsop-local-directory',
+  'or-hood-river-local-directory',
+  'id-bingham-local-directory',
+  'id-cassia-local-directory',
+  'id-idaho-county-local-directory',
+  'id-power-county-local-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -5396,6 +5599,50 @@ export async function readCountyLocalDirectory(
 
   if (entry.shape === 'plains_county_book') {
     return readPlainsCountyDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'oh_county_book') {
+    return readOhCountyDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'midwest_local_book') {
+    return readMidwestLocalDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'mo_local_book') {
+    return readMoLocalDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'ca_voter_feed') {
+    return readCaVoterFeedDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'ca_registrar_directory') {
+    return readCaRegistrarDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'fl_soe_directory') {
+    return readFlSoeDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'midatlantic_local_directory') {
+    return readMidAtlanticLocalDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'south_local_directory') {
+    return readSouthLocalDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'id_or_local_directory') {
+    return readIdOrLocalDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'wy_budget_forms') {
+    return readWyBudgetForms(ctx, entry);
+  }
+
+  if (entry.shape === 'wy_county_directory') {
+    return readWyCountyDirectory(ctx, entry);
   }
 
   let targetUrl = entry.edition_link.direct_url;

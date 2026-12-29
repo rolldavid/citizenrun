@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   buildWaRaceListOutput,
   classifyWaDistrictKind,
+  extractWaSeatLabel,
+  extractWaSuperiorCourtPositions,
   loadWaDistrictJoinIndex,
   lookupWaDistrictCensus,
   parseWaRaceListCsv,
@@ -48,15 +50,24 @@ describe('wa-race-list', () => {
   it('loads data/wa-list-district-to-census.csv and keeps City of Port Townsend separate from Port of Port Townsend', async () => {
     const index = await loadWaDistrictJoinIndex();
     expect(index.totalRows).toBe(1489);
-    expect(index.joinedRows).toBe(1283);
+    expect(index.joinedRows).toBe(1282);
 
-    // Wahkiakum Diking District 1 is held out of the Census join pending county auditor confirmation
-    // (RCW 85.38 landowner franchise); Lexington Flood Control Zone District stays unjoined under RCW 86.15.050.
+    // Landowner-voted diking district 136325 is excluded from the census join table, Lexington
+    // Flood Control Zone District stays unjoined under RCW 86.15.050, and Lincoln Metropolitan
+    // Park District No. 1 does not share census:159071 with Park & Recreation Dist 1.
     expect(lookupWaDistrictCensus(index, 'Wahkiakum', 'DIKING DISTRICT 1', 'drain')).toBeNull();
     expect(
       lookupWaDistrictCensus(index, 'Cowlitz', 'Lexington Flood Control Zone District', 'drain')
         ?.censusUnitKey ?? null,
     ).toBeNull();
+    expect(
+      lookupWaDistrictCensus(index, 'Lincoln', 'Metropolitian Park District No. 1', 'park')
+        ?.censusUnitKey,
+    ).toBeNull();
+    expect(
+      lookupWaDistrictCensus(index, 'Lincoln', 'Park & Recreation District No. 1', 'park')
+        ?.censusUnitKey,
+    ).toBe('census:159071');
 
     const cityKind = classifyWaDistrictKind(
       'City of Port Townsend',
@@ -297,5 +308,278 @@ describe('wa-race-list', () => {
       ['Position 3', 'disclosure_wins', 'Midterm Appointee'],
       ['Position 4', 'needs_site_check', null],
     ]);
+
+    // Middle-initial differences between VoteWA and WA PDC agree rather than flagging conflict.
+    const middleInitial = reconcileWaBoardSeats(
+      [
+        {
+          seatKey: 'census:100001|position 5',
+          seatLabel: 'Position 5',
+          holderName: 'Dale T. Mitchell',
+          firstDay: '2024-01-01',
+          source: 'race_list',
+        },
+      ],
+      [
+        {
+          seatKey: 'census:100001|position 5',
+          seatLabel: 'Position 5',
+          holderName: 'Dale Mitchell',
+          firstDay: '2024-01-01',
+          source: 'disclosure',
+        },
+      ],
+    );
+    expect(middleInitial[0]?.status).toBe('agreed');
+
+    // Nickname vs formal given name (e.g. Mike vs Michael, Bill vs William) agree on the same seat
+    // while conflicting middle initials or generational suffixes still hold for site check.
+    const nicknameOutcomes = reconcileWaBoardSeats(
+      [
+        {
+          seatKey: 'census:100001|mayor',
+          seatLabel: null,
+          holderName: 'Mike Holloway',
+          firstDay: '2024-01-01',
+          source: 'race_list',
+        },
+        {
+          seatKey: 'census:100001|position 6',
+          seatLabel: 'Position 6',
+          holderName: 'Bill Carver',
+          firstDay: '2024-01-01',
+          source: 'race_list',
+        },
+        {
+          seatKey: 'census:100001|position 7',
+          seatLabel: 'Position 7',
+          holderName: 'Mike A. Holloway',
+          firstDay: '2024-01-01',
+          source: 'race_list',
+        },
+        {
+          seatKey: 'census:100001|position 8',
+          seatLabel: 'Position 8',
+          holderName: 'Mike Holloway Jr.',
+          firstDay: '2024-01-01',
+          source: 'race_list',
+        },
+      ],
+      [
+        {
+          seatKey: 'census:100001|mayor',
+          seatLabel: null,
+          holderName: 'Michael Holloway',
+          firstDay: '2024-01-01',
+          source: 'disclosure',
+        },
+        {
+          seatKey: 'census:100001|position 6',
+          seatLabel: 'Position 6',
+          holderName: 'William Carver',
+          firstDay: '2024-01-01',
+          source: 'disclosure',
+        },
+        {
+          seatKey: 'census:100001|position 7',
+          seatLabel: 'Position 7',
+          holderName: 'Michael B. Holloway',
+          firstDay: '2024-01-01',
+          source: 'disclosure',
+        },
+        {
+          seatKey: 'census:100001|position 8',
+          seatLabel: 'Position 8',
+          holderName: 'Michael Holloway Sr.',
+          firstDay: '2024-01-01',
+          source: 'disclosure',
+        },
+      ],
+    );
+    expect(nicknameOutcomes.map((o) => [o.seatKey, o.status])).toEqual([
+      ['census:100001|mayor', 'agreed'],
+      ['census:100001|position 6', 'agreed'],
+      ['census:100001|position 7', 'needs_site_check'],
+      ['census:100001|position 8', 'needs_site_check'],
+    ]);
+
+    // Short & Full / Unexpired races have no prior election first day because an appointee sits
+    // in the seat; let the race list win when disclosure began at or before the last seated vote,
+    // without overriding a later post-vote appointee.
+    const shortTermOutcomes = reconcileWaBoardSeats(
+      [
+        {
+          seatKey: 'census:100001|position 9',
+          seatLabel: 'Position 9',
+          holderName: 'Avery Appointee',
+          firstDay: null,
+          source: 'race_list',
+          shortOrUnexpired: true,
+        },
+        {
+          seatKey: 'census:100001|position 10',
+          seatLabel: 'Position 10',
+          holderName: 'Blair Appointee',
+          firstDay: null,
+          source: 'race_list',
+          shortOrUnexpired: true,
+        },
+      ],
+      [
+        {
+          seatKey: 'census:100001|position 9',
+          seatLabel: 'Position 9',
+          holderName: 'Departed Incumbent',
+          firstDay: '2024-01-01',
+          source: 'disclosure',
+        },
+        {
+          seatKey: 'census:100001|position 10',
+          seatLabel: 'Position 10',
+          holderName: 'Newer Appointee',
+          firstDay: '2026-07-15',
+          source: 'disclosure',
+        },
+      ],
+      { readOn: '2026-12-28' },
+    );
+    expect(
+      shortTermOutcomes.map((o) => [o.seatLabel, o.status, o.winner?.holderName ?? null]),
+    ).toEqual([
+      ['Position 10', 'needs_site_check', null],
+      ['Position 9', 'race_list_wins', 'Avery Appointee'],
+    ]);
+  });
+
+  it('keeps November 2027 sitting incumbents on New Year Day 2027 by comparing election day rather than year', () => {
+    const dec31 = buildWaRaceListOutput(
+      [
+        { year: 2027, csvText: SAMPLE_2027_CSV },
+        { year: 2031, csvText: SAMPLE_2031_CSV },
+      ],
+      { readOn: '2026-12-31' },
+    );
+    const jan1 = buildWaRaceListOutput(
+      [
+        { year: 2027, csvText: SAMPLE_2027_CSV },
+        { year: 2031, csvText: SAMPLE_2031_CSV },
+      ],
+      { readOn: '2027-01-01' },
+    );
+    const namedDec31 = dec31.seats.filter((s) => s.holder !== null).map((s) => s.holder?.full);
+    const namedJan1 = jan1.seats.filter((s) => s.holder !== null).map((s) => s.holder?.full);
+    expect(namedDec31.length).toBeGreaterThanOrEqual(8);
+    expect(namedJan1).toEqual(namedDec31);
+    for (const seat of jan1.seats) {
+      expect(seat.holderWithheldBeforeTermStart, seat.seatKey).toBe(false);
+    }
+  });
+
+  it('extracts seat labels without mistaking entity district numbers and keeps multi-ward, multi-district, and co-located offices distinct', () => {
+    expect(extractWaSeatLabel('Hospital District 1 Commissioner Pos. #1')).toBe('Position 1');
+    expect(extractWaSeatLabel('Hospital District 1 Commissioner Pos. #5')).toBe('Position 5');
+    expect(extractWaSeatLabel('Fire District NO. 1 Commissioner NO. 2')).toBe('Position 2');
+    expect(extractWaSeatLabel('Council #4')).toBe('Position 4');
+    expect(extractWaSeatLabel('Commissioner No. 3')).toBe('Position 3');
+    expect(extractWaSeatLabel('Columbia County Commissioner No .2')).toBe('Position 2');
+    expect(extractWaSeatLabel('Council - District No. 1 Position No. 2')).toBe(
+      'District 1 Position 2',
+    );
+    expect(extractWaSeatLabel('COUNCIL - WARD 2, POSITION NO. 1')).toBe('Ward 2 Position 1');
+    expect(extractWaSeatLabel('Council Ward 1 Position 1')).toBe('Ward 1 Position 1');
+    expect(extractWaSeatLabel('Council Ward 3 Position 1')).toBe('Ward 3 Position 1');
+    expect(extractWaSeatLabel('Director At-Large No. 1')).toBe('At-Large 1');
+    expect(extractWaSeatLabel('SCHOOL DIRECTOR #04 At Large')).toBe('At-Large 4');
+    expect(extractWaSeatLabel('At Large- AL#2')).toBe('At-Large 2');
+    expect(extractWaSeatLabel('School Director AL5')).toBe('At-Large 5');
+    expect(extractWaSeatLabel('County Commissioner; District 3')).toBe('District 3');
+    expect(extractWaSeatLabel('Council Residency District 2')).toBe('District 2');
+    expect(extractWaSeatLabel('Commissioner Subdivision 4')).toBe('District 4');
+    expect(extractWaSeatLabel('District Court Judge Postion 1')).toBe('Position 1');
+    expect(extractWaSeatLabel('PUD Comm (3)')).toBe('Position 3');
+    expect(extractWaSeatLabel('Mayor')).toBeNull();
+
+    const collisionCsv = [
+      '"District","Lead County","County","Office","Term","Incumbent","Filing Fee"',
+      '"Hospital District # 1","Klickitat","Klickitat","Hospital District 1 Commissioner Pos. #1","6-year Regular term, Nonpartisan","Alex Mercer","$0.00"',
+      '"Hospital District # 1","Klickitat","Klickitat","Hospital District 1 Commissioner Pos. #2","6-year Regular term, Nonpartisan","Blair Ortiz","$0.00"',
+      '"Hospital District # 1","Klickitat","Klickitat","Hospital District 1 Commissioner Pos. #3","6-year Regular term, Nonpartisan","Casey Lin","$0.00"',
+      '"Hospital District # 1","Klickitat","Klickitat","Hospital District 1 Commissioner Pos. #4","6-year Regular term, Nonpartisan","Devon Park","$0.00"',
+      '"Hospital District # 1","Klickitat","Klickitat","Hospital District 1 Commissioner Pos. #5","6-year Regular term, Nonpartisan","Ellis Shaw","$0.00"',
+      '"City of Camas","Clark","Clark","COUNCIL - WARD 1, POSITION NO. 1","4-year Regular term, Nonpartisan","Frankie Brooks","$100.00"',
+      '"City of Camas","Clark","Clark","COUNCIL - WARD 2, POSITION NO. 1","4-year Regular term, Nonpartisan","Gale Rivera","$100.00"',
+      '"City of Camas","Clark","Clark","COUNCIL - WARD 3, POSITION NO. 1","4-year Regular term, Nonpartisan","Harper Vance","$100.00"',
+      '"City of Mount Vernon","Skagit","Skagit","Council Ward 1 Position 1","4-year Regular term, Nonpartisan","Indigo Cruz","$100.00"',
+      '"City of Mount Vernon","Skagit","Skagit","Council Ward 2 Position 1","4-year Regular term, Nonpartisan","Jules Quinn","$100.00"',
+      '"City of Puyallup Council Dist. 1","Pierce","Pierce","Council - District No. 1 Position No. 1","4-year Regular term, Nonpartisan","Kai Ross","$100.00"',
+      '"City of Puyallup Council Dist. 1","Pierce","Pierce","Council - District No. 1 Position No. 2","4-year Regular term, Nonpartisan","Lane Hale","$100.00"',
+      '"City of Auburn","King","King","Council Position No. 1","4-year Regular term, Nonpartisan","Morgan Reed","$100.00"',
+      '"City of Auburn","King","King","Municipal Court Judge Position No. 1","4-year Regular term, Nonpartisan","Nolan Cole","$100.00"',
+      '"Nooksack Valley School District 506","Whatcom","Whatcom","Director At-Large No. 1","4-year Regular term, Nonpartisan","Oakley Stone","$0.00"',
+      '"Nooksack Valley School District 506","Whatcom","Whatcom","Director At-Large No. 2","4-year Regular term, Nonpartisan","Parker Tate","$0.00"',
+    ].join('\n');
+
+    const built = buildWaRaceListOutput([{ year: 2027, csvText: collisionCsv }], {
+      readOn: '2027-01-01',
+    });
+    expect(built.seats).toHaveLength(16);
+    expect(built.seats.filter((s) => s.holder !== null)).toHaveLength(16);
+    expect(
+      built.seats
+        .filter((s) => s.district === 'City of Camas')
+        .map((s) => [s.seat, s.holder?.full]),
+    ).toEqual([
+      ['Ward 1 Position 1', 'Frankie Brooks'],
+      ['Ward 2 Position 1', 'Gale Rivera'],
+      ['Ward 3 Position 1', 'Harper Vance'],
+    ]);
+    expect(
+      built.seats
+        .filter((s) => s.district === 'City of Mount Vernon')
+        .map((s) => [s.seat, s.holder?.full]),
+    ).toEqual([
+      ['Ward 1 Position 1', 'Indigo Cruz'],
+      ['Ward 2 Position 1', 'Jules Quinn'],
+    ]);
+    expect(
+      built.seats
+        .filter((s) => s.district === 'Hospital District # 1')
+        .map((s) => [s.seat, s.holder?.full]),
+    ).toEqual([
+      ['Position 1', 'Alex Mercer'],
+      ['Position 2', 'Blair Ortiz'],
+      ['Position 3', 'Casey Lin'],
+      ['Position 4', 'Devon Park'],
+      ['Position 5', 'Ellis Shaw'],
+    ]);
+  });
+
+  it('extracts Superior Court position maps per judicial district while respecting the statutory term start guard', () => {
+    const csv2028 = [
+      '"District","Lead County","County","Office","Term","Incumbent","Filing Fee"',
+      '"King County Superior Court","State","King","Judge Position 1","4-year Regular term, Nonpartisan","Avery Stone","$2,446.31"',
+      '"King County Superior Court","State","King","Judge Position 24","4-year Regular term, Nonpartisan","Casey A. Lin","$2,446.31"',
+      '"Benton, Franklin Superior Court","State","Benton, Franklin","Judge Position 3","4-year Regular term, Nonpartisan","Morgan Hale","$2,446.31"',
+    ].join('\n');
+
+    const positionsBeforeJan11 = extractWaSuperiorCourtPositions(
+      [
+        { year: 2026, csvText: SAMPLE_2026_CSV },
+        { year: 2028, csvText: csv2028 },
+      ],
+      '2027-01-01',
+    );
+    expect(positionsBeforeJan11.get('King')?.get('avery stone')).toBe(1);
+    expect(positionsBeforeJan11.get('King')?.get('casey a. lin')).toBe(24);
+    expect(positionsBeforeJan11.get('Benton and Franklin')?.get('morgan hale')).toBe(3);
+
+    const positionsOnJan11 = extractWaSuperiorCourtPositions(
+      [
+        { year: 2026, csvText: SAMPLE_2026_CSV },
+        { year: 2028, csvText: csv2028 },
+      ],
+      '2027-01-11',
+    );
+    expect(positionsOnJan11.get('King')?.get('casey lin')).toBe(1);
   });
 });

@@ -110,6 +110,7 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
   'C-MapSheet': keysAre<MapSheetProps>()(
     'place',
     'offices',
+    'more',
     'groups',
     'status',
     'emptyText',
@@ -333,6 +334,9 @@ describe('nothing leaks to other surfaces', () => {
               'officeRaceOutside',
               'officeRaceOutsideMany',
               'officeRaceOutsideNotKnown',
+              'officeRaceMoney',
+              'officeRaceMoneyMixed',
+              'officeRaceMoneyNotKnown',
             ]
           : [],
       );

@@ -116,12 +116,12 @@ function changedRow(officeId: string, declarationId: string): StoredNotification
   };
 }
 
-function endsRow(officeId: string): StoredNotification {
+function endsRow(officeId: string, declarationId: string): StoredNotification {
   return {
     id: newId(),
     type: 'government_ends',
     actorId: null,
-    target: { type: 'declaration', id: newId(), office_id: officeId, bundle_id: newId() },
+    target: { type: 'declaration', id: declarationId, office_id: officeId, bundle_id: newId() },
     groupKey: null,
   };
 }
@@ -136,7 +136,7 @@ describe('loadPushRows', () => {
       officeId: target.id,
       nameInAlerts: true,
     });
-    const row = endsRow(target.id);
+    const row = endsRow(target.id, declaration.id);
     const endOn = (day: string | null, meta: Record<string, unknown>) =>
       db.execute(
         sql`update jurisdictions set ended_on = ${day}::date, field_meta = ${JSON.stringify(meta)}::jsonb
@@ -149,6 +149,7 @@ describe('loadPushRows', () => {
       {
         type: 'government_ends',
         id: row.id,
+        runId: declaration.id,
         endsOn: '2027-12-31',
         office: {
           id: target.id,
@@ -177,11 +178,16 @@ describe('loadPushRows', () => {
     const recipient = await insertUser(db);
     const a = await insertUser(db, { handle: 'fixture_a' });
     const b = await insertUser(db, { handle: 'fixture_b' });
+    const own = await insertDeclaration(db, {
+      userId: recipient.id,
+      officeId: third.id,
+      public: true,
+    });
     const stored = [
       declarationRow(first.id, a.id),
       declarationRow(second.id, b.id),
       declarationRow(first.id, b.id),
-      changedRow(third.id, newId()),
+      changedRow(third.id, own.id),
     ];
 
     let statements = 0;
@@ -209,6 +215,7 @@ describe('loadPushRows', () => {
       expect(facts).toEqual({
         type: 'deadline_changed',
         id: stored[3]?.id,
+        runId: own.id,
         office: { id: third.id, slug: third.slug, title: third.title, timezone: 'America/Denver' },
         generic: false,
       });
@@ -242,7 +249,7 @@ describe('loadPushRows', () => {
     expect(await read(follower.id)).toEqual({ generic: false, declared: false });
   });
 
-  it('a public declaration is never generic and an ended one is not counted', async () => {
+  it('a public declaration is never generic and an ended private one still is (D-1172)', async () => {
     const db = getTestDb();
     const target = await office();
     const open = await insertUser(db);
@@ -261,7 +268,7 @@ describe('loadPushRows', () => {
     });
     for (const [userId, expected] of [
       [open.id, { generic: false, declared: true }],
-      [ended.id, { generic: false, declared: false }],
+      [ended.id, { generic: true, declared: false }],
     ] as const) {
       const [row] = await loadPushRows(db, userId, [reminderRow(target.id)], log, NOW);
       expect(
@@ -583,6 +590,16 @@ describe('loadPushRows, the social and account notice types', () => {
     expect(await read()).toEqual(['new_money']);
     // The report states no last day, and the day it was read is not said in its place.
     expect(await load()).toMatchObject([{ totalReceiptsCents: 1_000_000, asOf: null }]);
+    // Of a person with several campaigns nobody knows which ones the total holds.
+    const campaigns = (ids: string[]) =>
+      db.execute(
+        sql`update money_person_cycles set candidate_ids = ${sql.param(ids)}::text[]
+            where person_id = ${holder.id}::uuid`,
+      );
+    await campaigns(['H6ZZ00001', 'S6ZZ00001']);
+    expect(await read()).toEqual([]);
+    await campaigns(['H6ZZ00001']);
+    expect(await read()).toEqual(['new_money']);
     await insertRecordOverride(db, {
       targetType: 'finance_link',
       targetKey: link.sourceKey,

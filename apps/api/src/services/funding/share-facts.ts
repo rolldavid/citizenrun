@@ -7,7 +7,7 @@ import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { MAX_MERGE_HOPS } from '../civic/person-summary.ts';
 import { loadDisputedPeriods, periodKeyOf, withShownFigures } from './disputed.ts';
-import { coverageOf, periodSourceUrl } from './figures.ts';
+import { coverageOf, hasSeveralCampaigns, periodSourceUrl } from './figures.ts';
 import { applyRaceRule } from './race.ts';
 import { levelOf } from './scopes.ts';
 
@@ -31,8 +31,11 @@ type ShareMoneyHead = {
 export type ShareMoneyFact =
   /** Kept back while it is looked into, or two sources that disagree: no figure. */
   | (ShareMoneyHead & { state: 'under_review' })
-  /** A total with no day it runs through; it never stands without one. */
-  | (ShareMoneyHead & { state: 'no_day' })
+  /**
+   * A total that a card may not say: one with no day it runs through, or of a person with several
+   * campaigns, some of which it may not hold (D-1169).
+   */
+  | (ShareMoneyHead & { state: 'not_shareable' })
   | (ShareMoneyHead & {
       state: 'shown';
       scope: string;
@@ -146,8 +149,8 @@ export async function shareMoneyFacts(
     if (coverage !== 'covered' || pc.totalReceiptsCents === null || pc.totalReceiptsCents < 0) {
       continue;
     }
-    if (pc.through === null) {
-      facts.set(periodKeyOf(ref), { ...head, state: 'no_day' });
+    if (pc.through === null || hasSeveralCampaigns(pc)) {
+      facts.set(periodKeyOf(ref), { ...head, state: 'not_shareable' });
       continue;
     }
     const level = levelOf(pc.scope);

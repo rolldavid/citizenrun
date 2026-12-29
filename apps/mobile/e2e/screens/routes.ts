@@ -1396,6 +1396,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-campaign-totals',
+    path: '/dev/gallery?only=campaign-totals',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-campaign-money',
     path: '/dev/gallery?only=campaign-money',
     auth: 'none',
@@ -1416,6 +1422,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-outside-totals',
     path: '/dev/gallery?only=outside-totals',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-race-money',
+    path: '/dev/gallery?only=race-money',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-seat-money',
+    path: '/dev/gallery?only=seat-money',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2520,6 +2538,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-campaign-totals-x130',
+    path: '/dev/gallery?only=campaign-totals&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-campaign-money-x130',
     path: '/dev/gallery?only=campaign-money&textScale=1.3',
     auth: 'none',
@@ -2540,6 +2564,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-outside-totals-x130',
     path: '/dev/gallery?only=outside-totals&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-race-money-x130',
+    path: '/dev/gallery?only=race-money&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-seat-money-x130',
+    path: '/dev/gallery?only=seat-money&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -4068,6 +4104,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-no-date-window',
+    path: '/dev/screens/office-slug/officeNoDateWindow',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-placeholder',
     path: '/dev/screens/office-slug/officePlaceholder',
     auth: 'none',
@@ -4583,6 +4624,26 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-run-run-plan-calendar-blocked',
     path: '/dev/screens/office-slug-run/runPlanCalendarBlocked',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-partial',
+    path: '/dev/screens/office-slug-run/runPlanCalendarPartial',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-unchecked',
+    path: '/dev/screens/office-slug-run/runPlanCalendarUnchecked',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-changed',
+    path: '/dev/screens/office-slug-run/runPlanCalendarChanged',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-already',
+    path: '/dev/screens/office-slug-run/runPlanCalendarAlready',
     auth: 'none',
   },
   {
@@ -7050,6 +7111,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'explore-explore-map-sheet-more-failed',
+    path: '/dev/screens/explore/exploreMapSheetMoreFailed',
+    auth: 'none',
+  },
+  {
     id: 'explore-explore-map-offline',
     path: '/dev/screens/explore/exploreMapOffline',
     auth: 'none',
@@ -7413,6 +7479,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'funding-section-funding-campaign-money',
     path: '/dev/screens/funding-section/fundingCampaignMoney',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-campaign-totals',
+    path: '/dev/screens/funding-section/fundingCampaignTotals',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-campaigns-together',
+    path: '/dev/screens/funding-section/fundingSeveralCampaigns',
     auth: 'none',
   },
   {
@@ -8701,6 +8777,21 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-track-records',
     path: '/dev/screens/office-slug/officeTrackRecords',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-race-money',
+    path: '/dev/screens/office-slug/officeRaceMoney',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-race-money-mixed',
+    path: '/dev/screens/office-slug/officeRaceMoneyMixed',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-race-money-not-known',
+    path: '/dev/screens/office-slug/officeRaceMoneyNotKnown',
     auth: 'none',
   },
   {

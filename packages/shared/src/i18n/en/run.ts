@@ -80,6 +80,7 @@ export const run = {
     progress: '{{done}} of {{total}} done',
     due: 'Due {{date}}',
     dueAt: 'Due {{date}} at {{time}}',
+    dueNoHour: 'Due {{date}}, hour not known',
     wasDue: 'Was due {{date}}',
     dateUnknown: 'Date not known yet',
     sourceNotKnown: 'Source not known yet.',

@@ -1153,6 +1153,96 @@ function resolveMtCountyContest(
 }
 
 /**
+ * Resolves single-county Missouri results (`mo-county-results`, `county-archive-official`)
+ * through the MO contest map while enforcing strict county containment: never places federal,
+ * statewide, state legislative, or multi-county circuit judge offices from one county's returns.
+ */
+function resolveMoCountyContest(
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+  source: ResultContestSource,
+): ResolvedResultContest | null {
+  if (
+    parse.state !== 'MO' ||
+    source.severalPerDate !== true ||
+    source.resolver !== 'inventory' ||
+    electionDate > parse.today ||
+    tally.jurisdictionText === null
+  ) {
+    return null;
+  }
+  const rawJurisdiction = tally.jurisdictionText.trim();
+  const isStLouisCity =
+    /^(?:city\s+of\s+)?st\.?\s*louis\s+city(?:\s+board\s+of\s+election\s+commissioners)?$/iu.test(
+      rawJurisdiction,
+    ) || /^city\s+of\s+st\.?\s*louis$/iu.test(rawJurisdiction);
+
+  let reportingUnit: ParseContext['jurisdictions'][number] | undefined;
+  if (isStLouisCity) {
+    reportingUnit = parse.jurisdictions.find(
+      (unit) => unit.kind === 'city' && /^st\.?\s*louis(?:\s+city)?$/iu.test(unit.name.trim()),
+    );
+  } else {
+    const foldedCounty = foldUnitName(rawJurisdiction, COUNTY_STRIP_WORDS);
+    if (foldedCounty === '') return null;
+    const matches = parse.jurisdictions.filter(
+      (unit) =>
+        unit.kind === 'county' && foldUnitName(unit.name, COUNTY_STRIP_WORDS) === foldedCounty,
+    );
+    reportingUnit = matches.length === 1 ? matches[0] : undefined;
+  }
+  if (reportingUnit === undefined) return null;
+
+  const officeSlug = resolveWithHeadingVariants(
+    'MO',
+    { ...tally, jurisdictionText: reportingUnit.name },
+    electionDate,
+    sourceUrl,
+    parse,
+    resolveMo,
+  );
+  if (officeSlug === null) return null;
+  const office = parse.offices.find((o) => o.slug === officeSlug && !o.placeholder);
+  if (office === undefined) return null;
+
+  const isCountyContained =
+    office.jurisdictionKey === reportingUnit.key ||
+    (office.officeTypeId === 'trial-judge' && office.districtKey === reportingUnit.key);
+  if (!isCountyContained) return null;
+
+  const party = contestPartyOf('MO', tally.partyText);
+  const elections = parse.elections.filter(
+    (election) => election.officeSlug === officeSlug && election.date === electionDate,
+  );
+  if (isShortTermContestTitle(tally.contestName, electionDate)) {
+    const special = elections.find((e) => e.kind === 'special' && e.party === null);
+    return {
+      officeSlug,
+      kind: 'special',
+      party: null,
+      electionKey: special?.key ?? null,
+    };
+  }
+  const [only] = elections;
+  const chosen =
+    elections.length === 1 ? only : elections.find((election) => election.party === party);
+  if (chosen !== undefined) {
+    return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
+  }
+  const kind = kindFromSource('MO', tally, electionDate, parse, source.id);
+  if (kind === null) return null;
+  const partyKind = kind === 'primary' || kind === 'primary_runoff';
+  return {
+    officeSlug,
+    kind,
+    party: partyKind ? party : null,
+    electionKey: null,
+  };
+}
+
+/**
  * The office, kind, party and election key of a tally; null when the source's resolver places it
  * on no office or on a placeholder. `source` picks the resolver (absent: the state's filing contest
  * map); an `inventory` source needs `inventory`, and places nothing without it.
@@ -1205,6 +1295,12 @@ function resolveResultContestUnchecked(
       return resolveMtCountyRetentionContest(tally, electionDate, sourceUrl, parse, source);
     }
     return resolveMtCountyContest(tally, electionDate, sourceUrl, parse, source, inventory);
+  }
+  if (
+    state === 'MO' &&
+    (source?.id === 'mo-county-results' || source?.id === 'county-archive-official')
+  ) {
+    return resolveMoCountyContest(tally, electionDate, sourceUrl, parse, source);
   }
   if (source && (state === 'CO' || state === 'CT' || state === 'RI')) {
     const primary = districtPrimary(state, tally, electionDate, sourceUrl, parse, source);

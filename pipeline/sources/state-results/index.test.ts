@@ -573,10 +573,11 @@ describe('the registered sources', () => {
       'enhanced-voting',
       'county-archive-official',
     ]);
-    // County sources, KY county recaps, city recaps, Montana category pages, and Wisconsin LTSB slices store several exports per date.
+    // County sources, American Samoa multi-PDF exports, KY county recaps, city recaps, Montana category pages, and Wisconsin LTSB slices store several exports per date.
     for (const list of Object.values(STATE_RESULTS_SOURCES)) {
       for (const s of list) {
         const multiple =
+          s.id === 'as-eo' ||
           s.id === 'il-regional-enr' ||
           s.id === 'co-sos-results' ||
           s.id === 'il-electionstats-results' ||

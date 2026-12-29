@@ -1,7 +1,7 @@
 import { searchRerankFacts, seatsKnownSql, toSearchRerankOffice, wholeElectorateSql } from '@citizenrun/db';
 import type { SearchRerankFact } from '@citizenrun/db';
-import { SEARCH_RERANK_EXPORT_OFFICES, searchRerankFeatures } from '@citizenrun/shared';
-import type { SearchRerankQuery } from '@citizenrun/shared';
+import { SEARCH_RERANK_EXPORT_OFFICES, searchRerankFeatures, scoredContested } from '@citizenrun/shared';
+import type { ResultView, SearchRerankQuery } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { EXPORT_BATCH, afterExportBatch } from './export-writer.ts';
@@ -28,6 +28,10 @@ type VotesRow = {
   winnerVotes: number | null;
   marginVotes: number | null;
   contested: boolean | null;
+  candidates: ResultView['candidates'];
+  /** The votes of the row whatever its seat, by which `contested` is read. */
+  castVotes: number | null;
+  castForWinner: number | null;
   certified: boolean;
   /** Null when the office's number of seats is not known (D-1111). */
   seats: number | null;
@@ -52,6 +56,7 @@ export async function writeVotesFile(ctx: JobContext, writer: NdjsonGzWriter): P
                  case when w.whole then r.total_votes end as "totalVotes",
                  case when w.whole then r.winner_votes end as "winnerVotes",
                  case when w.whole then r.margin_votes end as "marginVotes", r.contested, r.certified,
+                 r.candidates, r.total_votes as "castVotes", r.winner_votes as "castForWinner",
                  case when ${seatsKnownSql('o')} then o.seats end as seats,
                  o.seats_up_next as "seatsUpNext", o.electorate, d.population,
                  d.population_18 as "population18", d.geometry_quality as "geometryQuality"
@@ -77,7 +82,13 @@ export async function writeVotesFile(ctx: JobContext, writer: NdjsonGzWriter): P
         total_votes: row.totalVotes,
         winner_votes: row.winnerVotes,
         margin_votes: row.marginVotes,
-        contested: row.contested,
+        // As scoring reads it, so the model learns from the value it is later asked with.
+        contested: scoredContested({
+          contested: row.contested,
+          candidates: row.candidates,
+          totalVotes: row.castVotes,
+          winnerVotes: row.castForWinner,
+        }),
         certified: row.certified,
         seats: row.seats,
         seats_up_next: row.seatsUpNext,

@@ -2,7 +2,7 @@ import { routeClassOf } from '@citizenrun/shared';
 import type { RouteClass } from '@citizenrun/shared';
 import { useEffect, useRef } from 'react';
 
-import { dismissTo, isAtLocation, replaceWith } from '@/lib/navigation';
+import { dismissTo, isAtLocation, isLeaving, replaceWith } from '@/lib/navigation';
 import { openStartLink } from '@/lib/start-link';
 
 import { useMinorEnded, useUpgradeBlocked } from '../data/system-state';
@@ -40,6 +40,7 @@ export function useNavigationGuard(): void {
 
   useEffect(() => {
     if (boot !== 'ready' || !navigatorReady || upgradeBlocked || minorEnded) return;
+    if (isLeaving(path)) return;
     if (path !== '/create') createScreenOpen.current = false;
     else if (target === null && signedIn) createScreenOpen.current = true;
     if (target === null || isAtLocation(target, path, next)) {

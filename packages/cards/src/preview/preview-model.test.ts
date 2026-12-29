@@ -264,6 +264,16 @@ describe('preview frame model', () => {
     expect(previewDealSentences(today, t, ctx).closes).toBe('Filing closes Nov 15.');
   });
 
+  it('says the day filing opens before it does', () => {
+    const near = { filingDeadline: deadlineOn('2026-11-19') };
+    const closesOf = (over: Partial<RunAgainstData['office']>): string | null =>
+      previewDealSentences(dataOf(officeWith({ ...near, ...over })), t, ctx).closes;
+    expect(closesOf({ filingStatus: 'not_open_yet', filingOpens: '2026-11-17' })).toBe(
+      'Filing opens Nov 17 and closes Nov 19.',
+    );
+    expect(closesOf({ filingStatus: 'opens_not_known' })).toBe('Filing closes Nov 19.');
+  });
+
   it('a filing that has closed has no closing sentence, whatever its date', () => {
     const closed = dataOf(officeWith({ filingStatus: 'closed' }));
     expect(closed.office.filingDeadline?.date).toBe('2026-11-27');
