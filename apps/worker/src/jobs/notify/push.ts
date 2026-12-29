@@ -25,6 +25,7 @@ import {
   PUSH_GROUP_WINDOW_MS,
   PUSH_RECEIPTS_DELAY_SECONDS,
   PUSH_RECEIPTS_MAX_IDS,
+  pushPriorityOf,
 } from './batching.ts';
 import { loadPushRows } from './push-load.ts';
 import { pushGroupActive } from './push-group-active.ts';
@@ -254,7 +255,11 @@ export async function sendAndRecord(ctx: JobContext, send: PushSend, now: Date):
       );
     }
     for (const deferred of send.deferred) {
-      await ctx.enqueue('notify.push', deferred.payload, { tx, startAfter: deferred.at });
+      await ctx.enqueue('notify.push', deferred.payload, {
+        tx,
+        startAfter: deferred.at,
+        priority: pushPriorityOf(type),
+      });
     }
     if (outcome.credentials) {
       await raiseCredentialsAlert(ctx, tx);
@@ -371,7 +376,11 @@ async function pushNotification(
   if (split.awake.length === 0) {
     await ctx.db.transaction(async (tx) => {
       for (const resend of deferred) {
-        await ctx.enqueue('notify.push', resend.payload, { tx, startAfter: resend.at });
+        await ctx.enqueue('notify.push', resend.payload, {
+          tx,
+          startAfter: resend.at,
+          priority: pushPriorityOf(type),
+        });
       }
     });
     return;
@@ -449,7 +458,7 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
     await ctx.enqueue(
       'notify.push',
       { kind: 'group', userId: recipient.id, type, sessionIds: payload.sessionIds },
-      { startAfter: earliest.at },
+      { startAfter: earliest.at, priority: pushPriorityOf(type) },
     );
     return;
   }

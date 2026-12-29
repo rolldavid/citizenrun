@@ -367,6 +367,16 @@ export async function runQueued(
   return ran;
 }
 
+/** The priority of each waiting job of a queue, oldest first: of the jobs that are due, the highest goes first. */
+export async function peekPriorities(name: JobName): Promise<number[]> {
+  const rows = await getTestDb().execute<{ priority: number }>(
+    sql`select priority from pgboss.job where name = ${name} and state = 'created'
+        order by created_on, id`,
+    'objects',
+  );
+  return rows.map((row) => row.priority);
+}
+
 /** The jobs waiting in one queue (state `created`), oldest first, without running them. */
 export async function peekQueue(
   name: JobName,

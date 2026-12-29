@@ -102,7 +102,7 @@ export async function writeBatch(
   ctx: JobContext,
   tx: Tx,
   plans: readonly Planned[],
-  { emailFor = NO_EMAIL, pushPriority }: { emailFor?: EmailFor; pushPriority?: number } = {},
+  emailFor: EmailFor = NO_EMAIL,
 ): Promise<number> {
   const byId = new Map(
     plans
@@ -137,12 +137,11 @@ export async function writeBatch(
       !NEVER_PUSHED.has(type) &&
       resolveNotificationSetting(plan.recipient.notificationSettings, type, 'push')
     ) {
-      await enqueuePushFor(
-        ctx.enqueue,
-        tx,
-        { id: notification.id, userId: notification.userId, type },
-        pushPriority,
-      );
+      await enqueuePushFor(ctx.enqueue, tx, {
+        id: notification.id,
+        userId: notification.userId,
+        type,
+      });
     }
     const email = emailFor(notification.id, plan.recipient);
     if (email !== null) {
@@ -161,7 +160,7 @@ export async function writePlanned(
   let inserted = 0;
   for (let start = 0; start < plans.length; start += NOTIFY_BATCH_SIZE) {
     const batch = plans.slice(start, start + NOTIFY_BATCH_SIZE);
-    inserted += await ctx.db.transaction((tx) => writeBatch(ctx, tx, batch, { emailFor }));
+    inserted += await ctx.db.transaction((tx) => writeBatch(ctx, tx, batch, emailFor));
   }
   return inserted;
 }

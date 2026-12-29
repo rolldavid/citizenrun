@@ -1,5 +1,6 @@
-import { notifications } from '@citizenrun/db';
+import { createEnqueue, notifications } from '@citizenrun/db';
 import {
+  createTestBoss,
   getTestDb,
   insertComment,
   insertDeclaration,
@@ -18,7 +19,7 @@ import { asc, eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import type { JobContext } from '../../context.ts';
 import { FakePush } from '../../testing/fakes/push.ts';
-import { peekQueue, runJob } from '../../testing/job.ts';
+import { peekPriorities, peekQueue, runJob } from '../../testing/job.ts';
 import { PUSH_DEBOUNCE_SECONDS, enqueuePushFor, pushDebounceKey } from './batching.ts';
 import { notifyEvent } from './event.ts';
 import { notifyPush } from './push.ts';
@@ -361,5 +362,30 @@ describe('push batching of likes', () => {
       ['like', '@test_a liked your post.'],
       ['comment', '@test_e commented on your post.'],
     ]);
+  });
+});
+
+describe('which push goes first', () => {
+  it.each([
+    ['deadline_reminder', 1],
+    ['deadline_changed', 1],
+    ['claim_decision', 0],
+    ['help_offer', 0],
+    ['room_reply', 0],
+    ['group_invited', 0],
+    ['new_filing', -1],
+    ['new_registration', -1],
+    ['candidacy_changed', -1],
+    ['new_vote', -1],
+    ['new_money', -1],
+    ['result_certified', -1],
+    ['holder_changed', -1],
+  ] as const)('%s has the priority %i', async (type, priority) => {
+    const user = await insertUser(getTestDb());
+    const enqueue = createEnqueue(await createTestBoss());
+    await getTestDb().transaction((tx) =>
+      enqueuePushFor(enqueue, tx, { id: newId(), userId: user.id, type }),
+    );
+    expect(await peekPriorities('notify.push')).toEqual([priority]);
   });
 });

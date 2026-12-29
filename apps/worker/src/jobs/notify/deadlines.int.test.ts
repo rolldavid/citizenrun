@@ -16,7 +16,7 @@ import { newId } from '@citizenrun/shared';
 import { FakeClock, eachZone } from '@citizenrun/shared/testing';
 import { asc, eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import { peekQueue, runJob } from '../../testing/job.ts';
+import { peekPriorities, peekQueue, runJob } from '../../testing/job.ts';
 import { addDays, notifyDeadlines } from './deadlines.ts';
 
 // TEST-notify-deadlines and TEST-notify-rules' deadline reminders.
@@ -297,6 +297,7 @@ describe('J-notify.deadlines', () => {
     expect(rows).toHaveLength(1);
     const ids = rows.map((row) => row.id);
     expect(await queuedFor('notify.push', ids)).toHaveLength(1);
+    expect(await peekPriorities('notify.push')).toEqual([1]);
     expect(await queuedFor('notify.email', ids)).toHaveLength(1);
   });
 

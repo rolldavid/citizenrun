@@ -11,8 +11,6 @@ import { followerPage } from './followers.ts';
 import type { FollowTarget } from './followers.ts';
 import { drop, writeBatch } from './write-rows.ts';
 
-/** Behind the pushes of every other notice, so that a walk of many followers never holds one up. */
-const WALK_PUSH_PRIORITY = -1;
 /** A page is sent once: a retried job that had written its rows does not start a second walk. */
 const PAGE_ONCE_SECONDS = 3600;
 
@@ -100,7 +98,6 @@ export const notifyWalk: JobDefinition<'notify.walk'> = {
         ctx,
         tx,
         page.followers.map((recipient) => ({ recipient, row })),
-        { pushPriority: WALK_PUSH_PRIORITY },
       );
       if (next.target !== undefined) {
         const { type: targetType, id: targetId } = next.target;
