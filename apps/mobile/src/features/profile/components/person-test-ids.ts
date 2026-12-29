@@ -2,8 +2,21 @@
 export const PERSON_TEST_IDS = {
   screen: 'person.screen',
   loading: 'person.loading',
-  loadingActions: 'person.loading-actions',
   header: 'person.header',
+  hero: 'person.hero',
+  heroLoading: 'person.hero-loading',
+  /** The office held, the race and the date, over the hero's edge. */
+  now: 'person.now',
+  date: 'person.date',
+  dateLoading: 'person.date-loading',
+  /** Follow and Discuss, under the page or on a card beside it, and the line under them. */
+  actionBar: 'person.action-bar',
+  actionCard: 'person.action-card',
+  discussNote: 'person.discuss-note',
+  /** The bio and the small links under the top. */
+  words: 'person.words',
+  /** A folded part of the page, by its id. */
+  part: 'person.part',
   /** The whole photo under the header, for a licence that keeps it there. */
   photo: 'person.photo',
   retiredNotice: 'person.notice-retired',
@@ -12,22 +25,19 @@ export const PERSON_TEST_IDS = {
   seat: 'person.seat',
   fundingEntry: 'person.funding-entry',
   recordEntry: 'person.record-entry',
-  tab: 'person.tab',
-  /** What the page holds beside its tabs at expanded, and under them elsewhere. */
+  /** What the page holds beside its parts at expanded, and under them elsewhere. */
   aside: 'person.aside',
   sectionRetry: 'person.section-retry',
   share: 'person.share',
-  more: 'person.more',
   moreBar: 'person.more-bar',
   menu: 'person.menu',
-  /** The rows of the section the page waits to open on. */
+  /** The lines of the page while it loads. */
   sectionLoading: 'person.section-loading',
   // The header's parts, named through C-CandidateHeader.
   website: 'person.website',
-  // The office held and the race, each a link in its line, and the words under each by its name.
+  // The office held and the race, each a row that leads to the office.
   office: 'person.office',
   race: 'person.race',
-  under: 'person.under',
   /** What the person does inside the body they sit in, in the header. */
   duty: 'person.duty',
   /** What is known of the person beside the office: the group, a line by its kind, and its control. */
@@ -76,8 +86,6 @@ export const PERSON_TEST_IDS = {
   // "On your issues": the group, and a summary by its issue's id.
   positions: 'person.positions',
   position: 'person.position',
-  // The person's votes and money, in two figures over the tabs.
-  trackRecord: 'person.track-record',
   // The campaign's own links: the block, and a link by its kind.
   support: 'person.support',
 } as const;

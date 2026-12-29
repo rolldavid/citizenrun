@@ -23,6 +23,53 @@ const ROW: ViewStyle = {
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const OPENED: ViewStyle = { paddingTop: space.x2, paddingBottom: space.x6 };
 
+/** The name of a part and what it says in one line. */
+function PartWords({ title, line }: { title: string; line: string | null }): JSX.Element {
+  return (
+    <View style={WORDS}>
+      <Text role="bodyStrong">{title}</Text>
+      {line === null ? null : (
+        <>
+          <WordSpace />
+          <Text role="caption" tone="secondary">
+            {line}
+          </Text>
+        </>
+      )}
+    </View>
+  );
+}
+
+/** The row of a part that stands on a screen of its own: a link in the place of the folded part. */
+export function DetailLink({
+  title,
+  href,
+  testID,
+}: {
+  title: string;
+  href: string;
+  testID: string;
+}): JSX.Element {
+  return (
+    <View role="heading" aria-level={HEADING_LEVEL}>
+      <Pressable
+        role="link"
+        href={href}
+        label={title}
+        hover="fill"
+        feedback="fill"
+        outset={ROW_OUTSET}
+        testID={testID}
+      >
+        <View style={ROW}>
+          <PartWords title={title} line={null} />
+          <Icon name="chevronRight" size="medium" tone="brand" />
+        </View>
+      </Pressable>
+    </View>
+  );
+}
+
 /**
  * C-DetailRow: one part of a page behind its section link: its name, what it says in one line, and under them,
  * once it is open, the part itself. It stands on the page's own ground with no panel round it, and
@@ -61,17 +108,7 @@ export function DetailRow({
           testID={testID}
         >
           <View style={ROW}>
-            <View style={WORDS}>
-              <Text role="bodyStrong">{title}</Text>
-              {line === null ? null : (
-                <>
-                  <WordSpace />
-                  <Text role="caption" tone="secondary">
-                    {line}
-                  </Text>
-                </>
-              )}
-            </View>
+            <PartWords title={title} line={line} />
             <Icon name={open ? 'minus' : 'chevronDown'} size="medium" tone="brand" />
           </View>
         </Pressable>

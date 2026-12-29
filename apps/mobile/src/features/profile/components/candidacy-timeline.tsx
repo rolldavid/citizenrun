@@ -7,7 +7,6 @@ import type { PersonReadyData } from '@/features/profile/view-models/person.type
 import { FilingTimeline } from '@/ui/components/filing-timeline';
 import { GroupCard } from '@/ui/components/group-card';
 import { Link } from '@/ui/components/link';
-import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
 import { size, space } from '@/ui/tokens';
 
@@ -21,7 +20,6 @@ export type CandidacyTimelineProps = {
   ctx: PresentCtx;
 };
 
-const SECTION: ViewStyle = { paddingTop: space.x4 };
 // One candidacy stands clear of the next.
 const GROUPS: ViewStyle = { gap: space.x6 };
 const STEPS: ViewStyle = { paddingTop: space.x3 };
@@ -89,13 +87,10 @@ export function CandidacyTimeline({ data, t, ctx }: CandidacyTimelineProps): JSX
     return null;
   }
   return (
-    <View style={SECTION} testID={PERSON_TEST_IDS.timeline}>
-      <SectionHeader label={t('profile:person.timeline')} />
-      <View style={GROUPS}>
-        {person.candidacies.map((candidacy) => (
-          <CandidacyGroup key={candidacy.id} candidacy={candidacy} t={t} ctx={ctx} />
-        ))}
-      </View>
+    <View style={GROUPS} testID={PERSON_TEST_IDS.timeline}>
+      {person.candidacies.map((candidacy) => (
+        <CandidacyGroup key={candidacy.id} candidacy={candidacy} t={t} ctx={ctx} />
+      ))}
     </View>
   );
 }
