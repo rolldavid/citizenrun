@@ -209,6 +209,16 @@ export async function readAlertMoney(
   );
 }
 
+/** The alert types whose switch is on; every row of another one is among `hiddenAlertIds`. */
+export async function alertTypesOn(
+  switches: AlertSwitches,
+): Promise<Array<'new_vote' | 'new_money'>> {
+  return [
+    ...((await switches.isOn('records_on')) ? (['new_vote'] as const) : []),
+    ...((await switches.isOn('funding_on')) ? (['new_money'] as const) : []),
+  ];
+}
+
 /** The headline vote a stored `new_vote` target names; null for another type or a bad target. */
 export function alertVoteRefOf(row: { type: string; target: unknown }): AlertVoteRef | null {
   if (row.type !== 'new_vote') {
