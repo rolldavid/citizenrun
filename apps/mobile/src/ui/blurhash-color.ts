@@ -1,4 +1,4 @@
-// The flat color a photo's box shows while the photo loads (C-MediaCarousel, D-038): the average
+// The flat color a photo's box shows while the photo loads (D-038): the average
 // color its BlurHash carries, read from the string itself. The color comes from the photo, so it is
 // worked out and never written down.
 

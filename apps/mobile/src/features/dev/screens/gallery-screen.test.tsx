@@ -27,7 +27,6 @@ import * as checklistStepFixtures from '@/ui/components/checklist-step.fixtures'
 import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
 import * as chipFixtures from '@/ui/components/chip.fixtures';
 import * as codeFieldFixtures from '@/ui/components/code-field.fixtures';
-import * as commentRowFixtures from '@/ui/components/comment-row.fixtures';
 import * as composerFixtures from '@/ui/components/composer.fixtures';
 import * as cropperFixtures from '@/ui/components/cropper.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
@@ -37,7 +36,6 @@ import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtu
 import * as committeeTotalsFixtures from '@/ui/components/committee-totals.fixtures';
 import * as countBadgeFixtures from '@/ui/components/count-badge.fixtures';
 import * as deadlineBlockFixtures from '@/ui/components/deadline-block.fixtures';
-import * as deadlineCardFixtures from '@/ui/components/deadline-card.fixtures';
 import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
 import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
@@ -49,7 +47,6 @@ import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
 import * as emptyStateFixtures from '@/ui/components/empty-state.fixtures';
 import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
-import * as filingCardFixtures from '@/ui/components/filing-card.fixtures';
 import * as filingTimelineFixtures from '@/ui/components/filing-timeline.fixtures';
 import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
@@ -81,12 +78,9 @@ import * as largerBillsFixtures from '@/ui/components/larger-bills.fixtures';
 import * as ownWordsFixtures from '@/ui/components/own-words.fixtures';
 import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
 import * as repostHeaderFixtures from '@/ui/components/repost-header.fixtures';
-import * as suggestedFollowsFixtures from '@/ui/components/suggested-follows.fixtures';
 import * as newPostsPillFixtures from '@/ui/components/new-posts-pill.fixtures';
-import * as feedEndFixtures from '@/ui/components/feed-end.fixtures';
 import * as getAppBarFixtures from '@/ui/components/get-app-bar.fixtures';
 import * as getAppCardFixtures from '@/ui/components/get-app-card.fixtures';
-import * as deadlineLedgerFixtures from '@/ui/components/deadline-ledger.fixtures';
 import * as recordSectionFixtures from '@/ui/components/record-section.fixtures';
 import * as recordSummaryFixtures from '@/ui/components/record-summary.fixtures';
 import * as recordTopicFixtures from '@/ui/components/record-topic.fixtures';
@@ -96,12 +90,10 @@ import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtur
 import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
 import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
-import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
 import * as groupCardFixtures from '@/ui/components/group-card.fixtures';
 import * as heldMediaFixtures from '@/ui/components/held-media.fixtures';
 import * as heroFixtures from '@/ui/components/hero.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
-import * as mediaCarouselFixtures from '@/ui/components/media-carousel.fixtures';
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
 import * as menuFixtures from '@/ui/components/menu.fixtures';
@@ -131,15 +123,12 @@ import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtu
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
 import * as popoverFixtures from '@/ui/components/popover.fixtures';
 import * as positionSummaryFixtures from '@/ui/components/position-summary.fixtures';
-import * as postCardFixtures from '@/ui/components/post-card.fixtures';
-import * as postStateBlockFixtures from '@/ui/components/post-state-block.fixtures';
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
 import * as candidateHeaderFixtures from '@/ui/components/candidate-header.fixtures';
 import * as leavePopoverFixtures from '@/ui/components/leave-popover.fixtures';
 import * as mapCardFixtures from '@/ui/components/map-card.fixtures';
 import * as profileHeaderFixtures from '@/ui/components/profile-header.fixtures';
 import * as progressFixtures from '@/ui/components/progress.fixtures';
-import * as promptCardFixtures from '@/ui/components/prompt-card.fixtures';
 import * as proseFixtures from '@/ui/components/prose.fixtures';
 import * as pullToRefreshFixtures from '@/ui/components/pull-to-refresh.fixtures';
 import * as qrCodeFixtures from '@/ui/components/qr-code.fixtures';
@@ -161,7 +150,6 @@ import * as signUpPromptFixtures from '@/ui/components/sign-up-prompt.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
 import * as sliderFixtures from '@/ui/components/slider.fixtures';
 import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
-import * as spotlightCarouselFixtures from '@/ui/components/spotlight-carousel.fixtures';
 import * as sourcesSheetFixtures from '@/ui/components/sources-sheet.fixtures';
 import * as statRowFixtures from '@/ui/components/stat-row.fixtures';
 import * as storeBadgesFixtures from '@/ui/components/store-badges.fixtures';
@@ -171,14 +159,12 @@ import * as switchFixtures from '@/ui/components/switch.fixtures';
 import * as systemScreenFixtures from '@/ui/components/system-screen.fixtures';
 import * as tableFixtures from '@/ui/components/table.fixtures';
 import * as tabsFixtures from '@/ui/components/tabs.fixtures';
-import * as tagPickerFixtures from '@/ui/components/tag-picker.fixtures';
 import * as tagFixtures from '@/ui/components/tag.fixtures';
 import * as textFieldFixtures from '@/ui/components/text-field.fixtures';
 import * as textFixtures from '@/ui/components/text.fixtures';
 import * as toastFixtures from '@/ui/components/toast.fixtures';
 import * as tooltipFixtures from '@/ui/components/tooltip.fixtures';
 import * as underReviewFixtures from '@/ui/components/under-review.fixtures';
-import * as uploadProgressFixtures from '@/ui/components/upload-progress.fixtures';
 import * as videoPlayerFixtures from '@/ui/components/video-player.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import * as appBarFixtures from '@/ui/shells/app-bar.fixtures';
@@ -417,48 +403,18 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-ActionRow', slug: 'action-row', states: Object.keys(actionRowFixtures.STATES) },
   { id: 'C-FollowButton', slug: 'follow-button', states: Object.keys(followButtonFixtures.STATES) },
   { id: 'C-OfficeCard', slug: 'office-card', states: Object.keys(officeCardFixtures.STATES) },
-  { id: 'C-DeadlineCard', slug: 'deadline-card', states: Object.keys(deadlineCardFixtures.STATES) },
-  { id: 'C-FilingCard', slug: 'filing-card', states: Object.keys(filingCardFixtures.STATES) },
-  {
-    id: 'C-SpotlightCarousel',
-    slug: 'spotlight-carousel',
-    states: Object.keys(spotlightCarouselFixtures.STATES),
-  },
-  { id: 'C-PromptCard', slug: 'prompt-card', states: Object.keys(promptCardFixtures.STATES) },
-  { id: 'C-PostCard', slug: 'post-card', states: Object.keys(postCardFixtures.STATES) },
   {
     id: 'C-RepostHeader',
     slug: 'repost-header',
     states: Object.keys(repostHeaderFixtures.STATES),
   },
   {
-    id: 'C-SuggestedFollows',
-    slug: 'suggested-follows',
-    states: Object.keys(suggestedFollowsFixtures.STATES),
-  },
-  {
     id: 'C-NewPostsPill',
     slug: 'new-posts-pill',
     states: Object.keys(newPostsPillFixtures.STATES),
   },
-  { id: 'C-FeedEnd', slug: 'feed-end', states: Object.keys(feedEndFixtures.STATES) },
-  {
-    id: 'C-MediaCarousel',
-    slug: 'media-carousel',
-    states: Object.keys(mediaCarouselFixtures.STATES),
-  },
   { id: 'C-VideoPlayer', slug: 'video-player', states: Object.keys(videoPlayerFixtures.STATES) },
   { id: 'C-MediaGrid', slug: 'media-grid', states: Object.keys(mediaGridFixtures.STATES) },
-  {
-    id: 'C-PostStateBlock',
-    slug: 'post-state-block',
-    states: Object.keys(postStateBlockFixtures.STATES),
-  },
-  {
-    id: 'C-UploadProgress',
-    slug: 'upload-progress',
-    states: Object.keys(uploadProgressFixtures.STATES),
-  },
   { id: 'C-Cropper', slug: 'cropper', states: Object.keys(cropperFixtures.STATES) },
   { id: 'C-DropZone', slug: 'drop-zone', states: Object.keys(dropZoneFixtures.STATES) },
   { id: 'C-MediaStrip', slug: 'media-strip', states: Object.keys(mediaStripFixtures.STATES) },
@@ -470,7 +426,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(attachmentPreviewFixtures.STATES),
   },
   { id: 'C-Composer', slug: 'composer', states: Object.keys(composerFixtures.STATES) },
-  { id: 'C-CommentRow', slug: 'comment-row', states: Object.keys(commentRowFixtures.STATES) },
   { id: 'C-AvatarStack', slug: 'avatar-stack', states: Object.keys(avatarStackFixtures.STATES) },
   {
     id: 'C-NotificationRow',
@@ -497,7 +452,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(sharedItemCardFixtures.STATES),
   },
   { id: 'C-ReportSheet', slug: 'report-sheet', states: Object.keys(reportSheetFixtures.STATES) },
-  { id: 'C-TagPicker', slug: 'tag-picker', states: Object.keys(tagPickerFixtures.STATES) },
   { id: 'C-MapSheet', slug: 'map-sheet', states: Object.keys(mapSheetFixtures.STATES) },
   { id: 'C-FilterSheet', slug: 'filter-sheet', states: Object.keys(filterSheetFixtures.STATES) },
   {
@@ -537,17 +491,11 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(storeBadgesFixtures.STATES),
   },
   { id: 'C-GetAppCard', slug: 'get-app-card', states: Object.keys(getAppCardFixtures.STATES) },
-  {
-    id: 'C-DeadlineLedger',
-    slug: 'deadline-ledger',
-    states: Object.keys(deadlineLedgerFixtures.STATES),
-  },
   { id: 'C-Banner', slug: 'banner', states: Object.keys(bannerFixtures.STATES) },
   { id: 'C-HeldMedia', slug: 'held-media', states: Object.keys(heldMediaFixtures.STATES) },
   { id: 'C-SwipeRow', slug: 'swipe-row', states: Object.keys(swipeRowFixtures.STATES) },
   { id: 'C-Pill', slug: 'pill', states: Object.keys(pillFixtures.STATES) },
   { id: 'C-Hero', slug: 'hero', states: Object.keys(heroFixtures.STATES) },
-  { id: 'C-FeaturedCard', slug: 'featured-card', states: Object.keys(featuredCardFixtures.STATES) },
   { id: 'C-FactTile', slug: 'fact-tile', states: Object.keys(factTileFixtures.STATES) },
   { id: 'GroupCard', slug: 'group-card', states: Object.keys(groupCardFixtures.STATES) },
   { id: 'C-ProgressRing', slug: 'progress-ring', states: Object.keys(progressRingFixtures.STATES) },
@@ -900,20 +848,10 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-ActionRow',
       'C-FollowButton',
       'C-OfficeCard',
-      'C-DeadlineCard',
-      'C-FilingCard',
-      'C-SpotlightCarousel',
-      'C-PromptCard',
-      'C-PostCard',
       'C-RepostHeader',
-      'C-SuggestedFollows',
       'C-NewPostsPill',
-      'C-FeedEnd',
-      'C-MediaCarousel',
       'C-VideoPlayer',
       'C-MediaGrid',
-      'C-PostStateBlock',
-      'C-UploadProgress',
       'C-Cropper',
       'C-DropZone',
       'C-MediaStrip',
@@ -921,14 +859,12 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-PageDots',
       'C-AttachmentPreview',
       'C-Composer',
-      'C-CommentRow',
       'C-AvatarStack',
       'C-NotificationRow',
       'C-ConversationRow',
       'C-MessageBubble',
       'C-SharedItemCard',
       'C-ReportSheet',
-      'C-TagPicker',
       'C-MapSheet',
       'C-FilterSheet',
       'C-ChecklistStep',
@@ -943,13 +879,11 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-QrPopover',
       'C-StoreBadges (no artwork committed)',
       'C-GetAppCard',
-      'C-DeadlineLedger',
       'C-Banner',
       'C-HeldMedia',
       'C-SwipeRow',
       'C-Pill',
       'C-Hero',
-      'C-FeaturedCard',
       'C-FactTile',
       'GroupCard',
       'C-ProgressRing',
