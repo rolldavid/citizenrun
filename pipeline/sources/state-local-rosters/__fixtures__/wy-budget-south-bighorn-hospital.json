@@ -1,0 +1,157 @@
+[
+  [
+    [
+      {
+        "x": 93,
+        "y": 752,
+        "str": "FY 7/1/26-6/30/27"
+      }
+    ],
+    [
+      {
+        "x": 259,
+        "y": 745,
+        "str": "Final Budget"
+      }
+    ],
+    [
+      {
+        "x": 228,
+        "y": 724,
+        "str": "South Big Horn County Hospital District"
+      }
+    ],
+    [
+      {
+        "x": 410,
+        "y": 710,
+        "str": "Budget Hearing Information"
+      }
+    ],
+    [
+      {
+        "x": 353,
+        "y": 692,
+        "str": "Date:"
+      },
+      {
+        "x": 372,
+        "y": 692,
+        "str": "6/17/2026"
+      }
+    ],
+    [
+      {
+        "x": 101,
+        "y": 665,
+        "str": "Big Horn County"
+      },
+      {
+        "x": 304,
+        "y": 665,
+        "str": "Budget Prepared by:"
+      }
+    ],
+    [
+      {
+        "x": 204,
+        "y": 331,
+        "str": "Date of End"
+      }
+    ],
+    [
+      {
+        "x": 106,
+        "y": 322,
+        "str": "Names of Board Members"
+      },
+      {
+        "x": 210,
+        "y": 323,
+        "str": "of Term"
+      },
+      {
+        "x": 264,
+        "y": 322,
+        "str": "Phone no."
+      },
+      {
+        "x": 411,
+        "y": 322,
+        "str": "Email:"
+      }
+    ],
+    [
+      {
+        "x": 93,
+        "y": 314,
+        "str": "Jeffy Petty"
+      },
+      {
+        "x": 208,
+        "y": 314,
+        "str": "12/31/26"
+      }
+    ],
+    [
+      {
+        "x": 93,
+        "y": 305,
+        "str": "Fred Werner"
+      },
+      {
+        "x": 208,
+        "y": 305,
+        "str": "12/31/28"
+      }
+    ],
+    [
+      {
+        "x": 93,
+        "y": 296,
+        "str": "Janet Evans"
+      },
+      {
+        "x": 208,
+        "y": 296,
+        "str": "12/31/26"
+      }
+    ],
+    [
+      {
+        "x": 93,
+        "y": 287,
+        "str": "Trudy Craft"
+      },
+      {
+        "x": 208,
+        "y": 287,
+        "str": "12/31/28"
+      }
+    ],
+    [
+      {
+        "x": 93,
+        "y": 279,
+        "str": "Michael Scherman"
+      },
+      {
+        "x": 208,
+        "y": 279,
+        "str": "12/31/28"
+      }
+    ],
+    [
+      {
+        "x": 185,
+        "y": 201,
+        "str": "Does the district have regular office hours exceeding 20 hours per week?"
+      },
+      {
+        "x": 440,
+        "y": 200,
+        "str": "Yes"
+      }
+    ]
+  ]
+]

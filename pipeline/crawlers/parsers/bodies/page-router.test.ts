@@ -6,14 +6,18 @@ import {
   checkMemberNotStaff,
   checkRightBoard,
   checkRightGovernment,
+  evaluateSingleOfficerPages,
   extractBodyLines,
+  extractRosterRows,
   hasStreetOrHomeAddress,
   isTemplateFillerPage,
+  readGroupedSchoolCommittee,
+  readMultiJudgeCourt,
   routeAndCheckPages,
   routeContentPages,
   stripAddressLines,
 } from './page-router.ts';
-import type { DownloadedPage, RouterUnit } from './page-router.ts';
+import type { DownloadedPage, RouterLaw, RouterUnit } from './page-router.ts';
 
 const TODAY = '2026-12-24';
 
@@ -584,5 +588,401 @@ describe('four content checks (without date check)', () => {
     ]) {
       expect(result.kept.some((r) => r.person.join(' ') === excluded)).toBe(false);
     }
+  });
+});
+
+describe('heading-above-name pairing and one-person county/town officer pass rules', () => {
+  const vtTown: RouterUnit = {
+    name: 'Town of West Meadow',
+    kind: 'township',
+    state: 'VT',
+    county: 'Rutland County',
+  };
+  const vtHome = `<!doctype html><html><head><title>Town of West Meadow, VT</title></head><body>
+    <p>Town of West Meadow, Vermont 05743</p>
+  </body></html>`;
+  const vtOfficials = `<!doctype html><html><head><title>Officials &amp; Staff | Town of West Meadow</title></head><body>
+    <main>
+      <h1>Town Officials</h1>
+      <h3>Selectboard</h3>
+      <p>Jordan Mercer</p>
+      <p>Avery Vance</p>
+      <p>Casey Quinn</p>
+      <h3>Town Clerk</h3>
+      <p>Morgan Reyes</p>
+      <h3>Town Treasurer</h3>
+      <p>Taylor Brooks</p>
+    </main>
+  </body></html>`;
+
+  it('pairs heading-above-name sections cleanly so selectboard, clerk, and treasurer go to the right people', () => {
+    const lines = extractBodyLines(vtOfficials, new Set(), false);
+    const rows = extractRosterRows(lines, new Set(['west', 'meadow', 'town']), vtTown);
+
+    const casey = rows.find((r) => r.person.join(' ') === 'casey quinn');
+    const morgan = rows.find((r) => r.person.join(' ') === 'morgan reyes');
+    const taylor = rows.find((r) => r.person.join(' ') === 'taylor brooks');
+
+    expect(casey?.heading).toBe('Selectboard');
+    expect(casey?.role).not.toMatch(/clerk/i);
+    expect(morgan?.role).toMatch(/town clerk/i);
+    expect(morgan?.role).not.toMatch(/treasurer/i);
+    expect(taylor?.role).toMatch(/town treasurer/i);
+
+    const law: RouterLaw = {
+      outcome: 'offices',
+      offices: [
+        {
+          slug: 'vt-town-clerk-west-meadow',
+          officeType: 'town-clerk',
+          electedBoard: false,
+          elected: true,
+        },
+        {
+          slug: 'vt-town-treasurer-west-meadow',
+          officeType: 'town-treasurer',
+          electedBoard: false,
+          elected: true,
+        },
+      ],
+    };
+    const evaluated = evaluateSingleOfficerPages(
+      vtTown,
+      [
+        { url: 'https://www.westmeadowvt.example.gov/', html: vtHome },
+        { url: 'https://www.westmeadowvt.example.gov/officials-staff/', html: vtOfficials },
+      ],
+      { law, lastVoteDate: '2026-03-03', pageChangedOn: '2026-04-01' },
+    );
+    expect(evaluated.reviewStatus).toBe('hold_for_review');
+    expect(evaluated.passed.map((d) => [d.person.join(' '), d.officeType])).toEqual([
+      ['morgan reyes', 'town-clerk'],
+      ['taylor brooks', 'town-treasurer'],
+    ]);
+  });
+
+  it('passes a single-officer town clerk page and county officer page under all three conditions', () => {
+    const nhTown: RouterUnit = { name: 'Town of Westford', kind: 'township', state: 'NH' };
+    const nhHome = `<!doctype html><html><head><title>Town of Westford, NH</title></head><body>
+      <p>Town of Westford, New Hampshire 03467</p>
+    </body></html>`;
+    const clerkPage = `<!doctype html><html><head><title>Town Clerk | Town of Westford</title></head><body>
+      <main>
+        <h1>Town Clerk</h1>
+        <p>Robin Alvarez, Town Clerk</p>
+      </main>
+    </body></html>`;
+    const nhLaw: RouterLaw = {
+      outcome: 'offices',
+      offices: [
+        {
+          slug: 'nh-town-clerk-westford',
+          officeType: 'town-clerk',
+          electedBoard: false,
+          elected: true,
+        },
+      ],
+    };
+
+    const nhResult = evaluateSingleOfficerPages(
+      nhTown,
+      [
+        { url: 'https://westfordnh.example.gov/', html: nhHome },
+        { url: 'https://westfordnh.example.gov/town-clerk', html: clerkPage },
+      ],
+      { law: nhLaw, lastVoteDate: '2026-03-10', pageChangedOn: '2026-04-15' },
+    );
+    expect(nhResult.passed).toHaveLength(1);
+    expect(nhResult.passed[0]?.person.join(' ')).toBe('robin alvarez');
+    expect(nhResult.passed[0]?.reviewStatus).toBe('hold_for_review');
+
+    // Once 100 sampled names are reviewed by eye, reviewStatus switches to live.
+    const liveResult = evaluateSingleOfficerPages(
+      nhTown,
+      [
+        { url: 'https://westfordnh.example.gov/', html: nhHome },
+        { url: 'https://westfordnh.example.gov/town-clerk', html: clerkPage },
+      ],
+      { law: nhLaw, lastVoteDate: '2026-03-10', pageChangedOn: '2026-04-15', reviewedCount: 100 },
+    );
+    expect(liveResult.reviewStatus).toBe('live');
+
+    // County officer (District Attorney) passes when elected and fresh.
+    const countyUnit: RouterUnit = { name: 'Cedar County', kind: 'county', state: 'WI' };
+    const countyHome = `<!doctype html><html><head><title>Cedar County, Wisconsin</title></head><body>
+      <p>Cedar County, WI 53813</p>
+    </body></html>`;
+    const daPage = `<!doctype html><html><head><title>District Attorney | Cedar County</title></head><body>
+      <main>
+        <h1>District Attorney</h1>
+        <p>Devon Patel - District Attorney</p>
+      </main>
+    </body></html>`;
+    const countyResult = evaluateSingleOfficerPages(
+      countyUnit,
+      [
+        { url: 'https://cedarcountywi.example.gov/', html: countyHome },
+        { url: 'https://cedarcountywi.example.gov/district-attorney', html: daPage },
+      ],
+      {
+        law: {
+          outcome: 'offices',
+          offices: [
+            {
+              slug: 'wi-cedar-da',
+              officeType: 'district-attorney',
+              electedBoard: false,
+              elected: true,
+            },
+          ],
+        },
+        lastVoteDate: '2024-11-05',
+        pageChangedOn: '2026-01-15',
+      },
+    );
+    expect(countyResult.passed).toHaveLength(1);
+    expect(countyResult.passed[0]?.person.join(' ')).toBe('devon patel');
+  });
+
+  it('holds stop-word titles, non-elected law rows, city officers, and stale pages after a vote', () => {
+    const nhTown: RouterUnit = { name: 'Town of Westford', kind: 'township', state: 'NH' };
+    const nhHome = `<!doctype html><html><head><title>Town of Westford, NH</title></head><body>
+      <p>Town of Westford, New Hampshire 03467</p>
+    </body></html>`;
+    const stopWordsPage = `<!doctype html><html><head><title>Staff | Town of Westford</title></head><body>
+      <main>
+        <h1>Town Offices</h1>
+        <p>Alice Adams - Deputy Town Clerk</p>
+        <p>Bob Baker - Assistant Treasurer</p>
+        <p>Carol Clark - Acting Town Clerk</p>
+        <p>David Davis - Interim Treasurer</p>
+        <p>Frank Evans - Appointed Town Clerk</p>
+        <p>Grace Hayes - Town Clerk / Executive Assistant</p>
+      </main>
+    </body></html>`;
+    const law: RouterLaw = {
+      outcome: 'offices',
+      offices: [
+        { slug: 'nh-westford-clerk', officeType: 'town-clerk', electedBoard: false, elected: true },
+        {
+          slug: 'nh-westford-treasurer',
+          officeType: 'town-treasurer',
+          electedBoard: false,
+          elected: true,
+        },
+      ],
+    };
+
+    const stopped = evaluateSingleOfficerPages(
+      nhTown,
+      [
+        { url: 'https://westfordnh.example.gov/', html: nhHome },
+        { url: 'https://westfordnh.example.gov/staff', html: stopWordsPage },
+      ],
+      { law },
+    );
+    expect(stopped.passed).toEqual([]);
+    expect(stopped.held).toHaveLength(6);
+
+    // Tree warden / office without elected: true in law stays held.
+    const wardenPage = `<!doctype html><html><head><title>Town Officials</title></head><body>
+      <main><p>Henry Foster - Town Clerk</p></main>
+    </body></html>`;
+    const unverifiedLaw = evaluateSingleOfficerPages(
+      nhTown,
+      [
+        { url: 'https://westfordnh.example.gov/', html: nhHome },
+        { url: 'https://westfordnh.example.gov/officials', html: wardenPage },
+      ],
+      {
+        law: {
+          outcome: 'offices',
+          offices: [{ slug: 'nh-westford-clerk', officeType: 'town-clerk', electedBoard: false }],
+        },
+      },
+    );
+    expect(unverifiedLaw.passed).toEqual([]);
+    expect(unverifiedLaw.held[0]?.reason).toBe('law row does not confirm elected office');
+
+    // City clerk is outside county/town single-officer scope.
+    const cityUnit: RouterUnit = { name: 'City of Wheatonfield', kind: 'city', state: 'IL' };
+    const cityHome = `<!doctype html><html><head><title>City of Wheatonfield, IL</title></head><body>
+      <p>Wheatonfield, IL 60187</p>
+    </body></html>`;
+    const cityClerkPage = `<!doctype html><html><head><title>Directory</title></head><body>
+      <main><p>Irene Johnson - City Clerk</p></main>
+    </body></html>`;
+    const cityResult = evaluateSingleOfficerPages(
+      cityUnit,
+      [
+        { url: 'https://wheatonfield.example.gov/', html: cityHome },
+        { url: 'https://wheatonfield.example.gov/directory', html: cityClerkPage },
+      ],
+      {
+        law: {
+          outcome: 'offices',
+          offices: [
+            {
+              slug: 'il-wheatonfield-clerk',
+              officeType: 'city-clerk',
+              electedBoard: false,
+              elected: true,
+            },
+          ],
+        },
+      },
+    );
+    expect(cityResult.passed).toEqual([]);
+    expect(cityResult.held[0]?.reason).toBe('not a county or town single-officer scope');
+
+    // A vote after the last change of the page (or unknown change date after a vote) holds the officer.
+    const freshClerkPage = `<!doctype html><html><head><title>Town Clerk</title></head><body>
+      <main><p>Robin Alvarez - Town Clerk</p></main>
+    </body></html>`;
+    const staleAfterVote = evaluateSingleOfficerPages(
+      nhTown,
+      [
+        { url: 'https://westfordnh.example.gov/', html: nhHome },
+        { url: 'https://westfordnh.example.gov/clerk', html: freshClerkPage },
+      ],
+      { law, lastVoteDate: '2026-11-03', pageChangedOn: '2026-10-15' },
+    );
+    expect(staleAfterVote.passed).toEqual([]);
+    expect(staleAfterVote.held[0]?.reason).toBe('vote since last change of page');
+
+    const unknownChangeDate = evaluateSingleOfficerPages(
+      nhTown,
+      [
+        { url: 'https://westfordnh.example.gov/', html: nhHome },
+        { url: 'https://westfordnh.example.gov/clerk', html: freshClerkPage },
+      ],
+      { law, lastVoteDate: '2026-11-03', pageChangedOn: null },
+    );
+    expect(unknownChangeDate.passed).toEqual([]);
+    expect(unknownChangeDate.held[0]?.reason).toBe('vote since last change of page');
+  });
+});
+
+describe('grouped regional school committees and multi-judge courts', () => {
+  it('reads a 15-member town-grouped school committee, cuts at a second district, and writes a size question for 16', () => {
+    const unit: RouterUnit = {
+      name: 'Ridge Trail Regional School District',
+      kind: 'school_district',
+      state: 'MA',
+    };
+    const homeHtml = `<!doctype html><html><head><title>Ridge Trail Regional School District, MA</title></head><body>
+      <p>Ridge Trail Regional School District, Massachusetts 01370</p>
+    </body></html>`;
+    const committeesHtml = `<!doctype html><html><head><title>School Committees | Ridge Trail RSD</title></head><body>
+      <main>
+        <h1>Ridge Trail Regional School Committee</h1>
+        <p>The Ridge Trail Regional School Committee consists of 16 representatives, two from each of the eight member towns.</p>
+        <h3>Ashford</h3>
+        <p>Alice Adams</p>
+        <p>Bob Baker</p>
+        <h3>Birchton</h3>
+        <p>Carol Clark</p>
+        <p>David Davis</p>
+        <h3>Cedarbrook</h3>
+        <p>Frank Evans</p>
+        <p>Grace Hayes</p>
+        <h3>Deerfield</h3>
+        <p>Henry Foster</p>
+        <p>Irene Johnson</p>
+        <h3>Elmwood</h3>
+        <p>James Jones</p>
+        <p>Karen King</p>
+        <h3>Fairview</h3>
+        <p>Laura Lee</p>
+        <p>Mark Martin</p>
+        <h3>Glenwood</h3>
+        <p>Nancy Miller</p>
+        <p>Paul Moore</p>
+        <h3>Hillcrest</h3>
+        <p>Arthur Bennett</p>
+        <h2>Summit Ridge Regional School Committee</h2>
+        <p>The Summit Ridge Regional School Committee consists of 6 representatives.</p>
+        <h3>Hillcrest</h3>
+        <p>Betty Carter</p>
+        <p>Claire Ellis</p>
+      </main>
+    </body></html>`;
+
+    const result = readGroupedSchoolCommittee(
+      unit,
+      [
+        { url: 'https://www.ridgetrailsd.example.org/', html: homeHtml },
+        { url: 'https://www.ridgetrailsd.example.org/school-committees', html: committeesHtml },
+      ],
+      { modelSeats: 1 },
+    );
+
+    expect(result.members).toHaveLength(15);
+    expect(result.members[0]?.townLabel).toBe('Ashford');
+    expect(result.members[14]?.townLabel).toBe('Hillcrest');
+    expect(result.members.some((m) => m.person.join(' ') === 'betty carter')).toBe(false);
+    expect(result.members.some((m) => m.person.join(' ') === 'claire ellis')).toBe(false);
+    expect(result.pageSeats).toBe(16);
+    expect(result.sizeQuestion).toEqual({
+      url: 'https://www.ridgetrailsd.example.org/school-committees',
+      namesCount: 15,
+      modelSeats: 1,
+      pageSeats: 16,
+      reason: '15 names extracted; page states 16; model has 1',
+    });
+    expect(result.reviewStatus).toBe('hold_for_review');
+  });
+
+  it('reads a multi-judge local court, drops judicial assistants and court staff, and emits a size question without dropping judges', () => {
+    const countyUnit: RouterUnit = {
+      name: 'Pinecrest County',
+      kind: 'county',
+      state: 'GA',
+    };
+    const homeHtml = `<!doctype html><html><head><title>Pinecrest County, Georgia</title></head><body>
+      <p>Pinecrest County, GA 30117</p>
+    </body></html>`;
+    const courtHtml = `<!doctype html><html><head><title>State Court | Pinecrest County</title></head><body>
+      <main>
+        <h1>State Court</h1>
+        <p>The State Court of Pinecrest County consists of two judges.</p>
+        <h3>Honorable Jordan Mercer</h3>
+        <p>Chief Judge</p>
+        <p>Judicial Assistant: Avery Vance</p>
+        <p>Phone: 555-0140</p>
+        <h3>Judge Casey Quinn</h3>
+        <p>State Court Judge</p>
+        <p>Judicial Assistant: Morgan Reyes</p>
+        <p>Court Administrator: Taylor Brooks</p>
+        <p>Clerk of State Court: Devon Patel</p>
+        <p>Former Judge Riley Ellis</p>
+      </main>
+    </body></html>`;
+
+    const result = readMultiJudgeCourt(
+      countyUnit,
+      [
+        { url: 'https://www.pinecrestga.example.gov/', html: homeHtml },
+        { url: 'https://www.pinecrestga.example.gov/821/State-Court', html: courtHtml },
+      ],
+      { modelSeats: 1 },
+    );
+
+    expect(result.judges.map((j) => j.person.join(' '))).toEqual(['jordan mercer', 'casey quinn']);
+    expect(result.droppedStaff.map((s) => s.person.join(' '))).toEqual([
+      'avery vance',
+      'morgan reyes',
+      'taylor brooks',
+      'devon patel',
+    ]);
+    expect(result.pageSeats).toBe(2);
+    expect(result.sizeQuestion).toEqual({
+      url: 'https://www.pinecrestga.example.gov/821/State-Court',
+      namesCount: 2,
+      modelSeats: 1,
+      pageSeats: 2,
+      reason: '2 judges extracted; page states 2; model has 1',
+    });
+    expect(result.reviewStatus).toBe('hold_for_review');
   });
 });

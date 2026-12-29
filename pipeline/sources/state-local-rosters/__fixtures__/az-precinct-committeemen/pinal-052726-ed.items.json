@@ -1,0 +1,1282 @@
+[
+  [
+    {
+      "x": 72,
+      "y": 746,
+      "str": "When recorded mail to:",
+      "width": 104
+    },
+    {
+      "x": 72,
+      "y": 733,
+      "str": "Clerk of the Board",
+      "width": 82
+    },
+    {
+      "x": 72,
+      "y": 720,
+      "str": "PO Box 827",
+      "width": 54
+    },
+    {
+      "x": 72,
+      "y": 708,
+      "str": "Florence, AZ 85132",
+      "width": 89
+    },
+    {
+      "x": 224,
+      "y": 667,
+      "str": "RESOLUTION NO. 052726-ED",
+      "width": 164
+    },
+    {
+      "x": 72,
+      "y": 621,
+      "str": "A",
+      "width": 9
+    },
+    {
+      "x": 90,
+      "y": 621,
+      "str": "RESOLUTION",
+      "width": 80
+    },
+    {
+      "x": 180,
+      "y": 621,
+      "str": "OF",
+      "width": 17
+    },
+    {
+      "x": 206,
+      "y": 621,
+      "str": "THE",
+      "width": 25
+    },
+    {
+      "x": 242,
+      "y": 621,
+      "str": "BOARD",
+      "width": 43
+    },
+    {
+      "x": 295,
+      "y": 621,
+      "str": "OF",
+      "width": 17
+    },
+    {
+      "x": 321,
+      "y": 621,
+      "str": "SUPERVISORS",
+      "width": 84
+    },
+    {
+      "x": 415,
+      "y": 621,
+      "str": "OF",
+      "width": 17
+    },
+    {
+      "x": 441,
+      "y": 621,
+      "str": "PINAL",
+      "width": 37
+    },
+    {
+      "x": 488,
+      "y": 621,
+      "str": "COUNTY",
+      "width": 52
+    },
+    {
+      "x": 72,
+      "y": 606,
+      "str": "CANCELLING THE REGULAR ELECTIONS OF",
+      "width": 282
+    },
+    {
+      "x": 361,
+      "y": 606,
+      "str": "JULY 21, 2026 FOR CERTAIN",
+      "width": 179
+    },
+    {
+      "x": 72,
+      "y": 591,
+      "str": "POLITICAL SUBDIVISION IN PINAL COUNTY.",
+      "width": 264
+    },
+    {
+      "x": 108,
+      "y": 568,
+      "str": "WHEREAS,",
+      "width": 64
+    },
+    {
+      "x": 175,
+      "y": 568,
+      "str": "Pinal County is a regularly constituted and organized County within the State",
+      "width": 365
+    },
+    {
+      "x": 72,
+      "y": 553,
+      "str": "of Arizona; and",
+      "width": 75
+    },
+    {
+      "x": 108,
+      "y": 530,
+      "str": "WHEREAS,",
+      "width": 64
+    },
+    {
+      "x": 178,
+      "y": 530,
+      "str": "pursuant to A.R.S. §16-822(B), if the number of the persons who file",
+      "width": 362
+    },
+    {
+      "x": 72,
+      "y": 515,
+      "str": "nomination petitions for an election to fill precinct committeemen positions is less than or equal",
+      "width": 468
+    },
+    {
+      "x": 72,
+      "y": 501,
+      "str": "to the number of precinct committeemen positions, the county Board of Supervisors may cancel",
+      "width": 468
+    },
+    {
+      "x": 72,
+      "y": 486,
+      "str": "the elections for those offices and appoint the persons who filed the nominating petitions to fill",
+      "width": 468
+    },
+    {
+      "x": 72,
+      "y": 471,
+      "str": "those positions;",
+      "width": 75
+    },
+    {
+      "x": 108,
+      "y": 448,
+      "str": "WHEREAS",
+      "width": 61
+    },
+    {
+      "x": 169,
+      "y": 448,
+      "str": ", for each of the following listed precincts the following person, or persons,",
+      "width": 371
+    },
+    {
+      "x": 72,
+      "y": 433,
+      "str": "have filed a nomination petition for election for precinct committeemen;",
+      "width": 348
+    },
+    {
+      "x": 72,
+      "y": 410,
+      "str": "Precinct #1:",
+      "width": 62
+    },
+    {
+      "x": 72,
+      "y": 387,
+      "str": "Michael O. Johnson (DEM)",
+      "width": 134
+    },
+    {
+      "x": 72,
+      "y": 373,
+      "str": "Theodora Schiro (DEM)",
+      "width": 118
+    },
+    {
+      "x": 72,
+      "y": 351,
+      "str": "Precinct #4:",
+      "width": 62
+    },
+    {
+      "x": 72,
+      "y": 328,
+      "str": "Shay Cardell (REP)",
+      "width": 95
+    },
+    {
+      "x": 72,
+      "y": 305,
+      "str": "Precinct #5:",
+      "width": 62
+    },
+    {
+      "x": 72,
+      "y": 282,
+      "str": "Juliana Chavez (REP)",
+      "width": 106
+    },
+    {
+      "x": 72,
+      "y": 268,
+      "str": "Chimene Hawes (DEM)",
+      "width": 117
+    },
+    {
+      "x": 72,
+      "y": 254,
+      "str": "Debra Wagner (REP)",
+      "width": 103
+    },
+    {
+      "x": 72,
+      "y": 231,
+      "str": "Precinct #6:",
+      "width": 62
+    },
+    {
+      "x": 72,
+      "y": 208,
+      "str": "No Candidates",
+      "width": 71
+    },
+    {
+      "x": 72,
+      "y": 186,
+      "str": "Precinct #7:",
+      "width": 62
+    },
+    {
+      "x": 72,
+      "y": 163,
+      "str": "No candidates",
+      "width": 68
+    },
+    {
+      "x": 324,
+      "y": 410,
+      "str": "Precinct #8:",
+      "width": 62
+    },
+    {
+      "x": 324,
+      "y": 387,
+      "str": "Margaret Bakos (REP)",
+      "width": 110
+    },
+    {
+      "x": 324,
+      "y": 373,
+      "str": "Linda Bradner (REP)",
+      "width": 103
+    },
+    {
+      "x": 324,
+      "y": 360,
+      "str": "Sue Case (DEM)",
+      "width": 82
+    },
+    {
+      "x": 324,
+      "y": 346,
+      "str": "Catherine Casler (REP)",
+      "width": 113
+    },
+    {
+      "x": 324,
+      "y": 332,
+      "str": "Richard Casler (REP)",
+      "width": 105
+    },
+    {
+      "x": 324,
+      "y": 318,
+      "str": "Patricia Cue (DEM)",
+      "width": 97
+    },
+    {
+      "x": 324,
+      "y": 304,
+      "str": "George Grove (REP)",
+      "width": 101
+    },
+    {
+      "x": 324,
+      "y": 291,
+      "str": "Hollace Lyon (DEM)",
+      "width": 103
+    },
+    {
+      "x": 324,
+      "y": 277,
+      "str": "Michael Nickerson (DEM)",
+      "width": 129
+    },
+    {
+      "x": 324,
+      "y": 263,
+      "str": "Jeff Rayner (DEM)",
+      "width": 93
+    }
+  ],
+  [
+    {
+      "x": 231,
+      "y": 746,
+      "str": "RESOLUTION NO. 052726-ED",
+      "width": 150
+    },
+    {
+      "x": 72,
+      "y": 709,
+      "str": "Precinct #56:",
+      "width": 68
+    },
+    {
+      "x": 72,
+      "y": 686,
+      "str": "No Candidates",
+      "width": 71
+    },
+    {
+      "x": 72,
+      "y": 663,
+      "str": "Precinct #57:",
+      "width": 68
+    },
+    {
+      "x": 72,
+      "y": 640,
+      "str": "Kristin Farris (REP)",
+      "width": 97
+    },
+    {
+      "x": 72,
+      "y": 626,
+      "str": "Arthur Fesler-Butts (REP)",
+      "width": 127
+    },
+    {
+      "x": 72,
+      "y": 613,
+      "str": "Brenda Gifford (REP)",
+      "width": 107
+    },
+    {
+      "x": 72,
+      "y": 599,
+      "str": "Kim Grady (REP)",
+      "width": 87
+    },
+    {
+      "x": 72,
+      "y": 585,
+      "str": "Todd House (REP)",
+      "width": 92
+    },
+    {
+      "x": 72,
+      "y": 571,
+      "str": "Dena Kimble (REP)",
+      "width": 97
+    },
+    {
+      "x": 72,
+      "y": 557,
+      "str": "Mehmood Mohiuddin (REP)",
+      "width": 139
+    },
+    {
+      "x": 72,
+      "y": 544,
+      "str": "Daniel McKinnis (REP)",
+      "width": 116
+    },
+    {
+      "x": 72,
+      "y": 530,
+      "str": "Mary McKinnis (REP)",
+      "width": 110
+    },
+    {
+      "x": 72,
+      "y": 516,
+      "str": "Cathy Schlereth (REP)",
+      "width": 110
+    },
+    {
+      "x": 72,
+      "y": 493,
+      "str": "Precinct #58:",
+      "width": 68
+    },
+    {
+      "x": 72,
+      "y": 470,
+      "str": "James Bramlett (REP)",
+      "width": 107
+    },
+    {
+      "x": 72,
+      "y": 456,
+      "str": "Rochelle Kinyon (REP)",
+      "width": 115
+    },
+    {
+      "x": 72,
+      "y": 443,
+      "str": "Rhonda Mattachione (REP)",
+      "width": 133
+    },
+    {
+      "x": 72,
+      "y": 429,
+      "str": "Rosalie Rollins (REP)",
+      "width": 107
+    },
+    {
+      "x": 72,
+      "y": 406,
+      "str": "Precinct #59:",
+      "width": 68
+    },
+    {
+      "x": 72,
+      "y": 383,
+      "str": "Pamela Bradshaw (REP)",
+      "width": 119
+    },
+    {
+      "x": 72,
+      "y": 369,
+      "str": "Michael Burch (REP)",
+      "width": 105
+    },
+    {
+      "x": 72,
+      "y": 355,
+      "str": "Judith Erickson (REP)",
+      "width": 108
+    },
+    {
+      "x": 72,
+      "y": 342,
+      "str": "Shirley Ooley (DEM)",
+      "width": 105
+    },
+    {
+      "x": 72,
+      "y": 328,
+      "str": "John Theiss V (REP)",
+      "width": 102
+    },
+    {
+      "x": 72,
+      "y": 305,
+      "str": "Precinct #60:",
+      "width": 68
+    },
+    {
+      "x": 72,
+      "y": 282,
+      "str": "No Candidates",
+      "width": 71
+    },
+    {
+      "x": 72,
+      "y": 259,
+      "str": "Precinct #61:",
+      "width": 68
+    },
+    {
+      "x": 72,
+      "y": 236,
+      "str": "No Candidates",
+      "width": 71
+    },
+    {
+      "x": 72,
+      "y": 213,
+      "str": "Precinct #62:",
+      "width": 68
+    },
+    {
+      "x": 72,
+      "y": 190,
+      "str": "No Candidates",
+      "width": 71
+    },
+    {
+      "x": 72,
+      "y": 167,
+      "str": "Precinct #63:",
+      "width": 68
+    },
+    {
+      "x": 72,
+      "y": 145,
+      "str": "DunEden Davis (REP)",
+      "width": 109
+    },
+    {
+      "x": 72,
+      "y": 131,
+      "str": "Thomas Eckert (REP)",
+      "width": 106
+    },
+    {
+      "x": 324,
+      "y": 709,
+      "str": "Precinct #64:",
+      "width": 68
+    },
+    {
+      "x": 324,
+      "y": 686,
+      "str": "Elizabeth Cluff (REP)",
+      "width": 107
+    },
+    {
+      "x": 324,
+      "y": 672,
+      "str": "Michael Frasco (REP)",
+      "width": 107
+    },
+    {
+      "x": 324,
+      "y": 658,
+      "str": "Terry Gauthier (REP)",
+      "width": 105
+    },
+    {
+      "x": 324,
+      "y": 645,
+      "str": "Carolyn Gordon (DEM)",
+      "width": 116
+    },
+    {
+      "x": 324,
+      "y": 631,
+      "str": "Daryl Groves (REP)",
+      "width": 98
+    },
+    {
+      "x": 324,
+      "y": 617,
+      "str": "Alan Miller (REP)",
+      "width": 89
+    },
+    {
+      "x": 324,
+      "y": 603,
+      "str": "Kathy Moore (REP)",
+      "width": 97
+    },
+    {
+      "x": 324,
+      "y": 589,
+      "str": "Robert Moore (REP)",
+      "width": 101
+    },
+    {
+      "x": 324,
+      "y": 566,
+      "str": "Precinct #66:",
+      "width": 68
+    },
+    {
+      "x": 324,
+      "y": 544,
+      "str": "Lisa McKenzie Abbott (DEM)",
+      "width": 148
+    },
+    {
+      "x": 324,
+      "y": 530,
+      "str": "Diane Klock (DEM)",
+      "width": 99
+    },
+    {
+      "x": 324,
+      "y": 516,
+      "str": "Belinda Rodriguez (REP)",
+      "width": 123
+    },
+    {
+      "x": 324,
+      "y": 502,
+      "str": "Roberta J. Russell (DEM)",
+      "width": 125
+    },
+    {
+      "x": 324,
+      "y": 488,
+      "str": "Garth Seiple (DEM)",
+      "width": 98
+    },
+    {
+      "x": 324,
+      "y": 465,
+      "str": "Precinct #67:",
+      "width": 68
+    },
+    {
+      "x": 324,
+      "y": 443,
+      "str": "Margie Bates (REP)",
+      "width": 97
+    },
+    {
+      "x": 324,
+      "y": 429,
+      "str": "Jacob Dalton (REP)",
+      "width": 96
+    },
+    {
+      "x": 324,
+      "y": 415,
+      "str": "Robin Davis (REP)",
+      "width": 93
+    },
+    {
+      "x": 324,
+      "y": 401,
+      "str": "James Gravlin (REP)",
+      "width": 102
+    },
+    {
+      "x": 324,
+      "y": 387,
+      "str": "Linda Lefler (REP)",
+      "width": 93
+    },
+    {
+      "x": 324,
+      "y": 373,
+      "str": "Janelle Mason (REP)",
+      "width": 102
+    },
+    {
+      "x": 324,
+      "y": 360,
+      "str": "Teresa A. Rockwood (REP)",
+      "width": 135
+    },
+    {
+      "x": 324,
+      "y": 337,
+      "str": "Precinct #68:",
+      "width": 68
+    },
+    {
+      "x": 324,
+      "y": 314,
+      "str": "Andrew Pioske (DEM)",
+      "width": 111
+    },
+    {
+      "x": 324,
+      "y": 291,
+      "str": "Precinct #69:",
+      "width": 68
+    },
+    {
+      "x": 324,
+      "y": 268,
+      "str": "Stephen Duxbury (DEM)",
+      "width": 122
+    },
+    {
+      "x": 324,
+      "y": 254,
+      "str": "Darlene D. Reimer (REP)",
+      "width": 124
+    },
+    {
+      "x": 324,
+      "y": 241,
+      "str": "Steven Wyner (REP)",
+      "width": 101
+    },
+    {
+      "x": 324,
+      "y": 218,
+      "str": "Precinct #70:",
+      "width": 68
+    },
+    {
+      "x": 324,
+      "y": 195,
+      "str": "Thomas Deaton (LIB)",
+      "width": 107
+    },
+    {
+      "x": 324,
+      "y": 172,
+      "str": "Precinct #71:",
+      "width": 68
+    },
+    {
+      "x": 324,
+      "y": 149,
+      "str": "No Candidates",
+      "width": 71
+    },
+    {
+      "x": 324,
+      "y": 126,
+      "str": "Precinct #72:",
+      "width": 68
+    },
+    {
+      "x": 324,
+      "y": 103,
+      "str": "No Candidates",
+      "width": 71
+    }
+  ],
+  [
+    {
+      "x": 231,
+      "y": 746,
+      "str": "RESOLUTION NO. 052726-ED",
+      "width": 150
+    },
+    {
+      "x": 72,
+      "y": 709,
+      "str": "Precinct #128:",
+      "width": 74
+    },
+    {
+      "x": 72,
+      "y": 686,
+      "str": "Jacob Dials (DEM)",
+      "width": 93
+    },
+    {
+      "x": 72,
+      "y": 672,
+      "str": "Elizabeth Oparyk (REP)",
+      "width": 117
+    },
+    {
+      "x": 72,
+      "y": 658,
+      "str": "Robert Von Fleckinger (REP)",
+      "width": 144
+    },
+    {
+      "x": 72,
+      "y": 635,
+      "str": "Precinct #129:",
+      "width": 74
+    },
+    {
+      "x": 72,
+      "y": 613,
+      "str": "Mary Buckman (REP)",
+      "width": 108
+    },
+    {
+      "x": 72,
+      "y": 599,
+      "str": "Tina Cook (REP)",
+      "width": 84
+    },
+    {
+      "x": 72,
+      "y": 585,
+      "str": "Anthony Martinez (REP)",
+      "width": 121
+    },
+    {
+      "x": 72,
+      "y": 571,
+      "str": "Lily Martinez (REP)",
+      "width": 99
+    },
+    {
+      "x": 72,
+      "y": 557,
+      "str": "Shaulon McDaniel (REP)",
+      "width": 123
+    },
+    {
+      "x": 72,
+      "y": 544,
+      "str": "Christina Nordmark (REP)",
+      "width": 129
+    },
+    {
+      "x": 72,
+      "y": 530,
+      "str": "Jasmine Skiba (REP)",
+      "width": 102
+    },
+    {
+      "x": 72,
+      "y": 508,
+      "str": "Precinct #130:",
+      "width": 74
+    },
+    {
+      "x": 72,
+      "y": 485,
+      "str": "Maggie Ruhland (REP)",
+      "width": 113
+    },
+    {
+      "x": 72,
+      "y": 462,
+      "str": "Precinct #131:",
+      "width": 74
+    },
+    {
+      "x": 72,
+      "y": 439,
+      "str": "Ellen DeBerge (REP)",
+      "width": 104
+    },
+    {
+      "x": 72,
+      "y": 425,
+      "str": "Gary DeBerge (REP)",
+      "width": 103
+    },
+    {
+      "x": 72,
+      "y": 412,
+      "str": "Pamela Lauck (REP)",
+      "width": 101
+    },
+    {
+      "x": 72,
+      "y": 398,
+      "str": "Judith Thorson (REP)",
+      "width": 105
+    },
+    {
+      "x": 72,
+      "y": 384,
+      "str": "John Toenies (REP)",
+      "width": 97
+    },
+    {
+      "x": 72,
+      "y": 370,
+      "str": "Sharon Toenies (REP)",
+      "width": 108
+    },
+    {
+      "x": 72,
+      "y": 347,
+      "str": "Precinct #132:",
+      "width": 74
+    },
+    {
+      "x": 72,
+      "y": 324,
+      "str": "Brian Foran (REP)",
+      "width": 91
+    },
+    {
+      "x": 72,
+      "y": 311,
+      "str": "Barry McDonald (REP)",
+      "width": 115
+    },
+    {
+      "x": 72,
+      "y": 297,
+      "str": "Kelly McDonald (REP)",
+      "width": 114
+    },
+    {
+      "x": 324,
+      "y": 709,
+      "str": "Precinct #133:",
+      "width": 74
+    },
+    {
+      "x": 324,
+      "y": 686,
+      "str": "No Candidates",
+      "width": 71
+    },
+    {
+      "x": 324,
+      "y": 663,
+      "str": "Precinct #134:",
+      "width": 74
+    },
+    {
+      "x": 324,
+      "y": 640,
+      "str": "Lisa Horne (REP)",
+      "width": 87
+    },
+    {
+      "x": 324,
+      "y": 617,
+      "str": "Precinct #135:",
+      "width": 74
+    },
+    {
+      "x": 324,
+      "y": 594,
+      "str": "No Candidates",
+      "width": 71
+    },
+    {
+      "x": 324,
+      "y": 571,
+      "str": "Precinct #137:",
+      "width": 74
+    },
+    {
+      "x": 324,
+      "y": 549,
+      "str": "Susan Bates (DEM)",
+      "width": 96
+    },
+    {
+      "x": 324,
+      "y": 526,
+      "str": "Precinct #138:",
+      "width": 74
+    },
+    {
+      "x": 324,
+      "y": 503,
+      "str": "Christopher Gunter (REP)",
+      "width": 126
+    },
+    {
+      "x": 324,
+      "y": 489,
+      "str": "Barby Ingle (REP)",
+      "width": 90
+    },
+    {
+      "x": 324,
+      "y": 475,
+      "str": "Ken Taylor (REP)",
+      "width": 88
+    },
+    {
+      "x": 324,
+      "y": 452,
+      "str": "Precinct #139:",
+      "width": 74
+    },
+    {
+      "x": 324,
+      "y": 429,
+      "str": "Karen Chileski (REP)",
+      "width": 105
+    },
+    {
+      "x": 324,
+      "y": 416,
+      "str": "Kimberly Peters (REP)",
+      "width": 111
+    },
+    {
+      "x": 324,
+      "y": 393,
+      "str": "Precinct #140:",
+      "width": 74
+    },
+    {
+      "x": 324,
+      "y": 370,
+      "str": "Robert Bolmer (DEM)",
+      "width": 109
+    },
+    {
+      "x": 324,
+      "y": 356,
+      "str": "Dawn Hernandez (REP)",
+      "width": 117
+    },
+    {
+      "x": 72,
+      "y": 241,
+      "str": "And are the only persons to have done so, thus rendering each election an uncontested election;",
+      "width": 468
+    },
+    {
+      "x": 72,
+      "y": 227,
+      "str": "and",
+      "width": 17
+    },
+    {
+      "x": 108,
+      "y": 204,
+      "str": "WHEREAS",
+      "width": 61
+    },
+    {
+      "x": 169,
+      "y": 204,
+      "str": ", cancellation of said elections would result in substantial savings for the",
+      "width": 370
+    },
+    {
+      "x": 72,
+      "y": 189,
+      "str": "taxpayers of Pinal County by avoiding the numerous costs associated with conducting an election",
+      "width": 468
+    },
+    {
+      "x": 72,
+      "y": 174,
+      "str": "for the position of governing board member in these listed political subdivisions;",
+      "width": 388
+    },
+    {
+      "x": 72,
+      "y": 128,
+      "str": "NOW THEREFORE BE IT RESOLVED",
+      "width": 212
+    },
+    {
+      "x": 287,
+      "y": 128,
+      "str": "by the County of Pinal as follows:",
+      "width": 164
+    },
+    {
+      "x": 90,
+      "y": 105,
+      "str": "1.",
+      "width": 9
+    },
+    {
+      "x": 108,
+      "y": 105,
+      "str": "The elections for the position of Precinct Committeemen, scheduled for July 21, 2026 are",
+      "width": 432
+    },
+    {
+      "x": 108,
+      "y": 90,
+      "str": "cancelled pursuant to the authority granted the Pinal County Board of Supervisors.",
+      "width": 396
+    }
+  ],
+  [
+    {
+      "x": 231,
+      "y": 746,
+      "str": "RESOLUTION NO. 052726-ED",
+      "width": 150
+    },
+    {
+      "x": 90,
+      "y": 709,
+      "str": "2.",
+      "width": 9
+    },
+    {
+      "x": 108,
+      "y": 709,
+      "str": "The",
+      "width": 19
+    },
+    {
+      "x": 135,
+      "y": 709,
+      "str": "persons",
+      "width": 37
+    },
+    {
+      "x": 180,
+      "y": 709,
+      "str": "listed",
+      "width": 26
+    },
+    {
+      "x": 215,
+      "y": 709,
+      "str": "above",
+      "width": 29
+    },
+    {
+      "x": 252,
+      "y": 709,
+      "str": "are",
+      "width": 15
+    },
+    {
+      "x": 275,
+      "y": 709,
+      "str": "hereby",
+      "width": 33
+    },
+    {
+      "x": 316,
+      "y": 709,
+      "str": "appointed",
+      "width": 47
+    },
+    {
+      "x": 371,
+      "y": 709,
+      "str": "to",
+      "width": 9
+    },
+    {
+      "x": 389,
+      "y": 709,
+      "str": "fill",
+      "width": 14
+    },
+    {
+      "x": 412,
+      "y": 709,
+      "str": "the",
+      "width": 15
+    },
+    {
+      "x": 435,
+      "y": 709,
+      "str": "position",
+      "width": 39
+    },
+    {
+      "x": 482,
+      "y": 709,
+      "str": "of",
+      "width": 10
+    },
+    {
+      "x": 501,
+      "y": 709,
+      "str": "Precinct",
+      "width": 39
+    },
+    {
+      "x": 108,
+      "y": 694,
+      "str": "Committeemen for the designated precincts Pinal County for their designated political",
+      "width": 432
+    },
+    {
+      "x": 108,
+      "y": 679,
+      "str": "party affiliations.",
+      "width": 83
+    },
+    {
+      "x": 90,
+      "y": 664,
+      "str": "3.",
+      "width": 9
+    },
+    {
+      "x": 108,
+      "y": 664,
+      "str": "If no nomination petitions for a candidate and no nomination papers for write-in candidate",
+      "width": 432
+    },
+    {
+      "x": 108,
+      "y": 649,
+      "str": "have been filed to fill the position for which the election was being held, the position is",
+      "width": 432
+    },
+    {
+      "x": 108,
+      "y": 634,
+      "str": "deemed vacant and shall be filled in accordance with laws governing the filling of those",
+      "width": 432
+    },
+    {
+      "x": 108,
+      "y": 619,
+      "str": "vacancies.",
+      "width": 50
+    },
+    {
+      "x": 90,
+      "y": 605,
+      "str": "4.",
+      "width": 9
+    },
+    {
+      "x": 108,
+      "y": 605,
+      "str": "This action is taken pursuant to the authority granted the Pinal County Board of Supervisors",
+      "width": 432
+    },
+    {
+      "x": 108,
+      "y": 590,
+      "str": "under A.R.S. §16-410(A).",
+      "width": 125
+    },
+    {
+      "x": 72,
+      "y": 567,
+      "str": "Approved by the Board of Supervisors of Pinal County on this 27th day of May 2026.",
+      "width": 413
+    },
+    {
+      "x": 72,
+      "y": 493,
+      "str": "_____________________________________",
+      "width": 222
+    },
+    {
+      "x": 72,
+      "y": 480,
+      "str": "Jeffrey McClure, Chairman",
+      "width": 132
+    },
+    {
+      "x": 72,
+      "y": 383,
+      "str": "ATTEST:",
+      "width": 48
+    },
+    {
+      "x": 72,
+      "y": 314,
+      "str": "__________________________________",
+      "width": 204
+    },
+    {
+      "x": 72,
+      "y": 300,
+      "str": "Natasha Kennedy, Clerk of the Board",
+      "width": 180
+    },
+    {
+      "x": 72,
+      "y": 217,
+      "str": "APPROVED AS TO FORM:",
+      "width": 141
+    },
+    {
+      "x": 72,
+      "y": 148,
+      "str": "_________________________________",
+      "width": 198
+    },
+    {
+      "x": 72,
+      "y": 135,
+      "str": "Deputy County Attorney",
+      "width": 119
+    }
+  ]
+]

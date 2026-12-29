@@ -15,22 +15,29 @@ import {
   ClarityElectionsSchema,
   carriesCertifiedLabel,
   clarityCountyFromUrl,
+  clarityElectionsJsonUrl,
   clarityExportState,
   clarityLabelFromFoundOn,
+  claritySettingsUrl,
   claritySource,
+  countyChildFileName,
   currentVersionUrl,
+  dedupeClarityCountyChildren,
   detailXmlUrl,
   electionSettingsUrl,
   enhancedVotingAnswerSite,
   enhancedVotingScope,
   enhancedVotingSource,
+  fetchParticipatingCountyExports,
   isClarityHost,
   isClaritySite,
   loadClarityElections,
   parseClarityDetailXml,
+  parseClarityElectionsJson,
   parseClaritySummaryJson,
   parseParticipatingCounties,
   participatingCountyDetailXmlUrl,
+  participatingCountySiteUrl,
   participatingCountySummaryJsonUrl,
   stripLeadingChoiceParty,
   summaryJsonUrl,
@@ -1452,5 +1459,210 @@ describe('a results source that serves several states', () => {
       'Jordan Sample',
       'Non Example',
     ]);
+  });
+
+  it('derives county child URLs, settings URLs, and parses elections.json cleanly', () => {
+    const stateSite = 'https://www.enr-scvotes.org/SC/115412/';
+    const county = {
+      county: 'Abbeville',
+      rawCounty: 'Abbeville',
+      electionId: '115413',
+      version: '313486',
+      updatedAt: '11/14/2022 02:34:36 PM',
+    };
+    expect(participatingCountySiteUrl(stateSite, county)).toBe(
+      'https://www.enr-scvotes.org/SC/Abbeville/115413/',
+    );
+    expect(
+      claritySettingsUrl(
+        'https://www.enr-scvotes.org/SC/Abbeville/115413/313486/json/en/summary.json',
+      ),
+    ).toBe('https://www.enr-scvotes.org/SC/Abbeville/115413/313486/json/en/electionsettings.json');
+    expect(
+      claritySettingsUrl('https://www.enr-scvotes.org/SC/115412/313728/reports/detailxml.zip'),
+    ).toBe('https://www.enr-scvotes.org/SC/115412/313728/json/en/electionsettings.json');
+    expect(claritySettingsUrl('https://example.invalid/other.zip')).toBeNull();
+    expect(countyChildFileName(county)).toBe('county-abbeville-115413-summary.json');
+    expect(clarityElectionsJsonUrl('CO')).toBe(
+      'https://results.enr.clarityelections.com/CO/elections.json',
+    );
+
+    const parsed = parseClarityElectionsJson(
+      Buffer.from(
+        JSON.stringify([
+          { EID: '122598', ED: '11/5/2024', EN: '2024 General Election' },
+          { EID: '115903', ED: '11/08/2022', EN: '2022 General Election' },
+          { EID: 'bad', ED: '11/08/2022', EN: 'Ignored' },
+        ]),
+      ),
+      'CO',
+      'https://results.enr.clarityelections.com/CO/elections.json',
+      '2026-12-01',
+    );
+    expect(parsed.map((e) => [e.election_date, e.site_url, e.kind])).toEqual([
+      [
+        '2024-11-05',
+        'https://results.enr.clarityelections.com/CO/122598/',
+        '2024 General Election',
+      ],
+      [
+        '2022-11-08',
+        'https://results.enr.clarityelections.com/CO/115903/',
+        '2022 General Election',
+      ],
+    ]);
+    // Empty bodies (such as SC/WV elections.json) return an empty array without throwing.
+    expect(
+      parseClarityElectionsJson(
+        Buffer.from(''),
+        'WV',
+        'https://results.enr.clarityelections.com/WV/elections.json',
+        '2026-12-01',
+      ),
+    ).toEqual([]);
+  });
+
+  it('fetches participating county children with each child’s own version and dedupes duplicates against statewide tallies', async () => {
+    const bucket = createMemoryBucket();
+    const requests: FetchRequest[] = [];
+    const stateSite = 'https://www.enr-scvotes.org/SC/115412/';
+    const settingsBody = Buffer.from(
+      JSON.stringify({
+        settings: {
+          electiondetails: {
+            participatingcounties: [
+              'Abbeville|115413|313486|11/14/2022 02:34:36 PM|Final',
+              'Aiken|115414|313500|11/14/2022 02:40:00 PM|Final',
+            ],
+          },
+        },
+      }),
+    );
+    const abbevilleSummary = Buffer.from(
+      JSON.stringify([
+        { C: 'Governor', VF: '1', CH: ['Alex Sample'], P: ['REP'], V: [4200] },
+        { C: 'Town Council Due West', VF: '2', CH: ['Blair Sample'], P: ['NON'], V: [310] },
+      ]),
+    );
+    const aikenSummary = Buffer.from(
+      JSON.stringify([
+        { C: 'City Council Aiken', VF: '1', CH: ['Casey Sample'], P: ['NON'], V: [900] },
+      ]),
+    );
+    const fetcher: Fetcher = {
+      async fetch(req) {
+        requests.push(req);
+        if (req.url === electionSettingsUrl(stateSite, '313728')) {
+          const key = 'cache/raw/sc-settings.json';
+          const w = await bucket.putBytes(key, settingsBody, 'application/json');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'application/json',
+            etag: null,
+            lastModified: null,
+            sha256: w.sha256,
+            bytes: w.bytes,
+            cacheKey: key,
+          };
+        }
+        // Abbeville publishes a fresher child current_ver.txt (313999); Aiken 404s and falls back to 313500 (never 313728).
+        if (req.url === 'https://www.enr-scvotes.org/SC/Abbeville/115413/current_ver.txt') {
+          const key = 'cache/raw/abbeville-ver.txt';
+          const w = await bucket.putBytes(key, Buffer.from('313999\r\n'), 'text/plain');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'text/plain',
+            etag: null,
+            lastModified: null,
+            sha256: w.sha256,
+            bytes: w.bytes,
+            cacheKey: key,
+          };
+        }
+        return { kind: 'error', status: 404, reason: 'http_status' };
+      },
+      async download(req, key) {
+        requests.push(req);
+        const body = req.url.includes('/Abbeville/115413/313999/')
+          ? abbevilleSummary
+          : req.url.includes('/Aiken/115414/313500/')
+            ? aikenSummary
+            : null;
+        if (body === null) return { kind: 'error', status: 404, reason: 'http_status' };
+        const w = await bucket.putBytes(key, body, 'application/json');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'application/json',
+          etag: null,
+          lastModified: null,
+          sha256: w.sha256,
+          bytes: w.bytes,
+          cacheKey: key,
+        };
+      },
+      stream: () => Promise.reject(new Error('unused')),
+    };
+
+    const ctx = runOf(bucket, fetcher);
+    const children = await fetchParticipatingCountyExports(
+      ctx,
+      { id: 'sc-results', state: 'SC' },
+      {
+        date: '2022-11-08',
+        siteUrl: stateSite,
+        stateVersion: '313728',
+        previous: null,
+      },
+    );
+    expect(children.map((c) => c.url)).toEqual([
+      'https://www.enr-scvotes.org/SC/Abbeville/115413/313999/json/en/summary.json',
+      'https://www.enr-scvotes.org/SC/Aiken/115414/313500/json/en/summary.json',
+    ]);
+    // Never requests state version 313728 for a county child.
+    expect(requests.some((r) => r.url.includes('/Abbeville/') && r.url.includes('/313728/'))).toBe(
+      false,
+    );
+
+    const stateTally: ContestTally = {
+      contestName: 'Governor',
+      jurisdictionText: null,
+      districtText: null,
+      partyText: null,
+      electionLabel: '2022 General',
+      magnitude: 1,
+      candidates: [{ name: 'Alex Sample', partyText: 'REP', votes: 988501, writeIn: false }],
+      writeInTotal: 0,
+    };
+    const [firstChild] = children;
+    if (firstChild === undefined) throw new Error('expected Abbeville child export');
+    const childTallies = parseClaritySummaryJson(abbevilleSummary, 'sc-results', null, 'Abbeville');
+    const deduped = dedupeClarityCountyChildren([
+      {
+        stored: {
+          date: '2022-11-08',
+          objectKey: 'state/115412-detailxml.zip',
+          url: detailXmlUrl(stateSite, '313728'),
+          sha256: 'a'.repeat(64),
+          etag: null,
+          lastModified: null,
+          fetchedAt: '2026-12-06T00:00:00.000Z',
+        },
+        tallies: [stateTally],
+        certifiedStated: true,
+      },
+      {
+        stored: firstChild,
+        tallies: childTallies,
+        certifiedStated: true,
+      },
+    ]);
+    expect(deduped[0]?.tallies.map((t) => t.contestName)).toEqual(['Governor']);
+    expect(deduped[1]?.tallies.map((t) => t.contestName)).toEqual(['Town Council Due West']);
   });
 });

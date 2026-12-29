@@ -64,6 +64,23 @@ describe('la-ebr-councils', () => {
     ]);
   });
 
+  it('attaches register-derived end dates per council without guessing', () => {
+    const br = parseEbrCouncilDataset(
+      LA_EBR_COUNCIL_DATASETS[0],
+      BATON_ROUGE_JSON,
+      '2026-12-22',
+      '2028-12-31',
+    );
+    const central = parseEbrCouncilDataset(
+      LA_EBR_COUNCIL_DATASETS[1],
+      CENTRAL_JSON,
+      '2026-12-22',
+      '2026-12-31',
+    );
+    expect(br?.rows.every((r) => r.termEnd === '2028-12-31')).toBe(true);
+    expect(central?.rows.every((r) => r.termEnd === '2026-12-31')).toBe(true);
+  });
+
   it('rejects duplicate district numbers in one dataset', () => {
     const dup = JSON.stringify([
       { district_num: '1', council_person: 'Alex Mercer' },

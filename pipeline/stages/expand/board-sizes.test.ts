@@ -230,7 +230,7 @@ describe('verified board sizes', () => {
       53,
     );
     expect(file.sizes.filter((r) => r.state === 'VA' && r.mayor_in_number === true)).toHaveLength(
-      20,
+      17,
     );
     // Charles City County expanded its Board of Supervisors to 4 seats (At Large + 3 districts).
     const charlesCity = file.sizes.find(
@@ -244,6 +244,70 @@ describe('verified board sizes', () => {
     expect(file.sources[charlesCity?.source ?? -1]?.url).toBe(
       'https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountyBOS.pdf',
     );
+
+    // California verified five-seat public utility districts and three-seat River Pines PUD.
+    for (const [unitKey, expectedSeats] of [
+      ['census:100847', 5], // Heber PUD
+      ['census:101043', 5], // Fallbrook PUD
+      ['census:123223', 5], // South Tahoe PUD
+      ['census:137409', 5], // Tahoe City PUD
+      ['census:141886', 5], // Kirkwood Meadows PUD
+      ['census:141906', 5], // Lake Oroville Area PUD
+      ['census:142537', 5], // Donner Summit PUD
+      ['census:142606', 5], // Forest Hill PUD
+      ['census:143363', 5], // Olivehurst PUD
+      ['census:205949', 5], // Bolinas Community PUD
+      ['census:211641', 5], // Mariposa PUD
+      ['census:224700', 5], // Herlong PUD
+      ['census:100772', 3], // River Pines PUD
+    ] as const) {
+      const entry = file.sizes.find(
+        (r) =>
+          r.state === 'CA' && r.unit_key === unitKey && r.office_type_id === 'public-power-board',
+      );
+      expect(entry?.seats, unitKey).toBe(expectedSeats);
+      expect(entry?.replaces_default, unitKey).toBe(true);
+    }
+
+    // California verified seven-seat school and special district boards (second proof, replaces_default).
+    for (const [unitKey, officeTypeId] of [
+      ['census:202969', 'school-board'], // Madera Unified
+      ['census:115904', 'school-board'], // Coachella Valley Unified
+      ['census:178342', 'school-board'], // River Delta Joint Unified
+      ['census:115948', 'school-board'], // Gilroy Unified
+      ['census:210088', 'school-board'], // Santa Clara Unified
+      ['census:141962', 'water-district-board'], // Byron-Bethany Irrigation District
+      ['census:143321', 'water-district-board'], // Ojai Valley Sanitary District
+    ] as const) {
+      const entry = file.sizes.find(
+        (r) => r.state === 'CA' && r.unit_key === unitKey && r.office_type_id === officeTypeId,
+      );
+      expect(entry?.seats, unitKey).toBe(7);
+      expect(entry?.replaces_default, unitKey).toBe(true);
+    }
+
+    // South Carolina municipal council sizes verified from MASC profiles (includes 32 added open towns).
+    const scMascSizes = file.sizes.filter(
+      (r) =>
+        r.state === 'SC' &&
+        r.office_type_id === 'city-council' &&
+        (file.sources[r.source]?.url ?? '').startsWith('https://www.masc.sc/municipality/'),
+    );
+    expect(scMascSizes.length).toBeGreaterThanOrEqual(81);
+    for (const [unitKey, expectedSeats] of [
+      ['census:112855', 4], // Donalds
+      ['census:134460', 4], // Norway
+      ['census:174930', 6], // Bishopville
+      ['census:184058', 8], // Batesburg-Leesville
+      ['census:184061', 4], // Elloree
+      ['census:202550', 6], // Mauldin
+      ['census:212110', 6], // McCormick
+      ['census:225091', 4], // Bowman
+    ] as const) {
+      const row = scMascSizes.find((r) => r.unit_key === unitKey);
+      expect(row?.seats, unitKey).toBe(expectedSeats);
+      expect(row?.mayor_in_number, unitKey).toBeUndefined();
+    }
   });
 
   it('flags every row whose derived_from or quote states + 1 mayor with mayor_in_number: true', async () => {
@@ -1173,7 +1237,7 @@ describe('verified board sizes', () => {
     expect(out.sized).toBe(1);
     expect(out.removed).toBe(1);
     expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual([
-      ['wa-central-pierce-fire-and-rescue-commissioner', 5, 5],
+      ['wa-central-pierce-fire-and-rescue-commissioner', 12, 12],
     ]);
     expect(out.removedSlugs.has('wa-eastside-fire-and-rescue-commissioner')).toBe(true);
   });
@@ -3214,5 +3278,328 @@ describe('verified board sizes', () => {
       ['ct-haddam-bof', 7, 7],
       ['ct-andover-selectmen', 4, 4],
     ]);
+  });
+
+  it('loads verified PA 5-supervisor townships, 69 verified First Class Townships without duplicating Mt. Lebanon/Penn Hills, and non-7 boroughs while excluding unverified Grade-B First Class Townships', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const paData = verifiedBoardSizesForState(file, 'PA');
+
+    // 233 verified 5-supervisor Second Class Townships + 67 verified township-kind First Class Townships = 300 township-board entries.
+    const paTownshipBoards = file.sizes.filter(
+      (r) => r.state === 'PA' && r.office_type_id === 'township-board',
+    );
+    expect(paTownshipBoards).toHaveLength(300);
+
+    // Cranberry Twp (Butler County, Second Class, 5 supervisors) and Bristol Twp (First Class, 7 commissioners).
+    expect(paData.sizes.get('census:174291|township-board')?.seats).toBe(5);
+    // Venango County Cranberry Twp stays at default 3, never set to 5.
+    expect(paData.sizes.get('census:174756|township-board')).toBeUndefined();
+    expect(paData.sizes.get('census:174278|township-board')?.seats).toBe(7);
+    expect(paData.sizes.get('census:133652|township-board')?.seats).toBe(5); // Aleppo Twp (First Class)
+
+    // Unlisted Second Class Township (Kilbuck census:112092) stays at default 3, never set to 5.
+    expect(paData.sizes.get('census:112092|township-board')).toBeUndefined();
+
+    // Unverified Grade-B First Class Townships (including Upper Darby, Abington, Lower Merion, Haverford, Radnor) stay out.
+    for (const unverified of [
+      'census:174437', // Upper Darby Twp
+      'census:174627', // Abington Twp
+      'census:133845', // Lower Merion Twp
+      'census:174434', // Haverford Twp
+      'census:205302', // Radnor Twp
+    ]) {
+      expect(paData.sizes.get(`${unverified}|township-board`), unverified).toBeUndefined();
+      expect(paData.sizes.get(`${unverified}|city-council`), unverified).toBeUndefined();
+    }
+
+    // Mount Lebanon (census:133655) and Penn Hills (census:174200) stand on city-council only, never township-board.
+    expect(paData.sizes.get('census:133655|township-board')).toBeUndefined();
+    expect(paData.sizes.get('census:174200|township-board')).toBeUndefined();
+    expect(paData.sizes.get('census:133655|city-council')?.seats).toBe(5);
+    expect(paData.sizes.get('census:174200|city-council')).toMatchObject({
+      seats: 5,
+      mayorInNumber: true,
+    });
+
+    // Verified non-7 borough council (New Oxford borough census:187201 -> 5 seats).
+    expect(paData.sizes.get('census:187201|city-council')).toMatchObject({
+      seats: 5,
+      replacesDefault: true,
+    });
+
+    // Apply verified sizes to template-default offices and municipality placeholders.
+    const applied = applyVerifiedBoardSizes({
+      data: paData,
+      checkedAt: '2026-12-29T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'pa-cranberry-board',
+          slug: 'pa-cranberry-board',
+          jurisdiction_key: 'census:174291',
+          office_type_id: 'township-board',
+          title: 'Cranberry township Board of Supervisors',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+          seats_up_next: 1,
+        }),
+        sampleOffice({
+          source_key: 'pa-bristol-board',
+          slug: 'pa-bristol-board',
+          jurisdiction_key: 'census:174278',
+          office_type_id: 'township-board',
+          title: 'Bristol township Board of Supervisors',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+          seats_up_next: 1,
+        }),
+        sampleOffice({
+          source_key: 'pa-newoxford-council',
+          slug: 'pa-newoxford-council',
+          jurisdiction_key: 'census:187201',
+          office_type_id: 'city-council',
+          title: 'New Oxford borough Council',
+          placeholder: false,
+          seats: 7,
+          body_size: 7,
+          seats_up_next: null,
+        }),
+        sampleOffice({
+          source_key: 'pa-mt-lebanon-council',
+          slug: 'pa-mt-lebanon-council',
+          jurisdiction_key: 'census:133655',
+          office_type_id: 'city-council',
+          title: 'Mount Lebanon municipality Council',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'pa-penn-hills-council',
+          slug: 'pa-penn-hills-council',
+          jurisdiction_key: 'census:174200',
+          office_type_id: 'city-council',
+          title: 'Penn Hills municipality Council',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'pa-penn-hills-mayor',
+          slug: 'pa-penn-hills-mayor',
+          jurisdiction_key: 'census:174200',
+          office_type_id: 'mayor',
+          title: 'Penn Hills municipality Mayor',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'pa-cranberry-board',
+          jurisdiction_key: 'census:174291',
+          office_type_id: 'township-board',
+          seats: 3,
+        }),
+        sampleRef({
+          slug: 'pa-bristol-board',
+          jurisdiction_key: 'census:174278',
+          office_type_id: 'township-board',
+          seats: 3,
+        }),
+        sampleRef({
+          slug: 'pa-newoxford-council',
+          jurisdiction_key: 'census:187201',
+          office_type_id: 'city-council',
+          seats: 7,
+        }),
+        sampleRef({
+          slug: 'pa-mt-lebanon-council',
+          jurisdiction_key: 'census:133655',
+          office_type_id: 'city-council',
+          seats: 1,
+        }),
+        sampleRef({
+          slug: 'pa-penn-hills-council',
+          jurisdiction_key: 'census:174200',
+          office_type_id: 'city-council',
+          seats: 1,
+        }),
+        sampleRef({
+          slug: 'pa-penn-hills-mayor',
+          jurisdiction_key: 'census:174200',
+          office_type_id: 'mayor',
+          seats: 1,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(applied.sized).toBe(5);
+    expect(applied.offices.map((o) => [o.slug, o.seats, o.body_size, o.placeholder])).toEqual([
+      ['pa-cranberry-board', 5, 5, false],
+      ['pa-bristol-board', 7, 7, false],
+      ['pa-newoxford-council', 5, 5, false],
+      ['pa-mt-lebanon-council', 5, 5, false],
+      ['pa-penn-hills-council', 4, 4, false],
+      ['pa-penn-hills-mayor', 1, 1, false],
+    ]);
+  });
+
+  it('loads California county central committee sizes above 100 and seats exact rosters while rejecting over-capacity lists', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ca = verifiedBoardSizesForState(file, 'CA');
+
+    const expected: readonly (readonly [string, number])[] = [
+      ['party:CA:06037:democratic', 168],
+      ['party:CA:06037:republican', 168],
+      ['party:CA:06059:democratic', 54],
+      ['party:CA:06059:republican', 54],
+      ['party:CA:06073:democratic', 42],
+      ['party:CA:06073:republican', 45],
+    ];
+    for (const [unitKey, seats] of expected) {
+      expect(ca.sizes.get(`${unitKey}|party-committee`)?.seats, unitKey).toBe(seats);
+    }
+
+    const laDemSlug = 'ca-los-angeles-county-democratic-party-county-central-committee-member';
+    const ocDemSlug = 'ca-orange-county-democratic-party-county-central-committee-member';
+    const ocRepSlug = 'ca-orange-county-republican-party-county-central-committee-member';
+
+    const applied = applyVerifiedBoardSizes({
+      data: ca,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: laDemSlug,
+          slug: laDemSlug,
+          jurisdiction_key: 'party:CA:06037:democratic',
+          district_key: 'tiger:county:06037',
+          office_type_id: 'party-committee',
+          title: 'Los Angeles County Democratic Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: ocDemSlug,
+          slug: ocDemSlug,
+          jurisdiction_key: 'party:CA:06059:democratic',
+          district_key: 'tiger:county:06059',
+          office_type_id: 'party-committee',
+          title: 'Orange County Democratic Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: ocRepSlug,
+          slug: ocRepSlug,
+          jurisdiction_key: 'party:CA:06059:republican',
+          district_key: 'tiger:county:06059',
+          office_type_id: 'party-committee',
+          title: 'Orange County Republican Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: laDemSlug,
+          identity: 'party:CA:06037:democratic|county-central-committee|tiger:county:06037',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06037:democratic',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06037',
+          county_geoid: '06037',
+          party: 'democratic',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: ocDemSlug,
+          identity: 'party:CA:06059:democratic|county-central-committee|tiger:county:06059',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06059:democratic',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06059',
+          county_geoid: '06059',
+          party: 'democratic',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: ocRepSlug,
+          identity: 'party:CA:06059:republican|county-central-committee|tiger:county:06059',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06059:republican',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06059',
+          county_geoid: '06059',
+          party: 'republican',
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(applied.sized).toBe(3);
+    expect(applied.offices.map((o) => [o.slug, o.placeholder, o.seats, o.body_size])).toEqual([
+      [laDemSlug, false, 168, 168],
+      [ocDemSlug, false, 54, 54],
+      [ocRepSlug, false, 54, 54],
+    ]);
+
+    const makeHoldings = (officeKey: string, directory: string, count: number): RosterHolding[] =>
+      Array.from({ length: count }, (_, i) => ({
+        kind: 'directory',
+        directory,
+        officeKey,
+        name: `Member${String(i + 1)} Sample${String(i + 1)}`,
+        first: `Member${String(i + 1)}`,
+        middle: null,
+        last: `Sample${String(i + 1)}`,
+        suffix: null,
+        seatLabel: `Assembly District ${String(59 + (i % 9))}`,
+        since: null,
+        termEnd: null,
+        website: null,
+        proof: {
+          source_url: 'https://ocgop.org/leadership/',
+          quote: `Member${String(i + 1)} Sample${String(i + 1)}`,
+          confidence: 'medium',
+          checked_at: '2026-12-27T00:00:00.000Z',
+        },
+        sinceProof: null,
+        termEndProof: null,
+      }));
+
+    // 166 LA Democrats fit inside 168; 54 OC Democrats fit inside 54; 55 OC Republicans exceed 54 -> 0 seated.
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        ...makeHoldings(laDemSlug, 'ca-los-angeles-democratic-central-committee', 166),
+        ...makeHoldings(ocDemSlug, 'ca-orange-democratic-central-committee', 54),
+        ...makeHoldings(ocRepSlug, 'ca-orange-republican-central-committee', 55),
+      ],
+      seats: new Map([
+        [laDemSlug, 168],
+        [ocDemSlug, 54],
+        [ocRepSlug, 54],
+      ]),
+      derived: [],
+    });
+
+    expect(merged.officeholders.filter((h) => h.office_key === laDemSlug)).toHaveLength(166);
+    expect(merged.officeholders.filter((h) => h.office_key === ocDemSlug)).toHaveLength(54);
+    expect(merged.officeholders.filter((h) => h.office_key === ocRepSlug)).toHaveLength(0);
   });
 });

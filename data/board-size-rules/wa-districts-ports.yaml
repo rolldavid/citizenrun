@@ -333,10 +333,10 @@ sizes:
   - state: WA
     unit_key: census:140727
     office_type_id: fire-district-board
-    seats: 5
+    seats: 12
     basis: official_source
-    source: 0
-    derived_from: 'State Auditor register #1258 (5 elected) corroborated by certified WA odd-year ballots'
+    source: 2
+    derived_from: 'VoteWA scheduled races (2027 2029 2031): Commissioner Positions 1 through 12'
     grade: A
     replaces_default: true
   - state: WA

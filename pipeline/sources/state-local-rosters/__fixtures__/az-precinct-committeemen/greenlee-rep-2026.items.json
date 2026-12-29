@@ -1,0 +1,220 @@
+[
+  [
+    {
+      "x": 16,
+      "y": 535,
+      "str": "Precinct Committeeman",
+      "width": 138
+    },
+    {
+      "x": 69,
+      "y": 520,
+      "str": "Name",
+      "width": 33
+    },
+    {
+      "x": 172,
+      "y": 527,
+      "str": "Appoint Date",
+      "width": 74
+    },
+    {
+      "x": 320,
+      "y": 527,
+      "str": "Term",
+      "width": 29
+    },
+    {
+      "x": 5,
+      "y": 474,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 444,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 414,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 399,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 384,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 370,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 339,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 325,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 310,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 295,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 5,
+      "y": 265,
+      "str": "Martinez-McCormick, Mary",
+      "width": 143
+    },
+    {
+      "x": 5,
+      "y": 250,
+      "str": "Alyce",
+      "width": 29
+    },
+    {
+      "x": 183,
+      "y": 257,
+      "str": "4/21/2026",
+      "width": 54
+    },
+    {
+      "x": 265,
+      "y": 257,
+      "str": "Oct. 1, 2026- Oct. 1, 2028",
+      "width": 139
+    },
+    {
+      "x": 5,
+      "y": 235,
+      "str": "Rees, Daniel",
+      "width": 69
+    },
+    {
+      "x": 183,
+      "y": 235,
+      "str": "4/21/2026",
+      "width": 54
+    },
+    {
+      "x": 265,
+      "y": 235,
+      "str": "Oct. 1, 2026- Oct. 1, 2028",
+      "width": 139
+    },
+    {
+      "x": 5,
+      "y": 205,
+      "str": "Sloan, Dale",
+      "width": 62
+    },
+    {
+      "x": 183,
+      "y": 205,
+      "str": "4/21/2026",
+      "width": 54
+    },
+    {
+      "x": 265,
+      "y": 205,
+      "str": "Oct. 1, 2026- Oct. 1, 2028",
+      "width": 139
+    },
+    {
+      "x": 5,
+      "y": 190,
+      "str": "Sloan, Terri",
+      "width": 62
+    },
+    {
+      "x": 183,
+      "y": 190,
+      "str": "4/21/2026",
+      "width": 54
+    },
+    {
+      "x": 265,
+      "y": 190,
+      "str": "Oct. 1, 2026- Oct. 1, 2028",
+      "width": 139
+    },
+    {
+      "x": 5,
+      "y": 176,
+      "str": "Vacant",
+      "width": 38
+    },
+    {
+      "x": 345,
+      "y": 355,
+      "str": "Precinct 4 - Morenci (4 seats)",
+      "width": 167
+    },
+    {
+      "x": 331,
+      "y": 280,
+      "str": "Precinct 5 - York/Sheldon (2 seats)",
+      "width": 198
+    },
+    {
+      "x": 344,
+      "y": 221,
+      "str": "Precinct 6 - Duncan (3 seats)",
+      "width": 168
+    },
+    {
+      "x": 318,
+      "y": 589,
+      "str": "Greenlee County",
+      "width": 96
+    },
+    {
+      "x": 258,
+      "y": 566,
+      "str": "REPUBLICAN Precinct Committemen",
+      "width": 213
+    },
+    {
+      "x": 355,
+      "y": 490,
+      "str": "Precinct 1 - Eagle (1 seat)",
+      "width": 146
+    },
+    {
+      "x": 360,
+      "y": 460,
+      "str": "Precinct 2 - Blue (1 seat)",
+      "width": 140
+    },
+    {
+      "x": 352,
+      "y": 429,
+      "str": "Precinct 3 - Clifton ( 4 seats)",
+      "width": 165
+    }
+  ]
+]

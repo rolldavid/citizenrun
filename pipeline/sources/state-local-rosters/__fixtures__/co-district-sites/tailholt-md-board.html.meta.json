@@ -1,0 +1,11 @@
+{
+  "url": "https://www.tailholtdistrict.com/board-members",
+  "fetchedAt": "2026-12-27T11:54:00.479Z",
+  "sha256": "3df0212fc5a264a5d63869742413b7cee553cbd74902ebd3e66d99495617cf1a",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "9872bb2f9e86a72ff40deefd4297936c4c0351e76a072c9ca80779cee647b862",
+  "transformations": [
+    "Removed script, style, noscript, svg, iframe, meta, link, and comment elements while preserving real page HTML structure.",
+    "Redacted all email addresses, phone numbers, and street or mailing addresses to ensure zero PII in the saved fixture."
+  ]
+}

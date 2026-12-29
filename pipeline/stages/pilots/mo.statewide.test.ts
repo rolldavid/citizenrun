@@ -539,6 +539,11 @@ describe('Missouri statute pass, statewide', () => {
       ...shared,
       ['other', 'a qualified voter of the state for three years before the election', ART_III_6],
       ['other', 'United States citizen', ART_VII_8],
+      [
+        'other',
+        'not found guilty of and has not pled guilty to a felony',
+        'https://revisor.mo.gov/main/OneSection.aspx?section=115.306',
+      ],
     ]);
     const house = chamberEligibility(merged.template, 'state-house', `${STATE}|state-house`);
     expect(house?.map((e) => [e.kind, e.value, e.source_url])).toEqual([
@@ -551,6 +556,11 @@ describe('Missouri statute pass, statewide', () => {
       ...shared,
       ['other', 'a qualified voter for two years before the election', ART_III_4],
       ['other', 'United States citizen', ART_VII_8],
+      [
+        'other',
+        'not found guilty of and has not pled guilty to a felony',
+        'https://revisor.mo.gov/main/OneSection.aspx?section=115.306',
+      ],
     ]);
   });
 

@@ -411,10 +411,20 @@ describe('Missouri municipal family', () => {
     expect(tracksOf(kcMayor, { date: '2027-06-22', kind: 'general', party: null })).toEqual([]);
 
     // Springfield: petition from the city clerk due January 19, 2027 at 5:00 p.m.; opening day unknown.
+    // The April 6, 2027 ballot elects four City Council seats only; Mayor is on a four-year cycle
+    // starting April 2025 (next election April 2029, no 2027 contest).
     const springfieldCouncil = office({
       ...MUNICIPAL_OFFICES.cityCouncil,
       jurisdictionKey: MO_CITY_SPRINGFIELD,
     });
+    const springfieldMayor = office({
+      ...MUNICIPAL_OFFICES.cityMayor,
+      jurisdictionKey: MO_CITY_SPRINGFIELD,
+    });
+    expect(contestsOf(springfieldCouncil, 2027)).toEqual([['2027-04-06', 'general', null]]);
+    expect(contestsOf(springfieldMayor, 2025)).toEqual([['2025-04-08', 'general', null]]);
+    expect(contestsOf(springfieldMayor, 2027)).toEqual([]);
+    expect(contestsOf(springfieldMayor, 2029)).toEqual([['2029-04-03', 'general', null]]);
     const [springfieldTrack] = tracksOf(springfieldCouncil, april('2027-04-06'));
     expect([
       springfieldTrack?.opensOn,

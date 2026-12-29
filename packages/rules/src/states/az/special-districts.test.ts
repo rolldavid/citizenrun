@@ -208,6 +208,15 @@ describe('AZ special-district rules', () => {
     }
   });
 
+  it('special district boards canvass within twenty days under A.R.S. § 16-642(A)', () => {
+    const cert = rules.certificationDate({ office: FIRE, contest: election('2026-11-03') });
+    expect(cert?.value).toBe('2026-11-23');
+    expect(cert?.citation.citation).toBe('A.R.S. § 16-642(A)(3)');
+    expect(
+      rules.certificationDate({ office: HOSPITAL, contest: election('2022-11-08') })?.value,
+    ).toBe('2022-11-28');
+  });
+
   it('run plans pass the shared check', () => {
     for (const on of ['2024-01-08', '2026-01-05']) {
       for (const officeTypeId of azSpecialDistrictsPart.runPlanOfficeTypes) {

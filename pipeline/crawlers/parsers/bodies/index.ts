@@ -36,8 +36,11 @@ export { termFromText, writtenDate } from './terms.ts';
 export {
   boardSelectionBasis,
   extractBoardSizeHits,
+  extractCourtSizeHits,
   extractNumberedSeats,
+  isForeignSchoolCommitteeHeading,
   readBoardSizeFromPages,
+  sliceTextForSchoolDistrict,
 } from './board-size.ts';
 export type {
   BoardSelectionBasis,
@@ -53,6 +56,8 @@ export {
   checkMemberNotStaff,
   checkRightBoard,
   checkRightGovernment,
+  checkStaffBase,
+  evaluateSingleOfficerPages,
   extractBodyLines,
   extractHtmlTitle,
   extractPageHeadings,
@@ -60,8 +65,12 @@ export {
   extractRosterRows,
   extractStructuredLines,
   hasStreetOrHomeAddress,
+  isLawOfficer,
   isRosterCandidate,
   isTemplateFillerPage,
+  matchLawOfficer,
+  readGroupedSchoolCommittee,
+  readMultiJudgeCourt,
   routeAndCheckPages,
   routeContentPages,
   scoreRosterCandidate,
@@ -69,13 +78,23 @@ export {
 } from './page-router.ts';
 export type {
   CheckedRosterRow,
+  CourtJudgeRow,
   DownloadedPage,
+  GroupedSchoolCommitteeMember,
+  GroupedSchoolCommitteeResult,
+  MultiJudgeCourtResult,
   PageSignals,
   ParsedRosterRow,
+  ReviewHoldStatus,
   RouteAndCheckResult,
   RouterLaw,
+  RouterLawOffice,
+  RouterSizeQuestion,
   RouterUnit,
   RouterUnitKind,
+  SingleOfficerDecision,
+  SingleOfficerGateOptions,
+  SingleOfficerGateResult,
 } from './page-router.ts';
 export { fingerprintDirectory, rankDirectoryCandidates } from './directory-fingerprint.ts';
 export type {
@@ -137,6 +156,7 @@ export type {
   Page as JoinedGatePage,
   Row as JoinedGateRow,
   Second as JoinedGateSecond,
+  SizeQuestion as JoinedGateSizeQuestion,
   Tok as JoinedGateToken,
   Unit as JoinedGateUnit,
   Verdict as JoinedGateVerdict,

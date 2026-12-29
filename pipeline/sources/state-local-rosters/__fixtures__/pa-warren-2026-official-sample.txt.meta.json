@@ -1,0 +1,10 @@
+{
+  "url": "https://warrencountypa.gov/DocumentCenter/View/3832/Official-Results-2026-General-Primary",
+  "fetchedAt": "2026-12-27T11:50:00.000Z",
+  "sha256": "6f8ee199e2061ceb69621328dbd21995d396b9192b0b62060f7193b9b9952a7a",
+  "contentType": "text/plain",
+  "originalSha256": "77cb932eedc53c5f6a81be042ceb76d578dd84bcc60e52674c3a1dd1c527354b",
+  "transformations": [
+    "extracted text lines from official Warren County 2026 primary summary PDF and excerpted report header plus two wrapped committee contests"
+  ]
+}

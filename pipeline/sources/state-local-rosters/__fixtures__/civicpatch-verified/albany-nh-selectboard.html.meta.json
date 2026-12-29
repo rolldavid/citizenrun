@@ -1,0 +1,10 @@
+{
+  "url": "https://albanynh.org/selectmen-2/",
+  "fetchedAt": "2026-12-27T11:34:13.186Z",
+  "sha256": "469cc0e7c55b250760338c08a622f3fa0dd56d60bb83a43a8aed28d7b66a7439",
+  "contentType": "text/html",
+  "originalSha256": "2f600a476b5ddf4f1c96ebbb997055926bc0b25fcceb175135753d11f34279eb",
+  "transformations": [
+    "Extracted main content markup, removed script/style elements, truncated to 12 KB, and redacted all emails, phone numbers, and street addresses."
+  ]
+}

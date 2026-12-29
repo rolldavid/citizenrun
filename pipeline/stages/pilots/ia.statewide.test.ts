@@ -488,6 +488,11 @@ describe('Iowa statute pass, statewide', () => {
         'a collector or holder of public money must first account for and pay into the treasury every sum for which the person is liable',
         CONSTITUTION,
       ],
+      [
+        'other',
+        'an eligible elector at the time of the election',
+        'https://www.legis.iowa.gov/docs/code/39.26.pdf',
+      ],
     ];
     expect(items('state-senate')).toEqual([
       ['min_age', '25', CONSTITUTION],

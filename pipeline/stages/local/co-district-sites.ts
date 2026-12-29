@@ -20,6 +20,7 @@ import {
 import {
   SiteBoardEvidence,
   coSiteSeatHold,
+  discoverBoardLinks,
   parseCoDistrictSitePage,
   parseSiteDirectorName,
   readCoDistrictSitePage,
@@ -114,6 +115,8 @@ export type CoDistrictSitesInput = {
   readonly refs: readonly OfficeRefRow[];
   readonly offices: readonly BOffice[];
   readonly blocked: ReadonlySet<string>;
+  /** Census-inactive unit keys reactivated by DOLA Active status in stage 4. */
+  readonly reactivated?: ReadonlySet<string>;
 };
 
 export type CoDistrictSiteTarget = {
@@ -162,7 +165,7 @@ export function coloradoDistrictSiteTargets(
       !o ||
       units.get(unit) !== d ||
       !/^census:\d{6}$/u.test(unit) ||
-      !d.census_active ||
+      (!d.census_active && input.reactivated?.has(unit) !== true) ||
       !r.county_geoid ||
       o.source_key !== r.slug ||
       o.slug !== r.slug ||
@@ -259,7 +262,7 @@ export function coDistrictSiteHoldings(
   if (
     !evidence ||
     !matches(target, row, day) ||
-    Date.parse(day) - Date.parse(read) >= 14 * DAY ||
+    Date.parse(day) - Date.parse(read) >= 30 * DAY ||
     looksPersonal(row.url) ||
     evidence.members.length > target.seats
   ) {
@@ -324,8 +327,10 @@ export async function coloradoDistrictSites(
     scope: 0,
     county: 0,
     capacity: 0,
+    conflict: 0,
     expired: 0,
     empty: 0,
+    secondHop: 0,
     ok: 0,
     prior: 0,
     offices: 0,
@@ -407,6 +412,9 @@ export async function coloradoDistrictSites(
     if (fetched.kind === 'missing') {
       counts.missing += group.targets.length;
       for (const target of group.targets) {
+        const prior = active.get(target.unit);
+        // Preserve previously supported rows within the staleness window instead of wiping them.
+        if (prior?.evidence !== undefined && prior.evidence !== null) continue;
         active.set(target.unit, {
           office: target.office,
           unit: target.unit,
@@ -416,16 +424,57 @@ export async function coloradoDistrictSites(
         });
       }
     } else {
+      // Bounded one-hop board link cache per normalized URL for targets whose root page yields empty.
+      const hopCache = new Map<string, CoSiteFetchResult>();
+      const hopUrl = discoverBoardLinks(fetched.html, fetched.finalUrl, 1)[0];
       for (const target of group.targets) {
-        const parsed = parseCoDistrictSitePage(fetched.html, target.site, ctx.today, target.seats);
+        let parsed = parseCoDistrictSitePage(fetched.html, target.site, ctx.today, target.seats);
+        if (parsed.kind === 'empty' && hopUrl !== undefined) {
+          let hopFetched = hopCache.get(hopUrl);
+          if (hopFetched === undefined) {
+            counts.secondHop += 1;
+            hopFetched = await read(ctx, hopUrl);
+            hopCache.set(hopUrl, hopFetched);
+          }
+          if (hopFetched.kind === 'ok') {
+            const hopParsed = parseCoDistrictSitePage(
+              hopFetched.html,
+              target.site,
+              ctx.today,
+              target.seats,
+            );
+            if (hopParsed.kind !== 'empty') parsed = hopParsed;
+          }
+        }
         counts[parsed.kind] += 1;
-        active.set(target.unit, {
-          office: target.office,
-          unit: target.unit,
-          url,
-          checked: now,
-          evidence: parsed.kind === 'ok' ? parsed.data : null,
-        });
+        if (parsed.kind === 'conflict') {
+          ctx.log.warn('local.co_district_site_conflict', {
+            office: target.office,
+            unit: target.unit,
+          });
+        }
+        if (parsed.kind === 'ok') {
+          active.set(target.unit, {
+            office: target.office,
+            unit: target.unit,
+            url,
+            checked: now,
+            evidence: parsed.data,
+          });
+        } else {
+          const prior = active.get(target.unit);
+          // Preserve prior good evidence on empty/transient misses; clear on conflict/capacity/expired/suspicious/scope/county.
+          if (parsed.kind === 'empty' && prior?.evidence !== undefined && prior.evidence !== null) {
+            continue;
+          }
+          active.set(target.unit, {
+            office: target.office,
+            unit: target.unit,
+            url,
+            checked: now,
+            evidence: null,
+          });
+        }
       }
     }
     if (counts.checked % CHECKPOINT === 0) await save();

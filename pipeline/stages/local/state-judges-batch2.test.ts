@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
+import { dataDir } from '../../lib/paths.ts';
 import { AZ_MARICOPA_JUDGES } from '../../sources/state-local-rosters/az-maricopa-judges.ts';
 import { IL_COOK_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/il-cook-circuit-judges.ts';
 import {
@@ -12,6 +16,10 @@ import {
   parseInCourtsPages,
 } from '../../sources/state-local-rosters/in-courts-judges.ts';
 import { MD_MSA_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/md-msa-circuit-judges.ts';
+import {
+  MN_CFB_OFFICIALS,
+  MN_CFB_VIEWER_URL,
+} from '../../sources/state-local-rosters/mn-cfb-officials.ts';
 import { NE_JUDICIAL_JUDGES } from '../../sources/state-local-rosters/ne-judicial-judges.ts';
 import { OR_JUDGES, OR_JUDGES_PAGE_URL } from '../../sources/state-local-rosters/or-judges.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -1071,5 +1079,118 @@ Hon. Kent A. Jeffirs, Judge`;
         '2030-12-02',
       ],
     ]);
+  });
+
+  it('places all 322 of 322 Minnesota judges using the verified seat counts in data/templates/mn/courts.yaml with seat numbers and term ends', () => {
+    const raw = parseYaml(readFileSync(join(dataDir(), 'templates/mn/courts.yaml'), 'utf8')) as {
+      statewide: readonly {
+        key: string;
+        office_type: string;
+        title: string;
+        seats: { count: { value: number } };
+      }[];
+    };
+
+    const byKey = new Map(raw.statewide.map((e) => [e.key, e]));
+    expect(byKey.get('district-court-judge-2')?.seats.count.value).toBe(29);
+    expect(byKey.get('district-court-judge-3')?.seats.count.value).toBe(24);
+    expect(byKey.get('district-court-judge-4')?.seats.count.value).toBe(63);
+    expect(byKey.get('district-court-judge-5')?.seats.count.value).toBe(18);
+    expect(byKey.get('district-court-judge-6')?.seats.count.value).toBe(16);
+
+    const totalTemplateSeats = raw.statewide.reduce((sum, e) => sum + e.seats.count.value, 0);
+    expect(totalTemplateSeats).toBe(322);
+
+    const offices: BOffice[] = [];
+    const refs: OfficeRefRow[] = [];
+    const rows: DirectoryHolder[] = [];
+    let judgeIdx = 0;
+
+    for (const entry of raw.statewide) {
+      const slug = `mn-${entry.key}`;
+      const seats = entry.seats.count.value;
+      offices.push(
+        makeOffice({
+          slug,
+          source_key: slug,
+          jurisdiction_key: 'state:MN',
+          office_type_id: entry.office_type,
+          title: entry.title,
+          seats,
+          body_size: null,
+        }),
+      );
+      refs.push(
+        makeRef({
+          slug,
+          jurisdiction_key: 'state:MN',
+          jurisdiction_kind: 'state',
+          office_type_id: entry.office_type,
+          seats,
+          body_size: null,
+          template_seats: seats,
+        }),
+      );
+      for (let seatNum = 1; seatNum <= seats; seatNum += 1) {
+        judgeIdx += 1;
+        const first = `Judge${String(judgeIdx)}`;
+        const last = `Seat${String(seatNum)}`;
+        rows.push(
+          makeRow({
+            directory: MN_CFB_OFFICIALS.key,
+            unit_name: 'Minnesota',
+            unit_kind: null,
+            office_title: entry.title,
+            seat:
+              entry.key === 'chief-justice-of-the-supreme-court' ? null : `Seat ${String(seatNum)}`,
+            name: `${first} ${last}`,
+            first,
+            last,
+            term_start: '2025-01-06',
+            term_end: '2031-01-06',
+            source_url: MN_CFB_VIEWER_URL,
+            quote: `${entry.title} | ${first} ${last}`,
+            read_on: '2026-12-27',
+          }),
+        );
+      }
+    }
+
+    expect(rows).toHaveLength(322);
+
+    const placed = stateJudgeSeatsBatch2({
+      read: {
+        state: 'MN',
+        source: 'directories',
+        read_on: '2026-12-27',
+        read_at: '2026-12-27T12:00:00.000Z',
+        payload: {
+          outcomes: { [MN_CFB_OFFICIALS.key]: 'ok' },
+          rows,
+        },
+      },
+      now: new Date('2026-12-27T18:00:00.000Z'),
+      refs,
+      records: new Map(offices.map((o) => [o.slug, o])),
+      units: [],
+      blocked: new Set(),
+    });
+
+    expect(placed).toHaveLength(322);
+    const countsByOffice = new Map<string, number>();
+    for (const h of placed) {
+      countsByOffice.set(h.officeKey, (countsByOffice.get(h.officeKey) ?? 0) + 1);
+    }
+    expect(countsByOffice.get('mn-district-court-judge-2')).toBe(29);
+    expect(countsByOffice.get('mn-district-court-judge-3')).toBe(24);
+    expect(countsByOffice.get('mn-district-court-judge-4')).toBe(63);
+    expect(countsByOffice.get('mn-district-court-judge-5')).toBe(18);
+    expect(countsByOffice.get('mn-district-court-judge-6')).toBe(16);
+    expect(placed.every((h) => h.termEnd === '2031-01-06')).toBe(true);
+    expect(
+      placed
+        .filter((h) => h.officeKey !== 'mn-chief-justice-of-the-supreme-court')
+        .every((h) => h.seatLabel?.startsWith('Seat ')),
+    ).toBe(true);
   });
 });

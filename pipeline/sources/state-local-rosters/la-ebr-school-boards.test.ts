@@ -49,6 +49,22 @@ describe('la-ebr-school-boards', () => {
     expect(cleaned.rows).toHaveLength(5);
   });
 
+  it('attaches register-derived end dates per board without guessing', () => {
+    const termEndsByUnit = new Map([
+      ['east baton rouge parish school board', '2026-12-31'],
+      ['city of baker school system', '2026-12-31'],
+      ['central community school district', '2026-12-31'],
+      ['zachary community school district', '2026-12-31'],
+    ]);
+    const parsed = parseLaEbrSchoolBoards(SAMPLE_JSON, {
+      sourceUrl: LA_EBR_SCHOOL_BOARDS_SOURCE_PAGE,
+      readOn: '2026-12-22',
+      termEndsByUnit,
+    });
+    expect(parsed).not.toBeNull();
+    expect(parsed?.rows.every((r) => r.termEnd === '2026-12-31')).toBe(true);
+  });
+
   it('rejects duplicate district slots within the same school system', () => {
     const dup = JSON.stringify([
       { school_system: 'BAKER', district_no: 'Baker-1', school_board_mem: 'Alex Mercer' },

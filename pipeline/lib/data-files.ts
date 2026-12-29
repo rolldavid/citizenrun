@@ -966,6 +966,8 @@ export const UnitOverrideSchema = z
     school_level_description: text(200).optional(),
     add: z.literal(true).optional(),
     exclude: z.literal(true).optional(),
+    // Overrides a Census inactive flag when official state/county records prove the unit operates.
+    active: z.literal(true).optional(),
     // First calendar day (YYYY-MM-DD) the override takes effect (e.g. a rename or merger date).
     effective_on: CalendarDateSchema.optional(),
     // Calendar day (YYYY-MM-DD) on which a dissolved or merged unit ceases to exist.
@@ -986,12 +988,17 @@ export const UnitOverrideSchema = z
       row.fips_place !== undefined ||
       row.add !== undefined ||
       row.exclude !== undefined ||
+      row.active !== undefined ||
       row.ended_on !== undefined,
-    'an override sets website, name, fips_state, fips_place, add, exclude or ended_on',
+    'an override sets website, name, fips_state, fips_place, add, exclude, active or ended_on',
   )
   .refine(
     (row) => !(row.add === true && row.exclude === true),
     'an override cannot set both add and exclude',
+  )
+  .refine(
+    (row) => !(row.active === true && row.exclude === true),
+    'an override cannot set both active and exclude',
   )
   .refine(
     (row) =>
@@ -2941,10 +2948,31 @@ export const COUNTY_DIRECTORY_SHAPES = [
   'il_county_book',
   'mi_wi_county_book',
   'plains_county_book',
+  'waseca_directory',
+  'oh_county_book',
+  'midwest_local_book',
+  'mo_local_book',
+  'ca_voter_feed',
+  'ca_registrar_directory',
+  'fl_soe_directory',
+  'midatlantic_local_directory',
+  'south_local_directory',
+  'id_or_local_directory',
+  'wy_budget_forms',
+  'wy_county_directory',
 ] as const;
 export type CountyDirectoryShape = (typeof COUNTY_DIRECTORY_SHAPES)[number];
 
-export const COUNTY_DIRECTORY_FORMATS = ['html', 'pdf', 'xlsx', 'xls', 'doc', 'csv'] as const;
+export const COUNTY_DIRECTORY_FORMATS = [
+  'html',
+  'pdf',
+  'xlsx',
+  'xls',
+  'doc',
+  'docx',
+  'csv',
+  'json',
+] as const;
 export type CountyDirectoryFormat = (typeof COUNTY_DIRECTORY_FORMATS)[number];
 
 export const COUNTY_TERM_DATE_ORDERS = ['after_name', 'before_name', 'same_line', 'none'] as const;

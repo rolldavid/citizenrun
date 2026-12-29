@@ -88,6 +88,7 @@ party_committee:
           quote: 'Each member of a county committee shall be an enrolled voter of the party residing in the county and the assembly district from which or in the assembly district containing the election district in which such member is elected'
           citation: 'N.Y. Election Law § 2-104(1)'
         - kind: 'other'
+          replaces_common: true
           value: 'a citizen of the state of New York'
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-122/'
           quote: 'A person shall not be designated or nominated for a public office or party position who (1) is not a citizen of the state of New York'

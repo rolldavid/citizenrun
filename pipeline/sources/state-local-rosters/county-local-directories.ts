@@ -42,8 +42,19 @@ import {
   isHeldByIlMunicipalTurnover,
   readIlCountyBook,
 } from './il-county-books.ts';
+import { readCaRegistrarDirectory } from './ca-registrar-directories.ts';
+import { readCaVoterFeedDirectory } from './ca-voter-feed.ts';
+import { readFlSoeDirectory } from './fl-soe-directories.ts';
+import { readMidAtlanticLocalDirectory } from './midatlantic-local-directories.ts';
+import { readSouthLocalDirectory } from './south-local-directories.ts';
+import { readIdOrLocalDirectory } from './id-or-local-directories.ts';
+import { readWyBudgetForms } from './wy-budget-forms.ts';
+import { readWyCountyDirectory } from './wy-county-directories.ts';
 import { readMiWiCountyBook } from './mi-wi-county-books.ts';
+import { readMidwestLocalDirectory } from './midwest-local-directories.ts';
 import { readMnCountyTownPages } from './mn-county-town-pages.ts';
+import { readMoLocalDirectory } from './mo-local-directories.ts';
+import { readOhCountyDirectory } from './oh-county-directories.ts';
 import { readPlainsCountyDirectory } from './plains-county-directories.ts';
 import {
   directoryRow,
@@ -160,8 +171,19 @@ export const SOURCE_IDS = [
   'sc-georgetown-local-directory',
   'va-accomack-town-directory',
   'va-accomack-local-directory',
+  'wy-audit-special-district-budgets',
   'wy-uinta-local-directory',
   'wy-weston-local-directory',
+  'wy-carbon-local-directory',
+  'wy-park-local-directory',
+  'wy-crook-local-directory',
+  'wy-platte-local-directory',
+  'wy-teton-local-directory',
+  'wy-albany-local-directory',
+  'wy-sheridan-local-directory',
+  'wy-converse-local-directory',
+  'wy-johnson-local-directory',
+  'wy-niobrara-local-directory',
   'wi-langlade-local-directory',
   'mi-alcona-directory',
   'mi-barry-directory',
@@ -340,6 +362,187 @@ export const SOURCE_IDS = [
   'ks-shawnee-townships-directory',
   'ks-meade-townships-directory',
   'ks-geary-townships-directory',
+  'oh-auglaize-townships-directory',
+  'oh-belmont-townships-directory',
+  'oh-brown-townships-directory',
+  'oh-clinton-townships-directory',
+  'oh-coshocton-townships-directory',
+  'oh-defiance-townships-directory',
+  'oh-hardin-townships-directory',
+  'oh-hocking-townships-directory',
+  'oh-holmes-townships-directory',
+  'oh-huron-townships-directory',
+  'oh-jackson-townships-directory',
+  'oh-knox-local-directory',
+  'oh-logan-townships-directory',
+  'oh-marion-townships-directory',
+  'oh-putnam-townships-directory',
+  'oh-scioto-townships-directory',
+  'oh-union-townships-directory',
+  'oh-vinton-townships-directory',
+  'oh-warren-local-directory',
+  'oh-washington-townships-directory',
+  'ks-barton-cities-directory',
+  'ks-bourbon-local-directory',
+  'ks-ellsworth-townships-directory',
+  'ks-ford-townships-directory',
+  'ks-franklin-townships-directory',
+  'ks-franklin-cities-directory',
+  'ks-nemaha-townships-directory',
+  'ks-pratt-local-directory',
+  'ks-smith-townships-directory',
+  'ks-stafford-townships-directory',
+  'ks-sumner-townships-directory',
+  'ks-thomas-townships-directory',
+  'sd-clay-townships-directory',
+  'sd-davison-townships-directory',
+  'sd-deuel-townships-directory',
+  'sd-grant-townships-directory',
+  'sd-kingsbury-townships-directory',
+  'sd-lake-townships-directory',
+  'sd-lincoln-townships-directory',
+  'sd-mccook-townships-directory',
+  'sd-miner-townships-directory',
+  'nd-burke-townships-directory',
+  'nd-eddy-townships-directory',
+  'nd-renville-townships-directory',
+  'nd-towner-townships-directory',
+  'nd-walsh-cities-directory',
+  'nd-ward-local-directory',
+  'oh-butler-local-directory',
+  'oh-gallia-local-directory',
+  'oh-muskingum-villages-directory',
+  'oh-noble-townships-directory',
+  'oh-paulding-townships-directory',
+  'oh-wayne-townships-directory',
+  'oh-wyandot-townships-directory',
+  'mo-knox-municipal-directory',
+  'mn-olmsted-march-2024-townships',
+  'oh-mahoning-local-directory',
+  'oh-morrow-local-directory',
+  'oh-ottawa-local-directory',
+  'oh-sandusky-villages-directory',
+  'oh-trumbull-school-boards',
+  'mo-bates-townships-directory',
+  'mo-texas-townships-directory',
+  'mo-vernon-townships-directory',
+  'mo-daviess-local-directory',
+  'mo-barton-townships-directory',
+  'mo-boonslick-region-municipal-directory',
+  'mo-meramec-region-municipal-directory',
+  'mo-semorpc-municipal-directory',
+  'mo-scocog-municipal-directory',
+  'mo-jackson-school-boards',
+  'mo-polk-special-districts',
+  'mo-pettis-local-directory',
+  'mo-audrain-municipal-directory',
+  'mo-andrew-municipal-directory',
+  'mo-ralls-municipal-directory',
+  'mo-carroll-municipal-directory',
+  'ca-contra-costa-local-directory',
+  'ca-shasta-local-directory',
+  'ca-san-bernardino-local-directory',
+  'ca-sacramento-local-directory',
+  'ca-santa-cruz-local-directory',
+  'ca-sonoma-special-district-directory',
+  'fl-palm-beach-league-cities',
+  'fl-broward-league-cities',
+  'fl-orange-local-directory',
+  'fl-volusia-local-directory',
+  'fl-manatee-local-directory',
+  'fl-seminole-local-directory',
+  'fl-gadsden-local-directory',
+  'fl-escambia-local-directory',
+  'fl-putnam-local-directory',
+  'fl-indian-river-local-directory',
+  'fl-hendry-local-directory',
+  'fl-bradford-local-directory',
+  'fl-dixie-local-directory',
+  'fl-highlands-local-directory',
+  'fl-gilchrist-local-directory',
+  'fl-hamilton-local-directory',
+  'fl-citrus-local-directory',
+  'fl-brevard-special-districts',
+  'fl-franklin-local-directory',
+  'fl-gulf-local-directory',
+  'fl-madison-local-directory',
+  'fl-jefferson-local-directory',
+  'fl-taylor-local-directory',
+  'fl-union-local-directory',
+  'fl-leon-school-board',
+  'fl-washington-school-board',
+  'fl-jackson-school-board',
+  'fl-lafayette-school-board',
+  'fl-st-lucie-school-board',
+  'fl-liberty-school-board',
+  'fl-holmes-school-board',
+  'de-udel-municipal-directory',
+  'md-frederick-local-directory',
+  'md-carroll-local-directory',
+  'va-northampton-local-directory',
+  'va-greensville-jarratt-directory',
+  'sc-bcdcog-regional-directory',
+  'sc-anderson-local-directory',
+  'wv-region3-regional-directory',
+  'wv-sos-school-boards',
+  'wv-fayette-municipalities',
+  'wv-region4-regional-directory',
+  'wv-region6-regional-directory',
+  'wv-region9-regional-directory',
+  'wv-middlebourne-town-directory',
+  'wv-cairo-town-directory',
+  'wv-clearview-village-directory',
+  'wv-flatwoods-town-directory',
+  'wv-elkins-city-directory',
+  'al-cahaba-valley-fire-district',
+  'al-jefferson-constables',
+  'al-warc-regional-directory',
+  'ar-crawford-local-directory',
+  'ar-ashley-municipalities',
+  'ga-dekalb-local-directory',
+  'ga-houston-local-directory',
+  'ga-effingham-local-directory',
+  'ga-fayette-local-directory',
+  'ga-forsyth-local-directory',
+  'ga-henry-local-directory',
+  'ga-oconee-local-directory',
+  'ga-talbot-local-directory',
+  'ga-walker-local-directory',
+  'ga-coastal-rc-regional-directory',
+  'ga-walton-local-directory',
+  'ga-washington-municipalities',
+  'ga-madison-municipalities',
+  'ky-boone-local-directory',
+  'ky-pennyrile-regional-directory',
+  'ky-hopkins-city-mayors',
+  'ky-pike-local-directory',
+  'ky-floyd-local-directory',
+  'la-jackson-municipalities',
+  'ms-rankin-local-directory',
+  'tn-sullivan-local-directory',
+  'tn-dyer-local-directory',
+  'tn-wilson-local-directory',
+  'tn-tipton-local-directory',
+  'tn-monroe-local-directory',
+  'tn-dekalb-local-directory',
+  'tn-hamilton-local-directory',
+  'tn-hardin-local-directory',
+  'tn-hardeman-local-directory',
+  'tn-johnson-local-directory',
+  'tn-crockett-cities-directory',
+  'tn-crockett-school-boards',
+  'tn-montgomery-local-directory',
+  'tn-humphreys-school-board',
+  'tn-scott-local-directory',
+  'tn-scott-school-board',
+  'tn-van-buren-local-directory',
+  'tn-unicoi-local-directory',
+  'or-clatsop-local-directory',
+  'or-hood-river-local-directory',
+  'id-bingham-local-directory',
+  'id-cassia-local-directory',
+  'id-idaho-county-local-directory',
+  'id-power-county-local-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -4784,6 +4987,563 @@ export function parseCaOimr011Lines(options: ParseVoterReportLinesOptions): Vote
   });
 }
 
+// --- Waseca County, MN sectioned column PDF directory parser ---
+
+const WASECA_EXTERNAL_CITIES: ReadonlySet<string> = new Set(['elysian']);
+
+const WASECA_IGNORED_LEFT_RE =
+  /^(?:list\s+of\s+officials|for\s+the\s+year\s*:?|current\s+as\s+of\s*:?|meetings\s*:?|\([^)]+\)|\d{1,5}\s+.*|corner\s+of\b.*|[A-Za-z .'-]+,\s*MN\s+\d{5}(?:-\d{4})?)$/iu;
+
+const WASECA_MONTH_MAP: Readonly<Record<string, number>> = {
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  oct: 10,
+  nov: 11,
+  dec: 12,
+};
+
+function parseWasecaEditionDate(rawText: string): string | null {
+  const dmY = /\bcurrent\s+as\s+of\s*:?\s*(\d{1,2})[-/\s]([A-Za-z]{3,9})[-/\s](\d{2,4})\b/iu.exec(
+    rawText,
+  );
+  if (dmY?.[1] !== undefined && dmY[2] !== undefined && dmY[3] !== undefined) {
+    const day = Number(dmY[1]);
+    const month = WASECA_MONTH_MAP[dmY[2].slice(0, 3).toLowerCase()];
+    const yearRaw = Number(dmY[3]);
+    const year = yearRaw < 100 ? 2000 + yearRaw : yearRaw;
+    if (month !== undefined && day >= 1 && day <= 31) {
+      const iso = `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      if (normalizeTermEndIso(iso) !== null) return iso;
+    }
+  }
+  return extractEditionDateFromText(rawText);
+}
+
+type WasecaColumnBands = {
+  readonly sectionMaxX: number;
+  readonly officer: XBand;
+  readonly position: XBand;
+  readonly termEnds: XBand;
+  readonly piiStartX: number;
+};
+
+function detectWasecaColumnBands(pages: readonly (readonly PdfLine[])[]): {
+  readonly bands: WasecaColumnBands;
+  readonly headerPage: number;
+  readonly headerRow: number;
+} | null {
+  for (let pi = 0; pi < pages.length; pi++) {
+    const page = pages[pi] ?? [];
+    for (let ri = 0; ri < page.length; ri++) {
+      const row = page[ri] ?? [];
+      let officerX: number | null = null;
+      let positionX: number | null = null;
+      let termEndsX: number | null = null;
+      let addressX: number | null = null;
+
+      for (const it of row) {
+        const label = words(it.str).toLowerCase();
+        if (label === 'officer' && officerX === null) officerX = it.x;
+        else if (label === 'position' && positionX === null) positionX = it.x;
+        else if (label === 'term ends' && termEndsX === null) termEndsX = it.x;
+        else if (label === 'address' && addressX === null) addressX = it.x;
+      }
+
+      if (
+        officerX !== null &&
+        positionX !== null &&
+        termEndsX !== null &&
+        addressX !== null &&
+        officerX < positionX &&
+        positionX < termEndsX &&
+        termEndsX < addressX
+      ) {
+        return {
+          bands: {
+            sectionMaxX: officerX - 10,
+            officer: { min: officerX - 10, max: positionX - 10 },
+            position: { min: positionX - 10, max: termEndsX - 10 },
+            termEnds: { min: termEndsX - 10, max: addressX - 10 },
+            piiStartX: addressX - 10,
+          },
+          headerPage: pi,
+          headerRow: ri,
+        };
+      }
+    }
+  }
+  return null;
+}
+
+type WasecaSection =
+  | { readonly kind: 'township'; readonly name: string }
+  | { readonly kind: 'city'; readonly name: string; readonly external: boolean }
+  | { readonly kind: 'county'; readonly name: string }
+  | { readonly kind: 'skip_soil_water' }
+  | { readonly kind: 'skip_staff' };
+
+type WasecaOfficeSpec = {
+  readonly officeTitle: string;
+  readonly bodyName: string | null;
+  readonly seat: string | null;
+  readonly role: string | null;
+};
+
+function classifyWasecaPosition(
+  section: WasecaSection,
+  rawPosition: string,
+): WasecaOfficeSpec | null {
+  const pos = words(rawPosition);
+  if (pos === '') return null;
+
+  if (section.kind === 'township') {
+    if (/^clerk$/iu.test(pos)) {
+      return { officeTitle: 'Clerk', bodyName: null, seat: null, role: null };
+    }
+    if (/^treasurer$/iu.test(pos)) {
+      return { officeTitle: 'Treasurer', bodyName: null, seat: null, role: null };
+    }
+    if (/^(?:chair(?:man|person)?|chair(?:man|person)?\s*\/\s*supervisor)$/iu.test(pos)) {
+      return {
+        officeTitle: 'Supervisor',
+        bodyName: 'Board of Supervisors',
+        seat: null,
+        role: 'Chairman',
+      };
+    }
+    if (/^vice[-\s]*chair(?:man|person)?$/iu.test(pos)) {
+      return {
+        officeTitle: 'Supervisor',
+        bodyName: 'Board of Supervisors',
+        seat: null,
+        role: 'Vice Chair',
+      };
+    }
+    if (/^supervisor$/iu.test(pos)) {
+      return {
+        officeTitle: 'Supervisor',
+        bodyName: 'Board of Supervisors',
+        seat: null,
+        role: null,
+      };
+    }
+    return null;
+  }
+
+  if (section.kind === 'city') {
+    if (/^mayor$/iu.test(pos)) {
+      return { officeTitle: 'Mayor', bodyName: null, seat: null, role: null };
+    }
+    // City Administrator, City Manager, City Clerk, Deputy Clerk, Clerk, Treasurer, Clerk/Treasurer
+    // are appointed municipal staff in these Minnesota cities.
+    return null;
+  }
+
+  if (section.kind === 'county') {
+    if (/^(?:county\s+)?sheriff$/iu.test(pos)) {
+      return { officeTitle: 'Sheriff', bodyName: null, seat: null, role: null };
+    }
+    if (/^county\s+attorney$/iu.test(pos)) {
+      return { officeTitle: 'County Attorney', bodyName: null, seat: null, role: null };
+    }
+    const dist = /^district\s+([1-9]\d?)$/iu.exec(pos);
+    if (dist?.[1] !== undefined) {
+      return {
+        officeTitle: 'County Commissioner',
+        bodyName: 'Board of Commissioners',
+        seat: `District ${dist[1]}`,
+        role: null,
+      };
+    }
+    return null;
+  }
+
+  return null;
+}
+
+export type WasecaDirectoryDiagnostics = {
+  readonly editionDate: string | null;
+  readonly stopReason: 'changed_header' | 'changed_heading' | null;
+  readonly changedHeading: string | null;
+  readonly recognizedRows: number;
+  readonly townshipRows: number;
+  readonly countyRows: number;
+  readonly cityRows: number;
+  readonly heldCityRows: number;
+  readonly heldTurnoverRows: number;
+  readonly expiredTermRows: number;
+  readonly droppedPiiTokens: number;
+  readonly refusedPlaceNames: readonly string[];
+  readonly rejectedFirms: readonly string[];
+  readonly guardFailed: boolean;
+};
+
+export type WasecaDirectoryParseResult = {
+  readonly rows: readonly DirectoryRow[];
+  readonly unreadLines: readonly string[];
+  readonly diagnostics: WasecaDirectoryDiagnostics;
+};
+
+/**
+ * Parses the Waseca County, MN sectioned-column Elected Officials PDF strictly by detected
+ * `Officer` / `Position` / `Term Ends` / `Address` column x-bands:
+ * - Drops `Address`, `City`, `Zip`, and `Phone #1` columns and inline emails at read time.
+ * - Parses 12 townships (Clerk, Treasurer, Chairman/Vice Chair/Supervisors), county officers
+ *   (Sheriff, County Attorney, Commissioners Districts 1-5), and Waseca County city mayors.
+ * - Holds pre-2027-01-05 city mayors until a post-handover edition arrives (Minn. Stat. 412.02),
+ *   and honors March township turnover (`2027-03-09`) while treating even-year November townships
+ *   (e.g. Woodville) as ending on the first Monday in January of the following year.
+ * - Stops fail-closed (`guardFailed: true`) whenever the table header or a section heading changes.
+ */
+export function parseWasecaDirectoryPages(options: {
+  readonly entry: CountyLocalDirectoryEntry;
+  readonly pages: readonly (readonly PdfLine[])[];
+  readonly sourceUrl: string;
+  readonly readOn: string;
+  readonly units?: readonly BJurisdiction[];
+  readonly extraPlaceNames?: readonly string[];
+}): WasecaDirectoryParseResult {
+  const { entry, pages, sourceUrl, readOn, units, extraPlaceNames } = options;
+  const firstPageText = words((pages[0] ?? []).flatMap((row) => row.map((it) => it.str)).join(' '));
+  const editionDate = resolveEditionDate(entry.edition_date, parseWasecaEditionDate(firstPageText));
+
+  const detected = detectWasecaColumnBands(pages);
+  if (detected === null) {
+    return {
+      rows: [],
+      unreadLines: [],
+      diagnostics: {
+        editionDate,
+        stopReason: 'changed_header',
+        changedHeading: null,
+        recognizedRows: 0,
+        townshipRows: 0,
+        countyRows: 0,
+        cityRows: 0,
+        heldCityRows: 0,
+        heldTurnoverRows: 0,
+        expiredTermRows: 0,
+        droppedPiiTokens: 0,
+        refusedPlaceNames: [],
+        rejectedFirms: [],
+        guardFailed: true,
+      },
+    };
+  }
+
+  const { bands } = detected;
+  const { placeNames } = buildCountyPlaceIndex(entry, units, extraPlaceNames);
+  const diagMut = { refusedPlaceNames: [] as string[], rejectedFirms: [] as string[] };
+  const unreadLines: string[] = [];
+
+  type CandidateRecord = {
+    readonly unitName: string;
+    readonly unitKind: DirectoryUnitKind;
+    readonly office: WasecaOfficeSpec;
+    readonly holder: HolderName;
+    readonly termYear: number | null;
+  };
+
+  const candidates: CandidateRecord[] = [];
+  let activeSection: WasecaSection | null = null;
+  let droppedPiiTokens = 0;
+  let stoppedAtDistrictMap = false;
+
+  // Initialize activeSection from any section heading printed immediately above the table header
+  // (e.g., Page 1 lists `Alton Township` on the line above `Officer | Position | Term Ends`).
+  const headerPageRows = pages[detected.headerPage] ?? [];
+  for (let ri = 0; ri < detected.headerRow; ri++) {
+    const preRow = headerPageRows[ri] ?? [];
+    const preLeft = words(
+      [...preRow]
+        .filter((it) => it.x < bands.sectionMaxX)
+        .sort((a, b) => a.x - b.x)
+        .map((it) => it.str)
+        .join(' '),
+    );
+    const twpPre = /^([A-Za-z][A-Za-z .'-]{1,50}?)\s+Township$/iu.exec(preLeft);
+    if (twpPre?.[1] !== undefined) {
+      const name = normalizeCase(twpPre[1]);
+      activeSection = { kind: 'township', name };
+      placeNames.add(name.toLowerCase());
+      placeNames.add(`${name.toLowerCase()} township`);
+    }
+  }
+
+  for (let pi = detected.headerPage; pi < pages.length && !stoppedAtDistrictMap; pi++) {
+    const page = pages[pi] ?? [];
+    for (let ri = 0; ri < page.length; ri++) {
+      if (pi === detected.headerPage && ri <= detected.headerRow) continue;
+      const row = page[ri] ?? [];
+      const sorted = [...row].sort((a, b) => a.x - b.x);
+      if (sorted.length === 0) continue;
+
+      const leftText = words(
+        sorted
+          .filter((it) => it.x < bands.sectionMaxX)
+          .map((it) => it.str)
+          .join(' '),
+      );
+
+      if (leftText !== '') {
+        if (/^commissioner\s+districts$/iu.test(leftText)) {
+          stoppedAtDistrictMap = true;
+          break;
+        }
+        const twpMatch = /^([A-Za-z][A-Za-z .'-]{1,50}?)\s+Township$/iu.exec(leftText);
+        if (twpMatch?.[1] !== undefined) {
+          const name = normalizeCase(twpMatch[1]);
+          activeSection = { kind: 'township', name };
+          placeNames.add(name.toLowerCase());
+          placeNames.add(`${name.toLowerCase()} township`);
+        } else if (/^City\s+of\s+([A-Za-z][A-Za-z .'-]{1,50})$/iu.test(leftText)) {
+          const cityMatch = /^City\s+of\s+([A-Za-z][A-Za-z .'-]{1,50})$/iu.exec(leftText);
+          const name = normalizeCase(cityMatch?.[1] ?? '');
+          activeSection = {
+            kind: 'city',
+            name,
+            external: WASECA_EXTERNAL_CITIES.has(name.toLowerCase()),
+          };
+          placeNames.add(name.toLowerCase());
+        } else if (/^Soil\s*(?:&|and)\s*Water\b/iu.test(leftText)) {
+          activeSection = { kind: 'skip_soil_water' };
+        } else if (/^County\s+(?:Highway\s+Eng\.?|Ditch\s+Insp\.?)$/iu.test(leftText)) {
+          activeSection = { kind: 'skip_staff' };
+        } else if (/^County\s+(?:Sheriff|Attorney|Commissioners)$/iu.test(leftText)) {
+          activeSection = { kind: 'county', name: entry.county };
+        } else if (
+          activeSection?.kind === 'skip_soil_water' &&
+          /^(?:district\s+\d+|district\s+manager)$/iu.test(leftText)
+        ) {
+          // Sub-label inside Soil & Water section.
+        } else if (!WASECA_IGNORED_LEFT_RE.test(leftText)) {
+          return {
+            rows: [],
+            unreadLines: [],
+            diagnostics: {
+              editionDate,
+              stopReason: 'changed_heading',
+              changedHeading: leftText,
+              recognizedRows: 0,
+              townshipRows: 0,
+              countyRows: 0,
+              cityRows: 0,
+              heldCityRows: 0,
+              heldTurnoverRows: 0,
+              expiredTermRows: 0,
+              droppedPiiTokens,
+              refusedPlaceNames: diagMut.refusedPlaceNames,
+              rejectedFirms: diagMut.rejectedFirms,
+              guardFailed: true,
+            },
+          };
+        }
+      }
+
+      droppedPiiTokens += sorted.filter((it) => it.x >= bands.piiStartX).length;
+
+      if (
+        activeSection === null ||
+        activeSection.kind === 'skip_soil_water' ||
+        activeSection.kind === 'skip_staff' ||
+        (activeSection.kind === 'city' && activeSection.external)
+      ) {
+        continue;
+      }
+
+      const positionText = readBandText(row, bands.position);
+      if (positionText === '') continue;
+      const office = classifyWasecaPosition(activeSection, positionText);
+      if (office === null) continue;
+
+      const rawOfficer = readBandText(row, bands.officer);
+      if (rawOfficer === '') continue;
+
+      // Strip inline email addresses before name parsing.
+      const emailStripped = rawOfficer.replace(/\s*[-–—]?\s*\S+@\S+.*$/u, '').trim();
+      if (emailStripped !== rawOfficer) droppedPiiTokens += 1;
+      const nameOnly = words(emailStripped.replace(/\s*[-–—]+\s*$/u, ''));
+      if (nameOnly === '' || /^(?:vacant|open|none|tbd|n\/a|unfilled)$/iu.test(nameOnly)) {
+        continue;
+      }
+
+      let holder = parseGuardedHolder(nameOnly, placeNames, diagMut);
+      if (holder === null && /["“”]/u.test(nameOnly)) {
+        const withoutNickname = words(nameOnly.replace(/["“][^"”]+["”]/gu, ' '));
+        holder = parseGuardedHolder(withoutNickname, placeNames, diagMut);
+      }
+      if (holder === null) {
+        unreadLines.push(`${activeSection.name} | ${office.officeTitle} | ${nameOnly}`);
+        continue;
+      }
+
+      const termText = readBandText(row, bands.termEnds);
+      const yearMatch = /\b(20[2-3]\d)\b/u.exec(termText);
+      const termYear = yearMatch?.[1] !== undefined ? Number(yearMatch[1]) : null;
+
+      candidates.push({
+        unitName: activeSection.name,
+        unitKind: activeSection.kind,
+        office,
+        holder,
+        termYear,
+      });
+    }
+  }
+
+  // Determine which townships follow MN's even-year November election cycle (e.g. Woodville:
+  // 2026/2028/2030) rather than the March annual meeting cycle (e.g. 2027/2028/2029).
+  const townshipYearsByName = new Map<string, number[]>();
+  for (const cand of candidates) {
+    if (cand.unitKind !== 'township' || cand.termYear === null) continue;
+    const list = townshipYearsByName.get(cand.unitName) ?? [];
+    list.push(cand.termYear);
+    townshipYearsByName.set(cand.unitName, list);
+  }
+  const novemberTownships = new Set<string>();
+  for (const [twpName, years] of townshipYearsByName.entries()) {
+    if (years.length > 0 && years.every((y) => y % 2 === 0)) {
+      novemberTownships.add(twpName);
+    }
+  }
+
+  const editionIso = editionDate !== null ? normalizeTermEndIso(editionDate) : null;
+  const turnoverHoldOn = entry.turnover_hold_on ?? null;
+  const turnoverHoldActive =
+    turnoverHoldOn !== null &&
+    readOn >= turnoverHoldOn &&
+    (editionIso === null || editionIso < turnoverHoldOn);
+
+  // Minnesota city terms end on the first Monday in January (2027-01-04): hold pre-handover city
+  // rows until a post-handover edition arrives on/after 2027-01-05.
+  const mnCityHandoverOn = '2027-01-04';
+  const mnCityEffectiveOn = '2027-01-05';
+  const isMnPostHandoverEdition =
+    editionDate !== null &&
+    ((/^\d{4}$/u.test(editionDate) && Number(editionDate) >= 2027) ||
+      (editionIso !== null && editionIso > mnCityHandoverOn));
+  const mnCityHoldActive = !isMnPostHandoverEdition || readOn < mnCityEffectiveOn;
+
+  const rows: DirectoryRow[] = [];
+  let townshipRows = 0;
+  let countyRows = 0;
+  let cityRows = 0;
+  let heldCityRows = 0;
+  let heldTurnoverRows = 0;
+  let expiredTermRows = 0;
+
+  for (const cand of candidates) {
+    let termEnd: string | null = null;
+    if (cand.unitKind === 'township') {
+      if (cand.termYear !== null) {
+        termEnd = novemberTownships.has(cand.unitName)
+          ? nthWeekdayOfMonth(cand.termYear + 1, 1, 1, 1)
+          : resolveStatutoryBareYear(String(cand.termYear), 'MN', 'township');
+      }
+    } else if (cand.unitKind === 'county') {
+      if (cand.termYear !== null) {
+        // Minnesota county terms run through the first Monday in January following the election year.
+        termEnd = nthWeekdayOfMonth(cand.termYear + 1, 1, 1, 1);
+      }
+    } else if (cand.unitKind === 'city') {
+      termEnd =
+        cand.termYear !== null
+          ? nthWeekdayOfMonth(cand.termYear + 1, 1, 1, 1)
+          : isMnPostHandoverEdition
+            ? null
+            : mnCityHandoverOn;
+    }
+
+    if (cand.unitKind === 'city' && mnCityHoldActive) {
+      heldCityRows += 1;
+      heldTurnoverRows += 1;
+      continue;
+    }
+
+    if (termEnd !== null && !isTermCurrentForElection(termEnd, entry.last_election_date, readOn)) {
+      expiredTermRows += 1;
+      continue;
+    }
+
+    if (
+      cand.unitKind === 'township' &&
+      turnoverHoldActive &&
+      (termEnd === null || termEnd <= turnoverHoldOn)
+    ) {
+      heldTurnoverRows += 1;
+      continue;
+    }
+
+    const quoteParts = [
+      cand.unitKind === 'township'
+        ? `${cand.unitName} Township`
+        : cand.unitKind === 'city'
+          ? `City of ${cand.unitName}`
+          : `${cand.unitName} County`,
+      cand.office.officeTitle,
+      cand.office.seat,
+      cand.office.role,
+      cand.holder.full,
+      termEnd !== null ? `term ends ${termEnd}` : null,
+    ].filter((part): part is string => part !== null && part !== '');
+
+    const built = directoryRow({
+      directory: entry.directory,
+      unit: {
+        state: entry.state,
+        name: cand.unitName,
+        kind: cand.unitKind,
+        county: entry.county,
+      },
+      officeTitle: cand.office.officeTitle,
+      bodyName: cand.office.bodyName,
+      seat: cand.office.seat,
+      holder: cand.holder,
+      role: cand.office.role,
+      termEnd,
+      selection: 'elected',
+      sourceUrl,
+      quote: words(quoteParts.join(' | ')),
+      readOn,
+      asOf: editionDate,
+    });
+    if (!rowCarriesContact(built)) {
+      rows.push(built);
+      if (cand.unitKind === 'township') townshipRows += 1;
+      else if (cand.unitKind === 'county') countyRows += 1;
+      else if (cand.unitKind === 'city') cityRows += 1;
+    }
+  }
+
+  return {
+    rows,
+    unreadLines: withoutContact(unreadLines),
+    diagnostics: {
+      editionDate,
+      stopReason: null,
+      changedHeading: null,
+      recognizedRows: candidates.length,
+      townshipRows,
+      countyRows,
+      cityRows,
+      heldCityRows,
+      heldTurnoverRows,
+      expiredTermRows,
+      droppedPiiTokens,
+      refusedPlaceNames: diagMut.refusedPlaceNames,
+      rejectedFirms: diagMut.rejectedFirms,
+      guardFailed: false,
+    },
+  };
+}
+
 // --- Networked reader entry point ---
 
 export type ReadCountyDirectoryOptions = {
@@ -4841,6 +5601,50 @@ export async function readCountyLocalDirectory(
     return readPlainsCountyDirectory(ctx, entry);
   }
 
+  if (entry.shape === 'oh_county_book') {
+    return readOhCountyDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'midwest_local_book') {
+    return readMidwestLocalDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'mo_local_book') {
+    return readMoLocalDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'ca_voter_feed') {
+    return readCaVoterFeedDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'ca_registrar_directory') {
+    return readCaRegistrarDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'fl_soe_directory') {
+    return readFlSoeDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'midatlantic_local_directory') {
+    return readMidAtlanticLocalDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'south_local_directory') {
+    return readSouthLocalDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'id_or_local_directory') {
+    return readIdOrLocalDirectory(ctx, entry);
+  }
+
+  if (entry.shape === 'wy_budget_forms') {
+    return readWyBudgetForms(ctx, entry);
+  }
+
+  if (entry.shape === 'wy_county_directory') {
+    return readWyCountyDirectory(ctx, entry);
+  }
+
   let targetUrl = entry.edition_link.direct_url;
   let documents = 0;
 
@@ -4862,6 +5666,52 @@ export async function readCountyLocalDirectory(
   const fetched = await streamTransient(ctx, targetUrl, entry.state, entry.max_bytes ?? undefined);
   if (fetched.kind !== 'ok') return readFailure(entry.directory, fetched);
   documents += 1;
+
+  if (entry.format === 'pdf' && entry.shape === 'waseca_directory') {
+    if (!isPdfBytes(fetched.bytes)) {
+      ctx.log.warn('county_local_directory_stopped', {
+        directory: entry.directory,
+        reason: 'invalid_pdf',
+      });
+      return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
+    }
+    const pages = await pdfPageLines(fetched.bytes);
+    const parsedWaseca = parseWasecaDirectoryPages({
+      entry,
+      pages,
+      sourceUrl: fetched.finalUrl,
+      readOn,
+      ...(options.units !== undefined ? { units: options.units } : {}),
+    });
+    if (parsedWaseca.diagnostics.guardFailed) {
+      ctx.log.warn('county_local_directory_stopped', {
+        directory: entry.directory,
+        reason: parsedWaseca.diagnostics.stopReason ?? 'guard_failed',
+        ...(parsedWaseca.diagnostics.changedHeading !== null
+          ? { changedHeading: parsedWaseca.diagnostics.changedHeading }
+          : {}),
+      });
+      return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
+    }
+    const finalRows =
+      options.previousRows !== undefined && options.previousRows.length > 0
+        ? compareCountyDirectoryEditions(options.previousRows, parsedWaseca.rows).merged
+        : parsedWaseca.rows;
+    if (finalRows.length === 0) {
+      ctx.log.warn('county_local_directory_empty', {
+        directory: entry.directory,
+        rows: 0,
+        heldTurnoverRows: parsedWaseca.diagnostics.heldTurnoverRows,
+      });
+    }
+    return finalizeDirectoryRead(
+      entry.directory,
+      fetched.finalUrl,
+      finalRows,
+      documents,
+      parsedWaseca.unreadLines,
+    );
+  }
 
   if (
     entry.format === 'pdf' &&
@@ -4889,12 +5739,22 @@ export async function readCountyLocalDirectory(
             ...(options.units !== undefined ? { units: options.units } : {}),
           });
     if (parsedReport.diagnostics.guardFailed) {
+      ctx.log.warn('county_local_directory_stopped', {
+        directory: entry.directory,
+        reason: 'voter_report_guard_failed',
+      });
       return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
     }
     const finalRows =
       options.previousRows !== undefined && options.previousRows.length > 0
         ? compareCountyDirectoryEditions(options.previousRows, parsedReport.rows).merged
         : parsedReport.rows;
+    if (finalRows.length === 0) {
+      ctx.log.warn('county_local_directory_empty', {
+        directory: entry.directory,
+        rows: 0,
+      });
+    }
     return finalizeDirectoryRead(
       entry.directory,
       fetched.finalUrl,
@@ -4935,6 +5795,12 @@ export async function readCountyLocalDirectory(
   });
 
   if (parsed.diagnostics.guardFailed) {
+    ctx.log.warn('county_local_directory_stopped', {
+      directory: entry.directory,
+      reason: 'guard_failed',
+      missingPlaces: parsed.diagnostics.missingPlacesInText.length,
+      overSeatBodies: parsed.diagnostics.overSeatBodies.length,
+    });
     return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
   }
 
@@ -4942,6 +5808,14 @@ export async function readCountyLocalDirectory(
     options.previousRows !== undefined && options.previousRows.length > 0
       ? compareCountyDirectoryEditions(options.previousRows, parsed.rows).merged
       : parsed.rows;
+
+  if (finalRows.length === 0) {
+    ctx.log.warn('county_local_directory_empty', {
+      directory: entry.directory,
+      rows: 0,
+      heldTurnoverRows: parsed.diagnostics.heldTurnoverRows,
+    });
+  }
 
   return finalizeDirectoryRead(
     entry.directory,

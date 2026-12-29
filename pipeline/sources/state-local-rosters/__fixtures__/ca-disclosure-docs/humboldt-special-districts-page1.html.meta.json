@@ -1,0 +1,11 @@
+{
+  "url": "https://humboldtcounty.southtechhosting.com/DDocsWebRetrieval/Search/SearchFilerForms.aspx",
+  "fetchedAt": "2026-12-27T11:32:15.000Z",
+  "sha256": "c48ea8ea748a169c6ed406fa32706548ce7f8d0c2d2d716e4dacd14e4095d2f4",
+  "contentType": "text/html",
+  "originalSha256": "dd445271e1223cf4a0d83ffd0d5a8144a0905503c7c52ee71170154427a34704",
+  "transformations": [
+    "captured Humboldt County Special Districts page 1 of 21 currently-held filer search response from Humboldt DisclosureDocs",
+    "stripped ASP.NET ViewState, EventValidation, and DevExpress callbackState tokens and CSS boilerplate"
+  ]
+}

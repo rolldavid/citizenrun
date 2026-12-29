@@ -25,7 +25,7 @@ government_types:
       quote: 'Each first class city has a council of six members elected by the voters at large. Each second class city has a council of seven members elected by the voters at large.'
       citation: 'AS 29.20.130'
     offices:
-      # The City of Fairbanks (home rule); its charter day of election is not read (ak_muni_charter).
+      # The City of Fairbanks (home rule); regular municipal elections are held the first Tuesday in October.
       - key: 'fairbanks-mayor'
         office_type: 'mayor'
         applies_to:
@@ -66,7 +66,7 @@ government_types:
           source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
           quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
           citation: 'AS 29.20.150(c), 29.20.230(a)'
-        schedule: 'ak_muni_charter'
+        schedule: 'ak_muni_regular'
         track_set: 'ak_muni_local'
         partisan:
           value: false
@@ -123,7 +123,7 @@ government_types:
           source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
           quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
           citation: 'AS 29.20.150(c), 29.20.230(a)'
-        schedule: 'ak_muni_charter'
+        schedule: 'ak_muni_regular'
         track_set: 'ak_muni_local'
         partisan:
           value: false

@@ -1,12 +1,14 @@
-// Nebraska Auditor of Public Accounts audit and village audit waiver roster adapters.
+// Nebraska Auditor of Public Accounts village audit waiver roster adapter (plus legacy SID audit
+// helpers kept unwired for public offices).
 // Queries `https://www.nebraska.gov/auditor/reports/index.cgi` (`POST type=audit, csv=0`) for:
-// 1. Sanitary and Improvement Districts (SIDs): extracts the 5-member elected Board of Trustees
-//    from each audit PDF's `District Trustees and Related Bonds` schedule with post-election
-//    freshness gating and court-appointed administrator/receivership guards.
-// 2. Cities and Villages (audit waivers): watches the weekly index without filtering on "Waiver"
+// 1. Cities and Villages (audit waivers): watches the weekly index without filtering on "Waiver"
 //    alone (new waiver requests initially appear as "Audit"), detects waiver PDFs by their Page 1
 //    `VILLAGE AUDIT WAIVER REQUEST FORM` header, and seats village board members strictly from
 //    minutes after the first December meeting following the general election (Neb. Rev. Stat. 17-202).
+// 2. Sanitary and Improvement Districts (SIDs): under Neb. Rev. Stat. 31-735(2)(b), SID trustees
+//    are elected only by property owners (three by resident property owners, two by all owners of
+//    real estate) rather than the general electorate, so `readNeSidAudits` MUST NOT be wired to any
+//    public-office roster caller.
 // All preparer, CPA, clerk, phone, email, and street address data are stripped immediately in memory.
 import { load } from 'cheerio';
 import { extractPdfLines, PdfUnreadable } from '../../crawlers/text-pdf.ts';
@@ -810,9 +812,10 @@ export type ReadNeSidAuditsOptions = {
 };
 
 /**
- * Reads Nebraska Sanitary and Improvement District audits from the Auditor of Public Accounts
- * index and extracts each district's 5-member Board of Trustees from `District Trustees and
- * Related Bonds`.
+ * Legacy parser for Nebraska Sanitary and Improvement District audits from the Auditor of Public
+ * Accounts index. Under Neb. Rev. Stat. 31-735(2)(b), SID trustees are elected by property owners
+ * rather than the general public, so this helper has no public-office roster caller and must not
+ * be wired into live public-office ingestion.
  */
 export async function readNeSidAudits(
   ctx: RunContext,

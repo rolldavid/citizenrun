@@ -208,18 +208,20 @@ describe('NJ school and education boards', () => {
     expect(matchKind('South Harrison Township School District')).toEqual(['school-district', true]);
   });
 
-  it('a school board of the elected type: nine members, three-year terms, nonpartisan', () => {
-    // N.J.S.A. 18A:12-11: nine members elected at annual school elections for terms of three
-    // years; 19:60-1(b): no party designation on a school ballot. The April-election districts
-    // use board-of-education-april and all other Type II districts use board-of-education
-    // (November, N.J.S.A. 19:60-1.1).
+  it('a school board of the elected type: lawful sizes 3/5/7/9, three-year terms, nonpartisan', () => {
+    // N.J.S.A. 18A:12-11: boards of education consist of three, five, seven, or nine members
+    // elected at annual school elections for terms of three years; 19:60-1(b): no party
+    // designation on a school ballot. The April-election districts use board-of-education-april
+    // and all other Type II districts use board-of-education (November, N.J.S.A. 19:60-1.1).
     const [april, board] = ownEntries();
     for (const entry of [april, board]) {
       expect(entry?.office_type).toBe('school-board');
       expect(entry?.applies_to?.name_pattern).not.toBeNull();
       expect(entry?.seats.arrangement).toBe('at_large');
-      expect(entry?.seats.count?.value).toBe(9);
-      expect(entry?.body_size?.value).toBe(9);
+      expect(entry?.seats.count).toBeNull();
+      expect(entry?.body_size).toBeNull();
+      expect(entry?.seat_count_known).toBe(false);
+      expect(entry?.legal_sizes?.value).toEqual([3, 5, 7, 9]);
       expect(entry?.term_years?.value).toBe(3);
       expect(entry?.stagger).toEqual([]);
       expect(entry?.elected_in_part?.value).toBe(true);
@@ -236,14 +238,15 @@ describe('NJ school and education boards', () => {
   });
 
   it('each saved unit expands to its offices', () => {
-    // Every district of levels 01, 02, 03 and 06 gets one board of nine on its own district. The
-    // board is elected in part at each annual election with no stated split, so the seats up next
-    // are not known (D-993 item 1).
+    // Every district of levels 01, 02, 03 and 06 gets one elected board on its own district whose
+    // local size (3, 5, 7, or 9 under N.J.S.A. 18A:12-11) is left unverified until proven from a
+    // local source or certified ballot. The board is elected in part at each annual election with
+    // no stated split, so the seats up next are not known (D-993 item 1).
     expect(boardOf(HAMILTON)).toEqual([
       [
         'Hamilton Township School District Board of Education',
         'school-board',
-        9,
+        1,
         'tiger:unsd:3406540',
         false,
         null,
@@ -253,7 +256,7 @@ describe('NJ school and education boards', () => {
       [
         'Howell Township School District Board of Education',
         'school-board',
-        9,
+        1,
         'tiger:elsd:3407560',
         false,
         null,
@@ -263,7 +266,7 @@ describe('NJ school and education boards', () => {
       [
         'Freehold Regional School District Board of Education',
         'school-board',
-        9,
+        1,
         'tiger:scsd:3405610',
         false,
         null,
@@ -273,7 +276,7 @@ describe('NJ school and education boards', () => {
       [
         'Bass River Township School District Board of Education',
         'school-board',
-        9,
+        1,
         'tiger:elsd:3401200',
         false,
         null,
@@ -288,7 +291,7 @@ describe('NJ school and education boards', () => {
       [
         'Trenton City School District Board of Education',
         'school-board',
-        9,
+        1,
         'tiger:unsd:3416290',
         false,
         null,

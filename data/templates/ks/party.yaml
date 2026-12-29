@@ -84,6 +84,7 @@ party_committee:
           citation: 'K.S.A. 25-3801(a)'
         # D-942: the seat is held by a man (committeeman) or a woman (committeewoman) of the party.
         - kind: 'other'
+          replaces_common: true
           value: 'the precinct committeeman a man and the precinct committeewoman a woman, each from the party members residing in the precinct'
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_038_0001.html'
           quote: 'At each primary election, the members of the party residing in each precinct in each county of the state shall elect a man from such members as precinct committeeman and a woman from such members as precinct committeewoman.'

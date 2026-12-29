@@ -19,7 +19,7 @@ government_types:
       - key: 'county-commissioners'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^(?!(Sheridan|Sublette|Teton) County$).* County$'
+          name_pattern: '^(?!(Campbell|Carbon|Converse|Fremont|Laramie|Natrona|Park|Sheridan|Sublette|Sweetwater|Teton|Weston) County$).* County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of County Commissioners'
@@ -355,6 +355,111 @@ government_types:
           source_url: 'https://tetonwyo.org/246/Board-of-County-Commissioners'
           quote: 'The Teton County Board of County Commissioners (the Board) is comprised of 5 elected officials whose primary responsibilities include setting policy regarding:'
           citation: 'Teton County, Board of County Commissioners page'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'At that general election, not more than one (1) commissioner shall be elected for a term of two (2) years, and the election ballots shall so state. Each term shall otherwise be four (4) years.'
+          citation: 'W.S. 18-3-501(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'All county officers elected at a general election shall qualify and assume their offices on the first Monday in January next following their election.'
+          citation: 'W.S. 18-3-101'
+        schedule: 'wy_county_commission'
+        track_set: 'wy_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
+          citation: 'W.S. 22-6-117(a)(ix)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) To promote the public health, safety, morals and general welfare of the county, each board of county commissioners may regulate and restrict the location and use of buildings and structures and the use, condition of use or occupancy of lands for residence, recreation, agriculture, industry, commerce, public use and other purposes in the unincorporated area of the county.'
+            citation: 'W.S. 18-5-201(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: '(i) Before a municipality or county without local enforcement authority is initially granted local enforcement authority for fire, building, existing building standards or electrical standards the state fire marshal shall determine that the local governing body has adopted minimum standards by ordinance or resolution that are equivalent to or more stringent than those applicable standards adopted by the department;'
+            citation: 'W.S. 35-9-121(a)(i)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: "(b) With the consent of the board of county commissioners each county sheriff may appoint one (1) or more full-time deputies who may receive an annual salary fixed by the board of county commissioners at not less than twenty percent (20%) of the sheriff's salary."
+            citation: 'W.S. 18-3-602(b)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: 'The estimates shall be submitted in the form of a budget to the board of county commissioners and/or city governing body and the board shall provide any moneys necessary over estimated moneys from surpluses, grants and donations to cover the total cost of maintaining the department for the ensuing fiscal year.'
+            citation: 'W.S. 35-1-304(d)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) Each board of county commissioners may: (i) Make such orders concerning the property of the county as they deem expedient; (ii) Examine and settle all accounts of receipts and expenses of the county and examine, settle and allow all accounts against the county and issue county orders therefor as provided by law; (iii) Provide for the construction and maintenance of county buildings and insure them in the name of the county treasurer for the benefit of the county. If there are no county buildings they may provide suitable rooms for county purposes; (iv) Apportion and order the levying of taxes as provided by law; (v) Represent the county, including but not limited to representing the county as a cooperating agency with special expertise in matters related to the National Environmental Policy Act and in federal land planning, implementation and management actions as provided for by W.S. 18-5-208(a), care for the county property and manage the business and concerns of the county in all cases where no provision is made by law; (vi) Lay out, alter or discontinue any road running through the county and for such purpose acquire the use of lands therein either by gift, prescription, dedication, the exercise of the right of eminent domain, purchase or lease and perform such other duties respecting roads as required by law;'
+            citation: 'W.S. 18-3-504(a)(vi)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title39.pdf'
+            quote: '(b) There shall be annually levied and assessed upon the taxable value of property within each Wyoming county the following county taxes when applicable: (i) Not to exceed twelve (12) mills as determined by the board of county commissioners which shall include mill levies, if any, for the following purposes:'
+            citation: 'W.S. 39-13-104(b)(i)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: "(e) By and with the consent of the board of county commissioners of the respective counties, the county assessor, county clerk, clerk of the district court, county and prosecuting attorney and county treasurer in each county in the state may appoint one (1) or more deputies for each of the above-named offices who shall receive an annual salary of not less than twenty percent (20%) of the above named officer's salary to be established by the board of county commissioners and also appoint such other clerks, stenographers and assistants as may be necessary to properly administer the affairs of any county office."
+            citation: 'W.S. 18-3-107(e)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title39.pdf'
+            quote: '(c) The board of county commissioners of each county constitutes the county board of equalization. The county board shall meet at the office of the county commissioners at such times as necessary to perform its statutory duties, but no earlier than the fourth Tuesday in April to consider current year assessments. The county clerk shall act as clerk of the county board. The county assessor or his designee shall attend all meetings to explain or defend the assessments. The county board of equalization shall: (i) Repealed by Laws 2017, ch. 26, § 2. (ii) Repealed by Laws 2017, ch. 26, § 2. (iii) Approve any corrected assessment or any valuation change contained in the assessment roll; (iv) Hear and determine the complaint of any person relative to any property assessment or value as returned by the county assessor subject to W.S. 39-13-109(b)(i).'
+            citation: 'W.S. 39-13-102(c)(iv)'
+          - power: 'public-hospital-governance'
+            relevance: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'When the hospital has been constructed or acquired and equipped the board of county commissioners shall annually levy a sufficient tax on all the taxable property in the county to provide for the maintenance of the hospital or wing or portion thereof.'
+            citation: 'W.S. 18-8-102(b)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county throughout the term'
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'In addition to the other residency requirements imposed by this section, each county commissioner shall be a resident of the county in which the county commissioner serves, beginning on the first day of the term and through the last day of the term for which the county commissioner serves.'
+            citation: 'W.S. 18-3-501(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'At every general election there shall be elected the necessary member or members of the Wyoming senate and county commissioners.'
+          citation: 'W.S. 22-2-105(a)(ii)'
+      - key: 'five-member-county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(Campbell|Carbon|Converse|Fremont|Laramie|Natrona|Park|Sweetwater|Weston) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'The board of county commissioners of any county may by resolution submit to the qualified electors of the county at any general election the question of increasing the membership of the board of county commissioners from three (3) to five (5) members.'
+            citation: 'W.S. 18-3-501(b); Wyoming County Commissioners Association county rosters'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'The board of county commissioners of any county may by resolution submit to the qualified electors of the county at any general election the question of increasing the membership of the board of county commissioners from three (3) to five (5) members.'
+          citation: 'W.S. 18-3-501(b); Wyoming County Commissioners Association county rosters'
         stagger: []
         term_years:
           value: 4

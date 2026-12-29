@@ -1,0 +1,634 @@
+[
+  [
+    {
+      "x": 16,
+      "y": 743,
+      "str": "OFFICE CATEGORY:",
+      "width": 80
+    },
+    {
+      "x": 180,
+      "y": 743,
+      "str": "PRECINCT COMMITTEEMAN",
+      "width": 110
+    },
+    {
+      "x": 16,
+      "y": 727,
+      "str": "BALLOT NAME",
+      "width": 60
+    },
+    {
+      "x": 180,
+      "y": 727,
+      "str": "PARTY",
+      "width": 30
+    },
+    {
+      "x": 283,
+      "y": 727,
+      "str": "OFFICE TITLE",
+      "width": 60
+    },
+    {
+      "x": 504,
+      "y": 727,
+      "str": "FILED DATE",
+      "width": 50
+    },
+    {
+      "x": 283,
+      "y": 705,
+      "str": "1-2 Republican Precinct Committeeman, Madison",
+      "width": 198
+    },
+    {
+      "x": 16,
+      "y": 700,
+      "str": "Tracy Foust",
+      "width": 48
+    },
+    {
+      "x": 180,
+      "y": 700,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 700,
+      "str": "2/9/2024",
+      "width": 35
+    },
+    {
+      "x": 283,
+      "y": 695,
+      "str": "County",
+      "width": 29
+    },
+    {
+      "x": 283,
+      "y": 681,
+      "str": "AND. TWP. 1 Republican Precinct Committeeman,",
+      "width": 203
+    },
+    {
+      "x": 16,
+      "y": 676,
+      "str": "Michael Evans",
+      "width": 59
+    },
+    {
+      "x": 180,
+      "y": 676,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 676,
+      "str": "2/9/2024",
+      "width": 35
+    },
+    {
+      "x": 283,
+      "y": 671,
+      "str": "Madison County",
+      "width": 65
+    },
+    {
+      "x": 283,
+      "y": 657,
+      "str": "Brandywine 01-E Republican Precinct Commiteeman,",
+      "width": 215
+    },
+    {
+      "x": 16,
+      "y": 652,
+      "str": "David C Scott",
+      "width": 55
+    },
+    {
+      "x": 180,
+      "y": 652,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 652,
+      "str": "1/29/2024",
+      "width": 40
+    },
+    {
+      "x": 283,
+      "y": 647,
+      "str": "Hancock County",
+      "width": 66
+    },
+    {
+      "x": 283,
+      "y": 633,
+      "str": "Buck Creek 05 Republican Precinct Commiteeman,",
+      "width": 205
+    },
+    {
+      "x": 16,
+      "y": 628,
+      "str": "Janet Smith",
+      "width": 48
+    },
+    {
+      "x": 180,
+      "y": 628,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 628,
+      "str": "1/16/2024",
+      "width": 40
+    },
+    {
+      "x": 283,
+      "y": 623,
+      "str": "Hancock County",
+      "width": 66
+    },
+    {
+      "x": 283,
+      "y": 609,
+      "str": "Center 01 Republican Precinct Commiteeman,",
+      "width": 186
+    },
+    {
+      "x": 16,
+      "y": 604,
+      "str": "Steven B Leonard II",
+      "width": 80
+    },
+    {
+      "x": 180,
+      "y": 604,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 283,
+      "y": 599,
+      "str": "Hancock County",
+      "width": 66
+    },
+    {
+      "x": 283,
+      "y": 585,
+      "str": "D 01 Republican Precinct Committeeman, Lake",
+      "width": 190
+    },
+    {
+      "x": 16,
+      "y": 580,
+      "str": "Eric Bruinsma",
+      "width": 56
+    },
+    {
+      "x": 180,
+      "y": 580,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 580,
+      "str": "1/26/2024",
+      "width": 40
+    },
+    {
+      "x": 283,
+      "y": 575,
+      "str": "County",
+      "width": 29
+    },
+    {
+      "x": 283,
+      "y": 562,
+      "str": "D 02 Republican Precinct Committeeman, Lake",
+      "width": 190
+    },
+    {
+      "x": 16,
+      "y": 556,
+      "str": "Annette Ludwig",
+      "width": 62
+    },
+    {
+      "x": 180,
+      "y": 556,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 556,
+      "str": "1/19/2024",
+      "width": 40
+    },
+    {
+      "x": 283,
+      "y": 552,
+      "str": "County",
+      "width": 29
+    },
+    {
+      "x": 283,
+      "y": 537,
+      "str": "DUCK CK. 2 Republican Precinct Committeeman,",
+      "width": 199
+    },
+    {
+      "x": 16,
+      "y": 532,
+      "str": "Robert K French",
+      "width": 66
+    },
+    {
+      "x": 180,
+      "y": 532,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 532,
+      "str": "2/9/2024",
+      "width": 35
+    },
+    {
+      "x": 283,
+      "y": 527,
+      "str": "Madison County",
+      "width": 65
+    },
+    {
+      "x": 283,
+      "y": 513,
+      "str": "East Harrison Republican Precinct Committeeman,",
+      "width": 203
+    },
+    {
+      "x": 16,
+      "y": 508,
+      "str": "Rena A. Stepro",
+      "width": 62
+    },
+    {
+      "x": 180,
+      "y": 508,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 508,
+      "str": "1/10/2024",
+      "width": 40
+    },
+    {
+      "x": 283,
+      "y": 503,
+      "str": "Harrison County",
+      "width": 65
+    },
+    {
+      "x": 283,
+      "y": 489,
+      "str": "Eighth Ward A Republican Precinct Committeeman,",
+      "width": 207
+    },
+    {
+      "x": 16,
+      "y": 484,
+      "str": "LAURA WILKEY",
+      "width": 67
+    },
+    {
+      "x": 180,
+      "y": 484,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 484,
+      "str": "1/11/2024",
+      "width": 40
+    },
+    {
+      "x": 283,
+      "y": 479,
+      "str": "Vigo County",
+      "width": 49
+    },
+    {
+      "x": 283,
+      "y": 465,
+      "str": "FALL CK. 10 Republican Precinct Committeeman,",
+      "width": 200
+    },
+    {
+      "x": 16,
+      "y": 460,
+      "str": "Nathan Peternel",
+      "width": 65
+    },
+    {
+      "x": 180,
+      "y": 460,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 460,
+      "str": "2/5/2024",
+      "width": 35
+    },
+    {
+      "x": 283,
+      "y": 455,
+      "str": "Madison County",
+      "width": 65
+    },
+    {
+      "x": 283,
+      "y": 441,
+      "str": "Jefferson 1 Republican Precicnt Committeeman,",
+      "width": 193
+    },
+    {
+      "x": 16,
+      "y": 436,
+      "str": "Chester R. Bayer",
+      "width": 69
+    },
+    {
+      "x": 180,
+      "y": 436,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 436,
+      "str": "2/8/2024",
+      "width": 35
+    },
+    {
+      "x": 283,
+      "y": 431,
+      "str": "Dubois County",
+      "width": 59
+    },
+    {
+      "x": 283,
+      "y": 417,
+      "str": "Liberty 13 Republican Precinct Committeeman, Fulton",
+      "width": 216
+    },
+    {
+      "x": 16,
+      "y": 412,
+      "str": "Barry S Baldwin",
+      "width": 64
+    },
+    {
+      "x": 180,
+      "y": 412,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 412,
+      "str": "1/17/2024",
+      "width": 40
+    },
+    {
+      "x": 283,
+      "y": 407,
+      "str": "County",
+      "width": 29
+    },
+    {
+      "x": 283,
+      "y": 393,
+      "str": "MADJAS North Republican Precinct Committeeman,",
+      "width": 210
+    },
+    {
+      "x": 16,
+      "y": 388,
+      "str": "David L. Prechtel",
+      "width": 69
+    },
+    {
+      "x": 180,
+      "y": 388,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 388,
+      "str": "1/10/2024",
+      "width": 40
+    },
+    {
+      "x": 283,
+      "y": 383,
+      "str": "Dubois County",
+      "width": 59
+    },
+    {
+      "x": 283,
+      "y": 369,
+      "str": "North Blue River Republican Precinct Committeeman,",
+      "width": 215
+    },
+    {
+      "x": 16,
+      "y": 364,
+      "str": "Marcia K. Dodge",
+      "width": 67
+    },
+    {
+      "x": 180,
+      "y": 364,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 364,
+      "str": "1/10/2024",
+      "width": 40
+    },
+    {
+      "x": 283,
+      "y": 359,
+      "str": "Harrison County",
+      "width": 65
+    },
+    {
+      "x": 283,
+      "y": 345,
+      "str": "North East Harrison Republican Precinct",
+      "width": 162
+    },
+    {
+      "x": 16,
+      "y": 340,
+      "str": "Ray G. Yeager Jr.",
+      "width": 72
+    },
+    {
+      "x": 180,
+      "y": 340,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 340,
+      "str": "2/5/2024",
+      "width": 35
+    },
+    {
+      "x": 283,
+      "y": 335,
+      "str": "Committeeman, Harrison County",
+      "width": 131
+    },
+    {
+      "x": 283,
+      "y": 321,
+      "str": "PIPE CK. 1 Republican Precinct Committeeman,",
+      "width": 194
+    },
+    {
+      "x": 16,
+      "y": 316,
+      "str": "Kira Wilkinson",
+      "width": 57
+    },
+    {
+      "x": 180,
+      "y": 316,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 316,
+      "str": "2/6/2024",
+      "width": 35
+    },
+    {
+      "x": 283,
+      "y": 311,
+      "str": "Madison County",
+      "width": 65
+    },
+    {
+      "x": 283,
+      "y": 297,
+      "str": "Richland 15 Republican Precinct Committeeman,",
+      "width": 196
+    },
+    {
+      "x": 16,
+      "y": 292,
+      "str": "Melinda L Clinger",
+      "width": 70
+    },
+    {
+      "x": 180,
+      "y": 292,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 292,
+      "str": "2/8/2024",
+      "width": 35
+    },
+    {
+      "x": 283,
+      "y": 287,
+      "str": "Fulton County",
+      "width": 56
+    },
+    {
+      "x": 283,
+      "y": 273,
+      "str": "Third Ward E Republican Precinct Committeeman,",
+      "width": 202
+    },
+    {
+      "x": 16,
+      "y": 268,
+      "str": "JIMMY MCKANNA",
+      "width": 75
+    },
+    {
+      "x": 180,
+      "y": 268,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 268,
+      "str": "1/29/2024",
+      "width": 40
+    },
+    {
+      "x": 283,
+      "y": 263,
+      "str": "Vigo County",
+      "width": 49
+    },
+    {
+      "x": 283,
+      "y": 249,
+      "str": "Winchester 1 and 2 Republican Precinct",
+      "width": 160
+    },
+    {
+      "x": 16,
+      "y": 244,
+      "str": "Karen Joy Wilkins",
+      "width": 72
+    },
+    {
+      "x": 180,
+      "y": 244,
+      "str": "Republican",
+      "width": 45
+    },
+    {
+      "x": 504,
+      "y": 244,
+      "str": "1/30/2024",
+      "width": 40
+    },
+    {
+      "x": 283,
+      "y": 239,
+      "str": "Committeeman, Randolph County",
+      "width": 136
+    }
+  ]
+]

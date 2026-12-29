@@ -214,8 +214,12 @@ describe('SD school and education rules', () => {
     }
   });
 
-  it('no certification date: the board canvasses at its next meeting', () => {
-    expect(rules.certificationDate({ office: board, contest: general('2027-06-08') })).toBeNull();
+  it('school boards canvass by the second Monday of the following month under SDCL 13-8-10', () => {
+    const june = rules.certificationDate({ office: board, contest: general('2027-06-08') });
+    expect(june?.value).toBe('2027-07-12');
+    expect(june?.citation.citation).toBe('SDCL §§ 13-7-18, 13-8-10');
+    const nov = rules.certificationDate({ office: board, contest: general('2026-11-03') });
+    expect(nov?.value).toBe('2026-12-14');
   });
 
   it('run plans pass the shared check', () => {

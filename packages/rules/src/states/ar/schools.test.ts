@@ -178,7 +178,8 @@ describe('AR school and education rules', () => {
   });
 
   it('results are declared by the fifteenth day after the election', () => {
-    // March 3, 2026 plus 15 calendar days is March 18 (Ark. Code § 6-14-115(a)).
+    // March 3, 2026 plus 15 calendar days is March 18; March 5, 2024 plus 15 days is March 20
+    // (Ark. Code § 6-14-115(a) — unchanged 15-day deadline across pre-2025 and current cycles).
     expect(
       rules.certificationDate({
         office: office(),
@@ -189,8 +190,8 @@ describe('AR school and education rules', () => {
       rules.certificationDate({
         office: office(),
         contest: { date: '2024-03-05', kind: 'general', party: null },
-      }),
-    ).toBeNull();
+      })?.value,
+    ).toBe('2024-03-20');
   });
 
   it('run plans pass the shared check', () => {

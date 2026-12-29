@@ -1,0 +1,11 @@
+{
+  "url": "https://solanocounty.southtechhosting.com/DDocsWebRetrieval/Search/SearchFilerForms.aspx",
+  "fetchedAt": "2026-12-27T11:32:00.000Z",
+  "sha256": "48b297305e205a716e4ff6932a20d750500fa1780e0a911d8b419e28d3b228e2",
+  "contentType": "text/html",
+  "originalSha256": "e7ec7fa2de4eaf5f9c860b6cb488e343e0ef064f2139c5a7a91f586848a08bba",
+  "transformations": [
+    "captured Vacaville Unified School District currently-held filer search response from Solano County DisclosureDocs",
+    "stripped ASP.NET ViewState, EventValidation, and DevExpress callbackState tokens and CSS boilerplate"
+  ]
+}
