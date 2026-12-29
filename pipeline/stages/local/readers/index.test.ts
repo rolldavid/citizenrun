@@ -255,6 +255,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'co-democratic-county-chairs',
     'co-democratic-officers',
     'co-osa-exemptions',
+    'co-osa-filings',
+    'co-bid-rosters',
     'civicpatch-verified-co',
   ],
   CT: [
@@ -642,6 +644,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ma-cambridge-democratic-ward-committees',
     'ma-dls-officials',
     'ma-town-boards',
+    'ma-rtm-rosters',
     'civicpatch-verified-ma',
   ],
   MD: [

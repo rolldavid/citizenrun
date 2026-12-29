@@ -78680,3 +78680,69 @@
   notes: 'Queries Montana LGS portal Aura endpoints for school and special-district audits with period end June 2026 or later, batches CombinedAttachments lookups, streams PDF/XLSX files transiently in memory with scan-only OCR fallback, excludes hired staff, and reconciles re-elected and newly elected school trustees with the Montana OPI trustee directory.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-osa-filings
+  kind: crawl_host
+  name: 'Colorado State Auditor Local Government Financial Filings and Exemption Applications'
+  publisher: 'Colorado Office of the State Auditor'
+  url: https://apps.leg.co.gov/osa/lg/submissions
+  terms_url: https://leg.colorado.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public local government audit exemption and financial filing PDFs published by the Colorado Office of the State Auditor under C.R.S. 29-1-604. Extracts governing-body member names, roles, and term dates while stripping all personal contacts and preparers in memory.'
+  licence_spdx: null
+  attribution: 'Colorado Office of the State Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: CO
+  hosts: [apps.leg.co.gov, s3.us-east-2.amazonaws.com]
+  fetch_class: adapter
+  notes: 'Reads Colorado State Auditor financial filing and audit-exemption PDFs strictly in memory with SHA-256 mislabeled-PDF detection, Wildwing five-district consolidation suppression, REVISED-over-REJECTED attachment selection, starred 2029 vacancy / 2027 ballot triggers, and full contact stripping.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-bid-rosters
+  kind: crawl_host
+  name: 'Colorado Elected Business Improvement District Board Rosters and Agendas'
+  publisher: 'Colorado Business Improvement Districts'
+  url: https://www.firstandmainbid.com/first-main-bid-board-members
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public board rosters, dated meeting agendas, and May 2025 election certificates published on official Colorado Business Improvement District websites. Reads only verified elected BID boards while excluding mayor-appointed BIDs and landowner-only districts and stripping all contact details in memory.'
+  licence_spdx: null
+  attribution: 'Colorado Business Improvement Districts'
+  robots_checked_on: null
+  ci_status: unknown
+  state: CO
+  fetch_class: crawl
+  notes: 'URL pattern: per Colorado Business Improvement District, official board rosters, dated meeting agendas, and May 2025 election certificates across 23 verified elected BIDs plus Painted Prairie BIDs 1-2, isolating BID board blocks from shared Metropolitan District blocks, preserving explicit vacancies and starred 2029/2027 ballot triggers, and excluding mayor-appointed BIDs such as Downtown Denver.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-rtm-rosters
+  kind: crawl_host
+  name: 'Massachusetts Representative Town Meeting Precinct Member Rosters'
+  publisher: 'Massachusetts Town Clerks'
+  url: https://billerica.gov/DocumentCenter/View/13489/All-Members
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official Representative Town Meeting member rolls published by ten Massachusetts town clerks (Billerica, Winchester, Burlington, Walpole, Swampscott, Milford, Needham, Stoughton, Natick, and Chelmsford). Streams rosters strictly in memory and strips all home street addresses, personal phone numbers, and personal email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Massachusetts Town Clerks'
+  robots_checked_on: null
+  ci_status: unknown
+  state: MA
+  hosts:
+    - billerica.gov
+    - milfordma.gov
+    - needhamma.gov
+    - stoughton.org
+    - www.burlington.org
+    - www.chelmsfordma.gov
+    - www.natickma.gov
+    - www.swampscottma.gov
+    - www.walpole-ma.gov
+    - www.winchester.us
+  fetch_class: crawl
+  notes: 'Parses official HTML and PDF Representative Town Meeting rosters across ten Massachusetts towns, handling Needham embedded-image cohorts and merged cells, Stoughton 270-degree rotated scans, explicit vacancies, and full home-address and contact stripping.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
