@@ -710,13 +710,13 @@ describe('ExploreScreenView', () => {
     expect(onClearFilters).toHaveBeenCalledTimes(2);
   });
 
-  it('says that no open seat was found where the open ones are asked for', () => {
+  it('says that no vacant seat was found where the vacant ones are asked for', () => {
     const none = fixtures.exploreNoResults;
     const openAt = (level: 'local' | null) => {
       const { filters } = readyOf(none).data;
       draw(withData(none, { filters: { ...filters, openSeat: true, level } }), COMPACT);
       gridAt(COMPACT[0]);
-      expect(screen.getByRole('heading', { name: 'No open seat found here.' })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'No vacant seat found here.' })).toBeTruthy();
     };
     openAt(null);
     expect(screen.getByText('Try fewer filters or a wider area.')).toBeTruthy();
@@ -1847,12 +1847,12 @@ describe('ExploreScreenView', () => {
     }
   });
 
-  it('Filters asks for open seats, and says that others may be open too', () => {
+  it('Filters asks for vacant seats, and says that others may be open too', () => {
     const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
     draw(withData(fixtures.exploreFiltersOpen, { onPendingFiltersChange }), COMPACT);
     const any = screen.getByTestId('explore.filter-open-seat-any');
     expect(any.getAttribute('aria-checked')).toBe('true');
-    expect(screen.getByRole('radio', { name: 'Open seats only' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Vacant seats only' })).toBeTruthy();
     expect(screen.queryByText(/Other seats may be open too/)).toBeNull();
     fireEvent.click(screen.getByTestId('explore.filter-open-seat-known'));
     expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
