@@ -561,7 +561,7 @@ test('a discussion opens at its end, and older messages move nothing under the e
   await expect(page.getByText(`Message ${String(HISTORY)}`, { exact: true })).toBeVisible();
   await rest(page);
   // The button to the newest message is there for nobody who is at it.
-  await expect(page.getByTestId(messages.toNewest)).toBeDisabled();
+  await expect(page.getByTestId(messages.toNewest)).toHaveCount(0);
   await expectNoA11yViolations(page);
 
   // Up, a little at a time, until older pages have come; the line in view stays where it is.
@@ -815,8 +815,11 @@ test('a file is chosen, goes up, is sent once and can be saved', async ({ page, 
     inBucket.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
     return route.fulfill({
       status: 200,
-      headers: { 'access-control-allow-origin': '*' },
-      body: '',
+      headers: {
+        'access-control-allow-origin': '*',
+        'content-disposition': 'attachment; filename="Agenda.pdf"',
+      },
+      body: 'fixture',
     });
   });
   await page.goto(`/chats/group/${ROOM}`);
@@ -842,10 +845,9 @@ test('a file is chosen, goes up, is sent once and can be saved', async ({ page, 
   await expect(file).toHaveCount(1);
   await expect(file).toContainText('Agenda.pdf');
   expect(server.asked.filter((one) => one === `POST /v1/rooms/${ROOM}/messages`)).toHaveLength(1);
-  const saved = context.waitForEvent('page');
+  const saved = page.waitForEvent('download');
   await file.click();
-  await saved;
-  await expect.poll(() => inBucket).toContain('GET /agenda.pdf');
+  expect((await saved).suggestedFilename()).toBe('Agenda.pdf');
   // The chat itself stays where it was.
   await expect(page.getByTestId(messages.composer)).toBeVisible();
 });

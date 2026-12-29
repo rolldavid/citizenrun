@@ -42,12 +42,6 @@ const DOWN: ViewStyle = {
   justifyContent: 'center',
   zIndex: z.sticky,
 };
-const UNSEEN = {
-  'aria-hidden': true,
-  accessibilityElementsHidden: true,
-  importantForAccessibility: 'no-hide-descendants',
-} as const;
-
 function keyOf(row: RoomRow): string {
   return row.key;
 }
@@ -76,21 +70,19 @@ function ToNewest({ vm }: { vm: RoomMember }): JSX.Element {
   const { t } = useInboxT();
   const shown = !vm.atEnd;
   const fade = useFade(shown);
+  // It lies over the last messages, and a hidden one would still take their presses on the web.
   return (
-    <Animated.View
-      style={[DOWN, fade]}
-      pointerEvents={shown ? 'box-none' : 'none'}
-      {...(shown ? {} : UNSEEN)}
-    >
-      <Button
-        variant="secondary"
-        size="sm"
-        icon="chevronDown"
-        label={vm.hasUnseen ? t('messages:room.newMessages') : t('messages:room.newest')}
-        onPress={vm.onNewest}
-        disabled={!shown}
-        testID="messages.to-newest"
-      />
+    <Animated.View style={[DOWN, fade]} pointerEvents="box-none">
+      {shown ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          icon="chevronDown"
+          label={vm.hasUnseen ? t('messages:room.newMessages') : t('messages:room.newest')}
+          onPress={vm.onNewest}
+          testID="messages.to-newest"
+        />
+      ) : null}
     </Animated.View>
   );
 }

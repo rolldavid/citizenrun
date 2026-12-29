@@ -140,6 +140,35 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** A document with a body that records the anchors clicked. */
+function stubDocument(): { clicked: { href: string; download: string; rel: string }[] } {
+  const clicked: { href: string; download: string; rel: string }[] = [];
+  const children = new Set<unknown>();
+  vi.stubGlobal('document', {
+    createElement: () => {
+      const anchor = {
+        href: '',
+        download: '',
+        rel: '',
+        click: () => {
+          expect(children.has(anchor)).toBe(true);
+          clicked.push({ href: anchor.href, download: anchor.download, rel: anchor.rel });
+        },
+        remove: () => {
+          children.delete(anchor);
+        },
+      };
+      return anchor;
+    },
+    body: {
+      appendChild: (child: unknown) => {
+        children.add(child);
+      },
+    },
+  });
+  return { clicked };
+}
+
 describe('both files', () => {
   it('export the same members', async () => {
     const members = Object.keys(await native('ios')).sort();
@@ -451,35 +480,6 @@ describe('the web and the office image', () => {
     });
   }
 
-  /** A document with a body that records the anchors clicked. */
-  function stubDocument(): { clicked: { href: string; download: string; rel: string }[] } {
-    const clicked: { href: string; download: string; rel: string }[] = [];
-    const children = new Set<unknown>();
-    vi.stubGlobal('document', {
-      createElement: () => {
-        const anchor = {
-          href: '',
-          download: '',
-          rel: '',
-          click: () => {
-            expect(children.has(anchor)).toBe(true);
-            clicked.push({ href: anchor.href, download: anchor.download, rel: anchor.rel });
-          },
-          remove: () => {
-            children.delete(anchor);
-          },
-        };
-        return anchor;
-      },
-      body: {
-        appendChild: (child: unknown) => {
-          children.add(child);
-        },
-      },
-    });
-    return { clicked };
-  }
-
   it('the web fetches the image without credentials', async () => {
     vi.stubGlobal('navigator', {});
     fetchSpy.mockResolvedValueOnce(pngResponse());
@@ -655,6 +655,18 @@ describe('a file from a chat', () => {
     const share = await native('ios');
     await share.saveFile({ ...FILE, fileName: '../../secrets.pdf' });
     expect(lib.downloads[0]?.name).toMatch(/chat-files\/[^/]+\/-..-secrets\.pdf$/);
+  });
+
+  it('in a browser it is a download of the page itself, which no blocker of windows stops', async () => {
+    const { clicked } = stubDocument();
+    const opened = vi.fn();
+    vi.stubGlobal('window', { open: opened });
+    const share = await web();
+    await expect(share.saveFile(FILE)).resolves.toBe('saved');
+    expect(clicked).toEqual([{ href: URL_OF_FILE, download: 'Agenda.pdf', rel: 'noopener' }]);
+    expect(opened).not.toHaveBeenCalled();
+    await expect(share.saveFile({ ...FILE, url: 'javascript:alert(1)' })).resolves.toBe('failed');
+    expect(clicked).toHaveLength(1);
   });
 
   it('says so where it did not work, and leaves nothing behind', async () => {

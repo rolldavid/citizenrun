@@ -1,9 +1,9 @@
 import { newId } from '@citizenrun/shared';
 
-import { links } from '@/platform/links';
+import { isIssuedUrlAllowed } from '@/platform/links/issued-url';
 
 import { shareImageUrl } from './image-url';
-import type { PreparedShare, ShareModule, ShareOutcome, ShareRequest } from './types';
+import type { IssuedFile, PreparedShare, ShareModule, ShareOutcome, ShareRequest } from './types';
 
 // PM-share and PM-share-image on the web: the Web Share API where the browser has it, else the
 // clipboard and a download of the office image, fetched when the menu opens (D-184). Each action
@@ -149,6 +149,30 @@ function copyLink(prepared: PreparedShare): Promise<ShareOutcome> {
 }
 
 // Not async: the download's click runs in the same task as the tap (D-184).
+function startDownload(url: string, fileName: string): void {
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = fileName;
+  anchor.rel = 'noopener';
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+}
+
+/**
+ * The store answers the address as a download, so the page stays. No window is opened for it: the
+ * address was asked for after the press, and a browser stops a window that comes that late.
+ */
+function saveFile({ url, fileName }: IssuedFile): Promise<'saved' | 'failed'> {
+  if (!isIssuedUrlAllowed(url)) return Promise.resolve('failed');
+  try {
+    startDownload(url, fileName);
+    return Promise.resolve('saved');
+  } catch {
+    return Promise.resolve('failed');
+  }
+}
+
 function downloadImage(prepared: PreparedShare): Promise<ShareOutcome> {
   const image = heldImage(prepared);
   if (image === null || typeof document === 'undefined') {
@@ -157,13 +181,7 @@ function downloadImage(prepared: PreparedShare): Promise<ShareOutcome> {
   try {
     const blobUrl = image.blobUrl ?? URL.createObjectURL(image.file);
     image.blobUrl = blobUrl;
-    const anchor = document.createElement('a');
-    anchor.href = blobUrl;
-    anchor.download = 'office.png';
-    anchor.rel = 'noopener';
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
+    startDownload(blobUrl, 'office.png');
     return Promise.resolve('downloaded');
   } catch {
     return Promise.resolve('failed');
@@ -194,8 +212,7 @@ export const share: ShareModule = {
   copyText,
   shareImage,
   downloadImage,
-  // The store answers it as a download, so the page stays.
-  saveFile: async ({ url }) => ((await links.openIssuedUrl(url)) === 'opened' ? 'saved' : 'failed'),
+  saveFile,
   release,
 };
 

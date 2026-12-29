@@ -466,7 +466,8 @@ describe('a room', () => {
   it('has a way to the newest message only for a reader who is further up', async () => {
     const onNewest = vi.fn();
     await draw(room({ onNewest }));
-    expect(screen.queryByRole('button', { name: 'Newest message' })).toBeNull();
+    // It lies over the last messages: hidden but there, it would take their presses.
+    expect(screen.queryByTestId('messages.to-newest')).toBeNull();
     await draw(room({ onNewest, atEnd: false }));
     fireEvent.click(screen.getByRole('button', { name: 'Newest message' }));
     expect(onNewest).toHaveBeenCalledTimes(1);
