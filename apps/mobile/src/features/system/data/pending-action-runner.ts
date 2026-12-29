@@ -2,10 +2,13 @@
 // the API answers the same way twice (a follow, a bookmark, a like, an offer of help). A Run is never
 // sent from here: the question opens for the office, as at any other press on Run.
 import type { Me } from '@citizenrun/shared';
+import { onlineManager } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
 import { currentPath, navigateTo, replaceWith } from '@/lib/navigation';
 import {
+  dropPendingAction,
+  keptPendingAction,
   pageOfAction,
   requestCommentFocus,
   returnPathOf,
@@ -16,30 +19,47 @@ import type { PendingAction, PendingActionRecord, ReturnOptions } from '@/lib/pe
 import { getSessionPresence } from '@/lib/session-state';
 import type { Href } from '@/lib/view-models/common.types';
 import { attempt, failureCode } from '@/lib/view-models/query';
+import { links } from '@/platform/links';
 
 import type { PerformOutcome } from './pending-action-perform';
+
+const loadCode = () => attempt(() => import('./pending-action-perform'));
+
+/** Loads the code of a kept press ahead, while the person signs in; one that fails says nothing. */
+export function prepareKeptAction(): void {
+  if (keptPendingAction() !== null) {
+    void loadCode();
+  }
+}
 
 /** Does it with the code that can, which loads for this press; a file that does not come is its failure. */
 async function carryOut(
   record: PendingActionRecord,
   path: Href,
+  from: string,
   client: QueryClient,
 ): Promise<PerformOutcome> {
-  const code = await attempt(() => import('./pending-action-perform'));
+  const code = await loadCode();
   return code.ok
-    ? code.value.perform(record, path, client)
+    ? code.value.perform(record, path, from, client)
     : { ok: false, code: failureCode(code.failure) };
 }
 
 let running = false;
+let loading = false;
 
-async function finish(record: PendingActionRecord, path: Href, client: QueryClient): Promise<void> {
+async function finish(
+  record: PendingActionRecord,
+  path: Href,
+  client: QueryClient,
+  from: string = currentPath(),
+): Promise<void> {
   if (running) {
     return;
   }
   running = true;
   setPendingActionResult(null);
-  const outcome = await carryOut(record, path, client).finally(() => {
+  const outcome = await carryOut(record, path, from, client).finally(() => {
     running = false;
   });
   // The session ended while the request ran: nothing is shown and nothing opens.
@@ -78,10 +98,18 @@ function isOwnAccount(action: PendingAction, me: Me): boolean {
   return 'userId' in action && action.userId === me.id;
 }
 
-/** Runs the kept press of a person who has landed: signed in, set up, and past sign-in and onboarding. */
+/**
+ * Runs the kept press of a person who has landed: signed in, set up, and past sign-in and onboarding.
+ * It stays kept until its code is here: a release that goes out during sign-in takes the file away, and
+ * the page that then loads again finds the press.
+ */
 export async function runPendingAction(me: Me, client: QueryClient): Promise<void> {
-  const record = takePendingAction();
-  if (record === null || isOwnAccount(record.action, me)) {
+  const record = keptPendingAction();
+  if (record === null || loading) {
+    return;
+  }
+  if (isOwnAccount(record.action, me)) {
+    dropPendingAction();
     return;
   }
   if (record.action.kind === 'comment') {
@@ -89,10 +117,38 @@ export async function runPendingAction(me: Me, client: QueryClient): Promise<voi
   }
   // Onboarding can end on another page than the one the press was made on.
   const path = returnPathOf(record.action, record.from);
-  if (currentPath() !== path) {
+  const from = currentPath();
+  if (from !== path) {
     replaceWith(path);
   }
-  await finish(record, path, client);
+  loading = true;
+  const code = await loadCode();
+  loading = false;
+  // Who pressed is not here any more.
+  if (getSessionPresence() !== 'present') {
+    dropPendingAction();
+    return;
+  }
+  if (!code.ok) {
+    if (onlineManager.isOnline() && links.reloadOnce('chunk_error')) {
+      return;
+    }
+    setPendingActionResult({
+      action: record.action,
+      status: 'failed',
+      errorCode: failureCode(code.failure),
+      onRetry: () => {
+        void runPendingAction(me, client);
+      },
+      onDismiss: () => {
+        setPendingActionResult(null);
+      },
+    });
+    return;
+  }
+  if (takePendingAction() !== null) {
+    await finish(record, path, client, from);
+  }
 }
 
 /**
@@ -126,4 +182,5 @@ export async function runActionNow(
 /** Allows the next run. Called by tests. */
 export function resetPendingActionRunner(): void {
   running = false;
+  loading = false;
 }

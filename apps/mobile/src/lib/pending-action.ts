@@ -88,6 +88,11 @@ export function keepForSignIn(action: AccountAction, options: ReturnOptions = {}
   navigateTo(signInHref(back === EXPLORE ? explorePathOf(options.office ?? null) : back));
 }
 
+/** The kept press, which stays kept. */
+export function keptPendingAction(): PendingActionRecord | null {
+  return storage.get(KEY);
+}
+
 /** The kept press, which is then forgotten: a second call answers null, so it can run only once. */
 export function takePendingAction(): PendingActionRecord | null {
   const record = storage.get(KEY);

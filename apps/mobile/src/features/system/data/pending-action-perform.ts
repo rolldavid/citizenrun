@@ -85,11 +85,15 @@ async function sendHelp(userId: string, client: QueryClient): Promise<PerformOut
 }
 
 /**
- * Asks about a Run on the page the person stands on or is on the way to. An office they run for
+ * Asks about a Run on `path`, the page the person is on the way to, or on `from`, where they stood. An office they run for
  * already asks nothing: its plan opens.
  */
-async function askAboutRun(slug: string, path: Href, client: QueryClient): Promise<PerformOutcome> {
-  const from = currentPath();
+async function askAboutRun(
+  slug: string,
+  path: Href,
+  from: string,
+  client: QueryClient,
+): Promise<PerformOutcome> {
   const read = await attempt(() => getOffice(slug));
   if (!read.ok) {
     return { ok: false, code: failureCode(read.failure) };
@@ -116,15 +120,19 @@ async function askAboutRun(slug: string, path: Href, client: QueryClient): Promi
   return { ok: true, opens: null };
 }
 
-/** Does what a kept press asked for: the write itself, or the page it opens. */
+/**
+ * Does what a kept press asked for: the write itself, or the page it opens. `from` is the page that
+ * stood open before this code was asked for.
+ */
 export async function perform(
   record: PendingActionRecord,
   path: Href,
+  from: string,
   client: QueryClient,
 ): Promise<PerformOutcome> {
   const { action } = record;
   if (action.kind === 'run') {
-    return askAboutRun(action.slug, path, client);
+    return askAboutRun(action.slug, path, from, client);
   }
   if (action.kind === 'message') {
     return openThread(action);

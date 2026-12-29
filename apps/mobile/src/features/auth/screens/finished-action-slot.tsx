@@ -1,13 +1,39 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import type { JSX } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { usePendingActionResult } from '@/lib/pending-action';
+import type { PendingActionResult } from '@/lib/pending-action';
+import { showToast } from '@/ui/components/toast';
 
-// Without a connection its code may not come; the page a person is on stays, with nothing said over it.
+/**
+ * Stands in where the code of the words did not come: a press that failed is said plainly and offered
+ * again. One that is done shows on the page.
+ */
+function WithoutWords({ result }: { result: PendingActionResult }): null {
+  const { t } = useTranslation(['common', 'errors']);
+  useEffect(() => {
+    if (result.status === 'failed') {
+      showToast({
+        kind: 'error',
+        text: t('errors:generic'),
+        action: {
+          label: t('common:ui.retry'),
+          onPress: result.onRetry,
+          testID: 'auth.action-unfinished-retry',
+        },
+        testID: 'auth.action-unfinished',
+      });
+    }
+    result.onDismiss();
+  }, [result, t]);
+  return null;
+}
+
 const FinishedActionToast = lazy(() =>
   import('./finished-action-toast').then(
     (module) => ({ default: module.FinishedActionToast }),
-    () => ({ default: () => null }),
+    () => ({ default: WithoutWords }),
   ),
 );
 
