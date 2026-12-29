@@ -23,7 +23,12 @@ export async function roomMessagesOf(
     if (last === undefined) {
       return written;
     }
-    const names = await readExportRoomNames(db, [...new Set(rows.map((row) => row.roomId))], now);
+    const names = await readExportRoomNames(
+      db,
+      userId,
+      [...new Set(rows.map((row) => row.roomId))],
+      now,
+    );
     for (const row of rows) {
       const room = names.get(row.roomId);
       // A closed group may go while the file is written, and its messages with it.

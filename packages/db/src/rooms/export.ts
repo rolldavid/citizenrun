@@ -9,7 +9,10 @@ import { readDiscussionCards } from './state.ts';
 /** One room of a user's export. No other member, no count and no room id. */
 export type ExportRoom = {
   kind: 'discussion' | 'group';
-  /** Null when the room is hidden or its record has no page: its name is not the user's to keep. */
+  /**
+   * Null when the room is hidden, its record has no page or it is a group they are no longer in: its
+   * name is not the user's to keep.
+   */
   title: string | null;
   role: 'owner' | 'admin' | 'member';
   joinedAt: Date;
@@ -21,6 +24,8 @@ type Row = {
   kind: ExportRoom['kind'];
   id: string;
   hidden: boolean;
+  /** Whether the person is in it now. */
+  there: boolean;
   subjectKind: DiscussionSubjectRef['kind'] | null;
   subjectId: string | null;
   role: ExportRoom['role'];
@@ -32,7 +37,7 @@ type Row = {
 /** What a room is, and how a person's own file names it. */
 export type ExportRoomName = Pick<ExportRoom, 'kind' | 'title'>;
 
-type NamedRow = Pick<Row, 'kind' | 'id' | 'hidden' | 'subjectKind' | 'subjectId'>;
+type NamedRow = Pick<Row, 'kind' | 'id' | 'hidden' | 'there' | 'subjectKind' | 'subjectId'>;
 
 async function namesOf(
   db: Db | Tx,
@@ -64,26 +69,35 @@ async function namesOf(
           : record?.kind === 'person'
             ? displayPersonName(card.name)
             : card.name;
-      const title = row.kind === 'group' ? (names.get(row.id) ?? null) : recordName;
+      // A group may have been renamed since the person left it, and that name is not theirs to know.
+      const groupName = row.there ? (names.get(row.id) ?? null) : null;
+      const title = row.kind === 'group' ? groupName : recordName;
       return [row.id, { kind: row.kind, title: row.hidden ? null : title }];
     }),
   );
 }
 
-/** The kind and title of each room, for what a person wrote there; a hidden one has no title. */
+/**
+ * The kind and title of each room, for what a person wrote there. A hidden one has no title, nor has a
+ * group they are no longer in.
+ */
 export async function readExportRoomNames(
   db: Db | Tx,
+  userId: string,
   roomIds: readonly string[],
   now: Date,
 ): Promise<Map<string, ExportRoomName>> {
   if (roomIds.length === 0) {
     return new Map();
   }
-  // index: rooms_pkey
+  // index: rooms_pkey, room_members_pkey
   const rows = await db.execute<NamedRow>(
-    sql`select id, kind, state = 'hidden' as hidden, subject_kind as "subjectKind",
-               subject_id as "subjectId"
-        from rooms where id = any(${uuidArray(roomIds)})`,
+    sql`select r.id, r.kind, r.state = 'hidden' as hidden, r.subject_kind as "subjectKind",
+               r.subject_id as "subjectId",
+               exists (select 1 from room_members m
+                       where m.room_id = r.id and m.user_id = ${userId}::uuid
+                         and m.status = 'active') as there
+        from rooms r where r.id = any(${uuidArray(roomIds)})`,
     'objects',
   );
   return namesOf(db, rows, now);
@@ -98,7 +112,7 @@ export async function readRoomsOfUser(
   // index: room_members_user, room_members_ended, rooms_pkey
   const rows = await db.execute<Row>(
     sql`select r.id, r.kind, r.state = 'hidden' as hidden, r.subject_kind as "subjectKind",
-               r.subject_id as "subjectId", m.role, m.joined_at::text as "joinedAt",
+               r.subject_id as "subjectId", m.status = 'active' as there, m.role, m.joined_at::text as "joinedAt",
                m.ended_at::text as "leftAt", m.muted
         from room_members m join rooms r on r.id = m.room_id
         where m.user_id = ${userId}::uuid
