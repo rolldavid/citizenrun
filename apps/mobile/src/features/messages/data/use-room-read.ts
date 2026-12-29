@@ -12,10 +12,14 @@ import { changeRoom } from './room-store';
 
 /** How often the server hears how far a room was read, at most. */
 export const READ_EVERY_MS = 10_000;
+/** The longest pause after tries that failed; half of each pause is chance. */
+const REST_MOST_MS = 5 * 60_000;
 
 /**
  * Tells the server how far a room was read: at once for the first message that is new, then at most
- * every ten seconds, and what is left as the reader goes. The marks on this device follow at once.
+ * every ten seconds, and what is left as the reader goes. The marks on this device follow at once, and
+ * go back where the server did not hear of it: it is told again while the room is open, after pauses
+ * that grow.
  */
 export function useRoomRead(room: RoomView | null): {
   /** The newest message that was on screen. */
@@ -29,6 +33,9 @@ export function useRoomRead(room: RoomView | null): {
     told: 0,
     reached: 0,
     at: 0,
+    failures: 0,
+    restUntil: 0,
+    isOpen: true,
     timer: null as ReturnType<typeof setTimeout> | null,
     isSameSession: null as (() => boolean) | null,
   });
@@ -36,34 +43,55 @@ export function useRoomRead(room: RoomView | null): {
     latest.current = room;
   });
 
-  const tell = useCallback(() => {
-    const now = state.current;
-    if (now.timer !== null) clearTimeout(now.timer);
-    now.timer = null;
-    const member = latest.current;
-    // How far one person read is never told in the session of the next.
-    if (now.isSameSession?.() === false) now.reached = now.told;
-    if (member === null || now.reached <= now.told) return;
-    const { id, epoch } = member;
-    const before = now.told;
-    now.told = now.reached;
-    now.at = Date.now();
-    const { told } = now;
-    changeRoom(client, id, (held) => ({
-      ...held,
-      lastReadPosition: Math.max(held.lastReadPosition, told),
-      latestPosition: Math.max(held.latestPosition, told),
-    }));
-    whenFree(() => roomRequests.read(id, epoch, told), holdLive(client)).then(
-      () => {
-        void client.invalidateQueries({ queryKey: chatsKeys.unread() });
-      },
-      () => {
-        // The next message on screen tells it again.
-        if (now.told === now.reached) now.told = before;
-      },
-    );
-  }, [client]);
+  const tell = useCallback(
+    function tell(): void {
+      const now = state.current;
+      if (now.timer !== null) clearTimeout(now.timer);
+      now.timer = null;
+      const member = latest.current;
+      // How far one person read is never told in the session of the next.
+      if (now.isSameSession?.() === false) now.reached = now.told;
+      if (member === null || now.reached <= now.told) return;
+      const { id, epoch, kind } = member;
+      const before = Math.max(now.told, member.lastReadPosition);
+      const isSameSession = now.isSameSession ?? holdSession();
+      now.told = now.reached;
+      now.at = Date.now();
+      const { told } = now;
+      changeRoom(client, id, (held) => ({
+        ...held,
+        lastReadPosition: Math.max(held.lastReadPosition, told),
+        latestPosition: Math.max(held.latestPosition, told),
+      }));
+      whenFree(() => roomRequests.read(id, epoch, told), holdLive(client)).then(
+        () => {
+          // The try before this one put the mark of the list back.
+          if (now.failures > 0 && now.isOpen && told >= (latest.current?.latestPosition ?? 0)) {
+            changeChat(client, kind, id, { unread: false });
+          }
+          now.failures = 0;
+          now.restUntil = 0;
+          void client.invalidateQueries({ queryKey: chatsKeys.unread() });
+        },
+        () => {
+          // One that was told since, further on, stands for this one.
+          if (now.told !== told || !isSameSession()) return;
+          now.told = before;
+          changeRoom(client, id, (held) =>
+            held.lastReadPosition === told ? { ...held, lastReadPosition: before } : held,
+          );
+          changeChat(client, kind, id, { unread: true });
+          if (!now.isOpen) return;
+          const most = Math.min(REST_MOST_MS, READ_EVERY_MS * 2 ** now.failures);
+          const pause = most * (0.5 + 0.5 * Math.random());
+          now.failures += 1;
+          now.restUntil = Date.now() + pause;
+          now.timer ??= setTimeout(tell, pause);
+        },
+      );
+    },
+    [client],
+  );
 
   const seen = useCallback(
     (position: number) => {
@@ -77,13 +105,20 @@ export function useRoomRead(room: RoomView | null): {
       if (position >= member.latestPosition) {
         changeChat(client, member.kind, member.id, { unread: false });
       }
-      const wait = now.at + READ_EVERY_MS - Date.now();
+      const wait = Math.max(now.at + READ_EVERY_MS, now.restUntil) - Date.now();
       if (wait <= 0) tell();
       else now.timer ??= setTimeout(tell, wait);
     },
     [client, tell],
   );
 
-  useEffect(() => tell, [tell]);
+  useEffect(() => {
+    const now = state.current;
+    now.isOpen = true;
+    return () => {
+      now.isOpen = false;
+      tell();
+    };
+  }, [tell]);
   return { seen, leave: tell };
 }
