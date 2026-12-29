@@ -69,6 +69,22 @@ describe('what is known of a person beside the office', () => {
     });
   });
 
+  it('says what a person says of themselves as theirs, apart from what others state', () => {
+    const own = {
+      statedBy: 'person',
+      source: { ...SOURCE, host: 'fixture-for-wren.example' },
+    } as const;
+    expect(textOf(fact('job', ['Farmer'], own))).toBe('Farmer · From their campaign site');
+    expect(textOf(fact('job', ['Teacher']), fact('job', ['Farmer'], own))).toBe(
+      'Teacher\nFarmer · From their campaign site',
+    );
+    // What somebody else states too needs no such words.
+    expect(textOf(fact('job', ['Farmer']), fact('job', ['Farmer'], own))).toBe('Farmer');
+    // Their statement in a voter guide of the state is no campaign site.
+    const guide = { ...own, source: { ...SOURCE, host: 'sos.fixture.gov' } };
+    expect(textOf(fact('job', ['Farmer'], guide))).toBe('Farmer · In their own words');
+  });
+
   it('is said whole: nothing is only counted, for nothing opens the rest', () => {
     const long = Array.from({ length: 6 }, (_none, n) => `A job of some twenty l${String(n)}`);
     expect(textOf(fact('job', long))).toBe(long.join(' · '));

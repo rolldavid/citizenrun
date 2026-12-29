@@ -121,6 +121,9 @@ export const profile = {
     },
     // A fact in one piece: the degree, the school, the year. Each part only where it is known.
     detail: '{{fact}}, {{detail}}',
+    // After what only the person says of themselves.
+    ownSite: 'From their campaign site',
+    ownWords: 'In their own words',
     // An official evaluation is never said without who made it.
     evaluation: '{{issuer}}: {{evaluation}}',
     showMore_one: 'Show {{count}} more',

@@ -1,4 +1,10 @@
-import { PERSON_FACT_KINDS, assertNever, formatMoney, formatPartDay } from '@citizenrun/shared';
+import {
+  OFFICIAL_HOST,
+  PERSON_FACT_KINDS,
+  assertNever,
+  formatMoney,
+  formatPartDay,
+} from '@citizenrun/shared';
 import type { PersonFactKind, TFunction } from '@citizenrun/shared';
 
 import type { FactLine, RoleLine } from '@/lib/view-models/over-time.types';
@@ -109,16 +115,27 @@ export function presentAboutRoles(
       };
 }
 
+/** Where a person says these things of themselves: on their campaign site, or in a page of somebody else. */
+function ownWords(facts: readonly FactLine[], t: TFunction): string {
+  return facts.every(({ source: { host } }) => host !== null && !OFFICIAL_HOST.test(host))
+    ? t('profile:about.ownSite')
+    : t('profile:about.ownWords');
+}
+
 /**
  * What is known of a person beside the office, one line for each kind in one fixed order, for
- * everybody alike. Nothing where nothing is known.
+ * everybody alike. What a person says of themselves is said as theirs. Nothing where nothing is known.
  */
 export function presentAbout(facts: readonly FactLine[], t: TFunction): AboutLine[] {
   return PERSON_FACT_KINDS.flatMap((kind): AboutLine[] => {
-    const pieces = [
-      ...new Set(facts.filter((fact) => fact.kind === kind).flatMap((fact) => wordsOf(fact, t))),
+    const pieces = (of: readonly FactLine[]): string[] => [
+      ...new Set(of.flatMap((fact) => wordsOf(fact, t))),
     ];
-    if (pieces.length === 0) {
+    const about = facts.filter((fact) => fact.kind === kind);
+    const known = pieces(about.filter(({ statedBy }) => statedBy !== 'person'));
+    const own = about.filter(({ statedBy }) => statedBy === 'person');
+    const said = pieces(own).filter((piece) => !known.includes(piece));
+    if (known.length + said.length === 0) {
       return [];
     }
     const label = kindLabel(kind, t);
@@ -126,7 +143,11 @@ export function presentAbout(facts: readonly FactLine[], t: TFunction): AboutLin
       {
         kind,
         label,
-        text: joinDots(pieces, t),
+        // What only the person says of themselves stands apart, with where they say it.
+        text: [
+          ...(known.length === 0 ? [] : [joinDots(known, t)]),
+          ...(said.length === 0 ? [] : [joinDots([...said, ownWords(own, t)], t)]),
+        ].join('\n'),
         testID: `${PERSON_TEST_IDS.about}-${kind}`,
       },
     ];
