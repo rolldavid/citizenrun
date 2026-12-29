@@ -441,6 +441,7 @@ describe('West Virginia statute pass, statewide', () => {
         'other',
         'has accounted for and paid over any public money collected or entrusted to the person',
       ],
+      ['other', 'a citizen entitled to vote'],
     ];
     const district = [
       'residency',

@@ -115,7 +115,7 @@ function makeStreamingContext(
         transientFlags.push(req.transientStream === true);
         const bytes = urlToBytes[req.url];
         if (bytes === undefined) {
-          return { kind: 'error', status: 404, reason: 'http_error', url: req.url };
+          return { kind: 'error', status: 404, reason: 'http_status', finalUrl: req.url, retryable: false };
         }
         const decision = await consume(Readable.from([Buffer.from(bytes)]), {
           status: 200,

@@ -285,8 +285,13 @@ describe('Mississippi municipal family', () => {
     expect(qualifyingDeadline(2017, withHoliday('2017-03-03'))).toBe('2017-03-03');
   });
 
-  it('certification has no date read in an official print', () => {
-    expect(rules.certificationDate({ office: MAYOR, contest: GENERAL_2025 })).toBeNull();
+  it('certification is ten days after the municipal election under Miss. Code Ann. § 23-15-601(1)', () => {
+    const general = rules.certificationDate({ office: MAYOR, contest: GENERAL_2025 });
+    expect(general?.value).toBe('2025-06-13');
+    expect(general?.citation.citation).toBe('Miss. Code Ann. §§ 23-15-611, 23-15-601, 23-15-603');
+    expect(rules.certificationDate({ office: MAYOR, contest: PRIMARY_2025 })?.value).toBe(
+      '2025-04-11',
+    );
   });
 
   it('no computed 2028 or 2029 date in a fixture', () => {

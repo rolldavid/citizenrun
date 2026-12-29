@@ -696,12 +696,12 @@ describe('New York municipal family', () => {
     ).toEqual([]);
   });
 
-  it('general elections certify 25 days after election day under N.Y. Elec. Law § 9-214', () => {
+  it('general elections certify 35 days after election day under N.Y. Elec. Law § 9-214', () => {
     const cert = rules.certificationDate({
       office: SUPERVISOR,
       contest: { date: '2026-11-03', kind: 'general', party: null },
     });
-    expect(cert?.value).toBe('2026-11-28');
+    expect(cert?.value).toBe('2026-12-08');
     expect(cert?.citation.citation).toBe('N.Y. Elec. Law § 9-214');
     expect(
       rules.certificationDate({
@@ -768,6 +768,52 @@ describe('New York municipal family', () => {
     });
     expect(contestsOf(romulusClerk, 2026)).toEqual(partisanYear('2026-06-23', '2026-11-03'));
     expect(contestsOf(romulusClerk, 2028)).toEqual([]);
+  });
+
+  it('NY_MUNI_CITY and unanchored charter offices follow only the office cycle and stay in odd years', () => {
+    const certified2023 = {
+      first: 2023,
+      every: 4,
+      citation: {
+        citation: 'County Board of Elections 2023 certified canvass',
+        sourceUrl: 'https://example.test/ny/2023-canvass',
+        quote: 'City Mayor, 4-year term, November 7, 2023',
+        validFrom: '2023-11-07' as const,
+        validTo: null,
+      },
+    };
+    const cityMayor = office({
+      schedule: NY_MUNI_CITY,
+      trackSet: NY_MUNI_CITY,
+      templateKey: 'city-mayor',
+      officeTypeId: 'mayor',
+      jurisdictionKind: 'city',
+      termYears: 4,
+      derivedCycle: certified2023,
+    });
+    // Certified 2023 vote -> June 22, 2027 primary and November 2, 2027 general; never shifted to even years.
+    expect(contestsOf(cityMayor, 2027)).toEqual(partisanYear('2027-06-22', '2027-11-02'));
+    expect(contestsOf(cityMayor, 2026)).toEqual([]);
+    expect(contestsOf(cityMayor, 2028)).toEqual([]);
+    expect(contestsOf(cityMayor, 2029)).toEqual([]);
+
+    // Without a derived cycle, NY_MUNI_CITY still emits no contest.
+    const unanchoredCity = { ...cityMayor, derivedCycle: null };
+    expect(contestsOf(unanchoredCity, 2027)).toEqual([]);
+
+    // Unanchored charter entries (Albany mayor, Rochester council) also respect a derived cycle.
+    const albanyMayor = office({
+      schedule: NY_MUNI_CHARTER,
+      trackSet: NY_MUNI_PARTISAN,
+      templateKey: 'albany-mayor',
+      officeTypeId: 'mayor',
+      jurisdictionKind: 'city',
+      termYears: 4,
+      derivedCycle: { ...certified2023, first: 2025 },
+    });
+    expect(contestsOf(albanyMayor, 2029)).toEqual(partisanYear('2029-06-26', '2029-11-06'));
+    expect(contestsOf(albanyMayor, 2027)).toEqual([]);
+    expect(contestsOf({ ...albanyMayor, derivedCycle: null }, 2029)).toEqual([]);
   });
 
   it('no computed 2028 date in a fixture', () => {

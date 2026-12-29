@@ -80,6 +80,7 @@ party_committee:
           source_url: 'https://ndlegis.gov/cencode/t16-1c03.pdf'
           quote: 'Only those individuals who are qualified electors under section 16.1-01-04 may vote or be elected as officers at the party caucus.'
           citation: 'N.D.C.C. § 16.1-03-02(1)'
+          replaces_common: true
         - kind: 'other'
           value: 'takes part in no more than one caucus in a year'
           source_url: 'https://ndlegis.gov/cencode/t16-1c03.pdf'

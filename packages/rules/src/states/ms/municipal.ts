@@ -13,6 +13,7 @@ import {
   MONDAY,
   SUNDAY,
   TUESDAY,
+  addDays,
   daysBefore,
   firstWeekdayAfter,
   nthWeekdayOfMonth,
@@ -470,6 +471,24 @@ function runPlan(
   return runPlanTemplate();
 }
 
+const MUNICIPAL_CANVASS = cite(
+  'Miss. Code Ann. §§ 23-15-611, 23-15-601, 23-15-603',
+  `${BILLS}2025/html/HB/0300-0399/HB0351IN.htm`,
+  'The municipal election commissioners shall canvass the returns and transmit their certified statement within ten days after the election (by law, not later than day 10).',
+  IN_FORCE_2017,
+);
+
+function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  if (
+    contest.kind !== 'general' &&
+    contest.kind !== 'primary' &&
+    contest.kind !== 'primary_runoff'
+  ) {
+    return null;
+  }
+  return computed(addDays(contest.date, 10), MUNICIPAL_CANVASS);
+}
+
 /** Mississippi's municipal family: the regular municipal elections and their qualifying papers. */
 export const msMunicipalPart: StateRulesPart = {
   family: 'municipal',
@@ -478,7 +497,6 @@ export const msMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: [...MS_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,
-  // The canvass sections (23-15-597, 23-15-611) were not read in an official print: no date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => certificationDate(contest),
   runPlan,
 };

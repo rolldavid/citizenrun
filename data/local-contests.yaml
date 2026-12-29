@@ -848,7 +848,8 @@
   note: 'Read from the 2024-11-05 statewide export (Town of Erie Council Member - District 2). Its Regional Transportation District seats are written "District A" to "District O", a label form the inventory cannot read, so they have no rule.'
 
 # CEDA city Table 2.1. The source reader checks the report year, November date, full term,
-# county and numbered seat. No unlabeled council contests or combined city-officer keys.
+# county, numbered council seats, and single-seat elected municipal officers (clerk, treasurer,
+# attorney, auditor, controller), excluding offices converted to appointive by passed measures.
 - state: CA
   source: ca-ceda-city-results
   office_pattern: '^CITY COUNCIL$'
@@ -867,6 +868,56 @@
   strip_words: [city, town]
   district_from: none
   title: 'Mayor'
+- state: CA
+  source: ca-ceda-city-results
+  office_pattern: '^CITY CLERK$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city, town]
+  district_from: none
+  title: 'City Clerk'
+  match_title: true
+- state: CA
+  source: ca-ceda-city-results
+  office_pattern: '^CITY TREASURER$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city, town]
+  district_from: none
+  title: 'City Treasurer'
+  match_title: true
+- state: CA
+  source: ca-ceda-city-results
+  office_pattern: '^CITY ATTORNEY$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city, town]
+  district_from: none
+  title: 'City Attorney'
+  match_title: true
+- state: CA
+  source: ca-ceda-city-results
+  office_pattern: '^CITY AUDITOR$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city, town]
+  district_from: none
+  title: 'City Auditor'
+  match_title: true
+- state: CA
+  source: ca-ceda-city-results
+  office_pattern: '^CITY CONTROLLER$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city, town]
+  district_from: none
+  title: 'City Controller'
+  match_title: true
 
 # CEDA school district Table 2.1. Retain the entire agency title including its school
 # level, require its Census district suffix and compare the report county independently.

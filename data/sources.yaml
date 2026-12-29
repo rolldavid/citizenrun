@@ -78771,3 +78771,175 @@
   notes: 'Discovers the current Republican County Committee PDF on salemcountyclerk.org/election-services/, streams in memory without storing raw files, crops address columns before local OCR, and keeps only municipality, election district, member name, and party.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-dcnr-conservation-reports
+  kind: crawl_host
+  name: 'Nevada Conservation Districts Annual Reports'
+  publisher: 'Nevada Department of Conservation and Natural Resources'
+  url: https://dcnrftp.ndep.nv.gov/public/folder/6ddv1sxy80keibqo5surba/ALL%20CD%20reports%20FY26
+  terms_url: null
+  terms_read_on: 2026-12-25
+  basis: 'Public annual reports filed by Nevada conservation districts under NRS chapter 548 and published by the Nevada Department of Conservation and Natural Resources in an open public folder.'
+  licence_spdx: null
+  attribution: 'Nevada Department of Conservation and Natural Resources'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: NV
+  hosts: [dcnrftp.ndep.nv.gov]
+  robots_decisions:
+    - {
+        url: 'https://dcnrftp.ndep.nv.gov/public/folder/6ddv1sxy80keibqo5surba/ALL%20CD%20reports%20FY26',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-25,
+      }
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  notes: 'Verified 2026-12-25: dcnrftp.ndep.nv.gov/robots.txt answered 404 (allowed) and no restrictive terms are published. Streams FY26 annual report PDFs in memory with transientStream and extracts only elected supervisor names, roles, and printed term end dates; skips appointed, city, county, staff, resigned, and vacant rows.'
+
+- id: ri-foster-canvassers
+  kind: crawl_host
+  name: 'Town of Foster Board of Canvassers Open Meetings Minutes'
+  publisher: 'Rhode Island Department of State / Town of Foster Board of Canvassers'
+  url: https://opengov.sos.ri.gov/OpenMeetingsPublic/ViewMeetingDetailByID?MeetingID=1096185
+  terms_url: https://www.ri.gov/policies/copyright/
+  terms_read_on: 2026-12-29
+  basis: 'Official public Open Meetings minutes published by the Rhode Island Department of State recording certified Foster Board of Canvassers local write-in election totals. robots.txt on opengov.sos.ri.gov answered 404 (every path allowed). Zero personal contact data retained.'
+  licence_spdx: null
+  attribution: 'Rhode Island Department of State'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: RI
+  hosts: [opengov.sos.ri.gov]
+  robots_decisions:
+    - {
+        url: 'https://opengov.sos.ri.gov/OpenMeetingsPublic/ViewMeetingDetailByID?MeetingID=1096185',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: extracts certified write-in ballot totals for Foster Town Council from the Board of Canvassers minutes PDF when state results pool write-in votes.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-county-canvass
+  kind: adapter
+  name: Ohio five-county 2023 and 2025 certified local election canvass PDFs
+  publisher: Ashtabula, Clermont, Crawford, Williams, and Wyandot County Boards of Elections
+  url: https://www.boe.ohio.gov/ashtabula/c/elecres/20251104results.pdf
+  terms_url: https://www.boe.ohio.gov/
+  terms_read_on: 2026-12-27
+  basis: Official certified 2023 and 2025 local general election canvass PDFs published by the Ashtabula, Clermont, Crawford, Williams, and Wyandot County Boards of Elections under Ohio public records law (R.C. 149.43).
+  licence_spdx: null
+  attribution: Ashtabula, Clermont, Crawford, Williams, and Wyandot County Boards of Elections
+  robots_checked_on: 2026-12-27
+  ci_status: unknown
+  hosts:
+    - www.boe.ohio.gov
+    - boe.clermontcountyohio.gov
+    - cms2.revize.com
+    - crawfordcountyohioboe.gov
+    - www.williamscountyoh.gov
+  results_host: true
+  state: OH
+  notes: 'Reads official certified November 2023 and November 2025 canvass PDFs across Ashtabula, Clermont, Crawford, Williams (precinct canvass PDF naming each local unit), and Wyandot counties, skipping Wyandot 2023 image-only scan and Williams 2023 unpublished report; enforces exact Vote For N counts, write-in reconciliation, zero cross-county bleed, and the R.C. 731.03 two-year city council repeat guard.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Official county Board of Elections odd-year certified canvass PDFs', every_days: 365 }
+
+- id: ny-greene-results
+  kind: adapter
+  name: Greene County, New York Board of Elections certified results
+  publisher: Greene County Board of Elections
+  url: https://greenecountyny.gov/departments/board-of-elections/election-results/
+  terms_url: https://greenecountyny.gov/
+  terms_read_on: 2026-12-29
+  basis: Official public election results published by the Greene County Board of Elections under New York Election Law.
+  licence_spdx: null
+  attribution: Greene County Board of Elections
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  hosts: [greenecountyny.gov]
+  results_host: true
+  state: NY
+  notes: 'Robots: greenecountyny.gov/robots.txt allows /departments/ and /wp-content/uploads/ (disallows only search and calendar views). Reads official Contest Overview canvass PDFs for November General Elections (2023+) and March Village Elections (2026+), rejecting unofficial files and verifying candidate sums against printed contest totals.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Greene County Board of Elections certified election results', every_days: 365 }
+
+- id: bia-tribal-leaders
+  kind: dataset
+  name: 'Bureau of Indian Affairs Tribal Leaders Directory'
+  publisher: 'U.S. Department of the Interior, Bureau of Indian Affairs'
+  url: https://services1.arcgis.com/UxqqIfhng71wUT9x/arcgis/rest/services/TribalLeadership_Directory/FeatureServer/0/query
+  terms_url: https://www.bia.gov/website-policies
+  terms_read_on: 2026-12-28
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105). Queries only non-contact leader, tribe, website, election date, and notes columns via explicit outFields allowlist; never requests phone, fax, email, or street/mailing address fields.'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: 'U.S. Department of the Interior, Bureau of Indian Affairs'
+  robots_checked_on: 2026-12-28
+  ci_status: unknown
+  state: US
+  hosts: [services1.arcgis.com]
+  fetch_class: api
+  notes: 'Paginates the BIA TribalLeadership_Directory FeatureServer with a strict non-contact outFields allowlist, drops past nextelection values, extracts explicit N-year term lengths and rule-based future election dates from notes, and runs the weekly tribal council verifier to release held leaders only on verified post-election pages.'
+  cadence: weekly
+  schedule: { none: 'Weekly tribal leadership reader paired with tribal-councils.' }
+
+- id: ne-budget-minutes
+  kind: crawl_host
+  name: 'Nebraska Auditor of Public Accounts Special District Budget Minutes'
+  publisher: 'Nebraska Auditor of Public Accounts'
+  url: https://www.nebraska.gov/auditor/reports/index.cgi
+  terms_url: https://auditors.nebraska.gov/
+  terms_read_on: 2026-12-28
+  basis: 'Public political subdivision budget filings published online by the Nebraska Auditor of Public Accounts. Streams budget PDFs strictly in memory (`transientStream: true`), forces OCR across all pages, extracts elected rural fire, cemetery, airport, hospital, and road improvement boards from meeting minutes, and discards all personal phones, emails, addresses, clerks, guests, and preparers.'
+  licence_spdx: null
+  attribution: 'Nebraska Auditor of Public Accounts'
+  robots_checked_on: 2026-12-28
+  ci_status: unknown
+  state: NE
+  hosts: [www.nebraska.gov, auditors.nebraska.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.nebraska.gov/auditor/reports/index.cgi',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-28,
+      }
+  fetch_class: adapter
+  notes: 'Posts type=budget queries for Fire Districts, Cemetery Districts, Airport Authorities, Health Care Facilities (elected Hospital Districts only), and Road Improvement Districts; streams PDFs transiently in memory, forces OCR on all pages, applies fire annual-meeting election replacements, enforces statutory board sizes, and queries county pages when a PDF link returns HTML.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-lgs-reports
+  kind: crawl_host
+  name: 'Montana Local Government Services Portal Audit and Financial Reports'
+  publisher: 'Montana Department of Administration, Local Government Services'
+  url: https://mtlgsb.my.site.com/s/
+  terms_url: https://mt.gov/discover/disclaimer.mcpx
+  terms_read_on: 2026-12-28
+  basis: 'Public Montana local government audit and financial reports published on the Montana Local Government Services portal (robots.txt allows /). Streams report PDFs and workbooks strictly in memory (`transientStream: true`) and strips any contact details at parse time.'
+  licence_spdx: null
+  attribution: 'Montana Department of Administration, Local Government Services'
+  robots_checked_on: 2026-12-28
+  ci_status: unknown
+  state: MT
+  hosts: [mtlgsb.my.site.com]
+  robots_decisions:
+    - {
+        url: 'https://mtlgsb.my.site.com/s/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-28,
+      }
+  fetch_class: adapter
+  notes: 'Queries Montana LGS portal Aura endpoints for school and special-district audits with period end June 2026 or later, batches CombinedAttachments lookups, streams PDF/XLSX files transiently in memory with scan-only OCR fallback, excludes hired staff, and reconciles re-elected and newly elected school trustees with the Montana OPI trustee directory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

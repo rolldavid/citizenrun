@@ -87,6 +87,7 @@ party_committee:
           quote: 'No person shall be elected to the office of precinct committeeman unless he has attained the age of eighteen (18) years at the time of his election, is a citizen of the United States, and is a registered elector of the voting precinct for a period of six (6) months next preceding his election.'
           citation: 'Idaho Code § 34-624(2)'
         - kind: 'other'
+          replaces_common: true
           value: 'citizen of the United States'
           source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-624/'
           quote: 'No person shall be elected to the office of precinct committeeman unless he has attained the age of eighteen (18) years at the time of his election, is a citizen of the United States, and is a registered elector of the voting precinct for a period of six (6) months next preceding his election.'

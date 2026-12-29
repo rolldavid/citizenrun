@@ -7,6 +7,7 @@ export const CHALLENGE_MARKER_KINDS = [
   'akamai',
   'datadome',
   'perimeterx',
+  'client_challenge',
   'reload_loop',
   'forbidden_first',
 ] as const;
@@ -23,6 +24,8 @@ export const CHALLENGE_MARKERS = [
   'Attention Required! | Cloudflare',
   '_Incapsula_Resource',
   'Incapsula incident ID',
+  '<title>Client Challenge</title>',
+  '/_fs-ch-',
 ] as const;
 
 /** The vendor of each body marker. */
@@ -33,6 +36,8 @@ const MARKER_KIND: Readonly<Record<(typeof CHALLENGE_MARKERS)[number], Challenge
   'Attention Required! | Cloudflare': 'cloudflare',
   _Incapsula_Resource: 'incapsula',
   'Incapsula incident ID': 'incapsula',
+  '<title>Client Challenge</title>': 'client_challenge',
+  '/_fs-ch-': 'client_challenge',
 };
 
 /** How much of a body the marker scan reads. */
@@ -40,6 +45,11 @@ export const CHALLENGE_SCAN_CHARS = 65_536;
 
 /** A body under this many bytes that sets an Incapsula cookie or resource tag is its interstitial. */
 export const INCAPSULA_COOKIE_BODY_BYTES = 4096;
+
+/** A body under this many bytes titled "Client Challenge" or loading `/_fs-ch-` is a refusal at any status. */
+export const CLIENT_CHALLENGE_MAX_BYTES = 8000;
+
+const CLIENT_CHALLENGE_TITLE_RE = /<title>\s*Client Challenge\s*<\/title>/iu;
 
 /** Minimum visible words required on an HTTP 200 page with `_Incapsula_Resource` to treat it as real content. */
 export const INCAPSULA_MIN_VISIBLE_WORDS = 50;
@@ -88,6 +98,12 @@ export type ChallengeInput = {
 export function classifyChallenge(input: ChallengeInput): ChallengeMarker | null {
   const head = input.bodyHead.slice(0, CHALLENGE_SCAN_CHARS);
   const bodyBytes = input.bodyBytes ?? Buffer.byteLength(head, 'utf8');
+  if (
+    bodyBytes < CLIENT_CHALLENGE_MAX_BYTES &&
+    (CLIENT_CHALLENGE_TITLE_RE.test(head) || head.includes('/_fs-ch-'))
+  ) {
+    return 'client_challenge';
+  }
   if (head.includes('Incapsula incident ID')) {
     return 'incapsula';
   }
@@ -130,6 +146,7 @@ export const STRIKE_MARKERS: ReadonlySet<ChallengeMarker> = new Set<ChallengeMar
   'akamai',
   'datadome',
   'perimeterx',
+  'client_challenge',
   'reload_loop',
 ]);
 
@@ -179,7 +196,8 @@ export function isChallenge(status: number, bodyText: string): boolean {
 
 export type ExpectedPayloadKind = 'pdf' | 'zip' | 'xlsx' | 'json' | 'csv' | 'html' | 'any';
 
-export type SoftBlockVendor = 'cloudflare' | 'akamai' | 'incapsula' | 'datadome' | 'perimeterx';
+export type SoftBlockVendor =
+  'cloudflare' | 'akamai' | 'incapsula' | 'datadome' | 'perimeterx' | 'client_challenge';
 
 export type DisguisedBlockVendor = SoftBlockVendor | 'html_mismatch' | 'magic_mismatch';
 
@@ -217,6 +235,12 @@ function detectVendorSoftBlock(
   htmlDocument: boolean,
   bodyBytes: number,
 ): DisguisedBlockResult | null {
+  if (
+    bodyBytes < CLIENT_CHALLENGE_MAX_BYTES &&
+    (CLIENT_CHALLENGE_TITLE_RE.test(head) || head.includes('/_fs-ch-'))
+  ) {
+    return { vendor: 'client_challenge', reason: 'client_challenge' };
+  }
   if (
     head.includes('Incapsula incident ID') ||
     (head.includes('_Incapsula_Resource') &&
@@ -344,6 +368,7 @@ export function isSoftBlockVendor(vendor: DisguisedBlockVendor): vendor is SoftB
     vendor === 'akamai' ||
     vendor === 'incapsula' ||
     vendor === 'datadome' ||
-    vendor === 'perimeterx'
+    vendor === 'perimeterx' ||
+    vendor === 'client_challenge'
   );
 }

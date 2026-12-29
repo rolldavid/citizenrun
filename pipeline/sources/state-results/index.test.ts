@@ -569,6 +569,7 @@ describe('the registered sources', () => {
       'ny-sboe-results',
       'ny-nyc-boe-results',
       'ny-otsego-results',
+      'ny-greene-results',
       'enhanced-voting',
       'county-archive-official',
     ]);
@@ -578,6 +579,7 @@ describe('the registered sources', () => {
         const multiple =
           s.id === 'as-eo' ||
           s.id === 'il-regional-enr' ||
+          s.id === 'co-sos-results' ||
           s.id === 'il-electionstats-results' ||
           s.id === 'il-platinum-results' ||
           s.id === 'ks-local-results' ||
@@ -588,12 +590,15 @@ describe('the registered sources', () => {
           s.id === 'nh-sos-results' ||
           s.id === 'nj-dos-results' ||
           s.id === 'ny-nyc-boe-results' ||
+          s.id === 'sc-results' ||
           s.id === 'tx-sos-results' ||
           s.id === 'wi-wec-results' ||
+          s.id === 'wv-sos-results' ||
           s.id === 'clarity-enr' ||
           s.id === 'enhanced-voting' ||
           s.id === 'county-archive-official' ||
           s.id === 'wi-county-canvass' ||
+          s.id === 'oh-county-canvass' ||
           s.id.endsWith('-county-results');
         expect(s.severalPerDate === true, s.id).toBe(multiple);
       }

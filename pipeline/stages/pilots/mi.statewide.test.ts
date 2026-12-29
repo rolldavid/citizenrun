@@ -603,6 +603,11 @@ describe('Michigan statute pass, statewide', () => {
         MCL('Article-IV-7'),
       ],
       ['other', 'a citizen of the United States', MCL('Article-IV-7')],
+      [
+        'other',
+        'not convicted, within the 20 years before, of a felony involving dishonesty, deceit, fraud or a breach of the public trust related to an elective office or government position the person held',
+        MCL('Article-XI-8'),
+      ],
     ];
     for (const type of ['state-senate', 'state-house']) {
       expect(

@@ -1,6 +1,6 @@
 {
   "kind": "derived",
-  "sha256": "cff02afefef19e43a35600136619b72ca29e07891fdbc4f4b4696e120d79a6e4",
+  "sha256": "94e627a16ec00948e220916ce38733ed7a4b33c10016713f840ac9bbc2ce9b43",
   "contentType": "application/json",
   "description": "California Elections Data Archive Table 2.1, November 2024. Contest headings matched to the 2026 Census government units. Combine with results-sources.json for the Alameda County unit.",
   "inputs": [
@@ -18,7 +18,7 @@
     },
     {
       "fixture": "pipeline/stages/contests/__fixtures__/history/results-sources.json",
-      "sha256": "68f01a1913afbba366ee7a0e25ab212c737f116ed5314894da1e76baff60e01c"
+      "sha256": "6baf5f660eb20677ef2b3d8fff04f4b9c5c608b33876d00f9e59659d6797938d"
     }
   ],
   "tool": {

@@ -22,7 +22,7 @@ export function classifyAccess(status: string) {
 const EMPTY_OK_RETRY_DAYS = 2;
 
 const recovery = new Map([
-  ['pa-dced-local-officials', { state: 'PA', revision: 4, local: true }],
+  ['pa-dced-local-officials', { state: 'PA', revision: 5, local: true }],
   ['mn-27097-townships', { state: 'MN', revision: 1, local: true }],
   ['ca-roster', { state: 'CA', revision: 1, local: true }],
   ['il-will-precinct-committeepersons', { state: 'IL', revision: 1, local: true }],
@@ -58,7 +58,10 @@ const recovery = new Map([
 // The third pass dropped entire boards when a single slot was blank or lacked
 // a hand-entered county receipt. The source workbook is transient. A prior
 // extract cannot be reparsed.
-const replayParsed = new Map([['pa-dced-local-officials', { from: new Set([1, 2, 3]), to: 4 }]]);
+// The fourth pass kept partial borough councils and auditors but still
+// excluded cities, first class townships, counties, mid-term rows edited in an
+// earlier cycle, and rows with only a wrong or blank end year.
+const replayParsed = new Map([['pa-dced-local-officials', { from: new Set([1, 2, 3, 4]), to: 5 }]]);
 
 export function directoryCheck(state: string, key: string, cloud: boolean) {
   const policy = recovery.get(key);

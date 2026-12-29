@@ -462,12 +462,16 @@ export const NY_CHARTER_CYCLES: Readonly<Record<string, CharterCycle | null>> = 
 };
 
 /** The citation of a charter year, or null when the office is not elected that year. */
-function charterYearCitation(year: number, templateKey: string): Citation | null {
-  const found = NY_CHARTER_CYCLES[templateKey];
+function charterYearCitation(year: number, office: OfficeRef): Citation | null {
+  const found = NY_CHARTER_CYCLES[office.templateKey];
   if (found === undefined) {
-    throw new RangeError(`ny municipal: no charter years for ${templateKey}`);
+    throw new RangeError(`ny municipal: no charter years for ${office.templateKey}`);
   }
-  if (found === null || year < found.first || (year - found.first) % found.every !== 0) {
+  if (found === null) {
+    const derived = cycleOf(office, undefined);
+    return derived !== undefined && inCycle(derived, year) ? derived.citation : null;
+  }
+  if (year < found.first || (year - found.first) % found.every !== 0) {
     return null;
   }
   return found.citation;
@@ -520,11 +524,16 @@ function contests(input: {
       ];
     }
     case NY_MUNI_CHARTER: {
-      const yearCitation = charterYearCitation(year, office.templateKey);
+      const yearCitation = charterYearCitation(year, office);
       return yearCitation === null ? [] : partisanContests(year, yearCitation);
     }
-    case NY_MUNI_CITY:
-      return [];
+    case NY_MUNI_CITY: {
+      // Cities are not shifted to even years by L. 2023, ch. 741; follow only the office's cycle.
+      const derived = cycleOf(office, undefined);
+      return derived !== undefined && inCycle(derived, year)
+        ? partisanContests(year, derived.citation)
+        : [];
+    }
     default:
       throw new RangeError(`ny municipal: unknown schedule ${office.schedule}`);
   }

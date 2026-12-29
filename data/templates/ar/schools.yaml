@@ -84,6 +84,7 @@ government_types:
             source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
             quote: 'Must never have been convicted of fraud, embezzlement of public money, bribery, forgery, or other infamous crime'
             citation: 'Ark. Const. art. 3, § 6; art. 5, § 9'
+            replaces_common: ['Ark. Const. art. 3, § 6; art. 5, § 9']
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not be an employee of the school district served'

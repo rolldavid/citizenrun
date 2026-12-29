@@ -314,8 +314,9 @@ describe('Arizona municipal family', () => {
       rules.certificationDate({ office: target, contest })?.value ?? null;
     expect(at(TOWN_COUNCIL, primary('2026-07-21'))).toBe('2026-08-10');
     expect(at(TOWN_COUNCIL, general('2026-11-03'))).toBe('2026-11-23');
-    expect(at(TOWN_COUNCIL, primary('2022-08-02'))).toBeNull();
-    expect(at(PHOENIX_MAYOR, general('2026-11-03'))).toBeNull();
+    expect(at(TOWN_COUNCIL, primary('2022-08-02'))).toBe('2022-08-22');
+    expect(at(PHOENIX_MAYOR, general('2026-11-03'))).toBe('2026-11-23');
+    expect(at(PHOENIX_MAYOR, general('2024-11-05'))).toBe('2024-11-25');
   });
 
   it('no closing hour without a source', () => {

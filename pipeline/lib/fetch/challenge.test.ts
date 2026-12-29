@@ -36,9 +36,15 @@ describe('isChallenge', () => {
     expect(isChallenge(403, `${' '.repeat(65_536)}cf-chl`)).toBe(false);
   });
 
-  it('an Incapsula marker is a challenge at any status', () => {
+  it('an Incapsula or Client Challenge marker is a challenge at any status', () => {
     expect(isChallenge(200, '<iframe src="/_Incapsula_Resource?x=1"></iframe>')).toBe(true);
     expect(isChallenge(200, 'Request unsuccessful. Incapsula incident ID: 0-1')).toBe(true);
+    expect(
+      isChallenge(
+        200,
+        '<!doctype html><html><head><title>Client Challenge</title><script src="/_fs-ch-abc/script.js"></script></head><body></body></html>',
+      ),
+    ).toBe(true);
   });
 
   it('a 403 alone is not a challenge without the first-request flag', () => {
@@ -180,6 +186,35 @@ describe('classifyChallenge', () => {
     expect(
       classifyChallenge({ status: 404, bodyHead: 'Not found', firstRequestToHost: true }),
     ).toBeNull();
+  });
+
+  it('detects short Client Challenge pages (< 8000 bytes) at every status including 200 as a strike challenge', () => {
+    const titlePage =
+      '<!doctype html><html><head><title>Client Challenge</title></head><body>Loading...</body></html>';
+    const scriptPage =
+      '<!doctype html><html><head><script src="/_fs-ch-1T1wmsGaOg5tS/script.js"></script></head><body></body></html>';
+    for (const status of [200, 202, 403, 503]) {
+      expect(classifyChallenge({ status, bodyHead: titlePage }), `title ${String(status)}`).toBe(
+        'client_challenge',
+      );
+      expect(classifyChallenge({ status, bodyHead: scriptPage }), `script ${String(status)}`).toBe(
+        'client_challenge',
+      );
+    }
+    expect(isStrikeMarker('client_challenge')).toBe(true);
+    expect(detectDisguisedBlockPage(Buffer.from(titlePage, 'utf8'), 'html')).toEqual({
+      vendor: 'client_challenge',
+      reason: 'client_challenge',
+    });
+    expect(detectDisguisedBlockPage(Buffer.from(scriptPage, 'utf8'), 'html')).toEqual({
+      vendor: 'client_challenge',
+      reason: 'client_challenge',
+    });
+    // A full page (>= 8000 bytes) at HTTP 200 is not flagged as a short Client Challenge page.
+    const longPage = `<html><head><title>Client Challenge</title></head><body>${'x'.repeat(8100)}</body></html>`;
+    expect(Buffer.byteLength(longPage)).toBeGreaterThanOrEqual(8000);
+    expect(classifyChallenge({ status: 200, bodyHead: longPage })).toBeNull();
+    expect(detectDisguisedBlockPage(Buffer.from(longPage, 'utf8'), 'html')).toBeNull();
   });
 
   it('a body marker names its vendor before the first-request rule', () => {

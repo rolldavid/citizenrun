@@ -1,7 +1,12 @@
 // The eligibility merge of stage 4 (PIPE-expand step 2) and stage 2's legislative offices
 // (PIPE-known-bodies step 3), on the ZZ fixture template.
+import { stat } from 'node:fs/promises';
+import { join } from 'node:path';
 import { EligibilityItemSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { parseYaml } from '../lib/yaml.ts';
+import { readTemplateFile } from '../templates/load.ts';
+import { StateTemplateSchema } from '../templates/schema.ts';
 import { ZZ_BLOCKS } from '../__fixtures__/s04/zz-blocks.ts';
 import { ZZ_KNOWN_REFS } from '../__fixtures__/s04/zz-known-refs.ts';
 import { groundedOutput, zzTemplate } from '../__fixtures__/s04/zz-template-output.ts';
@@ -149,6 +154,82 @@ describe('mergeEligibility', () => {
     expect(merged.map((item) => [item.kind, item.value])).toEqual([
       ['residency', 'resident of the ward'],
       ['registered_voter', 'registered voter of the district'],
+    ]);
+  });
+
+  it('keeps distinct common other rules while dropping exact duplicates and replaces_common restatements', () => {
+    const commonCitizen = fixtureItem(
+      'other',
+      'a citizen of the United States and a resident of the state',
+      'ZZ Code § 3(1)',
+    );
+    const commonFelony = fixtureItem(
+      'other',
+      'never convicted of a disqualifying felony',
+      'ZZ Code § 5-105a',
+    );
+    const course = fixtureItem(
+      'other',
+      'completes the prescribed judicial training course',
+      'ZZ Court Act § 105',
+    );
+    // Distinct `other` rule keeps both common `other` rules (entry before common).
+    expect(
+      mergeEligibility({
+        entry: [grounded(course)],
+        jobRestrictions: [],
+        common: [grounded(commonCitizen), grounded(commonFelony)],
+        officeKey: 'zz-justice',
+      }).map((item) => item.value),
+    ).toEqual([
+      'completes the prescribed judicial training course',
+      'a citizen of the United States and a resident of the state',
+      'never convicted of a disqualifying felony',
+    ]);
+
+    // Same value or quote drops only the matching common rule.
+    const sameValue = {
+      ...fixtureItem('other', commonCitizen.value, 'ZZ Charter § 9'),
+      quote: 'Different charter phrasing of the same rule.',
+    };
+    expect(
+      mergeEligibility({
+        entry: [grounded(sameValue)],
+        jobRestrictions: [],
+        common: [grounded(commonCitizen), grounded(commonFelony)],
+        officeKey: 'zz-charter',
+      }).map((item) => item.value),
+    ).toEqual([commonCitizen.value, commonFelony.value]);
+
+    // Explicit `replaces_common` list drops only the named common rule (by citation or value).
+    const restatesFelony: GroundedEligibility = {
+      ...grounded(fixtureItem('other', 'no felony conviction within 15 years', 'ZZ Code § 5-105a')),
+      replaces_common: ['ZZ Code § 5-105a'],
+    };
+    expect(
+      mergeEligibility({
+        entry: [restatesFelony],
+        jobRestrictions: [],
+        common: [grounded(commonCitizen), grounded(commonFelony)],
+        officeKey: 'zz-school',
+      }).map((item) => item.value),
+    ).toEqual(['no felony conviction within 15 years', commonCitizen.value]);
+
+    // `replaces_common: true` suppresses every common `other` rule while keeping other kinds.
+    const restatesAll: GroundedEligibility = {
+      ...grounded(fixtureItem('other', 'qualified elector of the township', 'ZZ Twp § 1')),
+      replaces_common: true,
+    };
+    expect(
+      mergeEligibility({
+        entry: [restatesAll],
+        jobRestrictions: [],
+        common: [grounded(AGE_COMMON), grounded(commonCitizen), grounded(commonFelony)],
+        officeKey: 'zz-township',
+      }).map((item) => [item.kind, item.value]),
+    ).toEqual([
+      ['min_age', '18'],
+      ['other', 'qualified elector of the township'],
     ]);
   });
 
@@ -376,6 +457,100 @@ describe('mergeEligibility', () => {
         ['min_age', '18'],
         ['party_member', 'member of the party'],
       ]);
+    }
+  });
+
+  it('preserves shared other rules for NY town justices, NY fire districts, AR attorneys and OK school boards without duplicating rules in AR/LA/ND/NY/OK', async () => {
+    const loadState = async (code: string) => {
+      const folder = join(repoRoot(), 'data', 'templates', code);
+      const sourcePath = await stat(folder)
+        .then((s) => (s.isDirectory() ? folder : `${folder}.yaml`))
+        .catch(() => `${folder}.yaml`);
+      const text = await readTemplateFile(sourcePath);
+      const template = StateTemplateSchema.parse(parseYaml(text, sourcePath));
+      const allEntries = [
+        ...template.statewide.map((e) => ({ key: e.key, e })),
+        ...template.legislature.map((e) => ({ key: e.office_type, e })),
+        ...template.government_types.flatMap((g) => g.offices.map((e) => ({ key: e.key, e }))),
+        ...template.special_districts.flatMap((s) => s.offices.map((e) => ({ key: e.key, e }))),
+        ...template.party_committee.offices.map((e) => ({ key: e.key, e })),
+      ];
+      return { template, allEntries };
+    };
+
+    // 1. NY town justice keeps BOTH its training course rule AND the shared citizenship/residence rule.
+    const ny = await loadState('ny');
+    const townJustice = ny.allEntries.find(({ key }) => key === 'town-justice');
+    expect(townJustice).toBeDefined();
+    const tjMerged = mergeEligibility({
+      entry: (townJustice?.e.eligibility ?? []).map((i) => grounded(i)),
+      jobRestrictions: (townJustice?.e.job_restrictions ?? []).map((i) => grounded(i)),
+      common: ny.template.eligibility_common.map((i) => grounded(i)),
+      officeKey: 'ny-town-justice',
+    });
+    expect(tjMerged.filter((i) => i.kind === 'other').map((i) => i.value)).toEqual([
+      'a justice not admitted to practice law in New York completes the prescribed course of education and training before taking office',
+      'a citizen of the United States and a resident of New York',
+    ]);
+
+    // 2. NY fire district keeps the shared citizenship/residence rule alongside its arson bar.
+    const fireComm = ny.allEntries.find(({ key }) => key === 'fire-district-commissioners');
+    if (fireComm !== undefined) {
+      const fcMerged = mergeEligibility({
+        entry: fireComm.e.eligibility.map((i) => grounded(i)),
+        jobRestrictions: fireComm.e.job_restrictions.map((i) => grounded(i)),
+        common: ny.template.eligibility_common.map((i) => grounded(i)),
+        officeKey: 'ny-fire-district',
+      });
+      expect(fcMerged.map((i) => i.value)).toContain(
+        'a citizen of the United States and a resident of New York',
+      );
+    }
+
+    // 3. No office in AR, LA, ND, NY or OK duplicates a shared `other` rule (neither verbatim nor restated).
+    for (const code of ['ar', 'la', 'nd', 'ny', 'ok'] as const) {
+      const loaded = await loadState(code);
+      const commonOther = loaded.template.eligibility_common.filter((c) => c.kind === 'other');
+      for (const { key, e } of loaded.allEntries) {
+        const merged = mergeEligibility({
+          entry: e.eligibility.map((i) => grounded(i)),
+          jobRestrictions: e.job_restrictions.map((i) => grounded(i)),
+          common: loaded.template.eligibility_common.map((i) => grounded(i)),
+          officeKey: `${code}-${key}`,
+        });
+        const values = merged.map((i) => i.value);
+        expect(new Set(values).size, `${code}:${key} duplicate value`).toBe(values.length);
+        // Check no restated semantic duplicate survived alongside the common item.
+        if (code === 'la') {
+          const felonyItems = merged.filter((i) => /order of imprisonment/i.test(i.value));
+          expect(felonyItems.length, `${code}:${key}`).toBeLessThanOrEqual(1);
+        }
+        if (code === 'ok') {
+          const felonyItems = merged.filter((i) => /fifteen years after completing/i.test(i.value));
+          expect(felonyItems.length, `${code}:${key}`).toBeLessThanOrEqual(1);
+        }
+        if (code === 'ar') {
+          const electorItems = merged.filter((i) => /\belector\b/i.test(i.value));
+          expect(electorItems.length, `${code}:${key}`).toBeLessThanOrEqual(1);
+          const crimeItems = merged.filter((i) => /infamous crime/i.test(i.value));
+          expect(crimeItems.length, `${code}:${key}`).toBeLessThanOrEqual(1);
+        }
+        if (code === 'nd') {
+          const electorItems = merged.filter(
+            (i) => i.kind === 'other' && /\belector\b|qualified to vote/i.test(i.value),
+          );
+          const hasOwnElector = e.eligibility.some(
+            (x) => x.kind === 'other' && /\belector\b|qualified to vote/i.test(x.value),
+          );
+          expect(electorItems.length, `${code}:${key}`).toBeLessThanOrEqual(
+            hasOwnElector ? 1 : commonOther.length,
+          );
+        }
+        if (code === 'ny') {
+          const citizenItems = merged.filter((i) => /citizen of the United States/i.test(i.value));
+          expect(citizenItems.length, `${code}:${key}`).toBeLessThanOrEqual(1);
+        }
+      }
     }
   });
 });

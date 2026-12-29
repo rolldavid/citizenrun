@@ -138,6 +138,22 @@ const OFFICES_BY_SCHEDULE: Readonly<Record<string, OfficeRef>> = {
   la_congressional: office('trial-judge', 'la_congressional', 'la_qualifying', {
     jurisdictionKind: 'county',
   }),
+  la_six_year_congressional: office(
+    'justice-of-the-peace',
+    'la_six_year_congressional',
+    'la_qualifying',
+    {
+      jurisdictionKind: 'county',
+    },
+  ),
+  la_school_board_congressional: office(
+    'school-board',
+    'la_school_board_congressional',
+    'la_qualifying',
+    {
+      jurisdictionKind: 'school_district',
+    },
+  ),
   la_municipal_spring: office('city-council', 'la_municipal_spring', 'la_qualifying', {
     jurisdictionKind: 'city',
     population: 12_000,
@@ -827,5 +843,40 @@ describe('Louisiana register-verified municipal and parish schedules', () => {
     expect(checkThreeYearsAndRoll(suiteInput, '2027-01-15')).toEqual([]);
     expect(checkPartyAndIndependent(suiteInput, '2027-06-01')).toEqual([]);
     expect(checkThreeYearsAndRoll(suiteInput, '2027-06-01')).toEqual([]);
+  });
+
+  it('schedules six-year congressional justices/constables/marshals in 2026 and 2032 and school boards every 4 years from 1986', () => {
+    const jp = office('justice-of-the-peace', 'la_six_year_congressional', 'la_qualifying', {
+      jurisdictionKind: 'county',
+      templateKey: 'acadia-justice-of-the-peace',
+    });
+    expect(
+      laRules.contests({ office: jp, year: 2026 }).map((c) => [c.date, c.kind, c.electsOutright]),
+    ).toEqual([
+      ['2026-11-03', 'primary', true],
+      ['2026-12-12', 'general', false],
+    ]);
+    expect(laRules.contests({ office: jp, year: 2028 })).toEqual([]);
+    expect(laRules.contests({ office: jp, year: 2030 })).toEqual([]);
+    expect(
+      laRules.contests({ office: jp, year: 2032 }).map((c) => [c.date, c.kind, c.electsOutright]),
+    ).toEqual([
+      ['2032-11-02', 'primary', true],
+      ['2032-12-11', 'general', false],
+    ]);
+
+    const school = office('school-board', 'la_school_board_congressional', 'la_qualifying', {
+      jurisdictionKind: 'school_district',
+      templateKey: 'school-board-placeholder',
+    });
+    expect(laRules.contests({ office: school, year: 2026 }).map((c) => [c.date, c.kind])).toEqual([
+      ['2026-11-03', 'primary'],
+      ['2026-12-12', 'general'],
+    ]);
+    expect(laRules.contests({ office: school, year: 2028 })).toEqual([]);
+    expect(laRules.contests({ office: school, year: 2030 }).map((c) => [c.date, c.kind])).toEqual([
+      ['2030-11-05', 'primary'],
+      ['2030-12-14', 'general'],
+    ]);
   });
 });

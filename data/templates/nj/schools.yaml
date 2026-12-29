@@ -47,18 +47,10 @@ government_types:
         title: '{jurisdiction} Board of Education'
         seats:
           arrangement: 'at_large'
-          count:
-            value: 9
-            source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15943/16791?f=templates$fn=document-frame.htm$3.0'
-            quote: 'The board of education shall consist of nine members, or it shall consist of three, five or seven members as, and if, it has been so determined pursuant to law or shall be so determined by referendum as provided in this chapter'
-            citation: 'N.J.S.A. 18A:12-11'
+          count: null
           district_count: null
           label_pattern: null
-        body_size:
-          value: 9
-          source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15943/16791?f=templates$fn=document-frame.htm$3.0'
-          quote: 'The board of education shall consist of nine members, or it shall consist of three, five or seven members as, and if, it has been so determined pursuant to law or shall be so determined by referendum as provided in this chapter'
-          citation: 'N.J.S.A. 18A:12-11'
+        body_size: null
         stagger: []
         term_years:
           value: 3
@@ -132,6 +124,12 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value: [3, 5, 7, 9]
+          source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15943/16791?f=templates$fn=document-frame.htm$3.0'
+          quote: 'The board of education shall consist of nine members, or it shall consist of three, five or seven members as, and if, it has been so determined pursuant to law or shall be so determined by referendum as provided in this chapter'
+          citation: 'N.J.S.A. 18A:12-11'
         elected_in_part:
           value: true
           source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15943/16791?f=templates$fn=document-frame.htm$3.0'
@@ -146,18 +144,10 @@ government_types:
         title: '{jurisdiction} Board of Education'
         seats:
           arrangement: 'at_large'
-          count:
-            value: 9
-            source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15943/16791?f=templates$fn=document-frame.htm$3.0'
-            quote: 'The board of education shall consist of nine members, or it shall consist of three, five or seven members as, and if, it has been so determined pursuant to law or shall be so determined by referendum as provided in this chapter'
-            citation: 'N.J.S.A. 18A:12-11'
+          count: null
           district_count: null
           label_pattern: null
-        body_size:
-          value: 9
-          source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15943/16791?f=templates$fn=document-frame.htm$3.0'
-          quote: 'The board of education shall consist of nine members, or it shall consist of three, five or seven members as, and if, it has been so determined pursuant to law or shall be so determined by referendum as provided in this chapter'
-          citation: 'N.J.S.A. 18A:12-11'
+        body_size: null
         stagger: []
         term_years:
           value: 3
@@ -232,6 +222,12 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value: [3, 5, 7, 9]
+          source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15943/16791?f=templates$fn=document-frame.htm$3.0'
+          quote: 'The board of education shall consist of nine members, or it shall consist of three, five or seven members as, and if, it has been so determined pursuant to law or shall be so determined by referendum as provided in this chapter'
+          citation: 'N.J.S.A. 18A:12-11'
         elected_in_part:
           value: true
           source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15943/16791?f=templates$fn=document-frame.htm$3.0'

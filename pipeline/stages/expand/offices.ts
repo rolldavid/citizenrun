@@ -594,6 +594,7 @@ export function entryOffices(
     readonly stagger: OfficeRefRow['stagger'];
     readonly templateSeats: number | null;
     readonly seatsUpNext: DraftOffice['seatsUpNext'];
+    readonly electedInPart?: boolean;
   }) => {
     const seats = mnTown?.seats ?? variant.seats;
     const bodySize = mnTown?.seats ?? entry.body_size?.value ?? null;
@@ -633,8 +634,8 @@ export function entryOffices(
       track_set: entry.track_set,
       stagger,
       stagger_group: null,
-      seats,
-      body_size: bodySize,
+      seats: unsizedOffice ? 1 : seats,
+      body_size: unsizedOffice ? null : bodySize,
       term_years: termYears,
       pay_annual_cents: null,
       pay_range:
@@ -647,7 +648,9 @@ export function entryOffices(
               : { min_cents: entry.pay_range.min_cents, max_cents: entry.pay_range.max_cents },
       template_seats: variant.templateSeats,
       population,
-      ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
+      ...(entry.elected_in_part === undefined && variant.electedInPart !== true
+        ? {}
+        : { elected_in_part: true as const }),
       ...(mnTown !== null
         ? {
             term_start: {
@@ -833,7 +836,10 @@ export function entryOffices(
           ...(wholeUnit ? { wholeUnitVoters: true } : {}),
         });
       }
-      if (staggered) {
+      // Multi-seat staggered wards (e.g. Wyoming cities with 3 seats per ward) vote on every
+      // regular cycle with seats-up unknown per ward, matching `elected_in_part`.
+      const wardElectedInPart = staggered && spec.seats > 1;
+      if (staggered && !wardElectedInPart) {
         staggerUnmapped += 1;
       }
       make({
@@ -844,6 +850,7 @@ export function entryOffices(
         stagger: [],
         templateSeats: grounded ? spec.seats : null,
         seatsUpNext: staggered ? 'none' : 'contests',
+        ...(wardElectedInPart ? { electedInPart: true } : {}),
       });
     }
   }

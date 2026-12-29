@@ -5,6 +5,11 @@
 // staff, elected not appointed). Pure, in-memory only.
 import { load } from 'cheerio';
 import { holderName } from '../../../sources/state-local-rosters/types.ts';
+import {
+  isForeignSchoolCommitteeHeading,
+  readBoardSizeFromPages,
+  sliceTextForSchoolDistrict,
+} from './board-size.ts';
 
 export type RouterUnitKind =
   'city' | 'township' | 'county' | 'school_district' | 'special_district';
@@ -21,6 +26,8 @@ export type RouterLawOffice = {
   readonly slug: string;
   readonly officeType: string;
   readonly electedBoard: boolean;
+  /** True when the statutory law record confirms this office is elected. */
+  readonly elected?: boolean;
 };
 
 export type RouterLaw = {
@@ -55,6 +62,8 @@ export type ParsedRosterRow = {
   readonly roleType: 'staff' | 'seat' | 'soft' | 'listed';
   readonly heading: string;
   readonly realHeading: boolean;
+  /** Member-town or geographic sub-group label when listed under a grouped committee heading. */
+  readonly groupLabel?: string;
 };
 
 export type CheckedRosterRow = {
@@ -196,9 +205,14 @@ const STAFF_TITLE =
 
 // Unambiguous staff or non-voting roles that never represent an elected seat even when the line
 // also mentions president, trustee, chair, director or member (e.g. "Superintendent / President",
-// "Vice President of Student Services", "Student Trustee", "Assistant to the Board President").
+// "Vice President of Student Services", "Student Trustee", "Assistant to the Board President",
+// "Judicial Assistant", "Court Administrator").
 const HARD_STAFF_ROLE =
-  /(?:to the (?:mayor|board|council|supervisor|superintendent|president)|supervisor.?s? secretary|mayor.?s? secretary|superintendent.?s? (?:secretary|office)|recording secretary|board secretary|\bsuperintendent\b|\b(?:vice |assistant |associate |building |school )?principal\b|\bprovost\b|\b(?:vice )?chancellor\b|\b(?:associate |assistant )?dean\b|\b(?:ceo|cfo|coo|cio|cto)\b|\b(?:college|campus|university) president\b|\bpresident (?:of the college|(?:&|and|\/) (?:ceo|superintendent))\b|\b(?:vice|associate|assistant) president (?:of|for)\b|\b(?:vice|associate|assistant) president,\s*(?:academic|student|business|finance|administrative|human|instruction|operations|institutional)\b|\bstudent (?:board |school board )?(?:member|trustee|representative|liaison)\b|\b(?:ex[- ]?officio|non[- ]?voting)\b|\bexecutive director\b|\bdirector of\b|\bgeneral manager\b|\bbusiness (?:manager|administrator)\b)/i;
+  /(?:to the (?:mayor|board|council|supervisor|superintendent|president|judge)|supervisor.?s? secretary|mayor.?s? secretary|superintendent.?s? (?:secretary|office)|recording secretary|board secretary|\bjudicial assistant\b|\bcourt (?:administrator|coordinator|reporter)\b|\blaw clerk\b|\bstaff attorney\b|\bbailiff\b|\bclerk of (?:the )?(?:state |county |district |superior |circuit |municipal |probate )?court\b|\bsuperintendent\b|\b(?:vice |assistant |associate |building |school )?principal\b|\bprovost\b|\b(?:vice )?chancellor\b|\b(?:associate |assistant )?dean\b|\b(?:ceo|cfo|coo|cio|cto)\b|\b(?:college|campus|university) president\b|\bpresident (?:of the college|(?:&|and|\/) (?:ceo|superintendent))\b|\b(?:vice|associate|assistant) president (?:of|for)\b|\b(?:vice|associate|assistant) president,\s*(?:academic|student|business|finance|administrative|human|instruction|operations|institutional)\b|\bstudent (?:board |school board )?(?:member|trustee|representative|liaison)\b|\b(?:ex[- ]?officio|non[- ]?voting)\b|\bexecutive director\b|\bdirector of\b|\bgeneral manager\b|\bbusiness (?:manager|administrator)\b)/i;
+
+/** Stop words that disqualify a one-person county or town officer from passing on the own site alone. */
+const SINGLE_OFFICER_STOP_WORDS =
+  /\b(?:deputy|assistant|asst\.?|acting|interim|appointed|executive\s+assistant|office\s+of|city\s+manager|town\s+manager|administrator|pro\s+tem\w*)\b/i;
 
 // Section headings that introduce administrative or school/college staff rather than a board.
 const STAFF_HEADING =
@@ -2754,25 +2768,82 @@ export function routeContentPages(
   return { selectedIndices: selected, signalsByIndex };
 }
 
+function headingLevel(line: string): number {
+  const match = /^(#{1,6}) /.exec(line);
+  return match?.[1]?.length ?? 0;
+}
+
+function enclosingHeadingLevel(
+  lines: readonly string[],
+  index: number,
+  ownWords: ReadonlySet<string>,
+): number {
+  for (let j = index - 1; j >= 0 && j >= index - 25; j -= 1) {
+    const candidate = lines[j] ?? '';
+    const level = headingLevel(candidate);
+    if (level === 0) continue;
+    const stripped = candidate.replace(/^#+ ?/, '');
+    if (
+      extractPersons(stripped, ownWords).length === 0 ||
+      STRONG_HEADING.test(stripped) ||
+      OTHER_BODY.test(stripped) ||
+      STAFF_HEADING.test(stripped) ||
+      SOFT_TITLE.test(stripped)
+    ) {
+      return level;
+    }
+  }
+  return 0;
+}
+
+function isTownSubheadingLabel(text: string): boolean {
+  const cleaned = text
+    .replace(/^(?:town|city)\s+of\s+/i, '')
+    .replace(/\s*\(\d+\)\s*$/, '')
+    .replace(/\s*(?:representatives?|members?|delegates?)\s*$/i, '')
+    .replace(/[:\s]+$/, '')
+    .trim();
+  if (cleaned === '' || cleaned.length > 40 || /\d|@/.test(cleaned)) return false;
+  const words = cleaned.split(/[\s-]+/).filter(Boolean);
+  if (words.length < 1 || words.length > 3) return false;
+  if (!words.every((w) => /^[A-Z][A-Za-z.'-]*$/.test(w))) return false;
+  if (
+    /\b(?:board|committee|commission|council|district|school|staff|admin\w*|minutes|agenda|meeting|contact|office|former|past|member|president|chair|clerk|treasurer|secretary|superintendent)\b/i.test(
+      cleaned,
+    )
+  ) {
+    return false;
+  }
+  return true;
+}
+
 function roleNearLine(
   lines: readonly string[],
   index: number,
   ownWords: ReadonlySet<string>,
 ): { readonly role: string; readonly type: 'staff' | 'seat' | 'soft' | null } {
-  const candidates = [
-    lines[index] ?? '',
-    index + 1 < lines.length && extractPersons(lines[index + 1] ?? '', ownWords).length === 0
-      ? (lines[index + 1] ?? '')
-      : '',
-    index > 0 && extractPersons(lines[index - 1] ?? '', ownWords).length === 0
-      ? (lines[index - 1] ?? '')
-      : '',
-    index + 2 < lines.length &&
-    extractPersons(lines[index + 2] ?? '', ownWords).length === 0 &&
-    extractPersons(lines[index + 1] ?? '', ownWords).length === 0
-      ? (lines[index + 2] ?? '')
-      : '',
-  ];
+  const curLine = lines[index] ?? '';
+  const prevRaw = index > 0 ? (lines[index - 1] ?? '') : '';
+  const nextRaw = index + 1 < lines.length ? (lines[index + 1] ?? '') : '';
+  const next2Raw = index + 2 < lines.length ? (lines[index + 2] ?? '') : '';
+
+  const prevLine = extractPersons(prevRaw, ownWords).length === 0 ? prevRaw : '';
+  const nextLine = extractPersons(nextRaw, ownWords).length === 0 ? nextRaw : '';
+  const next2Line =
+    nextLine !== '' && extractPersons(next2Raw, ownWords).length === 0 ? next2Raw : '';
+
+  // When the next line is a heading of the same or higher level as the heading over this name,
+  // it begins the next section (for example "### Town Clerk" followed by a name and then
+  // "### Town Treasurer"). Never borrow the following section's heading as this person's title.
+  const prevH = headingLevel(prevRaw);
+  const nextH = headingLevel(nextRaw);
+  const aboveH = enclosingHeadingLevel(lines, index, ownWords);
+  const nextStartsSiblingSection =
+    nextH > 0 && ((prevH > 0 && nextH <= prevH) || (aboveH > 0 && nextH <= aboveH));
+
+  const candidates = nextStartsSiblingSection
+    ? [curLine, prevLine]
+    : [curLine, nextLine, prevLine, next2Line];
 
   for (const cand of candidates) {
     if (cand === '' || cand.length > 160) continue;
@@ -2798,18 +2869,29 @@ function roleNearLine(
  * Extracts candidate person rows with nearby roles and nearest section heading above them.
  * When a heading itself is only a member's name (with no body/section term), preserves the
  * enclosing section heading above the list so members of another board are not misclassified.
+ * On regional school committees grouped by town, deeper town subheadings preserve the enclosing
+ * committee heading and are recorded as `groupLabel`.
  */
 export function extractRosterRows(
   lines: readonly string[],
   ownWords: ReadonlySet<string>,
+  unit?: RouterUnit,
 ): ParsedRosterRow[] {
+  const effectiveLines =
+    unit?.kind === 'school_district'
+      ? sliceTextForSchoolDistrict(lines.join('\n'), unit.name).split('\n')
+      : lines;
+
   const byPerson = new Map<string, ParsedRosterRow>();
   let heading = '';
+  let headingLevelNum = 0;
   let realHeading = false;
+  let currentGroupLabel: string | undefined;
 
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i] ?? '';
-    const isMarkdownHeading = /^#{1,6} /.test(line);
+  for (let i = 0; i < effectiveLines.length; i += 1) {
+    const line = effectiveLines[i] ?? '';
+    const level = headingLevel(line);
+    const isMarkdownHeading = level > 0;
     const strippedHeading = line.replace(/^#+ ?/, '');
     const headingHasPeople = extractPersons(strippedHeading, ownWords).length > 0;
     const headingHasBodyOrOther =
@@ -2817,20 +2899,57 @@ export function extractRosterRows(
       OTHER_BODY.test(strippedHeading) ||
       STAFF_HEADING.test(strippedHeading);
 
+    if (
+      unit?.kind === 'school_district' &&
+      isForeignSchoolCommitteeHeading(strippedHeading, unit.name)
+    ) {
+      heading = strippedHeading;
+      headingLevelNum = level;
+      realHeading = isMarkdownHeading;
+      currentGroupLabel = undefined;
+      continue;
+    }
+
     if (isMarkdownHeading) {
+      const isTownGroup =
+        unit?.kind === 'school_district' &&
+        STRONG_HEADING.test(heading) &&
+        (headingLevelNum === 0 || level > headingLevelNum) &&
+        !headingHasBodyOrOther &&
+        !headingHasPeople &&
+        isTownSubheadingLabel(strippedHeading);
+      if (isTownGroup) {
+        currentGroupLabel = strippedHeading.replace(/[:\s]+$/, '').trim();
+        continue;
+      }
       // Preserve enclosing section heading when each person's name is styled as its own heading.
       if (!headingHasPeople || headingHasBodyOrOther) {
         heading = strippedHeading;
+        headingLevelNum = level;
         realHeading = true;
+        currentGroupLabel = undefined;
       }
+    } else if (
+      unit?.kind === 'school_district' &&
+      STRONG_HEADING.test(heading) &&
+      !headingHasBodyOrOther &&
+      !headingHasPeople &&
+      line.length <= 45 &&
+      /:$|\(\d+\)$/.test(line) &&
+      isTownSubheadingLabel(line)
+    ) {
+      currentGroupLabel = line.replace(/[:\s]+$/, '').trim();
+      continue;
     } else if (line.length <= 60 && headingHasBodyOrOther && !headingHasPeople) {
       heading = strippedHeading;
+      headingLevelNum = 0;
       realHeading = false;
+      currentGroupLabel = undefined;
     }
 
     if (line.length > 400) continue;
     for (const pair of extractPersons(line, ownWords)) {
-      const { role, type } = roleNearLine(lines, i, ownWords);
+      const { role, type } = roleNearLine(effectiveLines, i, ownWords);
       const resolvedType = type ?? (STRONG_HEADING.test(heading) ? 'listed' : null);
       if (resolvedType === null) continue;
       const key = `${pair[0]}|${pair[1]}`;
@@ -2844,6 +2963,7 @@ export function extractRosterRows(
           roleType: resolvedType,
           heading: heading.slice(0, 80),
           realHeading,
+          ...(currentGroupLabel !== undefined ? { groupLabel: currentGroupLabel } : {}),
         });
       }
     }
@@ -3128,13 +3248,29 @@ export function checkRightBoard(
   return base;
 }
 
-function isLawOfficer(role: string, law: RouterLaw | null | undefined): boolean {
-  if (!law) return false;
-  const keys = law.offices.map((o) => o.officeType).join(' ');
-  return LAW_OFFICER_RULES.some(([word, rx]) => rx.test(role) && keys.includes(word));
+/** Returns the first matching statutory officer entry for `role`, or null when none matches. */
+export function matchLawOfficer(
+  role: string,
+  law: RouterLaw | null | undefined,
+): RouterLawOffice | null {
+  if (!law || law.outcome !== 'offices') return null;
+  for (const office of law.offices) {
+    if (office.elected === false) continue;
+    const key = office.officeType.toLowerCase();
+    if (LAW_OFFICER_RULES.some(([word, rx]) => rx.test(role) && key.includes(word))) {
+      return office;
+    }
+  }
+  return null;
 }
 
-function checkStaffBase(
+/** True when `role` matches a statutory elected officer in `law`. */
+export function isLawOfficer(role: string, law: RouterLaw | null | undefined): boolean {
+  return matchLawOfficer(role, law) !== null;
+}
+
+/** Base staff/officer check used by both governing-body routing and one-person post verification. */
+export function checkStaffBase(
   row: ParsedRosterRow,
   unit: RouterUnit,
   signals: PageSignals,
@@ -3159,7 +3295,9 @@ function checkStaffBase(
   if (
     (reason === 'staff title' || reason === 'clerk, treasurer or like: needs the state list') &&
     isLawOfficer(row.role, law) &&
-    !/\b(?:deputy|assistant|asst|office of|city manager|administrator)\b/i.test(row.role)
+    !SINGLE_OFFICER_STOP_WORDS.test(row.role) &&
+    !SINGLE_OFFICER_STOP_WORDS.test(row.line) &&
+    !/\b(?:office of|deputy|assistant|executive assistant)\b/i.test(row.heading)
   ) {
     return null;
   }
@@ -3375,7 +3513,7 @@ export function routeAndCheckPages(
       ...sig,
       subjectOther: headings.length > 0 && subjectOther(headings, unit),
     };
-    for (const row of extractRosterRows(bodyLines, ownWords)) {
+    for (const row of extractRosterRows(bodyLines, ownWords, unit)) {
       const key = `${row.person[0]}|${row.person[1]}`;
       if (seenPeople.has(key)) continue;
       seenPeople.add(key);
@@ -3399,5 +3537,563 @@ export function routeAndCheckPages(
     send: selectedIndices.map((i) => pages[i]?.url).filter((u): u is string => u !== undefined),
     rows,
     kept,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// One-person county and town officer pass rule (own site alone under three conditions)
+
+export type ReviewHoldStatus = 'hold_for_review' | 'live';
+
+export type SingleOfficerGateOptions = {
+  readonly law: RouterLaw | null | undefined;
+  /** Most recent election date (`YYYY-MM-DD`) for the post, or map by office slug. */
+  readonly lastVoteDate?: string | Readonly<Record<string, string | null>> | null;
+  /** Last known modification or edition date (`YYYY-MM-DD`) of the page, or map by URL. */
+  readonly pageChangedOn?: string | Readonly<Record<string, string | null>> | null;
+  readonly sameNameElsewhere?: boolean;
+  /** Number of randomly sampled results already verified by eye (first 100 stay held for review). */
+  readonly reviewedCount?: number;
+};
+
+export type SingleOfficerDecision = {
+  readonly url: string;
+  readonly person: readonly [string, string];
+  readonly role: string;
+  readonly officeSlug: string | null;
+  readonly officeType: string | null;
+  readonly verdict: 'pass' | 'hold';
+  readonly reason: string;
+  readonly reviewStatus: ReviewHoldStatus;
+};
+
+export type SingleOfficerGateResult = {
+  readonly passed: readonly SingleOfficerDecision[];
+  readonly held: readonly SingleOfficerDecision[];
+  readonly reviewStatus: ReviewHoldStatus;
+};
+
+function resolveDateField(
+  source: string | Readonly<Record<string, string | null>> | null | undefined,
+  key: string,
+): string | null {
+  if (source === undefined || source === null) return null;
+  if (typeof source === 'string') return source.trim() === '' ? null : source.trim();
+  const val = source[key];
+  return typeof val === 'string' && val.trim() !== '' ? val.trim() : null;
+}
+
+/**
+ * Evaluates one-person posts (clerk, treasurer, or county officer) on a county or town/township's
+ * own site alone. A candidate passes only when all three conditions hold:
+ * 1. The title stands beside the name with no disqualifying stop words (deputy, assistant, acting,
+ *    interim, appointed, executive assistant, manager, administrator, office of).
+ * 2. The unit's statutory law row confirms the office is elected (`elected === true`).
+ * 3. No election for that post occurred on or after the page's last recorded change date.
+ *
+ * The first 100 passing names stay marked `hold_for_review` until eye-checked against a second source.
+ */
+export function evaluateSingleOfficerPages(
+  unit: RouterUnit,
+  pages: readonly DownloadedPage[],
+  opts: SingleOfficerGateOptions,
+): SingleOfficerGateResult {
+  const reviewStatus: ReviewHoldStatus =
+    (opts.reviewedCount ?? 0) >= 100 ? 'live' : 'hold_for_review';
+  if (pages.length === 0) return { passed: [], held: [], reviewStatus };
+
+  const home = pages[0] as DownloadedPage;
+  const homeStructured = extractStructuredLines(home.html);
+  const homeLines = new Set(homeStructured);
+  const homeText = homeStructured.join('\n');
+  const siteText = pages.map((p) => extractStructuredLines(p.html).join('\n')).join('\n');
+  const ownWords = ownWordsOf(`${unit.name} ${unit.county ?? ''}`);
+
+  const government = checkRightGovernment(
+    unit,
+    homeText,
+    extractHtmlTitle(home.html),
+    home.url,
+    opts.sameNameElsewhere ?? false,
+  );
+  const appointed = checkElectedNotAppointed(unit, siteText, opts.law);
+
+  const passed: SingleOfficerDecision[] = [];
+  const held: SingleOfficerDecision[] = [];
+  const seenKey = new Set<string>();
+
+  for (let idx = 0; idx < pages.length; idx += 1) {
+    const page = pages[idx];
+    if (page === undefined) continue;
+    const bodyLines = extractBodyLines(page.html, homeLines, idx === 0);
+    if (isTemplateFillerPage(bodyLines.join('\n'))) continue;
+    const sig = extractPageSignals(page, idx === 0, unit, homeLines);
+    const extracted = extractRosterRows(bodyLines, ownWords, unit);
+
+    for (const row of extracted) {
+      // Only consider rows whose title stands directly beside the name and matches a statutory officer pattern.
+      if (row.role.trim() === '' || row.roleType === 'listed') continue;
+      const matchesAnyOfficerTitle = LAW_OFFICER_RULES.some(([, rx]) => rx.test(row.role));
+      if (!matchesAnyOfficerTitle) continue;
+
+      const dedupeKey = `${row.person[0]}|${row.person[1]}|${row.role.toLowerCase()}`;
+      if (seenKey.has(dedupeKey)) continue;
+      seenKey.add(dedupeKey);
+
+      const matchedOffice = matchLawOfficer(row.role, opts.law);
+      const officeSlug = matchedOffice?.slug ?? null;
+      const officeType = matchedOffice?.officeType ?? null;
+
+      let holdReason: string | null = null;
+      if (unit.kind !== 'county' && unit.kind !== 'township') {
+        holdReason = 'not a county or town single-officer scope';
+      } else if (government !== null) {
+        holdReason = government;
+      } else if (appointed !== null) {
+        holdReason = appointed;
+      } else if (
+        FORMER_V2.test(row.role) ||
+        FORMER_V2.test(row.heading) ||
+        FORMER_V2.test(row.line)
+      ) {
+        holdReason = 'former or candidate';
+      } else if (
+        SINGLE_OFFICER_STOP_WORDS.test(row.role) ||
+        SINGLE_OFFICER_STOP_WORDS.test(row.line) ||
+        /\b(?:office of|deputy|assistant|executive assistant)\b/i.test(row.heading)
+      ) {
+        holdReason = 'disqualifying stop word in title';
+      } else if (HARD_STAFF_ROLE.test(row.role) || HARD_STAFF_ROLE.test(row.line)) {
+        holdReason = 'staff title';
+      } else if (matchedOffice === null || matchedOffice.elected !== true) {
+        holdReason = 'law row does not confirm elected office';
+      } else {
+        const staffCheck = checkStaffBase(row, unit, sig, opts.law);
+        if (staffCheck !== null) {
+          holdReason = staffCheck;
+        } else {
+          const voteDate = resolveDateField(opts.lastVoteDate, matchedOffice.slug);
+          const changedOn = resolveDateField(opts.pageChangedOn, page.url);
+          if (voteDate !== null && (changedOn === null || changedOn <= voteDate)) {
+            holdReason = 'vote since last change of page';
+          }
+        }
+      }
+
+      const decision: SingleOfficerDecision = {
+        url: page.url,
+        person: row.person,
+        role: row.role.replace(/^#+ ?/, '').trim(),
+        officeSlug,
+        officeType,
+        verdict: holdReason === null ? 'pass' : 'hold',
+        reason: holdReason ?? 'title beside name, elected by law, no vote since page changed',
+        reviewStatus,
+      };
+      if (holdReason === null) passed.push(decision);
+      else held.push(decision);
+    }
+  }
+
+  return { passed, held, reviewStatus };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Grouped regional school committees (by town) and multi-judge local courts
+
+export type RouterSizeQuestion = {
+  readonly url: string;
+  readonly namesCount: number;
+  readonly modelSeats: number | null;
+  readonly pageSeats: number | null;
+  readonly reason: string;
+};
+
+export type GroupedSchoolCommitteeMember = {
+  readonly url: string;
+  readonly person: readonly [string, string];
+  readonly role: string;
+  readonly townLabel: string | null;
+};
+
+export type GroupedSchoolCommitteeResult = {
+  readonly url: string;
+  readonly members: readonly GroupedSchoolCommitteeMember[];
+  readonly pageSeats: number | null;
+  readonly modelSeats: number | null;
+  readonly sizeQuestion: RouterSizeQuestion | null;
+  readonly reviewStatus: ReviewHoldStatus;
+};
+
+/**
+ * Reads a regional school committee page where members are grouped under town subheadings.
+ * Cuts the page at any second district's heading, treats town subheadings as district labels
+ * rather than block-ending headings, reads the printed committee size when present, and emits
+ * a size question without dropping any names whenever the extracted count disagrees with our
+ * modeled seat count or the page's stated size.
+ */
+export function readGroupedSchoolCommittee(
+  unit: RouterUnit,
+  pages: readonly DownloadedPage[],
+  opts: {
+    readonly modelSeats?: number | null;
+    readonly sameNameElsewhere?: boolean;
+    readonly reviewedCount?: number;
+  } = {},
+): GroupedSchoolCommitteeResult {
+  const reviewStatus: ReviewHoldStatus =
+    (opts.reviewedCount ?? 0) >= 100 ? 'live' : 'hold_for_review';
+  const modelSeats = opts.modelSeats ?? null;
+  if (pages.length === 0) {
+    return {
+      url: '',
+      members: [],
+      pageSeats: null,
+      modelSeats,
+      sizeQuestion: null,
+      reviewStatus,
+    };
+  }
+
+  const home = pages[0] as DownloadedPage;
+  const homeStructured = extractStructuredLines(home.html);
+  const homeLines = new Set(homeStructured);
+  const homeText = homeStructured.join('\n');
+  const ownWords = ownWordsOf(`${unit.name} ${unit.county ?? ''}`);
+
+  const government = checkRightGovernment(
+    unit,
+    homeText,
+    extractHtmlTitle(home.html),
+    home.url,
+    opts.sameNameElsewhere ?? false,
+  );
+  if (government !== null) {
+    return {
+      url: home.url,
+      members: [],
+      pageSeats: null,
+      modelSeats,
+      sizeQuestion: null,
+      reviewStatus,
+    };
+  }
+
+  const candidatePages = pages.length > 1 ? pages.slice(1) : pages;
+  let bestUrl = candidatePages[0]?.url ?? home.url;
+  let bestMembers: GroupedSchoolCommitteeMember[] = [];
+  let bestPageSeats: number | null = null;
+
+  for (const page of candidatePages) {
+    const isHome = page === home;
+    const rawBodyLines = extractBodyLines(page.html, homeLines, isHome);
+    if (isTemplateFillerPage(rawBodyLines.join('\n'))) continue;
+    const slicedText = sliceTextForSchoolDistrict(rawBodyLines.join('\n'), unit.name);
+    const slicedLines = slicedText.split('\n').filter(Boolean);
+    const title = extractHtmlTitle(page.html);
+
+    const rows = extractRosterRows(slicedLines, ownWords, unit);
+    const sig = extractPageSignals(page, isHome, unit, homeLines);
+    const members: GroupedSchoolCommitteeMember[] = [];
+    const seen = new Set<string>();
+
+    for (const row of rows) {
+      if (isForeignSchoolCommitteeHeading(row.heading, unit.name)) continue;
+      if (checkMemberNotStaff(row, unit, sig, null) !== null) continue;
+      if (OTHER_BODY.test(row.heading) && !STRONG_HEADING.test(row.heading)) continue;
+      if (STAFF_HEADING.test(row.heading) && !STRONG_HEADING.test(row.heading)) continue;
+      const key = `${row.person[0]}|${row.person[1]}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      members.push({
+        url: page.url,
+        person: row.person,
+        role: row.role.replace(/^#+ ?/, '').trim(),
+        townLabel: row.groupLabel ?? null,
+      });
+    }
+
+    const sizeRead = readBoardSizeFromPages({
+      kind: 'school_district',
+      state: unit.state,
+      unitName: unit.name,
+      best: { url: page.url, title, main: slicedText },
+    });
+
+    if (
+      members.length > bestMembers.length ||
+      (members.length === bestMembers.length && bestPageSeats === null && sizeRead.size !== null)
+    ) {
+      bestUrl = page.url;
+      bestMembers = members;
+      bestPageSeats = sizeRead.size;
+    }
+  }
+
+  let sizeQuestion: RouterSizeQuestion | null = null;
+  if (bestMembers.length > 0) {
+    const exceedsModel = modelSeats !== null && bestMembers.length > modelSeats;
+    const differsFromPage = bestPageSeats !== null && bestPageSeats !== bestMembers.length;
+    const pageDiffersFromModel =
+      bestPageSeats !== null && modelSeats !== null && bestPageSeats !== modelSeats;
+    if (exceedsModel || differsFromPage || pageDiffersFromModel) {
+      const parts: string[] = [`${String(bestMembers.length)} names extracted`];
+      if (bestPageSeats !== null) parts.push(`page states ${String(bestPageSeats)}`);
+      if (modelSeats !== null) parts.push(`model has ${String(modelSeats)}`);
+      sizeQuestion = {
+        url: bestUrl,
+        namesCount: bestMembers.length,
+        modelSeats,
+        pageSeats: bestPageSeats,
+        reason: parts.join('; '),
+      };
+    }
+  }
+
+  return {
+    url: bestUrl,
+    members: bestMembers,
+    pageSeats: bestPageSeats,
+    modelSeats,
+    sizeQuestion,
+    reviewStatus,
+  };
+}
+
+const COURT_STAFF_RE =
+  /\b(?:judicial\s+assistant|administrative\s+assistant|legal\s+assistant|executive\s+assistant|assistant(?:\s+to)?|court\s+(?:administrator|coordinator|reporter|clerk|manager|director|specialist|officer)|clerk\s+of\s+(?:the\s+)?(?:state\s+|county\s+|district\s+|superior\s+|circuit\s+|municipal\s+|probate\s+)?court|deputy\s+clerk|staff\s+attorney|law\s+clerk|bailiff|paralegal|secretary|receptionist|probation|solicitor(?:-general)?|district\s+attorney|prosecut\w+|public\s+defender|mediator|interpreter|case\s+manager|calendar\s+clerk|marshal|sheriff)\b/i;
+
+const COURT_INACTIVE_JUDGE_RE =
+  /\b(?:former|past|previous|retired|emeritus|deceased|late|acting|interim|visiting|pro\s+tem\w*|candidate|senior\s+status)\b/i;
+
+const JUDGE_TITLE_INLINE_RE =
+  /\b(?:(?:the\s+)?honorable|hon\.|(?:chief|presiding|associate|state\s+court|county\s+court|district\s+court|municipal\s+court|probate\s+court|superior\s+court|circuit\s+court|magistrate\s+court|county|district|municipal|probate|superior|circuit|magistrate|state|town|city|village)\s+judge|\bjudge\b)\b/i;
+
+const JUDGE_LABEL_ONLY_RE =
+  /^(?:#{1,6}\s+)?(?:(?:the\s+)?honorable|(?:chief|presiding|associate|state\s+court|county\s+court|district\s+court|municipal\s+court|probate\s+court|superior\s+court|circuit\s+court|magistrate\s+court|county|district|municipal|probate|superior|circuit|magistrate|state|town|city|village)\s+judge|judge|judges)\s*:?$/i;
+
+const JUDGE_TITLE_STRIP_RE =
+  /\b(?:(?:the\s+)?honorable|hon\.|(?:chief|presiding|associate|state\s+court|county\s+court|district\s+court|municipal\s+court|probate\s+court|superior\s+court|circuit\s+court|magistrate\s+court|county|district|municipal|probate|superior|circuit|magistrate|state|town|city|village)\s+judge|judge)\b\.?:?\s*/gi;
+
+function extractJudgePersons(
+  line: string,
+  ownWords: ReadonlySet<string>,
+): readonly (readonly [string, string])[] {
+  const direct = extractPersons(line, ownWords);
+  if (direct.length > 0) return direct;
+  const withoutJudgeTitle = line.replace(JUDGE_TITLE_STRIP_RE, ' ').replace(/\s+/g, ' ').trim();
+  if (withoutJudgeTitle === '' || withoutJudgeTitle === line) return [];
+  return extractPersons(withoutJudgeTitle, ownWords);
+}
+
+export type CourtJudgeRow = {
+  readonly url: string;
+  readonly person: readonly [string, string];
+  readonly title: string;
+};
+
+export type MultiJudgeCourtResult = {
+  readonly url: string;
+  readonly judges: readonly CourtJudgeRow[];
+  readonly droppedStaff: readonly {
+    readonly person: readonly [string, string];
+    readonly line: string;
+  }[];
+  readonly pageSeats: number | null;
+  readonly modelSeats: number | null;
+  readonly sizeQuestion: RouterSizeQuestion | null;
+  readonly reviewStatus: ReviewHoldStatus;
+};
+
+/**
+ * Reads a local court page with one or more judges: extracts one judge name after each judge
+ * or honorable title, strictly drops judicial assistants and other court staff, reads any
+ * stated bench size, and emits a size question without dropping names whenever the page lists
+ * more judges than the modeled seat count.
+ */
+export function readMultiJudgeCourt(
+  unit: RouterUnit,
+  pages: readonly DownloadedPage[],
+  opts: {
+    readonly modelSeats?: number | null;
+    readonly sameNameElsewhere?: boolean;
+    readonly reviewedCount?: number;
+  } = {},
+): MultiJudgeCourtResult {
+  const reviewStatus: ReviewHoldStatus =
+    (opts.reviewedCount ?? 0) >= 100 ? 'live' : 'hold_for_review';
+  const modelSeats = opts.modelSeats ?? null;
+  if (pages.length === 0) {
+    return {
+      url: '',
+      judges: [],
+      droppedStaff: [],
+      pageSeats: null,
+      modelSeats,
+      sizeQuestion: null,
+      reviewStatus,
+    };
+  }
+
+  const home = pages[0] as DownloadedPage;
+  const homeStructured = extractStructuredLines(home.html);
+  const homeLines = new Set(homeStructured);
+  const homeText = homeStructured.join('\n');
+  const ownWords = ownWordsOf(`${unit.name} ${unit.county ?? ''}`);
+
+  const government = checkRightGovernment(
+    unit,
+    homeText,
+    extractHtmlTitle(home.html),
+    home.url,
+    opts.sameNameElsewhere ?? false,
+  );
+  if (government !== null) {
+    return {
+      url: home.url,
+      judges: [],
+      droppedStaff: [],
+      pageSeats: null,
+      modelSeats,
+      sizeQuestion: null,
+      reviewStatus,
+    };
+  }
+
+  const candidatePages = pages.length > 1 ? pages.slice(1) : pages;
+  const judges: CourtJudgeRow[] = [];
+  const droppedStaff: { readonly person: readonly [string, string]; readonly line: string }[] = [];
+  const seenJudges = new Set<string>();
+  let resultUrl = candidatePages[0]?.url ?? home.url;
+  let pageSeats: number | null = null;
+
+  for (const page of candidatePages) {
+    const isHome = page === home;
+    const bodyLines = extractBodyLines(page.html, homeLines, isHome);
+    if (isTemplateFillerPage(bodyLines.join('\n'))) continue;
+    const title = extractHtmlTitle(page.html);
+    const sizeRead = readBoardSizeFromPages({
+      kind: unit.kind,
+      state: unit.state,
+      unitName: unit.name,
+      court: true,
+      best: { url: page.url, title, main: bodyLines.join('\n') },
+    });
+    if (pageSeats === null && sizeRead.size !== null) {
+      pageSeats = sizeRead.size;
+    }
+
+    let inStaffSection = false;
+    let staffHeadingLevel = 0;
+
+    for (let i = 0; i < bodyLines.length; i += 1) {
+      const rawLine = bodyLines[i] ?? '';
+      const stripped = rawLine.replace(/^#{1,6}\s+/, '').trim();
+      const level = headingLevel(rawLine);
+
+      if (level > 0 && extractPersons(stripped, ownWords).length === 0) {
+        if (COURT_STAFF_RE.test(stripped) || STAFF_HEADING.test(stripped)) {
+          inStaffSection = true;
+          staffHeadingLevel = level;
+          continue;
+        }
+        if (inStaffSection && level <= staffHeadingLevel) {
+          inStaffSection = false;
+          staffHeadingLevel = 0;
+        }
+      }
+
+      const prevLine = i > 0 ? (bodyLines[i - 1] ?? '') : '';
+      const nextLine = i + 1 < bodyLines.length ? (bodyLines[i + 1] ?? '') : '';
+      const prevStripped = prevLine.replace(/^#{1,6}\s+/, '').trim();
+      const nextStripped = nextLine.replace(/^#{1,6}\s+/, '').trim();
+
+      const people = extractJudgePersons(stripped, ownWords);
+      if (people.length === 0) continue;
+
+      const isStaffLine =
+        inStaffSection ||
+        COURT_STAFF_RE.test(stripped) ||
+        (extractPersons(prevStripped, ownWords).length === 0 &&
+          COURT_STAFF_RE.test(prevStripped)) ||
+        (extractPersons(nextStripped, ownWords).length === 0 &&
+          headingLevel(nextLine) === 0 &&
+          COURT_STAFF_RE.test(nextStripped) &&
+          !JUDGE_TITLE_INLINE_RE.test(stripped));
+
+      if (isStaffLine) {
+        for (const p of people) droppedStaff.push({ person: p, line: stripped.slice(0, 140) });
+        continue;
+      }
+
+      const isInactive =
+        COURT_INACTIVE_JUDGE_RE.test(stripped) ||
+        (extractPersons(prevStripped, ownWords).length === 0 &&
+          COURT_INACTIVE_JUDGE_RE.test(prevStripped)) ||
+        (extractPersons(nextStripped, ownWords).length === 0 &&
+          headingLevel(nextLine) === 0 &&
+          COURT_INACTIVE_JUDGE_RE.test(nextStripped));
+      if (isInactive) continue;
+
+      const hasInlineJudgeTitle = JUDGE_TITLE_INLINE_RE.test(stripped);
+      const hasAboveJudgeLabel =
+        extractPersons(prevStripped, ownWords).length === 0 && JUDGE_LABEL_ONLY_RE.test(prevLine);
+      const hasBelowJudgeLabel =
+        extractPersons(nextStripped, ownWords).length === 0 &&
+        !COURT_STAFF_RE.test(nextStripped) &&
+        headingLevel(nextLine) === 0 &&
+        JUDGE_LABEL_ONLY_RE.test(nextStripped);
+
+      if (!hasInlineJudgeTitle && !hasAboveJudgeLabel && !hasBelowJudgeLabel) continue;
+
+      // Take one name per judge title (the first person named on the line).
+      const [firstJudge] = people;
+      if (firstJudge === undefined) continue;
+      const key = `${firstJudge[0]}|${firstJudge[1]}`;
+      if (seenJudges.has(key)) continue;
+      seenJudges.add(key);
+
+      const resolvedTitle = hasInlineJudgeTitle
+        ? stripped
+        : hasAboveJudgeLabel
+          ? prevStripped
+          : nextStripped;
+      resultUrl = page.url;
+      judges.push({
+        url: page.url,
+        person: firstJudge,
+        title: resolvedTitle.slice(0, 120),
+      });
+    }
+  }
+
+  let sizeQuestion: RouterSizeQuestion | null = null;
+  if (judges.length > 0) {
+    const exceedsModel = modelSeats !== null && judges.length > modelSeats;
+    const differsFromPage = pageSeats !== null && pageSeats !== judges.length;
+    const pageDiffersFromModel =
+      pageSeats !== null && modelSeats !== null && pageSeats !== modelSeats;
+    if (exceedsModel || differsFromPage || pageDiffersFromModel) {
+      const parts: string[] = [`${String(judges.length)} judges extracted`];
+      if (pageSeats !== null) parts.push(`page states ${String(pageSeats)}`);
+      if (modelSeats !== null) parts.push(`model has ${String(modelSeats)}`);
+      sizeQuestion = {
+        url: resultUrl,
+        namesCount: judges.length,
+        modelSeats,
+        pageSeats,
+        reason: parts.join('; '),
+      };
+    }
+  }
+
+  return {
+    url: resultUrl,
+    judges,
+    droppedStaff,
+    pageSeats,
+    modelSeats,
+    sizeQuestion,
+    reviewStatus,
   };
 }

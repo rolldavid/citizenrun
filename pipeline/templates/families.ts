@@ -34,7 +34,7 @@ export const FRAGMENT_KEYS: Readonly<Record<FragmentId, readonly FragmentKey[]>>
     'government_types',
   ],
   counties: ['government_types', 'statewide', 'county_pay', 'county_sets', 'calendar_pages'],
-  municipal: ['government_types', 'calendar_pages'],
+  municipal: ['government_types', 'calendar_pages', 'municipal_charters'],
   schools: ['government_types', 'statewide', 'county_sets', 'calendar_pages'],
   'special-districts': ['special_districts', 'government_types', 'calendar_pages'],
   courts: ['statewide', 'county_sets', 'government_types', 'calendar_pages'],

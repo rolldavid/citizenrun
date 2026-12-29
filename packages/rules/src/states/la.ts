@@ -532,6 +532,8 @@ const S_COMMITTEE = 'la_party_committee';
 const S_NONE = 'la_no_public_election';
 const S_TRIAL = 'la_trial_court';
 const S_PORT_SIX_YEAR = 'la_greater_lafourche_port';
+const S_SIX_YEAR_CONG = 'la_six_year_congressional';
+const S_SCHOOL_BOARD = 'la_school_board_congressional';
 const T_QUAL = 'la_qualifying';
 const T_PARTY = 'la_party_primary';
 const T_COMMITTEE = 'la_party_committee';
@@ -953,6 +955,24 @@ function contestsFor(office: OfficeRef, year: number): readonly ContestOut[] {
       const fall = fallElections(year);
       return fall === null ? [] : openContests(fall.primary, fall.general);
     }
+    case S_SIX_YEAR_CONG: {
+      // Justices of the peace, constables, and city court marshals: six-year terms elected at the
+      // congressional election beginning in 1960/1990 (R.S. 13:2582, 13:2583, 13:1879 -> 2026, 2032).
+      if (year < 1960 || (year - 1960) % 6 !== 0) {
+        return [];
+      }
+      const fall = fallElections(year);
+      return fall === null ? [] : openContests(fall.primary, fall.general);
+    }
+    case S_SCHOOL_BOARD: {
+      // Parish and city school boards: four-year concurrent terms elected at the congressional
+      // election beginning in 1986 (R.S. 17:52(A)(1), 17:71.2 -> 2026, 2030, 2034).
+      if (year < 1986 || (year - 1986) % 4 !== 0) {
+        return [];
+      }
+      const fall = fallElections(year);
+      return fall === null ? [] : openContests(fall.primary, fall.general);
+    }
     case S_NONE:
       return [];
     default:
@@ -1335,6 +1355,8 @@ function qualifyingTracks(office: OfficeRef, contest: ContestRef): readonly Trac
       return [openPrimaryTrack(office, contest, office.schedule)];
     case S_TRIAL:
     case S_PORT_SIX_YEAR:
+    case S_SIX_YEAR_CONG:
+    case S_SCHOOL_BOARD:
       return [openPrimaryTrack(office, contest, S_CONG)];
     case S_SPRING:
     case S_ORLEANS:
@@ -1522,6 +1544,8 @@ export const laRules: StateRules = {
     S_COMMITTEE,
     S_TRIAL,
     S_PORT_SIX_YEAR,
+    S_SIX_YEAR_CONG,
+    S_SCHOOL_BOARD,
     S_NONE,
   ],
   trackSets: [T_QUAL, T_PARTY, T_COMMITTEE],

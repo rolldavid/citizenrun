@@ -689,6 +689,9 @@ describe('mergeFacts', () => {
       not_running_announced: null,
       appointed: null,
       party: null,
+      cash_on_hand_cents: null,
+      cash_as_of: null,
+      cash_source_url: null,
       field_meta: {},
     });
     const summary = countOneKnownSeatMultiHolderOffices(

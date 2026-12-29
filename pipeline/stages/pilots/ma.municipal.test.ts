@@ -219,6 +219,7 @@ describe('Massachusetts municipal family', () => {
 type PowerRow = [power: string, relevance: number];
 
 const GENERAL_LAWS = 'https://malegislature.gov/Laws/GeneralLaws/PartI/';
+const SPRINGFIELD_ACT = 'https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125';
 const BOSTON_CHARTER =
   'https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf';
 const WORCESTER_CHARTER = 'https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf';
@@ -255,6 +256,11 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'worcester-mayor': [['school-governance', 2]],
   'worcester-council-at-large': OTHER_COUNCIL,
   'worcester-council-district': OTHER_COUNCIL,
+  'springfield-mayor': [
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 2],
+    ['school-governance', 2],
+  ],
   'springfield-council-at-large': OTHER_COUNCIL,
   'springfield-council-ward': OTHER_COUNCIL,
   'cambridge-council': OTHER_COUNCIL,
@@ -353,6 +359,7 @@ describe('Massachusetts statute pass, municipal', () => {
           expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
           expect(
             p.source_url.startsWith(GENERAL_LAWS) ||
+              p.source_url === SPRINGFIELD_ACT ||
               p.source_url === BOSTON_CHARTER ||
               p.source_url === WORCESTER_CHARTER,
             p.source_url,
@@ -466,6 +473,7 @@ describe('Massachusetts statute pass, municipal', () => {
       'worcester-mayor',
       'worcester-council-at-large',
       'worcester-council-district',
+      'springfield-mayor',
       'springfield-council-at-large',
       'springfield-council-ward',
       'cambridge-council',
@@ -578,5 +586,19 @@ describe('Massachusetts statute pass, municipal', () => {
     expect(treasurerExcluded.has('census:166518')).toBe(false); // Worthington town
     expect(wardenExcluded.has('census:193472')).toBe(false); // New Salem town
     expect(clerkExcluded.has('census:183915')).toBe(false); // Nantucket town
+  });
+
+  it('models Springfield Mayor with four-year term and excludes Natick appointed Town Clerk', () => {
+    const springfieldMayor = entry('springfield-mayor');
+    expect([
+      springfieldMayor.office_type,
+      springfieldMayor.applies_to?.name_pattern,
+      springfieldMayor.seats.count?.value,
+      springfieldMayor.term_years?.value,
+    ]).toEqual(['mayor', '^Springfield city$', 1, 4]);
+
+    // Natick Home Rule Charter § 6-5 (Amendment 48, March 2023) makes the Town Clerk appointed by
+    // the Town Administrator rather than elected (superseding § 3-1).
+    expect(entry('town-clerk').applies_to?.exclude_unit_keys).toContain('census:166526');
   });
 });

@@ -71,7 +71,11 @@ function parentHostCandidates(host: string): string[] {
   }
   const parts = clean.split('.');
   if (parts.length > 2) {
-    out.push(parts.slice(1).join('.'));
+    const parent = parts.slice(1).join('.');
+    out.push(parent);
+    if (parent.endsWith('.org')) {
+      out.push(`${parent.slice(0, -4)}.gov`);
+    }
   }
   return out;
 }

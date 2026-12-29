@@ -670,6 +670,10 @@ describe('Oregon statute pass, statewide', () => {
         'other',
         'not disqualified for failing to attend ten or more floor sessions without permission or excuse in the current term',
       ],
+      [
+        'other',
+        'holds no other lucrative office at the same time, except as the Constitution permits',
+      ],
     ];
     for (const type of ['state-senate', 'state-house']) {
       expect(

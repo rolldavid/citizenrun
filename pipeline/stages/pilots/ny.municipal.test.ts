@@ -459,6 +459,31 @@ describe('New York municipal family', () => {
       'town-highway-superintendent',
       'town-supervisor',
     ]);
+    // Greene County towns with four-year Supervisor, Clerk, and/or Highway Superintendent terms.
+    expect(entriesFor('township', 'Catskill town', 'census:170834')).toEqual([
+      'town-clerk-4yr',
+      'town-council',
+      'town-highway-superintendent-4yr',
+      'town-supervisor-4yr',
+    ]);
+    expect(entriesFor('township', 'Athens town', 'census:131358')).toEqual([
+      'town-clerk-4yr',
+      'town-council',
+      'town-highway-superintendent-4yr',
+      'town-supervisor',
+    ]);
+    expect(entriesFor('township', 'Jewett town', 'census:170837')).toEqual([
+      'town-clerk-4yr',
+      'town-council',
+      'town-highway-superintendent-4yr',
+      'town-supervisor-4yr',
+    ]);
+    expect(entriesFor('township', 'Ashland town', 'census:109646')).toEqual([
+      'town-clerk',
+      'town-council',
+      'town-highway-superintendent',
+      'town-supervisor',
+    ]);
   });
 
   it('every placeholder entry is shaped as validator rule 3 requires and shares no fixed type', () => {
@@ -488,7 +513,15 @@ describe('New York municipal family', () => {
       typeOf('township')
         .offices.filter((e) => e.placeholder !== true && e.seat_count_known !== false)
         .map((e) => e.office_type),
-    ).toEqual(['township-board', 'township-officer', 'township-officer', 'township-officer']);
+    ).toEqual([
+      'township-board',
+      'township-board',
+      'township-officer',
+      'township-officer',
+      'township-officer',
+      'township-officer',
+      'township-officer',
+    ]);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -731,8 +764,14 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
     ['zoning-land-use', 3],
     ['public-fund-investment', 3],
   ],
+  'town-supervisor-4yr': [
+    ['zoning-land-use', 3],
+    ['public-fund-investment', 3],
+  ],
   'town-highway-superintendent': [['local-transport-funding', 2]],
+  'town-highway-superintendent-4yr': [['local-transport-funding', 2]],
   'town-clerk': [['election-administration', 1]],
+  'town-clerk-4yr': [['election-administration', 1]],
   'town-council': [
     ['zoning-land-use', 2],
     ['public-fund-investment', 2],
@@ -896,8 +935,11 @@ describe('New York statute pass, municipal', () => {
     // Town Law § 24 and the charters: January 1 after the election.
     const citations: Readonly<Record<string, string>> = {
       'town-supervisor': 'N.Y. Town Law § 24',
+      'town-supervisor-4yr': 'N.Y. Town Law § 24',
       'town-clerk': 'N.Y. Town Law § 24',
+      'town-clerk-4yr': 'N.Y. Town Law § 24',
       'town-highway-superintendent': 'N.Y. Town Law § 24',
+      'town-highway-superintendent-4yr': 'N.Y. Town Law § 24',
       'town-receiver-of-taxes': 'N.Y. Town Law § 24',
       'town-council': 'N.Y. Town Law § 24',
       'nyc-mayor': 'New York City Charter § 4',

@@ -409,6 +409,15 @@ function findUnit(
         (group.officeText === 'MAYOR' &&
           rule.office_type_id === 'mayor' &&
           rule.district_from === 'none' &&
+          group.districtText === null) ||
+        ((group.officeText === 'CITY CLERK' ||
+          group.officeText === 'CITY TREASURER' ||
+          group.officeText === 'CITY ATTORNEY' ||
+          group.officeText === 'CITY AUDITOR' ||
+          group.officeText === 'CITY CONTROLLER') &&
+          rule.office_type_id === 'city-officer' &&
+          rule.match_title === true &&
+          rule.district_from === 'none' &&
           group.districtText === null)
       )
     )
@@ -939,32 +948,43 @@ export function labelKey(label: string | null): string {
   return label === null ? 'all' : kebab(label);
 }
 
-/** `<ST>|<jurisdiction key>|<office_type_id>|<kebab(label) or all>` */
+/** `<ST>|<jurisdiction key>|<office_type_id>|<kebab(label) or all>[|<kebab(role)>]` */
 export function inventoryKey(
   state: string,
   unitKey: string,
   officeTypeId: string,
   label: string | null,
+  role?: string | null,
 ): string {
-  return `${state}|${unitKey}|${officeTypeId}|${labelKey(label)}`;
+  const base = `${state}|${unitKey}|${officeTypeId}|${labelKey(label)}`;
+  if (role === undefined || role === null) return base;
+  const roleSlug = kebab(role);
+  return roleSlug === '' ? base : `${base}|${roleSlug}`;
 }
 
 /** The parts of an inventory key; null when it is not one. */
-export function parseInventoryKey(
-  key: string,
-): { state: string; unitKey: string; officeTypeId: string; label: string } | null {
+export function parseInventoryKey(key: string): {
+  state: string;
+  unitKey: string;
+  officeTypeId: string;
+  label: string;
+  role?: string;
+} | null {
   const parts = key.split('|');
-  const [state, unitKey, officeTypeId, label] = parts;
+  const [state, unitKey, officeTypeId, label, role] = parts;
   if (
-    parts.length !== 4 ||
+    (parts.length !== 4 && parts.length !== 5) ||
     state === undefined ||
     unitKey === undefined ||
     officeTypeId === undefined ||
-    label === undefined
+    label === undefined ||
+    (parts.length === 5 && (role === undefined || role === ''))
   ) {
     return null;
   }
-  return { state, unitKey, officeTypeId, label };
+  return role === undefined
+    ? { state, unitKey, officeTypeId, label }
+    : { state, unitKey, officeTypeId, label, role };
 }
 
 /**
@@ -994,8 +1014,12 @@ export function placeGroup<G extends PlaceableGroup>(
     if (read === 'label_unreadable') {
       return { group, reason: read };
     }
+    const role =
+      candidate.office_type_id === 'city-officer' && candidate.match_title === true
+        ? candidate.title
+        : undefined;
     return {
-      key: inventoryKey(state, unit.key, candidate.office_type_id, read.label),
+      key: inventoryKey(state, unit.key, candidate.office_type_id, read.label, role),
       rule: candidate,
       unitKey: unit.key,
       label: read.label,

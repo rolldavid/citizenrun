@@ -44,6 +44,9 @@ const REGENTS_KEYS = Array.from(
 const OWN_KEYS: ReadonlySet<string> = new Set([
   'clark-county-school-district-trustees',
   'washoe-county-school-district-trustees',
+  'county-school-board-seven-medium',
+  'county-school-board-seven-small',
+  'county-school-board-five-small',
   'school-board-placeholder',
   ...STATE_BOARD_KEYS,
   ...REGENTS_KEYS,
@@ -214,15 +217,16 @@ describe('NV school and education boards', () => {
     }
   });
 
-  it('another county school district gets the placeholder entry, with its elections', () => {
-    // NRS 386.120: five or seven trustees by enrollment, which no entry can narrow by.
+  it('smaller county school districts expand to their statutory seat count, term, start, and pay', () => {
+    // NRS 386.120(1)(c): Esmeralda has fewer than 1,000 pupils -> 5 trustees, 4-year staggered
+    // terms (3 and 2, NRS 386.160), starting first Monday of January, $250/month (NRS 386.320(1)).
     expect(own(ESMERALDA)).toEqual([
-      ['school-board', 'Esmeralda County School District Board of Trustees', 1, true],
+      ['school-board', 'Esmeralda County School District Board of Trustees', 5, false],
     ]);
     const office = officeTitled('Esmeralda County School District Board of Trustees');
     expect(office.district_key).toBe('tiger:unsd:3200150');
-    expect(office.body_size).toBeNull();
-    expect(office.term_years).toBeNull();
+    expect(office.body_size).toBe(5);
+    expect(office.term_years).toBe(4);
     expect(office.partisan).toBe(false);
     // NRS 293.175(1) and 293.12755: the second Tuesday in June and the November general of each
     // even year in the window: 9 June and 3 November 2026, 13 June and 7 November 2028.
@@ -407,11 +411,13 @@ describe('Nevada statute pass, school', () => {
       // The expansion writes an office's rows in power id order.
       expect(powerRows(mergedOffice(key, title)?.slug), title).toEqual([TEACHERS, LARGE_BOARD]);
     }
-    // The other boards are the `placeholder: true` entry's offices, which carry no powers
-    // (PIPE-expand step 2), so the statute's list stays in the template.
+    // Esmeralda is now sized at 5 seats under NRS 386.120(1)(c) and carries its statutory powers;
+    // Lander and White Pine (1,000-1,499 pupils) stay on the unsized placeholder with legal_sizes [5, 7].
     const esmeralda = mergedOffice(ESMERALDA, 'Esmeralda County School District Board of Trustees');
-    expect(esmeralda?.placeholder).toBe(true);
-    expect(powerRows(esmeralda?.slug)).toEqual([]);
+    expect(esmeralda?.placeholder).toBe(false);
+    expect(esmeralda?.seats).toBe(5);
+    expect(powerRows(esmeralda?.slug)).toEqual([TEACHERS, SMALL_BOARD]);
+    expect(entries.get('school-board-placeholder')?.legal_sizes?.value).toEqual([5, 7]);
     // NRS 385.114(1): the State Board prescribes the courses of study; the Legislature funds the
     // schools, so the national default's 2 stands.
     for (const key of STATE_BOARD_KEYS) {
@@ -451,9 +457,27 @@ describe('Nevada statute pass, school', () => {
         expect(termStartDate(rule.value, 2028), key).toBe('2029-01-01');
       }
     }
-    // No section read fixes the start for the smaller districts (NRS 386.160 gives only the
-    // length), the State Board (NRS 385.021) or the Regents (NRS 396.040): no rule.
-    for (const key of ['school-board-placeholder', ...STATE_BOARD_KEYS, ...REGENTS_KEYS]) {
+    // Smaller county school districts (13 sized + 2 unsized placeholder) also start on the first
+    // Monday of January following election (NRS 386.165(7); NRS 386.300).
+    for (const key of [
+      'county-school-board-seven-medium',
+      'county-school-board-seven-small',
+      'county-school-board-five-small',
+      'school-board-placeholder',
+    ]) {
+      const rule = entries.get(key)?.term_start;
+      expect(rule?.value, key).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 1,
+      });
+      if (rule) {
+        expect(termStartDate(rule.value, 2026), key).toBe('2027-01-04');
+      }
+    }
+    // No section read fixes the start for the State Board (NRS 385.021) or the Regents (NRS 396.040).
+    for (const key of [...STATE_BOARD_KEYS, ...REGENTS_KEYS]) {
       expect(entries.get(key)?.term_start ?? null, key).toBeNull();
     }
   });
@@ -466,13 +490,27 @@ describe('Nevada statute pass, school', () => {
     ] as const) {
       expect(payColumns(key, title), title).toEqual(['salary', 75000, 'month', null, null]);
     }
-    // NRS 386.320(1), (2) pay $250 or $400 a month by the county's population, marked local on the
-    // placeholder entry and omitted from the expanded placeholder office (PIPE-expand step 2).
-    expect(entries.get('school-board-placeholder')?.pay).toEqual({ local: true });
+    // NRS 386.320(1), (2): $250/month under 20,000 county population (Esmeralda, Humboldt, Lander,
+    // White Pine, etc.) and $400/month for 20,000–99,999 (Carson City, Churchill, Douglas, Elko, Lyon, Nye).
+    expect(entries.get('county-school-board-seven-medium')?.pay).toMatchObject({
+      kind: 'salary',
+      amount_cents: 40000,
+      period: 'month',
+    });
+    expect(entries.get('county-school-board-seven-small')?.pay).toMatchObject({
+      kind: 'salary',
+      amount_cents: 25000,
+      period: 'month',
+    });
+    expect(entries.get('school-board-placeholder')?.pay).toMatchObject({
+      kind: 'salary',
+      amount_cents: 25000,
+      period: 'month',
+    });
     expect(payColumns(ESMERALDA, 'Esmeralda County School District Board of Trustees')).toEqual([
-      null,
-      null,
-      null,
+      'salary',
+      25000,
+      'month',
       null,
       null,
     ]);

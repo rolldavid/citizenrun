@@ -500,7 +500,17 @@ export function confirmSiteIdentity(input: ConfirmSiteIdentityInput): SiteIdenti
   );
   const otherStateTitle = otherStateFull || otherStateAbbrRe.test(title);
 
-  const { kindWord } = unitBaseKindAndName(unit);
+  const { kindWord: rawKindWord } = unitBaseKindAndName(unit);
+  const kindWord =
+    rawKindWord === 'charter township'
+      ? 'township'
+      : rawKindWord === 'incorporated village'
+        ? 'village'
+        : rawKindWord === 'parish'
+          ? 'county'
+          : rawKindWord === 'city and county'
+            ? 'city'
+            : rawKindWord;
   const kindMatches = [
     ...titleAndH1Norm.matchAll(
       /\b(city|town|village|borough|township|county) of\b|\b(village|borough|township|county)\b/g,

@@ -695,12 +695,17 @@ describe('Minnesota municipal family', () => {
     const at = (target: OfficeRef, kind: ContestRef['kind'], date: string) =>
       rules.certificationDate({ office: target, contest: { date, kind, party: null } })?.value ??
       null;
-    // 205.185, subd. 3: the tenth day before 1 August 2026, the 14th from it; a March town within two.
+    // 205.185, subd. 3: the tenth day before 1 August 2026, the 14th from it; a March town within
+    // two days, while a November town follows the municipal general canvass (10/14 days).
     expect(at(MAYOR, 'general', '2024-11-05')).toBe('2024-11-15');
     expect(at(MAYOR, 'general', '2026-11-03')).toBe('2026-11-17');
     expect(at(TOWN, 'general', '2026-03-10')).toBe('2026-03-12');
+    expect(at(TOWN, 'general', '2026-11-03')).toBe('2026-11-17');
+    expect(at(TOWN, 'general', '2024-11-05')).toBe('2024-11-15');
     // 205.065, subd. 5: the second or third day after the primary.
     expect(at(NEW_HOPE, 'primary', '2026-08-11')).toBe('2026-08-14');
-    expect(at(MINNEAPOLIS, 'general', '2025-11-04')).toBeNull();
+    // Charter cities follow Minn. Stat. § 205.185, subd. 3 too (10 days pre-Aug 2026, 14 from it).
+    expect(at(MINNEAPOLIS, 'general', '2025-11-04')).toBe('2025-11-14');
+    expect(at(MINNEAPOLIS, 'general', '2026-11-03')).toBe('2026-11-17');
   });
 });

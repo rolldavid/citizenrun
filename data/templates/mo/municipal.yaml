@@ -3798,7 +3798,6 @@ government_types:
             - census:168804
             - census:168821
             - census:168845
-            - census:168896
             - census:168897
             - census:168898
             - census:168899
@@ -4049,7 +4048,6 @@ government_types:
             - census:169152
             - census:169153
             - census:169162
-            - census:186236
             - census:190680
             - census:190688
             - census:194587

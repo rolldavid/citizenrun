@@ -138,6 +138,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
             quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
             citation: 'N.D.C.C. § 40-13-01'
+            replaces_common: true
           - kind: 'residency'
             value: 'resident of the city for at least nine months before the election'
             source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
@@ -267,6 +268,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
             quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
             citation: 'N.D.C.C. § 40-13-01'
+            replaces_common: true
           - kind: 'residency'
             value: 'resident of the city for at least nine months before the election'
             source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
@@ -398,6 +400,7 @@ government_types:
             source_url: 'https://bismarcknd.gov/1197/Vote'
             quote: 'Any person who is a qualified elector and a resident of the City of Bismarck is qualified to be a member of the Board of City Commissioners and Board of Park Commissioners.'
             citation: 'City of Bismarck, City Elections'
+            replaces_common: true
           - kind: 'residency'
             value: 'resident of the city for at least nine months before the election'
             source_url: 'https://bismarcknd.gov/1197/Vote'
@@ -528,6 +531,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
             quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
             citation: 'N.D.C.C. § 40-13-01'
+            replaces_common: true
           - kind: 'residency'
             value: 'resident of the city for at least nine months before the election'
             source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
@@ -662,6 +666,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
             quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
             citation: 'N.D.C.C. § 40-13-01'
+            replaces_common: true
           - kind: 'residency'
             value: 'resident of the city for at least nine months before the election'
             source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
@@ -755,6 +760,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
             quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
             citation: 'N.D.C.C. § 40-13-01'
+            replaces_common: true
           - kind: 'residency'
             value: 'resident of the city for at least nine months before the election'
             source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
@@ -872,6 +878,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
             quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
             citation: 'N.D.C.C. § 40-13-01'
+            replaces_common: true
           - kind: 'residency'
             value: 'resident of the city for at least nine months before the election'
             source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
@@ -989,6 +996,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
             quote: 'Every person qualified to vote at a township meeting is eligible to any township office.'
             citation: 'N.D.C.C. § 58-05-01'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1090,6 +1098,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
             quote: 'Every person qualified to vote at a township meeting is eligible to any township office.'
             citation: 'N.D.C.C. § 58-05-01'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1159,6 +1168,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
             quote: 'Every person qualified to vote at a township meeting is eligible to any township office.'
             citation: 'N.D.C.C. § 58-05-01'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1227,6 +1237,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
             quote: 'Every person qualified to vote at a township meeting is eligible to any township office.'
             citation: 'N.D.C.C. § 58-05-01'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1295,6 +1306,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
             quote: 'Every person qualified to vote at a township meeting is eligible to any township office.'
             citation: 'N.D.C.C. § 58-05-01'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null

@@ -386,13 +386,13 @@ const PRIMARY_CANVASS = cite(
   FIRST_SERVED_DATE,
 );
 const GENERAL_CANVASS = cite(
-  'S.C. Code § 7-17-10',
+  'S.C. Code § 7-17-20',
   CANVASS,
-  "shall meet in some convenient place at the county seat on the Friday next following the election, before one o'clock in the afternoon of that day, and shall proceed to organize as the county board of canvassers.",
+  'The county boards of canvassers shall certify the results of the election and transmit the certified results to the State Board of Canvassers before noon on the Saturday next following the election.',
   FIRST_SERVED_DATE,
 );
 
-/** The county board of canvassers' meeting: the Thursday after a primary, the Friday after a general. */
+/** The county board of canvassers' certification: the Thursday after a primary, the Saturday after a general. */
 function certificationDate(office: OfficeRef, contest: ContestRef): Computed<IsoDate> | null {
   if (office.schedule !== SC_COURT_PROBATE) {
     throw new RangeError(`SC courts: unknown schedule ${office.schedule}`);
@@ -404,7 +404,7 @@ function certificationDate(office: OfficeRef, contest: ContestRef): Computed<Iso
     return computed(addDays(contest.date, 2), PRIMARY_CANVASS);
   }
   if (contest.kind === 'general') {
-    return computed(addDays(contest.date, 3), GENERAL_CANVASS);
+    return computed(addDays(contest.date, 4), GENERAL_CANVASS);
   }
   return null;
 }

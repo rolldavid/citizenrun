@@ -13,6 +13,7 @@
 import {
   MONDAY,
   TUESDAY,
+  addDays,
   daysBefore,
   firstWeekdayAfter,
   nthWeekdayOfMonth,
@@ -171,7 +172,17 @@ const WHERE_TO_FILE: Readonly<Record<string, Citation>> = {
     'MCA 7-6-1544(2)',
     'A declaration of candidacy for the board of directors may be filed with the election administrator of the county conducting the election for the resort area district.',
   ),
+  'hospital-district-board': cite(
+    'title_0070/chapter_0340/part_0210/section_0170/0070-0340-0210-0170.html',
+    'MCA 7-34-2117(1)',
+    '(1) All elections of trustees must be conducted in accordance with Title 13, chapter 1, part 5.',
+  ),
 };
+const CANVASS = cite(
+  'title_0130/chapter_0150/part_0040/section_0010/0130-0150-0040-0010.html',
+  'MCA 13-15-401(1)',
+  '(1) The governing body of a county or consolidated local government is ex officio a board of county canvassers and shall meet as the board of county canvassers at the usual meeting place of the governing body at a time determined by the board and within 14 days after each election to complete the canvass of returns.',
+);
 const ELECTION_ADMINISTRATOR = 'the county election administrator conducting the district election';
 
 function yearOf(d: IsoDate): number {
@@ -384,6 +395,7 @@ const RUN_PLAN_TYPES = [
   'water-district-board',
   'special-district-other',
   'soil-water-conservation-board',
+  'hospital-district-board',
 ] as const;
 
 function runPlan(
@@ -413,7 +425,10 @@ export const mtSpecialDistrictsPart: StateRulesPart = {
         throw new RangeError(`mt special districts: unknown track set ${office.trackSet}`);
     }
   },
-  // The canvass sections were not read for this family: no date is computed (D-322).
-  certificationDate: () => null,
+  /** Fourteen days after the election, moved past a holiday or Saturday (MCA 13-15-401(1), 1-1-307). */
+  certificationDate: ({ contest: contestRef }, holidays) => {
+    const due = addDays(contestRef.date, 14);
+    return computed(roll(due, 'next_business_day', holidays(yearOf(due))), CANVASS);
+  },
   runPlan,
 };

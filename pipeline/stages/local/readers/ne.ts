@@ -1,5 +1,9 @@
 import type { DirectoryReader } from './types.ts';
 import {
+  NE_BUDGET_MINUTES,
+  readNeBudgetMinutes,
+} from '../../../sources/audit-rosters/ne-budget-minutes.ts';
+import {
   NE_DOR_ASSESSORS,
   readNeDorAssessors,
 } from '../../../sources/state-local-rosters/ne-dor-assessors.ts';
@@ -39,6 +43,7 @@ export const READERS: readonly DirectoryReader[] = [
     NE_DEMOCRATIC_COUNTY_CHAIRS.key,
     (ctx) => readStatePartyBatch19(ctx, 'ne-democratic-county-chairs'),
   ],
+  [NE_BUDGET_MINUTES.key, (ctx) => readNeBudgetMinutes(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [NE_DEMOCRATIC_COUNTY_CHAIRS.key];
