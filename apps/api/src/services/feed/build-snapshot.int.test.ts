@@ -610,13 +610,13 @@ describe('buildSnapshot', () => {
     });
 
     const now = app.deps.clock.now();
-    const first = await db.transaction((tx) => loadDropContext(tx, viewer.id, false, now));
+    const first = await db.transaction((tx) => loadDropContext(tx, viewer.id, null, now));
     expect(first).toEqual({
       hiddenKeys: new Set([hiddenKey]),
       recentlySeenKeys: new Set([seenRecently]),
       servedKeys: new Set(),
     });
-    const continued = await db.transaction((tx) => loadDropContext(tx, viewer.id, true, now));
+    const continued = await db.transaction((tx) => loadDropContext(tx, viewer.id, 0, now));
     expect(continued.servedKeys).toEqual(new Set([recentA.key, recentB.key]));
     expect(continued.hiddenKeys).toEqual(first.hiddenKeys);
     expect(continued.recentlySeenKeys).toEqual(first.recentlySeenKeys);
