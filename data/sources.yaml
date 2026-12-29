@@ -79467,6 +79467,50 @@
   publication:
     { name: 'Greene County Board of Elections certified election results', every_days: 365 }
 
+- id: ny-dutchess-results
+  kind: adapter
+  name: Dutchess County, New York Board of Elections certified summary results
+  publisher: Dutchess County Board of Elections
+  url: https://elections.dutchessny.gov/election-results/
+  terms_url: https://elections.dutchessny.gov/
+  terms_read_on: 2026-12-29
+  basis: Official public election results published by the Dutchess County Board of Elections under New York Election Law.
+  licence_spdx: null
+  attribution: Dutchess County Board of Elections
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  hosts: [elections.dutchessny.gov]
+  results_host: true
+  state: NY
+  notes: 'Reads official Dutchess County General Election summary PDFs with text layers (2023, 2025, and 2026 certified December 15, 2026), extracting certified dates, fusing New York multi-party candidate lines, preserving town and city ward labels, and enforcing New York Even-Year Law and two-year ward expiration guards.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Dutchess County Board of Elections certified summary results', every_days: 365 }
+
+- id: ny-westchester-canvass
+  kind: adapter
+  name: Westchester County, New York Board of Elections official canvass books
+  publisher: Westchester County Board of Elections
+  url: https://citizenparticipation.westchestercountyny.gov/election-results
+  terms_url: https://citizenparticipation.westchestercountyny.gov/
+  terms_read_on: 2026-12-29
+  basis: Official public Statements of Canvass published by the Westchester County Board of Elections under New York Election Law.
+  licence_spdx: null
+  attribution: Westchester County Board of Elections
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  hosts: [citizenparticipation.westchestercountyny.gov]
+  results_host: true
+  state: NY
+  notes: 'Reads official Westchester County General Election page-per-contest canvass books (2023 and 2025, 739 pages) using chunked page extraction above 1,000 pages, summing New York fusion party lines per candidate, joining vote-for seat counts from the county offices-to-be-elected list, and preserving Mount Vernon, New Rochelle, and Yonkers ward and district labels.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Westchester County Board of Elections official canvass books', every_days: 365 }
+
 - id: bia-tribal-leaders
   kind: dataset
   name: 'Bureau of Indian Affairs Tribal Leaders Directory'
