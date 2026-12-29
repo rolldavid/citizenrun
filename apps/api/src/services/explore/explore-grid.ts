@@ -233,24 +233,30 @@ function firstOrNextPage(deps: Deps, input: ExploreGridInput): Promise<ExploreIt
   return openingOrStandIn(deps, { now: input.now, restart, own }, read);
 }
 
-/** A digest of what a person's opening list is ordered by: their likes and their districts. */
+/**
+ * A digest of what is a person's own in their opening list: the likes and the districts it is ordered by, and
+ * the offices they follow, saved or run for, which its cards may mark.
+ */
 async function orderedBy(deps: Deps, viewerId: string): Promise<string> {
-  const [picks, districts] = await Promise.all([
+  const viewer = sql`${viewerId}::uuid`;
+  const [picks, [own]] = await Promise.all([
     issuePicks(deps.db, viewerId),
-    // index: user_districts_pkey
-    deps.db.execute<{ id: string }>(
-      sql`select district_id::text as id from user_districts
-          where user_id = ${viewerId}::uuid
-          order by district_id`,
+    // index: user_districts_pkey, follows_pkey, bookmarks_pkey, declarations_one_open
+    deps.db.execute<{ digest: string }>(
+      sql`select md5(jsonb_build_array(
+            (select string_agg(district_id::text, ' ' order by district_id)
+             from user_districts where user_id = ${viewer}),
+            (select string_agg(target_id::text, ' ' order by target_id)
+             from follows where follower_id = ${viewer} and target_type = 'office'),
+            (select string_agg(office_id::text, ' ' order by office_id)
+             from bookmarks where user_id = ${viewer}),
+            (select string_agg(id::text, ' ' order by id)
+             from declarations where user_id = ${viewer} and ended_at is null))::text) as digest`,
       'objects',
     ),
   ]);
-  const text = JSON.stringify([
-    3,
-    viewerId,
-    picks.map((pick) => [pick.issueId, pick.starred]),
-    districts.map((district) => district.id),
-  ]);
+  const likes = picks.map((pick) => [pick.issueId, pick.starred]);
+  const text = JSON.stringify([4, viewerId, likes, own?.digest ?? null]);
   return keyedHash(deps.keyRing, { kind: 'order', text });
 }
 

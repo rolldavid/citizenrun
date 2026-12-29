@@ -24,9 +24,9 @@ export const LATE_KEEP_MS = 60_000;
 const LATE_MAX = 500;
 
 type Page = ExploreItemPage;
-/** Whose first page it is, and a digest of what the person's list is ordered by as it is now. */
+/** Whose first page it is, and a digest of what is the person's own in it as it is now. */
 type Own = { who: string; order: () => Promise<string> };
-/** A read of a person's own page, and what the list was ordered by when it began. */
+/** A read of a person's own page, and the digest of when it began. */
 type OwnRead = { order: Promise<string>; page: Promise<Page> };
 type StandIn = { page: Page; at: number };
 
@@ -38,12 +38,18 @@ const kept = new WeakMap<Deps, StandIn>();
  * candidate may still be shown when it is given.
  */
 export function keepStandIn(deps: Deps, page: Page, now: Date): void {
-  const items = page.items.flatMap((item) =>
-    item.kind === 'office' ? [{ ...item, office: officeToKeep(item.office) }] : [],
-  );
+  const { items } = officesToKeep(page);
   if (items.length > 0) {
     kept.set(deps, { page: { ...page, items, standIn: true }, at: now.getTime() });
   }
+}
+
+/** The page as it may be given again: its offices alone, each without what may be taken down meanwhile. */
+function officesToKeep(page: Page): Page {
+  const items = page.items.flatMap((item) =>
+    item.kind === 'office' ? [{ ...item, office: officeToKeep(item.office) }] : [],
+  );
+  return { ...page, items };
 }
 
 function given(
@@ -88,8 +94,9 @@ function keepLate(deps: Deps, who: string, read: OwnRead): void {
 
 /**
  * The person's own page: the one still being read or just read for them where it is of the order they have
- * now, else a new read. What was read before is given without its posts, since a block or a removal may have
- * come after it. `begun` learns of the read, so that it can be kept.
+ * now, else a new read. What was read before is given as a stand-in is, its offices alone and without their
+ * holders: a holder, a candidate or a post may have been taken down after it. `begun` learns of the read, so
+ * that it can be kept.
  */
 async function ownPage(
   deps: Deps,
@@ -100,8 +107,7 @@ async function ownPage(
   const before = lateReadsOf(deps).get(own.who);
   if (before !== undefined && (await before.order) === (await own.order())) {
     begun(before);
-    const page = await before.page;
-    return { ...page, items: page.items.filter((item) => item.kind !== 'post') };
+    return officesToKeep(await before.page);
   }
   const order = own.order();
   // The order is known before the page is read: a change in between makes it too old, never too new.

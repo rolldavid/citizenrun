@@ -3,6 +3,8 @@ import {
   insertDistrict,
   insertJurisdiction,
   insertOffice,
+  insertOfficeholder,
+  insertPerson,
   insertUser,
   insertZipCentroid,
   setOfficeIssues,
@@ -14,6 +16,7 @@ import type { ExploreItemPage } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DAILY_FLUSH_UNITS as READS_BEFORE_A_COUNT,
@@ -21,6 +24,7 @@ import {
 } from '../../middleware/daily-reads.ts';
 import { readWindow, userKey } from '../../middleware/rate-limit-store.ts';
 import { startStandInKeeper } from '../../services/explore/keep-stand-in.ts';
+import { OPENING_PATIENCE_MS } from '../../services/explore/stand-in.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
@@ -442,6 +446,53 @@ describe('the first page while the database is busy', () => {
     expect(next.standIn).toBeUndefined();
     expect(idsOf(next)[0]).toBe(mine.id);
     expect(next.items).toEqual((await read(await explore(auth))).items);
+  });
+
+  it('gives a late own page without its holder, and none that shows a follow as it was', async () => {
+    const { db } = testApp.deps;
+    const district = await insertDistrict(db);
+    const mine = await insertOffice(db, { districtId: district.id });
+    const { id: personId } = await insertPerson(db, { name: 'Pat Fixture' });
+    await insertOfficeholder(db, { officeId: mine.id, personId });
+    const { userId, auth } = await person(['schools'], [district.id]);
+    const first = async () => {
+      const page = await read(await explore(auth));
+      const item = page.items[0];
+      const own = item?.kind === 'office' && item.office.id === mine.id ? item.office : null;
+      return { page, own };
+    };
+    expect((await first()).own?.featuredOfficeholder?.name).toBe('Pat Fixture');
+    await keepStandInNow();
+    /** The own page is read, and comes too late for the one who asked. */
+    const comesLate = async (): Promise<void> => {
+      const execute = db.execute.bind(db) as (...args: unknown[]) => unknown;
+      const dialect = new PgDialect();
+      const last: { read: Promise<unknown> } = { read: Promise.resolve() };
+      vi.spyOn(db, 'execute').mockImplementation(((query: SQL, ...rest: unknown[]) => {
+        if (!dialect.sqlToQuery(query).sql.includes('"featuredPersonId"')) {
+          return execute(query, ...rest);
+        }
+        last.read = sleep(OPENING_PATIENCE_MS + 300).then(() => execute(query, ...rest));
+        return last.read;
+      }) as typeof db.execute);
+      expect((await first()).page.standIn).toBe(true);
+      await last.read;
+      vi.restoreAllMocks();
+    };
+    await comesLate();
+    // Given once from memory: the office is there, and who holds it is not said again.
+    const kept = await first();
+    expect(kept.page.standIn).toBeUndefined();
+    expect(kept.own).toMatchObject({ featuredOfficeholder: null, viewer: { following: false } });
+    expect(new Set(kept.page.items.map((item) => item.kind))).toEqual(new Set(['office']));
+    await comesLate();
+    await db.execute(sql`insert into follows (follower_id, target_type, target_id)
+                         values (${userId}::uuid, 'office', ${mine.id}::uuid)`);
+    expect((await first()).own?.viewer.following).toBe(true);
+    await comesLate();
+    await db.execute(sql`insert into bookmarks (user_id, office_id)
+                         values (${userId}::uuid, ${mine.id}::uuid)`);
+    expect((await first()).own?.viewer.bookmarked).toBe(true);
   });
 
   it('counts as one read each time it is given, not as the offices in it', async () => {

@@ -71,7 +71,20 @@ describe('openingOrStandIn', () => {
   });
 
   describe("a person's own page that came too late", () => {
-    const post = { kind: 'post', post: {} };
+    // As the database gives it: with its holder, the money and record lines, a candidate and a post.
+    const read = [
+      {
+        ...office,
+        office: {
+          ...office.office,
+          featuredOfficeholder: { name: 'Someone' },
+          featuredHolderParty: 'A party',
+          winLine: { money: { cents: 1 }, record: { votes: 1 } },
+        },
+      },
+      { kind: 'candidate', candidacy: {}, office: {} },
+      { kind: 'post', post: {} },
+    ];
     const READ_MS = OPENING_PATIENCE_MS + 4_000;
     let reads: number;
     let order: string;
@@ -81,7 +94,7 @@ describe('openingOrStandIn', () => {
         { now, restart: 'begin', own: { who, order: () => Promise.resolve(order) } },
         () => {
           reads += 1;
-          const page = pageOf([office, post], `${who} ${String(reads)}`);
+          const page = pageOf(read, `${who} ${String(reads)}`);
           return new Promise((resolve) => {
             setTimeout(() => {
               resolve(page);
@@ -101,13 +114,21 @@ describe('openingOrStandIn', () => {
       keepStandIn(deps, OWN, now);
     });
 
-    it('is there at the next request, without its posts and once', async () => {
+    it('is there at the next request, once, and with nothing that may be taken down meanwhile', async () => {
       expect((await answerOf('ann')).standIn).toBe(true);
       await vi.advanceTimersByTimeAsync(10_000);
       const page = await ask('ann');
       expect(page).toMatchObject({ nextCursor: 'ann 1' });
       expect(page.standIn).toBeUndefined();
       expect(page.items.map((item) => item.kind)).toEqual(['office']);
+      expect(page.items[0]).toMatchObject({
+        office: {
+          id: 'an office',
+          featuredOfficeholder: null,
+          featuredHolderParty: null,
+          winLine: { money: null, record: null },
+        },
+      });
       expect(reads).toBe(1);
       expect((await answerOf('ann')).standIn).toBe(true);
       expect(reads).toBe(2);
