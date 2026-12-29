@@ -36,8 +36,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm build:web
-      - run: pnpm build:api
-      - run: pnpm build:worker
+      - run: pnpm build:services
       # scripts/e2e-stack.ts drops and creates the stack's database with psql, and its worker reads
       # videos with ffmpeg and ffprobe. The Playwright image lacks all three (docker/e2e.Dockerfile
       # installs them for the local job).
