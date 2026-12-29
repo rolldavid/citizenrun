@@ -23,6 +23,11 @@ export function dmSegmentOf(path: string): string | null {
   return rest === '' || rest.includes('/') ? null : rest;
 }
 
+/** Whether `path` opens the chat with this id: a conversation, a group or a discussion. */
+export function opensChat(path: string, id: string): boolean {
+  return /^\/chats\/(dm|group|discussion)\/([^/]+)$/.exec(path)?.[2] === id;
+}
+
 /** Who a conversation that does not exist yet is with. */
 export function newDmUserOf(path: string): string | null {
   const segment = dmSegmentOf(path);
