@@ -17,8 +17,11 @@ const READERS = {
   'apps/api/src/services/civic/loaders.ts': 'passes it on',
   'apps/api/src/services/feed/sources/stage-result.ts': 'passes it on',
   'packages/db/src/sql/civic.ts': 'passes it on',
+  'packages/db/src/sql/funding.ts': 'passes it on',
   // Whether a race without a vote is one: it takes a law on file.
   'apps/api/src/services/civic/no-vote.ts': 'proves a race that a law decided',
+  // The votes beside the money of a seat's last races: without another candidate there is no lead to say.
+  'apps/api/src/services/funding/seat-campaigns.ts': 'says no lead',
   // Which card an office gets; the card's words come from its result.
   'apps/api/src/services/feed/sources/office-cards.ts': 'chooses the kind of a card',
   // The scores.
