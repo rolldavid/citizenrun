@@ -96,6 +96,13 @@ async function focusGalleryTooltip(page: Page): Promise<void> {
   await expect(bubble).toHaveCSS('opacity', '1');
 }
 
+/** Opens the line of who held the office before, and waits for the list its code draws. */
+async function openPastHolders(page: Page): Promise<void> {
+  await page.getByTestId('office.past-holders').click();
+  await page.getByTestId('office.past-holder-1').waitFor();
+  await page.mouse.move(0, 0);
+}
+
 /** The card spike has drawn its card. */
 async function waitForCardSpike(page: Page): Promise<void> {
   await page.getByTestId('dev.card-spike-card').waitFor({ state: 'visible', timeout: 30000 });
@@ -821,6 +828,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-person-row',
     path: '/dev/gallery?only=person-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-quiet-row',
+    path: '/dev/gallery?only=quiet-row',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1939,6 +1952,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-person-row-x130',
     path: '/dev/gallery?only=person-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-quiet-row-x130',
+    path: '/dev/gallery?only=quiet-row&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -4644,6 +4663,26 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-person-first-race',
     path: '/dev/screens/c-slug/personFirstRace',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-facts',
+    path: '/dev/screens/c-slug/personFacts',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-fact-one',
+    path: '/dev/screens/c-slug/personFactOne',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-role-stale',
+    path: '/dev/screens/c-slug/personRoleStale',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-facts-long',
+    path: '/dev/screens/c-slug/personFactsLong',
     auth: 'none',
   },
   {
@@ -8596,6 +8635,53 @@ export const SCREENS: ScreenEntry[] = [
     id: 'office-slug-office-win-text-scale',
     path: '/dev/screens/office-slug/officeWinTextScale',
     auth: 'none',
+  },
+  // What a holder does inside the body, and who held the office before: closed, then open.
+  {
+    id: 'office-slug-office-roles',
+    path: '/dev/screens/office-slug/officeRoles',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-roles-stale',
+    path: '/dev/screens/office-slug/officeRolesStale',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-past',
+    path: '/dev/screens/office-slug/officePast',
+    auth: 'none',
+    prepare: openPastHolders,
+  },
+  {
+    id: 'office-slug-office-past-all',
+    path: '/dev/screens/office-slug/officePastAll',
+    auth: 'none',
+    prepare: openPastHolders,
+  },
+  {
+    id: 'office-slug-office-past-loading',
+    path: '/dev/screens/office-slug/officePastLoading',
+    auth: 'none',
+    prepare: openPastHolders,
+  },
+  {
+    id: 'office-slug-office-past-failed',
+    path: '/dev/screens/office-slug/officePastFailed',
+    auth: 'none',
+    prepare: openPastHolders,
+  },
+  {
+    id: 'office-slug-office-past-listed',
+    path: '/dev/screens/office-slug/officePastListed',
+    auth: 'none',
+    prepare: openPastHolders,
+  },
+  {
+    id: 'office-slug-office-past-alone',
+    path: '/dev/screens/office-slug/officePastAlone',
+    auth: 'none',
+    prepare: openPastHolders,
   },
   {
     id: 'office-slug-office-report-sheet',

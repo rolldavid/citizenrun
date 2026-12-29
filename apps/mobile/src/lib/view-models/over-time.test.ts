@@ -50,6 +50,8 @@ const SOURCE = {
   withheld: false,
   quote: 'President of the Council: Dale Pike',
   checkedOn: '2027-01-04',
+  confidence: 'high',
+  stale: false,
 };
 
 describe('the lines of what a person did over time', () => {
@@ -68,13 +70,20 @@ describe('the lines of what a person did over time', () => {
   });
 
   it('give the roles of every seat of a person', () => {
-    const seat = (id: string, roles: HolderRoleView[]) => ({ office: { id }, roles });
+    const seat = (id: string, roles: HolderRoleView[]) => ({
+      office: { id, title: `Office ${id}` },
+      roles,
+    });
     const person = {
       seats: [seat('a', [ROLE]), seat('b', []), seat('c', [ROLE])],
     } as unknown as PersonDetail;
     expect(personRoleLines(person).map((line) => line.key)).toEqual([
       'a:presiding:President of the Council:2026-01',
       'c:presiding:President of the Council:2026-01',
+    ]);
+    expect(personRoleLines(person).map((line) => line.office)).toEqual([
+      { id: 'a', title: 'Office a' },
+      { id: 'c', title: 'Office c' },
     ]);
   });
 
@@ -96,7 +105,14 @@ describe('the lines of what a person did over time', () => {
     expect(line).toMatchObject({
       kind: 'job',
       values: ['Farmer', 'Insurance agent'],
-      source: { url: null, host: null, withheld: true, checkedOn: '2026-12-26' },
+      source: {
+        url: null,
+        host: null,
+        withheld: true,
+        checkedOn: '2026-12-26',
+        confidence: 'medium',
+        stale: false,
+      },
     });
   });
 
@@ -108,6 +124,7 @@ describe('the lines of what a person did over time', () => {
       to: '2003',
       days: 'listed',
       next: { on: '2005', url: 'https://archive.example.test/list-2005.pdf' },
+      source: { confidence: null, stale: false },
     });
   });
 
@@ -124,6 +141,17 @@ describe('the lines of what a person did over time', () => {
         person: { id: HOLDER.id, slug: 'kim-fixture' },
       }),
     ).toMatchObject({ href: '/c/kim-fixture', days: 'term', from: '2015-01-01', next: null });
+  });
+
+  it('take the days as those of lists unless a source is known to state the term', () => {
+    const daysOf = (basis: string) =>
+      pastHolderEntry({ ...HOLDER, basis: basis as PastHolderView['basis'] }).days;
+    expect(['seat', 'register', 'list_editions', 'a later word'].map(daysOf)).toEqual([
+      'term',
+      'term',
+      'listed',
+      'listed',
+    ]);
   });
 
   it('are none in an answer from before they were sent', () => {
