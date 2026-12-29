@@ -1,4 +1,5 @@
 import {
+  adminActions,
   aiSpend,
   authChallenges,
   bannedIdentities,
@@ -3658,6 +3659,21 @@ describe('J-cleanup.retention', () => {
       status: 'actioned',
       decidedAt: shift(now, -29 * DAY_MS),
     });
+    // One whose job failed for good, and one the queue has forgotten: the admin's request stays.
+    const failed = await write(old);
+    await queueLegalHold(failed);
+    await getTestDb().execute(
+      sql`update pgboss.job set state = 'failed' where name = 'legal.hold'`,
+    );
+    const forgotten = await write(old);
+    await getTestDb()
+      .insert(adminActions)
+      .values({
+        id: newId(),
+        adminId: newId(),
+        action: 'legal_hold.request',
+        target: { type: 'room_message', id: forgotten, reason: 'ncmec_report', hold_id: newId() },
+      });
     const beingHeld = await write(old);
     await queueLegalHold(beingHeld);
     const heldRoom = await insertDiscussion();
@@ -3668,7 +3684,7 @@ describe('J-cleanup.retention', () => {
       removedBy: 'author',
     });
     await insertLegalHold(getTestDb(), { targetType: 'room', targetId: heldRoom });
-    kept.push(open, underHold, recent, beingHeld, inHeldRoom.id);
+    kept.push(open, underHold, recent, failed, forgotten, beingHeld, inHeldRoom.id);
     const roomBefore = await getTestDb().select().from(rooms).where(eq(rooms.id, roomId));
 
     await runScope('nightly', clock);

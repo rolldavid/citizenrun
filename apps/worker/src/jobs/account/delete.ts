@@ -13,7 +13,6 @@ import {
   isHeldIdentity,
   isHeldIdentitySql,
   isInAnyRoom,
-  legalHoldMade,
   postTags,
   posts,
   rateLimits,
@@ -25,6 +24,7 @@ import {
   roomJoinIntents,
   selectOwnRoomMessages,
   suggestions,
+  unmadeLegalHoldTargets,
   uploads,
   users,
   withdrawKeptRoomMessages,
@@ -242,30 +242,11 @@ async function alreadyEmptied(ctx: JobContext, userId: string): Promise<boolean>
 
 // True while a legal hold on anything this deletion removes, the user's or another person's, is asked
 // for and not made: its snapshot reads the account and the text and its copies read the objects, so
-// nothing is deleted under it. The job of one may be waiting, running or failed for good; the queue
-// forgets a failed one after a day, and the request of the admin stays.
+// nothing is deleted under it.
 async function legalHoldUnmade(ctx: JobContext, userId: string): Promise<boolean> {
-  // The queue holds a few of these jobs and the log a few of these requests, and with none unmade the
-  // items are not read. The log is read whole: a run of this job is rare. index: none
+  // With none unmade the items are not read.
   const [row] = await ctx.db.execute<{ unmade: boolean }>(
-    sql`with asked as materialized (
-          select j.data ->> 'targetId' as id from pgboss.job j
-          where j.name = 'legal.hold' and j.state <> 'completed'
-            and (j.state in ('created', 'retry', 'active') or not ${legalHoldMade({
-              holdId: sql`j.data ->> 'holdId'`,
-              type: sql`j.data ->> 'targetType'`,
-              id: sql`j.data ->> 'targetId'`,
-              at: sql`j.created_on`,
-            })})
-          union
-          select a.target ->> 'id' from admin_actions a
-          where a.action = 'legal_hold.request' and not ${legalHoldMade({
-            holdId: sql`a.target ->> 'hold_id'`,
-            type: sql`a.target ->> 'type'`,
-            id: sql`a.target ->> 'id'`,
-            at: sql`a.created_at`,
-          })}
-        )
+    sql`with asked as materialized (${unmadeLegalHoldTargets()})
         select exists (select 1 from asked where asked.id::uuid in ${removedItems(userId)}) as unmade`,
     'objects',
   );

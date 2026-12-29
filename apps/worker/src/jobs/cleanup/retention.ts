@@ -17,6 +17,7 @@ import {
   selectPurgeableRemovedMessages,
   selectPurgeableRoomMessages,
   selectStillPurgeable,
+  unmadeLegalHoldTargets,
   selectUnsettledAttachments,
   UPLOAD_SETTLED_MS,
 } from '@citizenrun/db';
@@ -2132,14 +2133,10 @@ const W1: RetentionRule = {
 const ROOM_BATCH = 100;
 const ROOM_MESSAGE_BATCH = 500;
 
-// The messages and rooms J-legal.hold has a queued or running job on: nothing goes under its copies.
+// What a legal hold is asked for on and not made, also when its job failed for good: nothing goes under
+// its copies, or before they can be made.
 async function idsBeingHeld(ctx: JobContext): Promise<string[]> {
-  // The queue holds a few of these jobs.
-  const rows = await ctx.db.execute<{ id: string }>(
-    sql`select distinct j.data ->> 'targetId' as id from pgboss.job j
-        where j.name = 'legal.hold' and j.state in ('created', 'retry', 'active')`,
-    'objects',
-  );
+  const rows = await ctx.db.execute<{ id: string }>(unmadeLegalHoldTargets(), 'objects');
   return rows.map(({ id }) => id);
 }
 
