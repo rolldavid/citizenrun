@@ -18,6 +18,7 @@ import {
   insertRateCounter,
   insertReport,
   insertUser,
+  itWithFeedOpen,
   makeReport,
 } from '@citizenrun/db/testing';
 import {
@@ -248,7 +249,7 @@ describe('POST /v1/reports', () => {
     await created(await report(body, { auth: bearer.auth, origin: null }));
   });
 
-  it('suspended accounts cannot write', async () => {
+  itWithFeedOpen('suspended accounts cannot write', async () => {
     const post = await insertPost(testApp.deps.db);
     const viewer = await member(30 * DAY_MS, {
       status: 'suspended',
@@ -478,7 +479,7 @@ describe('POST /v1/reports', () => {
     expect(await queuedJobs(testApp.deps.db, 'moderate.text')).toHaveLength(0);
   });
 
-  it(
+  itWithFeedOpen(
     'a candidacy report pulls the new-filing card until it is dismissed',
     async () => {
       const { db } = testApp.deps;

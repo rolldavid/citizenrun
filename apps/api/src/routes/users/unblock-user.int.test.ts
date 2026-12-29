@@ -8,6 +8,7 @@ import {
   insertPost,
   insertRateCounter,
   insertUser,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
@@ -183,7 +184,7 @@ describe('DELETE /v1/users/:id/block', () => {
     }
   });
 
-  it('unblock restores visibility of profiles and posts', async () => {
+  itWithFeedOpen('unblock restores visibility of profiles and posts', async () => {
     const viewer = await member();
     const target = await member();
     const post = await insertPost(testApp.deps.db, { authorId: target.id });

@@ -1,5 +1,5 @@
 import { moderationFlags, posts } from '@citizenrun/db';
-import { insertPost, insertUser } from '@citizenrun/db/testing';
+import { insertPost, insertUser, withFeedOpen } from '@citizenrun/db/testing';
 import { PostViewSchema } from '@citizenrun/shared';
 import { and, eq, isNull } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +7,9 @@ import { FIXTURE_THREAT } from '../moderation/__fixtures__/keyword-lists.fixture
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 vi.mock('../moderation/keyword-lists/index.ts', async () => {
   const fixtures = await import('../moderation/__fixtures__/keyword-lists.fixtures.ts');

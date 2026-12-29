@@ -14,6 +14,7 @@ import {
   insertRepost,
   insertUser,
   setUserDistricts,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
@@ -583,6 +584,8 @@ function postIdsOf(page: ExploreItemPage): string[] {
 }
 
 describe(`GET /v1/explore posts (seed ${String(RANKED_SEED)})`, () => {
+  withFeedOpen();
+
   it('the pattern places a post at positions 6, 12 and 18', async () => {
     const offices = visibleOffices();
     const posts = [

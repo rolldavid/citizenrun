@@ -5,6 +5,7 @@ import {
   insertPost,
   insertRateCounter,
   insertUser,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
@@ -141,7 +142,7 @@ describe('DELETE /v1/comments/:id', () => {
     expect((await remove(second.id, { auth: bearer.auth, origin: null })).status).toBe(204);
   });
 
-  it('suspended accounts cannot write', async () => {
+  itWithFeedOpen('suspended accounts cannot write', async () => {
     const viewer = await member(30 * DAY_MS, {
       status: 'suspended',
       suspendedAt: testApp.deps.clock.now(),

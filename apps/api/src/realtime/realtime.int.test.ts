@@ -7,15 +7,16 @@ import {
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
-  FIXTURE_BLURHASH,
   captureLogs,
   captureOsEvents,
+  FIXTURE_BLURHASH,
   getTestDatabaseUrl,
   idAt,
   insertBlock,
   insertConversation,
   insertMessage,
   insertUser,
+  itWithFeedOpen,
   makeNotification,
   uploadWithPolicy,
 } from '@citizenrun/db/testing';
@@ -642,7 +643,7 @@ describe('event rows across replicas', () => {
     }
   });
 
-  it('E-13 notification rows inserted', async () => {
+  itWithFeedOpen('E-13 notification rows inserted', async () => {
     const w = await trio(pair);
     const capture = await startCapture();
     await db(pair).transaction(async (tx) => {

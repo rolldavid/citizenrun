@@ -33,6 +33,7 @@ import {
   insertRecordOverride,
   insertRollCall,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   MarkNotificationsReadResponseSchema,
@@ -47,6 +48,9 @@ import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // The Activity list and the unread count hold the same rows (E-NOTIF-01, E-ME-01 step 4): what the
 // list leaves out is not counted, whatever hid it, and is counted again once it is shown.

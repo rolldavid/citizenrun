@@ -1,5 +1,5 @@
 import { posts } from '@citizenrun/db';
-import { idAt, insertOffice, insertPost, insertUser } from '@citizenrun/db/testing';
+import { idAt, insertOffice, insertPost, insertUser, itWithFeedOpen } from '@citizenrun/db/testing';
 import { SharePreviewSchema, moneyShareKey } from '@citizenrun/shared';
 import type { SharePreview } from '@citizenrun/shared';
 import { findForbiddenKeys } from '@citizenrun/shared/record';
@@ -41,7 +41,7 @@ async function previewOf(key: string, auth: TestAuth | null = null): Promise<Sha
 }
 
 describe('GET /v1/shares/preview', () => {
-  it('draws the card for a visitor and writes nothing', async () => {
+  itWithFeedOpen('draws the card for a visitor and writes nothing', async () => {
     const { db } = testApp.deps;
     const office = await insertOffice(db);
     expect(await previewOf(office.id)).toMatchObject({

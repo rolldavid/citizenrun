@@ -6,6 +6,7 @@ import {
   insertPerson,
   insertPost,
   insertUser,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import { eq, like, sql } from 'drizzle-orm';
@@ -274,31 +275,34 @@ describe('the daily limits of an IPv6 network', () => {
 });
 
 describe('what the count costs a read', () => {
-  it('no read asks for more: a hundred cost the same, and then one row is written', async () => {
-    const testApp = await createTestApp();
-    const { clock } = testApp.deps;
-    const user = await insertUser(testApp.deps.db);
-    const auth = await signIn(testApp.deps.db, user, 'bearer');
-    const post = await insertPost(testApp.deps.db, { authorId: user.id });
-    const readers = [
-      { options: { ip: IP }, key: addressKeyOf(testApp, IP, 'page_day') },
-      { options: { ip: OTHER_IP, auth }, key: userKey(user.id, 'page_day', '1d') },
-    ];
-    for (const { options, key } of readers) {
-      const costs = new Set<number>();
-      // The session's last-seen time is written with the first read.
-      await testApp.request.get(`/v1/posts/${post.id}/comments`, options);
-      for (let read = 1; read < DAILY_FLUSH_UNITS; read += 1) {
-        expect(await countOf(testApp, key)).toBe(0);
-        clock.set(new Date(clock.now().getTime() + 2_000)); // under the limits a minute
-        const res = await testApp.request.get(`/v1/posts/${post.id}/comments`, options);
-        expect(res.status).toBe(200);
-        costs.add(testApp.statementCount());
+  itWithFeedOpen(
+    'no read asks for more: a hundred cost the same, and then one row is written',
+    async () => {
+      const testApp = await createTestApp();
+      const { clock } = testApp.deps;
+      const user = await insertUser(testApp.deps.db);
+      const auth = await signIn(testApp.deps.db, user, 'bearer');
+      const post = await insertPost(testApp.deps.db, { authorId: user.id });
+      const readers = [
+        { options: { ip: IP }, key: addressKeyOf(testApp, IP, 'page_day') },
+        { options: { ip: OTHER_IP, auth }, key: userKey(user.id, 'page_day', '1d') },
+      ];
+      for (const { options, key } of readers) {
+        const costs = new Set<number>();
+        // The session's last-seen time is written with the first read.
+        await testApp.request.get(`/v1/posts/${post.id}/comments`, options);
+        for (let read = 1; read < DAILY_FLUSH_UNITS; read += 1) {
+          expect(await countOf(testApp, key)).toBe(0);
+          clock.set(new Date(clock.now().getTime() + 2_000)); // under the limits a minute
+          const res = await testApp.request.get(`/v1/posts/${post.id}/comments`, options);
+          expect(res.status).toBe(200);
+          costs.add(testApp.statementCount());
+        }
+        expect(await countOf(testApp, key)).toBe(DAILY_FLUSH_UNITS);
+        expect(costs.size).toBe(1);
       }
-      expect(await countOf(testApp, key)).toBe(DAILY_FLUSH_UNITS);
-      expect(costs.size).toBe(1);
-    }
-  });
+    },
+  );
 
   it('the read that brings the hundredth unit is answered while its write still waits', async () => {
     const testApp = await createTestApp();

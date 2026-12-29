@@ -6,6 +6,7 @@ import {
   insertRateCounter,
   insertRepost,
   insertUser,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, UnlikePostResponseSchema } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
@@ -194,7 +195,7 @@ describe('DELETE /v1/posts/:id/like', () => {
     expect(await expectEnvelope(await unlike(blocked.id, { auth }), 'not_found')).toBe(unknown);
   });
 
-  it('unlike after like returns 0 and both counters back', async () => {
+  itWithFeedOpen('unlike after like returns 0 and both counters back', async () => {
     const post = await insertPost(testApp.deps.db);
     const { auth } = await member();
     expect((await like(post.id, { auth })).status).toBe(200);
@@ -213,21 +214,24 @@ describe('DELETE /v1/posts/:id/like', () => {
     expect(await counters(post.id)).toEqual({ likes: 1, ranked: 1 });
   });
 
-  it("an unlike of a like made in the account's first week leaves ranked_like_count unchanged", async () => {
-    const post = await insertPost(testApp.deps.db);
-    // An established like keeps the ranked counter above zero, so a wrong take-away would show.
-    await insertLike(testApp.deps.db, { postId: post.id });
-    const { userId, auth } = await member(3 * DAY_MS);
-    expect((await like(post.id, { auth })).status).toBe(200);
-    expect(await counters(post.id)).toEqual({ likes: 2, ranked: 1 });
-    // Six days later the account is nine days old.
-    testApp.deps.clock.advance(6 * DAY_MS);
-    const [row] = await testApp.deps.db.select().from(likes).where(eq(likes.userId, userId));
-    const later = await signIn(testApp.deps.db, { id: userId }, 'bearer');
-    expect(row).toBeDefined();
-    await expectUnliked(await unlike(post.id, { auth: later }), 1);
-    expect(await counters(post.id)).toEqual({ likes: 1, ranked: 1 });
-  });
+  itWithFeedOpen(
+    "an unlike of a like made in the account's first week leaves ranked_like_count unchanged",
+    async () => {
+      const post = await insertPost(testApp.deps.db);
+      // An established like keeps the ranked counter above zero, so a wrong take-away would show.
+      await insertLike(testApp.deps.db, { postId: post.id });
+      const { userId, auth } = await member(3 * DAY_MS);
+      expect((await like(post.id, { auth })).status).toBe(200);
+      expect(await counters(post.id)).toEqual({ likes: 2, ranked: 1 });
+      // Six days later the account is nine days old.
+      testApp.deps.clock.advance(6 * DAY_MS);
+      const [row] = await testApp.deps.db.select().from(likes).where(eq(likes.userId, userId));
+      const later = await signIn(testApp.deps.db, { id: userId }, 'bearer');
+      expect(row).toBeDefined();
+      await expectUnliked(await unlike(post.id, { auth: later }), 1);
+      expect(await counters(post.id)).toEqual({ likes: 1, ranked: 1 });
+    },
+  );
 
   it('unliking a repost removes the like of the original', async () => {
     const original = await insertPost(testApp.deps.db);

@@ -7,6 +7,7 @@ import {
   insertRepost,
   insertUser,
   makeComment,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { CommentViewSchema, ERROR_CODES, ErrorEnvelopeSchema, LIMITS } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
@@ -18,6 +19,9 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 vi.mock('../../services/moderation/keyword-lists/index.ts', async () => {
   const fixtures = await import('../../services/moderation/__fixtures__/keyword-lists.fixtures.ts');

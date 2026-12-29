@@ -6,6 +6,7 @@ import {
   insertPost,
   insertUpload,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
@@ -23,6 +24,9 @@ import type { TestApp } from '../testing/app.ts';
 import { signIn } from '../testing/auth.ts';
 import { queuedJobs } from '../testing/jobs.ts';
 import type { TestAuth, TestResponse } from '../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // TEST-flags (CTL-56): each kill switch, turned off as the admin toggle (E-ADM-39) writes
 // its app_flags row, refuses its action on the server once the 30-second flag cache has passed,

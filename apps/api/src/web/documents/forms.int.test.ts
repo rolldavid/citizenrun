@@ -16,6 +16,7 @@ import {
   insertPostMedia,
   insertRateCounter,
   insertUser,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import { BRAND, brandVariant, createI18n, newId } from '@citizenrun/shared';
 import { signToken, verifyToken } from '@citizenrun/shared/crypto';
@@ -609,7 +610,7 @@ describe('the public forms', () => {
     expect(await dailyCount(testApp)).toBe(1);
   });
 
-  it('the public form hides a live post at once', async () => {
+  itWithFeedOpen('the public form hides a live post at once', async () => {
     const testApp = await createTestApp();
     const post = await insertPost(testApp.deps.db, { status: 'live' });
     const media = await insertPostMedia(testApp.deps.db, { postId: post.id, withObject: true });
