@@ -245,6 +245,7 @@ export const SELECTORS = {
     // Above a visitor's grid: the ZIP field, or what the ZIP code covers.
     zipCard: 'explore.zip-card',
     zipField: 'explore.zip-field',
+    zipNear: 'explore.zip-near',
     zipClear: 'explore.zip-clear',
     zipSignUp: 'explore.zip-sign-up',
     emptyClear: 'explore.empty-clear',

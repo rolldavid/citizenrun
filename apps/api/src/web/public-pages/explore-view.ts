@@ -215,7 +215,8 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
     `<span>${serverIcon('map', SMALL)}${words('explore:mode.map')}</span></div></div>`;
   const ask =
     '<div class="os-explore__ask" aria-hidden="true">' +
-    `<p class="os-explore__prompt">${words('common:ui.zip.prompt')}</p>` +
+    `<div class="os-explore__where"><p class="os-explore__prompt">${words('common:ui.zip.prompt')}</p>` +
+    `<span class="os-explore__near">${serverIcon('near', MEDIUM)}${words('explore:map.nearMe')}</span></div>` +
     `<div class="os-explore__zip">${serverIcon('pin', MEDIUM)}<span>${words('common:ui.zip.label')}</span><b>${words('explore:filters.apply')}</b></div></div>`;
   return (
     '<div id="os-hero" class="os-explore">' +

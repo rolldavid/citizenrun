@@ -20,10 +20,12 @@ import {
   setSessionPresence,
 } from '@/lib/session-state';
 import { resetSignUpRequest, setSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
+import { resetVisitorNear } from '@/lib/visitor-near';
 import { clearVisitorZip, setVisitorZip } from '@/lib/visitor-zip';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubRoute } from '@/test/api-stub';
+import { locationFake } from '@/test/platform/location';
 import { storageFake } from '@/test/platform/storage';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
@@ -166,6 +168,8 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   clearVisitorZip();
+  resetVisitorNear();
+  locationFake.reset();
   takePendingAction();
   resetPendingAction();
   resetSignUpRequest();
@@ -392,6 +396,41 @@ describe('Explore for a visitor', () => {
     expect(keys.length).toBeGreaterThan(0);
     expect(keys.join(' ')).not.toContain(ZIP);
     expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
+  });
+
+  it('near me shows the offices of the nearest ZIP code, in the grid and on the map', async () => {
+    useRoutes({ 'POST /v1/geo/near': json(200, { zip: ZIP }) });
+    locationFake.scriptPosition({
+      kind: 'position',
+      lat: 35.784321,
+      lng: -78.641234,
+      precision: 'exact',
+    });
+    const hook = await loaded();
+    act(() => {
+      visitorOf(hook).near.onPress();
+    });
+    expect(visitorOf(hook).near.isBusy).toBe(true);
+    await until(() => visitorOf(hook).zip.status === 'ready' && officeIds(hook)[0] === WARD_3.id);
+    expect(visitorOf(hook)).toMatchObject({ near: { isBusy: false }, zip: { code: ZIP } });
+    expect(requests('POST', '/v1/geo/near').map((request) => request.body)).toEqual([
+      { lat: 35.78, lng: -78.64 },
+    ]);
+    for (const request of stub.requests) {
+      expect(`${request.path}${JSON.stringify(request.query)}`).not.toMatch(/35\.7|78\.6/);
+    }
+    expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
+  });
+
+  it('near me refused leaves the whole country and says why', async () => {
+    locationFake.scriptPermission('blocked');
+    const hook = await loaded();
+    act(() => {
+      visitorOf(hook).near.onPress();
+    });
+    await until(() => dataOf(hook).map.nearMe.failure === 'blocked');
+    expect(officeIds(hook)).toEqual([TREASURER.id]);
+    expect(requests('POST', '/v1/geo/near')).toEqual([]);
   });
 
   it('the grid starts from its top with each new choice and each answered ZIP code', async () => {

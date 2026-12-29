@@ -24,6 +24,7 @@ We collect only what the service needs to work:
 - **Agreements.** Which versions of these documents you agreed to and when.
 - **Issue picks.** The issues you choose in sign-up, in Explore or in settings. They help choose which offices come first.
 - **Districts and location precision.** The districts you live in and how precisely you set your location. If you let the app use your device's location, it is used once to find your districts and then discarded. If you type an address, the text is sent to Geoapify for suggestions and to the US Census Geocoder to find your districts, with no identifier attached, and it is not stored.
+- **Location without an account.** If you share your device's location without an account, your device rounds it to about a kilometer before it sends it. We use it once, to find the ZIP code near you, and do not store it. We use a ZIP code you type to show its offices and do not store it either.
 - **Your activity.** Follows, bookmarks, accounts you block and the offices you say you are running for ("Running"); posts, comments, likes, reposts and reports you file; and offers to help a candidate.
 - **Claims of a candidate page.** If you ask to claim a candidate's page: what you send as evidence, the campaign website and the address you write from. If the claim is approved, the photo and the replies you add to that page.
 - **Requests from people without an account.** The name, contact details and statement sent with a removal, correction or intimate-image request.
