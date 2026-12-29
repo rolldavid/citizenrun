@@ -52,43 +52,41 @@ function makeCtx(
 }
 
 function mockStreamFetcher(routes: Readonly<Record<string, string | Buffer>>): Fetcher {
+  return {
+    fetch() {
+      return Promise.reject(new Error('fetch() should not be called; expected transient stream'));
+    },
+    download() {
+      return Promise.reject(new Error('download() should not be called'));
+    },
+    async stream(req, onBody) {
+      const payload = routes[req.url];
+      if (payload === undefined) {
+        return { kind: 'http', status: 404, retryAfter: null };
+      }
+      const bytes = typeof payload === 'string' ? Buffer.from(payload, 'utf8') : payload;
+      const contentType = req.url.endsWith('.pdf')
+        ? 'application/pdf'
+        : req.url.endsWith('.json')
+          ? 'application/json'
+          : 'text/html; charset=utf-8';
+      const decision = await onBody(Readable.from([bytes]), {
+        status: 200,
+        contentType,
+        contentLength: bytes.byteLength,
+        etag: null,
+        lastModified: null,
+      });
       return {
-        fetch() {
-          return Promise.reject(
-            new Error('fetch() should not be called; expected transient stream'),
-          );
-        },
-        download() {
-          return Promise.reject(new Error('download() should not be called'));
-        },
-        async stream(req, onBody) {
-          const payload = routes[req.url];
-          if (payload === undefined) {
-            return { kind: 'http', status: 404, retryAfter: null };
-          }
-          const bytes = typeof payload === 'string' ? Buffer.from(payload, 'utf8') : payload;
-          const contentType = req.url.endsWith('.pdf')
-            ? 'application/pdf'
-            : req.url.endsWith('.json')
-              ? 'application/json'
-              : 'text/html; charset=utf-8';
-          const decision = await onBody(Readable.from([bytes]), {
-            status: 200,
-            contentType,
-            contentLength: bytes.byteLength,
-            etag: null,
-            lastModified: null,
-          });
-          return {
-            kind: 'streamed',
-            status: 200,
-            finalUrl: req.url,
-            contentType,
-            aborted: decision === 'abort',
-            bytes: bytes.byteLength,
-          };
-        },
+        kind: 'streamed',
+        status: 200,
+        finalUrl: req.url,
+        contentType,
+        aborted: decision === 'abort',
+        bytes: bytes.byteLength,
       };
+    },
+  };
 }
 
 describe('midatlantic-local-directories shared guards', () => {

@@ -1,0 +1,12 @@
+{
+  "url": "https://www.dallascad.org/Elections_DCAD_BOD.aspx",
+  "fetchedAt": "2026-12-27T09:45:46.916Z",
+  "sha256": "6b915adf8a91fee8a16717ee17c0b0762663d2538cf8d7e24f470d48f109b515",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "f4eb7bf9676505a36f1eb7d8ff01a8339a141a998a4d03e4eeff5dddac474b8a",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses",
+    "normalized CR/CRLF line endings to LF"
+  ]
+}

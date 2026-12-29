@@ -1,6 +1,7 @@
+import { BResultSchema } from '@citizenrun/shared';
 import type { BOffice, BOfficeholder, BPerson, BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { holder, office, person, result } from '../../bundle/testing/rows.ts';
+import { holder, office, person } from '../../bundle/testing/rows.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../filings/types.ts';
 import { deriveHolders } from '../../stages/derive/holders.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
@@ -493,6 +494,14 @@ describe('Missouri county election results registry, scan parser, and direct sou
         since: '2023-01-01',
         term_end: termEnd,
         seat_label: null,
+        field_meta: {
+          person: {
+            source_url: 'https://example.test/roster',
+            quote: 'Prior county official',
+            confidence: 'medium',
+            checked_at: '2026-10-01T00:00:00.000Z',
+          },
+        },
       });
 
     const staleHolders: readonly BOfficeholder[] = [
@@ -503,12 +512,18 @@ describe('Missouri county election results registry, scan parser, and direct sou
     ];
 
     const makeResult = (officeKey: string, winnerName: string, certified: boolean): BResult =>
-      result(officeKey, '2026-11-03', {
+      BResultSchema.parse({
         source_key: `mo-county-results:${officeKey}:2026-11-03`,
+        office_key: officeKey,
+        election_key: `${officeKey}|2026-11-03|general|`,
+        election_date: '2026-11-03',
         kind: 'general',
         party: null,
         certified,
         total_votes: 8500,
+        winner_votes: 6200,
+        margin_votes: 3900,
+        contested: true,
         turnout_class: 'midterm_general',
         candidates: [
           {

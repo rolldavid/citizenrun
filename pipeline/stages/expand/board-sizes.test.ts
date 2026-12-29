@@ -99,6 +99,34 @@ describe('verified board sizes', () => {
           r.office_type_id === 'county-commission',
       )?.seats,
     ).toBe(5);
+    // South Dakota has all 66 county boards verified (322 seats total), including Todd and Oglala Lakota.
+    const sdCountyBoards = file.sizes.filter(
+      (r) => r.state === 'SD' && r.office_type_id === 'county-commission',
+    );
+    expect(sdCountyBoards).toHaveLength(66);
+    expect(sdCountyBoards.reduce((sum, r) => sum + r.seats, 0)).toBe(322);
+    // Nebraska expanded commissioner boards and verified at-large boards.
+    for (const [unitKey, expectedSeats] of [
+      ['census:108352', 7], // Adams
+      ['census:169502', 7], // Hall
+      ['census:130181', 7], // Kearney
+      ['census:169509', 5], // Otoe
+      ['census:139090', 5], // Antelope
+      ['census:169515', 5], // Sarpy
+      ['census:169521', 5], // Webster
+      ['census:190788', 5], // York
+      ['census:169491', 5], // Dakota (at large)
+      ['census:130179', 3], // Hooker (at large)
+      ['census:169519', 3], // Thayer (at large)
+    ] as const) {
+      expect(
+        file.sizes.find(
+          (r) =>
+            r.state === 'NE' && r.unit_key === unitKey && r.office_type_id === 'county-commission',
+        )?.seats,
+        unitKey,
+      ).toBe(expectedSeats);
+    }
     expect(file.removals.filter((r) => r.reason === 'chosen_by_the_board').length).toBe(63);
     // Missoula County Montana school board sizes from data/board-size-rules/mt-missoula-schools.yaml.
     for (const [unitKey, expectedSeats] of [
@@ -110,6 +138,38 @@ describe('verified board sizes', () => {
         (r) => r.state === 'MT' && r.unit_key === unitKey && r.office_type_id === 'school-board',
       );
       expect(entry?.seats, unitKey).toBe(expectedSeats);
+    }
+    // Ballot-proven Michigan city council sizes from data/board-size-rules/mi-ia-ballot-offices.yaml
+    // (summed across two elections or explicit full-board / staggered-term ballot rules; never doubled).
+    for (const [unitKey, expectedSeats] of [
+      ['census:194783', 6], // Muskegon
+      ['census:166754', 6], // Muskegon Heights
+      ['census:166756', 8], // Norton Shores
+      ['census:166755', 5], // Roosevelt Park
+      ['census:106378', 6], // Whitehall
+      ['census:211742', 5], // Bloomfield Hills
+      ['census:208314', 7], // Clawson
+      ['census:194784', 5], // Farmington
+      ['census:208316', 5], // Lathrup Village
+      ['census:106385', 7], // Rochester
+      ['census:166773', 7], // Southfield
+    ] as const) {
+      const entry = file.sizes.find(
+        (r) => r.state === 'MI' && r.unit_key === unitKey && r.office_type_id === 'city-council',
+      );
+      expect(entry?.seats, unitKey).toBe(expectedSeats);
+    }
+    // Single-election-only cities (e.g. Berkley, Ferndale, Royal Oak) must not be guessed by doubling.
+    for (const singleBallotKey of ['census:166758', 'census:204665', 'census:166767']) {
+      expect(
+        file.sizes.some(
+          (r) =>
+            r.state === 'MI' &&
+            r.unit_key === singleBallotKey &&
+            r.office_type_id === 'city-council',
+        ),
+        singleBallotKey,
+      ).toBe(false);
     }
     // Vancouver, Olympia, and Washougal elect their mayors directly and must never be removed.
     for (const unitKey of ['census:176816', 'census:176884', 'census:187881']) {
@@ -2107,6 +2167,99 @@ describe('verified board sizes', () => {
       expect(sizeOf('UT', unitKey, 'school-board'), unitKey).toBe(7);
     }
   });
+
+  it('loads verified Oklahoma town board and city council sizes, excludes mayors, and leaves incomplete boards open', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const okCouncils = file.sizes.filter(
+      (r) => r.state === 'OK' && r.office_type_id === 'city-council',
+    );
+    // 147 existing rows in verified-board-sizes.yaml + 212 in data/board-size-rules/ok-town-councils.yaml.
+    expect(okCouncils.length).toBeGreaterThanOrEqual(359);
+
+    const okData = verifiedBoardSizesForState(file, 'OK');
+    const sizeOf = (unitKey: string) => okData.sizes.get(`${unitKey}|city-council`)?.seats;
+
+    // Statutory at-large town boards (11 O.S. § 12-102: 3 or 5 trustees) and verified cities.
+    for (const [unitKey, expected] of [
+      ['census:225089', 5], // Jones town
+      ['census:173527', 5], // Luther town
+      ['census:133051', 5], // Sperry town
+      ['census:191246', 5], // Achille town
+      ['census:132969', 3], // Alex town
+      ['census:173504', 5], // Spavinaw town
+      ['census:173406', 8], // Oilton city (4 wards x 2, excluding mayor)
+      ['census:184229', 5], // The Village city (5 wards, not double-counted to 10)
+      ['census:173516', 8], // Perry city (Charter: 4 wards x 2, excluding mayor)
+      ['census:133032', 8], // Haileyville city (Wards 1-A/B through 4-A/B)
+      ['census:111405', 7], // Skiatook city (7 councilors including mayor/vice mayor)
+      ['census:173407', 10], // Sapulpa city (5 wards x 2)
+      ['census:173553', 4], // Stillwater city (4 councilors excluding mayor)
+      ['census:111340', 2], // Newkirk city (2 commissioners excluding mayor)
+      ['census:173561', 5], // Ada city (4 wards + 1 at-large)
+      ['census:111395', 5], // Antlers city (4 wards + 1 at-large)
+      ['census:173383', 5], // Ardmore city (4 wards + 1 at-large)
+      ['census:173400', 5], // Walters city (4 wards + 1 at-large)
+      ['census:173587', 4], // Hooker city (4 wards excluding mayor)
+      ['census:173431', 4], // Minco city (4 wards excluding mayor)
+      ['census:173557', 8], // Hartshorne city (4 wards x 2 excluding mayor)
+      ['census:132979', 5], // Holdenville city (4 wards + 1 at-large)
+      ['census:205183', 5], // Mannford town (5 trustees)
+      ['census:133015', 5], // Morrison town (5 trustees)
+      ['census:132980', 8], // Altus city (4 wards x 2 excluding mayor)
+      ['census:173523', 8], // Bethany city (4 wards x 2 excluding mayor)
+    ] as const) {
+      expect(sizeOf(unitKey), unitKey).toBe(expected);
+    }
+
+    // Boards with incomplete or unequal ward filings remain unsized rather than under-sized.
+    for (const openKey of [
+      'census:132999', // Marietta (unequal ward filings, 7 seen)
+      'census:173539', // Afton (incomplete town filing, 2 seen)
+      'census:187072', // Big Cabin (no complete class)
+    ]) {
+      expect(sizeOf(openKey), openKey).toBeUndefined();
+    }
+
+    // Graduating unsized OK town/city councils unblocks sole-filer and roster seating.
+    const targets = [
+      { key: 'census:225089', slug: 'ok-jones-town-board-of-trustees', seats: 5 },
+      { key: 'census:173527', slug: 'ok-luther-town-board-of-trustees', seats: 5 },
+      { key: 'census:132969', slug: 'ok-alex-town-board-of-trustees', seats: 3 },
+      { key: 'census:173406', slug: 'ok-oilton-city-city-council', seats: 8 },
+    ] as const;
+
+    const graduated = applyVerifiedBoardSizes({
+      data: okData,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: targets.map((t) =>
+        sampleOffice({
+          source_key: t.slug,
+          slug: t.slug,
+          jurisdiction_key: t.key,
+          office_type_id: 'city-council',
+          placeholder: false,
+          seats: 1,
+          seat_count_known: false,
+        }),
+      ),
+      officeRefs: targets.map((t) =>
+        sampleRef({
+          slug: t.slug,
+          jurisdiction_key: t.key,
+          office_type_id: 'city-council',
+          seats: 1,
+          seat_count_known: false,
+        }),
+      ),
+      officePowers: [],
+    });
+
+    expect(graduated.sized).toBe(targets.length);
+    expect(graduated.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual(
+      targets.map((t) => [t.slug, t.seats, t.seats]),
+    );
+  });
+
   it('loads Connecticut town board sizes and school board sizes and applies template_key overrides without colliding', async () => {
     const file = await loadVerifiedBoardSizes();
     const ctData = verifiedBoardSizesForState(file, 'CT');

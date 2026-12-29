@@ -210,6 +210,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Vermont Secretary of State, Elections Division: https://static.electionresults.vermont.gov/
 - Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts: https://services3.arcgis.com/
 - Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries: https://gisdata.in.gov/
+- National Center for Education Statistics, Integrated Postsecondary Education Data System: https://nces.ed.gov/
 - Wyoming Department of Audit Public Funds Division: https://audit.wyo.gov/
 
 ## Sources
@@ -358,6 +359,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Vermont Secretary of State, Elections Division](https://static.electionresults.vermont.gov/)
 - [Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts](https://services3.arcgis.com/)
 - [Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries](https://gisdata.in.gov/)
+- [National Center for Education Statistics, Integrated Postsecondary Education Data System](https://nces.ed.gov/)
 - [Wyoming Department of Audit Public Funds Division](https://audit.wyo.gov/)
 
 ## Government websites
@@ -453,6 +455,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Maine Secretary of State](https://www.maine.gov/)
 - [Vermont Secretary of State, Elections Division](https://static.electionresults.vermont.gov/)
 - [Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries](https://gisdata.in.gov/)
+- [National Center for Education Statistics, Integrated Postsecondary Education Data System](https://nces.ed.gov/)
 - [Wyoming Department of Audit Public Funds Division](https://audit.wyo.gov/)
 
 ## Maps

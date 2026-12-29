@@ -14,7 +14,6 @@ import {
   MO_COUNTY_MIDTERM,
   MO_COUNTY_PARTISAN,
   MO_COUNTY_PRESIDENTIAL,
-  MO_COUNTY_YEARS_UNSTATED,
   moCountiesPart,
 } from '@citizenrun/rules/states/mo/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -83,6 +82,7 @@ let generalLaw: PilotRun;
 let classes: PilotRun;
 /** St. Louis County's captured unit renamed for each other charter county under its own name. */
 let jackson: PilotRun;
+let jacksonFrom2029: PilotRun;
 let clay: PilotRun;
 let jefferson: PilotRun;
 let stCharles: PilotRun;
@@ -109,7 +109,7 @@ beforeAll(async () => {
   // The charter entries are narrowed by name; the expansion reads only the unit's name, so the
   // captured charter county's unit stands in for each charter county under its own name.
   const units = await loadPilotUnits(join(FIXTURES, 'classes'));
-  const expandAs = async (name: string) =>
+  const expandAs = async (name: string, today = TODAY, now = NOW) =>
     runPilotExpansion({
       templatePath,
       rules,
@@ -119,10 +119,15 @@ beforeAll(async () => {
           j.source_key === ST_LOUIS_COUNTY ? { ...j, name } : j,
         ),
       },
-      today: TODAY,
-      now: NOW,
+      today,
+      now,
     });
   jackson = await expandAs('Jackson County');
+  jacksonFrom2029 = await expandAs(
+    'Jackson County',
+    '2029-01-01',
+    new Date('2029-01-01T12:00:00.000Z'),
+  );
   clay = await expandAs('Clay County');
   jefferson = await expandAs('Jefferson County');
   stCharles = await expandAs('St. Charles County');
@@ -232,7 +237,6 @@ describe('Missouri counties fragment', () => {
     expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual([
       MO_COUNTY_MIDTERM,
       MO_COUNTY_PRESIDENTIAL,
-      MO_COUNTY_YEARS_UNSTATED,
     ]);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([MO_COUNTY_PARTISAN]);
     expect(template.county_pay).toBe('mixed');
@@ -389,13 +393,20 @@ describe('Missouri counties fragment', () => {
         ),
         row(c, 'Prosecuting Attorney', 'district-attorney'),
         row(c, 'Sheriff', 'sheriff'),
-        row(c, 'Assessor', 'county-assessor'),
       ]),
     );
     expect(
       officesOf(jackson, ST_LOUIS_COUNTY).some((o) => o.title.includes('Public Administrator')),
     ).toBe(false);
-    expect(electionDates(jackson, ST_LOUIS_COUNTY, `${c} Assessor`)).toEqual([]);
+    const assessorEntry = template.government_types
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === 'jackson-county-assessor');
+    expect(assessorEntry?.effective_from?.value).toBe('2029-01-01');
+    expect(assessorEntry?.effective_from?.quote).toContain('Amendment 2');
+    // Assessor becomes elected on effective_from (2029-01-01), not before.
+    expect(unitOffices(jacksonFrom2029, ST_LOUIS_COUNTY)).toContainEqual(
+      row(c, 'Assessor', 'county-assessor'),
+    );
     const legislator = officeByTitle(jackson, ST_LOUIS_COUNTY, `${c} Legislator, District 4`);
     expect([legislator.body_size, legislator.term_years, legislator.partisan]).toEqual([
       9,
@@ -916,7 +927,14 @@ describe('Missouri statute pass, county', () => {
       at('st-charles-collector-of-revenue', 2026),
       at('st-louis-county-executive', 2026),
       at('jackson-county-assessor', 2026),
-    ]).toEqual(['2027-01-04', '2029-09-04', '2027-03-01', '2027-03-01', '2027-01-05', null]);
+    ]).toEqual([
+      '2027-01-04',
+      '2029-09-04',
+      '2027-03-01',
+      '2027-03-01',
+      '2027-01-05',
+      '2027-01-01',
+    ]);
     // Collectors begin on the first Monday in March after the election (RSMo 52.015), and public
     // administrators qualify on or before January 1 (RSMo 473.730.2); collector-treasurer and
     // surveyor stay null.

@@ -192,6 +192,11 @@ const UNPLACED: readonly { rule: string; office: string; district: string | null
     district: 'Justice of the Peace Ward 2',
   },
   { rule: 'constable', office: 'Constable(s)', district: 'Justice of the Peace Ward 2' },
+  {
+    rule: 'greater-lafourche-port-commission',
+    office: 'Member',
+    district: 'Greater Lafourche Port Commission, Div. A',
+  },
 ];
 
 describe('the Louisiana contest map', () => {
@@ -371,6 +376,37 @@ describe('the Louisiana contest map', () => {
         ctxWithKey,
       ),
     ).toBe('la-acadia-parish-constable-ward-2');
+
+    const withPort: ParseContext = {
+      ...ctxWithKey,
+      jurisdictions: [
+        ...ctxWithKey.jurisdictions,
+        {
+          key: 'census:149224',
+          kind: 'special_district',
+          name: 'Greater Lafourche Port Commission',
+          parentKey: null,
+        },
+      ],
+      offices: [
+        ...ctxWithKey.offices,
+        {
+          slug: 'la-greater-lafourche-port-commission-division-a',
+          title: 'Greater Lafourche Port Commission, Division A',
+          officeTypeId: 'special-district-other',
+          jurisdictionKey: 'census:149224',
+          districtKey: 'parent_fallback:census:149224:division-a',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(
+      resolveOffice(
+        row('Member', 'Greater Lafourche Port Commission, Div. A', 'Lafourche Parish'),
+        withPort,
+      ),
+    ).toBe('la-greater-lafourche-port-commission-division-a');
   });
 
   it('a row outside the rules, or in no known parish, keeps a null hint', () => {

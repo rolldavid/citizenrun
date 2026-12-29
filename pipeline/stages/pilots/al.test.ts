@@ -285,42 +285,92 @@ describe('Alabama, the merged template', () => {
     // and the courts family's judge of probate and district judges (six in Mobile, as the courts
     // fragment counts them).
     const mobile = 'tiger:county:01097';
-    expect(rows(capture('counties'), MOBILE)).toEqual([
-      ['Mobile County Circuit Clerk', 'county-row-other', 1, false, mobile],
-      ['Mobile County Commission', 'county-commission', 1, false, mobile],
-      ['Mobile County Constable', 'county-row-other', 1, false, mobile],
-      ['Mobile County Coroner', 'county-row-other', 1, false, mobile],
-      ['Mobile County District Judge', 'trial-judge', 6, false, mobile],
-      ['Mobile County License Commissioner', 'county-row-other', 1, false, mobile],
-      ['Mobile County Probate Judge', 'trial-judge', 1, false, mobile],
-      ['Mobile County Revenue Commissioner', 'county-assessor', 1, false, mobile],
-      ['Mobile County Sheriff', 'sheriff', 1, false, mobile],
-    ]);
+    expect(rows(capture('counties'), MOBILE)).toEqual(
+      [
+        ['Mobile County Circuit Clerk', 'county-row-other', 1, false, mobile] as Row,
+        ['Mobile County Commission', 'county-commission', 1, false, mobile] as Row,
+        ...Array.from({ length: 80 }, (_, i): Row => [
+          `Mobile County Constable, Precinct ${String(i + 1)}`,
+          'county-row-other',
+          1,
+          false,
+          `parent_fallback:${MOBILE}:precinct-${String(i + 1)}`,
+        ]),
+        ['Mobile County Coroner', 'county-row-other', 1, false, mobile] as Row,
+        ['Mobile County District Judge', 'trial-judge', 6, false, mobile] as Row,
+        ['Mobile County License Commissioner', 'county-row-other', 1, false, mobile] as Row,
+        ['Mobile County Probate Judge', 'trial-judge', 1, false, mobile] as Row,
+        ['Mobile County Revenue Commissioner', 'county-assessor', 1, false, mobile] as Row,
+        ['Mobile County Sheriff', 'sheriff', 1, false, mobile] as Row,
+      ].sort(byFirst),
+    );
     const barbour = 'tiger:county:01005';
-    expect(rows(capture('counties'), BARBOUR)).toEqual([
-      ['Barbour County Circuit Clerk', 'county-row-other', 1, false, barbour],
-      ['Barbour County Commission', 'county-commission', 1, false, barbour],
-      ['Barbour County Constable', 'county-row-other', 1, false, barbour],
-      ['Barbour County Coroner', 'county-row-other', 1, false, barbour],
-      ['Barbour County District Judge', 'trial-judge', 1, false, barbour],
-      ['Barbour County Probate Judge', 'trial-judge', 1, false, barbour],
-      ['Barbour County Revenue Commissioner', 'county-assessor', 1, false, barbour],
-      ['Barbour County Sheriff', 'sheriff', 1, false, barbour],
-    ]);
-    // Jefferson: the tax assessor and collector, and the district judges by division.
+    expect(rows(capture('counties'), BARBOUR)).toEqual(
+      [
+        ['Barbour County Circuit Clerk', 'county-row-other', 1, false, barbour] as Row,
+        ['Barbour County Commission', 'county-commission', 1, false, barbour] as Row,
+        ...[
+          'Precinct 1',
+          'Precinct 2',
+          'Precinct 3',
+          'Precinct 4',
+          'Precinct 5',
+          'Precinct 6',
+          'Precinct 7',
+          'Precinct 8',
+          'Precinct 8A',
+          'Precinct 9',
+          'Precinct 10',
+          'Precinct 10A',
+          'Precinct 11',
+        ].map((label): Row => [
+          `Barbour County Constable, ${label}`,
+          'county-row-other',
+          1,
+          false,
+          `parent_fallback:${BARBOUR}:${label.toLowerCase().replace(/\s+/gu, '-')}`,
+        ]),
+        ['Barbour County Coroner', 'county-row-other', 1, false, barbour] as Row,
+        ['Barbour County District Judge', 'trial-judge', 1, false, barbour] as Row,
+        ['Barbour County Probate Judge', 'trial-judge', 1, false, barbour] as Row,
+        ['Barbour County Revenue Commissioner', 'county-assessor', 1, false, barbour] as Row,
+        ['Barbour County Sheriff', 'sheriff', 1, false, barbour] as Row,
+      ].sort(byFirst),
+    );
+    // Jefferson: the tax assessor and collector, the district judges by division, and 16 constables.
     const jefferson = 'tiger:county:01073';
-    expect(rows(capture('courts'), JEFFERSON)).toEqual([
-      ['Jefferson County Circuit Clerk', 'county-row-other', 1, false, jefferson],
-      ['Jefferson County Commission', 'county-commission', 1, false, jefferson],
-      ['Jefferson County Constable', 'county-row-other', 1, false, jefferson],
-      ['Jefferson County Coroner', 'county-row-other', 1, false, jefferson],
-      ['Jefferson County District Judge, Bessemer Division', 'trial-judge', 3, false, jefferson],
-      ['Jefferson County District Judge, Birmingham Division', 'trial-judge', 9, false, jefferson],
-      ['Jefferson County Probate Judge', 'trial-judge', 1, false, jefferson],
-      ['Jefferson County Sheriff', 'sheriff', 1, false, jefferson],
-      ['Jefferson County Tax Assessor', 'county-assessor', 1, false, jefferson],
-      ['Jefferson County Tax Collector', 'county-treasurer', 1, false, jefferson],
-    ]);
+    expect(rows(capture('courts'), JEFFERSON)).toEqual(
+      [
+        ['Jefferson County Circuit Clerk', 'county-row-other', 1, false, jefferson] as Row,
+        ['Jefferson County Commission', 'county-commission', 1, false, jefferson] as Row,
+        ...[15, 16, 44, 45, 46, 47, 48, 51, 52, 54, 55, 56, 57, 58, 59, 60].map((n): Row => [
+          `Jefferson County Constable, District ${String(n)}`,
+          'county-row-other',
+          1,
+          false,
+          `parent_fallback:${JEFFERSON}:district-${String(n)}`,
+        ]),
+        ['Jefferson County Coroner', 'county-row-other', 1, false, jefferson] as Row,
+        [
+          'Jefferson County District Judge, Bessemer Division',
+          'trial-judge',
+          3,
+          false,
+          jefferson,
+        ] as Row,
+        [
+          'Jefferson County District Judge, Birmingham Division',
+          'trial-judge',
+          9,
+          false,
+          jefferson,
+        ] as Row,
+        ['Jefferson County Probate Judge', 'trial-judge', 1, false, jefferson] as Row,
+        ['Jefferson County Sheriff', 'sheriff', 1, false, jefferson] as Row,
+        ['Jefferson County Tax Assessor', 'county-assessor', 1, false, jefferson] as Row,
+        ['Jefferson County Tax Collector', 'county-treasurer', 1, false, jefferson] as Row,
+      ].sort(byFirst),
+    );
 
     // Municipal: Phenix City's mayor, three district seats and one at large; Eclectic's mayor and
     // five aldermen at large; Auburn, whose elections fall at another time, on step 3's placeholder.

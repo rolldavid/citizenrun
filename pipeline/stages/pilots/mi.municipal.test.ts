@@ -341,10 +341,36 @@ describe('Michigan municipal family', () => {
   });
 
   it('a city the fragment does not cite gets its placeholder', () => {
-    // No entry applies to Sterling Heights (P5 item 13 (d1); PIPE-expand step 3).
+    // A city the fragment does not cite gets its placeholder
     expect(rows(STERLING_HEIGHTS)).toEqual([['Sterling Heights city', 'city-council', 1, true]]);
     const [placeholder] = officesOf(run, STERLING_HEIGHTS);
     expect(electionsOf(run, placeholder?.slug ?? '')).toEqual([]);
+  });
+
+  it('models all 33 ballot-verified Michigan odd-year city mayors with companion council placeholders', () => {
+    const cityType = fragment.template.government_types.find((t) => t.key === 'city-village');
+    const byKey = (key: string) => cityType?.offices.find((o) => o.key === key);
+    const biennial = byKey('mi-city-odd-biennial-mayor');
+    const odd2023 = byKey('mi-city-odd-2023-mayor');
+    const odd2025 = byKey('mi-city-odd-2025-mayor');
+    const councilPlaceholder = byKey('mi-city-odd-ballot-council-placeholder');
+
+    expect(biennial?.applies_to?.unit_keys).toHaveLength(15);
+    expect(odd2023?.applies_to?.unit_keys).toHaveLength(8);
+    expect(odd2025?.applies_to?.unit_keys).toHaveLength(10);
+
+    const allMayors = [
+      ...(biennial?.applies_to?.unit_keys ?? []),
+      ...(odd2023?.applies_to?.unit_keys ?? []),
+      ...(odd2025?.applies_to?.unit_keys ?? []),
+    ];
+    expect(new Set(allMayors).size).toBe(33);
+    expect(allMayors).not.toContain(WARREN);
+    expect(allMayors).not.toContain(STERLING_HEIGHTS);
+    expect(councilPlaceholder?.placeholder).toBe(true);
+    expect([...(councilPlaceholder?.applies_to?.unit_keys ?? [])].sort()).toEqual(
+      [...allMayors].sort(),
+    );
   });
 
   it('elections follow the schedules', () => {

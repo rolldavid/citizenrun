@@ -16,7 +16,15 @@
 // candidate is shown as running until the election is over, a result comes in or another list says more.
 import { inflateRawSync } from 'node:zlib';
 import { parse as parseCsv } from 'csv-parse/sync';
-import { addDays, toDayNumber } from '@citizenrun/rules';
+import {
+  addDays,
+  cycleFromRegularYears,
+  earliestCycleYear,
+  nextCycleYear,
+  novemberElectionDay,
+  toDayNumber,
+} from '@citizenrun/rules';
+import type { Citation, KeyCycleLike } from '@citizenrun/rules';
 import { looksPersonal } from '@citizenrun/shared';
 import type { AllowedFilingRow, CandidacyStatusFromFiling, ElectionKind } from '@citizenrun/shared';
 import { filingKey } from '../../filing-key.ts';
@@ -123,7 +131,7 @@ const COL = {
   suffix: 14,
 } as const;
 
-/** Statutory term lengths (years) for Oklahoma local office types eligible for unopposed election. */
+/** Statutory term lengths (years) for Oklahoma local and county office types eligible for unopposed election. */
 export const OK_LOCAL_OFFICE_TERMS: Readonly<Record<string, number>> = Object.freeze({
   SBI: 5,
   SBD: 3.3,
@@ -142,9 +150,25 @@ export const OK_LOCAL_OFFICE_TERMS: Readonly<Record<string, number>> = Object.fr
   CCLTR: 4,
   STCOMM: 4,
   FBD: 6,
+  CC: 4,
+  CA: 4,
+  CTREA: 4,
+  CLK: 4,
+  COURT: 4,
+  SHER: 4,
 });
 
-/** Human-readable office labels for Oklahoma local `office_type` codes. */
+/** Oklahoma county office codes elected unopposed under 26 O.S. § 6-102 with 19 O.S. § 131 start dates. */
+export const OK_COUNTY_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'CC',
+  'CA',
+  'CTREA',
+  'CLK',
+  'COURT',
+  'SHER',
+]);
+
+/** Human-readable office labels for Oklahoma `office_type` codes. */
 export const OK_OFFICE_TYPE_LABELS: Readonly<Record<string, string>> = Object.freeze({
   SBI: 'School Board Member',
   SBD: 'Elementary School Board Member',
@@ -163,6 +187,14 @@ export const OK_OFFICE_TYPE_LABELS: Readonly<Record<string, string>> = Object.fr
   CITREA: 'City Treasurer',
   CCLTR: 'City Clerk-Treasurer',
   STCOMM: 'Street Commissioner',
+  CC: 'County Commissioner',
+  CA: 'County Assessor',
+  CTREA: 'County Treasurer',
+  CLK: 'County Clerk',
+  COURT: 'Court Clerk',
+  SHER: 'County Sheriff',
+  SEN: 'State Senator',
+  REP: 'State Representative',
 });
 
 const BOM = '\uFEFF';
@@ -400,6 +432,42 @@ function secondTuesdayOfFebruary(year: number): string {
   const first = new Date(Date.UTC(year, 1, 1));
   const firstTuesday = 1 + ((2 - first.getUTCDay() + 7) % 7);
   return new Date(Date.UTC(year, 1, firstTuesday + 7)).toISOString().slice(0, 10);
+}
+
+/** First Monday of January for a given year (19 O.S. § 131 county commissioner/assessor/clerk/sheriff term start). */
+export function okFirstMondayOfJanuary(year: number): string {
+  const first = new Date(Date.UTC(year, 0, 1));
+  const offset = (1 - first.getUTCDay() + 7) % 7;
+  return new Date(Date.UTC(year, 0, 1 + offset)).toISOString().slice(0, 10);
+}
+
+/** First Monday of July for a given year (19 O.S. § 131 county treasurer term start). */
+export function okFirstMondayOfJuly(year: number): string {
+  const first = new Date(Date.UTC(year, 6, 1));
+  const offset = (1 - first.getUTCDay() + 7) % 7;
+  return new Date(Date.UTC(year, 6, 1 + offset)).toISOString().slice(0, 10);
+}
+
+/** Statutory start date for Oklahoma state legislators: 15th day after the November general election (Okla. Const. art. V, §§ 9A, 10A). */
+export function okLegislatureTermStart(electionYear: number): string {
+  return addDays(novemberElectionDay(electionYear), 15);
+}
+
+/** Primary election date (second Tuesday of February) paired with a December local filing window, or null. */
+export function okPrimaryElectionDateForFiling(
+  officeType: string,
+  filingDate: string,
+): string | null {
+  const ty = officeType.toUpperCase();
+  if (OK_COUNTY_OFFICE_TYPES.has(ty) || ty === 'SEN' || ty === 'REP' || ty === 'FBD') {
+    return null;
+  }
+  const year = Number(filingDate.slice(0, 4));
+  const month = Number(filingDate.slice(5, 7));
+  if (month >= 11) {
+    return secondTuesdayOfFebruary(year + 1);
+  }
+  return null;
 }
 
 function inferOkElection(
@@ -649,7 +717,7 @@ export function parseOkFilings(raw: Uint8Array, parse: ParseContext): ParseResul
   };
 }
 
-/** One unopposed Oklahoma local official elected without a ballot. */
+/** One unopposed Oklahoma local, county, or legislative official elected without a ballot. */
 export type OkUnopposedOfficial = {
   readonly filingCounty: string;
   readonly entityName: string;
@@ -664,6 +732,8 @@ export type OkUnopposedOfficial = {
   /** `seated` for currently active terms, `pending_future` for recent filings awaiting seating date. */
   readonly seatingStatus: 'seated' | 'pending_future';
   readonly expectedSeatingDate: string;
+  /** Optional term length in years derived from two or more regular filing windows of the same seat. */
+  readonly inferredTermYears?: number;
 };
 
 /** Prior sole filer held because another person filed for the unexpired remainder of the same term. */
@@ -678,6 +748,8 @@ export type OkHeldReplacedOfficial = {
   readonly priorFilingDate: string;
   readonly unexpiredFilingDate: string;
   readonly unexpiredFilers: readonly string[];
+  readonly primaryElectionDate: string | null;
+  readonly generalElectionDate: string;
   readonly reason: 'unexpired_term_replacement_filed';
 };
 
@@ -692,6 +764,8 @@ export type OkReplacedChair = {
   readonly priorFilersCount: number;
   readonly unexpiredFilingDate: string;
   readonly unexpiredFilers: readonly string[];
+  readonly primaryElectionDate: string | null;
+  readonly generalElectionDate: string;
 };
 
 /** Summary of unopposed vs contested Oklahoma local contests extracted from the filing zip. */
@@ -707,6 +781,7 @@ export type OkUnopposedExtraction = {
 
 export type OkSchoolContestWindow = {
   readonly filingDate: string;
+  readonly primaryElectionDate: string | null;
   readonly electionDate: string;
   readonly electionYear: number;
   readonly termEndDate: string | null;
@@ -774,9 +849,24 @@ function canonicalWindowOfficeCode(officeType: string, officeCode: string): stri
   return numeric?.[1] !== undefined ? numeric[1] : code;
 }
 
-function expectedSeatingDateForFiling(filingDate: string): string {
+function expectedSeatingDateForFiling(
+  officeType: string,
+  filingDate: string,
+  unexpired = false,
+): string {
+  const ty = officeType.toUpperCase();
   const year = Number(filingDate.slice(0, 4));
   const month = Number(filingDate.slice(5, 7));
+
+  if (ty === 'SEN' || ty === 'REP') {
+    return okLegislatureTermStart(year);
+  }
+  if (OK_COUNTY_OFFICE_TYPES.has(ty)) {
+    if (ty === 'CTREA' && !unexpired) {
+      return okFirstMondayOfJuly(year + 1);
+    }
+    return okFirstMondayOfJanuary(year + 1);
+  }
   if (month >= 11) {
     return firstTuesdayOfApril(year + 1);
   }
@@ -784,6 +874,34 @@ function expectedSeatingDateForFiling(filingDate: string): string {
     return firstTuesdayOfApril(year);
   }
   return addDays(filingDate, 60);
+}
+
+function termEndDateForWindow(
+  officeType: string,
+  expectedSeatingDate: string,
+  termYears: number,
+  unexpired: boolean,
+): string {
+  const ty = officeType.toUpperCase();
+  const seatingYear = Number(expectedSeatingDate.slice(0, 4));
+  const wholeYears = Math.max(1, Math.floor(termYears));
+
+  if (ty === 'SEN' || ty === 'REP') {
+    return okLegislatureTermStart(seatingYear + wholeYears);
+  }
+  if (OK_COUNTY_OFFICE_TYPES.has(ty)) {
+    if (ty === 'CTREA' && !unexpired) {
+      return okFirstMondayOfJuly(seatingYear + wholeYears);
+    }
+    return okFirstMondayOfJanuary(seatingYear + wholeYears);
+  }
+  if (ty === 'FBD') {
+    return addDays(expectedSeatingDate, Math.round(termYears * 365.25));
+  }
+  if (SCHOOL_OFFICE_TYPES.has(ty) || ty === 'COUN' || ty === 'MAY' || ty.startsWith('BOT')) {
+    return firstTuesdayOfApril(seatingYear + wholeYears);
+  }
+  return addDays(expectedSeatingDate, Math.round(termYears * 365.25));
 }
 
 function isPendingWindow(
@@ -811,6 +929,7 @@ type OkFilingWindow = {
   readonly anchorDay: number;
   readonly anchorDate: string;
   readonly expectedSeatingDate: string;
+  readonly primaryElectionDate: string | null;
   readonly pending: boolean;
   readonly unexpired: boolean;
   readonly officeCode: string;
@@ -823,37 +942,55 @@ type OkGroupedSeat = {
   readonly entityName: string;
   readonly officeType: string;
   readonly descKey: string;
+  readonly officeCodeKey: string;
   readonly entries: OkFilingEntry[];
+};
+
+const OK_FILING_CYCLE_CITATION: Citation = {
+  citation: 'Oklahoma State Election Board candidate filing extract',
+  sourceUrl: OK_FILINGS_EXTRACT_URL,
+  quote: 'Regular municipal filing windows from the state candidate filing extract',
+  validFrom: '2022-01-01',
+  validTo: null,
 };
 
 function groupOkLocalFilings(
   records: readonly OkNormalizedRecord[],
   asOf: string,
+  options: { readonly includeSenate?: boolean } = {},
 ): { readonly groups: readonly OkGroupedSeat[]; readonly asOfDay: number } {
   const asOfDay = toDayNumber(asOf);
   const groups = new Map<string, OkGroupedSeat>();
 
   for (const rec of records) {
     const ty = rec.officeType.toUpperCase();
+    const isSenate = ty === 'SEN' && options.includeSenate === true;
+    if (rec.removalDate !== null) continue;
     if (
-      !(ty in OK_LOCAL_OFFICE_TERMS) ||
-      rec.filingCounty.toLowerCase() === 'state' ||
-      rec.removalDate !== null
+      !isSenate &&
+      (!(ty in OK_LOCAL_OFFICE_TERMS) || rec.filingCounty.toLowerCase() === 'state')
     ) {
       continue;
     }
     const unexpired = /\bunexpired\b/iu.test(rec.officeDescription);
     const cleanedDesc = cleanOkOfficeDescription(rec.officeDescription);
-    const descKey = canonicalDescKey(ty, cleanedDesc, rec.officeCode);
-    const countyKey = rec.filingCounty.toUpperCase();
-    const groupKey = `${countyKey}\u0000${rec.entityName.toUpperCase()}\u0000${ty}\u0000${descKey}`;
+    const descKey = isSenate
+      ? `SEN_${String(parseOkSchoolSeatNumber(cleanedDesc, rec.officeCode) ?? cleanedDesc.toUpperCase())}`
+      : canonicalDescKey(ty, cleanedDesc, rec.officeCode);
+    const countyKey = isSenate ? 'STATE' : rec.filingCounty.toUpperCase();
+    const entityKey = isSenate ? 'OKLAHOMA STATE SENATE' : rec.entityName.toUpperCase();
+    // City council filings can share one ward description across multiple office codes; include
+    // the normalized office code in the group key so each council seat is tracked independently.
+    const officeCodeKey = ty === 'COUN' ? canonicalWindowOfficeCode(ty, rec.officeCode) : '';
+    const groupKey = `${countyKey}\u0000${entityKey}\u0000${ty}\u0000${descKey}\u0000${officeCodeKey}`;
     let group = groups.get(groupKey);
     if (group === undefined) {
       group = {
-        filingCounty: rec.filingCounty,
-        entityName: rec.entityName,
+        filingCounty: isSenate ? 'State' : rec.filingCounty,
+        entityName: isSenate ? 'Oklahoma State Senate' : rec.entityName,
         officeType: ty,
         descKey,
+        officeCodeKey,
         entries: [],
       };
       groups.set(groupKey, group);
@@ -872,18 +1009,37 @@ function groupOkLocalFilings(
   return { groups: [...groups.values()], asOfDay };
 }
 
+function inferRegularTermYearsFromWindows(
+  officeType: string,
+  windows: readonly { readonly expectedSeatingDate: string; readonly unexpired: boolean }[],
+): number | null {
+  if (officeType !== 'COUN' && officeType !== 'MAY') return null;
+  const years = windows
+    .filter((w) => !w.unexpired)
+    .map((w) => Number(w.expectedSeatingDate.slice(0, 4)))
+    .filter((y) => Number.isInteger(y));
+  const derived = cycleFromRegularYears({
+    years,
+    citation: OK_FILING_CYCLE_CITATION,
+    minEvery: 2,
+    maxEvery: 4,
+  });
+  return derived?.every ?? null;
+}
+
 function clusterSeatWindows(
   group: OkGroupedSeat,
   asOf: string,
-  asOfDay: number,
+  _asOfDay: number,
   upcomingCutoffDate?: string,
-): readonly OkFilingWindow[] {
-  const termYears = OK_LOCAL_OFFICE_TERMS[group.officeType];
-  if (termYears === undefined) return [];
-  const maxAgeDays = termYears * 365 + 90;
+): { readonly windows: readonly OkFilingWindow[]; readonly inferredTermYears: number | null } {
+  const defaultTermYears = group.officeType === 'SEN' ? 4 : OK_LOCAL_OFFICE_TERMS[group.officeType];
+  if (defaultTermYears === undefined) {
+    return { windows: [], inferredTermYears: null };
+  }
 
   const sorted = [...group.entries].sort((a, b) => a.day - b.day || byteOrder(a.name, b.name));
-  const windows: {
+  const rawWindows: {
     anchorDay: number;
     anchorDate: string;
     unexpired: boolean;
@@ -894,7 +1050,7 @@ function clusterSeatWindows(
 
   for (const entry of sorted) {
     const canonicalCode = canonicalWindowOfficeCode(group.officeType, entry.officeCode);
-    const match = windows.find(
+    const match = rawWindows.find(
       (w) =>
         w.unexpired === entry.unexpired &&
         w.canonicalCode === canonicalCode &&
@@ -903,7 +1059,7 @@ function clusterSeatWindows(
     if (match !== undefined) {
       match.entries.push(entry);
     } else {
-      windows.push({
+      rawWindows.push({
         anchorDay: entry.day,
         anchorDate: entry.date,
         unexpired: entry.unexpired,
@@ -914,16 +1070,36 @@ function clusterSeatWindows(
     }
   }
 
-  return windows
-    .filter((w) => asOfDay - w.anchorDay <= maxAgeDays)
-    .map((w) => {
-      const expectedSeatingDate = expectedSeatingDateForFiling(w.anchorDate);
-      return {
-        ...w,
-        expectedSeatingDate,
-        pending: isPendingWindow(w.anchorDate, expectedSeatingDate, asOf, upcomingCutoffDate),
-      };
-    });
+  const annotated: OkFilingWindow[] = rawWindows.map((w) => {
+    const expectedSeatingDate = expectedSeatingDateForFiling(
+      group.officeType,
+      w.anchorDate,
+      w.unexpired,
+    );
+    const primaryElectionDate = okPrimaryElectionDateForFiling(group.officeType, w.anchorDate);
+    return {
+      ...w,
+      expectedSeatingDate,
+      primaryElectionDate,
+      pending: isPendingWindow(w.anchorDate, expectedSeatingDate, asOf, upcomingCutoffDate),
+    };
+  });
+
+  const inferredTermYears = inferRegularTermYearsFromWindows(group.officeType, annotated);
+  const effectiveTermYears = inferredTermYears ?? defaultTermYears;
+
+  const active = annotated.filter((w) => {
+    if (w.pending) return true;
+    const endDate = termEndDateForWindow(
+      group.officeType,
+      w.expectedSeatingDate,
+      effectiveTermYears,
+      w.unexpired,
+    );
+    return asOf < endDate;
+  });
+
+  return { windows: active, inferredTermYears };
 }
 
 function distinctWindowEntries(win: OkFilingWindow): readonly OkFilingEntry[] {
@@ -963,10 +1139,14 @@ export function extractOkUnopposedOfficials(
     readonly asOf: string;
     /** Optional cutoff (`YYYY-MM-DD`) treating filings on or after it as pending future winners. */
     readonly upcomingCutoffDate?: string;
+    /** When true, also include State Senate (`SEN`) sole filers from state-level filings. */
+    readonly includeSenate?: boolean;
   },
 ): OkUnopposedExtraction {
   const { records } = parseAllowListedRows(raw);
-  const { groups, asOfDay } = groupOkLocalFilings(records, options.asOf);
+  const { groups, asOfDay } = groupOkLocalFilings(records, options.asOf, {
+    ...(options.includeSenate === undefined ? {} : { includeSenate: options.includeSenate }),
+  });
 
   const officials: OkUnopposedOfficial[] = [];
   const pendingOfficials: OkUnopposedOfficial[] = [];
@@ -977,7 +1157,7 @@ export function extractOkUnopposedOfficials(
   let contestedSeats = 0;
 
   for (const group of groups) {
-    const activeWindows = clusterSeatWindows(
+    const { windows: activeWindows, inferredTermYears } = clusterSeatWindows(
       group,
       options.asOf,
       asOfDay,
@@ -1022,6 +1202,75 @@ export function extractOkUnopposedOfficials(
       continue;
     }
 
+    // Fire protection district boards print one shared office description across all three
+    // staggered annual seats; retain up to three completed yearly windows rather than one.
+    if (group.officeType === 'FBD') {
+      const completedByYear = new Map<string, OkFilingWindow>();
+      for (const win of activeWindows) {
+        if (win.pending) continue;
+        const yearKey = win.expectedSeatingDate.slice(0, 4);
+        completedByYear.set(yearKey, win);
+      }
+      const recentThree = [...completedByYear.entries()]
+        .sort(([a], [b]) => byteOrder(a, b))
+        .slice(-3)
+        .map(([, win]) => win);
+
+      for (const win of recentThree) {
+        const seats = okSeatsFromOfficeCode(group.officeType, win.officeCode);
+        const distinct = distinctWindowEntries(win);
+        if (distinct.length <= seats) {
+          for (const entry of distinct) {
+            officials.push({
+              filingCounty: group.filingCounty,
+              entityName: group.entityName,
+              officeType: group.officeType,
+              officeLabel,
+              officeDescription: entry.rawDescription,
+              officeCode: win.officeCode,
+              seats,
+              candidateName: entry.name,
+              filingDate: entry.date,
+              unexpired: win.unexpired,
+              seatingStatus: 'seated',
+              expectedSeatingDate: win.expectedSeatingDate,
+            });
+            soleByType[group.officeType] = (soleByType[group.officeType] ?? 0) + 1;
+          }
+        } else {
+          contestedSeats += seats;
+          contestedByType[group.officeType] = (contestedByType[group.officeType] ?? 0) + seats;
+        }
+      }
+
+      for (const win of activeWindows.filter((w) => w.pending)) {
+        const seats = okSeatsFromOfficeCode(group.officeType, win.officeCode);
+        const distinct = distinctWindowEntries(win);
+        if (distinct.length <= seats) {
+          for (const entry of distinct) {
+            pendingOfficials.push({
+              filingCounty: group.filingCounty,
+              entityName: group.entityName,
+              officeType: group.officeType,
+              officeLabel,
+              officeDescription: entry.rawDescription,
+              officeCode: win.officeCode,
+              seats,
+              candidateName: entry.name,
+              filingDate: entry.date,
+              unexpired: win.unexpired,
+              seatingStatus: 'pending_future',
+              expectedSeatingDate: win.expectedSeatingDate,
+            });
+          }
+        } else {
+          contestedSeats += seats;
+          contestedByType[group.officeType] = (contestedByType[group.officeType] ?? 0) + seats;
+        }
+      }
+      continue;
+    }
+
     const completedWindows = activeWindows.filter((w) => !w.pending);
     const pendingWindows = activeWindows.filter((w) => w.pending);
     const latestCompleted = completedWindows.at(-1) ?? null;
@@ -1051,6 +1300,8 @@ export function extractOkUnopposedOfficials(
             priorFilersCount: priorDistinct.length,
             unexpiredFilingDate: latestPendingUnexpired.anchorDate,
             unexpiredFilers: unexpiredDistinct.map((e) => e.name),
+            primaryElectionDate: latestPendingUnexpired.primaryElectionDate,
+            generalElectionDate: latestPendingUnexpired.expectedSeatingDate,
           });
         }
         if (
@@ -1071,6 +1322,8 @@ export function extractOkUnopposedOfficials(
             priorFilingDate: prior.date,
             unexpiredFilingDate: latestPendingUnexpired.anchorDate,
             unexpiredFilers: unexpiredDistinct.map((e) => e.name),
+            primaryElectionDate: latestPendingUnexpired.primaryElectionDate,
+            generalElectionDate: latestPendingUnexpired.expectedSeatingDate,
             reason: 'unexpired_term_replacement_filed',
           });
         }
@@ -1097,6 +1350,7 @@ export function extractOkUnopposedOfficials(
             unexpired: latestCompleted.unexpired,
             seatingStatus: 'seated',
             expectedSeatingDate: latestCompleted.expectedSeatingDate,
+            ...(inferredTermYears === null ? {} : { inferredTermYears }),
           });
           soleByType[group.officeType] = (soleByType[group.officeType] ?? 0) + 1;
         }
@@ -1127,6 +1381,7 @@ export function extractOkUnopposedOfficials(
             unexpired: pendingWin.unexpired,
             seatingStatus: 'pending_future',
             expectedSeatingDate: pendingWin.expectedSeatingDate,
+            ...(inferredTermYears === null ? {} : { inferredTermYears }),
           });
         }
       } else {
@@ -1148,6 +1403,227 @@ export function extractOkUnopposedOfficials(
 }
 
 /**
+ * Extracts State Senate (`SEN`) sole filers from the Oklahoma filing extract (26 O.S. § 6-102).
+ * Handles unexpired terms (such as Senate District 17) and seats members from the 15th day after
+ * the general election (Okla. Const. art. V, § 9A) without requesting any blocked Senate host.
+ */
+export function extractOkSenateUnopposed(
+  raw: Uint8Array,
+  options: { readonly asOf: string; readonly upcomingCutoffDate?: string },
+): readonly OkUnopposedOfficial[] {
+  const extracted = extractOkUnopposedOfficials(raw, {
+    ...options,
+    includeSenate: true,
+  });
+  return extracted.officials.filter((o) => o.officeType === 'SEN');
+}
+
+export type OkCouncilSeatCycle = {
+  readonly filingCounty: string;
+  readonly entityName: string;
+  readonly officeType: 'COUN' | 'MAY';
+  readonly officeDescription: string;
+  readonly officeCode: string;
+  readonly regularYears: readonly number[];
+  readonly cycle: KeyCycleLike | null;
+  readonly nextElectionYear: number | null;
+  readonly nextPrimaryDate: string | null;
+  readonly nextElectionDate: string | null;
+  readonly skippedOneYearGap: boolean;
+};
+
+export type OkCouncilBoardCycleSummary = {
+  readonly filingCounty: string;
+  readonly entityName: string;
+  readonly datedSeats: number;
+  readonly earliestNextElectionYear: number | null;
+  readonly earliestNextElectionDate: string | null;
+};
+
+export type OkCouncilCyclesExtraction = {
+  readonly seats: readonly OkCouncilSeatCycle[];
+  readonly boards: readonly OkCouncilBoardCycleSummary[];
+};
+
+/**
+ * Dates Oklahoma city council (`COUN`) and mayor (`MAY`) seats from their own regular filing
+ * windows (default since 2022) using `cycleFromRegularYears` and `earliestCycleYear`:
+ * - Two regular windows 2–4 years apart yield the term length and next election year/date.
+ * - Any seat showing a 1-year gap between regular filings is excluded (unmarked unexpired seat).
+ * - A December filing window yields the upcoming February primary and April general dates even
+ *   before a second historical window is present.
+ * - Unsized multi-seat boards take the earliest upcoming election date across their dated seats.
+ */
+export function extractOkCouncilCycles(
+  raw: Uint8Array,
+  options: {
+    readonly asOf: string;
+    readonly minYear?: number;
+  },
+): OkCouncilCyclesExtraction {
+  const minYear = options.minYear ?? 2022;
+  const fromYear = Number(options.asOf.slice(0, 4));
+  const { records } = parseAllowListedRows(raw);
+  const { groups } = groupOkLocalFilings(records, options.asOf);
+  const seats: OkCouncilSeatCycle[] = [];
+  const boardMap = new Map<
+    string,
+    {
+      readonly filingCounty: string;
+      readonly entityName: string;
+      readonly cycles: KeyCycleLike[];
+      readonly directDates: string[];
+    }
+  >();
+
+  for (const group of groups) {
+    if (group.officeType !== 'COUN' && group.officeType !== 'MAY') continue;
+    const regularEntries = group.entries.filter((e) => !e.unexpired);
+    if (regularEntries.length === 0) continue;
+
+    // Cluster regular entries into filing windows within 25 days.
+    const sorted = [...regularEntries].sort((a, b) => a.day - b.day || byteOrder(a.name, b.name));
+    const windows: { anchorDay: number; anchorDate: string; entries: OkFilingEntry[] }[] = [];
+    for (const entry of sorted) {
+      const match = windows.find((w) => Math.abs(w.anchorDay - entry.day) <= 25);
+      if (match !== undefined) {
+        match.entries.push(entry);
+      } else {
+        windows.push({ anchorDay: entry.day, anchorDate: entry.date, entries: [entry] });
+      }
+    }
+
+    const windowMeta = windows
+      .map((w) => {
+        const generalDate = expectedSeatingDateForFiling(group.officeType, w.anchorDate, false);
+        const primaryDate = okPrimaryElectionDateForFiling(group.officeType, w.anchorDate);
+        return {
+          anchorDate: w.anchorDate,
+          generalDate,
+          primaryDate,
+          electionYear: Number(generalDate.slice(0, 4)),
+          filers: new Set(w.entries.map((e) => e.name.toLowerCase())).size,
+        };
+      })
+      .filter((w) => w.electionYear >= minYear);
+    if (windowMeta.length === 0) continue;
+
+    const regularYears = [...new Set(windowMeta.map((w) => w.electionYear))].sort((a, b) => a - b);
+    let skippedOneYearGap = false;
+    for (let i = 1; i < regularYears.length; i += 1) {
+      if ((regularYears[i] ?? 0) - (regularYears[i - 1] ?? 0) === 1) {
+        skippedOneYearGap = true;
+        break;
+      }
+    }
+
+    const cycle = skippedOneYearGap
+      ? null
+      : cycleFromRegularYears({
+          years: regularYears,
+          citation: OK_FILING_CYCLE_CITATION,
+          minEvery: 2,
+          maxEvery: 4,
+        });
+
+    const upcomingPending = windowMeta
+      .filter((w) => w.generalDate >= options.asOf)
+      .sort((a, b) => byteOrder(a.generalDate, b.generalDate))[0];
+
+    let nextElectionYear: number | null = null;
+    let nextPrimaryDate: string | null = null;
+    let nextElectionDate: string | null = null;
+
+    if (upcomingPending !== undefined) {
+      nextElectionYear = upcomingPending.electionYear;
+      nextPrimaryDate = upcomingPending.primaryDate;
+      nextElectionDate = upcomingPending.generalDate;
+    } else if (cycle !== null) {
+      const projected = nextCycleYear(cycle, fromYear);
+      if (projected !== null) {
+        const candidateDate = firstTuesdayOfApril(projected);
+        const finalYear =
+          candidateDate >= options.asOf ? projected : nextCycleYear(cycle, projected + 1);
+        if (finalYear !== null) {
+          nextElectionYear = finalYear;
+          nextElectionDate = firstTuesdayOfApril(finalYear);
+        }
+      }
+    }
+
+    const sample = regularEntries[0];
+    seats.push({
+      filingCounty: group.filingCounty,
+      entityName: group.entityName,
+      officeType: group.officeType,
+      officeDescription: sample?.rawDescription ?? group.descKey,
+      officeCode: sample?.officeCode ?? group.officeCodeKey,
+      regularYears,
+      cycle,
+      nextElectionYear,
+      nextPrimaryDate,
+      nextElectionDate,
+      skippedOneYearGap,
+    });
+
+    if (group.officeType === 'COUN' && (cycle !== null || nextElectionDate !== null)) {
+      const bKey = `${group.filingCounty.toUpperCase()}\u0000${group.entityName.toUpperCase()}`;
+      let board = boardMap.get(bKey);
+      if (board === undefined) {
+        board = {
+          filingCounty: group.filingCounty,
+          entityName: group.entityName,
+          cycles: [],
+          directDates: [],
+        };
+        boardMap.set(bKey, board);
+      }
+      if (cycle !== null) board.cycles.push(cycle);
+      if (nextElectionDate !== null) board.directDates.push(nextElectionDate);
+    }
+  }
+
+  const boards: OkCouncilBoardCycleSummary[] = [...boardMap.values()]
+    .map((b) => {
+      const fromCyclesYear = earliestCycleYear(b.cycles, fromYear);
+      const candidateDates = [...b.directDates];
+      if (fromCyclesYear !== null) {
+        const d = firstTuesdayOfApril(fromCyclesYear);
+        if (d >= options.asOf) {
+          candidateDates.push(d);
+        } else {
+          const nextY = earliestCycleYear(b.cycles, fromCyclesYear + 1);
+          if (nextY !== null) candidateDates.push(firstTuesdayOfApril(nextY));
+        }
+      }
+      candidateDates.sort(byteOrder);
+      const earliestDate = candidateDates[0] ?? null;
+      return {
+        filingCounty: b.filingCounty,
+        entityName: b.entityName,
+        datedSeats: Math.max(b.cycles.length, b.directDates.length),
+        earliestNextElectionYear: earliestDate === null ? null : Number(earliestDate.slice(0, 4)),
+        earliestNextElectionDate: earliestDate,
+      };
+    })
+    .sort(
+      (a, b) =>
+        byteOrder(a.filingCounty.toLowerCase(), b.filingCounty.toLowerCase()) ||
+        byteOrder(a.entityName.toLowerCase(), b.entityName.toLowerCase()),
+    );
+
+  seats.sort(
+    (a, b) =>
+      byteOrder(a.filingCounty.toLowerCase(), b.filingCounty.toLowerCase()) ||
+      byteOrder(a.entityName.toLowerCase(), b.entityName.toLowerCase()) ||
+      byteOrder(a.officeCode, b.officeCode) ||
+      byteOrder(a.officeDescription, b.officeDescription),
+  );
+
+  return { seats, boards };
+}
+
+/**
  * Extracts per-chair Oklahoma school board contest histories (`SBI`, `SBD`, `TBD`) grouped by
  * `(county, district, officeType, seat)` for joining with public district board pages.
  */
@@ -1166,7 +1642,7 @@ export function extractOkSchoolContests(
     if (group.officeType !== 'SBI' && group.officeType !== 'SBD' && group.officeType !== 'TBD') {
       continue;
     }
-    const activeWindows = clusterSeatWindows(
+    const { windows: activeWindows } = clusterSeatWindows(
       group,
       options.asOf,
       asOfDay,
@@ -1199,6 +1675,7 @@ export function extractOkSchoolContests(
       }
       return {
         filingDate: win.anchorDate,
+        primaryElectionDate: win.primaryElectionDate,
         electionDate: win.expectedSeatingDate,
         electionYear,
         termEndDate,

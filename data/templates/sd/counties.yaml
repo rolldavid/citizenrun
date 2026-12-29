@@ -16,27 +16,39 @@ government_types:
       quote: 'Unless otherwise provided by county charter, at primary and general elections there shall be nominated and elected in each organized county of this state county officers as follows:'
       citation: SDCL 7-7-1.1
     offices:
-      - key: county-commissioners
+      - key: county-commissioners-at-large-5-gov
         office_type: county-commission
         applies_to:
-          name_pattern: ^(?!Todd County$).*$
+          name_pattern: ^(Bennett|Brookings|Brown|Custer|Faulk|Hughes|Lawrence|Lyman|Miner|Minnehaha|Yankton|Ziebach) County$
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Commissioners'
         seats:
           arrangement: at_large
-          count: null
+          count: &sd_board_5
+            value: 5
+            source_url: https://sdlegislature.gov/api/Statutes/7-8-1.html
+            quote: Each organized county shall have a board of commissioners consisting of not less than three nor more than seven members, each of whom shall be elected at a general election only and whose term of office shall be four years commencing on the first Tuesday of January following election.
+            citation: SDCL 7-8-1
           district_count: null
           label_pattern: null
-        body_size: null
-        stagger: []
-        term_years:
+        body_size: *sd_board_5
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2024
+          - group: B
+            seats: 3
+            every: 4
+            first: 2026
+        term_years: &sd_comm_term
           value: 4
           source_url: https://sdlegislature.gov/api/Statutes/7-8-1.html
           quote: Each organized county shall have a board of commissioners consisting of not less than three nor more than seven members, each of whom shall be elected at a general election only and whose term of office shall be four years commencing on the first Tuesday of January following election.
           citation: SDCL 7-8-1
         term_limit_terms: null
-        term_start:
+        term_start: &sd_comm_start
           value:
             month: 1
             day: null
@@ -49,12 +61,12 @@ government_types:
           citation: SDCL 7-8-1
         schedule: sd_county_partisan
         track_set: sd_county_partisan
-        partisan:
+        partisan: &sd_comm_partisan
           value: true
           source_url: https://sdsos.gov/elections-voting/assets/2026%20Documents/2026CountyCandidatesCampaignGuide.pdf
           quote: '**Candidates must obtain signatures from the political party they are registered to vote with; however, independent candidates may gather signatures from any registered voter.'
           citation: South Dakota Secretary of State, County Candidate Campaign Guide 2026 (SDCL 12-6-7)
-        powers:
+        powers: &sd_comm_powers
           - power: zoning-land-use
             relevance: 3
             source_url: https://sdlegislature.gov/api/Statutes/11-2-13.html
@@ -104,7 +116,122 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility:
+        eligibility: &sd_comm_at_large_elig
+          - kind: residency
+            value: Must keep living in the county. Moving away empties the office.
+            source_url: https://sdlegislature.gov/api/Statutes/3-4.html
+            quote: Ceases to be a resident of the state, district, county, municipality, township, ward, or precinct in which the duties of the office are to be exercised or for which elected
+            citation: SDCL 3-4-1(5)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-commissioners-at-large-5-pres
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^(Clay|Fall River|Lake) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: at_large
+          count: *sd_board_5
+          district_count: null
+          label_pattern: null
+        body_size: *sd_board_5
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 2
+            every: 4
+            first: 2026
+        term_years: *sd_comm_term
+        term_limit_terms: null
+        term_start: *sd_comm_start
+        schedule: sd_county_partisan
+        track_set: sd_county_partisan
+        partisan: *sd_comm_partisan
+        powers: *sd_comm_powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *sd_comm_at_large_elig
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-commissioners-at-large-3
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^Jones County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: at_large
+          count: &sd_board_3
+            value: 3
+            source_url: https://sdlegislature.gov/api/Statutes/7-8-1.html
+            quote: Each organized county shall have a board of commissioners consisting of not less than three nor more than seven members, each of whom shall be elected at a general election only and whose term of office shall be four years commencing on the first Tuesday of January following election.
+            citation: SDCL 7-8-1
+          district_count: null
+          label_pattern: null
+        body_size: *sd_board_3
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
+          - group: B
+            seats: 2
+            every: 4
+            first: 2026
+        term_years: *sd_comm_term
+        term_limit_terms: null
+        term_start: *sd_comm_start
+        schedule: sd_county_partisan
+        track_set: sd_county_partisan
+        partisan: *sd_comm_partisan
+        powers: *sd_comm_powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *sd_comm_at_large_elig
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-commissioners-district-3
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^(Buffalo|Charles Mix|Mellette) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count: *sd_board_3
+          label_pattern: District {n}
+        body_size: *sd_board_3
+        stagger: []
+        term_years: *sd_comm_term
+        term_limit_terms: null
+        term_start: *sd_comm_start
+        schedule: sd_county_partisan
+        track_set: sd_county_partisan
+        partisan: *sd_comm_partisan
+        powers: *sd_comm_powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: &sd_comm_dist_elig
           - kind: residency
             value: resident of the commissioner district when signing the declaration of candidacy
             source_url: https://sdlegislature.gov/api/Statutes/7-8-2.2.html
@@ -114,7 +241,36 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+      - key: county-commissioners-district-5
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^(?!(Bennett|Brookings|Brown|Buffalo|Charles Mix|Clay|Custer|Fall River|Faulk|Hughes|Jones|Lake|Lawrence|Lyman|Mellette|Miner|Minnehaha|Yankton|Ziebach) County$).*$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count: *sd_board_5
+          label_pattern: District {n}
+        body_size: *sd_board_5
+        stagger: []
+        term_years: *sd_comm_term
+        term_limit_terms: null
+        term_start: *sd_comm_start
+        schedule: sd_county_partisan
+        track_set: sd_county_partisan
+        partisan: *sd_comm_partisan
+        powers: *sd_comm_powers
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *sd_comm_dist_elig
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: sheriff
         office_type: sheriff
         applies_to:

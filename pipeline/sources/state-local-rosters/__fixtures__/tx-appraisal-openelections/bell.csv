@@ -1,0 +1,53 @@
+county,precinct,office,district,party,candidate,votes,absentee,early_voting,election_day
+Bell,101,"Judge, Court of Criminal Appeals",Place 3,REP,Thomas Smith,1673,64,1302,307
+Bell,101,"Judge, Court of Criminal Appeals",Place 3,DEM,Okey Anyiam,674,39,545,90
+Bell,101,"Judge, Court of Criminal Appeals",Place 3,LIB,Mark Ash,67,1,49,17
+Bell,101,"Judge, Court of Criminal Appeals",Place 3,,Over Votes,0,0,0,0
+Bell,101,"BELL CAD, PLACE 1",,,Kevin Koch,1645,73,1280,292
+Bell,101,"BELL CAD, PLACE 1",,,Over Votes,0,0,0,0
+Bell,101,"BELL CAD, PLACE 1",,,Under Votes,844,39,669,136
+Bell,101,"BELL CAD, PLACE 2",,,James Butts,736,33,572,131
+Bell,101,"BELL CAD, PLACE 2",,,Paul Strang,439,19,361,59
+Bell,101,"BELL CAD, PLACE 2",,,Gwendolyn Everett,423,22,316,85
+Bell,101,"BELL CAD, PLACE 2",,,Over Votes,0,0,0,0
+Bell,101,"BELL CAD, PLACE 2",,,Under Votes,891,38,700,153
+Bell,101,"BELL CAD, PLACE 3",,,Charles Wilson,932,48,735,149
+Bell,101,"BELL CAD, PLACE 3",,,Cheyenne Minick,665,26,512,127
+Bell,101,"BELL CAD, PLACE 3",,,Over Votes,0,0,0,0
+Bell,101,"BELL CAD, PLACE 3",,,Under Votes,892,38,702,152
+Bell,102,"BELL CAD, PLACE 1",,,Kevin Koch,1143,39,863,241
+Bell,102,"BELL CAD, PLACE 1",,,Over Votes,0,0,0,0
+Bell,102,"BELL CAD, PLACE 1",,,Under Votes,750,34,592,124
+Bell,102,"BELL CAD, PLACE 2",,,James Butts,533,20,404,109
+Bell,102,"BELL CAD, PLACE 2",,,Paul Strang,293,8,227,58
+Bell,102,"BELL CAD, PLACE 2",,,Gwendolyn Everett,343,13,261,69
+Bell,102,"BELL CAD, PLACE 2",,,Over Votes,0,0,0,0
+Bell,102,"BELL CAD, PLACE 2",,,Under Votes,724,32,563,129
+Bell,102,"BELL CAD, PLACE 3",,,Charles Wilson,695,23,524,148
+Bell,102,"BELL CAD, PLACE 3",,,Cheyenne Minick,475,17,368,90
+Bell,102,"BELL CAD, PLACE 3",,,Over Votes,0,0,0,0
+Bell,102,"BELL CAD, PLACE 3",,,Under Votes,723,33,563,127
+Bell,103,"BELL CAD, PLACE 1",,,Kevin Koch,643,10,461,172
+Bell,103,"BELL CAD, PLACE 1",,,Over Votes,0,0,0,0
+Bell,103,"BELL CAD, PLACE 1",,,Under Votes,497,26,327,144
+Bell,103,"BELL CAD, PLACE 2",,,James Butts,280,9,198,73
+Bell,103,"BELL CAD, PLACE 2",,,Paul Strang,160,3,122,35
+Bell,103,"BELL CAD, PLACE 2",,,Gwendolyn Everett,230,5,151,74
+Bell,103,"BELL CAD, PLACE 2",,,Over Votes,0,0,0,0
+Bell,103,"BELL CAD, PLACE 2",,,Under Votes,470,19,317,134
+Bell,103,"BELL CAD, PLACE 3",,,Charles Wilson,339,11,241,87
+Bell,103,"BELL CAD, PLACE 3",,,Cheyenne Minick,327,4,229,94
+Bell,103,"BELL CAD, PLACE 3",,,Over Votes,0,0,0,0
+Bell,103,"BELL CAD, PLACE 3",,,Under Votes,474,21,318,135
+Bell,104,"BELL CAD, PLACE 1",,,Kevin Koch,1498,27,1210,261
+Bell,104,"BELL CAD, PLACE 1",,,Over Votes,0,0,0,0
+Bell,104,"BELL CAD, PLACE 1",,,Under Votes,841,24,668,149
+Bell,104,"BELL CAD, PLACE 2",,,James Butts,729,9,597,123
+Bell,104,"BELL CAD, PLACE 2",,,Paul Strang,393,6,334,53
+Bell,104,"BELL CAD, PLACE 2",,,Gwendolyn Everett,382,10,299,73
+Bell,104,"BELL CAD, PLACE 2",,,Over Votes,0,0,0,0
+Bell,104,"BELL CAD, PLACE 2",,,Under Votes,835,26,648,161
+Bell,104,"BELL CAD, PLACE 3",,,Charles Wilson,909,11,747,151
+Bell,104,"BELL CAD, PLACE 3",,,Cheyenne Minick,592,12,478,102
+Bell,104,"BELL CAD, PLACE 3",,,Over Votes,0,0,0,0
+Bell,104,"BELL CAD, PLACE 3",,,Under Votes,838,28,653,157

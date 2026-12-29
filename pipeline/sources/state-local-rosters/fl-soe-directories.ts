@@ -2557,7 +2557,10 @@ export function parseFlPhotoCardPageHtml(
 
 // --- 17. Citrus County SOE 3-Column PDF (`Elected-Officials-and-Polling-Locations`) ---
 
-export function parseCitrusPdf(pages: readonly (readonly PdfLine[])[], ctx: FlParseContext): DirectoryRow[] {
+export function parseCitrusPdf(
+  pages: readonly (readonly PdfLine[])[],
+  ctx: FlParseContext,
+): DirectoryRow[] {
   const page1 = pages[0];
   if (page1 === undefined) return [];
   const rows: DirectoryRow[] = [];

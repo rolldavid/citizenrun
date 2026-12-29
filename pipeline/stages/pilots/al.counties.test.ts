@@ -13,6 +13,7 @@ import { alRules } from '@citizenrun/rules/states/al';
 import {
   AL_COUNTY_CIRCUIT,
   AL_COUNTY_PARTISAN,
+  AL_COUNTY_PRESIDENTIAL_QUADRENNIAL,
   alCountiesPart,
 } from '@citizenrun/rules/states/al/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -195,10 +196,28 @@ describe('Alabama counties fragment', () => {
       'tax-collector',
       'license-commissioner',
       'mobile-license-commissioner',
-      'constable',
+      'barbour-constables',
+      'choctaw-constables',
+      'conecuh-constables',
+      'coosa-constables',
+      'dallas-constables',
+      'dekalb-constables',
+      'franklin-constables',
+      'greene-constables',
+      'jefferson-constables',
+      'marion-constables',
+      'mobile-constables',
+      'monroe-constables',
+      'russell-constables',
+      'walker-constables',
+      'wilcox-constables',
+      'winston-constables',
     ]);
     const offices = [...countyEntries(), ...template.statewide];
-    expect([...new Set(offices.map((o) => o.schedule))]).toEqual([AL_COUNTY_PARTISAN]);
+    expect([...new Set(offices.map((o) => o.schedule))]).toEqual([
+      AL_COUNTY_PARTISAN,
+      AL_COUNTY_PRESIDENTIAL_QUADRENNIAL,
+    ]);
     expect([...new Set(countyEntries().map((o) => o.track_set))]).toEqual([AL_COUNTY_PARTISAN]);
     expect([...new Set(template.statewide.map((o) => o.track_set))]).toEqual([AL_COUNTY_CIRCUIT]);
     expect(template.county_pay).toBe('local');
@@ -210,9 +229,9 @@ describe('Alabama counties fragment', () => {
     }
   });
 
-  it('the unsized commission and constable entries carry no count', () => {
+  it('the unsized commission entry carries no count', () => {
     const entries = countyEntries().filter((o) => o.seat_count_known === false);
-    expect(entries.map((o) => o.key)).toEqual(['county-commission', 'constable']);
+    expect(entries.map((o) => o.key)).toEqual(['county-commission']);
     const [commission] = entries;
     expect(commission?.office_type).toBe('county-commission');
     expect(commission?.applies_to).toBeNull();
@@ -234,12 +253,34 @@ describe('Alabama counties fragment', () => {
   });
 
   it('expands every county to its offices', () => {
-    // Barbour (with elected precinct constables) and Bullock: revenue commissioners.
+    const barbourConstables: Row[] = [
+      'Precinct 1',
+      'Precinct 2',
+      'Precinct 3',
+      'Precinct 4',
+      'Precinct 5',
+      'Precinct 6',
+      'Precinct 7',
+      'Precinct 8',
+      'Precinct 8A',
+      'Precinct 9',
+      'Precinct 10',
+      'Precinct 10A',
+      'Precinct 11',
+    ].map((label): Row => [`Barbour County Constable, ${label}`, 'county-row-other', 1, false]);
+    const mobileConstables: Row[] = Array.from({ length: 80 }, (_, i): Row => [
+      `Mobile County Constable, Precinct ${String(i + 1)}`,
+      'county-row-other',
+      1,
+      false,
+    ]);
+
+    // Barbour elects constables across 13 precincts; Bullock abolished constables (Ala. Code § 36-23-1(b)).
     expect(unitOffices(BARBOUR), 'Barbour County').toEqual(
       [
         ...everyCounty('Barbour County'),
-        ['Barbour County Constable', 'county-row-other', 1, false] as Row,
         ['Barbour County Revenue Commissioner', 'county-assessor', 1, false] as Row,
+        ...barbourConstables,
       ].sort(byTitle),
     );
     expect(unitOffices(BULLOCK), 'Bullock County').toEqual(
@@ -248,17 +289,16 @@ describe('Alabama counties fragment', () => {
         ['Bullock County Revenue Commissioner', 'county-assessor', 1, false] as Row,
       ].sort(byTitle),
     );
-    // Mobile: a revenue commissioner, elected precinct constables, and its own four-year license commissioner.
+    // Mobile: a revenue commissioner, its own four-year license commissioner, and 80 precinct constables.
     expect(unitOffices(MOBILE)).toEqual(
       [
         ...everyCounty('Mobile County'),
-        ['Mobile County Constable', 'county-row-other', 1, false] as Row,
         ['Mobile County License Commissioner', 'county-row-other', 1, false] as Row,
         ['Mobile County Revenue Commissioner', 'county-assessor', 1, false] as Row,
+        ...mobileConstables,
       ].sort(byTitle),
     );
-    // Tuscaloosa: a tax assessor, a tax collector and a license commissioner, no revenue
-    // commissioner.
+    // Tuscaloosa: abolished constables; tax assessor, tax collector and license commissioner.
     expect(unitOffices(TUSCALOOSA)).toEqual(
       [
         ...everyCounty('Tuscaloosa County'),
@@ -267,6 +307,8 @@ describe('Alabama counties fragment', () => {
         ['Tuscaloosa County Tax Collector', 'county-treasurer', 1, false] as Row,
       ].sort(byTitle),
     );
+    expect(electionDates(BARBOUR, 'Barbour County Constable, Precinct 1')).toEqual(ELECTED_2028);
+    expect(electionDates(MOBILE, 'Mobile County Constable, Precinct 1')).toEqual(ELECTED_2028);
     // Each office is elected countywide on the county's own district.
     const sheriff = officeByTitle(BARBOUR, 'Barbour County Sheriff');
     expect([sheriff.district_key, sheriff.term_years, sheriff.partisan]).toEqual([
@@ -639,7 +681,6 @@ describe('Alabama statute pass, county', () => {
       ['sheriff', 'Ala. Code 36-3-4(a)'],
       ['coroner', 'Ala. Code 36-3-4(a)'],
       ['circuit-clerk', 'Ala. Code 36-3-2'],
-      ['constable', 'Ala. Code 36-23-1(a)'],
     ] as const) {
       const start = mergedEntry(key).term_start;
       expect(start?.value, key).toEqual(firstMonAfterSecondTue);

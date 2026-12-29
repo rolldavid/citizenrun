@@ -291,6 +291,24 @@ describe('Nebraska counties family rules', () => {
   it("Douglas County's districts alternate as 32-528(1) sets them", () => {
     expect(electedYears(DOUGLAS_DISTRICT_1)).toEqual([2022, 2026, 2030]);
     expect(electedYears(DOUGLAS_DISTRICT_2)).toEqual([2024, 2028, 2032]);
+    // Seven-member commissioner boards under 400,000 (e.g., Adams, Hall, Kearney) follow the same
+    // Neb. Rev. Stat. 32-528(1) odd/even district cycle.
+    const years = [2022, 2024, 2026, 2028, 2030, 2032];
+    const sevenMemberDistrictYears = (n: number) =>
+      years.filter(
+        (year) =>
+          rules.contests({
+            office: {
+              ...office(DOUGLAS_DISTRICT_1, `seven-${String(n)}`),
+              templateKey: 'county-commissioners-7',
+              districtKey: `parent_fallback:census:108352:district-${String(n)}`,
+            },
+            year,
+          }).length > 0,
+      );
+    expect(sevenMemberDistrictYears(1)).toEqual([2022, 2026, 2030]);
+    expect(sevenMemberDistrictYears(2)).toEqual([2024, 2028, 2032]);
+    expect(sevenMemberDistrictYears(7)).toEqual([2022, 2026, 2030]);
     const contests = rules.contests({ office: office(DOUGLAS_DISTRICT_2, 'g'), year: 2028 });
     expect(refs(contests)).toEqual([
       { date: '2028-05-09', kind: 'primary', party: 'democratic' },
