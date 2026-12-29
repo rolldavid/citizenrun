@@ -66,6 +66,7 @@ import { resolveOffice as resolveSd } from './contest-maps/sd.ts';
 import { resolveOffice as resolveTn } from './contest-maps/tn.ts';
 import { resolveOffice as resolveTx } from './contest-maps/tx.ts';
 import { resolveOffice as resolveUt } from './contest-maps/ut.ts';
+import { resolveViOffice as resolveVi } from './contest-maps/vi.ts';
 import { resolveOffice as resolveVt } from './contest-maps/vt.ts';
 import { resolveOffice as resolveWi } from './contest-maps/wi.ts';
 import { resolveOffice as resolveWv } from './contest-maps/wv.ts';
@@ -184,6 +185,7 @@ export const CONTEST_MAPS: Readonly<
   TX: resolveTx,
   UT: resolveUt,
   VA: resolveVa,
+  VI: resolveVi,
   VT: resolveVt,
   WA: resolveWa,
   WI: resolveWi,

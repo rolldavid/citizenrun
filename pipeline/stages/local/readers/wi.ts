@@ -58,6 +58,11 @@ import {
   readWiAppealsJudges,
 } from '../../../sources/state-local-rosters/wi-appeals-judges.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../../../sources/state-local-rosters/wi.ts';
+import {
+  WI_WRDA_REGISTERS,
+  readWiWrdaRegisters,
+} from '../../../sources/state-local-rosters/wi-wrda-registers.ts';
+import { WI_TOWN_CAUCUS_KEY, readWiTownCaucus } from '../../../sources/wi-town-caucus.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
@@ -85,6 +90,8 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readStatePartyBatch19(ctx, 'wi-democratic-congressional-chairs'),
   ],
   ...WI_BATCH23_READERS,
+  [WI_WRDA_REGISTERS.key, (ctx) => readWiWrdaRegisters(ctx)],
+  [WI_TOWN_CAUCUS_KEY, (ctx) => readWiTownCaucus(ctx)],
   ...countyLocalDirectoryReaders('WI'),
 ];
 

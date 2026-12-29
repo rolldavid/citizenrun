@@ -614,7 +614,7 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
   {
     id: 'city-officer',
     test: rx(
-      String.raw`(?:(?<city1>[a-z0-9 .'-]+?) )?(?:(?<placeKind>city|village) )?(?<role>auditor|treasurer|clerk[- ]treasurer|clerk|director of law|law director|solicitor)(?: (?:of )?(?<city2>(?:(?:city|village) of )?[a-z0-9 .'-]+))?`,
+      String.raw`(?:(?<city1>[a-z0-9 .'-]+?) )?(?:(?<placeKind>city|village) )?(?<role>auditor|treasurer|clerk[- /]treasurer|clerk|director of finance(?: and public record)?|finance director|director of law|law director|solicitor)(?: (?:of |for )?(?<city2>(?:(?:city|village) of )?[a-z0-9 .'-]+))?`,
     ),
     resolve: (m, row, parse) => {
       const rawCity1 = m.groups?.['city1'] ?? '';
@@ -640,9 +640,14 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
           ? ['auditor']
           : role === 'treasurer'
             ? ['treasurer']
-            : role === 'clerk' || role === 'clerk-treasurer' || role === 'clerk treasurer'
+            : role === 'clerk' ||
+                role === 'clerk-treasurer' ||
+                role === 'clerk treasurer' ||
+                role === 'clerk/treasurer'
               ? ['clerk', 'treasurer']
-              : ['director of law'];
+              : role === 'finance director' || role.startsWith('director of finance')
+                ? ['director of finance', 'finance director']
+                : ['director of law'];
       const cityNorm = normaliseOfficeText(city.name);
       for (const suffix of suffixes) {
         const wanted = `${cityNorm} ${suffix}`;

@@ -138,6 +138,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'az-gila-precinct-committeemen',
     'az-la-paz-precinct-committeemen',
     'az-greenlee-precinct-committeemen',
+    'navajo-chapters',
     ...countyLocalDirectoryReaders('AZ').map(([key]) => key),
   ],
   CA: [
@@ -317,6 +318,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'fl-special-district-notices',
     'fl-ethics-special-districts',
     'fl-dos-elected',
+    'fl-enr-party-rosters',
   ],
   GA: [
     'ga-gsa-sheriffs',
@@ -537,6 +539,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'il-ogle-officials',
     'il-will-clerk-feed',
     'il-macoupin-clerk-feed',
+    'il-county-boards',
+    'il-iaccr-clerks',
     ...countyLocalDirectoryReaders('IL').map(([key]) => key),
   ],
   IN: [
@@ -550,6 +554,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'in-audit-officials',
     'in-gateway-bonds',
     'in-precinct-committeemen',
+    'in-enr-school-boards',
   ],
   KS: [
     'ks-20015-townships',
@@ -594,6 +599,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ks-even-year-cities',
     'us-county-office-pages',
     'ks-ike-lab-county-officers',
+    'ks-kcdaa-attorneys',
     ...countyLocalDirectoryReaders('KS').map(([key]) => key),
   ],
   KY: [
@@ -771,6 +777,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     ...countyLocalDirectoryReaders('MN').map(([key]) => key),
     'mn-paper-town-notices',
     'mn-town-board-pages',
+    'mn-town-results',
+    'mn-rice-town-candidates',
   ],
   MO: [
     'mo-sos-county-officials',
@@ -831,6 +839,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nc-courts-judges',
     'nc-democratic-officers',
     'nc-republican-officers',
+    'nc-lgc-audits',
     'civicpatch-verified-nc',
   ],
   ND: [
@@ -1271,6 +1280,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'tn-republican-state-executive-committee',
     'tn-democratic-county-chairs',
     'tn-democratic-executive-committee',
+    'tn-local-boards',
     'civicpatch-verified-tn',
   ],
   TX: [
@@ -1470,6 +1480,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wi-waupaca-officials',
     'wi-marquette-officials',
     'wi-manitowoc-officials',
+    'wi-wrda-registers',
+    'wi-town-notices',
     ...countyLocalDirectoryReaders('WI').map(([key]) => key),
   ],
   WV: [
@@ -1789,6 +1801,7 @@ const EXPECTED_GATED_KEYS: readonly string[] = [
   'il-williamson-republican-committeepersons',
   'il-winnebago-republican-committeepersons',
   'in-aim-municipal',
+  'in-enr-school-boards',
   'in-precinct-committeemen',
   'ks-20015-townships',
   'ks-20045-townships',
