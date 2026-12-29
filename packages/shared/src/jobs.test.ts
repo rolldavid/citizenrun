@@ -485,6 +485,22 @@ describe('the job list', () => {
     expect(schema.safeParse({ scope: 'hourly', rule: 'H1' }).success).toBe(false);
   });
 
+  it('only a weekly cleanup.retention may be let past its brake, in one place and up to a number', () => {
+    const schema = JOB_PAYLOADS['cleanup.retention'];
+    const allow = { place: 'incoming', objects: 501 };
+    expect(schema.parse({ scope: 'weekly', allow })).toEqual({ scope: 'weekly', allow });
+    expect(schema.safeParse({ scope: 'hourly', allow }).success).toBe(false);
+    for (const wrong of [
+      { place: 'posts', objects: 501 },
+      { place: 'incoming', objects: 0 },
+      { place: 'incoming', objects: 1.5 },
+      { place: 'incoming' },
+      { ...allow, key: 'a' },
+    ]) {
+      expect(schema.safeParse({ scope: 'weekly', allow: wrong }).success).toBe(false);
+    }
+  });
+
   it('an unknown email template is refused', () => {
     expect(
       JOB_PAYLOADS['notify.email'].safeParse({
