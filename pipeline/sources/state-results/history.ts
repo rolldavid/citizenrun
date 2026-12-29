@@ -674,11 +674,15 @@ export async function runHistory(
       (row) => [row.source_key, row.turnout_class],
     ),
   );
+  const aggregatedRead =
+    source.aggregateDateExports === undefined
+      ? read
+      : source.aggregateDateExports(read, { log: ctx.log });
   const { rows, contestTerms } = historyRows({
     ctx,
     source,
     date,
-    exports: read,
+    exports: aggregatedRead,
     parse: parseContext,
     inventory: options.inventory ?? null,
     seatsUpNext,

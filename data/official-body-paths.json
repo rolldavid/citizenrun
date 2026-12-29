@@ -1986,6 +1986,13 @@
     ],
     [
       "CO",
+      "census:101674",
+      "school_district",
+      "De Beque School District 49-JT",
+      "https://www.dbschools.org/en-US/school-board-28517d02"
+    ],
+    [
+      "CO",
       "census:101675",
       "school_district",
       "Moffat County School District RE-1",
@@ -1997,6 +2004,13 @@
       "school_district",
       "St. Vrain Valley School District RE 1J",
       "https://www.svvsd.org/about/board-of-education/"
+    ],
+    [
+      "CO",
+      "census:116042",
+      "school_district",
+      "Cheraw School District 31",
+      "https://cheraw.k12.co.us/en-US/board-members-74429e15"
     ],
     [
       "CO",
@@ -2041,6 +2055,13 @@
       "https://townofakron.colorado.gov/government/board-of-trustees"
     ],
     ["CO", "census:123765", "city", "Wray city", "https://www.cityofwray.org/148/City-Council"],
+    [
+      "CO",
+      "census:124036",
+      "school_district",
+      "Holly School District RE-3",
+      "https://www.hollyschool.org/en-US/school-board-868146a1"
+    ],
     [
       "CO",
       "census:137088",
@@ -2093,10 +2114,24 @@
     ],
     [
       "CO",
+      "census:178578",
+      "school_district",
+      "Woodlin School District R-104",
+      "https://woodlinschool.com/en-US/school-board-c52ee12d"
+    ],
+    [
+      "CO",
       "census:184579",
       "city",
       "Nederland town",
       "https://townofnederland.colorado.gov/board-of-trustees"
+    ],
+    [
+      "CO",
+      "census:184653",
+      "school_district",
+      "Limon School District RE-4J",
+      "https://www.limonbadgers.com/apps/pages/index.jsp?uREC_ID=411023&type=d"
     ],
     [
       "CO",
@@ -2135,6 +2170,13 @@
       "https://www.lovgov.org/city-government/city-council/council-members"
     ],
     ["CO", "census:194654", "city", "Pueblo city", "https://www.pueblo.us/585/Council-Members"],
+    [
+      "CO",
+      "census:200469",
+      "school_district",
+      "Idalia School District RJ-3",
+      "https://www.idaliaco.us/vnews/display.v/SEC/School%7CBoard%20of%20Education"
+    ],
     [
       "CO",
       "census:201502",
@@ -2190,6 +2232,20 @@
       "school_district",
       "Miami-Yoder School District 60-JT",
       "https://miamiyoder.com/school-board/"
+    ],
+    [
+      "CO",
+      "census:211515",
+      "school_district",
+      "Campo School District RE-6",
+      "https://www.campok12.org/school-board"
+    ],
+    [
+      "CO",
+      "census:212725",
+      "school_district",
+      "Weld County School District No. RE-2",
+      "https://www.eaton.k12.co.us/apps/pages/index.jsp?uREC_ID=4456383&type=d&pREC_ID=2718433"
     ],
     [
       "CO",

@@ -11,6 +11,7 @@ import {
   parseClarityElectionsJson,
 } from './clarity.ts';
 import type { ClarityElection } from './clarity.ts';
+import { coMultiCountyContestKey } from './contest-maps/co.ts';
 import { fetchPage } from './read.ts';
 import type { StateResultsSource } from './types.ts';
 
@@ -83,5 +84,9 @@ export const SOURCE: StateResultsSource = claritySource(
   'statewide',
   (ctx) => coElections(loadClarityElections, ctx),
   null,
-  { includeCountyChildren: true },
+  {
+    includeCountyChildren: true,
+    mergeMultiCountyChildren: true,
+    multiCountyContestKey: coMultiCountyContestKey,
+  },
 );

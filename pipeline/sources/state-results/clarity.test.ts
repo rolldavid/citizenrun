@@ -1756,5 +1756,74 @@ describe('a results source that serves several states', () => {
     ]);
     expect(deduped[0]?.tallies.map((t) => t.contestName)).toEqual(['Governor']);
     expect(deduped[1]?.tallies.map((t) => t.contestName)).toEqual(['Town Council Due West']);
+
+    // Multi-county summing across county children when mergeMultiCountyChildren is enabled
+    const merged = dedupeClarityCountyChildren(
+      [
+        {
+          stored: {
+            date: '2025-11-04',
+            objectKey: 'co/county-adams-summary.json',
+            url: 'https://results.enr.clarityelections.com/CO/Adams/124412/367255/json/en/summary.json',
+            sha256: 'b'.repeat(64),
+            etag: null,
+            lastModified: null,
+            fetchedAt: '2026-12-29T00:00:00.000Z',
+          },
+          tallies: [
+            {
+              contestName: 'Joint District 28J Board of Directors',
+              districtText: null,
+              jurisdictionText: 'Adams',
+              partyText: null,
+              electionLabel: '2025 Coordinated',
+              magnitude: 3,
+              candidates: [
+                { name: 'Morgan Sample', partyText: null, votes: 200, writeIn: false },
+                { name: 'Riley Sample', partyText: null, votes: 300, writeIn: false },
+              ],
+              writeInTotal: 2,
+            },
+          ],
+          certifiedStated: false,
+        },
+        {
+          stored: {
+            date: '2025-11-04',
+            objectKey: 'co/county-arapahoe-summary.json',
+            url: 'https://results.enr.clarityelections.com/CO/Arapahoe/124411/367256/json/en/summary.json',
+            sha256: 'c'.repeat(64),
+            etag: null,
+            lastModified: null,
+            fetchedAt: '2026-12-29T00:00:00.000Z',
+          },
+          tallies: [
+            {
+              contestName: 'Joint District 28J Board of Directors',
+              districtText: null,
+              jurisdictionText: 'Arapahoe',
+              partyText: null,
+              electionLabel: '2025 Coordinated',
+              magnitude: 3,
+              candidates: [
+                { name: 'Morgan Sample', partyText: null, votes: 500, writeIn: false },
+                { name: 'Riley Sample', partyText: null, votes: 150, writeIn: false },
+              ],
+              writeInTotal: 5,
+            },
+          ],
+          certifiedStated: false,
+        },
+      ],
+      { mergeMultiCountyChildren: true },
+    );
+    const combinedTallies = merged.flatMap((m) => m.tallies);
+    expect(combinedTallies).toHaveLength(1);
+    expect(combinedTallies[0]?.jurisdictionText).toBeNull();
+    expect(combinedTallies[0]?.writeInTotal).toBe(7);
+    expect(combinedTallies[0]?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Morgan Sample', 700],
+      ['Riley Sample', 450],
+    ]);
   });
 });

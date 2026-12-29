@@ -1,0 +1,1483 @@
+# Colorado verified school board sizes (145 districts: 143 from official state
+# records plus Las Animas RE-1 and Idalia RJ-3 from their official board pages)
+# and Glade Park Fire Protection District (5 directors).
+schema_version: 1
+sources:
+  - url: https://results.enr.clarityelections.com/CO/
+    quote:
+      Colorado Secretary of State official coordinated election results and statutory school board sizes (five or seven
+      directors under C.R.S. 22-31-105(1)(a)).
+  - url: https://www.la-schools.com/school-board-home
+    quote: Las Animas School District RE-1 official Board of Education page naming five sitting directors.
+  - url: https://www.idaliaco.us/vnews/display.v/SEC/School%7CBoard%20of%20Education
+    quote: Idalia School District RJ-3 official Board of Education page naming five sitting directors.
+  - url: https://olls.info/crs/crs2026-title-32.htm
+    quote:
+      At such election the voter shall vote for or against the organization of the special district and for five electors
+      of the district who shall constitute the board of the special district, if organized.
+sizes:
+  - state: CO
+    unit_key: census:253414
+    office_type_id: fire-district-board
+    seats: 5
+    basis: statute_fixed
+    source: 3
+    derived_from: 'Glade Park Fire Protection District (Mesa County): 5-member elected board of directors (C.R.S. 32-1-305(5)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101655
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Bennett School District 29-J (Adams County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101657
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Adams 12 Five Star Schools (Adams County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101659
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Adams-Arapahoe School District 28J (Arapahoe County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101660
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Boulder Valley School District RE-2 (Boulder County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101663
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Big Sandy School District 100J (Elbert County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101664
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Colorado Springs School District 11 (El Paso County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101665
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Fremont School District RE-2 (Fremont County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101668
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Arriba-Flagler School District C-20 (Kit Carson County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101669
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Lake County School District R-1 (Lake County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101670
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Estes Park School District R-3 (Larimer County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101671
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Genoa-Hugo School District C-113 (Lincoln County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101672
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Frenchman School District RE-3 (Logan County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101673
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Plateau School District RE-5 (Logan County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101674
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'De Beque School District 49-JT (Mesa County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101675
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Moffat County School District RE-1 (Moffat County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101677
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Wiggins School District RE-50J (Morgan County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101678
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Fowler School District R-4J (Otero County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:101681
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Briggsdale School District RE-10 (Weld County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116018
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Walsh School District RE-1 (Baca County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116020
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Kit Carson School District R-1 (Cheyenne County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116021
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Sanford School District 6J (Conejos County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116022
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Crowley County School District RE-1-J (Crowley County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116023
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Dolores County School District RE-2 (Dolores County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116025
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Calhan School District RJ-1 (El Paso County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116026
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Edison School District 54-JT (El Paso County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116027
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Fountain School District 8 (El Paso County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116028
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Lewis-Palmer School District 38 (El Paso County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116030
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Canon City School District RE-1 (Fremont County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116031
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Garfield County School District 16 (Garfield County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116032
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Gunnison Watershed School District RE-1J (Gunnison County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116033
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'La Veta School District RE-2 (Huerfano County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116034
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Jefferson County School District R-1 (Jefferson County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116035
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Stratton School District R-4 (Kit Carson County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116037
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Bayfield School District 10 JT-R (La Plata County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116039
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Thompson School District R-2J (Larimer County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116040
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Montrose County School District RE-1J (Montrose County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116041
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'West End School District RE-2 (Montrose County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116042
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Cheraw School District 31 (Otero County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116044
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Ouray School District R-1 (Ouray County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116046
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Lamar School District RE-2 (Prowers County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116049
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Hayden School District RE-1 (Routt County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116051
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Mountain Valley School District RE-1 (Saguache County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116052
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Lone Star School District 101 (Washington County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116053
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Otis School District R-3 (Washington County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116054
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Greeley School District 6 (Weld County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116055
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Windsor School District RE-4 (Weld County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116056
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Weld County School District RE-8 (Weld County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116057
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Ault-Highland School District RE-9 (Weld County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:116058
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Pawnee School District RE-12 (Weld County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:124033
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Mesa County Valley School District 51 (Mesa County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:124036
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Holly School District RE-3 (Prowers County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:124037
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Norwood School District R-2J (San Miguel County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178505
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Adams County School District 14 (Adams County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178506
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Mapleton School District 1 (Adams County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178507
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Westminster Public School District (Adams County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178511
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Cherry Creek School District 5 (Arapahoe County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178514
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Pritchett School District RE-3 (Baca County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178515
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Springfield School District RE-4 (Baca County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178516
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'McClave School District RE-2 (Bent County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178521
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Clear Creek School District RE-1 (Clear Creek County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178524
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Custer County School District C-1 (Custer County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178525
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Delta County School District 50J (Delta County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178528
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Douglas County School District RE-1 (Douglas County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178529
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Agate School District 300 (Elbert County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178531
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'School District 49 (El Paso County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178532
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Hanover School District 28 (El Paso County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178534
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Cotopaxi School District RE-3 (Fremont County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178535
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Garfield School District RE-2 (Garfield County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178539
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Plainview School District RE-2 (Kiowa County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178540
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Burlington School District RE-6J (Kit Carson County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178546
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Poudre School District R-1 (Larimer County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178548
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Aguilar Reorganized School District 6 (Las Animas County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178550
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Trinidad School District 1 (Las Animas County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178551
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Karval School District RE-23 (Lincoln County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178554
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Buffalo School District RE-4 (Logan County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178555
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Valley School District RE-1 (Logan County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178556
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Dolores School District RE-4A (Montezuma County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178559
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Brush School District RE-2J (Morgan County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178560
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Fort Morgan School District RE-3 (Morgan County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178562
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Swink School District 33 (Otero County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178563
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Ridgway School District R-2 (Ouray County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178565
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Aspen School District 1 (Pitkin County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178566
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Pueblo City School District 60 (Pueblo County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178567
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Pueblo County School District 70 (Pueblo County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178568
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Upper Rio Grande School District C-7 (Rio Grande County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178569
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Monte Vista School District C-8 (Rio Grande County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178570
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Steamboat Springs School District RE-2 (Routt County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178571
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Moffat School District 2 (Saguache County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178572
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Silverton School District 1 (San Juan County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178573
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Telluride School District R-1 (San Miguel County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178575
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Woodland Park School District RE-2 (Teller County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178576
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Akron School District R-1 (Washington County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178578
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Woodlin School District R-104 (Washington County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178579
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Johnstown-Milliken School District RE-5J (Weld County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:178581
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Prairie School District RE-11 (Weld County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:184650
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Sangre de Cristo School District RE-22J (Alamosa County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:184651
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Salida School District R-32 (Chaffee County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:184652
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Hoehne Reorganized School District 3 (Las Animas County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:184653
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Limon School District RE-4J (Lincoln County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:184655
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'South Routt School District RE-3 (Routt County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:188177
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Manitou Springs School District 14 (El Paso County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:188178
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Primero Reorganized School District 2 (Las Animas County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:189778
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Platte Valley School District RE-7 (Weld County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:194295
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Elizabeth School District (Elbert County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:194471
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from:
+      'Las Animas School District RE-1 (Bent County): 5-member elected board of education verified on district board
+      page.'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:200469
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 2
+    derived_from:
+      'Idalia School District RJ-3 (Yuma County): 5-member elected board of education verified on district board
+      page.'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:201527
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Strasburg School District 31J (Adams County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:201528
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Byers School District 32J (Arapahoe County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:201529
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Sheridan School District 2 (Arapahoe County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:201530
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Archuleta County School District 50-JT (Archuleta County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:201531
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Sierra Grande School District R-30 (Costilla County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:201532
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Plateau Valley School District 50 (Mesa County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:201533
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Mancos School District RE-6 (Montezuma County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:201534
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Haxtun School District RE-2J (Phillips County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:201535
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Rangely School District RE-4 (Rio Blanco County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:201536
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Center School District 26-JT (Saguache County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:203022
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Buena Vista School District R-31 (Chaffee County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:203023
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'South Conejos School District RE-10 (Conejos County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:203025
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Eagle County School District RE 50 (Eagle County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:203026
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Branson Reorganized School District 82 (Las Animas County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:203027
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Weldon Valley School District RE-20J (Morgan County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:203028
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'East Otero School District R-1 (Otero County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:203029
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Park County School District RE-2 (Park County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:203030
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Sargent School District RE-33J (Rio Grande County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:204160
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Deer Trail School District 26J (Arapahoe County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:210122
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Cheyenne Mountain School District 12 (El Paso County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:210123
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Ellicott School District 22 (El Paso County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:210124
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Harrison School District 2 (El Paso County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:210125
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Academy School District 20 (El Paso County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:210126
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Roaring Fork School District RE-1 (Garfield County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:210127
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Hinsdale County School District RE-1 (Hinsdale County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:210128
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Creede School District (Mineral County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:210129
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Montezuma-Cortez School District RE-1 (Montezuma County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:210131
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Rocky Ford School District R-2 (Otero County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:210132
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Holyoke School District RE-1J (Phillips County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:210133
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Meeker School District RE1 (Rio Blanco County): 7-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:210135
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Weld County School District RE-3J (Weld County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:211294
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Miami-Yoder School District 60-JT (El Paso County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:211515
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Campo School District RE-6 (Baca County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:211516
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Bethune School District R-5 (Kit Carson County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:211517
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Cripple Creek-Victor School District RE-1 (Teller County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:212725
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Weld County School District No. RE-2 (Weld County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:212794
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Gilpin County School District RE-1 (Gilpin County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:212873
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Widefield School District 3 (El Paso County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: CO
+    unit_key: census:213000
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Littleton School District 6 (Arapahoe County): 5-member elected board of education (C.R.S. 22-31-105(1)(a)).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
+removals: []

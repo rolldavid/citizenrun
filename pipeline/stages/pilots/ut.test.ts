@@ -225,10 +225,11 @@ describe('Utah, the merged template', () => {
       template.party_committee.parties,
     ]).toEqual(['party_meeting', 'county', ['democratic', 'republican']]);
     expect(template.parties_with_primaries).toEqual(STATE_PARTIES);
-    // Every special-district block except public-infrastructure-district (17D-4-202) is appointed
-    // or landowner-elected (17B-2a, 17D, 35A-8-404).
+    // Special-district blocks proven elected: public-infrastructure-district (17D-4-202) and
+    // elected-local-district (17B-1-306 / 20A-1-206).
     expect(template.special_districts.filter((b) => b.elected.value).map((b) => b.key)).toEqual([
       'public-infrastructure-district',
+      'elected-local-district',
     ]);
     const ids = (entries: readonly { schedule: string; track_set: string }[]) =>
       entries.flatMap((e) => [e.schedule, e.track_set]);
@@ -388,15 +389,16 @@ describe('Utah, the merged template', () => {
     ]);
   });
 
-  it('special districts: placeholders for charter kinds, nothing for appointed kinds', () => {
-    // Fire protection and water conservancy trustees are elected or appointed as each district's
-    // creation provides (17B-2a-305(1), 17B-2a-1005(1)): no block, a placeholder.
-    for (const [key, title] of [
-      [WEBER_FIRE, 'Weber Fire District'],
-      [WEBER_BASIN_CONSERVANCY, 'Weber Basin Water Conservancy District'],
-    ] as const) {
-      expect(rows(runOf(key), key), title).toEqual([[title, 'special-district-other', 1, true]]);
-    }
+  it('special districts: elected boards for notice-proven districts, placeholders for charter kinds, nothing for appointed kinds', () => {
+    // Weber Fire District is proven elected by cancelled-election notices (17B-1-306 / 20A-1-206).
+    expect(rows(runOf(WEBER_FIRE), WEBER_FIRE)).toEqual([
+      ['Weber Fire District Board of Trustees', 'special-district-other', 1, false],
+    ]);
+    // Water conservancy trustees are elected or appointed as each district's creation provides
+    // (17B-2a-1005(1)): no block, a placeholder.
+    expect(rows(runOf(WEBER_BASIN_CONSERVANCY), WEBER_BASIN_CONSERVANCY)).toEqual([
+      ['Weber Basin Water Conservancy District', 'special-district-other', 1, true],
+    ]);
     // Landowners elect irrigation boards (17B-2a-504); the commissioner appoints conservation
     // supervisors (17D-3-301): no office.
     for (const key of [SPRINGVILLE_IRRIGATION, DAVIS_CONSERVATION]) {
