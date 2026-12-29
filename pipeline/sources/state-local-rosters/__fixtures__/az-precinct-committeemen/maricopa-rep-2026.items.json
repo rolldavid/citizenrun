@@ -1,0 +1,226 @@
+[
+  [
+    {
+      "x": 211,
+      "y": 717,
+      "str": "Maricopa County Elections Department",
+      "width": 190
+    },
+    {
+      "x": 168,
+      "y": 703,
+      "str": "Primary Election, July 21, 2026 - ELECTIONS TO BE CANCELLED",
+      "width": 315
+    },
+    {
+      "x": 148,
+      "y": 689,
+      "str": "Republican Precinct Committeemen Candidates by Legislative District",
+      "width": 343
+    },
+    {
+      "x": 26,
+      "y": 668,
+      "str": "Pursuant to A.R.S. §§ 16-410, 16-822(B), the election for the following Precinct Committeemen offices may be canceled and all",
+      "width": 559
+    },
+    {
+      "x": 72,
+      "y": 655,
+      "str": "candidates listed shall be appointed to their elected office for a two-year term starting on October 1, 2026.",
+      "width": 467
+    },
+    {
+      "x": 31,
+      "y": 638,
+      "str": "Party",
+      "width": 24
+    },
+    {
+      "x": 88,
+      "y": 638,
+      "str": "LD",
+      "width": 12
+    },
+    {
+      "x": 134,
+      "y": 638,
+      "str": "Prec #",
+      "width": 29
+    },
+    {
+      "x": 175,
+      "y": 638,
+      "str": "Precinct Name",
+      "width": 66
+    },
+    {
+      "x": 353,
+      "y": 638,
+      "str": "Candidate Name",
+      "width": 74
+    },
+    {
+      "x": 34,
+      "y": 624,
+      "str": "REP",
+      "width": 18
+    },
+    {
+      "x": 92,
+      "y": 624,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 624,
+      "str": "0001",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 624,
+      "str": "ACACIA",
+      "width": 35
+    },
+    {
+      "x": 353,
+      "y": 624,
+      "str": "SCOTT, JULIE L",
+      "width": 69
+    },
+    {
+      "x": 34,
+      "y": 610,
+      "str": "REP",
+      "width": 18
+    },
+    {
+      "x": 92,
+      "y": 610,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 610,
+      "str": "0004",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 610,
+      "str": "ADOBE",
+      "width": 32
+    },
+    {
+      "x": 353,
+      "y": 610,
+      "str": "COX, THOMAS J.",
+      "width": 75
+    },
+    {
+      "x": 34,
+      "y": 596,
+      "str": "REP",
+      "width": 18
+    },
+    {
+      "x": 92,
+      "y": 596,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 137,
+      "y": 596,
+      "str": "0004",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 596,
+      "str": "ADOBE",
+      "width": 32
+    },
+    {
+      "x": 353,
+      "y": 596,
+      "str": "MATTHEWS, TAMMY L.",
+      "width": 105
+    },
+    {
+      "x": 19,
+      "y": 22,
+      "str": "1 of 69",
+      "width": 28
+    },
+    {
+      "x": 508,
+      "y": 22,
+      "str": "4/20/2026 11:50 AM",
+      "width": 85
+    },
+    {
+      "x": 34,
+      "y": 164,
+      "str": "REP",
+      "width": 18
+    },
+    {
+      "x": 89,
+      "y": 164,
+      "str": "24",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 164,
+      "str": "0717",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 164,
+      "str": "SAHUARO RANCH",
+      "width": 81
+    },
+    {
+      "x": 353,
+      "y": 164,
+      "str": "FURNISS, NALAN NONE D.",
+      "width": 117
+    },
+    {
+      "x": 34,
+      "y": 123,
+      "str": "REP",
+      "width": 18
+    },
+    {
+      "x": 89,
+      "y": 123,
+      "str": "26",
+      "width": 11
+    },
+    {
+      "x": 137,
+      "y": 123,
+      "str": "0954",
+      "width": 22
+    },
+    {
+      "x": 175,
+      "y": 123,
+      "str": "MEDLOCK",
+      "width": 46
+    },
+    {
+      "x": 353,
+      "y": 123,
+      "str": "LEACH, SHIRLEY",
+      "width": 74
+    }
+  ]
+]

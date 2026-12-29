@@ -1,0 +1,10 @@
+{
+  "url": "https://public.destinyhosted.com/44522/agenda/agenda-item.cfm?seq=10110&rev=0",
+  "fetchedAt": "2026-12-27T12:08:41.306Z",
+  "sha256": "b516a51993c7d0d1126d320bef5788f532e74ed150301c28cfd709d68c4865de",
+  "contentType": "text/html",
+  "originalSha256": "90dd1ffb0095244f0822a7be1a460f431f7c794b3ab5fe0dabf894f5d41224bd",
+  "transformations": [
+    "Trimmed Destiny Hosted agenda item 10110 HTML to the Attachments list with Order PDF link and normalized to LF"
+  ]
+}

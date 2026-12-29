@@ -1,0 +1,1302 @@
+# Verified Wyoming special-district board sizes read from official FY 2027
+# Wyoming Department of Audit Public Funds Division yearly budget forms (Section S-C).
+schema_version: 1
+sources:
+  - url: https://drive.google.com/file/d/1CRuxcw_8tEWcN4kvGj1lRS2Mua_QDpyx/view
+  - url: https://drive.google.com/file/d/1w8v7s9hkfqsRn-kLCzlrcmj9tnuVZR0g/view
+  - url: https://drive.google.com/file/d/1QpY-VJs1IbvzTuelq4X_QaiLjWISHge7/view
+  - url: https://drive.google.com/file/d/17UD5nxRJzeoOb59zivUlx99egqgfgJbt/view
+  - url: https://drive.google.com/file/d/1wq88J3CaZLuRFNZreh_JiQxAVQjbIDCX/view
+  - url: https://drive.google.com/file/d/12kj9cZ51JdaMAXpPkoTN0h6Xvu_lrnO-/view
+  - url: https://drive.google.com/file/d/1ELAqfBh9sErd1irwIZV14AvQ5OSGrB39/view
+  - url: https://drive.google.com/file/d/1O8d3PqFu7Zxy98xvdxiTAamkU4B19Pmn/view
+  - url: https://drive.google.com/file/d/1MOXM8enGI9FG-p7GfBZ4CCq5LKVZwoXp/view
+  - url: https://drive.google.com/file/d/1j3wmJjvTECMDi1rV4efTSqBtu_sEuZYU/view
+  - url: https://drive.google.com/file/d/1t4t0q-ZaarHTf7otARk_CVsy8Cc7fXUE/view
+  - url: https://drive.google.com/file/d/1MLbUGaoSqOlE-wmnK2h7NJF99ZZPgKfm/view
+  - url: https://drive.google.com/file/d/1erligBm3Dmc4D-7uO7ihxhKKAsTMw5T4/view
+  - url: https://drive.google.com/file/d/1HhpBNK_a5ciivSCUKOsugeDxMgbYjrB4/view
+  - url: https://drive.google.com/file/d/1qslda-J4xfUcPk5twGbTLGQMk0E0Hhmv/view
+  - url: https://drive.google.com/file/d/1pPXROPcHCvEZfEMp3u1440glb7SoCuBo/view
+  - url: https://drive.google.com/file/d/1OAe68VLImhApsnQIqVeDejHOV5gVnbpC/view
+  - url: https://drive.google.com/file/d/19wrmM0yp-NS25edZLNobWDDjNAXaSvEU/view
+  - url: https://drive.google.com/file/d/1-tNIYpwdFhR8rz0upyHkOTf-x0JOhjFW/view
+  - url: https://drive.google.com/file/d/1H2sq49HezqrsXeedEG6fDr5GCnfBvTXV/view
+  - url: https://drive.google.com/file/d/1QGXZoP2YqTuh56oMu0D2VY7w1LTpJimA/view
+  - url: https://drive.google.com/file/d/1gDtovs13223z_6eVayZ07GkmaxQAj47t/view
+  - url: https://drive.google.com/file/d/1rgHStfWwn2_-yBYgsFn3KnCnaeGTpjk4/view
+  - url: https://drive.google.com/file/d/1r_yNhZ1Dd5JLVj4hT805a070yQqEdvX7/view
+  - url: https://drive.google.com/file/d/1JM_g1otmDLAvJbU3Vr1dYj49u081WhMx/view
+  - url: https://drive.google.com/file/d/1cX6ivuc1nXNct4AcbKvFwcZQE5epGONt/view
+  - url: https://drive.google.com/file/d/1mhohuFvli_6mYiJf5ZT1RNGFmWXurNLJ/view
+  - url: https://drive.google.com/file/d/1VVKmKvMeNVPG94PbiuM6rRLN4rQ2AfAw/view
+  - url: https://drive.google.com/file/d/1VWKBi__9uFw9Q74MI-J6owAufAxeeAk5/view
+  - url: https://drive.google.com/file/d/1Z3jo1FOp8ObChKkhoB79-sNxoRdtwZkV/view
+  - url: https://drive.google.com/file/d/1hjTpqHV8cOjfDePFl1FtT0VT8nJ3EoVm/view
+  - url: https://drive.google.com/file/d/1E1p0Q3U5quX3lRs8Y64qfZHOEUvOW0z7/view
+  - url: https://drive.google.com/file/d/1NRx_ps-4F7_Tf2nZ3YDQ5h82Kupm8Rpl/view
+  - url: https://drive.google.com/file/d/1qopphajRyFLFiCli_1kqcGgkhzVR8z-T/view
+  - url: https://drive.google.com/file/d/1I8Xaz3_hxBkqCXOZ0seAJh7ie5b1ivLu/view
+  - url: https://drive.google.com/file/d/1AMhxRrIzdfxLTOS02xkGJRGOKy2Fbko1/view
+  - url: https://drive.google.com/file/d/1Uw7kVAX2H-a6y1JYNlCFxBqJLCPD1Cfk/view
+  - url: https://drive.google.com/file/d/1syYqWOboLGGIBuzbCj-aL_ZcG7sZT05_/view
+  - url: https://drive.google.com/file/d/17OtF-KI_YH3csruWXk9ukvBfoOrRwleg/view
+  - url: https://drive.google.com/file/d/1DPmCCahOnVSQ9K6d9zHZTXBMjfT9Y__w/view
+  - url: https://drive.google.com/file/d/10kAeZGhG5qupg_GIqfxLKq03dyQnOQOu/view
+  - url: https://drive.google.com/file/d/1RD1FyRBktL5MEjpYfLaBzOItg2a2f1lm/view
+  - url: https://drive.google.com/file/d/19X26rCXEkpuCNKbj5C4mkhs-gVtHxVTa/view
+  - url: https://drive.google.com/file/d/1JB5r7bdjGKaWlxyTIQdWedhG1hwcDX2e/view
+  - url: https://drive.google.com/file/d/1shISxGiHWlfwK38CY9Zvg-yR2USa97gk/view
+  - url: https://drive.google.com/file/d/1QbLRQKg5Y7-7DKCT_c7Z4D5ucQFetJRU/view
+  - url: https://drive.google.com/file/d/1BaYOnjv38Eof9Vn7g3WwHbdby6j42u04/view
+  - url: https://drive.google.com/file/d/1eXrn7qm5rk2NnIA1kJvcBkBkJ5M2dCbq/view
+  - url: https://drive.google.com/file/d/1yVnZ9Qj8XOUiIpuiQiyrW55UumSS-VIC/view
+  - url: https://drive.google.com/file/d/1emlzVh_THByZCtNzqkY5c2uo4v4rw5EL/view
+  - url: https://drive.google.com/file/d/1IJtEIracKMhtnqVS0NPiUvUOKS8_ISCi/view
+  - url: https://drive.google.com/file/d/1B5LqsZSqNUDPQem8OalYbdluVOHan7mB/view
+  - url: https://drive.google.com/file/d/1Ukay2g4fZHdWIRNIwG6_bwqEB4cxzrC1/view
+  - url: https://drive.google.com/file/d/16NTcIovTbVrWLH4WdN7JuVovECnYvYcX/view
+  - url: https://drive.google.com/file/d/1HOHqa1xXagL0xT-W3FdJJU-OqtKZrn7D/view
+  - url: https://drive.google.com/file/d/1wMfU_OvuqOm48cAWYGtjz3RM4rDLcqDn/view
+  - url: https://drive.google.com/file/d/1H3NnR8TolGr7bh-zGQkoHR89PC-R6N7e/view
+  - url: https://drive.google.com/file/d/1VkD3UZDOUR9hgVSXgJTwCAdQQ2OdXN_U/view
+  - url: https://drive.google.com/file/d/1UT3S2uaQQ94nYxmHmVPb7MwowhrdadUj/view
+  - url: https://drive.google.com/file/d/1wOuqRvGa76mNsUGT8cyT2D05tahDExT5/view
+  - url: https://drive.google.com/file/d/1yj6NKQmzAv5UEOiYx-3AR14tQhw1f9is/view
+  - url: https://drive.google.com/file/d/1l36HHXCqSzUIaBlxSkEB-VIBKIVRrWc2/view
+  - url: https://drive.google.com/file/d/1akcnOqd3tGRag34nvjGA20dCt-Xh7m1G/view
+  - url: https://drive.google.com/file/d/1-QaSaAG5bfohqI0dd1gCUhNr-yuBW_1j/view
+  - url: https://drive.google.com/file/d/1YfAiP3r7qgb9wfHYq-NiTNi7VkKIEOKb/view
+  - url: https://drive.google.com/file/d/1fsfiEfyt_THVDudt6TlsbvkqmyJ0ZUtj/view
+  - url: https://drive.google.com/file/d/1ilSkKESmAp8bGQgkqKU58XyGBroYDnvk/view
+  - url: https://drive.google.com/file/d/14PaQEbwbPGtndX_2zYH8TJIeqsR2puKC/view
+  - url: https://drive.google.com/file/d/1p5gHxD4Ae_2aV8TUzMEf5puMu10bn5nK/view
+  - url: https://drive.google.com/file/d/1WwdZnpT_d-GrRuSQTOBUwb1Ptisfxz2Q/view
+  - url: https://drive.google.com/file/d/13vLcQSO4I5rcnBYYCd-89TWXMjhd20XI/view
+  - url: https://drive.google.com/file/d/167Sdva8ZxT3F5CujpieNQ1oteKHXs9Zi/view
+  - url: https://drive.google.com/file/d/1d8cgBvzQsDPOzCfxnqiVaoF9Jv_jHwpD/view
+  - url: https://drive.google.com/file/d/1eTMs_C62oM_-DyiqeXu5N-sMTXABODM_/view
+  - url: https://drive.google.com/file/d/11Hx4c6TRhpGPC7t6F7hHpbIc2gF3RUAv/view
+  - url: https://drive.google.com/file/d/1aVp8RcHv7m1m8fAghaevM0JXQjhVGsdF/view
+  - url: https://drive.google.com/file/d/1CfKE0vP4zatYf2qo25D8Kr7dclJKPPMG/view
+  - url: https://drive.google.com/file/d/1cJOWcXWKjru-6Yi-lc-mqfKc2xyXBNkn/view
+  - url: https://drive.google.com/file/d/1hXdZbmemQhFE0NlVf65DwV4fJs4mgu-i/view
+  - url: https://drive.google.com/file/d/1nyeunJB7gFSb2rkCVaUbzEqwsyShA-a-/view
+  - url: https://drive.google.com/file/d/1iguA_gWIH8eqtwfD8T17WZ4P0CV4g_10/view
+  - url: https://drive.google.com/file/d/1WxAcxufqt9GX2H8oW-BFon1ihXTylTEM/view
+  - url: https://drive.google.com/file/d/19fzY_v-jtgf144XwY9p0AgrwWyw_2NWr/view
+  - url: https://drive.google.com/file/d/1sYsXZHBo1qfVwOt93qCuZqgqCI5gKrg6/view
+  - url: https://drive.google.com/file/d/1p202OBwMoLwzNMbAcAvAUqsIOVOQWrIc/view
+  - url: https://drive.google.com/file/d/1O76ETlCBMXjZNRhN7_EJYCKWxWq09Rnb/view
+  - url: https://drive.google.com/file/d/1xEZzkFYnSjeDLRoDHxcdWfV0abAzKKW8/view
+  - url: https://drive.google.com/file/d/1cRBz53uJ__idSpvr3UnYEaKtrN3o_Trn/view
+  - url: https://drive.google.com/file/d/1KsIQqapw6VgMylGrGVrkZ3d6n6ZKfybZ/view
+  - url: https://drive.google.com/file/d/1AD0lhP2DE4bnWPlj-EggoOZF5A9Yv16N/view
+  - url: https://drive.google.com/file/d/1SUduEL0bkClnGioTy2HGgJuY-vGqT49n/view
+  - url: https://drive.google.com/file/d/1Y-Gkb8C35XvYCf-Omw07Fm86kgeyubvV/view
+  - url: https://drive.google.com/file/d/1AnFyhPmWnfJitFTUkapUqIX2ZsJOWZFD/view
+  - url: https://drive.google.com/file/d/1TcYt2R5wNYwuICm9Ut4AloKF1-Fmqt7G/view
+  - url: https://drive.google.com/file/d/1B7B_3aktoZnDmnumU3u4RbwdbcgVYllI/view
+  - url: https://drive.google.com/file/d/1_aBwuOGx5MpWkioqw5ZofNPXhYujJAUj/view
+  - url: https://drive.google.com/file/d/1wu26k-8SmXIlhNT1CzQPJq0zf3s3J9oo/view
+  - url: https://drive.google.com/file/d/1X54w1IUd7KBNy28QrWgMCEUDq23qSthU/view
+  - url: https://drive.google.com/file/d/1L-q46pcR_Pf897XIyjvpDMNgZyLJoqga/view
+  - url: https://drive.google.com/file/d/1XXVerBQKpNvpJH4fASizpGDwHZ-Hq-cO/view
+  - url: https://drive.google.com/file/d/1Aj3tw_d4wyTqTo011JPbUTPkzXtEhU8_/view
+  - url: https://drive.google.com/file/d/1LCYvj6qDp6cUibeTDoFetzvjIF3FM6UI/view
+  - url: https://drive.google.com/file/d/1XQLunlzdHCQT-OVhXlbokNqSQUGNut74/view
+  - url: https://drive.google.com/file/d/1Ti9OllYNOPu7YdfhWJdytmgUZlxc3Hjp/view
+  - url: https://drive.google.com/file/d/1cUNSz-_PNJLWMCF7EGIW7yO0wHn6565a/view
+  - url: https://drive.google.com/file/d/1KqA85JnkiglhyodJHoitOTak-rx5EmmP/view
+  - url: https://drive.google.com/file/d/1XlvvxIqYX5v7cuMK9DSUnkXGRfVL3Rl5/view
+  - url: https://drive.google.com/file/d/1w5Rh8yHjSSQsYu6UIWmHNLoYyAIWuQ6R/view
+  - url: https://drive.google.com/file/d/1Oo6sHp9SA_kFN6jywsj7vjoboPjLGsEm/view
+  - url: https://drive.google.com/file/d/19gDbo8jSZc96L4ON9xHTWjm_PRtuYk9L/view
+  - url: https://drive.google.com/file/d/1AHFdhgED9yC7XA5nICauQL9E-IIR8pPy/view
+  - url: https://drive.google.com/file/d/10z-tz9Sm730_pYHxvzQ0_5o62fGDTNCA/view
+  - url: https://drive.google.com/file/d/1bQfgJEoMNzgizM0fZMlQRdZ6wQ_tGLJa/view
+  - url: https://drive.google.com/file/d/1Wp2JHw0j55kbdcDZYPPystv5_moqUN8y/view
+  - url: https://drive.google.com/file/d/1STGjMyOguWMtBUzpnyskCO2xGgwcEkkw/view
+  - url: https://drive.google.com/file/d/1bKGqRJMfTugQBorTMcXIUAC94ITdoi5W/view
+  - url: https://drive.google.com/file/d/1iToZVcJpI8rUm3lZVGpl5s81n9VL_7y3/view
+  - url: https://drive.google.com/file/d/17yY_HzHp0717TP9wNGG_nlptea7mQp-J/view
+  - url: https://drive.google.com/file/d/1hoUpafNpgzdwWxFYVf1RgeuTR_ILpql7/view
+  - url: https://drive.google.com/file/d/1s46f7gx7rFltYo1g_-cUoe86mE7dsJjm/view
+  - url: https://drive.google.com/file/d/1J02Upa7kNH0PtHznbiTdOii-etlxetCC/view
+  - url: https://drive.google.com/file/d/1ewNYa1FFaw8TU1K1neGDDz9Qb93xrsw3/view
+  - url: https://drive.google.com/file/d/1B19Fdl9zZPilfvtQj912_uddujCaJ8Sy/view
+  - url: https://drive.google.com/file/d/1tqVddYmX19sNY0ZlmqC7WCC6GnIQhw-C/view
+  - url: https://drive.google.com/file/d/1lUY19Qf_DNfYuFISCAzk5vIIMv6uEzLw/view
+  - url: https://drive.google.com/file/d/1ORSAvBUHUUM7O5S37w5kSyqw85_KrEJS/view
+  - url: https://drive.google.com/file/d/17ue4xOj21MWGwUxlc77VL0huQzyG8EB3/view
+  - url: https://drive.google.com/file/d/1UreFRisJ_oygUr9URyeqXvJa9eYiky00/view
+  - url: https://drive.google.com/file/d/1m-uWTNjJr649XLyLSS5xIi7DbvEdoio5/view
+  - url: https://drive.google.com/file/d/1ONZPbkWNpigmgfxQsi7r0TldZgdtyIsJ/view
+  - url: https://drive.google.com/file/d/1ifKnwTKA4H-ecvYM5atmIThsR2Z2uiTN/view
+  - url: https://drive.google.com/file/d/1-kuVCHAdVlaRCrhZpN3Qi69lPzimC75v/view
+  - url: https://drive.google.com/file/d/1eOMa0wjgR5cmu67To3JXWl0IJBMGHaxj/view
+  - url: https://drive.google.com/file/d/13vMIp9yTf6lqt0c-A5Pf_6UN27P5oZzo/view
+  - url: https://drive.google.com/file/d/1Ao0pUkB04CXhGEAVS52O0Wudv1u55Zed/view
+  - url: https://drive.google.com/file/d/1nfP-jfIbCchOKe5UU4xn6UNdyZlNDvkQ/view
+  - url: https://drive.google.com/file/d/1UcBNf3Ll7xgac0Cs60Ds5hcvENrFl5Vg/view
+  - url: https://drive.google.com/file/d/1RJSBeMVLXQ0bOvOY6QgDGOmlv3-ZmD3E/view
+  - url: https://drive.google.com/file/d/1Zj2j3MKI3MvPx-21bi18l6cFogNj_lqd/view
+  - url: https://drive.google.com/file/d/1LmqHvx8AmwJIFCujzKsh7bNY7EShkDNT/view
+  - url: https://drive.google.com/file/d/10ODhU-iDrDnrYNGKh7AEXOYZbWEKDzIX/view
+  - url: https://drive.google.com/file/d/14ZZfuENcwt6crlrdr8jor8BMOsbtXBRB/view
+  - url: https://drive.google.com/file/d/1pZyWwkuQxXjM1rjeAZq8akzU9CuC7VDR/view
+  - url: https://drive.google.com/file/d/1_lwpQ-WuwJu2D8wFiH-K3BXBHON99ObJ/view
+sizes:
+  - state: WY
+    unit_key: census:115508
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:115512
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 1
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:115518
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 2
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:115526
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 3
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:115532
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 4
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:115539
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 5
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:115573
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 6
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:136984
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 7
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:136988
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 8
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:137003
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 9
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:137019
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 10
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:137025
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 11
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:137029
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 12
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:137030
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 13
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:137031
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 14
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:137042
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 15
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:137047
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 16
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:137051
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 17
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:137056
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 18
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:137064
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 19
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:137067
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 20
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:140968
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 21
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:140988
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 22
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:140992
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 23
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:141015
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 24
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:141025
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 25
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:141037
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 26
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:141042
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 27
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:159960
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 28
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:159964
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 29
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:159972
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 30
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:159973
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 31
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:159975
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 32
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:159988
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 33
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:159990
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 34
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:159994
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 35
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:159995
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 36
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:159996
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 37
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160034
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 38
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160046
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 39
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160048
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 40
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160067
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 41
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160072
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160075
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 43
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160079
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 44
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160107
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 45
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160111
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 46
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160115
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 47
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160117
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 48
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160122
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 49
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160137
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 50
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160140
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 51
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160141
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 52
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160150
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 53
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160156
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 54
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160162
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 55
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160169
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 56
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160175
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 57
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160181
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 58
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160182
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 59
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160186
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 60
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160187
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 61
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160188
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 62
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:160206
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 63
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:188108
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 64
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:191911
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 65
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:191916
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 66
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:196704
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 67
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:196707
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 68
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:196710
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 69
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:196996
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 70
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:196997
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 71
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:197004
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 72
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:197006
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 73
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:197009
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 74
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:197010
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 75
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:197011
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 76
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:197012
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 77
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:197015
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 78
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:197019
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 79
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:197087
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 80
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:197090
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 81
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:197092
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 82
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:197094
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 83
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:197097
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 84
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:197100
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 85
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:205735
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 86
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:205736
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 87
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:207415
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 88
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:211908
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 89
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:211967
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 90
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:215072
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 91
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:215078
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 92
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 4 board members; statutory legal sizes are 3 or 5 so board size is 5'
+    as_of: 2026
+  - state: WY
+    unit_key: census:215080
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 93
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:215084
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 94
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:215089
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 95
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:215097
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 96
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:220835
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 97
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:220841
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 98
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:220842
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 99
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:220843
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 100
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:220847
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 101
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:220848
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 102
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:220849
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 103
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:220852
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 104
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:221705
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 105
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:221713
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 106
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:221736
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 107
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:223975
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 108
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:225437
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 109
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:225443
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 110
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:234352
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 111
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:239937
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 112
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:239939
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 113
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:239941
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 114
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:239942
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 115
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:245739
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 116
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:245741
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 117
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:247656
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 118
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:247657
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 119
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:247662
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 120
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:247665
+    office_type_id: fire-district-board
+    seats: 3
+    basis: official_source
+    source: 121
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:247666
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 122
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:247676
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 123
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:247678
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 124
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 4 board members; statutory legal sizes are 3 or 5 so board size is 5'
+    as_of: 2026
+  - state: WY
+    unit_key: census:247679
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 125
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:250034
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 126
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:250035
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 127
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:250036
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 128
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:250040
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 129
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:250041
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 130
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:250042
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 131
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:251301
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 132
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:251302
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 133
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:251304
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 134
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:251306
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 135
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:251611
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 136
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:251889
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 137
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:251914
+    office_type_id: fire-district-board
+    seats: 5
+    basis: official_source
+    source: 138
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:252984
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 139
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 4 board members; statutory legal sizes are 3 or 5 so board size is 5'
+    as_of: 2026
+  - state: WY
+    unit_key: census:252986
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 140
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:253575
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 141
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:253576
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 142
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 3 board member seats'
+    as_of: 2026
+  - state: WY
+    unit_key: census:253577
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 143
+    derived_from: 'FY 2027 Wyoming Department of Audit budget form Section S-C lists 5 board member seats'
+    as_of: 2026
+removals: []

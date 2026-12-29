@@ -1,0 +1,128 @@
+[
+  [
+    [
+      {
+        "x": 128,
+        "y": 1031,
+        "str": "FY 7/1/26-6/30/27"
+      }
+    ],
+    [
+      {
+        "x": 334,
+        "y": 1021,
+        "str": "Proposed Budget"
+      }
+    ],
+    [
+      {
+        "x": 312,
+        "y": 992,
+        "str": "Mile Hi Improvement and Service District"
+      }
+    ],
+    [
+      {
+        "x": 561,
+        "y": 973,
+        "str": "Budget Hearing Information"
+      }
+    ],
+    [
+      {
+        "x": 483,
+        "y": 948,
+        "str": "Date:"
+      },
+      {
+        "x": 510,
+        "y": 948,
+        "str": "7/7/2026"
+      }
+    ],
+    [
+      {
+        "x": 136,
+        "y": 911,
+        "str": "Natrona County"
+      }
+    ],
+    [
+      {
+        "x": 280,
+        "y": 460,
+        "str": "Date of End"
+      }
+    ],
+    [
+      {
+        "x": 146,
+        "y": 448,
+        "str": "Names of Board Members"
+      },
+      {
+        "x": 287,
+        "y": 448,
+        "str": "of Term"
+      },
+      {
+        "x": 362,
+        "y": 448,
+        "str": "Phone no."
+      },
+      {
+        "x": 563,
+        "y": 448,
+        "str": "Email:"
+      }
+    ],
+    [
+      {
+        "x": 128,
+        "y": 436,
+        "str": "Ben Taucher"
+      },
+      {
+        "x": 287,
+        "y": 436,
+        "str": "3/31/27"
+      }
+    ],
+    [
+      {
+        "x": 128,
+        "y": 425,
+        "str": "Melanie Peterson"
+      },
+      {
+        "x": 284,
+        "y": 425,
+        "str": "11/30/26"
+      }
+    ],
+    [
+      {
+        "x": 128,
+        "y": 413,
+        "str": "Clint Reeder"
+      },
+      {
+        "x": 287,
+        "y": 413,
+        "str": "4/30/28"
+      }
+    ],
+    [
+      {
+        "x": 254,
+        "y": 284,
+        "str": "Does the district have regular office hours exceeding 20 hours per week?"
+      },
+      {
+        "x": 604,
+        "y": 283,
+        "str": "No"
+      }
+    ]
+  ]
+]

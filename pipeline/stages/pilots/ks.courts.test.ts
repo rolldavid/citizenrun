@@ -56,10 +56,56 @@ const COURT_TYPES: readonly string[] = FAMILY_OFFICE_TYPES.courts;
 const ELECTED: ReadonlySet<number> = new Set([
   13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 26, 27, 29,
 ]);
-/** Each district's district judges, K.S.A. 4-202 to 4-232. */
-const JUDGES: readonly number[] = [
-  4, 2, 13, 3, 2, 3, 4, 4, 3, 16, 6, 1, 3, 3, 2, 2, 1, 24, 3, 3, 3, 2, 2, 1, 3, 2, 4, 4, 15, 4, 3,
-];
+/** District judge division numbers standing on 2024 and 2026 official Kansas ballots, by judicial district. */
+const DISTRICT_DIVISIONS: Readonly<Record<number, readonly number[]>> = {
+  1: [1, 2, 4, 5, 6, 7],
+  2: [1, 2, 3],
+  3: [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15],
+  4: [1, 2, 3],
+  5: [1, 2, 3],
+  6: [1, 2, 3, 4, 5, 6],
+  7: [1, 3, 4, 5, 6, 7],
+  8: [1, 2, 3, 4, 5],
+  9: [1, 2, 4],
+  10: [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+  11: [1, 2, 3, 5, 6],
+  12: [1, 2],
+  13: [1, 2, 3, 4],
+  14: [1, 2, 3, 4],
+  15: [1, 2],
+  16: [1, 2, 3],
+  17: [1, 2],
+  18: Array.from({ length: 30 }, (_, i) => i + 1),
+  19: [1, 2, 3],
+  20: [1, 2, 3],
+  21: [1, 2, 3],
+  22: [1, 2],
+  23: [1, 2],
+  24: [1],
+  25: [1, 2, 3, 4],
+  26: [1, 2, 3],
+  27: [1, 2, 3, 4],
+  28: [1, 2, 3, 4, 5, 6],
+  29: Array.from({ length: 16 }, (_, i) => i + 1),
+  30: [1, 2, 3, 4],
+  31: [1, 3, 4],
+};
+/** Union-level district magistrate judge positions by judicial district (0 = unnumbered sole seat). */
+const UNION_MAGISTRATE_POSITIONS: Readonly<Record<number, readonly number[]>> = {
+  3: [1, 2],
+  4: [2, 3],
+  8: [3],
+  9: [1, 2],
+  10: [1, 2, 3, 4],
+  11: [2],
+  18: [1],
+  19: [1],
+  21: [2],
+  25: [7],
+  27: [0],
+  28: [2],
+  31: [3],
+};
 
 /**
  * The ids of the sections fragmentTemplateForTest takes from the fixture template, which the part
@@ -200,22 +246,37 @@ function stateRows(districts: readonly number[]): Row[] {
     ['Judge, Kansas Court of Appeals', 'state-appellate-judge', 14, 'tiger:state:20'],
   ];
   for (const n of districts) {
-    rows.push([
-      `District Judge, ${ordinal(n)} Judicial District`,
-      'trial-judge',
-      JUDGES[n - 1] ?? 0,
-      `county_union:KS:court-district-${String(n)}`,
-    ]);
+    const unionKey = `county_union:KS:court-district-${String(n)}`;
+    for (const div of DISTRICT_DIVISIONS[n] ?? []) {
+      const title =
+        n === 24
+          ? 'District Judge, 24th Judicial District'
+          : `District Judge, ${ordinal(n)} Judicial District, Division ${String(div)}`;
+      rows.push([title, 'trial-judge', 1, unionKey]);
+    }
+    for (const pos of UNION_MAGISTRATE_POSITIONS[n] ?? []) {
+      const title =
+        pos === 0
+          ? `District Magistrate Judge, ${ordinal(n)} Judicial District`
+          : `District Magistrate Judge, ${ordinal(n)} Judicial District, Position ${String(pos)}`;
+      rows.push([title, 'trial-judge', 1, unionKey]);
+    }
   }
   return rows.sort(byTitle);
 }
 
-// The window from 400 days before 14 December 2026 to 1,095 days after it holds the 2026 and 2028
-// primaries (the first Tuesday of August, 25-203) and generals (25-101(a)).
-const ELECTED_YEARS: [string, string, string | null][] = [
+// The window from 400 days before 14 December 2026 to 1,095 days after it holds each four-year
+// seat's 2026 & 2030 cycle or 2028 cycle (primary on first Tuesday of August, K.S.A. 25-203;
+// general on November election day, K.S.A. 25-101(a)).
+const ELECTED_2026_CYCLE: [string, string, string | null][] = [
   ['2026-08-04', 'primary', 'democratic'],
   ['2026-08-04', 'primary', 'republican'],
   ['2026-11-03', 'general', null],
+  ['2030-08-06', 'primary', 'democratic'],
+  ['2030-08-06', 'primary', 'republican'],
+  ['2030-11-05', 'general', null],
+];
+const ELECTED_2024_CYCLE: [string, string, string | null][] = [
   ['2028-08-01', 'primary', 'democratic'],
   ['2028-08-01', 'primary', 'republican'],
   ['2028-11-07', 'general', null],
@@ -223,6 +284,10 @@ const ELECTED_YEARS: [string, string, string | null][] = [
 const RETAINED_YEARS: [string, string, string | null][] = [
   ['2026-11-03', 'retention', null],
   ['2028-11-07', 'retention', null],
+];
+const RETAINED_2026_CYCLE: [string, string, string | null][] = [
+  ['2026-11-03', 'retention', null],
+  ['2030-11-05', 'retention', null],
 ];
 
 describe('Kansas courts fragment', () => {
@@ -243,8 +308,15 @@ describe('Kansas courts fragment', () => {
 
   it("the fragment names every id of the part, and only the part's", () => {
     const entries = familyEntries();
-    // Two appellate courts, 31 district courts and 24 district magistrate judge entries.
-    expect(entries).toHaveLength(57);
+    // Two appellate courts, 175 district judge seats and 84 district magistrate judge seats
+    // (64 county-type, 1 Greeley unified government, 19 judicial-district union).
+    expect(entries).toHaveLength(261);
+    const districtJudges = entries.filter((e) => e.key.startsWith('district-judge-district-'));
+    const magistrates = entries.filter((e) => e.key.startsWith('district-magistrate-judge-'));
+    expect(districtJudges).toHaveLength(175);
+    expect(magistrates).toHaveLength(84);
+    expect(districtJudges.every((e) => e.seats.count?.value === 1)).toBe(true);
+    expect(magistrates.every((e) => e.seats.count?.value === 1)).toBe(true);
     expect(new Set(entries.map((e) => e.schedule))).toEqual(
       new Set([KS_COURT_PARTISAN, KS_COURT_RETENTION]),
     );
@@ -276,19 +348,33 @@ describe('Kansas courts fragment', () => {
     ]);
   });
 
-  it('district judges are elected or retained by district', () => {
+  it('district judges are elected or retained by district with exact division seat numbers', () => {
     for (let n = 1; n <= 31; n += 1) {
-      const entry = familyEntries().find((e) => e.key === `district-judge-district-${String(n)}`);
+      const expectedDivs = DISTRICT_DIVISIONS[n] ?? [];
+      const prefix =
+        n === 24 ? 'district-judge-district-24' : `district-judge-district-${String(n)}-division-`;
+      const entries = familyEntries().filter((e) =>
+        n === 24 ? e.key === prefix : e.key.startsWith(prefix),
+      );
+      expect(entries, `district ${String(n)}`).toHaveLength(expectedDivs.length);
       const elected = ELECTED.has(n);
-      expect(entry?.schedule, String(n)).toBe(elected ? KS_COURT_PARTISAN : KS_COURT_RETENTION);
-      expect(entry?.partisan?.value, String(n)).toBe(elected);
-      expect(entry?.retention === null, String(n)).toBe(elected);
-      expect(entry?.term_years?.value, String(n)).toBe(4);
-      expect(entry?.district?.county_union, String(n)).toBe(`court-district-${String(n)}`);
-      // A district whose judges' terms end in different years is elected in part (D-993); a
-      // one-judge district keeps its result-derived years (D-942).
-      expect(entry?.elected_in_part !== undefined, String(n)).toBe(JUDGES[n - 1] !== 1);
+      for (const entry of entries) {
+        expect(entry.schedule, entry.key).toBe(elected ? KS_COURT_PARTISAN : KS_COURT_RETENTION);
+        expect(entry.partisan?.value, entry.key).toBe(elected);
+        expect(entry.retention === null, entry.key).toBe(elected);
+        expect(entry.term_years?.value, entry.key).toBe(4);
+        expect(entry.district?.county_union, entry.key).toBe(`court-district-${String(n)}`);
+        expect(entry.seats.count?.value, entry.key).toBe(1);
+        expect(entry.stagger, entry.key).toHaveLength(1);
+        expect([2024, 2026], entry.key).toContain(entry.stagger[0]?.first);
+      }
     }
+    // Non-contiguous gaps are preserved (e.g. 10-7, 10-12, 11-4).
+    const keys = new Set(familyEntries().map((e) => e.key));
+    expect(keys.has('district-judge-district-10-division-7')).toBe(false);
+    expect(keys.has('district-judge-district-10-division-12')).toBe(false);
+    expect(keys.has('district-judge-district-11-division-4')).toBe(false);
+    expect(keys.has('district-judge-district-10-division-22')).toBe(true);
     for (const key of ['supreme-court-justice', 'court-of-appeals-judge']) {
       const entry = familyEntries().find((e) => e.key === key);
       expect([entry?.retention?.threshold_pct.value, entry?.retention?.comparison], key).toEqual([
@@ -339,42 +425,44 @@ describe('Kansas courts fragment', () => {
   });
 
   it('district judges sit on their county unions', () => {
-    const judge = officeByTitle(four, STATE, 'District Judge, 18th Judicial District');
+    const judge = officeByTitle(four, STATE, 'District Judge, 18th Judicial District, Division 4');
     expect(judge.district_key).toBe('county_union:KS:court-district-18');
     // The 15th's seven counties: Wallace alone is captured, and the union keeps it.
-    expect(officeByTitle(four, STATE, 'District Judge, 15th Judicial District').district_key).toBe(
-      'county_union:KS:court-district-15',
-    );
     expect(
-      officeByTitle(unified, STATE, 'District Judge, 27th Judicial District').district_key,
+      officeByTitle(four, STATE, 'District Judge, 15th Judicial District, Division 1').district_key,
+    ).toBe('county_union:KS:court-district-15');
+    expect(
+      officeByTitle(unified, STATE, 'District Judge, 27th Judicial District, Division 1')
+        .district_key,
     ).toBe('county_union:KS:court-district-27');
   });
 
   it('elections follow the schedules', () => {
-    // Elected in part at each general (D-993): the 18th's judges on the party ballot, the 10th's
-    // and the appellate courts' on the retention ballot.
-    expect(electionDates(four, STATE, 'District Judge, 18th Judicial District')).toEqual(
-      ELECTED_YEARS,
-    );
-    expect(electionDates(four, STATE, 'District Judge, 10th Judicial District')).toEqual(
-      RETAINED_YEARS,
-    );
+    // Each numbered judicial seat follows its four-year cycle from the 2024 or 2026 ballot.
+    expect(
+      electionDates(four, STATE, 'District Judge, 18th Judicial District, Division 4'),
+    ).toEqual(ELECTED_2026_CYCLE);
+    expect(
+      electionDates(four, STATE, 'District Judge, 10th Judicial District, Division 1'),
+    ).toEqual(RETAINED_2026_CYCLE);
     expect(electionDates(four, STATE, 'Justice, Kansas Supreme Court')).toEqual(RETAINED_YEARS);
     expect(electionDates(four, STATE, 'Judge, Kansas Court of Appeals')).toEqual(RETAINED_YEARS);
-    expect(electionDates(four, STATE, 'District Judge, 15th Judicial District')).toEqual(
-      ELECTED_YEARS,
+    expect(
+      electionDates(four, STATE, 'District Judge, 15th Judicial District, Division 1'),
+    ).toEqual(ELECTED_2024_CYCLE);
+    expect(
+      electionDates(unified, STATE, 'District Judge, 7th Judicial District, Division 1'),
+    ).toEqual(RETAINED_2026_CYCLE);
+    expect(electionDates(four, WALLACE, 'Wallace County District Magistrate Judge')).toEqual(
+      ELECTED_2024_CYCLE,
     );
-    expect(electionDates(unified, STATE, 'District Judge, 7th Judicial District')).toEqual(
-      RETAINED_YEARS,
+    expect(electionDates(unified, GREELEY, 'Greeley County District Magistrate Judge')).toEqual(
+      RETAINED_2026_CYCLE,
     );
-    // One seat on a four-year term and no result-derived cycle in the capture: no year is guessed
-    // (D-923).
-    expect(electionDates(four, WALLACE, 'Wallace County District Magistrate Judge')).toEqual([]);
-    expect(electionDates(unified, GREELEY, 'Greeley County District Magistrate Judge')).toEqual([]);
   });
 
   it('elected judges file by noon on June 1, retained judges file no track', () => {
-    const judge = officeByTitle(four, STATE, 'District Judge, 18th Judicial District');
+    const judge = officeByTitle(four, STATE, 'District Judge, 18th Judicial District, Division 4');
     const primary = electionsOf(four, judge.slug).find(
       (e) => e.kind === 'primary' && e.election_date === '2026-08-04',
     );
@@ -396,14 +484,18 @@ describe('Kansas courts fragment', () => {
       ['independent', '2026-08-03'],
       ['write_in', '2026-10-12'],
     ]);
-    const retained = officeByTitle(four, STATE, 'District Judge, 10th Judicial District');
+    const retained = officeByTitle(
+      four,
+      STATE,
+      'District Judge, 10th Judicial District, Division 1',
+    );
     for (const election of electionsOf(four, retained.slug)) {
       expect(tracksOf(four, election.source_key)).toEqual([]);
     }
   });
 
   it('the judges carry the qualifications of article 3 and chapter 20', () => {
-    const judge = officeByTitle(four, STATE, 'District Judge, 15th Judicial District');
+    const judge = officeByTitle(four, STATE, 'District Judge, 15th Judicial District, Division 1');
     const rows = judge.eligibility?.map((e) => [e.kind, e.value]) ?? [];
     expect(rows).toContainEqual(['min_age', '30']);
     expect(rows).toContainEqual(['other', 'admitted to practice law in Kansas']);
@@ -511,8 +603,8 @@ describe('Kansas statute pass, court', () => {
     for (const entry of familyEntries()) {
       expect(mergedEntry(entry.key), entry.key).toEqual(entry);
     }
-    // Every court entry now quotes its powers: 2 appellate, 31 district and 24 magistrate entries.
-    expect(familyEntries().filter((e) => e.powers.length > 0)).toHaveLength(57);
+    // Every court entry now quotes its powers: 2 appellate, 175 district and 84 magistrate seats.
+    expect(familyEntries().filter((e) => e.powers.length > 0)).toHaveLength(261);
   });
 
   it('statute powers carry their quotes', () => {
@@ -525,11 +617,15 @@ describe('Kansas statute pass, court', () => {
       ['bail-and-sentencing', 3, DISTRICT_COURT],
       ['housing-court', 2, LANDLORD_TENANT],
     ];
-    expect(summary(merged, STATE, 'District Judge, 18th Judicial District')).toEqual(district);
-    expect(summary(merged, STATE, 'District Judge, 10th Judicial District')).toEqual(district);
-    expect(summary(mergedUnified, STATE, 'District Judge, 27th Judicial District')).toEqual(
+    expect(summary(merged, STATE, 'District Judge, 18th Judicial District, Division 4')).toEqual(
       district,
     );
+    expect(summary(merged, STATE, 'District Judge, 10th Judicial District, Division 1')).toEqual(
+      district,
+    );
+    expect(
+      summary(mergedUnified, STATE, 'District Judge, 27th Judicial District, Division 1'),
+    ).toEqual(district);
     // A district magistrate judge tries misdemeanors and holds first appearances (bail), and hears
     // limited actions and other civil cases concurrently with a district judge (20-302b(a)).
     const magistrate = [
@@ -558,13 +654,23 @@ describe('Kansas statute pass, court', () => {
     const offices: readonly (readonly [PilotRun, string, string, string])[] = [
       [merged, STATE, 'Justice, Kansas Supreme Court', 'supreme-court-justice'],
       [merged, STATE, 'Judge, Kansas Court of Appeals', 'court-of-appeals-judge'],
-      [merged, STATE, 'District Judge, 18th Judicial District', 'district-judge-district-18'],
-      [merged, STATE, 'District Judge, 10th Judicial District', 'district-judge-district-10'],
+      [
+        merged,
+        STATE,
+        'District Judge, 18th Judicial District, Division 4',
+        'district-judge-district-18-division-4',
+      ],
+      [
+        merged,
+        STATE,
+        'District Judge, 10th Judicial District, Division 1',
+        'district-judge-district-10-division-1',
+      ],
       [
         merged,
         WALLACE,
         'Wallace County District Magistrate Judge',
-        'district-magistrate-judge-district-15',
+        'district-magistrate-judge-district-15-position-4',
       ],
       [
         mergedUnified,
@@ -590,7 +696,7 @@ describe('Kansas statute pass, court', () => {
     // The appellate type has no default: its rows are the statutes' alone.
     expect(defaults.get('state-appellate-judge')).toBeUndefined();
     for (const [run, unit, title] of [
-      [merged, STATE, 'District Judge, 18th Judicial District'],
+      [merged, STATE, 'District Judge, 18th Judicial District, Division 4'],
       [merged, WALLACE, 'Wallace County District Magistrate Judge'],
     ] as const) {
       const rows = powerRows(run, unit, title);
@@ -605,19 +711,27 @@ describe('Kansas statute pass, court', () => {
   });
 
   it('trial courts sit on their county unions', () => {
-    // Sedgwick County is the 18th Judicial District (4-219): 24 district judges on the party ballot.
-    const elected = officeByTitle(merged, STATE, 'District Judge, 18th Judicial District');
+    // Sedgwick County is the 18th Judicial District: 30 numbered single-seat divisions on the party ballot.
+    const elected = officeByTitle(
+      merged,
+      STATE,
+      'District Judge, 18th Judicial District, Division 30',
+    );
     expect([elected.office_type_id, elected.seats, elected.district_key]).toEqual([
       'trial-judge',
-      24,
+      1,
       'county_union:KS:court-district-18',
     ]);
-    expect(mergedEntry('district-judge-district-18').term_years?.value).toBe(4);
-    // Johnson County is the 10th (4-211): 16 judges, retained.
-    const retained = officeByTitle(merged, STATE, 'District Judge, 10th Judicial District');
+    expect(mergedEntry('district-judge-district-18-division-30').term_years?.value).toBe(4);
+    // Johnson County is the 10th: 20 numbered single-seat divisions (with gaps at 7 and 12), retained.
+    const retained = officeByTitle(
+      merged,
+      STATE,
+      'District Judge, 10th Judicial District, Division 22',
+    );
     expect([retained.office_type_id, retained.seats, retained.district_key]).toEqual([
       'trial-judge',
-      16,
+      1,
       'county_union:KS:court-district-10',
     ]);
   });
@@ -646,7 +760,10 @@ describe('Kansas statute pass, court', () => {
   it('terms start as the law says', () => {
     // An elected district judge or district magistrate judge: K.S.A. 25-313(a), "the second
     // Monday in January next after the election" for every state, district and county officer.
-    for (const key of ['district-judge-district-18', 'district-magistrate-judge-district-15']) {
+    for (const key of [
+      'district-judge-district-18-division-4',
+      'district-magistrate-judge-district-15-position-4',
+    ]) {
       const start = mergedEntry(key).term_start;
       expect([start?.value, start?.citation, start?.source_url], key).toEqual([
         SECOND_MONDAY,
@@ -657,7 +774,7 @@ describe('Kansas statute pass, court', () => {
       expect(start === null ? null : termStartDate(start.value, 2026), key).toBe('2027-01-11');
     }
     // A retained judge keeps the wave's start, the second Monday of January (20-2908).
-    const retained = mergedEntry('district-judge-district-10').term_start;
+    const retained = mergedEntry('district-judge-district-10-division-1').term_start;
     expect([retained?.value, retained?.citation, retained?.source_url]).toEqual([
       SECOND_MONDAY,
       'K.S.A. 20-2908',

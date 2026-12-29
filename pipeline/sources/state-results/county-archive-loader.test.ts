@@ -49,9 +49,14 @@ describe('shared 11-state public-archive county official-file loader', () => {
       expect(entriesForState(manifest, st).length, st).toBeGreaterThan(0);
     }
 
-    // Every entry maps to a county unit key and starts unpinned until verified.
+    // Every entry maps to a county unit key; MO entries are pinned to the verified archive SHA while other states remain unpinned until verified.
     expect(manifest.every((e) => /^census:\d+$/u.test(e.unit_key))).toBe(true);
-    expect(manifest.every((e) => e.commit_sha === null)).toBe(true);
+    const moEntries = entriesForState(manifest, 'MO');
+    expect(moEntries).toHaveLength(66);
+    expect(
+      moEntries.every((e) => e.commit_sha === '55a323f8e48b48584e6d94995e319c9cc561c38a'),
+    ).toBe(true);
+    expect(manifest.filter((e) => e.state !== 'MO').every((e) => e.commit_sha === null)).toBe(true);
 
     // All 6 Nebraska uncertified/unofficial entries are explicitly blocked in the manifest.
     const neBlocked = entriesForState(manifest, 'NE').filter(

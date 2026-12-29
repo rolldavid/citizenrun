@@ -1,0 +1,10 @@
+{
+  "url": "https://enr.indianavoters.in.gov/archive/2026Primary/download/AllOfficeResults.csv",
+  "fetchedAt": "2026-12-27T11:49:00.000Z",
+  "sha256": "22928b13b7783beda81b03e2b423542dff8aaabc386781597f30f726c100d99c",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "6699437cb45d94d4b432eca5638d9df2c70a1721c2ab7691475ade1014eea32b",
+  "transformations": [
+    "retained header and representative Democratic Precinct Committeeman rows across 7 counties covering all resolved 2026 label edge cases"
+  ]
+}
