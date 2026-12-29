@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { BOfficeSchema, BResultSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
@@ -677,22 +678,16 @@ function makeTestRunContext(
     download() {
       return Promise.reject(new Error('unexpected download'));
     },
-    close() {
-      return Promise.resolve();
-    },
   };
   return {
     requested,
-    ctx: {
+    ctx: fixtureContext({
       bucket,
       fetcher,
       log: captureLogger().log,
-      today,
       now: new Date(`${today}T14:00:00.000Z`),
       runId: 'test-in-archives',
-      env: {},
-      isCi: false,
-    },
+    }),
   };
 }
 
