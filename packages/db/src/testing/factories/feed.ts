@@ -114,6 +114,7 @@ export function makeFeedSnapshot(overrides: FeedSnapshotOverrides = {}): NewFeed
     arm: 'rules',
     modelVersion: null,
     logFeatures: false,
+    feedRevision: 0,
     ...columns,
     items: StoredItemsSchema.parse(items),
   };

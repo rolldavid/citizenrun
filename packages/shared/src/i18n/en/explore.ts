@@ -242,6 +242,9 @@ export const explore = {
     placeShowMore: 'Show more',
     placeApproximate: 'Placed approximately',
     placeGroupFailed: "These offices didn't load.",
+    // At the end of a list whose first offices are read.
+    placeShown: '{{shown, number}} of {{count, number}}',
+    placeMoreFailed: "The next offices didn't load.",
     placeNoMatch: 'No offices here match your filters.',
     placeNoLevel: 'We have no {{offices}} here yet.',
     sheetCount_one: '{{position}} of {{count, number}} office',

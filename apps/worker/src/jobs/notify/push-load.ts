@@ -4,6 +4,7 @@ import {
   currentDeadline,
   governmentEndSourceSql,
   loadReminderElections,
+  officeZoneSql,
   personTakenDown,
   readAlertMoney,
   readAlertVotes,
@@ -376,7 +377,7 @@ async function loadOffices(
     return new Map();
   }
   const rows = await db.execute<PushOfficeFacts>(
-    sql`select o.id, o.slug, o.title, j.timezone
+    sql`select o.id, o.slug, o.title, ${officeZoneSql('j')} as timezone
         from offices o join jurisdictions j on j.id = o.jurisdiction_id
         where o.id = any(${sql.param(officeIds)}::uuid[])`,
     'objects',
@@ -843,6 +844,7 @@ export async function loadPushRows(
             totalReceiptsCents: total.totalReceiptsCents,
             cycle: row.cycle,
             asOf: total.asOf,
+            before: total.before,
           });
         }
         break;

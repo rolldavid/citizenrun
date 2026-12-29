@@ -14,6 +14,8 @@ export const ElectionKindSchema = z.enum([
   'special',
   'retention',
 ]);
+/** How a track's first day to file is known (T-filing_tracks). */
+export const OpeningBasisSchema = z.enum(['date', 'not_set_by_law']);
 export const TrackSchema = z.enum([
   'party_primary',
   'independent',

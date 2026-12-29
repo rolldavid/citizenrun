@@ -122,6 +122,7 @@ export const fixtureRunTrack = {
   id: TRACK_ID,
   track: 'nonpartisan',
   opensOn: OPENS_ON,
+  openingBasis: null,
   closesOn: CLOSES_ON,
   closesTime: '12:00',
   timezone: ZONE,
@@ -257,6 +258,8 @@ export const fixtureRunOffice = {
   noDate: null,
   incomingWinners: null,
   lastBallot: null,
+  raceCampaigns: { status: 'not_known', measure: 'raised', campaigns: [], unread: 0 },
+  seatCampaigns: { measure: 'raised', races: [] },
   raceOutside: {
     status: 'not_known',
     candidates: [],

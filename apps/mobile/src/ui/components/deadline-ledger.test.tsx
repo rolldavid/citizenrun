@@ -193,9 +193,7 @@ describe('DeadlineLedger', () => {
       const links = within(root).getAllByRole('link');
       expect(links, state).toHaveLength(drawnOf(props).length);
       for (const link of links) {
-        expect(link.getAttribute('aria-label'), state).toMatch(
-          /\. (\d+ days? left to file|Today)\.$/,
-        );
+        expect(link.getAttribute('aria-label'), state).toMatch(/\. (\d+ days? from now|Today)\.$/);
       }
       expect(within(root).queryByRole('button'), state).toBeNull();
     }
@@ -251,18 +249,18 @@ describe('DeadlineLedger', () => {
       screen
         .getByTestId(`${STATES.threeRows.testID}-fixture-city-council-ward-3`)
         .getAttribute('aria-label'),
-    ).toBe('City Council Ward 3, Alder · closes Fri, Nov 20. 5 days left to file.');
+    ).toBe('City Council Ward 3, Alder · closes Fri, Nov 20. 5 days from now.');
     expect(
       screen
         .getByTestId(`${STATES.threeRows.testID}-fixture-county-treasurer`)
         .getAttribute('aria-label'),
-    ).toBe('County Treasurer, Wren County · closes Fri, Nov 27. 12 days left to file.');
+    ).toBe('County Treasurer, Wren County · closes Fri, Nov 27. 12 days from now.');
     draw(STATES.oneDay);
     expect(
       screen
         .getByTestId(`${STATES.oneDay.testID}-fixture-city-council-ward-3`)
         .getAttribute('aria-label'),
-    ).toBe('City Council Ward 3, Alder · closes Mon, Nov 16. 1 day left to file.');
+    ).toBe('City Council Ward 3, Alder · closes Mon, Nov 16. 1 day from now.');
     draw(STATES.today);
     expect(
       screen
@@ -380,7 +378,7 @@ describe('DeadlineLedger', () => {
     expect(card.getAttribute('role')).toBe('group');
     expect(card.textContent).toContain(nearest.office);
     // The day count keeps its closing date beside it.
-    expect(card.textContent).toContain(`${String(nearest.daysLeft)} days left`);
+    expect(card.textContent).toContain(`Closes in ${String(nearest.daysLeft)} days`);
     expect(card.textContent).toContain(nearest.line);
     const links = within(ledger).getAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual(
@@ -396,7 +394,9 @@ describe('DeadlineLedger', () => {
     expect(last.textContent).not.toContain('0 days');
     // One day is one day.
     draw({ ...STATES.oneDay, lead: true });
-    expect(screen.getByTestId(`${STATES.oneDay.testID}-lead`).textContent).toContain('1 day left');
+    expect(screen.getByTestId(`${STATES.oneDay.testID}-lead`).textContent).toContain(
+      'Closes in 1 day',
+    );
   });
 
   it('draws nothing without rows', () => {

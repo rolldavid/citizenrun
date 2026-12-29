@@ -201,6 +201,7 @@ export const officeDetailFixture: OfficeDetail = {
   votesEstimated: null,
   nextElection: null,
   nextVote: null,
+  filingOpens: null,
   filingDeadline: null,
   filingStatus: 'dates_not_known',
   headlineIssueId: null,
@@ -279,6 +280,8 @@ export const officeDetailFixture: OfficeDetail = {
   noDate: null,
   incomingWinners: null,
   lastBallot: null,
+  raceCampaigns: { status: 'not_known', measure: 'raised', campaigns: [], unread: 0 },
+  seatCampaigns: { measure: 'raised', races: [] },
   raceOutside: {
     status: 'not_known',
     candidates: [],

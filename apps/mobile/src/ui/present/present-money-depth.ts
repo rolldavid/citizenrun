@@ -60,6 +60,8 @@ export type HistoryEntryShape = {
   raisedCents: number | null;
   raisedNotKnown: RenderedLine | null;
   totalsConflict: boolean;
+  /** The total may not hold every campaign of the person; an older answer does not say. */
+  severalCampaigns?: boolean | undefined;
   smallDonors: { cents: number; shareBp: number | null } | null;
   gifts: { giftCount: number; averageCents: number; covered: RenderedLine } | null;
   outside: readonly Omit<OutsideTotalShape, 'line'>[];
@@ -132,7 +134,7 @@ export function presentSourceLine(
   url: string | null | undefined,
   t: FundingT,
   testID: string,
-  words: 'source' | 'rule' | 'cash' | 'agrees' = 'source',
+  words: 'source' | 'rule' | 'cash' | 'agrees' | ((host: string) => string) = 'source',
 ): SourceLineProps | null {
   if (url === null || url === undefined) {
     return null;
@@ -142,6 +144,9 @@ export function presentSourceLine(
     return null;
   }
   const host = parsed.domain;
+  if (typeof words === 'function') {
+    return { text: words(host), url, testID };
+  }
   const text = {
     source: () => t('funding:ui.source', { host }),
     rule: () => t('funding:ui.gifts.rule', { host }),
@@ -155,7 +160,7 @@ const COVERED_HREF = '/how-we-count#places';
 const NOT_COVERED = 'money.not_covered';
 
 /** The way from a money line that is not known yet to the places whose campaign money is covered. */
-function presentCoveredLink(t: FundingT, testID: string): SourceLineProps {
+export function presentCoveredLink(t: FundingT, testID: string): SourceLineProps {
   return { text: t('funding:ui.whereCovered'), url: COVERED_HREF, inApp: true, testID };
 }
 
@@ -564,6 +569,9 @@ function presentEntry(
             },
       lines: [
         ...(first === null ? [] : [first]),
+        ...(amount !== null && entry.severalCampaigns === true
+          ? [t('funding:ui.glance.someMissing')]
+          : []),
         ...(covered && entry.totalsConflict ? [t('funding:ui.history.conflict')] : []),
       ],
       figures,

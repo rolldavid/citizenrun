@@ -6,7 +6,7 @@ import { giftFigures, smallDonorFigures } from '@citizenrun/shared/funding';
 import { fundingShown } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { loadDisputedPeriods, withShownFigures } from './disputed.ts';
-import { coverageOf } from './figures.ts';
+import { coverageOf, hasSeveralCampaigns } from './figures.ts';
 import { compareHistory } from './history.ts';
 import { applyRaceRule } from './race.ts';
 import { levelOf } from './scopes.ts';
@@ -61,6 +61,7 @@ export function trackFundingOf(
       smallDonorShareBp: smallDonorFigures(pc)?.shareBp ?? null,
       giftCount: gifts?.giftCount ?? null,
       averageGiftCents: gifts?.averageCents ?? null,
+      severalCampaigns: hasSeveralCampaigns(pc),
     },
   };
 }

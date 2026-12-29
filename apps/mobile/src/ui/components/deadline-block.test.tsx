@@ -371,6 +371,19 @@ describe('DeadlineBlock', () => {
     expect(within(closed).getByText('Filing closed')).toBeDefined();
   });
 
+  it('the last day has its flag and its date, and no ring round a zero', () => {
+    const block = draw({
+      ...STATES.openSoon,
+      daysLeft: 0,
+      flagLabel: 'Closes today',
+      lines: ['Closes Sun, Nov 15, hour not known.'],
+    });
+    expect(ringOf(block)).toBeNull();
+    expect(within(block).getByText('Closes today')).toBeDefined();
+    expect(within(block).getByText('Closes Sun, Nov 15, hour not known.')).toBeDefined();
+    expect(within(block).queryByText('0')).toBeNull();
+  });
+
   it('no ring when not open or closed', () => {
     for (const state of ['notOpen', 'closed'] as const) {
       const props = ALL[state];

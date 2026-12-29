@@ -55,6 +55,8 @@ export const users = pgTable(
       .default({}),
     locationPrecision: text('location_precision'),
     districtsStaleAt: timestamp('districts_stale_at', { withTimezone: true, mode: 'date' }),
+    /** Raised with every change after which the stored feeds of the user may not be served again. */
+    feedRevision: integer('feed_revision').notNull().default(0),
     handleChangedAt: timestamp('handle_changed_at', { withTimezone: true, mode: 'date' }),
     calendarTokenHash: text('calendar_token_hash'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
@@ -451,3 +453,20 @@ export const dataExports = pgTable(
 
 export type DataExportRow = typeof dataExports.$inferSelect;
 export type NewDataExportRow = typeof dataExports.$inferInsert;
+
+/**
+ * An export file that no ready export owns yet (T-data_export_attempts): written before the upload,
+ * gone once the export is ready with this file or the file is known to be deleted. It has no foreign
+ * key, because it must outlive the export and the user until then.
+ */
+export const dataExportAttempts = pgTable('data_export_attempts', {
+  id: uuid('id').primaryKey(),
+  exportId: uuid('export_id').notNull(),
+  objectKey: text('object_key').notNull(),
+  leaseEndsAt: timestamp('lease_ends_at', { withTimezone: true, mode: 'date' }).notNull(),
+  abandonedAt: timestamp('abandoned_at', { withTimezone: true, mode: 'date' }),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+});
+
+export type DataExportAttemptRow = typeof dataExportAttempts.$inferSelect;
+export type NewDataExportAttemptRow = typeof dataExportAttempts.$inferInsert;

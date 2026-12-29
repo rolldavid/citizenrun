@@ -75,9 +75,24 @@ export function postPrefix(postId: string): string {
   return `posts/${id(postId)}/`;
 }
 
-/** exports/<user id>/<export id>.json */
+/**
+ * exports/<user id>/<export id>/<attempt id>.json: the file of one attempt at an export, so two
+ * attempts never write to one place.
+ */
+export function exportAttemptKey(userId: string, exportId: string, attemptId: string): string {
+  return `${exportUserPrefix(userId)}${id(exportId)}/${id(attemptId)}.json`;
+}
+
+/** exports/<user id>/<export id>.json: where the files were before each attempt had its own key. */
 export function exportKey(userId: string, exportId: string): string {
   return `${exportUserPrefix(userId)}${id(exportId)}.json`;
+}
+
+const EXPORT_KEY = new RegExp(`^exports/${UUID}/(${UUID})(?:/${UUID})?\\.json$`);
+
+/** The export whose file a key of exportAttemptKey or exportKey names; null for any other key. */
+export function exportIdOfKey(key: string): string | null {
+  return EXPORT_KEY.exec(key)?.[1] ?? null;
 }
 
 /** exports/<user id>/ */

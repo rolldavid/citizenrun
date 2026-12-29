@@ -58,8 +58,10 @@ import type { PayPeriod } from './payPeriod.ts';
 import type { PaySort } from './paySort.ts';
 import type { PersonSummary } from './personSummary.ts';
 import type { PublicDeclarationView } from './publicDeclarationView.ts';
+import type { RaceCampaigns } from './raceCampaigns.ts';
 import type { RaceOutsideMoney } from './raceOutsideMoney.ts';
 import type { ResultView } from './resultView.ts';
+import type { SeatCampaigns } from './seatCampaigns.ts';
 import type { WinPath } from './winPath.ts';
 
 export interface OfficeDetail {
@@ -143,6 +145,11 @@ export interface OfficeDetail {
   nextElection: OfficeDetailNextElection;
   /** @nullable */
   nextVote: OfficeDetailNextVote;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  filingOpens: string | null;
   filingDeadline: LocalDeadline | null;
   filingStatus: FilingStatus;
   /** @nullable */
@@ -249,6 +256,8 @@ export interface OfficeDetail {
   /** @minimum 0 */
   candidatesCount: number;
   raceOutside: RaceOutsideMoney;
+  raceCampaigns: RaceCampaigns;
+  seatCampaigns: SeatCampaigns;
   declaredRunners: PublicDeclarationView[];
   /** @minimum 0 */
   declaredRunnersCount: number;

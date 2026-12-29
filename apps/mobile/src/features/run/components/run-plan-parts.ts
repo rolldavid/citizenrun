@@ -36,7 +36,10 @@ export const ROWS: ViewStyle = { gap: space.x2 };
 // A section's source row, on the page's ground under its cards.
 export const SOURCE: ViewStyle = { marginTop: space.x1 };
 
-/** The plan's translate function as the presenters take it, with the locale and the time they format for. */
+/**
+ * The plan's translate function as the presenters take it, with the locale and the time they format
+ * for. What says where a filing stands takes useFilingPresent.
+ */
 export function useRunPresent(): { t: TFunction; ctx: PresentCtx } {
   const { t, i18n } = useTranslation(RUN_NAMESPACES);
   const now = useNow();

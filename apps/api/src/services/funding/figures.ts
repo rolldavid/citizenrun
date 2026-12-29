@@ -1,10 +1,12 @@
 import type { MoneyPersonCycleRow } from '@citizenrun/db/records';
 import { MoneyCoverageSchema, sendableAddress } from '@citizenrun/shared';
 import type {
+  CampaignTotals,
   MoneyCoverage,
   MoneyGifts,
   MoneyOutsideTotal,
   MoneySmallDonors,
+  RaceCampaigns,
   RenderedLine,
 } from '@citizenrun/shared';
 import {
@@ -13,6 +15,7 @@ import {
   giftFigures,
   giftLines,
   outsideTotalLine,
+  shareBp,
   smallDonorFigures,
   smallDonorLine,
 } from '@citizenrun/shared/funding';
@@ -65,19 +68,43 @@ export function coverageFieldsOf(
 
 /**
  * The page a period's figures were reported on: the FEC candidate page of the period for a federal
- * row, by its first well-formed candidate id; the state's search page for a state row.
+ * row, by its first well-formed candidate id, or, of several, the one of the period's own office
+ * (`letter`, the first letter of its ids); the state's search page for a state row.
  */
 export function periodSourceUrl(
   row: { scope: string; cycle: number; candidateIds: readonly string[] },
   stateSiteUrl: string | null | undefined,
+  letter: string | null = null,
 ): string | null {
   if (row.scope !== FEDERAL) {
     return httpsOrNull(stateSiteUrl);
   }
-  const candidate = row.candidateIds.find((id) => FEC_CANDIDATE_ID.test(id));
-  return candidate === undefined
-    ? null
-    : `https://www.fec.gov/data/candidate/${candidate}/?cycle=${String(row.cycle)}`;
+  const candidates = row.candidateIds.filter((id) => FEC_CANDIDATE_ID.test(id));
+  const candidate =
+    candidates.find((id) => letter !== null && id.startsWith(letter)) ?? candidates[0];
+  return candidate === undefined ? null : candidatePageUrl(candidate, row.cycle);
+}
+
+/**
+ * Whether a person has several campaigns, or accounts, in a period: several FEC candidate ids in a
+ * federal one, several filers in a state's. The totals may hold any of them, so they are the money of
+ * no one campaign (D-1169).
+ */
+export function hasSeveralCampaigns(
+  pc: Pick<MoneyPersonCycleRow, 'scope' | 'candidateIds' | 'linkedCommittees'>,
+): boolean {
+  const count =
+    pc.scope === FEDERAL
+      ? new Set(pc.candidateIds).size
+      : Array.isArray(pc.linkedCommittees)
+        ? pc.linkedCommittees.length
+        : 0;
+  return count > 1;
+}
+
+/** The FEC's page of one campaign of a person in a period. */
+export function candidatePageUrl(candidateId: string, cycle: number): string {
+  return `https://www.fec.gov/data/candidate/${candidateId}/?cycle=${String(cycle)}`;
 }
 
 /** A period's gift figures; null with fewer than five donors, tested again here (INV-75). */
@@ -96,6 +123,49 @@ export function giftsOf(pc: MoneyPersonCycleRow, ruleUrl: string | null): MoneyG
 export function smallDonorsOf(pc: MoneyPersonCycleRow): MoneySmallDonors | null {
   const figures = smallDonorFigures(pc);
   return figures === null ? null : { ...figures, line: smallDonorLine(figures) };
+}
+
+type CampaignFigures = Pick<
+  RaceCampaigns['campaigns'][number],
+  'spentCents' | 'cashCents' | 'cashBelowZero' | 'debtsCents' | 'balancesAsOf'
+>;
+
+export const NO_FIGURES: CampaignFigures = {
+  spentCents: null,
+  cashCents: null,
+  cashBelowZero: false,
+  debtsCents: null,
+  balancesAsOf: null,
+};
+
+/** What a campaign spent, held and owed; of cash filed below zero no amount is given. */
+export function campaignFiguresOf(pc: MoneyPersonCycleRow): CampaignFigures {
+  const cashBelowZero = pc.cashOnHandCents !== null && pc.cashOnHandCents < 0;
+  const cashCents = cashBelowZero ? null : pc.cashOnHandCents;
+  return {
+    spentCents: pc.totalSpentCents,
+    cashCents,
+    cashBelowZero,
+    debtsCents: pc.debtsCents,
+    balancesAsOf: cashCents === null && pc.debtsCents === null ? null : pc.balancesAsOf,
+  };
+}
+
+/** A covered period's totals and the home shares of its named gifts; null with nothing known. */
+export function campaignTotalsOf(pc: MoneyPersonCycleRow): CampaignTotals | null {
+  const base = pc.placeBaseCents;
+  const share = (cents: number | null): number | null =>
+    cents === null || base === null || base <= 0 ? null : shareBp(cents, base);
+  const totals = {
+    ...campaignFiguresOf(pc),
+    loansRepaidCents: pc.candidateLoansRepaidCents,
+    homeStateShareBp: share(pc.homeStateCents),
+    homeDistrictShareBp: share(pc.homeDistrictCents),
+    districtUnsureShareBp: share(pc.districtUnsureCents),
+  };
+  return Object.values(totals).every((value) => value === null || value === false)
+    ? null
+    : { ...totals, coveredFrom: pc.coveredFrom };
 }
 
 /**

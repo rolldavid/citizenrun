@@ -1,6 +1,8 @@
 import { JOB_PAYLOADS, filingTrackKey, localDateTimeIn } from '@citizenrun/shared';
 import type { BundleManifest, DeadlineChange, Logger } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+
+import { officeZoneSql } from '../sql/office-zone.ts';
 import type { Db, Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import { diffDeclaration, selectedTrackKinds } from './change-diff.ts';
@@ -251,7 +253,7 @@ async function declarationsPage(
   return db.execute<DeclarationRow>(
     sql`select d.id, d.office_id, d.ballot_line, d.election_id, o.source_key as office_key,
                o.partisan, o.state::text as state, o.office_type_id, o.jurisdiction_id,
-               j.source_key as jurisdiction_key, j.timezone,
+               j.source_key as jurisdiction_key, ${officeZoneSql('j')} as timezone,
                case when sj.id is null then j.ended_on::text else sj.data ->> 'ended_on' end
                  as government_ends_on,
                o.filing_fee_cents::float8 as filing_fee_cents, o.signatures_required,

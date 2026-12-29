@@ -3,7 +3,12 @@
 // First, so the stub exists before react-native-web and Reanimated read it at import.
 import './match-media';
 
-import { loadCalendarWords, loadRecordCatalogs, loadShareCatalogs } from '@citizenrun/shared';
+import {
+  loadCalendarWords,
+  loadOfficePageWords,
+  loadRecordCatalogs,
+  loadShareCatalogs,
+} from '@citizenrun/shared';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeEach, vi } from 'vitest';
 
@@ -59,10 +64,15 @@ vi.mock('expo-router', async () => {
   };
 });
 
-// The record, funding and method catalogs and the words of shared things and of the phone's calendar load on demand in the app;
-// here they are loaded before any test file runs, so every i18next instance a test makes, the app's
-// included, holds them.
-await Promise.all([loadRecordCatalogs(), loadShareCatalogs(), loadCalendarWords()]);
+// The record, funding and method catalogs and the words of shared things, of the phone's calendar and
+// of the office page's parts load on demand in the app; here they are loaded before any test file
+// runs, so every i18next instance a test makes, the app's included, holds them.
+await Promise.all([
+  loadRecordCatalogs(),
+  loadShareCatalogs(),
+  loadCalendarWords(),
+  loadOfficePageWords(),
+]);
 
 resetSharing();
 

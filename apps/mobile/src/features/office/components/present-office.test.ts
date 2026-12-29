@@ -1144,6 +1144,16 @@ describe('who is running, and the action card', () => {
       count: null,
       words: 'Last day',
     });
+    const { nextElectionDetail: next } = OFFICE;
+    if (next?.filingDeadline == null) throw new Error('The fixture has a deadline.');
+    const untimed: OfficeDetail = {
+      ...OFFICE,
+      nextElectionDetail: { ...next, filingDeadline: { ...next.filingDeadline, time: null } },
+    };
+    expect(presentActionCard(untimed, t, last).filing?.days).toEqual({
+      count: null,
+      words: 'Last day, hour not known',
+    });
   });
 });
 

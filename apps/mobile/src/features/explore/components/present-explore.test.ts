@@ -468,6 +468,49 @@ describe('presentSheet', () => {
     expect(failed.emptyText).toBe(t('errors:internal'));
   });
 
+  it('a list with more to come says how many it shows, and offers what failed again', () => {
+    const moreOf = (over: Partial<ExploreMapSheet>) =>
+      presentSheet({ ...flat, ...over }, { issueId: null }, t, ctx).more;
+    const rows = flat.offices.items.length;
+    expect(moreOf({ offices: { ...flat.offices, status: 'end' } })).toBeNull();
+    const ready = { ...flat.offices, status: 'ready' } as const;
+    expect(moreOf({ offices: ready, listTotal: 41 })).toMatchObject({
+      label: 'Show more',
+      shown: `${String(rows)} of 41`,
+      busy: false,
+    });
+    // A number nobody can stand by is not said.
+    expect(moreOf({ offices: ready, listTotal: null })?.shown).toBeNull();
+    expect(moreOf({ offices: { ...ready, status: 'loadingMore' } })?.busy).toBe(true);
+    const onRetryMore = vi.fn();
+    const failed = moreOf({ offices: { ...ready, status: 'moreFailed', onRetryMore } });
+    expect(failed).toMatchObject({ label: 'Try again', failed: "The next offices didn't load." });
+    failed?.onPress();
+    expect(onRetryMore).toHaveBeenCalledTimes(1);
+    // An area too large has no second page to ask for.
+    expect(
+      presentSheet(sheetOf(exploreMapSheetTooLarge), { issueId: null }, t, ctx).more,
+    ).toBeNull();
+  });
+
+  it('a level whose next offices did not load keeps those it shows and offers the rest again', () => {
+    const sheet = sheetOf(exploreMapSelected);
+    const [first] = sheet.byLevel?.groups ?? [];
+    if (sheet.byLevel === null || first === undefined) throw new Error('no grouped fixture');
+    const onRetry = vi.fn();
+    const groups = [{ ...first, more: 'next' as const, moreFailed: true, onRetry }];
+    const place = { ...sheet, byLevel: { ...sheet.byLevel, groups } };
+    const [group] = presentSheet(place, { issueId: null }, t, ctx).groups ?? [];
+    expect(group?.offices).toHaveLength(first.offices.length);
+    expect(group?.failed).toBeNull();
+    expect(group?.more).toMatchObject({
+      label: 'Try again',
+      failed: "The next offices didn't load.",
+    });
+    group?.more?.onPress();
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
   it('a county lists its offices by level of government, its own level first', () => {
     const sheet = sheetOf(exploreMapSelected);
     const place = presentSheet(sheet, { issueId: null }, t, ctx, true);

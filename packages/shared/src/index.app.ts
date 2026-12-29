@@ -27,7 +27,7 @@ export {
 } from './policy/links.ts';
 export type { TextSegment } from './policy/links.ts';
 export { isAbout } from './text/about.ts';
-export { deadlineLabel } from './text/deadline-label.ts';
+export { deadlineFlag, deadlineLabel } from './text/deadline-label.ts';
 export { dealLine } from './text/deal-line.ts';
 export { districtTitle } from './text/district-title.ts';
 export { filledAt } from './text/filled-at.ts';
@@ -101,6 +101,12 @@ export { candidacyTimeline, filingDay, shownStatusDay, statusDay } from './time/
 export { statesTermEnd, termEndOf, termHasRun, termRunOut } from './time/term.ts';
 export { filingWindowState } from './time/filing-window.ts';
 export type { FilingWindowInput, FilingWindowState, OpeningBasis } from './time/filing-window.ts';
+export {
+  filingStanding,
+  officeFilingStanding,
+  officeFilingWindow,
+} from './time/filing-standing.ts';
+export type { FilingStanding, FilingStandingInput, OfficeFiling } from './time/filing-standing.ts';
 export { impactLevel } from './scoring/impact-level.ts';
 export type { ImpactLevel } from './scoring/impact-level.ts';
 export { nameMatch } from './search/person-name.ts';

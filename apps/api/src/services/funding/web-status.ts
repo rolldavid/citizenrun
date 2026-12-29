@@ -9,7 +9,7 @@ import { resolveRecordContext, topicListsPublished } from '../records/context.ts
 import { headText } from '../records/web-status.ts';
 import { committeeWithPage } from './committee.ts';
 import { loadDisputedPeriods, withShownFigures } from './disputed.ts';
-import { coverageOf } from './figures.ts';
+import { coverageOf, hasSeveralCampaigns } from './figures.ts';
 import { windowOfCycles } from './person-money.ts';
 import { applyRaceRule } from './race.ts';
 import { answeredScope, personMoneyScopes } from './scopes.ts';
@@ -45,7 +45,7 @@ async function personFundingFigure(
   tx: Db | Tx,
   ctx: RecordContext,
   personId: string,
-): Promise<FundingFigure | null> {
+): Promise<{ figure: FundingFigure; several: boolean } | null> {
   const scope = answeredScope(await personMoneyScopes(tx, ctx, personId), null);
   if (!fundingShown(ctx, FEDERAL) || !fundingShown(ctx, scope)) {
     return null;
@@ -64,28 +64,33 @@ async function personFundingFigure(
   if (cents === null) {
     return null;
   }
+  const several = hasSeveralCampaigns(lead);
   if (scope === FEDERAL) {
-    return { cents, cycle: lead.cycle };
+    return { figure: { cents, cycle: lead.cycle }, several };
   }
   // A state's or a place's total stands with the days it was filed for, or not at all.
   return lead.windowFrom === null || lead.windowTo === null || cents <= 0
     ? null
-    : { cents, from: lead.windowFrom, to: lead.windowTo };
+    : { figure: { cents, from: lead.windowFrom, to: lead.windowTo }, several };
 }
 
-/** The person's funding line of a page head, or null when Funding does not show or no total is known. */
+/**
+ * The person's funding line of a page head, or null when Funding does not show or no total is known.
+ * The total of a person with several campaigns never stands without saying that some of them may not
+ * be in it (D-1169).
+ */
 export async function personFundingHeadLine(
   deps: Deps,
   now: Date,
   personId: string,
   t: TFunction,
 ): Promise<string | null> {
-  const figure = await personFundingFigure(
-    deps.db,
-    await resolveRecordContext(deps, now),
-    personId,
-  );
-  return figure === null ? null : personFundingLine(figure, t);
+  const found = await personFundingFigure(deps.db, await resolveRecordContext(deps, now), personId);
+  if (found === null) {
+    return null;
+  }
+  const said = personFundingLine(found.figure, t);
+  return found.several ? `${said} ${t('funding:ui.glance.someMissing')}` : said;
 }
 
 /** What a funding page says where no total is known: its period's own reason, else that it is not known. */

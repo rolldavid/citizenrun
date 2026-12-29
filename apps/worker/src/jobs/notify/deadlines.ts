@@ -5,6 +5,7 @@ import {
   electionStandsAloneSql,
   electionStandsSql,
   insertNotificationRows,
+  officeZoneSql,
   reminderClosed,
 } from '@citizenrun/db';
 import type { Db, NotificationInsert, ReminderThreshold } from '@citizenrun/db';
@@ -159,7 +160,7 @@ async function declaredPairs(
                exists (select 1 from declarations p
                        where p.user_id = d.user_id and p.office_id = d.office_id
                          and p.ended_at is not null) as again,
-               u.notification_settings, o.partisan, o.next_election_id, j.timezone,
+               u.notification_settings, o.partisan, o.next_election_id, ${officeZoneSql('j')} as timezone,
                t.election_id, t.track,
                (select array_agg(ft.track order by ft.track) from filing_tracks ft
                 where ft.election_id = e.id) as election_tracks,
@@ -261,7 +262,7 @@ async function followedPairs(
     sql`select f.follower_id as user_id, o.id as office_id, o.next_election_id as election_id,
                e.filing_deadline::text as filing_deadline,
                to_char(e.filing_deadline_time, 'HH24:MI') as filing_deadline_time,
-               j.timezone, u.notification_settings
+               ${officeZoneSql('j')} as timezone, u.notification_settings
         from offices o
         join elections e on e.id = o.next_election_id and e.retired_at is null
         join jurisdictions j on j.id = o.jurisdiction_id
