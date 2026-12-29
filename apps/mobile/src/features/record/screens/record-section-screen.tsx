@@ -1,6 +1,6 @@
 import { assertNever } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
@@ -10,23 +10,17 @@ import { RecordSection } from '@/ui/components/record-section';
 import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
 import { focusTarget } from '@/ui/focus';
-import {
-  presentDocuments,
-  presentExecutive,
-  presentRecordLens,
-  presentRecordSection,
-  presentRecordService,
-} from '@/ui/present/present-record';
 import { RECORD_SECTION_TEST_IDS } from '@/ui/present/record-section-ids';
 import { space } from '@/ui/tokens';
 import { useAnnouncer } from '@/ui/use-announcer';
 
 import { AllVotesBlock } from '../components/all-votes-block';
-import { QuoteHistorySheet } from '../components/quote-history-sheet';
+import { PersonVotes, PersonVotesLoading } from '../components/person-votes';
 import { BodyDepth, DocumentsBlock, ExecutiveBlock } from '../components/record-depth';
 import { RecordLens } from '../components/record-lens';
 import { RecordLoading, SECTION } from '../components/record-section-loading';
-import { ReplyEditorHost } from '../components/reply-editor-host';
+import { RecordSheets } from '../components/record-sheets';
+import { nothingLine, recordShown } from '../components/record-shown';
 import { errorSentence, useRecordWords } from '../components/record-words';
 import type {
   RecordSectionData,
@@ -53,12 +47,21 @@ function useVotesHoldBack(votes: RecordSectionData['votes']): boolean {
 }
 
 /** The section when its answer failed: its heading, the code's sentence and another try. */
-function RecordFailed({ code, onRetry }: { code: ErrorCode; onRetry: () => void }): JSX.Element {
+function RecordFailed({
+  code,
+  headed,
+  onRetry,
+}: {
+  code: ErrorCode;
+  /** False behind a row that names the section already. */
+  headed: boolean;
+  onRetry: () => void;
+}): JSX.Element {
   const { t } = useRecordWords();
   const title = t('record:ui.section.title');
   return (
     <View role="region" aria-label={title} style={SECTION} testID={RECORD_SECTION_TEST_IDS.section}>
-      <SectionHeader label={title} level={2} />
+      {headed ? <SectionHeader label={title} level={2} /> : null}
       <EmptyState
         kind="error"
         art="none"
@@ -78,66 +81,8 @@ function RecordFailed({ code, onRetry }: { code: ErrorCode; onRetry: () => void 
  */
 function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean }): JSX.Element {
   const { record: t } = useRecordWords();
-  const { record, reply, quoteHistory } = data;
-
-  const service = presentRecordService(data.service, record.bodies, t);
-  const executive = record.executive === null ? null : presentExecutive(record.executive, t);
-  const documents = data.documents === null ? null : presentDocuments(data.documents, t);
-  const lens = presentRecordLens(data.lens, t);
+  const { props, bodies, executive, documents, lens, nothing } = recordShown(data, stale, t);
   const votesHoldBack = useVotesHoldBack(data.votes);
-
-  const { props } = presentRecordSection(record, data.personName, t, {
-    // Only "Your issues" hides a topic; every other state lists the record's own topics.
-    ...(data.lens.shown && data.lens.value === 'mine' ? { topics: data.topics } : {}),
-    alsoDropped: service.dropped + (executive?.dropped ?? 0),
-    topic: {
-      onOpenHistory: quoteHistory.onOpen,
-      reply: reply === null ? null : { onOpen: reply.onOpen },
-      offline: stale,
-      fundingHref: data.fundingHref,
-    },
-    ownerReply: reply === null ? null : { otherTopics: reply.otherTopics, onSelect: reply.onOpen },
-  });
-
-  /** A topic's neutral name: from the record, else from the topics a reply may still be started on. */
-  const topicName = (issueId: string): string =>
-    record.topics.find((topic) => topic.issueId === issueId)?.topicName ??
-    reply?.otherTopics.find((topic) => topic.issueId === issueId)?.topicName ??
-    '';
-  const editing = reply?.issueId ?? null;
-
-  const bodies = [
-    ...props.bodies.map((body) => {
-      const depth = service.bodies.get(body.id);
-      return depth === undefined ? body : { ...body, depth: <BodyDepth {...depth} /> };
-    }),
-    // What was sent for a body the record does not list stands after the bodies, under its name.
-    ...service.rest.map((group) => ({
-      id: group.id,
-      name: group.name,
-      lines: [],
-      summary: null,
-      composition: null,
-      depth: <BodyDepth {...group.depth} />,
-    })),
-  ];
-
-  // A record with nothing in it says so in one plain sentence, so an opened tab is never blank.
-  const nothing =
-    props.coverage === null &&
-    props.topics.length === 0 &&
-    props.ownerReply === null &&
-    (executive?.props ?? null) === null &&
-    documents === null &&
-    data.votes === null &&
-    bodies.every(
-      (body) =>
-        body.name === null &&
-        body.lines.length === 0 &&
-        body.summary === null &&
-        !body.composition?.length &&
-        !('depth' in body),
-    );
 
   return (
     <>
@@ -146,46 +91,42 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
         {...(nothing
           ? {
               coverage: {
-                text: t('record:ui.nothing'),
+                text: nothingLine(t),
                 link: null,
                 testID: RECORD_SECTION_TEST_IDS.coverage,
               },
             }
           : {})}
-        bodies={bodies}
+        bodies={bodies.map(({ depth, ...body }) =>
+          depth === null ? body : { ...body, depth: <BodyDepth {...depth} /> },
+        )}
         lens={lens === null ? null : <RecordLens {...lens} />}
-        executive={
-          executive === null || executive.props === null ? null : (
-            <ExecutiveBlock {...executive.props} />
-          )
-        }
+        executive={executive === null ? null : <ExecutiveBlock {...executive} />}
         documents={documents === null ? null : <DocumentsBlock {...documents} />}
         votesOnTheWay={votesHoldBack}
         votes={data.votes === null ? null : <AllVotesBlock votes={data.votes} />}
       />
-      <QuoteHistorySheet
-        history={quoteHistory}
-        focusKey={data.focus?.param === 'quote' ? data.focus.value : null}
-      />
-      <ReplyEditorHost
-        state={reply}
-        topicName={topicName}
-        hasReply={
-          editing !== null &&
-          record.topics.some((topic) => topic.issueId === editing && topic.reply !== null)
-        }
-      />
+      <RecordSheets data={data} />
     </>
   );
 }
 
 /**
- * The Record section inside a host screen, the same on a person's page and on its own screen:
- * there is no short form. Nothing is drawn for a null model: a section that is switched off leaves
+ * The Record section inside a host screen. Nothing is drawn for a null model: a section that is switched off leaves
  * no trace. The place of the section stays while its states change: a failure is said to a screen
  * reader, and whoever asks again keeps the focus in it when the button goes.
  */
-export function RecordSectionBlock({ model }: { model: RecordSectionModel }): JSX.Element | null {
+export function RecordSectionBlock({
+  model,
+  folded = false,
+}: {
+  model: RecordSectionModel;
+  /**
+   * Behind its row on a person's page: rows to scan, with no heading of its own and every sentence one
+   * press away. On its own screen the record stands in full.
+   */
+  folded?: boolean;
+}): JSX.Element | null {
   const { t } = useRecordWords();
   const place = useRef<ViewInstance>(null);
   const { announce, region } = useAnnouncer(SECTION_SAID_TEST_ID);
@@ -199,11 +140,12 @@ export function RecordSectionBlock({ model }: { model: RecordSectionModel }): JS
   const drawn = (): JSX.Element => {
     switch (model.status) {
       case 'loading':
-        return <RecordLoading />;
+        return folded ? <PersonVotesLoading /> : <RecordLoading />;
       case 'error':
         return (
           <RecordFailed
             code={model.code}
+            headed={!folded}
             onRetry={() => {
               if (place.current !== null) focusTarget(place.current);
               model.onRetry();
@@ -211,7 +153,11 @@ export function RecordSectionBlock({ model }: { model: RecordSectionModel }): JS
           />
         );
       case 'ready':
-        return <RecordReady data={model.data} stale={model.stale} />;
+        return folded ? (
+          <PersonVotes data={model.data} stale={model.stale} />
+        ) : (
+          <RecordReady data={model.data} stale={model.stale} />
+        );
       default:
         return assertNever(model);
     }
@@ -236,28 +182,14 @@ export function RecordSectionScreenView({ vm }: { vm: RecordSectionModel }): JSX
 }
 
 /**
- * A person's own Record section inside their page: it reads the section and draws it. The person's
- * page loads it, with the record catalog, on demand, so the page's first load carries none of it.
+ * A person's own votes inside their page: it reads the section and draws it in rows. The person's page
+ * loads it, with the record catalog, once its part is opened, so the page's first load carries none of it.
  */
 export function RecordSectionForPerson({
   person,
-  onAnswered,
 }: {
   person: RecordSectionPerson;
-  /**
-   * Called before the answer is seen: whether the section has come or is only late, or failed or is
-   * not sent. A section has come with its newest votes, so what stands under it is not pushed down
-   * by them; a late one says so and offers another try, so the page stays on it.
-   */
-  onAnswered?: (came: boolean) => void;
 }): JSX.Element | null {
   const model = useRecordSection({ ...person, shown: true, focus: null });
-  const came = model?.status === 'ready';
-  const votesHoldBack = useVotesHoldBack(came ? model.data.votes : null);
-  const answered = came ? !votesHoldBack : model?.status !== 'loading';
-  const late = model?.status === 'error' && 'late' in model;
-  useLayoutEffect(() => {
-    if (answered) onAnswered?.(came || late);
-  }, [answered, came, late, onAnswered]);
-  return <RecordSectionBlock model={model} />;
+  return <RecordSectionBlock model={model} folded={true} />;
 }

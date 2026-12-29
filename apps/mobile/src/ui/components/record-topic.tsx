@@ -45,6 +45,12 @@ const PARTS: ViewStyle = { marginTop: space.x2, gap: space.x3 };
 const CONTROL: ViewStyle = { marginLeft: -space.x2, alignItems: 'flex-start' };
 const UNDER_RULE: ViewStyle = { marginTop: space.x4 };
 
+/** The counts a topic leads with: those of its one family, where it has one. */
+function leadOf(families: RecordTopicProps['families']): FamilyLinesProps['figure'] {
+  const [only] = families;
+  return families.length === 1 && only !== undefined && only.body === null ? only.figure : null;
+}
+
 /**
  * C-RecordTopic: one topic of a person's record, on a card of its own. Its neutral name as a
  * heading, with the counts at the right and the thin bar under them where the topic has one family
@@ -53,8 +59,27 @@ const UNDER_RULE: ViewStyle = { marginTop: space.x4 };
  * to the listed votes, the person's own words, their reply, and last, after a rule, the line that
  * names listed committees. A part that is absent takes no room at all. Nothing joins the money line to the votes above it.
  */
-export function RecordTopic({
-  name,
+export function RecordTopic(topic: RecordTopicProps): JSX.Element {
+  const { name, families, testID } = topic;
+  const lead = leadOf(families);
+  return (
+    <View role="region" aria-label={name} testID={testID}>
+      <FigureCard>
+        <FigureHead
+          name={name}
+          heading={3}
+          figure={lead?.text ?? null}
+          share={lead?.share ?? null}
+        />
+        <WordSpace />
+        <RecordTopicParts {...topic} named={true} />
+      </FigureCard>
+    </View>
+  );
+}
+
+/** Everything a topic holds under its name, on its card and on the sheet behind its row. */
+export function RecordTopicParts({
   families,
   largerBills,
   votes,
@@ -62,13 +87,17 @@ export function RecordTopic({
   reply,
   addReply,
   moneyLine,
+  named,
+  onLeave,
   testID,
-}: RecordTopicProps): JSX.Element {
+}: Omit<RecordTopicProps, 'name'> & {
+  /** The name over the parts carries the counts of the topic's one family, which are not said twice. */
+  named: boolean;
+  /** Called as a link to another page of the app is followed. */
+  onLeave?: () => void;
+}): JSX.Element | null {
   const parts: ReactNode[] = [];
-  // The counts of a topic's one family stand beside the topic's name, and are not said twice.
-  const [only] = families;
-  const lead =
-    families.length === 1 && only !== undefined && only.body === null ? only.figure : null;
+  const lead = named ? leadOf(families) : null;
   families.forEach((family) => {
     parts.push(
       <FamilyLines key={family.testID} {...family} figure={lead === null ? family.figure : null} />,
@@ -85,6 +114,7 @@ export function RecordTopic({
         trailing={{ kind: 'chevron' }}
         size="compact"
         href={votes.href}
+        {...(onLeave === undefined ? {} : { onPress: onLeave })}
         testID={`${testID}-votes`}
       />,
     );
@@ -118,24 +148,11 @@ export function RecordTopic({
       <View key="money-line">
         <Rule variant="soft" />
         <View style={UNDER_RULE}>
-          <TopicMoneyLine {...moneyLine} />
+          <TopicMoneyLine {...moneyLine} {...(onLeave === undefined ? {} : { onPress: onLeave })} />
         </View>
       </View>,
     );
   }
 
-  return (
-    <View role="region" aria-label={name} testID={testID}>
-      <FigureCard>
-        <FigureHead
-          name={name}
-          heading={3}
-          figure={lead?.text ?? null}
-          share={lead?.share ?? null}
-        />
-        <WordSpace />
-        {parts.length === 0 ? null : <View style={PARTS}>{parts}</View>}
-      </FigureCard>
-    </View>
-  );
+  return parts.length === 0 ? null : <View style={PARTS}>{parts}</View>;
 }
