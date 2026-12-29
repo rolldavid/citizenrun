@@ -6,11 +6,13 @@ import { describe, expect, it } from 'vitest';
 import {
   choiceRole,
   isCityMajorityRunoffOffice,
+  meetsRunoffThreshold,
   namesSingleSeatInTitle,
   parseContestTermFromTitle,
   requiresCityRunoffMajority,
   requiresMajorityWinner,
   resolveContestMagnitude,
+  runoffThresholdRule,
   tallyToResult,
 } from './aggregate.ts';
 import { ncEnrs } from './nc.ts';
@@ -1400,5 +1402,91 @@ describe('majority winner requirement (runoff hold)', () => {
       false,
     );
     expect(requiresMajorityWinner('ND', '2026-11-03', 'general', 'city-council')).toBe(false);
+    expect(runoffThresholdRule('AR', '2026-11-03', 'general', 'mayor')).toBe('ar_municipal_40_20');
+    expect(runoffThresholdRule('AR', '2026-11-03', 'general', 'city-council')).toBe(
+      'ar_municipal_40_20',
+    );
+    expect(runoffThresholdRule('AR', '2026-11-03', 'general', 'city-officer')).toBe(
+      'ar_municipal_40_20',
+    );
+    expect(runoffThresholdRule('AR', '2026-11-03', 'general', 'county-executive')).toBe(
+      'strict_majority',
+    );
+    expect(runoffThresholdRule('AR', '2026-11-03', 'general', 'sheriff')).toBe('strict_majority');
+    expect(runoffThresholdRule('AR', '2026-11-03', 'general', 'township-officer')).toBe(
+      'strict_majority',
+    );
+    expect(runoffThresholdRule('AR', '2026-11-03', 'general', 'state-house')).toBeNull();
+  });
+
+  it('applies the Arkansas municipal 40%-with-20-point-lead rule in aggregate while keeping strict >50% for county offices', () => {
+    // 49.6% vs 25.9% (+23.7 pts) wins outright in an Arkansas municipal race.
+    const muniWin = row(
+      build(
+        tally([
+          ['Alpha Candidate', 481],
+          ['Beta Candidate', 251],
+          ['Gamma Candidate', 237],
+        ]),
+        1,
+        { requireMajority: 'ar_municipal_40_20' },
+      ),
+    );
+    expect(muniWin.winner_votes).toBe(481);
+    expect(muniWin.margin_votes).toBe(230);
+    expect(muniWin.candidates?.find((c) => c.winner)?.name).toBe('Alpha Candidate');
+
+    // Exact boundary: 40.0% (400/1000) with exactly 20.0 pt lead over 20.0% (200/1000) wins outright.
+    const exactBoundary = row(
+      build(
+        tally([
+          ['Alpha Candidate', 400],
+          ['Beta Candidate', 200],
+          ['Gamma Candidate', 200],
+          ['Delta Candidate', 200],
+        ]),
+        1,
+        { requireMajority: 'ar_municipal_40_20' },
+      ),
+    );
+    expect(exactBoundary.winner_votes).toBe(400);
+    expect(exactBoundary.candidates?.find((c) => c.winner)?.name).toBe('Alpha Candidate');
+
+    // 39.9% (<40%) even with >=20 pt lead: held for runoff.
+    const belowForty = row(
+      build(
+        tally([
+          ['Alpha Candidate', 399],
+          ['Beta Candidate', 199],
+          ['Gamma Candidate', 198],
+          ['Delta Candidate', 197],
+          ['Epsilon Candidate', 7],
+        ]),
+        1,
+        { requireMajority: 'ar_municipal_40_20' },
+      ),
+    );
+    expect(belowForty.winner_votes).toBeNull();
+    expect(belowForty.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // 45.0% (>=40%) but only 19.9 pt lead over second place (25.1%): held for runoff.
+    const leadUnderTwenty = row(
+      build(
+        tally([
+          ['Alpha Candidate', 450],
+          ['Beta Candidate', 251],
+          ['Gamma Candidate', 150],
+          ['Delta Candidate', 149],
+        ]),
+        1,
+        { requireMajority: 'ar_municipal_40_20' },
+      ),
+    );
+    expect(leadUnderTwenty.winner_votes).toBeNull();
+    expect(leadUnderTwenty.candidates?.every((c) => !c.winner)).toBe(true);
+
+    // County office with 48% vs 22% (+26 pts) still requires strict >50% and stays held.
+    expect(meetsRunoffThreshold('strict_majority', 480, 220, 1000)).toBe(false);
+    expect(meetsRunoffThreshold('ar_municipal_40_20', 480, 220, 1000)).toBe(true);
   });
 });

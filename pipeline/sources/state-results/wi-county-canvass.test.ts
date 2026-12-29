@@ -509,4 +509,23 @@ describe('wi-county-canvass', () => {
       expect(coroner?.officeSlug, ref.county).toBe(`wi-${slugBase}-coroner`);
     }
   });
+
+  it('includes the exact county FIPS and name when parseStored rejects an unreadable or unofficial county file', async () => {
+    const stored = {
+      date: WI_CANVASS_ELECTION_DATE,
+      objectKey: 'datasets/wi-county-canvass-20261103/2026-11-15/55077-canvass.pdf',
+      url: 'https://example.test/55077-canvass.pdf',
+      sha256: '0'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-11-15T12:00:00.000Z',
+    };
+    const unofficialBytes = Buffer.from(
+      'Marquette County UNOFFICIAL Election Results\nSheriff\nCandidate One 500\n',
+      'utf8',
+    );
+    await expect(
+      wiCountyCanvassResults.parseStored?.(stored, new Uint8Array(unofficialBytes)),
+    ).rejects.toThrow(/55077.*Marquette County/);
+  });
 });

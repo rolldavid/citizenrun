@@ -196,6 +196,20 @@ describe('the notices', () => {
     expect(onOpenSource).toHaveBeenCalledWith('https://wrencounty.example');
   });
 
+  it('looks for the next election of a listed office, and of no other', () => {
+    const keysOf = (over: Partial<OfficeDetail>): string[] =>
+      presentNotices(officeWith({ filingStatus: 'no_election', ...over }), t, vi.fn()).map(
+        (notice) => notice.key,
+      );
+    expect(keysOf({})).toEqual(['no-election']);
+    expect(keysOf({ retiredAt: '2026-10-01T00:00:00.000Z' })).toEqual(['retired']);
+    expect(keysOf({ partySelection: 'caucus' })).toEqual([]);
+    expect(keysOf({ partySelection: 'party_meeting' })).toEqual([]);
+    expect(keysOf({ partySelection: 'primary_ballot' })).toEqual(['no-election']);
+    // Where none of the details are known, one notice says so for all of them.
+    expect(keysOf({ placeholder: true })).toEqual(['placeholder']);
+  });
+
   it('a placeholder with no website offers no clerk', () => {
     const notices = presentNotices(
       officeWith({

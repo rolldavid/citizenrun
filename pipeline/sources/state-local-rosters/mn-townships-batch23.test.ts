@@ -5,6 +5,7 @@ import {
   MN_BATCH23_READERS,
   SOURCE_IDS,
   parseBeltramiLines,
+  meekerUprightPages,
   parseMeekerLines,
 } from './mn-townships-batch23.ts';
 import { rowCarriesContact } from './types.ts';
@@ -109,6 +110,71 @@ describe('Minnesota batch 23 county township and municipal adapters', () => {
       ['Treasurer', 'Morgan Ellis'],
       ['Supervisor', 'Casey Bennett'],
     ]);
+  });
+
+  it('reads the upright Meeker edition of December 2026, a city name below its mayor, and Grove City', () => {
+    const town = [
+      [
+        item(6, 551, 'TOWNSHIP'),
+        item(156, 551, 'TERM'),
+        item(212, 551, 'SUPERVISORS'),
+        item(530, 551, 'CLERKS'),
+        item(704, 551, 'TREASURERS'),
+      ],
+      [
+        item(161, 542, '2025-2028'),
+        item(201, 542, 'A'),
+        item(212, 542, 'Alex Mercer, 100 Main St, Example MN 55001'),
+        item(406, 542, 'alex@example.invalid'),
+        item(495, 542, '2026-2028'),
+        item(530, 542, 'Jordan Rivera (555)555-0101'),
+        item(669, 542, '2025-2028'),
+        item(704, 542, 'Morgan Ellis (555)555-0102'),
+      ],
+      [
+        item(6, 533, 'CEDAR'),
+        item(35, 533, '* & **'),
+        item(161, 533, '2025-2028'),
+        item(201, 533, 'B'),
+        item(212, 533, 'Casey Bennett, Ch., 200 Oak Rd, Example MN 55001'),
+      ],
+    ];
+    const city = [
+      [item(6, 550, 'CITY'), item(212, 550, 'COUNCIL MEMBERS'), item(704, 550, 'MAYORS')],
+      [
+        item(6, 532, 'GROVE CITY *'),
+        item(156, 532, '2025-2028'),
+        item(212, 532, 'Taylor Brooks, 400 Elm St, Example MN 55001'),
+        item(406, 532, 'taylor@example.invalid'),
+        item(665, 532, '2025-2026'),
+        item(704, 532, 'Mayor: Riley Hayes (555) 555-0103'),
+      ],
+      [
+        item(156, 447, '2025-2028'),
+        item(212, 447, 'Drew Palmer, 1 First St, Example MN 55001'),
+        item(665, 447, '2025-2026'),
+        item(704, 447, 'Mayor: Quinn Foster (555) 555-0104'),
+      ],
+      [item(6, 438, 'OAKVILLE *'), item(704, 438, 'PO Box 1')],
+    ];
+    const upright = meekerUprightPages([town, city]);
+    expect(upright).not.toBeNull();
+    const rows = parseMeekerLines(upright ?? [], 'https://example.gov/meeker.pdf', '2026-12-28');
+    expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Cedar', 'Supervisor', 'Alex Mercer'],
+      ['Cedar', 'Clerk', 'Jordan Rivera'],
+      ['Cedar', 'Treasurer', 'Morgan Ellis'],
+      ['Cedar', 'Supervisor', 'Casey Bennett'],
+      ['Grove City', 'City Council Member', 'Taylor Brooks'],
+      ['Grove City', 'Mayor', 'Riley Hayes'],
+      ['Oakville', 'City Council Member', 'Drew Palmer'],
+      ['Oakville', 'Mayor', 'Quinn Foster'],
+    ]);
+    // A rotated page carries its column heads at one x and is left to the old path.
+    expect(
+      meekerUprightPages([[[item(75, 35, 'TOWNSHIP')], [item(75, 211, 'SUPERVISORS')]]]),
+    ).toBeNull();
   });
 
   it('parses Beltrami townships and cities while skipping deputy staff and contact columns', () => {

@@ -662,6 +662,16 @@ legislature:
       quote: 'Senators in the general assembly shall be elected at the general election in the respective senatorial districts and shall hold office for the term of four years.'
       citation: 'Iowa Code 39.15'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'roll'
+        month: 1
+        day: 1
+        skip: 'sunday_or_holiday'
+        year_offset: 1
+      source_url: 'https://www.legis.iowa.gov/docs/code/39.8.pdf'
+      quote: 'The term of office of all officers chosen at a general election for a full term shall commence on the first day of January following the election which is not a Sunday or legal holiday, except when otherwise provided by the Constitution or by statute;'
+      citation: 'Iowa Code 39.8'
     partisan:
       value: true
       source_url: 'https://www.legis.iowa.gov/docs/code/43.65.pdf'

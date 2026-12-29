@@ -32,6 +32,7 @@ import {
   parseParticipatingCounties,
   participatingCountyDetailXmlUrl,
   participatingCountySummaryJsonUrl,
+  stripLeadingChoiceParty,
   summaryJsonUrl,
 } from './clarity.ts';
 import { listStoredExports, readDateTallies } from './store.ts';
@@ -1379,5 +1380,37 @@ describe('a results source that serves several states', () => {
       parseParticipatingCounties(new Uint8Array(Buffer.from('not json', 'utf8'))),
     ).toThrow(ResultsFormatError);
     expect(() => parseParticipatingCounties({ settings: {} })).toThrow(ResultsFormatError);
+  });
+
+  it('strips leading uppercase NON or matching choice party prefix without altering real names', () => {
+    expect(stripLeadingChoiceParty('NON Jordan Sample', null)).toBe('Jordan Sample');
+    expect(stripLeadingChoiceParty('NON Morgan Sample', 'NON')).toBe('Morgan Sample');
+    expect(stripLeadingChoiceParty('DEM Alex Sample', 'DEM')).toBe('Alex Sample');
+    expect(stripLeadingChoiceParty('Non Sample', null)).toBe('Non Sample');
+    expect(stripLeadingChoiceParty('DEM Alex Sample', 'REP')).toBe('DEM Alex Sample');
+    expect(stripLeadingChoiceParty('DEM Alex Sample', null)).toBe('DEM Alex Sample');
+
+    const xml = Buffer.from(
+      `<?xml version="1.0" encoding="utf-8"?>
+      <ElectionResult>
+        <Region>Sample County</Region>
+        <ElectionName>General Election</ElectionName>
+        <Contest text="Board of Education" voteFor="2">
+          <Choice text="NON Jordan Sample" party="NON" totalVotes="512" />
+          <Choice text="NON Avery Sample" party="" totalVotes="488" />
+          <Choice text="DEM Casey Sample" party="DEM" totalVotes="310" />
+          <Choice text="Non Example" party="" totalVotes="120" />
+        </Contest>
+      </ElectionResult>`,
+      'utf8',
+    );
+    const tallies = parseClarityDetailXml(xml, 'county');
+    expect(tallies).toHaveLength(1);
+    expect(tallies[0]?.candidates.map((c) => c.name)).toEqual([
+      'Avery Sample',
+      'Casey Sample',
+      'Jordan Sample',
+      'Non Example',
+    ]);
   });
 });

@@ -245,7 +245,15 @@ export function presentDealParts(
   return parts;
 }
 
-/** Whether the page can write a sentence of the deal, or lets the viewer choose its one issue. */
+/**
+ * Whether the page says that nobody knows how many hold the office. A placeholder's one notice says
+ * that of all its details.
+ */
+export function saysSeatsNotKnown(office: OfficeDetail): boolean {
+  return seatsNotKnown(office) && (!office.placeholder || sentOrNull(office.endedOn) !== null);
+}
+
+/** Whether the page can write a sentence of the deal, or has an issue to let the viewer choose. */
 export function hasDeal(
   data: Pick<OfficeReadyData, 'office' | 'issues' | 'sections' | 'singleIssue'>,
   t: TFunction,
@@ -254,7 +262,7 @@ export function hasDeal(
     return false;
   }
   return (
-    data.singleIssue !== null ||
+    (data.singleIssue !== null && data.office.issueRelevance.length > 0) ||
     data.sections.deal.some((id) => id !== 'impact') ||
     dealImpact(data.office, data.issues, t) !== null
   );

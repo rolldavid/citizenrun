@@ -26,7 +26,8 @@ const DEFAULT_WAIT_INTERVAL_MS = 1_000;
 
 /**
  * A `pg` pool on `databaseUrl`: at most `max` clients (default 10), `application_name` (default
- * `os`), a `statement_timeout` when `statementTimeoutMs` is given, a
+ * `os`), a `statement_timeout` when `statementTimeoutMs` is given, a `lock_timeout` when
+ * `lockTimeoutMs` is given (a statement that waits that long for a lock then fails with 55P03), a
  * `client_connection_check_interval` when `connectionCheckMs` is given (the server then ends a
  * running query whose client is gone, which it otherwise notices only once it has the answer), no
  * just-in-time compilation when `jit` is false. An idle client stays open for five minutes, so a
@@ -38,6 +39,7 @@ export function createPool(
   options: {
     max?: number;
     statementTimeoutMs?: number;
+    lockTimeoutMs?: number;
     connectionCheckMs?: number;
     jit?: boolean;
     applicationName?: string;
@@ -53,6 +55,9 @@ export function createPool(
   const settings: string[] = [];
   if (options.statementTimeoutMs !== undefined) {
     settings.push(`-c statement_timeout=${String(options.statementTimeoutMs)}`);
+  }
+  if (options.lockTimeoutMs !== undefined) {
+    settings.push(`-c lock_timeout=${String(options.lockTimeoutMs)}`);
   }
   if (options.connectionCheckMs !== undefined) {
     settings.push(`-c client_connection_check_interval=${String(options.connectionCheckMs)}`);

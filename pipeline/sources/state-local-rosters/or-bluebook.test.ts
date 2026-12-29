@@ -204,4 +204,61 @@ describe('or-bluebook', () => {
     expect(officialOrCountyUrl('https://sos.oregon.gov/blue-book')).toBeNull();
     expect(officialOrCountyUrl('https://facebook.com/bakercounty')).toBeNull();
   });
+
+  it('holds incoming 2027 officers (both 4-year 2031 terms and 2-year 2029 new/Nov-winner terms) until January 4, 2027', () => {
+    const deschutesHtml = `<!DOCTYPE html>
+<html lang="en">
+<body>
+  <h2>County Officials</h2>
+  <p>
+    Commissioners: Chair Avery Incumbent (2029), Bailey TwoYearNew (2029), Casey TwoYearWinner (2029),
+    Devon FourYearNew (2031), Ellis FourYearWinner (2031);
+    Clerk Finley IncomingClerk (2031);
+    Sheriff Gray SittingSheriff (2029)
+  </p>
+</body>
+</html>`;
+    const parsedBefore = parseOregonBlueBookCountyPage(
+      deschutesHtml,
+      'Deschutes County',
+      'https://sos.oregon.gov/blue-book/government/Pages/deschutes.aspx',
+      '2026-12-27',
+      {
+        previousHoldersByCounty: new Map([
+          ['deschutes county', new Set(['avery incumbent', 'gray sittingSheriff'.toLowerCase()])],
+        ]),
+        novWinnersByCounty: new Map([['deschutes county', new Set(['casey twoyearwinner'])]]),
+      },
+    );
+    const byName = new Map(
+      parsedBefore.rows
+        .filter((r) => r.holder !== null)
+        .map((r) => [r.holder?.full ?? '', r.termStart]),
+    );
+    // Returning sitting incumbents stay current (termStart null).
+    expect(byName.get('Avery Incumbent')).toBeNull();
+    expect(byName.get('Gray SittingSheriff')).toBeNull();
+    // 4-year terms ending 2031 (both commissioners and single offices) are held until 2027-01-04.
+    expect(byName.get('Devon FourYearNew')).toBe('2027-01-04');
+    expect(byName.get('Ellis FourYearWinner')).toBe('2027-01-04');
+    expect(byName.get('Finley IncomingClerk')).toBe('2027-01-04');
+    // 2-year terms ending 2029 that are new since the last read OR won in Nov 2026 are also held until 2027-01-04.
+    expect(byName.get('Bailey TwoYearNew')).toBe('2027-01-04');
+    expect(byName.get('Casey TwoYearWinner')).toBe('2027-01-04');
+
+    // On January 4, 2027, handover has arrived and nobody is held back.
+    const parsedOnJan4 = parseOregonBlueBookCountyPage(
+      deschutesHtml,
+      'Deschutes County',
+      'https://sos.oregon.gov/blue-book/government/Pages/deschutes.aspx',
+      '2027-01-04',
+      {
+        previousHoldersByCounty: new Map([['deschutes county', new Set(['avery incumbent'])]]),
+        novWinnersByCounty: new Map([['deschutes county', new Set(['casey twoyearwinner'])]]),
+      },
+    );
+    for (const row of parsedOnJan4.rows.filter((r) => r.holder !== null)) {
+      expect(row.termStart).toBeNull();
+    }
+  });
 });

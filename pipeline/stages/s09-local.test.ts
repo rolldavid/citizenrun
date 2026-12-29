@@ -44,7 +44,17 @@ import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
 import { VacancyRowSchema } from './local/holders.ts';
 import { kyCertifiedNov2026WinnersByOffice } from './local/kentucky.ts';
 import { meCertifiedNov2026WinnersByOffice } from './local/maine.ts';
-import { clientStateKey, readClientState } from './local/state.ts';
+import {
+  MAX_SITE_CANDIDATE_PAGES,
+  SiteCandidatesSchema,
+  clientStateKey,
+  readClientState,
+} from './local/state.ts';
+import {
+  HELD_COUNTY_LOCAL_DIRECTORIES,
+  countyLocalDirectories,
+  readCountyLocalDirectory,
+} from '../sources/state-local-rosters/county-local-directories.ts';
 import { OFFICE_REFS_FILE } from './shared/office-ref.ts';
 import {
   COUNCIL,
@@ -10387,5 +10397,203 @@ describe('a directory older than the last certified vote', () => {
     expect((await night('2027-02-21', null, 'New Nut')).holders).toEqual([
       'pa-adams-county-recorder-of-deeds|roster:pa-adams-county-recorder-of-deeds:new nut| no day',
     ]);
+  });
+});
+
+describe('site candidate page caps, short as_of dates, and AR unopposed fallback', () => {
+  it('allows up to 12 pages per site candidate and caps a site with 5 or 13 pages without schema error', () => {
+    const unit = rowJurisdiction('census:250001', {
+      state: 'MA',
+      name: 'Fixture town',
+      kind: 'township',
+      website: 'https://fixturema.gov/',
+    });
+    const makeRows = (count: number) =>
+      Array.from({ length: count }, (_, idx) => ({
+        directory: 'ma-town-boards',
+        unit_name: 'Fixture',
+        unit_kind: 'town' as const,
+        office_title: 'Select Board Member',
+        body_name: 'Select Board',
+        seat: null,
+        name: null,
+        first: null,
+        middle: null,
+        last: null,
+        suffix: null,
+        role: null,
+        term_start: null,
+        term_end: null,
+        term_years: null,
+        body_size: null,
+        meeting_schedule: null,
+        unit_site: 'https://fixturema.gov/',
+        body_page: `https://fixturema.gov/board-${String(idx + 1)}`,
+        source_url: 'https://fixturema.gov/boards',
+        quote: 'Fixture town board directory',
+        read_on: '2026-12-28',
+      }));
+
+    const five = placeDirectoryRows({
+      rows: makeRows(5),
+      outcomes: { 'ma-town-boards': 'ok' },
+      units: [unit],
+      offices: [],
+      checkedAt: '2026-12-28T05:00:00.000Z',
+      today: '2026-12-28',
+    });
+    expect(SiteCandidatesSchema.safeParse(five.candidates).success).toBe(true);
+    expect(five.candidates['census:250001']?.[0]?.pages).toHaveLength(5);
+
+    const thirteen = placeDirectoryRows({
+      rows: makeRows(13),
+      outcomes: { 'ma-town-boards': 'ok' },
+      units: [unit],
+      offices: [],
+      checkedAt: '2026-12-28T05:00:00.000Z',
+      today: '2026-12-28',
+    });
+    expect(SiteCandidatesSchema.safeParse(thirteen.candidates).success).toBe(true);
+    expect(thirteen.candidates['census:250001']?.[0]?.pages).toHaveLength(MAX_SITE_CANDIDATE_PAGES);
+  });
+
+  it('expands year and year-month as_of dates to the first day of the period while holding NY short-date county books and Richland ND / Pierce WI', async () => {
+    const mkRow = (directory: string, state: string, asOf: string | null) =>
+      makeDirectoryRow({
+        directory,
+        unit: { state, name: 'Fixture Township', kind: 'township', county: 'Fixture County' },
+        officeTitle: 'Supervisor',
+        holder: {
+          full: 'Alex Fixture',
+          first: 'Alex',
+          middle: null,
+          last: 'Fixture',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://example.gov/county-directory.pdf',
+        quote: 'Fixture Township — Supervisor: Alex Fixture',
+        readOn: '2026-12-28',
+        asOf,
+      });
+
+    // Illinois / Michigan / North Dakota / Kansas / Wisconsin short dates keep all names with first-day as_of.
+    expect(directoryHolderOf(mkRow('il-grundy-local-directory', 'IL', '2026'))?.as_of).toBe(
+      '2026-01-01',
+    );
+    expect(directoryHolderOf(mkRow('il-livingston-local-directory', 'IL', '2026-08'))?.as_of).toBe(
+      '2026-08-01',
+    );
+    expect(
+      directoryHolderOf(mkRow('il-livingston-local-directory', 'IL', '2026-08-01'))?.as_of,
+    ).toBe('2026-08-01');
+    expect(directoryHolderOf(mkRow('wi-ashland-local-directory', 'WI', '2026'))?.as_of).toBe(
+      '2026-01-01',
+    );
+
+    // New York short-date county local directories stay held out until staff-word cleanup lands.
+    expect(directoryHolderOf(mkRow('ny-saratoga-local-directory', 'NY', '2026-02'))).toBeNull();
+    expect(directoryHolderOf(mkRow('ny-steuben-local-directory', 'NY', '2026'))).toBeNull();
+    // Full ISO dates on NY county directories continue to pass.
+    expect(directoryHolderOf(mkRow('ny-saratoga-local-directory', 'NY', '2026-02-01'))?.as_of).toBe(
+      '2026-02-01',
+    );
+
+    // Richland ND and Pierce WI are explicitly deferred by readCountyLocalDirectory.
+    expect(HELD_COUNTY_LOCAL_DIRECTORIES.has('nd-richland-townships-directory')).toBe(true);
+    expect(HELD_COUNTY_LOCAL_DIRECTORIES.has('wi-pierce-local-directory')).toBe(true);
+    const bucket = createMemoryBucket();
+    const ctx = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: '2026-12-28T00:00:00Z' },
+    );
+    const richland = countyLocalDirectories('ND').find(
+      (e) => e.directory === 'nd-richland-townships-directory',
+    );
+    const pierce = countyLocalDirectories('WI').find(
+      (e) => e.directory === 'wi-pierce-local-directory',
+    );
+    expect(richland).toBeDefined();
+    expect(pierce).toBeDefined();
+    if (richland) {
+      expect(await readCountyLocalDirectory(ctx, richland)).toEqual({
+        kind: 'deferred',
+        directory: 'nd-richland-townships-directory',
+      });
+    }
+    if (pierce) {
+      expect(await readCountyLocalDirectory(ctx, pierce)).toEqual({
+        kind: 'deferred',
+        directory: 'wi-pierce-local-directory',
+      });
+    }
+  });
+
+  it('treats ar-county-unopposed-notices as fallback-only so partial unopposed notices never evict a full council roster', () => {
+    const officeKey = 'ar-fixture-city-council';
+    const makeHolding = (
+      kind: 'body_page' | 'directory',
+      first: string,
+      last: string,
+      checkedAt: string,
+      directory?: string,
+    ): RosterHolding => ({
+      kind,
+      ...(directory === undefined ? {} : { directory }),
+      officeKey,
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      sinceProof: null,
+      termEnd: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url:
+          kind === 'body_page'
+            ? 'https://example.gov/ar/cities'
+            : 'https://example.gov/ar/unopposed',
+        quote: `${first} ${last}`,
+        confidence: 'medium',
+        checked_at: checkedAt,
+      },
+    });
+    const fullBoard = [
+      ['Avery', 'One'],
+      ['Bailey', 'Two'],
+      ['Casey', 'Three'],
+      ['Devon', 'Four'],
+      ['Ellis', 'Five'],
+      ['Finley', 'Six'],
+    ].map(([first, last]) =>
+      makeHolding('body_page', first ?? '', last ?? '', '2026-12-20T05:00:00.000Z'),
+    );
+    const partialNotice = [
+      ['Avery', 'One'],
+      ['Bailey', 'Two'],
+      ['Casey', 'Three'],
+    ].map(([first, last]) =>
+      makeHolding(
+        'directory',
+        first ?? '',
+        last ?? '',
+        '2026-12-28T05:00:00.000Z',
+        'ar-county-unopposed-notices',
+      ),
+    );
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...fullBoard, ...partialNotice],
+      seats: new Map([[officeKey, 6]]),
+      derived: [],
+    });
+    expect(merged.officeholders).toHaveLength(6);
   });
 });

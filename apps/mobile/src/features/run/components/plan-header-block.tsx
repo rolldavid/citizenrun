@@ -116,7 +116,12 @@ export function PlanHeaderBlock({
   if (endedOn === null && plan.phase === 'closed') {
     notices.push({ key: 'closed', kind: 'warning', text: t('run:notice.deadlinePassed') });
   }
-  if (endedOn === null && endsOn === null && plan.election === null) {
+  // Of an office that is no longer listed no election is looked for.
+  const retired = endedOn === null && declaration.office.retiredAt !== null;
+  if (retired) {
+    notices.push({ key: 'retired', kind: 'warning', text: t('office:notice.retired') });
+  }
+  if (!retired && endedOn === null && endsOn === null && plan.election === null) {
     notices.push({ key: 'no-election', kind: 'info', text: t('run:notice.noElection') });
   }
   if (declaration.hiddenAt !== null) {

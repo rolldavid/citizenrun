@@ -136,7 +136,7 @@ describe('LeavePopover', () => {
     const onClose = vi.fn();
     draw({ ...STATES.donate, onClose });
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

@@ -132,9 +132,7 @@ function nextVoteFact(detail: OfficeDetail, t: TFunction, now: Date): string {
   const votes = comingVotesOf(detail.upcomingElections, today, detail.endedOn);
   const [vote] = votes;
   if (vote === undefined) {
-    return escapeHtml(
-      detail.filingStatus === 'no_election' ? t('common:ui.closing.none') : t('common:notKnownYet'),
-    );
+    return escapeHtml(t('common:notKnownYet'));
   }
   const parts = [escapeHtml(comingVoteLine(vote, t, LOCALE, 'long'))];
   const url = vote.election.electionDateMeta?.sourceUrl ?? null;

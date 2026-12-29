@@ -23,6 +23,7 @@ import type {
   Links,
   OpenOutcome,
   PageKeyEvent,
+  PageViewer,
   ReloadReason,
   Unsubscribe,
   ViewTransitionOutcome,
@@ -200,6 +201,12 @@ function readPageData(): PublicPageData | null {
   } catch {
     return null;
   }
+}
+
+/** The viewer the API wrote into the page's head. */
+function readPageViewer(): PageViewer | null {
+  const said = document.getElementById('os-viewer')?.getAttribute('content');
+  return said === 'account' || said === 'visitor' ? said : null;
 }
 
 /** POST /r/:nudgeId through sendBeacon, or fetch with keepalive when the beacon is missing or refused. */
@@ -528,6 +535,7 @@ export const links: Links = {
     window.location.assign(target.href);
   },
   readPublicPageData: readPageData,
+  pageViewer: readPageViewer,
   removePublicHero: () => {
     document.getElementById('os-hero')?.remove();
   },

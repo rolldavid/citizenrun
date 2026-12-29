@@ -62,6 +62,9 @@ export type HistoryStep = {
 /** How a route that is a sheet at compact is presented to the navigator. */
 export type RouteSheetPresentation = 'formSheet' | 'transparentModal';
 
+/** Who asked the server for the page: a person with a session, or a visitor. */
+export type PageViewer = 'account' | 'visitor';
+
 export interface Links {
   // PM-links
   /** Opens an https URL outside the app: the system browser on phones, a new tab on the web.
@@ -120,6 +123,9 @@ export interface Links {
   /** Web: the page data the API inlined in #os-page-data, once per page load; null when absent,
    *  already read, or invalid. Phones: null. */
   readPublicPageData(): PublicPageData | null;
+  /** Web: whether the server read a session with this page load's request; null where the page does not say.
+   *  It is for the first frame only: E-ME-01 decides who is here. Phones: null. */
+  pageViewer(): PageViewer | null;
   /** Web: removes #os-hero. Idempotent. Phones: does nothing. */
   removePublicHero(): void;
   /** Web: until the returned function is called, what the router writes over the current history entry

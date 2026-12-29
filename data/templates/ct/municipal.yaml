@@ -3890,6 +3890,7 @@ government_types:
             - census:183944
             - census:193134
             - census:201542
+            - census:207641
         title: 'Police and fire commission member, {jurisdiction}'
         seats:
           arrangement: at_large
@@ -4177,62 +4178,6 @@ government_types:
           arrangement: at_large
           count:
             value: 11
-            source_url: https://www.cga.ct.gov/current/pub/chap_104.htm
-            quote: 'Any town may, by ordinance, establish a board of police commissioners to be elected, in accordance with the provisions of section 9-201 or to be appointed by the council or board of directors of a town, the common council or other body empowered to make ordinances of a city, the board of burgesses of a borough or the board of selectmen of a town not having a council or board of directors'
-            citation: 'Conn. Gen. Stat. § 7-274(a); seat count from Connecticut SOTS Register Section VII'
-          district_count: null
-          label_pattern: null
-        body_size: null
-        stagger: []
-        term_years: null
-        term_limit_terms: null
-        term_start:
-          value:
-            kind: window
-            not_before:
-              kind: days_after_election
-              days: 0
-            not_after:
-              kind: days_after_election
-              days: 70
-          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
-          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
-          citation: Conn. Gen. Stat. 9-187a
-        schedule: ct_muni_november
-        track_set: ct_muni_partisan
-        partisan:
-          value: true
-          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
-          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
-          citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
-        pay:
-          local: true
-        pay_range: null
-        benefits: null
-        eligibility:
-          - kind: registered_voter
-            value: 'elector of the municipality'
-            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
-            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
-            citation: 'Conn. Gen. Stat. § 9-186'
-        job_restrictions: []
-        district: null
-        wikidata_position: null
-        roster_url: null
-      - key: town-police-fire-commission-32
-        office_type: township-officer
-        applies_to:
-          name_pattern: null
-          population_min: null
-          population_max: null
-          unit_keys:
-            - census:207641
-        title: 'Police and fire commission member, {jurisdiction}'
-        seats:
-          arrangement: at_large
-          count:
-            value: 32
             source_url: https://www.cga.ct.gov/current/pub/chap_104.htm
             quote: 'Any town may, by ordinance, establish a board of police commissioners to be elected, in accordance with the provisions of section 9-201 or to be appointed by the council or board of directors of a town, the common council or other body empowered to make ordinances of a city, the board of burgesses of a borough or the board of selectmen of a town not having a council or board of directors'
             citation: 'Conn. Gen. Stat. § 7-274(a); seat count from Connecticut SOTS Register Section VII'

@@ -1,6 +1,7 @@
 import {
   campaignLinks,
   contactPoints,
+  officePastTerms,
   officePayYears,
   districtRegistrations,
   electorContests,
@@ -8,6 +9,7 @@ import {
   jurisdictions,
   offices,
   people,
+  personFacts,
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
@@ -266,6 +268,44 @@ async function world(): Promise<World> {
             field_meta = ${JSON.stringify({ person: proof('roster'), since: proof('since'), term_end: proof('term') })}::jsonb
         where office_id = ${officeId}::uuid and person_id = ${record.member.id}::uuid`,
   );
+  const role = {
+    role: 'other',
+    role_as_written: 'Chair of the fixture committee',
+    chosen_by: null,
+    since: null,
+    until: null,
+    pay_annual_cents: 5_100_000,
+    field_meta: { role: proof('chair'), pay_annual_cents: proof('chair-pay') },
+  };
+  await db.execute(
+    sql`update officeholders set roles = ${JSON.stringify([role])}::jsonb
+        where office_id = ${officeId}::uuid and person_id = ${record.member.id}::uuid`,
+  );
+  await db.insert(personFacts).values({
+    id: newId(),
+    sourceKey: 'fixture-fact',
+    personId: record.member.id,
+    kind: 'job',
+    values: ['Farmer'],
+    statedBy: 'official_page',
+    sourceUrl: `${SITE}/biography`,
+    quote: 'Occupation: farmer',
+    confidence: 'high',
+    checkedAt: CHECKED_AT,
+  });
+  await db.insert(officePastTerms).values({
+    id: newId(),
+    sourceKey: 'fixture-past-term',
+    officeId,
+    name: 'Rosa Vale',
+    lastListed: '2003',
+    nextListed: '2005',
+    basis: 'list_editions',
+    sourceUrl: `${SITE}/list-2003`,
+    nextSourceUrl: `${SITE}/list-2005`,
+    quote: 'Rosa Vale',
+    checkedAt: CHECKED_AT,
+  });
   const owner = await insertUser(db);
   const party = { party: 'democratic', fieldMeta: { party: proof('party') } };
   await db
@@ -644,6 +684,9 @@ describe('the addresses of an office answer and a person answer', () => {
       },
       powers: [{ sourceUrl: null, sourceWithheld: true }],
       financeReports: [{ name: 'Fixture report', sourceUrl: null, confidence: 'high' }],
+      pastHolders: {
+        items: [{ name: 'Rosa Vale', sourceUrl: null, sourceWithheld: true, nextSourceUrl: null }],
+      },
       lastResult: {
         turnoutConflict: { registered: expect.any(Number) as number, sourceUrl: null },
       },
@@ -665,6 +708,9 @@ describe('the addresses of an office answer and a person answer', () => {
           },
         ],
       },
+    });
+    expect(person[0]).toMatchObject({
+      facts: [{ values: ['Farmer'], sourceUrl: null, sourceWithheld: true }],
     });
     // A link that cannot name its page, and a photo that must, are left out whole.
     expect(person[1]).toMatchObject({ campaignLinks: [], profilePhoto: null });

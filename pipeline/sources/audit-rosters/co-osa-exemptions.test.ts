@@ -1,4 +1,7 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { captureLogger } from '../../testing/capture-log.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import {
   CO_OSA_EXEMPTIONS_KEY,
@@ -8,6 +11,7 @@ import {
   chunkBoardIds,
   detectCoOsaFormFiscalYear,
   extractCoOsaExemptionPages,
+  extractCoOsaPdfPages,
   isAcceptedCoOsaFiscalYear,
   isAllowedCoOsaPdfUrl,
   isAllowedCoOsaPortalUrl,
@@ -692,5 +696,134 @@ describe('Colorado OSA audit exemption forms adapter', () => {
     ]);
     // County recreation district 502 was excluded from the batched query.
     expect(requestedUrls.some((u) => u.includes('502'))).toBe(false);
+  });
+
+  it('parses the saved live OSA div.submission-item search page and pagination link', async () => {
+    const fixturePath = join(import.meta.dirname, '__fixtures__/co-osa-search-2025.html');
+    const { bytes } = await readSavedSample(fixturePath);
+    const html = Buffer.from(bytes).toString('utf8');
+    const parsed = parseCoOsaSearchResultsHtml(html);
+
+    expect(parsed.entries).toHaveLength(25);
+    expect(parsed.refusedFiscalYearCount).toBe(0);
+    expect(parsed.entries[0]).toMatchObject({
+      submissionId: '50119',
+      submissionUrl: 'https://apps.leg.co.gov/osa/lg/submissions/50119',
+      entityName: 'Sedgwick County Conservation District',
+      fiscalYear: 2025,
+    });
+    expect(parsed.nextPageUrl).toBe(
+      'https://apps.leg.co.gov/osa/lg/submissions/search?page=2&q%5Bsub_type_eq%5D=0&q%5Byear_eq%5D=2025',
+    );
+  });
+
+  it('parses live submission detail HTML with strong labels and unencoded spaces in S3 PDF hrefs', () => {
+    const html = `
+      <div class="submission-wrapper">
+        <h4>2025 Exemption submission for Pine Creek Sanitation District #2246.00</h4>
+        <p><strong>Submission Type</strong> Exemption</p>
+        <p><strong>Submission Year</strong> 2025</p>
+        <p><strong>Submission Status</strong> Processed</p>
+        <p><strong>Local Government</strong> <a href="https://apps.leg.co.gov/osa/lg/local_govs/1679">Pine Creek Sanitation District #2246.00</a></p>
+        <div class="file-attachment">
+          <a href="https://s3.us-east-2.amazonaws.com/lg.colorado.gov/published_exemptions/2025/2246.00 Pine Creek Sanitation District.pdf">Download</a>
+        </div>
+      </div>
+    `;
+    const detail = parseCoOsaSubmissionDetailHtml(html);
+    expect(detail).toMatchObject({
+      entityName: 'Pine Creek Sanitation District',
+      fiscalYear: 2025,
+      status: 'Processed',
+      refusedReason: null,
+      pdfUrl:
+        'https://s3.us-east-2.amazonaws.com/lg.colorado.gov/published_exemptions/2025/2246.00%20Pine%20Creek%20Sanitation%20District.pdf',
+    });
+  });
+
+  it('reads standalone board member names printed above tab-separated My term expires on lines', () => {
+    const pages = [
+      'Application for Exemption From Audit\nFor the year ended December 31, 2025\nName of government\tPine Creek Sanitation District',
+      [
+        'Print or type the names of all members of current governing body below.',
+        'A majority of the members of the governing body must sign below.',
+        'Alice Example',
+        'My term expires on\tMay 2027',
+        'I attest that I am a duly elected or appointed board\tSignature\tDate',
+        'member, and that I have personally reviewed and',
+        'approved this application for exemption from audit.',
+        'Bob Fixture',
+        'My term expires on\t2029',
+        'I attest that I am a duly elected or appointed board\tSignature\tDate',
+        'member, and that I have personally reviewed and',
+        'approved this application for exemption from audit.',
+        'Carol Sample',
+        'My term expires on\tMay 2027',
+        'I attest that I am a duly elected or appointed board\tSignature\tDate',
+        'member, and that I have personally reviewed and',
+        'approved this application for exemption from audit.',
+        'My term expires on',
+        'I attest that I am a duly elected or appointed board\tSignature\tDate',
+        'Part 10: Governing Body Approval\tPage 16 of 16',
+      ].join('\n'),
+    ];
+
+    const res = extractCoOsaExemptionPages(pages, {
+      entityName: 'Pine Creek Sanitation District',
+      fiscalYear: 2025,
+      sourceUrl:
+        'https://s3.us-east-2.amazonaws.com/lg.colorado.gov/published_exemptions/2025/2246.00%20Pine%20Creek.pdf',
+      today: '2026-12-28',
+    });
+
+    expect(res.rejectedReason).toBeNull();
+    expect(res.extractedFrom).toBe('signature_page');
+    expect(res.vacantSlots).toBe(0);
+    expect(res.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Alice Example', '2027-05'],
+      ['Bob Fixture', '2029'],
+      ['Carol Sample', '2027-05'],
+    ]);
+  });
+
+  it('invokes the OCR fallback when embedded PDF text has no signature or resolution page', async () => {
+    let ocrCalled = false;
+    const pages = await extractCoOsaPdfPages(new Uint8Array(Buffer.from('not-a-pdf')), () => {
+      ocrCalled = true;
+      return Promise.resolve([
+        'For the year ended December 31, 2025',
+        'Print or type the names of all members of current governing body below.\nAlice Example\nMy term expires on May 2027',
+      ]);
+    });
+    expect(ocrCalled).toBe(true);
+    expect(pages).toHaveLength(2);
+    const extracted = extractCoOsaExemptionPages(pages, {
+      entityName: 'Pine Creek Sanitation District',
+      fiscalYear: 2025,
+      sourceUrl:
+        'https://s3.us-east-2.amazonaws.com/lg.colorado.gov/published_exemptions/2025/2246.00%20Pine%20Creek.pdf',
+      today: '2026-12-28',
+    });
+    expect(extracted.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Alice Example', '2027-05'],
+    ]);
+  });
+
+  it('logs a warning alarm when search succeeds with zero forms', async () => {
+    const captured = captureLogger();
+    const { ctx } = scriptedRun(
+      () => ({
+        kind: 'body',
+        contentType: 'text/html',
+        body: '<div class="submissions-list"></div>',
+      }),
+      new Date('2026-12-28T15:00:00Z'),
+    );
+    const read = await readCoOsaExemptions(
+      { ...ctx, log: captured.log },
+      { localGovIds: ['1679'], fiscalYears: [2025] },
+    );
+    expect(read.kind).toBe('ok');
+    expect(captured.lines.map((l) => l.raw).join('\n')).toContain('co_osa_exemptions.zero_forms');
   });
 });

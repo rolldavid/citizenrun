@@ -46,6 +46,8 @@ export type IconButtonProps = {
   onPress?: () => void;
   href?: string;
   haptic?: HapticName;
+  /** The button touches the window's edge, which would cut a ring round it: the ring is drawn inside its target. */
+  ringInside?: boolean;
   /** Called with true when the button gains focus and false when it loses it. */
   onFocusChange?: (focused: boolean) => void;
   testID: string;
@@ -102,6 +104,7 @@ export function IconButton({
   onPress,
   href,
   haptic,
+  ringInside = false,
   onFocusChange,
   testID,
 }: IconButtonProps): JSX.Element {
@@ -185,6 +188,7 @@ export function IconButton({
           disabled={disabled}
           testID={testID}
           radius={radius.full}
+          ringInside={ringInside}
           feedback="move"
           pressScale="icon"
           hover={variant === 'plain' ? 'fill' : 'none'}

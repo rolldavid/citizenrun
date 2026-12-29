@@ -6194,6 +6194,77 @@
           "itemKey"
         ]
       },
+      "HolderRoleView": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "presiding",
+              "deputy",
+              "majority_leader",
+              "minority_leader",
+              "whip",
+              "caucus_officer",
+              "other"
+            ]
+          },
+          "roleAsWritten": {
+            "type": "string"
+          },
+          "chosenBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}(-\\d{2}){0,2}$"
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}(-\\d{2}){0,2}$"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/FieldMeta"
+          },
+          "pay": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "annualCents": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "meta": {
+                "$ref": "#/components/schemas/FieldMeta"
+              }
+            },
+            "required": [
+              "annualCents",
+              "meta"
+            ]
+          }
+        },
+        "required": [
+          "role",
+          "roleAsWritten",
+          "chosenBy",
+          "since",
+          "until",
+          "meta",
+          "pay"
+        ]
+      },
       "ImpactLabel": {
         "type": "string",
         "enum": [
@@ -13085,6 +13156,12 @@
                     "null"
                   ]
                 },
+                "roles": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HolderRoleView"
+                  }
+                },
                 "recordPointer": {
                   "type": [
                     "object",
@@ -13155,12 +13232,40 @@
                 "cashOnHandCents",
                 "cashAsOf",
                 "cashSourceUrl",
+                "roles",
                 "recordPointer",
                 "fundingPointer",
                 "positions",
                 "trackRecord"
               ]
             }
+          },
+          "pastHolders": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PastHolderView"
+                }
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "nextCursor": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "items",
+              "count",
+              "nextCursor"
+            ]
           },
           "holdersNotKnown": {
             "type": "integer",
@@ -13716,6 +13821,7 @@
           "results",
           "electorContests",
           "officeholders",
+          "pastHolders",
           "holdersNotKnown",
           "unnamedSeats",
           "incomingWinners",
@@ -15273,6 +15379,147 @@
           null
         ]
       },
+      "PastHolderView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "person": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "slug"
+            ]
+          },
+          "seatLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "firstListed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}(-\\d{2}){0,2}$"
+          },
+          "lastListed": {
+            "type": "string",
+            "pattern": "^\\d{4}(-\\d{2}){0,2}$"
+          },
+          "nextListed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}(-\\d{2}){0,2}$"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "seat",
+              "list_editions",
+              "register",
+              "wikidata"
+            ]
+          },
+          "chosen": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "elected",
+              "appointed",
+              null
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceWithheld": {
+            "type": "boolean"
+          },
+          "nextSourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "person",
+          "seatLabel",
+          "firstListed",
+          "lastListed",
+          "nextListed",
+          "basis",
+          "chosen",
+          "sourceUrl",
+          "sourceWithheld",
+          "nextSourceUrl",
+          "quote",
+          "checkedAt"
+        ]
+      },
+      "PastHolderViewPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PastHolderView"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "PayKind": {
         "type": [
           "string",
@@ -15825,6 +16072,12 @@
                 },
                 "partyLabel": {
                   "$ref": "#/components/schemas/PartyLabel"
+                },
+                "roles": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HolderRoleView"
+                  }
                 }
               },
               "required": [
@@ -15840,8 +16093,15 @@
                 "fieldMeta",
                 "nameProof",
                 "current",
-                "partyLabel"
+                "partyLabel",
+                "roles"
               ]
+            }
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonFactView"
             }
           },
           "candidacies": {
@@ -15994,6 +16254,7 @@
           "pendingLinks",
           "fieldMeta",
           "seats",
+          "facts",
           "candidacies",
           "campaignLinks",
           "record",
@@ -16182,6 +16443,88 @@
           "latest",
           "total",
           "href"
+        ]
+      },
+      "PersonFactView": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "job",
+              "education",
+              "military_service",
+              "public_service",
+              "official_evaluation"
+            ]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "issuer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "statedBy": {
+            "type": "string",
+            "enum": [
+              "person",
+              "ballot",
+              "official_page",
+              "dataset"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceWithheld": {
+            "type": "boolean"
+          },
+          "quote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "kind",
+          "values",
+          "issuer",
+          "year",
+          "statedBy",
+          "sourceUrl",
+          "sourceWithheld",
+          "quote",
+          "confidence",
+          "checkedAt"
         ]
       },
       "PersonIssueLens": {
@@ -35599,6 +35942,120 @@
           },
           "403": {
             "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/offices/{id}/past-holders": {
+      "get": {
+        "operationId": "listOfficePastHolders",
+        "tags": [
+          "offices"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "civic_read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited",
+          "daily_limit_reached"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of past holders, the newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PastHolderViewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No office has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
             "content": {
               "application/json": {
                 "schema": {

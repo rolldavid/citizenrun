@@ -441,4 +441,48 @@ describe('mi-county-township-rebuild', () => {
       ['Almira', 'Clerk', 'Nora Active', '2028-11'],
     ]);
   });
+
+  it('drops only the over-seat body for Barry County while still refusing whole county for Eaton, Cass, Shiawassee, Oceana, and Benzie', () => {
+    const barry = MI_COUNTY_DIRECTORY_CONFIGS.find((c) => c.key === 'mi-barry-directory');
+    const eaton = MI_COUNTY_DIRECTORY_CONFIGS.find((c) => c.key === 'mi-eaton-directory');
+    if (barry === undefined || eaton === undefined) {
+      throw new Error('Expected Barry and Eaton configs');
+    }
+
+    const pages: PdfItem[] = [
+      item(40, 780, 'County Directory Revised: 03/06/2025'),
+      item(40, 750, 'Maple Township'),
+      item(40, 735, 'Supervisor: Avery Good 11/2028'),
+      item(40, 720, 'Clerk: Bailey Good 11/2028'),
+      item(40, 690, 'Cedar Village'),
+      item(40, 675, 'President: Casey Good 11/2028'),
+      item(40, 660, 'Trustee: Devon One 11/2028'),
+      item(40, 645, 'Trustee: Ellis Two 11/2028'),
+      item(40, 630, 'Trustee: Finley Three 11/2028'),
+      item(40, 615, 'Trustee: Gray Four 11/2028'),
+      item(40, 600, 'Trustee: Harper Five 11/2028'),
+      item(40, 585, 'Trustee: Jordan Six 11/2028'),
+      item(40, 570, 'Trustee: Morgan Seven 11/2028'),
+    ];
+
+    const barryRead = parseMiCountyDirectoryPdf([pages], barry, {
+      sourceUrl: barry.url,
+      readOn: '2026-12-28',
+    });
+    expect(barryRead.kind).toBe('ok');
+    if (barryRead.kind !== 'ok') return;
+    // The 7-trustee village body (limit 6) is dropped, while Maple Township and Cedar Village President stay.
+    expect(barryRead.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Maple', 'Clerk', 'Bailey Good'],
+      ['Maple', 'Supervisor', 'Avery Good'],
+      ['Cedar', 'Village President', 'Casey Good'],
+    ]);
+
+    // Eaton (and Cass/Shiawassee/Oceana/Benzie) must still refuse the entire directory on an over-seat body.
+    const eatonRead = parseMiCountyDirectoryPdf([pages], eaton, {
+      sourceUrl: eaton.url,
+      readOn: '2026-12-28',
+    });
+    expect(eatonRead.kind).toBe('format');
+  });
 });

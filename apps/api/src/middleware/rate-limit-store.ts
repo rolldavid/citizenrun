@@ -1,6 +1,6 @@
 import { rateLimits } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, gt, sql } from 'drizzle-orm';
 
 /** A rate-limit window: fixed, aligned to UTC (L-rate-limit-db). */
 export type RateWindow = '1m' | '1h' | '1d';
@@ -78,6 +78,26 @@ export async function countWindow(
     throw new Error('The rate_limits upsert returned no row.');
   }
   return row.count;
+}
+
+/** Takes one request off the window's count of `key`; nothing when there is no row or it is 0. */
+export async function uncountWindow(
+  db: Db | Tx,
+  key: string,
+  window: RateWindow,
+  now: Date,
+): Promise<void> {
+  // index: rate_limits_pkey
+  await db
+    .update(rateLimits)
+    .set({ count: sql`${rateLimits.count} - 1` })
+    .where(
+      and(
+        eq(rateLimits.key, key),
+        eq(rateLimits.windowStart, windowStart(window, now)),
+        gt(rateLimits.count, 0),
+      ),
+    );
 }
 
 /** Reads the window's count of `key` without changing it; 0 when there is no row. */

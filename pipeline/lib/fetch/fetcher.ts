@@ -15,6 +15,7 @@ import { storeRawBody } from './cache.ts';
 import {
   classifyChallenge,
   detectDisguisedBlockPage,
+  isAcceptedCheckPage,
   isRateLimitAnswer,
   isSoftBlockVendor,
   isStrikeMarker,
@@ -58,7 +59,12 @@ import {
   recordHostResult,
   repairHostState,
 } from './host-modes.ts';
-import { NO_MODE_RULES, effectiveMode, isBrowserLocalProbeDue } from './modes.ts';
+import {
+  NO_MODE_RULES,
+  effectiveMode,
+  isBrowserLocalProbeDue,
+  isHostModeProbeDue,
+} from './modes.ts';
 import type { HostModes, ModeRules } from './modes.ts';
 import { isUrlTermsUnread } from './policy.ts';
 import { ROBOTS_MAX_BYTES, RobotsCache, robotsDecision } from './robots.ts';
@@ -442,6 +448,27 @@ function scanSmallBody(status: number, headers: Headers, body: Uint8Array): Chal
   });
 }
 
+/** A 202 answer to a page read with fewer bytes than this is a waiting page, not the document. */
+const WAITING_ANSWER_BYTES = 1024;
+
+/**
+ * True when a page or document read got a 202 with next to no body. It is an error, not a
+ * challenge: these answers come and go, so the host keeps its mode and is asked again.
+ */
+function isWaitingAnswer(
+  status: number,
+  method: string,
+  fetchClass: FetchClass,
+  bytes: number,
+): boolean {
+  return (
+    status === 202 &&
+    method !== 'HEAD' &&
+    (fetchClass === 'adapter' || fetchClass === 'crawl') &&
+    bytes < WAITING_ANSWER_BYTES
+  );
+}
+
 function guardExpectedPayload(
   status: number,
   bytes: Uint8Array,
@@ -689,7 +716,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     if (
       !struck.has(host) &&
       (known === undefined ||
-        (known.consecutive_challenges === 0 && known.mode !== 'browser-local'))
+        (known.consecutive_challenges === 0 &&
+          known.mode !== 'browser-local' &&
+          !isHostModeProbeDue(known, clock.now())))
     ) {
       return;
     }
@@ -1040,9 +1069,16 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         if (read.over) {
           return { kind: 'final', result: { kind: 'error', status, reason: 'too_large' } };
         }
-        // WAF challenges (e.g., AWS WAF) often answer HTTP 202 with an empty or whitespace body.
-        if (status === 202 && method !== 'HEAD' && isEmptyOrWhitespace(read.bytes)) {
+        // WAF challenges (e.g., AWS WAF) often answer HTTP 202 with an empty body or short HTML check page.
+        if (
+          status === 202 &&
+          method !== 'HEAD' &&
+          (isEmptyOrWhitespace(read.bytes) || isAcceptedCheckPage(status, read.bytes))
+        ) {
           return { kind: 'block', status, reason: 'challenge' };
+        }
+        if (isWaitingAnswer(status, method, fetchClass, read.bytes.byteLength)) {
+          return { kind: 'final', result: { kind: 'error', status, reason: 'http_status' } };
         }
         const marker = scanSmallBody(status, response.headers, read.bytes);
         if (marker !== null) {
@@ -1061,6 +1097,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         return { kind: 'body', status, headers: response.headers, body: read.bytes };
       }
       if (mode.kind === 'stream') {
+        if (isWaitingAnswer(status, method, fetchClass, 0)) {
+          return { kind: 'final', result: { kind: 'error', status, reason: 'http_status' } };
+        }
         if (anonymousSession) {
           recordAnonymousCookies(
             target.url.hostname.toLowerCase(),
@@ -1086,8 +1125,15 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         if (read.over) {
           return { kind: 'final', result: { kind: 'error', status, reason: 'too_large' } };
         }
-        if (status === 202 && method !== 'HEAD' && isEmptyOrWhitespace(read.bytes)) {
+        if (
+          status === 202 &&
+          method !== 'HEAD' &&
+          (isEmptyOrWhitespace(read.bytes) || isAcceptedCheckPage(status, read.bytes))
+        ) {
           return { kind: 'block', status, reason: 'challenge' };
+        }
+        if (isWaitingAnswer(status, method, fetchClass, read.bytes.byteLength)) {
+          return { kind: 'final', result: { kind: 'error', status, reason: 'http_status' } };
         }
         const marker = scanSmallBody(status, response.headers, read.bytes);
         if (marker !== null) {
@@ -1800,7 +1846,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       recorded !== undefined &&
       !isForbidden(host) &&
       !probedBrowserLocal.has(host) &&
-      isBrowserLocalProbeDue(recorded, clock.now());
+      (deps.browser === true
+        ? isBrowserLocalProbeDue(recorded, clock.now())
+        : isHostModeProbeDue(recorded, clock.now()));
     if (allowBrowserLocalProbe) {
       probedBrowserLocal.add(host);
     }

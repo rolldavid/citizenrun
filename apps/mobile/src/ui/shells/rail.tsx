@@ -73,6 +73,9 @@ const ROWS: ViewStyle = { flex: 1 };
 const SCROLL_LABELED: ViewStyle = { flex: 1, marginHorizontal: -space.x3, marginTop: -space.x2 };
 const SCROLL_ICONS: ViewStyle = { flex: 1, marginTop: -space.x2 };
 const FOOT: ViewStyle = { marginTop: space.x4, gap: space.x1 };
+// The room of the person's row while it loads, so that Settings stands where it will stay.
+const PERSON_ROOM_LABELED: ViewStyle = { minHeight: size.listRowMin };
+const PERSON_ROOM_ICONS: ViewStyle = { minHeight: size.target };
 const RAIL_ICONS: ViewStyle = { ...RAIL, width: size.railIcon };
 const RAIL_LABELED: ViewStyle = { ...RAIL, width: size.rail, paddingHorizontal: space.x3 };
 
@@ -485,7 +488,9 @@ export function Rail({
             count={0}
             onPress={viewer.onSettings}
           />
-          {viewer.account === null ? null : (
+          {viewer.account === null ? (
+            <View style={labeled ? PERSON_ROOM_LABELED : PERSON_ROOM_ICONS} />
+          ) : (
             <AccountMenu
               variant={labeled ? 'labeled' : 'icon'}
               account={viewer.account}

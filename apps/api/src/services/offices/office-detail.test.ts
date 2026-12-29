@@ -108,6 +108,7 @@ function holder(who: PersonSummary): OfficeholderInput {
     cashOnHandCents: null,
     cashAsOf: null,
     cashSourceUrl: null,
+    roles: [],
   };
 }
 
@@ -324,6 +325,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     incomingWinners: null,
     lastBallot: null,
     payYears: [],
+    pastHolders: { items: [], count: 0, nextCursor: null },
     candidates: [],
     candidatesCount: 0,
     recordPointers: new Map(),
@@ -823,6 +825,7 @@ describe('buildOfficeDetail', () => {
         cashOnHandCents: null,
         cashAsOf: null,
         cashSourceUrl: null,
+        roles: [],
       },
     ];
     const detail = buildOfficeDetail(input({ officeholders }));
@@ -1488,7 +1491,6 @@ describe('seatsWithHolderNotKnown', () => {
     office: {
       officeTypeId: 'school-board',
       state: 'ZZ',
-      placeholder: false,
       seats: 7,
       seatsKnown: true,
       bodySize: 7,
@@ -1553,10 +1555,9 @@ describe('seatsWithHolderNotKnown', () => {
     expect(count({ seats: 1, bodySize: 1 }, { holders: 1, termLongOver: 1 })).toBe(0);
   });
 
-  it('a size nobody knows, and a placeholder, count only the holders no longer named', () => {
+  it('a size nobody knows counts only the holders no longer named', () => {
     expect(count({ seatsKnown: false, seats: 1, bodySize: null }, { holders: 0 })).toBe(0);
     expect(count({ seatsKnown: false, seats: 1, bodySize: 7 }, { termLongOver: 2 })).toBe(2);
-    expect(count({ placeholder: true }, { holders: 0 })).toBe(0);
   });
 
   it('several seats of a body split over several offices are not counted', () => {
@@ -1575,7 +1576,6 @@ describe('seatsWithHolderNotKnown', () => {
       // It is one seat, however many of its last holders are no longer named.
       expect(count(seat, { ...none, termLongOver: 2 })).toBe(1);
       expect(count(seat, { ...none, holders: 1, termLongOver: 1 })).toBe(0);
-      expect(count({ ...seat, placeholder: true }, none)).toBe(0);
       expect(count({ ...seat, seatsKnown: false }, none)).toBe(0);
       expect(count({ ...seat, endedOn: '2026-12-31' }, none)).toBe(0);
     }

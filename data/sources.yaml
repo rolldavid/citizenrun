@@ -5390,7 +5390,7 @@
         rule: null,
         checked_on: 2026-12-23,
       }
-  notes: "Because the Secretary of State's Web Site Terms and Conditions of Use prohibit automated data collection, the adapter ships with status terms and makes zero automated live requests. It parses verified saved 16-column semicolon-delimited media files (allracesbycounty.txt and local.txt), mapping Minnesota's 87 numeric county codes to official county names and splitting partisan contests by party on August primary dates."
+  notes: "Because the Secretary of State's Web Site Terms and Conditions of Use prohibit automated data collection, the adapter ships with status terms and makes zero automated live requests. It parses verified saved 16-column semicolon-delimited media files (allracesbycounty.txt, localprct.txt, and local.txt), summing precinct tallies per contest, mapping Minnesota's 87 numeric county codes to official county names, and splitting partisan contests by party on August primary dates."
   cadence: on_publication
   fetch_class: adapter
   schedule:
@@ -62749,7 +62749,8 @@
   state: MN
   hosts: [electionresultsfiles.sos.mn.gov]
   fetch_class: adapter
-  notes: 'Derives sitting Minnesota school board members from multi-cycle sdrace.txt files matched by ISD/SSD district number.'
+  notes: 'Derives sitting Minnesota school board members and two-cycle board sizes from owner-saved multi-cycle sdrace.txt files (bucket item mn-sos-results-files) matched by ISD/SSD district number without live requests when saved files are staged.'
+  owner_item: mn-sos-results-files
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

@@ -1,4 +1,4 @@
-import { formatNumber, holdersNotKnownText, seatsNotKnown, sentOrNull } from '@citizenrun/shared';
+import { formatNumber, holdersNotKnownText, sentOrNull } from '@citizenrun/shared';
 import { Fragment } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -26,7 +26,7 @@ import { presentHolderSources } from './present-holder-sources';
 import { presentHolders } from './present-office';
 import type { Fact } from './present-office';
 import { presentIncoming } from './present-office-incoming';
-import { presentCash } from './present-office-scores';
+import { presentCash, saysSeatsNotKnown } from './present-office-scores';
 import { presentUnnamedSeats } from './present-unnamed-seats';
 
 // What is said of the holders together stands under their rows as one group of captions.
@@ -39,7 +39,7 @@ const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
 
 /**
  * Block 10: who holds the office now, every person the same row card: the party as a word in a
- * neutral tag, the year the holder took the seat and the day the term ends (D-944). Under a holder
+ * neutral tag, what they do inside the body under the name (D-1166), the year the holder took the seat and the day the term ends (D-944). Under a holder
  * who next faces a vote to be kept, the line that says so, and under one who has reached the term
  * limit or is not running, the line that says that over its source; under a holder whose name, dates or
  * party have a source, the row that names it and opens their footing. A source that several
@@ -64,7 +64,15 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
     ended ? 0 : (sentOrNull(data.office.holdersNotKnown) ?? 0),
     t,
   );
-  const holders = presentHolders(data.office, data.officeholders, t, ctx, page, data.depth);
+  const holders = presentHolders(
+    data.office,
+    data.officeholders,
+    t,
+    ctx,
+    page,
+    data.depth,
+    data.roles,
+  );
   const sources = presentHolderSources(holders, t, ctx, page.openProof);
   const gaps = presentHolderGaps(
     data.officeholders.map(({ holder }) => holder),
@@ -98,7 +106,7 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const notes = [
     {
       testID: OFFICE_TEST_IDS.seatsNotKnown,
-      text: !seatsNotKnown(data.office)
+      text: !saysSeatsNotKnown(data.office)
         ? null
         : ended
           ? t('office:holder.seatsNotKnownEnded')
@@ -118,7 +126,7 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
         label={ended ? t('office:section.holdersLast') : t('office:section.holders')}
       />
       <View style={people === 0 ? null : ROWS}>
-        {holders.slice(0, fold.shown).map(({ person: row, retention, leaving }, index) => {
+        {holders.slice(0, fold.shown).map(({ person: row, retention, leaving, role }, index) => {
           const source = sources.own[index] ?? null;
           const reported = cash[index] ?? null;
           const holder = data.officeholders[index]?.holder;
@@ -134,6 +142,7 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
                 </View>
               )}
               {leaving === null ? null : <SourceLink {...leaving} />}
+              {role === null ? null : <SourceLink {...role} />}
               {source === null ? null : <SourceLink {...source} />}
               {holder === undefined ? null : (
                 <TrackRecordBlock

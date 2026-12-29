@@ -312,8 +312,9 @@ function votesFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactM
 /**
  * Days to file as a fact: the count with its closing date, on the flag at seven days or fewer; past
  * a year, the month and the year filing closes with the whole date under them, and no count; or
- * "closed", "none set" or the unknown phrase when the days cannot be counted. A day count is exact,
- * so it never takes the estimate word, and it never appears without its date.
+ * "closed" or the unknown phrase, of the next election or of the days, when the days cannot be
+ * counted. A day count is exact, so it never takes the estimate word, and it never appears without
+ * its date.
  */
 export function daysToFileFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactModel {
   const filing = filingCount(office, ctx);
@@ -350,7 +351,7 @@ export function daysToFileFact(office: OfficeSummary, t: TFunction, ctx: CardCon
     case 'noElection':
       return {
         kind: 'phrase',
-        phrase: t('cards:fact.noneSet'),
+        phrase: t('common:notKnownYet'),
         label: t('cards:fact.nextElection'),
         dateLine: null,
       };

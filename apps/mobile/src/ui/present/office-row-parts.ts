@@ -152,7 +152,8 @@ export function officeRowLine(office: OfficeSummary, t: TFunction, ctx: CardCont
  * The closing row text of an office at `ctx.now`, and the flag label when filing is open with seven
  * days or fewer left. The state is the one the office card's closing line takes: no election gives
  * `none`, an office with no date to name gives `unknown` whatever its status says, and a closed
- * status gives `closed`. Once the government has ended the text says so, with the day.
+ * status gives `closed`. Once the government has ended the text says so, with the day, and an office
+ * that is no longer listed says that in place of an election nobody looks for.
  */
 export function officeRowClosing(
   office: OfficeSummary,
@@ -168,6 +169,10 @@ export function officeRowClosing(
       }),
       flagLabel: null,
     };
+  }
+  // No next election is looked for of an office that is no longer listed.
+  if (office.filingStatus === 'no_election' && office.retiredAt !== null) {
+    return { state: 'none', text: t('office:run.unavailable.retired'), flagLabel: null };
   }
   const deadline = office.filingDeadline;
   const zone = deadline?.timezone ?? office.jurisdiction.timezone;

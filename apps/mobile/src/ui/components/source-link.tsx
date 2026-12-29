@@ -10,6 +10,7 @@ import { rule, size, space } from '@/ui/tokens';
 
 import { ConfidencePips, useConfidenceWords } from './confidence-badge';
 import { Icon } from './icon';
+import { keepDates } from './keep-together';
 import { Pressable } from './pressable';
 import { ROW_OUTSET } from './row-room';
 import { Text } from './text';
@@ -120,7 +121,7 @@ export function SourceLink({ confidence, text, onPress, testID }: SourceLinkProp
                   </View>
                 )}
                 <NativeText style={hovered || pressed || focused ? underline : null}>
-                  {words}
+                  {keepDates(words)}
                 </NativeText>
               </Text>
             </View>

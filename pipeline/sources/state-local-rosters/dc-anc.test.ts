@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { looksPersonal } from '@citizenrun/shared';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
@@ -645,6 +647,41 @@ describe('DC Advisory Neighborhood Commissioners', () => {
     const turnover: AncTurnoverContext = { certifiedWinners, priorHolders };
 
     // 2D has turned over (2/2 = 100%); 2C is still stale (0/2 = 0%).
+    const streamFake = (
+      b: ReturnType<typeof createMemoryBucket>,
+      map: Readonly<Record<string, { readonly body: string; readonly contentType: string }>>,
+    ): Fetcher => {
+      const base = fakeFetcher(b, map);
+      return {
+        ...base,
+        async stream(req, consume) {
+          const hit = map[req.url];
+          if (hit === undefined) {
+            return {
+              kind: 'error',
+              status: 404,
+              reason: 'http_status',
+            };
+          }
+          const bytes = new TextEncoder().encode(hit.body);
+          const verdict = await consume(Readable.from([bytes]), {
+            status: 200,
+            contentType: hit.contentType,
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: bytes.byteLength,
+          });
+          return {
+            kind: 'streamed',
+            finalUrl: req.url,
+            status: 200,
+            bytes: bytes.byteLength,
+            aborted: verdict === 'abort',
+          };
+        },
+      };
+    };
     const bucket = createMemoryBucket();
     const responses = {
       [ancProfileUrl('2d')]: {
@@ -660,7 +697,7 @@ describe('DC Advisory Neighborhood Commissioners', () => {
     };
     const ctx = fixtureContext({
       bucket,
-      fetcher: fakeFetcher(bucket, responses),
+      fetcher: streamFake(bucket, responses),
       now: new Date('2027-01-04T12:00:00.000Z'),
     });
     const dirRead = await readAncDirectoryWithTurnover(ctx, turnover);
@@ -769,7 +806,7 @@ describe('DC Advisory Neighborhood Commissioners', () => {
     const staleBucket = createMemoryBucket();
     const allStaleCtx = fixtureContext({
       bucket: staleBucket,
-      fetcher: fakeFetcher(staleBucket, {
+      fetcher: streamFake(staleBucket, {
         [ancProfileUrl('2c')]: {
           body: roster('2C', p2c.seats, ['Old Three', 'Old Four', 'Old Five', 'Old Six']),
           contentType: 'text/html; charset=utf-8',
@@ -781,5 +818,13 @@ describe('DC Advisory Neighborhood Commissioners', () => {
       kind: 'deferred',
       directory: DC_ANC.key,
     });
+
+    // Both fetchDcAncSeatMailboxes and readAncDirectoryWithTurnover stream transiently and never
+    // store raw OANC HTML pages (which carry home addresses and personal phones) in the bucket.
+    const storedKeys: string[] = [];
+    for await (const obj of staleBucket.list('')) {
+      storedKeys.push(obj.key);
+    }
+    expect(storedKeys.filter((k) => k.includes('raw') || k.includes('oanc.dc.gov'))).toEqual([]);
   });
 });

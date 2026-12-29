@@ -155,6 +155,8 @@ const BETWEEN_ROWS: ViewStyle = { gap: space.x2 };
 const GRID_CELL: ViewStyle = { padding: space.pip };
 /** The share of a row one item takes, by the number of columns. */
 const COLUMN_SHARE = { 1: '100%', 2: '50%', 3: '33.333%', 4: '25%', 5: '20%' } as const;
+/** How far the shadow of a card reaches past its sides. */
+const CARD_SHADOW = space.x8;
 const FAILED: ViewStyle = { paddingVertical: space.x3 };
 
 /** MO-tab-restore: the scroll offset of each list that asked for one, kept while the app runs. */
@@ -727,9 +729,10 @@ export function List<T>({
   // The most room an item has asked for beside itself. A list cuts what leaves its scroller, so a
   // one-column list that is the feed column widens the scroller by that much on each side and
   // insets its content by the same: the items stay where they were, and what they draw outside
-  // shows. It never takes more than the shell leaves free beside the feed column, so the scroller
-  // never lies over the rail or the right column.
-  const [askedRoom, setAskedRoom] = useState(0);
+  // shows. A list of cards has the reach of a card's shadow from the start. It never takes more
+  // than the shell leaves free beside the feed column, so the scroller never lies over the rail or
+  // the right column.
+  const [askedRoom, setAskedRoom] = useState(loadingShape === 'card' ? CARD_SHADOW : 0);
   const [ownWidth, setOwnWidth] = useState<number | null>(null);
   // From expanded the feed column and what stands beside it are one block in the middle of the room.
   const block =

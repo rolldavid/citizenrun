@@ -773,6 +773,23 @@ describe('app hand-over', () => {
     expect(browser.getElementById).toHaveBeenLastCalledWith('os-page-data');
   });
 
+  it('the page says who asked for it, and a word it does not know is none', () => {
+    const said = (content: string | null): unknown => ({ getAttribute: () => content });
+    for (const viewer of ['account', 'visitor'] as const) {
+      pageWith('os-viewer', said(viewer));
+      expect(web.pageViewer()).toBe(viewer);
+    }
+    pageWith('os-viewer', said('someone'));
+    expect(web.pageViewer()).toBeNull();
+    pageWith('os-viewer', null);
+    expect(web.pageViewer()).toBeNull();
+    expect(phone.pageViewer()).toBeNull();
+    linksFake.scriptPageViewer('account');
+    expect(fakeLinks.pageViewer()).toBe('account');
+    linksFake.reset();
+    expect(fakeLinks.pageViewer()).toBeNull();
+  });
+
   it('remove the hero', () => {
     const hero = element('');
     pageWith('os-hero', hero);
