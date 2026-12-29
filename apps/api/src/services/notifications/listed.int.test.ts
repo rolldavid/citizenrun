@@ -1,5 +1,6 @@
 import {
   FLAG_CACHE_MS,
+  candidacyChangedRow,
   claimDecisionRow,
   claimPromptRow,
   commentRow,
@@ -35,11 +36,13 @@ import {
   insertUser,
 } from '@citizenrun/db/testing';
 import {
+  CHATS_CLIENT_MIN,
   MarkNotificationsReadResponseSchema,
   MeSchema,
   NotificationsPageSchema,
   newId,
 } from '@citizenrun/shared';
+import type { CandidacyNews, CandidacyStatus } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -94,11 +97,11 @@ async function write(userId: string, row: NotificationRowInput): Promise<string>
 }
 
 /** The type and row count of each listed group, and the unread count of the viewer's `Me`. */
-async function shown(me: Viewer) {
-  const list = await testApp.request.get('/v1/notifications', { auth: me.auth });
+async function shown(me: Viewer, client = 'ios/1.4.0') {
+  const list = await testApp.request.get('/v1/notifications', { auth: me.auth, client });
   expect(list.status).toBe(200);
   const page = NotificationsPageSchema.parse(await list.json());
-  const own = await testApp.request.get('/v1/me', { auth: me.auth });
+  const own = await testApp.request.get('/v1/me', { auth: me.auth, client });
   expect(own.status).toBe(200);
   return {
     listed: [...page.pinned, ...page.items].map((view) => [view.type, view.count]),
@@ -221,6 +224,120 @@ describe('a registration in the list and the count', () => {
   it.each(Object.entries(HIDES))('is in neither once %s', async (_, hide) => {
     const me = await viewer();
     await hide(await registration(me));
+    expect(await shown(me)).toEqual(NOTHING);
+  });
+});
+
+/** A filed candidacy whose history then takes the steps, and the row that tells of the last one. */
+async function changed(me: Viewer, news: CandidacyNews, status: CandidacyStatus) {
+  testApp.deps.chatsClientMin = { ios: '1.4.0', android: '1.4.0', web: '1.4.0' };
+  const office = await houseOffice();
+  const election = await insertElection(db(), { officeId: office.id });
+  const person = await insertPerson(db(), { name: 'Fixture Candidate' });
+  const candidacy = await insertCandidacy(db(), {
+    personId: person.id,
+    electionId: election.id,
+    party: 'democratic',
+    status,
+  });
+  const ids = { candidacyId: candidacy.id, officeId: office.id, personId: person.id };
+  await write(me.id, candidacyChangedRow({ ...ids, contestId: candidacy.id, news, step: 1 }));
+  return { office, election, person, candidacy, ids };
+}
+
+function setStatus(id: string, status: CandidacyStatus, absent = false) {
+  const step = { status, on: '2027-02-01', source_url: null, ...(absent ? { absent } : {}) };
+  return run(sql`update candidacies
+    set status = ${status}, status_history = status_history || ${JSON.stringify([step])}::jsonb
+    where id = ${id}::uuid`);
+}
+
+describe('news of a known candidacy in the list and the count', () => {
+  const ROW = { listed: [['candidacy_changed', 1]], unread: 1 };
+
+  it.each<[CandidacyNews, CandidacyStatus, CandidacyStatus[], CandidacyStatus[]]>([
+    ['withdrawn', 'withdrawn', [], ['filed', 'on_ballot', 'disqualified']],
+    ['disqualified', 'disqualified', [], ['filed', 'withdrawn']],
+    ['qualified', 'qualified', ['on_ballot', 'won', 'lost'], ['filed', 'withdrawn']],
+    ['on_ballot', 'on_ballot', ['advanced', 'lost'], ['qualified', 'disqualified']],
+    ['advanced', 'advanced', ['won'], ['on_ballot', 'withdrawn']],
+    ['again', 'filed', ['qualified', 'won'], ['withdrawn', 'committee_registered']],
+  ])('"%s" is in both while it is so', async (news, status, stays, ends) => {
+    const me = await viewer();
+    const { candidacy } = await changed(me, news, status);
+    expect(await shown(me)).toEqual(ROW);
+    for (const next of stays) {
+      await setStatus(candidacy.id, next);
+      expect(await shown(me), next).toEqual(ROW);
+    }
+    for (const next of ends) {
+      await setStatus(candidacy.id, next);
+      expect(await shown(me), next).toEqual(NOTHING);
+    }
+    await setStatus(candidacy.id, status);
+    expect(await shown(me)).toEqual(ROW);
+  });
+
+  it('a withdrawal no list states any more is in neither', async () => {
+    const me = await viewer();
+    const { candidacy } = await changed(me, 'withdrawn', 'withdrawn');
+    await setStatus(candidacy.id, 'withdrawn', true);
+    expect(await shown(me)).toEqual(NOTHING);
+  });
+
+  it('who still stands on another party line has not left the race', async () => {
+    const me = await viewer();
+    const { person, election } = await changed(me, 'withdrawn', 'withdrawn');
+    const other = await insertCandidacy(db(), {
+      personId: person.id,
+      electionId: election.id,
+      party: 'working_families',
+      status: 'filed',
+    });
+    expect(await shown(me)).toEqual(NOTHING);
+    await setStatus(other.id, 'withdrawn');
+    expect(await shown(me)).toEqual(ROW);
+  });
+
+  it.each<[string, (made: Awaited<ReturnType<typeof changed>>) => Promise<unknown>]>([
+    ['its office is retired', ({ office }) => retireOffice(office.id)],
+    ['its person is retired', ({ person }) => retirePerson(person.id)],
+    [
+      'an undone load took the candidacy away',
+      ({ candidacy }) => run(sql`delete from candidacies where id = ${candidacy.id}::uuid`),
+    ],
+  ])('is in neither once %s', async (_, hide) => {
+    const me = await viewer();
+    await hide(await changed(me, 'on_ballot', 'on_ballot'));
+    expect(await shown(me)).toEqual(NOTHING);
+  });
+
+  it('an app that has no words for it neither lists nor counts it', async () => {
+    const me = await viewer();
+    const { ids } = await changed(me, 'on_ballot', 'on_ballot');
+    await write(me.id, newFilingRow(ids));
+    const older = { listed: [['new_filing', 1]], unread: 1 };
+    for (const client of ['ios/1.3.9', 'web']) {
+      expect(await shown(me, client), client).toEqual(older);
+    }
+    expect((await shown(me, 'ios/1.4.0')).unread).toBe(2);
+    // Marking all read answers the count of the same app.
+    const answer = await testApp.request.post('/v1/notifications/read', {
+      auth: me.auth,
+      client: 'ios/1.3.9',
+      body: { ids: [newId()] },
+    });
+    expect(MarkNotificationsReadResponseSchema.parse(await answer.json()).unread).toBe(1);
+    testApp.deps.chatsClientMin = CHATS_CLIENT_MIN;
+    expect(await shown(me)).toEqual(older);
+  });
+
+  it('a filing is in neither once its candidacy is gone', async () => {
+    const me = await viewer();
+    const { candidacy, ids } = await registration(me);
+    await write(me.id, newFilingRow(ids));
+    expect((await shown(me)).unread).toBe(2);
+    await run(sql`delete from candidacies where id = ${candidacy.id}::uuid`);
     expect(await shown(me)).toEqual(NOTHING);
   });
 });

@@ -45,7 +45,17 @@ export const notifications = {
     single: "{{actor}} says they're running for {{office}}. Not verified.",
   },
   newFiling: {
-    single: 'Someone filed for {{office}}.',
+    single: '{{person}} filed for {{office}}.',
+  },
+  // What a list changed about somebody who is a candidate, in a push and in Activity.
+  candidacyChanged: {
+    qualified: '{{person}} qualified as a candidate for {{office}}.',
+    onBallot: '{{person}} is on the ballot for {{office}}.',
+    advanced: '{{person}} advanced in the race for {{office}}.',
+    // A list tells who is no longer on it, not why (D-1147).
+    withdrawn: '{{person}} is no longer running for {{office}}.',
+    disqualified: '{{person}} was disqualified from the race for {{office}}.',
+    again: '{{person}} is a candidate for {{office}} again.',
   },
   newRegistration: {
     row: '{{person}} registered to run.',
@@ -67,10 +77,6 @@ export const notifications = {
       other: '{{person}} is recorded as "{{option}}" on {{identifier}} "{{title}}".',
     },
     rowDay: 'Vote of {{date}}.',
-    // A vote the record does not name. It says so first, so a cut push never reads as recorded.
-    workedOut: 'Worked out from the result: {{sentence}}',
-    fromAttendance: 'Taken from the attendance: {{sentence}}',
-    // The counts hold worked-out votes too, so they claim no record.
     rowMore_one: '{{count}} more new vote.',
     rowMore_other: '{{count}} more new votes.',
     allIssues: '{{count}} new votes in all, including on {{issues}}.',
@@ -85,16 +91,16 @@ export const notifications = {
   resultCertified: {
     row: 'Results are certified: {{office}}.',
     rowDay: 'Election of {{date}}.',
-    grouped_one: 'Certified results for {{count}} office you follow.',
-    grouped_other: 'Certified results for {{count}} offices you follow.',
+    grouped_one: 'Certified results for {{count}} office.',
+    grouped_other: 'Certified results for {{count}} offices.',
   },
   holderChanged: {
     row: '{{person}} is new in office.',
     rowMore_one: '{{person}} and {{count}} more person are new in office.',
     rowMore_other: '{{person}} and {{count}} more people are new in office.',
     rowSince: 'In office since {{date}}.',
-    grouped_one: 'New people in {{count}} office you follow.',
-    grouped_other: 'New people in {{count}} offices you follow.',
+    grouped_one: 'New people in {{count}} office.',
+    grouped_other: 'New people in {{count}} offices.',
   },
   claimPrompt: {
     body: 'Someone filed for {{office}}. Is this you?',

@@ -391,6 +391,7 @@ const CANDIDATE_ITEMS: NotificationView[] = [
     office: TREASURER,
     person: LEE,
     candidacyId: LEE_CANDIDACY_ID,
+    electionDate: null,
   },
   {
     ...common(211, fixtureInstant(0, '10:30'), false, [AMES, BELL, CRUZ]),
@@ -522,6 +523,7 @@ function registered(
     office: REPRESENTATIVE,
     person,
     candidacyId: fixtureId(n + 100),
+    electionDate: null,
   };
 }
 
@@ -557,6 +559,7 @@ function resultCertified(
     ...common(n, createdAt, read),
     type: 'result_certified',
     office: REPRESENTATIVE,
+    person: null,
     electionDate: fixtureDate(-30),
     officeCount,
     sourceUrl: 'https://results.example.test/fixture',
@@ -669,6 +672,7 @@ function longRow(n: NotificationView): NotificationView {
     case 'new_filing':
     case 'claim_prompt':
     case 'new_registration':
+    case 'candidacy_changed':
     case 'new_money':
     case 'holder_changed':
       return {

@@ -33,6 +33,7 @@ import type { NotificationRowInput } from '@citizenrun/db';
 import {
   idAt,
   insertBlock,
+  insertCandidacy,
   insertComment,
   insertDeclaration,
   insertElection,
@@ -1442,15 +1443,25 @@ describe('GET /v1/notifications, repost rows', () => {
 
 // E-NOTIF-01's candidate rows: filings, prompts, claim decisions, help offers and the links notices.
 describe('GET /v1/notifications, candidate rows', () => {
+  let elected = 0;
+
+  /** A filing is listed while its candidacy is on file. Each is in an election of its own. */
+  async function filed(officeId: string, personId: string): Promise<string> {
+    elected += 1;
+    const electionDate = new Date(Date.UTC(2027, 3, elected)).toISOString().slice(0, 10);
+    const election = await insertElection(db(), { officeId, electionDate });
+    return (await insertCandidacy(db(), { personId, electionId: election.id })).id;
+  }
+
   it('new_filing and claim_prompt rows carry the office, the person and the candidacy id', async () => {
     const viewer = await user();
     const seat = await office({ title: 'Fixture Treasurer' });
     const person = await insertPerson(db());
-    const filed = newId();
+    const candidacyId = await filed(seat.id, person.id);
     const prompted = newId();
     await write(
       viewer.id,
-      newFilingRow({ candidacyId: filed, officeId: seat.id, personId: person.id }),
+      newFilingRow({ candidacyId, officeId: seat.id, personId: person.id }),
       dayAt(1, 9),
     );
     await write(
@@ -1464,7 +1475,7 @@ describe('GET /v1/notifications, candidate rows', () => {
       pinned: false,
       office: { id: seat.id, slug: seat.slug, title: 'Fixture Treasurer' },
       person: { id: person.id, slug: person.slug, name: person.name },
-      candidacyId: filed,
+      candidacyId,
       actors: [],
       actorCount: 0,
     });
@@ -1542,9 +1553,10 @@ describe('GET /v1/notifications, candidate rows', () => {
     const seat = await office();
     const kept = await insertPerson(db());
     const retired = await insertPerson(db());
+    const candidacies = [await filed(seat.id, kept.id), await filed(seat.id, kept.id)] as const;
     const oldest = await write(
       viewer.id,
-      newFilingRow({ candidacyId: newId(), officeId: seat.id, personId: kept.id }),
+      newFilingRow({ candidacyId: candidacies[0], officeId: seat.id, personId: kept.id }),
       dayAt(1, 8),
     );
     await write(
@@ -1554,7 +1566,7 @@ describe('GET /v1/notifications, candidate rows', () => {
     );
     const newest = await write(
       viewer.id,
-      newFilingRow({ candidacyId: newId(), officeId: seat.id, personId: kept.id }),
+      newFilingRow({ candidacyId: candidacies[1], officeId: seat.id, personId: kept.id }),
       dayAt(1, 10),
     );
     await db()
@@ -1577,9 +1589,10 @@ describe('GET /v1/notifications, candidate rows', () => {
       const viewer = await user();
       for (let index = 0; index < rows; index += 1) {
         const person = await insertPerson(db());
+        const candidacyId = await filed(seat.id, person.id);
         await write(
           viewer.id,
-          newFilingRow({ candidacyId: newId(), officeId: seat.id, personId: person.id }),
+          newFilingRow({ candidacyId, officeId: seat.id, personId: person.id }),
           dayAt(1, 8, index),
         );
         await write(

@@ -4,6 +4,7 @@
 import type { ActivityCommentRef } from './activityCommentRef.ts';
 import type { ActivityOfficeRef } from './activityOfficeRef.ts';
 import type { ActivityPostRef } from './activityPostRef.ts';
+import type { CandidacyNews } from './candidacyNews.ts';
 import type { PersonSummary } from './personSummary.ts';
 import type { UserSummary } from './userSummary.ts';
 
@@ -122,6 +123,8 @@ export type NotificationView =
       office: ActivityOfficeRef;
       person: PersonSummary | null;
       candidacyId: string;
+      /** @nullable */
+      electionDate: string | null;
     }
   | {
       id: string;
@@ -284,6 +287,27 @@ export type NotificationView =
       office: ActivityOfficeRef;
       person: PersonSummary | null;
       candidacyId: string;
+      /** @nullable */
+      electionDate: string | null;
+    }
+  | {
+      id: string;
+      createdAt: string;
+      read: boolean;
+      pinned: boolean;
+      /** @minimum 1 */
+      count: number;
+      /** @maxItems 3 */
+      actors: UserSummary[];
+      /** @minimum 0 */
+      actorCount: number;
+      type: 'candidacy_changed';
+      office: ActivityOfficeRef;
+      person: PersonSummary | null;
+      candidacyId: string;
+      news: CandidacyNews;
+      /** @nullable */
+      electionDate: string | null;
     }
   | {
       id: string;
@@ -372,6 +396,7 @@ export type NotificationView =
       actorCount: number;
       type: 'result_certified';
       office: ActivityOfficeRef;
+      person: PersonSummary | null;
       electionDate: string;
       /** @minimum 1 */
       officeCount: number;

@@ -4,9 +4,15 @@
 import {
   AccountNoticeKindSchema,
   AdminAlertKindSchema,
+  CandidacyNewsSchema,
   DeadlineChangeSchema,
 } from '@citizenrun/shared';
-import type { AccountNoticeKind, AdminAlertKind, DeadlineChange } from '@citizenrun/shared';
+import type {
+  AccountNoticeKind,
+  AdminAlertKind,
+  CandidacyNews,
+  DeadlineChange,
+} from '@citizenrun/shared';
 import { z } from 'zod';
 
 /** The days before a filing deadline at which J-notify.deadlines reminds. */
@@ -255,6 +261,21 @@ export const HolderChangedTargetSchema = z
   .strict();
 export type HolderChangedTarget = z.infer<typeof HolderChangedTargetSchema>;
 
+const MAX_STEP = 1000;
+
+/** What a list now states of a candidacy that was already known, and how often it has come to this. */
+export const CandidacyChangedTargetSchema = z
+  .object({
+    type: z.literal('candidacy'),
+    id: Id,
+    office_id: Id,
+    person_id: Id,
+    news: CandidacyNewsSchema,
+    step: z.number().int().min(1).max(MAX_STEP),
+  })
+  .strict();
+export type CandidacyChangedTarget = z.infer<typeof CandidacyChangedTargetSchema>;
+
 /** The notification types whose rows these builders write. */
 export type StoredNotificationType =
   | 'new_filing'
@@ -278,7 +299,8 @@ export type StoredNotificationType =
   | 'new_money'
   | 'government_ends'
   | 'result_certified'
-  | 'holder_changed';
+  | 'holder_changed'
+  | 'candidacy_changed';
 
 /** One notification row's stored columns, before its id and recipient are chosen. */
 export type NotificationRowInput = {
@@ -317,6 +339,7 @@ export const TARGET_SCHEMAS = {
   government_ends: GovernmentEndsTargetSchema,
   result_certified: ResultCertifiedTargetSchema,
   holder_changed: HolderChangedTargetSchema,
+  candidacy_changed: CandidacyChangedTargetSchema,
 } as const satisfies Record<StoredNotificationType, z.ZodType>;
 
 /** The target schema of one stored notification type. */
@@ -586,6 +609,8 @@ export function newVoteRow(input: {
   rollCallCount: number;
   issueIds: readonly string[];
   headlineRollCallId: string;
+  /** For a follower of the person and not of the office: a row for each person they follow there. */
+  ofPersonOnly?: boolean;
 }): NotificationRowInput {
   const target = NewVoteTargetSchema.parse({
     type: 'office',
@@ -596,12 +621,13 @@ export function newVoteRow(input: {
     issue_ids: [...input.issueIds],
     headline_roll_call_id: input.headlineRollCallId,
   });
+  const own = input.ofPersonOnly === true ? `${target.id}:${target.person_id}` : target.id;
   return {
     type: 'new_vote',
     actorId: null,
     target,
-    groupKey: `new_vote:${target.id}:${target.vote_date}`,
-    dedupeKey: `new_vote:${target.id}:${Id.parse(input.bundleId)}`,
+    groupKey: `new_vote:${own}:${target.vote_date}`,
+    dedupeKey: `new_vote:${own}:${Id.parse(input.bundleId)}`,
     pinned: false,
   };
 }
@@ -698,6 +724,38 @@ export function holderChangedRow(input: {
     target,
     groupKey: null,
     dedupeKey: newsDedupeKey('holder_changed', target, `${target.id}:${target.person_id}`),
+    pinned: false,
+  };
+}
+
+/**
+ * The row of what a list now states of a known candidacy; no actor. The key names the news and its
+ * step, so neither a list read again nor a load undone and made again gives a second row. `contestId`
+ * names the person's candidacies in one election together: the same news of a second party line is
+ * one. Throws on a value its schema refuses.
+ */
+export function candidacyChangedRow(input: {
+  candidacyId: string;
+  contestId: string;
+  officeId: string;
+  personId: string;
+  news: CandidacyNews;
+  step: number;
+}): NotificationRowInput {
+  const target = CandidacyChangedTargetSchema.parse({
+    type: 'candidacy',
+    id: input.candidacyId,
+    office_id: input.officeId,
+    person_id: input.personId,
+    news: input.news,
+    step: input.step,
+  });
+  return {
+    type: 'candidacy_changed',
+    actorId: null,
+    target,
+    groupKey: null,
+    dedupeKey: `candidacy:${Id.parse(input.contestId)}:${target.news}:${String(target.step)}`,
     pinned: false,
   };
 }

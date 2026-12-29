@@ -106,6 +106,7 @@ const VIEWS: {
     office: OFFICE,
     person: PERSON,
     candidacyId: OTHER_ID,
+    electionDate: null,
   },
   public_declaration: {
     ...WITH_ACTOR,
@@ -154,6 +155,16 @@ const VIEWS: {
     office: OFFICE,
     person: PERSON,
     candidacyId: OTHER_ID,
+    electionDate: null,
+  },
+  candidacy_changed: {
+    ...COMMON,
+    type: 'candidacy_changed',
+    office: OFFICE,
+    person: PERSON,
+    candidacyId: OTHER_ID,
+    news: 'on_ballot',
+    electionDate: null,
   },
   new_vote: {
     ...COMMON,
@@ -196,6 +207,7 @@ const VIEWS: {
     ...COMMON,
     type: 'result_certified',
     office: OFFICE,
+    person: null,
     electionDate: '2027-01-12',
     officeCount: 1,
     sourceUrl: 'https://results.example.test/7',

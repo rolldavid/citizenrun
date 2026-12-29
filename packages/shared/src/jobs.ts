@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { TrackSchema } from './bundle/common.ts';
+import { CandidacyNewsSchema } from './notifications/candidacy-news.ts';
 import { SuspendedReasonSchema } from './schemas/me.ts';
 
 // Every queue name and payload schema, so the API enqueues exactly what the worker consumes. A
@@ -75,6 +76,9 @@ export const JOB_NAMES = [
   // The rooms
   'rooms.sweep-joins',
   'rooms.reconcile',
+  // Activity
+  'activity.read',
+  'notify.walk',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -145,6 +149,8 @@ export const JOB_POLICIES = {
   'places.overlaps': 'stately',
   'rooms.sweep-joins': 'stately',
   'rooms.reconcile': 'stately',
+  'activity.read': 'stately',
+  'notify.walk': 'standard',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -233,6 +239,7 @@ export const GroupedPushTypeSchema = z.enum([
   'public_declaration',
   'new_filing',
   'new_registration',
+  'candidacy_changed',
   'new_vote',
   'new_money',
   'result_certified',
@@ -294,6 +301,59 @@ const MoneyScope = z.string().regex(/^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/);
 // then (D-1115).
 const WaitingSinceMs = z.number().int().positive().optional();
 
+const NewCandidacyEvent = z
+  .object({
+    event: z.literal('new_candidacy'),
+    candidacyId: Id,
+    bundleId: Id.nullable(),
+    waitingSinceMs: WaitingSinceMs,
+  })
+  .strict();
+// A candidacy that is only committee_registered (D-945).
+const NewRegistrationEvent = z
+  .object({
+    event: z.literal('new_registration'),
+    candidacyId: Id,
+    bundleId: Id.nullable(),
+    waitingSinceMs: WaitingSinceMs,
+  })
+  .strict();
+// A list changed what is known of a candidacy (D-1180): the news, and how often it has come to it.
+const CandidacyChangedEvent = z
+  .object({
+    event: z.literal('candidacy_changed'),
+    candidacyId: Id,
+    news: CandidacyNewsSchema,
+    step: z.number().int().positive(),
+    bundleId: Id,
+    waitingSinceMs: WaitingSinceMs,
+  })
+  .strict();
+
+/** The events all followers of an office and of a person hear of, one page of them at a time. */
+export const FollowedEventSchema = z.discriminatedUnion('event', [
+  NewCandidacyEvent,
+  NewRegistrationEvent,
+  CandidacyChangedEvent,
+]);
+export type FollowedEvent = z.infer<typeof FollowedEventSchema>;
+
+/**
+ * One page of the followers a notice goes to: those of `targetId` who followed before `before`, in
+ * microseconds since 1970, the newest first. It names no follower. `walkId` tells two walks of the
+ * same news apart.
+ */
+export const NotifyWalkSchema = z
+  .object({
+    walkId: Id,
+    about: FollowedEventSchema,
+    targetType: z.enum(['office', 'person']),
+    targetId: Id,
+    before: z.number().int().positive().nullable(),
+  })
+  .strict();
+export type NotifyWalk = z.infer<typeof NotifyWalkSchema>;
+
 /** The events a `notify.event` job turns into notifications (D-432). */
 export const NotifyEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('like'), postId: Id, actorId: Id }).strict(),
@@ -309,23 +369,8 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
     .strict(),
   z.object({ event: z.literal('post_live'), postId: Id }).strict(),
   z.object({ event: z.literal('help_offer'), userId: Id, candidateUserId: Id }).strict(),
-  z
-    .object({
-      event: z.literal('new_candidacy'),
-      candidacyId: Id,
-      bundleId: Id.nullable(),
-      waitingSinceMs: WaitingSinceMs,
-    })
-    .strict(),
-  // A candidacy that is only committee_registered (D-945).
-  z
-    .object({
-      event: z.literal('new_registration'),
-      candidacyId: Id,
-      bundleId: Id.nullable(),
-      waitingSinceMs: WaitingSinceMs,
-    })
-    .strict(),
+  NewCandidacyEvent,
+  NewRegistrationEvent,
   z.object({ event: z.literal('public_declaration'), declarationId: Id }).strict(),
   z
     .object({
@@ -406,6 +451,7 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
   z
     .object({ event: z.literal('office_news'), bundleId: Id, waitingSinceMs: WaitingSinceMs })
     .strict(),
+  CandidacyChangedEvent,
 ]);
 export type NotifyEvent = z.infer<typeof NotifyEventSchema>;
 
@@ -631,6 +677,8 @@ export const JOB_PAYLOADS = {
     .strict(),
   'rooms.sweep-joins': Empty,
   'rooms.reconcile': Empty,
+  'activity.read': Empty,
+  'notify.walk': NotifyWalkSchema,
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

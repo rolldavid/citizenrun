@@ -301,6 +301,17 @@ describe('noticeWanted', () => {
       expect(noticeWanted({ [type]: { push: false } }, type), type).toBe(true);
     }
   });
+
+  it('news of a candidacy follows the switch of filings, for the notice and for its push', () => {
+    const off = { new_filing: { push: false } };
+    expect(noticeWanted({}, 'candidacy_changed')).toBe(true);
+    expect(noticeWanted(off, 'candidacy_changed')).toBe(false);
+    expect(resolveNotificationSetting({}, 'candidacy_changed', 'push')).toBe(true);
+    expect(resolveNotificationSetting(off, 'candidacy_changed', 'push')).toBe(false);
+    expect(resolveNotificationSetting({}, 'candidacy_changed', 'email')).toBe(false);
+    // It has no switch of its own, so the settings an app reads stay a list of the same length.
+    expect(Object.keys(NOTIFICATION_SETTING_DEFAULTS)).not.toContain('candidacy_changed');
+  });
 });
 
 describe('applyNotificationSettingsUpdate', () => {

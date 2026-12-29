@@ -1,5 +1,5 @@
-import { alertTypesOn, hiddenAlertIds, listedNotificationSql } from '@citizenrun/db';
-import type { AlertSwitches, Db, Tx } from '@citizenrun/db';
+import { OLDER_APP, alertTypesOn, hiddenAlertIds, listedNotificationSql } from '@citizenrun/db';
+import type { AlertSwitches, Db, NoticeReader, Tx } from '@citizenrun/db';
 import { UNREAD_NOTIFICATIONS_CAP } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 
@@ -14,17 +14,18 @@ type AlertDbRow = { id: string; type: string; target: unknown };
 const ALERT_STEP = UNREAD_NOTIFICATIONS_CAP;
 
 /**
- * Rows of the user with read_at null that Activity lists, counted up to UNREAD_NOTIFICATIONS_CAP.
- * The vote and money rows are read newest first, ALERT_STEP at a time, past those that are hidden,
- * until the cap is reached or none is left; when the other rows reach it, none of them is read. In a
- * transaction, `switches` is what `readAhead` read before it opened.
+ * Rows of the user with read_at null that Activity lists for `reader`, counted up to
+ * UNREAD_NOTIFICATIONS_CAP. The vote and money rows are read newest first, ALERT_STEP at a time,
+ * past those that are hidden, until the cap is reached or none is left; when the other rows reach
+ * it, none of them is read. In a transaction, `switches` is what `readAhead` read before it opened.
  */
 export async function countUnreadNotifications(
   db: Db | Tx,
   userId: string,
   switches: AlertSwitches,
+  reader: NoticeReader = OLDER_APP,
 ): Promise<number> {
-  const listed = listedNotificationSql(userId);
+  const listed = listedNotificationSql(userId, reader);
   // index: notifications_unread
   const rows = await db.execute<{ n: number }>(
     sql`select count(*)::int as n from (

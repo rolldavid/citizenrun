@@ -504,7 +504,7 @@ describe('ActivityScreenView', () => {
     draw(fixtures.activityCandidates);
     const rowsGiven = given(fixtures.activityCandidates);
     const sentences = [
-      'Unread. Someone filed for Fixture County Treasurer.',
+      'Unread. Fixture Candidate Lee filed for Fixture County Treasurer.',
       'Unread. @test_ames and 2 other people offered to help your campaign.',
       'Your claim to the profile of Fixture Candidate Lee was approved.',
       'The new links on your candidate profile are live.',

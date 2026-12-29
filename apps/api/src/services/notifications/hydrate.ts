@@ -8,6 +8,7 @@ import {
   governmentEndSourceSql,
   listedNotificationSql,
   loadReminderElections,
+  namedInResultSql,
   ownComment,
   ownPost,
   posts,
@@ -19,7 +20,15 @@ import {
   visibleComment,
   visiblePost,
 } from '@citizenrun/db';
-import type { AlertMoney, AlertMoneyRef, AlertVoteRef, Db, FlagReader, Tx } from '@citizenrun/db';
+import type {
+  AlertMoney,
+  AlertMoneyRef,
+  AlertVoteRef,
+  Db,
+  FlagReader,
+  NoticeReader,
+  Tx,
+} from '@citizenrun/db';
 import { holderVotes, localDateTimeIn, peopleNamed, sendableAddress } from '@citizenrun/shared';
 import type {
   ActivityCommentRef,
@@ -105,10 +114,16 @@ type MediaDbRow = {
 type CommentDbRow = { id: string; postId: string; parentId: string | null; body: string };
 
 /**
- * What hydration needs besides the database: the avatar bucket and clock, the logger, and the flag
- * helper the record and money alerts read their switches through.
+ * What hydration needs besides the database: the avatar bucket and clock, the logger, the flag
+ * helper the record and money alerts read their switches through, and what the asking app can draw.
  */
-export type HydrateContext = { media: MediaBucket; now: Date; logger: Logger; flags: FlagReader };
+export type HydrateContext = {
+  media: MediaBucket;
+  now: Date;
+  logger: Logger;
+  flags: FlagReader;
+  reader: NoticeReader;
+};
 
 function groupId(groupKey: string, lo: string): string {
   return `${groupKey}|${lo}`;
@@ -132,6 +147,7 @@ function officeIdOf(type: string, target: unknown): string | null {
     case 'deadline_changed':
     case 'government_ends':
     case 'new_registration':
+    case 'candidacy_changed':
     case 'claim_prompt': {
       const parsed = targetSchemaFor(type).safeParse(target);
       return parsed.success ? parsed.data.office_id : null;
@@ -154,6 +170,7 @@ function personIdOf(type: string, target: unknown): string | null {
   switch (type) {
     case 'new_filing':
     case 'new_registration':
+    case 'candidacy_changed':
     case 'new_vote':
     case 'new_money':
     case 'holder_changed':
@@ -162,6 +179,23 @@ function personIdOf(type: string, target: unknown): string | null {
       return parsed.success ? parsed.data.person_id : null;
     }
     case 'claim_prompt': {
+      const parsed = targetSchemaFor(type).safeParse(target);
+      return parsed.success ? parsed.data.id : null;
+    }
+    default:
+      return null;
+  }
+}
+
+/** The candidacy the target of a filing, a registration or a change of one names. */
+function candidacyIdOf(type: string, target: unknown): string | null {
+  switch (type) {
+    case 'new_filing': {
+      const parsed = targetSchemaFor(type).safeParse(target);
+      return parsed.success ? parsed.data.candidacy_id : null;
+    }
+    case 'new_registration':
+    case 'candidacy_changed': {
       const parsed = targetSchemaFor(type).safeParse(target);
       return parsed.success ? parsed.data.id : null;
     }
@@ -243,6 +277,7 @@ async function readAlertRows(
   db: Db | Tx,
   viewerId: string,
   groups: readonly GroupDescriptor[],
+  reader: NoticeReader,
 ): Promise<Map<string, AlertDbRow[]>> {
   const byGroup = new Map<string, AlertDbRow[]>();
   if (groups.length === 0) {
@@ -256,7 +291,7 @@ async function readAlertRows(
         join notifications n on n.user_id = ${viewerId}::uuid
                             and coalesce(n.group_key, 'id:' || n.id::text) = g.gk
                             and n.id >= g.lo and n.id < g.hi
-        where n.type in ('new_vote', 'new_money') and ${listedNotificationSql(viewerId)}
+        where n.type in ('new_vote', 'new_money') and ${listedNotificationSql(viewerId, reader)}
         order by n.id desc`,
     'objects',
   );
@@ -272,6 +307,7 @@ async function readActors(
   db: Db | Tx,
   viewerId: string,
   groups: readonly GroupDescriptor[],
+  reader: NoticeReader,
 ): Promise<Map<string, string[]>> {
   // index: notifications_user
   const rows = await db.execute<ActorDbRow>(
@@ -282,7 +318,7 @@ async function readActors(
         join notifications n on n.user_id = ${viewerId}::uuid
                             and coalesce(n.group_key, 'id:' || n.id::text) = g.gk
                             and n.id >= g.lo and n.id < g.hi
-        where n.actor_id is not null and ${listedNotificationSql(viewerId)}
+        where n.actor_id is not null and ${listedNotificationSql(viewerId, reader)}
         group by g.gk, g.lo, n.actor_id`,
     'objects',
   );
@@ -371,6 +407,58 @@ async function readResultSources(
     'objects',
   );
   return new Map(rows.map((row) => [row.key, row.url]));
+}
+
+/** The election day of each candidacy. */
+async function readElectionDays(db: Db | Tx, ids: readonly string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+  // index: candidacies_pkey; elections_pkey
+  const rows = await db.execute<{ id: string; day: string }>(
+    sql`select c.id, e.election_date::text as day
+        from candidacies c join elections e on e.id = c.election_id
+        where c.id = any(${sql.param([...new Set(ids)])}::uuid[])`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.id, row.day]));
+}
+
+// The survivor of a merged person is at most this many steps away (PersonSummary).
+const MAX_MERGE_HOPS = 5;
+
+/**
+ * Of each office and election day, somebody the viewer follows who was in the race, a winner first, by
+ * `<office>:<day>`. Read when the row is listed: no row says for whose sake it was written.
+ */
+async function readFollowedInRaces(
+  db: Db | Tx,
+  viewerId: string,
+  refs: readonly OfficeDay[],
+): Promise<Map<string, string>> {
+  if (refs.length === 0) {
+    return new Map();
+  }
+  // index: follows_pkey; people_pkey; elections_contest_key; candidacies_election; results_election
+  const rows = await db.execute<{ key: string; personId: string }>(
+    sql`with recursive mine (id, hops) as (
+          select f.target_id, 0 from follows f
+          where f.follower_id = ${viewerId}::uuid and f.target_type = 'person'
+          union
+          select p.merged_into, m.hops + 1 from mine m join people p on p.id = m.id
+          where p.merged_into is not null and m.hops < ${MAX_MERGE_HOPS}::int
+        )
+        select distinct on (x.office_id, x.day)
+               x.office_id::text || ':' || x.day::text as key, c.person_id as "personId"
+        from unnest(${sql.param(refs.map((ref) => ref.officeId))}::uuid[],
+                    ${sql.param(refs.map((ref) => ref.electionDate))}::date[]) as x(office_id, day)
+        join elections e on e.office_id = x.office_id and e.election_date = x.day
+        join candidacies c on c.election_id = e.id and ${namedInResultSql('c')}
+        where c.person_id in (select id from mine)
+        order by x.office_id, x.day, c.status desc, c.person_id`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.key, row.personId]));
 }
 
 /** Each holder's first day in the office as it is stored now, and the page that states it, by `<office>:<person>`. */
@@ -533,7 +621,7 @@ export async function hydrateGroups(
       db,
       groups.map((group) => group.headId),
     ),
-    readActors(db, viewerId, groups),
+    readActors(db, viewerId, groups, ctx.reader),
   ]);
   // A row for many offices speaks for those whose news still stands, and names the newest of them.
   const standing = await readStandingNews(db, [...heads.values()]);
@@ -548,7 +636,9 @@ export async function hydrateGroups(
   const postIds: string[] = [];
   const commentIds: string[] = [];
   const personIds: string[] = [];
+  const candidacyIds: string[] = [];
   const resultRefs: OfficeDay[] = [];
+  const resultCounts: number[] = [];
   const holderRefs: OfficePerson[] = [];
   const reminderElectionIds: string[] = [];
   const reminderRunIds: string[] = [];
@@ -560,6 +650,7 @@ export async function hydrateGroups(
       const type = heads.get(group.headId)?.type;
       return type === 'new_vote' || type === 'new_money';
     }),
+    ctx.reader,
   );
   const voteRefs: AlertVoteRef[] = [];
   const moneyRefs: AlertMoneyRef[] = [];
@@ -578,6 +669,10 @@ export async function hydrateGroups(
     if (officeId !== null) {
       officeIds.push(officeId);
     }
+    const candidacyId = candidacyIdOf(head.type, head.target);
+    if (candidacyId !== null) {
+      candidacyIds.push(candidacyId);
+    }
     const personId = personIdOf(head.type, head.target);
     if (personId !== null) {
       personIds.push(personId);
@@ -586,6 +681,7 @@ export async function hydrateGroups(
       const parsed = targetSchemaFor('result_certified').safeParse(head.target);
       if (parsed.success) {
         resultRefs.push({ officeId: parsed.data.id, electionDate: parsed.data.election_date });
+        resultCounts.push(standing.get(head.id)?.officeCount ?? 1);
       }
     }
     if (head.type === 'holder_changed' && officeId !== null && personId !== null) {
@@ -614,6 +710,12 @@ export async function hydrateGroups(
       }
     }
   }
+  const racers = await readFollowedInRaces(
+    db,
+    viewerId,
+    resultRefs.filter((_, index) => (resultCounts[index] ?? 1) === 1),
+  );
+  personIds.push(...racers.values());
   const actorIds = [...actorsByGroup.values()].flatMap((ids) => ids.slice(0, ACTORS_SHOWN));
   const [
     offices,
@@ -627,6 +729,7 @@ export async function hydrateGroups(
     money,
     resultSources,
     holderDays,
+    electionDays,
     reminderElections,
     ballotLines,
   ] = await Promise.all([
@@ -648,6 +751,7 @@ export async function hydrateGroups(
     readAlertMoney(db, moneyRefs, ctx.flags),
     readResultSources(db, resultRefs),
     readHolderDays(db, holderRefs),
+    readElectionDays(db, candidacyIds),
     loadReminderElections(db, [...new Set(reminderElectionIds)]),
     readBallotLines(db, viewerId, reminderRunIds),
   ]);
@@ -798,6 +902,7 @@ export async function hydrateGroups(
           office: officeRefOf(office),
           person,
           candidacyId: parsed.data.candidacy_id,
+          electionDate: electionDays.get(parsed.data.candidacy_id) ?? null,
         });
         break;
       }
@@ -971,12 +1076,15 @@ export async function hydrateGroups(
           break;
         }
         const { election_date: electionDate } = parsed.data;
+        const racer = racers.get(`${office.id}:${electionDate}`);
+        const officeCount = standing.get(head.id)?.officeCount ?? 1;
         views.push({
           ...common,
           type: 'result_certified',
           office: officeRefOf(office),
+          person: racer === undefined || officeCount > 1 ? null : livePerson(racer),
           electionDate,
-          officeCount: standing.get(head.id)?.officeCount ?? 1,
+          officeCount,
           sourceUrl: sendableAddress(resultSources.get(`${office.id}:${electionDate}`) ?? null),
         });
         break;
@@ -1037,6 +1145,29 @@ export async function hydrateGroups(
           office: officeRefOf(office),
           person,
           candidacyId: parsed.data.id,
+          electionDate: electionDays.get(parsed.data.id) ?? null,
+        });
+        break;
+      }
+      case 'candidacy_changed': {
+        const parsed = targetSchemaFor('candidacy_changed').safeParse(head.target);
+        if (!parsed.success) {
+          invalid();
+          break;
+        }
+        const office = liveOffice(parsed.data.office_id);
+        const person = livePerson(parsed.data.person_id);
+        if (office === null || person === null) {
+          break;
+        }
+        views.push({
+          ...common,
+          type: 'candidacy_changed',
+          office: officeRefOf(office),
+          person,
+          candidacyId: parsed.data.id,
+          news: parsed.data.news,
+          electionDate: electionDays.get(parsed.data.id) ?? null,
         });
         break;
       }

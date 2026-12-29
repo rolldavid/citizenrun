@@ -69,7 +69,12 @@ async function expectUnauthenticated(promise: Promise<unknown>): Promise<void> {
 }
 
 function load(userId: string, sessionId: string) {
-  return loadMe(testApp.deps, { userId, sessionId, now: testApp.deps.clock.now() });
+  return loadMe(testApp.deps, {
+    userId,
+    sessionId,
+    now: testApp.deps.clock.now(),
+    client: null,
+  });
 }
 
 describe('loadMe', () => {

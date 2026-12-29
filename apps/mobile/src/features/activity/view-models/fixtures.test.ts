@@ -160,7 +160,7 @@ describe('the activity fixtures', () => {
     expect(new Set(titles)).toEqual(new Set([LONG_TEXT.officeTitle]));
     const handles = rows.flatMap((n) => n.actors.map((actor) => actor.handle));
     expect(new Set(handles)).toEqual(new Set([LONG_TEXT.handle]));
-    const people = rows.flatMap((n) => ('person' in n ? [n.person.name] : []));
+    const people = rows.flatMap((n) => ('person' in n && n.person !== null ? [n.person.name] : []));
     expect(people).toEqual([LONG_TEXT.personName, LONG_TEXT.personName]);
     expect(rows.flatMap((n) => (n.type === 'comment' ? [n.comment.excerpt.length] : []))).toEqual([
       140,
@@ -183,7 +183,7 @@ describe('the activity fixtures', () => {
     // The last of each kind holds the longest names.
     const long = rows.slice(-3).map((row) => row.notification);
     for (const n of long) {
-      expect('person' in n && n.person.name).toBe(LONG_TEXT.personName);
+      expect('person' in n && n.person?.name).toBe(LONG_TEXT.personName);
     }
   });
 

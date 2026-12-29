@@ -10,13 +10,9 @@ import {
 
 const t = englishT();
 
-function voted(
-  option: string,
-  measureTitle = 'Fixture Measure Act',
-  voteBasis: 'named' | 'tally_derived' = 'named',
-): string {
+function voted(option: string, measureTitle = 'Fixture Measure Act'): string {
   return newVoteSentence(
-    { person: 'Fixture Holder', option, voteBasis, measureNumber: 'H.R. 12', measureTitle },
+    { person: 'Fixture Holder', option, measureNumber: 'H.R. 12', measureTitle },
     t,
   );
 }
@@ -35,15 +31,6 @@ describe('newVoteSentence', () => {
     for (const [option, words] of Object.entries(says)) {
       expect(voted(option), option).toBe(`Fixture Holder ${words} H.R. 12 "Fixture Measure Act".`);
     }
-  });
-
-  it('says first that a vote is worked out from the result, and an absence taken from the attendance', () => {
-    expect(voted('yes', 'Fixture Measure Act', 'tally_derived')).toBe(
-      'Worked out from the result: Fixture Holder voted yes on H.R. 12 "Fixture Measure Act".',
-    );
-    expect(voted('absent', 'Fixture {{person}} Act', 'tally_derived')).toBe(
-      'Taken from the attendance: Fixture Holder was absent from the vote on H.R. 12 "Fixture {{person}} Act".',
-    );
   });
 
   it('gives an option it does not know as the record has it', () => {

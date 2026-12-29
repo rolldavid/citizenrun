@@ -3,7 +3,6 @@
 import { formatDate } from '../i18n/format/date.ts';
 import { formatMoney } from '../i18n/format/money.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
-import type { VoteBasis } from '../bundle/records-schemas.ts';
 
 // The code points of a measure's title a sentence holds at most.
 const MEASURE_TITLE_MAX = 120;
@@ -21,15 +20,13 @@ function cutTitle(title: string): string {
 }
 
 /**
- * How the person voted, on what: one sentence for each option the records hold, and no stance. A
- * vote worked out from the result, or an absence taken from the attendance (D-1138), says so first,
- * so a cut push never reads as a recorded vote.
+ * How the person voted, on what: one sentence for each option the records hold, and no stance. Only of a
+ * vote the record names: one worked out from the result is no notice (D-1180).
  */
 export function newVoteSentence(
   vote: {
     person: string;
     option: string;
-    voteBasis: VoteBasis;
     measureNumber: string;
     measureTitle: string;
   },
@@ -40,13 +37,7 @@ export function newVoteSentence(
     identifier: vote.measureNumber,
     title: cutTitle(vote.measureTitle),
   };
-  const said = optionSentence(vote.option, values, t);
-  if (vote.voteBasis !== 'tally_derived') {
-    return said;
-  }
-  return vote.option === 'absent' || vote.option === 'excused'
-    ? t('notifications:newVote.fromAttendance', { sentence: said })
-    : t('notifications:newVote.workedOut', { sentence: said });
+  return optionSentence(vote.option, values, t);
 }
 
 function optionSentence(

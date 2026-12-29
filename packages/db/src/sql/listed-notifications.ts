@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
+import type { CandidacyNews, CandidacyStatus } from '@citizenrun/shared';
 import { alias } from 'drizzle-orm/pg-core';
 import type { StoredNotificationType } from '../notifications/storage.ts';
 import { users } from '../schema/accounts.ts';
@@ -26,7 +27,7 @@ const MAX_MERGE_HOPS = 5;
 const UUID_PATTERN =
   '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
 
-function targetId(key: 'id' | 'office_id' | 'person_id' | 'post_id'): SQL {
+function targetId(key: 'id' | 'office_id' | 'person_id' | 'post_id' | 'candidacy_id'): SQL {
   return sql`(case when n.target ->> ${sql.raw(`'${key}'`)} ~ ${UUID_PATTERN}
                    then (n.target ->> ${sql.raw(`'${key}'`)})::uuid end)`;
 }
@@ -137,23 +138,91 @@ function newsStands(own: SQL): SQL {
   return sql`case when n.target ? 'summary' then exists ${standingNewsSql()} else ${own} end`;
 }
 
-/** The types Activity never lists: an admin alert goes by email only (D-801). */
-export const UNLISTED_NOTIFICATION_TYPES: readonly StoredNotificationType[] = ['admin_alert'];
+/** The notices of the feed: they leave Activity with it. */
+export const FEED_NOTIFICATION_TYPES = [
+  'like',
+  'comment',
+  'reply',
+  'repost',
+  'tag',
+] as const satisfies readonly StoredNotificationType[];
 
-/** True when Activity lists rows of the type at all; `type` is the column. */
-export function listedTypeSql(type: SQL): SQL {
-  return sql`${type} <> all(${sql.param(UNLISTED_NOTIFICATION_TYPES)}::text[])`;
+/** False from the release that takes the feed out: its notices are listed, counted and sent no more. */
+export const FEED_NOTICES_LISTED: boolean = true;
+
+/** The types an app from before Chats has no words for: it would count them and draw nothing. */
+const NEWER_TYPES = ['candidacy_changed'] as const satisfies readonly StoredNotificationType[];
+
+/** Which notices the reading app can draw. */
+export type NoticeReader = { hasChats: boolean };
+
+/** An app from before Chats, or one that names no version. */
+export const OLDER_APP: NoticeReader = { hasChats: false };
+
+/** False for a type that only an app with Chats draws, so that no older device gets a push of it. */
+export function drawnByEveryApp(type: string): boolean {
+  return !(NEWER_TYPES as readonly string[]).includes(type);
+}
+
+/** The types Activity does not list for the app: an admin alert goes by email only (D-801). */
+export function unlistedNotificationTypes(
+  reader: NoticeReader,
+  feedListed: boolean = FEED_NOTICES_LISTED,
+): readonly StoredNotificationType[] {
+  return [
+    'admin_alert',
+    ...(feedListed ? [] : FEED_NOTIFICATION_TYPES),
+    ...(reader.hasChats ? [] : NEWER_TYPES),
+  ];
+}
+
+/** True when Activity lists rows of the type for the app at all; `type` is the column. */
+export function listedTypeSql(type: SQL, reader: NoticeReader): SQL {
+  return sql`${type} <> all(${sql.param(unlistedNotificationTypes(reader))}::text[])`;
+}
+
+// The statuses with which each news of a candidacy still holds; a certified result takes none back.
+const HOLDS_WITH: Readonly<Record<CandidacyNews, readonly CandidacyStatus[]>> = {
+  withdrawn: ['withdrawn'],
+  disqualified: ['disqualified'],
+  qualified: ['qualified', 'on_ballot', 'advanced', 'won', 'lost'],
+  on_ballot: ['on_ballot', 'advanced', 'won', 'lost'],
+  advanced: ['advanced', 'won', 'lost'],
+  again: ['filed', 'qualified', 'on_ballot', 'advanced', 'won', 'lost'],
+};
+
+/**
+ * What the row says of the candidacy is so now: its status has not gone on to say otherwise, and who
+ * left the race stands on no other party line of it. A withdrawal that is only an absence is none.
+ */
+function candidacyNewsStands(): SQL {
+  const news = sql`n.target ->> 'news'`;
+  const holds = Object.entries(HOLDS_WITH).map(
+    ([name, statuses]) =>
+      sql`when ${name} then lst_cy.status = any(${sql.param([...statuses])}::text[])`,
+  );
+  // index: candidacies_pkey, candidacies_person_election_key
+  return sql`exists (select 1 from candidacies lst_cy
+    where lst_cy.id = ${targetId('id')}
+      and case ${news} ${sql.join(holds, sql` `)} else false end
+      and (${news} not in ('withdrawn', 'disqualified')
+           or ((lst_cy.status_history -> -1 ->> 'absent') is distinct from 'true'
+               and not exists (select 1 from candidacies lst_cz
+                               where lst_cz.person_id = lst_cy.person_id
+                                 and lst_cz.election_id = lst_cy.election_id
+                                 and lst_cz.status not in ('withdrawn', 'disqualified')))))`;
 }
 
 /**
  * True when Activity lists the row `n` of `notifications` for the viewer: of a type it lists
- * (UNLISTED_NOTIFICATION_TYPES), its actor active and not blocked either way, and what its target
- * names still shown. A row with no target names nothing to hide. Callers alias the table as `n`.
+ * and the reading app can draw (unlistedNotificationTypes), its actor active and not blocked either
+ * way, and what its target names still shown. A row with no target names nothing to hide. Callers
+ * alias the table as `n`.
  */
-export function listedNotificationSql(viewerId: string): SQL {
+export function listedNotificationSql(viewerId: string, reader: NoticeReader): SQL {
   // index: users_pkey, blocks_pkey, posts_pkey, comments_pkey, offices_pkey, people_pkey,
   // declarations_pkey, candidacies_pkey, jurisdictions_pkey, results_contest_key, officeholders_person
-  return sql`(${listedTypeSql(sql`n.type`)}
+  return sql`(${listedTypeSql(sql`n.type`, reader)}
     and (n.actor_id is null
          or (exists (select 1 from users lst_a where lst_a.id = n.actor_id and lst_a.status = 'active')
              and ${visibleTo(viewerId, sql`n.actor_id`)}))
@@ -172,8 +241,14 @@ export function listedNotificationSql(viewerId: string): SQL {
         then exists (select 1 from offices lst_o join jurisdictions lst_j on lst_j.id = lst_o.jurisdiction_id
                      where lst_o.id = ${targetId('office_id')}
                        and (${governmentEndSourceSql('lst_j')}) is not null)
-      when n.type in ('new_filing', 'new_vote', 'new_money')
+      when n.type in ('new_vote', 'new_money')
         then ${officeLive(targetId('id'))} and ${personLive(targetId('person_id'))}
+      when n.type = 'new_filing'
+        then ${officeLive(targetId('id'))} and ${personLive(targetId('person_id'))}
+          and exists (select 1 from candidacies lst_cy where lst_cy.id = ${targetId('candidacy_id')})
+      when n.type = 'candidacy_changed'
+        then ${officeLive(targetId('office_id'))} and ${personLive(targetId('person_id'))}
+          and ${candidacyNewsStands()}
       when n.type = 'result_certified'
         then ${newsStands(resultNewsStands(OWN_NEWS))}
       when n.type = 'holder_changed'

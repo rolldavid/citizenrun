@@ -30,6 +30,7 @@ export * from './campaignCash.ts';
 export * from './campaignLinkView.ts';
 export * from './campaignLinkViewKind.ts';
 export * from './campaignLinkViewSourceKind.ts';
+export * from './candidacyNews.ts';
 export * from './candidacyStatus.ts';
 export * from './candidacyView.ts';
 export * from './candidacyViewPage.ts';

@@ -574,6 +574,17 @@
           "checkedAt"
         ]
       },
+      "CandidacyNews": {
+        "type": "string",
+        "enum": [
+          "qualified",
+          "on_ballot",
+          "advanced",
+          "withdrawn",
+          "disqualified",
+          "again"
+        ]
+      },
       "CandidacyStatus": {
         "type": "string",
         "enum": [
@@ -10511,6 +10522,13 @@
               "candidacyId": {
                 "type": "string",
                 "format": "uuid"
+              },
+              "electionDate": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
               }
             },
             "required": [
@@ -10524,7 +10542,8 @@
               "type",
               "office",
               "person",
-              "candidacyId"
+              "candidacyId",
+              "electionDate"
             ]
           },
           {
@@ -11088,6 +11107,13 @@
               "candidacyId": {
                 "type": "string",
                 "format": "uuid"
+              },
+              "electionDate": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
               }
             },
             "required": [
@@ -11101,7 +11127,83 @@
               "type",
               "office",
               "person",
-              "candidacyId"
+              "candidacyId",
+              "electionDate"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "candidacy_changed"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "candidacyId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "news": {
+                "$ref": "#/components/schemas/CandidacyNews"
+              },
+              "electionDate": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "person",
+              "candidacyId",
+              "news",
+              "electionDate"
             ]
           },
           {
@@ -11421,6 +11523,9 @@
               "office": {
                 "$ref": "#/components/schemas/ActivityOfficeRef"
               },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
               "electionDate": {
                 "type": "string",
                 "format": "date"
@@ -11446,6 +11551,7 @@
               "actorCount",
               "type",
               "office",
+              "person",
               "electionDate",
               "officeCount",
               "sourceUrl"

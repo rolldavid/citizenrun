@@ -382,9 +382,12 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
     }
     case 'new_filing': {
       const { title } = n.office;
+      const person = n.person.name;
       return {
         leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
-        ...sentence((name) => t('notifications:newFiling.single', { office: name(title) })),
+        ...sentence((name) =>
+          t('notifications:newFiling.single', { person: name(person), office: name(title) }),
+        ),
       };
     }
     case 'claim_prompt': {
@@ -425,6 +428,8 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
           return null;
       }
     }
+    case 'candidacy_changed':
+      return null;
     case 'new_registration':
       return {
         leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },

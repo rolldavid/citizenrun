@@ -4,7 +4,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { FlagReader } from '../flags.ts';
 import { targetSchemaFor } from '../notifications/storage.ts';
-import { readableTitleSql, voteBasisSql } from './vote-facts.ts';
+import { readableTitleSql, recordedVoteSql, voteBasisSql } from './vote-facts.ts';
 import { periodLinkWithdrawnSql } from './withdrawn-links.ts';
 
 // What a `new_vote` and a `new_money` row may show now (D-948): the one read of the Activity list,
@@ -19,7 +19,7 @@ export type AlertMoneyRef = { personId: string; scope: string; cycle: number };
 
 export type AlertVote = {
   option: string;
-  /** Whether the record names the vote or it is worked out from the result (D-1138). */
+  /** How the record names the vote; one worked out from the result is no notice (D-1180). */
   voteBasis: VoteBasis;
   measureIdentifier: string;
   measureTitle: string;
@@ -56,9 +56,9 @@ function notHeld(targetType: string, targetKey: SQL): SQL {
 }
 
 /**
- * Each headline vote still shown, by alertVoteKey: `records_on`, the body not `off`, its scope's
- * lists on, a readable title, and neither the vote nor its measure's label held or withdrawn
- * (D-414 rule 11, D-1137).
+ * Each headline vote still shown, by alertVoteKey: one the record names (D-1180), `records_on`, the
+ * body not `off`, its scope's lists on, a readable title, and neither the vote nor its measure's
+ * label held or withdrawn (D-414 rule 11, D-1137).
  */
 export async function readAlertVotes(
   db: Db | Tx,
@@ -88,6 +88,7 @@ export async function readAlertVotes(
         join record_scope_rules sr on sr.scope = b.scope and sr.lists = 'on'
         join measures m on m.id = rc.measure_id and ${readableTitleSql('m')}
         join member_votes mv on mv.roll_call_id = rc.id and mv.person_id = w.person
+                            and ${recordedVoteSql('mv', 'rc')}
         join people p on p.id = mv.person_id
         where ${notHeld('member_vote', sql`rc.source_key || '|' || p.source_key`)}
           and ${notHeld('measure_label', sql`m.source_key`)}`,

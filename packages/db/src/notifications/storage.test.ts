@@ -9,6 +9,7 @@ import {
   TARGET_SCHEMAS,
   accountNoticeRow,
   adminAlertRow,
+  candidacyChangedRow,
   claimDecisionRow,
   claimPromptRow,
   commentRow,
@@ -596,6 +597,7 @@ describe('social notification builders', () => {
       [
         'account_notice',
         'admin_alert',
+        'candidacy_changed',
         'claim_decision',
         'claim_prompt',
         'comment',
@@ -802,5 +804,46 @@ describe('candidate notification builders', () => {
     expect(() =>
       claimDecisionRow({ claimId: 'c', personId: SUBJECT, decision: 'approved' }),
     ).toThrow();
+  });
+});
+
+describe('the row of a known candidacy', () => {
+  const input = {
+    candidacyId: FORM,
+    contestId: FORM,
+    officeId: OFFICE,
+    personId: SUBJECT,
+    news: 'withdrawn',
+    step: 1,
+  } as const;
+
+  it('is named by the news and its step, never by a load', () => {
+    expect(candidacyChangedRow(input)).toEqual({
+      type: 'candidacy_changed',
+      actorId: null,
+      target: {
+        type: 'candidacy',
+        id: FORM,
+        office_id: OFFICE,
+        person_id: SUBJECT,
+        news: 'withdrawn',
+        step: 1,
+      },
+      groupKey: null,
+      dedupeKey: `candidacy:${FORM}:withdrawn:1`,
+      pinned: false,
+    });
+    expect(candidacyChangedRow({ ...input, step: 2 }).dedupeKey).toBe(
+      `candidacy:${FORM}:withdrawn:2`,
+    );
+  });
+
+  it('is one for both party lines of a person', () => {
+    const second = candidacyChangedRow({ ...input, candidacyId: ELECTION });
+    expect(second.dedupeKey).toBe(candidacyChangedRow(input).dedupeKey);
+  });
+
+  it('refuses a step that is none', () => {
+    expect(() => candidacyChangedRow({ ...input, step: 0 })).toThrow();
   });
 });

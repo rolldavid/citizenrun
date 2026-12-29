@@ -168,6 +168,7 @@ const FILED: NotificationView = {
   office: TREASURER,
   person: ORTIZ,
   candidacyId: CANDIDACY_ID,
+  electionDate: null,
 };
 
 const PROMPT: NotificationView = {
@@ -428,6 +429,7 @@ describe('presentActivityRow', () => {
         office: TREASURER,
         person: ORTIZ,
         candidacyId: CANDIDACY_ID,
+        electionDate: null,
       }),
       t,
       ctx,
@@ -494,19 +496,6 @@ describe('presentActivityRow', () => {
       '2 more new votes. Source: rolls.example.test',
     );
     expect(said(voted('yes', { rollCallCount: 2 }))).toContain('1 more new vote. Source');
-    // A vote worked out from the result says so before the name, and never reads as a recorded one.
-    const vote = {
-      measureNumber: 'H.R. 7',
-      measureTitle: 'A fixture measure',
-      voteBasis: 'tally_derived',
-      option: 'yes',
-      itemUrl: 'https://www.rolls.example.test/2027/7',
-    } as const;
-    const workedOut = presentActivityRow(rowOf(voted('yes', { vote })), t, ctx, 'day');
-    expect(saidOf(workedOut?.text)).toBe(
-      'Worked out from the result: Fixture Candidate Ortiz voted yes on H.R. 7 "A fixture measure".',
-    );
-    expect(strongOf(workedOut?.text)).toEqual(['Fixture Candidate Ortiz']);
     // No sentence without the vote, as while it is held.
     expect(presentActivityRow(rowOf(voted('no', { vote: null })), t, ctx, 'day')).toBeNull();
   });
@@ -579,6 +568,7 @@ describe('presentActivityRow', () => {
       ...COMMON,
       type: 'result_certified',
       office: TREASURER,
+      person: null,
       electionDate: '2026-11-03',
       officeCount: 1,
       sourceUrl: 'https://www.results.example.test/2026',
@@ -625,12 +615,18 @@ describe('presentActivityRow', () => {
   it('a row for many offices says how many and names the newest', () => {
     const many = { office: TREASURER, officeCount: 12, sourceUrl: 'https://a.example.test/1' };
     const results = presentActivityRow(
-      rowOf({ ...COMMON, ...many, type: 'result_certified', electionDate: '2026-11-03' }),
+      rowOf({
+        ...COMMON,
+        ...many,
+        type: 'result_certified',
+        person: null,
+        electionDate: '2026-11-03',
+      }),
       t,
       ctx,
       'day',
     );
-    expect(saidOf(results?.text)).toBe('Certified results for 12 offices you follow.');
+    expect(saidOf(results?.text)).toBe('Certified results for 12 offices.');
     expect(results?.note).toBe('Among them: Fixture County Treasurer.');
     const holders = presentActivityRow(
       rowOf({
@@ -645,7 +641,7 @@ describe('presentActivityRow', () => {
       ctx,
       'day',
     );
-    expect(saidOf(holders?.text)).toBe('New people in 12 offices you follow.');
+    expect(saidOf(holders?.text)).toBe('New people in 12 offices.');
     expect(holders?.note).toBe('Among them: Fixture County Treasurer.');
   });
 
@@ -984,9 +980,11 @@ describe('presentActivityRow', () => {
 
   it('words a new filing', () => {
     const props = presentActivityRow(rowOf(FILED), t, ctx, 'day');
-    expect(props?.accessibleText).toBe('Someone filed for Fixture County Treasurer.');
+    expect(props?.accessibleText).toBe(
+      'Fixture Candidate Ortiz filed for Fixture County Treasurer.',
+    );
     expect(saidOf(props?.text)).toBe(props?.accessibleText);
-    expect(strongOf(props?.text)).toEqual(['Fixture County Treasurer']);
+    expect(strongOf(props?.text)).toEqual(['Fixture Candidate Ortiz', 'Fixture County Treasurer']);
     // The office's own drawing stands before the sentence.
     expect(typeof illustrationFor('county-treasurer')).toBe('string');
     expect(props?.leading).toEqual({
@@ -995,10 +993,10 @@ describe('presentActivityRow', () => {
     });
     expect(props?.href).toBe('/c/fixture-candidate-ortiz');
     expect(props?.ageLabel).toBe(relativeAge(CREATED, NOW, 'en', t));
-    // Nothing is offered beside it, and it says no more than that someone filed.
+    // Nothing is offered beside it, and it says no more than who filed.
     expect(props?.claim).toBeNull();
     expect(props?.followBack).toBeNull();
-    expect(props?.accessibleText).not.toMatch(/just|Ortiz/);
+    expect(props?.accessibleText).not.toMatch(/just/);
   });
 
   it('words a claim prompt', () => {

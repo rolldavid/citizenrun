@@ -75,10 +75,23 @@ export type StoredNotificationSettings = {
 } & { message_previews?: boolean };
 
 /**
- * A key the notify jobs read: a settable type; `admin_alert`, which is always on; or
- * `government_ends`, which follows the switches of `deadline_changed`.
+ * A key the notify jobs read: a settable type; `admin_alert`, which is always on; or a type with no
+ * switch of its own, which has those of another (SWITCH_OF).
  */
-export type NotificationSettingKey = SettableNotificationType | 'admin_alert' | 'government_ends';
+export type NotificationSettingKey =
+  SettableNotificationType | 'admin_alert' | keyof typeof SWITCH_OF;
+
+/** Whose switches the types without their own have: the settings answer is a list of fixed length. */
+const SWITCH_OF = {
+  government_ends: 'deadline_changed',
+  candidacy_changed: 'new_filing',
+} as const satisfies Record<string, SettableNotificationType>;
+
+function switchOf(key: Exclude<NotificationSettingKey, 'admin_alert'>): SettableNotificationType {
+  return key in SWITCH_OF
+    ? SWITCH_OF[key as keyof typeof SWITCH_OF]
+    : (key as SettableNotificationType);
+}
 
 const SETTABLE_TYPES = SettableNotificationTypeSchema.options;
 const EMAIL_CHANNEL_TYPE_SET: ReadonlySet<SettableNotificationType> = new Set(EMAIL_CHANNEL_TYPES);
@@ -136,13 +149,15 @@ export function resolveNotificationSetting(
   if (key === 'admin_alert') {
     return true;
   }
-  const type = key === 'government_ends' ? 'deadline_changed' : key;
-  const item = resolveItem(type, readObject(stored));
+  const item = resolveItem(switchOf(key), readObject(stored));
   return channel === 'push' ? item.push : item.email === true;
 }
 
 /** Whether a notice of `type` is written for the account at all: news of offices only while its switch is on. */
 export function noticeWanted(stored: unknown, type: string): boolean {
+  if (type === 'candidacy_changed') {
+    return resolveNotificationSetting(stored, type, 'push');
+  }
   return (
     !OFFICE_NEWS_TYPE_SET.has(type) ||
     resolveItem(type as SettableNotificationType, readObject(stored)).push

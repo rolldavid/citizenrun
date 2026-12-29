@@ -11,7 +11,7 @@ export type DeepLinkInput =
   | { type: 'follow'; actorHandle: string }
   | { type: 'help_offer' }
   | {
-      type: 'new_filing' | 'claim_prompt' | 'new_registration';
+      type: 'new_filing' | 'claim_prompt' | 'new_registration' | 'candidacy_changed';
       personSlug: string;
       generic: boolean;
     }
@@ -79,6 +79,7 @@ export function notificationDeepLink(input: DeepLinkInput): string {
     case 'new_filing':
     case 'claim_prompt':
     case 'new_registration':
+    case 'candidacy_changed':
     case 'claim_decision':
       return `/c/${segment(input.personSlug)}`;
     case 'new_vote':

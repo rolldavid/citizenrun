@@ -55,6 +55,9 @@ export function isShownInActivity(n: NotificationView): boolean {
       return n.vote !== null;
     case 'new_money':
       return n.totalReceiptsCents !== null;
+    case 'candidacy_changed':
+      // No version of the app is given this type before its row is drawn.
+      return false;
     default:
       // A type this build does not know (admin_alert among them, D-801) is not drawn.
       return false;
@@ -121,6 +124,7 @@ export function activityHref(n: NotificationView): Href | null {
     case 'new_filing':
     case 'claim_prompt':
     case 'new_registration':
+    case 'candidacy_changed':
       return notificationDeepLink({ type: n.type, personSlug: n.person.slug, generic: false });
     case 'claim_decision':
       return notificationDeepLink({ type: 'claim_decision', personSlug: n.person.slug });

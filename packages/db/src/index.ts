@@ -168,7 +168,18 @@ export type { SeatFactRow } from './sql/seat-facts.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
 export { holdsNowSql, termNotRunSql } from './sql/holds-now.ts';
 export { periodLinkWithdrawnSql } from './sql/withdrawn-links.ts';
-export { listedNotificationSql, listedTypeSql } from './sql/listed-notifications.ts';
+export {
+  FEED_NOTICES_LISTED,
+  FEED_NOTIFICATION_TYPES,
+  OLDER_APP,
+  drawnByEveryApp,
+  listedNotificationSql,
+  listedTypeSql,
+  unlistedNotificationTypes,
+} from './sql/listed-notifications.ts';
+export type { NoticeReader } from './sql/listed-notifications.ts';
+export { readMergedPeople } from './sql/merged-people.ts';
+export { namedInResultSql } from './sql/named-in-result.ts';
 export {
   alertMoneyKey,
   alertMoneyRefOf,

@@ -151,6 +151,14 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'places.overlaps': {},
   'rooms.sweep-joins': {},
   'rooms.reconcile': {},
+  'activity.read': {},
+  'notify.walk': {
+    walkId: SAMPLE_ID,
+    about: { event: 'new_candidacy', candidacyId: SAMPLE_ID, bundleId: SAMPLE_ID },
+    targetType: 'office',
+    targetId: SAMPLE_ID,
+    before: 1_830_000_000_000_000,
+  },
   'notify.event': { event: 'public_declaration', declarationId: SAMPLE_ID },
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
@@ -688,6 +696,8 @@ describe('the job list', () => {
       'places.overlaps',
       'rooms.sweep-joins',
       'rooms.reconcile',
+      'activity.read',
+      'notify.walk',
     ]);
   });
 
@@ -785,6 +795,8 @@ describe('the job list', () => {
       'places.overlaps',
       'rooms.sweep-joins',
       'rooms.reconcile',
+      'activity.read',
+      'notify.walk',
     ]);
     expect(JOB_POLICIES['moderate.photo']).toBe('standard');
     expect(JOB_POLICIES['legal.hold']).toBe('exclusive');
@@ -1121,6 +1133,7 @@ describe('the notification vocabularies', () => {
       'public_declaration',
       'new_filing',
       'new_registration',
+      'candidacy_changed',
       'new_vote',
       'new_money',
       'result_certified',
@@ -1252,6 +1265,7 @@ describe('the notification vocabularies', () => {
       'new_money',
       'government_ends',
       'office_news',
+      'candidacy_changed',
     ]);
   });
 

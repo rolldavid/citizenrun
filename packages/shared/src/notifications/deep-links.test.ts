@@ -24,6 +24,10 @@ const ROWS: readonly { input: DeepLinkInput; path: string }[] = [
     path: '/c/fixture-person-1',
   },
   {
+    input: { type: 'candidacy_changed', personSlug: PERSON, generic: false },
+    path: '/c/fixture-person-1',
+  },
+  {
     input: { type: 'public_declaration', officeSlug: OFFICE, generic: false },
     path: '/office/fixture-office-1',
   },
@@ -116,6 +120,7 @@ describe('notificationDeepLink', () => {
     const generic: DeepLinkInput[] = [
       { type: 'new_filing', personSlug: PERSON, generic: true },
       { type: 'new_registration', personSlug: PERSON, generic: true },
+      { type: 'candidacy_changed', personSlug: PERSON, generic: true },
       { type: 'claim_prompt', personSlug: PERSON, generic: true },
       { type: 'public_declaration', officeSlug: OFFICE, generic: true },
       { type: 'deadline_reminder', officeSlug: OFFICE, declared: true, generic: true },

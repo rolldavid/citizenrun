@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
+import { CandidacyNewsSchema } from '../notifications/candidacy-news.ts';
 import * as notifications from './notifications.ts';
 import {
   ListNotificationsQuerySchema,
@@ -63,6 +64,7 @@ const VIEWS: {
     office: OFFICE,
     person: personSummaryFixture,
     candidacyId: OTHER_ID,
+    electionDate: '2027-04-06',
   },
   public_declaration: {
     ...WITH_ACTOR,
@@ -119,6 +121,7 @@ const VIEWS: {
     office: OFFICE,
     person: personSummaryFixture,
     candidacyId: OTHER_ID,
+    electionDate: '2027-04-06',
   },
   new_vote: {
     ...COMMON,
@@ -161,6 +164,7 @@ const VIEWS: {
     ...COMMON,
     type: 'result_certified',
     office: OFFICE,
+    person: personSummaryFixture,
     electionDate: '2027-01-12',
     officeCount: 1,
     sourceUrl: 'https://results.example.test/fixture/2027',
@@ -175,10 +179,19 @@ const VIEWS: {
     officeCount: 1,
     sourceUrl: 'https://council.example.test/members',
   },
+  candidacy_changed: {
+    ...COMMON,
+    type: 'candidacy_changed',
+    office: OFFICE,
+    person: personSummaryFixture,
+    candidacyId: OTHER_ID,
+    news: 'withdrawn',
+    electionDate: '2027-04-06',
+  },
 };
 
 describe('NotificationView', () => {
-  it('the stored types are the twenty-two, in order', () => {
+  it('the stored types are the twenty-three, in order', () => {
     expect(NotificationTypeSchema.options).toEqual([
       'like',
       'comment',
@@ -202,6 +215,7 @@ describe('NotificationView', () => {
       'government_ends',
       'result_certified',
       'holder_changed',
+      'candidacy_changed',
     ]);
   });
 
@@ -212,7 +226,7 @@ describe('NotificationView', () => {
     for (const view of Object.values(VIEWS)) {
       expect(NotificationViewSchema.parse(view), view.type).toEqual(view);
     }
-    expect(NotificationViewSchema.options).toHaveLength(21);
+    expect(NotificationViewSchema.options).toHaveLength(22);
     expect(
       NotificationViewSchema.safeParse({
         ...COMMON,
@@ -288,6 +302,18 @@ describe('NotificationView', () => {
     expect(NotificationViewSchema.safeParse(withoutPerson).success).toBe(false);
   });
 
+  it('a change of a candidacy says one of the six things a list states', () => {
+    const changed = VIEWS.candidacy_changed;
+    for (const news of CandidacyNewsSchema.options) {
+      expect(NotificationViewSchema.safeParse({ ...changed, news }).success, news).toBe(true);
+    }
+    for (const news of ['filed', 'won', 'lost']) {
+      expect(NotificationViewSchema.safeParse({ ...changed, news }).success, news).toBe(false);
+    }
+    expect(NotificationViewSchema.safeParse({ ...changed, electionDate: null }).success).toBe(true);
+    expect(NotificationViewSchema.safeParse({ ...changed, person: null }).success).toBe(false);
+  });
+
   it('a reminder carries its stored dates', () => {
     const reminder = VIEWS.deadline_reminder;
     expect(NotificationViewSchema.parse(reminder)).toMatchObject({
@@ -337,6 +363,7 @@ describe('NotificationView', () => {
     const result = VIEWS.result_certified;
     expect(NotificationViewSchema.safeParse({ ...result, sourceUrl: null }).success).toBe(true);
     expect(NotificationViewSchema.safeParse({ ...result, electionDate: null }).success).toBe(false);
+    expect(NotificationViewSchema.safeParse({ ...result, person: null }).success).toBe(true);
     expect(Object.keys(NotificationViewSchema.parse({ ...result, votes: 120 }))).not.toContain(
       'votes',
     );
