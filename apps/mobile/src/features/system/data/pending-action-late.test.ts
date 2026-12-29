@@ -7,13 +7,15 @@ import {
   keptPendingAction,
   pendingActionResult,
   resetPendingAction,
+  takeCommentFocus,
   takePendingAction,
 } from '@/lib/pending-action';
 import type { PendingAction } from '@/lib/pending-action';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { storage } from '@/platform/storage';
 import { linksFake } from '@/test/platform/links';
-import { resetRouterMock } from '@/test/router-mock';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import {
   prepareKeptAction,
@@ -42,6 +44,12 @@ const ACTION = {
   officeId: '01890000-0000-7000-8000-000000009901',
   slug: 'wren-county-clerk',
 } as const;
+const PAGE = '/office/wren-county-clerk';
+const OTHER = {
+  kind: 'follow_office',
+  officeId: '01890000-0000-7000-8000-000000009902',
+  slug: 'wren-county-coroner',
+} as const;
 
 beforeEach(() => {
   linksFake.reset();
@@ -51,6 +59,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   onlineManager.setOnline(true);
   takePendingAction();
   resetPendingAction();
@@ -73,14 +82,55 @@ function pressAndSignIn(path: string, action: PendingAction = ACTION): void {
   resetRouterMock();
 }
 
+/** The person logs out, which empties the device, and the next visitor makes a press of their own. */
+function nextVisitorPresses(): void {
+  setSessionPresence('absent');
+  storage.clearUserData();
+  // A later press carries a later instant.
+  vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 5 });
+  askForAccount(OTHER);
+}
+
 // The tests without the file come first: once it is here it stays.
 it('a press whose code is gone with an older release stays kept, and the page loads again', async () => {
   pressAndSignIn('/');
   await runPendingAction(fixtureMe(), new QueryClient());
   expect(reloads()).toEqual([{ op: 'reloadOnce', reason: 'chunk_error' }]);
+  // The file is asked for once more before the page goes.
+  expect(code.asked).toBe(2);
   expect(pendingActionResult()).toBeNull();
   expect(keptPendingAction()).toMatchObject({ action: ACTION });
   expect(code.performed).toEqual([]);
+});
+
+it('the page is not loaded again under a person who has gone on, who only hears of it', async () => {
+  pressAndSignIn(PAGE);
+  const run = runPendingAction(fixtureMe(), new QueryClient());
+  trackCurrentPath('/create');
+  await run;
+  expect(reloads()).toEqual([]);
+  expect(pendingActionResult()).toMatchObject({ action: ACTION, status: 'failed' });
+  expect(keptPendingAction()).toBeNull();
+});
+
+it('a kept comment needs no code', async () => {
+  const postId = ACTION.officeId;
+  pressAndSignIn('/', { kind: 'comment', postId });
+  await runPendingAction(fixtureMe(), new QueryClient());
+  expect(code.asked).toBe(0);
+  expect(reloads()).toEqual([]);
+  expect(routerCalls).toEqual([{ op: 'replace', path: `/p/${postId}` }]);
+  expect(takeCommentFocus(postId)).toBe(true);
+  expect(keptPendingAction()).toBeNull();
+});
+
+it("a log-out while the code loads leaves the next visitor's press kept", async () => {
+  pressAndSignIn(PAGE);
+  const run = runPendingAction(fixtureMe(), new QueryClient());
+  nextVisitorPresses();
+  await run;
+  expect(keptPendingAction()).toMatchObject({ action: OTHER });
+  expect(pendingActionResult()).toBeNull();
 });
 
 it('without a connection the page is not loaded again', async () => {
@@ -89,7 +139,7 @@ it('without a connection the page is not loaded again', async () => {
   await runPendingAction(fixtureMe(), new QueryClient());
   expect(reloads()).toEqual([]);
   expect(pendingActionResult()).toMatchObject({ status: 'failed' });
-  expect(keptPendingAction()).toMatchObject({ action: ACTION });
+  expect(keptPendingAction()).toBeNull();
 });
 
 it('the code comes ahead for a kept press, and for none it is not asked for', async () => {
@@ -104,7 +154,7 @@ it('the code comes ahead for a kept press, and for none it is not asked for', as
   expect(keptPendingAction()).toMatchObject({ action: ACTION });
 });
 
-it('where loading again does not help it says so, keeps the press, and trying again carries it out once', async () => {
+it('where loading again does not help it says so once, and only trying again carries it out', async () => {
   linksFake.scriptReloadOnce('chunk_error', [false]);
   pressAndSignIn('/');
   await runPendingAction(fixtureMe(), new QueryClient());
@@ -113,9 +163,14 @@ it('where loading again does not help it says so, keeps the press, and trying ag
     status: 'failed',
     errorCode: 'unavailable',
   });
-  expect(keptPendingAction()).toMatchObject({ action: ACTION });
+  // Nothing is left that a change of the person's own record could start again by itself.
+  expect(keptPendingAction()).toBeNull();
 
   code.missing = false;
+  resetRouterMock();
+  await runPendingAction(fixtureMe(), new QueryClient());
+  expect(routerCalls).toEqual([]);
+  expect(code.performed).toEqual([]);
   pendingActionResult()?.onRetry();
   await vi.waitFor(() => {
     expect(pendingActionResult()).toMatchObject({ status: 'done' });
@@ -140,4 +195,27 @@ it('a person who logs out while its code loads leaves no press behind', async ()
   await run;
   expect(code.performed).toEqual([]);
   expect(keptPendingAction()).toBeNull();
+});
+
+it('the next person gets their own press, not the one before', async () => {
+  code.missing = false;
+  pressAndSignIn(PAGE);
+  const client = new QueryClient();
+  const first = runPendingAction(fixtureMe(), client);
+  nextVisitorPresses();
+  setSessionPresence('present');
+  const second = runPendingAction(fixtureMe(), client);
+  await Promise.all([first, second]);
+  expect(code.performed).toMatchObject([{ action: OTHER }]);
+});
+
+it('a person who signs in meanwhile without a press gets none', async () => {
+  code.missing = false;
+  pressAndSignIn(PAGE);
+  const run = runPendingAction(fixtureMe(), new QueryClient());
+  setSessionPresence('absent');
+  storage.clearUserData();
+  setSessionPresence('present');
+  await run;
+  expect(code.performed).toEqual([]);
 });

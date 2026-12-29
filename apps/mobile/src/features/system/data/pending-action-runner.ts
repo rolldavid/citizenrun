@@ -13,7 +13,6 @@ import {
   requestCommentFocus,
   returnPathOf,
   setPendingActionResult,
-  takePendingAction,
 } from '@/lib/pending-action';
 import type { PendingAction, PendingActionRecord, ReturnOptions } from '@/lib/pending-action';
 import { getSessionPresence } from '@/lib/session-state';
@@ -46,7 +45,8 @@ async function carryOut(
 }
 
 let running = false;
-let loading = false;
+// The kept press whose code is on its way, by the instant it was made.
+let loadingFor: string | null = null;
 
 async function finish(
   record: PendingActionRecord,
@@ -101,19 +101,17 @@ function isOwnAccount(action: PendingAction, me: Me): boolean {
 /**
  * Runs the kept press of a person who has landed: signed in, set up, and past sign-in and onboarding.
  * It stays kept until its code is here: a release that goes out during sign-in takes the file away, and
- * the page that then loads again finds the press.
+ * the page that then loads again finds the press. Once it is known how it ended nothing stays kept, so
+ * that it never starts again by itself.
  */
 export async function runPendingAction(me: Me, client: QueryClient): Promise<void> {
   const record = keptPendingAction();
-  if (record === null || loading) {
+  if (record === null || loadingFor === record.savedAt) {
     return;
   }
   if (isOwnAccount(record.action, me)) {
     dropPendingAction();
     return;
-  }
-  if (record.action.kind === 'comment') {
-    requestCommentFocus(record.action.postId);
   }
   // Onboarding can end on another page than the one the press was made on.
   const path = returnPathOf(record.action, record.from);
@@ -121,34 +119,51 @@ export async function runPendingAction(me: Me, client: QueryClient): Promise<voi
   if (from !== path) {
     replaceWith(path);
   }
-  loading = true;
-  const code = await loadCode();
-  loading = false;
+  // The page it opens finishes a comment, so no code is needed.
+  if (record.action.kind === 'comment') {
+    dropPendingAction();
+    requestCommentFocus(record.action.postId);
+    return;
+  }
+  loadingFor = record.savedAt;
+  let code = await loadCode();
+  if (!code.ok) {
+    code = await loadCode();
+  }
+  if (loadingFor === record.savedAt) {
+    loadingFor = null;
+  }
+  // Another press is kept by now, or none.
+  if (keptPendingAction()?.savedAt !== record.savedAt) {
+    return;
+  }
   // Who pressed is not here any more.
   if (getSessionPresence() !== 'present') {
     dropPendingAction();
     return;
   }
-  if (!code.ok) {
-    if (onlineManager.isOnline() && links.reloadOnce('chunk_error')) {
-      return;
-    }
-    setPendingActionResult({
-      action: record.action,
-      status: 'failed',
-      errorCode: failureCode(code.failure),
-      onRetry: () => {
-        void runPendingAction(me, client);
-      },
-      onDismiss: () => {
-        setPendingActionResult(null);
-      },
-    });
+  // The page is loaded again only where the press left the person: elsewhere they may be writing.
+  const here = currentPath();
+  const hasStayed = here === path || here === from;
+  if (!code.ok && hasStayed && onlineManager.isOnline() && links.reloadOnce('chunk_error')) {
     return;
   }
-  if (takePendingAction() !== null) {
+  dropPendingAction();
+  if (code.ok) {
     await finish(record, path, client, from);
+    return;
   }
+  setPendingActionResult({
+    action: record.action,
+    status: 'failed',
+    errorCode: failureCode(code.failure),
+    onRetry: () => {
+      void finish(record, path, client);
+    },
+    onDismiss: () => {
+      setPendingActionResult(null);
+    },
+  });
 }
 
 /**
@@ -182,5 +197,5 @@ export async function runActionNow(
 /** Allows the next run. Called by tests. */
 export function resetPendingActionRunner(): void {
   running = false;
-  loading = false;
+  loadingFor = null;
 }
