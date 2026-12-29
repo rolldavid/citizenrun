@@ -16,8 +16,9 @@ import {
   sortTallies,
   stripBom,
 } from './read.ts';
+import { downloadExport } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
-import type { ContestTally } from './types.ts';
+import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
 export const SOURCE_IDS = ['il-liberty-txt'] as const;
 
@@ -162,7 +163,7 @@ function validIsoDate(year: number, month: number, day: number): string | null {
   return date.toISOString().slice(0, 10);
 }
 
-/** Parses a Liberty export timestamp (`M/D/YYYY ...` or `YYYY-MM-DD ...`) into an ISO calendar date. */
+/** Parses a Liberty export timestamp (`M/D/YYYY ...`, `YYYY-MM-DD ...`, or `Wed Apr 16 ... 2025`) into an ISO calendar date. */
 export function parseLibertyStampDate(stamp: string | null | undefined): string | null {
   if (stamp === null || stamp === undefined) return null;
   const trimmed = cleanCell(stamp);
@@ -174,6 +175,16 @@ export function parseLibertyStampDate(stamp: string | null | undefined): string 
   const slash = /(?<!\d)(\d{1,2})\/(\d{1,2})\/(\d{4})(?!\d)/u.exec(trimmed);
   if (slash !== null) {
     return validIsoDate(Number(slash[3]), Number(slash[1]), Number(slash[2]));
+  }
+  const wordsDate =
+    /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})\b.*?\b(20\d{2})\b/iu.exec(
+      trimmed,
+    );
+  if (wordsDate !== null) {
+    const month = MONTHS[(wordsDate[1] ?? '').toLowerCase()];
+    if (month !== undefined) {
+      return validIsoDate(Number(wordsDate[3]), month, Number(wordsDate[2]));
+    }
   }
   return null;
 }
@@ -443,7 +454,8 @@ export function parseLibertyTxt(
     if (row.length === 0) continue;
     const first = cleanCell(row[0]);
     if (first.startsWith('#')) {
-      header = row;
+      // Keep the first #-prefixed header row; some Liberty exports repeat a trailing header line.
+      if (header === null) header = row;
       continue;
     }
     if (first === '0') {
@@ -819,3 +831,156 @@ export async function fetchLibertyCountyLinks(
   }
   return parseLibertyDownloadLinks(decodeText(folderBytes), folder.finalUrl);
 }
+
+export type IlLibertyCountyConfig = {
+  readonly slug: string;
+  readonly county: string;
+  readonly countyFips: string;
+  readonly dates: readonly string[];
+};
+
+/**
+ * Verified Illinois counties whose April consolidated election Comma Separated Files exports are
+ * read through the Liberty Systems Past Elections portal (`il-liberty-txt`).
+ */
+export const IL_LIBERTY_COUNTIES: readonly IlLibertyCountyConfig[] = Object.freeze([
+  {
+    slug: 'livingston',
+    county: 'Livingston County',
+    countyFips: '17105',
+    dates: ['2023-04-04', '2025-04-01'],
+  },
+]);
+
+const LIBERTY_DATES: readonly string[] = Object.freeze(
+  [...new Set(IL_LIBERTY_COUNTIES.flatMap((entry) => entry.dates))].sort(),
+);
+
+const LIBERTY_COUNTY_BY_FIPS: ReadonlyMap<string, IlLibertyCountyConfig> = new Map(
+  IL_LIBERTY_COUNTIES.map((entry) => [entry.countyFips, entry]),
+);
+
+const LIBERTY_COUNTY_BY_SLUG: ReadonlyMap<string, IlLibertyCountyConfig> = new Map(
+  IL_LIBERTY_COUNTIES.map((entry) => [entry.slug, entry]),
+);
+
+/** Resolves the configured Illinois Liberty county from a stored export's FIPS prefix or URL. */
+export function ilLibertyCountyFromStored(
+  stored: Pick<StoredExport, 'objectKey' | 'url'>,
+): IlLibertyCountyConfig | null {
+  const base = stored.objectKey.split('/').at(-1) ?? '';
+  const fips = /^(\d{5})-/u.exec(base)?.[1];
+  if (fips !== undefined) {
+    const byFips = LIBERTY_COUNTY_BY_FIPS.get(fips);
+    if (byFips !== undefined) return byFips;
+  }
+  try {
+    const parsed = new URL(stored.url);
+    const hostSlug = /^il-([a-z0-9-]+)\.accessliberty\.com$/iu.exec(parsed.hostname)?.[1];
+    if (hostSlug !== undefined) {
+      return LIBERTY_COUNTY_BY_SLUG.get(hostSlug.toLowerCase()) ?? null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+/**
+ * Registered Illinois Liberty Systems county CSV results source (`il-liberty-txt`), marked
+ * `countyScoped: true` so cross-county library, park, fire, and school districts are held and
+ * aggregated across all participating counties before naming any winner.
+ */
+export const ilLibertyResults: StateResultsSource = {
+  id: SOURCE_ID,
+  state: 'IL',
+  status: 'export',
+  resolver: 'inventory',
+  certifiedLabel: null,
+  severalPerDate: true,
+  countyScoped: true,
+  backfillListedDates: true,
+  parserVersion: 1,
+
+  listDates(): Promise<readonly string[] | null> {
+    return Promise.resolve(LIBERTY_DATES);
+  },
+
+  async fetchDate(
+    ctx: RunContext,
+    date: string,
+    previous: StoredExport | null,
+  ): Promise<StoredExport | null> {
+    const counties = IL_LIBERTY_COUNTIES.filter((entry) => entry.dates.includes(date));
+    if (counties.length === 0) return null;
+    let first: StoredExport | null = null;
+    let lastError: ResultsFetchError | null = null;
+    for (const entry of counties) {
+      try {
+        const links = await fetchLibertyCountyLinks(ctx, entry.slug);
+        const match = links.find((link) => link.electionDate === date);
+        if (match === undefined) continue;
+        const stored = await downloadExport(ctx, ilLibertyResults, {
+          date,
+          url: match.url,
+          fileName: `${entry.countyFips}-${entry.slug}-${date}.txt`,
+          previous,
+        });
+        first ??= stored;
+      } catch (error) {
+        if (error instanceof ResultsFetchError) {
+          lastError = error;
+          continue;
+        }
+        throw error;
+      }
+    }
+    if (first === null && lastError !== null) {
+      throw lastError;
+    }
+    return first;
+  },
+
+  parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
+    const county = ilLibertyCountyFromStored(stored);
+    const year = stored.date.slice(0, 4);
+    const parsed = parseLibertyTxt(raw, {
+      jurisdiction: county?.county ?? null,
+      electionDate: stored.date,
+      electionLabel: `${year} Consolidated Election`,
+      skipBallotQuestions: true,
+    });
+    return Promise.resolve(parsed.tallies);
+  },
+
+  parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {
+    const year = date.slice(0, 4);
+    const parsed = parseLibertyTxt(raw, {
+      jurisdiction: 'Livingston County',
+      electionDate: date,
+      electionLabel: `${year} Consolidated Election`,
+      skipBallotQuestions: true,
+    });
+    return Promise.resolve(parsed.tallies);
+  },
+
+  certifiedStored(stored: StoredExport, raw: Uint8Array): Promise<boolean> {
+    try {
+      const county = ilLibertyCountyFromStored(stored);
+      const parsed = parseLibertyTxt(raw, {
+        jurisdiction: county?.county ?? null,
+        electionDate: stored.date,
+        skipBallotQuestions: true,
+      });
+      return Promise.resolve(
+        parsed.tallies.length > 0 &&
+          parsed.certification.accepted &&
+          parsed.certification.certified,
+      );
+    } catch {
+      return Promise.resolve(false);
+    }
+  },
+};
+
+export const SOURCE: StateResultsSource = ilLibertyResults;

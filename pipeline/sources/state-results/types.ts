@@ -112,6 +112,7 @@ export type ResultsSourceId =
   | 'id-results'
   | 'il-county-results'
   | 'il-electionstats-results'
+  | 'il-liberty-txt'
   | 'il-platinum-results'
   | 'il-regional-enr'
   | 'il-sbe-results'

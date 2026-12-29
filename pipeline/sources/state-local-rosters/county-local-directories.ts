@@ -37,9 +37,11 @@ import {
 } from './batch23-shared.ts';
 import {
   IL_MUNICIPAL_MAY_HANDOVER_CUTOFF,
+  IL_SPECIAL_DISTRICT_SECTION_DIRECTORIES,
   IL_TOWNSHIP_MAX_HOLDERS,
   IL_TOWNSHIP_MAX_TRUSTEES,
   isHeldByIlMunicipalTurnover,
+  parseIlCountyBookSpecialDistrictsPages,
   readIlCountyBook,
 } from './il-county-books.ts';
 import { readCaRegistrarDirectory } from './ca-registrar-directories.ts';
@@ -389,14 +391,19 @@ export const SOURCE_IDS = [
   'ks-franklin-townships-directory',
   'ks-franklin-cities-directory',
   'ks-nemaha-townships-directory',
+  'ks-nemaha-cities-directory',
   'ks-pratt-local-directory',
   'ks-smith-townships-directory',
+  'ks-smith-cities-directory',
   'ks-stafford-townships-directory',
   'ks-sumner-townships-directory',
+  'ks-sumner-cities-directory',
   'ks-thomas-townships-directory',
+  'ks-thomas-cities-directory',
   'sd-clay-townships-directory',
   'sd-davison-townships-directory',
   'sd-deuel-townships-directory',
+  'sd-deuel-municipal-directory',
   'sd-grant-townships-directory',
   'sd-kingsbury-townships-directory',
   'sd-lake-townships-directory',
@@ -412,6 +419,7 @@ export const SOURCE_IDS = [
   'oh-butler-local-directory',
   'oh-gallia-local-directory',
   'oh-muskingum-villages-directory',
+  'oh-muskingum-townships-directory',
   'oh-noble-townships-directory',
   'oh-paulding-townships-directory',
   'oh-wayne-townships-directory',
@@ -439,6 +447,7 @@ export const SOURCE_IDS = [
   'mo-andrew-municipal-directory',
   'mo-ralls-municipal-directory',
   'mo-carroll-municipal-directory',
+  'mo-carroll-townships-directory',
   'ca-contra-costa-local-directory',
   'ca-shasta-local-directory',
   'ca-san-bernardino-local-directory',
@@ -5152,12 +5161,13 @@ export async function readCountyLocalDirectory(
   }
 
   let lines: string[];
+  let pdfPages: readonly (readonly PdfLine[])[] | null = null;
   if (entry.format === 'pdf') {
     if (!isPdfBytes(fetched.bytes)) {
       return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
     }
-    const pages = await pdfPageLines(fetched.bytes);
-    lines = extractPdfTextLines(pages, entry.column_split, entry.shape === 'table');
+    pdfPages = await pdfPageLines(fetched.bytes);
+    lines = extractPdfTextLines(pdfPages, entry.column_split, entry.shape === 'table');
   } else if (entry.format === 'xlsx') {
     if (!isZipBytes(fetched.bytes)) {
       return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
@@ -5169,8 +5179,19 @@ export async function readCountyLocalDirectory(
     lines = extractHtmlLines(fetched.bytes.toString('utf8'));
   }
 
+  const hasIlSpecialSection =
+    pdfPages !== null && IL_SPECIAL_DISTRICT_SECTION_DIRECTORIES.has(entry.directory);
+  // Keep generic expected_kinds narrowed away from special_district when a dedicated IL county
+  // book section reader owns the library/park boards (prevents false positives such as Logan's).
+  const genericEntry: CountyLocalDirectoryEntry = hasIlSpecialSection
+    ? {
+        ...entry,
+        expected_kinds: entry.expected_kinds.filter((kind) => kind !== 'special_district'),
+      }
+    : entry;
+
   const parsed = parseCountyLocalDirectory({
-    entry,
+    entry: genericEntry,
     lines,
     sourceUrl: fetched.finalUrl,
     readOn,
@@ -5181,20 +5202,36 @@ export async function readCountyLocalDirectory(
       : {}),
   });
 
-  if (parsed.diagnostics.guardFailed) {
+  const specialSection = hasIlSpecialSection
+    ? parseIlCountyBookSpecialDistrictsPages(pdfPages, entry, fetched.finalUrl, readOn)
+    : null;
+
+  if (
+    parsed.diagnostics.guardFailed &&
+    (specialSection === null || specialSection.rows.length === 0)
+  ) {
     return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
   }
 
+  const mergedRows = [
+    ...(parsed.diagnostics.guardFailed ? [] : parsed.rows),
+    ...(specialSection?.rows ?? []),
+  ];
+  const mergedUnread = [
+    ...(parsed.diagnostics.guardFailed ? [] : parsed.unreadLines),
+    ...(specialSection?.unreadLines ?? []),
+  ];
+
   const finalRows =
     options.previousRows !== undefined && options.previousRows.length > 0
-      ? compareCountyDirectoryEditions(options.previousRows, parsed.rows).merged
-      : parsed.rows;
+      ? compareCountyDirectoryEditions(options.previousRows, mergedRows).merged
+      : mergedRows;
 
   return finalizeDirectoryRead(
     entry.directory,
     fetched.finalUrl,
     finalRows,
     documents,
-    parsed.unreadLines,
+    mergedUnread,
   );
 }

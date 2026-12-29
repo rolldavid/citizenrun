@@ -895,6 +895,7 @@ function officeOf(
           county !== null &&
           (source.id === 'il-county-results' ||
             source.id === 'il-electionstats-results' ||
+            source.id === 'il-liberty-txt' ||
             source.id === 'il-platinum-results')
         ) {
           // First resolve with the reporting county for namesake disambiguation (e.g., Washington

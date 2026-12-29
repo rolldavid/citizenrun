@@ -21,8 +21,10 @@ import { words, type DirectoryUnitKind } from './types.ts';
 export const MIDWEST_PLAINS_EXPLICIT_TERM_DIRS: ReadonlySet<string> = new Set([
   'ks-ford-townships-directory',
   'ks-nemaha-townships-directory',
+  'ks-nemaha-cities-directory',
   'ks-pratt-local-directory',
   'ks-franklin-cities-directory',
+  'ks-thomas-cities-directory',
 ]);
 
 const SKIP_VACANT_RE =
@@ -653,6 +655,135 @@ export function parseKsFranklinCityPageHtml(
   return out;
 }
 
+/**
+ * Parses Nemaha County KS City Officials PDF (`city-officials-26.pdf`, 8 cities, two columns side
+ * by side). Each entry prints a name with end year in brackets/parentheses beside a home address
+ * (which is dropped at parse time). Sabetha commissioners carry task titles (`Commissioner of ...`)
+ * and appointed City Clerks at the bottom of each city block are skipped.
+ */
+export function parseKsNemahaCitiesPdf(
+  pages: readonly (readonly PdfLine[])[],
+): CandidatePlainsRow[] {
+  const out: CandidatePlainsRow[] = [];
+  const columns: readonly (readonly [number, number])[] = [
+    [0, 306],
+    [306, 650],
+  ];
+
+  const parseCityColumn = (colLines: readonly string[]): void => {
+    let currentCity = '';
+    let mode: 'none' | 'mayor' | 'council' | 'commission' | 'skip' = 'none';
+
+    for (const rawLine of colLines) {
+      const line = words(rawLine);
+      if (line === '' || /^NEMAHA\s+COUNTY|CITY\s+OFFICIALS|UPDATED/iu.test(line)) continue;
+
+      const cityHeader =
+        /^(?:CITY\s+OF\s+)?([A-Z][A-Za-z .'-]{1,24}?)\s+CITY$/iu.exec(line) ??
+        /^CITY\s+OF\s+([A-Za-z][A-Za-z .'-]{1,24})$/iu.exec(line);
+      if (cityHeader?.[1] && !/^(?:COUNCIL|CLERK|COMMISSIONER|MAYOR)$/iu.test(cityHeader[1])) {
+        currentCity = normalizePlainsUnitName(cityHeader[1], 'city');
+        mode = 'none';
+        continue;
+      }
+      if (currentCity === '') continue;
+
+      if (
+        /^(?:City\s+)?Clerk\b|^(?:City\s+)?Administrator\b|^(?:City\s+)?Attorney\b|^Treasurer\b/iu.test(
+          line,
+        )
+      ) {
+        mode = 'skip';
+        continue;
+      }
+      if (/^Mayor\s*[:–—-]?\s*$/iu.test(line)) {
+        mode = 'mayor';
+        continue;
+      }
+      if (/^(?:City\s+)?Council(?:\s+Members?)?\s*[:–—-]?\s*$/iu.test(line)) {
+        mode = 'council';
+        continue;
+      }
+      if (/^(?:City\s+)?Commission(?:ers?)?\s*[:–—-]?\s*$/iu.test(line)) {
+        mode = 'commission';
+        continue;
+      }
+
+      // Inline role + name + term year: "Mayor: Jane Doe (2027)" or "Commissioner of Finance: Jane Doe [2029]"
+      const inlineRole =
+        /^(Mayor|(?:City\s+)?Commissioner(?:\s+of\s+[A-Za-z &/]+)?|Council(?:\s+Member)?|Alderman)\s*[:–—-]\s*(.+)$/iu.exec(
+          line,
+        );
+      if (inlineRole?.[1] && inlineRole[2]) {
+        const roleLabel = words(inlineRole[1]);
+        const rest = words(inlineRole[2]);
+        const yearMatch = /[([]\s*(20\d{2})\s*[)\]]/u.exec(rest);
+        const termEnd = yearMatch?.[1] ? `${yearMatch[1]}-12-31` : null;
+        const nameOnly = words(
+          rest
+            .replace(/[([]\s*20\d{2}\s*[)\]].*$/u, '')
+            .replace(/\b\d+\s+[A-Za-z].*$/u, '')
+            .replace(/\bP\.?\s*O\.?\s*Box.*$/iu, '')
+            .replace(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}.*$/u, ''),
+        );
+        const isMayor = /^Mayor$/iu.test(roleLabel);
+        const isComm = /Commissioner/iu.test(roleLabel);
+        const cand = makeCandidate({
+          unitName: currentCity,
+          unitKind: 'city',
+          officeTitle: isMayor ? 'Mayor' : isComm ? 'Commissioner' : 'Councilmember',
+          bodyName: isMayor ? null : isComm ? 'City Commission' : 'City Council',
+          rawName: nameOnly,
+          printedTitle: roleLabel,
+          termEnd,
+        });
+        if (cand !== null) out.push(cand);
+        continue;
+      }
+
+      if (mode === 'skip' || mode === 'none') continue;
+      // Drop pure address or phone lines
+      if (
+        /^(?:\d+\s+[A-Za-z]|P\.?\s*O\.?\s*Box|\d{3}[-.\s]\d{3}[-.\s]\d{4})/iu.test(line) ||
+        /@/u.test(line)
+      ) {
+        continue;
+      }
+
+      const yearMatch = /[([]\s*(20\d{2})\s*[)\]]/u.exec(line);
+      const termEnd = yearMatch?.[1] ? `${yearMatch[1]}-12-31` : null;
+      const nameOnly = words(
+        line
+          .replace(/[([]\s*20\d{2}\s*[)\]].*$/u, '')
+          .replace(/\b\d+\s+[A-Za-z].*$/u, '')
+          .replace(/\bP\.?\s*O\.?\s*Box.*$/iu, '')
+          .replace(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}.*$/u, ''),
+      );
+      const cand = makeCandidate({
+        unitName: currentCity,
+        unitKind: 'city',
+        officeTitle:
+          mode === 'mayor' ? 'Mayor' : mode === 'commission' ? 'Commissioner' : 'Councilmember',
+        bodyName:
+          mode === 'mayor' ? null : mode === 'commission' ? 'City Commission' : 'City Council',
+        rawName: nameOnly,
+        printedTitle:
+          mode === 'mayor' ? 'Mayor' : mode === 'commission' ? 'City Commissioner' : 'City Council',
+        termEnd,
+      });
+      if (cand !== null) out.push(cand);
+    }
+  };
+
+  for (const page of pages) {
+    for (const [minX, maxX] of columns) {
+      const colLines = page.map((line) => words(rangeX(line, minX, maxX))).filter((l) => l !== '');
+      parseCityColumn(colLines);
+    }
+  }
+  return out;
+}
+
 /** Parses Nemaha County KS Township Officers PDF (20 townships). */
 export function parseKsNemahaTownshipsPdf(
   pages: readonly (readonly PdfLine[])[],
@@ -823,6 +954,98 @@ export function parseKsPrattLocalHtml(html: string): CandidatePlainsRow[] {
   return out;
 }
 
+/**
+ * Parses Smith County KS City Officials HTML (`.../county-clerk/sity-officials`, 6 cities).
+ * Matches the township page format (`"City of X"`, `Mayor`, `Council Members`) and skips
+ * appointed `Clerk` staff rows.
+ */
+export function parseKsSmithCitiesHtml(html: string): CandidatePlainsRow[] {
+  const lines = htmlLines(html);
+  const out: CandidatePlainsRow[] = [];
+  let currentCity = '';
+  let mode: 'none' | 'mayor' | 'council' | 'skip' = 'none';
+
+  for (const line of lines) {
+    const cityMatch = /^City\s+of\s+([A-Za-z][A-Za-z .'-]{1,30})$/iu.exec(line);
+    if (cityMatch?.[1]) {
+      currentCity = normalizePlainsUnitName(cityMatch[1], 'city');
+      mode = 'none';
+      continue;
+    }
+    if (currentCity === '') continue;
+
+    if (
+      /^(?:City\s+)?Clerk\b|^(?:City\s+)?Treasurer\b|^(?:City\s+)?Attorney\b|^Superintendent\b/iu.test(
+        line,
+      )
+    ) {
+      mode = 'skip';
+      continue;
+    }
+
+    const mayorInline = /^Mayor\s*[-–—:]\s*(.+)$/iu.exec(line);
+    if (mayorInline?.[1]) {
+      mode = 'none';
+      const cand = makeCandidate({
+        unitName: currentCity,
+        unitKind: 'city',
+        officeTitle: 'Mayor',
+        bodyName: null,
+        rawName: mayorInline[1],
+        printedTitle: 'Mayor',
+      });
+      if (cand !== null) out.push(cand);
+      continue;
+    }
+    if (/^Mayor\s*[-–—:]?\s*$/iu.test(line)) {
+      mode = 'mayor';
+      continue;
+    }
+
+    const councilInline = /^Council(?:\s+Members?)?\s*[-–—:]\s*(.+)$/iu.exec(line);
+    if (councilInline?.[1]) {
+      mode = 'council';
+      for (const part of councilInline[1].split(/[,;]+/u)) {
+        const cand = makeCandidate({
+          unitName: currentCity,
+          unitKind: 'city',
+          officeTitle: 'Councilmember',
+          bodyName: 'City Council',
+          rawName: part,
+          printedTitle: 'Council Member',
+        });
+        if (cand !== null) out.push(cand);
+      }
+      continue;
+    }
+    if (/^Council(?:\s+Members?)?\s*[-–—:]?\s*$/iu.test(line)) {
+      mode = 'council';
+      continue;
+    }
+
+    if (mode === 'skip' || mode === 'none') continue;
+    if (
+      /\d/u.test(line) ||
+      /@/u.test(line) ||
+      /^(?:Phone|Fax|Email|Address|PO\s+Box)/iu.test(line)
+    ) {
+      continue;
+    }
+
+    const cand = makeCandidate({
+      unitName: currentCity,
+      unitKind: 'city',
+      officeTitle: mode === 'mayor' ? 'Mayor' : 'Councilmember',
+      bodyName: mode === 'mayor' ? null : 'City Council',
+      rawName: line,
+      printedTitle: mode === 'mayor' ? 'Mayor' : 'Council Member',
+    });
+    if (cand !== null) out.push(cand);
+    if (mode === 'mayor') mode = 'none';
+  }
+  return out;
+}
+
 /** Parses Smith County KS Township Officers HTML (25 townships). */
 export function parseKsSmithTownshipsHtml(html: string): CandidatePlainsRow[] {
   const lines = htmlLines(html);
@@ -921,6 +1144,104 @@ export function parseKsStaffordTownshipsPdf(
   return out;
 }
 
+/**
+ * Parses Sumner County KS City Council PDF (`City Council-2025.pdf`, 11 cities):
+ * tabular layout with name, office (`Mayor`, `Council`, `Commissioner`), election date, and
+ * `Elected`/`Appointed` status. Skips unnamed vacant council seats (Conway Springs) and appointed
+ * municipal staff, and handles Caldwell's City Commission titles.
+ */
+export function parseKsSumnerCitiesPdf(
+  pages: readonly (readonly PdfLine[])[],
+): CandidatePlainsRow[] {
+  const out: CandidatePlainsRow[] = [];
+  let currentCity = '';
+
+  const parseCityOffice = (
+    raw: string,
+  ): { readonly officeTitle: string; readonly bodyName: string | null } | null => {
+    const t = words(raw);
+    if (/^(?:City\s+)?(?:Clerk|Treasurer|Attorney|Administrator|Manager|Police|Judge)/iu.test(t)) {
+      return null;
+    }
+    if (/\bMayor\b/iu.test(t)) {
+      return { officeTitle: 'Mayor', bodyName: null };
+    }
+    if (/\bCommissioner\b/iu.test(t)) {
+      return { officeTitle: 'Commissioner', bodyName: 'City Commission' };
+    }
+    if (/\b(?:Council(?:\s*Member)?|Alderman)\b/iu.test(t)) {
+      return { officeTitle: 'Councilmember', bodyName: 'City Council' };
+    }
+    return null;
+  };
+
+  for (const page of pages) {
+    for (const line of page) {
+      const full = words(rangeX(line, 0, 720));
+      if (full === '' || /^SUMNER\s+COUNTY|^CITY\s+COUNCIL\b|^NAME\s+OFFICE/iu.test(full)) {
+        continue;
+      }
+
+      // City section heading ("CITY OF WELLINGTON", "Caldwell", etc.)
+      const headingMatch = /^CITY\s+OF\s+([A-Za-z][A-Za-z .'-]{1,28})$/iu.exec(full);
+      if (headingMatch?.[1]) {
+        currentCity = normalizePlainsUnitName(headingMatch[1], 'city');
+        continue;
+      }
+
+      // Tabular row: "Name | Office | Election Date | Elected" (or "City | Name | Office | Date | Elected")
+      const rowMatch =
+        /^([A-Za-z][A-Za-z .'-]{2,40}?)\s+(Mayor|(?:City\s+)?Council(?:\s*Member)?(?:\s+(?:Ward\s+\w+|At[- ]Large))?|(?:City\s+)?Commissioner(?:\s+of\s+[A-Za-z &]+)?)\s+(\d{1,2}\/\d{1,2}\/20\d{2}|20\d{2})\b/iu.exec(
+          full,
+        );
+      if (rowMatch?.[1] && rowMatch[2]) {
+        if (currentCity === '') continue;
+        const office = parseCityOffice(rowMatch[2]);
+        if (office === null) continue;
+        const cand = makeCandidate({
+          unitName: currentCity,
+          unitKind: 'city',
+          officeTitle: office.officeTitle,
+          bodyName: office.bodyName,
+          rawName: rowMatch[1],
+          printedTitle: words(rowMatch[2]),
+        });
+        if (cand !== null) out.push(cand);
+        continue;
+      }
+
+      // Column-aligned fallback (City or Name in left columns, Office in middle column)
+      const colName = words(rangeX(line, 0, 215));
+      const colOffice = words(rangeX(line, 215, 390));
+      if (colOffice !== '' && colName !== '') {
+        const office = parseCityOffice(colOffice);
+        if (office !== null && currentCity !== '') {
+          const cand = makeCandidate({
+            unitName: currentCity,
+            unitKind: 'city',
+            officeTitle: office.officeTitle,
+            bodyName: office.bodyName,
+            rawName: colName,
+            printedTitle: colOffice,
+          });
+          if (cand !== null) out.push(cand);
+          continue;
+        }
+      }
+
+      // Bare city heading line without office/date tokens
+      if (
+        !/\d/u.test(full) &&
+        !/\b(?:Mayor|Council|Commissioner|Elected|Appointed|Vacant|Clerk|Office)\b/iu.test(full) &&
+        /^[A-Z][A-Za-z .'-]{2,26}$/u.test(full)
+      ) {
+        currentCity = normalizePlainsUnitName(full, 'city');
+      }
+    }
+  }
+  return out;
+}
+
 /** Parses Sumner County KS Township Officers PDF (30 townships). */
 export function parseKsSumnerTownshipsPdf(
   pages: readonly (readonly PdfLine[])[],
@@ -947,6 +1268,90 @@ export function parseKsSumnerTownshipsPdf(
       if (cand !== null) out.push(cand);
     }
   }
+  return out;
+}
+
+/**
+ * Parses Thomas County KS City Councils & Mayors HTML (`.../1226/City-Councils-Mayors`, 5 cities).
+ * Reads one table per city (`Name | Position | Term Begin | Term End`, e.g. January 2028 / January 2030)
+ * and strips appointed staff, addresses, phones, and emails.
+ */
+export function parseKsThomasCitiesHtml(html: string): CandidatePlainsRow[] {
+  const $ = load(html);
+  const out: CandidatePlainsRow[] = [];
+
+  const parseThomasTerm = (raw: string): string | null => {
+    const cleaned = words(raw);
+    if (cleaned === '') return null;
+    const parsed = parsePlainsTermEnd(cleaned);
+    if (parsed !== null) return parsed;
+    const janYear = /\bJan(?:uary)?\.?\s+(20\d{2})\b/iu.exec(cleaned);
+    if (janYear?.[1]) return `${janYear[1]}-01`;
+    const bare = /\b(20\d{2})\b/u.exec(cleaned);
+    return bare?.[1] ? `${bare[1]}-01` : null;
+  };
+
+  $('table').each((_, tableEl) => {
+    const $table = $(tableEl);
+    const cityHeading = words(
+      $table.find('caption').first().text() ||
+        $table.prevAll('h1, h2, h3, h4, h5, p, strong').first().text(),
+    );
+    const cityMatch =
+      /^(?:City\s+of\s+)?([A-Za-z][A-Za-z .'-]{1,28}?)(?:\s+(?:City\s+)?(?:Council|Officials|Mayors?))?$/iu.exec(
+        cityHeading.replace(/\s*[-–—].*$/u, ''),
+      );
+    let currentCity = cityMatch?.[1] ? normalizePlainsUnitName(cityMatch[1], 'city') : '';
+
+    $table.find('tr').each((__, tr) => {
+      const cells = $(tr)
+        .find('th, td')
+        .toArray()
+        .map((c) => words($(c).text()));
+      if (cells.length === 0) return;
+      if (cells.length === 1 && cells[0]) {
+        const single = /^(?:City\s+of\s+)?([A-Za-z][A-Za-z .'-]{1,28})$/iu.exec(cells[0]);
+        if (single?.[1] && !/^(?:Name|Position|Term)$/iu.test(single[1])) {
+          currentCity = normalizePlainsUnitName(single[1], 'city');
+        }
+        return;
+      }
+      const [c0 = '', c1 = '', c2 = '', c3 = ''] = cells;
+      if (
+        /^Name$/iu.test(c0) ||
+        /^Position$/iu.test(c1) ||
+        /^Title$/iu.test(c1) ||
+        currentCity === ''
+      ) {
+        return;
+      }
+      if (
+        /^(?:City\s+)?(?:Clerk|Treasurer|Attorney|Administrator|Manager|Police|Judge)/iu.test(c1)
+      ) {
+        return;
+      }
+      const isMayor = /\bMayor\b/iu.test(c1);
+      const isCouncil = /\b(?:Council|Alderman|Ward|Commissioner)\b/iu.test(c1);
+      if (!isMayor && !isCouncil) return;
+      const wardMatch = /\bWard\s+([0-9A-Z]+)\b/iu.exec(c1);
+      const seat = wardMatch?.[1] ? `Ward ${wardMatch[1]}` : null;
+      const termStart = parseThomasTerm(c2);
+      const termEnd = parseThomasTerm(c3);
+      const cand = makeCandidate({
+        unitName: currentCity,
+        unitKind: 'city',
+        officeTitle: isMayor ? 'Mayor' : 'Councilmember',
+        bodyName: isMayor ? null : 'City Council',
+        seat,
+        rawName: c0,
+        printedTitle: c1,
+        termStart,
+        termEnd,
+      });
+      if (cand !== null) out.push(cand);
+    });
+  });
+
   return out;
 }
 
@@ -1084,6 +1489,129 @@ export function parseSdDavisonTownshipsHtml(html: string): CandidatePlainsRow[] 
     });
     if (cand !== null) out.push(cand);
   });
+  return out;
+}
+
+/**
+ * Parses Deuel County SD 2026 Municipal Officials PDF (7 cities and towns: Astoria, Brandt,
+ * Clear Lake, Gary, Goodwin, Toronto, Altamont). Table layout with office first (`Mayor`,
+ * `President`, `Trustee`, `Council`, `Alderman`, `Ward ...`); skips appointed `Finance Officer`
+ * rows and drops street addresses, phones, and emails.
+ */
+export function parseSdDeuelMunicipalPdf(
+  pages: readonly (readonly PdfLine[])[],
+): CandidatePlainsRow[] {
+  const out: CandidatePlainsRow[] = [];
+  let currentUnit = '';
+  let currentKind: DirectoryUnitKind = 'town';
+
+  const classifySdMunicipalOffice = (
+    raw: string,
+    kind: DirectoryUnitKind,
+  ): {
+    readonly officeTitle: string;
+    readonly bodyName: string | null;
+    readonly seat: string | null;
+  } | null => {
+    const t = words(raw);
+    if (
+      /\b(?:Finance\s+Officer|Clerk|Attorney|Auditor|Superintendent|Sheriff|Marshal)\b/iu.test(t)
+    ) {
+      return null;
+    }
+    if (/^Mayor$/iu.test(t)) {
+      return { officeTitle: 'Mayor', bodyName: null, seat: null };
+    }
+    if (/^(?:Board\s+)?President$/iu.test(t)) {
+      return {
+        officeTitle: kind === 'city' ? 'Mayor' : 'President',
+        bodyName: kind === 'city' ? null : 'Board of Trustees',
+        seat: null,
+      };
+    }
+    if (/^(?:Town\s+)?Trustee\b/iu.test(t) || /^Vice\s+President$/iu.test(t)) {
+      return { officeTitle: 'Trustee', bodyName: 'Board of Trustees', seat: null };
+    }
+    const wardMatch = /\bWard\s+([0-9A-Z]+)\b/iu.exec(t);
+    if (/\b(?:Alderman|Council(?:\s*Member)?|Ward)\b/iu.test(t)) {
+      return {
+        officeTitle: 'Councilmember',
+        bodyName: 'City Council',
+        seat: wardMatch?.[1] ? `Ward ${wardMatch[1]}` : null,
+      };
+    }
+    return null;
+  };
+
+  for (const page of pages) {
+    for (const line of page) {
+      const col0 = words(rangeX(line, 0, 165));
+      const col1 = words(rangeX(line, 165, 360));
+      const full = words(rangeX(line, 0, 620));
+      if (full === '' || /^20\d{2}\s+(?:CITY|MUNICIPAL|TOWN)|^DEUEL\s+COUNTY/iu.test(full)) {
+        continue;
+      }
+
+      const cityHeading = /^(?:CITY\s+OF\s+([A-Za-z .'-]+)|([A-Za-z .'-]+)\s+CITY)$/iu.exec(full);
+      if (cityHeading?.[1] || cityHeading?.[2]) {
+        currentUnit = normalizePlainsUnitName(cityHeading[1] ?? cityHeading[2] ?? '', 'city');
+        currentKind = 'city';
+        continue;
+      }
+      const townHeading = /^(?:TOWN\s+OF\s+([A-Za-z .'-]+)|([A-Za-z .'-]+)\s+TOWN)$/iu.exec(full);
+      if (townHeading?.[1] || townHeading?.[2]) {
+        currentUnit = normalizePlainsUnitName(townHeading[1] ?? townHeading[2] ?? '', 'town');
+        currentKind = 'town';
+        continue;
+      }
+
+      if (currentUnit !== '' && col0 !== '' && col1 !== '') {
+        const office = classifySdMunicipalOffice(col0, currentKind);
+        if (office !== null) {
+          const nameClean = words(
+            col1
+              .replace(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}.*$/u, '')
+              .replace(/\bP\.?\s*O\.?\s*Box.*$/iu, '')
+              .replace(/\b\d+\s+[A-Za-z].*$/u, ''),
+          );
+          const cand = makeCandidate({
+            unitName: currentUnit,
+            unitKind: currentKind,
+            officeTitle: office.officeTitle,
+            bodyName: office.bodyName,
+            seat: office.seat,
+            rawName: nameClean,
+            printedTitle: col0,
+          });
+          if (cand !== null) out.push(cand);
+          continue;
+        }
+      }
+
+      // Single-line "Office: Name" or "Office  Name" fallback
+      if (currentUnit !== '') {
+        const inline =
+          /^(Mayor|(?:Board\s+)?President|Vice\s+President|(?:Town\s+)?Trustee|Alderman(?:\s+Ward\s+\w+)?|Council(?:\s*Member)?(?:\s+Ward\s+\w+)?|Ward\s+\w+)\s*[:–—-]?\s+([A-Za-z][A-Za-z .'-]{2,40})$/iu.exec(
+            full,
+          );
+        if (inline?.[1] && inline[2]) {
+          const office = classifySdMunicipalOffice(inline[1], currentKind);
+          if (office !== null) {
+            const cand = makeCandidate({
+              unitName: currentUnit,
+              unitKind: currentKind,
+              officeTitle: office.officeTitle,
+              bodyName: office.bodyName,
+              seat: office.seat,
+              rawName: inline[2],
+              printedTitle: inline[1],
+            });
+            if (cand !== null) out.push(cand);
+          }
+        }
+      }
+    }
+  }
   return out;
 }
 
@@ -1694,14 +2222,20 @@ export function parseMidwestPlainsPdf(
       return parseKsFordTownshipsPdf(pages);
     case 'ks-nemaha-townships-directory':
       return parseKsNemahaTownshipsPdf(pages);
+    case 'ks-nemaha-cities-directory':
+      return parseKsNemahaCitiesPdf(pages);
     case 'ks-stafford-townships-directory':
       return parseKsStaffordTownshipsPdf(pages);
     case 'ks-sumner-townships-directory':
       return parseKsSumnerTownshipsPdf(pages);
+    case 'ks-sumner-cities-directory':
+      return parseKsSumnerCitiesPdf(pages);
     case 'sd-clay-townships-directory':
       return parseSdClayTownshipsPdf(pages);
     case 'sd-deuel-townships-directory':
       return parseSdDeuelTownshipsPdf(pages);
+    case 'sd-deuel-municipal-directory':
+      return parseSdDeuelMunicipalPdf(pages);
     case 'sd-grant-townships-directory':
       return parseSdGrantTownshipsPdf(pages);
     case 'sd-lake-townships-directory':
@@ -1734,8 +2268,12 @@ export function parseMidwestPlainsHtml(
       return parseKsPrattLocalHtml(html);
     case 'ks-smith-townships-directory':
       return parseKsSmithTownshipsHtml(html);
+    case 'ks-smith-cities-directory':
+      return parseKsSmithCitiesHtml(html);
     case 'ks-thomas-townships-directory':
       return parseKsThomasTownshipsHtml(html);
+    case 'ks-thomas-cities-directory':
+      return parseKsThomasCitiesHtml(html);
     case 'sd-davison-townships-directory':
       return parseSdDavisonTownshipsHtml(html);
     case 'sd-kingsbury-townships-directory':

@@ -84,6 +84,7 @@ import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia
 import { SOURCE as idResults } from './id.ts';
 import { ilCountyPdfResults } from './il-county-pdfs.ts';
 import { ilElectionStatsResults } from './il-electionstats.ts';
+import { ilLibertyResults } from './il-liberty-txt.ts';
 import { ilPlatinumResults, ilRegionalEnrResults } from './il-regional-enr.ts';
 import { SOURCE as ilSbeResults } from './il.ts';
 import { SOURCE as inResults } from './in.ts';
@@ -212,6 +213,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
     ilRegionalEnrResults,
     ilElectionStatsResults,
     ilCountyPdfResults,
+    ilLibertyResults,
     ilPlatinumResults,
   ],
   IN: [inResults],

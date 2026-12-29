@@ -540,6 +540,7 @@ describe('the registered sources', () => {
       'il-regional-enr',
       'il-electionstats-results',
       'il-county-results',
+      'il-liberty-txt',
       'il-platinum-results',
       'clarity-enr',
       'enhanced-voting',
@@ -579,6 +580,7 @@ describe('the registered sources', () => {
           s.id === 'as-eo' ||
           s.id === 'il-regional-enr' ||
           s.id === 'il-electionstats-results' ||
+          s.id === 'il-liberty-txt' ||
           s.id === 'il-platinum-results' ||
           s.id === 'ks-local-results' ||
           s.id === 'ky-sbe-results' ||

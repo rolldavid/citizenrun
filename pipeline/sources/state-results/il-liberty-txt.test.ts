@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   IL_CANVASS_DAYS,
+  IL_LIBERTY_COUNTIES,
   LIBERTY_CSV_FOLDER_LABEL,
   SOURCE_IDS,
   encodeLibertyFolderPostBody,
   evaluateIlLibertyCertification,
   extractLibertyFolderPost,
   fetchLibertyCountyLinks,
+  ilLibertyCountyFromStored,
+  ilLibertyResults,
   isDisqualifiedWinnerName,
   isLikelySharedDistrictContest,
   libertyPastElectionsUrl,
@@ -102,9 +105,49 @@ describe('il-liberty-txt parser', () => {
     expect(isLikelySharedDistrictContest(college?.tally.contestName ?? '')).toBe(true);
   });
 
-  it('enforces Illinois certification and pre-election test guards', () => {
+  it('enforces Illinois certification and pre-election test guards', async () => {
     expect(parseLibertyStampDate('4/25/2025 9:00:00 AM')).toBe('2025-04-25');
     expect(parseLibertyStampDate('2025-04-22T14:00:00Z')).toBe('2025-04-22');
+    expect(parseLibertyStampDate('Wed Apr 16 14:22:01 CDT 2025')).toBe('2025-04-16');
+
+    // Livingston County Liberty CSV skips TotalVotes lines, handles trailing # header rows, and
+    // extracts library/park contests cleanly via the registered StateResultsSource.
+    expect(IL_LIBERTY_COUNTIES.map((c) => c.slug)).toContain('livingston');
+    expect(await ilLibertyResults.listDates({} as never)).toEqual(['2023-04-04', '2025-04-01']);
+
+    const livingstonCsv = [
+      LIBERTY_HEADER,
+      '0,Consolidated Election,Wed Apr 16 14:22:01 CDT 2025,Official Canvass',
+      '1,101,PONTIAC 1,100,PONTIAC PUBLIC LIBRARY DISTRICT TRUSTEE,2,1,Alice Grant,NP,Total,410,0',
+      '1,101,PONTIAC 1,100,PONTIAC PUBLIC LIBRARY DISTRICT TRUSTEE,2,2,Brian Cole,NP,Total,380,0',
+      '1,101,PONTIAC 1,100,PONTIAC PUBLIC LIBRARY DISTRICT TRUSTEE,2,999,TotalVotes,,Total,790,0',
+      '1,101,PONTIAC 1,101,FLANAGAN PARK DISTRICT COMMISSIONER,1,3,Clara Reed,NP,Total,215,0',
+      '1,101,PONTIAC 1,101,FLANAGAN PARK DISTRICT COMMISSIONER,1,999,TotalVotes,,Total,215,0',
+      '#Trailing,Summary,Header',
+    ].join('\r\n');
+
+    const livingstonStored = {
+      date: '2025-04-01',
+      objectKey: 'datasets/il-liberty-txt-20250401/2025-04-25/17105-livingston-2025-04-01.txt',
+      url: 'https://il-livingston.accessliberty.com/SharedFiles/Download.aspx?fileid=101',
+      sha256: 'c'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2025-04-25T12:00:00.000Z',
+    };
+    expect(ilLibertyCountyFromStored(livingstonStored)?.county).toBe('Livingston County');
+    const libTallies = await ilLibertyResults.parseStored?.(
+      livingstonStored,
+      new TextEncoder().encode(livingstonCsv),
+    );
+    expect(libTallies).toHaveLength(2);
+    expect(libTallies?.every((t) => t.candidates.every((c) => c.name !== 'TotalVotes'))).toBe(true);
+    expect(
+      await ilLibertyResults.certifiedStored?.(
+        livingstonStored,
+        new TextEncoder().encode(livingstonCsv),
+      ),
+    ).toBe(true);
 
     // Post-canvass (21+ days after 2025-04-01) certifies even without an explicit Official label
     expect(
