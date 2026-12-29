@@ -6,14 +6,21 @@ import {
   insertFollow,
   insertJurisdiction,
   insertOffice,
+  insertPerson,
   insertPost,
+  insertSuggestion,
   insertUser,
   insertUserAffinity,
   setUserDistricts,
   setUserIssues,
 } from '@citizenrun/db/testing';
-import { ERROR_CODES, FeedPageSchema, encodeFeedCursor } from '@citizenrun/shared';
-import type { ErrorCode, FeedPage } from '@citizenrun/shared';
+import {
+  ERROR_CODES,
+  FeedPageSchema,
+  ListSuggestionsResponseSchema,
+  encodeFeedCursor,
+} from '@citizenrun/shared';
+import type { ErrorCode, FeedPage, SuggestionReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
@@ -328,6 +335,108 @@ describe('GET /v1/feed after a change of what it is made from', () => {
       expect(offices(await page(v.auth, { cursor, limit: '30' }))).toEqual(
         expect.arrayContaining(held),
       );
+    },
+    TIMEOUT_MS,
+  );
+});
+
+/** The reasons of J-suggestions.build that are read from the viewer's districts. */
+const DISTRICT_REASONS: readonly SuggestionReason[] = [
+  'candidate_in_district',
+  'candidate_on_issue',
+  'declared_in_district',
+  'posts_in_district',
+];
+
+describe('the suggestions made from the districts', () => {
+  /** One suggestion for each reason of the districts, best first, and one for shared follows. */
+  async function suggest(userId: string): Promise<void> {
+    for (const [i, reason] of [...DISTRICT_REASONS, 'co_follow' as const].entries()) {
+      const target = reason.startsWith('candidate_')
+        ? { targetType: 'person', targetId: (await insertPerson(db)).id }
+        : { targetType: 'user' };
+      await insertSuggestion(db, { userId, reason, score: 1 - i / 10, ...target });
+    }
+  }
+
+  /** Posts of many followed authors: the feed places its suggestions only after 14 others. */
+  async function fillFeed(userId: string): Promise<void> {
+    for (let i = 0; i < 20; i += 1) {
+      const author = await insertUser(db);
+      await insertFollow(db, { followerId: userId, targetType: 'user', targetId: author.id });
+      await insertPost(db, {
+        authorId: author.id,
+        createdAt: new Date(Date.now() - HOUR_MS - i * MINUTE_MS),
+      });
+    }
+  }
+
+  async function storedReasons(userId: string): Promise<(string | null)[]> {
+    const rows = await db.execute<{ reason: string | null }>(
+      sql`select reason from suggestions where user_id = ${userId}::uuid order by reason`,
+      'objects',
+    );
+    return rows.map((row) => row.reason);
+  }
+
+  async function listed(auth: TestAuth): Promise<(string | null)[]> {
+    const response = await testApp.request.get('/v1/suggestions', { auth, query: { limit: '30' } });
+    expect(response.status).toBe(200);
+    const { items } = ListSuggestionsResponseSchema.parse(await response.json());
+    return items.map((item) => item.reason);
+  }
+
+  function inFeed(feedPage: FeedPage): (string | null)[] {
+    return feedPage.items.flatMap((item) =>
+      item.type === 'suggested_follows' ? item.suggestions.map((each) => each.reason) : [],
+    );
+  }
+
+  async function putLocation(v: Viewer): Promise<void> {
+    const response = await testApp.request.put('/v1/me/location', {
+      auth: v.auth,
+      body: locationBody(DEFAULT_FIXTURE_POINT.lat, DEFAULT_FIXTURE_POINT.lng),
+    });
+    expect(response.status).toBe(200);
+  }
+
+  const all = [...DISTRICT_REASONS, 'co_follow'].sort();
+
+  for (const [name, make] of [
+    ['cleared', clearLocation],
+    ['changed', putLocation],
+  ] as const) {
+    it(
+      `go at once when the location is ${name}, and nobody else's do`,
+      async () => {
+        await insertLocationFixture(db, testApp.deps.clock.now());
+        const v = await viewer();
+        const other = await viewer();
+        await fillFeed(v.id);
+        await suggest(v.id);
+        await suggest(other.id);
+        expect(inFeed(await page(v.auth, { limit: '30' }))).toContain('candidate_in_district');
+
+        await make(v);
+
+        expect(await storedReasons(v.id)).toEqual(['co_follow']);
+        expect(await listed(v.auth)).toEqual(['co_follow']);
+        expect(inFeed(await page(v.auth, { limit: '30' }))).toEqual(['co_follow']);
+        expect(await storedReasons(other.id)).toEqual(all);
+      },
+      TIMEOUT_MS,
+    );
+  }
+
+  it(
+    'stay when the same location is sent again',
+    async () => {
+      await insertLocationFixture(db, testApp.deps.clock.now());
+      const v = await viewer();
+      await putLocation(v);
+      await suggest(v.id);
+      await putLocation(v);
+      expect(await storedReasons(v.id)).toEqual(all);
     },
     TIMEOUT_MS,
   );

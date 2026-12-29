@@ -6,7 +6,8 @@ import type { SQL } from 'drizzle-orm';
 /**
  * Replaces the user's `user_districts` rows by `districtIds`; an empty list forgets them. The user's
  * row is locked first, so a second change sent at the same time waits for this one and then replaces
- * its districts instead of adding to them. True when what the feed reads of the location is changed:
+ * its districts instead of adding to them. When the set of districts changes, the suggestions made
+ * from the old ones go with them; the next J-suggestions.build writes new ones. True when what the feed reads of the location is changed:
  * the set of districts, or a stale mark that the caller now clears. No id is ever logged.
  */
 export async function replaceDistricts(
@@ -34,6 +35,14 @@ export async function replaceDistricts(
   const before = new Set(removed.map((row) => row.district_id));
   const after = new Set(districtIds);
   const same = before.size === after.size && [...after].every((id) => before.has(id));
+  if (!same) {
+    // index: suggestions_pkey
+    await tx.execute(
+      sql`delete from suggestions
+          where user_id = ${userId}
+            and reason in ('declared_in_district', 'posts_in_district', 'candidate_in_district', 'candidate_on_issue')`,
+    );
+  }
   return !same || user?.stale === true;
 }
 
