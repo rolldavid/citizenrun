@@ -135,21 +135,30 @@ function appTargetFor(path: string): AppTarget {
   return { kind: 'qr', qrValue: 'https://' + go + p, appStoreUrl, playStoreUrl, device: 'desktop' };
 }
 
-/** True where the person or the browser asks for less data. */
-function savesData(): boolean {
+/** What the browser says of the connection; not every one says anything. */
+function connectionSays(name: 'saveData' | 'effectiveType' | 'downlink'): unknown {
   const connection: unknown = Reflect.get(navigator, 'connection');
+  return typeof connection === 'object' && connection !== null
+    ? Reflect.get(connection, name)
+    : undefined;
+}
+
+/** From how many megabits a second a connection is fast: a library of the map's size takes half a second. */
+const FAST_MBITS = 5;
+
+/** True where the browser says so; a browser that says nothing of its connection may be on a slow one. */
+function isFast(): boolean {
+  const mbits = connectionSays('downlink');
   return (
-    typeof connection === 'object' &&
-    connection !== null &&
-    Reflect.get(connection, 'saveData') === true
+    connectionSays('effectiveType') === '4g' && typeof mbits === 'number' && mbits >= FAST_MBITS
   );
 }
 
 /** How long a loaded page is left alone where the browser cannot tell when it is idle. */
 const QUIET_MS = 1500;
 
-function whenQuiet(work: () => void): Unsubscribe {
-  if (savesData()) {
+function whenQuiet(work: () => void, options?: { onlyFast?: boolean }): Unsubscribe {
+  if (connectionSays('saveData') === true || (options?.onlyFast === true && !isFast())) {
     return () => undefined;
   }
   let callOff = (): void => undefined;
