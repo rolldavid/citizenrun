@@ -2291,6 +2291,22 @@
       "notes": "Reviewed hardcoded date in pipeline/stages/local/co-denver-courts.ts (2027-01-12)."
     },
     {
+      "finder": "reader",
+      "day": "2027-01-12",
+      "target": "co-courts",
+      "state": "CO",
+      "status": "law",
+      "notes": "Colorado judicial terms begin on the second Tuesday of January (Colo. Const. art. VI, § 7); reader holds for that single swear-in transition day."
+    },
+    {
+      "finder": "reader",
+      "day": "2027-01-12",
+      "target": "co-denver-county-court",
+      "state": "CO",
+      "status": "law",
+      "notes": "Denver County Court judicial terms begin on the second Tuesday of January; reader holds for that single swear-in transition day."
+    },
+    {
       "finder": "line",
       "day": "2027-01-13",
       "target": "pipeline/pay/appropriations.ts",

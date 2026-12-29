@@ -32,7 +32,7 @@ let callbacks: SessionCallbacks | null = null;
 let configured = false;
 
 /** One value of the build's `extra`, unknown until the caller narrows it. */
-function extraValue(name: 'apiOrigin' | 'variant'): unknown {
+function extraValue(name: 'apiOrigin' | 'variant' | 'apiVariant'): unknown {
   const extra: unknown = Constants.expoConfig?.extra;
   if (typeof extra !== 'object' || extra === null) {
     return undefined;
@@ -59,6 +59,7 @@ function apiOrigin(): string {
     const origin = resolvePhoneApiOrigin({
       extraApiOrigin: extraValue('apiOrigin'),
       variant: extraValue('variant'),
+      apiVariant: extraValue('apiVariant'),
       hostUri: Constants.expoConfig?.hostUri,
     });
     if (origin === null) {
