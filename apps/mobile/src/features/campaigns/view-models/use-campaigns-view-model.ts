@@ -4,13 +4,20 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { openDiscussion } from '@/lib/discuss';
 import type { DiscussionSubject, DiscussOutcome } from '@/lib/discuss';
 import { useScreenFocused } from '@/lib/navigation';
 import { holdSession } from '@/lib/session-generation';
-import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
+import {
+  failureCode,
+  querySource,
+  readApiFailure,
+  useIsOnline,
+  viewStateOf,
+} from '@/lib/view-models/query';
 
-import { CAMPAIGNS_KEY, useCampaignPages } from '../data/campaign-pages';
+import { campaignsKey, useCampaignPages } from '../data/campaign-pages';
 
 import {
   SEARCH_REST_MS,
@@ -63,22 +70,33 @@ export function useCampaignsViewModel(input: {
     };
   }, [wanted, q]);
 
-  const pages = useCampaignPages({ q, filter, order });
+  const ask = useMemo(() => ({ q, filter, order }), [q, filter, order]);
+  const pages = useCampaignPages(ask);
   const { data, hasNextPage, isFetching, isFetchingNextPage, isPlaceholderData } = pages;
   const { isFetchNextPageError, fetchNextPage, refetch } = pages;
   const loaded = data?.pages ?? NO_PAGES;
 
-  // A follow changes on another page: on the way back the list is asked for again, quietly.
+  // A follow that changes here makes the list read again at once. One that changed elsewhere shows on
+  // the way back, where that is one page and not many.
   const hadFocus = useRef(false);
-  const isLoaded = useRef(false);
+  const loadedPages = useRef(0);
   useEffect(() => {
-    isLoaded.current = data !== undefined;
+    loadedPages.current = loaded.length;
   });
   useEffect(() => {
     if (!focused) return;
-    if (hadFocus.current && isLoaded.current) void refetch();
+    if (hadFocus.current && loadedPages.current === 1) void refetch();
     hadFocus.current = true;
   }, [focused, refetch]);
+
+  // The cursor is no longer taken: the list starts at its first page.
+  const { error } = pages;
+  const isCursorRefused =
+    isFetchNextPageError && failureCode(readApiFailure(error)) === 'invalid_cursor';
+  useEffect(() => {
+    if (isCursorRefused)
+      void queryClient.resetQueries({ queryKey: campaignsKey(ask), exact: true });
+  }, [isCursorRefused, queryClient, ask]);
 
   const onEndReached = useCallback(() => {
     if (hasNextPage && !isFetching) void fetchNextPage();
@@ -149,7 +167,7 @@ export function useCampaignsViewModel(input: {
     [querySource(pages)],
     () => ({
       rows,
-      none: noneOf(loaded, rows),
+      none: noneOf(loaded, rows, q !== null),
       list: { status, onEndReached, onRetryMore },
       unavailable: count > 0 ? { count, status: removal, onRemove } : null,
     }),

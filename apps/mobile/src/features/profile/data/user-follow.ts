@@ -1,6 +1,7 @@
 import type { UserSummary } from '@citizenrun/shared';
 import { followUser, unfollowUser } from '@citizenrun/shared/api';
 
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { useOptimisticToggle } from '@/lib/optimistic';
 import { feedCachePlaces } from '@/lib/optimistic-feed';
 import { isCacheUnder, patchUserFollowing, USER_CACHE_PREFIXES } from '@/lib/social-cache';
@@ -21,7 +22,8 @@ export function useUserFollowToggle(): { toggle: (user: UserSummary) => void; pe
       { filters: USERS, patch: (data) => patchUserFollowing(data, userId, following) },
       ...feedCachePlaces({ entity: 'user', id: userId, following }),
     ],
-    invalidate: () => [USERS],
+    // An unfollow ends the follow of the person the account owns as well.
+    invalidate: () => [USERS, { queryKey: CAMPAIGNS_KEY }],
   });
   return {
     toggle: (user) => {

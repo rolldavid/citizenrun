@@ -1,6 +1,7 @@
 import { followPerson, unfollowPerson } from '@citizenrun/shared/api';
 import { useCallback } from 'react';
 
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { reportFollow } from '@/lib/follow-notices';
 import { useOptimisticToggle } from '@/lib/optimistic';
 import { feedCachePlaces } from '@/lib/optimistic-feed';
@@ -43,7 +44,7 @@ export function useTogglePersonFollow(
       },
       ...feedCachePlaces({ entity: 'person', id: personId, following }),
     ],
-    invalidate: ({ slug }) => [personDetailQuery(slug)],
+    invalidate: ({ slug }) => [personDetailQuery(slug), { queryKey: CAMPAIGNS_KEY }],
     onSuccess: (response, vars) => {
       reportFollow({
         following: vars.following,

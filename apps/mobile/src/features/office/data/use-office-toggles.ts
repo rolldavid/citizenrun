@@ -7,6 +7,7 @@ import {
 
 import { requestNudge } from '@/features/nudges';
 import { endSeatLine, offerSeat } from '@/features/share';
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { reportFollow } from '@/lib/follow-notices';
 import { useOptimisticToggle } from '@/lib/optimistic';
 import { feedCachePlaces } from '@/lib/optimistic-feed';
@@ -44,7 +45,7 @@ export function useOfficeToggles(): OfficeToggles {
       },
       ...feedCachePlaces({ entity: 'office', id, following }),
     ],
-    invalidate: () => [OFFICE_CACHE_FILTERS],
+    invalidate: () => [OFFICE_CACHE_FILTERS, { queryKey: CAMPAIGNS_KEY }],
     // After the server has answered E-OFF-04, never E-OFF-05; the registry keeps the visit's first.
     onSuccess: (response, { id, slug, following, isStillHere }) => {
       reportFollow({

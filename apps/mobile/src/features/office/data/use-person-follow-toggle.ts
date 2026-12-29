@@ -3,6 +3,7 @@ import { followPerson, getGetPersonQueryKey, unfollowPerson } from '@citizenrun/
 import type { QueryFilters } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { reportFollow } from '@/lib/follow-notices';
 import { useOptimisticToggle } from '@/lib/optimistic';
 import { feedCachePlaces } from '@/lib/optimistic-feed';
@@ -70,7 +71,7 @@ export function usePersonFollowToggle(): (person: PersonSummary) => void {
       },
       ...feedCachePlaces({ entity: 'person', id: personId, following }),
     ],
-    invalidate: ({ slug }) => [personQuery(slug)],
+    invalidate: ({ slug }) => [personQuery(slug), { queryKey: CAMPAIGNS_KEY }],
     onSuccess: (response, vars) => {
       reportFollow({
         following: vars.following,

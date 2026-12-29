@@ -3,6 +3,7 @@ import { getGetPersonQueryKey } from '@citizenrun/shared/api';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { listenToFollows } from '@/lib/follow-notices';
 import type { FollowNotice } from '@/lib/follow-notices';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
@@ -35,6 +36,12 @@ type CachedPerson = {
   viewer: { following: boolean };
   followerCount: number;
 };
+
+/** The list of Campaigns as it was read before a press, and whether a press made it old. */
+const CAMPAIGNS = [...CAMPAIGNS_KEY, 'as read'];
+const readCampaigns = (): unknown => queryClient.get().setQueryData(CAMPAIGNS, 'rows');
+const isCampaignsOld = (): boolean | undefined =>
+  queryClient.get().getQueryState(CAMPAIGNS)?.isInvalidated;
 
 let stub: ApiStub;
 const failures: OptimisticFailure[] = [];
@@ -154,6 +161,7 @@ describe('usePersonFollowToggle', () => {
     const notices: FollowNotice[] = [];
     const stop = listenToFollows((notice) => notices.push(notice));
     const { result } = renderHookWithClient(() => usePersonFollowToggle());
+    readCampaigns();
     act(() => {
       result.current({ ...LEE, viewer: { following: true } });
     });
@@ -162,6 +170,11 @@ describe('usePersonFollowToggle', () => {
       expect(notices).toHaveLength(1);
     });
     expect(notices[0]).toMatchObject({ following: false, response: { chat } });
+    await waitFor(() => {
+      expect(isCampaignsOld()).toBe(true);
+    });
+    readCampaigns();
+    expect(isCampaignsOld()).toBe(false);
     act(() => {
       notices[0]?.onUndo();
     });
@@ -169,6 +182,9 @@ describe('usePersonFollowToggle', () => {
       expect(notices).toHaveLength(2);
     });
     expect(notices[1]).toMatchObject({ following: true, response: { chat } });
+    await waitFor(() => {
+      expect(isCampaignsOld()).toBe(true);
+    });
     expect(
       stub.requests.filter(({ path }) => path === FOLLOW_PATH).map(({ method }) => method),
     ).toEqual(['DELETE', 'POST']);

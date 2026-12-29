@@ -3,6 +3,7 @@ import { followPerson, getGetPersonQueryKey, unfollowPerson } from '@citizenrun/
 import type { QueryFilters } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { reportFollow } from '@/lib/follow-notices';
 import { useOptimisticToggle } from '@/lib/optimistic';
 import type { OptimisticToggleOptions } from '@/lib/optimistic';
@@ -59,7 +60,7 @@ const FOLLOW: OptimisticToggleOptions<FollowVars> = {
     },
     ...feedCachePlaces({ entity: 'person', id: personId, following }),
   ],
-  invalidate: ({ slug }) => [personDetailQuery(slug)],
+  invalidate: ({ slug }) => [personDetailQuery(slug), { queryKey: CAMPAIGNS_KEY }],
 };
 
 /** Follow or unfollow any listed person: E-PPL-03 or E-PPL-04 through the one optimistic helper. */

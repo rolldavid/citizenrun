@@ -3,13 +3,12 @@ import { queryCampaigns } from '@citizenrun/shared/api';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
 
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
+
 export const CAMPAIGNS_PAGE_SIZE = 25;
 
 /** What is asked for: the search as it is sent, null for none, the kind and the order. */
 export type CampaignsAsk = { q: string | null; filter: CampaignsFilter; order: CampaignsOrder };
-
-/** The start of the key of every Campaigns read, whatever is asked for. */
-export const CAMPAIGNS_KEY = ['campaigns'] as const;
 
 export function campaignsKey(ask: CampaignsAsk): readonly unknown[] {
   return [...CAMPAIGNS_KEY, ask];
@@ -40,5 +39,7 @@ export function useCampaignPages(
     // undefined, never null, at the end: TanStack reads only undefined as "no next page".
     getNextPageParam: (page) => page.nextCursor ?? undefined,
     placeholderData: keepPreviousData,
+    // A window that is looked at again reads one page anew, never a long list of them.
+    refetchOnWindowFocus: ({ state }) => (state.data?.pages.length ?? 0) <= 1,
   });
 }

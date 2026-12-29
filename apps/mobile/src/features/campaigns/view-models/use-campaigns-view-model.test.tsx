@@ -2,6 +2,7 @@ import type { CampaignItem, CampaignsPage } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import type { DiscussOutcome } from '@/lib/discuss';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
@@ -164,6 +165,82 @@ describe('useCampaignsViewModel', () => {
     });
     expect(bodies().at(-1)).toMatchObject({ filter: 'offices' });
     expect(result.current.filter.value).toBe('offices');
+  });
+
+  it('coming back to a longer list asks for none of its pages again, and a changed follow for all', async () => {
+    pageOf = ({ cursor }) =>
+      cursor === undefined
+        ? { items: [fixtureCampaignOffice(1)], nextCursor: 'next' }
+        : { items: [fixtureCampaignOffice(2)], unavailable: null };
+    const { result, client } = mount();
+    await waitFor(() => readyOf(result.current));
+    act(() => {
+      readyOf(result.current).list.onEndReached();
+    });
+    await waitFor(() => {
+      expect(readyOf(result.current).rows).toHaveLength(2);
+    });
+    act(() => {
+      setScreenFocused(false);
+    });
+    await act(async () => {
+      setScreenFocused(true);
+      window.dispatchEvent(new Event('visibilitychange'));
+      await Promise.resolve();
+    });
+    expect(client.isFetching()).toBe(0);
+    expect(bodies()).toHaveLength(2);
+    await act(async () => {
+      await client.invalidateQueries({ queryKey: CAMPAIGNS_KEY });
+    });
+    expect(bodies()).toHaveLength(4);
+  });
+
+  it('starts at the first page again where the server no longer takes the cursor', async () => {
+    let taken = false;
+    stub.use([
+      {
+        method: 'POST',
+        path: QUERY,
+        reply: (request) => {
+          const { cursor } = request.body as { cursor?: string };
+          if (cursor !== undefined && !taken) {
+            taken = true;
+            return apiError(400, 'invalid_cursor');
+          }
+          return json(200, page([fixtureCampaignOffice(taken ? 3 : 1)], { nextCursor: 'next' }));
+        },
+      },
+    ]);
+    const { result } = mount();
+    await waitFor(() => {
+      expect(readyOf(result.current).list.status).toBe('ready');
+    });
+    act(() => {
+      readyOf(result.current).list.onEndReached();
+    });
+    await waitFor(() => {
+      expect(readyOf(result.current).rows.map((row) => row.href)).toEqual([
+        '/office/fixture-office-3',
+      ]);
+    });
+    expect(readyOf(result.current).list.status).toBe('ready');
+    expect(bodies().map(({ cursor }) => cursor)).toEqual([undefined, 'next', undefined]);
+  });
+
+  it('says nothing false of a list whose every page is gone', async () => {
+    pageOf = () => ({ items: [], unavailable: 2 });
+    const { result } = mount();
+    await waitFor(() => {
+      expect(readyOf(result.current).unavailable?.count).toBe(2);
+    });
+    expect(readyOf(result.current).none).toBeNull();
+    act(() => {
+      result.current.search.onText('harbor');
+    });
+    await waitFor(() => {
+      expect(readyOf(result.current).none).toBe('noMatch');
+    });
   });
 
   it('removes what can no longer be shown and reads the list again', async () => {

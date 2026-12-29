@@ -40,11 +40,14 @@ export function campaignRows(
     });
 }
 
+/** Why there is no row. Follows whose pages are gone say it themselves, unless a search was asked. */
 export function noneOf(
   pages: readonly CampaignsPage[],
   rows: readonly CampaignRow[],
+  isSearched: boolean,
 ): CampaignsReady['none'] {
   if (rows.length > 0) return null;
+  if (!isSearched && (pages[0]?.unavailable ?? 0) > 0) return null;
   return pages.some((page) => page.hasFollows) ? 'noMatch' : 'nothingFollowed';
 }
 
