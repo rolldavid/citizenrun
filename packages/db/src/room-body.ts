@@ -579,12 +579,18 @@ export async function readHeldAttachment(
 
 /**
  * A message of a room for a legal hold: its stored text whatever became of it, before it is removed.
- * The room is locked first, as for every change of its messages.
+ * The account that wrote it is locked first and then the room, as when somebody writes or reports.
  */
 export async function readRoomMessageForLegalHold(
   tx: Tx,
   messageId: string,
 ): Promise<{ roomId: string; senderId: string | null; body: string | null } | null> {
+  // index: room_messages_pkey, users_pkey
+  await tx.execute<never>(
+    sql`select 1 from users
+        where id = (select sender_id from room_messages where id = ${messageId}::uuid)
+        for no key update`,
+  );
   // index: room_messages_pkey, rooms_pkey
   await tx.execute<never>(
     sql`select 1 from rooms

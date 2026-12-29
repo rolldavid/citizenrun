@@ -631,6 +631,15 @@ export async function recordHold(
 ): Promise<{ suspendedUserId: string | null }> {
   const { payload, target, removal, now } = input;
   const userId = removal.userId;
+  // The account before anything else, and not against rows that only refer to it: a hold waits for no
+  // message that is being sent. index: users_pkey
+  const [user] =
+    userId === null
+      ? []
+      : await tx.execute<{ status: string }>(
+          sql`select status from users where id = ${userId}::uuid for no key update`,
+          'objects',
+        );
   await tx.insert(legalHolds).values({
     id: payload.holdId,
     reason: payload.reason,
@@ -645,23 +654,17 @@ export async function recordHold(
     createdAt: now,
   });
   let suspended = false;
-  if (userId !== null) {
-    const [user] = await tx.execute<{ status: string }>(
-      sql`select status from users where id = ${userId}::uuid for update`,
-      'objects',
-    );
-    if (user !== undefined && (user.status === 'active' || user.status === 'suspended')) {
-      suspended = user.status === 'active';
-      await tx
-        .update(users)
-        .set({
-          status: 'suspended',
-          suspendedAt: sql`coalesce(${users.suspendedAt}, ${now.toISOString()}::timestamptz)`,
-          suspendedReason: 'legal',
-          ...(target.type === 'user' ? { avatarKey: null, avatarPendingKey: null } : {}),
-        })
-        .where(eq(users.id, userId));
-    }
+  if (userId !== null && (user?.status === 'active' || user?.status === 'suspended')) {
+    suspended = user.status === 'active';
+    await tx
+      .update(users)
+      .set({
+        status: 'suspended',
+        suspendedAt: sql`coalesce(${users.suspendedAt}, ${now.toISOString()}::timestamptz)`,
+        suspendedReason: 'legal',
+        ...(target.type === 'user' ? { avatarKey: null, avatarPendingKey: null } : {}),
+      })
+      .where(eq(users.id, userId));
   }
   const adminActionId = await recordSystemAdminAction(tx, {
     adminId: payload.adminId ?? NIL_ADMIN_ID,
