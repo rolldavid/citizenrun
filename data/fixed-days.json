@@ -2280,7 +2280,7 @@
       "target": "co-courts",
       "state": "CO",
       "status": "law",
-      "notes": "Pauses on this one day, on which the terms of Colorado's judges change (second Tuesday of January), and reads again from the next day."
+      "notes": "Colorado judicial terms begin on the second Tuesday of January (Colo. Const. art. VI, § 7); reader holds for that single swear-in transition day."
     },
     {
       "finder": "reader",
@@ -2288,7 +2288,7 @@
       "target": "co-denver-county-court",
       "state": "CO",
       "status": "law",
-      "notes": "Pauses on this one day, on which the terms of Colorado's judges change (second Tuesday of January), and reads again from the next day."
+      "notes": "Denver County Court judicial terms begin on the second Tuesday of January; reader holds for that single swear-in transition day."
     },
     {
       "finder": "line",
