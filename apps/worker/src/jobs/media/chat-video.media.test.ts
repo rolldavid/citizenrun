@@ -3,13 +3,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chatAttachments, roomMessages } from '@citizenrun/db';
 import { getTestDb, getTestObject, listTestKeys, resetStorage } from '@citizenrun/db/testing';
+import type { JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { chatAttachment } from '../../lib/media/testing/chat-attachment.ts';
 import type { ChatFixture } from '../../lib/media/testing/chat-attachment.ts';
 import { FakeClassifier } from '../../testing/fakes/classifier.ts';
-import { runJob } from '../../testing/job.ts';
+import { stubKnownMaterial } from '../../testing/fakes/known-material.ts';
+import { peekQueue, runJob } from '../../testing/job.ts';
 import { makeSample } from '../../testing/media-samples.ts';
 import type { SampleName } from '../../testing/media-samples.ts';
 import { mediaProcessVideo } from './process-video.ts';
@@ -71,6 +73,49 @@ describe('J-media.process for a video of a chat', () => {
       expect(sent.includes('+00.0000')).toBe(true);
       expect(written.includes('+00.0000')).toBe(false);
       expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    },
+    SLOW_MS,
+  );
+
+  it(
+    'keeps one with known material in it out of the chat and hands it to a legal hold',
+    async () => {
+      // Once in the poster, and once in a frame in the middle alone.
+      for (const at of [1, 4]) {
+        const fixture = await video('h264-720p-10s.mp4');
+        const looked: number[] = [];
+        const knownMaterial = (bytes: Uint8Array) => {
+          looked.push(bytes.byteLength);
+          return Promise.resolve(looked.length === at ? ('match' as const) : ('no_match' as const));
+        };
+        const result = await runJob(mediaProcessVideo, fixture.payload, { clock, knownMaterial });
+        expect(result.outcome, String(result.error)).toBe('completed');
+        expect(looked).toHaveLength(at);
+        const { attachment, message } = await rowsOf(fixture);
+        expect([attachment?.state, message?.status]).toEqual(['blocked', 'blocked']);
+        expect(await listTestKeys('media', 'chats/')).toEqual([]);
+        // The original waits for the hold, which is queued once.
+        expect(await getTestObject('media', fixture.upload.key)).not.toBeNull();
+        const holds = (await peekQueue('legal.hold')).map(
+          (job) => job.data as JobPayload<'legal.hold'>,
+        );
+        expect(holds.filter(({ targetId }) => targetId === fixture.messageId)).toMatchObject([
+          { targetType: 'room_message', reason: 'ncmec_report', adminId: null },
+        ]);
+      }
+    },
+    SLOW_MS,
+  );
+
+  it(
+    'compares the poster and the frames of one that passes, each once',
+    async () => {
+      const fixture = await video('h264-720p-10s.mp4');
+      const knownMaterial = stubKnownMaterial();
+      await runJob(mediaProcessVideo, fixture.payload, { clock, knownMaterial });
+      expect((await rowsOf(fixture)).message?.status).toBe('sent');
+      // Ten seconds hold five frames.
+      expect(knownMaterial.calls).toHaveLength(6);
     },
     SLOW_MS,
   );
