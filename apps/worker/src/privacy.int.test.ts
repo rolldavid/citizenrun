@@ -2556,6 +2556,15 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     covered: false,
     reason: `${EMPTY_PAYLOAD}; it counts members, and its one log line carries a count only`,
   },
+  'activity.read': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; it reads the changes of a load to candidacies, and its one log line carries counts only`,
+  },
+  'notify.walk': {
+    covered: false,
+    reason:
+      'its payload names a candidacy, an office or a person and a time, and no follower; its own suite looks for the ids of the followers in the logs and the job table',
+  },
 };
 
 async function runCovered(name: JobName): Promise<void> {

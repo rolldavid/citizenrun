@@ -36,6 +36,7 @@ import { moderateText } from './jobs/moderate/text.ts';
 import { notifyDeadlines } from './jobs/notify/deadlines.ts';
 import { notifyEmail } from './jobs/notify/email.ts';
 import { notifyEvent } from './jobs/notify/event.ts';
+import { notifyWalk } from './jobs/notify/walk.ts';
 import { notifyPushReceipts } from './jobs/notify/push-receipts.ts';
 import { notifyPush } from './jobs/notify/push.ts';
 import { opsAlertJob } from './jobs/ops/alert.ts';
@@ -54,6 +55,7 @@ import { recordReportsSla } from './jobs/records/record-reports-sla.ts';
 import { recordsLoad } from './jobs/records/records-load.ts';
 import { recordsPoll } from './jobs/records/records-poll.ts';
 import { reportsSla } from './jobs/reports/sla.ts';
+import { activityRead } from './jobs/activity/read.ts';
 import { roomsReconcile } from './jobs/rooms/reconcile.ts';
 import { roomsSweepJoins } from './jobs/rooms/sweep-joins.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
@@ -100,7 +102,9 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   placesOverlapsJob,
   roomsSweepJoins,
   roomsReconcile,
+  activityRead,
   notifyEvent,
+  notifyWalk,
   notifyPush,
   notifyPushReceipts,
   notifyDeadlines,
@@ -316,6 +320,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     id: 'S-rooms.reconcile',
     queue: 'rooms.reconcile',
     cron: '55 7 * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
+  },
+  // A load is read half an hour after its filings were matched, so ten minutes is soon enough.
+  {
+    id: 'S-activity.read',
+    queue: 'activity.read',
+    cron: '*/10 * * * *',
     data: {},
     key: '',
     missed: 'skip',

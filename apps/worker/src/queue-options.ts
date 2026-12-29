@@ -962,4 +962,38 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 10,
     },
   },
+  'activity.read': {
+    queue: {
+      policy: JOB_POLICIES['activity.read'],
+      retryLimit: 2, // D-238
+      retryDelay: 60,
+      retryBackoff: true, // D-238
+      retryDelayMax: 600,
+      expireInSeconds: 600,
+      heartbeatSeconds: 60,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 10,
+    },
+  },
+  'notify.walk': {
+    queue: {
+      policy: JOB_POLICIES['notify.walk'],
+      retryLimit: 2, // D-238
+      retryDelay: 10,
+      retryBackoff: true, // D-238
+      retryDelayMax: 600,
+      expireInSeconds: 600,
+      heartbeatSeconds: 60,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 2, // two walks at once, however many followers wait
+      pollingIntervalSeconds: 1,
+    },
+  },
 };

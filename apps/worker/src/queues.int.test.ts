@@ -258,6 +258,8 @@ describe('the queue registry', () => {
       'record-notices.send': ['singleton', 300, 3600, 3600, 60],
       'rooms.sweep-joins': ['stately', 60, 600, 120, null],
       'rooms.reconcile': ['stately', 300, 3600, 900, null],
+      'activity.read': ['stately', 60, 600, 600, 60],
+      'notify.walk': ['standard', 10, 600, 600, 60],
     };
     const boss = await startBoss();
     // ops.dead last: the other queues name it as their dead letter.
@@ -776,6 +778,7 @@ describe('the queue registry', () => {
         ['S-affinity.decay', '25 10 * * *', 'once'],
         ['S-rooms.sweep-joins', '* * * * *', 'skip'],
         ['S-rooms.reconcile', '55 7 * * *', 'skip'],
+        ['S-activity.read', '*/10 * * * *', 'skip'],
         ['S-partitions.ensure', '35 6 * * *', 'once'],
         ['S-filings.poll', '*/5 * * * *', 'skip'],
         ['S-ml.export', '30 10 * * 0', 'once'],
@@ -1078,6 +1081,7 @@ describe('the account job queues and schedules', () => {
         (schedule) => schedule.name !== 'cleanup.retention' && schedule.name !== 'reports.sla',
       );
       expect(others.map((schedule) => schedule.name).sort()).toEqual([
+        'activity.read',
         'affinity.decay',
         'ai.ledger-sync',
         'backup.check',
