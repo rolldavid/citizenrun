@@ -1958,8 +1958,8 @@
   publisher: Erie County Board of Elections
   landing_url: https://elections.erie.gov/PublicOffice
   edition_link:
-    href_pattern: '.*\.xlsx'
-    text_pattern: '(?:Town|Village|Public\s+Office|Elected\s+Officials)'
+    href_pattern: 'Public(?:%20|\s+|[-_])+Officials(?:%20|\s+|[-_])+List.*\.xlsx'
+    text_pattern: 'Public\s+Officials\s+List'
     direct_url: https://elections.erie.gov/PublicOffice
     pick: newest_year
   format: xlsx

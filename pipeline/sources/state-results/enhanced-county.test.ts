@@ -929,6 +929,105 @@ describe('Enhanced Voting countywide results', () => {
         nyInv,
       ),
     ).toBeUndefined();
+
+    // Ontario 2023: bare town role uses `contestGroupText` heading (`Town of Bristol`) cleanly.
+    const ontarioCountyKey = 'census:360069';
+    const bristolTownKey = 'census:366901';
+    const ontarioParse: ParseContext = {
+      ...nyParse,
+      jurisdictions: [
+        { key: 'state:NY', name: 'New York', kind: 'state', parentKey: null },
+        { key: ontarioCountyKey, name: 'Ontario County', kind: 'county', parentKey: null },
+        {
+          key: bristolTownKey,
+          name: 'Bristol town',
+          kind: 'township',
+          parentKey: ontarioCountyKey,
+        },
+      ],
+      offices: [
+        {
+          slug: 'ny-ontario-county-clerk',
+          title: 'Ontario County Clerk',
+          officeTypeId: 'county-clerk',
+          jurisdictionKey: ontarioCountyKey,
+          districtKey: 'tiger:county:36069',
+          placeholder: false,
+          seats: 1,
+        },
+        {
+          slug: 'ny-bristol-town-supervisor',
+          title: 'Bristol town Supervisor',
+          officeTypeId: 'township-board',
+          jurisdictionKey: bristolTownKey,
+          districtKey: bristolTownKey,
+          placeholder: false,
+          seats: 1,
+        },
+      ],
+    };
+    const ontarioInv: InventoryResolveContext = {
+      units: [
+        {
+          key: ontarioCountyKey,
+          name: 'Ontario County',
+          kind: 'county',
+          folded: 'ontario county',
+          active: true,
+          countyGeoids: ['36069'],
+        },
+        {
+          key: bristolTownKey,
+          name: 'Bristol town',
+          kind: 'township',
+          folded: 'bristol town',
+          active: true,
+          countyGeoids: ['36069'],
+        },
+      ],
+      offices: [],
+      rules: [],
+    };
+    expect(
+      resolveEnhancedCounty(
+        'NY',
+        {
+          ...tally,
+          contestName: 'Town Supervisor',
+          jurisdictionText: 'Ontario County',
+          contestGroupText: 'Town of Bristol',
+          partyText: null,
+          electionLabel: '2023 General Election',
+        },
+        '2023-11-07',
+        'https://app.enhancedvoting.com/results/public/api/elections/ontario-county-ny/GE23/data',
+        ontarioParse,
+        source,
+        ontarioInv,
+      ),
+    ).toEqual({
+      officeSlug: 'ny-bristol-town-supervisor',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolveEnhancedCounty(
+        'NY',
+        {
+          ...tally,
+          contestName: 'Clerk/Tax Collector Town of Naples',
+          jurisdictionText: 'Ontario County',
+          partyText: null,
+          electionLabel: '2025 General Election',
+        },
+        '2025-11-04',
+        'https://app.enhancedvoting.com/results/public/api/elections/ontario-county-ny/GE25_Official/data',
+        ontarioParse,
+        source,
+        ontarioInv,
+      ),
+    ).toBeUndefined();
   });
 
   it('resolves Idaho Retain Magistrate contests onto non-placeholder county magistrate offices as retention elections', () => {

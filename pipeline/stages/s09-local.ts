@@ -5326,16 +5326,12 @@ export function placeDirectoryRows(input: {
 
 /**
  * Expands a partial edition date (`YYYY` -> `YYYY-01-01`, `YYYY-MM` -> `YYYY-MM-01`) into a full
- * ISO date so `as_of` stays populated and conservative (never omitted as "read today"). New York
- * county local directories with partial dates stay unexpanded until their staff-word filter lands.
+ * ISO date so `as_of` stays populated and conservative (never omitted as "read today").
  */
 function normalizeDirectoryAsOf(row: DirectoryRow): string | undefined {
   if (row.asOf === null) return undefined;
   const trimmed = row.asOf.trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
-  if (row.unit.state === 'NY' && COUNTY_LOCAL_DIRECTORY_KEYS.has(row.directory)) {
-    return trimmed;
-  }
   if (/^\d{4}-\d{2}$/.test(trimmed)) return `${trimmed}-01`;
   if (/^\d{4}$/.test(trimmed)) return `${trimmed}-01-01`;
   return trimmed;

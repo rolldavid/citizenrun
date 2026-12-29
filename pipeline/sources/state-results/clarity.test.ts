@@ -1304,7 +1304,7 @@ describe('a results source that serves several states', () => {
     expect(contest(generalTallies, 'Democratic Committee Member').partyText).toBeNull();
   });
 
-  it('lists the eight verified official NY Enhanced Voting counties and enables backfillListedDates', async () => {
+  it('lists the verified NY Enhanced Voting counties (including the 2023-2026 backfill) and enables backfillListedDates', async () => {
     const nySource = enhancedVotingSource('NY');
     expect(nySource.backfillListedDates).toBe(true);
     const list = await loadClarityElections();
@@ -1313,11 +1313,47 @@ describe('a results source that serves several states', () => {
         .filter((entry) => entry.state === 'NY' && entry.election_date === '2026-11-03')
         .map((entry) => entry.county_fips),
     );
-    for (const fips of ['36009', '36019', '36021', '36045', '36051', '36053', '36079', '36105']) {
+    for (const fips of [
+      '36007',
+      '36009',
+      '36015',
+      '36019',
+      '36021',
+      '36027',
+      '36045',
+      '36051',
+      '36053',
+      '36055',
+      '36071',
+      '36079',
+      '36083',
+      '36103',
+      '36105',
+      '36117',
+    ]) {
       expect(ny2026.has(fips), fips).toBe(true);
     }
-    // Dutchess is unofficial on Enhanced Voting and must not be registered.
-    expect(list.some((entry) => entry.state === 'NY' && entry.county_fips === '36027')).toBe(false);
+    const nyUrls = new Set(list.filter((e) => e.state === 'NY').map((e) => e.site_url));
+    for (const expectedUrl of [
+      'https://app.enhancedvoting.com/results/public/broome-county-ny/elections/GE23',
+      'https://app.enhancedvoting.com/results/public/broome-county-ny/elections/GE25',
+      'https://app.enhancedvoting.com/results/public/broome-county-ny/elections/GE2026_20261028105146',
+      'https://app.enhancedvoting.com/results/public/chemung-county-ny/elections/2023GeneralElection',
+      'https://app.enhancedvoting.com/results/public/chemung-county-ny/elections/GE25',
+      'https://app.enhancedvoting.com/results/public/dutchess-county-ny/elections/GE23',
+      'https://app.enhancedvoting.com/results/public/dutchess-county-ny/elections/GE25',
+      'https://app.enhancedvoting.com/results/public/dutchess-county-ny/elections/GE2026',
+      'https://app.enhancedvoting.com/results/public/monroe-county-ny/elections/GE25',
+      'https://app.enhancedvoting.com/results/public/monroe-county-ny/elections/GE2026',
+      'https://app.enhancedvoting.com/results/public/orange-county-ny/elections/GE23',
+      'https://app.enhancedvoting.com/results/public/orange-county-ny/elections/GE25',
+      'https://app.enhancedvoting.com/results/public/rensselaer-county-ny/elections/GE25',
+      'https://app.enhancedvoting.com/results/public/suffolk-county-ny/elections/GE25',
+      'https://app.enhancedvoting.com/results/public/suffolk-county-ny/elections/GE2026_20261028145605',
+      'https://app.enhancedvoting.com/results/public/wayne-county-ny/elections/GE2026',
+    ]) {
+      expect(nyUrls.has(expectedUrl), expectedUrl).toBe(true);
+    }
   });
 
   it('registers verified official MI Enhanced Voting elections including St. Joseph County while excluding unofficial files', async () => {

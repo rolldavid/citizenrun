@@ -62,6 +62,7 @@ export async function streamTransient(
   url: string,
   state: string,
   maxBytes: number = DEFAULT_MAX_BYTES,
+  options: { readonly anonymousSession?: true } = {},
 ): Promise<
   { readonly kind: 'ok'; readonly bytes: Buffer; readonly finalUrl: string } | FetchFailure
 > {
@@ -73,6 +74,7 @@ export async function streamTransient(
       class: 'adapter',
       transientStream: true,
       maxBytes,
+      ...(options.anonymousSession === true ? { anonymousSession: true as const } : {}),
     },
     async (body) => {
       for await (const part of body) {

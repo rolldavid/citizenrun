@@ -11878,9 +11878,13 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
       '2026-01-01',
     );
 
-    // New York short-date county local directories stay held out until staff-word cleanup lands.
-    expect(directoryHolderOf(mkRow('ny-saratoga-local-directory', 'NY', '2026-02'))).toBeNull();
-    expect(directoryHolderOf(mkRow('ny-steuben-local-directory', 'NY', '2026'))).toBeNull();
+    // New York short-date county local directories expand to first-day ISO as_of now that staff-word guards are enforced.
+    expect(directoryHolderOf(mkRow('ny-saratoga-local-directory', 'NY', '2026-02'))?.as_of).toBe(
+      '2026-02-01',
+    );
+    expect(directoryHolderOf(mkRow('ny-steuben-local-directory', 'NY', '2026'))?.as_of).toBe(
+      '2026-01-01',
+    );
     // Full ISO dates on NY county directories continue to pass.
     expect(directoryHolderOf(mkRow('ny-saratoga-local-directory', 'NY', '2026-02-01'))?.as_of).toBe(
       '2026-02-01',
