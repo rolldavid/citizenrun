@@ -65,6 +65,7 @@ function event(url: string, textSha256: string | null, overrides: Partial<Change
     kind: textSha256 === null ? 'gone' : 'changed',
     previous_change_sha256: HEX('b'),
     change_sha256: textSha256 === null ? null : HEX('c'),
+    previous_text_sha256: null,
     text_sha256: textSha256,
     observed_at: '2026-06-30T04:40:00.000Z',
     previous_checked_at: '2026-06-29T04:40:00.000Z',
@@ -303,5 +304,93 @@ describe('change entries', () => {
     expect(dailyThird.entries.map((e) => e.url)).toEqual([SITE_URL]);
     expect(dailyThird.skippedFiles).toBe(0);
     expect(streamed).toBe(1);
+  });
+
+  it('compares old and new text names on changed roster pages using previous_text_sha256', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext(bucket, { now: NOW });
+    const rosterUrl = `${COUNTY_SITE}board/members`;
+    const oldRoster = [
+      'Fixture County Board of Commissioners',
+      'Chair: Alice One',
+      'Commissioner District 1: Bob Two',
+      'Updated December 1, 2026 | Copyright 2026',
+    ].join('\n');
+    const footerOnlyRoster = [
+      'Fixture County Board of Commissioners',
+      'Chair: Alice One',
+      'Commissioner District 1: Bob Two',
+      'Updated January 3, 2027 | Copyright 2027 | Privacy Policy',
+    ].join('\n');
+    const swappedNameRoster = [
+      'Fixture County Board of Commissioners',
+      'Chair: Alice One',
+      'Commissioner District 1: Dana Fox',
+      'Updated January 3, 2027 | Copyright 2027',
+    ].join('\n');
+    const vacantRoster = [
+      'Fixture County Board of Commissioners',
+      'Chair: Alice One',
+      'Commissioner District 1: Vacant',
+      'Updated January 3, 2027 | Copyright 2027',
+    ].join('\n');
+    const brokenLayoutRoster = 'Please enable JavaScript to view this page.';
+
+    const oldSha = await storeText(bucket, oldRoster);
+    const footerSha = await storeText(bucket, footerOnlyRoster);
+    const swapSha = await storeText(bucket, swappedNameRoster);
+    const vacantSha = await storeText(bucket, vacantRoster);
+    const brokenSha = await storeText(bucket, brokenLayoutRoster);
+    const inputs = inputsWith([indexRow(rosterUrl, 'roster:4', oldSha)]);
+
+    // Trivial footer/date edit without name changes is skipped without model extraction.
+    const footerOnly = await changeEntries(
+      ctx,
+      [event(rosterUrl, footerSha, { page_kind: 'roster', previous_text_sha256: oldSha })],
+      inputs,
+    );
+    expect(footerOnly.entries).toEqual([]);
+    expect(footerOnly.counts).toMatchObject({ events: 1, names_unchanged: 1, entries: 0 });
+
+    // A genuine roster name swap is enqueued for extraction.
+    const swapped = await changeEntries(
+      ctx,
+      [event(rosterUrl, swapSha, { page_kind: 'roster', previous_text_sha256: oldSha })],
+      inputs,
+    );
+    expect(swapped.entries).toHaveLength(1);
+    expect(swapped.counts).toMatchObject({ events: 1, names_unchanged: 0, entries: 1 });
+
+    // A new vacancy near an office title is enqueued for extraction.
+    const vacant = await changeEntries(
+      ctx,
+      [event(rosterUrl, vacantSha, { page_kind: 'roster', previous_text_sha256: oldSha })],
+      inputs,
+    );
+    expect(vacant.entries).toHaveLength(1);
+    expect(vacant.counts).toMatchObject({ events: 1, entries: 1 });
+
+    // A broken layout that drops every name with no vacancy word is skipped as a read fault.
+    const layoutLoss = await changeEntries(
+      ctx,
+      [event(rosterUrl, brokenSha, { page_kind: 'roster', previous_text_sha256: oldSha })],
+      inputs,
+    );
+    expect(layoutLoss.entries).toEqual([]);
+    expect(layoutLoss.counts).toMatchObject({ events: 1, layout_loss: 1, entries: 0 });
+
+    // When previous_text_sha256 is absent or missing from cache, treat as a normal changed page.
+    const noOldHash = await changeEntries(
+      ctx,
+      [event(rosterUrl, footerSha, { page_kind: 'roster', previous_text_sha256: null })],
+      inputs,
+    );
+    expect(noOldHash.entries).toHaveLength(1);
+    const missingOldText = await changeEntries(
+      ctx,
+      [event(rosterUrl, footerSha, { page_kind: 'roster', previous_text_sha256: HEX('9') })],
+      inputs,
+    );
+    expect(missingOldText.entries).toHaveLength(1);
   });
 });

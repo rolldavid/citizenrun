@@ -212,6 +212,7 @@ export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): Of
       party: null,
     },
     nextVote: null,
+    filingOpens: null,
     filingDeadline: { date: '2027-03-05', time: null, timezone: 'America/New_York' },
     filingStatus: 'open',
     headlineIssueId: 'property-taxes',
@@ -286,7 +287,11 @@ export function fixtureDeclarationDetail(
       whereToFile: { value: null, meta: null },
       electionOffice: null,
       fee: { value: null, meta: null },
-      signatures: { required: { value: null, meta: null }, rowsPerSheet: null, sheetsToPrint: null },
+      signatures: {
+        required: { value: null, meta: null },
+        rowsPerSheet: null,
+        sheetsToPrint: null,
+      },
       petition: { required: null, collected: null, updatedAt: null, due: null },
       costToRun: {
         filingFeeCents: null,
@@ -464,6 +469,7 @@ export const officeSummaryPresident: OfficeSummary = fixtureOfficeSummary({
     party: null,
   },
   nextVote: null,
+  filingOpens: null,
   filingDeadline: null,
   filingStatus: 'dates_not_known',
   headlineIssueId: null,
@@ -810,8 +816,18 @@ export const fixtureWinPathAllKnown: WinPath = {
           outside: [],
           industries: {
             top: [
-              { code: 'zz-fixture-real-estate', kind: 'industry', name: 'Real estate', shareBp: 1800 },
-              { code: 'zz-fixture-public-employees', kind: 'interest_group', name: 'Public employees', shareBp: 900 },
+              {
+                code: 'zz-fixture-real-estate',
+                kind: 'industry',
+                name: 'Real estate',
+                shareBp: 1800,
+              },
+              {
+                code: 'zz-fixture-public-employees',
+                kind: 'interest_group',
+                name: 'Public employees',
+                shareBp: 900,
+              },
             ],
             classifiedShareBp: 6200,
             proof: winProof(MONEY_SOURCE),
@@ -930,4 +946,3 @@ export const fixtureFinanceReports: FinanceReportView[] = [
     confidence: 'high',
   },
 ];
-

@@ -20,6 +20,7 @@ describe('showWhileForeground', () => {
   it('the filter hides a push for the open conversation', () => {
     liveThread.set('c1');
     expect(showWhileForeground({ url: '/messages/c1', nid: null, t: 'message' })).toBe(false);
+    expect(showWhileForeground({ url: '/chats/dm/c1', nid: null, t: 'message' })).toBe(false);
   });
 
   it('shows a push for another conversation', () => {

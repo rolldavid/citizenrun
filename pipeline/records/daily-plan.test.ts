@@ -53,6 +53,7 @@ function listingEvent(file: DailyRecordsFile, observedAt: string): ChangeEvent {
     kind: 'changed',
     previous_change_sha256: 'a'.repeat(64),
     change_sha256: 'b'.repeat(64),
+    previous_text_sha256: null,
     text_sha256: 'c'.repeat(64),
     observed_at: observedAt,
     previous_checked_at: null,

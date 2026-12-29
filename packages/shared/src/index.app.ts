@@ -27,7 +27,7 @@ export {
 } from './policy/links.ts';
 export type { TextSegment } from './policy/links.ts';
 export { isAbout } from './text/about.ts';
-export { deadlineLabel } from './text/deadline-label.ts';
+export { deadlineFlag, deadlineLabel } from './text/deadline-label.ts';
 export { dealLine } from './text/deal-line.ts';
 export { districtTitle } from './text/district-title.ts';
 export { filledAt } from './text/filled-at.ts';
@@ -78,6 +78,8 @@ export * from './schemas/users.ts';
 export type * from './schemas/follow-user.ts';
 // The candidate journey reads a help offer's shape; the app calls the help endpoints through the client.
 export type { HelpOfferView } from './schemas/help.ts';
+// The shapes of the Campaigns page, as types only.
+export type * from './schemas/campaigns.ts';
 export * from './schemas/run.ts';
 export * from './schemas/notifications.ts';
 // The live-update frames and their constants: the app's socket reads both. Those of rooms are on
@@ -103,6 +105,12 @@ export { candidacyTimeline, filingDay, shownStatusDay, statusDay } from './time/
 export { statesTermEnd, termEndOf, termHasRun, termRunOut } from './time/term.ts';
 export { filingWindowState } from './time/filing-window.ts';
 export type { FilingWindowInput, FilingWindowState, OpeningBasis } from './time/filing-window.ts';
+export {
+  filingStanding,
+  officeFilingStanding,
+  officeFilingWindow,
+} from './time/filing-standing.ts';
+export type { FilingStanding, FilingStandingInput, OfficeFiling } from './time/filing-standing.ts';
 export { impactLevel } from './scoring/impact-level.ts';
 export type { ImpactLevel } from './scoring/impact-level.ts';
 export { nameMatch } from './search/person-name.ts';
@@ -133,7 +141,7 @@ export type * from './schemas/rooms.ts';
 export type * from './schemas/room-messages.ts';
 export type * from './schemas/chats.ts';
 export type * from './schemas/groups.ts';
-export { MESSAGE_BODY_MAX_CODE_POINTS } from './messages/constants.ts';
+export { MESSAGE_BODY_MAX_CODE_POINTS, UNREAD_COUNT_CAP } from './messages/constants.ts';
 // The feed's shapes as types, and its constants: the card models of `@citizenrun/cards` read both.
 export type * from './schemas/feed.ts';
 export { FEED_CONSTANTS } from './feed/constants.ts';

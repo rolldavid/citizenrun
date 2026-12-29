@@ -12,9 +12,15 @@ import {
   LEGISLATURE_PATH,
   OPENSTATES_PEOPLE_COMMIT_URL,
   OPENSTATES_PEOPLE_TARBALL,
+  SETTINGS_PATH,
 } from './openstates-executive.ts';
 import { PeopleRevisionUnavailable } from './openstates-executive.ts';
-import { legislatorTerms, loadLegislature, parseLegislator } from './openstates-legislature.ts';
+import {
+  legislatorTerms,
+  loadLegislature,
+  parseLegislator,
+  parseOpenStatesSettingsVacancies,
+} from './openstates-legislature.ts';
 import type { LegislatorRoles } from './openstates-legislature.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__', 'openstates-legislature');
@@ -211,6 +217,151 @@ describe('loadLegislature', () => {
     expect(LEGISLATURE_PATH.test(`${ROOT}/data/nc/legislature/Fixture.yml`)).toBe(true);
     expect(LEGISLATURE_PATH.test(`${ROOT}/data/nc/executive/Fixture.yml`)).toBe(false);
     expect(LEGISLATURE_PATH.test(`${ROOT}/data/nc/legislature/sub/Fixture.yml`)).toBe(false);
+    expect(SETTINGS_PATH.test(`${ROOT}/settings.yml`)).toBe(true);
+    expect(SETTINGS_PATH.test(`${ROOT}/data/co/settings.yml`)).toBe(false);
+  });
+
+  it('reads archive root settings.yml vacancies from the same tarball with no extra request', async () => {
+    const bucket = createMemoryBucket();
+    const settingsYaml = [
+      'ar:',
+      '  vacancies:',
+      '  - chamber: upper',
+      "    district: '18'",
+      '    vacant_until: 2027-01-05',
+      'co:',
+      '  vacancies: []',
+      'ma:',
+      '  vacancies:',
+      '  - chamber: lower',
+      '    district: 1st Franklin',
+      '    vacant_until: 2027-01-06',
+      'us:',
+      '  vacancies:',
+      '  - chamber: lower',
+      '    district: CO-4',
+      '    vacant_until: 2027-01-03',
+      '  - chamber: lower',
+      '    district: AK-AL',
+      '    vacant_until: 2027-01-03',
+    ].join('\n');
+    const archive = buildTarGz(
+      [
+        {
+          path: `${ROOT}/settings.yml`,
+          body: settingsYaml,
+        },
+        {
+          path: `${ROOT}/data/nc/legislature/${RUN}.yml`,
+          body: await savedText(RUN),
+          pathBy: 'pax',
+        },
+      ],
+      { comment: COMMIT },
+    );
+    const fetcher = scriptFetcher(bucket, (req) => {
+      if (req.url === OPENSTATES_PEOPLE_COMMIT_URL) {
+        return { body: JSON.stringify({ sha: COMMIT }), contentType: 'application/json' };
+      }
+      return req.url === OPENSTATES_PEOPLE_TARBALL
+        ? { body: archive, contentType: 'application/x-gzip' }
+        : undefined;
+    });
+    const ctx = s09Context(bucket, fetcher);
+    const loaded = await loadLegislature(ctx);
+    expect(loaded.vacanciesInvalid).toBe(0);
+    expect(loaded.vacancies).toEqual([
+      {
+        jurisdiction: 'US',
+        state: 'AK',
+        level: 'federal',
+        chamber: 'lower',
+        district: 'AK-AL',
+        houseDistrictCode: '00',
+        vacantUntil: '2027-01-03',
+      },
+      {
+        jurisdiction: 'AR',
+        state: 'AR',
+        level: 'state',
+        chamber: 'upper',
+        district: '18',
+        houseDistrictCode: null,
+        vacantUntil: '2027-01-05',
+      },
+      {
+        jurisdiction: 'US',
+        state: 'CO',
+        level: 'federal',
+        chamber: 'lower',
+        district: 'CO-4',
+        houseDistrictCode: '04',
+        vacantUntil: '2027-01-03',
+      },
+      {
+        jurisdiction: 'MA',
+        state: 'MA',
+        level: 'state',
+        chamber: 'lower',
+        district: '1st Franklin',
+        houseDistrictCode: null,
+        vacantUntil: '2027-01-06',
+      },
+    ]);
+    // Only commit API + tarball download; no extra raw.githubusercontent.com fetch.
+    expect(fetcher.requests).toHaveLength(2);
+  });
+});
+
+describe('parseOpenStatesSettingsVacancies', () => {
+  it('parses valid entries, deduplicates repeats, and counts malformed entries without throwing', () => {
+    const yaml = [
+      'zz:',
+      '  vacancies:',
+      '  - chamber: lower',
+      '    district: 21A',
+      '    vacant_until: 2027-02-03',
+      '  - chamber: lower',
+      '    district: 21A',
+      '    vacant_until: 2027-02-03',
+      '  - chamber: lower',
+      "    district: '99'",
+      '    vacant_until: 2027-02-30',
+      'us:',
+      '  vacancies:',
+      '  - chamber: lower',
+      '    district: CA-34',
+      '    vacant_until: 2027-01-03',
+      '  - chamber: lower',
+      '    district: BAD-DISTRICT',
+      '    vacant_until: 2027-01-03',
+    ].join('\n');
+    const parsed = parseOpenStatesSettingsVacancies(yaml);
+    expect(parsed.invalid).toBe(2);
+    expect(parsed.vacancies).toEqual([
+      {
+        jurisdiction: 'US',
+        state: 'CA',
+        level: 'federal',
+        chamber: 'lower',
+        district: 'CA-34',
+        houseDistrictCode: '34',
+        vacantUntil: '2027-01-03',
+      },
+      {
+        jurisdiction: 'ZZ',
+        state: 'ZZ',
+        level: 'state',
+        chamber: 'lower',
+        district: '21A',
+        houseDistrictCode: null,
+        vacantUntil: '2027-02-03',
+      },
+    ]);
+    expect(parseOpenStatesSettingsVacancies('not: [valid')).toEqual({
+      vacancies: [],
+      invalid: 1,
+    });
   });
 });
 

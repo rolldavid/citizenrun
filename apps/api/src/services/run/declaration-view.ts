@@ -1,3 +1,4 @@
+import { officeZoneSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { countStepsDone, isListedPublicly, readPlanState } from '@citizenrun/shared';
 import type { DeclarationView } from '@citizenrun/shared';
@@ -47,7 +48,7 @@ async function loadElectionDates(
   // index: elections_pkey, offices_pkey, jurisdictions_pkey
   const rows = await db.execute<ElectionRow>(
     sql`select e.id, e.filing_deadline::text as filing_deadline,
-               e.election_date::text as election_date, j.timezone
+               e.election_date::text as election_date, ${officeZoneSql('j')} as timezone
         from elections e
         join offices o on o.id = e.office_id
         join jurisdictions j on j.id = o.jurisdiction_id

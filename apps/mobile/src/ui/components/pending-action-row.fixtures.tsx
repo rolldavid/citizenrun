@@ -17,6 +17,11 @@ export const STATES = {
     action: 'message',
     subject: { kind: 'person', title: 'Dana Okafor', detail: null, image: null },
   },
+  discussOffice: {
+    action: 'discuss_office',
+    subject: { ...OFFICE, detail: 'Wren County, Ohio' },
+  },
+  discussNoSubject: { action: 'discuss_person', subject: null },
   // The caller knows the action and not yet what it is about.
   noSubject: { action: 'run', subject: null },
   like: { action: 'like_post', subject: null },

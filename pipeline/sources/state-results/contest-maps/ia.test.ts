@@ -33,6 +33,10 @@ const DES_MOINES = 'census:190201';
 const DM_SCHOOL = 'census:190301';
 const DMACC = 'census:190401';
 const POLK_SWCD = 'census:190501';
+const CUMMING_SANITARY = 'census:190502';
+const SPRING_HILL_LIGHT = 'census:190503';
+const LAKE_PONDEROSA = 'census:190504';
+const CLEAR_LAKE_SANITARY_PLACEHOLDER = 'census:190505';
 const POLK_WASHINGTON_TWP = 'tiger:cousub:1915394595';
 const LINN_WASHINGTON_TWP = 'tiger:cousub:1911394592';
 const OSCEOLA = 'census:190143';
@@ -71,6 +75,30 @@ const PARSE: ParseContext = {
       parentKey: POLK,
     },
     { key: OSCEOLA, name: 'Osceola County', kind: 'county', parentKey: 'state:IA' },
+    {
+      key: CUMMING_SANITARY,
+      name: 'Cumming Sanitary District',
+      kind: 'special_district',
+      parentKey: POLK,
+    },
+    {
+      key: SPRING_HILL_LIGHT,
+      name: 'Spring Hill Benefited Street Lighting District',
+      kind: 'special_district',
+      parentKey: POLK,
+    },
+    {
+      key: LAKE_PONDEROSA,
+      name: 'Lake Ponderosa Recreational Lake District',
+      kind: 'special_district',
+      parentKey: POLK,
+    },
+    {
+      key: CLEAR_LAKE_SANITARY_PLACEHOLDER,
+      name: 'Clear Lake Sanitary District',
+      kind: 'special_district',
+      parentKey: POLK,
+    },
     {
       key: POLK_WASHINGTON_TWP,
       name: 'Washington township',
@@ -256,6 +284,35 @@ const PARSE: ParseContext = {
       POLK_SWCD,
     ),
     office(
+      'ia-cumming-sanitary-board',
+      'water-district-board',
+      'Cumming Sanitary District Board',
+      `parent_fallback:${CUMMING_SANITARY}`,
+      CUMMING_SANITARY,
+    ),
+    office(
+      'ia-spring-hill-light-board',
+      'special-district-other',
+      'Spring Hill Benefited Street Lighting District Board',
+      `parent_fallback:${SPRING_HILL_LIGHT}`,
+      SPRING_HILL_LIGHT,
+    ),
+    office(
+      'ia-lake-ponderosa-board',
+      'special-district-other',
+      'Lake Ponderosa Recreational Lake District Board',
+      `parent_fallback:${LAKE_PONDEROSA}`,
+      LAKE_PONDEROSA,
+    ),
+    office(
+      'ia-clear-lake-sanitary-placeholder',
+      'water-district-board',
+      'Clear Lake Sanitary District Board',
+      `parent_fallback:${CLEAR_LAKE_SANITARY_PLACEHOLDER}`,
+      CLEAR_LAKE_SANITARY_PLACEHOLDER,
+      true,
+    ),
+    office(
       'ia-des-moines-mayor',
       'mayor',
       'Des Moines city Mayor',
@@ -395,6 +452,11 @@ const CASES: readonly {
     office: 'Soil and Water Conservation District Commissioner',
     jurisdiction: 'Polk County',
     slug: 'ia-polk-swcd',
+  },
+  {
+    rule: 'sanitary-light-lake-district',
+    office: 'Cumming Sanitary District Trustee - 6 Year Term',
+    slug: 'ia-cumming-sanitary-board',
   },
   { rule: 'municipal-mayor', office: 'Des Moines Mayor', slug: 'ia-des-moines-mayor' },
   {
@@ -567,6 +629,40 @@ describe('ia results contest map', () => {
     ).toBeNull();
   });
 
+  it('keeps Iowa sanitary, light, and lake district contests with printed term years and vacancy markers', () => {
+    expect(resolveOffice(row('Cumming Sanitary District Trustee 6 Year Term'), PARSE)).toBe(
+      'ia-cumming-sanitary-board',
+    );
+    expect(
+      resolveOffice(
+        row('Cumming Sanitary District Trustees - 2 Year Term To Fill a Vacancy'),
+        PARSE,
+      ),
+    ).toBe('ia-cumming-sanitary-board');
+    expect(
+      resolveOffice(row('Cumming Sanitary Sewer District Board of Trustees (4-Yr Term)'), PARSE),
+    ).toBe('ia-cumming-sanitary-board');
+    expect(resolveOffice(row('Spring Hill Light District Trustee - 3 Year Term'), PARSE)).toBe(
+      'ia-spring-hill-light-board',
+    );
+    expect(resolveOffice(row('Spring Hill Street Lighting District Trustees 2 Yr'), PARSE)).toBe(
+      'ia-spring-hill-light-board',
+    );
+    expect(
+      resolveOffice(row('Lake Ponderosa Recreational Lake District Trustee - 3 Year Term'), PARSE),
+    ).toBe('ia-lake-ponderosa-board');
+    expect(
+      resolveOffice(row('Lake Ponderosa Lake District Trustee Unexpired 2 Year Term'), PARSE),
+    ).toBe('ia-lake-ponderosa-board');
+    // Placeholder and unknown districts stay null.
+    expect(
+      resolveOffice(row('Clear Lake Sanitary District Trustee - 6 Year Term'), PARSE),
+    ).toBeNull();
+    expect(
+      resolveOffice(row('Unknown Creek Sanitary District Trustee - 6 Year Term'), PARSE),
+    ).toBeNull();
+  });
+
   it('rejects presidential, judicial retention, public measures, placeholders, and out-of-range seats', () => {
     expect(resolveOffice(row('President and Vice President'), PARSE)).toBeNull();
     expect(resolveOffice(row('Supreme Court Justice - David May'), PARSE)).toBeNull();
@@ -582,7 +678,135 @@ describe('ia results contest map', () => {
     expect(resolveOffice(row('United States Representative District 5'), PARSE)).toBeNull();
     expect(resolveOffice(row('State Senator District 51'), PARSE)).toBeNull();
     expect(resolveOffice(row('State Representative District 101'), PARSE)).toBeNull();
+    // School ballot measures must never resolve to a school board office.
+    expect(resolveOffice(row('Des Moines School Director Public Measure FC'), PARSE)).toBeNull();
+    expect(resolveOffice(row('Ar-We-Va School Director Public Measure FI'), PARSE)).toBeNull();
     // Wrong state.
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'TX' })).toBeNull();
+  });
+
+  it('places City of X - Mayor, City Council At-Large, vacancy variants, and guards ward cities', () => {
+    const ST_ANSGAR = 'census:193318';
+    const ACKLEY = 'census:190010';
+    const WARD_ONLY = 'census:199999';
+    const extended: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: ST_ANSGAR, name: 'St. Ansgar city', kind: 'city', parentKey: 'state:IA' },
+        { key: ACKLEY, name: 'Ackley city', kind: 'city', parentKey: 'state:IA' },
+        { key: WARD_ONLY, name: 'Wardville city', kind: 'city', parentKey: 'state:IA' },
+      ],
+      offices: [
+        ...PARSE.offices,
+        office(
+          'ia-st-ansgar-mayor',
+          'mayor',
+          'St. Ansgar city Mayor',
+          'tiger:place:1969735',
+          ST_ANSGAR,
+        ),
+        office('ia-ackley-mayor', 'mayor', 'Ackley city Mayor', 'tiger:place:1900190', ACKLEY),
+        office(
+          'ia-ackley-council',
+          'city-council',
+          'Ackley city Council',
+          'tiger:place:1900190',
+          ACKLEY,
+        ),
+        office(
+          'ia-wardville-ward-1',
+          'city-council',
+          'Wardville city Council, Ward 1',
+          `parent_fallback:${WARD_ONLY}:ward-1`,
+          WARD_ONLY,
+        ),
+      ],
+    };
+
+    expect(resolveOffice(row('City of St. Ansgar - Mayor', { date: '2021-11-02' }), extended)).toBe(
+      'ia-st-ansgar-mayor',
+    );
+    expect(resolveOffice(row('City of St Ansgar - Mayor', { date: '2021-11-02' }), extended)).toBe(
+      'ia-st-ansgar-mayor',
+    );
+    expect(
+      resolveOffice(
+        row('City of Ackley - Mayor To Fill A Vacancy', { date: '2019-11-05' }),
+        extended,
+      ),
+    ).toBe('ia-ackley-mayor');
+    expect(
+      resolveOffice(
+        row('City of Ackley - City Council At-Large', { date: '2019-11-05' }),
+        extended,
+      ),
+    ).toBe('ia-ackley-council');
+    expect(
+      resolveOffice(
+        row('City of Ackley - City Council At-Large To Fill A Vacancy', { date: '2021-11-02' }),
+        extended,
+      ),
+    ).toBe('ia-ackley-council');
+    expect(
+      resolveOffice(
+        row('City of Ackley - City Council To Fill A Vacancy At-Large', { date: '2019-11-05' }),
+        extended,
+      ),
+    ).toBe('ia-ackley-council');
+    expect(
+      resolveOffice(
+        row('City of Ackley - City Council To Fill A Vacancy-At-Large', { date: '2021-11-02' }),
+        extended,
+      ),
+    ).toBe('ia-ackley-council');
+    expect(
+      resolveOffice(
+        row('City of Ackley - City Council At-Large 2-year', { date: '2019-11-05' }),
+        extended,
+      ),
+    ).toBe('ia-ackley-council');
+    expect(
+      resolveOffice(
+        row('City of Ackley - City Council At-Large- To Fill Vacancy', { date: '2025-11-04' }),
+        extended,
+      ),
+    ).toBe('ia-ackley-council');
+    expect(
+      resolveOffice(
+        row('City of Des Moines - City Council At-Large', { date: '2023-11-07' }),
+        extended,
+      ),
+    ).toBe('ia-des-moines-council-at-large');
+    expect(
+      resolveOffice(
+        row('City of Des Moines - City Council Ward 3', { date: '2023-11-07' }),
+        extended,
+      ),
+    ).toBe('ia-des-moines-council-ward-3');
+    // Ward contest for an undivided city must NOT fall back to the whole council.
+    expect(
+      resolveOffice(row('City of Ackley - City Council Ward 1', { date: '2023-11-07' }), extended),
+    ).toBeNull();
+    // At-large contest for a ward city lacking an at-large office must NOT land on a ward seat.
+    expect(
+      resolveOffice(
+        row('City of Wardville - City Council At-Large', { date: '2023-11-07' }),
+        extended,
+      ),
+    ).toBeNull();
+    // School director with vacancy clause before At-Large / term suffix.
+    expect(
+      resolveOffice(
+        row('Des Moines School Director To Fill A Vacancy At-Large', { date: '2019-11-05' }),
+        extended,
+      ),
+    ).toBe('ia-dm-school-board');
+    expect(
+      resolveOffice(
+        row('Des Moines School Director At-Large 2-year Term', { date: '2023-11-07' }),
+        extended,
+      ),
+    ).toBe('ia-dm-school-board');
   });
 });

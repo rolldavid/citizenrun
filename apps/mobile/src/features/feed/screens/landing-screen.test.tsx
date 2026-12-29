@@ -178,7 +178,7 @@ describe('LandingScreenView', () => {
 
   it('never says more of the row than is known of it', () => {
     const page = draw(landingSample, DESKTOP).textContent;
-    expect(page).toContain('Pay on record, and time left to file.');
+    expect(page).toContain('Pay on record, and a filing deadline coming up.');
     expect(page).not.toMatch(/licen[cs]e/i);
     // A pay of the row may name no document here: its office page lists the sources.
     expect(page).not.toContain('Each figure names its document');
@@ -239,15 +239,15 @@ describe('LandingScreenView', () => {
     expect(screen.queryByTestId('landing.office-sources')).toBeNull();
   });
 
-  it('the header: Log in, Sign up and Explore, and nothing about how we count', () => {
+  it('the header: Sign in, Sign up and Explore, and nothing about how we count', () => {
     draw(landingSample, DESKTOP);
     const names = (): (string | null)[] =>
       within(screen.getByTestId('landing.header'))
         .getAllByRole('link')
         .map((link) => link.getAttribute('aria-label'));
-    expect(names()).toEqual(['Log in', 'Sign up', 'Explore']);
+    expect(names()).toEqual(['Sign in', 'Sign up', 'Explore']);
     draw(landingSample, PHONE);
-    expect(names()).toEqual(['Log in', 'Explore']);
+    expect(names()).toEqual(['Sign in', 'Explore']);
     draw(landingSignedIn, DESKTOP);
     expect(names()).toEqual(['Account', 'Explore']);
     draw(landingSignedIn, PHONE);

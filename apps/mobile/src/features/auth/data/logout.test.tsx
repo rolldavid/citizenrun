@@ -12,6 +12,7 @@ import { queryClientFake } from '@/test/platform/query-client';
 import { sessionFake } from '@/test/platform/session';
 import { storageFake } from '@/test/platform/storage';
 
+import { resetLogoutTries } from './confirm-logouts';
 import { logout } from './logout';
 
 // The session module's real web file, so the session end is the one the web build runs (CTL-11).
@@ -62,6 +63,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  resetLogoutTries();
   vi.unstubAllGlobals();
   resetNavigationState();
   resetSessionPresence();
@@ -74,10 +76,14 @@ describe('logout', () => {
 
     await logout();
 
-    expect(stub.requests.map((request) => [request.method, request.path, request.body])).toEqual([
-      ['POST', '/v1/auth/logout', {}],
-    ]);
     expectEverythingCleared();
+    await vi.waitFor(() => {
+      expect(stub.requests).toHaveLength(1);
+    });
+    // The request names the session it ends, so it can end no other.
+    expect(stub.requests.map((request) => [request.method, request.path, request.body])).toEqual([
+      ['POST', '/v1/auth/logout', { signedInAt: fixtureMe().session.authenticatedAt }],
+    ]);
   });
 
   it('logout clears drafts, query cache and remembered details', async () => {
@@ -86,8 +92,10 @@ describe('logout', () => {
 
     await logout();
 
-    expect(stub.requests).toHaveLength(1);
     expectEverythingCleared();
+    await vi.waitFor(() => {
+      expect(stub.requests).toHaveLength(1);
+    });
   });
 
   it('a 401 clears the same', async () => {

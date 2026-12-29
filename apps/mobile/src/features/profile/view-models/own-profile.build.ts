@@ -9,6 +9,7 @@ import type {
 } from '@citizenrun/shared';
 import type { HelpOfferView } from '@citizenrun/shared/api';
 
+import { dmPath, newDmPath, newDmUserOf } from '@/lib/chat-paths';
 import type { OfficeActions, OfficeEntry, Paged } from '@/lib/view-models/common.types';
 
 import type { OwnProfileTab, OwnProfileViewModel, RunningEntry } from './own-profile.types';
@@ -54,8 +55,6 @@ export function pagedStatus(q: PagedQueryFacts): Paged<never>['status'] {
   return 'ready';
 }
 
-const NEW_PAIR_PREFIX = '/messages/to-';
-
 /** Supporters rows from the first page of E-HELP-03 received; null when it is empty. */
 export function supportersFor(
   page: Page<HelpOfferView>,
@@ -73,8 +72,8 @@ export function supportersFor(
       messageHref: !dmsOpen
         ? null
         : offer.conversationId === null
-          ? `${NEW_PAIR_PREFIX}${user.id}`
-          : `/messages/${offer.conversationId}`,
+          ? newDmPath(user.id)
+          : dmPath(offer.conversationId),
     };
   });
 }
@@ -95,10 +94,10 @@ export function claimedFor(
   };
 }
 
-/** The offerers whose row links to a new pair ('/messages/to-<id>'), to remember as recipients. */
+/** The offerers whose row links to a new pair (a pair with no conversation), to remember as recipients. */
 export function supporterRecipients(rows: OwnProfileReady['supporters']): readonly UserSummary[] {
   if (rows === null) return [];
   return rows
-    .filter((row) => row.messageHref?.startsWith(NEW_PAIR_PREFIX) === true)
+    .filter((row) => row.messageHref !== null && newDmUserOf(row.messageHref) !== null)
     .map((row) => row.offer.user);
 }

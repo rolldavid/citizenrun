@@ -510,15 +510,16 @@ describe('California statute pass, statewide', () => {
         '2028-12-04',
       ]);
     }
-    // The executive officers hold office "from the Monday after January 1 following the election"
-    // (Cal. Const. art. V, §§ 2, 11), a day the rule's form cannot state: none is written.
-    expect(entry('governor').term_start?.value).toEqual({
+    // Cal. Const. art. V, §§ 2, 11: all statewide executive officers hold office from the Monday
+    // after January 1 following the election (2027-01-04 for the 2026 cycle).
+    const mondayAfterJan1 = {
       kind: 'on_or_after',
       month: 1,
       from_day: 2,
       weekday: 'mon',
       year_offset: 1,
-    });
+    } as const;
+    expect(entry('governor').term_start?.value).toEqual(mondayAfterJan1);
     expect(entry('governor').term_start?.citation).toBe('Cal. Const. art. V, § 2');
     expect(entry('governor').roster_url).toBe('https://www.gov.ca.gov/');
     for (const key of [
@@ -530,7 +531,9 @@ describe('California statute pass, statewide', () => {
       'insurance-commissioner',
       'board-of-equalization',
     ]) {
-      expect(entry(key).term_start, key).toBeNull();
+      const ts = entry(key).term_start;
+      expect(ts?.value, key).toEqual(mondayAfterJan1);
+      expect(ts === null ? null : termStartDate(ts.value, 2026), key).toBe('2027-01-04');
     }
   });
 

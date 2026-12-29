@@ -4,14 +4,13 @@ import {
   brandVariant,
   goHost,
   parseSafeUrl,
-  PublicPageDataSchema,
   SOURCE_URL_MAX,
 } from '@citizenrun/shared';
 import type { BrandVariantName, PublicPageData } from '@citizenrun/shared';
 import Constants from 'expo-constants';
-import { z } from 'zod';
 
 import { contactTargetUrl } from '@/lib/contact-target';
+import { isEmailAddress } from '@/lib/email-address';
 import { getAppEnv } from '@/lib/env';
 import { storage } from '@/platform/storage';
 
@@ -29,9 +28,8 @@ import type {
   ViewTransitionOutcome,
   ViewTransitionRequest,
 } from './types';
+import { removeView } from './hand-focus';
 import { isTransitionName, viewTransitionCss } from './view-transition';
-
-const EmailSchema = z.email();
 
 const TEXT_FIELD_TAGS: readonly string[] = ['INPUT', 'TEXTAREA', 'SELECT'];
 
@@ -181,6 +179,54 @@ function whenQuiet(work: () => void): Unsubscribe {
   };
 }
 
+/** What stands under `params`, `mode` and `data` for each route of L-public-page-data. */
+const PAGE_DATA_SHAPES = {
+  office: { param: 'slug', list: null, mode: 'placeholder' },
+  person: { param: 'slug', list: null, mode: 'placeholder' },
+  user: { param: 'handle', list: null, mode: 'initial' },
+  post: { param: 'id', list: null, mode: 'initial' },
+  landing: { param: null, list: 'offices', mode: 'initial' },
+  explore: { param: null, list: 'items', mode: 'initial' },
+} as const satisfies Record<
+  PublicPageData['route'],
+  { param: string; list: null; mode: string } | { param: null; list: string; mode: string }
+>;
+
+function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return typeof value === 'object' && value !== null;
+}
+
+/**
+ * Whether the page's block is one this version reads. Its body was checked against its schema by the
+ * server that wrote it in the same answer, and is an answer like any other: the app checks none twice.
+ */
+function isPageData(value: unknown): value is PublicPageData {
+  if (!isRecord(value) || value['v'] !== 1 || typeof value['route'] !== 'string') {
+    return false;
+  }
+  const { route, params, mode, data } = value;
+  const shape = Object.entries(PAGE_DATA_SHAPES).find(([name]) => name === route)?.[1];
+  if (shape === undefined || mode !== shape.mode || !isRecord(params) || !isRecord(data)) {
+    return false;
+  }
+  return shape.param === null
+    ? Array.isArray(data[shape.list])
+    : typeof params[shape.param] === 'string';
+}
+
+/**
+ * Whether this browser logged out of a session the server may still know: it then wrote the page for an
+ * account nobody here is in. Asked before the first frame, so the store is read here if need be.
+ */
+function isWrittenForSomeoneGone(): boolean {
+  void storage.hydrate();
+  try {
+    return storage.get('session.ending') !== null;
+  } catch {
+    return false; // not hydrated
+  }
+}
+
 let pageDataRead = false;
 
 /** The page data the API inlined, once per page load. Nothing is logged: the block may hold a public profile. */
@@ -195,9 +241,12 @@ function readPageData(): PublicPageData | null {
   }
   const text = el.textContent;
   el.remove(); // always, so stale JSON never stays in the page
+  if (isWrittenForSomeoneGone()) {
+    return null;
+  }
   try {
-    const result = PublicPageDataSchema.safeParse(JSON.parse(text));
-    return result.success ? result.data : null;
+    const block: unknown = JSON.parse(text);
+    return isPageData(block) ? block : null;
   } catch {
     return null;
   }
@@ -206,6 +255,9 @@ function readPageData(): PublicPageData | null {
 /** The viewer the API wrote into the page's head. */
 function readPageViewer(): PageViewer | null {
   const said = document.getElementById('os-viewer')?.getAttribute('content');
+  if (said === 'account' && isWrittenForSomeoneGone()) {
+    return 'visitor';
+  }
   return said === 'account' || said === 'visitor' ? said : null;
 }
 
@@ -444,7 +496,7 @@ export const links: Links = {
     return openTab(url);
   },
   openMail: (address) => {
-    if (!EmailSchema.safeParse(address).success) {
+    if (!isEmailAddress(address)) {
       return Promise.resolve<OpenOutcome>('refused');
     }
     return handOver('mailto:' + address);
@@ -536,8 +588,9 @@ export const links: Links = {
   },
   readPublicPageData: readPageData,
   pageViewer: readPageViewer,
-  removePublicHero: () => {
-    document.getElementById('os-hero')?.remove();
+  removePublicHero: (list) => {
+    const view = document.getElementById('os-hero');
+    if (view !== null) removeView(view, list);
   },
   keepAddress,
   sendBeacon: beacon,

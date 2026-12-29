@@ -5,9 +5,10 @@ import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
 import type { RootViewModel } from '@/features/system/view-models/root.types';
+import { NO_BADGES } from '@/lib/nav-items';
+import type { NavBadges, NavItemId } from '@/lib/nav-items';
 import { pageOf, restFocus } from '@/ui/components/focus-rest';
 import { AppShell } from '@/ui/shells/app-shell';
-import type { NavItemId } from '@/ui/shells/app-shell';
 import { useFullScreen } from '@/ui/shells/full-screen';
 import type { ShellViewer } from '@/ui/shells/viewer';
 import { useTheme } from '@/ui/theme';
@@ -32,8 +33,8 @@ export type RootNav = {
   active: NavItemId | null;
   onNavigate: (item: NavItemId) => void;
   onReselect: (item: NavItemId) => void;
-  unreadActivity: number;
-  /** False for a visitor: every tab but two would send them to sign-in. */
+  unread: NavBadges;
+  /** False for a visitor: every tab but one would send them to sign-in. */
   hasTabs: boolean;
 };
 
@@ -48,7 +49,7 @@ const NO_NAV: RootNav = {
   active: null,
   onNavigate: stay,
   onReselect: stay,
-  unreadActivity: 0,
+  unread: NO_BADGES,
   hasTabs: true,
 };
 
@@ -134,8 +135,6 @@ function viewerOf(vm: RootViewModel): ShellViewer {
     case 'visitor':
       return {
         kind: 'visitor',
-        onMethodPage: vm.shell.page === 'method',
-        onHowWeCount: vm.onHowWeCount,
         onSignUp: vm.onSignUp,
         onLogIn: vm.onLogIn,
       };
@@ -176,12 +175,12 @@ export function RootLayoutScreenView({
   const stackRef = useRef<HostInstance>(null);
   useInertWhile(stackRef, covered);
   useFocusWhenUncovered(stackRef, covered);
-  const { active, unread } = vm.shell;
+  const { active, unread, searchControl, searchKey } = vm.shell;
   const hasTabs = vm.shell.viewer === 'account';
-  const { onNavigate, onReselect } = vm;
+  const { onNavigate, onReselect, onSearch } = vm;
   const nav = useMemo<RootNav>(
-    () => ({ active, onNavigate, onReselect, unreadActivity: unread.activity, hasTabs }),
-    [active, onNavigate, onReselect, unread.activity, hasTabs],
+    () => ({ active, onNavigate, onReselect, unread, hasTabs }),
+    [active, onNavigate, onReselect, unread, hasTabs],
   );
   return (
     <AppShell
@@ -191,6 +190,7 @@ export function RootLayoutScreenView({
       onReselect={vm.onReselect}
       unread={vm.shell.unread}
       viewer={viewerOf(vm)}
+      search={searchControl ? { onPress: onSearch, hasKey: searchKey } : null}
       topBar={full ? null : topBar}
       banner={banner}
     >

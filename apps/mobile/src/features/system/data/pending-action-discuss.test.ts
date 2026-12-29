@@ -1,0 +1,109 @@
+import { QueryClient } from '@tanstack/react-query';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { DiscussOutcome } from '@/lib/discuss';
+import { markNavigationReady, resetNavigationState, trackCurrentPath } from '@/lib/navigation';
+import {
+  askForAccount,
+  pendingActionResult,
+  resetPendingAction,
+  takePendingAction,
+} from '@/lib/pending-action';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
+import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub } from '@/test/api-stub';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
+
+import { resetPendingActionRunner, runPendingAction } from './pending-action-runner';
+
+const openDiscussion = vi.hoisted(() => vi.fn());
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+vi.mock('@/lib/discuss', () => ({ openDiscussion }));
+
+const OFFICE = fixtureOfficeSummary();
+const PAGE = `/office/${OFFICE.slug}`;
+const ACTION = { kind: 'discuss_office', officeId: OFFICE.id, slug: OFFICE.slug } as const;
+const client = new QueryClient();
+let stub: ApiStub;
+
+beforeEach(() => {
+  stub = installApiStub([
+    { method: 'GET', path: `/v1/offices/${OFFICE.slug}`, reply: json(200, OFFICE) },
+  ]);
+  configureTestApiClient();
+  markNavigationReady();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  openDiscussion.mockReset();
+  takePendingAction();
+  resetPendingAction();
+  resetPendingActionRunner();
+  resetSessionPresence();
+  resetNavigationState();
+  resetRouterMock();
+});
+
+/** The press of a visitor, then the sign-in that lands on the page of the press. */
+async function pressed(outcome: DiscussOutcome): Promise<void> {
+  openDiscussion.mockResolvedValue(outcome);
+  askForAccount(ACTION);
+  setSessionPresence('present');
+  trackCurrentPath(PAGE);
+  resetRouterMock();
+  await runPendingAction(fixtureMe(), client);
+}
+
+describe('a press on Discuss that waited for sign-in', () => {
+  it('joins once, over the page it was made on, and says nothing of its own', async () => {
+    await pressed({ status: 'joined', roomId: OFFICE.id });
+    await runPendingAction(fixtureMe(), client);
+    expect(openDiscussion).toHaveBeenCalledTimes(1);
+    expect(openDiscussion).toHaveBeenCalledWith({
+      kind: 'office',
+      id: OFFICE.id,
+      slug: OFFICE.slug,
+      name: OFFICE.title,
+      place: null,
+    });
+    // The page of the press stays under the chat, so Back leads to it.
+    expect(routerCalls).toEqual([]);
+    expect(pendingActionResult()).toBeNull();
+  });
+
+  it('never brings a person back into a chat they left', async () => {
+    await pressed({ status: 'left_before' });
+    expect(openDiscussion).toHaveBeenCalledTimes(1);
+    expect(pendingActionResult()).toBeNull();
+  });
+
+  it.each(['full', 'paused', 'unavailable'] as const)(
+    'a chat that is %s is said',
+    async (status) => {
+      await pressed({ status });
+      expect(pendingActionResult()).toMatchObject({ status: 'failed', errorCode: 'forbidden' });
+    },
+  );
+
+  it('joins nothing when the office is gone or the address names another one', async () => {
+    stub.use([
+      { method: 'GET', path: `/v1/offices/${OFFICE.slug}`, reply: apiError(404, 'not_found') },
+    ]);
+    await pressed({ status: 'joined', roomId: OFFICE.id });
+    expect(pendingActionResult()?.errorCode).toBe('not_found');
+    stub.use([
+      {
+        method: 'GET',
+        path: `/v1/offices/${OFFICE.slug}`,
+        reply: json(200, { ...OFFICE, id: fixtureMe().id }),
+      },
+    ]);
+    await pressed({ status: 'joined', roomId: OFFICE.id });
+    expect(pendingActionResult()?.errorCode).toBe('not_found');
+    expect(openDiscussion).not.toHaveBeenCalled();
+  });
+});

@@ -27,9 +27,13 @@ export const FormFillValuesSchema: z.ZodType<FormFillValues> = z.strictObject({
   party: valueSchema,
 });
 
+/** The details and the id of the person they are of. An earlier version named nobody: those are nobody's. */
+export type RememberedDetails = { owner: string; values: FormFillValues };
+
 /** The JSON of the values split by code point into chunks of at most 500 code points, or null when that needs more than 100 chunks. */
-export function encodeRemembered(values: FormFillValues): string[] | null {
+export function encodeRemembered({ owner, values }: RememberedDetails): string[] | null {
   const json = JSON.stringify({
+    owner,
     name: values.name,
     address: values.address,
     office: values.office,
@@ -45,14 +49,21 @@ export function encodeRemembered(values: FormFillValues): string[] | null {
   return chunks.length > REMEMBER_MAX_CHUNKS ? null : chunks;
 }
 
-/** The values from the chunks, or null when they do not join and parse into FormFillValuesSchema. */
-export function decodeRemembered(chunks: readonly string[]): FormFillValues | null {
+const OwnerSchema = z.looseObject({ owner: z.uuid() });
+
+/** What the chunks hold, or null when they do not join and parse into an owner and FormFillValuesSchema. */
+export function decodeRemembered(chunks: readonly string[]): RememberedDetails | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(chunks.join(''));
   } catch {
     return null;
   }
-  const result = FormFillValuesSchema.safeParse(parsed);
-  return result.success ? result.data : null;
+  const owned = OwnerSchema.safeParse(parsed);
+  if (!owned.success) {
+    return null;
+  }
+  const { owner, ...rest } = owned.data;
+  const result = FormFillValuesSchema.safeParse(rest);
+  return result.success ? { owner, values: result.data } : null;
 }

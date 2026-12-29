@@ -3,6 +3,7 @@ import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { CHATS_PATH } from '@/lib/chat-paths';
 import { goBack } from '@/lib/navigation';
 import { drawnState } from '@/lib/on-demand';
 import { head } from '@/platform/head';
@@ -18,7 +19,7 @@ import type { ThreadViewModel } from '../view-models/thread.types';
 import { useThreadViewModel } from '../view-models/use-thread-view-model';
 
 /** Where Back leads when the thread was opened by its address. */
-const INBOX = '/messages';
+const INBOX = CHATS_PATH;
 
 const STATE: ViewStyle = { paddingTop: space.x4 };
 

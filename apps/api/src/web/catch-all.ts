@@ -3,9 +3,10 @@ import {
   appOfferedTo,
   brandVariant,
   createI18n,
-  landingPageMeta,
+  explorePageMeta,
+  movedPath,
+  RETIRED_CREATE_PATH,
   routeClassOf,
-  safeInternalPath,
   signInPath,
 } from '@citizenrun/shared';
 import { PAGE_READ_UNITS } from '../config/rate-limits.ts';
@@ -32,9 +33,8 @@ import {
 import type { PublicPageResult } from './inject.ts';
 import { classifyUserAgent } from './go-host.ts';
 import { pageContextOf, pageTranslator } from './public-pages/context.ts';
-import { landingHero } from './public-pages/landing-hero.ts';
-import { landingSource } from './public-pages/landing.ts';
-import { PUBLIC_HERO_SUMMARY_ON } from './public-pages/summary.ts';
+import { exploreFirstSource } from './public-pages/explore-first.ts';
+import { exploreCells, exploreView } from './public-pages/explore-view.ts';
 import { officePage } from './public-pages/office.ts';
 import { personPage } from './public-pages/person.ts';
 import { postPage } from './public-pages/post.ts';
@@ -167,7 +167,7 @@ async function viewerOf(c: Context<RouterEnv>, deps: Deps): Promise<Viewer | nul
 // `/office/<seg>`, `/c/<seg>`, `/u/<seg>` and `/p/<seg>`: the four public pages (E-WEB-15 to E-WEB-18).
 const PUBLIC_PAGE_PATH = /^\/(office|c|u|p)\/([^/]+)$/;
 
-/** The page of a public path other than `/`, for this viewer; null for `/explore`, which has no page data. */
+/** The page of a public path, for this viewer; null for `/explore`, which is written by itself. */
 function publicPageOf(
   deps: Deps,
   path: string,
@@ -268,38 +268,59 @@ function publicPageResponse(
 }
 
 /**
- * `/` for a logged-out visitor (E-WEB-05, D-537): the landing head with the cached default preview
- * and the office sample as the page data, with the page's first view, which the app replaces. Its
- * ways in carry the `next` of the address, as the app's do.
+ * `/explore`, the first page (E-WEB-05): the words and the preview of the site in its head, one
+ * address whatever its query, and the page's first view. A visitor gets the first offices, which are
+ * the same for every visitor, and with them the list the app then shows; a person with a session gets
+ * the frame alone. An address that opens the map or a place is the plain app, which draws it.
  */
-async function landingShell(
+async function exploreShell(
   c: Context<RouterEnv>,
   deps: Deps,
   assets: WebAssets,
-  summaryOn: boolean = PUBLIC_HERO_SUMMARY_ON,
+  viewer: Viewer | null,
 ): Promise<Response> {
-  const sample = await landingSource(deps, deps.env).get(deps.clock.now());
+  const now = deps.clock.now();
+  const source = exploreFirstSource(deps, deps.env);
+  // The list is a visitor's: a person with a session does not wait for it.
+  const { page, image, readAt } =
+    viewer === null
+      ? await source.get(now)
+      : { page: null, image: await source.image(now), readAt: now };
   const ctx = pageContextOf(deps.env);
-  const signIn = signInPath(safeInternalPath(c.req.query('next') ?? null));
-  const meta = landingPageMeta({
+  const meta = explorePageMeta({
     t: ctx.t,
     origin: ctx.origin,
     appStoreId: ctx.appStoreId,
-    image: sample.image,
+    image,
   });
+  const query = new URL(c.req.url).searchParams;
+  const opensPlace = query.has('view') || query.has('office');
+  const hero = opensPlace
+    ? ''
+    : exploreView(
+        {
+          viewer: viewer === null ? 'visitor' : 'account',
+          cells: exploreCells(page?.items ?? null, ctx, readAt),
+        },
+        ctx,
+      );
+  const data =
+    page === null ? '' : renderDataBlock(buildPublicPageData({ route: 'explore', data: page }));
   const head = renderHeadTags(meta, ctx.appName, {
     preloadSrc: null,
-    heroCss: summaryOn ? 'landing' : false,
+    heroCss: opensPlace ? false : 'explore',
   });
-  const body =
-    (summaryOn ? landingHero(sample.offices[0] ?? null, signIn, ctx) : '') +
-    renderDataBlock(buildPublicPageData({ route: 'landing', offices: sample.offices }));
-  return shellResponse(
-    c,
-    assets,
-    shellFor(null, fillShellParts(assets.shell, head, bodyFor(c, deps.env, body))),
-    200,
-  );
+  const body = bodyFor(c, deps.env, hero + data);
+  return shellResponse(c, assets, shellFor(viewer, fillShellParts(assets.shell, head, body)), 200);
+}
+
+/** Where a request goes on to; nobody keeps the answer, which may differ for the next person. */
+function goOn(c: Context<RouterEnv>, location: string): Response {
+  return c.body(null, 302, {
+    Location: location,
+    'Cache-Control': 'no-store',
+    Vary: 'Cookie',
+  });
 }
 
 /**
@@ -307,15 +328,17 @@ async function landingShell(
  * policy (report-only until enforced). A `/v1` path passes on, so a later `/v1` route still answers
  * and an unclaimed one gets the envelope 404; every other path answers 404 when no export exists.
  * The path is classified with `routeClassOf` (L-route-classes): a `session` path with no valid
- * session cookie answers 302 to `/?next=<path>`, an `onboarding` path 302 to `/welcome`; an
+ * session cookie answers 302 to `/sign-in?next=<path>`, an `onboarding` path 302 to `/welcome`; an
  * `unknown` path, and a `dev` path while dev routes are off, get the shell with status 404, the
  * not-found title and `noindex`; everything else gets the plain shell with the variant's display
- * name as its title. `/explore` gets that shell with `noindex`, with or without a session.
- * A `record_page` path gets its page. The four public pages (E-WEB-15 to
- * E-WEB-18) are filled for the cookie's viewer, and `/` without a viewer is the landing page. The
- * query string never reaches `next`, and the shell sets no cookie. Where the cookie was read, the
- * shell says whether there is a viewer (`withViewer`). An office, candidate or record
- * page counts in the day's reading and answers 429 once that is used up.
+ * name as its title. `/explore` is the first page, and `/` and every other address whose page has
+ * another one now (`movedPath`, D-1175) answers 302 to it; the old page for a post is the plain app,
+ * never indexed, since the app says there that posting has ended.
+ * A `record_page` path gets its page. The four public pages (E-WEB-15 to E-WEB-18) are filled for
+ * the cookie's viewer. The query string never reaches the `next` of a page asked for, and the shell
+ * sets no cookie. Where the cookie was read, the shell says whether there is a viewer
+ * (`withViewer`). An office, candidate or record page counts in the day's reading and answers 429
+ * once that is used up.
  */
 export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
   return async (c, next) => {
@@ -329,9 +352,14 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
       c.set('errorCode', 'not_found');
       return c.text('Not found', 404, { 'Content-Type': PLAIN_TEXT });
     }
+    const url = new URL(c.req.url);
+    const moved = path === RETIRED_CREATE_PATH ? null : movedPath(`${url.pathname}${url.search}`);
+    if (moved !== null) {
+      return goOn(c, moved);
+    }
     const routeClass = routeClassOf(path);
     const appName = brandVariant(deps.env.variant).displayName;
-    if (routeClass === 'public' && path !== '/') {
+    if (routeClass === 'public') {
       const viewer = await viewerOf(c, deps);
       const refusal = CIVIC_PAGE_PATH.test(path)
         ? await dailyLimitShell(c, deps, assets, appName, viewer)
@@ -343,27 +371,18 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
       if (page !== null) {
         return publicPageResponse(c, deps, assets, appName, viewer, await page);
       }
-      // `/explore` (D-1088): the same page for everyone, with no page data and never indexed.
-      return shellResponse(
-        c,
-        assets,
-        shellFor(viewer, fillShell(assets.shell, { title: appName, noindex: true })),
-        200,
-        { 'X-Robots-Tag': 'noindex' },
-      );
+      return exploreShell(c, deps, assets, viewer);
     }
-    const needsViewer = routeClass === 'session' || routeClass === 'onboarding' || path === '/';
-    const viewer = needsViewer ? await viewerOf(c, deps) : null;
-    if ((routeClass === 'session' || routeClass === 'onboarding') && viewer === null) {
-      const location = routeClass === 'session' ? `/?next=${encodeURIComponent(path)}` : '/welcome';
-      return c.body(null, 302, {
-        Location: location,
-        'Cache-Control': 'no-store',
-        Vary: 'Cookie',
+    if (path === RETIRED_CREATE_PATH) {
+      const html = fillShell(assets.shell, { title: appName, noindex: true });
+      return shellResponse(c, assets, shellFor(await viewerOf(c, deps), html), 200, {
+        'X-Robots-Tag': 'noindex',
       });
     }
-    if (path === '/' && viewer === null) {
-      return landingShell(c, deps, assets);
+    const needsViewer = routeClass === 'session' || routeClass === 'onboarding';
+    const viewer = needsViewer ? await viewerOf(c, deps) : null;
+    if (needsViewer && viewer === null) {
+      return goOn(c, routeClass === 'session' ? signInPath(path) : '/welcome');
     }
     if (routeClass === 'record_page') {
       const reader = await viewerOf(c, deps);
@@ -376,7 +395,7 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
       return notFoundShell(c, assets, appName);
     }
     const plain = fillShell(assets.shell, { title: appName });
-    // A page that needs a session, or `/` with one: the viewer was read above.
+    // A page that needs a session: the viewer was read above.
     return shellResponse(c, assets, needsViewer ? shellFor(viewer, plain) : plain, 200);
   };
 }

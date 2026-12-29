@@ -23,6 +23,8 @@ export const office = {
     candidatesNext: 'The next {{rest}} of {{total}}',
     candidatesMore: 'And {{more}} more',
     deadlineAt: '{{date}} at {{time}}',
+    // Before filing opens: the closing day, then the day it opens.
+    deadlineNotOpen: '{{when}}. Filing opens {{opens}}.',
     lastBallot: '{{date}}: {{names}}. The results are not known yet.',
     lastBallotMore: '{{names}} and {{more}} more',
     lastBallotNoCount: '{{date}}: {{names}}. The vote count is not known yet.',

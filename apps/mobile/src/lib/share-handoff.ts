@@ -1,5 +1,7 @@
 import type { SharedItem, UserSummary } from '@citizenrun/shared';
 
+import { onSessionEnd } from '@/lib/session-generation';
+
 // The share menu's "Send in a message" and the recipient picker hand an item and a person to a thread
 // through this module. Memory only: nothing here reaches device storage, a log, an event or a URL,
 // and a reload empties it.
@@ -86,8 +88,9 @@ export function recipientFor(userId: string): UserSummary | null {
   return recipients.get(userId) ?? null;
 }
 
-/** Empties the module, as a reload does; for tests. */
+/** Empties the module, as a reload does: at the end of a session, and between tests. */
 export function resetShareHandoff(): void {
   clearPendingShare();
   recipients.clear();
 }
+onSessionEnd(resetShareHandoff);

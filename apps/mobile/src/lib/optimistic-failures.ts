@@ -9,6 +9,7 @@ export type OptimisticAction =
   | 'unlike'
   | 'run'
   | 'logOut'
+  | 'logOutUnconfirmed' // logged out here, and the server could not be told yet
   | 'repost' // E-POST-07
   | 'unrepost' // E-POST-08
   | 'metricsRefresh'

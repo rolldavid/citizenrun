@@ -4,7 +4,7 @@ import type { Href, Paged, UserEntry } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
 // SCR-messages, SCR-messages-requests
-export type ConversationEntry = { conversation: ConversationView; href: Href }; // '/messages/<id>'
+export type ConversationEntry = { conversation: ConversationView; href: Href }; // '/chats/dm/<id>'
 
 export type InboxToast = { seq: number; code: ErrorCode }; // a new seq is a new toast: the screen shows errors:<code> once for it
 
@@ -13,7 +13,7 @@ export type InboxViewModel = ViewState<{
   conversations: Paged<ConversationEntry>;
   counts: { messages: number; requests: number }; // E-MSG-12; 100 means "100 or more"
   dmsOpen: FlagState; // Me.flags.dmsOpen
-  selectedId: string | null; // expanded: the thread in the right pane; null on '/messages/to-<user id>' (a pair with no conversation is no row)
+  selectedId: string | null; // expanded: the thread in the right pane; null on '/chats/dm/to-<user id>' (a pair with no conversation is no row)
   picker: {
     // "New message", and "Send in a message"
     open: boolean;

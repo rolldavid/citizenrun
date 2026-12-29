@@ -3,12 +3,17 @@ import type { Deps } from '../../deps.ts';
 import { registerRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv, RouteContext } from '../../router.ts';
 import { checkHandleHandler, checkHandleRoute } from './check-handle.ts';
+import {
+  clearUnavailableCampaignsHandler,
+  clearUnavailableCampaignsRoute,
+} from './clear-unavailable-campaigns.ts';
 import { clearLocationHandler, clearLocationRoute } from './clear-location.ts';
 import { deleteMeHandler, deleteMeRoute } from './delete-me.ts';
 import { getExportDownloadHandler, getExportDownloadRoute } from './get-export-download.ts';
 import { getExportHandler, getExportRoute } from './get-export.ts';
 import { getMeHandler, getMeRoute } from './get-me.ts';
 import { getMyDistrictsHandler, getMyDistrictsRoute } from './get-my-districts.ts';
+import { queryCampaignsHandler, queryCampaignsRoute } from './query-campaigns.ts';
 import { recordAgeSignalHandler, recordAgeSignalRoute } from './record-age-signal.ts';
 import { recordAppEventsHandler, recordAppEventsRoute } from './record-app-events.ts';
 import { recordConsentHandler, recordConsentRoute } from './record-consent.ts';
@@ -45,6 +50,13 @@ export function registerMeRoutes(
   registerRoute(router, setLocationRoute, setLocationHandler(deps), ctx);
   registerRoute(router, clearLocationRoute, clearLocationHandler(deps), ctx);
   registerRoute(router, getMyDistrictsRoute, getMyDistrictsHandler(deps), ctx);
+  registerRoute(router, queryCampaignsRoute, queryCampaignsHandler(deps), ctx);
+  registerRoute(
+    router,
+    clearUnavailableCampaignsRoute,
+    clearUnavailableCampaignsHandler(deps),
+    ctx,
+  );
   registerRoute(router, registerPushTokenRoute, registerPushTokenHandler(deps), ctx);
   registerRoute(router, recordAppEventsRoute, recordAppEventsHandler(deps), ctx);
   registerRoute(

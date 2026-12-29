@@ -1,4 +1,4 @@
-import { activeOffices, offices, personalImpactSql } from '@citizenrun/db';
+import { activeOffices, offices, officeZoneSql, personalImpactSql } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { filingWindowState, headlineIssue, opportunity } from '@citizenrun/shared';
 import type { FeedCandidate, FilingWindowState, OfficeLevel } from '@citizenrun/shared';
@@ -112,7 +112,7 @@ export async function loadOfficeFacts(
   // office_issues_pkey and user_issues_pkey (inside L-impact-sql)
   const rows = await tx.execute<FactsRow>(
     sql`select ${fo.id} as id, ${fo.districtId} as district_id, ${fo.state}::text as state,
-               ${fo.officeTypeId} as office_type_id, ot.level, j.timezone, d.geometry_quality,
+               ${fo.officeTypeId} as office_type_id, ot.level, ${officeZoneSql('j')} as timezone, d.geometry_quality,
                ${fo.ease}::float8 as ease,
                (${personalImpactSql(ctx.userId, 'o')})::float8 as impact,
                ${fo.rankBase}::float8 as rank_base,

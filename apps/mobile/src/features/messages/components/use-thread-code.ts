@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { loadThreadReady } from './thread-ready-loader';
 
 // From app/, as the router names its files.
-const THREAD_ROUTE_FILE = './messages/[id].tsx';
+const THREAD_ROUTE_FILE = './chats/dm/[id].tsx';
 
 /**
  * On the web a route's code, and then what draws a ready thread, arrive when a thread first opens.

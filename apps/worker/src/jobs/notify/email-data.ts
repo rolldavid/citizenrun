@@ -9,6 +9,7 @@ import {
   declarations,
   jurisdictions,
   notifications,
+  officeZoneSql,
   offices,
   users,
 } from '@citizenrun/db';
@@ -89,7 +90,7 @@ export async function loadDeadlineEmailFacts(
     .select({
       title: offices.title,
       slug: offices.slug,
-      timezone: jurisdictions.timezone,
+      timezone: sql<string | null>`${officeZoneSql('jurisdictions')}`,
       governmentEndsOn: jurisdictions.endedOn,
       governmentEndSource: sql<string | null>`${governmentEndSourceSql('jurisdictions')}`,
     })

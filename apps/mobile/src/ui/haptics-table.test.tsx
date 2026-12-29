@@ -163,9 +163,9 @@ describe('the haptics table', () => {
   describe('selection', () => {
     it('a tab change plays selection', () => {
       const onNavigate = vi.fn();
-      draw(<TabBar {...TAB_BAR.homeActive} onNavigate={onNavigate} />);
-      press('shell.tab-explore');
-      expect(onNavigate).toHaveBeenCalledWith('explore');
+      draw(<TabBar {...TAB_BAR.exploreActive} onNavigate={onNavigate} />);
+      press('shell.tab-campaigns');
+      expect(onNavigate).toHaveBeenCalledWith('campaigns');
       expect(hapticsFake.calls).toEqual([SELECTION]);
     });
 

@@ -1,0 +1,155 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { DiscussionDoor, DiscussionState } from '@citizenrun/shared';
+import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { resetPendingAction, takePendingAction } from '@/lib/pending-action';
+import { endSession } from '@/lib/session-generation';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub } from '@/test/api-stub';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
+
+import { openDiscussion, openRoom } from './discuss';
+
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+
+const ID = '01890000-0000-7000-8000-000000009901';
+const OFFICE = { kind: 'office', id: ID, slug: 'one', name: 'Clerk', place: null } as const;
+
+beforeEach(markNavigationReady);
+afterEach(() => {
+  takePendingAction();
+  resetPendingAction();
+  resetSessionPresence();
+  resetNavigationState();
+  resetRouterMock();
+});
+
+describe('openDiscussion', () => {
+  it("keeps a visitor's press and opens sign-in, and joins nothing", async () => {
+    setSessionPresence('absent');
+    await expect(openDiscussion(OFFICE)).resolves.toEqual({ status: 'signIn' });
+    expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Foffice%2Fone' }]);
+    expect(takePendingAction()?.action).toEqual({
+      kind: 'discuss_office',
+      officeId: ID,
+      slug: 'one',
+    });
+    await openDiscussion({ ...OFFICE, kind: 'person' });
+    expect(takePendingAction()?.action).toEqual({
+      kind: 'discuss_person',
+      personId: ID,
+      slug: 'one',
+    });
+  });
+
+  describe('for a person who is signed in', () => {
+    const ROOM = '01890000-0000-7000-8000-00000000aa01';
+    const JOIN = `/v1/discussions/office/${ID}/join`;
+    const DOOR = `/v1/discussions/office/${ID}`;
+    const REJOIN = `/v1/rooms/${ROOM}/rejoin`;
+    let stub: ApiStub;
+
+    const door = (state: DiscussionState, epoch: number | null = 1): Partial<DiscussionDoor> => ({
+      state,
+      roomId: epoch === null ? null : ROOM,
+      epoch,
+    });
+    const sent = (): string[] => stub.requests.map(({ method, path }) => `${method} ${path}`);
+
+    beforeEach(() => {
+      stub = installApiStub([]);
+      configureTestApiClient();
+      setSessionPresence('present');
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('joins with one request and opens the room', async () => {
+      stub.use([{ method: 'POST', path: JOIN, reply: json(200, door('joined')) }]);
+      await expect(openDiscussion(OFFICE)).resolves.toEqual({ status: 'joined', roomId: ROOM });
+      expect(sent()).toEqual([`POST ${JOIN}`]);
+      expect(routerCalls).toEqual([{ op: 'push', path: `/chats/discussion/${ROOM}` }]);
+      expect(takePendingAction()).toBeNull();
+    });
+
+    it.each([
+      ['left', { status: 'left_before' }],
+      ['full', { status: 'full' }],
+      ['paused', { status: 'paused' }],
+      ['closed', { status: 'unavailable' }],
+      ['unavailable', { status: 'unavailable' }],
+      ['chat_limit', { status: 'failed', code: 'chat_limit' }],
+    ] as const)('%s opens nothing', async (state, outcome) => {
+      stub.use([{ method: 'POST', path: JOIN, reply: json(200, door(state)) }]);
+      await expect(openDiscussion(OFFICE)).resolves.toEqual(outcome);
+      expect(routerCalls).toEqual([]);
+    });
+
+    it('a record that is gone cannot be opened, and any other failure keeps its code', async () => {
+      stub.use([{ method: 'POST', path: JOIN, reply: apiError(404, 'not_found') }]);
+      await expect(openDiscussion(OFFICE)).resolves.toEqual({ status: 'unavailable' });
+      stub.use([{ method: 'POST', path: JOIN, reply: apiError(429, 'rate_limited') }]);
+      await expect(openDiscussion(OFFICE)).resolves.toEqual({
+        status: 'failed',
+        code: 'rate_limited',
+      });
+    });
+
+    it('takes up a membership that was ended, only when it is asked to', async () => {
+      stub.use([
+        { method: 'GET', path: DOOR, reply: json(200, door('left', 3)) },
+        { method: 'POST', path: REJOIN, reply: json(200, door('joined', 4)) },
+      ]);
+      await expect(openDiscussion(OFFICE, { rejoin: true })).resolves.toEqual({
+        status: 'joined',
+        roomId: ROOM,
+      });
+      expect(sent()).toEqual([`GET ${DOOR}`, `POST ${REJOIN}`]);
+      expect(stub.requests[1]?.body).toEqual({ epoch: 3 });
+      expect(routerCalls).toEqual([{ op: 'push', path: `/chats/discussion/${ROOM}` }]);
+    });
+
+    it('reads the door again when the membership changed on another device', async () => {
+      let state = door('left', 3);
+      stub.use([
+        { method: 'GET', path: DOOR, reply: () => json(200, state) },
+        {
+          method: 'POST',
+          path: REJOIN,
+          reply: () => {
+            state = door('joined', 4);
+            return apiError(409, 'membership_changed');
+          },
+        },
+      ]);
+      await expect(openDiscussion(OFFICE, { rejoin: true })).resolves.toEqual({
+        status: 'joined',
+        roomId: ROOM,
+      });
+      expect(sent()).toEqual([`GET ${DOOR}`, `POST ${REJOIN}`, `GET ${DOOR}`]);
+    });
+
+    it('opens nothing in the session after the one it was pressed in', async () => {
+      stub.use([
+        {
+          method: 'POST',
+          path: JOIN,
+          reply: () => {
+            endSession();
+            return json(200, door('joined'));
+          },
+        },
+      ]);
+      await openDiscussion(OFFICE).catch(() => undefined);
+      expect(routerCalls).toEqual([]);
+    });
+  });
+});
+
+it('a room opens over the page the person stands on', () => {
+  openRoom(ID);
+  expect(routerCalls).toEqual([{ op: 'push', path: `/chats/discussion/${ID}` }]);
+});

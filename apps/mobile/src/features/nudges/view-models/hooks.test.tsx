@@ -399,7 +399,7 @@ describe('the nudge hooks', () => {
 
   it("the bar's button target", () => {
     const asked = recordTargets();
-    setRoute('/messages');
+    setRoute('/chats');
     const view = renderWithProviders(<BarProbe />);
     act(() => {
       bars.at(-1)?.onGetApp();
@@ -410,7 +410,7 @@ describe('the nudge hooks', () => {
     act(() => {
       bars.at(-1)?.onGetApp();
     });
-    expect(asked).toEqual(['/messages', '/']);
+    expect(asked).toEqual(['/chats', '/']);
   });
 
   it('the QR popover opens and closes', async () => {

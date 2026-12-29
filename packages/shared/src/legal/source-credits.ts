@@ -198,4 +198,8 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts', url: 'https://services3.arcgis.com/' },
   { name: 'Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries', url: 'https://gisdata.in.gov/' },
   { name: 'National Center for Education Statistics, Integrated Postsecondary Education Data System', url: 'https://nces.ed.gov/' },
+  { name: 'The New York Times, 2024 Presidential Precinct Map (Idaho precinct labels and boundaries)', url: 'https://int.nyt.com/' },
+  { name: 'The New York Times, 2024 Presidential Precinct Map (Ohio precinct labels and boundaries)', url: 'https://int.nyt.com/' },
+  { name: 'Montana State Library, Administrative Boundaries Framework (Voting Precincts)', url: 'https://services.arcgis.com/' },
+  { name: 'Sedgwick County GIS (Election Precincts)', url: 'https://services7.arcgis.com/' },
 ] as const;

@@ -806,12 +806,12 @@ describe('plain canvas markup', () => {
       'run-against openSeatNoHolder',
       'run-against farDeadline',
     ]);
-    // Fourteen feed canvases, seven posters, five deadlines, nine headline cards, five thumbnails
+    // Fourteen feed canvases, seven posters, six deadlines, nine headline cards, five thumbnails
     // of the other kinds and two share images.
     expect(CARD_FIXTURES.slice(12).map((fixture) => fixture.name)).toEqual(
       FEED_AND_SHARE_FIXTURES.map((fixture) => fixture.name),
     );
-    expect(FEED_AND_SHARE_FIXTURES).toHaveLength(44);
+    expect(FEED_AND_SHARE_FIXTURES).toHaveLength(45);
   });
 
   for (const fixture of CARD_FIXTURES) {

@@ -57,7 +57,7 @@ describe('landingHero', () => {
     const html = landingHero(OFFICE, '/sign-in', CTX);
     const links = [...html.matchAll(/<a [^>]*href="([^"]+)">([^<]+)<\/a>/g)];
     expect(links.map(([, href, label]) => [href, label])).toEqual([
-      ['/sign-in', 'Log in'],
+      ['/sign-in', 'Sign in'],
       ['/sign-in', 'Sign up'],
       ['/explore', 'Explore'],
     ]);

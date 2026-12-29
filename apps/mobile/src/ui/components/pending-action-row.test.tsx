@@ -53,6 +53,14 @@ describe('PendingActionRow', () => {
     expect(draw(STATES.message).textContent).toContain('Dana Okafor');
   });
 
+  it('names the office of a chat, its place and that the chat is a community discussion', () => {
+    const row = draw(STATES.discussOffice);
+    expect(row.getAttribute('aria-label')).toBe(
+      'Community discussion. County Treasurer. Wren County, Ohio',
+    );
+    expect(draw(STATES.discussNoSubject).textContent).toBe('Community discussionJoin the chat');
+  });
+
   it('has words for an action whose subject is not known', () => {
     expect(draw(STATES.noSubject).textContent).toBe('Next, after you sign upRun for this office');
   });

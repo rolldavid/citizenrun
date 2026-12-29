@@ -336,6 +336,45 @@ describe('loadOfficeSummaries', () => {
     expect(summary.fieldMeta.filingDeadline).toBeUndefined();
   });
 
+  it('sends the opening day, and is open without one only where the law sets none', async () => {
+    const db = testApp.deps.db;
+    const said = async (track: Parameters<typeof insertFilingTrack>[1]) => {
+      const office = await chicagoOffice();
+      const election = await electionWithTrack(office.id, track);
+      const summary = await summaryOf(office.id);
+      const views = await loadElectionViews(db, { ids: [election.id], now: NOW, ctx: ctx() });
+      const view = views.get(election.id);
+      // The summary and the election say the same of one window.
+      expect(view?.filingStatus).toBe(summary.filingStatus);
+      expect(view?.filingOpens).toBe(summary.filingOpens);
+      return {
+        opens: summary.filingOpens,
+        status: summary.filingStatus,
+        basis: view?.tracks[0]?.openingBasis,
+      };
+    };
+    expect(await said({ opensOn: '2027-03-01' })).toEqual({
+      opens: '2027-03-01',
+      status: 'open',
+      basis: null,
+    });
+    expect(await said({ opensOn: '2027-03-20' })).toEqual({
+      opens: '2027-03-20',
+      status: 'not_open_yet',
+      basis: null,
+    });
+    expect(await said({ opensOn: null })).toEqual({
+      opens: null,
+      status: 'opens_not_known',
+      basis: null,
+    });
+    expect(await said({ opensOn: null, openingBasis: 'not_set_by_law' })).toEqual({
+      opens: null,
+      status: 'open',
+      basis: 'not_set_by_law',
+    });
+  });
+
   it('an office with an election to come and nothing to file for is closed', async () => {
     const office = await chicagoOffice();
     await insertElection(testApp.deps.db, {
@@ -1347,7 +1386,7 @@ describe('person summaries', () => {
     expect(kept.get(director.id)).toMatchObject({ id: director.id, rosterOnly: true });
   });
 
-  it('a person follow and a follow of the claimed user both count', async () => {
+  it('a person is followed by a follow of the person, not by one of the account that owns it', async () => {
     const db = testApp.deps.db;
     const viewer = await insertUser(db);
     const owner = await insertUser(db);
@@ -1363,7 +1402,7 @@ describe('person summaries', () => {
       ctx: ctx(),
     });
     expect(persons.get(followed.id)?.viewer.following).toBe(true);
-    expect(persons.get(claimed.id)).toMatchObject({ claimed: true, viewer: { following: true } });
+    expect(persons.get(claimed.id)).toMatchObject({ claimed: true, viewer: { following: false } });
     expect(persons.get(other.id)?.viewer.following).toBe(false);
     const loggedOut = await loadPersonSummaries(db, {
       ids: [followed.id, claimed.id],

@@ -120,10 +120,7 @@ describe('notificationDeepLink', () => {
 
   it('every path but the admin queue is a route of the app', () => {
     const paths = [
-      ...ROWS.filter((row) => row.input.type !== 'admin_alert')
-        .map((row) => row.path)
-        // The pages of the chats come with the app that has them; no other app gets these notices.
-        .filter((path) => !/^\/chats(\/|$)/.test(path)),
+      ...ROWS.filter((row) => row.input.type !== 'admin_alert').map((row) => row.path),
       ...Object.values(NOTICE_PATHS),
     ];
     for (const path of paths) {

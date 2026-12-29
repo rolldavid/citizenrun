@@ -12,7 +12,6 @@ import { SearchShortcutDefault } from '../../app/_layout';
 import {
   resetNavigationState,
   setRevealShowing,
-  takeSearchFocusRequest,
   useRevealShowing,
   useScreenFocused,
 } from './navigation';
@@ -99,19 +98,16 @@ function press(key: string): void {
 
 describe('SearchShortcutDefault', () => {
   it('the slash default does nothing in the bare shell', () => {
-    const onNavigate = vi.fn<(item: 'explore') => void>();
-    renderWithProviders(<SearchShortcutDefault onNavigate={onNavigate} enabled={false} />);
+    const onSearch = vi.fn<() => void>();
+    renderWithProviders(<SearchShortcutDefault onSearch={onSearch} enabled={false} />);
     press('/');
-    expect(onNavigate).not.toHaveBeenCalled();
-    expect(takeSearchFocusRequest()).toBe(false);
+    expect(onSearch).not.toHaveBeenCalled();
   });
 
   it('the slash default opens Explore in the app shell', () => {
-    const onNavigate = vi.fn<(item: 'explore') => void>();
-    renderWithProviders(<SearchShortcutDefault onNavigate={onNavigate} enabled />);
+    const onSearch = vi.fn<() => void>();
+    renderWithProviders(<SearchShortcutDefault onSearch={onSearch} enabled />);
     press('/');
-    expect(onNavigate).toHaveBeenCalledTimes(1);
-    expect(onNavigate).toHaveBeenCalledWith('explore');
-    expect(takeSearchFocusRequest()).toBe(true);
+    expect(onSearch).toHaveBeenCalledTimes(1);
   });
 });

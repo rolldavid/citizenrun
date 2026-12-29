@@ -355,3 +355,94 @@ describe('work for a quiet page', () => {
     expect(work).not.toHaveBeenCalled();
   });
 });
+
+describe("the server's view leaves", () => {
+  const LIST = 'fixture.list';
+
+  /** The view with a link in it that has the focus, over the app's empty root. */
+  function pageHolding(href: string): { root: HTMLElement; hero: HTMLElement } {
+    const hero = document.createElement('div');
+    hero.id = 'os-hero';
+    hero.append(linkTo('/explore'), linkTo(href));
+    const root = document.createElement('div');
+    root.id = 'root';
+    document.body.append(hero, root);
+    hero.querySelectorAll('a')[1]?.focus();
+    expect(document.activeElement?.getAttribute('href')).toBe(href);
+    return { root, hero };
+  }
+
+  function linkTo(href: string): HTMLAnchorElement {
+    const link = document.createElement('a');
+    link.href = href;
+    return link;
+  }
+
+  function listOf(...hrefs: string[]): HTMLElement {
+    const list = document.createElement('div');
+    list.dataset['testid'] = LIST;
+    list.append(...hrefs.map(linkTo));
+    return list;
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('hands the focus to the same tile of the list', () => {
+    const { root, hero } = pageHolding('/office/second');
+    const list = listOf('/office/first', '/office/second');
+    root.append(linkTo('/office/second'), list);
+    web.removePublicHero(LIST);
+    expect(hero.isConnected).toBe(false);
+    expect(document.activeElement).toBe(list.lastElementChild);
+  });
+
+  it('waits a moment for a tile the list has not drawn yet', () => {
+    vi.useFakeTimers();
+    const { root } = pageHolding('/office/second');
+    const list = listOf('/office/first');
+    root.append(list);
+    web.removePublicHero(LIST);
+    expect(document.activeElement).toBe(document.body);
+    list.append(linkTo('/office/second'));
+    vi.advanceTimersByTime(100);
+    expect(document.activeElement).toBe(list.lastElementChild);
+  });
+
+  it('gives it to the list where the tile is not in it', () => {
+    vi.useFakeTimers();
+    const { root } = pageHolding('/office/gone');
+    const list = listOf('/office/first', '/office/second');
+    root.append(linkTo('/explore'), list);
+    web.removePublicHero(LIST);
+    vi.advanceTimersByTime(2_000);
+    expect(document.activeElement).toBe(list.firstElementChild);
+  });
+
+  it('gives a link outside the list to its twin in the frame', () => {
+    const { root } = pageHolding('/sign-in?next=%2Fexplore');
+    const twin = linkTo('/sign-in?next=%2Fexplore');
+    root.append(twin, listOf('/office/first'));
+    web.removePublicHero(LIST);
+    expect(document.activeElement).toBe(twin);
+  });
+
+  it('takes the focus from nothing else, and moves none where the view held none', () => {
+    vi.useFakeTimers();
+    const { root } = pageHolding('/office/gone');
+    const search = document.createElement('input');
+    root.append(search, listOf('/office/first'));
+    web.removePublicHero(LIST);
+    search.focus();
+    vi.advanceTimersByTime(2_000);
+    expect(document.activeElement).toBe(search);
+
+    document.body.replaceChildren();
+    pageHolding('/office/first').root.append(listOf('/office/first'));
+    document.querySelector<HTMLElement>('#os-hero a:focus')?.blur();
+    web.removePublicHero(LIST);
+    vi.advanceTimersByTime(2_000);
+    expect(document.activeElement).toBe(document.body);
+  });
+});

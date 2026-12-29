@@ -1794,3 +1794,254 @@ describe('state_directory named board pages', () => {
     expect(body?.pages.some((p) => p.url === offSite)).toBe(false);
   });
 });
+
+describe('page-table proof words', () => {
+  const collegeSite = 'https://www.mendocino.example.edu';
+  const boardUrl = `${collegeSite}/board`;
+  const collegeUnit: BodyUnit = {
+    key: 'census:201480',
+    kind: 'school_district',
+    name: 'Mendocino-lake Community College District',
+    population: null,
+    officeTypeIds: ['community-college-board'],
+    candidates: [
+      {
+        url: `${collegeSite}/`,
+        found_via: 'registry',
+        directory: boardUrl,
+        directoryCheckedOn: '2026-12-27',
+        directoryProofWords: 'mendocino college',
+      },
+    ],
+    legistarPages: [],
+  };
+
+  it('passes a checked row without namesUnit when proof words appear on the home page', async () => {
+    const homeHtml = page(
+      'Home | Mendocino College',
+      '<h1>Mendocino College</h1><a href="/board">Board of Trustees Members</a>',
+    );
+    const boardHtml = page(
+      'Board of Trustees Members - Mendocino College',
+      '<h1>Board of Trustees Members</h1><p>Trustees meet monthly.</p>',
+    );
+    const { ctx, urls } = harness({ [`${collegeSite}/`]: homeHtml, [boardUrl]: boardHtml }, NOW);
+    const result = await discoverUnit(ctx, 'CA', collegeUnit, REGISTERS);
+    expect(result.unit.outcome).toBe('body');
+    expect(result.unit.tried).toEqual([
+      { found_via: 'registry', url: `${collegeSite}/`, result: 'kept' },
+    ]);
+    expect(result.body?.pages).toContainEqual(
+      expect.objectContaining({ url: boardUrl, role: 'members' }),
+    );
+    expect(urls()).toEqual([`${collegeSite}/`, boardUrl]);
+  });
+
+  it('falls back to verifying proof words on the checked board page after screening terms', async () => {
+    const site = 'https://www.sandburg.example.edu';
+    const board = `${site}/about/administration/board-of-trustees.html`;
+    const unit: BodyUnit = {
+      key: 'census:125950',
+      kind: 'school_district',
+      name: 'Carl Sandburg College',
+      population: null,
+      officeTypeIds: ['community-college-board'],
+      candidates: [
+        {
+          url: `${site}/`,
+          found_via: 'registry',
+          directory: board,
+          directoryCheckedOn: '2026-12-27',
+          directoryProofWords: 'carl sandburg college',
+        },
+      ],
+      legistarPages: [],
+    };
+    const { ctx, urls } = harness(
+      {
+        [`${site}/`]: page('Sandburg', '<h1>Sandburg</h1><a href="/terms">Terms of Use</a>'),
+        [`${site}/terms`]: page('Terms of Use', '<p>Public information website.</p>'),
+        [board]: page(
+          'Board of Trustees | Carl Sandburg College',
+          '<h1>Board of Trustees Members</h1>',
+        ),
+      },
+      NOW,
+    );
+    const result = await discoverUnit(ctx, 'IL', unit, REGISTERS);
+    expect(result.unit.outcome).toBe('body');
+    expect(result.body?.pages).toContainEqual(
+      expect.objectContaining({ url: board, role: 'members' }),
+    );
+    // Board page is fetched once for proof confirmation and reused without a duplicate request.
+    expect(urls()).toEqual([`${site}/`, `${site}/terms`, board]);
+  });
+
+  it('refuses a checked row when proof words are gone, the page is parked, terms are held, or redirects leave the host', async () => {
+    // Missing proof words on both home and board page -> not_unit + proofWordsMissing.
+    const gone = harness(
+      {
+        [`${collegeSite}/`]: page('Unrelated Portal', '<h1>Unrelated Portal</h1>'),
+        [boardUrl]: page('Board of Trustees', '<h1>Board of Trustees Members</h1>'),
+      },
+      NOW,
+    );
+    const goneResult = await discoverUnit(gone.ctx, 'CA', collegeUnit, REGISTERS);
+    expect(goneResult.body).toBeNull();
+    expect(goneResult.unit.outcome).toBe('no_site');
+    expect(goneResult.unit.tried).toEqual([
+      { found_via: 'registry', url: `${collegeSite}/`, result: 'not_unit' },
+    ]);
+    expect(goneResult.proofWordsMissing).toBe(true);
+
+    // Parked page containing the proof words is still rejected.
+    const parked = harness(
+      {
+        [`${collegeSite}/`]: page(
+          'Buy this domain - Mendocino College',
+          '<p>This domain is for sale via Sedo Domain Parking.</p>',
+        ),
+        [boardUrl]: page(
+          'Buy this domain - Mendocino College',
+          '<p>This domain is for sale via Sedo Domain Parking.</p>',
+        ),
+      },
+      NOW,
+    );
+    const parkedResult = await discoverUnit(parked.ctx, 'CA', collegeUnit, REGISTERS);
+    expect(parkedResult.body).toBeNull();
+    expect(parkedResult.unit.outcome).toBe('no_site');
+
+    // Held terms prevent fetching the board page for proof-word fallback.
+    const held = harness(
+      {
+        [`${collegeSite}/`]: page('Portal', '<a href="/terms">Terms of Use</a>'),
+        [`${collegeSite}/terms`]: page(
+          'Terms',
+          '<p>Automated scraping or crawling of this site is prohibited.</p>',
+        ),
+        [boardUrl]: page('Mendocino College Board of Trustees', '<h1>Board of Trustees</h1>'),
+      },
+      NOW,
+    );
+    const heldResult = await discoverUnit(held.ctx, 'CA', collegeUnit, REGISTERS);
+    expect(heldResult.body).toBeNull();
+    expect(heldResult.unit.outcome).toBe('terms_held');
+    expect(held.urls()).not.toContain(boardUrl);
+
+    // Off-host redirect cannot inherit proof words bound to the row's host.
+    const redirect = harness(
+      {
+        [`${collegeSite}/`]: page('Mendocino College', '<h1>Mendocino College</h1>'),
+      },
+      NOW,
+    );
+    const redirectCtx = {
+      ...redirect.ctx,
+      fetcher: {
+        ...redirect.ctx.fetcher,
+        async fetch(req: Parameters<typeof redirect.ctx.fetcher.fetch>[0]) {
+          const res = await redirect.ctx.fetcher.fetch(req);
+          return res.kind === 'ok' ? { ...res, finalUrl: 'https://other.example.org/' } : res;
+        },
+      },
+    };
+    const redirectResult = await discoverUnit(redirectCtx, 'CA', collegeUnit, REGISTERS);
+    expect(redirectResult.body).toBeNull();
+    expect(redirectResult.unit.outcome).toBe('no_site');
+    expect(redirectResult.unit.tried).toEqual([
+      { found_via: 'registry', url: `${collegeSite}/`, result: 'not_unit' },
+    ]);
+  });
+
+  it('keeps the last good board when proof words disappear on a refresh read', async () => {
+    const priorBody: GoverningBodyRow = {
+      unit_key: collegeUnit.key,
+      office_type_ids: ['community-college-board'],
+      name: 'Board of Trustees',
+      site: `${collegeSite}/`,
+      platform: 'other',
+      pages: [{ url: boardUrl, page_kind: 'roster', role: 'members' }],
+      found_via: 'registry',
+      read_on: '2026-10-01',
+      terms: { url: null, read_on: '2026-10-01', decision: 'no_terms_found' },
+    };
+    const priorUnit: BodyUnitRow = {
+      unit_key: collegeUnit.key,
+      kind: 'school_district',
+      outcome: 'body',
+      platform: 'other',
+      tried: [{ found_via: 'registry', url: `${collegeSite}/`, result: 'kept' }],
+      read_on: '2026-10-01',
+    };
+    const { ctx } = harness(
+      {
+        [`${collegeSite}/`]: page('New Portal', '<h1>New Portal</h1>'),
+        [boardUrl]: page('Board', '<h1>Board</h1>'),
+      },
+      NOW,
+    );
+    const discovered = await discoverBodies(ctx, 'CA', [collegeUnit], {
+      registers: REGISTERS,
+      previous: { bodies: [priorBody], units: [priorUnit] },
+      budgetMinutes: null,
+      unitsInFlight: 1,
+      refreshDays: 30,
+      clock: () => NOW.getTime(),
+    });
+    expect(discovered.bodies).toEqual([priorBody]);
+    expect(discovered.units).toEqual([priorUnit]);
+  });
+
+  it('wires checked proof words from data/official-body-paths.json through planBodyUnits even when census_listing shares the site root', () => {
+    const planned = planBodyUnits(
+      'CA',
+      [
+        {
+          ...SCHOOL,
+          state: 'CA',
+          source_key: 'census:201480',
+          census_id: '201480',
+          name: 'Mendocino-lake Community College District',
+          website: null,
+        },
+        {
+          ...DISTRICT,
+          state: 'CA',
+          source_key: 'census:142913',
+          census_id: '142913',
+          name: 'North San Joaquin Water Cons Dist',
+          website: null,
+        },
+      ],
+      new Map([
+        [
+          '201480',
+          {
+            web_address: 'https://www.mendocino.edu/',
+            function_name: null,
+            school_level_description: 'Community college',
+          },
+        ],
+      ]),
+      [],
+      new Map(),
+    );
+    const mendocino = planned.find((u) => u.key === 'census:201480');
+    expect(mendocino?.candidates[0]).toMatchObject({
+      url: 'https://www.mendocino.edu/',
+      found_via: 'census_listing',
+      directory: 'https://www.mendocino.edu/board',
+      directoryCheckedOn: '2026-12-27',
+      directoryProofWords: 'mendocino college',
+    });
+    const water = planned.find((u) => u.key === 'census:142913');
+    expect(water?.candidates[0]).toMatchObject({
+      url: 'https://www.nsjwcd.com/',
+      found_via: 'registry',
+      directory: 'https://www.nsjwcd.com/board-of-directors',
+      directoryCheckedOn: '2026-12-27',
+      directoryProofWords: 'north san joaquin water conservation district',
+    });
+  });
+});

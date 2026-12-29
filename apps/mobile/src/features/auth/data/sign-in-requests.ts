@@ -12,6 +12,8 @@ import {
 import { attempt } from '@/lib/view-models/query';
 import type { ApiFailure, Outcome } from '@/lib/view-models/query';
 
+import { giveWayToSignIn } from './running-logout';
+
 export type SignInIntent = 'sign_in' | 'reauth';
 
 /** The wait a refusal carries (Retry-After), else null. */
@@ -42,6 +44,7 @@ export function verifyEmailCode(body: {
   signup?: SignupDetails;
 }): Promise<Outcome<SessionInfo>> {
   const { signup, ...rest } = body;
+  giveWayToSignIn();
   return attempt(() => verifyEmailSignIn({ ...rest, ...signupBody(signup) }));
 }
 
@@ -60,6 +63,7 @@ export function postAppleToken(body: {
   signup?: SignupDetails;
 }): Promise<Outcome<SessionInfo>> {
   const { signup, ...rest } = body;
+  giveWayToSignIn();
   return attempt(() => signInWithApple({ ...rest, ...signupBody(signup) }));
 }
 
@@ -71,6 +75,7 @@ export function postAppleHandoff(body: {
   signup?: SignupDetails;
 }): Promise<Outcome<SessionInfo>> {
   const { signup, ...rest } = body;
+  giveWayToSignIn();
   return attempt(() => appleSignInHandoff({ ...rest, ...signupBody(signup) }));
 }
 
@@ -82,5 +87,6 @@ export function postGoogleToken(body: {
   signup?: SignupDetails;
 }): Promise<Outcome<SessionInfo>> {
   const { signup, ...rest } = body;
+  giveWayToSignIn();
   return attempt(() => signInWithGoogle({ ...rest, ...signupBody(signup) }));
 }

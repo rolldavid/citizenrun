@@ -465,10 +465,10 @@ describe('Toast', () => {
       <ToastHost>
         <AppShell
           mode={mode}
-          active="home"
+          active="explore"
           onNavigate={() => undefined}
           onReselect={() => undefined}
-          unread={{ activity: 0, messages: 0 }}
+          unread={{ activity: 0, chats: 0 }}
           viewer={ACCOUNT}
           topBar={null}
           banner={null}
@@ -799,6 +799,15 @@ describe('the toast of a failed toggle', () => {
     fail({ action: 'metricsRefresh', code: 'rate_limited' });
     expect(toasts()).toHaveLength(1);
     expect(within(toast()).getByText(t('errors:rate_limited'))).toBeDefined();
+  });
+
+  it('a logout the server has not heard of is said calmly, not as an error', () => {
+    mount();
+    fail({ action: 'logOutUnconfirmed', code: 'internal' });
+    expect(toasts()).toHaveLength(1);
+    expect(within(toast()).getByText(t('ui.optimistic.logOutUnconfirmed'))).toBeDefined();
+    expect(toast().getAttribute('role')).not.toBe('alert');
+    expect(hapticsFake.calls).toEqual([]);
   });
 
   it('unsubscribes on unmount', () => {

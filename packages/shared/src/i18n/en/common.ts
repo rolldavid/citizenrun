@@ -67,9 +67,15 @@ export const common = {
   deadline: {
     flag_one: '{{count}} day to file',
     flag_other: '{{count}} days to file',
+    /** The last day is said, never counted. */
+    flagToday: 'Closes today',
     closesOn: 'Closes {{date}}.',
     closesOnAt: 'Closes {{date}} at {{time}}.',
+    /** On the last day, where no source states the closing hour. */
+    closesOnNoHour: 'Closes {{date}}, hour not known.',
     opensOn: 'Opens {{date}}.',
+    /** Under a closing day where nobody knows the day filing opens. */
+    opensUnknown: 'The day filing opens is not known yet.',
     closedOn: 'Closed {{date}}.',
     conflict:
       'Two sources give different dates: {{computed}} under {{citation}}, and {{scraped}} from {{domain}}. The earlier date is shown.',
@@ -184,6 +190,8 @@ export const common = {
       fillFailed: "We couldn't fill this form. Use the official link.",
       outputFailed: "We couldn't open the form. Try again.",
       rememberFailed: "We couldn't save your details on this device.",
+      forgetFailed:
+        "We couldn't remove all your details from this phone yet. We'll try again the next time you open the app.",
     },
     video: {
       failed: "This video can't play right now.",
@@ -465,6 +473,7 @@ export const common = {
     closing: {
       closes: 'Filing closes {{date}}. Confirm with your election office.',
       closesAt: 'Filing closes {{date}} at {{time}}. Confirm with your election office.',
+      closesNoHour: 'Filing closes {{date}}, hour not known. Confirm with your election office.',
       opens: 'Filing opens {{date}}. Confirm with your election office.',
       closed: 'Filing closed {{date}}.',
       unknown: 'Filing deadline not known yet. Confirm with your election office.',
@@ -474,6 +483,7 @@ export const common = {
     closingRow: {
       closes: 'Closes {{date}}',
       closesAt: 'Closes {{date}} at {{time}}',
+      closesNoHour: 'Closes {{date}}, hour not known',
       opens: 'Opens {{date}}',
       closed: 'Closed {{date}}',
       unknown: 'Filing deadline not known yet',
@@ -487,6 +497,7 @@ export const common = {
     closingPart: {
       closes: 'closes {{date}}',
       closesAt: 'closes {{date}} at {{time}}',
+      closesNoHour: 'closes {{date}}, hour not known',
       opens: 'opens {{date}}',
       closed: 'closed {{date}}',
       unknown: 'filing deadline not known yet',
@@ -516,6 +527,24 @@ export const common = {
       share: 'Share',
     },
     post: { more: 'more' },
+    // Over Explore, for somebody who opened the old address of the page to make a post.
+    retiredPosting: 'Posting is no longer part of {{appName}}.',
+    // What a press on Follow or Following came to, and what it means for the discussion.
+    followed: {
+      joined: 'Following. Discussion added to Chats.',
+      pending: 'Following. Adding chat …',
+      full: 'Following. This discussion is full.',
+      chatLimit: 'Following. You are in as many chats as we allow.',
+      paused: 'Following. Joining discussions is paused right now.',
+      left: 'Following. You left this discussion.',
+      noChat: "Following. The discussion can't be added right now.",
+      openChat: 'Open chat',
+    },
+    unfollowed: {
+      plain: 'Unfollowed.',
+      chatStays: 'Unfollowed. Your chat is still in Chats.',
+      undo: 'Undo',
+    },
     optimistic: {
       follow: 'Follow did not go through. Try again.',
       unfollow: 'Unfollow did not go through. Try again.',
@@ -523,6 +552,9 @@ export const common = {
       unbookmark: 'Bookmark was not removed. Try again.',
       like: 'Like did not go through. Try again.',
       unlike: 'Unlike did not go through. Try again.',
+      // The device is logged out, and the server could not be told yet.
+      logOutUnconfirmed:
+        "You're logged out on this device. We couldn't reach our server, so we'll finish there as soon as we can.",
       run: 'Run did not go through. Try again.',
       repost: 'Repost did not go through. Try again.',
       unrepost: 'Repost was not removed. Try again.',
@@ -534,12 +566,13 @@ export const common = {
     nav: {
       main: 'Main',
       skipToContent: 'Skip to content',
-      home: 'Home',
       explore: 'Explore',
-      post: 'Post',
-      activity: 'Activity',
+      campaigns: 'Campaigns',
+      chats: 'Chats',
       messages: 'Messages',
+      activity: 'Activity',
       profile: 'Profile',
+      search: 'Search',
       method: 'How we count',
       back: 'Back',
       itemUnread_one: '{{item}}, {{count}} unread',
@@ -552,7 +585,7 @@ export const common = {
     visitor: {
       prompt: 'Follow races, save offices, start a run plan.',
       signUp: 'Sign up',
-      logIn: 'Log in',
+      logIn: 'Sign in',
     },
     signUp: {
       run: 'Create an account to run for this office',
@@ -560,6 +593,7 @@ export const common = {
       saveOffice: 'Create an account to save this office',
       followCandidate: 'Create an account to follow this candidate',
       followUser: 'Create an account to follow {{name}}',
+      discuss: 'Sign in to chat',
       like: 'Create an account to like this post',
       comment: 'Create an account to comment',
       message: 'Create an account to message {{name}}',
@@ -570,6 +604,8 @@ export const common = {
       saveBody: 'It takes under a minute. We bring you back here and save it for you.',
       likeBody: 'It takes under a minute. We bring you back here and like it for you.',
       commentBody: 'It takes under a minute. We bring you back here to write your comment.',
+      discussBody:
+        'Anyone signed in can join. Other members will see your name when you send a message.',
       messageBody: 'It takes under a minute. Then you can write your message.',
       helpBody: 'It takes under a minute. Then we tell them that you want to help.',
       postBody: 'It takes under a minute. Then you can make your post.',
@@ -581,6 +617,8 @@ export const common = {
       followOffice: 'Follow {{office}}',
       saveOffice: 'Save {{office}}',
       followPerson: 'Follow {{name}}',
+      discussion: 'Community discussion',
+      discuss: 'Join the chat about {{name}}',
       message: 'Message {{name}}',
       help: 'Offer to help {{name}}',
       like: 'Like this post',
@@ -590,6 +628,7 @@ export const common = {
       followOfficePlain: 'Follow this office',
       saveOfficePlain: 'Save this office',
       followPersonPlain: 'Follow this person',
+      discussPlain: 'Join the chat',
       messagePlain: 'Message this person',
       helpPlain: 'Offer to help this person',
     },
@@ -605,6 +644,7 @@ export const common = {
       gone: 'That is no longer listed, so nothing was done.',
       messageRefused: 'You cannot message this person.',
       messageFailed: 'The conversation did not open. Try again.',
+      discussClosed: 'You cannot join this chat right now.',
     },
     dailyLimit: {
       visitorTitle: 'Sign up to keep reading',
@@ -640,11 +680,11 @@ export const common = {
     },
     calendar: { day: '{{day}} {{weekday}}, {{event}}' },
     ledger: {
-      row_one: '{{office}}, {{line}}. {{count}} day left to file.',
-      row_other: '{{office}}, {{line}}. {{count}} days left to file.',
+      row_one: '{{office}}, {{line}}. {{count}} day from now.',
+      row_other: '{{office}}, {{line}}. {{count}} days from now.',
       today: '{{office}}, {{line}}. Today.',
-      left_one: '{{count}} day left',
-      left_other: '{{count}} days left',
+      left_one: 'Closes in {{count}} day',
+      left_other: 'Closes in {{count}} days',
       leftToday: 'Closes today',
       see: 'See this seat',
     },

@@ -16,4 +16,8 @@ export const LONG_TEXT = {
 };
 
 /** Long figures: $1,234,567 a year, and seven-digit counts. */
-export const LONG_NUMBERS = { moneyCents: 123_456_700, count: 1_234_567, votes: 1_234_567 } as const;
+export const LONG_NUMBERS = {
+  moneyCents: 123_456_700,
+  count: 1_234_567,
+  votes: 1_234_567,
+} as const;

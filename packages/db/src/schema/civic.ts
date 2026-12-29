@@ -711,6 +711,8 @@ export const filingTracks = pgTable(
     electionId: uuid('election_id').notNull(),
     track: text('track').notNull(),
     opensOn: date('opens_on', { mode: 'string' }),
+    /** `not_set_by_law`: the law names no first day to file; null where nothing says so. */
+    openingBasis: text('opening_basis'),
     closesOn: date('closes_on', { mode: 'string' }),
     closesTime: time('closes_time'),
     petitionOpens: date('petition_opens', { mode: 'string' }),
@@ -741,6 +743,10 @@ export const filingTracks = pgTable(
     ),
     check('filing_tracks_basis_check', sql`${table.basis} in ('computed', 'scraped', 'both')`),
     check('filing_tracks_confidence_check', sql`${table.confidence} in ('high', 'medium', 'low')`),
+    check(
+      'filing_tracks_opening_basis_check',
+      sql`${table.openingBasis} in ('date', 'not_set_by_law')`,
+    ),
     check('filing_tracks_window_check', sql`${table.opensOn} <= ${table.closesOn}`),
     check('filing_tracks_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
     index('filing_tracks_closes')

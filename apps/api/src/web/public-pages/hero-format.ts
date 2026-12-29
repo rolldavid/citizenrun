@@ -16,6 +16,7 @@ import {
   isAbout,
   localDateTimeIn,
   noDateText,
+  officeFilingStanding,
   officePlace,
   partyLabel,
   payMinimum,
@@ -198,7 +199,11 @@ function noDeadlineText(detail: OfficeDetail, t: TFunction): string | null {
   }
 }
 
-function deadlineFact(detail: OfficeDetail, t: TFunction): string {
+/**
+ * The filing deadline, by the decision every row and card of the app takes: the closing day, before
+ * filing opens also the day it does, and once it has passed that filing closed. No day is counted.
+ */
+function deadlineFact(detail: OfficeDetail, t: TFunction, now: Date): string {
   const deadline = detail.filingDeadline;
   if (deadline === null) {
     const why = noDeadlineText(detail, t);
@@ -227,7 +232,17 @@ function deadlineFact(detail: OfficeDetail, t: TFunction): string {
           date,
           time: formatLocalTime(deadline.time, deadline.timezone, t),
         });
-  const parts = [escapeHtml(when)];
+  const standing = officeFilingStanding(detail, now);
+  const said =
+    standing.state === 'closed'
+      ? t('common:ui.closing.closed', { date })
+      : standing.state === 'opens' && detail.filingOpens !== null
+        ? t('office:publicPage.deadlineNotOpen', {
+            when,
+            opens: formatDate(detail.filingOpens, LOCALE, 'weekday'),
+          })
+        : when;
+  const parts = [escapeHtml(said)];
   const proof = detail.fieldMeta.filingDeadline;
   if (proof !== undefined) {
     parts.push(
@@ -596,7 +611,7 @@ export function officeFacts(
   return [
     { term: t('office:publicPage.factPay'), definition: payFact(detail, t) },
     ...nextVoteFacts(detail, t, now),
-    { term: t('office:publicPage.factDeadline'), definition: deadlineFact(detail, t) },
+    { term: t('office:publicPage.factDeadline'), definition: deadlineFact(detail, t, now) },
     ...filingFacts(detail, t),
     {
       term: t('office:publicPage.factHolders'),

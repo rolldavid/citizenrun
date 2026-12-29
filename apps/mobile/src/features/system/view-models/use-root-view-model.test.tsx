@@ -2,18 +2,24 @@ import { ApiError } from '@citizenrun/shared';
 import type { OfficeDetailPublic } from '@citizenrun/shared';
 import { useQuery } from '@tanstack/react-query';
 import { act, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetNudgeVisitForTests } from '@/features/nudges';
 import { GetAppBarSlot } from '@/features/nudges/root';
 import { dailyLimit, resetDailyLimit } from '@/lib/daily-limit';
-import { peekRememberedNext, rememberNext, resetNavigationState } from '@/lib/navigation';
+import {
+  peekRememberedNext,
+  rememberNext,
+  resetNavigationState,
+  takeSearchFocusRequest,
+} from '@/lib/navigation';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
 import { resetPendingAction } from '@/lib/pending-action';
 import { resetPublicPageDataForTests } from '@/lib/public-page-data';
 import { resetPushRegistration } from '@/lib/push-registration';
 import { resetPushWiring } from '@/lib/push-wiring';
+import { clearRetiredPage, useRetiredPage } from '@/lib/retired-page';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
 import { getViewerPresence, resetViewerPresenceForTests } from '@/lib/viewer';
 import { fixtureMe, fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
@@ -43,8 +49,7 @@ import { writeUnreadNotificationsToCache } from '../data/me-unread';
 import { resetRestoreKeyAttempt } from '../data/session-restore';
 import { resetSystemState, setThemeChoice } from '../data/system-state';
 
-import { resetCreateDialog } from './create-dialog-store';
-import { useGuardState } from './guard-state';
+import { openCreateDialog, resetCreateDialog } from './create-dialog-store';
 import { resetSuspensionVisit } from './suspension-visit';
 import { useNavigationGuard } from './use-navigation-guard';
 import { useRootViewModel } from './use-root-view-model';
@@ -83,6 +88,15 @@ const DELETION = {
 
 let stub: ApiStub;
 
+// What carries a kept press out and what logs out load with the press. Loaded here once: the first load
+// can take longer than a case waits.
+beforeAll(async () => {
+  await import('@/features/auth');
+  await import('../data/pending-action-perform');
+  await import('../data/end-session');
+  await import('@/features/auth');
+}, 60_000);
+
 beforeEach(() => {
   splash.hidden = 0;
   stub = installApiStub([]);
@@ -115,12 +129,6 @@ function meRoute(me = fixtureMe()): StubRoute {
 function endLocalCalls() {
   return sessionFake.calls.filter((call) => call.op === 'endLocal');
 }
-
-const CORRECTIONS_ROUTE: StubRoute = {
-  method: 'GET',
-  path: '/v1/corrections',
-  reply: json(200, { items: [], nextCursor: null }),
-};
 
 function requestsTo(method: string, path: string) {
   return stub.requests.filter((request) => request.method === method && request.path === path);
@@ -174,6 +182,7 @@ describe('useRootViewModel', () => {
     });
     vi.spyOn(storage, 'hydrate').mockImplementation(() => gate);
 
+    setRoute('/explore');
     const { result } = render();
     await settle();
     expect(result.current.boot).toBe('starting');
@@ -201,34 +210,24 @@ describe('useRootViewModel', () => {
       };
     }
 
-    it('is left to Home for a signed-in person who is done with onboarding', async () => {
+    it('stays while the start leads on, and goes once the person stands on Explore', async () => {
       sessionFake.scriptPresence('present');
       const answerMe = holdMe();
-      const { result } = await readyHook();
-      await settle();
-      expect(result.current.shell.signedIn).toBe(false);
-      expect(splash.hidden).toBe(0);
-      answerMe();
-      await waitFor(() => {
-        expect(result.current.shell.signedIn).toBe(true);
-      });
-      await settle();
-      expect(splash.hidden).toBe(0);
-    });
-
-    it('goes once Me says that onboarding is not done', async () => {
-      sessionFake.scriptPresence('present');
-      const answerMe = holdMe(fixtureMe({ onboardingStep: 'photo' }));
+      setRoute('/');
       await readyHook();
       await settle();
       expect(splash.hidden).toBe(0);
-      answerMe();
+      act(() => {
+        setRoute('/explore');
+      });
+      // Who is here is not known yet, and Explore is public: nobody waits for that.
       await waitFor(() => {
         expect(splash.hidden).toBe(1);
       });
+      answerMe();
     });
 
-    it('goes at once where the first screen is not Home', async () => {
+    it('goes at once where the app starts on a page of its own', async () => {
       sessionFake.scriptPresence('present');
       setRoute('/activity');
       holdMe();
@@ -236,10 +235,11 @@ describe('useRootViewModel', () => {
       expect(splash.hidden).toBe(1);
     });
 
-    it('goes when a system screen takes the place of Home', async () => {
+    it('goes when a system screen stands in the way of the start', async () => {
       sessionFake.scriptPresence('present');
       const suspension = { reason: 'legal', since: '2027-02-01T00:00:00.000Z' } as const;
       stub.use([meRoute(fixtureMe({ status: 'suspended', suspension }))]);
+      setRoute('/');
       const { result } = await readyHook();
       await waitFor(() => {
         expect(result.current.system).toBe('suspended');
@@ -247,9 +247,10 @@ describe('useRootViewModel', () => {
       expect(splash.hidden).toBe(1);
     });
 
-    it('goes when Me does not come', async () => {
+    it('goes on Explore when Me does not come', async () => {
       sessionFake.scriptPresence('present');
       stub.use([{ method: 'GET', path: '/v1/me', reply: apiError(403, 'forbidden') }]);
+      setRoute('/explore');
       await readyHook();
       await waitFor(() => {
         expect(splash.hidden).toBe(1);
@@ -260,11 +261,14 @@ describe('useRootViewModel', () => {
     it('goes when the server ends the stored session', async () => {
       sessionFake.scriptPresence('present');
       stub.use([{ method: 'GET', path: '/v1/me', reply: apiError(401, 'unauthenticated') }]);
+      setRoute('/explore');
       await readyHook();
       await waitFor(() => {
         expect(splash.hidden).toBe(1);
       });
-      expect(getSessionPresence()).toBe('absent');
+      await waitFor(() => {
+        expect(getSessionPresence()).toBe('absent');
+      });
     });
   });
 
@@ -404,15 +408,17 @@ describe('useRootViewModel', () => {
   });
 
   it('gives the shell the route and the signed-out values', async () => {
+    setRoute('/explore');
     const { result } = await readyHook();
     expect(result.current.shell).toEqual({
-      mode: 'bare',
-      active: null,
-      unread: { messages: 0, activity: 0 },
+      mode: 'app',
+      active: 'explore',
+      unread: { chats: 0, activity: 0 },
       viewer: 'visitor',
       account: null,
       page: null,
       searchKey: true,
+      searchControl: false,
       signedIn: false,
       showGetAppBar: false,
       suspended: null,
@@ -744,6 +750,7 @@ describe('useRootViewModel', () => {
   it("leads the shell's items to their targets", async () => {
     sessionFake.scriptPresence('present');
     stub.use([meRoute()]);
+    setRoute('/activity');
     const signedIn = await readyHook();
     await waitFor(() => {
       expect(signedIn.result.current.shell.signedIn).toBe(true);
@@ -776,21 +783,16 @@ describe('useRootViewModel', () => {
     sessionFake.scriptPresence('absent');
     setViewport(1440, 900);
     setRoute('/explore');
-    stub.use([CORRECTIONS_ROUTE]);
     const { result } = await readyHook();
-    await waitFor(() => {
-      expect(result.current.onHowWeCount).not.toBeNull();
-    });
-    for (const press of ['onHowWeCount', 'onSignUp', 'onLogIn'] as const) {
+    for (const press of ['onSignUp', 'onLogIn'] as const) {
       act(() => {
         setRoute('/explore');
       });
       act(() => {
-        result.current[press]?.();
+        result.current[press]();
       });
     }
     expect(routerCalls).toEqual([
-      { op: 'push', path: '/how-we-count' },
       { op: 'push', path: '/sign-in?next=%2Fexplore' },
       { op: 'push', path: '/sign-in?next=%2Fexplore' },
     ]);
@@ -800,7 +802,7 @@ describe('useRootViewModel', () => {
     const me: StubRoute = { method: 'GET', path: '/v1/me', reply: { kind: 'hang' } };
     sessionFake.scriptPresence('unknown');
     setViewport(1440, 900);
-    setRoute('/');
+    setRoute('/explore');
     stub.use([me]);
     linksFake.scriptPageViewer('account');
     const account = await readyHook();
@@ -808,51 +810,38 @@ describe('useRootViewModel', () => {
     expect(account.result.current.shell).toMatchObject({
       mode: 'app',
       viewer: 'account',
-      active: 'home',
+      active: 'explore',
       signedIn: false,
     });
     // Its rows lead where an account's do, and not to sign-in.
     act(() => {
-      account.result.current.onNavigate('messages');
+      account.result.current.onNavigate('chats');
     });
-    expect(routerCalls.at(-1)?.path).toBe('/messages');
+    expect(routerCalls.at(-1)?.path).toBe('/chats');
     account.unmount();
 
-    setRoute('/');
+    setRoute('/explore');
     linksFake.scriptPageViewer('visitor');
     const visitor = await readyHook();
-    expect(visitor.result.current.shell).toMatchObject({ mode: 'bare', viewer: 'visitor' });
+    expect(visitor.result.current.shell).toMatchObject({ mode: 'app', viewer: 'visitor' });
+    visitor.unmount();
   });
 
-  it('offers a visitor no way to pages that are not open, and asks once and only where it draws one', async () => {
+  it("asks nothing of the server for a visitor's rail", async () => {
     sessionFake.scriptPresence('absent');
     setViewport(1440, 900);
     setRoute('/explore');
-    stub.use([{ ...CORRECTIONS_ROUTE, reply: apiError(404, 'not_found') }]);
-    const { result, unmount } = await readyHook();
-    await waitFor(() => {
-      expect(requestsTo('GET', '/v1/corrections')).toHaveLength(1);
-    });
-    await settle();
-    expect(result.current.onHowWeCount).toBeNull();
-    act(() => {
-      setRoute('/search');
-    });
-    await settle();
-    expect(requestsTo('GET', '/v1/corrections')).toHaveLength(1);
-    unmount();
-
-    // A phone has no rail, and an account's rail no such row.
-    queryClientFake.reset();
-    setViewport(390, 844);
     await readyHook();
     await settle();
-    expect(requestsTo('GET', '/v1/corrections')).toHaveLength(1);
+    expect(requestsTo('GET', '/v1/corrections')).toHaveLength(0);
   });
 
   it("leads the account menu's rows, and logs out once", async () => {
     sessionFake.scriptPresence('present');
-    stub.use([meRoute(), { method: 'POST', path: '/v1/auth/logout', reply: json(204, null) }]);
+    stub.use([
+      meRoute(),
+      { method: 'POST', path: '/v1/auth/logout', reply: { kind: 'empty', status: 204 } },
+    ]);
     const { result } = await readyHook();
     await waitFor(() => {
       expect(result.current.shell.account).not.toBeNull();
@@ -875,14 +864,44 @@ describe('useRootViewModel', () => {
       expect(result.current.shell.viewer).toBe('visitor');
     });
     await waitFor(() => {
-      expect(routerCalls).toContainEqual({ op: 'replace', path: '/' });
+      expect(routerCalls).toContainEqual({ op: 'dismissTo', path: '/explore' });
     });
     expect(requestsTo('POST', '/v1/auth/logout')).toHaveLength(1);
   });
 
+  it('goes on telling the server of a logout it has not confirmed, and restores nobody', async () => {
+    sessionFake.scriptPresence('absent');
+    sessionFake.scriptUnconfirmedEnd(null);
+    stub.use([{ method: 'POST', path: '/v1/auth/logout', reply: { kind: 'empty', status: 204 } }]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(sessionFake.unconfirmedCount()).toBe(0);
+    });
+    expect(requestsTo('POST', '/v1/auth/logout').map((request) => request.body)).toEqual([
+      { again: true },
+    ]);
+    expect(result.current.shell.viewer).toBe('visitor');
+    expect(requestsTo('GET', '/v1/me')).toEqual([]);
+  });
+
+  it('takes what others wrote off the device once it is known who is here', async () => {
+    const drop = vi.spyOn(storage, 'dropOthersData');
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute()]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.account).not.toBeNull();
+    });
+    expect(drop).toHaveBeenCalled();
+    drop.mockRestore();
+  });
+
   it('says it where the code of Log out does not arrive, and the next press logs out', async () => {
     sessionFake.scriptPresence('present');
-    stub.use([meRoute(), { method: 'POST', path: '/v1/auth/logout', reply: json(204, null) }]);
+    stub.use([
+      meRoute(),
+      { method: 'POST', path: '/v1/auth/logout', reply: { kind: 'empty', status: 204 } },
+    ]);
     const failures: OptimisticFailure[] = [];
     const stop = subscribeOptimisticFailures((failure) => {
       failures.push(failure);
@@ -914,12 +933,73 @@ describe('useRootViewModel', () => {
     stop();
   });
 
+  it('changes the tab between tabs, and goes back to the tabs from what stands over them', async () => {
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute()]);
+    setRoute('/explore');
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.signedIn).toBe(true);
+    });
+    act(() => {
+      result.current.onNavigate('campaigns');
+    });
+    for (const over of ['/office/x', '/chats', '/chats/dm/c1', '/settings']) {
+      act(() => {
+        setRoute(over);
+      });
+      act(() => {
+        result.current.onNavigate('explore');
+      });
+    }
+    expect(routerCalls).toEqual([
+      { op: 'push', path: '/campaigns' },
+      ...Array.from({ length: 4 }, () => ({ op: 'dismissTo', path: '/explore' })),
+    ]);
+  });
+
+  it('asks a visitor to sign in for a private destination, and names it', async () => {
+    sessionFake.scriptPresence('absent');
+    setRoute('/explore');
+    const { result } = await readyHook();
+    act(() => {
+      result.current.onNavigate('campaigns');
+    });
+    expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fcampaigns' }]);
+  });
+
+  it('shows the way to search where the page has no search field, and leads to the one of Explore', async () => {
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute()]);
+    const shown = new Map<string, boolean>();
+    setRoute('/explore');
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.signedIn).toBe(true);
+    });
+    for (const path of ['/explore', '/campaigns', '/chats', '/activity', '/profile', '/office/x']) {
+      act(() => {
+        setRoute(path);
+      });
+      shown.set(path, result.current.shell.searchControl);
+    }
+    expect([...shown].filter(([, there]) => !there).map(([path]) => path)).toEqual([
+      '/explore',
+      '/campaigns',
+    ]);
+    act(() => {
+      result.current.onSearch();
+    });
+    expect(routerCalls.at(-1)).toEqual({ op: 'dismissTo', path: '/explore' });
+    expect(takeSearchFocusRequest()).toBe(true);
+  });
+
   it("dismisses to the item's root when it is chosen again", async () => {
     const { result } = await readyHook();
     act(() => {
-      result.current.onReselect('home');
+      result.current.onReselect('campaigns');
     });
-    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/' }]);
+    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/campaigns' }]);
   });
 
   it('forgets the remembered next once the person lands', async () => {
@@ -948,33 +1028,23 @@ describe('useRootViewModel', () => {
     expect(peekRememberedNext()).toBe('/settings');
   });
 
-  it('row 3 reads the platform member', async () => {
-    const renderGuarded = () =>
-      renderHookWithClient(() => {
+  it('a visitor starts in Explore, on a phone as on the web', async () => {
+    for (const web of [false, true]) {
+      sessionFake.scriptPresence('absent');
+      linksFake.appPromotionSupported = web;
+      setRoute('/');
+      const { unmount } = renderHookWithClient(() => {
         useNavigationGuard();
-        return { guard: useGuardState().result, vm: useRootViewModel() };
+        return useRootViewModel();
       });
-
-    sessionFake.scriptPresence('absent');
-    linksFake.appPromotionSupported = false;
-    const phone = renderGuarded();
-    await waitFor(() => {
-      expect(routerCalls).toEqual([{ op: 'replace', path: '/welcome' }]);
-    });
-    phone.unmount();
-    resetRouterMock();
-    resetNavigationState();
-    resetSessionPresence();
-
-    sessionFake.scriptPresence('absent');
-    linksFake.appPromotionSupported = true;
-    const web = renderGuarded();
-    await waitFor(() => {
-      expect(web.result.current.vm.boot).toBe('ready');
-    });
-    await settle();
-    expect(web.result.current.guard).toEqual({ kind: 'stay' });
-    expect(routerCalls).toEqual([]);
+      await waitFor(() => {
+        expect(routerCalls, String(web)).toEqual([{ op: 'replace', path: '/explore' }]);
+      });
+      unmount();
+      resetRouterMock();
+      resetNavigationState();
+      resetSessionPresence();
+    }
   });
 
   it('redirects nothing by itself', async () => {
@@ -984,24 +1054,33 @@ describe('useRootViewModel', () => {
     expect(routerCalls).toEqual([]);
   });
 
-  it('the Messages badge counts unread active conversations once onboarding is done', async () => {
+  it('the Chats badge counts every chat with something new once onboarding is done', async () => {
     sessionFake.scriptPresence('present');
     stub.use([
       meRoute(),
       {
         method: 'GET',
-        path: '/v1/messages/unread-count',
-        reply: json(200, { messages: 4, requests: 2 }),
+        path: '/v1/chats/unread',
+        reply: json(200, {
+          dms: 1,
+          groups: 1,
+          discussions: 2,
+          requests: 2,
+          invitations: 1,
+          threads: 4,
+          refreshSeconds: 60,
+        }),
       },
     ]);
     const { result } = await readyHook();
     await waitFor(() => {
-      expect(result.current.shell.unread).toEqual({ messages: 4, activity: 0 });
+      expect(result.current.shell.unread).toEqual({ chats: 4, activity: 0 });
     });
-    expect(requestsTo('GET', '/v1/messages/unread-count')).toHaveLength(1);
+    expect(requestsTo('GET', '/v1/chats/unread')).toHaveLength(1);
+    expect(requestsTo('GET', '/v1/messages/unread-count')).toEqual([]);
   });
 
-  it('asks for no message counts during sign-up', async () => {
+  it('asks for no counts of chats during sign-up', async () => {
     sessionFake.scriptPresence('present');
     stub.use([meRoute(fixtureMe({ onboardingStep: 'issues' }))]);
     const { result } = await readyHook();
@@ -1009,8 +1088,8 @@ describe('useRootViewModel', () => {
       expect(result.current.shell.signedIn).toBe(true);
     });
     await settle();
-    expect(requestsTo('GET', '/v1/messages/unread-count')).toEqual([]);
-    expect(result.current.shell.unread.messages).toBe(0);
+    expect(requestsTo('GET', '/v1/chats/unread')).toEqual([]);
+    expect(result.current.shell.unread.chats).toBe(0);
   });
 
   it('unread follows Me', async () => {
@@ -1018,7 +1097,7 @@ describe('useRootViewModel', () => {
     stub.use([meRoute(fixtureMe({ unreadNotifications: 3 }))]);
     const { result, client } = await readyHook();
     await waitFor(() => {
-      expect(result.current.shell.unread).toEqual({ messages: 0, activity: 3 });
+      expect(result.current.shell.unread).toEqual({ chats: 0, activity: 3 });
     });
     act(() => {
       writeUnreadNotificationsToCache(client, 0);
@@ -1066,68 +1145,37 @@ describe('useRootViewModel', () => {
       return hook;
     }
 
-    it('Post opens the dialog on a wide screen', async () => {
-      setViewport(800, 1000);
-      const { result } = await signedInHook();
-      expect(result.current.createDialogOpen).toBe(false);
-      act(() => {
-        result.current.onNavigate('post');
-      });
-      expect(result.current.createDialogOpen).toBe(true);
-      expect(routerCalls).toEqual([]);
-
-      // The dialog stays open across a breakpoint change.
-      setViewport(1440, 900);
-      expect(result.current.createDialogOpen).toBe(true);
-
-      act(() => {
-        result.current.onCloseCreateDialog();
-      });
-      expect(result.current.createDialogOpen).toBe(false);
-    });
-
-    it('Post opens the create screen on a phone', async () => {
-      setViewport(400, 800);
-      const { result } = await signedInHook();
-      act(() => {
-        result.current.onNavigate('post');
-      });
-      expect(routerCalls).toEqual([{ op: 'push', path: '/create' }]);
-      expect(result.current.createDialogOpen).toBe(false);
-    });
-
-    it('Post asks a signed-out visitor to sign in at every size', async () => {
-      setViewport(1440, 900);
-      sessionFake.scriptPresence('absent');
-      const { result } = await readyHook();
-      act(() => {
-        result.current.onNavigate('post');
-      });
-      expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fcreate' }]);
-      expect(result.current.createDialogOpen).toBe(false);
-    });
-
-    it('a direct load of /create on a wide screen opens the dialog on Home', async () => {
-      setViewport(1440, 900);
-      setRoute('/create');
-      sessionFake.scriptPresence('present');
-      stub.use([meRoute()]);
-      const { result } = renderHookWithClient(() => {
-        useNavigationGuard();
-        return useRootViewModel();
-      });
-      await waitFor(() => {
-        expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
-      });
-      expect(result.current.createDialogOpen).toBe(true);
-      expect(result.current.shell.active).toBe('home');
+    it('a direct load of the old page leads to Explore at every size, with a word and no dialog', async () => {
+      for (const [width, height] of [
+        [400, 800],
+        [1440, 900],
+      ] as const) {
+        routerCalls.length = 0;
+        setViewport(width, height);
+        setRoute('/create');
+        sessionFake.scriptPresence('present');
+        stub.use([meRoute()]);
+        const { result, unmount } = renderHookWithClient(() => {
+          useNavigationGuard();
+          return { root: useRootViewModel(), retired: useRetiredPage() };
+        });
+        await waitFor(() => {
+          expect(routerCalls[0]).toEqual({ op: 'replace', path: '/explore' });
+        });
+        await waitFor(() => {
+          expect(result.current.retired).toBe(true);
+        });
+        expect(result.current.root.createDialogOpen).toBe(false);
+        act(clearRetiredPage);
+        unmount();
+      }
     });
 
     it('logging out closes the dialog', async () => {
       setViewport(800, 1000);
       const { result } = await signedInHook();
       act(() => {
-        result.current.onNavigate('post');
+        openCreateDialog();
       });
       expect(result.current.createDialogOpen).toBe(true);
 
@@ -1146,6 +1194,7 @@ describe('useRootViewModel', () => {
     const SUSPENSION = { reason: 'legal', since: '2027-02-01T00:00:00.000Z' } as const;
 
     it('shows once per visit, then the banner', async () => {
+      setRoute('/explore');
       sessionFake.scriptPresence('present');
       stub.use([meRoute(fixtureMe({ status: 'suspended', suspension: SUSPENSION }))]);
       const { result } = await readyHook();
@@ -1167,7 +1216,7 @@ describe('useRootViewModel', () => {
       expect(result.current.system).toBeNull();
       expect(result.current.shell).toMatchObject({
         mode: 'app',
-        active: 'home',
+        active: 'explore',
         suspended: SUSPENSION,
       });
       expect(result.current.suspendedScreen).not.toBeNull();
@@ -1267,7 +1316,7 @@ describe('the announcement bar and the viewer presence', () => {
     const { result } = await readyHook();
     expect(result.current.shell.showGetAppBar).toBe(false);
     act(() => {
-      setRoute('/');
+      setRoute('/explore');
     });
     expect(result.current.shell.showGetAppBar).toBe(true);
 

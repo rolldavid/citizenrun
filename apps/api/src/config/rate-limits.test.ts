@@ -86,6 +86,9 @@ describe('rate-limit policies', () => {
       ],
       'me.read': [{ subject: 'user', action: 'me_read', limit: 120, window: '1m', store: 'db' }],
       'me.write': [{ subject: 'user', action: 'me_write', limit: 30, window: '1m', store: 'db' }],
+      campaigns_read: [
+        { subject: 'user', action: 'campaigns', limit: 120, window: '1m', store: 'db' },
+      ],
       'me.delete': [{ subject: 'user', action: 'me_delete', limit: 5, window: '1h', store: 'db' }],
       'me.export': [{ subject: 'user', action: 'me_export', limit: 10, window: '1h', store: 'db' }],
       'me.handleCheck': [

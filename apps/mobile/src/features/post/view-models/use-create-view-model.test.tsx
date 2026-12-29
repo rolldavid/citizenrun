@@ -8,6 +8,7 @@ import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
+import { session } from '@/platform/session';
 import { storage } from '@/platform/storage';
 import { upload } from '@/platform/upload';
 import type { PickedPhoto, PickedVideo, PickOutcome } from '@/platform/upload';
@@ -327,6 +328,18 @@ describe('useCreateViewModel', () => {
     });
   });
 
+  it('a caption that waits is not saved in the next session', async () => {
+    const hook = mount();
+    act(() => {
+      hook.result.current.onCaptionChange('private words');
+    });
+    await session.endLocal('logout');
+    await session.adopt({ token: 'fixture', expiresAt: '2027-12-25T00:00:00.000Z' });
+    await advance(500);
+    hook.unmount();
+    expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
+  });
+
   it('reads the draft once on mount', () => {
     storageFake.seed({ 'draft:post': { text: 'An earlier caption', savedAt: NOW.toISOString() } });
     const hook = mount();
@@ -366,7 +379,7 @@ describe('useCreateViewModel', () => {
     act(() => {
       hook.result.current.onPost('  A fixture caption  ');
     });
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
     // The files belong to the upload now: leaving releases nothing.
     hook.unmount();
     expect(ops('release')).toHaveLength(0);
@@ -381,7 +394,7 @@ describe('useCreateViewModel', () => {
       hook.result.current.onPost('');
     });
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(routerCalls).toEqual([{ op: 'push', path: '/' }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: '/explore' }]);
   });
 
   it('posting from the dialog over Home only closes it, pushing no second Home', async () => {
@@ -486,7 +499,7 @@ describe('useCreateViewModel', () => {
     // The prepared files when going back to the crop, then the picked ones.
     expect(ops('release')).toHaveLength(2);
     expect(storageFake.calls).toContainEqual({ op: 'remove', key: 'draft:post' });
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
   });
 
   it('a discard while the slides are made stops the work, and nothing comes back', async () => {

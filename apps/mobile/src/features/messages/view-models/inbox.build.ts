@@ -1,5 +1,6 @@
 import type { ConversationLookup, ErrorCode, SharedItem, UserSummary } from '@citizenrun/shared';
 
+import { CHATS_PATH, CHAT_REQUESTS_PATH, dmPath, dmSegmentOf, newDmPath } from '@/lib/chat-paths';
 import type { ShareTarget } from '@/lib/share-handoff';
 import type { Href, Paged, UserEntry } from '@/lib/view-models/common.types';
 import { userHref } from '@/lib/view-models/user-href';
@@ -16,8 +17,6 @@ export const PICKER_MIN_CODE_POINTS = 2;
 export const PICKER_QUERY_MAX = 200; // E-EXP-04 q: 1..200 characters
 export const RECENT_MAX = 10; // the newest 10 active conversations
 
-const MESSAGES_ROOT = '/messages';
-const REQUESTS_SEGMENT = 'requests';
 const CONVERSATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** The route's box, the conversation open in the right pane, and whether ?share=1 asked for the picker. */
@@ -31,12 +30,11 @@ export function inboxRouteInputFor(
   const share = shareValue === '1';
 
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  if (path === MESSAGES_ROOT) return { box: 'inbox', selectedId: null, share };
-  if (!path.startsWith(`${MESSAGES_ROOT}/`)) return { box: lastBox, selectedId: null, share };
-  const rest = path.slice(MESSAGES_ROOT.length + 1);
-  if (rest === REQUESTS_SEGMENT) return { box: 'requests', selectedId: null, share };
+  if (path === CHATS_PATH) return { box: 'inbox', selectedId: null, share };
+  if (path === CHAT_REQUESTS_PATH) return { box: 'requests', selectedId: null, share };
+  const open = dmSegmentOf(path);
   // A pair with no conversation yet ('to-<user id>') is no row, so nothing is selected.
-  const selectedId = CONVERSATION_ID.test(rest) ? rest : null;
+  const selectedId = open !== null && CONVERSATION_ID.test(open) ? open : null;
   return { box: lastBox, selectedId, share };
 }
 
@@ -50,7 +48,7 @@ export function conversationEntries(
   for (const conversation of pages.flatMap((page) => page.items)) {
     if (seen.has(conversation.id)) continue;
     seen.add(conversation.id);
-    entries.push({ conversation, href: `${MESSAGES_ROOT}/${conversation.id}` });
+    entries.push({ conversation, href: dmPath(conversation.id) });
   }
   return entries;
 }
@@ -152,7 +150,7 @@ export function pickOutcome(lookup: ConversationLookup, userId: string): PickOut
   if (conversation !== null) {
     return {
       kind: 'open',
-      href: `${MESSAGES_ROOT}/${conversation.id}`,
+      href: dmPath(conversation.id),
       target: { conversationId: conversation.id },
     };
   }
@@ -161,7 +159,7 @@ export function pickOutcome(lookup: ConversationLookup, userId: string): PickOut
       return { kind: 'refuse', code: 'messages_not_allowed' };
     case 'active':
     case 'request':
-      return { kind: 'open', href: `${MESSAGES_ROOT}/to-${userId}`, target: { userId } };
+      return { kind: 'open', href: newDmPath(userId), target: { userId } };
     case null:
       return { kind: 'refuse', code: 'not_found' };
   }

@@ -1,5 +1,10 @@
 import { createHash } from 'node:crypto';
-import { DOCUMENT_PAGE_CSS, LANDING_HERO_CSS, PUBLIC_HERO_CSS } from '@citizenrun/shared';
+import {
+  DOCUMENT_PAGE_CSS,
+  EXPLORE_HERO_CSS,
+  LANDING_HERO_CSS,
+  PUBLIC_HERO_CSS,
+} from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { testApiEnv } from '../testing/env.ts';
 import { HERO_FIRST_JS } from '../web/hero-first.ts';
@@ -31,6 +36,7 @@ const FIXTURE_INPUTS: CspInputs = {
 const DOCUMENT_STYLE_HASH = `'sha256-${createHash('sha256').update(DOCUMENT_PAGE_CSS, 'utf8').digest('base64')}'`;
 const HERO_STYLE_HASH = `'sha256-${createHash('sha256').update(PUBLIC_HERO_CSS, 'utf8').digest('base64')}'`;
 const LANDING_STYLE_HASH = `'sha256-${createHash('sha256').update(LANDING_HERO_CSS, 'utf8').digest('base64')}'`;
+const EXPLORE_STYLE_HASH = `'sha256-${createHash('sha256').update(EXPLORE_HERO_CSS, 'utf8').digest('base64')}'`;
 const UNSUBSCRIBE_SCRIPT_HASH = `'sha256-${createHash('sha256').update(UNSUBSCRIBE_PAGE_JS, 'utf8').digest('base64')}'`;
 const HERO_FIRST_HASH = `'sha256-${createHash('sha256').update(HERO_FIRST_JS, 'utf8').digest('base64')}'`;
 
@@ -59,7 +65,7 @@ describe('content security policy', () => {
         'upgrade-insecure-requests',
     );
     expect(pageHashes).toEqual({
-      styles: [HERO_STYLE_HASH, LANDING_STYLE_HASH, DOCUMENT_STYLE_HASH],
+      styles: [HERO_STYLE_HASH, LANDING_STYLE_HASH, EXPLORE_STYLE_HASH, DOCUMENT_STYLE_HASH],
       scripts: [UNSUBSCRIBE_SCRIPT_HASH, HERO_FIRST_HASH],
     });
   });
@@ -78,6 +84,7 @@ describe('content security policy', () => {
     expect(pageHashes.styles).toEqual([
       sha256Source(PUBLIC_HERO_CSS),
       sha256Source(LANDING_HERO_CSS),
+      sha256Source(EXPLORE_HERO_CSS),
       sha256Source(DOCUMENT_PAGE_CSS),
     ]);
     const styleSrc = directive(buildShellCsp(FIXTURE_INPUTS), 'style-src') ?? '';

@@ -1,9 +1,7 @@
 import {
   assertNever,
   filledAt,
-  filingWindowState,
   formatDate,
-  formatLocalTime,
   formatMoney,
   isAbout,
   issuesOnFile,
@@ -18,13 +16,12 @@ import type { ReactElement } from 'react';
 
 import type { OfficeEntry } from '@/lib/view-models/common.types';
 import { closingLineText } from '@/ui/components/deadline-line';
-import type { ClosingInput } from '@/ui/components/deadline-line';
 import type { OfficeCardProps } from '@/ui/components/office-card';
 
 import { issueShortName } from './issue-short-name';
+import { officeClosing } from './office-closing';
 import { officePayMaximum } from './office-row-parts';
 import { officeWinLine, WIN_LINE_BUDGET } from './office-win-line';
-import { deadlineDate } from './present-deadline-block';
 import { presentOfficeToggles, presentRunSlot } from './present-run-slot';
 
 /** What a card's caller knows that the office entry does not hold. */
@@ -102,33 +99,6 @@ function impactPhrase(office: OfficeSummary, t: TFunction): string | null {
     : t('office:meter.impact.low', { issue });
 }
 
-/** The office's headline deadline at `ctx.now`, as the closing line takes it. */
-function closingInput(office: OfficeSummary, t: TFunction, ctx: CardContext): ClosingInput {
-  const deadline = office.filingDeadline;
-  const zone = deadline?.timezone ?? office.jurisdiction.timezone;
-  let state: ClosingInput['state'];
-  if (office.filingStatus === 'no_election') {
-    state = 'none';
-  } else if (deadline === null) {
-    // No date to name, whatever the status says.
-    state = 'unknown';
-  } else if (office.filingStatus === 'closed') {
-    state = 'closed';
-  } else {
-    state = filingWindowState(
-      { opensOn: null, closesOn: deadline.date, closesTime: deadline.time, zone },
-      ctx.now,
-    ).state;
-  }
-  return {
-    state,
-    date: deadline === null ? null : deadlineDate(deadline.date, zone, ctx),
-    // A closing hour only where a source states one, in its own zone.
-    time:
-      deadline === null || deadline.time === null ? null : formatLocalTime(deadline.time, zone, t),
-  };
-}
-
 /**
  * The closing line and the cost line. Under a canvas that states the closing date no line repeats
  * it: what is left, the hour where the canvas has none, and the caution, ends the cost line.
@@ -139,7 +109,7 @@ function closingAndCost(
   ctx: CardContext,
   canvasCloses: OfficeCardContext['canvasCloses'],
 ): Pick<OfficeCardProps, 'closingLine' | 'costLine'> {
-  const closing = closingInput(office, t, ctx);
+  const { input: closing } = officeClosing(office, t, ctx);
   const cost = costLine(office, t, ctx);
   // Of a government that has ended no next election is awaited (D-1111).
   const endedOn = sentOrNull(office.endedOn);
@@ -162,13 +132,16 @@ function closingAndCost(
       costLine: cost,
     };
   }
-  if (closing.state !== 'open' || canvasCloses === undefined || canvasCloses === null) {
+  const closesAhead = closing.state === 'open' || closing.state === 'closes';
+  if (!closesAhead || canvasCloses === undefined || canvasCloses === null) {
     return { closingLine: closingLineText(closing, t), costLine: cost };
   }
   const hour =
-    closing.time === null || canvasCloses === 'dateAndTime'
-      ? null
-      : t('feed:card.closesAtHour', { time: closing.time });
+    closing.hourNotKnown === true
+      ? t('feed:card.closesNoHour')
+      : closing.time === null || canvasCloses === 'dateAndTime'
+        ? null
+        : t('feed:card.closesAtHour', { time: closing.time });
   return {
     closingLine: null,
     costLine: [cost, hour, t('common:confirmBeforeFiling')]

@@ -1182,7 +1182,7 @@ describe('every page', () => {
     const author = await insertUser(db, {}, ctx());
     const post = await insertPost(db, { authorId: author.id }, ctx());
     const paths = [
-      '/',
+      '/explore',
       `/office/${office.slug}`,
       `/c/${person.slug}`,
       `/u/${author.handle ?? ''}`,

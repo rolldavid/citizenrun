@@ -47,6 +47,7 @@ const lib = vi.hoisted(() => ({
   requestPermissionsAsync: vi.fn<(options: unknown) => Promise<unknown>>(),
   getExpoPushTokenAsync: vi.fn<(options: unknown) => Promise<unknown>>(),
   getLastNotificationResponse: vi.fn<() => unknown>(),
+  dismissAllNotificationsAsync: vi.fn<() => Promise<void>>(),
 }));
 const localization = vi.hoisted(() => ({ getCalendars: vi.fn<() => unknown[]>() }));
 const constants = vi.hoisted(() => ({
@@ -308,6 +309,23 @@ describe('push on phones: the open-thread filter', () => {
     await web.initialize(NAMES);
     expect(filter).not.toHaveBeenCalled();
     expect(lib.setNotificationHandler).not.toHaveBeenCalled();
+  });
+});
+
+describe('push: the notifications of a person who logged out', () => {
+  it('leave the phone, and a phone that refuses is let be', async () => {
+    lib.dismissAllNotificationsAsync.mockResolvedValueOnce(undefined);
+    await push.clearDelivered();
+    expect(lib.dismissAllNotificationsAsync).toHaveBeenCalledTimes(1);
+    lib.dismissAllNotificationsAsync.mockRejectedValueOnce(new Error('fixture failure'));
+    await expect(push.clearDelivered()).resolves.toBeUndefined();
+  });
+
+  it('are none on the web', async () => {
+    vi.resetModules();
+    const web = (await vi.importActual<typeof WebIndex>('./index.web')).push;
+    await web.clearDelivered();
+    expect(lib.dismissAllNotificationsAsync).not.toHaveBeenCalled();
   });
 });
 

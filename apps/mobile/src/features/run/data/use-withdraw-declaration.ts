@@ -1,16 +1,17 @@
+import { acrossSessionsInit } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { withdrawDeclaration } from '@citizenrun/shared/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { dismissTo } from '@/lib/navigation';
+import { holdSession } from '@/lib/session-generation';
 import type { Href } from '@/lib/view-models/common.types';
 import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/query';
 
 import { forgetDeclaration } from './forget-declaration';
 import { removeRunDates } from './left-dates';
 import type { DatedRun } from './left-dates';
-import { holdPerson } from './same-person';
 
 export type WithdrawDeclaration = {
   withdraw: () => void;
@@ -49,10 +50,11 @@ export function useWithdrawDeclaration(input: {
     inFlight.current = true;
     setPending(true);
     setErrorCode(null);
-    const isStillHere = holdPerson(client);
+    const isStillHere = holdSession();
     const run = async (): Promise<void> => {
       try {
-        await withdrawDeclaration(declarationId);
+        // Heard after a logout too: the dates of a run that has ended leave the phone all the same.
+        await withdrawDeclaration(declarationId, acrossSessionsInit({}));
       } catch (error) {
         inFlight.current = false;
         if (mounted.current) {
@@ -62,7 +64,7 @@ export function useWithdrawDeclaration(input: {
         return;
       }
       // The run is over whoever is here now, and its dates go. Nothing waits for the calendar.
-      void removeRunDates({ id: declarationId, office });
+      void removeRunDates({ id: declarationId, office }, isStillHere);
       const isSame = isStillHere();
       if (isSame) {
         forgetDeclaration(client, { declarationId, officeId, officeSlug });

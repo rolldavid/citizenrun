@@ -59,7 +59,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -136,7 +147,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -213,7 +235,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -290,7 +323,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -367,7 +411,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -444,7 +499,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -521,7 +587,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -598,7 +675,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -675,7 +763,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -752,7 +851,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -829,7 +939,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -906,7 +1027,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -983,7 +1115,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -1060,7 +1203,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -1137,7 +1291,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -1214,7 +1379,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -1291,7 +1467,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -1368,7 +1555,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -1445,7 +1643,18 @@ government_types:
           quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
           citation: 'AS 14.08.061(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 90
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.041&secEnd=14.08.081'
+          quote: 'A newly elected board member takes office at the first regional school board meeting after certification of the election.'
+          citation: 'AS 14.08.071(d)'
         schedule: 'ak_school_reaa'
         track_set: 'ak_school_reaa'
         partisan: null
@@ -1489,16 +1698,165 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      # Every borough and city school district with an average daily membership of 5,000 or less: the
-      # statute's five members (AS 14.12.030(a)); a district whose ordinance provides seven stays on the
-      # default, a local exception left to its notices (D-330). The districts over 5,000 (Anchorage,
-      # Matanuska-Susitna, Fairbanks North Star, Kenai Peninsula and Galena), whose boards of seven, nine
-      # or 11 are set by ordinance (AS 14.12.030(b)), and Juneau, whose roster shows seven, are left out:
-      # no count of theirs was read on an official host, so each gets the placeholder office.
+      # Seven borough and city school districts whose local ordinances establish a seven-member
+      # school board under AS 14.12.030(a), verified against the Alaska Division of Community and
+      # Regional Affairs Elected Officials school board register.
+      - key: 'school-board-seven'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(Aleutians East Borough|Denali Borough|Haines Borough|Ketchikan Gateway Borough|Lake [Aa]nd Peninsula Borough|North Slope Borough|Valdez City) School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'Each borough and city school district with an average daily membership of 5,000 or less has a school board of five members, except that the governing body of the borough or city may by ordinance, concurred in by a majority of the district school board, provide for a school board of seven members.'
+            citation: 'AS 14.12.030(a); Alaska DCRA Elected Officials School Boards layer (7 seats each)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+          quote: 'Each borough and city school district with an average daily membership of 5,000 or less has a school board of five members, except that the governing body of the borough or city may by ordinance, concurred in by a majority of the district school board, provide for a school board of seven members.'
+          citation: 'AS 14.12.030(a); Alaska DCRA Elected Officials School Boards layer (7 seats each)'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+          quote: 'The members of a newly created seven-member school board hold office for initial terms as follows: three for a term of three years, two for a term of two years, and two for a term of one year, the terms being assigned to the members by lot.'
+          citation: 'AS 14.12.050(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+          quote: 'The term of office of a member of a borough or city school board is three years and until a successor takes office.'
+          citation: 'AS 14.12.050(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_municipal'
+        track_set: 'ak_school_municipal'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'Each borough or city school district shall be operated on a district-wide basis under the management and control of a school board.'
+            citation: 'AS 14.12.020(b)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'The school board shall appoint, compensate, and otherwise control all school employees and administration officers in accordance with this title.'
+            citation: 'AS 14.14.060(g), 14.14.065'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified to be a municipal voter in the school district'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Northwest Arctic Borough School District converted from a regional educational attendance
+      # area and elects an eleven-member school board under AS 14.12.030(d), verified against the
+      # Alaska Division of Community and Regional Affairs Elected Officials school board register.
+      - key: 'school-board-eleven'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Northwest Arctic Borough School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 11
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'The provisions of (a) and (b) of this section do not apply to a regional educational attendance area that converts to a city or borough school district. The number of school board members may be changed by the qualified voters in a district by placing the question on the ballot at a regular school board election in the manner prescribed by law.'
+            citation: 'AS 14.12.030(d); Alaska DCRA Elected Officials School Boards layer (11 seats)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+          quote: 'The provisions of (a) and (b) of this section do not apply to a regional educational attendance area that converts to a city or borough school district. The number of school board members may be changed by the qualified voters in a district by placing the question on the ballot at a regular school board election in the manner prescribed by law.'
+          citation: 'AS 14.12.030(d); Alaska DCRA Elected Officials School Boards layer (11 seats)'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+          quote: 'The term of office of a member of a borough or city school board is three years and until a successor takes office.'
+          citation: 'AS 14.12.050(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+          quote: 'The term of office of a member of a borough or city school board is three years and until a successor takes office.'
+          citation: 'AS 14.12.050(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_municipal'
+        track_set: 'ak_school_municipal'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'Each borough or city school district shall be operated on a district-wide basis under the management and control of a school board.'
+            citation: 'AS 14.12.020(b)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'The school board shall appoint, compensate, and otherwise control all school employees and administration officers in accordance with this title.'
+            citation: 'AS 14.14.060(g), 14.14.065'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified to be a municipal voter in the school district'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Remaining borough and city school districts with an average daily membership of 5,000 or
+      # less: the statute's five members (AS 14.12.030(a)). The seven- and eleven-member boards
+      # above have their own entries; the districts over 5,000 (Anchorage, Matanuska-Susitna,
+      # Fairbanks North Star, Kenai Peninsula and Galena) and Juneau receive verified board sizes
+      # on top of the placeholder office.
       - key: 'school-board'
         office_type: 'school-board'
         applies_to:
-          name_pattern: '^(?!(Anchorage|Juneau|Matanuska-Susitna|Fairbanks|Kenai|Galena) )(.+ (Borough|City)|Nome|Sitka|Wrangell|Yakutat|Skagway) School District$'
+          name_pattern: '^(?!(Anchorage|Juneau|Matanuska-Susitna|Fairbanks|Kenai|Galena|Aleutians East|Denali|Haines|Ketchikan Gateway|Lake [Aa]nd Peninsula|North Slope|Valdez|Northwest Arctic) )(.+ (Borough|City)|Nome|Sitka|Wrangell|Yakutat|Skagway) School District$'
           population_min: null
           population_max: null
         title: '{jurisdiction} School Board'

@@ -63,6 +63,7 @@ import {
   MessageViewSchema,
   ModerateTextPayloadSchema,
   PutPersonReplyBodySchema,
+  QueryCampaignsBodySchema,
   QueryOfficesBodySchema,
   ReceiveResendWebhookBodySchema,
   RecordReportInputSchema,
@@ -204,6 +205,7 @@ const SUGGEST_PLACES = '/v1/geo/autocomplete';
 const SET_LOCATION = '/v1/me/location';
 const LIST_OFFICES = '/v1/offices';
 const QUERY_OFFICES = '/v1/offices/query';
+const QUERY_CAMPAIGNS = '/v1/me/campaigns/query';
 const SEARCH = '/v1/search';
 // A field report's path: validation answers before the office is read, so any office id serves.
 const FIELD_REPORTS_OF_UNKNOWN = '/v1/offices/00000000-0000-7000-8000-00000000ffff/field-reports';
@@ -1730,6 +1732,40 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
         LIST_OFFICES,
         { q: markedQuery(), cursor: otherSortCursor() },
         { method: 'get' },
+        auth,
+      );
+      await expectEnvelope(response, 'invalid_cursor');
+      return { testApp, response, secrets: [] };
+    },
+  },
+  queryCampaigns: {
+    path: QUERY_CAMPAIGNS,
+    fields: ['q'],
+    validBody: () => ({ q: 'Fixture office' }),
+    isValid: (body) => QueryCampaignsBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 200,
+    success: async () => {
+      const testApp = await createTestApp();
+      const auth = await unmarkedUser(testApp);
+      const response = await sendSignedIn(testApp, QUERY_CAMPAIGNS, { q: markedQuery() }, {}, auth);
+      expect(await response.json()).toEqual({
+        items: [],
+        nextCursor: null,
+        hasFollows: false,
+        unavailable: 0,
+      });
+      return { testApp, response, secrets: [] };
+    },
+    // A marked search beside a cursor that belongs to no search.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const auth = await unmarkedUser(testApp);
+      const response = await sendSignedIn(
+        testApp,
+        QUERY_CAMPAIGNS,
+        { q: markedQuery(), cursor: otherSortCursor() },
+        {},
         auth,
       );
       await expectEnvelope(response, 'invalid_cursor');

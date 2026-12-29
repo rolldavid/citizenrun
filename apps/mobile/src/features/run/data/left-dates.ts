@@ -44,9 +44,13 @@ function signsOf({ office }: DatedRun): CalendarRunSigns {
   };
 }
 
-/** Takes the phone's events of an ended run away. Nothing waits for it. */
-export async function removeRunDates(run: DatedRun): Promise<void> {
+/**
+ * Takes the phone's events of an ended run away, whoever is here by then. That some had to stay is told
+ * only to the person whose run it was. Nothing waits for it.
+ */
+export async function removeRunDates(run: DatedRun, isStillHere: () => boolean): Promise<void> {
   const outcome = await calendar.removeDeclarationEvents(run.id, signsOf(run));
+  if (!isStillHere()) return;
   if (outcome === 'left' || outcome === 'kept' || outcome === 'stays') {
     for (const listener of [...listeners]) listener(outcome);
   }

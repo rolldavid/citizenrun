@@ -427,7 +427,13 @@ function slugMatchesCounty(client: string, county: string, state: ResultsState):
     .toLowerCase()
     .replace(/[^a-z0-9]+/gu, '-')}-${state.toLowerCase()}`;
   const lower = client.toLowerCase();
-  return lower === expected || lower === withoutCounty;
+  const normalizedClient = lower.replace(/[^a-z0-9]+/gu, '-');
+  return (
+    lower === expected ||
+    lower === withoutCounty ||
+    normalizedClient === expected ||
+    normalizedClient === withoutCounty
+  );
 }
 
 /**

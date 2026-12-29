@@ -1,3 +1,5 @@
+import { movedPath } from '@citizenrun/shared';
+import { usePathname } from 'expo-router';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -27,8 +29,11 @@ export function NotFoundScreenView(): JSX.Element {
   );
 }
 
-export function NotFoundScreen(): JSX.Element {
+/** The page of an address that has none. One that has moved is led on by the guard: nothing is drawn. */
+export function NotFoundScreen(): JSX.Element | null {
   const { t } = useTranslation(['common']);
+  const moved = movedPath(usePathname()) !== null;
+  if (moved) return null;
   return (
     <>
       <head.Title>{t('common:notFound.title')}</head.Title>

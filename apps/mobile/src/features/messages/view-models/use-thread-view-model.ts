@@ -11,6 +11,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { CHATS_PATH, CHAT_REQUESTS_PATH, dmPath } from '@/lib/chat-paths';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
@@ -19,6 +20,7 @@ import { pageReads } from '@/lib/realtime/page-reads-holder';
 import { loadPageReads } from '@/lib/realtime/page-reads-loader';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { assertRouterPath } from '@/lib/router-path';
+import { holdSession } from '@/lib/session-generation';
 import { recipientFor, takePendingShare } from '@/lib/share-handoff';
 import {
   failureCode,
@@ -79,7 +81,11 @@ type ThreadLocal = {
   toastSeq: number; // the last toast's seq; it keeps rising across threads, so a toast is never taken for one already shown
 };
 
-type PendingDraft = { conversationId: string; text: string };
+type PendingDraft = {
+  conversationId: string;
+  text: string;
+  isSameSession: () => boolean; // the one it was typed in
+};
 
 const NO_IDS: ReadonlySet<string> = new Set();
 
@@ -91,7 +97,8 @@ function readDraft(conversationId: string | null): string {
   return conversationId === null ? '' : (storage.get(draftKey(conversationId))?.text ?? '');
 }
 
-function writeDraft({ conversationId, text }: PendingDraft): void {
+function writeDraft({ conversationId, text, isSameSession }: PendingDraft): void {
+  if (!isSameSession()) return;
   if (text === '') {
     storage.remove(draftKey(conversationId));
     return;
@@ -115,9 +122,6 @@ function freshThread(
     toastSeq,
   };
 }
-
-const INBOX_PATH = '/messages';
-const REQUESTS_PATH = '/messages/requests';
 
 /** Replaces the route with a path built here. */
 function replaceWith(router: ReturnType<typeof useRouter>, path: string): void {
@@ -168,7 +172,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
   const foundId = newPairUserId === null ? null : (lookupData?.conversation?.id ?? null);
   useEffect(() => {
     if (foundId === null) return;
-    replaceWith(router, `${INBOX_PATH}/${foundId}`);
+    replaceWith(router, dmPath(foundId));
   }, [foundId, router]);
 
   const local = useLocalSends({ conversationId, recipientId: other?.id ?? null });
@@ -221,7 +225,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     if (blockStatus !== 'done' || previous === 'done') return;
     invalidateConversationLists(client);
     void client.invalidateQueries({ queryKey: liveKeys.unreadCounts(), refetchType: 'active' });
-    replaceWith(router, INBOX_PATH);
+    replaceWith(router, CHATS_PATH);
   }, [blockStatus, client, router]);
 
   const [zone] = useState(() => push.deviceTimezone());
@@ -252,11 +256,15 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
         other !== null);
 
   // The thread's state: started again for a new route id; at its first ready render, what is already
-  // there is history, which never animates.
+  // there is history, which never animates. The draft is read again there: before Me has come it is not
+  // known whose it is.
   const base =
     stored.routeId === routeId ? stored : freshThread(routeId, conversationId, stored.toastSeq);
   const initialNewestId = base.initialNewestId ?? newestConfirmedId ?? '';
-  const thread = hasData && base.initialNewestId === null ? { ...base, initialNewestId } : base;
+  const thread =
+    hasData && base.initialNewestId === null
+      ? { ...base, initialNewestId, draft: readDraft(conversationId) }
+      : base;
   if (thread !== stored) setStored(thread);
 
   // The values the callbacks read; written after each render.
@@ -392,7 +400,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
   const onDraftChange = useCallback(
     (text: string) => {
       if (conversationId === null) return;
-      pendingDraft.current = { conversationId, text };
+      pendingDraft.current = { conversationId, text, isSameSession: holdSession() };
       if (draftTimer.current !== null) clearTimeout(draftTimer.current);
       draftTimer.current = setTimeout(writePending, DRAFT_WRITE_DELAY_MS);
     },
@@ -480,7 +488,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     decline().then(
       () => {
         // Declining removes it from Requests and tells the sender nothing.
-        replaceWith(router, REQUESTS_PATH);
+        replaceWith(router, CHAT_REQUESTS_PATH);
       },
       (error: unknown) => {
         showFailure(error);
@@ -497,7 +505,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
 
   const onDeleteConversation = useCallback(() => {
     deleteConversation().then(() => {
-      replaceWith(router, INBOX_PATH);
+      replaceWith(router, CHATS_PATH);
     }, showFailure);
   }, [deleteConversation, router, showFailure]);
 

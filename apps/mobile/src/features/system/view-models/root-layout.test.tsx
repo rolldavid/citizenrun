@@ -10,7 +10,7 @@ import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { sessionFake } from '@/test/platform/session';
-import { resetRouterMock } from '@/test/router-mock';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import RootLayout from '../../../../app/_layout';
 import { readMeFromCache } from '../data/me';
@@ -101,13 +101,16 @@ function renderRoot(): void {
   );
 }
 
-it('keeps the splash up over the Home of a signed-in person, which lets it go', async () => {
+it('goes from the start to Explore once, and lets the splash go there', async () => {
   renderRoot();
   await waitFor(() => {
     expect(stack.mounted).toBeGreaterThan(0);
     expect(readMeFromCache(queryClient.get())).not.toBeNull();
   });
-  expect(splash.hidden).toBe(0);
+  await waitFor(() => {
+    expect(splash.hidden).toBe(1);
+  });
+  expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
 });
 
 it('lets the splash go when the first screen fails to draw', async () => {

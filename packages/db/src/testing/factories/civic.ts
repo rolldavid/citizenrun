@@ -301,6 +301,7 @@ export function makeFilingTrack(
   return {
     electionId: civicId('elections', fixtureSourceKey('elections', seq)),
     opensOn: utcDatePlus(ctx.now, 60),
+    openingBasis: null,
     closesOn: utcDatePlus(ctx.now, 74),
     closesTime: null,
     petitionOpens: null,

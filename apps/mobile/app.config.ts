@@ -78,6 +78,9 @@ const LINK_PATH_PREFIXES = [
   '/c/',
   '/u/',
   '/p/',
+  '/campaigns',
+  '/chats',
+  // The chats' addresses before D-1175, which the app still opens.
   '/messages',
   '/settings',
   '/activity',

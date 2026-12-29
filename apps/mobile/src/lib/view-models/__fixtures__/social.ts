@@ -207,7 +207,13 @@ export function fixtureTag(kind: TagRef['targetType']): TagRef {
   switch (kind) {
     case 'office': {
       const office = fixtureOfficeSummary();
-      return { targetType: 'office', id: office.id, label: office.title, slug: office.slug, handle: null };
+      return {
+        targetType: 'office',
+        id: office.id,
+        label: office.title,
+        slug: office.slug,
+        handle: null,
+      };
     }
     case 'person':
       return {

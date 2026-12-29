@@ -1,9 +1,8 @@
-import { BRAND, routeClassOf } from '@citizenrun/shared';
+import { BRAND, routeClassOf, START_PATH } from '@citizenrun/shared';
 import { onlineManager } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
-import { useUnreadMessageCounts } from '@/features/messages';
 import { noteStorageHydrated, useGetAppBar } from '@/features/nudges/root';
 import { reportClientError } from '@/lib/client-errors';
 import { watchDailyLimit } from '@/lib/daily-limit';
@@ -13,15 +12,15 @@ import {
   dismissTo,
   navigateTo,
   navTargetFor,
+  openDestination,
   rememberTabItem,
-  replaceWith,
+  requestSearchFocus,
   signInHref,
   tabItemOf,
   tabRootFor,
   trackCurrentPath,
 } from '@/lib/navigation';
 import type { GuardSession } from '@/lib/navigation';
-import { useMethodPagesOpen } from '@/lib/method-pages';
 import { reportOptimisticFailure } from '@/lib/optimistic-failures';
 import { followVisitorPath, setPendingActionResult } from '@/lib/pending-action';
 import { usePushWiring } from '@/lib/push-wiring';
@@ -43,9 +42,8 @@ import { storage } from '@/platform/storage';
 import { FONT_FACES } from '@/ui/fonts';
 
 import { runColdStartAgeCheck } from '../data/age-signal';
-import { useMe } from '../data/me';
 import { writeUnreadNotificationsToCache } from '../data/me-unread';
-import { runPendingAction } from '../data/pending-action-runner';
+import { prepareKeptAction, runPendingAction } from '../data/pending-action-runner';
 import { handleUnauthorized, handleUpgradeRequired } from '../data/session-events';
 import { ensureRestoreKey, restoreSession } from '../data/session-restore';
 import {
@@ -56,6 +54,7 @@ import {
   useThemeChoice,
   useUpgradeBlocked,
 } from '../data/system-state';
+import { useChatsUnread } from '../data/use-chats-unread';
 
 import {
   closeCreateDialog,
@@ -63,12 +62,10 @@ import {
   useCreateDialogOpen,
 } from './create-dialog-store';
 import { useGuardState } from './guard-state';
-import { openCreate } from './open-create';
-import { buildShell, guardSessionOf, homeHoldsSplash, systemScreenFor } from './root.build';
+import { buildShell, guardSessionOf, movedPageHoldsSplash, systemScreenFor } from './root.build';
 import type { NavItem, RootViewModel } from './root.types';
 import { buildSuspended } from './suspended.build';
 import { markContinued } from './suspension-visit';
-import { messagesBadgeCount } from './unread-badges';
 
 /** The root layout's values: boot, theme, fonts, the system screen and the shell (SCR-root-layout). */
 export function useRootViewModel(): RootViewModel {
@@ -80,7 +77,6 @@ export function useRootViewModel(): RootViewModel {
   const fontsReady = useFontsReadyAnswer();
   const g = useGuardState();
   const { path, me, routeClass } = g;
-  const { breakpoint } = g.input;
   const createDialogOpen = useCreateDialogOpen();
   const createDialogBehind = useCreateDialogBehind(path);
   // The suspension visit is memory outside React; Continue renders again through this.
@@ -97,6 +93,12 @@ export function useRootViewModel(): RootViewModel {
   useEffect(() => {
     if (me !== null && getSessionPresence() !== 'present') setSessionPresence('present');
   }, [me]);
+
+  // What somebody else wrote does not stay on the device (CTL-11).
+  const personId = me?.id ?? null;
+  useEffect(() => {
+    if (personId !== null || g.presence === 'absent') storage.dropOthersData();
+  }, [personId, g.presence]);
 
   const { checkFailed } = g;
   useEffect(() => {
@@ -130,6 +132,11 @@ export function useRootViewModel(): RootViewModel {
     if (isReady && me !== null) void runColdStartAgeCheck(me, client);
   }, [isReady, me, client]);
 
+  // Its code comes while they sign in, so that a release that goes out meanwhile does not take it away.
+  useEffect(() => {
+    if (routeClass === 'auth' || routeClass === 'onboarding') prepareKeptAction();
+  }, [routeClass]);
+
   // What the person pressed before they had an account runs once, now that they have one (D-1088).
   useEffect(() => {
     if (isReady && landed) void runPendingAction(me, client);
@@ -143,16 +150,8 @@ export function useRootViewModel(): RootViewModel {
     path,
   });
 
-  // D-195: the splash goes once the app has started, except where Home lets it go with its first feed.
-  const { source: meSource } = useMe();
-  const splashDone =
-    boot === 'ready' &&
-    !homeHoldsSplash({
-      path,
-      session: g.input.session,
-      system,
-      meUnavailable: meSource.status === 'error' || meSource.fetchStatus === 'paused',
-    });
+  // D-195: the splash goes once the app has started and stands on the page the person will see.
+  const splashDone = boot === 'ready' && !movedPageHoldsSplash({ path, system });
   useEffect(() => {
     if (splashDone) void SplashScreen.hideAsync();
   }, [splashDone]);
@@ -161,10 +160,10 @@ export function useRootViewModel(): RootViewModel {
   // Signed out nothing is unread; Me's count is never null.
   const unreadActivity = me === null ? 0 : me.unreadNotifications;
   const guardSession = guardSessionOf(g.presence, me);
-  // E-MSG-12 answers 403 until onboarding is done.
-  const unreadMessageCounts = useUnreadMessageCounts({
-    enabled: guardSession.kind === 'ready' && guardSession.onboardingStep === 'done',
-  });
+  // The counts answer 403 until onboarding is done.
+  const unreadChats = useChatsUnread(
+    guardSession.kind === 'ready' && guardSession.onboardingStep === 'done',
+  );
   // The announcement bar: on the web, not on dev routes, not over the update screen; a closed bar keeps
   // the top bar only for its reserved slot on a taken-over public page.
   const bar = useGetAppBar();
@@ -181,14 +180,10 @@ export function useRootViewModel(): RootViewModel {
     session: guardSession,
     me,
     unreadActivity,
-    unreadMessages: messagesBadgeCount(unreadMessageCounts),
+    unreadChats,
     showGetAppBar,
+    keysSupported: links.keysSupported,
   });
-
-  // Only a visitor's rail links the page, and only a wide window has the rail.
-  const methodOpen = useMethodPagesOpen(
-    shell.viewer === 'visitor' && shell.mode === 'app' && breakpoint !== 'compact',
-  );
 
   // What the shell knows of the session, for the features that read it (the nudge events, the landing page).
   const viewerPresence = viewerPresenceOf(
@@ -233,18 +228,17 @@ export function useRootViewModel(): RootViewModel {
     createDialogOpen,
     createDialogBehind,
     onNavigate: (item: NavItem) => {
-      if (item === 'post' && shell.signedIn) {
-        openCreate(breakpoint);
-        return;
-      }
       // Where the rail of an account stands before Me has come, its rows lead where they always do.
-      navigateTo(navTargetFor(item, shell.viewer === 'account'));
+      openItem(item, shell.viewer === 'account');
     },
     onReselect: (item: NavItem) => {
       dismissTo(tabRootFor(item));
     },
+    onSearch: () => {
+      requestSearchFocus();
+      openItem('explore', shell.viewer === 'account');
+    },
     onCloseCreateDialog: closeCreateDialog,
-    onHowWeCount: methodOpen ? openHowWeCount : null,
     onSignUp: signInFromHere,
     onLogIn: signInFromHere,
     onSettings: () => {
@@ -259,14 +253,17 @@ export function useRootViewModel(): RootViewModel {
   };
 }
 
-function openHowWeCount(): void {
-  navigateTo('/how-we-count');
+/** Opens a destination, or the way to an account where the destination needs one. */
+function openItem(item: NavItem, hasAccount: boolean): void {
+  const target = navTargetFor(item, hasAccount);
+  if (target === tabRootFor(item)) openDestination(item);
+  else navigateTo(target);
 }
 
 /** Opens sign-in, which comes back to the page the person is on. */
 function signInFromHere(): void {
   const path = currentPath();
-  navigateTo(signInHref(routeClassOf(path) === 'unknown' ? '/' : path));
+  navigateTo(signInHref(routeClassOf(path) === 'unknown' ? START_PATH : path));
 }
 
 // A second press while the first is on its way changes nothing.
@@ -279,7 +276,6 @@ async function logOut(): Promise<void> {
   try {
     const { endSession } = await import('../data/end-session');
     await endSession();
-    replaceWith('/');
   } catch (error) {
     // Its file did not arrive: the person is still logged in, and hears it.
     reportOptimisticFailure({ action: 'logOut', code: 'internal' });
@@ -305,6 +301,17 @@ function useStartup(): void {
   }, []);
 }
 
+/** Tells the server of a logout it never heard of. The code loads only where there is one. */
+async function finishLogouts(): Promise<void> {
+  try {
+    if ((await session.unconfirmedEnds()).length === 0) return;
+    const { resumeLogouts } = await import('../data/end-session');
+    await resumeLogouts();
+  } catch {
+    // Its file did not arrive: the next start asks again.
+  }
+}
+
 async function start(): Promise<void> {
   try {
     await storage.hydrate();
@@ -326,6 +333,7 @@ async function start(): Promise<void> {
   }
   setBoot('ready');
   void ensureRestoreKey();
+  void finishLogouts();
 }
 
 /**

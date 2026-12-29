@@ -11,6 +11,7 @@ import type { QueryFilters } from '@tanstack/react-query';
 import { useOfficeToggles } from '@/features/office';
 import { usePostLikeToggle } from '@/features/post';
 import { useUserFollowToggle } from '@/features/profile';
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { useOptimisticToggle } from '@/lib/optimistic';
 import type { OptimisticToggleOptions } from '@/lib/optimistic';
 import { feedCachePlaces } from '@/lib/optimistic-feed';
@@ -68,7 +69,7 @@ const PERSON_FOLLOW: OptimisticToggleOptions<PersonFollowVars> = {
     },
     ...feedCachePlaces({ entity: 'person', id: personId, following }),
   ],
-  invalidate: ({ slug }) => [personDetailQuery(slug)],
+  invalidate: ({ slug }) => [personDetailQuery(slug), { queryKey: CAMPAIGNS_KEY }],
 };
 
 /**

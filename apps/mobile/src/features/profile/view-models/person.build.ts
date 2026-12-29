@@ -1,5 +1,6 @@
 import type { MapMeta, OfficeDetail, PersonDetail, UserProfile } from '@citizenrun/shared';
 import { currentRace, emailMatchesSite, parseSafeUrl } from '@citizenrun/shared';
+import { newDmPath } from '@/lib/chat-paths';
 import { districtMapModel } from '@/lib/view-models/district-map';
 import { personDepthOf } from '@/lib/view-models/depth';
 import type { SeatOfficeFacts } from '@/lib/view-models/depth';
@@ -283,7 +284,7 @@ export function messageHrefFor(
 ): Href | null {
   // claimedBy is read only for the owner's id; canMessage carries L-can-message.
   if (person.claimedBy === null || person.viewer.isOwner || ownerProfile === null) return null;
-  return ownerProfile.canMessage ? `/messages/to-${person.claimedBy.id}` : null;
+  return ownerProfile.canMessage ? newDmPath(person.claimedBy.id) : null;
 }
 
 /** '/sign-in?next=' plus the encoded path, for a signed-out press. */

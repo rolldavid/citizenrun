@@ -1,0 +1,48 @@
+/** How long a control the app has not drawn yet is waited for. */
+const WAIT_MS = 1_000;
+const STEP_MS = 50;
+
+const FOCUSABLE = 'a[href],button,input,[tabindex="0"]';
+
+/** Whether it has the focus now: what is hidden or out of reach takes none. */
+function takesFocus(element: HTMLElement): boolean {
+  element.focus({ preventScroll: true });
+  return document.activeElement === element;
+}
+
+function linkIn(place: ParentNode | null, href: string): boolean {
+  if (place === null) return false;
+  return [...place.querySelectorAll<HTMLElement>('a[href]')].some(
+    (link) => link.getAttribute('href') === href && takesFocus(link),
+  );
+}
+
+/**
+ * Takes the server's view off the page. Where a link in it had the focus, the same link of the app has
+ * it next: the one in the list first, `list` being its test id, then one in the frame. A list draws its
+ * cells a moment later, so the link is waited for; one that does not come leaves the focus with the
+ * first control of the list. What the person has reached meanwhile keeps it.
+ */
+export function removeView(view: HTMLElement, list: string | undefined): void {
+  const active = document.activeElement;
+  const href = active !== null && view.contains(active) ? active.getAttribute('href') : null;
+  view.remove();
+  if (href === null) return;
+  const drawnList = (): Element | null =>
+    list === undefined ? null : document.querySelector(`[data-testid="${CSS.escape(list)}"]`);
+  const find = (): boolean =>
+    linkIn(drawnList(), href) || linkIn(document.getElementById('root'), href);
+  if (find()) return;
+  const until = Date.now() + WAIT_MS;
+  const again = (): void => {
+    if (document.activeElement !== null && document.activeElement !== document.body) return;
+    if (find()) return;
+    if (Date.now() < until) {
+      setTimeout(again, STEP_MS);
+      return;
+    }
+    const controls = drawnList()?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [];
+    [...controls].some(takesFocus);
+  };
+  setTimeout(again, STEP_MS);
+}

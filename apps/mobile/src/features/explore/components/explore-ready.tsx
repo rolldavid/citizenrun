@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import type { LayoutChangeEvent, TextInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { useNow } from '@/lib/now';
+import { useOfficeNow } from '@/lib/filing-clock';
 import { EdgeFade } from '@/ui/components/edge-fade';
 import { KeptTextsContext, newKeptTexts } from '@/ui/components/kept-text';
 import { ListUnderContext } from '@/ui/components/list-under';
@@ -463,11 +463,30 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
   );
 }
 
+/**
+ * The one time of the grid, the search results, the list of a place and its groups. It is set again
+ * with what they show: another choice, more rows or a late answer.
+ */
+function useExploreNow({ grid, search, map: { sheet } }: ReadyProps['vm']['data']): Date {
+  return useOfficeNow([
+    ...grid.items.flatMap((cell) =>
+      cell.kind === 'office'
+        ? [cell.office.office]
+        : cell.kind === 'candidate'
+          ? [cell.office]
+          : [],
+    ),
+    ...search.offices.map(({ office }) => office),
+    ...(sheet?.offices.items ?? []).map(({ office }) => office),
+    ...(sheet?.byLevel?.groups ?? []).flatMap(({ offices }) => offices.map(({ office }) => office)),
+  ]);
+}
+
 /** The ready screen: its row of controls and what every width shares, which outlives a change of it. */
 export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyProps): JSX.Element {
   const { locale } = useExploreT();
   const layout = useBreakpoint();
-  const now = useNow();
+  const now = useExploreNow(vm.data);
   const ctx = useMemo<CardContext>(() => ({ locale, now }), [locale, now]);
   const { search } = vm.data;
   const { t } = useExploreT();

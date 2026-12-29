@@ -215,7 +215,7 @@ describe('Create on a phone, over a session', () => {
       fireEvent.change(caption(), { target: { value: `Caption ${String(n)}` } });
       press('post.submit');
       expect(routerCalls).toHaveLength(n);
-      expect(routerCalls.at(-1)).toEqual({ op: 'replace', path: '/' });
+      expect(routerCalls.at(-1)).toEqual({ op: 'replace', path: '/explore' });
       front(false);
       expect(bar()).toBe('shown');
       await vi.waitFor(() => {

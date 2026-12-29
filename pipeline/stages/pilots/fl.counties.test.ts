@@ -802,6 +802,15 @@ describe('Florida statute pass, county', () => {
           expect(termStartDate(entry.term_start.value, 2040), entry.key).toBe('2041-01-08');
           expect(termStartDate(entry.term_start.value, 2028), entry.key).toBe('2029-01-02');
         }
+      } else if (
+        entry.key.startsWith('state-attorney-circuit-') ||
+        entry.key.startsWith('public-defender-circuit-')
+      ) {
+        expect(entry.term_start?.value, entry.key).toEqual(firstTueAfterFirstMonJan);
+        expect(entry.term_start?.citation, entry.key).toBe('Fla. Stat. 100.041(1)');
+        if (entry.term_start) {
+          expect(termStartDate(entry.term_start.value, 2026), entry.key).toBe('2027-01-05');
+        }
       } else {
         expect(entry.term_start, entry.key).toBeNull();
       }

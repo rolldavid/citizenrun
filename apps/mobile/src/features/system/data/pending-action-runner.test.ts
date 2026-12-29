@@ -20,7 +20,7 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, StubRoute } from '@/test/api-stub';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
-import { resetPendingActionRunner, runPendingAction } from './pending-action-runner';
+import { resetPendingActionRunner, runActionNow, runPendingAction } from './pending-action-runner';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
@@ -137,6 +137,30 @@ describe('runPendingAction', () => {
       expect(pendingActionResult()).toBeNull();
     });
 
+    it('asks nothing when the person has gone to another page before the code was here', async () => {
+      answer(read, json(200, office), 'GET');
+      askForAccount({ kind: 'run', ...OFFICE });
+      setSessionPresence('present');
+      trackCurrentPath(page);
+      resetRouterMock();
+      const run = runPendingAction(ME, client);
+      trackCurrentPath('/explore');
+      await run;
+      expect(runMoment()).toBeNull();
+      expect(routerCalls).toEqual([]);
+    });
+
+    it('asks nothing for a person with an account who has gone on before the code was here', async () => {
+      answer(read, json(200, office), 'GET');
+      setSessionPresence('present');
+      trackCurrentPath(page);
+      const run = runActionNow({ kind: 'run', ...OFFICE }, {}, ME, client);
+      trackCurrentPath('/explore');
+      await run;
+      expect(runMoment()).toBeNull();
+      expect(routerCalls).toEqual([]);
+    });
+
     it('asks nothing where running is closed', async () => {
       answer(read, json(200, { ...office, filingStatus: 'closed' }), 'GET');
       await press({ kind: 'run', ...OFFICE }, page);
@@ -183,7 +207,7 @@ describe('runPendingAction', () => {
     const action = { kind: 'message', userId: profile.id, handle: profile.handle } as const;
     answer(`/v1/users/${profile.handle}`, json(200, profile), 'GET');
     await press(action, `/u/${profile.handle}`);
-    expect(routerCalls).toEqual([{ op: 'push', path: `/messages/to-${profile.id}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/to-${profile.id}` }]);
     expect(recipientFor(profile.id)?.handle).toBe(profile.handle);
 
     answer(`/v1/users/${profile.handle}`, json(200, { ...profile, canMessage: false }), 'GET');
@@ -202,7 +226,7 @@ describe('runPendingAction', () => {
     expect(stub.requests.map((request) => `${request.method} ${request.path}`)).toEqual([
       `POST ${path}`,
     ]);
-    expect(routerCalls).toEqual([{ op: 'push', path: `/messages/${thread}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/${thread}` }]);
     expect(pendingActionResult()).toMatchObject({ action, status: 'done' });
 
     // With no thread to open, the page stays; a person who takes no offers is said to take none.

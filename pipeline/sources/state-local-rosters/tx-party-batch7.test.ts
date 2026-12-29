@@ -77,13 +77,26 @@ describe('Texas Democratic Precinct Chairs batch7', () => {
     }
   });
 
-  it('parses Williamson Democratic HTML tables, drops mailto/phone/vacant, and refuses unexpected Terms', () => {
+  it('parses Williamson Democratic HTML tables, drops mailto/phone, keeps explicit Vacant rows with dated quotes, and refuses unexpected Terms', () => {
     const read = parseWilliamsonDemHtml(buildWilliamsonHtml(), '2026-12-23');
     expect(read.kind).toBe('ok');
     if (read.kind !== 'ok') return;
-    expect(read.rows.map((r) => [r.seat, r.holder?.full])).toEqual([['0116', 'Jordan Example']]);
+    const filled = read.rows.filter((r) => r.holder !== null);
+    const vacant = read.rows.filter((r) => r.holder === null && r.role === 'Vacant');
+    expect(filled.map((r) => [r.seat, r.holder?.full])).toEqual([['0116', 'Jordan Example']]);
+    expect(vacant).toHaveLength(53);
+    expect(vacant[0]).toMatchObject({
+      seat: '0118',
+      holder: null,
+      role: 'Vacant',
+      quote:
+        'Precinct Chairs - Williamson County Democratic Party … Precinct 0118 … Vacant … 2026-12-23',
+    });
+    expect(read.counts.holders).toBe(1);
     expect(read.counts.droppedContact).toBe(0);
-    expect(looksPersonal(read.rows[0]?.quote ?? '')).toBe(false);
+    for (const r of read.rows) {
+      expect(looksPersonal(r.quote)).toBe(false);
+    }
 
     const refused = parseWilliamsonDemHtml(
       buildWilliamsonHtml('<a href="/terms-of-service">Terms of Service</a>'),

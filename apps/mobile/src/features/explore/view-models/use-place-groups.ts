@@ -142,29 +142,39 @@ export function usePlaceGroups(input: {
     const open = isOpen(level);
     const showsAll = choices.all.includes(level);
     const shown = showsAll ? read : read.slice(0, PLACE_PREVIEW_ROWS);
-    // More to show: rows read and held back, or rows the server has not sent yet.
-    const heldBack = !showsAll && group.count > shown.length;
-    const furtherPages = showsAll && query.hasNextPage;
+    // The counts are asked for less often than the rows: they can be older, and lower.
+    const count = Math.max(group.count, read.length);
+    // What is read and what the server says is to come decide whether there is more, never the count.
+    const further = read.length > shown.length || query.hasNextPage;
+    // "Show all 7" only where the list itself has 7, and one press shows them.
+    const listed = query.data?.pages[0]?.total ?? null;
+    const oneFurther = query.hasNextPage ? PLACE_GROUP_PAGE : 0;
+    const wholeCount = listed === count && listed <= read.length + oneFurther;
     const failed = query.data === undefined && query.isError && !query.isFetching;
+    const moreFailed = showsAll && query.isFetchNextPageError && !query.isFetchingNextPage;
     return [
       {
         level,
-        count: group.count,
+        count,
         approximate: group.approximate,
         open,
         offices: shown.map(toEntry),
         loading: open && !failed && (query.data === undefined || query.isFetchingNextPage),
         failed,
-        more: query.data === undefined ? null : heldBack ? 'all' : furtherPages ? 'next' : null,
+        moreFailed,
+        more:
+          query.data === undefined || !further ? null : !showsAll && wholeCount ? 'all' : 'next',
         onToggle: () => {
           choose((base) => ({ open: { ...base.open, [level]: !open } }));
         },
         onMore: () => {
           if (!showsAll) choose((base) => ({ all: [...base.all, level] }));
-          if (query.hasNextPage && !query.isFetching) void query.fetchNextPage();
+          if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
         },
         onRetry: () => {
-          void query.refetch();
+          // Rows that were read stay: only the page that failed is asked for again.
+          if (query.data === undefined) void query.refetch();
+          else if (!query.isFetchingNextPage) void query.fetchNextPage();
         },
       },
     ];

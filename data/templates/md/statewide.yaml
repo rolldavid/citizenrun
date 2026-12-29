@@ -229,6 +229,17 @@ statewide:
       quote: '(b) The terms of office of the Comptroller and Treasurer shall be for four years, and until their successors shall qualify;'
       citation: 'Md. Const. art. VI, § 1(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://msa.maryland.gov/msa/mdmanual/43const/html/06art6.html'
+      quote: 'The Comptroller shall qualify, and enter on the duties of his office, on the third Monday of January next succeeding the time of his election, or as soon thereafter as practicable.'
+      citation: 'Md. Const. art. VI, sec. 5'
     schedule: 'md_gubernatorial'
     track_set: 'md_partisan'
     partisan:

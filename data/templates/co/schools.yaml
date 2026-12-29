@@ -342,6 +342,17 @@ statewide:
       quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
       citation: 'C.R.S. 23-20-102(1)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: tue
+        year_offset: 1
+      source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+      quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+      citation: 'C.R.S. 1-1-201'
     schedule: 'co_school_statewide_board'
     track_set: 'co_school_statewide_board'
     partisan:
@@ -405,6 +416,17 @@ statewide:
       quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
       citation: 'C.R.S. 23-20-102(1)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: tue
+        year_offset: 1
+      source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+      quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+      citation: 'C.R.S. 1-1-201'
     schedule: 'co_school_statewide_board'
     track_set: 'co_school_statewide_board'
     partisan:
@@ -468,6 +490,17 @@ statewide:
       quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
       citation: 'C.R.S. 23-20-102(1)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: tue
+        year_offset: 1
+      source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+      quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+      citation: 'C.R.S. 1-1-201'
     schedule: 'co_school_statewide_board'
     track_set: 'co_school_statewide_board'
     partisan:
@@ -531,6 +564,17 @@ statewide:
       quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
       citation: 'C.R.S. 23-20-102(1)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: tue
+        year_offset: 1
+      source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+      quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+      citation: 'C.R.S. 1-1-201'
     schedule: 'co_school_statewide_board'
     track_set: 'co_school_statewide_board'
     partisan:
@@ -594,6 +638,17 @@ statewide:
       quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
       citation: 'C.R.S. 23-20-102(1)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: tue
+        year_offset: 1
+      source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+      quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+      citation: 'C.R.S. 1-1-201'
     schedule: 'co_school_statewide_board'
     track_set: 'co_school_statewide_board'
     partisan:
@@ -657,6 +712,17 @@ statewide:
       quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
       citation: 'C.R.S. 23-20-102(1)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: tue
+        year_offset: 1
+      source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+      quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+      citation: 'C.R.S. 1-1-201'
     schedule: 'co_school_statewide_board'
     track_set: 'co_school_statewide_board'
     partisan:
@@ -720,6 +786,17 @@ statewide:
       quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
       citation: 'C.R.S. 23-20-102(1)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: tue
+        year_offset: 1
+      source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+      quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+      citation: 'C.R.S. 1-1-201'
     schedule: 'co_school_statewide_board'
     track_set: 'co_school_statewide_board'
     partisan:
@@ -783,6 +860,17 @@ statewide:
       quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
       citation: 'C.R.S. 23-20-102(1)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: tue
+        year_offset: 1
+      source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+      quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+      citation: 'C.R.S. 1-1-201'
     schedule: 'co_school_statewide_board'
     track_set: 'co_school_statewide_board'
     partisan:
@@ -846,6 +934,17 @@ statewide:
       quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
       citation: 'C.R.S. 23-20-102(1)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: tue
+        year_offset: 1
+      source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+      quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+      citation: 'C.R.S. 1-1-201'
     schedule: 'co_school_statewide_board'
     track_set: 'co_school_statewide_board'
     partisan:

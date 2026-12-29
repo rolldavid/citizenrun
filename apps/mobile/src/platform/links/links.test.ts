@@ -757,6 +757,20 @@ describe('app hand-over', () => {
     expect(browser.getElementById).not.toHaveBeenCalled();
   });
 
+  it('the first page of Explore is read with its list, and refused without it', async () => {
+    const block = {
+      v: 1,
+      route: 'explore',
+      params: {},
+      mode: 'initial',
+      data: { items: [], nextCursor: null },
+    };
+    pageWith('os-page-data', element(JSON.stringify(block)));
+    expect((await freshWeb()).readPublicPageData()).toEqual(block);
+    pageWith('os-page-data', element(JSON.stringify({ ...block, data: { offices: [] } })));
+    expect((await freshWeb()).readPublicPageData()).toBeNull();
+  });
+
   it('invalid page data answers null', async () => {
     const notJson = element('not json');
     pageWith('os-page-data', notJson);
@@ -771,6 +785,52 @@ describe('app hand-over', () => {
     pageWith('os-page-data', null);
     expect((await freshWeb()).readPublicPageData()).toBeNull();
     expect(browser.getElementById).toHaveBeenLastCalledWith('os-page-data');
+  });
+
+  it('page data of a route this version does not know, or not in its shape, answers null', async () => {
+    const office = {
+      v: 1,
+      route: 'office',
+      params: { slug: 'wren-county-clerk' },
+      mode: 'placeholder',
+      data: { slug: 'wren-county-clerk' },
+    };
+    const read = async (block: unknown): Promise<unknown> => {
+      pageWith('os-page-data', element(JSON.stringify(block)));
+      return (await freshWeb()).readPublicPageData();
+    };
+    expect(await read(office)).toEqual(office);
+    for (const wrong of [
+      null,
+      [],
+      'office',
+      { ...office, route: 'county' },
+      { ...office, route: 'toString' },
+      { ...office, mode: 'initial' },
+      { ...office, params: {} },
+      { ...office, params: { slug: 7 } },
+      { ...office, params: null },
+      { ...office, data: null },
+      { ...LANDING_DATA, data: {} },
+      { ...LANDING_DATA, data: { offices: 'none' } },
+    ]) {
+      expect(await read(wrong), JSON.stringify(wrong)).toBeNull();
+    }
+  });
+
+  it("a page written for an account this browser has logged out of is read as a visitor's", async () => {
+    storage.set('session.ending', { signedInAt: null });
+    pageWith('os-viewer', { getAttribute: () => 'account' });
+    expect(web.pageViewer()).toBe('visitor');
+    const el = element(JSON.stringify(LANDING_DATA));
+    pageWith('os-page-data', el);
+    const fresh = await freshWeb();
+    (await import('@/platform/storage')).storage.set('session.ending', { signedInAt: null });
+    expect(fresh.readPublicPageData()).toBeNull();
+    expect(el.remove).toHaveBeenCalledTimes(1);
+    storage.remove('session.ending');
+    pageWith('os-viewer', { getAttribute: () => 'account' });
+    expect(web.pageViewer()).toBe('account');
   });
 
   it('the page says who asked for it, and a word it does not know is none', () => {
@@ -791,7 +851,7 @@ describe('app hand-over', () => {
   });
 
   it('remove the hero', () => {
-    const hero = element('');
+    const hero = { ...element(''), contains: () => false };
     pageWith('os-hero', hero);
     web.removePublicHero();
     expect(hero.remove).toHaveBeenCalledTimes(1);

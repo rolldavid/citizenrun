@@ -91,9 +91,16 @@ import { StageFileInvalid, loadStageRows, newestFailure } from '../stages/shared
 import {
   DerivedFactSchema,
   S10_DERIVE_FILES,
+  SeatStateRowSchema,
   SupersededSourcedRowSchema,
+  TurnoverEvidenceRowSchema,
 } from '../stages/derive/output.ts';
-import type { DerivedFact, SupersededSourcedRow } from '../stages/derive/output.ts';
+import type {
+  DerivedFact,
+  SeatStateRow,
+  SupersededSourcedRow,
+  TurnoverEvidenceRow,
+} from '../stages/derive/output.ts';
 import { QuoteRowSchema, S03_FILES, TemplateOutputSchema } from '../templates/output.ts';
 import type { QuoteRow, TemplateOutput } from '../templates/output.ts';
 import type { StateFilings } from './filings-inputs.ts';
@@ -227,6 +234,8 @@ export type StateInputs = {
     readonly officeholders: readonly BOfficeholder[];
     readonly facts: readonly DerivedFact[];
     readonly superseded_sourced?: readonly SupersededSourcedRow[];
+    readonly seat_states?: readonly SeatStateRow[];
+    readonly turnover_evidence?: readonly TurnoverEvidenceRow[];
   };
   /** Hosts marked `blocked_from_ci` whose queue names the state, and challenged quote hosts. */
   readonly blockedHosts: readonly string[];
@@ -565,6 +574,11 @@ async function readState(
       superseded_sourced: await derive.rows(
         S10_DERIVE_FILES.supersededSourced,
         SupersededSourcedRowSchema,
+      ),
+      seat_states: await derive.rows(S10_DERIVE_FILES.seatStates, SeatStateRowSchema),
+      turnover_evidence: await derive.rows(
+        S10_DERIVE_FILES.turnoverEvidence,
+        TurnoverEvidenceRowSchema,
       ),
     },
     blockedHosts: [...hosts].sort(byteOrder),

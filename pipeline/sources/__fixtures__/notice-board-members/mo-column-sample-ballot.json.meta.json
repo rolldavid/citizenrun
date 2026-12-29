@@ -1,0 +1,11 @@
+{
+  "url": "https://api.column.us/v1/column/default/search/public-notices",
+  "fetchedAt": "2026-12-27T09:00:00.000Z",
+  "sha256": "43b8c50f51468902400dc3d38f02f3525e826f4bcec153ee29ddd709cc353f88",
+  "contentType": "application/json",
+  "originalSha256": "a3806c216188d97705ea4c59f0445aff46c729c4ebd592c35fd6f005138410e4",
+  "transformations": [
+    "Selected 2 county sample ballot notices (Carroll County and Jackson County, April 2026)",
+    "Removed polling-place street addresses and contact strings"
+  ]
+}

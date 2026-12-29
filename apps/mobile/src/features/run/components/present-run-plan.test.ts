@@ -25,6 +25,9 @@ import {
   formInitialValues,
   lineLabel,
   planDeadline,
+  planFilingOpen,
+  planPhase,
+  planWindows,
   presentCalendarMonths,
   presentCalendarTexts,
   presentFormRow,
@@ -236,14 +239,20 @@ describe('the run plan presenters', () => {
 
   it("a step's date and flag", () => {
     // Five days out, no time.
-    expect(stepDeadline(step({}), t, ctx())).toEqual({
+    expect(stepDeadline(step({}), true, t, ctx())).toEqual({
       text: 'Due Fri, Nov 20',
       flagLabel: '5 days to file',
+    });
+    // Filing is not open: the day alone, and no days to file.
+    expect(stepDeadline(step({}), false, t, ctx())).toEqual({
+      text: 'Due Fri, Nov 20',
+      flagLabel: null,
     });
     // Twelve days out: no flag.
     expect(
       stepDeadline(
         step({ deadline: { date: '2026-11-27', time: null, timezone: ZONE } }),
+        true,
         t,
         ctx(),
       ),
@@ -252,19 +261,33 @@ describe('the run plan presenters', () => {
     expect(
       stepDeadline(
         step({ deadline: { date: '2026-11-15', time: null, timezone: ZONE } }),
+        true,
         t,
         ctx(),
       ),
-    ).toEqual({ text: 'Due Sun, Nov 15', flagLabel: '0 days to file' });
+    ).toEqual({ text: 'Due Sun, Nov 15, hour not known', flagLabel: 'Closes today' });
+    expect(
+      stepDeadline(
+        step({ deadline: { date: '2026-11-15', time: '17:00', timezone: ZONE } }),
+        true,
+        t,
+        ctx(),
+      ),
+    ).toEqual({ text: 'Due Sun, Nov 15 at 5:00 pm Eastern', flagLabel: 'Closes today' });
     // Tomorrow takes the singular.
     expect(
-      stepDeadline(step({ deadline: { date: '2026-11-16', time: null, timezone: ZONE } }), t, ctx())
-        ?.flagLabel,
+      stepDeadline(
+        step({ deadline: { date: '2026-11-16', time: null, timezone: ZONE } }),
+        true,
+        t,
+        ctx(),
+      )?.flagLabel,
     ).toBe('1 day to file');
     // Passed.
     expect(
       stepDeadline(
         step({ deadline: { date: '2026-11-10', time: null, timezone: ZONE }, passed: true }),
+        true,
         t,
         ctx(),
       ),
@@ -273,6 +296,7 @@ describe('the run plan presenters', () => {
     expect(
       stepDeadline(
         step({ deadline: { date: '2026-11-27', time: '12:00', timezone: ZONE } }),
+        true,
         t,
         ctx(),
       )?.text,
@@ -280,21 +304,26 @@ describe('the run plan presenters', () => {
     expect(
       stepDeadline(
         step({ deadline: { date: '2026-11-27', time: '12:00', timezone: null } }),
+        true,
         t,
         ctx(),
       )?.text,
     ).toBe('Due Fri, Nov 27');
     // A date in another year says its year.
     expect(
-      stepDeadline(step({ deadline: { date: '2027-03-05', time: null, timezone: ZONE } }), t, ctx())
-        ?.text,
+      stepDeadline(
+        step({ deadline: { date: '2027-03-05', time: null, timezone: ZONE } }),
+        true,
+        t,
+        ctx(),
+      )?.text,
     ).toBe('Due Mar 5, 2027');
     // A date nobody knows, and a step with no date.
-    expect(stepDeadline(step({ deadline: null }), t, ctx())).toEqual({
+    expect(stepDeadline(step({ deadline: null }), true, t, ctx())).toEqual({
       text: 'Date not known yet',
       flagLabel: null,
     });
-    expect(stepDeadline(step({ deadlineSource: null }), t, ctx())).toBeNull();
+    expect(stepDeadline(step({ deadlineSource: null }), true, t, ctx())).toBeNull();
   });
 
   it('the same day in both zones', async () => {
@@ -303,7 +332,7 @@ describe('the run plan presenters', () => {
       seen.push(zone);
       const now = new Date('2027-03-01T17:00:00.000Z');
       const due = step({ deadline: { date: '2027-03-05', time: null, timezone: ZONE } });
-      expect(stepDeadline(due, t, { locale: 'en', now })?.text).toBe('Due Fri, Mar 5');
+      expect(stepDeadline(due, true, t, { locale: 'en', now })?.text).toBe('Due Fri, Mar 5');
       const months = presentCalendarMonths(
         [
           {
@@ -741,6 +770,40 @@ describe('the run plan presenters', () => {
     // With no track of its own the plan counts to the election's window.
     const headline = planDeadline({ ...data, plan: planWith({ track: null }) });
     expect(headline?.window.closesOn).toBe(data.plan.election?.filingDeadline?.date ?? null);
+  });
+
+  it('counts days to file only while filing is open on its line, and closes at its hour', () => {
+    const base = planData();
+    const { track } = base.plan;
+    if (track === null) throw new Error('the fixture has no track');
+    const dates = { closesOn: '2027-01-07', closesTime: '17:00', timezone: ZONE };
+    const on = (over: Partial<typeof track>) => ({
+      ...base,
+      plan: planWith({ phase: 'open', track: { ...track, ...dates, ...over } }),
+    });
+    const opens = on({ opensOn: '2027-01-05', openingBasis: null });
+    const noon = new Date('2027-01-03T17:00:00.000Z');
+    expect(planFilingOpen(opens, noon)).toBe(false);
+    expect(planFilingOpen(opens, new Date('2027-01-05T05:00:00.000Z'))).toBe(true);
+    // No opening day: only a law that sets none opens the line.
+    expect(planFilingOpen(on({ opensOn: null, openingBasis: null }), noon)).toBe(false);
+    expect(planFilingOpen(on({ opensOn: null, openingBasis: 'not_set_by_law' }), noon)).toBe(true);
+
+    expect(planPhase(opens, new Date('2027-01-07T21:59:59.000Z'))).toBe('open');
+    expect(planPhase(opens, new Date('2027-01-07T22:00:00.000Z'))).toBe('closed');
+    expect(planFilingOpen(opens, new Date('2027-01-07T22:00:00.000Z'))).toBe(false);
+  });
+
+  it('names every day of the plan that can pass while it is open', () => {
+    const deadline = { date: '2027-01-02', time: '16:00', timezone: ZONE };
+    const data = {
+      ...planData(),
+      plan: planWith({ steps: [step({ deadline }), step({ deadline: null })] }),
+    };
+    expect(planWindows(data)).toEqual([
+      planDeadline(data)?.window,
+      { opensOn: null, closesOn: '2027-01-02', closesTime: '16:00', zone: ZONE },
+    ]);
   });
 
   it('the assumptions of the estimate', () => {
