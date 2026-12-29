@@ -3,7 +3,7 @@ import { Keyboard, LayoutAnimation } from 'react-native';
 import type { KeyboardEvent, KeyboardMetrics, LayoutChangeEvent } from 'react-native';
 
 /** Moves what the next commit lays out along with the keyboard, where the system says how it moves. */
-function moveWithKeyboard({ duration, easing }: KeyboardEvent): void {
+export function moveWithKeyboard({ duration, easing }: KeyboardEvent): void {
   if (duration > 0) {
     LayoutAnimation.configureNext({
       duration,
@@ -22,7 +22,7 @@ type PageView = {
   removeEventListener: (type: 'resize' | 'scroll', listener: () => void) => void;
 };
 
-function pageView(): { view: PageView; page: () => number } | null {
+export function pageView(): { view: PageView; page: () => number } | null {
   const host: unknown = globalThis;
   if (typeof host !== 'object' || host === null) return null;
   if (!('visualViewport' in host) || !('innerHeight' in host)) return null;

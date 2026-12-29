@@ -55,6 +55,7 @@ export const STATES = {
   tag: { name: 'tag' },
   camera: { name: 'camera' },
   image: { name: 'image' },
+  smile: { name: 'smile' },
   text: { name: 'text' },
   move: { name: 'move' },
   alignLeft: { name: 'alignLeft' },

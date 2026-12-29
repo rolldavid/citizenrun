@@ -63,6 +63,7 @@ import { SendIcon } from './send';
 import { SettingsIcon } from './settings';
 import { ShareIcon } from './share';
 import { SlidesIcon } from './slides';
+import { SmileIcon } from './smile';
 import { SoundIcon } from './sound';
 import { StarIcon } from './star';
 import { StarFilledIcon } from './star-filled';
@@ -132,6 +133,7 @@ export const ICONS = {
   tag: TagIcon,
   camera: CameraIcon,
   image: ImageIcon,
+  smile: SmileIcon,
   // The post studio
   text: TextIcon,
   move: MoveIcon,
