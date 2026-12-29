@@ -8025,14 +8025,13 @@
   expected_refresh_by: '2027-02-15'
   turnover_hold_on: '2027-03-09'
   edition_date: '2026-03-18'
-  last_election_date: null
+  last_election_date: '2026-03-10'
   effective_from: null
   expected_kinds:
     - township
-    - city
   column_split: false
   name_order: first_last
-  notes: Steele County 2026 Township and City Officials PDF covering 13 townships; pre-2027 cities held until a post-2027-01-04 edition.
+  notes: Steele County 2026 Township Officials PDF covering 13 townships (65 seats); picks only town, office, name, and term while dropping contact fields and holding cities on the final page.
 
 - directory: mn-chippewa-local-directory
   state: MN
@@ -8176,7 +8175,7 @@
     direct_url: https://www.lesueurcounty.gov/DocumentCenter/View/7904
     pick: direct
   format: pdf
-  shape: block
+  shape: table
   term_date_order: same_line
   skip_words:
     - federal
@@ -8204,7 +8203,7 @@
     - township
   column_split: false
   name_order: first_last
-  notes: Le Sueur County 2026 Township Officers PDF covering 14 townships; strips contact columns and holds on 2027-03-09.
+  notes: Le Sueur County 2026 Township Officers PDF covering 14 townships; strips meeting text and contact columns and holds on 2027-03-09.
 
 - directory: mn-renville-local-directory
   state: MN
@@ -8496,13 +8495,265 @@
   expected_refresh_by: '2027-02-15'
   turnover_hold_on: '2027-03-09'
   edition_date: '2026-01-07'
+  last_election_date: '2026-03-10'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Rock County January 2026 Township Officials one-column-per-office tabular PDF covering 12 townships; held while edition predates the March 10, 2026 township election and drops appointed flags.
+
+- directory: mn-swift-townships-directory
+  state: MN
+  county: Swift
+  county_geoid: '27151'
+  publisher: Swift County Auditor
+  landing_url: https://swiftcounty.gov/index.asp?SEC=7283B0CD-FCCB-4D37-BE20-F401CC9913A7
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://swiftcounty.gov/index.asp?SEC=7283B0CD-FCCB-4D37-BE20-F401CC9913A7
+    pick: direct
+  format: html
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: '2026-03-10'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Swift County Township Officials HTML tables (Title, Name, Term Ends) covering 21 townships; preserves Supervisor vs Chair roles and Term Ends while dropping expired March 2026 terms.
+
+- directory: mn-cottonwood-townships-directory
+  state: MN
+  county: Cottonwood
+  county_geoid: '27033'
+  publisher: Cottonwood County Auditor-Treasurer
+  landing_url: https://www.cottonwoodcountymn.gov/government/township_officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.cottonwoodcountymn.gov/government/township_officials/
+    pick: direct
+  format: html
+  shape: town_pages
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
   last_election_date: null
   effective_from: null
   expected_kinds:
     - township
   column_split: false
   name_order: first_last
-  notes: Rock County January 2026 Township Officials one-column-per-office tabular PDF covering 12 townships; drops appointed flags and holds on 2027-03-09.
+  notes: Cottonwood County multi-page township officials directory covering 18 townships; splits run-together role labels and strips contact fields in memory.
+
+- directory: mn-kanabec-townships-directory
+  state: MN
+  county: Kanabec
+  county_geoid: '27065'
+  publisher: Kanabec County Auditor-Treasurer
+  landing_url: https://www.kanabeccounty.org/community/township_information/index.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.kanabeccounty.org/community/township_information/index.php
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-04-01'
+  last_election_date: '2026-03-10'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Kanabec County 2026 Township Information HTML blocks (office before name) covering 15 townships while excluding the three cities listed on the same page.
+
+- directory: mn-watonwan-townships-directory
+  state: MN
+  county: Watonwan
+  county_geoid: '27165'
+  publisher: Watonwan County Auditor-Treasurer
+  landing_url: https://www.watonwancountymn.gov/122/Township-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.watonwancountymn.gov/122/Township-Officials
+    pick: direct
+  format: html
+  shape: inline
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-04-27'
+  last_election_date: '2026-03-10'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Watonwan County April 27, 2026 Township Officials HTML directory (name - office) covering 12 townships; November towns defer to state election files.
+
+- directory: mn-dodge-townships-directory
+  state: MN
+  county: Dodge
+  county_geoid: '27039'
+  publisher: Dodge County Administration
+  landing_url: https://cms4files.revize.com/dodgecountymn/Administration/2026%20County%20Officials%20Listing.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms4files.revize.com/dodgecountymn/Administration/2026%20County%20Officials%20Listing.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: '2026-05-01'
+  last_election_date: '2026-03-10'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Dodge County May 1, 2026 Officials Listing PDF covering 12 townships; drops expired 2026 terms and holds on 2027-03-09.
+
+- directory: mn-mille-lacs-townships-directory
+  state: MN
+  county: Mille Lacs
+  county_geoid: '27095'
+  publisher: Mille Lacs County Auditor-Treasurer
+  landing_url: https://www.millelacs.mn.gov/2335/Cities-Townships
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.millelacs.mn.gov/2335/Cities-Townships
+    pick: direct
+  format: html
+  shape: table
+  term_date_order: same_line
+  skip_words:
+    - federal
+    - state
+    - congress
+    - state senate
+    - state representative
+    - district court
+    - judge
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - superintendent
+    - general manager
+    - library board
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Mille Lacs County 2026 Cities and Townships wide matrix table covering 17 townships (clerk, treasurer, and three supervisors per row); holds on 2027-03-09.
 
 - directory: mn-rock-cities-directory
   state: MN

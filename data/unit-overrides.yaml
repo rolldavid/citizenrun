@@ -1027,3 +1027,76 @@
 - pid6: '185532'
   active: true
   reason: Center Township (Wilson County, KS) is marked inactive in the Census listing, but Wilson County held a November 3, 2026 township clerk contest in addition to its 2024 township vote.
+
+# Northern Plains township additions, city incorporation, and unorganized township exclusion.
+- pid6: '994601'
+  add: true
+  tab: General Purpose
+  unit_type: '3 - TOWNSHIP'
+  name: Fairview Township
+  fips_state: '46'
+  fips_county: '059'
+  county_area_name: Hand
+  source_url: https://handcountysd.gov/townships/
+  reason: Hand County's official township directory (September 2026) and the South Dakota Department of Revenue 2024 property tax statistical report list Fairview Township as an organized township absent from the Census listing.
+- pid6: '994602'
+  add: true
+  tab: General Purpose
+  unit_type: '3 - TOWNSHIP'
+  name: Howell Township
+  fips_state: '46'
+  fips_county: '059'
+  county_area_name: Hand
+  source_url: https://handcountysd.gov/townships/
+  reason: Hand County's official township directory (September 2026) and the South Dakota Department of Revenue 2024 property tax statistical report list Howell Township as an organized township absent from the Census listing.
+- pid6: '994603'
+  add: true
+  tab: General Purpose
+  unit_type: '3 - TOWNSHIP'
+  name: Ree Heights Township
+  fips_state: '46'
+  fips_county: '059'
+  county_area_name: Hand
+  source_url: https://handcountysd.gov/townships/
+  reason: Hand County's official township directory (September 2026) and the South Dakota Department of Revenue 2024 property tax statistical report list Ree Heights Township as an organized township absent from the Census listing.
+- pid6: '994604'
+  add: true
+  tab: General Purpose
+  unit_type: '3 - TOWNSHIP'
+  name: Spring Township
+  fips_state: '46'
+  fips_county: '059'
+  county_area_name: Hand
+  source_url: https://handcountysd.gov/townships/
+  reason: Hand County's official township directory (September 2026) and the South Dakota Department of Revenue 2024 property tax statistical report list Spring Township as an organized township absent from the Census listing.
+- pid6: '994605'
+  add: true
+  tab: General Purpose
+  unit_type: '3 - TOWNSHIP'
+  name: Prospect Township
+  fips_state: '46'
+  fips_county: '095'
+  county_area_name: Mellette
+  source_url: https://mellette.sdcounty.gov/residents/townships/
+  reason: Mellette County's official organized townships page and the South Dakota Department of Revenue 2024 property tax statistical report list Prospect Township as an organized township absent from the Census listing.
+- pid6: '208526'
+  ended_on: 2026-11-23
+  successor_pid6: '992707'
+  source_url: https://www.northerntownship.com/
+  reason: Northern Township (Beltrami County, MN) incorporated as the City of Northern effective November 23, 2026, with its mayor and four-member council elected on November 3, 2026.
+- pid6: '992707'
+  add: true
+  tab: General Purpose
+  unit_type: '2 - MUNICIPAL'
+  name: Northern city
+  fips_state: '27'
+  fips_county: '007'
+  fips_place: '46904'
+  county_area_name: Beltrami
+  effective_on: 2026-11-23
+  source_url: https://www.northerntownship.com/
+  reason: City of Northern (Beltrami County, MN) incorporated effective November 23, 2026, succeeding Northern Township (PID6 208526) with a mayor and four-member council elected November 3, 2026.
+- pid6: '171797'
+  exclude: true
+  source_url: https://www.hettingercountynd.com/Commissioner%20MEETING%20March%202026.pdf?t=202609151441480
+  reason: Hettinger County Commissioners minutes of March 11, 2026 record Odessa as one of three unorganized townships in Hettinger County, ND (with Indian Creek and Alden), corroborated by 0.00 road miles in the July 2026 North Dakota State Treasurer township road report.

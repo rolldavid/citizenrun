@@ -13,9 +13,17 @@ import {
   AK_AML_MUNICIPAL_WEBSITES,
   readAkAmlMunicipalWebsites,
 } from '../../../sources/state-local-rosters/ak-aml-municipal-websites.ts';
+import {
+  AK_LOCAL_COUNCIL_PAGES,
+  AK_LOCAL_SCHOOL_BOARD_PAGES,
+  readAkLocalCouncilPages,
+  readAkLocalSchoolBoardPages,
+} from '../../../sources/state-local-rosters/ak-local-pages.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [AK_COUNCILS.key, readAkCouncils],
+  [AK_LOCAL_COUNCIL_PAGES.key, readAkLocalCouncilPages],
+  [AK_LOCAL_SCHOOL_BOARD_PAGES.key, readAkLocalSchoolBoardPages],
   [AK_AML_MUNICIPAL_WEBSITES.key, readAkAmlMunicipalWebsites],
   [AK_JUDGES.key, readAkJudges],
   [AK_JUNEAU_ASSEMBLY.key, readJuneauAssembly],

@@ -119,7 +119,7 @@ function makeHolding(
 }
 
 describe('county-local-directories register and reader wiring', () => {
-  it('loads all 511 county lists across 33 states with unique keys and 1-line reader export', () => {
+  it('loads all 517 county lists across 33 states with unique keys and 1-line reader export', () => {
     const allEntries = countyLocalDirectories();
     const caEntries = countyLocalDirectories('CA');
     const wiEntries = countyLocalDirectories('WI');
@@ -138,13 +138,13 @@ describe('county-local-directories register and reader wiring', () => {
     const ohEntries = countyLocalDirectories('OH');
     const moEntries = countyLocalDirectories('MO');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(511);
+    expect(allEntries).toHaveLength(517);
     expect(caEntries).toHaveLength(17);
     expect(wiEntries).toHaveLength(56);
     expect(nyEntries).toHaveLength(33);
     expect(miEntries).toHaveLength(29);
     expect(ilEntries).toHaveLength(43);
-    expect(mnEntries).toHaveLength(48);
+    expect(mnEntries).toHaveLength(54);
     expect(ndEntries).toHaveLength(25);
     expect(sdEntries).toHaveLength(17);
     expect(ksEntries).toHaveLength(37);
@@ -205,8 +205,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ohEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('oh-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(511);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(511);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(517);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(517);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
@@ -240,7 +240,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ilReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('il-')));
 
     const mnReaders = countyLocalDirectoryReaders('MN');
-    expect(mnReaders).toHaveLength(48);
+    expect(mnReaders).toHaveLength(54);
     expect(mnReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('mn-')));
 
     const nyReaders = countyLocalDirectoryReaders('NY');
@@ -3604,11 +3604,9 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
       ['Cohasset', 'Councilmember', 'Devon Reid'],
     ]);
 
-    // 6. Verify no duplicate entries for counties handled separately (Mille Lacs, Kanabec, Watonwan, Dodge, Goodhue).
+    // 6. Verify no duplicate entries for counties handled separately via dedicated ArcGIS readers (Goodhue).
     const mnCounties = new Set(countyLocalDirectories('MN').map((e) => e.county));
-    for (const excluded of ['Mille Lacs', 'Kanabec', 'Watonwan', 'Dodge', 'Goodhue']) {
-      expect(mnCounties.has(excluded)).toBe(false);
-    }
+    expect(mnCounties.has('Goodhue')).toBe(false);
   });
 
   it('registers the complete Langlade WI URL with closing parenthesis and enforces WI turnover holds', () => {
@@ -4190,6 +4188,188 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
       ['Supervisor', 'Alice Lake'],
       ['Councilmember', 'Susan Hall'],
       ['Councilmember', 'David Law'],
+    ]);
+  });
+
+  it('extractHtmlLines keeps own text of nested <li> and <div> (Brown County MN) without pulling in dropdown navigation menus', () => {
+    const html = `
+      <html><body>
+        <div class="menu">
+          <ul>
+            <li><a href="/govt">Government</a><ul><li><a href="/a">A</a></li><li><a href="/b">B</a></li></ul></li>
+          </ul>
+        </div>
+        <ul>
+          <li><a href="/departments">Departments</a>
+            <ul>
+              <li><a href="/auditor">Auditor</a></li>
+              <li><a href="/sheriff">Sheriff</a></li>
+            </ul>
+          </li>
+        </ul>
+        <main>
+          <div>Albin Township
+            <div>
+              <ul>
+                <li>Alex Meadow - Chair
+                  <ul>
+                    <li>123 Prairie Rd, Hanska, MN 56041</li>
+                    <li>507-555-0101</li>
+                  </ul>
+                </li>
+                <li>Bailey Brook - Supervisor
+                  <ul><li>200 Example Ln</li></ul>
+                </li>
+                <li>Casey Ridge - Clerk
+                  <ul><li>300 Sample St</li></ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </main>
+      </body></html>
+    `;
+    const lines = extractHtmlLines(html);
+    expect(lines).toContain('Albin Township');
+    expect(lines).toContain('Alex Meadow - Chair');
+    expect(lines).toContain('Bailey Brook - Supervisor');
+    expect(lines).toContain('Casey Ridge - Clerk');
+    expect(lines).not.toContain('Government');
+    expect(lines).not.toContain('Departments');
+
+    const brown = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-brown-local-directory',
+    );
+    if (!brown) throw new Error('missing mn-brown-local-directory');
+    const parsed = parseCountyLocalDirectory({
+      entry: brown,
+      lines,
+      sourceUrl: brown.landing_url,
+      readOn: '2026-12-29',
+    });
+    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Albin', 'Town Board Chair', 'Alex Meadow'],
+      ['Albin', 'Supervisor', 'Bailey Brook'],
+      ['Albin', 'Clerk', 'Casey Ridge'],
+    ]);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+  });
+
+  it('parses Steele (range headings, CHM/SUPV/CLERK/TREAS, zero PII), Swift (Supervisor vs Chair + expired March 2026 drop), Mille Lacs matrix, Le Sueur meeting text, and holds pre-March Rock County', () => {
+    const steele = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-steele-local-directory',
+    );
+    const rock = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-rock-local-directory',
+    );
+    const swift = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-swift-townships-directory',
+    );
+    const milleLacs = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-mille-lacs-townships-directory',
+    );
+    const leSueur = countyLocalDirectories('MN').find(
+      (e) => e.directory === 'mn-le-sueur-local-directory',
+    );
+    if (!steele || !rock || !swift || !milleLacs || !leSueur) {
+      throw new Error('missing MN township directory entries');
+    }
+
+    // 1. Steele County: ALL-CAPS town with range number, CHM/SUPV/CLERK/TREAS, PII stripped, cities excluded.
+    const steeleParsed = parseCountyLocalDirectory({
+      entry: steele,
+      lines: [
+        'AURORA T105 R19',
+        'CHM Alex Meadow 101 Rural Rd, Owatonna, MN 55060 507-555-0101 2028',
+        'SUPV Bailey Brook 202 Field Ave 507-555-0102 2027',
+        'SUPV Casey Ridge 303 Farm Ln 507-555-0103 2029',
+        'CLERK Devin Valley 404 Creek Dr clerk@example.org 2028',
+        'TREAS Eli Prairie 505 Hill St 507-555-0105 2027',
+        'City of Owatonna',
+        'Mayor: Pat Urban 2028',
+      ],
+      sourceUrl: steele.landing_url,
+      readOn: '2026-12-29',
+    });
+    expect(
+      steeleParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.role, r.holder?.full, r.termEnd]),
+    ).toEqual([
+      ['Aurora', 'Town Board Chair', 'Chair', 'Alex Meadow', '2028-03-14'],
+      ['Aurora', 'Supervisor', null, 'Bailey Brook', '2027-03-09'],
+      ['Aurora', 'Supervisor', null, 'Casey Ridge', '2029-03-13'],
+      ['Aurora', 'Clerk', null, 'Devin Valley', '2028-03-14'],
+      ['Aurora', 'Treasurer', null, 'Eli Prairie', '2027-03-09'],
+    ]);
+    expect(steeleParsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+
+    // 2. Rock County January 7, 2026 edition stays HELD because it predates the March 10, 2026 vote.
+    expect(rock.last_election_date).toBe('2026-03-10');
+    const rockParsed = parseCountyLocalDirectory({
+      entry: rock,
+      lines: [
+        'Township | Chair | Supervisor | Clerk | Treasurer',
+        'Battle Plain Township | Alex Rock | Bailey Stone | Casey Creek | Devin Vale',
+      ],
+      sourceUrl: rock.landing_url,
+      readOn: '2026-12-29',
+    });
+    expect(rockParsed.rows).toEqual([]);
+    expect(rockParsed.diagnostics.refusedPreElectionEdition).toBe(true);
+
+    // 3. Swift County HTML table: Supervisor stays Supervisor (not Chair), expired March 2026 terms dropped.
+    const swiftParsed = parseCountyLocalDirectory({
+      entry: swift,
+      lines: [
+        'Appleton Township',
+        'Title | Name | Term Ends',
+        'Chair | Morgan Swift | 3/2028',
+        'Supervisor | Quinn River | 3/2027',
+        'Supervisor | Riley Past | 3/2026',
+        'Clerk | Taylor Current | 3/2028',
+        'Treasurer | Avery Old | 3/2026',
+      ],
+      sourceUrl: swift.landing_url,
+      readOn: '2026-12-29',
+    });
+    expect(
+      swiftParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.role, r.holder?.full, r.termEnd]),
+    ).toEqual([
+      ['Appleton', 'Town Board Chair', 'Chair', 'Morgan Swift', '2028-03'],
+      ['Appleton', 'Supervisor', null, 'Quinn River', '2027-03'],
+      ['Appleton', 'Clerk', null, 'Taylor Current', '2028-03'],
+    ]);
+
+    // 4. Mille Lacs County wide matrix table (`Township | Clerk | Treasurer | Supervisor | Supervisor | Supervisor`).
+    const milleParsed = parseCountyLocalDirectory({
+      entry: milleLacs,
+      lines: [
+        'Township | Clerk | Treasurer | Supervisor | Supervisor | Supervisor',
+        'Bogus Brook Township | Robin Pines | Jamie Oaks | Sam Birch | Lee Cedar | Drew Aspen',
+      ],
+      sourceUrl: milleLacs.landing_url,
+      readOn: '2026-12-29',
+    });
+    expect(milleParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Bogus Brook', 'Clerk', 'Robin Pines'],
+      ['Bogus Brook', 'Treasurer', 'Jamie Oaks'],
+      ['Bogus Brook', 'Supervisor', 'Sam Birch'],
+      ['Bogus Brook', 'Supervisor', 'Lee Cedar'],
+      ['Bogus Brook', 'Supervisor', 'Drew Aspen'],
+    ]);
+
+    // 5. Le Sueur County PDF table with meeting text in the first column.
+    const leSueurParsed = parseCountyLocalDirectory({
+      entry: leSueur,
+      lines: [
+        'Cleveland Township Meets 2nd Tuesday at 7:00 PM | Supervisor | Skyler Lake | 2028',
+        'Clerk | Dakota Shore | 2028',
+      ],
+      sourceUrl: leSueur.landing_url,
+      readOn: '2026-12-29',
+    });
+    expect(leSueurParsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Cleveland', 'Supervisor', 'Skyler Lake'],
+      ['Cleveland', 'Clerk', 'Dakota Shore'],
     ]);
   });
 });
