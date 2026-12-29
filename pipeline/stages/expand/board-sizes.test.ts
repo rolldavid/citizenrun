@@ -192,6 +192,27 @@ describe('verified board sizes', () => {
       expect(council?.seats, unitKey).toBe(6);
       expect(council?.adjust_for_elected_mayor, unitKey).toBe(true);
     }
+    // Vacaville Unified School District elects 7 trustees across Trustee Areas 1-7 (replaces default 5).
+    const vacavilleBoard = file.sizes.find(
+      (r) =>
+        r.state === 'CA' && r.unit_key === 'census:115970' && r.office_type_id === 'school-board',
+    );
+    expect(vacavilleBoard?.seats).toBe(7);
+    expect(vacavilleBoard?.replaces_default).toBe(true);
+    // Virginia town council charter overrides from data/board-size-rules/va-town-councils.yaml.
+    for (const [unitKey, expectedSeats] of [
+      ['census:140656', 5], // Port Royal
+      ['census:136032', 7], // Fries
+      ['census:209707', 5], // Waverly
+      ['census:136027', 5], // Berryville (vice mayor + four ward council members)
+    ] as const) {
+      const council = file.sizes.find(
+        (r) => r.state === 'VA' && r.unit_key === unitKey && r.office_type_id === 'city-council',
+      );
+      expect(council?.seats, unitKey).toBe(expectedSeats);
+      expect(council?.replaces_default, unitKey).toBe(true);
+      expect(council?.mayor_in_number, unitKey).toBeUndefined();
+    }
     // Private municipal association rows from mma.org must never appear in verified board sizes.
     expect(file.sources.some((src) => new URL(src.url).hostname.endsWith('mma.org'))).toBe(false);
     expect(
@@ -229,8 +250,10 @@ describe('verified board sizes', () => {
     expect(file.sizes.filter((r) => r.state === 'OK' && r.mayor_in_number === true)).toHaveLength(
       53,
     );
+    // Port Royal, Fries, and Waverly are replaced with exact charter council sizes in
+    // data/board-size-rules/va-town-councils.yaml, leaving 17 mayor_in_number rows in VA.
     expect(file.sizes.filter((r) => r.state === 'VA' && r.mayor_in_number === true)).toHaveLength(
-      20,
+      17,
     );
     // Charles City County expanded its Board of Supervisors to 4 seats (At Large + 3 districts).
     const charlesCity = file.sizes.find(
@@ -1127,7 +1150,7 @@ describe('verified board sizes', () => {
       expect(wa.sizes.has(`${heldKey}|fire-district-board`), heldKey).toBe(false);
     }
 
-    // replaces_default upgrades a 3-seat default upward to 5, and remove_sized removes appointed fire authorities.
+    // replaces_default upgrades Central Pierce Fire from its 3-seat default to 12 seats, and remove_sized removes appointed fire authorities.
     const out = applyVerifiedBoardSizes({
       data: wa,
       checkedAt: '2026-12-27T00:00:00.000Z',
@@ -1173,7 +1196,7 @@ describe('verified board sizes', () => {
     expect(out.sized).toBe(1);
     expect(out.removed).toBe(1);
     expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual([
-      ['wa-central-pierce-fire-and-rescue-commissioner', 5, 5],
+      ['wa-central-pierce-fire-and-rescue-commissioner', 12, 12],
     ]);
     expect(out.removedSlugs.has('wa-eastside-fire-and-rescue-commissioner')).toBe(true);
   });
@@ -3214,5 +3237,160 @@ describe('verified board sizes', () => {
       ['ct-haddam-bof', 7, 7],
       ['ct-andover-selectmen', 4, 4],
     ]);
+  });
+
+  it('loads California county central committee sizes above 100 and seats exact rosters while rejecting over-capacity lists', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ca = verifiedBoardSizesForState(file, 'CA');
+
+    const expected: readonly (readonly [string, number])[] = [
+      ['party:CA:06037:democratic', 168],
+      ['party:CA:06037:republican', 168],
+      ['party:CA:06059:democratic', 54],
+      ['party:CA:06059:republican', 54],
+      ['party:CA:06073:democratic', 42],
+      ['party:CA:06073:republican', 45],
+    ];
+    for (const [unitKey, seats] of expected) {
+      expect(ca.sizes.get(`${unitKey}|party-committee`)?.seats, unitKey).toBe(seats);
+    }
+
+    const laDemSlug = 'ca-los-angeles-county-democratic-party-county-central-committee-member';
+    const ocDemSlug = 'ca-orange-county-democratic-party-county-central-committee-member';
+    const ocRepSlug = 'ca-orange-county-republican-party-county-central-committee-member';
+
+    const applied = applyVerifiedBoardSizes({
+      data: ca,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: laDemSlug,
+          slug: laDemSlug,
+          jurisdiction_key: 'party:CA:06037:democratic',
+          district_key: 'tiger:county:06037',
+          office_type_id: 'party-committee',
+          title: 'Los Angeles County Democratic Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: ocDemSlug,
+          slug: ocDemSlug,
+          jurisdiction_key: 'party:CA:06059:democratic',
+          district_key: 'tiger:county:06059',
+          office_type_id: 'party-committee',
+          title: 'Orange County Democratic Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: ocRepSlug,
+          slug: ocRepSlug,
+          jurisdiction_key: 'party:CA:06059:republican',
+          district_key: 'tiger:county:06059',
+          office_type_id: 'party-committee',
+          title: 'Orange County Republican Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: laDemSlug,
+          identity: 'party:CA:06037:democratic|county-central-committee|tiger:county:06037',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06037:democratic',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06037',
+          county_geoid: '06037',
+          party: 'democratic',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: ocDemSlug,
+          identity: 'party:CA:06059:democratic|county-central-committee|tiger:county:06059',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06059:democratic',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06059',
+          county_geoid: '06059',
+          party: 'democratic',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: ocRepSlug,
+          identity: 'party:CA:06059:republican|county-central-committee|tiger:county:06059',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06059:republican',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06059',
+          county_geoid: '06059',
+          party: 'republican',
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(applied.sized).toBe(3);
+    expect(applied.offices.map((o) => [o.slug, o.placeholder, o.seats, o.body_size])).toEqual([
+      [laDemSlug, false, 168, 168],
+      [ocDemSlug, false, 54, 54],
+      [ocRepSlug, false, 54, 54],
+    ]);
+
+    const makeHoldings = (officeKey: string, directory: string, count: number): RosterHolding[] =>
+      Array.from({ length: count }, (_, i) => ({
+        kind: 'directory',
+        directory,
+        officeKey,
+        name: `Member${String(i + 1)} Sample${String(i + 1)}`,
+        first: `Member${String(i + 1)}`,
+        middle: null,
+        last: `Sample${String(i + 1)}`,
+        suffix: null,
+        seatLabel: `Assembly District ${String(59 + (i % 9))}`,
+        since: null,
+        termEnd: null,
+        website: null,
+        proof: {
+          source_url: 'https://ocgop.org/leadership/',
+          quote: `Member${String(i + 1)} Sample${String(i + 1)}`,
+          confidence: 'medium',
+          checked_at: '2026-12-27T00:00:00.000Z',
+        },
+        sinceProof: null,
+        termEndProof: null,
+      }));
+
+    // 166 LA Democrats fit inside 168; 54 OC Democrats fit inside 54; 55 OC Republicans exceed 54 -> 0 seated.
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        ...makeHoldings(laDemSlug, 'ca-los-angeles-democratic-central-committee', 166),
+        ...makeHoldings(ocDemSlug, 'ca-orange-democratic-central-committee', 54),
+        ...makeHoldings(ocRepSlug, 'ca-orange-republican-central-committee', 55),
+      ],
+      seats: new Map([
+        [laDemSlug, 168],
+        [ocDemSlug, 54],
+        [ocRepSlug, 54],
+      ]),
+      derived: [],
+    });
+
+    expect(merged.officeholders.filter((h) => h.office_key === laDemSlug)).toHaveLength(166);
+    expect(merged.officeholders.filter((h) => h.office_key === ocDemSlug)).toHaveLength(54);
+    expect(merged.officeholders.filter((h) => h.office_key === ocRepSlug)).toHaveLength(0);
   });
 });

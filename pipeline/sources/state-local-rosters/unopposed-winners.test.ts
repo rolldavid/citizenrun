@@ -746,6 +746,164 @@ describe('Path C — Cancellation Notices (UT PMN, DE, AZ 16-410/16-822, TX Form
     expect(result.vacancies).toEqual([]);
   });
 
+  it('parses Yavapai County Board of Supervisors resolutions, skips 0-seat Ventura Ranch, and keeps dual-board holders', () => {
+    const res2179 = [
+      'YAVAPAI COUNTY BOARD OF SUPERVISORS',
+      'RESOLUTION NO. 2179',
+      'WHEREAS, A.R.S. § 16-410(A) provides that the county board of supervisors may cancel the election.',
+      'WHEREAS, two positions on the Board of Directors for Congress Domestic Water Improvement District were open for election and two persons filed nominating papers;',
+      'zero positions on the Board of Directors for Ventura Ranch Water Improvement District were open for election and no one filed nominating papers;',
+      'three positions on the Board of Directors for Big Park Domestic Wastewater Improvement District were open for election and two persons filed nominating papers;',
+      'one position on the Board of Directors for Ash Fork Sanitary District was open for election, and one person filed nominating papers;',
+      'two positions on the Board of Directors for American Ranch Domestic Water Improvement District were open for election and no persons filed nominating papers;',
+      'NOW, THEREFORE, BE IT RESOLVED that the November 3, 2026 elections are canceled and the following persons who filed nominating papers are appointed:',
+      'American Ranch Domestic Water Improvement District – No persons filed',
+      'Congress Domestic Water Improvement District – Billy Bourgeois and Michael Miller',
+      'Ventura Ranch Domestic Water Improvement District – No persons filed',
+      'Big Park Domestic Wastewater Improvement Distric\tt – Patricia Hennessy and David Sheets',
+      'Ash Fork Sanitary District – Don Wood',
+      'Approved and Adopted by the Yavapai County Board of Supervisors this 19th day of August 2026.',
+    ].join('\n');
+
+    const result = parseCancellationNotice('az-cancellation', res2179, {
+      jurisdiction: 'Yavapai County',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://public.destinyhosted.com/yavapdocs/2026/BOS/res2179.pdf',
+    });
+
+    expect(result.winners.map((w) => [w.officeTitle, w.candidateName, w.termYears])).toEqual([
+      ['Congress Domestic Water Improvement District', 'Billy Bourgeois', 4],
+      ['Congress Domestic Water Improvement District', 'Michael Miller', 4],
+      ['Big Park Domestic Wastewater Improvement District', 'Patricia Hennessy', 4],
+      ['Big Park Domestic Wastewater Improvement District', 'David Sheets', 4],
+      ['Ash Fork Sanitary District', 'Don Wood', 4],
+    ]);
+    // American Ranch (2 unfilled) and Big Park (1 unfilled) emit vacancies; Ventura Ranch (0 open) does NOT.
+    expect(result.vacancies.some((v) => /Ventura Ranch/iu.test(v.officeTitle))).toBe(false);
+    expect(
+      result.vacancies.find((v) => /American Ranch/iu.test(v.officeTitle))?.unfilledSeats,
+    ).toBe(2);
+    expect(result.vacancies.find((v) => /Big Park/iu.test(v.officeTitle))?.unfilledSeats).toBe(1);
+  });
+
+  it('parses Navajo County school and special district resolutions, strips Write in prefixes, and holds 3-for-2 overfills', () => {
+    const navajoSchools = [
+      'RESOLUTION NO -24',
+      'A RESOLUTION OF THE NAVAJO COUNTY BOARD OF SUPERVISORS, CANCELLING THE ELECTIONS PURSUANT TO ARS § 15-424(E)',
+      'Exhibit A',
+      'Winslow USD #1',
+      'For Three (4yr. term)',
+      'Debbie A. Martinez',
+      'Write in - Isabel Britton',
+      'Holbrook USD #3',
+      'Each for 4 yr. term',
+      'Vacant- Ward #3',
+      'V. Craig Stuart – Ward #4',
+      'Cedar USD #25',
+      'Write in - Matthew Duran – 4 yr. term',
+      'Write in - Iris Yessilth – 2 yr. term',
+      'NAVIT – Holbrook USD #3 -4 yr. term',
+      'Write in - Kamron Reidhead',
+    ].join('\n');
+
+    const schoolRes = parseCancellationNotice('az-cancellation', navajoSchools, {
+      jurisdiction: 'Navajo County',
+      electionDate: '2024-11-05',
+      sourceUrl: 'https://public.destinyhosted.com/navajdocs/2024/BOS/4182.pdf',
+    });
+
+    expect(
+      schoolRes.winners.map((w) => [w.officeTitle, w.seat, w.candidateName, w.termYears]),
+    ).toEqual([
+      ['Winslow USD #1', null, 'Debbie A. Martinez', 4],
+      ['Winslow USD #1', null, 'Isabel Britton', 4],
+      ['Holbrook USD #3', 'Ward 4', 'V. Craig Stuart', 4],
+      ['Cedar USD #25', null, 'Matthew Duran', 4],
+      ['Cedar USD #25', null, 'Iris Yessilth', 2],
+      ['NAVIT - Holbrook USD #3', null, 'Kamron Reidhead', 4],
+    ]);
+    for (const w of schoolRes.winners) {
+      expect(w.candidateName).not.toMatch(/write[\s-]*in/iu);
+      expect(w.officeTitle).not.toMatch(/write[\s-]*in/iu);
+    }
+
+    const navajoSanitary = [
+      'A RESOLUTION OF THE NAVAJO COUNTY BOARD OF SUPERVISORS, CANCELLING THE ELECTIONS PURSUANT TO ARS § 48-2010 (A)',
+      'Exhibit A',
+      'Heber Overgaard Sanitary Dist.\t(2 Positions Available)',
+      'Vacant\t4 year Term',
+      'Vacant\t4 year Term',
+      '(2 Positions Available)',
+      'Pinetop Sanitary Dist.',
+      'Kenny Keith\t4 year Term',
+      'John Beeler\t4 year Term',
+      'Patrick Place\t4 year Term',
+    ].join('\n');
+
+    const sanitaryRes = parseCancellationNotice('az-cancellation', navajoSanitary, {
+      jurisdiction: 'Navajo County',
+      electionDate: '2024-11-05',
+      sourceUrl: 'https://public.destinyhosted.com/navajdocs/2024/BOS/4184.pdf',
+    });
+
+    expect(sanitaryRes.winners).toHaveLength(0);
+    expect(sanitaryRes.rejected).toHaveLength(1);
+    expect(sanitaryRes.rejected[0]).toMatchObject({
+      officeTitle: 'Pinetop Sanitary Dist.',
+      reason: 'contested_exceeds_magnitude',
+    });
+    expect(sanitaryRes.vacancies).toHaveLength(1);
+    expect(sanitaryRes.vacancies[0]?.unfilledSeats).toBe(2);
+  });
+
+  it('parses Graham County CANCEABLE list, memo body, and Request for Appointment while stripping all PII', () => {
+    const grahamList = [
+      '2024 GENERAL - NOVEMBER 5TH',
+      'BONITA SCHOOL DIST. 16\tSEATS AVAILABLE\tNAME\tNONPARTISAN BALLOT SECTION TWO',
+      'COUNCIL MEMBER BONITA\t1',
+      'MACUMBER, WENDE',
+      'WHETTEN, JAY',
+      'GIFT THATCHER\tSEATS AVAILABLE\tNAME\tCANCEABLE',
+      'COUNCIL MEMBER THATCHER\t1\tMERRIMAN, BK',
+      'HOSPITAL DIST\tSEATS AVAILABLE\tNAME',
+      'GOODMAN, STEVE',
+      'BOARD MEMBER MT. GRAHAM\t2',
+      'PALMER, JIM',
+    ].join('\n');
+
+    const listRes = parseCancellationNotice('az-cancellation', grahamList, {
+      jurisdiction: 'Graham County',
+      electionDate: '2024-11-05',
+      sourceUrl: 'https://public.destinyhosted.com/grahadocs/2024/BOS/508.pdf',
+    });
+    expect(listRes.winners.map((w) => [w.officeTitle, w.candidateName])).toEqual([
+      ['GIFT THATCHER', 'BK Merriman'],
+      ['MT. GRAHAM Hospital District', 'Steve Goodman'],
+      ['MT. GRAHAM Hospital District', 'Jim Palmer'],
+    ]);
+
+    const appointmentPdf = [
+      'REQUEST FOR APPOINTMENT',
+      'To: Graham County Board of Supervisors Date: November 10, 2026',
+      'Request is hereby made that the following named person be appointed to the Safford Rural Fire District Board.',
+      'Name: Kent Larson',
+      'Address: 100 Example Rd.',
+      'Safford, Az 85546',
+      'Phone Number: 555-555-0142',
+      'This position is currently vacant because there were insufficient candidates during the last election.',
+    ].join('\n');
+
+    const apptRes = parseCancellationNotice('az-cancellation', appointmentPdf, {
+      jurisdiction: 'Graham County',
+      electionDate: '2026-11-03',
+      sourceUrl: 'https://public.destinyhosted.com/grahadocs/2026/BOS/1453.pdf',
+    });
+    expect(apptRes.winners.map((w) => [w.officeTitle, w.candidateName])).toEqual([
+      ['Safford Rural Fire District', 'Kent Larson'],
+    ]);
+    assertZeroPiiOutput(apptRes, ['100 Example Rd', '555-555-0142', '85546']);
+  });
+
   it('parses the real Pinal County AZ Resolution 082626-ED-01 (Aug 26, 2026) with 77 winners across 37 bodies, 9 vacancies, and zero PII', () => {
     const fixturePath = join(
       dirname(fileURLToPath(import.meta.url)),

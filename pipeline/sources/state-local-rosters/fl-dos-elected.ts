@@ -30,7 +30,15 @@ import {
   flOfficeText,
 } from '../../filings/adapters/fl-elections/adapter.ts';
 import { flParty } from '../../filings/adapters/fl-elections/status-map.ts';
-import { cleanRows, countsOf, directoryRow, holderName, words } from './types.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  failureOf,
+  holderName,
+  readFailure,
+  words,
+} from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['fl-dos-elected'] as const;
@@ -571,10 +579,15 @@ export function flCircuitJudgeSeatsToDirectoryRows(
 export async function readFlDosElected(ctx: RunContext): Promise<DirectoryRead> {
   const directory = FL_DOS_ELECTED.key;
   const allElected: FlElectedRow[] = [];
-  const failed: string[] = [];
   let pagesRead = 0;
 
-  for (const electionId of FL_CIRCUIT_JUDGE_ELECTIONS) {
+  const requiredElections = FL_CIRCUIT_JUDGE_ELECTIONS.filter((electionId) => {
+    const parsed = flElection(electionId);
+    return parsed !== null && parsed.date <= ctx.today;
+  });
+
+  for (const electionId of requiredElections) {
+    const reqUrl = `${FL_EXTRACT_CAN_LIST_URL}?elecID=${electionId}`;
     const answer = await readInMemory(
       ctx.fetcher,
       {
@@ -588,9 +601,10 @@ export async function readFlDosElected(ctx: RunContext): Promise<DirectoryRead> 
       },
       MAX_TSV_BYTES,
     );
+    // Hold the prior complete list on any partial election-year failure rather than emitting a
+    // truncated roster that drops a cycle's judges or reverts seats to older winners.
     if (answer.kind !== 'read') {
-      failed.push(`${FL_EXTRACT_CAN_LIST_URL}?elecID=${electionId}`);
-      continue;
+      return readFailure(directory, failureOf(reqUrl, answer));
     }
     pagesRead += 1;
     try {
@@ -599,7 +613,7 @@ export async function readFlDosElected(ctx: RunContext): Promise<DirectoryRead> 
       });
       allElected.push(...parsed.rows);
     } catch {
-      failed.push(`${FL_EXTRACT_CAN_LIST_URL}?elecID=${electionId}`);
+      return { kind: 'format', directory, url: reqUrl };
     }
   }
 
@@ -620,7 +634,7 @@ export async function readFlDosElected(ctx: RunContext): Promise<DirectoryRead> 
     rows: cleaned.rows,
     counts: countsOf(cleaned.rows, pagesRead, cleaned.droppedContact, 0),
     refused: [],
-    failed,
+    failed: [],
     unreadLines: [],
   };
 }

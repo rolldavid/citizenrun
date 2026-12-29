@@ -1,0 +1,11 @@
+{
+  "url": "https://drive.google.com/file/d/15FkX4Fpx-aKVFEnS2PnjacgSK_Qjo8Ow/view",
+  "fetchedAt": "2026-12-27T11:10:00.000Z",
+  "sha256": "1041fdc8be08739b3decbfd43964b89b8c40d78effc407f5da93fcf358a5d298",
+  "contentType": "application/json",
+  "originalSha256": "36e33ca70a9020933c89b8e5cb647be8cfa162a050bb5a114686533240cc7a2b",
+  "transformations": [
+    "extracted page-1 PDF text line coordinates via pdfPageLines",
+    "dropped street addresses, preparer names, and Section S-C phone and email columns to zero PII"
+  ]
+}

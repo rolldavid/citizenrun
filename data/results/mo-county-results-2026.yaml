@@ -1,0 +1,1038 @@
+# Missouri county election results table (November 3, 2026 general and 2024 charter half-cycles).
+# Covers all 68 authorities mirrored in openelections-sources-mo (pinned commit 55a323f8e48b48584e6d94995e319c9cc561c38a),
+# direct county SmartResults XML / BOE PDF portals, and 13 direct county clerk sites.
+# Rules: the county is always the publisher; unofficial/election-night files never self-certify;
+# scanned files count only when candidate votes plus write-ins sum strictly to the printed total.
+
+- authority: Adair County
+  unit_key: census:168723
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Adair%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_scan
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Andrew County
+  unit_key: census:208591
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Andrew%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Atchison County
+  unit_key: census:107549
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Atchison%20MO%20Certified%20Results%20Official%2011.03.26.pdf
+  kind: pdf_scan
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Audrain County
+  unit_key: census:129423
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Audrain%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Barry County
+  unit_key: census:168724
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Barry%20MO%20Official%20General%20Election%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Bates County
+  unit_key: census:107551
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Bates%20MO%20November%203%202026%20General%20Election%20Official%20Results.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Benton County
+  unit_key: census:208592
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Benton%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Boone County
+  unit_key: census:129424
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Boone%20MO%2020261103PGN.csv
+  kind: csv
+  status: needs_header_check
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Buchanan County
+  unit_key: census:168726
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Buchanan%20MO%20Official%20Results%2011.03.26.csv
+  kind: csv
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Butler County
+  unit_key: census:168727
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Butler%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Callaway County
+  unit_key: census:107552
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Callaway%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Camden County
+  unit_key: census:208593
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Camden%20MO%20Election%20Summary%20Final%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Cape Girardeau County
+  unit_key: census:168728
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Cape%20Girardeau%20MO%20Official%20Results%2011.03.26.csv
+  kind: csv
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Carroll County
+  unit_key: census:129426
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Carroll%20MO%20Official%20Results%20by%20Precinct%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Cass County
+  unit_key: census:168729
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Cass%20MO%20Election%20Summary%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Cedar County
+  unit_key: census:204813
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Cedar%20MO%20Official%20Election%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Chariton County
+  unit_key: census:202054
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Chariton%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Christian County
+  unit_key: census:193623
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Christian%20MO%20Election%20Summary%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Clay County
+  unit_key: census:190659
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Clay%20MO%20Summary%20Results%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Clinton County
+  unit_key: census:225525
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Clinton%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Cole County
+  unit_key: census:168731
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Cole%20MO%20November%203%202026%20Cumulative.pdf
+  kind: pdf_text
+  status: needs_header_check
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Daviess County
+  unit_key: census:129428
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Daviess%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Dent County
+  unit_key: census:129429
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Dent%20MO%20Final%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: needs_header_check
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Dunklin County
+  unit_key: census:129430
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Dunklin%20MO%20Certified%20Results%2011.03.26.csv
+  kind: csv
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Greene County
+  unit_key: census:168735
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Greene%20MO%20Election%20Summary%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Hickory County
+  unit_key: census:202055
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Hickory%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Holt County
+  unit_key: census:168738
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Holt%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Howard County
+  unit_key: census:168739
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Howard%20MO%20Total%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Iron County
+  unit_key: census:168740
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Iron%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Jackson County
+  unit_key: census:168741
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Jackson%20MO%20SOVC%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: partial_authority
+  notes: Jackson County Election Board copy; combine with Kansas City Election Board before seating countywide Jackson County races.
+- authority: Jasper County
+  unit_key: census:168742
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Jasper%20MO%20official%20results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Jefferson County
+  unit_key: census:107559
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Jefferson%20MO%20General%20Election%20Summary%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Johnson County
+  unit_key: census:129434
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Johnson%20MO%20County%20Summary%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Knox County
+  unit_key: census:168743
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Knox%20MO%20ALL%20Official%20Summary%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Laclede County
+  unit_key: census:168744
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Laclede%20MO%20Accumulative%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: needs_header_check
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Lafayette County
+  unit_key: census:107562
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Lafayette%20MO%20Countywide%20Summary%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Lawrence County
+  unit_key: census:129435
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Lawrence%20MO%20November%202026%20Summary%2011.03.26.pdf
+  kind: pdf_text
+  status: needs_header_check
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Lincoln County
+  unit_key: census:168746
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Lincoln%20MO%20Election%20Summary%2011.03.26.json
+  kind: json
+  status: needs_header_check
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Marion County
+  unit_key: census:190661
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Marion%20MO%20November%203%202026%20General%20Election%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: needs_header_check
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: McDonald County
+  unit_key: census:168748
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/McDonald%20MO%20Official%20Results%2011-03-2026%20General%20Election.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Morgan County
+  unit_key: census:129438
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Morgan%20MO%20Overall%20Election%20Summary%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Nodaway County
+  unit_key: census:129439
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Nodaway%20MO%20All%20Precincts%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Osage County
+  unit_key: census:168757
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Osage%20MO%20Countywide%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Pemiscot County
+  unit_key: census:129440
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Pemiscot%20MO%20November%203%202026%20General%20Election%20Official%20Results.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Perry County
+  unit_key: census:186216
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Perry%20MO%20Official%20Statement%20of%20Votes%20Cast%20General%20Election%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Phelps County
+  unit_key: census:168760
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Phelps%20MO%20Cumulative%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Pike County
+  unit_key: census:168761
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Pike%20MO%20Official%20Results%20Countywide%20Summary%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Platte County
+  unit_key: census:129441
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Platte%20MO%2011032026%20Official.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Polk County
+  unit_key: census:168762
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Polk%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Pulaski County
+  unit_key: census:168763
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Pulaski%20MO%20Countywide%2011.03.26.pdf
+  kind: pdf_text
+  status: needs_header_check
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Ralls County
+  unit_key: census:129442
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Ralls%20MO%20Official%20Results%20per%20Precinct%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Randolph County
+  unit_key: census:168764
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Randolph%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Ray County
+  unit_key: census:168765
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Ray%20MO%20Election%20Summary%20Report%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Saline County
+  unit_key: census:186218
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Saline%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Scotland County
+  unit_key: census:168770
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Scotland%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Scott County
+  unit_key: census:129444
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Scott%20MO%20Election%20Summary%20and%20SOVC%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: St. Charles County
+  unit_key: census:194522
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/St%20Charles%20MO%20Statement%20of%20Votes%20Cast%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: St. Francois County
+  unit_key: census:129443
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/St%20Francois%20MO%20Official%20Election%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: St. Louis County
+  unit_key: census:168767
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/St%20Louis%20County%20MO%20Cumulative%20Results%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Ste. Genevieve County
+  unit_key: census:168768
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Ste%20Genevieve%20MO%20Statement%20of%20Votes%20Cast%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Stoddard County
+  unit_key: census:129445
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Stoddard%20MO%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Stone County
+  unit_key: census:168771
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Stone%20MO%20Official%20Results%20Summary%20Report%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Vernon County
+  unit_key: census:107575
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Vernon%20MO%20Official%20Canvass%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Warren County
+  unit_key: census:168774
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Warren%20MO%20Final%20Summary%20Official%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Washington County
+  unit_key: census:168775
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Washington%20MO%20Certified%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Webster County
+  unit_key: census:193626
+  county_fips: null
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Webster%20MO%20Final%20Official%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: County-published file mirrored in openelections-sources-mo at pinned commit.
+- authority: Kansas City Election Board (Jackson County)
+  unit_key: census:168740
+  county_fips: '29095'
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/KC%20Full%20Summary%2011.03.26.pdf
+  kind: pdf_text
+  status: needs_header_check
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: partial_authority
+  notes: Kansas City portion of Jackson County; combine with Jackson County Election Board before seating countywide Jackson County offices.
+- authority: St. Louis City Board of Election Commissioners
+  unit_key: null
+  county_fips: '29510'
+  url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/St%20Louis%20City%20MO%20Final%20Official%20Summary%20Results%2011.03.26.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-12-24
+  source_channel: archive_mirror
+  commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
+  scope: full_county
+  notes: Independent city official summary PDF mirrored in openelections-sources-mo at pinned commit.
+- authority: St. Charles County
+  unit_key: null
+  county_fips: '29183'
+  url: https://www.livevoterturnout.com/ENR/stcharlesmoenr/33/summary_33.xml
+  kind: xml
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-11-13
+  source_channel: direct_county_xml
+  commit_sha: null
+  scope: full_county
+  notes: St. Charles County Election Authority SmartResults XML (post-canvass GeneratedDate 2026-11-13; ignore ContestantWinner=N and compute winners by votes).
+- authority: St. Charles County
+  unit_key: null
+  county_fips: '29183'
+  url: https://www.livevoterturnout.com/ENR/stcharlesmoenr/29/summary_29.xml
+  kind: xml
+  status: official
+  election_date: 2024-11-05
+  as_of: 2024-11-19
+  source_channel: direct_county_xml
+  commit_sha: null
+  scope: full_county
+  notes: St. Charles County November 2024 general SmartResults XML covering even County Council Districts 2, 4, and 6.
+- authority: Jefferson County
+  unit_key: null
+  county_fips: '29099'
+  url: https://www.livevoterturnout.com/ENR/jeffersonmoenr/27/summary_27.xml
+  kind: xml
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-11-09
+  source_channel: direct_county_xml
+  commit_sha: null
+  scope: full_county
+  notes: Jefferson County Election Authority SmartResults XML covering Executive, Council Districts 1/3/5/7, and midterm row officers.
+- authority: Jefferson County
+  unit_key: null
+  county_fips: '29099'
+  url: https://www.livevoterturnout.com/ENR/jeffersonmoenr/21/summary_21.xml
+  kind: xml
+  status: official
+  election_date: 2024-11-05
+  as_of: 2024-11-19
+  source_channel: direct_county_xml
+  commit_sha: null
+  scope: full_county
+  notes: Jefferson County November 2024 general SmartResults XML covering Council Districts 2/4/6, Sheriff, Assessor, Treasurer, and Public Administrator.
+- authority: St. Louis County
+  unit_key: census:168767
+  county_fips: '29189'
+  url: https://extcontent.stlouisco.com/BOE/eResults/el261103/Results.pdf
+  kind: pdf_text
+  status: official
+  election_date: 2026-11-03
+  as_of: 2026-11-17
+  source_channel: direct_county_pdf
+  commit_sha: null
+  scope: full_county
+  notes: St. Louis County Board of Elections Official Results PDF (Run Date 11/17/2026; covers Executive, Council Districts 1/3/5/7, Prosecutor, Assessor).
+- authority: Barton County
+  unit_key: null
+  county_fips: '29011'
+  url: https://countyofbarton.gov/
+  kind: pdf_scan
+  status: unofficial
+  election_date: 2026-11-03
+  as_of: 2026-12-25
+  source_channel: direct_county_site
+  commit_sha: null
+  scope: full_county
+  notes: Direct county clerk portal; scanned results require sum-to-total arithmetic verification and remain unofficial until certified.
+- authority: Clark County
+  unit_key: null
+  county_fips: '29045'
+  url: https://clarkcountymo.org/wp-content/uploads/2026/11/Nov-2026-Election-Results.pdf
+  kind: pdf_scan
+  status: unofficial
+  election_date: 2026-11-03
+  as_of: 2026-12-25
+  source_channel: direct_county_site
+  commit_sha: null
+  scope: full_county
+  notes: Clark County Clerk November 2026 PDF; scanned results require sum-to-total arithmetic verification and remain unofficial until certified.
+- authority: DeKalb County
+  unit_key: null
+  county_fips: '29063'
+  url: https://www.dekalbcountymo.com/election-results-1.html
+  kind: pdf_text
+  status: unofficial
+  election_date: 2026-11-03
+  as_of: 2026-12-25
+  source_channel: direct_county_site
+  commit_sha: null
+  scope: full_county
+  notes: DeKalb County Clerk election results page (two-column text PDF); no candidate filed for Prosecuting Attorney in Nov 2026 (no winner, not a parse error).
+- authority: Franklin County
+  unit_key: null
+  county_fips: '29071'
+  url: https://www.livevoterturnout.com/ENR/franklinmoenr/16/summary_16.xml
+  kind: xml
+  status: unofficial
+  election_date: 2026-11-03
+  as_of: 2026-11-03
+  source_channel: direct_county_xml
+  commit_sha: null
+  scope: full_county
+  notes: Franklin County LiveVoterTurnout XML GeneratedDate is election night (2026-11-03T21:37:50-06:00); kept unofficial until county publishes certified post-canvass file.
+- authority: Henry County
+  unit_key: null
+  county_fips: '29083'
+  url: https://www.henrycomo.com/sample-ballot-election-info
+  kind: pdf_scan
+  status: unofficial
+  election_date: 2026-11-03
+  as_of: 2026-12-25
+  source_channel: direct_county_site
+  commit_sha: null
+  scope: full_county
+  notes: Henry County Clerk election info page; scanned results require sum-to-total arithmetic verification and remain unofficial until certified.
+- authority: Howell County
+  unit_key: null
+  county_fips: '29091'
+  url: https://www.howellcountymo.gov/
+  kind: pdf_scan
+  status: unofficial
+  election_date: 2026-11-03
+  as_of: 2026-12-25
+  source_channel: direct_county_site
+  commit_sha: null
+  scope: full_county
+  notes: Howell County Clerk publishes hourly result files on election night; take only the latest file and keep unofficial until certified.
+- authority: Lewis County
+  unit_key: null
+  county_fips: '29111'
+  url: https://lewiscountyvotes.org/download/november-3rd-unofficial-election-results/
+  kind: pdf_scan
+  status: unofficial
+  election_date: 2026-11-03
+  as_of: 2026-12-25
+  source_channel: direct_county_site
+  commit_sha: null
+  scope: full_county
+  notes: Lewis County unofficial November 3, 2026 election results download; kept unofficial until certified.
+- authority: Madison County
+  unit_key: null
+  county_fips: '29123'
+  url: https://www.madisoncountymo.us/_files/ugd/d89e8f_02ae11d42d234496a8bc8db9aa199967.pdf
+  kind: pdf_scan
+  status: unofficial
+  election_date: 2026-11-03
+  as_of: 2026-12-25
+  source_channel: direct_county_site
+  commit_sha: null
+  scope: full_county
+  notes: Madison County Clerk November 2026 PDF; scanned results require sum-to-total arithmetic verification and remain unofficial until certified.
+- authority: Miller County
+  unit_key: null
+  county_fips: '29131'
+  url: https://www.millercountymo.org/
+  kind: pdf_scan
+  status: unofficial
+  election_date: 2026-11-03
+  as_of: 2026-12-25
+  source_channel: direct_county_site
+  commit_sha: null
+  scope: full_county
+  notes: Miller County Clerk site; scanned results require sum-to-total arithmetic verification and remain unofficial until certified.
+- authority: Monroe County
+  unit_key: null
+  county_fips: '29137'
+  url: https://monroecountymo.gov/wp-content/uploads/2026/11/110326unofficialresults.pdf
+  kind: pdf_scan
+  status: unofficial
+  election_date: 2026-11-03
+  as_of: 2026-12-25
+  source_channel: direct_county_site
+  commit_sha: null
+  scope: full_county
+  notes: Monroe County unofficial November 3, 2026 results PDF; kept unofficial until county certifies.
+- authority: Newton County
+  unit_key: null
+  county_fips: '29145'
+  url: https://www.newtoncountymo.com/
+  kind: pdf_scan
+  status: unofficial
+  election_date: 2026-11-03
+  as_of: 2026-12-25
+  source_channel: direct_county_site
+  commit_sha: null
+  scope: full_county
+  notes: Newton County Clerk portal; scanned results require sum-to-total arithmetic verification and remain unofficial until certified.
+- authority: Texas County
+  unit_key: null
+  county_fips: '29215'
+  url: https://eadn-wc01-3627135.nxedge.io/wp-content/uploads/November-Unofficiall-Results.pdf
+  kind: pdf_scan
+  status: unofficial
+  election_date: 2026-11-03
+  as_of: 2026-12-25
+  source_channel: direct_county_site
+  commit_sha: null
+  scope: full_county
+  notes: Texas County Clerk unofficial November 2026 results PDF; kept unofficial until certified.
+- authority: Wright County
+  unit_key: null
+  county_fips: '29229'
+  url: https://eadn-wc01-3570615.nxedge.io/wp-content/uploads/Wright-County-Nov-3-2026-General-Election-Unofficial.pdf
+  kind: pdf_scan
+  status: unofficial
+  election_date: 2026-11-03
+  as_of: 2026-12-25
+  source_channel: direct_county_site
+  commit_sha: null
+  scope: full_county
+  notes: Wright County Clerk unofficial November 3, 2026 results PDF; kept unofficial until certified.

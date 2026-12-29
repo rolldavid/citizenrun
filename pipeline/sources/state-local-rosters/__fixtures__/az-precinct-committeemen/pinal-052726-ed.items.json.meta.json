@@ -1,0 +1,10 @@
+{
+  "url": "https://public.destinyhosted.com/pinaldocs/2026/BOS/20260527_195/1796_Resolution_No._052726-ED.pdf",
+  "fetchedAt": "2026-12-27T12:08:34.775Z",
+  "sha256": "19318d2d08dd8167a6242708c1a44a785d3c4901681cc5c1e6867e98aa82871b",
+  "contentType": "application/json",
+  "originalSha256": "78eb9f41b94dbcf3175528cbae7619bef7be3745d56a5b830e97385874f1e587",
+  "transformations": [
+    "Extracted unpdf positioned text items for pages 1, 5, 10, 11 of Pinal Resolution 052726-ED covering DEM, REP, LIB, and two-column closing text"
+  ]
+}

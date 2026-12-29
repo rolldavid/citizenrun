@@ -1255,7 +1255,7 @@ government_types:
       - key: 'constable'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(?:Hickman|Haywood) County$'
+          name_pattern: '^(?:De ?Kalb|Dyer|Haywood|Hickman|Johnson|Monroe|Scott|Sullivan|Tipton|Unicoi|Wilson) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Constable'

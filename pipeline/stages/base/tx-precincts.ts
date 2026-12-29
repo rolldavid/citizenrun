@@ -89,7 +89,7 @@ export async function readTexasLayer(ctx: RunContext, mask: MultiPolygonCoords) 
     edition: TX_26P.edition,
     url: TX_26P.shape,
     sourceUrl: TX_26P.source,
-    file: 'precincts26p.zip',
+    file: 'precincts26g.zip',
     maxBytes: 50_000_000,
     expectContentType: /^application\/(zip|x-zip-compressed|octet-stream)\b/i,
   });

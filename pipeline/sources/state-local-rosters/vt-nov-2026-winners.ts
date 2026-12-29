@@ -479,7 +479,9 @@ export function parseVtNov2026Winners(input: VtNov2026ParseInput): VtNov2026Pars
         unread.push(`${municipality.name} Justice of the Peace | ${candidate.name}`);
         continue;
       }
-      const key = nameKey(holder.first, holder.last);
+      const baseKey = nameKey(holder.first, holder.last);
+      const key =
+        baseKey === null ? null : `${baseKey}|${holder.middle ?? ''}|${holder.suffix ?? ''}`;
       if (key === null || seenNames.has(key)) continue;
       seenNames.add(key);
       const row = directoryRow({

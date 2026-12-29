@@ -16,7 +16,7 @@ import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
 import { storeText, textSha256 } from '../crawlers/text-store.ts';
 import { readMinutesFindings } from '../extract/minutes-collect.ts';
-import { bucketKeys } from '../lib/bucket.ts';
+import { RECORDS_PREFIXES, bucketKeys } from '../lib/bucket.ts';
 import { loadRecordsFiles } from '../lib/data-files-records.ts';
 import type { LoadedRecordsFiles } from '../lib/data-files-records.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
@@ -24,6 +24,21 @@ import { repoRoot } from '../lib/paths.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
+import {
+  CONSECUTIVE_MEETINGS_COUNT,
+  MinutesAttendanceOutputRowSchema,
+  directoryReadFromAttendanceRows,
+  extractionFromAgreedAttendance,
+  joinConsecutiveMeetingAttendance,
+  readOdwMinutesIndex,
+  serializeMinutesAttendanceRow,
+} from '../sources/minutes-attendance.ts';
+import type {
+  MeetingAttendanceInput,
+  MinutesAttendanceOutputRow,
+  OdwMinutesIndexFetchState,
+} from '../sources/minutes-attendance.ts';
+import type { DirectoryRead, DirectoryUnitKind } from '../sources/state-local-rosters/types.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
 import type { TagJob } from './label-queue.ts';
 import { assembleMinutes } from './minutes-assemble.ts';
@@ -36,6 +51,7 @@ import {
   readMinutesBodies,
   readMinutesIndex,
   refusalOf,
+  seedMinutesBodies,
   writeMinutesIndex,
 } from './minutes-index.ts';
 import type {
@@ -94,6 +110,7 @@ export const MINUTES_FILES = {
   bodyStatus: 'body_status',
   personLinks: 'person_links',
   personMatches: 'person_matches',
+  attendanceRows: 'attendance_rows',
 } as const;
 
 const REPORT_FILE = 'report.json';
@@ -155,6 +172,7 @@ export type MinutesOutput = {
   readonly bodyStatus: readonly MinutesBodyStatusRow[];
   readonly personLinks: readonly MinutesPersonLinkRow[];
   readonly personMatches: readonly PersonMatchProposalRow[];
+  readonly attendanceRows: readonly MinutesAttendanceOutputRow[];
 };
 
 function byteOrder(a: string, b: string): number {
@@ -550,10 +568,59 @@ type BodyResult = {
   readonly body: MinutesBody;
   readonly status: MinutesBodyStatusRow;
   readonly rows: MinutesBodyRows | null;
+  readonly attendanceRows: readonly MinutesAttendanceOutputRow[];
   readonly dropped: Readonly<Record<string, number>>;
 };
 
 const NO_ROWS_COUNTS = Object.freeze({});
+
+function toDirectoryUnitKind(
+  kind: string | undefined,
+  officeTypeId: string | undefined,
+): DirectoryUnitKind | null {
+  switch (kind ?? '') {
+    case 'county':
+    case 'city':
+    case 'town':
+    case 'village':
+    case 'township':
+    case 'borough':
+    case 'municipality':
+    case 'school_district':
+    case 'special_district':
+      return kind as DirectoryUnitKind;
+    default:
+      break;
+  }
+  switch (officeTypeId ?? '') {
+    case 'county-commission':
+      return 'county';
+    case 'township-board':
+      return 'township';
+    case 'school-board':
+      return 'school_district';
+    case 'water-district-board':
+    case 'fire-district-board':
+    case 'hospital-district-board':
+    case 'transit-board':
+    case 'public-power-board':
+      return 'special_district';
+    default:
+      return 'city';
+  }
+}
+
+function unitNameForBody(body: MinutesBody, jurisdiction: JurisdictionRow | undefined): string {
+  if (jurisdiction !== undefined && jurisdiction.name.trim() !== '')
+    return jurisdiction.name.trim();
+  const stripped = body.name
+    .replace(
+      /\s+(?:city\s+council|town\s+council|village\s+board|township\s+board|county\s+commission|board\s+of\s+education|board\s+of\s+directors|board\s+of\s+trustees|school\s+board)$/iu,
+      '',
+    )
+    .trim();
+  return stripped !== '' ? stripped : body.name;
+}
 
 async function assembleBody(
   ctx: RunContext,
@@ -562,12 +629,14 @@ async function assembleBody(
   inputs: {
     readonly state: string;
     readonly files: LoadedRecordsFiles;
+    readonly jurisdiction: JurisdictionRow | undefined;
     readonly people: () => Promise<PeopleFacts>;
     readonly offices: () => Promise<readonly OfficeSeatsRow[]>;
   },
   counts: Record<string, number>,
 ): Promise<{
   rows: MinutesBodyRows | null;
+  attendanceRows: readonly MinutesAttendanceOutputRow[];
   dropped: Record<string, number>;
   agreed: number;
   pending: number;
@@ -576,6 +645,7 @@ async function assembleBody(
   const windowFrom = monthsBefore(ctx.today, MINUTES_WINDOW_MONTHS);
   const seen = new Set<string>();
   const units: MinutesUnitItems[] = [];
+  const attendanceByDate = new Map<string, MeetingAttendanceInput>();
   let agreed = 0;
   let pending = 0;
   const seats = bodySeats(await inputs.offices(), body);
@@ -617,10 +687,55 @@ async function assembleBody(
       if (assembled.items.length > 0) {
         units.push({ textSha256: sha, documentUrl: document.url, items: assembled.items });
       }
+      const meetingDate = assembled.meetingDate ?? document.date;
+      if (assembled.attendance !== null && !attendanceByDate.has(meetingDate)) {
+        attendanceByDate.set(meetingDate, {
+          meetingDate,
+          sourceUrl: document.url,
+          minutesText: text,
+          extraction: extractionFromAgreedAttendance({
+            bodyName: body.name,
+            meetingDate,
+            attendance: assembled.attendance,
+          }),
+        });
+      }
     }
     if (all && kept > 0) agreed += 1;
   }
-  if (units.length === 0) return { rows: null, dropped, agreed, pending };
+
+  // Two-meeting verified attendance extraction (strictly quote-verified, two-meeting corroborated,
+  // governing-body and staff/guest guarded, zero PII).
+  let attendanceRows: MinutesAttendanceOutputRow[] = [];
+  const recentAttendanceMeetings = [...attendanceByDate.values()]
+    .sort((a, b) => byteOrder(b.meetingDate, a.meetingDate) || byteOrder(a.sourceUrl, b.sourceUrl))
+    .slice(0, CONSECUTIVE_MEETINGS_COUNT);
+  if (recentAttendanceMeetings.length >= CONSECUTIVE_MEETINGS_COUNT) {
+    const joined = joinConsecutiveMeetingAttendance({
+      unit: {
+        state: inputs.state,
+        name: unitNameForBody(body, inputs.jurisdiction),
+        kind: toDirectoryUnitKind(inputs.jurisdiction?.kind, body.office_type_ids[0]),
+        county: null,
+      },
+      bodyName: body.name,
+      knownSeatCount: seats,
+      readOn: ctx.today,
+      unitSite: inputs.jurisdiction?.website ?? null,
+      meetings: recentAttendanceMeetings,
+      minMeetings: CONSECUTIVE_MEETINGS_COUNT,
+    });
+    if (joined.rows.length > 0) {
+      attendanceRows = joined.rows
+        .map(serializeMinutesAttendanceRow)
+        .filter((r): r is MinutesAttendanceOutputRow => r !== null);
+      bump(counts, 'attendance_rows', attendanceRows.length);
+    } else if (joined.rejectionReason !== null) {
+      bump(counts, `attendance_rejected_${joined.rejectionReason}`);
+    }
+  }
+
+  if (units.length === 0) return { rows: null, attendanceRows, dropped, agreed, pending };
   const people = await inputs.people();
   const rows = buildMinutesBodyRows({
     bodyKey: body.key,
@@ -641,7 +756,7 @@ async function assembleBody(
       });
     },
   });
-  return { rows, dropped, agreed, pending };
+  return { rows, attendanceRows, dropped, agreed, pending };
 }
 
 // --- the run ---
@@ -739,12 +854,19 @@ async function runState(
           check.counts,
         ),
         rows: null,
+        attendanceRows: [],
         dropped: NO_ROWS_COUNTS,
       });
       continue;
     }
     const bodyCounts: Record<string, number> = { ...check.counts };
-    const assembled = await assembleBody(ctx, body, check.row, { state, ...inputs }, bodyCounts);
+    const assembled = await assembleBody(
+      ctx,
+      body,
+      check.row,
+      { state, jurisdiction: jurisdictions.get(body.jurisdiction_key), ...inputs },
+      bodyCounts,
+    );
     addCounts(dropped, assembled.dropped);
     if (assembled.rows !== null) {
       addCounts(bodyCounts, assembled.rows.counts);
@@ -760,6 +882,7 @@ async function runState(
         bodyCounts,
       ),
       rows: assembled.rows,
+      attendanceRows: assembled.attendanceRows,
       dropped: assembled.dropped,
     });
   }
@@ -858,6 +981,14 @@ function minutesModule(results: ReadonlyMap<string, StateWork>): StageModule {
             (r) => `${r.body_key}\u0000${r.source_name}`,
           ),
         ),
+        await write(
+          f.attendanceRows,
+          MinutesAttendanceOutputRowSchema,
+          sortBy(
+            work.bodies.flatMap((entry) => [...entry.attendanceRows]),
+            (r) => `${r.unit_name}\u0000${r.body_name}\u0000${r.holder_name}`,
+          ),
+        ),
       ];
       const counts: Record<string, number> = { ...work.counts };
       bump(counts, 'bodies', work.bodies.length);
@@ -867,6 +998,11 @@ function minutesModule(results: ReadonlyMap<string, StateWork>): StageModule {
         work.bodies.filter((entry) => entry.status.status === 'failed').length,
       );
       bump(counts, 'units_queued', work.jobs.length);
+      bump(
+        counts,
+        'attendance_rows',
+        work.bodies.reduce((sum, entry) => sum + entry.attendanceRows.length, 0),
+      );
       for (const entry of work.bodies) addCounts(counts, entry.rows?.counts ?? {});
       if (opts.out.writeJson === undefined)
         throw new Error('the stage writer cannot write a JSON file');
@@ -970,17 +1106,165 @@ export type MinutesDiscoveryOptions = {
   readonly maxUnits?: number;
   /** Tests only: the records files; the repository's by default. */
   readonly files?: LoadedRecordsFiles;
+  /** When false, skips Open Data Works minutes-index seeding before site discovery. */
+  readonly seedFromOdw?: boolean;
+};
+
+const OdwMinutesIndexStateSchema = z.strictObject({
+  meetings_content_sha256: z.string().nullable(),
+  directory_content_sha256: z.string().nullable(),
+  last_build_date: IsoDateSchema.nullable(),
+  seeded_on: IsoDateSchema,
+});
+
+function odwMinutesIndexStateKey(): string {
+  return `${RECORDS_PREFIXES.state}odw-minutes-index-state.json`;
+}
+
+export type SeedMinutesFromOdwOptions = {
+  readonly states: readonly string[] | 'all';
+  readonly manifestUrl?: string;
+  readonly packBaseUrl?: string;
+  readonly excludeGovernmentIds?: ReadonlySet<string>;
+  readonly excludeVotedGovernments?: boolean;
+};
+
+export type SeedMinutesFromOdwResult = {
+  readonly status: 'seeded' | 'unchanged' | 'skipped';
+  readonly statesSeeded: number;
+  readonly added: number;
+  readonly updated: number;
+  readonly skippedDenied: number;
+  readonly governments: number;
+  readonly bodiesWithTwoMeetings: number;
 };
 
 /**
- * `records-minutes --discover --state <...> [--max-units <n>]` (step 2): the states whose pass is
- * under way or whose last pass completed more than 30 days ago (or never), the oldest first, each
- * continuing its pass with what is left of `maxUnits`. A state whose last pass is newer is left.
+ * Seeds `pipeline-state/records/minutes-bodies/<ST>.json` across the target states from the Open
+ * Data Works meetings index (`odw-meetings.csv` + `odw-meeting-pages.csv`), gated by manifest
+ * `content_sha256`. Never throws on network/format unavailability so site discovery proceeds.
+ */
+export async function seedMinutesBodiesFromOdw(
+  ctx: RunContext,
+  opts: SeedMinutesFromOdwOptions,
+): Promise<SeedMinutesFromOdwResult> {
+  const empty: SeedMinutesFromOdwResult = {
+    status: 'skipped',
+    statesSeeded: 0,
+    added: 0,
+    updated: 0,
+    skippedDenied: 0,
+    governments: 0,
+    bodiesWithTwoMeetings: 0,
+  };
+  const targetStates =
+    opts.states === 'all'
+      ? new Set(PIPELINE_STATES.map((s) => s.code))
+      : new Set(opts.states.map((s) => s.trim().toUpperCase()));
+  const stateFilter = targetStates.size === 1 ? [...targetStates][0] : undefined;
+
+  let storedState: OdwMinutesIndexFetchState | null = null;
+  try {
+    const raw = await ctx.bucket.getJson(odwMinutesIndexStateKey(), OdwMinutesIndexStateSchema);
+    if (raw !== null) {
+      storedState = {
+        meetingsContentSha256: raw.meetings_content_sha256,
+        directoryContentSha256: raw.directory_content_sha256,
+        lastBuildDate: raw.last_build_date,
+      };
+    }
+  } catch {
+    storedState = null;
+  }
+
+  let read;
+  try {
+    read = await readOdwMinutesIndex(ctx, {
+      previousState: storedState,
+      excludeVotedGovernments: opts.excludeVotedGovernments ?? true,
+      ...(stateFilter !== undefined ? { stateFilter } : {}),
+      ...(opts.manifestUrl !== undefined ? { manifestUrl: opts.manifestUrl } : {}),
+      ...(opts.packBaseUrl !== undefined ? { packBaseUrl: opts.packBaseUrl } : {}),
+      ...(opts.excludeGovernmentIds !== undefined
+        ? { excludeGovernmentIds: opts.excludeGovernmentIds }
+        : {}),
+    });
+  } catch (error) {
+    ctx.log.warn('minutes_odw_seed.error', {
+      error: error instanceof Error ? error.name : 'unknown',
+    });
+    return empty;
+  }
+
+  if (read.kind === 'unchanged') {
+    ctx.log.info('minutes_odw_seed.unchanged', { build_date: read.buildDate });
+    return { ...empty, status: 'unchanged' };
+  }
+  if (read.kind !== 'ok') {
+    ctx.log.warn('minutes_odw_seed.skipped', { kind: read.kind });
+    return empty;
+  }
+
+  let statesSeeded = 0;
+  let added = 0;
+  let updated = 0;
+  let skippedDenied = 0;
+
+  for (const [state, seeds] of read.index.seedsByState.entries()) {
+    if (!targetStates.has(state) || seeds.length === 0) continue;
+    const seeded = await seedMinutesBodies(ctx, state, seeds);
+    statesSeeded += 1;
+    added += seeded.added;
+    updated += seeded.updated;
+    skippedDenied += seeded.skippedDenied;
+  }
+
+  if (!ctx.bucket.dryRun && opts.states === 'all') {
+    await ctx.bucket.putJson(
+      odwMinutesIndexStateKey(),
+      {
+        meetings_content_sha256: read.state.meetingsContentSha256,
+        directory_content_sha256: read.state.directoryContentSha256,
+        last_build_date: read.state.lastBuildDate,
+        seeded_on: ctx.today,
+      },
+      OdwMinutesIndexStateSchema,
+    );
+  }
+
+  ctx.log.info('minutes_odw_seed.done', {
+    statesSeeded,
+    added,
+    updated,
+    skippedDenied,
+    governments: read.index.counts.governments,
+    bodiesWithTwoMeetings: read.index.counts.bodiesWithTwoMeetings,
+  });
+
+  return {
+    status: 'seeded',
+    statesSeeded,
+    added,
+    updated,
+    skippedDenied,
+    governments: read.index.counts.governments,
+    bodiesWithTwoMeetings: read.index.counts.bodiesWithTwoMeetings,
+  };
+}
+
+/**
+ * `records-minutes --discover --state <...> [--max-units <n>]` (step 2): seeds governing-body
+ * minutes pages from the Open Data Works meetings index when changed, then crawls the states whose
+ * pass is under way or whose last pass completed more than 30 days ago (or never), the oldest
+ * first, each continuing its pass with what is left of `maxUnits`.
  */
 export async function runMinutesDiscovery(
   ctx: RunContext,
   opts: MinutesDiscoveryOptions,
 ): Promise<DiscoveryResult[]> {
+  if (opts.seedFromOdw !== false) {
+    await seedMinutesBodiesFromOdw(ctx, { states: opts.states });
+  }
   const files = opts.files ?? loadRecordsFiles(repoRoot());
   const named =
     opts.states === 'all' ? PIPELINE_STATES.map((state) => state.code) : [...new Set(opts.states)];
@@ -1033,6 +1317,7 @@ export async function readMinutesOutput(
   const meta = await readStageMeta(ctx.bucket, MINUTES_STAGE, state);
   if (meta === null) return null;
   const f = MINUTES_FILES;
+  const hasAttendanceRows = meta.files.some((file) => file.name === f.attendanceRows);
   return {
     state,
     finishedAt: meta.finished_at,
@@ -1044,7 +1329,32 @@ export async function readMinutesOutput(
     bodyStatus: await rowsOf(ctx, state, f.bodyStatus, MinutesBodyStatusRowSchema),
     personLinks: await rowsOf(ctx, state, f.personLinks, MinutesPersonLinkRowSchema),
     personMatches: await rowsOf(ctx, state, f.personMatches, PersonMatchProposalRowSchema),
+    attendanceRows: hasAttendanceRows
+      ? await rowsOf(ctx, state, f.attendanceRows, MinutesAttendanceOutputRowSchema)
+      : [],
   };
+}
+
+/**
+ * Reads the newest verified minutes-attendance rows from `s13-records-minutes` for `state` as a
+ * fallback-only `DirectoryRead` for `s09-local`. Returns null when the state has no attendance
+ * rows in `s13-records-minutes`.
+ */
+export async function readMinutesAttendanceDirectory(
+  ctx: RunContext,
+  state: string,
+): Promise<DirectoryRead | null> {
+  const meta = await readStageMeta(ctx.bucket, MINUTES_STAGE, state);
+  if (meta === null) return null;
+  if (!meta.files.some((file) => file.name === MINUTES_FILES.attendanceRows)) return null;
+  const rows = await rowsOf(
+    ctx,
+    state,
+    MINUTES_FILES.attendanceRows,
+    MinutesAttendanceOutputRowSchema,
+  );
+  if (rows.length === 0) return null;
+  return directoryReadFromAttendanceRows(rows);
 }
 
 /**

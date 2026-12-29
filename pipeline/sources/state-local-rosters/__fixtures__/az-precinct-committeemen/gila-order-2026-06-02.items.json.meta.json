@@ -1,0 +1,10 @@
+{
+  "url": "https://public.destinyhosted.com/gilacdocs/2026/REGULAR/20260602_733/10110_Order%20to%20Cancel%20Precinct%20Elections%20and%20Appoint%20Precinct%20Committeemen%20%2726.pdf",
+  "fetchedAt": "2026-12-27T12:08:41.520Z",
+  "sha256": "3b3a8f70d4f3fe79262fa08aa8c52d6b830387b84e6b92dc7a19b1dcadeb78dc",
+  "contentType": "application/json",
+  "originalSha256": "f3922c93ac22cc319b1e4cd4c516d49a80c4fee3b3de41ea1a58c4eeb7bd7c5a",
+  "transformations": [
+    "Extracted full 4-page unpdf positioned text items from Gila County June 2, 2026 Order Attachment A PDF (12 DEM + 101 REP = 113 names, no PII)"
+  ]
+}

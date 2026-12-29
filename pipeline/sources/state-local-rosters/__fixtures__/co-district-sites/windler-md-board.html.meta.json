@@ -1,0 +1,11 @@
+{
+  "url": "https://www.windlermetrodistrict.com/board-members",
+  "fetchedAt": "2026-12-27T11:54:00.183Z",
+  "sha256": "c8aa9fbda27c53aad190e584c78a5b91d1b9e83704da391e03af99299aa0a162",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "545688034db867e9b31d92cd1a33e0882f680da6f25d9901d87491a6e1da72aa",
+  "transformations": [
+    "Removed script, style, noscript, svg, iframe, meta, link, and comment elements while preserving real page HTML structure.",
+    "Redacted all email addresses, phone numbers, and street or mailing addresses to ensure zero PII in the saved fixture."
+  ]
+}

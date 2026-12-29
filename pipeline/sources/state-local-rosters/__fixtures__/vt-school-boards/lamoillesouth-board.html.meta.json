@@ -1,0 +1,10 @@
+{
+  "url": "https://www.lamoillesouth.org/lamoille-south-board",
+  "fetchedAt": "2026-12-27T12:11:30.000Z",
+  "sha256": "6a3afa37615018098418b8883424a57e50fabab4c8f3aaeef7bbd882a1f4d739",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "09cf980151d23704ea256d59276c235ebe10d3f6aaa80c549fb60705003ceb7c",
+  "transformations": [
+    "redacted emails, mailto/tel links, phone numbers, and street addresses; removed script, style, svg, non-board chrome, and long data attributes"
+  ]
+}

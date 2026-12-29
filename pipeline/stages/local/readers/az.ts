@@ -82,6 +82,14 @@ import {
   AZ_LAPAZ_DISTRICT_BOARDS,
   readAzLapazDistrictBoards,
 } from '../../../sources/state-local-rosters/az-lapaz-district-boards.ts';
+import {
+  AZ_UNOPPOSED_BOARDS,
+  readAzUnopposedBoards,
+} from '../../../sources/state-local-rosters/az-unopposed-boards.ts';
+import {
+  AZ_PRECINCT_OFFICERS,
+  readAzPrecinctOfficers,
+} from '../../../sources/state-local-rosters/az-precinct-officers.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [AZ_MARICOPA_SUPERVISORS.key, readMaricopaSupervisors],
@@ -98,6 +106,8 @@ export const READERS: readonly DirectoryReader[] = [
   [AZ_MARICOPA_NEWLY_ELECTED_BOARDS.key, (ctx) => readAzMaricopaNewlyElectedBoards(ctx)],
   [AZ_MOHAVE_SCHOOL_BOARDS.key, (ctx) => readAzMohaveSchoolBoards(ctx)],
   [AZ_LAPAZ_DISTRICT_BOARDS.key, (ctx) => readAzLapazDistrictBoards(ctx)],
+  [AZ_UNOPPOSED_BOARDS.key, (ctx) => readAzUnopposedBoards(ctx)],
+  [AZ_PRECINCT_OFFICERS.key, (ctx) => readAzPrecinctOfficers(ctx)],
   [
     AZ_COCHISE_REPUBLICAN_PRECINCT_COMMITTEEMEN.key,
     (ctx) => readEvPartyBatch19(ctx, 'az-cochise-republican-precinct-committeemen'),

@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   ME_MPA_DISTRICT_ATTORNEYS,
   readMeMpaDistrictAttorneys,
@@ -26,6 +27,7 @@ export const READERS: readonly DirectoryReader[] = [
   [ME_MACD_CONSERVATION_WEBSITES.key, readMeMacdConservationWebsites],
   [ME_MRDA_DEEDS_WEBSITES.key, readMeMrdaDeedsWebsites],
   [ME_DEMOCRATIC_STATE_COMMITTEE.key, readMeDemocraticStateCommittee],
+  civicPatchVerifiedReader('ME'),
 ];
 
 export const GATED_READERS: readonly string[] = [];

@@ -310,4 +310,170 @@ describe('MO results contest map', () => {
     }
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'KS' })).toBeNull();
   });
+
+  it('resolves Clay, Jefferson, St. Charles, St. Louis County, and Jackson Assessor charter offices and Roman numeral associate circuit judges', () => {
+    const charterJurisdictions: readonly ContestJurisdiction[] = [
+      ...JURISDICTIONS,
+      { key: 'census:290047', kind: 'county', name: 'Clay County', parentKey: null },
+      { key: 'census:290099', kind: 'county', name: 'Jefferson County', parentKey: null },
+      { key: 'census:290183', kind: 'county', name: 'St. Charles County', parentKey: null },
+      { key: 'census:290189', kind: 'county', name: 'St. Louis County', parentKey: null },
+    ];
+    const charterOffices: readonly ContestOffice[] = [
+      ...OFFICES,
+      {
+        slug: 'mo-clay-east-seat-2',
+        title: 'Clay County Eastern District Commissioner, Seat 2',
+        jurisdictionKey: 'census:290047',
+        districtKey: 'parent_fallback:census:290047:eastern-district',
+        officeTypeId: 'county-commission',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'mo-clay-west-al',
+        title: 'Clay County Western District Commissioner, At Large',
+        jurisdictionKey: 'census:290047',
+        districtKey: 'parent_fallback:census:290047:western-district',
+        officeTypeId: 'county-commission',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'mo-clay-auditor',
+        title: 'Clay County Auditor',
+        jurisdictionKey: 'census:290047',
+        districtKey: 'census:290047',
+        officeTypeId: 'county-clerk',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'mo-jefferson-council-3',
+        title: 'Jefferson County Council Member, District 3',
+        jurisdictionKey: 'census:290099',
+        districtKey: 'parent_fallback:census:290099:district-3',
+        officeTypeId: 'county-commission',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'mo-jefferson-collector',
+        title: 'Jefferson County Collector of Revenue',
+        jurisdictionKey: 'census:290099',
+        districtKey: 'census:290099',
+        officeTypeId: 'county-treasurer',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'mo-st-charles-dir-elections',
+        title: 'St. Charles County Director of Elections',
+        jurisdictionKey: 'census:290183',
+        districtKey: 'census:290183',
+        officeTypeId: 'county-clerk',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'mo-st-louis-county-exec',
+        title: 'St. Louis County Executive',
+        jurisdictionKey: 'census:290189',
+        districtKey: 'census:290189',
+        officeTypeId: 'county-executive',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'mo-st-louis-county-council-5',
+        title: 'St. Louis County Council Member, District 5',
+        jurisdictionKey: 'census:290189',
+        districtKey: 'parent_fallback:census:290189:district-5',
+        officeTypeId: 'county-commission',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'mo-jackson-assessor',
+        title: 'Jackson County Assessor',
+        jurisdictionKey: 'census:290002',
+        districtKey: 'census:290002',
+        officeTypeId: 'county-assessor',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'mo-boone-acj-div4',
+        title: 'Associate Circuit Judge, Boone County, Division 4',
+        jurisdictionKey: 'state:MO',
+        districtKey: 'census:290001',
+        officeTypeId: 'trial-judge',
+        seats: 1,
+        placeholder: false,
+      },
+    ];
+    const charterParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: charterJurisdictions,
+      offices: charterOffices,
+    };
+
+    expect(
+      resolveOffice(
+        row('Eastern Commissioner - Seat 2', { jurisdiction_text: 'Clay County' }),
+        charterParse,
+      ),
+    ).toBe('mo-clay-east-seat-2');
+    expect(
+      resolveOffice(
+        row('Western District Commissioner At-Large', { jurisdiction_text: 'Clay County' }),
+        charterParse,
+      ),
+    ).toBe('mo-clay-west-al');
+    expect(
+      resolveOffice(row('For County Auditor', { jurisdiction_text: 'Clay County' }), charterParse),
+    ).toBe('mo-clay-auditor');
+    expect(
+      resolveOffice(
+        row('County Council District 3', { jurisdiction_text: 'Jefferson County' }),
+        charterParse,
+      ),
+    ).toBe('mo-jefferson-council-3');
+    expect(
+      resolveOffice(row('Collector', { jurisdiction_text: 'Jefferson County' }), charterParse),
+    ).toBe('mo-jefferson-collector');
+    expect(
+      resolveOffice(
+        row('Director of Elections', { jurisdiction_text: 'St. Charles County' }),
+        charterParse,
+      ),
+    ).toBe('mo-st-charles-dir-elections');
+    expect(
+      resolveOffice(
+        row('County Executive', { jurisdiction_text: 'St. Louis County' }),
+        charterParse,
+      ),
+    ).toBe('mo-st-louis-county-exec');
+    expect(
+      resolveOffice(
+        row('County Council District 5', { jurisdiction_text: 'St. Louis County' }),
+        charterParse,
+      ),
+    ).toBe('mo-st-louis-county-council-5');
+    expect(
+      resolveOffice(row('County Assessor', { jurisdiction_text: 'Jackson County' }), charterParse),
+    ).toBe('mo-jackson-assessor');
+    expect(
+      resolveOffice(
+        row('Clerk of the Circuit Court', { jurisdiction_text: 'Boone County' }),
+        charterParse,
+      ),
+    ).toBe('mo-boone-circuit-clerk');
+    expect(
+      resolveOffice(
+        row('Associate Circuit Judge, Division IV', { jurisdiction_text: 'Boone County' }),
+        charterParse,
+      ),
+    ).toBe('mo-boone-acj-div4');
+  });
 });
