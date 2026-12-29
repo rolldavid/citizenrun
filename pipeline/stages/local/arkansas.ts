@@ -7,7 +7,6 @@ import {
   type CertifiedWinnersByOffice,
 } from './roster-retention.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
-import { isRosterReadKept } from './roster-retention.ts';
 import {
   AR_COUNTY_TERM_END,
   arCounties,

@@ -6467,6 +6467,8 @@ export function reconcileWaRaceListAndDisclosureHoldings<
     disclosureWins,
     needsSiteCheck,
   };
+}
+
 /**
  * Directories whose rows name only newly elected winners, appointees, vacancy notices, or
  * partial subsets of a board rather than a whole governing body. Partial lists never enter

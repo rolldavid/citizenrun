@@ -5911,7 +5911,7 @@ protected_ballot_offices:
     basis: official_ballot
     ballot_years: '2023 2025'
   - unit_key: census:194878
-    unit: 'O''Hara township'
+    unit: "O'Hara township"
     office: 'auditors'
     basis: official_ballot
     ballot_years: '2023 2025'

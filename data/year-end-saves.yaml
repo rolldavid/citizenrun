@@ -528,3 +528,13 @@
       - https://vote.phila.gov/voting/current-elected-officials/current-election-board-workers/
     follow: '\.xlsx?(?:\?|$)'
     max_follow: 5
+
+- entry: ne-omaha-public-schools
+  state: NE
+  windows:
+    - { from: '2026-12-26', to: '2027-01-31' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.omahadailyrecord.com/content/omaha-public-schools-public-notices-10192026
+      - https://www.wowt.com/politics/election-results/

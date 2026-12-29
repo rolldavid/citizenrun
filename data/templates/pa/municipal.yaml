@@ -1261,7 +1261,7 @@ government_types:
         term_years:
           value: 4
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.008.006.000..HTM
-          quote: 'In boroughs providing for one elected controller, the controller shall: (A) be elected at the municipal election; (B) be a competent accountant and a registered elector of the borough for at least four years prior to the individual''s election; and (C) serve for a term of four years.'
+          quote: "In boroughs providing for one elected controller, the controller shall: (A) be elected at the municipal election; (B) be a competent accountant and a registered elector of the borough for at least four years prior to the individual's election; and (C) serve for a term of four years."
           citation: 8 Pa.C.S. § 806(a)(3)(ii)
         term_limit_terms: null
         term_start:
@@ -1296,7 +1296,7 @@ government_types:
           - kind: registered_voter
             value: competent accountant and registered elector of the borough for at least four years before the election
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.008.006.000..HTM
-            quote: 'In boroughs providing for one elected controller, the controller shall: (A) be elected at the municipal election; (B) be a competent accountant and a registered elector of the borough for at least four years prior to the individual''s election; and (C) serve for a term of four years.'
+            quote: "In boroughs providing for one elected controller, the controller shall: (A) be elected at the municipal election; (B) be a competent accountant and a registered elector of the borough for at least four years prior to the individual's election; and (C) serve for a term of four years."
             citation: 8 Pa.C.S. § 806(a)(3)(ii)(B)
         job_restrictions:
           - kind: outside_employment_ban

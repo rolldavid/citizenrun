@@ -3861,11 +3861,11 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(104);
+    expect(entries).toHaveLength(106);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(82);
-    expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(20);
+    expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(22);
     expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(2);
   });
 
