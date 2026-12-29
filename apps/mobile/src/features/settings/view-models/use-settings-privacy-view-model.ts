@@ -2,7 +2,7 @@ import type { ErrorCode, Me } from '@citizenrun/shared';
 import { useEffect, useRef, useState } from 'react';
 
 import { useMe, writeMeToCache } from '@/features/system';
-import { restartFeed } from '@/lib/optimistic-feed';
+import { restartFeed } from '@/lib/feed-restart';
 import { failureCode, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { Outcome } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';

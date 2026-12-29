@@ -50,28 +50,6 @@ export function startFeedReplacement(query: Query): (data: FeedInfiniteData) => 
   };
 }
 
-// How often each feed was started over.
-const restarts = new WeakMap<Query, number>();
-
-/** Rises with every restart: an answer asked for before the last one belongs to a feed that is gone. */
-export function feedRestarts(query: Query): number {
-  return restarts.get(query) ?? 0;
-}
-
-/**
- * After a change of what the feed is made from (personalization, the location): every page of the
- * old order goes at once, a page still on its way is dropped, and a Home that is open asks for the
- * first page. The server refuses the old order from the same moment on.
- */
-export function restartFeed(client: QueryClient): void {
-  const filters = { queryKey: feedQueryKey() };
-  for (const query of client.getQueryCache().findAll(filters)) {
-    restarts.set(query, feedRestarts(query) + 1);
-    confirmed.delete(query);
-  }
-  void client.resetQueries(filters);
-}
-
 /** Apply edits only to the received pages. For a cursor, extend each pending
  * toggle's before/after snapshots with the corresponding version of the new page. */
 export function reconcileFeedRead(

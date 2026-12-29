@@ -14,7 +14,7 @@ import { useCallback } from 'react';
 
 import { attempt } from '@/lib/view-models/query';
 import type { Outcome } from '@/lib/view-models/query';
-import { restartFeed } from '@/lib/optimistic-feed';
+import { restartFeed } from '@/lib/feed-restart';
 
 // INV-04: a point or a typed address travels in the request body only. Each mutation is reset once it
 // settles and has gcTime 0, so the mutation cache drops its variables at once; no query key holds them.

@@ -10,7 +10,8 @@ import {
   postItem,
   setLocationItem,
 } from '@/lib/optimistic-feed.fixtures';
-import { feedQueryKey, restartFeed } from '@/lib/optimistic-feed';
+import { restartFeed } from '@/lib/feed-restart';
+import { feedQueryKey } from '@/lib/optimistic-feed';
 import type { FeedInfiniteData } from '@/lib/optimistic-feed';
 import {
   apiError,

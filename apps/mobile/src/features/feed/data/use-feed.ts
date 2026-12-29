@@ -5,12 +5,8 @@ import type { GetFeedParams } from '@citizenrun/shared/api';
 import { hashKey, replaceEqualDeep, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import {
-  feedQueryKey,
-  feedRestarts,
-  reconcileFeedRead,
-  startFeedReplacement,
-} from '@/lib/optimistic-feed';
+import { feedRestarts } from '@/lib/feed-restart';
+import { feedQueryKey, reconcileFeedRead, startFeedReplacement } from '@/lib/optimistic-feed';
 import type { FeedInfiniteData } from '@/lib/optimistic-feed';
 
 import { firstPageOnly } from './feed-pages';
