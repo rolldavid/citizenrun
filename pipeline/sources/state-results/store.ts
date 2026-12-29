@@ -303,11 +303,19 @@ export async function downloadExport(
       if (result.status !== null && (input.notPublished ?? [404]).includes(result.status)) {
         return null;
       }
-      throw new ResultsFetchError(source.id, result.reason);
+      throw new ResultsFetchError(source.id, result.reason, hostOfUrl(input.url));
     case 'disallowed':
-      throw new ResultsFetchError(source.id, result.reason);
+      throw new ResultsFetchError(source.id, result.reason, hostOfUrl(input.url));
     case 'challenge':
-      throw new ResultsFetchError(source.id, 'challenge');
+      throw new ResultsFetchError(source.id, 'challenge', hostOfUrl(input.url));
+  }
+}
+
+function hostOfUrl(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
   }
 }
 

@@ -5175,7 +5175,7 @@
 # --- WI (wi-county-canvass: county Board of Canvassers constitutional officer returns) ---
 - state: WI
   source: wi-county-canvass
-  office_pattern: "^(?i:(?:(?:[a-z.' -]+? )?county )?sheriff(?:(?:,| -)? (?:[a-z.' -]+? )?county)?)$"
+  office_pattern: "^(?i:(?:(?:county of [a-z.' -]+ )|(?:(?:[a-z.' -]+? )?county )|(?:[a-z.' -]+? ))?sheriff(?:(?:,| [-–—])? (?:(?:of|for) )?(?:county of )?(?:[a-z.' -]+? )?county)?)$"
   office_type_id: sheriff
   unit_kind: county
   unit_from: jurisdiction_name
@@ -5184,7 +5184,7 @@
   title: 'Sheriff'
 - state: WI
   source: wi-county-canvass
-  office_pattern: "^(?i:(?:(?:[a-z.' -]+? )?county )?clerk of (?:the )?(?:circuit )?courts?(?:(?:,| -)? (?:[a-z.' -]+? )?county)?)$"
+  office_pattern: "^(?i:(?:(?:county of [a-z.' -]+ )|(?:(?:[a-z.' -]+? )?county )|(?:[a-z.' -]+? ))?clerk of (?:the )?(?:circuit )?courts?(?:(?:,| [-–—])? (?:(?:of|for) )?(?:county of )?(?:[a-z.' -]+? )?county)?)$"
   office_type_id: county-row-other
   unit_kind: county
   unit_from: jurisdiction_name
@@ -5194,7 +5194,7 @@
   match_title: true
 - state: WI
   source: wi-county-canvass
-  office_pattern: "^(?i:(?:(?:[a-z.' -]+? )?county )?coroner(?:(?:,| -)? (?:[a-z.' -]+? )?county)?)$"
+  office_pattern: "^(?i:(?:(?:county of [a-z.' -]+ )|(?:(?:[a-z.' -]+? )?county )|(?:[a-z.' -]+? ))?coroner(?:(?:,| [-–—])? (?:(?:of|for) )?(?:county of )?(?:[a-z.' -]+? )?county)?)$"
   office_type_id: county-row-other
   unit_kind: county
   unit_from: jurisdiction_name

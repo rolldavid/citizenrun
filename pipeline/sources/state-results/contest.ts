@@ -903,6 +903,31 @@ function officeOf(
             ? found.officeSlug
             : null;
         }
+        // Wisconsin county-scoped canvass and county API sources can also resolve county-level
+        // constitutional officers through the Wisconsin contest map when the matched office is
+        // strictly contained within the reporting county (never statewide or cross-county).
+        if (
+          state === 'WI' &&
+          county !== null &&
+          (source.id === 'wi-county-canvass' || source.id === 'wi-dane-results')
+        ) {
+          const placed = resolveWi(contestRow(state, tally, electionDate, sourceUrl), parse);
+          if (placed !== null) {
+            const office = parse.offices.find((o) => o.slug === placed && !o.placeholder);
+            if (office !== undefined && office.jurisdictionKey !== 'state:WI') {
+              const unit = inventory.units.find(
+                (u) => u.key === office.jurisdictionKey && u.active,
+              );
+              if (
+                unit !== undefined &&
+                unit.kind === 'county' &&
+                (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
+              ) {
+                return office.slug;
+              }
+            }
+          }
+        }
         // Illinois county-scoped local sources (Clarity county ENR, Kane County pages,
         // ElectionStats CSV, county canvass PDFs, Platinum) can also resolve local municipal,
         // township, school, and special-district contests through the Illinois contest map when

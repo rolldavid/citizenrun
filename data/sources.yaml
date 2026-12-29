@@ -63950,7 +63950,27 @@
   attribution: Wisconsin County Clerks and Boards of Canvassers
   robots_checked_on: 2026-12-26
   ci_status: unknown
-  hosts: [www.co.portage.wi.gov]
+  hosts:
+    - www.buffalocountywi.gov
+    - www.burnettcountywi.gov
+    - www.chippewacountywi.gov
+    - dunncountywi.govoffice2.com
+    - gcinternetwebsite.co.grant.wi.gov
+    - www.iowacountywi.gov
+    - www.kewauneeco.org
+    - www.marquettecountywi.gov
+    - www.co.menominee.wi.us
+    - county.milwaukee.gov
+    - www.co.pepin.wi.us
+    - www.polkcountywi.gov
+    - www.co.portage.wi.gov
+    - www.co.sauk.wi.us
+    - www.sawyercounty.gov
+    - www.co.shawano.wi.us
+    - co.trempealeau.wi.us
+    - co.washburn.wi.us
+    - www.waupacacounty-wi.gov
+    - cms1files.revize.com
   results_host: true
   certified_label: Official Results
   state: WI

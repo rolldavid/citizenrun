@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../filings/types.ts';
-import { loadSources } from '../../lib/data-files.ts';
+import { loadSources, sourceHostRules } from '../../lib/data-files.ts';
 import { loadLocalContestRules } from '../../stages/contests/rules.ts';
 import type { InventoryOfficeRef, UnitIndexEntry } from '../../stages/contests/resolve.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
@@ -527,5 +527,378 @@ describe('wi-county-canvass', () => {
     await expect(
       wiCountyCanvassResults.parseStored?.(stored, new Uint8Array(unofficialBytes)),
     ).rejects.toThrow(/55077.*Marquette County/);
+  });
+
+  it('parses WEC EL-106 prose summary statements and never turns town rows into candidates', () => {
+    const combinedDocument = [
+      'Grant County Sheriff',
+      'GRANT COUNTY',
+      '2026 General Election',
+      'Municipality Reporting Unit',
+      'Town of SAMPLEVILLE Wards 1-2 237 0',
+      'Town of OAKDALE Wards 1-3 412 6',
+      'SUMMARY STATEMENT OF THE BOARD OF CANVASSERS',
+      'The total number of votes cast Grant County Sheriff was 16,051',
+      'for',
+      'of which',
+      'Jordan Sample received 15,885',
+      'SCATTERING received 166',
+      'The total number of votes cast Grant County Clerk of Circuit Court was 15,887',
+      'for',
+      'of which',
+      'Morgan Example received 15,785',
+      'SCATTERING received 102',
+      'The total number of votes cast Grant County Coroner was 15,877',
+      'for',
+      'of which',
+      'Casey Fictional received 15,764',
+      'SCATTERING received 113',
+    ];
+    const parsed = parseWiCountyCanvassLines(combinedDocument, {
+      county: 'Grant County',
+      fips: '55043',
+    });
+    expect(parsed.status).toBe('ok');
+    expect(parsed.official).toBe(true);
+    expect(parsed.contests).toHaveLength(3);
+    expect(parsed.contests.find((c) => c.officeKey === 'sheriff')?.candidates).toEqual([
+      { name: 'Jordan Sample', partyText: null, votes: 15885, writeIn: false },
+    ]);
+    expect(
+      parsed.contests.find((c) => c.officeKey === 'clerk-of-circuit-court')?.candidates,
+    ).toEqual([{ name: 'Morgan Example', partyText: null, votes: 15785, writeIn: false }]);
+    expect(parsed.contests.find((c) => c.officeKey === 'coroner')?.candidates).toEqual([
+      { name: 'Casey Fictional', partyText: null, votes: 15764, writeIn: false },
+    ]);
+  });
+
+  it('parses Buffalo-style horizontal town-column tables with arithmetic reconciliation', () => {
+    const buffaloLines = [
+      'Tabular Statement of Votes Cast',
+      'Buffalo County, WI - November 3, 2026',
+      'Official',
+      'Election',
+      'Results',
+      'PARTY TW OF ALPHA TW OF BETA CITY OF GAMMA TOTALS PRECINCTS REPORTING',
+      'Sheriff 1000',
+      'Avery Sample Rep. 300 400 200 900 90.0% 0',
+      'Write-in 5 10 5 20 2.0% 3',
+      'Undervotes/Overvotes 20 30 30 80 8.0% 3',
+      'Coroner 1000',
+      'Taylor Example Rep. 280 390 210 880 88.0% 0',
+      'Write-Ins 4 6 5 15 1.5% 3',
+      'Undervotes 30 35 40 105 10.5% 3',
+      'Clerk of Circuit Court 1000',
+      'Quinn Fictional Rep. 290 405 195 890 89.0% 0',
+      'Write-Ins 3 4 3 10 1.0% 3',
+      'Undervotes 30 35 35 100 10.0% 3',
+    ];
+    const parsed = parseWiCountyCanvassLines(buffaloLines);
+    expect(parsed.status).toBe('ok');
+    expect(parsed.county).toBe('Buffalo County');
+    expect(parsed.contests).toHaveLength(3);
+    expect(parsed.contests.find((c) => c.officeKey === 'sheriff')).toMatchObject({
+      candidates: [{ name: 'Avery Sample', partyText: 'Republican', votes: 900, writeIn: false }],
+      writeInTotal: 20,
+      printedTotalVotes: 920,
+      computedTotalVotes: 920,
+    });
+    expect(parsed.contests.find((c) => c.officeKey === 'coroner')).toMatchObject({
+      candidates: [{ name: 'Taylor Example', partyText: 'Republican', votes: 880, writeIn: false }],
+      writeInTotal: 15,
+      printedTotalVotes: 895,
+      computedTotalVotes: 895,
+    });
+    expect(parsed.contests.find((c) => c.officeKey === 'clerk-of-circuit-court')).toMatchObject({
+      candidates: [
+        { name: 'Quinn Fictional', partyText: 'Republican', votes: 890, writeIn: false },
+      ],
+      writeInTotal: 10,
+      printedTotalVotes: 900,
+      computedTotalVotes: 900,
+    });
+  });
+
+  it('preserves Menominee Sheriff 3-column vote totals without phone-regex corruption', () => {
+    const menomineeLines = [
+      'Official Results for Menominee County',
+      'Keshena Neopit TOTAL',
+      'Sheriff',
+      'Riley Example 911 131 1042',
+      'Clerk of Court',
+      'Jamie Sample 852 133 985',
+    ];
+    const parsed = parseWiCountyCanvassLines(menomineeLines);
+    expect(parsed.status).toBe('ok');
+    expect(parsed.county).toBe('Menominee County');
+    expect(parsed.contests).toHaveLength(2);
+    expect(parsed.contests.find((c) => c.officeKey === 'sheriff')?.candidates).toEqual([
+      { name: 'Riley Example', partyText: null, votes: 1042, writeIn: false },
+    ]);
+    expect(
+      parsed.contests.find((c) => c.officeKey === 'clerk-of-circuit-court')?.candidates,
+    ).toEqual([{ name: 'Jamie Sample', partyText: null, votes: 985, writeIn: false }]);
+    expect(stripPiiFromText('Riley Example 911 131 1042')).toBe('Riley Example 911 131 1042');
+    expect(stripPiiFromText('Riley Example 715-555-0199')).toBe('Riley Example');
+  });
+
+  it('accepts Board of Canvassers and post-canvass adjustment certificates while rejecting UNOFICIAL typos', () => {
+    const mkeSummary = [
+      '2026 General Election',
+      'Overall Countywide Adjustments to Final Results',
+      'Election Night Adjustments Totals',
+      'GOVERNOR',
+      'DEM Gov Candidate 271,129 14 271,143',
+      'Canvass Adjustments - 2026 General Election',
+      'DEM COUNTY SHERIFF (Democratic)',
+      'DEM Robin Sample 283,568 12 283,580',
+      'DEM COUNTY CLERK OF COURT',
+      'DEM Drew Example 278,275 12 278,287',
+      'Canvass Adjustments - 2026 General Election',
+      'GOVERNOR',
+      'DEM Gov Candidate 1 1',
+      'MILWAUKEE COUNTY SHERIFF',
+      'DEM Robin Sample 1 1',
+    ];
+    const mkeParsed = parseWiCountyCanvassLines(mkeSummary, {
+      county: 'Milwaukee County',
+      fips: '55079',
+    });
+    expect(mkeParsed.status).toBe('ok');
+    expect(mkeParsed.official).toBe(true);
+    expect(mkeParsed.contests).toHaveLength(2);
+    expect(mkeParsed.contests.find((c) => c.officeKey === 'sheriff')?.candidates).toEqual([
+      { name: 'Robin Sample', partyText: 'Democratic', votes: 283580, writeIn: false },
+    ]);
+    expect(
+      mkeParsed.contests.find((c) => c.officeKey === 'clerk-of-circuit-court')?.candidates,
+    ).toEqual([{ name: 'Drew Example', partyText: 'Democratic', votes: 278287, writeIn: false }]);
+
+    const certificateText = [
+      'Certificate of the County Board of Canvass',
+      'We, the undersigned, do hereby certify that the foregoing is a true and correct statement of the votes.',
+      'Kewaunee County Sheriff',
+      'Pat Fictional (REP) 8,390',
+    ].join('\n');
+    expect(evaluateWiCanvassOfficialStatus(certificateText)).toMatchObject({
+      official: true,
+      accepted: true,
+      reason: 'certified_board_of_canvassers',
+    });
+
+    const singleFTypo = [
+      'DISCLAIMER: ELECTION RESULTS ARE UNOFICIAL UNTIL AFTER COUNTY BOARD OF CANVASS MEETS',
+      'SHERIFF',
+      'Pat Fictional 8,390',
+    ].join('\n');
+    expect(evaluateWiCanvassOfficialStatus(singleFTypo)).toMatchObject({
+      official: false,
+      accepted: false,
+      reason: 'rejected_unofficial',
+    });
+  });
+
+  it('uses OCR fallback lines for image-only scanned county PDFs and rejects quiet zero-contest files', async () => {
+    // Minimal structurally valid 1-page blank PDF (0 text glyphs, simulating a scanned image PDF).
+    const fakeBlankPdf = ENC.encode(
+      [
+        '%PDF-1.4',
+        '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+        '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
+        '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >> endobj',
+        'xref',
+        '0 4',
+        '0000000000 65535 f ',
+        '0000000009 00000 n ',
+        '0000000058 00000 n ',
+        '0000000115 00000 n ',
+        'trailer << /Size 4 /Root 1 0 R >>',
+        'startxref',
+        '186',
+        '%%EOF',
+      ].join('\n'),
+    );
+    const ocrLines = [
+      'SUMMARY STATEMENT OF THE BOARD OF CANVASSERS',
+      'DUNN COUNTY, WISCONSIN',
+      'Official Results - Certified on November 10, 2026',
+      'SHERIFF',
+      'Republican Dakota Example 14,200',
+      'Scattering 80',
+      'Total Votes Cast 14,280',
+    ];
+    const ocrParsed = await parseWiCountyCanvassDocument(fakeBlankPdf, {
+      county: 'Dunn County',
+      fips: '55033',
+      format: 'pdf',
+      ocrPdfLines: () => Promise.resolve(ocrLines),
+    });
+    expect(ocrParsed.status).toBe('ok');
+    expect(ocrParsed.official).toBe(true);
+    expect(ocrParsed.contests).toHaveLength(1);
+    expect(ocrParsed.contests[0]?.candidates).toEqual([
+      { name: 'Dakota Example', partyText: 'Republican', votes: 14200, writeIn: false },
+    ]);
+
+    // Turnout-only PDF with zero county officer contests must return no_contests and throw on parseStored/parse.
+    const statsOnly = ENC.encode(
+      [
+        '3-Nov-26',
+        'OFFICIAL RESULTS',
+        'STATISTICS',
+        'Shawano County',
+        'Total Votes Cast = 17514',
+      ].join('\n'),
+    );
+    const statsRes = await parseWiCountyCanvassDocument(statsOnly, {
+      county: 'Shawano County',
+      fips: '55115',
+    });
+    expect(statsRes.status).toBe('no_contests');
+    expect(statsRes.reason).toBe('no_county_officer_contests_found');
+    expect(statsRes.tallies).toEqual([]);
+
+    const storedStats = makeStored(
+      'https://www.co.shawano.wi.us/i/f/files/County%20Clerk/Summary%20Statement%20and%20Certification%2011-03-2026%20Shawano%20County%20for%20Web.pdf',
+      'datasets/wi-county-canvass-20261103/2026-11-15/55115-canvass.pdf',
+    );
+    await expect(wiCountyCanvassResults.parseStored?.(storedStats, statsOnly)).rejects.toThrow(
+      ResultsFormatError,
+    );
+    await expect(wiCountyCanvassResults.parse(statsOnly)).rejects.toThrow(ResultsFormatError);
+    await expect(wiCountyCanvassResults.certifiedStored?.(storedStats, statsOnly)).resolves.toBe(
+      false,
+    );
+  });
+
+  it('updates Waupaca URL, registers all direct county hosts in data/sources.yaml, and resolves variant WI headings', async () => {
+    const waupaca = WI_COUNTY_CANVASS_CATALOG.find((c) => c.fips === '55135');
+    expect(waupaca?.directCanvassUrl).toContain('Certified%20Results%20-%20County%20.pdf');
+    expect(waupaca?.indexPageUrl).toBe(
+      'https://www.waupacacounty-wi.gov/departments/government_departments/county_clerk/past_election_results.php',
+    );
+
+    const sources = await loadSources();
+    const resultsHosts = new Set(sourceHostRules(sources).resultsHosts);
+    expect(resultsHosts.has('cms1files.revize.com')).toBe(true);
+    for (const item of WI_COUNTY_CANVASS_CATALOG) {
+      if (item.directCanvassUrl !== null) {
+        const host = new URL(item.directCanvassUrl).hostname;
+        expect(resultsHosts.has(host), `missing results host ${host} for ${item.county}`).toBe(
+          true,
+        );
+      }
+    }
+
+    // Verify county-contained WI contest-map fallback places variant county headings even if
+    // local-contests.yaml rules do not match.
+    const units: UnitIndexEntry[] = [
+      {
+        key: 'census:177070',
+        kind: 'county',
+        name: 'Menominee County',
+        folded: 'menominee county',
+        countyGeoids: ['55078'],
+        active: true,
+      },
+      {
+        key: 'census:136511',
+        kind: 'county',
+        name: 'Portage County',
+        folded: 'portage county',
+        countyGeoids: ['55097'],
+        active: true,
+      },
+    ];
+    const parse: ParseContext = {
+      state: 'WI',
+      today: '2026-11-20',
+      checkedAt: '2026-11-20T00:00:00Z',
+      jurisdictions: [
+        { key: 'state:WI', kind: 'state', name: 'Wisconsin', parentKey: null },
+        { key: 'census:177070', kind: 'county', name: 'Menominee County', parentKey: null },
+        { key: 'census:136511', kind: 'county', name: 'Portage County', parentKey: null },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'wi-governor',
+          title: 'Governor of Wisconsin',
+          jurisdictionKey: 'state:WI',
+          districtKey: 'state:WI',
+          officeTypeId: 'governor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'wi-menominee-county-sheriff',
+          title: 'Menominee County Sheriff',
+          jurisdictionKey: 'census:177070',
+          districtKey: 'tiger:county:55078',
+          officeTypeId: 'sheriff',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'wi-portage-county-sheriff',
+          title: 'Portage County Sheriff',
+          jurisdictionKey: 'census:136511',
+          districtKey: 'tiger:county:55097',
+          officeTypeId: 'sheriff',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const emptyRulesInventory = { rules: [], units, offices: [] };
+    const makeTally = (contestName: string, county: string): ContestTally => ({
+      contestName,
+      jurisdictionText: county,
+      districtText: null,
+      partyText: null,
+      electionLabel: '2026 General Election',
+      magnitude: 1,
+      candidates: [{ name: 'Jordan Sample', partyText: null, votes: 1000, writeIn: false }],
+      writeInTotal: 0,
+    });
+
+    expect(
+      resolveResultContest(
+        'WI',
+        makeTally('Office of Menominee Sheriff (4-Year Term)', 'Menominee County'),
+        WI_CANVASS_ELECTION_DATE,
+        'https://www.co.menominee.wi.us/canvass.pdf',
+        parse,
+        wiCountyCanvassResults,
+        emptyRulesInventory,
+      )?.officeSlug,
+    ).toBe('wi-menominee-county-sheriff');
+
+    // Statewide and cross-county contests MUST NOT resolve on a county-scoped source.
+    expect(
+      resolveResultContest(
+        'WI',
+        makeTally('Governor', 'Menominee County'),
+        WI_CANVASS_ELECTION_DATE,
+        'https://www.co.menominee.wi.us/canvass.pdf',
+        parse,
+        wiCountyCanvassResults,
+        emptyRulesInventory,
+      ),
+    ).toBeNull();
+    expect(
+      resolveResultContest(
+        'WI',
+        makeTally('Portage County Sheriff', 'Menominee County'),
+        WI_CANVASS_ELECTION_DATE,
+        'https://www.co.menominee.wi.us/canvass.pdf',
+        parse,
+        wiCountyCanvassResults,
+        emptyRulesInventory,
+      ),
+    ).toBeNull();
   });
 });

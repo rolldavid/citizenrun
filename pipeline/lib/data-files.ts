@@ -297,7 +297,7 @@ export const SourceEntrySchema = z.strictObject({
   robots_checked_on: IsoDateSchema.nullable(),
   ci_status: z.enum(['reachable', 'blocked', 'unknown']),
   notes: text(2000).nullable(),
-  hosts: z.array(HostnameSchema).min(1).max(10).optional(),
+  hosts: z.array(HostnameSchema).min(1).max(25).optional(),
   forbidden: z.boolean().default(false),
   results_host: z.boolean().default(false),
   /** The text an export or its page prints to mark the certified canvass (PIPE-results-state rule 3). */

@@ -471,7 +471,7 @@ export async function extractCanvassPdfLines(
 }
 
 const SOV_FIRST_COL_HEADER_RE =
-  /^(?:Precinct(?:\s+Name)?|Jurisdiction|County|District|Township\s*\/\s*City|City\s*\/\s*Township|Ward\s*\/\s*Precinct|Polling\s+Place)$/iu;
+  /^(?:Precinct(?:\s+Name)?|Jurisdiction|County|District|Reporting\s+Unit|Municipalit(?:y|ies)|Municipal\s+Unit|Town\s*\/\s*Village\s*\/\s*City|City\s*\/\s*Village\s*\/\s*Town|County\s*\/\s*Municipality|Township\s*\/\s*City|City\s*\/\s*Township|Ward\s*\/\s*Precinct|Polling\s+Place)$/iu;
 // In PDF geometry extraction, Dominion prints a "County" group sub-header directly beneath
 // "Precinct", so PDF table headers match Precinct/Jurisdiction/Ward/Polling Place only.
 const SOV_PDF_PRECINCT_HEADER_RE =
