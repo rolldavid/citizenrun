@@ -36,3 +36,5 @@ export * from './room-messages.ts';
 export * from './chats.ts';
 export * from './groups.ts';
 export * from './realtime.ts';
+export * from './realtime-rooms.ts';
+export * from './os-events.ts';

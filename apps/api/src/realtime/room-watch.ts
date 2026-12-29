@@ -1,6 +1,6 @@
 import type { Db } from '@citizenrun/db';
 import { ROOM_WATCH } from '@citizenrun/shared';
-import type { Logger, WsServerFrame } from '@citizenrun/shared';
+import type { Logger, WsAnyServerFrame } from '@citizenrun/shared';
 import { errorClassOf } from '../lib/process-errors.ts';
 import { groupMemberIds, stillWatching, watchableRevision } from '../services/rooms/watch.ts';
 
@@ -41,7 +41,7 @@ export function createRoomWatch<W extends Watcher>(deps: {
   db: Db;
   logger: Logger;
   now: () => Date;
-  send: (watcher: W, frame: WsServerFrame) => void;
+  send: (watcher: W, frame: WsAnyServerFrame) => void;
   socketsOf: (userId: string) => Iterable<W>;
 }): RoomWatch<W> {
   const { db, logger, now, send, socketsOf } = deps;
@@ -90,7 +90,11 @@ export function createRoomWatch<W extends Watcher>(deps: {
   }
 
   /** Sends to many sockets, some at a time, so that the process answers others in between. */
-  async function sendAll(to: readonly W[], frame: WsServerFrame, still: (watcher: W) => boolean) {
+  async function sendAll(
+    to: readonly W[],
+    frame: WsAnyServerFrame,
+    still: (watcher: W) => boolean,
+  ) {
     for (let from = 0; from < to.length && !stopped; from += ROOM_WATCH.socketsAtOnce) {
       if (from > 0) {
         await new Promise<void>((resolve) => {
@@ -105,7 +109,7 @@ export function createRoomWatch<W extends Watcher>(deps: {
     }
   }
 
-  function frameOf(roomId: string, notice: RoomNotice): WsServerFrame {
+  function frameOf(roomId: string, notice: RoomNotice): WsAnyServerFrame {
     return {
       type: 'room',
       roomId,

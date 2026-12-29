@@ -78,7 +78,8 @@ export * from './schemas/users.ts';
 export type { HelpOfferView } from './schemas/help.ts';
 export * from './schemas/run.ts';
 export * from './schemas/notifications.ts';
-// The live-update frames and their constants: the app's socket reads both.
+// The live-update frames and their constants: the app's socket reads both. Those of rooms are on
+// @citizenrun/shared/rooms.
 export * from './schemas/realtime.ts';
 export * from './realtime/index.ts';
 // The admin web build resolves this entry too and reads the admin action names.
