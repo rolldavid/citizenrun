@@ -26,3 +26,9 @@ export function openRoomSql(alias: 'lst_rm' | 'r'): SQL {
       select 1 from opn where opn.merged_into is null and not opn.roster_only and not opn.shut)
     else true end)`;
 }
+
+/** SQL: the person can still accept the invitation `lst_i` into the room `lst_rm`. */
+export function openInvitationSql(inviteeId: string): SQL {
+  return sql`(lst_i.invitee_id = ${inviteeId}::uuid and lst_i.status = 'pending' and not lst_i.silent
+    and lst_i.expires_at > now() and lst_rm.state in ('open', 'read_only'))`;
+}

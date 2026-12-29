@@ -9,7 +9,7 @@ import { roomMessages } from '../schema/rooms.ts';
 import { comments, posts } from '../schema/social.ts';
 import { personTakenDown } from './taken-down.ts';
 import { governmentEndSourceSql } from './ended-government.ts';
-import { openRoomSql } from './open-room.ts';
+import { openInvitationSql, openRoomSql } from './open-room.ts';
 import {
   ownComment,
   ownPost,
@@ -263,9 +263,7 @@ function conversationShown(viewerId: string): SQL {
 function invitationOpen(viewerId: string): SQL {
   // index: room_invitations_pkey, rooms_pkey
   return sql`exists (select 1 from room_invitations lst_i join rooms lst_rm on lst_rm.id = lst_i.room_id
-    where lst_i.id = ${targetId('id')} and lst_i.invitee_id = ${viewerId}::uuid
-      and lst_i.status = 'pending' and not lst_i.silent and lst_i.expires_at > now()
-      and lst_rm.state in ('open', 'read_only'))`;
+    where lst_i.id = ${targetId('id')} and ${openInvitationSql(viewerId)})`;
 }
 
 /**

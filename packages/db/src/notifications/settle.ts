@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { emitEvent } from '../realtime.ts';
+import { openInvitationSql } from '../sql/open-room.ts';
 import { newChatKey, roomReplyGroup } from './storage.ts';
 import type { NotificationRowInput } from './storage.ts';
 
@@ -69,14 +70,39 @@ export async function renewInvitation(
   }
 }
 
-/** The invitation is answered or taken back. */
+/**
+ * The invitation is answered or taken back, which is stored already. The day's row that names it goes on to
+ * the newest one of the same person that is open and that no other row names, read or unread as it was, and
+ * without a push. It is settled when there is none.
+ */
 export async function settleInvitation(
   db: Db | Tx,
   input: { userId: string; invitationId: string },
 ): Promise<void> {
-  await settle(
-    db,
-    input.userId,
-    sql`type = 'group_invited' and target ->> 'id' = ${input.invitationId}::text`,
+  const { userId, invitationId } = input;
+  // index: room_invitations_pkey, room_invitations_invitee, rooms_pkey, notifications_user
+  const moved = await db.execute<{ one: number }>(
+    sql`with next as (
+          select lst_i.id, lst_i.room_id
+          from room_invitations ended
+          join room_invitations lst_i on lst_i.inviter_id = ended.inviter_id and lst_i.id <> ended.id
+          join rooms lst_rm on lst_rm.id = lst_i.room_id
+          where ended.id = ${invitationId}::uuid and ${openInvitationSql(userId)}
+            and not exists (select 1 from notifications o
+                            where o.user_id = ${userId}::uuid and o.type = 'group_invited'
+                              and o.target ->> 'id' = lst_i.id::text)
+          order by lst_i.created_at desc, lst_i.id desc limit 1)
+        update notifications n
+        set target = jsonb_build_object('type', 'invitation', 'id', next.id, 'room_id', next.room_id)
+        from next
+        where n.user_id = ${userId}::uuid and n.type = 'group_invited'
+          and n.target ->> 'id' = ${invitationId}::text
+        returning 1 as one`,
+    'objects',
   );
+  if (moved.length > 0) {
+    await db.transaction((tx) => emitEvent(tx, { u: userId, t: 'notification' }));
+    return;
+  }
+  await settle(db, userId, sql`type = 'group_invited' and target ->> 'id' = ${invitationId}::text`);
 }

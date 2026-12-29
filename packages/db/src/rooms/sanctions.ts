@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { insertAdminAction } from '../admin-actions.ts';
 import type { Db, Tx } from '../client.ts';
+import { settleInvitation } from '../notifications/settle.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import { emitEvent } from '../realtime.ts';
 import { isoInstant } from '../room-body.ts';
@@ -36,11 +37,16 @@ function at(date: Date): SQL {
 
 async function endInvitations(tx: Tx, roomId: string, userId: string, now: Date): Promise<void> {
   // index: room_invitations_pending
-  const ended = await tx.execute<never>(
+  const ended = await tx.execute<{ id: string }>(
     sql`update room_invitations set status = 'revoked', decided_at = ${at(now)}
-        where room_id = ${roomId}::uuid and invitee_id = ${userId}::uuid and status = 'pending'`,
+        where room_id = ${roomId}::uuid and invitee_id = ${userId}::uuid and status = 'pending'
+        returning id`,
+    'objects',
   );
-  if ((ended.rowCount ?? 0) > 0) {
+  for (const { id } of ended) {
+    await settleInvitation(tx, { userId, invitationId: id });
+  }
+  if (ended.length > 0) {
     await emitEvent(tx, { u: userId, t: 'unread' });
   }
 }

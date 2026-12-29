@@ -1,4 +1,6 @@
 import {
+  applySanction,
+  declineInvitation,
   discussionAddedRow,
   groupInvitedRow,
   newChatRow,
@@ -250,6 +252,65 @@ describe('J-notify.event group_invited', () => {
     expect(await readAt()).toEqual([seen]);
     expect(await peekQueue('notify.push')).toHaveLength(1);
   });
+
+  it.each([
+    ['taken back', 'unread'],
+    ['taken back', 'read'],
+    ['declined', 'unread'],
+    ['ended by a ban', 'unread'],
+  ])(
+    'names the newest open one when its own is %s, and goes with the last (%s)',
+    async (how, state) => {
+      const { me, owner, from, id, event } = await scene();
+      const invited = [{ id, roomId: from.roomId }];
+      await run(event);
+      for (let n = 0; n < 2; n += 1) {
+        const { id: roomId } = await insertGroup(db());
+        await insertRoomMember(db(), roomId, owner.id, { role: 'owner', entry: 'created' });
+        const more = { roomId, inviterId: owner.id, inviteeId: me.id };
+        const next = await insertRoomInvitation(db(), more);
+        await run({ event: 'group_invited', invitationId: next.id });
+        invited.push({ id: next.id, roomId });
+      }
+      const seen = state === 'read' ? new Date(Date.now() - 3_600_000) : null;
+      await db().update(notifications).set({ readAt: seen });
+      const end = (invitation: { id: string; roomId: string }) =>
+        db().transaction(async (tx) => {
+          const now = new Date();
+          if (how === 'taken back') {
+            await revokeInvitation(tx, { invitationId: invitation.id, actorId: owner.id, now });
+          } else if (how === 'declined') {
+            await declineInvitation(tx, { invitationId: invitation.id, userId: me.id, now });
+          } else {
+            const banned = { roomId: invitation.roomId, userId: me.id, reason: 'spam', now };
+            await applySanction(tx, { ...banned, sanction: { kind: 'ban' }, adminId: null });
+          }
+        });
+      const row = async () => {
+        const { target, readAt } = notifications;
+        return (await db().select({ target, readAt }).from(notifications))[0];
+      };
+      const [first, second, newest] = invited;
+      if (first === undefined || second === undefined || newest === undefined) {
+        throw new Error('Three invitations were expected.');
+      }
+      for (const [ended, left] of [
+        [first, newest],
+        [newest, second],
+      ] as const) {
+        await end(ended);
+        const target = { type: 'invitation', id: left.id, room_id: left.roomId };
+        expect(await row()).toEqual({ target, readAt: seen });
+      }
+      await end(second);
+      expect(await row()).toMatchObject({
+        target: { id: second.id },
+        readAt: seen ?? (expect.any(Date) as Date),
+      });
+      expect(await rows()).toHaveLength(1);
+      expect(await peekQueue('notify.push')).toHaveLength(1);
+    },
+  );
 
   it('says nothing of a silent one, of one that was answered, or across a block', async () => {
     expect(await droppedAs((await scene(true)).event)).toBe('not_listed');
