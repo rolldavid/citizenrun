@@ -932,6 +932,31 @@ describe('FundingSectionScreenView', () => {
     expect(screen.getByTestId('funding.history').contains(document.activeElement)).toBe(true);
   });
 
+  it('counts the campaigns the list draws, and links to no list of one', () => {
+    const { fundingNoReport: model } = fixtures;
+    if (model?.status !== 'ready') throw new Error('not ready');
+    const onRecord = model.data.money.history ?? [];
+    // On record with neither an amount, a line nor a figure: the list has nothing to draw of it.
+    const silent = {
+      coverage: 'covered',
+      raisedCents: null,
+      raisedNotKnown: null,
+      smallDonors: null,
+      gifts: null,
+    } as const;
+    const said = (spoken: number): void => {
+      const history = onRecord.map((entry, index) =>
+        index < spoken ? entry : { ...entry, ...silent, outside: [] },
+      );
+      draw({ ...model, data: { ...model.data, money: { ...model.data.money, history } } });
+    };
+    expect(onRecord.length).toBeGreaterThan(2);
+    said(2);
+    expect(screen.getByTestId('funding.history-link').textContent).toContain('(2)');
+    said(1);
+    expect(screen.queryByTestId('funding.history-link')).toBeNull();
+  });
+
   it('draws nothing for a section that is off', () => {
     cleanup();
     const { container } = renderWithProviders(<FundingSectionBlock model={null} />);

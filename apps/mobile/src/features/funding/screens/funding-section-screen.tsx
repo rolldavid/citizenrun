@@ -234,6 +234,8 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
       : { scope: money.scope, cycle: period.cycle, ...periodTotal },
     FUNDING_DEPTH_TEST_IDS.history,
   );
+  // The campaigns the list draws: one with nothing to say of it has no entry there.
+  const listed = history.props?.entries.length ?? 0;
   const footer = worded(money.footer, funding);
   const dropped =
     periodDropped +
@@ -264,11 +266,11 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
         period={periodProps}
         history={history.props}
         historyLink={
-          // With one campaign on record the list has nothing the section does not show.
-          onRecord.length < 2
+          // With one campaign in it the list has nothing the section does not show.
+          listed < 2
             ? null
             : {
-                label: t('funding:ui.history.link', { total: onRecord.length }),
+                label: t('funding:ui.history.link', { total: listed }),
                 testID: FUNDING_DEPTH_TEST_IDS.historyLink,
               }
         }
