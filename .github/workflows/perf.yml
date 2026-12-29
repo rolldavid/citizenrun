@@ -3,17 +3,20 @@ name: perf
 # The staging measurements of the API and tile budgets, dispatched by hand once staging exists
 # (D-561). Every input reaches a script through env and is checked in the shell first, never
 # written into a run line. perf:android and map-features.ts run on the operator's machine only.
+# The rooms job is the one that needs no staging, no secret and no account: it fills a database of its
+# own in the runner, starts the API on it and writes its numbers into the summary of the run.
 # One dispatch starts one measurement, and no input is required, so each job can be dispatched
 # with its own inputs alone: `-f run=<api|api-address|tiles> -f milestone=<nn>` for those jobs,
 # `-f media=true` (with run left at none) for the media job, and
-# `-f run=lighthouse -f lighthouse_paths=<paths>` for the lighthouse job.
+# `-f run=lighthouse -f lighthouse_paths=<paths>` for the lighthouse job. The rooms job takes
+# `-f run=rooms`, with rooms_minutes and rooms_delay_ms if wanted.
 on:
   workflow_dispatch:
     inputs:
       run:
         description: Which measurement to run; none when only the media job runs
         type: choice
-        options: [none, api, api-address, tiles, lighthouse]
+        options: [none, api, api-address, tiles, lighthouse, rooms]
         default: none
         required: false
       milestone:
@@ -38,6 +41,16 @@ on:
         required: false
         type: string
         default: ''
+      rooms_minutes:
+        description: Minutes of each part of the rooms run
+        required: false
+        type: string
+        default: '3'
+      rooms_delay_ms:
+        description: Milliseconds each question to the database of the rooms run takes longer
+        required: false
+        type: string
+        default: '1'
 
 permissions:
   contents: read
@@ -202,3 +215,44 @@ jobs:
           name: perf-lighthouse
           path: ${{ runner.temp }}/perf-lighthouse.json
           retention-days: 30
+
+  # One discussion with nearly 100,000 members that thousands have open while it is written in. The
+  # database keeps its own settings, so a write waits for the disk as it does in life.
+  rooms:
+    if: inputs.run == 'rooms'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    services:
+      postgres:
+        image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
+        env: { POSTGRES_DB: citizenrun, POSTGRES_USER: citizenrun, POSTGRES_PASSWORD: citizenrun }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U citizenrun -d citizenrun" --health-interval 10s
+          --health-timeout 5s --health-retries 10 --shm-size 512m
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Check the inputs
+        env:
+          MINUTES: ${{ inputs.rooms_minutes }}
+          DELAY_MS: ${{ inputs.rooms_delay_ms }}
+        run: |
+          [[ "$MINUTES" =~ ^([1-9]|10)$ ]] || { echo "rooms_minutes must be 1 to 10"; exit 2; }
+          [[ "$DELAY_MS" =~ ^([0-9]|1[0-9]|20)$ ]] || { echo "rooms_delay_ms must be 0 to 20"; exit 2; }
+      - run: pnpm --filter @citizenrun/api build
+      - name: Measure
+        env:
+          MINUTES: ${{ inputs.rooms_minutes }}
+          DELAY_MS: ${{ inputs.rooms_delay_ms }}
+        run: |
+          ulimit -n 65536
+          mkdir -p perf-results
+          pnpm exec tsx scripts/perf/rooms.ts --server-url postgres://citizenrun:citizenrun@127.0.0.1:5432/citizenrun --minutes "$MINUTES" --delay-ms "$DELAY_MS" --out perf-results/rooms.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: perf-rooms
+          path: perf-results/
+          retention-days: 30
+          if-no-files-found: warn
