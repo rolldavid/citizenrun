@@ -1,0 +1,38 @@
+// The words of the bar a message is written in. The app loads them with a thread.
+export const messages = {
+  composer: {
+    placeholder: 'Message',
+    placeholderTo: 'Message {{name}}',
+    attach: 'Add a file, photo or video',
+    file: 'File',
+    photo: 'Photo',
+    video: 'Video',
+    over_one: '{{n}} character too many',
+    over_other: '{{n}} characters too many',
+    drop: 'Drop it here to add it',
+  },
+  emoji: {
+    open: 'Emojis',
+    close: 'Close emojis',
+    label: 'Emojis',
+    groups: 'Kinds of emojis',
+    search: 'Search emojis',
+    none: 'Nothing found. Try another word.',
+  },
+  attachment: {
+    file: 'File',
+    photo: 'Photo',
+    video: 'Video',
+    kilobytes: '{{n}} KB',
+    megabytes: '{{n}} MB',
+    uploading: 'Uploading',
+    uploadingShare: 'Uploading, {{n}}%',
+    failed: 'Not uploaded.',
+    withMessage: 'Goes with your message.',
+    send: 'Send attachment',
+    remove: 'Remove photo',
+    removeVideo: 'Remove video',
+    removeFile: 'Remove file',
+    removeShared: 'Remove shared item',
+  },
+} as const;

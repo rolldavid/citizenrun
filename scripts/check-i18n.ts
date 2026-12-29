@@ -56,6 +56,11 @@ const SERVER_FOLDER = 'server';
 const ON_DEMAND_FOLDER = 'on-demand';
 /** The code that loads with those words: any other of the app would draw the key itself. */
 const ON_DEMAND_READERS = [
+  'apps/mobile/src/features/messages/components/attachment-card.tsx',
+  'apps/mobile/src/features/messages/components/emoji-panel.tsx',
+  'apps/mobile/src/features/messages/components/file-size.ts',
+  'apps/mobile/src/features/messages/components/message-bar.tsx',
+  'apps/mobile/src/features/messages/components/thread-composer.tsx',
   'apps/mobile/src/features/share/components/share-sheet.tsx',
   'apps/mobile/src/features/share/components/share-words.ts',
   'apps/mobile/src/features/share/components/shared-look.tsx',

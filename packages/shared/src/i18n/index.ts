@@ -29,6 +29,7 @@ import { common as serverCommon } from './en/server/common.ts';
 import { notifications as serverNotifications } from './en/server/notifications.ts';
 import { office as serverOffice } from './en/server/office.ts';
 import { profile as serverProfile } from './en/server/profile.ts';
+import { messages as threadWords } from './message-catalogs.ts';
 import * as onDemand from './share-catalogs.ts';
 import { joinWords } from './join-words.ts';
 import { initI18n } from './create.ts';
@@ -60,7 +61,7 @@ export const RESOURCES = {
     activity,
     post,
     safety,
-    messages,
+    messages: joinWords(messages, threadWords),
     nudges,
     // English only: these three fall back to English in every other locale (fallbackLng).
     record,
@@ -133,5 +134,10 @@ export function recordCatalogsLoaded(): boolean {
 
 /** The words of shared things are here from the start too; the app's entry loads them. */
 export function loadShareCatalogs(): Promise<void> {
+  return Promise.resolve();
+}
+
+/** The words of an open thread are here from the start too; the app's entry loads them. */
+export function loadMessageCatalogs(): Promise<void> {
   return Promise.resolve();
 }

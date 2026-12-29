@@ -1,4 +1,4 @@
-import { loadEmojis } from '@citizenrun/shared/slide';
+import { loadEmojis } from '@citizenrun/shared';
 import type { EmojiEntry, EmojiGroup, EmojiGroupId } from '@citizenrun/shared/slide';
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
