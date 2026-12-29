@@ -3,6 +3,7 @@ import {
   candidacyTimeline,
   electionOver,
   formatDate,
+  electedAgain,
   incomingRace,
   licenseInCredit,
   parseSafeUrl,
@@ -289,10 +290,9 @@ export function presentPersonLines(
     const elected = line('race', won.office, null, raceWords(won, t, ctx));
     lines.push({
       ...elected,
-      i18nKey:
-        won.office.id === seat?.office.id
-          ? 'profile:person.electedAgain'
-          : 'profile:person.electedLine',
+      i18nKey: electedAgain(data.person, won)
+        ? 'profile:person.electedAgain'
+        : 'profile:person.electedLine',
     });
   }
   const [last] = data.person.candidacies;

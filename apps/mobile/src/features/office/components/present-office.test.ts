@@ -171,6 +171,35 @@ describe('the one date to come', () => {
     expect(presentNextDate(closed, t, ctx)).toMatchObject({ ...votes, line: 'Filing closed' });
   });
 
+  it('says under the vote that the closing day is not on file, as the lists do', () => {
+    const next = OFFICE.nextElectionDetail;
+    if (next === null || OFFICE.nextElection === null) throw new Error('expected a next vote');
+    const kindOf = (kind: 'general' | 'general_runoff') =>
+      officeWith({
+        filingStatus: 'dates_not_known',
+        filingDeadline: null,
+        filingOpens: null,
+        nextElection: { ...OFFICE.nextElection, kind } as OfficeDetail['nextElection'],
+        nextElectionDetail: {
+          ...next,
+          filingStatus: 'dates_not_known',
+          filingDeadline: null,
+          filingOpens: null,
+          tracks: [],
+        },
+      });
+    const open = kindOf('general');
+    const line = 'Filing closes: date unavailable';
+    expect(presentNextDate(open, t, ctx)).toMatchObject({ label: 'General election', line });
+    expect(presentNextDate(kindOf('general_runoff'), t, ctx)?.line).toBeNull();
+    // With no vote to say it under, it stands by itself.
+    expect(presentNextDate({ ...open, upcomingElections: [] }, t, ctx)).toMatchObject({
+      label: 'Filing closes',
+      value: 'Date unavailable',
+      line: null,
+    });
+  });
+
   it('is the first of several votes', () => {
     const [vote] = OFFICE.upcomingElections;
     if (vote === undefined) throw new Error('expected a vote');

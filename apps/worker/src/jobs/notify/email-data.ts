@@ -137,13 +137,14 @@ export async function loadDeadlineEmailFacts(
     reminderTarget === null
       ? null
       : { closesOn: reminderTarget.closes_on, closesTime: reminderTarget.closes_time };
+  const today = localDateTimeIn(office.timezone, now).date;
   // The email of an unsettled day is sent only while it is not settled.
   const deadline =
     stored === null
       ? null
       : !unsettled
-        ? currentDeadline(election, stored, run, localDateTimeIn(office.timezone, now).date)
-        : reminderUnsettled(election, stored.closesOn, run)
+        ? currentDeadline(election, stored, run, today)
+        : reminderUnsettled(election, stored.closesOn, run, today)
           ? { ...stored, track: null }
           : null;
   const reminder: DeadlineEmailFacts['reminder'] =

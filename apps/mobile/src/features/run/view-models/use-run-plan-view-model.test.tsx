@@ -16,7 +16,6 @@ import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import { calendarEventsOf } from '../data/calendar-events';
 
 import {
-  FIXTURE_RUN_CHECKED_AT,
   FIXTURE_RUN_DECLARATION_ID,
   fixtureRunDetail,
   fixtureRunForms,

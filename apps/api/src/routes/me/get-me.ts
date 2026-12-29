@@ -1,14 +1,20 @@
 import type { Context, Handler } from 'hono';
 import { ErrorEnvelopeSchema, MeSchema } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
+import type { ClientValue } from '../../middleware/client-version.ts';
 import type { Platform } from '../../middleware/session.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { loadMe } from '../../services/me/load-me.ts';
 
-/** The signed-in caller of an account route: the user, the session in use and the request's platform. */
-export type SignedIn = { userId: string; sessionId: string; platform: Platform };
+/** The signed-in caller of an account route: the user, the session in use and the app that asks. */
+export type SignedIn = {
+  userId: string;
+  sessionId: string;
+  platform: Platform;
+  client: ClientValue;
+};
 
 /**
  * Reads the viewer, the session and the `X-OS-Client` platform the middleware set. A route of level
@@ -21,7 +27,12 @@ export function signedInOf(c: Context<RouterEnv>): SignedIn {
   if (viewer === null || session === null || client === null) {
     throw new Error('The middleware chain set no viewer, session or client.');
   }
-  return { userId: viewer.userId, sessionId: session.id, platform: client.value.platform };
+  return {
+    userId: viewer.userId,
+    sessionId: session.id,
+    platform: client.value.platform,
+    client: client.value,
+  };
 }
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
@@ -49,8 +60,8 @@ export const getMeRoute = defineRoute({
 /** The handler of E-ME-01. */
 export function getMeHandler(deps: Deps): Handler<RouterEnv> {
   return async (c) => {
-    const { userId, sessionId } = signedInOf(c);
+    const { userId, sessionId, client } = signedInOf(c);
     const now = deps.clock.now();
-    return respond(c, MeSchema, await loadMe(deps, { userId, sessionId, now }));
+    return respond(c, MeSchema, await loadMe(deps, { userId, sessionId, now, client }));
   };
 }

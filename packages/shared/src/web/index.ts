@@ -3,6 +3,7 @@ export {
   currentRace,
   electionOver,
   INCOMING_WINNER_DAYS,
+  electedAgain,
   incomingRace,
   personStanding,
 } from './person-standing.ts';

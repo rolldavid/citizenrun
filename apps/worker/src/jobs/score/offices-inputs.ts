@@ -8,6 +8,7 @@ import {
   personTakenDown,
   seatsKnownSql,
   vacancyAwaitsChoiceSql,
+  windowTracksSql,
 } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { scoreBenchmarkKey, scoreBenchmarkRows } from '@citizenrun/db/records';
@@ -17,9 +18,11 @@ import type { RunPlanTemplate } from '@citizenrun/rules';
 import {
   ElectionKindSchema,
   TurnoutClassSchema,
+  daysUntil,
   decidedIn,
   dominantParty,
   fieldFamily,
+  headlineDispute,
   isElectoralOfficeType,
   localDateTimeIn,
   nextVoteOf,
@@ -42,6 +45,8 @@ import type {
   ScoringHolder,
   ScoringResult,
   TurnoutClass,
+  WindowConflicts,
+  WindowTrack,
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -109,6 +114,9 @@ const ElectionRowSchema = z.strictObject({
   filing_opens: IsoDate.nullable(),
   filing_deadline: IsoDate.nullable(),
   filing_deadline_time: TimeOfDay.nullable(),
+  // Written by the pipeline and read by the one rule of a disputed day.
+  deadline_conflict: z.custom<WindowConflicts>(),
+  window_tracks: z.custom<WindowTrack[] | null>(),
   turnout_class: TurnoutClassSchema,
   elects_outright: z.boolean().nullable(),
   track_id: z.uuid().nullable(),
@@ -271,15 +279,39 @@ function groupByOffice<T extends { office_id: string }>(rows: readonly T[]): Map
   return grouped;
 }
 
-function toElection(row: ElectionRow): ScoringElection {
+/**
+ * The day filing for an election closes, and its hour. Where the sources differ on that day and it has
+ * passed, the last of their days: until then nobody can say that filing is over, so the office keeps
+ * its election.
+ */
+function closingOf(
+  row: ElectionRow,
+  zone: string | null,
+  now: Date,
+): Pick<ScoringElection, 'filingDeadline' | 'filingDeadlineTime'> {
+  const main = {
+    filingDeadline: row.filing_deadline,
+    filingDeadlineTime: row.filing_deadline_time,
+  };
+  if (row.filing_deadline === null || daysUntil(row.filing_deadline, zone, now) >= 0) {
+    return main;
+  }
+  const { closes } = headlineDispute(
+    { opensOn: null, closesOn: row.filing_deadline, closesTime: row.filing_deadline_time },
+    row.window_tracks ?? [],
+    row.deadline_conflict,
+  );
+  return closes === null ? main : { filingDeadline: closes.last, filingDeadlineTime: null };
+}
+
+function toElection(row: ElectionRow, zone: string | null, now: Date): ScoringElection {
   return {
     id: row.id,
     electionDate: row.election_date,
     kind: row.kind,
     party: row.party,
     filingOpens: row.filing_opens,
-    filingDeadline: row.filing_deadline,
-    filingDeadlineTime: row.filing_deadline_time,
+    ...closingOf(row, zone, now),
     turnoutClass: row.turnout_class,
   };
 }
@@ -529,6 +561,7 @@ async function readElections(tx: Tx, ids: readonly string[]): Promise<ElectionRo
                to_char(e.filing_opens, 'YYYY-MM-DD') as filing_opens,
                to_char(e.filing_deadline, 'YYYY-MM-DD') as filing_deadline,
                to_char(e.filing_deadline_time, 'HH24:MI') as filing_deadline_time,
+               e.deadline_conflict, ${windowTracksSql('e')} as window_tracks,
                e.turnout_class, e.elects_outright,
                hp.id as track_id, hp.closes_on_meta, hp.source_url as track_source_url,
                to_char(hp.checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
@@ -668,8 +701,8 @@ export async function loadScoringBatch(
   };
   for (const office of offices) {
     const electionRows = elections.get(office.id) ?? [];
-    const scoringElections = electionRows.map(toElection);
     const zone = office.timezone;
+    const scoringElections = electionRows.map((row) => toElection(row, zone, args.now));
     const primaryElects = primaryElectsNext(electionRows, localDateTimeIn(zone, args.now).date);
     // scoreOffice picks the same target from the same pure functions.
     const { target } = targetElection(

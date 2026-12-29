@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentDeadline, reminderUnsettled } from './reminder-deadline.ts';
+import { currentDeadline, reminderRowOf, reminderUnsettled } from './reminder-deadline.ts';
 import type { ReminderElection, ReminderTrack } from './reminder-deadline.ts';
 
 const STORED = { closesOn: '2027-03-01', closesTime: '17:00' };
@@ -19,6 +19,7 @@ function track(kind: string, closesOn: string | null, sourceUrl: string | null =
 function election(tracks: ReminderTrack[], over: Partial<ReminderElection> = {}): ReminderElection {
   return {
     id: 'fixture-election',
+    electionDate: '2027-04-06',
     retired: false,
     partisan: true,
     filingDeadline: '2027-03-01',
@@ -36,26 +37,66 @@ describe('reminderUnsettled', () => {
 
   it('is so while the days sources give for the own track hold the stored one', () => {
     const now = election([disputed('independent'), track('write_in', '2027-04-01')]);
-    expect(reminderUnsettled(now, '2027-03-01', own)).toBe(true);
-    expect(reminderUnsettled(now, '2027-02-20', own)).toBe(false);
+    expect(reminderUnsettled(now, '2027-03-01', own, TODAY)).toBe(true);
+    expect(reminderUnsettled(now, '2027-02-20', own, TODAY)).toBe(false);
     // No day is named then, not even that of another track.
     expect(currentDeadline(now, STORED, own, TODAY)).toBeNull();
   });
 
   it('is not so where another track is disputed, or an own one is sure of the day', () => {
     const now = election([track('independent', '2027-03-01'), disputed('write_in')]);
-    expect(reminderUnsettled(now, '2027-03-01', own)).toBe(false);
+    expect(reminderUnsettled(now, '2027-03-01', own, TODAY)).toBe(false);
     expect(currentDeadline(now, STORED, own, TODAY)?.closesOn).toBe('2027-03-01');
-    expect(reminderUnsettled(now, '2027-03-01', { ballotLine: 'write_in' })).toBe(true);
+    expect(reminderUnsettled(now, '2027-03-01', { ballotLine: 'write_in' }, TODAY)).toBe(true);
     // A follower counts to the headline, which another track is sure of.
-    expect(reminderUnsettled(now, '2027-03-01', null)).toBe(false);
+    expect(reminderUnsettled(now, '2027-03-01', null, TODAY)).toBe(false);
     expect(currentDeadline(now, STORED, null, TODAY)?.closesOn).toBe('2027-03-01');
+  });
+
+  it('ends with the last of the days, and with the election', () => {
+    const now = election([disputed('independent')]);
+    const at = (today: string, of = now) => reminderUnsettled(of, '2027-03-01', own, today);
+    expect(at('2027-03-05')).toBe(true);
+    expect(at('2027-03-06')).toBe(false);
+    const sooner = { ...now, electionDate: '2027-03-03' };
+    expect(at('2027-03-03', sooner)).toBe(true);
+    expect(at('2027-03-04', sooner)).toBe(false);
   });
 
   it('is never so of an election that is gone', () => {
     const now = election([disputed('independent')], { retired: true });
-    expect(reminderUnsettled(now, '2027-03-01', own)).toBe(false);
-    expect(reminderUnsettled(undefined, '2027-03-01', own)).toBe(false);
+    expect(reminderUnsettled(now, '2027-03-01', own, TODAY)).toBe(false);
+    expect(reminderUnsettled(undefined, '2027-03-01', own, TODAY)).toBe(false);
+  });
+});
+
+describe('reminderRowOf', () => {
+  const own = { ballotLine: 'independent' };
+  const DAYS = { first: '2027-03-01', last: '2027-03-05' };
+  const disputed = election([{ ...track('independent', null), unsettled: DAYS }]);
+  const settled = election([track('independent', '2027-03-05')]);
+  const at = (
+    of: ReminderElection,
+    { today = TODAY, unsettled = false }: { today?: string; unsettled?: boolean } = {},
+  ) => reminderRowOf(of, { ...STORED, unsettled }, own, today);
+
+  it('says that the day is not settled only until the dispute ends', () => {
+    for (const unsettled of [true, false]) {
+      expect(at(disputed, { unsettled })).toEqual({ kind: 'unsettled' });
+      // No source agreed on the day it was written with either.
+      expect(at(disputed, { unsettled, today: '2028-03-01' })).toEqual({ kind: 'gone' });
+    }
+  });
+
+  it('names the day once it is settled, and nothing where none is left', () => {
+    expect(at(settled, { unsettled: true })).toMatchObject({
+      kind: 'day',
+      deadline: { closesOn: '2027-03-05' },
+    });
+    const none = election([track('independent', null)], { filingDeadline: null });
+    expect(at(none, { unsettled: true })).toEqual({ kind: 'gone' });
+    // One that named a day from the start stands as it was written.
+    expect(at(none)).toEqual({ kind: 'day', deadline: null });
   });
 });
 

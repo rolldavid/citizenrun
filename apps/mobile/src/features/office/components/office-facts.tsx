@@ -1,4 +1,3 @@
-import type { TFunction } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -9,13 +8,11 @@ import { FactTile } from '@/ui/components/fact-tile';
 import { FactTiles } from '@/ui/components/fact-tiles';
 import { GradientFill } from '@/ui/components/gradient-fill';
 import { keepDates } from '@/ui/components/keep-together';
-import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import type { DisplayValue } from '@/ui/display-value';
 import type { IconName } from '@/ui/icons';
 import { isShortValue } from '@/ui/short-value';
-import { useTheme } from '@/ui/theme';
-import { radius, size, space } from '@/ui/tokens';
+import { radius, space } from '@/ui/tokens';
 
 import type { Fact } from './present-office';
 

@@ -63,16 +63,6 @@ function draw(element: JSX.Element, testID: string, options: RenderWithProviders
   return screen.getByTestId(testID);
 }
 
-/** Keeps the test page where it is while `press` follows links: the page under test has nowhere to go. */
-function withoutLeaving(press: () => void): void {
-  const stay = (event: Event): void => {
-    event.preventDefault();
-  };
-  window.addEventListener('click', stay, true);
-  press();
-  window.removeEventListener('click', stay, true);
-}
-
 afterEach(() => {
   cleanup();
 });
@@ -170,10 +160,10 @@ describe('ExecActionRow', () => {
         'Official record',
         'Open the document',
       ]);
-      const line = within(row).getByText(ORDER.line as string);
+      const line = within(row).getByText(ORDER.line);
       expect(line.style.fontSize).toBe('16px');
       expect(line.style.color).toBe(written(color[theme].text));
-      const date = within(row).getByText(ORDER.date as string);
+      const date = within(row).getByText(ORDER.date);
       expect(date.style.color).toBe(written(color[theme].textSecondary));
       const links = within(row).getAllByRole('link');
       expect(links.map((link) => link.getAttribute('href'))).toEqual([
@@ -194,11 +184,11 @@ describe('ExecActionRow', () => {
   it('a signature and a veto look alike', () => {
     for (const theme of THEMES) {
       const signed = draw(<ExecActionRow {...SIGNED} />, SIGNED.testID, { theme });
-      const signedLine = within(signed).getByText(SIGNED.line as string).style.cssText;
+      const signedLine = within(signed).getByText(SIGNED.line).style.cssText;
       const signedColors = wordColors(signed);
       expect(signed.querySelectorAll('svg, img, canvas')).toHaveLength(0);
       const vetoed = draw(<ExecActionRow {...VETOED} />, VETOED.testID, { theme });
-      expect(within(vetoed).getByText(VETOED.line as string).style.cssText).toBe(signedLine);
+      expect(within(vetoed).getByText(VETOED.line).style.cssText).toBe(signedLine);
       expect(wordColors(vetoed)).toEqual(signedColors);
       expect(vetoed.querySelectorAll('svg, img, canvas')).toHaveLength(0);
       // No tint under either: the row has no ground of its own.

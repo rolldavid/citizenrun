@@ -281,6 +281,14 @@ describe('presentPersonHeader', () => {
     // The office they hold already: chosen again.
     const same = { office: held.seat.office };
     expect(at(same)[1]).toEqual(['race', 'profile:person.electedAgain', won]);
+    // Not known since when they sit there: the newcomer can be listed already.
+    for (const since of [null, '2027']) {
+      expect(at(same, { since })[1], String(since)).toEqual([
+        'race',
+        'profile:person.electedLine',
+        won,
+      ]);
+    }
     // The term has begun: they hold the seat since after the vote, or the old term ran out.
     expect(at(same, { since: '2027-11-15' })).toHaveLength(1);
     expect(at(same, { termEnd: '2027-11-10' })).toHaveLength(1);

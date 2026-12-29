@@ -4,7 +4,8 @@ import type { RenderedLine } from '@citizenrun/shared/record';
 
 import type { ItemFocus } from '@/features/record';
 
-import { NO_REPORT } from '@/ui/present/present-money-depth';
+import type { FundingT, PresentCtx } from '@/ui/present/present-funding';
+import { NO_REPORT, presentMoneyHistory } from '@/ui/present/present-money-depth';
 
 import { FEDERAL_SCOPE, TOPIC_ROWS_MAX_KEYS } from './constants';
 import type { ShowAllEntry, TopicRowsEntry } from './funding-section.types';
@@ -38,12 +39,15 @@ export function noReportLine(money: Pick<PersonMoney, 'coverageLine'>): Rendered
   return money.coverageLine?.template.startsWith(NO_REPORT) === true ? money.coverageLine : null;
 }
 
-/** Whether the section has something to read: a period, a report by a lobbyist, or why there is none. */
-export function holdsMoney(money: PersonMoney): boolean {
+/**
+ * Whether the section has something to read: a period, a report by a lobbyist, a campaign on record
+ * with something to say of it, or why there is none.
+ */
+export function holdsMoney(money: PersonMoney, t: FundingT, ctx: PresentCtx): boolean {
   return (
     money.periods.length > 0 ||
     money.lobbying.length > 0 ||
-    historyOf(money).length > 0 ||
+    presentMoneyHistory(historyOf(money), t, ctx, null, '').props !== null ||
     noReportLine(money) !== null
   );
 }

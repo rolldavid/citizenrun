@@ -12,7 +12,6 @@ import { votedOnTopic, votedWithNoTopic } from '../view-models/vote-fixture-buil
 import { holdRecordVotes } from './vote-holds';
 
 const HELD_VOTE = { targetType: 'member_vote', targetKey: 'fixture-vote-key' } as const;
-const HELD_LABEL = { targetType: 'measure_label', targetKey: 'fixture-measure-key' } as const;
 
 let client: QueryClient;
 

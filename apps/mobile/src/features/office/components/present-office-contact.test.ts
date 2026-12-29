@@ -10,7 +10,6 @@ import { presentContact } from './present-office-contact';
 import type { ContactBlock, ContactRow } from './present-office-contact';
 
 const t = createI18n().getFixedT('en') as unknown as TFunction;
-const ctx = { locale: 'en', now: new Date('2026-12-24T17:00:00.000Z') };
 
 function dataOf(vm: OfficeViewModel): OfficeReadyData {
   if (vm.status !== 'ready') throw new Error('expected a ready fixture');

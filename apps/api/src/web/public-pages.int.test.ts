@@ -440,7 +440,7 @@ describe('the office page', () => {
     expect(data.route === 'office' ? data.data.candidatesCount : null).toBe(32);
   });
 
-  it('a deadline and candidates nobody knows have no row', async () => {
+  it('says that the closing day is not on file, and has no row for candidates nobody knows', async () => {
     const db = testApp.deps.db;
     const unknown = await countyOffice();
     await insertElection(db, { officeId: unknown.id, electionDate: day(120) }, ctx());
@@ -456,7 +456,8 @@ describe('the office page', () => {
       ctx(),
     );
     const unknownHero = heroOf((await page(`/office/${unknown.slug}`)).html);
-    expect(unknownHero).not.toMatch(/<dt>(?:Filing deadline|Candidates)<\/dt>/u);
+    expect(unknownHero).toContain('<dt>Filing deadline</dt><dd>Date unavailable</dd>');
+    expect(unknownHero).not.toContain('<dt>Candidates</dt>');
     expect(unknownHero).toContain('<h1 class="os-hero__title">County Clerk</h1>');
     const closedHero = heroOf((await page(`/office/${closed.slug}`)).html);
     expect(/<dt>Filing deadline<\/dt><dd>([\s\S]*?)<\/dd>/.exec(closedHero)?.[1]).toBe(
@@ -655,6 +656,37 @@ describe('the candidate page', () => {
         office: { title: office },
       });
     }
+  });
+
+  it('names the office somebody who holds a seat has won, until they sit in it', async () => {
+    const db = testApp.deps.db;
+    const won = await countyOffice();
+    const voted = day(-10);
+    /** The lines under the name of somebody who sits in an office since a day and has won it, or `other`. */
+    const linesOf = async (since: string | null, other?: typeof won): Promise<string[]> => {
+      const [person, held] = [await insertPerson(db), await countyOffice()];
+      await insertOfficeholder(db, { officeId: held.id, personId: person.id, since });
+      const election = await insertElection(
+        db,
+        { officeId: (other ?? held).id, electionDate: voted },
+        ctx(),
+      );
+      await insertCandidacy(db, { personId: person.id, electionId: election.id, status: 'won' });
+      const hero = heroOf((await page(`/c/${person.slug}`)).html);
+      return [...hero.matchAll(/<p class="os-hero__subtitle">([^<]*)<\/p>/gu)].map(
+        ([, line]) => line ?? '',
+      );
+    };
+    const on = `Election on ${formatDate(voted, 'en', 'medium')}`;
+    const lines = await linesOf('2023-01-02', won);
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain(won.title);
+    expect(lines[1]).toContain(`Elected to ${won.title}, `);
+    expect(lines[1]).toContain(on);
+    expect((await linesOf('2023-01-02'))[1]).toMatch(/^Elected again\b/u);
+    // Not known since when they sit there: they can be the newcomer.
+    expect((await linesOf(null))[1]).toContain(`Elected to ${won.title}, `);
+    expect(await linesOf(day(-1))).toHaveLength(1);
   });
 
   it('the timeline says a day only where a source states it', async () => {

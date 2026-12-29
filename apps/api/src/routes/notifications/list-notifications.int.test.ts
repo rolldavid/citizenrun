@@ -439,6 +439,8 @@ describe('GET /v1/notifications', () => {
   });
 
   it('a reminder of a day that sources differ on now names no day, until they agree', async () => {
+    // The app of these requests is one that draws the row.
+    testApp.deps.chatsClientMin = { ios: '1.4.0', android: '1.4.0', web: '1.4.0' };
     const viewer = await user();
     const seat = await office();
     const election = await insertElection(db(), {
@@ -475,7 +477,8 @@ describe('GET /v1/notifications', () => {
     const items = (await page(viewer.auth)).items;
     expect(ofType(items, 'deadline_reminder')).toEqual([]);
     const unsettled = ofType(items, 'deadline_unsettled');
-    expect(unsettled).toHaveLength(2);
+    // One row for the election, the newest.
+    expect(unsettled).toHaveLength(1);
     expect(unsettled[0]).toMatchObject({ electionId: election.id, declarationId: own.id });
     expect(JSON.stringify(unsettled)).not.toContain('2027-05-2');
     // Settled: both rows name the day that stands.

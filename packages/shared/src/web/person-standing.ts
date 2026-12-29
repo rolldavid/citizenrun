@@ -114,6 +114,27 @@ export function incomingRace<C extends Race<{ id: string }> & { electionKind: El
   );
 }
 
+/**
+ * Whether the person keeps, by the race they won, a seat they held before it: they sit in that office
+ * since a day before the election. With no start on file, or a year alone that the election falls in,
+ * they may be the newcomer, listed already.
+ */
+export function electedAgain(
+  person: { seats: ReadonlyArray<Seat<{ id: string }>> },
+  won: Race<{ id: string }>,
+): boolean {
+  return person.seats.some((seat) => {
+    const since = sentOrNull(seat.since);
+    return (
+      seat.current &&
+      seat.office.id === won.office.id &&
+      since !== null &&
+      // A start is a day, a month or a year: compared by as much as is known of it.
+      since < won.electionDate.slice(0, since.length)
+    );
+  });
+}
+
 function statusOfRace(status: CandidacyStatus): PersonStatus {
   switch (status) {
     case 'committee_registered':

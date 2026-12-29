@@ -935,7 +935,7 @@ describe('FundingSectionScreenView', () => {
   it('counts the campaigns the list draws, and links to no list of one', () => {
     const { fundingNoReport: model } = fixtures;
     if (model?.status !== 'ready') throw new Error('not ready');
-    const onRecord = model.data.money.history ?? [];
+    const onRecord = model.data.money.history;
     // On record with neither an amount, a line nor a figure: the list has nothing to draw of it.
     const silent = {
       coverage: 'covered',
@@ -955,6 +955,22 @@ describe('FundingSectionScreenView', () => {
     expect(screen.getByTestId('funding.history-link').textContent).toContain('(2)');
     said(1);
     expect(screen.queryByTestId('funding.history-link')).toBeNull();
+    // Nothing on file but silent campaigns: the heading has its line, and never stands alone.
+    draw({
+      ...model,
+      data: {
+        ...model.data,
+        scope: null,
+        money: {
+          ...model.data.money,
+          periods: [],
+          lobbying: [],
+          coverageLine: null,
+          history: onRecord.map((entry) => ({ ...entry, ...silent, outside: [] })),
+        },
+      },
+    });
+    expect(screen.getByTestId(SECTION).textContent).toMatch(/^FundingNo amounts to show\./u);
   });
 
   it('draws nothing for a section that is off', () => {

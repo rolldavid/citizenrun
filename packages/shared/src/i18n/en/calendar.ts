@@ -9,6 +9,5 @@ export const calendar = {
   closesAt: 'Closes at {{time}}.',
   closingTimeNotKnown: 'Closing time not known yet.',
   expectedDay: 'This day is expected. It is not confirmed yet.',
-  dayCanChange: 'Election days can change. Check the source before you plan on it.',
   feedName: '{{appName}} dates',
 } as const;

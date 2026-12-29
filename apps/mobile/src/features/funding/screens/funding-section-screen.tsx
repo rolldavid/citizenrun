@@ -257,7 +257,9 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
         {...(scope === undefined ? {} : { scope })}
         lobbying={lobbying.group}
         periodLoading={periodLoading}
-        coverageLine={reason.text ?? (holdsMoney(money) ? null : t('funding:ui.nothing'))}
+        coverageLine={
+          reason.text ?? (holdsMoney(money, funding, ctx) ? null : t('funding:ui.nothing'))
+        }
         seatLine={seat.text}
         periods={periods}
         periodsLabel={t('funding:ui.screen.title')}
@@ -328,8 +330,9 @@ export function FundingSectionForPerson({
   onAnswered?: (came: boolean) => void;
 }): JSX.Element | null {
   const model = useFundingSection({ personId, shown: true, focus: null, cycle: null });
+  const { funding, ctx } = useFundingWords();
   const answered = model?.status !== 'loading';
-  const came = model?.status === 'ready' && holdsMoney(model.data.money);
+  const came = model?.status === 'ready' && holdsMoney(model.data.money, funding, ctx);
   useLayoutEffect(() => {
     if (answered) onAnswered?.(came);
   }, [answered, came, onAnswered]);

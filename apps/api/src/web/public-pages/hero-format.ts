@@ -3,6 +3,7 @@
 import {
   assertNever,
   candidatesExpected,
+  closingDayNotKnown,
   comingVoteLine,
   comingVotesOf,
   contactLinkLabel,
@@ -184,16 +185,16 @@ function noDeadlineText(detail: OfficeDetail, t: TFunction): string | null {
 
 /**
  * The day filing closes, by the decision every row and card of the app takes: before filing opens also
- * the day it does, and once it has closed that it has, or why no one files. No row where the day is
- * not known. Where its sources differ on it, that the date is unavailable, until the last of their
- * days has passed; an hour or an opening they differ on is left out. No day is counted.
+ * the day it does, and once it has closed that it has, or why no one files. Where people file and the
+ * day is not on file, or its sources differ on it until the last of their days has passed, that the
+ * date is unavailable; an hour or an opening they differ on is left out. No day is counted.
  */
 function deadlineFact(detail: OfficeDetail, t: TFunction, now: Date): OfficeFact[] {
   const term = t('office:publicPage.factDeadline');
   const election = detail.nextElectionDetail;
   const disputed = election === null ? null : electionWindow(election).dispute;
   const daysDiffer = (disputed?.closes ?? null) !== null;
-  if (daysDiffer && detail.filingStatus !== 'closed') {
+  if ((daysDiffer && detail.filingStatus !== 'closed') || closingDayNotKnown(detail, now)) {
     return [{ term, definition: escapeHtml(t('common:dateUnavailable')) }];
   }
   const deadline = daysDiffer ? null : detail.filingDeadline;

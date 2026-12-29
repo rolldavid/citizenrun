@@ -213,7 +213,7 @@ describe('the money surfaces', () => {
     }
   });
 
-  it('the heads of the office and person pages say the money the app shows, and none while it is off', async () => {
+  it('the head of the person page says the money the app shows, the head of the office page none, and neither while it is off', async () => {
     const heads = async (): Promise<string[]> => {
       const out: string[] = [];
       for (const path of [`/office/${fixture.officeSlug}`, `/c/${fixture.personSlugs[0] ?? ''}`]) {
@@ -227,7 +227,9 @@ describe('the money surfaces', () => {
       return out;
     };
     const [office = '', person = ''] = await heads();
-    expect(office).toContain('Fixture Moneyholder raised $4,000,000');
+    // The office tells of the office: who holds it, and nothing of their money.
+    expect(office).toContain('Held by Fixture Moneyholder.');
+    expect(office).not.toMatch(/raised|\$4,000,000/i);
     expect(person).toContain('Raised $4,000,000 in 2025-26.');
     await app.deps.db.execute(sql`update app_flags set enabled = false where key = 'funding_on'`);
     resetRecordContextCache();

@@ -170,7 +170,7 @@ export function presentResultPeople(
   t: TFunction,
   ctx: CardContext,
 ): OfficeResultPeopleProps {
-  const { people, otherVotes, gap } = resultPeople(result);
+  const { people, otherVotes } = resultPeople(result);
   const figures = (
     votes: number | null,
     shareBp: number | null,
