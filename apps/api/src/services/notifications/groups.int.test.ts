@@ -314,20 +314,22 @@ describe('L-notification-groups', () => {
     const plans = await db.transaction(async (tx) => {
       await tx.execute(sql`set local enable_seqscan = off`);
       const lines: string[] = [];
-      // A database whose every statement is explained and returns no row.
+      // A database whose every statement is explained and then answered.
       const explaining = {
         execute: async (query: Parameters<Tx['execute']>[0]) => {
           const rows = await tx.execute<Record<string, string>>(sql`explain ${query}`, 'objects');
           lines.push(rows.map((row) => Object.values(row).join(' ')).join('\n'));
-          return [];
+          return tx.execute(query, 'objects');
         },
       } as unknown as Tx; // only execute is called
       await selectGroupPage(explaining, viewer.id, null, 20, NOW, SWITCHES);
       return lines;
     });
-    // The first statement reads the vote and money rows of the window, the second is the window query.
-    expect(plans[0]).toContain('notifications_user');
-    expect(plans[1]).toContain('notifications_user');
+    // The days to read, their vote and money rows, and their groups.
+    expect(plans).toHaveLength(3);
+    for (const plan of plans) {
+      expect(plan).toContain('notifications_user');
+    }
   });
 
   it("a blocked actor's rows are left out of the group count", async () => {
