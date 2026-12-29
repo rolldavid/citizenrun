@@ -6703,7 +6703,6 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         placeholder: false,
       });
       const rec: DirectoryOfficeRecord = {
-        slug,
         title: officeTitle,
         office_type_id: 'township-officer',
         district_key: rawOffice.district_key,
@@ -6723,6 +6722,7 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
             middle: null,
             last: 'Morales',
             suffix: null,
+            nickname: null,
           },
           selection: 'elected',
           sourceUrl: 'https://fixture.example.gov/townships',
@@ -6771,6 +6771,7 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
           middle: null,
           last: 'Foster',
           suffix: null,
+          nickname: null,
         },
         selection: 'elected',
         sourceUrl: 'https://fixture.vt.gov/town',
@@ -6939,7 +6940,7 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
             county: null,
           },
           officeTitle,
-          holder: { full, first, middle: null, last, suffix: null },
+          holder: { full, first, middle: null, last, suffix: null, nickname: null },
           selection: 'elected',
           sourceUrl: 'https://fixture.nh.gov/precinct',
           quote: `New Hampton Village Precinct | ${officeTitle} | ${full}`,

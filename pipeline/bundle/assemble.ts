@@ -793,8 +793,8 @@ function assembleState(
       IsoDateSchema.safeParse(fact.value).success &&
       (holder.term_end === null || fact.value > holder.term_end)
     ) {
-      const nextMeta = { ...holder.field_meta, term_end: meta };
-      const clearsEnded = holder.term_ended_on !== undefined && fact.value > holder.term_ended_on;
+      const nextMeta: Record<string, FieldMetaRow> = { ...holder.field_meta, term_end: meta };
+      const clearsEnded = holder.term_ended_on != null && fact.value > holder.term_ended_on;
       if (clearsEnded) delete nextMeta['term_ended_on'];
       const nextHolder: BOfficeholder = {
         ...holder,

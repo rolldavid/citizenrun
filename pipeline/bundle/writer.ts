@@ -1415,7 +1415,7 @@ export async function runBundle(
   // slugs only (never person names). A rise in sameSeat stops only that state.
   const doublePeopleByState = new Map<string, DoublePeople>();
   const prevDoubles =
-    opts.kind === 'full'
+    opts.kind === 'full' && acceptedLoads !== null
       ? await previousDoublePeople(ctx, acceptedLoads)
       : { sameSeat: new Map<string, number>(), checks: new Map<string, ManifestCheck>() };
   if (opts.kind === 'full') {

@@ -170,7 +170,7 @@ describe('wi-spring-notices registry and parser', () => {
         </table>
       </main>
     `;
-    const streamCalls: { url: string; transientStream?: boolean }[] = [];
+    const streamCalls: { url: string; transientStream?: boolean | undefined }[] = [];
     const ctx = {
       today: '2026-12-27',
       fetcher: {

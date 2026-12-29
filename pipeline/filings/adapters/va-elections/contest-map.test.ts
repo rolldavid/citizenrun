@@ -337,6 +337,7 @@ describe('the Virginia contest map', () => {
           jurisdictionKey: 'census:kw-schools',
           districtKey: 'tiger:unsd:5100001',
           title: 'King William County Public Schools School Board',
+          seats: 5,
           placeholder: false,
         },
         {
@@ -345,6 +346,7 @@ describe('the Virginia contest map', () => {
           jurisdictionKey: 'census:wp-schools',
           districtKey: 'tiger:unsd:5100002',
           title: 'West Point Town Public Schools School Board',
+          seats: 5,
           placeholder: false,
         },
         {
@@ -353,6 +355,7 @@ describe('the Virginia contest map', () => {
           jurisdictionKey: 'census:wm-schools',
           districtKey: 'tiger:unsd:5100003',
           title: 'Westmoreland County Public Schools School Board',
+          seats: 5,
           placeholder: false,
         },
         {
@@ -361,6 +364,7 @@ describe('the Virginia contest map', () => {
           jurisdictionKey: 'census:cb-schools',
           districtKey: 'tiger:unsd:5100004',
           title: 'Colonial Beach Town Public Schools School Board',
+          seats: 5,
           placeholder: false,
         },
       ],

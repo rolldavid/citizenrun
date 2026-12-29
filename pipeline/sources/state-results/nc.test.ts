@@ -223,6 +223,7 @@ describe('nc-enrs listing', () => {
           jurisdictionKey: 'census:171149',
           districtKey: 'tiger:place:3702140',
           title: 'Asheville city Mayor',
+          seats: 1,
           placeholder: false,
         },
         {
@@ -231,6 +232,7 @@ describe('nc-enrs listing', () => {
           jurisdictionKey: 'census:193819',
           districtKey: 'tiger:place:3724120',
           title: 'Forest City town Mayor',
+          seats: 1,
           placeholder: false,
         },
         {
@@ -239,6 +241,7 @@ describe('nc-enrs listing', () => {
           jurisdictionKey: 'census:131760',
           districtKey: 'tiger:place:3762040',
           title: 'Simpson village Mayor',
+          seats: 1,
           placeholder: false,
         },
         {
@@ -247,6 +250,7 @@ describe('nc-enrs listing', () => {
           jurisdictionKey: 'census:131782',
           districtKey: 'tiger:place:3757700',
           title: 'Ronda town Mayor',
+          seats: 1,
           placeholder: false,
         },
       ],

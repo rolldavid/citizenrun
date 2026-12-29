@@ -129,16 +129,16 @@ describe('Kansas watershed directory contact-free projection', () => {
 
   it('reconstructs right-margin wrapped entries in the other-officers column', () => {
     const items: PdfItem[] = [
-      { str: 'Alex Rivera, President', x: 1253, y: 880 },
-      { str: 'Morgan', x: 1590, y: 880 },
-      { str: 'Lee, Secretary', x: 1253, y: 864 },
-      { str: 'Casey Patel, Sample, Treasurer', x: 1253, y: 848 },
-      { str: 'Jamie Wells, Contracting Officer', x: 1253, y: 832 },
-      { str: 'Robin', x: 1595, y: 832 },
-      { str: 'Hayes, Maintenance', x: 1253, y: 816 },
-      { str: 'Jordan', x: 1572, y: 816 },
-      { str: 'Kim', x: 1253, y: 800 },
-      { str: 'Taylor Brooks', x: 1571, y: 800 },
+      { str: 'Alex Rivera, President', x: 1253, y: 880, width: 0 },
+      { str: 'Morgan', x: 1590, y: 880, width: 0 },
+      { str: 'Lee, Secretary', x: 1253, y: 864, width: 0 },
+      { str: 'Casey Patel, Sample, Treasurer', x: 1253, y: 848, width: 0 },
+      { str: 'Jamie Wells, Contracting Officer', x: 1253, y: 832, width: 0 },
+      { str: 'Robin', x: 1595, y: 832, width: 0 },
+      { str: 'Hayes, Maintenance', x: 1253, y: 816, width: 0 },
+      { str: 'Jordan', x: 1572, y: 816, width: 0 },
+      { str: 'Kim', x: 1253, y: 800, width: 0 },
+      { str: 'Taylor Brooks', x: 1571, y: 800, width: 0 },
     ];
     const lines = groupOtherColumnEntries(items);
     expect(lines).toEqual([
@@ -207,7 +207,7 @@ describe('Kansas watershed directory contact-free projection', () => {
     const saveId = saveIdOf(saveSha);
     const key = bucketKeys.ownerSave(ksWatershed.folder, saveId, 'json');
     await bucket.putBytes(key, projected.body, 'application/json');
-    const ctx = fixtureContext({ bucket, today: '2026-12-28', now: NOW });
+    const ctx = fixtureContext({ bucket, now: NOW });
     await writeOwnerSavesIndex(ctx, {
       version: 1,
       generated_at: NOW.toISOString(),

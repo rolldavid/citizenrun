@@ -40,29 +40,29 @@ describe('Plains owner-saved township officers reader', () => {
   it('parses Douglas SD PDF, handles Supervisor II typo, strips contacts, skips Weed Rep, and stops before Finance Officers', () => {
     const config = requireConfig('sd-douglas-township-officers');
     const page1: PdfItem[] = [
-      { str: 'TWP/OFFICERS 2026', x: 35, y: 746 },
-      { str: 'OFFICE', x: 144, y: 746 },
-      { str: 'BELMONT', x: 35, y: 734 },
-      { str: 'Alex Rivera', x: 35, y: 721 },
-      { str: 'Chairman', x: 144, y: 721 },
-      { str: '123 Main St', x: 216, y: 721 },
-      { str: '555-0101', x: 312, y: 721 },
-      { str: 'alex@example.invalid', x: 430, y: 721 },
-      { str: 'Morgan Lee', x: 35, y: 709 },
-      { str: 'Supervisor I', x: 144, y: 709 },
-      { str: '100 Oak Ave', x: 216, y: 709 },
-      { str: 'Casey Patel', x: 35, y: 697 },
-      { str: 'Supervisior II', x: 144, y: 697 },
-      { str: 'Jordan Kim', x: 35, y: 684 },
-      { str: 'Treasurer', x: 144, y: 684 },
-      { str: 'Taylor Brooks', x: 35, y: 672 },
-      { str: 'Clerk', x: 144, y: 672 },
-      { str: 'Alex Rivera', x: 35, y: 660 },
-      { str: 'Weed Rep', x: 144, y: 660 },
-      { str: 'CITY OF SAMPLE', x: 35, y: 630 },
-      { str: 'Sam Carter', x: 35, y: 618 },
-      { str: 'Finance Officer', x: 144, y: 618 },
-      { str: 'mb 8/13/2026', x: 35, y: 590 },
+      { str: 'TWP/OFFICERS 2026', x: 35, y: 746, width: 0 },
+      { str: 'OFFICE', x: 144, y: 746, width: 0 },
+      { str: 'BELMONT', x: 35, y: 734, width: 0 },
+      { str: 'Alex Rivera', x: 35, y: 721, width: 0 },
+      { str: 'Chairman', x: 144, y: 721, width: 0 },
+      { str: '123 Main St', x: 216, y: 721, width: 0 },
+      { str: '555-0101', x: 312, y: 721, width: 0 },
+      { str: 'alex@example.invalid', x: 430, y: 721, width: 0 },
+      { str: 'Morgan Lee', x: 35, y: 709, width: 0 },
+      { str: 'Supervisor I', x: 144, y: 709, width: 0 },
+      { str: '100 Oak Ave', x: 216, y: 709, width: 0 },
+      { str: 'Casey Patel', x: 35, y: 697, width: 0 },
+      { str: 'Supervisior II', x: 144, y: 697, width: 0 },
+      { str: 'Jordan Kim', x: 35, y: 684, width: 0 },
+      { str: 'Treasurer', x: 144, y: 684, width: 0 },
+      { str: 'Taylor Brooks', x: 35, y: 672, width: 0 },
+      { str: 'Clerk', x: 144, y: 672, width: 0 },
+      { str: 'Alex Rivera', x: 35, y: 660, width: 0 },
+      { str: 'Weed Rep', x: 144, y: 660, width: 0 },
+      { str: 'CITY OF SAMPLE', x: 35, y: 630, width: 0 },
+      { str: 'Sam Carter', x: 35, y: 618, width: 0 },
+      { str: 'Finance Officer', x: 144, y: 618, width: 0 },
+      { str: 'mb 8/13/2026', x: 35, y: 590, width: 0 },
     ];
 
     const res = parseSdDouglasPdfPages([page1], config, '2026-08-13');
@@ -139,13 +139,13 @@ describe('Plains owner-saved township officers reader', () => {
   it('holds Edmunds 2025-2026 PDF and Hanson 2025 PDF cleanly without seating stale rows', () => {
     const edmundsConfig = requireConfig('sd-edmunds-township-officers');
     const edmundsStalePage: PdfItem[] = [
-      { str: 'EDMUNDS COUNTY - SOUTH DAKOTA', x: 175, y: 743 },
-      { str: '2025-2026', x: 277, y: 721 },
-      { str: 'TOWNSHIP OFFICIALS', x: 242, y: 707 },
-      { str: 'ADRIAN', x: 66, y: 665 },
-      { str: 'Alex Rivera', x: 93, y: 653 },
-      { str: 'Chairman', x: 210, y: 653 },
-      { str: '123 Main St', x: 291, y: 653 },
+      { str: 'EDMUNDS COUNTY - SOUTH DAKOTA', x: 175, y: 743, width: 0 },
+      { str: '2025-2026', x: 277, y: 721, width: 0 },
+      { str: 'TOWNSHIP OFFICIALS', x: 242, y: 707, width: 0 },
+      { str: 'ADRIAN', x: 66, y: 665, width: 0 },
+      { str: 'Alex Rivera', x: 93, y: 653, width: 0 },
+      { str: 'Chairman', x: 210, y: 653, width: 0 },
+      { str: '123 Main St', x: 291, y: 653, width: 0 },
     ];
     const edHeld = parseSdEdmundsPdfPages([edmundsStalePage], edmundsConfig, '2025-10-22');
     expect(edHeld).toEqual({
@@ -161,17 +161,17 @@ describe('Plains owner-saved township officers reader', () => {
     // A future 2026-2027 post-March-2026 Edmunds PDF parses cross-page continuations & Clerk/Treasurer.
     const edFreshPages: PdfItem[][] = [
       [
-        { str: 'EDMUNDS COUNTY - SOUTH DAKOTA', x: 175, y: 743 },
-        { str: '2026-2027', x: 277, y: 721 },
-        { str: 'HILLSIDE', x: 66, y: 120 },
-        { str: 'Alex Rivera', x: 93, y: 108 },
-        { str: 'Chairman', x: 210, y: 108 },
+        { str: 'EDMUNDS COUNTY - SOUTH DAKOTA', x: 175, y: 743, width: 0 },
+        { str: '2026-2027', x: 277, y: 721, width: 0 },
+        { str: 'HILLSIDE', x: 66, y: 120, width: 0 },
+        { str: 'Alex Rivera', x: 93, y: 108, width: 0 },
+        { str: 'Chairman', x: 210, y: 108, width: 0 },
       ],
       [
-        { str: 'EDMUNDS COUNTY - SOUTH DAKOTA', x: 175, y: 743 },
-        { str: '2026-2027', x: 277, y: 721 },
-        { str: 'Morgan Lee', x: 93, y: 678 },
-        { str: 'Clerk/Treasurer', x: 210, y: 678 },
+        { str: 'EDMUNDS COUNTY - SOUTH DAKOTA', x: 175, y: 743, width: 0 },
+        { str: '2026-2027', x: 277, y: 721, width: 0 },
+        { str: 'Morgan Lee', x: 93, y: 678, width: 0 },
+        { str: 'Clerk/Treasurer', x: 210, y: 678, width: 0 },
       ],
     ];
     const edFresh = parseSdEdmundsPdfPages(edFreshPages, edmundsConfig, '2026-07-15');
@@ -186,13 +186,13 @@ describe('Plains owner-saved township officers reader', () => {
 
     const hansonConfig = requireConfig('sd-hanson-township-officers');
     const hansonPage: PdfItem[] = [
-      { str: 'HANSON COUNTY TOWNSHIP OFFICERS', x: 216, y: 759 },
-      { str: '2025', x: 295, y: 744 },
-      { str: 'TAYLOR TOWNSHIP', x: 53, y: 729 },
-      { str: 'Casey Patel', x: 53, y: 714 },
-      { str: '123 Main St', x: 192, y: 714 },
-      { str: 'Chairman', x: 399, y: 714 },
-      { str: '555-0133', x: 475, y: 714 },
+      { str: 'HANSON COUNTY TOWNSHIP OFFICERS', x: 216, y: 759, width: 0 },
+      { str: '2025', x: 295, y: 744, width: 0 },
+      { str: 'TAYLOR TOWNSHIP', x: 53, y: 729, width: 0 },
+      { str: 'Casey Patel', x: 53, y: 714, width: 0 },
+      { str: '123 Main St', x: 192, y: 714, width: 0 },
+      { str: 'Chairman', x: 399, y: 714, width: 0 },
+      { str: '555-0133', x: 475, y: 714, width: 0 },
     ];
     const haHeld = parseSdHansonPdfPages([hansonPage], hansonConfig, '2025-04-01');
     expect(haHeld).toEqual({
@@ -308,7 +308,7 @@ describe('Plains owner-saved township officers reader', () => {
       projected.body,
       'application/json',
     );
-    const ctxActive = fixtureContext({ bucket, today: '2026-12-28', now: NOW });
+    const ctxActive = fixtureContext({ bucket, now: NOW });
     await writeOwnerSavesIndex(ctxActive, {
       version: 1,
       generated_at: NOW.toISOString(),
@@ -336,7 +336,6 @@ describe('Plains owner-saved township officers reader', () => {
     expect(await savedPlainsTownships(ctxActive, 'SD')).toHaveLength(1);
     const ctxStopped = fixtureContext({
       bucket,
-      today: SD_TOWNSHIP_STOP_DATE,
       now: new Date('2027-03-02T12:00:00Z'),
     });
     expect(await savedPlainsTownships(ctxStopped, 'SD')).toEqual([]);
