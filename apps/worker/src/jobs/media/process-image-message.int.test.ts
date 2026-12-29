@@ -97,6 +97,7 @@ async function messagePhoto(
     stored?: string;
     status?: 'active' | 'request';
     removed?: boolean;
+    earlier?: boolean;
   } = {},
 ): Promise<MessagePhoto> {
   const db = getTestDb();
@@ -115,6 +116,13 @@ async function messagePhoto(
     declaredBytes: bytes.byteLength,
     consumedAt: new Date(clock.now().getTime() - 4_000),
   });
+  if (options.earlier === true) {
+    await insertMessage(db, {
+      conversationId: conversation.id,
+      senderId: sender.id,
+      createdAt: new Date(clock.now().getTime() - 8_000),
+    });
+  }
   const message = await insertMessage(db, {
     conversationId: conversation.id,
     senderId: sender.id,
@@ -269,7 +277,7 @@ describe('J-media.process for a message photo', () => {
           sessionIds: null,
         },
       ]);
-      expect(await peekQueue('notify.event')).toEqual([]);
+      expect(await peekQueue('notify.event')).toHaveLength(1);
       const done = captureLogs().lines.filter((line) => line.parsed.event === 'media.done');
       expect(done.map((line) => line.parsed)).toEqual([
         expect.objectContaining({ messageId: fixture.messageId, outcome: 'sent', latencyMs: 4000 }),
@@ -277,6 +285,25 @@ describe('J-media.process for a message photo', () => {
     },
     SLOW_MS,
   );
+
+  it('the first photo of a chat announces the chat when it is delivered, a later one does not', async () => {
+    const clock = new FakeClock();
+    const first = await messagePhoto(clock, await solidJpeg(800, 600));
+    await run(first, { clock });
+    expect((await peekQueue('notify.event')).map((job) => job.data)).toEqual([
+      { event: 'chat_started', conversationId: first.conversationId, userId: first.other.id },
+    ]);
+
+    const later = await messagePhoto(clock, await solidJpeg(800, 600), { earlier: true });
+    await run(later, { clock });
+    const request = await messagePhoto(clock, await solidJpeg(800, 600), { status: 'request' });
+    await run(request, { clock });
+    const refused = await messagePhoto(clock, await solidJpeg(800, 600));
+    const classifier = new FakeClassifier();
+    classifier.setDefault({ nsfw: 0.9, nsfl: 0 });
+    await run(refused, { clock, classifier });
+    expect(await peekQueue('notify.event')).toHaveLength(1);
+  });
 
   it('a request delivers its photo with no push job', async () => {
     const clock = new FakeClock();

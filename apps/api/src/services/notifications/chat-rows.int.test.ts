@@ -69,6 +69,7 @@ async function answered(roomId: string, by = other) {
 describe('what the rows about chats say', () => {
   it('a new chat names who it is with and which conversation it opens', async () => {
     const { id } = await insertConversation(db(), { users: [me.id, other.id] });
+    await insertMessage(db(), { conversationId: id, senderId: other.id });
     const row = await write(newChatRow({ conversationId: id, otherId: other.id }));
     const { items } = await activity();
     expect(items).toEqual([

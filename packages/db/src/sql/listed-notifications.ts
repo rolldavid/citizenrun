@@ -235,14 +235,20 @@ function candidacyNewsStands(): SQL {
                                  and lst_cz.status not in ('withdrawn', 'disqualified')))))`;
 }
 
-/** The conversation goes on, and the viewer has neither muted nor deleted it. Its other member is the actor. */
+/**
+ * The conversation goes on with a message to see in it, and the viewer has neither muted nor deleted it.
+ * Its other member is the actor.
+ */
 function conversationShown(viewerId: string): SQL {
-  // index: conversations_pkey, conversation_members_pkey
+  // index: conversations_pkey, conversation_members_pkey, messages_thread
   return sql`exists (select 1 from conversations lst_cv
     join conversation_members lst_cm on lst_cm.conversation_id = lst_cv.id
                                     and lst_cm.user_id = ${viewerId}::uuid
     where lst_cv.id = ${targetId('id')} and lst_cv.status = 'active'
-      and not lst_cm.muted and lst_cm.cleared_at is null)`;
+      and not lst_cm.muted and lst_cm.cleared_at is null
+      and exists (select 1 from messages lst_dm
+                  where lst_dm.conversation_id = lst_cv.id
+                    and lst_dm.status in ('sent', 'hidden') and lst_dm.deleted_at is null))`;
 }
 
 /** The viewer can still accept the invitation. */
@@ -289,7 +295,7 @@ function roomMessageShown(viewerId: string): SQL {
 export function listedNotificationSql(viewerId: string, reader: NoticeReader): SQL {
   // index: users_pkey, blocks_pkey, posts_pkey, comments_pkey, offices_pkey, people_pkey,
   // declarations_pkey, candidacies_pkey, jurisdictions_pkey, results_contest_key, officeholders_person,
-  // conversations_pkey, room_members_user, room_messages_pkey, room_invitations_pkey
+  // conversations_pkey, messages_thread, room_members_user, room_messages_pkey, room_invitations_pkey
   return sql`(${listedTypeSql(sql`n.type`, reader)}
     and (n.actor_id is null
          or (exists (select 1 from users lst_a where lst_a.id = n.actor_id and lst_a.status = 'active')

@@ -32,6 +32,7 @@ import {
   insertMeasure,
   insertMeasureVersion,
   insertMemberVote,
+  insertMessage,
   insertMoneyPersonCycle,
   insertMoneyScope,
   insertOffice,
@@ -539,6 +540,7 @@ async function storeChatRow(type: ChatType) {
   switch (type) {
     case 'new_chat': {
       const { id } = await insertConversation(db(), { users: [me.id, other] });
+      await insertMessage(db(), { conversationId: id, senderId: other });
       await write(me.id, newChatRow({ conversationId: id, otherId: other }));
       return { me, other, id };
     }
@@ -598,6 +600,18 @@ describe('rows about chats in the list and the count', () => {
       expect(await shown(me)).toEqual(NOTHING);
     },
   );
+
+  it('a conversation whose only message is held, refused or removed has no row', async () => {
+    const { me } = await toldOfChat('new_chat');
+    for (const change of [
+      sql`status = 'processing', media_key = 'fixture'`,
+      sql`status = 'blocked', media_key = 'fixture'`,
+      sql`status = 'sent', deleted_at = now()`,
+    ]) {
+      await run(sql`update messages set ${change}`);
+      expect(await shown(me)).toEqual(NOTHING);
+    }
+  });
 
   it.each<[string, { muted?: boolean; clearedAt?: Date } | 'declined']>([
     ['muted', { muted: true }],

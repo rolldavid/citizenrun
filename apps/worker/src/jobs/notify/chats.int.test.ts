@@ -29,6 +29,7 @@ import {
 import type { JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { asc, eq, sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { PushMessage } from '../../lib/push.ts';
 import { FakePush } from '../../testing/fakes/push.ts';
@@ -116,6 +117,25 @@ describe('J-notify.event chat_started', () => {
       stored(me.id, newChatRow({ conversationId: id, otherId: other.id })),
     ]);
     expect(await peekQueue('notify.push')).toEqual([]);
+  });
+
+  it('waits for a message that the person can see, and goes when the only one is removed', async () => {
+    const { me, other, id, messageId, event } = await scene();
+    const become = (change: SQL) =>
+      db().execute(sql`update messages set ${change} where id = ${messageId}::uuid`);
+    for (const change of [
+      sql`status = 'processing', media_key = 'fixture'`,
+      sql`status = 'blocked', media_key = 'fixture'`,
+      sql`status = 'sent', deleted_at = now()`,
+    ]) {
+      await become(change);
+      expect(await droppedAs(event)).toBe('not_listed');
+    }
+    await become(sql`status = 'sent', deleted_at = null`);
+    await run(event);
+    expect(await rows()).toEqual([
+      stored(me.id, newChatRow({ conversationId: id, otherId: other.id })),
+    ]);
   });
 
   it('says nothing of a conversation that was read meanwhile', async () => {

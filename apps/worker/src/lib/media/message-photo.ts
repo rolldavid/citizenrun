@@ -356,9 +356,12 @@ export async function deliverMessagePhoto(
       }
       // Row E-04: the other member hears of it only while the conversation is still visible to
       // them (INV-31).
-      // index: conversations_pkey
-      const [state] = await tx.execute<{ status: string; visible: boolean }>(
-        sql`select ${c.status} as status, ${visibleConversation(locked.other, c, s)} as visible
+      // index: conversations_pkey, messages_thread
+      const [state] = await tx.execute<{ status: string; visible: boolean; first: boolean }>(
+        sql`select ${c.status} as status, ${visibleConversation(locked.other, c, s)} as visible,
+                 not exists (select 1 from messages e
+                             where e.conversation_id = ${c.id} and e.sender_id = ${s.id}
+                               and e.id < ${messageId}::uuid) as first
           from ${conversations} ${c}
           join ${users} ${s} on ${s.id} = ${senderId}::uuid
           where ${c.id} = ${conversationId}::uuid`,
@@ -376,6 +379,14 @@ export async function deliverMessagePhoto(
           { kind: 'message', messageId, recipientId: locked.other, sessionIds: null },
           { tx },
         );
+        if (state.first) {
+          // Nothing was told while there was nothing to see.
+          await ctx.enqueue(
+            'notify.event',
+            { event: 'chat_started', conversationId, userId: locked.other },
+            { tx },
+          );
+        }
       }
       return 'sent';
     },
