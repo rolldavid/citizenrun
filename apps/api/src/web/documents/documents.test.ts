@@ -95,7 +95,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Keyed hashes of a suspended identity:', '1 year'],
   ["Keyed hash of a deleted account's handle:", '90 days'],
   ['Issue picks:', 'until deletion'],
-  ['Feed weights, which rank your feed:', '2% a day'],
+  ['Feed weights, which ranked your feed:', '2% a day'],
   ['Districts and how precisely you set your location:', 'until deletion'],
   ['Exact location and typed addresses:', 'not stored'],
   ['The map area you view:', 'not stored'],
@@ -126,7 +126,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['The list of items already shown to you:', '30 days'],
   ['Items you hide:', 'until deletion'],
   ['The numbers used to rank items:', '180 days after the end of the month'],
-  ['Suggestions of accounts and offices to follow:', 'every night'],
+  ['Suggestions of accounts and offices to follow:', 'until deletion'],
   ['Search queries:', '90 days'],
   ['The product event log:', '180 days after the end of the month'],
   ['Error reports:', '14 days'],
@@ -1290,7 +1290,7 @@ describe('the information pages', () => {
     const page = loadWith(PAGE_CONTACTS).html['child-safety'];
     expect(page).toContain(APP_NAME);
     expect(page).toContain(
-      'To report, use Report on any post, profile, comment or message and choose the child safety reason.',
+      'To report, use Report on any profile or message and choose the child safety reason.',
     );
     expect(page).toContain('You can also email support@example.test.');
     expect(page).toContain('<li>Fixture Safety Lead</li>');

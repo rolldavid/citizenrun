@@ -16,7 +16,7 @@ description: The standards against child sexual abuse and exploitation that appl
 
 ## How to report
 
-To report, use Report on any post, profile, comment or message and choose the child safety reason.
+To report, use Report on any profile or message and choose the child safety reason.
 
 You can also email {{supportEmail}}.
 
