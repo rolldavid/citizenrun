@@ -165,4 +165,64 @@ describe('planJobAlarmAlerts', () => {
 
     expect(planJobAlarmAlerts(report, NOW)).toEqual([]);
   });
+
+  it('orders root/blocking jobs first, suppresses downstream alarms in the same workflow, and deduplicates repeat entries', () => {
+    const report = WorkflowJobAlarmsReportSchema.parse({
+      version: 1,
+      generated_at: '2026-12-27T11:13:00.000Z',
+      status: 'checked',
+      not_checked_reason: null,
+      alarms: [
+        {
+          workflow: 'pipeline-bundle.yml',
+          job_name: 'promote',
+          reason: 'failed',
+          last_success_at: null,
+          last_attempt_at: '2026-12-27T10:30:00.000Z',
+          last_conclusion: 'failure',
+          age_hours: null,
+          threshold_hours: 26,
+        },
+        {
+          workflow: 'pipeline-results.yml',
+          job_name: 'history',
+          reason: 'failed',
+          last_success_at: null,
+          last_attempt_at: '2026-12-27T10:07:00.000Z',
+          last_conclusion: 'failure',
+          age_hours: null,
+          threshold_hours: 26,
+        },
+        {
+          workflow: 'pipeline-bundle.yml',
+          job_name: 'plan',
+          reason: 'failed',
+          last_success_at: null,
+          last_attempt_at: '2026-12-27T09:07:00.000Z',
+          last_conclusion: 'failure',
+          age_hours: null,
+          threshold_hours: 26,
+        },
+        {
+          workflow: 'pipeline-bundle.yml',
+          job_name: 'plan',
+          reason: 'failed',
+          last_success_at: null,
+          last_attempt_at: '2026-12-27T09:07:00.000Z',
+          last_conclusion: 'failure',
+          age_hours: null,
+          threshold_hours: 26,
+        },
+      ],
+      full_edition_alarm: null,
+    });
+
+    const planned = planJobAlarmAlerts(report, NOW);
+    expect(
+      planned.map(
+        (item) =>
+          `${String(item.payload.values['workflow'])}:${String(item.payload.values['job'])}`,
+      ),
+    ).toEqual(['pipeline-bundle.yml:plan', 'pipeline-results.yml:history']);
+  });
 });

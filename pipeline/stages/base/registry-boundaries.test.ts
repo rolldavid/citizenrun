@@ -14,9 +14,16 @@ import type { ApproxDistrict } from './districts.ts';
 import { readGeoJsonLayer } from './geometry.ts';
 import type { MultiPolygonCoords } from './geometry.ts';
 import {
+  CITY_BORDER_LABEL,
+  COUNTY_BORDER_LABEL,
+  VOTER_ELECTED_CONSERVATION_STATES,
   arcgisPageUrl,
   districtNameKey,
+  isConservationDistrictName,
+  isExcludedBorderFallbackDistrict,
+  isNdCityParkDistrictName,
   layerFeatures,
+  matchBorderFallbackUnits,
   matchRegistryFeatures,
   readShapefileArchive,
   registryDistricts,
@@ -672,5 +679,146 @@ describe('settleRegistryShapes', () => {
     expect(settled.invalid).toEqual(['tiger:county:99001']);
     expect(settled.held).toEqual([]);
     expect(settled.counters).toEqual({ registry_recleaned: 0, registry_invalid_held: 0 });
+  });
+});
+
+describe('county and city border fallback for conservation and North Dakota park districts', () => {
+  it('covers the exact 20 voter-elected conservation-district states', () => {
+    expect([...VOTER_ELECTED_CONSERVATION_STATES].sort()).toEqual([
+      'AR',
+      'FL',
+      'IA',
+      'ID',
+      'KS',
+      'KY',
+      'ME',
+      'MI',
+      'MN',
+      'MT',
+      'NC',
+      'ND',
+      'NM',
+      'NV',
+      'OH',
+      'OK',
+      'OR',
+      'SC',
+      'SD',
+      'WY',
+    ]);
+  });
+
+  it('inherits county border for single-county conservation districts and excludes multi-district counties and non-eligible states', () => {
+    const units = [
+      // Eligible single-county conservation district in SD.
+      unit('460001', 'Sample County Conservation District', '46001'),
+      // Two conservation districts in the same county (46003) -> both excluded.
+      unit('460002', 'Split County Conservation District', '46003'),
+      unit('460003', 'East Split Soil Conservation District', '46003'),
+      // Fire, ambulance, and hospital districts matching county names -> NEVER inherit.
+      unit('460004', 'Sample County Fire Protection District', '46001'),
+      unit('460005', 'Sample County Ambulance District', '46001'),
+      unit('460006', 'Sample County Hospital District', '46001'),
+    ];
+    const countyNames = new Map([
+      ['46001', 'Sample County'],
+      ['46003', 'Split County'],
+    ]);
+
+    const sdResult = matchBorderFallbackUnits({
+      state: 'SD',
+      units,
+      countyNames,
+    });
+    expect(sdResult.matched).toEqual([
+      {
+        unit: units[0],
+        kind: 'county_border',
+        targetGeoid: '46001',
+        borderLabel: COUNTY_BORDER_LABEL,
+        statute: null,
+      },
+    ]);
+    expect(sdResult.skippedMultiDistrictCounty).toEqual(['460002', '460003']);
+    expect(sdResult.skippedExcludedKind).toEqual(['460004', '460005', '460006']);
+
+    // Landowner-elected state (e.g., TX) does NOT inherit county border for conservation districts.
+    const txResult = matchBorderFallbackUnits({
+      state: 'TX',
+      units: [unit('480001', 'Sample County Soil and Water Conservation District', '48001')],
+      countyNames: new Map([['48001', 'Sample County']]),
+    });
+    expect(txResult.matched).toEqual([]);
+  });
+
+  it('inherits city border for North Dakota city park districts while excluding county park boards and fire/ambulance/hospital districts', async () => {
+    expect(isNdCityParkDistrictName('Fargo Park District')).toBe(true);
+    expect(isNdCityParkDistrictName('Cass County Park Board')).toBe(false);
+    expect(isExcludedBorderFallbackDistrict('Cass County Fire District')).toBe(true);
+    expect(isConservationDistrictName('Grand Forks Soil Conservation District')).toBe(true);
+    expect(isConservationDistrictName('Grand Forks Fire Protection District')).toBe(false);
+
+    const units = [
+      unit('380001', 'Sampleton Park District', '38017'),
+      unit('380002', 'Sample County Park Board', '38017'),
+      unit('380003', 'Sample County Soil Conservation District', '38017'),
+      unit('380004', 'Sampleton Ambulance District', '38017'),
+    ];
+    const countyNames = new Map([['38017', 'Sample County']]);
+    const placeNames = new Map([['3899001', 'Sampleton city']]);
+
+    const ndMatch = matchBorderFallbackUnits({
+      state: 'ND',
+      units,
+      countyNames,
+      placeNames,
+    });
+    expect(
+      ndMatch.matched.map((m) => [m.unit.pid6, m.kind, m.targetGeoid, m.borderLabel, m.statute]),
+    ).toEqual([
+      ['380001', 'city_border', '3899001', CITY_BORDER_LABEL, 'N.D.C.C. 40-49-03'],
+      ['380003', 'county_border', '38017', COUNTY_BORDER_LABEL, null],
+    ]);
+    expect(ndMatch.skippedExcludedKind).toEqual(['380004']);
+
+    // End-to-end registryDistricts produces exact inherited geometry with the border labels.
+    const read = await readGeoJsonLayer(
+      {
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { i: 's', n: 's' },
+            geometry: {
+              type: 'Polygon',
+              coordinates: [
+                [
+                  [-97.1, 46.8],
+                  [-97.0, 46.8],
+                  [-97.0, 46.9],
+                  [-97.1, 46.9],
+                  [-97.1, 46.8],
+                ],
+              ],
+            },
+          },
+        ],
+      },
+      { layer: 'Fixture Districts', fields: { id: 'i', name: 'n' } },
+    );
+    const square = read.features[0]?.coords;
+    if (square === undefined) throw new Error('expected clean square');
+    const { ctx } = scriptedRun(() => undefined);
+    const result = await registryDistricts(ctx, 'ND', [], units, {
+      stateFips: '38',
+      mask: square,
+      counties: new Map([['38017', square]]),
+      countyNames,
+      places: new Map([['3899001', { name: 'Sampleton city', coords: square }]]),
+    });
+    expect(result.districts.map((d) => [d.pid6, d.layer, d.borderLabel])).toEqual([
+      ['380001', 'Border of the city', 'Border of the city'],
+      ['380003', 'Border of the county', 'Border of the county'],
+    ]);
   });
 });

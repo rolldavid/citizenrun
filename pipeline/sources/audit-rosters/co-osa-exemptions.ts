@@ -1953,10 +1953,14 @@ const CoOsaCachedFormSchema = z.strictObject({
   cachedOn: z.string(),
 });
 
+/** Default time budget (30 minutes) so Colorado OSA exemptions never time out a nightly run. */
+export const CO_OSA_TIME_BUDGET_MS = 30 * 60 * 1000;
+
 const CoOsaParsedCacheSchema = z.strictObject({
   version: z.literal(CO_OSA_CACHE_VERSION),
   lastCompletedOn: z.string().nullable(),
   scopeKey: z.string().nullable(),
+  checkpointSubmissionId: z.string().nullable().optional(),
   entries: z.record(z.string(), CoOsaCachedFormSchema),
 });
 
@@ -1968,6 +1972,7 @@ function emptyCoOsaCache(): CoOsaParsedCache {
     version: CO_OSA_CACHE_VERSION,
     lastCompletedOn: null,
     scopeKey: null,
+    checkpointSubmissionId: null,
     entries: {},
   };
 }
@@ -2103,7 +2108,11 @@ export type ReadCoOsaExemptionsOptions = {
   readonly maxSearchPages?: number;
   /** Optional ceiling on exemption PDFs fetched in one run. */
   readonly maxSubmissions?: number;
-  /** Skip the weekly cadence short-circuit and re-query the portal (per-PDF SHA-256 cache still applies). */
+  /** Maximum wall-clock duration (ms) for uncached form reads before checkpointing (default 30 min). */
+  readonly timeBudgetMs?: number;
+  /** Optional monotonic clock (ms) for testing time-budget checkpointing deterministically. */
+  readonly clock?: () => number;
+  /** Skip the weekly cadence short-circuit and re-query the portal (per-PDF cache still applies). */
   readonly forceRefresh?: boolean;
   /** Optional custom page-text extractor (e.g., OCR or unit-test stub). */
   readonly extractPages?: (bytes: Uint8Array) => Promise<readonly string[]>;
@@ -2327,19 +2336,82 @@ export async function readCoOsaExemptions(
       extractCoOsaExemptionPdf(bytes, extractOpts, options.extractPages));
 
   const updatedEntries: Record<string, CoOsaCachedForm> = { ...cache.entries };
+  const cachedBySubmissionId = new Map<string, CoOsaCachedForm>();
+  for (const cached of Object.values(updatedEntries)) {
+    if (cached.submissionId !== '') {
+      cachedBySubmissionId.set(cached.submissionId, cached);
+    }
+  }
   let cacheDirtyCount = 0;
+
+  const clock = options.clock ?? Date.now;
+  const startedAtMs = clock();
+  const timeBudgetMs = Math.max(0, options.timeBudgetMs ?? CO_OSA_TIME_BUDGET_MS);
+
+  const orderedTargets = targets;
+  const resumeAfter =
+    cache.scopeKey === scopeSignature && cache.checkpointSubmissionId != null
+      ? cache.checkpointSubmissionId
+      : null;
+  const resumeIndex =
+    resumeAfter === null
+      ? 0
+      : Math.max(
+          0,
+          orderedTargets.findIndex((entry) => entry.submissionId === resumeAfter),
+        );
 
   const rows: DirectoryRow[] = [];
   let documents = 0;
   let droppedPii = 0;
   let cacheHits = 0;
+  let budgetExhausted = false;
+  let nextCheckpointId: string | null = null;
 
-  for (const entry of targets) {
-    if (deferredHit) break;
+  for (let i = 0; i < orderedTargets.length; i += 1) {
+    const entry = orderedTargets[i];
+    if (entry === undefined) continue;
 
     const normName = normalizeCoEntityName(entry.entityName);
     const unitKind = unitKindByEntity.get(normName) ?? classifyCoOsaUnitKind(entry.entityName);
     if (unitKind === 'town' && !isCoOsaTownEligibleOn(entry.entityName, ctx.today)) {
+      continue;
+    }
+
+    // Check the store BEFORE downloading the detail page or PDF: any form number or URL already
+    // read is reused directly from the sanitized cache with zero network requests.
+    const priorByIdOrUrl =
+      (entry.pdfUrl !== null ? updatedEntries[entry.pdfUrl] : undefined) ??
+      cachedBySubmissionId.get(entry.submissionId);
+    if (priorByIdOrUrl !== undefined) {
+      documents += 1;
+      cacheHits += 1;
+      const materialized = materializeCachedFormRows(priorByIdOrUrl, ctx.today);
+      rows.push(...materialized.rows);
+      droppedPii += materialized.droppedPii;
+      continue;
+    }
+
+    // Once deferred or over time budget, skip further network fetches while still materializing
+    // remaining already-cached forms above.
+    if (deferredHit || budgetExhausted) {
+      continue;
+    }
+
+    if (i < resumeIndex) {
+      continue;
+    }
+
+    if (clock() - startedAtMs >= timeBudgetMs) {
+      budgetExhausted = true;
+      nextCheckpointId = entry.submissionId;
+      ctx.log.warn('co_osa_exemptions.time_budget_reached', {
+        directory,
+        documents,
+        cacheHits,
+        remaining: orderedTargets.length - i,
+        checkpointSubmissionId: nextCheckpointId,
+      });
       continue;
     }
 
@@ -2363,7 +2435,8 @@ export async function readCoOsaExemptions(
         const failure = failureOf(entry.submissionUrl, detailRes);
         if (failure.kind === 'deferred') {
           deferredHit = true;
-          break;
+          nextCheckpointId = entry.submissionId;
+          continue;
         }
         if (failure.kind === 'refused') refused.push(entry.submissionUrl);
         else failed.push(entry.submissionUrl);
@@ -2391,6 +2464,15 @@ export async function readCoOsaExemptions(
     }
 
     const priorCached = updatedEntries[pdfUrl];
+    if (priorCached !== undefined) {
+      documents += 1;
+      cacheHits += 1;
+      const materialized = materializeCachedFormRows(priorCached, ctx.today);
+      rows.push(...materialized.rows);
+      droppedPii += materialized.droppedPii;
+      continue;
+    }
+
     // Stream each PDF strictly in memory (`transientStream: true`) so raw forms containing
     // personal phone numbers and handwritten signatures are never written into the bucket.
     const streamedChunks: Buffer[] = [];
@@ -2413,22 +2495,15 @@ export async function readCoOsaExemptions(
     );
 
     if (pdfRes.kind === 'not_modified') {
-      if (priorCached !== undefined) {
-        documents += 1;
-        cacheHits += 1;
-        const materialized = materializeCachedFormRows(priorCached, ctx.today);
-        rows.push(...materialized.rows);
-        droppedPii += materialized.droppedPii;
-      } else {
-        failed.push(pdfUrl);
-      }
+      failed.push(pdfUrl);
       continue;
     }
     if (pdfRes.kind !== 'streamed') {
       const failure = failureOf(pdfUrl, pdfRes);
       if (failure.kind === 'deferred') {
         deferredHit = true;
-        break;
+        nextCheckpointId = entry.submissionId;
+        continue;
       }
       if (failure.kind === 'refused') refused.push(pdfUrl);
       else failed.push(pdfUrl);
@@ -2440,15 +2515,6 @@ export async function readCoOsaExemptions(
 
     documents += 1;
 
-    // Cache hit by exact URL + SHA-256 hash: skip PDF text extraction and OCR completely.
-    if (priorCached !== undefined && priorCached.sha256 === sha256) {
-      cacheHits += 1;
-      const materialized = materializeCachedFormRows(priorCached, ctx.today);
-      rows.push(...materialized.rows);
-      droppedPii += materialized.droppedPii;
-      continue;
-    }
-
     const extracted = await extractPdf(pdfBytes, {
       entityName: entry.entityName,
       unitKind,
@@ -2458,7 +2524,7 @@ export async function readCoOsaExemptions(
       ...(effectiveFiledDate !== null ? { asOfDate: effectiveFiledDate } : {}),
     });
 
-    updatedEntries[pdfUrl] = cacheEntryFromResult(
+    const cachedForm = cacheEntryFromResult(
       pdfUrl,
       sha256,
       entry.submissionId,
@@ -2468,6 +2534,10 @@ export async function readCoOsaExemptions(
       extracted,
       ctx.today,
     );
+    updatedEntries[pdfUrl] = cachedForm;
+    if (entry.submissionId !== '') {
+      cachedBySubmissionId.set(entry.submissionId, cachedForm);
+    }
     cacheDirtyCount += 1;
 
     droppedPii += extracted.droppedPiiCount;
@@ -2477,19 +2547,21 @@ export async function readCoOsaExemptions(
       await saveCoOsaCache(ctx, {
         version: CO_OSA_CACHE_VERSION,
         lastCompletedOn: cache.lastCompletedOn,
-        scopeKey: cache.scopeKey,
+        scopeKey: scopeSignature,
+        checkpointSubmissionId: entry.submissionId,
         entries: updatedEntries,
       });
       cacheDirtyCount = 0;
     }
   }
 
-  const completed = !deferredHit && failed.length === 0;
-  if (cacheDirtyCount > 0 || completed) {
+  const completed = !deferredHit && !budgetExhausted && failed.length === 0;
+  if (cacheDirtyCount > 0 || completed || budgetExhausted || deferredHit) {
     await saveCoOsaCache(ctx, {
       version: CO_OSA_CACHE_VERSION,
       lastCompletedOn: completed ? ctx.today : cache.lastCompletedOn,
-      scopeKey: completed ? scopeSignature : cache.scopeKey,
+      scopeKey: scopeSignature,
+      checkpointSubmissionId: completed ? null : nextCheckpointId,
       entries: updatedEntries,
     });
   }

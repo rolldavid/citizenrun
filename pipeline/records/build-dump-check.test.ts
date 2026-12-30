@@ -7,6 +7,7 @@ import { loadRecordsFiles } from '../lib/data-files-records.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { DumpNotFound } from '../sources/openstates-dump/locate.ts';
 import type { LocatedDump } from '../sources/openstates-dump/locate.ts';
+import { DumpFetchFailed } from '../sources/openstates-dump/range.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { dumpCheckLines, runDumpCheck } from './build-dump-check.ts';
 import { buildContext } from './build-testing.ts';
@@ -207,5 +208,17 @@ describe('records-dump-check', () => {
     const keys: string[] = [];
     for await (const object of bucket.list('')) keys.push(object.key);
     expect(keys).toEqual([]);
+  });
+
+  it('treats an Open States host refusal (403 / blocked_host) on the scheduled poll as nothing new while keeping explicit scope strict', async () => {
+    const bucket = createMemoryBucket();
+    const refused403 = () => Promise.reject(new DumpFetchFailed('http_403', 403));
+    const blocked = () => Promise.reject(new DumpFetchFailed('blocked_host', null));
+
+    expect(await check(bucket, refused403)).toEqual({ isNew: false, states: PILOTS });
+    expect(await check(bucket, blocked)).toEqual({ isNew: false, states: PILOTS });
+    await expect(
+      runDumpCheck(buildContext(bucket), { bodies, scope: 'AK', locate: refused403 }),
+    ).rejects.toThrow(DumpFetchFailed);
   });
 });

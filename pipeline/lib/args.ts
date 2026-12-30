@@ -1,4 +1,4 @@
-import { PIPELINE_STATES } from './states.ts';
+import { PIPELINE_STATES, PIPELINE_TERRITORIES } from './states.ts';
 
 export type ParsedArgs = {
   readonly command: readonly string[];
@@ -17,8 +17,14 @@ const FLAG_NAME = /^[a-z][a-z0-9-]*$/;
 const NATIONAL = 'US';
 const KNOWN_CODES: ReadonlySet<string> = new Set([
   ...PIPELINE_STATES.map((row) => row.code),
+  ...PIPELINE_TERRITORIES.map((row) => row.code),
   NATIONAL,
 ]);
+
+/** True when `code` is accepted by `--state` (50 states, DC, 5 territories, or `US`). */
+export function isAcceptedStateCode(code: string): boolean {
+  return KNOWN_CODES.has(code);
+}
 
 function parseStates(value: string): readonly string[] | 'all' {
   if (value === 'all') {
@@ -40,8 +46,8 @@ function parseStates(value: string): readonly string[] | 'all' {
 
 /**
  * Reads `pnpm run pipeline <command> [flags]`. The words before the first flag form the command;
- * `--state` (or `--states`) takes `all` or a comma list of upper-case codes of the 50 states, DC
- * and `US`; `--dry-run` takes no value; every other flag is `--name value` or `--name=value`.
+ * `--state` (or `--states`) takes `all` or a comma list of upper-case codes of the 50 states, DC,
+ * U.S. territories and `US`; `--dry-run` takes no value; every other flag is `--name value` or `--name=value`.
  */
 export function parseArgs(argv: readonly string[]): ParsedArgs {
   const command: string[] = [];

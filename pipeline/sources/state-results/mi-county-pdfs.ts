@@ -624,6 +624,12 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
         format: 'dominion_summary',
         verified: true,
       },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.houghtoncounty.net/docs/election_summary_11-03-26.pdf',
+        format: 'dominion_summary',
+        verified: true,
+      },
     },
   },
   {
@@ -1610,6 +1616,737 @@ export async function parseMiCountyCanvassPdf(
     holdCityWithoutVoteFor: options.holdCityWithoutVoteFor ?? true,
     skipBallotQuestions: options.skipBallotQuestions ?? true,
   });
+}
+
+// --- Michigan Party-Labeled Vote-Leader & Township Partial-Term Parsing --------------------------
+
+export type MiRawPartyCode = 'REP' | 'DEM' | 'NPA' | 'NP' | 'LIB' | 'GRN' | 'UST' | 'WCP' | 'W';
+
+export type MiPartyVoteLine = {
+  readonly name: string;
+  /** Raw printed ballot party token; `NPA` is strictly preserved and never collapsed to `NP`. */
+  readonly rawPartyCode: MiRawPartyCode | null;
+  readonly votes: number;
+  readonly writeIn: boolean;
+  readonly isLeader: boolean;
+};
+
+export type MiTownshipContestRecord = {
+  readonly county: string;
+  readonly township: string;
+  readonly role: 'supervisor' | 'clerk' | 'treasurer' | 'trustee';
+  readonly contestTitle: string;
+  readonly electionDate: string;
+  readonly magnitude: number | null;
+  readonly isPartialTerm: boolean;
+  readonly partialTermEnd: string | null;
+  readonly candidates: readonly MiPartyVoteLine[];
+  readonly unresolvedWriteIns: number;
+  readonly printedTotalVotes: number | null;
+  readonly totalIncludesWriteIns: boolean;
+  readonly computedNamedVotes: number;
+  readonly verification: 'verified' | 'held_arithmetic_mismatch' | 'held_ambiguous_township';
+};
+
+export type MiPartyVoteParseResult = {
+  readonly contests: readonly MiTownshipContestRecord[];
+  readonly withheld: readonly MiTownshipContestRecord[];
+  readonly skippedOverflowPages: number;
+};
+
+const MI_TOWNSHIP_ROLE_HEADING_RE =
+  /^(?:(?<unit>[A-Za-z][A-Za-z .'-]+?)\s+(?<kind>Charter\s+Township|Township|Twp\.?)\s+)?(?<role>Supervisor|Clerk|Treasurer|Trustees?)(?:\s*[-–—]\s*(?<partial>Partial\s+Term(?:\s+Ending\s+(?<endDate>\d{1,2}\/\d{1,2}\/\d{2,4}))?))?(?:\s*\(?\s*Vote\s+for\s+(?<vf>\d{1,2})\s*\)?)?$/iu;
+
+const MI_GENERIC_TOWNSHIP_ROLE_RE =
+  /^(?:Township\s+)?(?<role>Supervisor|Clerk|Treasurer|Trustees?)(?:\s*[-–—,]?\s*(?<partial>Partial\s+Term(?:\s+Ending\s+(?<endDate>\d{1,2}\/\d{1,2}\/\d{2,4}))?))?(?:\s*\(?\s*Vote\s+for\s+(?<vf>\d{1,2})\s*\)?)?$/iu;
+
+const MI_PRECINCT_TOWNSHIP_RE =
+  /^(?<unit>[A-Za-z][A-Za-z .'-]+?)\s+(?<kind>Charter\s+Township|Township|Twp\.?)(?:\s*,?\s*(?:Precinct|Pct\.?)\s*\d+[A-Z]?)?\b/iu;
+
+const MI_PARTY_CODE_MAP: Readonly<Record<string, MiRawPartyCode>> = Object.freeze({
+  R: 'REP',
+  REP: 'REP',
+  REPUBLICAN: 'REP',
+  D: 'DEM',
+  DEM: 'DEM',
+  DEMOCRATIC: 'DEM',
+  DEMOCRAT: 'DEM',
+  NPA: 'NPA',
+  'NO PARTY AFFILIATION': 'NPA',
+  NP: 'NP',
+  NONPARTISAN: 'NP',
+  LIB: 'LIB',
+  LIBERTARIAN: 'LIB',
+  GRN: 'GRN',
+  GREEN: 'GRN',
+  UST: 'UST',
+  WCP: 'WCP',
+  W: 'W',
+  'WRITE-IN': 'W',
+  WRITEIN: 'W',
+});
+
+function parseMiUsDateToIso(raw: string | undefined): string | null {
+  if (raw === undefined) return null;
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/u.exec(raw.trim());
+  if (m === null) return null;
+  const rawYear = Number(m[3]);
+  const year = rawYear < 100 ? 2000 + rawYear : rawYear;
+  const month = String(Number(m[1])).padStart(2, '0');
+  const day = String(Number(m[2])).padStart(2, '0');
+  return `${String(year)}-${month}-${day}`;
+}
+
+function normalizeMiTownshipLabel(unit: string, kind: string): string {
+  const cleanUnit = unit.replace(/\s+/gu, ' ').trim();
+  const isCharter = /^charter/iu.test(kind.trim());
+  return `${cleanUnit} ${isCharter ? 'Charter Township' : 'Township'}`;
+}
+
+/**
+ * Splits a Michigan candidate label and its printed ballot party token while preserving `NPA`
+ * distinctly from `NP` and keeping write-in marker `W` strictly separate from partisan codes.
+ */
+export function splitMiCandidatePartyLabel(raw: string): {
+  readonly name: string;
+  readonly rawPartyCode: MiRawPartyCode | null;
+  readonly writeIn: boolean;
+} {
+  const cleaned = raw.replace(/\s+/gu, ' ').trim();
+  const parenMatch = /^(.+?)\s*\(\s*([A-Za-z -]+?)\s*\)\s*$/u.exec(cleaned);
+  if (parenMatch !== null) {
+    const code = MI_PARTY_CODE_MAP[(parenMatch[2] ?? '').trim().toUpperCase()] ?? null;
+    if (code !== null) {
+      return {
+        name: (parenMatch[1] ?? '').trim(),
+        rawPartyCode: code,
+        writeIn: code === 'W',
+      };
+    }
+  }
+  const commaMatch = /^(.+?),\s*([A-Za-z -]+?)\s*$/u.exec(cleaned);
+  if (commaMatch !== null) {
+    const code = MI_PARTY_CODE_MAP[(commaMatch[2] ?? '').trim().toUpperCase()] ?? null;
+    if (code !== null) {
+      return {
+        name: (commaMatch[1] ?? '').trim(),
+        rawPartyCode: code,
+        writeIn: code === 'W',
+      };
+    }
+  }
+  const trailingMatch = /^(.+?)\s+(REP|DEM|NPA|NP|LIB|GRN|UST|WCP|W)$/u.exec(cleaned);
+  if (trailingMatch !== null) {
+    const code = MI_PARTY_CODE_MAP[(trailingMatch[2] ?? '').toUpperCase()] ?? null;
+    if (code !== null) {
+      return {
+        name: (trailingMatch[1] ?? '').trim(),
+        rawPartyCode: code,
+        writeIn: code === 'W',
+      };
+    }
+  }
+  return { name: cleaned, rawPartyCode: null, writeIn: false };
+}
+
+function parseIntToken(raw: string): number | null {
+  const clean = raw.replaceAll(',', '').trim();
+  if (!/^\d+$/u.test(clean)) return null;
+  const value = Number(clean);
+  return Number.isSafeInteger(value) ? value : null;
+}
+
+/**
+ * Parses Michigan county canvass lines for party-labeled township vote leaders:
+ * - Preserves `NPA` strictly distinct from `NP` and never converts write-in `W` to a party;
+ * - Derives township identity from precinct rows (Clinton layout) only when every precinct in the
+ *   block belongs to a single unique township;
+ * - Skips turnout/registration-only overflow pages without creating phantom contests;
+ * - Reads `County - Total` once (Calhoun layout) and supports both write-in-inclusive (Alpena) and
+ *   write-in-exclusive (Houghton) printed totals without double-counting unresolved write-ins.
+ */
+export function parseMiPartyVoteLeaderLines(
+  lines: readonly string[],
+  options: { readonly county: string; readonly electionDate: string },
+): MiPartyVoteParseResult {
+  const contests: MiTownshipContestRecord[] = [];
+  const withheld: MiTownshipContestRecord[] = [];
+  let skippedOverflowPages = 0;
+
+  type ActiveBlock = {
+    explicitTownship: string | null;
+    role: 'supervisor' | 'clerk' | 'treasurer' | 'trustee';
+    contestTitle: string;
+    magnitude: number | null;
+    isPartialTerm: boolean;
+    partialTermEnd: string | null;
+    precinctTownships: Set<string>;
+    candidateTotals: Map<
+      string,
+      { name: string; rawPartyCode: MiRawPartyCode | null; votes: number; writeIn: boolean }
+    >;
+    unresolvedWriteIns: number;
+    printedTotalVotes: number | null;
+    sawCountyTotal: boolean;
+    sawCastVotesColumn: boolean;
+    sawTurnoutOnly: boolean;
+  };
+
+  let active: ActiveBlock | null = null;
+
+  const finalize = (block: ActiveBlock): void => {
+    if (block.candidateTotals.size === 0 && block.unresolvedWriteIns === 0) {
+      if (block.sawTurnoutOnly && !block.sawCastVotesColumn) {
+        skippedOverflowPages += 1;
+      }
+      return;
+    }
+
+    let township = block.explicitTownship;
+    let ambiguousTownship = false;
+    if (township === null) {
+      if (block.precinctTownships.size === 1) {
+        township = [...block.precinctTownships][0] ?? null;
+      } else {
+        ambiguousTownship = true;
+      }
+    }
+
+    const rawCandidates = [...block.candidateTotals.values()].sort(
+      (a, b) => b.votes - a.votes || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
+    );
+    const seats = block.magnitude ?? (block.role === 'trustee' ? null : 1);
+    const cutoffVotes =
+      seats !== null && seats > 0 && rawCandidates.length >= seats
+        ? (rawCandidates[seats - 1]?.votes ?? 0)
+        : null;
+    const hasBoundaryTie =
+      seats !== null &&
+      seats > 0 &&
+      rawCandidates.length > seats &&
+      rawCandidates[seats - 1]?.votes === rawCandidates[seats]?.votes;
+
+    const candidates: MiPartyVoteLine[] = rawCandidates.map((cand, idx) => ({
+      name: cand.name,
+      rawPartyCode: cand.rawPartyCode,
+      votes: cand.votes,
+      writeIn: cand.writeIn,
+      isLeader:
+        !hasBoundaryTie &&
+        seats !== null &&
+        idx < seats &&
+        cand.votes > 0 &&
+        (cutoffVotes === null || cand.votes >= cutoffVotes),
+    }));
+
+    const computedNamedVotes = rawCandidates.reduce((sum, c) => sum + c.votes, 0);
+    let totalIncludesWriteIns = true;
+    let arithmeticOk = true;
+    if (block.printedTotalVotes !== null) {
+      if (computedNamedVotes + block.unresolvedWriteIns === block.printedTotalVotes) {
+        totalIncludesWriteIns = true;
+      } else if (computedNamedVotes === block.printedTotalVotes) {
+        // Houghton Portage-style summary: printed total excludes unresolved write-ins.
+        totalIncludesWriteIns = false;
+      } else {
+        arithmeticOk = false;
+      }
+    }
+
+    const verification: MiTownshipContestRecord['verification'] = ambiguousTownship
+      ? 'held_ambiguous_township'
+      : !arithmeticOk
+        ? 'held_arithmetic_mismatch'
+        : 'verified';
+
+    const record: MiTownshipContestRecord = {
+      county: options.county,
+      township: township ?? 'UNKNOWN',
+      role: block.role,
+      contestTitle:
+        township !== null && !block.contestTitle.toLowerCase().includes(township.toLowerCase())
+          ? `${township} ${block.contestTitle}`
+          : block.contestTitle,
+      electionDate: options.electionDate,
+      magnitude: seats,
+      isPartialTerm: block.isPartialTerm,
+      partialTermEnd: block.partialTermEnd,
+      candidates,
+      unresolvedWriteIns: block.unresolvedWriteIns,
+      printedTotalVotes: block.printedTotalVotes,
+      totalIncludesWriteIns,
+      computedNamedVotes,
+      verification,
+    };
+
+    if (verification === 'verified') {
+      contests.push(record);
+    } else {
+      withheld.push(record);
+    }
+  };
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (trimmed === '') continue;
+
+    // Turnout-only overflow page guard (never creates a phantom contest).
+    if (
+      /^(?:Registered\s+Voters|Ballots\s+Cast|Voter\s+Turnout|Times\s+Counted|Over\s*votes|Under\s*votes)\b/iu.test(
+        trimmed,
+      ) &&
+      !/\bCast\s+Votes\b/iu.test(trimmed)
+    ) {
+      if (active !== null) active.sawTurnoutOnly = true;
+      else skippedOverflowPages += 1;
+      continue;
+    }
+
+    const fullHeading = MI_TOWNSHIP_ROLE_HEADING_RE.exec(trimmed);
+    const genericHeading = fullHeading === null ? MI_GENERIC_TOWNSHIP_ROLE_RE.exec(trimmed) : null;
+    const heading = fullHeading ?? genericHeading;
+    if (heading?.groups?.['role'] !== undefined) {
+      const unitGroup = heading.groups['unit'];
+      const kindGroup = heading.groups['kind'];
+      // Avoid misreading a precinct row like "Bath Charter Township Pct 1  120  80" as a heading.
+      if (!/\d{2,}\s+\d+/u.test(trimmed)) {
+        if (active !== null) finalize(active);
+        const rawRole = heading.groups['role'].toLowerCase();
+        const role: ActiveBlock['role'] =
+          rawRole === 'trustees' ? 'trustee' : (rawRole as ActiveBlock['role']);
+        const partial = heading.groups['partial'] !== undefined;
+        const partialTermEnd = parseMiUsDateToIso(heading.groups['endDate']);
+        const vf = heading.groups['vf'] !== undefined ? Number(heading.groups['vf']) : null;
+        active = {
+          explicitTownship:
+            unitGroup !== undefined && kindGroup !== undefined
+              ? normalizeMiTownshipLabel(unitGroup, kindGroup)
+              : null,
+          role,
+          contestTitle: trimmed,
+          magnitude: vf,
+          isPartialTerm: partial,
+          partialTermEnd,
+          precinctTownships: new Set<string>(),
+          candidateTotals: new Map(),
+          unresolvedWriteIns: 0,
+          printedTotalVotes: null,
+          sawCountyTotal: false,
+          sawCastVotesColumn: false,
+          sawTurnoutOnly: false,
+        };
+        continue;
+      }
+    }
+
+    if (active === null) continue;
+
+    // Vote for N line
+    const vfLine = /^Vote\s+For\s+(\d{1,2})\b/iu.exec(trimmed);
+    if (vfLine?.[1] !== undefined) {
+      active.magnitude = Number(vfLine[1]);
+      continue;
+    }
+
+    // Partial term line printed below heading
+    const partialLine = /^Partial\s+Term(?:\s+Ending\s+(\d{1,2}\/\d{1,2}\/\d{2,4}))?\b/iu.exec(
+      trimmed,
+    );
+    if (partialLine !== null) {
+      active.isPartialTerm = true;
+      active.partialTermEnd ??= parseMiUsDateToIso(partialLine[1]);
+      continue;
+    }
+
+    // Precinct row naming the township (Clinton layout)
+    const precinctMatch = MI_PRECINCT_TOWNSHIP_RE.exec(trimmed);
+    if (
+      precinctMatch?.groups?.['unit'] !== undefined &&
+      precinctMatch.groups['kind'] !== undefined
+    ) {
+      active.precinctTownships.add(
+        normalizeMiTownshipLabel(precinctMatch.groups['unit'], precinctMatch.groups['kind']),
+      );
+      if (/\bCast\s+Votes\b/iu.test(trimmed)) active.sawCastVotesColumn = true;
+      continue;
+    }
+
+    // Total line (`Total Votes`, `Cast Votes`, `County - Total`)
+    const totalMatch =
+      /^(?:County\s*-\s*Total|Total\s+Votes(?:\s+Cast)?|Cast\s+Votes|Total)\s*[:\t ]+\s*([\d,]+)\b/iu.exec(
+        trimmed,
+      );
+    if (totalMatch?.[1] !== undefined) {
+      const totalVal = parseIntToken(totalMatch[1]);
+      if (totalVal !== null) {
+        if (/^County\s*-\s*Total/iu.test(trimmed)) {
+          // Keep the last County - Total row (Calhoun layout).
+          active.printedTotalVotes = totalVal;
+          active.sawCountyTotal = true;
+        } else if (!active.sawCountyTotal) {
+          active.printedTotalVotes = totalVal;
+        }
+        active.sawCastVotesColumn = true;
+      }
+      continue;
+    }
+
+    // Unresolved / scattered write-in row (never converted to a named candidate or party)
+    const writeInRow =
+      /^(?:Unresolved\s+Write-?Ins?|Scattered\s+Write-?Ins?|Write-?In(?:s)?(?:\s+Totals?)?|Unassigned\s+Write-?Ins?)\s*[:\t ]+\s*([\d,]+)\b/iu.exec(
+        trimmed,
+      );
+    if (writeInRow?.[1] !== undefined) {
+      const val = parseIntToken(writeInRow[1]);
+      if (val !== null) {
+        // Count once even if printed before and after the total (Houghton layout).
+        if (active.unresolvedWriteIns === 0) {
+          active.unresolvedWriteIns = val;
+        }
+      }
+      continue;
+    }
+
+    // Candidate tally line: `<Name> [(PARTY) | , PARTY | PARTY]  <votes> [pct%]`
+    const candLine = /^(.+?)(?:\t+|\s{2,}|\s+)([\d,]+)(?:\s+\d+(?:\.\d+)?%)?$/u.exec(trimmed);
+    if (candLine?.[1] !== undefined && candLine[2] !== undefined) {
+      const votes = parseIntToken(candLine[2]);
+      const rawLabel = candLine[1].trim();
+      if (
+        votes !== null &&
+        !/^(?:precinct|total|cast\s+votes|times\s+counted|registered|ballots|under\s*votes|over\s*votes|turnout)/iu.test(
+          rawLabel,
+        )
+      ) {
+        const split = splitMiCandidatePartyLabel(rawLabel);
+        const key = `${split.name.toLowerCase()}|${split.rawPartyCode ?? ''}`;
+        active.candidateTotals.set(key, {
+          name: split.name,
+          rawPartyCode: split.rawPartyCode,
+          votes,
+          writeIn: split.writeIn,
+        });
+        active.sawCastVotesColumn = true;
+      }
+    }
+  }
+
+  if (active !== null) finalize(active);
+  return { contests, withheld, skippedOverflowPages };
+}
+
+export type MiTownshipTermReconciliationStatus =
+  'active_regular_winner' | 'replaced_by_partial_winner' | 'held_subsequent_partial_term';
+
+export type MiTownshipTermReconciliation = {
+  readonly county: string;
+  readonly township: string;
+  readonly role: MiTownshipContestRecord['role'];
+  readonly status: MiTownshipTermReconciliationStatus;
+  readonly regularElectionDate: string;
+  readonly partialElectionDate: string | null;
+  readonly partialTermEnd: string | null;
+  readonly regularLeaders: readonly MiPartyVoteLine[];
+  readonly partialLeaders: readonly MiPartyVoteLine[];
+  /** True when a single-seat partial replacement changed the party line (replacement, never a personal switch). */
+  readonly partyChangedByReplacement: boolean;
+};
+
+/**
+ * Reconciles regular-cycle Michigan township leaders against subsequent partial-term contests:
+ * - Preserves full-term and partial-term records separately;
+ * - For multi-seat trustee boards with a later partial-term election, holds prior regular leaders
+ *   until vacancy/organization minutes identify which seat changed rather than dropping the board;
+ * - For single-seat roles (supervisor, clerk, treasurer), marks replacement separately so a
+ *   different-party winner is recorded as winner replacement, never as a personal party switch.
+ */
+export function reconcileMiTownshipPartialTerms(
+  regularContests: readonly MiTownshipContestRecord[],
+  partialContests: readonly MiTownshipContestRecord[],
+): readonly MiTownshipTermReconciliation[] {
+  const partialByGroup = new Map<string, MiTownshipContestRecord>();
+  for (const partial of partialContests) {
+    if (!partial.isPartialTerm) continue;
+    const key = `${partial.county.toLowerCase()}|${partial.township.toLowerCase()}|${partial.role}`;
+    partialByGroup.set(key, partial);
+  }
+
+  return regularContests.map((reg) => {
+    const key = `${reg.county.toLowerCase()}|${reg.township.toLowerCase()}|${reg.role}`;
+    const partial = partialByGroup.get(key) ?? null;
+    const regularLeaders = reg.candidates.filter((c) => c.isLeader);
+    const partialLeaders = partial ? partial.candidates.filter((c) => c.isLeader) : [];
+
+    if (partial === null) {
+      return {
+        county: reg.county,
+        township: reg.township,
+        role: reg.role,
+        status: 'active_regular_winner',
+        regularElectionDate: reg.electionDate,
+        partialElectionDate: null,
+        partialTermEnd: null,
+        regularLeaders,
+        partialLeaders: [],
+        partyChangedByReplacement: false,
+      };
+    }
+
+    if (reg.role === 'trustee' || (reg.magnitude !== null && reg.magnitude > 1)) {
+      return {
+        county: reg.county,
+        township: reg.township,
+        role: reg.role,
+        status: 'held_subsequent_partial_term',
+        regularElectionDate: reg.electionDate,
+        partialElectionDate: partial.electionDate,
+        partialTermEnd: partial.partialTermEnd,
+        regularLeaders,
+        partialLeaders,
+        partyChangedByReplacement: false,
+      };
+    }
+
+    const prevLeader = regularLeaders[0];
+    const nextLeader = partialLeaders[0];
+    const partyChangedByReplacement =
+      prevLeader !== undefined &&
+      nextLeader !== undefined &&
+      prevLeader.name.toLowerCase() !== nextLeader.name.toLowerCase() &&
+      prevLeader.rawPartyCode !== null &&
+      nextLeader.rawPartyCode !== null &&
+      prevLeader.rawPartyCode !== nextLeader.rawPartyCode;
+
+    return {
+      county: reg.county,
+      township: reg.township,
+      role: reg.role,
+      status: 'replaced_by_partial_winner',
+      regularElectionDate: reg.electionDate,
+      partialElectionDate: partial.electionDate,
+      partialTermEnd: partial.partialTermEnd,
+      regularLeaders,
+      partialLeaders,
+      partyChangedByReplacement,
+    };
+  });
+}
+
+// --- Tuscola County Combined Certificates & Elected District Libraries ---------------------------
+
+export type MiTuscolaLibraryRule = {
+  readonly censusKey: string;
+  readonly slug: string;
+  readonly name: string;
+  readonly boardSize: 7;
+  readonly termYears: 4;
+  readonly electionMethod: 'elected_at_large';
+  readonly termStartRule: 'january_organizational_meeting' | 'january_1';
+  readonly autoPromoteJan1: boolean;
+  readonly partialTermEnd: string | null;
+};
+
+/**
+ * Documented elected district library boards in Tuscola County with distinct statutory/policy
+ * start rules (Millington-Arbela begins at the January organizational meeting; Caro begins Jan 1).
+ */
+export const MI_TUSCOLA_ELECTED_LIBRARIES: readonly MiTuscolaLibraryRule[] = Object.freeze([
+  {
+    censusKey: 'census:217058',
+    slug: 'mi-millington-arbela-district-library',
+    name: 'Millington-Arbela District Library',
+    boardSize: 7,
+    termYears: 4,
+    electionMethod: 'elected_at_large',
+    termStartRule: 'january_organizational_meeting',
+    autoPromoteJan1: false,
+    partialTermEnd: null,
+  },
+  {
+    censusKey: 'census:195492',
+    slug: 'mi-caro-district-library',
+    name: 'Caro Area District Library',
+    boardSize: 7,
+    termYears: 4,
+    electionMethod: 'elected_at_large',
+    termStartRule: 'january_1',
+    autoPromoteJan1: true,
+    partialTermEnd: '2028-12-31',
+  },
+]);
+
+export type TuscolaCandidateSlice = {
+  readonly name: string;
+  readonly writeIn: boolean;
+  /** County subtotal per participating county; `0` is stated zero data, `null` is unknown/missing. */
+  readonly countyVotes: Readonly<Record<string, number | null>>;
+  readonly combinedVotes: number;
+};
+
+export type TuscolaCombinedContestInput = {
+  readonly contestKey: string;
+  readonly jurisdictionName: string;
+  readonly officeRole: string;
+  readonly electionDate: string;
+  readonly certificationDate: string | null;
+  readonly observedDate: string;
+  readonly filenameDate: string | null;
+  readonly isPartialTerm: boolean;
+  readonly partialTermEnd: string | null;
+  readonly voteFor: number;
+  readonly expectedCounties: readonly string[];
+  readonly candidates: readonly TuscolaCandidateSlice[];
+  readonly unresolvedWriteIns: number | null;
+  readonly printedTotalVotes: number | null;
+  /** Optional second official source totals by candidate name (for disagreement detection). */
+  readonly alternateOfficialTotals?: Readonly<Record<string, number>> | undefined;
+};
+
+export type TuscolaCombinedContestStatus =
+  | 'verified'
+  | 'held_missing_county'
+  | 'held_arithmetic_mismatch'
+  | 'held_source_disagreement'
+  | 'held_no_regular_filer_unresolved';
+
+export type TuscolaCombinedContestResult = {
+  readonly contestKey: string;
+  readonly jurisdictionName: string;
+  readonly officeRole: string;
+  readonly electionDate: string;
+  readonly certificationDate: string | null;
+  readonly observedDate: string;
+  readonly filenameDate: string | null;
+  readonly isPartialTerm: boolean;
+  readonly partialTermEnd: string | null;
+  readonly voteFor: number;
+  readonly partisan: false;
+  readonly status: TuscolaCombinedContestStatus;
+  readonly missingCounties: readonly string[];
+  readonly zeroVoteCounties: readonly string[];
+  readonly namedVoteSum: number;
+  readonly unresolvedWriteIns: number | null;
+  readonly disagreements: readonly {
+    readonly candidate: string;
+    readonly primaryVotes: number;
+    readonly alternateVotes: number;
+  }[];
+  readonly winners: readonly {
+    readonly name: string;
+    readonly votes: number;
+    readonly writeIn: boolean;
+  }[];
+};
+
+/**
+ * Reconciles a Tuscola County combined certificate slice across three strict layers:
+ * county subtotals (explicit `0` as data vs `null` as missing), aggregate unresolved write-ins,
+ * and combined multi-county totals. Holds contests on missing counties, arithmetic mismatches,
+ * cross-file official disagreements (never inventing a residual bucket), or zero regular filers
+ * with unresolved write-in marks, while admitting declared named write-ins cleanly.
+ */
+export function reconcileTuscolaCountySplits(
+  input: TuscolaCombinedContestInput,
+): TuscolaCombinedContestResult {
+  const missingCounties: string[] = [];
+  const zeroVoteCounties: string[] = [];
+
+  for (const county of input.expectedCounties) {
+    if (input.candidates.length === 0) continue;
+    const vals = input.candidates.map((c) => c.countyVotes[county]);
+    if (vals.some((v) => v === undefined || v === null)) {
+      missingCounties.push(county);
+    } else if (vals.every((v) => v === 0)) {
+      zeroVoteCounties.push(county);
+    }
+  }
+
+  const namedVoteSum = input.candidates.reduce((sum, c) => sum + c.combinedVotes, 0);
+
+  // Layer 1 check: each candidate's county subtotals must sum to its combined total.
+  let arithmeticOk = true;
+  if (missingCounties.length === 0) {
+    for (const cand of input.candidates) {
+      const countySum = input.expectedCounties.reduce(
+        (sum, county) => sum + (cand.countyVotes[county] ?? 0),
+        0,
+      );
+      if (countySum !== cand.combinedVotes) {
+        arithmeticOk = false;
+      }
+    }
+  }
+
+  // Layer 2 & 3 check: named sum + unresolved write-ins must equal printedTotalVotes when printed.
+  if (input.printedTotalVotes !== null) {
+    const unresolved = input.unresolvedWriteIns ?? 0;
+    if (namedVoteSum + unresolved !== input.printedTotalVotes) {
+      arithmeticOk = false;
+    }
+  }
+
+  // Official two-file disagreement check (e.g. Combined Certificate vs Summary + Write-in Report).
+  const disagreements: {
+    readonly candidate: string;
+    readonly primaryVotes: number;
+    readonly alternateVotes: number;
+  }[] = [];
+  if (input.alternateOfficialTotals !== undefined) {
+    for (const cand of input.candidates) {
+      const alt = input.alternateOfficialTotals[cand.name];
+      if (alt !== undefined && alt !== cand.combinedVotes) {
+        disagreements.push({
+          candidate: cand.name,
+          primaryVotes: cand.combinedVotes,
+          alternateVotes: alt,
+        });
+      }
+    }
+  }
+
+  let status: TuscolaCombinedContestStatus = 'verified';
+  if (missingCounties.length > 0) {
+    status = 'held_missing_county';
+  } else if (disagreements.length > 0) {
+    status = 'held_source_disagreement';
+  } else if (!arithmeticOk) {
+    status = 'held_arithmetic_mismatch';
+  } else if (input.candidates.length === 0 && (input.unresolvedWriteIns ?? 0) > 0) {
+    status = 'held_no_regular_filer_unresolved';
+  }
+
+  const ranked = [...input.candidates]
+    .filter((c) => c.combinedVotes > 0)
+    .sort((a, b) => b.combinedVotes - a.combinedVotes || (a.name < b.name ? -1 : 1));
+  const winners =
+    status === 'verified'
+      ? ranked.slice(0, input.voteFor).map((c) => ({
+          name: c.name,
+          votes: c.combinedVotes,
+          writeIn: c.writeIn,
+        }))
+      : [];
+
+  return {
+    contestKey: input.contestKey,
+    jurisdictionName: input.jurisdictionName,
+    officeRole: input.officeRole,
+    electionDate: input.electionDate,
+    certificationDate: input.certificationDate,
+    observedDate: input.observedDate,
+    filenameDate: input.filenameDate,
+    isPartialTerm: input.isPartialTerm,
+    partialTermEnd: input.partialTermEnd,
+    voteFor: input.voteFor,
+    partisan: false,
+    status,
+    missingCounties,
+    zeroVoteCounties,
+    namedVoteSum,
+    unresolvedWriteIns: input.unresolvedWriteIns,
+    disagreements,
+    winners,
+  };
 }
 
 // --- Marquette County 2022-2026 Election Archive -------------------------------------------------

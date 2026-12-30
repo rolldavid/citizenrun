@@ -218,8 +218,13 @@ function begunBy(day: string): number {
 /** The day the term filled by the election of `electionDate` begins, or the last it can. */
 function termBegins(electionDate: string, rule: TermStartRule | undefined): number {
   if (rule === undefined) return begunBy(electionDate);
-  const start = evaluateTermStart(rule, Number(electionDate.slice(0, 4)), { electionDate });
-  return dayNumber(start.kind === 'exact' ? start.date : start.latest);
+  try {
+    const start = evaluateTermStart(rule, Number(electionDate.slice(0, 4)), { electionDate });
+    return dayNumber(start.kind === 'exact' ? start.date : start.latest);
+  } catch (error) {
+    if (error instanceof RangeError) return begunBy(electionDate);
+    throw error;
+  }
 }
 
 /**

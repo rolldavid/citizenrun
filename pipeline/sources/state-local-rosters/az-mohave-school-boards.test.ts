@@ -6,9 +6,14 @@ import {
   AZ_MOHAVE_SCHOOL_BOARDS,
   AZ_MOHAVE_SCHOOL_BOARDS_URL,
   SOURCE_IDS,
+  parseAzMohaveAppointmentsHtml,
+  parseAzMohaveCancellationLines,
+  parseAzMohaveResultsLines,
   parseAzMohaveSchoolBoardsHtml,
+  parseMohaveTermDetails,
   parseMohaveTermEnd,
   readAzMohaveSchoolBoards,
+  reconcileMohaveAppointments,
 } from './az-mohave-school-boards.ts';
 import { rowCarriesContact } from './types.ts';
 
@@ -290,5 +295,198 @@ describe('az-mohave-school-boards', () => {
     });
 
     expect(placed.holdings.map((h) => h.name)).toEqual(['David Rose']);
+  });
+
+  it('expands colspan expiration notes, preserves outgoing rows and original-vs-interim term ends, and holds appointment collisions', () => {
+    expect(
+      parseMohaveTermDetails(
+        'This open seat in the 2026 election to fill remaining 2 years of original 4 year term that ends in 2028',
+      ),
+    ).toEqual({
+      interimTermEnd: '2026-12-31',
+      originalTermEnd: '2028-12-31',
+      remainderYears: 2,
+      isOpenInElection: true,
+    });
+
+    const colspanHtml = `<!doctype html><html><body>
+      <div class="repeatable accordion tab-basic">
+        <a class="accordion-title">Western Arizona Vocational Education (WAVE) #50</a>
+        <div class="info repeatable-content collapse">
+          <table>
+            <tr>
+              <th>School District</th><th>Name</th><th>Official Email</th>
+              <th>Election Type</th><th>Term Length</th><th>Term Expiration</th><th>Year Elected</th>
+            </tr>
+            <tr>
+              <td>Kingman seat</td><td>Alice Mercer</td><td>amercer@wave.example.test</td>
+              <td>Appointed</td><td>4</td>
+              <td colspan="2">This open seat in the 2026 election will be a 4 year term</td>
+            </tr>
+            <tr>
+              <td>Colorado River seat</td><td>Vacant</td><td></td>
+              <td></td><td>2</td>
+              <td colspan="2">This open seat in the 2026 election to fill remaining 2 years of original 4 year term that ends in 2028</td>
+            </tr>
+            <tr>
+              <td>Lake Havasu seat</td><td>Brian Holloway</td><td>bholloway@wave.example.test</td>
+              <td>Elected</td><td>4</td><td>2028</td><td>2024</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </body></html>`;
+
+    const parsed = parseAzMohaveSchoolBoardsHtml(colspanHtml, {
+      sourceUrl: AZ_MOHAVE_SCHOOL_BOARDS_URL,
+      readOn: '2026-12-30',
+    });
+    expect(parsed?.rows.map((r) => r.holder?.full)).toEqual(['Brian Holloway']);
+    expect(parsed?.outgoing).toEqual([
+      expect.objectContaining({
+        name: 'Alice Mercer',
+        seat: 'Kingman seat',
+        interimTermEnd: '2026-12-31',
+        originalTermEnd: null,
+        requiresRemainderContest: false,
+      }),
+      expect.objectContaining({
+        name: null,
+        isVacancy: true,
+        seat: 'Colorado River seat',
+        interimTermEnd: '2026-12-31',
+        originalTermEnd: '2028-12-31',
+        requiresRemainderContest: true,
+      }),
+    ]);
+
+    const apptHtml = `<table>
+      <tr>
+        <th>District</th><th>Region</th><th>Appointee</th><th>Replaced</th>
+        <th>Appointment Date</th><th>Next Election</th><th>Interim Term End</th><th>Original Term End</th>
+      </tr>
+      <tr>
+        <td>WAVE #50</td><td>Kingman seat</td><td>Alice Mercer</td><td>Claire Park</td>
+        <td>02/10/2026</td><td>2026</td><td>12/31/2026</td><td>12/31/2028</td>
+      </tr>
+    </table>`;
+    const appts = parseAzMohaveAppointmentsHtml(apptHtml);
+    expect(appts).toHaveLength(1);
+    expect(appts[0]).toMatchObject({
+      district: 'Western Arizona Vocational Education District #50',
+      appointeeName: 'Alice Mercer',
+      interimTermEnd: '2026-12-31',
+      originalTermEnd: '2028-12-31',
+      requiresRemainderContest: true,
+    });
+
+    const reconciled = reconcileMohaveAppointments(appts, parsed?.outgoing ?? []);
+    expect(reconciled[0]).toMatchObject({
+      status: 'held_conflict',
+      conflictReason: 'remainder_period_assigned_to_separate_vacant_row',
+    });
+  });
+
+  it('anchors WAVE heading so regional candidates never shift to Valentine, separates region and duration cells, and preserves Topock full+partial contests', () => {
+    const cancelLines = [
+      'Valentine Elementary School District #22',
+      'No candidates filed - 4 Year Term',
+      'No candidates filed - 2 Year Term',
+      'Western Arizona Vocational Education (WAVE) #50',
+      'Alice Mercer - 4 Year Term Region - Kingman',
+      'Brian Holloway (Write-In) - 4 Year Term Region: Lake Havasu',
+      'No candidates filed - 4 Year Term Region - Colorado River',
+      'No candidates filed - 2 Year Term Region - Colorado River',
+      'Elena Vance - 4 Year Term Region - Unknown Valley',
+      'Page 2 of 2',
+      'Littlefield Unified School District #9',
+      'Claire Morales - 2 Year Unexpired Term',
+    ];
+
+    const parsed = parseAzMohaveCancellationLines(cancelLines, {
+      electionYear: 2026,
+      asOf: '2026-12-30',
+    });
+    expect(parsed.valid).toBe(true);
+    expect(parsed.unclassified).toEqual([]);
+
+    // Zero named candidates under Valentine; both WAVE regional candidates stay under WAVE!
+    expect(parsed.candidates.filter((c) => c.district.includes('Valentine'))).toEqual([]);
+    const waveCands = parsed.candidates.filter(
+      (c) => c.district === 'Western Arizona Vocational Education District #50',
+    );
+    expect(waveCands).toEqual([
+      expect.objectContaining({
+        name: 'Alice Mercer',
+        region: 'Kingman',
+        durationYears: 4,
+        writeIn: false,
+        termStart: '2027-01-01',
+        termEnd: '2030-12-31',
+        status: 'pending_qualification',
+      }),
+      expect.objectContaining({
+        name: 'Brian Holloway',
+        region: 'Lake Havasu',
+        durationYears: 4,
+        writeIn: true,
+        termStart: '2027-01-01',
+        termEnd: '2030-12-31',
+        status: 'pending_qualification',
+      }),
+    ]);
+
+    // Unknown WAVE region goes to review instead of guessing.
+    expect(parsed.held).toHaveLength(1);
+    expect(parsed.held[0]?.reason).toBe('unknown_region:Unknown Valley');
+
+    // Individual coded no-filer events preserved for both 4-year and 2-year seats.
+    expect(parsed.noFilerEvents).toHaveLength(4);
+    expect(parsed.noFilerEvents.map((e) => [e.district, e.region, e.durationYears])).toEqual([
+      ['Valentine Elementary School District #22', null, 4],
+      ['Valentine Elementary School District #22', null, 2],
+      ['Western Arizona Vocational Education District #50', 'Colorado River', 4],
+      ['Western Arizona Vocational Education District #50', 'Colorado River', 2],
+    ]);
+
+    // Littlefield 2-year remainder candidate recovered cleanly after page break boundary.
+    expect(parsed.candidates.find((c) => c.name === 'Claire Morales')).toMatchObject({
+      district: 'Littlefield Unified School District #9',
+      durationYears: 2,
+      termStart: '2027-01-01',
+      termEnd: '2028-12-31',
+    });
+
+    // Topock full (4-year, Vote For 2) and partial (2-year, Vote For 1) summary results stay separate.
+    const topockResults = parseAzMohaveResultsLines([
+      'Topock Elementary School District #12 Governing Board Member 4 Year Term',
+      'Vote For 2',
+      'David Park        412',
+      'Frank Rivera      388',
+      'Grace Patel       290',
+      'Write-In Totals    10',
+      'Total           1,100',
+      'Topock Elementary School District #12 Governing Board Member 2 Year Term',
+      'Vote For 1',
+      'Henry Solis       515',
+      'Irene Lin         420',
+      'Write-In Totals     5',
+      'Total             940',
+    ]);
+    expect(topockResults).toHaveLength(2);
+    expect(topockResults[0]).toMatchObject({
+      district: 'Topock Elementary School District #12',
+      durationYears: 4,
+      voteFor: 2,
+      status: 'verified',
+      aboveCutoff: ['David Park', 'Frank Rivera'],
+    });
+    expect(topockResults[1]).toMatchObject({
+      district: 'Topock Elementary School District #12',
+      durationYears: 2,
+      voteFor: 1,
+      status: 'verified',
+      aboveCutoff: ['Henry Solis'],
+    });
   });
 });

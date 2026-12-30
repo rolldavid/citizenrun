@@ -738,7 +738,8 @@
       "bucket": "county_directory",
       "url": "https://chicotar.countycommons.us/offices",
       "host": "chicotar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -747,7 +748,8 @@
       "bucket": "county_directory",
       "url": "https://clayar.countycommons.us/offices",
       "host": "clayar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -756,7 +758,8 @@
       "bucket": "county_directory",
       "url": "https://cleburnear.countycommons.us/offices",
       "host": "cleburnear.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -765,7 +768,8 @@
       "bucket": "county_directory",
       "url": "https://clevelandar.countycommons.us/offices",
       "host": "clevelandar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -774,7 +778,8 @@
       "bucket": "county_directory",
       "url": "https://columbiaar.countycommons.us/offices",
       "host": "columbiaar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -783,7 +788,8 @@
       "bucket": "county_directory",
       "url": "https://conwayar.countycommons.us/offices",
       "host": "conwayar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -873,7 +879,8 @@
       "bucket": "county_directory",
       "url": "https://prairiear.countycommons.us/offices",
       "host": "prairiear.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -999,7 +1006,8 @@
       "bucket": "county_open_domain",
       "url": "https://calhounar.countycommons.us/offices",
       "host": "calhounar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -1044,7 +1052,8 @@
       "bucket": "county_open_domain",
       "url": "https://dallasar.countycommons.us/offices",
       "host": "dallasar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -1089,7 +1098,8 @@
       "bucket": "county_open_domain",
       "url": "https://howardar.countycommons.us/offices",
       "host": "howardar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -1116,7 +1126,8 @@
       "bucket": "county_open_domain",
       "url": "https://lafayettear.countycommons.us/offices",
       "host": "lafayettear.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -1161,7 +1172,8 @@
       "bucket": "county_open_domain",
       "url": "https://monroear.countycommons.us/offices",
       "host": "monroear.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -1170,7 +1182,8 @@
       "bucket": "county_open_domain",
       "url": "https://montgomeryar.countycommons.us/offices",
       "host": "montgomeryar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -1179,7 +1192,8 @@
       "bucket": "county_open_domain",
       "url": "https://nevadaar.countycommons.us/offices",
       "host": "nevadaar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -1188,7 +1202,8 @@
       "bucket": "county_open_domain",
       "url": "https://ouachitaar.countycommons.us/faq",
       "host": "ouachitaar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -1197,7 +1212,8 @@
       "bucket": "county_open_domain",
       "url": "https://perryar.countycommons.us/offices",
       "host": "perryar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -1206,7 +1222,8 @@
       "bucket": "county_open_domain",
       "url": "https://phillipsar.countycommons.us/offices",
       "host": "phillipsar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -1215,7 +1232,8 @@
       "bucket": "county_open_domain",
       "url": "https://polkar.countycommons.us/offices",
       "host": "polkar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -1224,7 +1242,8 @@
       "bucket": "county_open_domain",
       "url": "https://randolphar.countycommons.us/offices",
       "host": "randolphar.countycommons.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "AR",
@@ -11790,7 +11809,8 @@
       "bucket": "county_dir_3rdpass",
       "url": "https://www.offorandbythepeople.com/michigan/dickinson/",
       "host": "www.offorandbythepeople.com",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "MI",
@@ -11916,7 +11936,8 @@
       "bucket": "county_dir_3rdpass",
       "url": "https://www.offorandbythepeople.com/michigan/osceola/",
       "host": "www.offorandbythepeople.com",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "MI",
