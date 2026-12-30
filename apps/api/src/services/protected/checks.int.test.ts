@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { getTestDb, insertUser } from '@citizenrun/db/testing';
+import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
@@ -20,7 +21,9 @@ let testApp: TestApp;
 let auth: TestAuth;
 beforeEach(async () => {
   await getTestDb().execute(sql`update app_flags set enabled = true where key = 'protected_chats'`);
-  testApp = await createTestApp({ signatureChecks });
+  // An entry from after the server's time is refused, so the server's time is the one of the bytes.
+  const clock = new FakeClock(new Date(vectors.time * 1000));
+  testApp = await createTestApp({ signatureChecks, clock });
   const user = await insertUser(testApp.deps.db, { id: vectors.account });
   auth = await signIn(testApp.deps.db, user, 'bearer');
 });
