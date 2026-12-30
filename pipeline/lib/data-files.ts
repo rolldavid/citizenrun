@@ -1006,6 +1006,7 @@ export const UnitOverrideSchema = z
     tab: z
       .enum(['General Purpose', 'Special District', 'School District', 'DEP School Dist'])
       .optional(),
+    unit_type: z.enum(['1 - COUNTY', '2 - MUNICIPAL', '3 - TOWNSHIP']).optional(),
     county_area_name: text(200).optional(),
     function_name: text(200).optional(),
     school_level_description: text(200).optional(),

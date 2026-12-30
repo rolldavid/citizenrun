@@ -2631,6 +2631,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'At each such election thereafter, the town shall elect, in the same manner as the town officers are elected, two electors of such town as members of such board of finance to serve for six years.'
+          citation: 'Conn. Gen. Stat. § 9-202'
       # Union's elected board of finance (May municipal election; Conn. Gen. Stat. §§ 7-340, 9-202).
       - key: union-board-of-finance
         office_type: township-officer
@@ -2683,6 +2688,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'At each such election thereafter, the town shall elect, in the same manner as the town officers are elected, two electors of such town as members of such board of finance to serve for six years.'
+          citation: 'Conn. Gen. Stat. § 9-202'
       # Elected constables in the 39 November towns whose Register entry lists them
       # (Conn. Gen. Stat. § 9-200: not more than seven constables; exact count varies by town).
       - key: town-constables
