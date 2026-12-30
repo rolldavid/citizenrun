@@ -30,6 +30,7 @@ import {
   WV_CONSERVATION_SUPERVISORS,
   readWvConservationSupervisors,
 } from '../../../sources/state-local-rosters/wv-conservation.ts';
+import { WV_SAO_AUDITS, readWvSaoAudits } from '../../../sources/audit-rosters/wv-sao-audits.ts';
 import {
   WV_WVML_MUNICIPAL_WEBSITES,
   readWvWvmlMunicipalWebsites,
@@ -66,6 +67,7 @@ export const READERS: readonly DirectoryReader[] = [
     WV_REPUBLICAN_DISTRICT_EXECUTIVE_COMMITTEES.key,
     (ctx) => readWvRepublicanDistrictExecutiveCommittees(ctx),
   ],
+  [WV_SAO_AUDITS.key, (ctx) => readWvSaoAudits(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [
