@@ -240,12 +240,6 @@ export const chatQueues = pgTable(
     lists: bigint('lists', { mode: 'number' }).notNull().default(1),
     /** The highest number in the last roster of a group; 0 while none is known. */
     rosterTop: bigint('roster_top', { mode: 'number' }).notNull().default(0),
-    /**
-     * Since when two rosters are kept, for a change left out somebody the room still names, and the highest
-     * number of the one before it. Until a new period.
-     */
-    splitAt: timestamp('split_at', { withTimezone: true, mode: 'date' }),
-    firstTop: bigint('first_top', { mode: 'number' }).notNull().default(0),
     changeDue: text('change_due').notNull().default('all'),
     renewalsFirst: integer('renewals_first').notNull().default(0),
     renewalsOn: date('renewals_on', { mode: 'string' }),
@@ -293,9 +287,6 @@ export const chatQueues = pgTable(
     index('chat_queues_unswept')
       .on(table.id)
       .where(sql`${table.endedPlace} < ${table.headPlace}`),
-    index('chat_queues_split')
-      .on(table.splitAt)
-      .where(sql`${table.splitAt} is not null`),
     index('chat_queues_age')
       .on(table.createdAt)
       .where(sql`${table.conversationId} is not null`),
@@ -401,9 +392,6 @@ export const chatPeople = pgTable(
     /** In a group, as the last roster has it: the role in the keys, and which change gave it. */
     role: text('role'),
     since: bigint('since', { mode: 'number' }),
-    /** The same in the roster before that change, while two are kept. */
-    firstRole: text('first_role'),
-    firstSince: bigint('first_since', { mode: 'number' }),
     /** Of what is counted for a whole group, how much was this person's: by the day, and by the hour. */
     renewals: integer('renewals').notNull().default(0),
     renewalsSince: timestamp('renewals_since', { withTimezone: true, mode: 'date' }),
@@ -426,10 +414,6 @@ export const chatPeople = pgTable(
     check(
       'chat_people_role_check',
       sql`case when ${table.role} is null then ${table.since} is null else ${table.role} in ('owner', 'admin', 'member', 'invited') and ${table.since} is not null end`,
-    ),
-    check(
-      'chat_people_first_check',
-      sql`case when ${table.firstRole} is null then ${table.firstSince} is null else ${table.firstRole} in ('owner', 'admin', 'member', 'invited') and ${table.firstSince} is not null end`,
     ),
     index('chat_people_account').on(table.accountId),
   ],
