@@ -83929,6 +83929,7 @@
     - www.douglascountywi.gov
     - www.co.lincoln.wi.us
     - co.taylor.wi.us
+  results_host: true
   fetch_class: adapter
   notes: 'Reads verified official open county local-vote papers listed in data/discovered/county-local-vote-papers.json after enforcing county-in-header verification and rejecting unofficial election-night counts, wrong-county links, and refusing clerks.'
   cadence: weekly

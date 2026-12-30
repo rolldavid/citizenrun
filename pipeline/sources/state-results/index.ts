@@ -359,12 +359,12 @@ function sourcesOf(state: StateCode): readonly StateResultsSource[] {
   const list: StateResultsSource[] = (STATEWIDE[state] ?? []).map(withGeneralDate);
   if (listed(COUNTY_TABLE_STATES, state))
     list.push({ ...countyTableSource(state), severalPerDate: true });
+  if (listed(COUNTY_LOCAL_VOTE_PAPER_STATES, state)) list.push(countyLocalVotePapersSource(state));
   if (listed(CLARITY_COUNTY_STATES, state)) list.push(claritySource(state, 'county'));
   if (listed(ENHANCED_VOTING_STATES, state)) list.push(enhancedVotingSource(state));
   if (listed(CIVERA_ARCHIVE_STATES, state)) list.push(civeraArchivesSource(state));
   if (state === 'CA') list.push(caCountyFilesSource());
   if (listed(COUNTY_ARCHIVE_STATES, state)) list.push(countyArchiveOfficialSource(state));
-  if (listed(COUNTY_LOCAL_VOTE_PAPER_STATES, state)) list.push(countyLocalVotePapersSource(state));
   return Object.freeze(list.map(registered));
 }
 
