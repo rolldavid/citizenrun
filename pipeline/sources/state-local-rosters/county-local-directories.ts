@@ -7826,21 +7826,14 @@ export type ReadCountyDirectoryOptions = {
 };
 
 /**
- * County local directories held until a newer edition or dedicated parser cleanup lands:
+ * County local directories held until a newer edition or reader cleanup lands:
  * - `nd-richland-townships-directory`: March 2024 edition predating the March 2026 annual meeting.
  * - `wi-pierce-local-directory`: held pending layout verification.
- * - `mi-oakland-county-directory`: joined multi-person names require a dedicated two-column reader.
- * - `wi-jefferson-local-directory`: trailing `PH` phone markers on names require dedicated cleaning.
- * - `mi-shiawassee-directory`: clerk and treasurer rows misalign onto supervisor seats without a
- *   dedicated column reader.
  * - `mo-linn-townships-directory`: undated web table held until a dated edition or second source proves it post-dates the April 2025 election.
  */
 export const HELD_COUNTY_LOCAL_DIRECTORIES: ReadonlySet<string> = new Set([
   'nd-richland-townships-directory',
   'wi-pierce-local-directory',
-  'mi-oakland-county-directory',
-  'wi-jefferson-local-directory',
-  'mi-shiawassee-directory',
   'mo-linn-townships-directory',
 ]);
 

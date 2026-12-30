@@ -225,10 +225,13 @@ describe('county key enrichment and per-body over-seat drop', () => {
     expect(parsed.rows.filter((r) => r.unit.name === 'Big Spring')).toHaveLength(6);
   });
 
-  it('holds Oakland MI, Jefferson WI, and Shiawassee MI dark until dedicated parser fixes land', () => {
-    expect(HELD_COUNTY_LOCAL_DIRECTORIES.has('mi-oakland-county-directory')).toBe(true);
-    expect(HELD_COUNTY_LOCAL_DIRECTORIES.has('wi-jefferson-local-directory')).toBe(true);
-    expect(HELD_COUNTY_LOCAL_DIRECTORIES.has('mi-shiawassee-directory')).toBe(true);
+  it('releases Oakland MI, Jefferson WI, and Shiawassee MI off HELD_COUNTY_LOCAL_DIRECTORIES now that cell_book reads them while keeping unverified directories held', () => {
+    expect(HELD_COUNTY_LOCAL_DIRECTORIES.has('mi-oakland-county-directory')).toBe(false);
+    expect(HELD_COUNTY_LOCAL_DIRECTORIES.has('wi-jefferson-local-directory')).toBe(false);
+    expect(HELD_COUNTY_LOCAL_DIRECTORIES.has('mi-shiawassee-directory')).toBe(false);
+    expect(HELD_COUNTY_LOCAL_DIRECTORIES.has('nd-richland-townships-directory')).toBe(true);
+    expect(HELD_COUNTY_LOCAL_DIRECTORIES.has('wi-pierce-local-directory')).toBe(true);
+    expect(HELD_COUNTY_LOCAL_DIRECTORIES.has('mo-linn-townships-directory')).toBe(true);
   });
 });
 
