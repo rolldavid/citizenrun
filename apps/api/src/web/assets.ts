@@ -1,10 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
+import { matchesRoutePattern } from '@citizenrun/shared';
 import { buildShellCsp, cspInputs, shellCspHeaderName } from '../config/csp.ts';
 import type { Deps } from '../deps.ts';
 import type { ApiEnv } from '../env.ts';
 import { compressBytes, exportPaths, isCompressedPath, readPackedExport } from './packed-export.ts';
 import type { Copies, PackProblem } from './packed-export.ts';
+import { joinedPagesOf, withJoinedScript } from './joined-scripts.ts';
 import { parseShellTemplate } from './shell.ts';
 import type { ShellTemplate } from './shell.ts';
 
@@ -19,6 +21,8 @@ export type CompressedFile = {
 /** The web export as the API serves it, read once per dependencies object (D-163). */
 export type WebAssets = {
   shell: ShellTemplate;
+  /** The shell of a page: with the joined file of its own code, where the export has one. */
+  shellAt: (path: string) => ShellTemplate;
   csp: { header: string; value: string };
   root: string;
   compressed: ReadonlyMap<string, CompressedFile>;
@@ -96,6 +100,13 @@ async function loadWebAssets(
     throw error;
   }
   const shell = parseShellTemplate(indexHtml);
+  const pages = (await joinedPagesOf(root, deps.logger)).map(({ paths, script }) => ({
+    paths,
+    shell: parseShellTemplate(withJoinedScript(indexHtml, script)),
+  }));
+  const shellAt = (path: string): ShellTemplate =>
+    pages.find(({ paths }) => paths.some((pattern) => matchesRoutePattern(pattern, path)))?.shell ??
+    shell;
   const csp = { header: shellCspHeaderName(), value: buildShellCsp(cspInputs(deps.env, shell)) };
   const packed =
     packDir === null
@@ -108,6 +119,7 @@ async function loadWebAssets(
   const copies = packed.ok ? packed.copies : await compressExport(root);
   return {
     shell,
+    shellAt,
     csp,
     root,
     compressed: new Map([...copies].map(([path, both]) => [path, served(path, both)])),

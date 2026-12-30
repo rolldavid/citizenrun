@@ -43,6 +43,8 @@ function fontBytes(face: string): Buffer {
   return Buffer.from(`fixture font ${face}`);
 }
 
+const LIST = '_expo/static/js/first/pages.json';
+
 let root: string;
 let distDir: string;
 let fontsDir: string;
@@ -57,6 +59,8 @@ beforeEach(() => {
   writeFileSync(join(distDir, 'index.html'), shellHtml());
   writeFileSync(join(distDir, '_expo/static/js/web/index-0123.js'), 'console.log(1);');
   writeFileSync(join(distDir, 'metadata.json'), '{}');
+  mkdirSync(join(distDir, '_expo/static/js/first'));
+  writeFileSync(join(distDir, LIST), JSON.stringify({ version: 1, pages: [] }));
   for (const face of Object.values(FONT_FILES)) {
     writeFileSync(join(fontsDir, `${face}.woff2`), fontBytes(face));
     writeFileSync(join(distDir, 'fonts/3', `${face}.woff2`), fontBytes(face));
@@ -79,6 +83,19 @@ describe('webExportProblems', () => {
   it('reports a missing index.html', () => {
     rmSync(join(distDir, 'index.html'));
     expect(problems()).toEqual(['dist/index.html does not exist']);
+  });
+
+  it('reports a missing list of joined files, and a file it names that is not there', () => {
+    const script = '/_expo/static/js/first/explore-0123.js';
+    writeFileSync(
+      join(distDir, LIST),
+      JSON.stringify({ pages: [{ paths: ['/explore'], script }] }),
+    );
+    expect(problems()).toEqual([`dist${script} is missing`]);
+    writeFileSync(join(distDir, script), '');
+    expect(problems()).toEqual([]);
+    rmSync(join(distDir, LIST));
+    expect(problems()).toEqual([`dist/${LIST} does not exist`]);
   });
 
   it('reports a dist/server folder', () => {

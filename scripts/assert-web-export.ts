@@ -2,6 +2,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FONT_FILES, FONT_URL_BASE, SHELL_CSS } from '@citizenrun/shared';
+import { JOINED_LIST } from './join-web-chunks.ts';
+import type { JoinedPage } from './join-web-chunks.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 /** The two markers the API replaces on every response (D-165). */
@@ -126,10 +128,22 @@ function fontProblems(distDir: string, fontsDir: string): string[] {
   return problems;
 }
 
+/** The joined file of each first page is there under the name the list gives it. */
+function joinedProblems(distDir: string): string[] {
+  const listPath = join(distDir, JOINED_LIST);
+  if (!existsSync(listPath)) {
+    return [`dist/${JOINED_LIST} does not exist`];
+  }
+  const { pages } = JSON.parse(readFileSync(listPath, 'utf8')) as { pages: JoinedPage[] };
+  return pages
+    .filter(({ script }) => !existsSync(join(distDir, script)))
+    .map(({ script }) => `dist${script} is missing`);
+}
+
 /**
  * One line per failed rule of the web export assertion (D-031, D-165, D-526, D-527): the single
- * output shape, the two shell markers, the shell's style element, the two font preload links and
- * the four fonts copied byte for byte. An empty list means the export passes.
+ * output shape, the two shell markers, the shell's style element, the two font preload links,
+ * the four fonts copied byte for byte and the joined files of the first pages. An empty list means the export passes.
  */
 export function webExportProblems(distDir: string, fontsDir: string, shellCss: string): string[] {
   if (!existsSync(distDir)) {
@@ -165,7 +179,7 @@ export function webExportProblems(distDir: string, fontsDir: string, shellCss: s
     }
     problems.push(...shellStyleProblems(html, shellCss), ...preloadProblems(html));
   }
-  problems.push(...fontProblems(distDir, fontsDir));
+  problems.push(...fontProblems(distDir, fontsDir), ...joinedProblems(distDir));
   return problems;
 }
 

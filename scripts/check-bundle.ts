@@ -89,7 +89,7 @@ export type RouteMeasure = {
 };
 
 const APP_DIR = 'apps/mobile/app/';
-const CHUNK_DIR = '_expo/static/js/web/';
+export const CHUNK_DIR = '_expo/static/js/web/';
 const ROUTE_EXTENSIONS = ['.tsx', '.ts', '.jsx', '.js'] as const;
 const SCRIPT_TAG = /<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi;
 
@@ -102,7 +102,7 @@ function routeFileCandidates(route: string): string[] {
  * The module paths that can hold a layout of the route: `apps/mobile/app/<folder>_layout` with each
  * extension, for the app root and for every folder on the route's path.
  */
-function layoutFileCandidates(route: string): string[] {
+export function layoutFileCandidates(route: string): string[] {
   const folders = route.split('/').slice(0, -1);
   const prefixes = ['', ...folders.map((_, index) => `${folders.slice(0, index + 1).join('/')}/`)];
   return prefixes.flatMap((prefix) =>
@@ -137,6 +137,32 @@ export function entryChunkNames(html: string): string[] {
   return names;
 }
 
+/** What an `import()` of one module loads. */
+export function chunksLoadedFor(
+  module: string,
+  chunks: readonly Chunk[],
+  entryNames: readonly string[],
+): { names: string[]; isResolved: boolean } {
+  const names = new Set<string>();
+  const holders = chunks.filter((chunk) => chunk.modules.includes(module));
+  let isResolved = true;
+  for (const holder of holders) {
+    names.add(holder.name);
+    const id = holder.moduleIds[module];
+    const lists = chunks.flatMap((chunk) => {
+      const list = id === undefined ? undefined : chunk.asyncLoads[String(id)];
+      return list === undefined ? [] : [list];
+    });
+    if (lists.length === 0 && !entryNames.includes(holder.name)) {
+      isResolved = false;
+    }
+    for (const name of lists.flat()) {
+      names.add(name);
+    }
+  }
+  return { names: [...names], isResolved };
+}
+
 /**
  * Sorts the chunks a route loads on first load into three groups (D-164, 01 section 6.6 step 2).
  * The route loads the entry chunks `index.html` names and, for the route file and the layout of
@@ -166,19 +192,12 @@ export function groupChunks(
   const loaded = new Set(entry.map((chunk) => chunk.name));
   const unresolved: string[] = [];
   for (const module of firstLoad) {
-    for (const holder of chunks.filter((chunk) => chunk.modules.includes(module))) {
-      loaded.add(holder.name);
-      const id = holder.moduleIds[module];
-      const lists = chunks.flatMap((chunk) => {
-        const list = id === undefined ? undefined : chunk.asyncLoads[String(id)];
-        return list === undefined ? [] : [list];
-      });
-      if (lists.length === 0 && !entryNames.includes(holder.name)) {
-        unresolved.push(module);
-      }
-      for (const name of lists.flat()) {
-        loaded.add(name);
-      }
+    const { names, isResolved } = chunksLoadedFor(module, chunks, entryNames);
+    if (!isResolved) {
+      unresolved.push(module);
+    }
+    for (const name of names) {
+      loaded.add(name);
     }
   }
   const known = new Set(chunks.map((chunk) => chunk.name));

@@ -4,19 +4,26 @@ import { HERO_FIRST_JS, HERO_FIRST_LIMIT_MS, holdAppScripts } from './hero-first
 
 const RUNTIME = '/_expo/static/js/web/__runtime-0a1b.js';
 const ENTRY = '/_expo/static/js/web/index-2c3d.js';
+const JOINED = '/_expo/static/js/first/office-4e5f.js';
 
 function shell(scripts: string): string {
   return `<html><head></head><body><div id="root"></div>${scripts}\n</body></html>`;
 }
 
 /** What the page holds when the script runs. */
-type PageState = { image: 'loads' | 'fails' | 'none'; hidden?: boolean; paintReports?: boolean };
+type PageState = {
+  image: 'loads' | 'fails' | 'none';
+  hidden?: boolean;
+  paintReports?: boolean;
+  joined?: boolean;
+};
 
 type PaintCallback = (list: { getEntries: () => { element: unknown }[] }) => void;
 
 /** Runs the script on a stand-in for the page, with the two app scripts held. */
 function runOn(state: PageState) {
-  const added: { src: string; async: boolean }[] = [];
+  const added: { src: string; async: boolean; joined?: boolean }[] = [];
+  const link = (href: string, joined = false) => ({ href, hasAttribute: () => joined });
   const image = {
     settle: (): void => undefined,
     decode(): Promise<void> {
@@ -49,15 +56,25 @@ function runOn(state: PageState) {
     PerformanceObserver: Observer,
     document: {
       visibilityState: state.hidden === true ? 'hidden' : 'visible',
-      querySelectorAll: () => [{ href: RUNTIME }, { href: ENTRY }],
+      querySelectorAll: () => [
+        link(RUNTIME),
+        link(ENTRY),
+        ...(state.joined === true ? [link(JOINED, true)] : []),
+      ],
       querySelector: () => (state.image === 'none' ? null : image),
-      createElement: () => ({ src: '', async: true }),
+      createElement: () => ({
+        src: '',
+        async: true,
+        setAttribute(this: { joined?: boolean }) {
+          this.joined = true;
+        },
+      }),
       addEventListener: (_type: string, listener: () => void) => {
         changed = listener;
       },
       body: {
-        appendChild: (script: { src: string; async: boolean }) => {
-          added.push({ src: script.src, async: script.async });
+        appendChild: ({ src, async, joined }: (typeof added)[number]) => {
+          added.push({ src, async, ...(joined === true ? { joined } : {}) });
         },
       },
     },
@@ -92,6 +109,14 @@ describe('holdAppScripts', () => {
         `<link rel="preload" as="script" href="${RUNTIME}" fetchpriority="low" data-os-app>` +
           `<link rel="preload" as="script" href="${ENTRY}" fetchpriority="low" data-os-app>`,
       ).replace('</body>', `<script>${HERO_FIRST_JS}</script></body>`),
+    );
+  });
+
+  it('keeps the mark of the joined file', () => {
+    expect(
+      holdAppScripts(shell(`<script src="${JOINED}" defer data-os-joined></script>`)),
+    ).toContain(
+      `<link rel="preload" as="script" href="${JOINED}" fetchpriority="low" data-os-app data-os-joined>`,
     );
   });
 
@@ -145,6 +170,13 @@ describe('the start of the app after the image of a hero', () => {
     const left = runOn({ image: 'loads' });
     left.hide();
     expect(left.added).toEqual(BOTH);
+  });
+
+  it('adds the joined file last, with the mark the app waits by', () => {
+    expect(runOn({ image: 'none', joined: true }).added).toEqual([
+      ...BOTH,
+      { src: JOINED, async: false, joined: true },
+    ]);
   });
 
   it('never waits past the limit', async () => {

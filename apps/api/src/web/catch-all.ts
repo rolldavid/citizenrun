@@ -157,7 +157,7 @@ async function recordPageShell(
     return notFoundShell(c, assets, appName);
   }
   const html = fillShellParts(
-    assets.shell,
+    assets.shellAt(c.req.path),
     renderPageHead(result.meta, appName, origin),
     pageDataBlock(result.data),
   );
@@ -234,7 +234,7 @@ async function dailyLimitShell(
     return null;
   }
   c.set('errorCode', 'daily_limit_reached');
-  const html = shellFor(viewer, fillShell(assets.shell, { title: appName }));
+  const html = shellFor(viewer, fillShell(assets.shellAt(c.req.path), { title: appName }));
   return shellResponse(c, assets, html, 429, {
     'Cache-Control': 'no-store',
     'Retry-After': String(result.retryAfterSeconds),
@@ -273,7 +273,7 @@ function publicPageResponse(
         shellFor(
           viewer,
           fillShellParts(
-            assets.shell,
+            assets.shellAt(c.req.path),
             result.head,
             bodyFor(c, deps.env, result.body),
             result.heroImage,
@@ -329,7 +329,12 @@ async function exploreShell(
     heroCss: opensPlace ? false : 'explore',
   });
   const body = bodyFor(c, deps.env, hero + data);
-  return shellResponse(c, assets, shellFor(viewer, fillShellParts(assets.shell, head, body)), 200);
+  return shellResponse(
+    c,
+    assets,
+    shellFor(viewer, fillShellParts(assets.shellAt(c.req.path), head, body)),
+    200,
+  );
 }
 
 /** Where a request goes on to; nobody keeps the answer, which may differ for the next person. */
@@ -412,7 +417,7 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
     if (routeClass === 'unknown' || (routeClass === 'dev' && !deps.env.devRoutes)) {
       return notFoundShell(c, assets, appName);
     }
-    const plain = fillShell(assets.shell, { title: appName });
+    const plain = fillShell(assets.shellAt(c.req.path), { title: appName });
     // A page that needs a session: the viewer was read above.
     return shellResponse(c, assets, needsViewer ? shellFor(viewer, plain) : plain, 200);
   };

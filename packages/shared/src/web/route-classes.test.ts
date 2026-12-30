@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROUTE_CLASSES, routeClassOf } from './route-classes.ts';
+import { matchesRoutePattern, ROUTE_CLASSES, routeClassOf } from './route-classes.ts';
 import type { RouteClass } from './route-classes.ts';
 
 const CASES: ReadonlyArray<[string, RouteClass]> = [
@@ -46,6 +46,15 @@ const CASES: ReadonlyArray<[string, RouteClass]> = [
   ['/measures/a/b', 'unknown'],
   ['/c/fixture-person/record/housing/votes', 'unknown'],
 ];
+
+it('a path matches a pattern segment by segment, with or without a slash at its end', () => {
+  expect(matchesRoutePattern('/office/:slug', '/office/county-treasurer')).toBe(true);
+  expect(matchesRoutePattern('/office/:slug', '/office/county-treasurer/')).toBe(true);
+  expect(matchesRoutePattern('/office/:slug', '/office/county-treasurer/run')).toBe(false);
+  expect(matchesRoutePattern('/explore', '/explore')).toBe(true);
+  expect(matchesRoutePattern('/explore', '/')).toBe(false);
+  expect(matchesRoutePattern('/', '/')).toBe(true);
+});
 
 describe('routeClassOf', () => {
   for (const [path, routeClass] of CASES) {
