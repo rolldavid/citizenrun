@@ -486,6 +486,13 @@ export const bucketKeys = Object.freeze({
   /** The Corpus Law calls of one month (D-1005). */
   corpusLawLedger: (m: string) => `pipeline-state/corpus-law/${month(m)}.json`,
   corpusLawPause: (m: string) => `pipeline-state/corpus-law/paused/${month(m)}.json`,
+  /** Exa discovery cache, budget ledger, audit trail, stop-file, pilot reports, and leads. */
+  exaCache: (sha256: string) => `cache/exa/v1/${sha(sha256)}.json`,
+  exaLedger: (m: string) => `pipeline-state/exa/ledger/${month(m)}.json`,
+  exaRun: (m: string, run: string) => `pipeline-state/exa/runs/${month(m)}/${runId(run)}.json`,
+  exaStopped: (m: string) => `pipeline-state/exa/stopped/${month(m)}.json`,
+  exaPilotReport: (run: string) => `reports/exa-pilot/${runId(run)}.json`,
+  exaLeads: (run: string) => `pipeline-state/exa/leads/${runId(run)}.json`,
   /** The coverage difference between two bundle versions. */
   coverageDiff: (before: string, after: string) =>
     `reports/coverage-diff/${check(before, VERSION, 'bundle version')}..${check(after, VERSION, 'bundle version')}.json`,

@@ -369,6 +369,7 @@ export const BODY_FOUND_VIA = [
   'civic_platform',
   'dotgov',
   'registry',
+  'exa_search',
 ] as const;
 export type BodyFoundVia = (typeof BODY_FOUND_VIA)[number];
 

@@ -19,6 +19,16 @@ export const CORPUS_LAW_MONTHLY_QUOTA = 1000;
 /** The pipeline's share of the month's Corpus Law calls when CORPUS_LAW_MONTHLY_CAP is unset. */
 export const CORPUS_LAW_MONTHLY_CAP_DEFAULT = 900;
 
+/** Default and hard-ceiling caps for the pipeline's Exa discovery budget. */
+export const EXA_MAX_REQUESTS_PER_RUN_DEFAULT = 50;
+export const EXA_MAX_REQUESTS_PER_RUN_MAX = 250;
+export const EXA_MAX_DOLLARS_PER_RUN_DEFAULT = 0.75;
+export const EXA_MAX_DOLLARS_PER_RUN_MAX = 2;
+export const EXA_DAILY_BUDGET_USD_DEFAULT = 1;
+export const EXA_DAILY_BUDGET_USD_MAX = 5;
+export const EXA_MONTHLY_BUDGET_USD_DEFAULT = 5;
+export const EXA_MONTHLY_BUDGET_USD_MAX = 40;
+
 /** api.data.gov's shared demonstration key, refused: it allowed about 10 calls an hour. */
 const DEMO_KEY = 'DEMO_KEY';
 
@@ -166,6 +176,28 @@ const PipelineEnvFields = z.object({
     .optional(),
   // D-945: the Open States API v3 key, sent only in its X-API-KEY header and never logged.
   OPENSTATES_API_KEY: z.string().max(MAX_VALUE_LENGTH).optional(),
+  // Optional Exa discovery API key, sent only in its x-api-key header and never logged.
+  EXA_API_KEY: z.string().max(MAX_VALUE_LENGTH).optional(),
+  EXA_MAX_REQUESTS_PER_RUN: z
+    .string()
+    .regex(/^\d{1,3}$/)
+    .refine((value) => Number(value) <= EXA_MAX_REQUESTS_PER_RUN_MAX)
+    .optional(),
+  EXA_MAX_DOLLARS_PER_RUN: z
+    .string()
+    .regex(/^\d{1,2}(\.\d{1,2})?$/)
+    .refine((value) => Number(value) <= EXA_MAX_DOLLARS_PER_RUN_MAX)
+    .optional(),
+  EXA_DAILY_BUDGET_USD: z
+    .string()
+    .regex(/^\d{1,2}(\.\d{1,2})?$/)
+    .refine((value) => Number(value) <= EXA_DAILY_BUDGET_USD_MAX)
+    .optional(),
+  EXA_MONTHLY_BUDGET_USD: z
+    .string()
+    .regex(/^\d{1,2}(\.\d{1,2})?$/)
+    .refine((value) => Number(value) <= EXA_MONTHLY_BUDGET_USD_MAX)
+    .optional(),
   // The GitHub Actions job token (read-only), sent only to GitHub's hosts and never logged;
   // GH_TOKEN is read when GITHUB_TOKEN is unset.
   GITHUB_TOKEN: z.string().max(MAX_VALUE_LENGTH).optional(),
@@ -294,6 +326,16 @@ export type PipelineEnv = Readonly<{
   CORPUS_LAW_MONTHLY_CAP?: number | undefined;
   /** The Open States API v3 key (OI-openstates-key); unset reads no state from the API. */
   OPENSTATES_API_KEY?: string | undefined;
+  /** Optional Exa discovery API key; unset skips live Exa calls (dry-run still works). */
+  EXA_API_KEY?: string | undefined;
+  /** Maximum live Exa API requests per run (default 50, max 250). */
+  EXA_MAX_REQUESTS_PER_RUN?: number | undefined;
+  /** Maximum Exa spend per run in USD (default 0.75, max 2.00). */
+  EXA_MAX_DOLLARS_PER_RUN?: number | undefined;
+  /** Maximum Exa spend per UTC day in USD (default 1.00, max 5.00). */
+  EXA_DAILY_BUDGET_USD?: number | undefined;
+  /** Maximum Exa spend per UTC month in USD (default 5.00, max 40.00). */
+  EXA_MONTHLY_BUDGET_USD?: number | undefined;
   /**
    * The job's GitHub token, GITHUB_TOKEN else GH_TOKEN: a bearer token on requests to
    * api.github.com and raw.githubusercontent.com only; unset sends none.
@@ -382,6 +424,23 @@ export function loadEnv(
         ? CORPUS_LAW_MONTHLY_CAP_DEFAULT
         : Number(parsed.CORPUS_LAW_MONTHLY_CAP),
     OPENSTATES_API_KEY: parsed.OPENSTATES_API_KEY,
+    EXA_API_KEY: parsed.EXA_API_KEY,
+    EXA_MAX_REQUESTS_PER_RUN:
+      parsed.EXA_MAX_REQUESTS_PER_RUN === undefined
+        ? EXA_MAX_REQUESTS_PER_RUN_DEFAULT
+        : Number(parsed.EXA_MAX_REQUESTS_PER_RUN),
+    EXA_MAX_DOLLARS_PER_RUN:
+      parsed.EXA_MAX_DOLLARS_PER_RUN === undefined
+        ? EXA_MAX_DOLLARS_PER_RUN_DEFAULT
+        : Number(parsed.EXA_MAX_DOLLARS_PER_RUN),
+    EXA_DAILY_BUDGET_USD:
+      parsed.EXA_DAILY_BUDGET_USD === undefined
+        ? EXA_DAILY_BUDGET_USD_DEFAULT
+        : Number(parsed.EXA_DAILY_BUDGET_USD),
+    EXA_MONTHLY_BUDGET_USD:
+      parsed.EXA_MONTHLY_BUDGET_USD === undefined
+        ? EXA_MONTHLY_BUDGET_USD_DEFAULT
+        : Number(parsed.EXA_MONTHLY_BUDGET_USD),
     GITHUB_TOKEN: parsed.GITHUB_TOKEN ?? parsed.GH_TOKEN,
   });
   for (const [name, store] of [
