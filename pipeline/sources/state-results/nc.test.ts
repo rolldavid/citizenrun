@@ -280,7 +280,13 @@ describe('nc-enrs listing', () => {
       ],
       [
         'TOWN OF RONDA MAYOR (UNEXPIRED)',
-        { officeSlug: 'nc-ronda-town-mayor', kind: 'special', party: null, electionKey: null },
+        {
+          officeSlug: 'nc-ronda-town-mayor',
+          kind: 'special',
+          party: null,
+          electionKey: null,
+          seatKey: 'short-term',
+        },
       ],
       [
         'VILLAGE OF SIMPSON MAYOR',

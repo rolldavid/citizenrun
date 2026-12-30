@@ -69,9 +69,27 @@ const municipalDates = new Map([
 // selectmen and registrars have different counting rules.
 const townOffices = new Map([
   ['First Selectman', 'First selectman'],
+  ['First Selectwoman', 'First selectman'],
+  ['First Selectperson', 'First selectman'],
   ['City/Town Treasurer', 'Town treasurer'],
+  ['Town Treasurer', 'Town treasurer'],
+  ['Treasurer', 'Town treasurer'],
   ['Tax Collector', 'Collector of taxes'],
+  ['Collector of Taxes', 'Collector of taxes'],
+  ['Collector of Revenue', 'Collector of taxes'],
   ['City/Town Clerk', 'Town clerk'],
+  ['Town Clerk', 'Town clerk'],
+]);
+
+const citySingleSeatOffices = new Map([
+  ['City Clerk', 'City clerk'],
+  ['City/Town Clerk', 'City clerk'],
+  ['City Treasurer', 'City treasurer'],
+  ['City/Town Treasurer', 'City treasurer'],
+  ['Treasurer', 'City treasurer'],
+  ['Tax Collector', 'Collector of taxes'],
+  ['Collector of Taxes', 'Collector of taxes'],
+  ['Collector of Revenue', 'Collector of taxes'],
 ]);
 
 // The 54 statutory Probate Districts (Conn. Gen. Stat. § 45a-2(1)-(54)), verified
@@ -475,7 +493,7 @@ function bindCtMultiSeat(
   return null;
 }
 
-function bindCtCityMayor(
+function bindCtMayor(
   tally: ContestTally,
   electionDate: string,
   parse: ParseContext,
@@ -495,7 +513,6 @@ function bindCtCityMayor(
     !singleSeatVotes(tally)
   )
     return null;
-  const name = place + ' city';
   const places = parse.jurisdictions.filter(
     (j) =>
       (j.kind === 'city' || j.kind === 'township') &&
@@ -506,16 +523,55 @@ function bindCtCityMayor(
   if (
     !unit ||
     places.length !== 1 ||
-    unit.kind !== 'city' ||
-    unit.name !== name ||
+    (unit.kind !== 'city' && unit.kind !== 'township') ||
     !/^census:\d{6}$/u.test(unit.key)
   )
     return null;
-  const title = 'Mayor, ' + name;
+  const expectedName = unit.kind === 'city' ? place + ' city' : place + ' town';
+  if (unit.name !== expectedName) return null;
+  const title = 'Mayor, ' + unit.name;
   const matches = parse.offices.filter(
     (o) =>
       o.jurisdictionKey === unit.key &&
       o.officeTypeId === 'mayor' &&
+      o.title === title &&
+      o.seats === 1 &&
+      !o.placeholder,
+  );
+  const [office] = matches;
+  if (!office || matches.length !== 1) return null;
+  return bindSingleGeneral(office.slug, electionDate, parse);
+}
+
+function bindCtCitySingleSeat(
+  tally: ContestTally,
+  electionDate: string,
+  parse: ParseContext,
+  role: string,
+): ResolvedResultContest | null {
+  const place = tally.jurisdictionText;
+  if (
+    parse.state !== 'CT' ||
+    !parse.today ||
+    electionDate > parse.today ||
+    !place ||
+    place.trim() !== place ||
+    tally.districtText !== place ||
+    tally.partyText !== null ||
+    (tally.magnitude !== null && tally.magnitude !== 1) ||
+    !tally.electionLabel ||
+    municipalDates.get(electionDate) !== tally.electionLabel ||
+    (role === 'City clerk' && electionDate !== '2025-11-04') ||
+    !singleSeatVotes(tally)
+  )
+    return null;
+  const unit = findCtPlace(parse, place, 'city');
+  if (!unit || unit.name !== place + ' city') return null;
+  const title = role + ', ' + unit.name;
+  const matches = parse.offices.filter(
+    (o) =>
+      o.jurisdictionKey === unit.key &&
+      o.officeTypeId === 'city-officer' &&
       o.title === title &&
       o.seats === 1 &&
       !o.placeholder,
@@ -531,7 +587,7 @@ export function resolveCtGeneral(
   parse: ParseContext,
 ): ResolvedResultContest | null {
   if (tally.contestName === 'Mayor') {
-    return bindCtCityMayor(tally, electionDate, parse);
+    return bindCtMayor(tally, electionDate, parse);
   }
   const role = townOffices.get(tally.contestName);
   if (role) {
@@ -552,6 +608,11 @@ export function resolveCtGeneral(
       });
       if (townResult) return townResult;
     }
+  }
+  const cityRole = citySingleSeatOffices.get(tally.contestName);
+  if (cityRole) {
+    const cityResult = bindCtCitySingleSeat(tally, electionDate, parse, cityRole);
+    if (cityResult) return cityResult;
   }
   const multi = bindCtMultiSeat(tally, electionDate, parse);
   if (multi) return multi;

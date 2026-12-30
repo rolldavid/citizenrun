@@ -184,6 +184,7 @@ export const OpsAlertKindSchema = z.enum([
   'visitor_reading_high',
   'reads_degraded',
   'sweep_stopped',
+  'pipeline_job_alarm',
   'moderation_digest',
   'stuck_items',
   'data_digest',

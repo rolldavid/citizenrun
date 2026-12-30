@@ -365,6 +365,10 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] The weekly clean-up of files stopped itself',
       body: 'In {{place}}/ the weekly clean-up found {{found}} of {{objects}} files that nothing seems to need. More than {{threshold}} at once is unusual, so it deleted none. Check whether an older backup of the database was restored, or a job stopped deleting its files. If the files may go, an admin can let one run delete up to {{found}}; until then it deletes none here.',
     },
+    pipelineJobAlarm: {
+      subject: '[{{appName}} {{env}}] Pipeline job alarm: {{workflow}} ({{job}})',
+      body: 'Scheduled job {{job}} in {{workflow}} raised {{reason}} (last conclusion: {{conclusion}}; hours since last success: {{hoursSince}}). Check the workflow runs in GitHub Actions.',
+    },
     legalHoldExpiring: {
       subject: '[{{appName}} {{env}}] A legal hold reached its end date',
       body: 'Legal hold {{holdId}} reached its 365-day end date. Decide in the admin legal screen whether to destroy it.',

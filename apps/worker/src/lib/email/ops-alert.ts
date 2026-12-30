@@ -47,6 +47,7 @@ type OpsAlertName =
   | 'costProjection'
   | 'legalHoldExpiring'
   | 'sweepStopped'
+  | 'pipelineJobAlarm'
   | 'moderationDigest'
   | 'stuckItems';
 type CostLineBody =
@@ -205,6 +206,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.sweepStopped.subject', options),
         body: t('notifications:opsAlert.sweepStopped.body', options),
+      };
+    case 'pipeline_job_alarm':
+      return {
+        subject: t('notifications:opsAlert.pipelineJobAlarm.subject', options),
+        body: t('notifications:opsAlert.pipelineJobAlarm.body', options),
       };
     case 'moderation_digest':
       return {

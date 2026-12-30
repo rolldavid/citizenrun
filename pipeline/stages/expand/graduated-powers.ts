@@ -5,9 +5,9 @@ import { BOfficePowerSchema } from '@citizenrun/shared';
 import type { BOffice, BOfficePower } from '@citizenrun/shared';
 import { citedConfidence } from '../../templates/output.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
-import type { OfficeEntry } from '../../templates/schema.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { RelevanceDefaults } from '../shared/reference.ts';
+import { indexTemplateEntries } from './offices.ts';
 
 export type AttachGraduatedPowersInput = {
   readonly state: string;
@@ -24,39 +24,8 @@ export type AttachGraduatedPowersOutput = {
   readonly fromDefaults: number;
 };
 
-type IndexedEntry = {
-  readonly entry: OfficeEntry;
-  readonly path: string;
-};
-
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
-}
-
-function indexTemplateEntries(template: TemplateOutput): ReadonlyMap<string, IndexedEntry> {
-  const byKey = new Map<string, IndexedEntry>();
-  const register = (entry: OfficeEntry, path: string): void => {
-    if (!byKey.has(entry.key)) {
-      byKey.set(entry.key, { entry, path });
-    }
-  };
-  template.template.government_types.forEach((group, i) => {
-    group.offices.forEach((entry, j) => {
-      register(entry, `government_types.${String(i)}.offices.${String(j)}`);
-    });
-  });
-  template.template.special_districts.forEach((block, i) => {
-    block.offices.forEach((entry, j) => {
-      register(entry, `special_districts.${String(i)}.offices.${String(j)}`);
-    });
-  });
-  template.template.statewide.forEach((entry, i) => {
-    register(entry, `statewide.${String(i)}`);
-  });
-  template.template.party_committee.offices.forEach((entry, i) => {
-    register(entry, `party_committee.offices.${String(i)}`);
-  });
-  return byKey;
 }
 
 /**

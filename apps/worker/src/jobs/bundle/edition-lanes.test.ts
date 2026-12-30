@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lateLanes } from './edition-lanes.ts';
+import { FULL_EDITION_MAX_AGE_HOURS, fullEditionAgeAlarm, lateLanes } from './edition-lanes.ts';
 import type { EditionRow } from './edition-lanes.ts';
 
 const HOUR_MS = 3_600_000;
@@ -146,5 +146,44 @@ describe('lateLanes', () => {
   it('says nothing about editions of before the record once one of them is live', () => {
     expect(lanes([edition(60, null, refused), edition(30, null)])).toEqual([]);
     expect(lanes([])).toEqual([]);
+  });
+});
+
+describe('fullEditionAgeAlarm', () => {
+  it('stays quiet when no full edition exists or when the newest written full edition is at most 30 hours old', () => {
+    expect(FULL_EDITION_MAX_AGE_HOURS).toBe(30);
+    expect(fullEditionAgeAlarm([], NOW)).toBeNull();
+    expect(
+      fullEditionAgeAlarm([edition(1, { filings: 'f1' }, { kind: 'filings' })], NOW),
+    ).toBeNull();
+    expect(fullEditionAgeAlarm([edition(30, ALL)], NOW)).toBeNull();
+  });
+
+  it('rings with no_edition once the newest written full edition is older than 30 hours', () => {
+    const oldFull = edition(31.2, ALL);
+    expect(fullEditionAgeAlarm([oldFull], NOW)).toEqual({
+      hours: 31,
+      version: oldFull.version,
+      reason: 'no_edition',
+    });
+
+    // Hourly filings editions do not mask a missing full edition.
+    const recentFilings = edition(1, { filings: 'f2' }, { kind: 'filings' });
+    expect(fullEditionAgeAlarm([oldFull, recentFilings], NOW)).toEqual({
+      hours: 31,
+      version: oldFull.version,
+      reason: 'no_edition',
+    });
+  });
+
+  it('measures write time (published_ms) rather than load completion so a slow load does not ring', () => {
+    const oldLoaded = edition(36, ALL);
+    const newlyWrittenStillLoading = edition(2, ALL, {
+      status: 'loading',
+      placed: false,
+      matched: false,
+      started: true,
+    });
+    expect(fullEditionAgeAlarm([oldLoaded, newlyWrittenStillLoading], NOW)).toBeNull();
   });
 });

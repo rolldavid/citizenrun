@@ -4,6 +4,7 @@ import type { Handler } from '../lib/fetch/test-fakes.ts';
 import { scriptedRun } from '../sources/dataset.fixtures.ts';
 import type { Answer } from '../sources/dataset.fixtures.ts';
 import {
+  fallbackRequestUrls,
   validateWebsite,
   validateWebsiteWithHygiene,
   websiteOutcome,
@@ -311,5 +312,102 @@ describe('validateWebsite', () => {
     await expect(
       validateWebsite(fetcher, 'https://www.broker-redirect.example.test/', 'ME', { bucket }),
     ).resolves.toEqual({ kind: 'invalid' });
+  });
+
+  it('recovers via alternate www./bare host, host root on 404 subpath, and http->https same-domain redirect', async () => {
+    expect(fallbackRequestUrls('https://example.test/old/page').map((f) => f.url)).toEqual([
+      'https://www.example.test/old/page',
+      'https://example.test/',
+      'https://www.example.test/',
+      'http://example.test/old/page',
+    ]);
+
+    // 1) Alternate www. form recovers when bare host fails TLS/connection.
+    const altWww = await realFetcher((_req, url) => {
+      if (url.hostname === 'bare-fail.example.test') {
+        return Promise.reject(new Error('TLS error'));
+      }
+      if (url.hostname === 'www.bare-fail.example.test') {
+        return { status: 200, headers: { 'content-type': 'text/html' }, body: PAGE };
+      }
+      return { status: 404, body: '' };
+    });
+    await expect(
+      validateWebsite(altWww.fetcher, 'https://bare-fail.example.test/', 'MN'),
+    ).resolves.toEqual({ kind: 'valid', website: 'https://www.bare-fail.example.test/' });
+
+    // 2) Host root recovers when a listed subpath returns 404.
+    const rootFallback = await realFetcher((_req, url) => {
+      if (url.hostname === 'moved-path.example.test' && url.pathname === '/') {
+        return { status: 200, headers: { 'content-type': 'text/html' }, body: PAGE };
+      }
+      return { status: 404, body: 'not found' };
+    });
+    await expect(
+      validateWebsite(rootFallback.fetcher, 'https://moved-path.example.test/old-page.html', 'MN'),
+    ).resolves.toEqual({ kind: 'valid', website: 'https://moved-path.example.test/' });
+
+    // 3) http:// probe recovers ONLY when it redirects cleanly to https:// on the same domain.
+    const httpToHttps = await realFetcher((_req, url) => {
+      if (url.href === 'http://redirect-only.example.test/') {
+        return {
+          status: 301,
+          headers: { location: 'https://portal.redirect-only.example.test/' },
+          body: '',
+        };
+      }
+      if (url.href === 'https://portal.redirect-only.example.test/') {
+        return { status: 200, headers: { 'content-type': 'text/html' }, body: PAGE };
+      }
+      return Promise.reject(new Error('connection failed'));
+    });
+    await expect(
+      validateWebsite(httpToHttps.fetcher, 'https://redirect-only.example.test/', 'MN'),
+    ).resolves.toEqual({ kind: 'valid', website: 'https://portal.redirect-only.example.test/' });
+  });
+
+  it('rejects plain http that does not redirect to https, cross-domain http->https redirects, and never probes fallbacks after a challenge or policy refusal', async () => {
+    // Plain http 200 without redirect to https MUST be rejected.
+    const plainHttp = await realFetcher((_req, url) => {
+      if (url.protocol === 'http:') {
+        return { status: 200, headers: { 'content-type': 'text/html' }, body: PAGE };
+      }
+      return Promise.reject(new Error('no https'));
+    });
+    await expect(
+      validateWebsite(plainHttp.fetcher, 'https://http-only.example.test/', 'MN'),
+    ).resolves.toEqual({ kind: 'invalid' });
+
+    // Cross-domain http -> https redirect MUST be rejected.
+    const crossDomain = await realFetcher((_req, url) => {
+      if (url.href === 'http://old-domain.example.test/') {
+        return {
+          status: 301,
+          headers: { location: 'https://other-owner.example.org/' },
+          body: '',
+        };
+      }
+      if (url.href === 'https://other-owner.example.org/') {
+        return { status: 200, headers: { 'content-type': 'text/html' }, body: PAGE };
+      }
+      return Promise.reject(new Error('no https'));
+    });
+    await expect(
+      validateWebsite(crossDomain.fetcher, 'https://old-domain.example.test/', 'MN'),
+    ).resolves.toEqual({ kind: 'invalid' });
+
+    // Challenge on primary MUST stop immediately without probing fallbacks.
+    const challenged = run({ kind: 'challenge', status: 403 });
+    await expect(
+      validateWebsite(challenged.fetcher, 'https://blocked.example.gov/sub', 'NC'),
+    ).resolves.toEqual({ kind: 'unchecked', reason: 'challenge' });
+    expect(challenged.fetcher.requests).toHaveLength(1);
+
+    // Policy refusal (daily_cap) MUST stop immediately without probing fallbacks.
+    const capped = run({ kind: 'disallowed', reason: 'daily_cap' });
+    await expect(
+      validateWebsite(capped.fetcher, 'https://capped.example.gov/sub', 'NC'),
+    ).resolves.toEqual({ kind: 'unchecked', reason: 'daily_cap' });
+    expect(capped.fetcher.requests).toHaveLength(1);
   });
 });
