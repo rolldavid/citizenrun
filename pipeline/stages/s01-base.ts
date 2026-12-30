@@ -1173,11 +1173,18 @@ export async function runState(
 
   // Special districts of the registry layers (PIPE-registry-boundaries), before the stand-ins.
   const registries = await once(ctx, 'registries', () => loadRegistries());
+  const countyFeatures = layers.features.get('county') ?? [];
+  const placeFeatures = layers.features.get('place') ?? [];
   const registry = await registryDistricts(ctx, state, registries, registryUnits(approx), {
     stateFips: fips,
     mask,
-    counties: new Map(
-      (layers.features.get('county') ?? []).map((feature) => [feature.geoid, feature.coords]),
+    counties: new Map(countyFeatures.map((feature) => [feature.geoid, feature.coords])),
+    countyNames: new Map(countyFeatures.map((feature) => [feature.geoid, feature.namelsad])),
+    places: new Map(
+      placeFeatures.map((feature) => [
+        feature.geoid,
+        { name: feature.namelsad, coords: feature.coords },
+      ]),
     ),
   });
   for (const [name, value] of Object.entries(registry.counters)) coverage.set(name, value);

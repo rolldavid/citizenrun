@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { BElectionSchema, BResultSchema } from '@citizenrun/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { StageMetaSchema } from '../lib/runner.ts';
@@ -11,7 +11,9 @@ import type { DarkStateAlertPayload } from '../ops/dark-states.ts';
 import { runStateResults } from '../sources/state-results/index.ts';
 import { TalliesFileSchema } from '../sources/state-results/store.ts';
 import { ResultsFetchError } from '../sources/state-results/types.ts';
+import { STATE_RESULTS_SOURCES } from '../sources/state-results/index.ts';
 import type { StateResultsSource } from '../sources/state-results/types.ts';
+import { SOURCE as neCanvassBookSource } from '../sources/state-results/ne-canvass-book.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { filingsRunContext } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -876,5 +878,69 @@ describe('planElectionNightWave (no runner sleep, staggered by publisher & zone)
       reason: 'timeout',
       host: 'results.tally-enr.com',
     });
+  });
+
+  it('calls listDates on every registered results source under a no-fetcher stub without throwing', async () => {
+    const bucket = createMemoryBucket();
+    const captured = captureLogger();
+    const noFetchCtx = filingsRunContext({
+      bucket,
+      now: new Date('2026-12-30T12:00:00.000Z'),
+      log: captured.log,
+    });
+    // Direct ne-canvass-book listDates returns null cleanly when outside requests are disabled.
+    await expect(neCanvassBookSource.listDates(noFetchCtx)).resolves.toBeNull();
+
+    // Every registered source in STATE_RESULTS_SOURCES must succeed or return null without throwing.
+    const failures: string[] = [];
+    for (const [state, sources] of Object.entries(STATE_RESULTS_SOURCES)) {
+      for (const source of sources) {
+        try {
+          const dates = await source.listDates(noFetchCtx);
+          expect(dates === null || Array.isArray(dates)).toBe(true);
+        } catch (error) {
+          failures.push(
+            `${state}/${source.id}: ${error instanceof Error ? `${error.name}: ${error.message}` : String(error)}`,
+          );
+        }
+      }
+    }
+    expect(failures).toEqual([]);
+
+    // resultsPlanStates completes across Nebraska and other states without a fetcher.
+    const planned = await resultsPlanStates(noFetchCtx, ['NE', 'WY']);
+    expect(planned.map((entry) => entry.state)).toEqual(['NE', 'WY']);
+  });
+
+  it('logs a throwing source in resultsPlanStates and continues planning remaining sources', async () => {
+    const bucket = createMemoryBucket();
+    const captured = captureLogger();
+    const ctx = filingsRunContext({
+      bucket,
+      now: new Date('2026-12-30T12:00:00.000Z'),
+      log: captured.log,
+    });
+    const neSources = STATE_RESULTS_SOURCES.NE;
+    const target = neSources?.[0];
+    expect(target).toBeDefined();
+    if (target === undefined) return;
+
+    const spy = vi
+      .spyOn(target, 'listDates')
+      .mockRejectedValueOnce(new Error('unexpected listing boom'));
+    try {
+      const planned = await resultsPlanStates(ctx, ['NE', 'WY']);
+      expect(planned.map((entry) => entry.state)).toEqual(['NE', 'WY']);
+      const warn = captured.lines.find(
+        (line) => line.parsed['event'] === 'results_plan.source_list_dates_failed',
+      );
+      expect(warn?.parsed).toMatchObject({
+        state: 'NE',
+        source: target.id,
+        errorClass: 'Error',
+      });
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

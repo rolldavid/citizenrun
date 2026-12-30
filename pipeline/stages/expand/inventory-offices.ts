@@ -11,7 +11,12 @@ import { isRegularInventoryContest, pickBoardSizeFromInventory } from '../contes
 import type { InventoryRow } from '../contests/inventory.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { effectiveVerifiedBoardSize } from './board-sizes.ts';
+import {
+  BY_DISTRICT_NO_LINE_NOTE,
+  effectiveVerifiedBoardSize,
+  hasSubDistrictGisLine,
+  normalizeBoardArrangement,
+} from './board-sizes.ts';
 import type { StateVerifiedBoardSizes } from './board-sizes.ts';
 import type { FallbackPlan } from './offices.ts';
 import type { ExpandUnit } from './units.ts';
@@ -69,6 +74,8 @@ export type InventoryOfficesInput = {
   readonly verifiedBoardSizes?: StateVerifiedBoardSizes;
   /** Units where an official election result or explicit override names a mayor contest. */
   readonly electedMayorUnits?: ReadonlySet<string>;
+  /** Optional `${unitGeoid}|${officeType}` or `${jurisdictionKey}|${officeType}` pairs elected by the whole unit. */
+  readonly wholeUnitVoters?: ReadonlySet<string>;
   readonly assignSlugs: (
     requests: readonly OfficeSlugRequest[],
     options?: { readonly retiredIdentities?: ReadonlySet<string> },
@@ -595,6 +602,15 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         },
       }),
     );
+    const bridgedArrangement = normalizeBoardArrangement(verifiedEntry?.arrangement, {
+      state: input.state,
+      officeTypeId: row.office_type_id,
+      unitKey: unit.key,
+      wholeUnitVoters: input.wholeUnitVoters,
+    });
+    const needsBoundarySearch =
+      (bridgedArrangement === 'by_district' || bridgedArrangement === 'mixed') &&
+      !hasSubDistrictGisLine(districtKey);
     refs.push(
       OfficeRefRowSchema.parse({
         slug,
@@ -622,6 +638,10 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         population: unit.population,
         ...(unsizedWholeBoard ? { seat_count_known: false } : {}),
         ...(inheritedTermStart === null ? {} : { term_start: inheritedTermStart }),
+        ...(bridgedArrangement !== null ? { seat_arrangement: bridgedArrangement } : {}),
+        ...(needsBoundarySearch
+          ? { needs_boundary_search: true, district_line_note: BY_DISTRICT_NO_LINE_NOTE }
+          : {}),
       }),
     );
   }

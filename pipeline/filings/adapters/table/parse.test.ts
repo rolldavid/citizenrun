@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { AllowedFilingRowSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { writeXlsx } from '../../../lib/xlsx.ts';
@@ -7,7 +8,14 @@ import { expectNoPersonalData } from '../../../testing/filings.ts';
 import type { ParseResult } from '../../types.ts';
 import { foldHeading, parseTableAdapterConfig } from './config.ts';
 import type { TableAdapterConfig } from './config.ts';
-import { parseTable, tableDate } from './parse.ts';
+import {
+  extractCandidatePdfText,
+  parseFreeListLines,
+  parseFreeListText,
+  parseTable,
+  parseTablePdf,
+  tableDate,
+} from './parse.ts';
 import { zzParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
 
 function fixture(name: string): string {
@@ -438,5 +446,204 @@ describe('Florida county VoterFocus status mappings', () => {
       expect(partial.errors).toBe(1);
       expect(partial.rows.map((r) => r.row.name)).toEqual(['Avery Sample', 'Casey Mock']);
     }
+  });
+});
+
+async function buildSyntheticPdf(lines: readonly string[]): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([612, 792]);
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  let y = 740;
+  for (const line of lines) {
+    page.drawText(line, { x: 48, y, size: 11, font });
+    y -= 18;
+  }
+  return doc.save();
+}
+
+describe('universal PDF text and free-list candidate parser', () => {
+  it('parses free-form lists with office headers, Vote for N lines, party tags, explicit empty notices, and strips contact info', () => {
+    const text = [
+      'Unofficial Candidate List',
+      'General Municipal Election',
+      'Mayor',
+      'Vote for One',
+      '1. Jordan Example (NP) 01/15/2027',
+      '2. Taylor Sample - Republican',
+      '123 Example Street, Sampleville, ZZ 00000',
+      'candidate@example.test',
+      '555-010-0100',
+      'City Council Ward 2 (Vote for not more than 2)',
+      'Morgan Sample (D)',
+      'Riley Example (R)',
+      'Alex Fixture | 123 Example Ave | 555-010-0199',
+      'Township Clerk',
+      'NO CANDIDATES FILED',
+      'Page 1 of 1',
+    ].join('\n');
+
+    const parsed = parseFreeListText(text);
+    expect(parsed.entries.map((e) => [e.officeText, e.voteFor, e.candidateName, e.party])).toEqual([
+      ['Mayor', 1, 'Jordan Example', 'NP'],
+      ['Mayor', 1, 'Taylor Sample', 'Republican'],
+      ['City Council Ward 2', 2, 'Morgan Sample', 'D'],
+      ['City Council Ward 2', 2, 'Riley Example', 'R'],
+      ['City Council Ward 2', 2, 'Alex Fixture', null],
+    ]);
+    expect(parsed.entries[0]?.filedOn).toBe('2027-01-15');
+    expect(parsed.contests).toEqual([
+      { officeText: 'Mayor', voteFor: 1, candidateCount: 2, explicitNoCandidates: false },
+      {
+        officeText: 'City Council Ward 2',
+        voteFor: 2,
+        candidateCount: 3,
+        explicitNoCandidates: false,
+      },
+      {
+        officeText: 'Township Clerk',
+        voteFor: null,
+        candidateCount: 0,
+        explicitNoCandidates: true,
+      },
+    ]);
+    expect(parsed.rejectedContactLines).toBeGreaterThanOrEqual(4);
+  });
+
+  it('extracts text from a synthetic PDF and parses both free-form and tabular PDF candidate lists', async () => {
+    const freePdfBytes = await buildSyntheticPdf([
+      'Unofficial Candidate List - April 2027',
+      'Board of County Commissioners District 1',
+      'Vote for 1',
+      'Avery Sample (D)',
+      'Casey Example (R)',
+      'Sheriff',
+      'Vote for One',
+      'Devon Fixture (R)',
+    ]);
+
+    const extracted = await extractCandidatePdfText(freePdfBytes);
+    expect(extracted).toContain('Avery Sample');
+    expect(extracted).toContain('Devon Fixture');
+
+    const freeCfg: TableAdapterConfig = {
+      source: 'zz-pdf-free',
+      state: 'ZZ',
+      jurisdiction_key: 'census:000001',
+      url: 'https://www.zz-county.example.test/filings.pdf',
+      format: 'pdf',
+      free_list: true,
+      conditional: true,
+      header: [],
+      columns: {},
+      name_format: 'first_last',
+      presence_status: 'filed',
+      status_map: {},
+      contest_rules: [
+        {
+          id: 'county-commission',
+          office_text: '^board of county commissioners\\s+district\\s+(?<district>\\d+)$',
+          office_key: 'county-commission',
+          jurisdiction: 'list',
+          case: {
+            office_text: 'Board of County Commissioners District 1',
+            district_text: null,
+            office_key: 'county-commission',
+          },
+        },
+        {
+          id: 'sheriff',
+          office_text: '^sheriff$',
+          office_key: 'sheriff',
+          jurisdiction: 'list',
+          case: {
+            office_text: 'Sheriff',
+            district_text: null,
+            office_key: 'sheriff',
+          },
+        },
+      ],
+      election: { from: 'fixed', date: '2027-04-06', kind: 'general' },
+    };
+
+    const parsedFree = await parseTablePdf(freeCfg, freePdfBytes, {
+      ...zzParseContext,
+      elections: [
+        ...zzParseContext.elections,
+        {
+          key: 'e-sheriff-2027',
+          officeSlug: 'zz-fixture-county-sheriff',
+          date: '2027-04-06',
+          kind: 'general',
+          party: null,
+        },
+      ],
+    });
+    expect(parsedFree.errors).toBe(0);
+    expect(parsedFree.rows.map((r) => [r.row.name, r.row.office_text, r.officeHint])).toEqual([
+      [
+        'Avery Sample',
+        'Board of County Commissioners District 1',
+        'zz-fixture-county-commissioner-district-1',
+      ],
+      [
+        'Casey Example',
+        'Board of County Commissioners District 1',
+        'zz-fixture-county-commissioner-district-1',
+      ],
+      ['Devon Fixture', 'Sheriff', 'zz-fixture-county-sheriff'],
+    ]);
+
+    // Tabular PDF parsed via column header matching.
+    const tabularPdfBytes = await buildSyntheticPdf([
+      'Candidate Name    Office    Party',
+      'Jordan Sample    Sheriff    Republican',
+      'Quinn Example    Sheriff    Democrat',
+    ]);
+    const tabularCfg: TableAdapterConfig = {
+      source: 'zz-pdf-table',
+      state: 'ZZ',
+      jurisdiction_key: 'census:000001',
+      url: 'https://www.zz-county.example.test/table.pdf',
+      format: 'pdf',
+      free_list: false,
+      conditional: true,
+      header: ['Candidate Name', 'Office', 'Party'],
+      columns: { name: 'Candidate Name', office: 'Office', party: 'Party' },
+      name_format: 'first_last',
+      presence_status: 'filed',
+      status_map: {},
+      contest_rules: [
+        {
+          id: 'county-commission',
+          office_text: '^board of county commissioners\\s+district\\s+(?<district>\\d+)$',
+          office_key: 'county-commission',
+          jurisdiction: 'list',
+          case: {
+            office_text: 'Board of County Commissioners District 1',
+            district_text: null,
+            office_key: 'county-commission',
+          },
+        },
+        {
+          id: 'sheriff',
+          office_text: '^sheriff$',
+          office_key: 'sheriff',
+          jurisdiction: 'list',
+          case: {
+            office_text: 'Sheriff',
+            district_text: null,
+            office_key: 'sheriff',
+          },
+        },
+      ],
+      election: { from: 'fixed', date: '2027-04-06', kind: 'general' },
+    };
+    const parsedTable = await parseTablePdf(tabularCfg, tabularPdfBytes, zzParseContext);
+    expect(parsedTable.errors).toBe(0);
+    expect(parsedTable.rows.map((r) => [r.row.name, r.row.party])).toEqual([
+      ['Jordan Sample', 'republican'],
+      ['Quinn Example', 'democratic'],
+    ]);
+    expect(parseFreeListLines(['Mayor', 'Single A.']).entries).toEqual([]);
   });
 });

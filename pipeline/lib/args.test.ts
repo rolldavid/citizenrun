@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { UsageError, parseArgs } from './args.ts';
+import { defaultTemplatesDir, listTemplateFiles } from '../templates/load.ts';
+import { UsageError, isAcceptedStateCode, parseArgs } from './args.ts';
 
 describe('parseArgs', () => {
   it('--state NC,WA gives the two codes', () => {
@@ -29,9 +30,30 @@ describe('parseArgs', () => {
     expect(() => parseArgs(['base', '--state', 'nc'])).toThrow(UsageError);
   });
 
+  it('--state accepts U.S. territory codes including PR', () => {
+    expect(parseArgs(['bundle', '--state', 'PR']).states).toEqual(['PR']);
+    expect(parseArgs(['bundle', '--state', 'AS,GU,MP,PR,VI']).states).toEqual([
+      'AS',
+      'GU',
+      'MP',
+      'PR',
+      'VI',
+    ]);
+    expect(isAcceptedStateCode('PR')).toBe(true);
+    expect(isAcceptedStateCode('ZZ')).toBe(false);
+  });
+
+  it('accepts every template folder and file under data/templates/', async () => {
+    const templateFiles = await listTemplateFiles(defaultTemplatesDir());
+    expect(templateFiles.length).toBeGreaterThan(50);
+    for (const file of templateFiles) {
+      expect(parseArgs(['bundle', '--state', file.state]).states, file.state).toEqual([file.state]);
+    }
+  });
+
   it('--state ZZ throws', () => {
     expect(() => parseArgs(['base', '--state', 'ZZ'])).toThrow(UsageError);
-    expect(() => parseArgs(['base', '--state', 'PR'])).toThrow(UsageError);
+    expect(() => parseArgs(['base', '--state', 'XX'])).toThrow(UsageError);
   });
 
   it('a duplicate code throws', () => {

@@ -14,8 +14,40 @@ export type PlannedOpsAlert = {
   readonly throttleSeconds: number;
 };
 
+const ROOT_PLANNER_JOBS: ReadonlySet<string> = new Set([
+  'plan',
+  'states-plan',
+  'documents-plan',
+  'finance-links-plan',
+  'bodies-plan',
+  'forms-plan',
+  'collect-plan',
+  'known',
+]);
+
+const BUNDLER_JOBS: ReadonlySet<string> = new Set([
+  'bundle',
+  'states-build',
+  'congress-build',
+  'documents-bundle',
+  'publish',
+  'money',
+]);
+
+function alarmPriority(jobName: string): number {
+  const idx = jobName.indexOf(' (');
+  const base = idx === -1 ? jobName : jobName.slice(0, idx);
+  if (ROOT_PLANNER_JOBS.has(base)) return 0;
+  if (base === 'promote') return 3;
+  if (BUNDLER_JOBS.has(base)) return 2;
+  return 1;
+}
+
 /**
  * Turns a validated `reports/ops/job-alarms.json` report into the `ops.alert` jobs to enqueue:
+ * - Orders firing alarms with blocking root jobs first and suppresses redundant downstream alarms
+ *   in the same workflow when its root planner job is already alarming (first/root failure first).
+ * - Deduplicates repeated entries for the same `(workflow, job_name)`.
  * - One `pipeline_job_alarm` per firing workflow job (throttled once per job per day).
  * - One `pipeline_job_alarm` when the check could not read GitHub Actions (`not_checked`).
  * - One `lane_late` (`lane: 'full'`, `reason: 'no_edition'`) when the newest written full edition
@@ -48,7 +80,20 @@ export function planJobAlarmAlerts(report: WorkflowJobAlarmsReport, now: Date): 
       throttleSeconds: JOB_ALARM_ALERT_SECONDS,
     });
   } else if (report.status === 'checked') {
-    for (const alarm of report.alarms) {
+    const ordered = report.alarms
+      .map((alarm, index) => ({ alarm, index, priority: alarmPriority(alarm.job_name) }))
+      .sort((a, b) => a.priority - b.priority || a.index - b.index);
+    const rootBlockedWorkflows = new Set(
+      ordered.filter((item) => item.priority === 0).map((item) => item.alarm.workflow),
+    );
+    const seen = new Set<string>();
+    for (const { alarm, priority } of ordered) {
+      if (rootBlockedWorkflows.has(alarm.workflow) && priority > 0) {
+        continue;
+      }
+      const key = `${alarm.workflow}\u0000${alarm.job_name}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       planned.push({
         payload: {
           kind: 'pipeline_job_alarm',

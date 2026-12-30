@@ -1,7 +1,8 @@
 // Regression tests for non-elected special districts, inactive local offices, Illinois small
 // township assessor statutory removal (35 ILCS 200/2-5), Texas constable source citations, and
 // live-ballot precedence guards.
-import { readdir, readFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BOfficeSchema } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
@@ -23,7 +24,7 @@ function sampleOffice(overrides: Partial<BOffice>): BOffice {
     slug: 'test-office',
     jurisdiction_key: 'census:100001',
     district_key: 'census:100001',
-    office_type_id: 'special-district-board',
+    office_type_id: 'special-district-other',
     title: 'Sample Board',
     placeholder: true,
     seat_count_known: false,
@@ -58,14 +59,14 @@ function sampleOffice(overrides: Partial<BOffice>): BOffice {
 function sampleRef(overrides: Partial<OfficeRefRow>): OfficeRefRow {
   return OfficeRefRowSchema.parse({
     slug: 'test-office',
-    identity: 'census:100001|special-district-board|census:100001',
+    identity: 'census:100001|special-district-other|census:100001',
     origin: 's04-expand',
     template_key: null,
     jurisdiction_key: 'census:100001',
     jurisdiction_kind: 'special_district',
     district_key: 'census:100001',
     county_geoid: null,
-    office_type_id: 'special-district-board',
+    office_type_id: 'special-district-other',
     party: null,
     party_selection: null,
     partisan: null,
@@ -136,7 +137,7 @@ describe('non-elected special districts and inactive local offices', () => {
         .flatMap((row) => sourceHosts(row)),
     );
 
-    expect(file.removals.length).toBeGreaterThanOrEqual(4900);
+    expect(file.removals.length).toBeGreaterThanOrEqual(4700);
     expect(file.removals.filter((r) => r.reason === 'landowners_or_members').length).toBe(0);
     expect(file.removals.filter((r) => r.reason === 'unverified_electorate').length).toBe(0);
     expect(
@@ -150,6 +151,7 @@ describe('non-elected special districts and inactive local offices', () => {
           r.template_key === 'cemetery-district-directors',
       ),
     ).toHaveLength(54);
+    expect(file.removals.some((r) => r.office_type_id === 'special-district-board')).toBe(false);
 
     for (const row of file.removals) {
       const host = new URL(row.source_url).hostname.toLowerCase();
@@ -160,15 +162,15 @@ describe('non-elected special districts and inactive local offices', () => {
     }
   });
 
-  it('keeps verified voter-elected Florida special districts and held voter-elected boards active', async () => {
+  it('keeps verified voter-elected, landowner-held, and unverified special districts active', async () => {
     const file = await loadVerifiedBoardSizes();
     const removedUnits = new Set(
       file.removals
-        .filter((r) => r.office_type_id === 'special-district-board')
+        .filter((r) => r.office_type_id === 'special-district-other')
         .map((r) => `${r.state}|${r.unit_key}`),
     );
 
-    // Four Florida community development districts verified as voter-elected on 2024/2026 notices.
+    // Florida community development districts verified as voter-elected on 2024/2026 notices.
     for (const [unitKey, label] of [
       ['census:236003', 'Beach Road Golf Estates CDD'],
       ['census:217806', 'Tampa Palms Open Space and Transportation CDD'],
@@ -180,9 +182,16 @@ describe('non-elected special districts and inactive local offices', () => {
       expect(removedUnits.has(`FL|${unitKey}`), `${label} (${unitKey})`).toBe(false);
     }
 
-    // Held voter-elected boards that must never be removed by static non-elected lists.
+    // Held voter-elected, landowner-elected, and unverified boards must never be removed.
     for (const [state, unitKey, label] of [
       ['GA', 'census:144730', 'Macon Water Authority'],
+      ['WA', 'census:212340', 'Wenatchee Valley Fire Department'],
+      ['GA', 'census:218760', 'Gwinnett Place Community Improvement District'],
+      ['GA', 'census:218761', 'Evermore Community Improvement District'],
+      ['AL', 'census:141079', 'Highland Health Systems'],
+      ['IL', 'census:125710', 'McHenry County Conservation District'],
+      ['MI', 'census:128565', 'Galien River Sanitary District'],
+      ['MI', 'census:217090', 'Powderhorn Area Utility District'],
       ['CA', 'census:123296', 'Mojave Air and Space Port'],
       ['SC', 'census:205373', 'Holly Springs Fire and Rescue District'],
     ] as const) {
@@ -266,14 +275,14 @@ describe('non-elected special districts and inactive local offices', () => {
       slug: 'fl-test-appointed-sd',
       jurisdiction_key: flRemoval.unit_key,
       district_key: flRemoval.unit_key,
-      office_type_id: 'special-district-board',
+      office_type_id: 'special-district-other',
       title: 'Test Appointed Special District Board',
     });
     const flRef = sampleRef({
       slug: 'fl-test-appointed-sd',
       jurisdiction_key: flRemoval.unit_key,
       district_key: flRemoval.unit_key,
-      office_type_id: 'special-district-board',
+      office_type_id: 'special-district-other',
     });
 
     // Without 2027 ballot proof, the appointed special district blank is removed.
@@ -446,5 +455,87 @@ describe('non-elected special districts and inactive local offices', () => {
     ]) {
       expect(ohKeys.has(held), held).toBe(false);
     }
+  });
+
+  it('annotates proof strength and statutory citations on every non-elected special district removal', async () => {
+    const text = await readFile(
+      join(repoRoot(), 'data/board-size-rules/non-elected-special-districts.yaml'),
+      'utf8',
+    );
+    const doc = parse(text) as {
+      removals: readonly {
+        state: string;
+        unit_key: string;
+        office_type_id: string;
+        proof_strength?: string;
+        citation?: string;
+        source_url: string;
+      }[];
+    };
+    expect(doc.removals.length).toBe(1712);
+    expect(doc.removals.every((r) => r.office_type_id === 'special-district-other')).toBe(true);
+    expect(
+      doc.removals.every(
+        (r) => r.proof_strength === 'law_or_register' || r.proof_strength === 'kind_summary',
+      ),
+    ).toBe(true);
+    expect(doc.removals.filter((r) => r.proof_strength === 'law_or_register').length).toBe(1231);
+    expect(doc.removals.filter((r) => r.proof_strength === 'kind_summary').length).toBe(481);
+    expect(doc.removals.filter((r) => r.citation !== undefined).length).toBeGreaterThan(1500);
+  });
+
+  it('rejects unknown office_type_id values when loading board-size rule files or building state maps', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'board-sizes-unknown-type-'));
+    try {
+      await mkdir(join(dir, 'data', 'board-size-rules'), { recursive: true });
+      await writeFile(
+        join(dir, 'data', 'verified-board-sizes.yaml'),
+        'schema_version: 1\nsources: []\nsizes: []\nremovals: []\n',
+        'utf8',
+      );
+      await writeFile(
+        join(dir, 'data', 'board-size-rules', 'bad-removal.yaml'),
+        [
+          'schema_version: 1',
+          'sources: []',
+          'sizes: []',
+          'removals:',
+          '  - state: ZZ',
+          '    unit_key: census:900001',
+          '    office_type_id: special-district-board',
+          '    reason: appointed_not_elected',
+          '    source_url: https://example.gov/statute',
+          '',
+        ].join('\n'),
+        'utf8',
+      );
+
+      await expect(loadVerifiedBoardSizes(dir)).rejects.toThrow(
+        /unknown office_type_id "special-district-board"/,
+      );
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+
+    expect(() =>
+      verifiedBoardSizesForState(
+        {
+          schema_version: 1,
+          sources: [{ url: 'https://example.gov/statute' }],
+          sizes: [
+            {
+              state: 'ZZ',
+              unit_key: 'census:900002',
+              office_type_id: 'nonexistent-board-type',
+              seats: 5,
+              basis: 'statute_fixed',
+              source: 0,
+            },
+          ],
+          removals: [],
+        },
+        'ZZ',
+      ),
+    ).toThrow(/unknown office_type_id "nonexistent-board-type"/);
   });
 });

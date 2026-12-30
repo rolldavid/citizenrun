@@ -10639,7 +10639,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/acadia/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10657,7 +10658,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-05-16/allen/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10666,7 +10668,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/allen/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10675,7 +10678,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/ascension/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10684,7 +10688,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/parish/ascension/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10693,7 +10698,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/assumption/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10711,7 +10717,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-11-15/avoyelles/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10720,7 +10727,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/avoyelles/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10729,7 +10737,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-11-15/beauregard/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10738,7 +10747,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/beauregard/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10747,7 +10757,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/bienville/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10765,7 +10776,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-10-11/bossier/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10774,7 +10786,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/bossier/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10783,7 +10796,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/caddo/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10801,7 +10815,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/calcasieu/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10819,7 +10834,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/caldwell/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10837,7 +10853,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/cameron/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10855,7 +10872,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/catahoula/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10873,7 +10891,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-03-29/claiborne/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10882,7 +10901,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/claiborne/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10891,7 +10911,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/concordia/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10909,7 +10930,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/desoto/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10927,7 +10949,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-05-16/eastbatonrouge/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10936,7 +10959,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/eastbatonrouge/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10945,7 +10969,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-05-16/eastcarroll/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10954,7 +10979,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/eastcarroll/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10963,7 +10989,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/eastfeliciana/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10981,7 +11008,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-03-29/evangeline/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10990,7 +11018,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/evangeline/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -10999,7 +11028,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/franklin/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11008,7 +11038,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/parish/franklin/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11017,7 +11048,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-05-16/grant/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11026,7 +11058,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/grant/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11035,7 +11068,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-03-29/iberia/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11044,7 +11078,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/iberia/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11053,7 +11088,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-10-11/iberville/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11062,7 +11098,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/iberville/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11071,7 +11108,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-05-16/jackson/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11080,7 +11118,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/jackson/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11089,7 +11128,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-03-29/jeffersondavis/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11098,7 +11138,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/jeffersondavis/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11107,7 +11148,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/jefferson/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11125,7 +11167,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-03-29/lasalle/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11134,7 +11177,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/lasalle/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11143,7 +11187,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-11-15/lafayette/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11152,7 +11197,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-05-16/lafayette/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11161,7 +11207,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/lafourche/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11170,7 +11217,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/parish/lafourche/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11179,7 +11227,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/lincoln/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11197,7 +11246,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-03-29/livingston/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11206,7 +11256,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/livingston/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11215,7 +11266,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/madison/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11224,7 +11276,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/parish/madison/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11233,7 +11286,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/morehouse/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11251,7 +11305,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/natchitoches/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11269,7 +11324,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/orleans/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11287,7 +11343,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/ouachita/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11296,7 +11353,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/parish/ouachita/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11305,7 +11363,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/plaquemines/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11323,7 +11382,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/pointecoupee/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11341,7 +11401,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/rapides/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11359,7 +11420,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/redriver/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11377,7 +11439,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-03-29/richland/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11395,7 +11458,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/sabine/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11404,7 +11468,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/parish/sabine/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11413,7 +11478,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/stbernard/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11431,7 +11497,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/stcharles/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11440,7 +11507,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/parish/stcharles/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11449,7 +11517,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-05-16/sthelena/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11458,7 +11527,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/sthelena/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11467,7 +11537,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/stjames/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11485,7 +11556,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/stjohnthebaptist/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11494,7 +11566,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/parish/stjohnthebaptist/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11503,7 +11576,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/stlandry/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11512,7 +11586,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/parish/stlandry/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11521,7 +11596,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/stmartin/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11539,7 +11615,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-05-16/stmary/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11548,7 +11625,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/stmary/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11557,7 +11635,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/sttammany/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11575,7 +11654,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-11-15/tangipahoa/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11584,7 +11664,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/tangipahoa/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11593,7 +11674,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/tensas/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11611,7 +11693,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/terrebonne/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11620,7 +11703,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/parish/terrebonne/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11629,7 +11713,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/union/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11638,7 +11723,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/parish/union/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11647,7 +11733,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-03-29/vermilion/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11656,7 +11743,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/vermilion/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11665,7 +11753,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-05-16/vernon/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11674,7 +11763,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/vernon/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11683,7 +11773,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/washington/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11692,7 +11783,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/parish/washington/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11701,7 +11793,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/webster/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11710,7 +11803,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/parish/webster/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11719,7 +11813,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/westbatonrouge/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11737,7 +11832,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/westcarroll/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11755,7 +11851,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2025-03-29/westfeliciana/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11764,7 +11861,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/westfeliciana/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
@@ -11773,7 +11871,8 @@
       "bucket": "canvass_filing",
       "url": "https://ladf.us/elections/2026-11-03/winn/",
       "host": "ladf.us",
-      "isPdf": false
+      "isPdf": false,
+      "official": false
     },
     {
       "state": "LA",
