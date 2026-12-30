@@ -6572,7 +6572,7 @@
     - multi-township
     - appointed
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6663,7 +6663,7 @@
     - state
     - county
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6692,7 +6692,7 @@
     - multi-twnp
     - cemetery
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6720,7 +6720,7 @@
     - appointed
     - multi-township
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6777,7 +6777,7 @@
   skip_words:
     - county engineer
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6803,7 +6803,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: '2025-06'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6829,7 +6829,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6855,7 +6855,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6881,7 +6881,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6907,7 +6907,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6933,7 +6933,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6959,7 +6959,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6985,7 +6985,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -7011,7 +7011,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -7037,7 +7037,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -7063,7 +7063,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -7089,7 +7089,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -7115,7 +7115,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: '2027-05-01'
+  turnover_hold_on: null
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null

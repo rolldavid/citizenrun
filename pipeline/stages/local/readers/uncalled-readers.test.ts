@@ -35,6 +35,8 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/finance/me-summary.ts': 'ME campaign finance summary reader awaiting finance stage hook',
   'sources/finance/ne-summary.ts': 'NE campaign finance summary reader awaiting finance stage hook',
   'sources/finance/sd-summary.ts': 'SD campaign finance summary reader awaiting finance stage hook',
+  'sources/fl-local-election-calendar.ts':
+    'Florida local election calendar parser awaiting scheduled calendar hook',
   'sources/foia-generic.ts': 'generic FOIA YAML mapping parser',
   'sources/icompass-civicweb.ts': 'iCompass CivicWeb parser awaiting meetings runner',
   'sources/ipeds-hd.ts': 'NCES IPEDS directory loader for college board matching',
@@ -43,31 +45,37 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/openelections.ts': 'OpenElections archive reader helper',
   'sources/openstates-dump/testing-dump.ts': 'test fixture builder for OpenStates dumps',
   'sources/pay/senate-salaries.ts': 'state senate salary table parser',
+  'sources/registers/or-voting-districts.ts':
+    'Oregon voting districts register loader awaiting base-stage hook',
   // State local roster helpers and non-seating lookup tables
-  'sources/state-local-rosters/fingerprint.ts':
-    'read fingerprint helper used by ops/collection/repair-drill.ts',
   'sources/state-local-rosters/fl-cdd-sites.ts':
     'FL CDD site parser awaiting verified district URL catalog',
+  'sources/state-local-rosters/fl-soil-reviews.ts':
+    'FL soil conservation review parser awaiting live runner hook',
   'sources/state-local-rosters/il-county-party-lookup.ts':
     'non-seating IL county party lookup feeder',
+  'sources/state-local-rosters/il-lrseis-filers.ts':
+    'IL LRSEIS filer roster parser awaiting live runner hook',
   'sources/state-local-rosters/in-party-lookup.ts':
     'non-seating IN party lookup feeder (in.gov terms restrict live fetch)',
+  'sources/state-local-rosters/ma-town-meeting-natick-chelmsford.ts':
+    'MA Natick and Chelmsford town meeting roster parser awaiting live runner hook',
+  'sources/state-local-rosters/ne-omaha-schools.ts':
+    'NE Omaha school board roster parser awaiting live runner hook',
   'sources/state-local-rosters/ny-uncontested.ts':
     'NY Election Law 6-160(2) parser awaiting county board lists',
   'sources/state-local-rosters/pa-council-review.ts': 'offline PA council review helper',
+  'sources/state-local-rosters/pa-election-board-acceptance.ts':
+    'PA election board acceptance parser awaiting live runner hook',
   'sources/state-local-rosters/tx-askted.ts':
     'TX AskTED reader used by ops/collection/tx-boards.ts',
   'sources/state-local-rosters/tx-sos-unlisted.ts':
     'TX SOS unlisted precinct-chair derivation guard',
   // State results parsers awaiting StateResultsSource registration
-  'sources/state-results/il-liberty-txt.ts':
-    'IL Liberty Systems parser awaiting StateResultsSource wrapper',
-  'sources/state-results/mi-county-pdfs.ts':
-    'MI county canvass PDF parser awaiting StateResultsSource wrapper',
   'sources/state-results/mp-cec.ts':
     'MP CEC results HTML parser awaiting StateResultsSource wrapper',
-  'sources/state-results/ne-county-results.ts':
-    'NE county results parser awaiting StateResultsSource wrapper',
+  'sources/state-results/pr-cee.ts':
+    'PR CEE results parser awaiting StateResultsSource wrapper',
   // Standalone state finance capture scripts
   'sources/states/ar-sos-capture.ts': 'standalone state capture CLI script',
   'sources/states/az-sos-capture.ts': 'standalone state capture CLI script',
@@ -95,6 +103,7 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/states/wa-pdc-capture.ts': 'standalone state capture CLI script',
   'sources/states/wi-ethics-capture.ts': 'standalone state capture CLI script',
   'sources/states/wy-sos-capture.ts': 'standalone state capture CLI script',
+  'sources/wi-veto-messages.ts': 'Wisconsin veto messages parser awaiting records runner hook',
 };
 
 function walkTsFiles(dir: string): string[] {

@@ -695,8 +695,10 @@ describe('resolveResultContest through the contest inventory', () => {
     ).toBeNull();
   });
 
-  it('registers a contest map for every state and the District of Columbia (51/51)', () => {
-    expect(Object.keys(CONTEST_MAPS).sort()).toEqual(PIPELINE_STATES.map((s) => s.code).sort());
+  it('registers a contest map for every state, the District of Columbia, and USVI (52/52)', () => {
+    expect(Object.keys(CONTEST_MAPS).sort()).toEqual(
+      [...PIPELINE_STATES.map((s) => s.code), 'VI'].sort(),
+    );
   });
 
   it('builds the resolver’s contest from the tally’s texts', () => {
