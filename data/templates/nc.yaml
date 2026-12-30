@@ -2532,6 +2532,43 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: partisan-municipal-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Aberdeen|Albemarle|Cameron|Carthage|Foxfire|Kannapolis|Pinebluff|Pinehurst|Robbins|Southern Pines|Taylortown|Vass|Whispering Pines)(?:\s+(?:city|town|village))?$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: nc_municipal_partisan
+        track_set: nc_municipal
+        partisan:
+          value: true
+          source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2026-25.html
+          quote: null
+          citation: N.C. S.L. 2026-25 (S 876)
+          effective_from: '2028-01-01'
+          prior_value: false
+          note: Twelve Moore/Cabarrus/Rowan municipalities and Albemarle become partisan starting with the 2028 election; municipal elections move from 2027 to 2028.
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   # County and city administrative units (elementary and secondary): each board is set by G.S. 115C-37
   # or a local act; no unit's local act is written yet, so each unit has its placeholder.
   - key: school-administrative-unit
@@ -2543,7 +2580,79 @@ government_types:
       source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_115C/GS_115C-37.html
       quote: 'The county boards of education shall be elected on a nonpartisan basis at the time of the primary election in 1970 and biennially thereafter.'
       citation: G.S. 115C-37(a)
-    offices: []
+    offices:
+      - key: gaston-county-board-of-education
+        office_type: school-board
+        applies_to:
+          name_pattern: '^Gaston County'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: nc_school
+        track_set: nc_partisan
+        partisan:
+          value: true
+          source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_115C/GS_115C-37.html
+          quote: null
+          citation: N.C. 2025 local act for Gaston County Board of Education
+          effective_from: '2026-11-03'
+          prior_value: false
+          note: Gaston County Board of Education elections became partisan beginning with the November 3, 2026 election.
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: pitt-county-board-of-education
+        office_type: school-board
+        applies_to:
+          name_pattern: '^Pitt County'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: nc_school
+        track_set: nc_partisan
+        partisan:
+          value: true
+          source_url: https://ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2025-13.html
+          quote: null
+          citation: N.C. S.L. 2025-13
+          note: Pitt County Board of Education is elected on a partisan basis under S.L. 2025-13; Currituck and Moore County school boards remain held open pending confirmation.
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   # Community colleges: trustees appointed, G.S. 115D-12.
   - key: community-college
     kind: school_district

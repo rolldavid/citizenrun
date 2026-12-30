@@ -40,14 +40,15 @@ special_districts:
       name_patterns:
         - 'water authority$'
     offices: []
-  # Proven elected town sanitary districts (Wis. Stat. 60.74(3)(b), 60.75(1)): districts where an
-  # official spring ballot contest or election notice proves the commissioners are elected rather
-  # than appointed by the town board or served by the town board itself. Terms are six years
-  # staggered (60.74(3)(b)), and boards have 3 or 5 commissioners (60.75(1)); until a district's
-  # commissioner count is verified it takes the placeholder office.
+  # Proven elected town sanitary districts (Wis. Stat. 60.74(3)(b), 60.75(1)-(2)): districts where
+  # an official spring ballot contest or election notice proves the commissioners are elected rather
+  # than appointed by the town board or served by the town board itself. Three commissioners serve
+  # staggered six-year terms (one seat elected every second April at the regular spring election;
+  # nomination papers due at 5 p.m. on the first Tuesday in January with the clerk of the town
+  # holding most of the district).
   - key: 'elected-town-sanitary-district'
     enabling_statute:
-      value: 'Wis. Stat. 60.70 to 60.79 (elected town sanitary district commissions under 60.74(3)(b) and 60.75(1))'
+      value: 'Wis. Stat. 60.70 to 60.79 (elected town sanitary district commissions under 60.74(3)(b) and 60.75(1)-(2))'
       source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.74'
       quote: 'After the first commissioners are elected, all subsequent commissioners shall be elected at a regular spring election.'
       citation: 'Wis. Stat. 60.74(3)(b)'
@@ -65,20 +66,187 @@ special_districts:
         - '59 - OTHER NATURAL RESOURCES'
       name_patterns: []
       unit_keys:
+        - 'census:115341'
+        - 'census:115374'
+        - 'census:115384'
         - 'census:115397'
+        - 'census:115410'
         - 'census:136826'
+        - 'census:136885'
+        - 'census:136895'
+        - 'census:136898'
+        - 'census:140838'
+        - 'census:140839'
+        - 'census:140851'
+        - 'census:140902'
+        - 'census:140912'
         - 'census:140916'
         - 'census:140926'
+        - 'census:140930'
         - 'census:140940'
+        - 'census:140954'
         - 'census:159601'
         - 'census:159666'
         - 'census:159667'
+        - 'census:159704'
         - 'census:159708'
+        - 'census:159711'
         - 'census:159721'
+        - 'census:159791'
         - 'census:159860'
+        - 'census:159876'
         - 'census:159916'
+        - 'census:159938'
+        - 'census:192335'
+        - 'census:217636'
         - 'census:240254'
-    offices: []
+    offices:
+      - key: 'sanitary-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - 'census:115341'
+            - 'census:115384'
+            - 'census:159704'
+        title: '{jurisdiction} Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.75'
+            quote: 'An elected commissioner shall hold office until the 3rd Monday of April in the year that his or her successor is elected.'
+            citation: 'Wis. Stat. 60.75(1), (2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.75'
+          quote: 'An elected commissioner shall hold office until the 3rd Monday of April in the year that his or her successor is elected.'
+          citation: 'Wis. Stat. 60.75(1), (2)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2021
+          - group: 'B'
+            seats: 1
+            every: 6
+            first: 2023
+          - group: 'C'
+            seats: 1
+            every: 6
+            first: 2025
+        term_years:
+          value: 6
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.74'
+          quote: 'After the first commissioners are elected, all subsequent commissioners shall be elected at a regular spring election.'
+          citation: 'Wis. Stat. 60.74(3)(b), 60.75(2)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: 'mon'
+            year_offset: 0
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.75'
+          quote: 'An elected commissioner shall hold office until the 3rd Monday of April in the year that his or her successor is elected.'
+          citation: 'Wis. Stat. 60.75(2)'
+        retention: null
+        schedule: 'wi_district_sanitary_spring'
+        track_set: 'wi_district_sanitary_papers'
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sanitary-district-commissioners-even'
+        office_type: 'special-district-other'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:115341'
+            - 'census:115384'
+            - 'census:159704'
+        title: '{jurisdiction} Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.75'
+            quote: 'An elected commissioner shall hold office until the 3rd Monday of April in the year that his or her successor is elected.'
+            citation: 'Wis. Stat. 60.75(1), (2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.75'
+          quote: 'An elected commissioner shall hold office until the 3rd Monday of April in the year that his or her successor is elected.'
+          citation: 'Wis. Stat. 60.75(1), (2)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2022
+          - group: 'B'
+            seats: 1
+            every: 6
+            first: 2024
+          - group: 'C'
+            seats: 1
+            every: 6
+            first: 2026
+        term_years:
+          value: 6
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.74'
+          quote: 'After the first commissioners are elected, all subsequent commissioners shall be elected at a regular spring election.'
+          citation: 'Wis. Stat. 60.74(3)(b), 60.75(2)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: 'mon'
+            year_offset: 0
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.75'
+          quote: 'An elected commissioner shall hold office until the 3rd Monday of April in the year that his or her successor is elected.'
+          citation: 'Wis. Stat. 60.75(2)'
+        retention: null
+        schedule: 'wi_district_sanitary_spring'
+        track_set: 'wi_district_sanitary_papers'
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
   # Remaining town sanitary districts (Wis. Stat. 60.70 to 60.79): under Wis. Stat. 60.74(1), the
   # town board appoints the commissioners, sits as the commission itself, or provides for their
   # election at the spring election. Because regular terms run 6 years (60.74(3)(b)), a single

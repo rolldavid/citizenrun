@@ -69,7 +69,7 @@ export const SeasonWatchDispatchSchema = z.strictObject({
   local_date: IsoDateSchema,
   timezone: z.string().min(1).max(80),
   closes_on: IsoDateSchema,
-  election_date: IsoDateSchema,
+  election_date: IsoDateSchema.nullable(),
   list_url: z.string().min(1).max(500),
   watch_signal: z.string().min(1).max(500),
 });
@@ -217,7 +217,7 @@ export type AuthoritySeasonExpectation = {
   readonly place: string;
   readonly office: string;
   readonly electionKind: SeasonCalendarElectionKind;
-  readonly electionDate: string;
+  readonly electionDate: string | null;
   readonly generalDate?: string | null;
   readonly runoffDate?: string | null;
   readonly remainderTermDate?: string | null;
@@ -295,6 +295,7 @@ export function findAuthorityScopedCalendarGaps(
   const gaps: AuthoritySeasonCalendarGap[] = [];
   for (const exp of expectations) {
     if (
+      exp.electionDate !== null &&
       !hasMatch({
         authority: exp.authority,
         office: exp.office,

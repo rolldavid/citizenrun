@@ -1506,7 +1506,7 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
           quote: null
           citation: 'Pierce County Home Rule Charter, § 4.10'
-          note: 'Pierce County Council and Assessor-Treasurer are partisan offices under RCW 29A.04.110 and the Pierce County Home Rule Charter.'
+          note: 'Pierce County Council is a partisan office under RCW 29A.04.110 and the Pierce County Home Rule Charter.'
         powers: []
         pay:
           local: true
@@ -1517,10 +1517,80 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: charter-county-council-nonpartisan
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^(King|San Juan) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          quote: null
+          citation: King County Charter; San Juan County Home Rule Charter; MRSC County Forms of Government
+          note: King County and San Juan County council members are nonpartisan under their charters.
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: snohomish-county-council
+        office_type: county-commission
+        applies_to:
+          name_pattern: ^Snohomish County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan:
+          value: true
+          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          quote: null
+          citation: Snohomish County Charter; MRSC County Forms of Government
+          note: Snohomish County council remains partisan under the charter (November 2026 Proposition 3 failed).
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
       - key: charter-county-council
         office_type: county-commission
         applies_to:
-          name_pattern: ^(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$
+          name_pattern: ^Clallam County$
           population_min: null
           population_max: null
         title: '{jurisdiction} Council'
@@ -1547,10 +1617,120 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
-      - key: charter-county-prosecuting-attorney
+      - key: charter-county-executive-partisan
+        office_type: county-executive
+        applies_to:
+          name_pattern: ^(Pierce|Snohomish) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+            quote: Any county may frame a "Home Rule" charter for its own government subject to the Constitution and laws of this state
+            citation: Wash. Const. art. XI, sec. 4; Pierce and Snohomish County Charters
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+          quote: Any county may frame a "Home Rule" charter for its own government subject to the Constitution and laws of this state
+          citation: Wash. Const. art. XI, sec. 4; Pierce and Snohomish County Charters
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true
+          quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
+          citation: RCW 36.16.020
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan:
+          value: true
+          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          quote: null
+          citation: Pierce County Charter; Snohomish County Charter; MRSC County Forms of Government
+          note: Pierce County and Snohomish County executives are partisan under their charters.
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: charter-county-executive-nonpartisan
+        office_type: county-executive
+        applies_to:
+          name_pattern: ^(King|Whatcom) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+            quote: Any county may frame a "Home Rule" charter for its own government subject to the Constitution and laws of this state
+            citation: Wash. Const. art. XI, sec. 4; King and Whatcom County Charters
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+          quote: Any county may frame a "Home Rule" charter for its own government subject to the Constitution and laws of this state
+          citation: Wash. Const. art. XI, sec. 4; King and Whatcom County Charters
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true
+          quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
+          citation: RCW 36.16.020
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          quote: null
+          citation: King County Charter; Whatcom County Home Rule Charter; MRSC County Forms of Government
+          note: King County and Whatcom County executives are nonpartisan under their charters.
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: charter-county-prosecuting-attorney-partisan
         office_type: district-attorney
         applies_to:
-          name_pattern: ^(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$
+          name_pattern: ^(Snohomish|Whatcom|San Juan) County$
           population_min: null
           population_max: null
         title: '{jurisdiction} Prosecuting Attorney'
@@ -1586,7 +1766,82 @@ government_types:
           citation: RCW 29A.60.280(2)
         schedule: wa_county_general
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: true
+          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          quote: null
+          citation: Snohomish, Whatcom, and San Juan County Charters; MRSC County Forms of Government
+          note: Prosecuting attorney is partisan in Snohomish, Whatcom, and San Juan counties.
+        powers:
+          - power: charging-decisions
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.27.020
+            quote: (4) Prosecute all criminal and civil actions in which the state or the county may be a party
+            citation: RCW 36.27.020(4)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the county
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.27&full=true
+            quote: No person shall be eligible to the office of prosecuting attorney in any county of this state, unless he or she is a qualified elector therein, and has been admitted as an attorney and counselor of the courts of this state.
+            citation: RCW 36.27.010
+          - kind: other
+            value: admitted as an attorney and counselor of the courts of Washington
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.27&full=true
+            quote: No person shall be eligible to the office of prosecuting attorney in any county of this state, unless he or she is a qualified elector therein, and has been admitted as an attorney and counselor of the courts of this state.
+            citation: RCW 36.27.010
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: charter-county-prosecuting-attorney
+        office_type: district-attorney
+        applies_to:
+          name_pattern: ^(King|Pierce|Clark|Clallam) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+            quote: The provisions of sections 5 and 8 of this Article shall not be affected by this section.
+            citation: Wash. Const. art. XI, sec. 4; RCW 36.16.030
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+          quote: The provisions of sections 5 and 8 of this Article shall not be affected by this section.
+          citation: Wash. Const. art. XI, sec. 4; RCW 36.16.030
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.16&full=true
+          quote: The term of office of all county and precinct officers shall be four years and until their successors are elected and qualified and assume office in accordance with RCW 29A.60.280
+          citation: RCW 36.16.020
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
+        schedule: wa_county_general
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          quote: null
+          citation: King, Pierce, Clark, and Clallam County Charters; MRSC County Forms of Government
+          note: Prosecuting attorney is nonpartisan in King, Pierce, Clark, and Clallam counties.
         powers:
           - power: charging-decisions
             relevance: 3
@@ -1651,7 +1906,12 @@ government_types:
           citation: RCW 29A.60.280(2)
         schedule: wa_county_general
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          quote: null
+          citation: Washington Charter County Charters; MRSC County Forms of Government
+          note: Elected assessors in Washington charter counties are nonpartisan.
         powers:
           - power: property-assessment
             relevance: 3
@@ -1712,11 +1972,11 @@ government_types:
         schedule: wa_county_general
         track_set: wa_filing_week
         partisan:
-          value: true
-          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
+          value: false
+          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
           quote: null
-          citation: 'Pierce County Home Rule Charter, § 4.10'
-          note: 'Pierce County Council and Assessor-Treasurer are partisan offices under RCW 29A.04.110 and the Pierce County Home Rule Charter.'
+          citation: Pierce County Charter; MRSC County Forms of Government
+          note: Pierce County Assessor-Treasurer is nonpartisan under the charter.
         powers:
           - power: property-assessment
             relevance: 3
@@ -1781,7 +2041,12 @@ government_types:
           citation: RCW 29A.60.280(2)
         schedule: wa_county_general
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          quote: null
+          citation: Washington Charter County Charters; MRSC County Forms of Government
+          note: Elected county auditors in Washington charter counties are nonpartisan.
         powers:
           - power: election-administration
             relevance: 3
@@ -1841,7 +2106,12 @@ government_types:
           citation: RCW 29A.60.280(2)
         schedule: wa_county_general
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          quote: null
+          citation: Snohomish, Clark, and San Juan County Charters; MRSC County Forms of Government
+          note: Elected county clerks in Snohomish, Clark, and San Juan counties are nonpartisan.
         powers:
           - power: public-fund-investment
             relevance: 1
@@ -1901,7 +2171,12 @@ government_types:
           citation: RCW 29A.60.280(2)
         schedule: wa_county_general
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          quote: null
+          citation: Washington Charter County Charters; MRSC County Forms of Government
+          note: Elected sheriffs in Washington charter counties are nonpartisan.
         powers:
           - power: jail-and-patrol
             relevance: 3
@@ -1971,7 +2246,12 @@ government_types:
           citation: RCW 29A.60.280(2)
         schedule: wa_county_general
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://mrsc.org/Explore-Topics/organization/Counties/County-Forms-of-Government
+          quote: null
+          citation: Washington Charter County Charters; MRSC County Forms of Government
+          note: Elected county treasurers in Snohomish, Whatcom, Clark, San Juan, and Clallam counties are nonpartisan; King County appoints its finance director and Pierce combines assessor-treasurer.
         powers:
           - power: public-fund-investment
             relevance: 2

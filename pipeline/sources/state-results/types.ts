@@ -101,6 +101,7 @@ export type ResultsSourceId =
   | 'wi-wec-results'
   | 'oh-county-canvass'
   | 'oh-sos-results'
+  | 'pa-county-results'
   | 'pa-dos-results'
   | 'clarity-enr'
   | 'civera-archives'

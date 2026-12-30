@@ -1324,6 +1324,74 @@ describe('Minnesota March township filing notices (mnpublicnotice.com)', () => {
       });
       expect(parsed?.townshipName, prefix).toBe('Audubon Township');
     }
+
+    // Future-cycle (2028) and internally inconsistent dates are rejected from 2027 extraction.
+    expect(
+      extractMnTownshipFilingNotice(
+        {
+          newspaper: 'Independent News Herald (Clarissa)',
+          publishedDate: '2026-12-10',
+          text: 'NOTICE OF FILING Birchdale Township, Todd County for the March 14, 2028 election: Supervisor (A) for 3-year term.',
+        },
+        { targetElectionYear: 2027 },
+      ),
+    ).toBeNull();
+    expect(
+      extractMnTownshipFilingNotice(
+        {
+          newspaper: 'Independent News Herald (Clarissa)',
+          publishedDate: '2026-12-10',
+          text: 'NOTICE OF FILING Birchdale Township, Todd County: Supervisor (C) for 3-year term. Filing January 15, 2027 through January 10, 2027.',
+        },
+        { targetElectionYear: 2027 },
+      ),
+    ).toBeNull();
+
+    // Merge helper: preserves unlabeled seat-count increases (1 -> 2), flags incompatible term on
+    // same seat letter without duplicating it, and recomputes printedDatesMatchStatute on date conflict.
+    const testUnits = [
+      { censusId: 'census:129102', name: 'Birchdale township', county: 'Todd County' },
+    ] as const;
+    const oneUnlabeled = matchMnTownshipFilingNotice(
+      extractMnTownshipFilingNotice({
+        newspaper: 'Independent News Herald (Clarissa)',
+        publishedDate: '2026-12-05',
+        text: 'NOTICE OF FILING Birchdale Township, Todd County: One Supervisor (3-year term) and Supervisor (C) for 3-year term. Filing December 29, 2026 through January 12, 2027.',
+      }),
+      testUnits,
+    );
+    const twoUnlabeledAndConflict = matchMnTownshipFilingNotice(
+      extractMnTownshipFilingNotice({
+        newspaper: 'Independent News Herald (Clarissa)',
+        publishedDate: '2026-12-10',
+        text: 'NOTICE OF FILING Birchdale Township, Todd County: Two Supervisors (3-year term) and Supervisor (C) for 1-year unexpired term. Filing December 29, 2026 through January 13, 2027.',
+      }),
+      testUnits,
+    );
+    expect(oneUnlabeled.matched).toBe(true);
+    expect(twoUnlabeledAndConflict.matched).toBe(true);
+    if (oneUnlabeled.matched && twoUnlabeledAndConflict.matched) {
+      const mergedFwd = mergeMnTownshipFilingNotices([oneUnlabeled], [twoUnlabeledAndConflict]);
+      const mergedRev = mergeMnTownshipFilingNotices([twoUnlabeledAndConflict], [oneUnlabeled]);
+      // Order independent!
+      expect(mergedFwd[0]?.notice.seats).toEqual(mergedRev[0]?.notice.seats);
+      expect(mergedFwd[0]?.notice.printedDatesMatchStatute).toBe(false);
+      expect(mergedRev[0]?.notice.printedDatesMatchStatute).toBe(false);
+      expect(mergedFwd[0]?.notice.dateConflicts).toEqual([
+        { field: 'filing_close_date', values: ['2027-01-12', '2027-01-13'] },
+      ]);
+      // Newer count (2) wins on unlabeled Supervisor; Seat C is NOT duplicated as two seats.
+      const unlabeledSup = mergedFwd[0]?.notice.seats.find(
+        (s) => s.office === 'Supervisor' && s.seatLabel === null,
+      );
+      const seatCList = mergedFwd[0]?.notice.seats.filter((s) => s.seatLabel === 'Seat C');
+      expect(unlabeledSup?.seatCount).toBe(2);
+      expect(seatCList).toHaveLength(1);
+      expect(mergedFwd[0]?.notice.seatConflicts?.map((c) => c.kind)).toEqual([
+        'seat_count_change',
+        'term_conflict',
+      ]);
+    }
   });
 });
 

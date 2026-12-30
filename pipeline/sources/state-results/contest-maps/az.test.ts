@@ -40,6 +40,18 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
     name: 'Maricopa County Community College District',
     parentKey: null,
   },
+  {
+    key: 'census:040202',
+    kind: 'school_district',
+    name: 'Snowflake Unified School District 5',
+    parentKey: null,
+  },
+  {
+    key: 'census:040203',
+    kind: 'school_district',
+    name: 'Agua Fria Union High School District 216',
+    parentKey: null,
+  },
 ];
 
 const OFFICES: readonly ContestOffice[] = [
@@ -352,6 +364,37 @@ describe('AZ results contest map', () => {
       'az-mesa-usd',
     );
     expect(resolveOffice(row('Board Member Mesa SD #4 (2 Year Term)'), PARSE)).toBe('az-mesa-usd');
+    const parseWithAzBoards: ParseContext = {
+      ...PARSE,
+      offices: [
+        ...PARSE.offices,
+        {
+          slug: 'az-snowflake-usd',
+          title: 'Snowflake Unified School District 5 Governing Board',
+          jurisdictionKey: 'census:040202',
+          districtKey: 'county_approx:census:040202',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'az-aguafria-uhsd',
+          title: 'Agua Fria Union High School District 216 Governing Board',
+          jurisdictionKey: 'census:040203',
+          districtKey: 'county_approx:census:040203',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(resolveOffice(row('Governing Board Snowflake No. 5'), parseWithAzBoards)).toBe(
+      'az-snowflake-usd',
+    );
+    expect(resolveOffice(row('UHSD #216-GBM-4yr'), parseWithAzBoards)).toBe('az-aguafria-uhsd');
+    expect(resolveOffice(row('Agua Fria UHSD #216-GBM-4yr'), parseWithAzBoards)).toBe(
+      'az-aguafria-uhsd',
+    );
     expect(
       resolveOffice(
         row('Maricopa County Community College District Governing Board, Precinct 2'),

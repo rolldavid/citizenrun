@@ -654,6 +654,8 @@ export type DirectoryRead =
       readonly personKeyChanges?: readonly PersonKeyChange[];
       /** Optional read-level audit numbers for per-list coverage reporting. */
       readonly audit?: DirectoryReadAudit;
+      /** Total fetched response bytes of the primary document(s) when known. */
+      readonly fetchedBytes?: number;
     }
   /** The directory's terms forbid automated collection: no request is made (D-331 rule 6). */
   | { readonly kind: 'terms_refused'; readonly directory: string; readonly sentence: string }

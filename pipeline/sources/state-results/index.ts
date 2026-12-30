@@ -144,6 +144,7 @@ import { SOURCE as okSosResults } from './ok.ts';
 import { SOURCE as orSosResults } from './or.ts';
 import { orCountyResults } from './or-county.ts';
 import { SOURCE as paDosResults } from './pa.ts';
+import { paCountySchoolPdfResults } from './pa-county-schools.ts';
 import { SOURCE as riBoeResults } from './ri.ts';
 import { scResults } from './sc.ts';
 import { SD_SOURCES } from './sd.ts';
@@ -300,7 +301,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   OH: [ohSosResults, ohCountyResults, ohCountyCanvassResults],
   OK: [okSosResults],
   OR: [orSosResults, orCountyResults],
-  PA: [paDosResults],
+  PA: [paDosResults, paCountySchoolPdfResults],
   RI: [riBoeResults],
   SC: [scResults],
   SD: SD_SOURCES,

@@ -942,6 +942,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mt-ravalli-precinct-committee',
     'mt-fergus-precinct-committee',
     'mt-carbon-precinct-committee',
+    'mt-county-school-filings',
     ...countyLocalDirectoryReaders('MT').map(([key]) => key),
   ],
   NC: [
@@ -1370,6 +1371,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'pa-philadelphia-election-board',
     'pa-precinct-officers',
     'pa-lancaster-board-agenda',
+    'pa-erie-school-directors',
+    'pa-liquid-fuels-audits',
     'us-county-office-pages',
     ...countyLocalDirectoryReaders('PA').map(([key]) => key),
   ],

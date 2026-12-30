@@ -394,17 +394,17 @@ describe('readGaGmaCities end-to-end streaming & PeachFile corroboration', () =>
     const pages: Record<string, StubPageResponse> = {
       [atlanta.url]: {
         html: gmaPageHtml('Atlanta', [
-          ['Mayor', 'Andre Dickens'],
-          ['Mayor', 'Andre Dickens'],
-          ['City Council President', 'Doug Shipman'],
-          ['Councilmember District 1', 'Jason Winston'],
+          ['Mayor', 'Alice Mercer'],
+          ['Mayor', 'Alice Mercer'],
+          ['City Council President', 'Devon Brooks'],
+          ['Councilmember District 1', 'Jordan Vance'],
         ]),
       },
       [savannah.url]: {
         html: gmaPageHtml('Savannah', [
-          ['Mayor', 'Van Johnson'],
-          ['Mayor Pro Tem', 'Carolyn Bell'],
-          ['Alderman District 1', 'Bernetta Lanier'],
+          ['Mayor', 'Bob Carter'],
+          ['Mayor Pro Tem', 'Claire Ellis'],
+          ['Alderman District 1', 'Morgan Shaw'],
         ]),
       },
       [barwick.url]: {
@@ -423,21 +423,27 @@ describe('readGaGmaCities end-to-end streaming & PeachFile corroboration', () =>
     const peachFileCsv = [
       'Georgia State Ethics Commission - Local Filings Export',
       'Filer Name,Document Type,Local Filing Office Name,Date Received,Home Address',
-      'Andre Dickens,PFDS,City of Atlanta,04/15/2026,100 Peachtree St',
-      'Nonexistent Challenger,PFDS,City of Atlanta,05/01/2026,200 Peachtree St',
+      'Alice Mercer,PFDS,City of Atlanta,04/15/2026,100 Fixture Ave',
+      'Nonexistent Challenger,PFDS,City of Atlanta,05/01/2026,200 Fixture Ave',
     ].join('\n');
     const parsedPeachFile = parseGaLocalFilingsCsv(peachFileCsv, {
       sourceUrl: GA_PEACHFILE_PORTAL_URL,
-      readOn: '2026-12-27',
+      readOn: '2026-12-30',
       filingYear: 2026,
     });
     expect(parsedPeachFile).not.toBeNull();
     if (!parsedPeachFile) return;
     expect(parsedPeachFile.proofs).toHaveLength(2);
+    expect(parsedPeachFile.rows.map((row) => row.holder?.full)).toEqual([
+      'Alice Mercer',
+      'Nonexistent Challenger',
+    ]);
 
     const bucket = createMemoryBucket();
     const fetcher = streamByUrlFetcher(bucket, pages);
-    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-27T12:00:00Z') });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-30T12:00:00Z') });
+
+    expect(GA_GMA_CITIES.terms.decision).toBe('allow');
 
     const result = await readGaGmaCities(ctx, {
       cities: [atlanta, savannah, barwick],
@@ -454,17 +460,18 @@ describe('readGaGmaCities end-to-end streaming & PeachFile corroboration', () =>
     expect(
       result.rows.map((r) => [r.unit.name, r.officeTitle, r.role, r.seat, r.holder?.full, r.asOf]),
     ).toEqual([
-      ['Atlanta', 'Mayor', null, null, 'Andre Dickens', '2026-04-15'],
-      ['Atlanta', 'Council Member', 'Council President', null, 'Doug Shipman', null],
-      ['Atlanta', 'Council Member', null, 'District 1', 'Jason Winston', null],
-      ['Savannah', 'Mayor', null, null, 'Van Johnson', null],
-      ['Savannah', 'Council Member', 'Mayor Pro Tem', null, 'Carolyn Bell', null],
-      ['Savannah', 'Council Member', null, 'District 1', 'Bernetta Lanier', null],
+      ['Atlanta', 'Mayor', null, null, 'Alice Mercer', '2026-04-15'],
+      ['Atlanta', 'Council Member', 'Council President', null, 'Devon Brooks', null],
+      ['Atlanta', 'Council Member', null, 'District 1', 'Jordan Vance', null],
+      ['Savannah', 'Mayor', null, null, 'Bob Carter', null],
+      ['Savannah', 'Council Member', 'Mayor Pro Tem', null, 'Claire Ellis', null],
+      ['Savannah', 'Council Member', null, 'District 1', 'Morgan Shaw', null],
     ]);
     expect(JSON.stringify(result.rows)).not.toContain('Nonexistent Challenger');
     expect(result.unreadLines.some((line) => line.includes('Barwick'))).toBe(true);
 
     // Every request streamed strictly in memory with zero bucket writes.
+    expect(fetcher.streamRequests).toHaveLength(3);
     expect(fetcher.streamRequests.every((req) => req.transientStream === true)).toBe(true);
     const keys: string[] = [];
     for await (const entry of bucket.list('')) keys.push(entry.key);
@@ -477,9 +484,9 @@ describe('readGaGmaCities end-to-end streaming & PeachFile corroboration', () =>
     const bucket = createMemoryBucket();
     const fetcher = streamByUrlFetcher(bucket, {
       [atlanta.url]: 'challenge',
-      [savannah.url]: { html: gmaPageHtml('Savannah', [['Mayor', 'Van Johnson']]) },
+      [savannah.url]: { html: gmaPageHtml('Savannah', [['Mayor', 'Bob Carter']]) },
     });
-    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-27T12:00:00Z') });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-30T12:00:00Z') });
 
     const result = await readGaGmaCities(ctx, { cities: [atlanta, savannah] });
     expect(result.kind).toBe('refused');

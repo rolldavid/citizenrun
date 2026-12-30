@@ -46,6 +46,8 @@ import type {
   PriorOfficeMeta,
   SlugRegistry,
 } from '../lib/slug.ts';
+import { applyPartisanByLawToOffices, loadPartisanByLaw } from '../lib/partisan-by-law.ts';
+import type { PartisanByLawFile } from '../lib/partisan-by-law.ts';
 import { loadTimezoneRegister, zoneForCounty } from '../lib/timezones.ts';
 import { PAY_EVIDENCE_FILE, payReceipts, payStamps } from '../pay/evidence.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
@@ -100,6 +102,7 @@ import { texasWaterAssignments, txWaterReactivatedUnits } from './expand/tx-wate
 import { fallbackDistricts } from './expand/districts.ts';
 import { buildElections } from './expand/elections.ts';
 import { applySeatsUpNext, buildSpecialElections } from './expand/special-elections.ts';
+import { resolveLocalNextVote } from './expand/local-cycle-next-votes.ts';
 import {
   CYCLE_MERGE_COUNTS,
   PAGE_CYCLE_COUNTS,
@@ -164,11 +167,65 @@ export const S04_FILES = {
   officeRefs: OFFICE_REFS_FILE,
 } as const;
 
+export const BOARD_SIZE_NEXT_VOTE_CHECK = 'board_size_next_vote_retained';
+
 export const S04_BLOCKING_CHECKS = [
   'slug_unique',
   'template_pattern',
   'eligibility_length',
+  BOARD_SIZE_NEXT_VOTE_CHECK,
 ] as const;
+
+export type LostNextVoteRegression = {
+  readonly slug: string;
+  readonly beforeNextVote: string;
+  readonly schedule: string | null;
+  readonly templateKey: string | null;
+};
+
+/**
+ * Regression invariant for board-size loads: every non-removed office that had a computed next
+ * vote date before `applyVerifiedBoardSizes` must still have one after. Returns the offending
+ * offices in slug order so stage 4 fails loudly naming each office that lost its vote date.
+ */
+export function findLostNextVotesAfterBoardSizes(input: {
+  readonly state: string;
+  readonly rules: StateRules;
+  readonly today: string;
+  readonly beforeRefs: readonly OfficeRefRow[];
+  readonly afterRefs: readonly OfficeRefRow[];
+  readonly removedSlugs: ReadonlySet<string>;
+}): readonly LostNextVoteRegression[] {
+  const afterBySlug = new Map(input.afterRefs.map((ref) => [ref.slug, ref]));
+  const lost: LostNextVoteRegression[] = [];
+  for (const beforeRef of input.beforeRefs) {
+    if (input.removedSlugs.has(beforeRef.slug)) continue;
+    const afterRef = afterBySlug.get(beforeRef.slug);
+    if (afterRef === undefined) continue;
+    const beforeVote = resolveLocalNextVote({
+      ref: beforeRef,
+      state: input.state,
+      rules: input.rules,
+      today: input.today,
+    }).nextVoteDate;
+    if (beforeVote === null) continue;
+    const afterVote = resolveLocalNextVote({
+      ref: afterRef,
+      state: input.state,
+      rules: input.rules,
+      today: input.today,
+    }).nextVoteDate;
+    if (afterVote === null) {
+      lost.push({
+        slug: afterRef.slug,
+        beforeNextVote: beforeVote,
+        schedule: afterRef.schedule,
+        templateKey: afterRef.template_key,
+      });
+    }
+  }
+  return lost.sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
+}
 
 /** The counter of conflict rows the conflicts file's schema refused (kept in `field_meta` only). */
 export const CONFLICT_ROWS_REFUSED = 'conflict_rows_refused';
@@ -197,6 +254,7 @@ export class ExpandInputMissing extends Error {
 export type S04Deps = {
   readonly rulesFor: (state: string) => StateRules | null;
   readonly loadVerifiedBoardSizes?: () => Promise<VerifiedBoardSizesFile>;
+  readonly loadPartisanByLaw?: () => Promise<PartisanByLawFile>;
 };
 
 /**
@@ -1334,6 +1392,38 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           skippedInvalid: boardSized.skippedInvalid,
         });
       }
+      if (boardSized.updatedSlugs.size > 0 && rules !== null) {
+        const lostNextVotes = findLostNextVotesAfterBoardSizes({
+          state,
+          rules,
+          today: ctx.today,
+          beforeRefs: chartered.output.officeRefs,
+          afterRefs: boardSized.officeRefs,
+          removedSlugs: boardSized.removedSlugs,
+        });
+        if (lostNextVotes.length > 0) {
+          const sample = lostNextVotes
+            .slice(0, 20)
+            .map((item) => `${item.slug}(was=${item.beforeNextVote})`)
+            .join(', ');
+          ctx.log.error('expand.board_size_lost_next_vote', {
+            state,
+            lostCount: lostNextVotes.length,
+            offices: lostNextVotes.slice(0, 20).map((item) => item.slug),
+          });
+          return {
+            files: [],
+            checks: [
+              {
+                name: BOARD_SIZE_NEXT_VOTE_CHECK,
+                passed: false,
+                detail: `board-size load removed next vote date from ${String(lostNextVotes.length)} office(s): ${sample}`,
+              },
+            ],
+            datasets: {},
+          };
+        }
+      }
       const afterBoardSizes: ExpandOutput =
         boardSized.sized === 0 &&
         boardSized.planned === 0 &&
@@ -1531,6 +1621,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         receipts,
         input,
       });
+      const finalOfficeRefs = withSlugTransfers(derived.output.officeRefs, slugTransfers);
       const officesWithNoDate = withNoDateReasons(officesWithSeatsUp, {
         state,
         rules,
@@ -1567,10 +1658,31 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           clerk_calendar_checks: missingDateAudit.routed_to_clerk_calendar_check,
         });
       }
+      const partisanFile = await (deps.loadPartisanByLaw ?? loadPartisanByLaw)();
+      const templateKeysBySlug = new Map<string, string>();
+      for (const ref of finalOfficeRefs) {
+        if (ref.template_key !== null) templateKeysBySlug.set(ref.slug, ref.template_key);
+      }
+      const partisanApplied = applyPartisanByLawToOffices({
+        offices: officesWithNoDate,
+        jurisdictions: derived.output.jurisdictions,
+        templateKeysBySlug,
+        state,
+        today: ctx.today,
+        checkedAt: ctx.now.toISOString(),
+        file: partisanFile,
+      });
+      if (partisanApplied.filled > 0 || partisanApplied.overridden > 0) {
+        ctx.log.info('expand.partisan_by_law', {
+          state,
+          filled: partisanApplied.filled,
+          overridden: partisanApplied.overridden,
+        });
+      }
       const final = {
         ...derived.output,
-        offices: officesWithNoDate,
-        officeRefs: withSlugTransfers(derived.output.officeRefs, slugTransfers),
+        offices: partisanApplied.offices,
+        officeRefs: finalOfficeRefs,
         elections: mergedElections.map((e) => electionCheck(state, e, checks)),
       };
       const conflicts = acceptedConflicts(final.conflicts);

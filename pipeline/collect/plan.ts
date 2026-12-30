@@ -46,6 +46,8 @@ export type PlanInputs = {
   readonly rules: ModeRules;
   readonly hostModes: HostModes;
   readonly recipes: ReadonlyMap<string, CollectRecipe>;
+  /** Optional host-level terms decisions (`data/crawl-registries/terms-decisions.yaml`). */
+  readonly termsDecisions?: ReadonlyMap<string, 'allow' | 'refuse'>;
 };
 
 /** The sources a run takes: the states, or `all`, and one source id or none. */
@@ -120,7 +122,17 @@ function isLocal(mode: SourceMode): boolean {
 /** Why a row is not planned, or its entry. */
 function decide(row: SourceEntry, inputs: PlanInputs): CollectPlanEntry | DropReason {
   const mode = liveMode(row, inputs.rules, inputs.hostModes);
-  const termsForbid = row.mode_reason === 'terms_forbid';
+  const own = hostOf(row.url);
+  const termsDecision = own === null ? undefined : inputs.termsDecisions?.get(own);
+  const openedByDecision = row.mode_reason === 'terms_forbid' && termsDecision === 'allow';
+  const termsForbid = row.mode_reason === 'terms_forbid' && !openedByDecision;
+  const hostStruckLocal = own !== null && inputs.hostModes[own]?.mode === 'browser-local';
+  const technicalLocal =
+    isLocal(mode) &&
+    (hostStruckLocal ||
+      row.mode !== 'manual' ||
+      row.mode_reason !== 'terms_forbid' ||
+      !openedByDecision);
   const neverFetched = row.forbidden || row.link_only === true;
   const recipe = row.recipe === undefined ? undefined : inputs.recipes.get(row.recipe);
   const base = {
@@ -129,7 +141,7 @@ function decide(row: SourceEntry, inputs: PlanInputs): CollectPlanEntry | DropRe
     url: row.url,
     consumer: hasConsumer(row),
   };
-  if (isLocal(mode)) {
+  if (technicalLocal) {
     // The live host is the owner's to read (collect-local); a mirror may serve it here.
     if (row.mirror === 'corpus_law') {
       return {
@@ -158,7 +170,6 @@ function decide(row: SourceEntry, inputs: PlanInputs): CollectPlanEntry | DropRe
     // records the reading, the weekly collection does not render it (nor run its recipe).
     return 'terms_unread';
   }
-  const own = hostOf(row.url);
   const ownHosts = own === null ? [] : [own];
   if (row.recipe !== undefined) {
     return {
@@ -169,6 +180,13 @@ function decide(row: SourceEntry, inputs: PlanInputs): CollectPlanEntry | DropRe
   }
   if (mode === 'browser') {
     return { ...base, action: { kind: 'render' }, hosts: hostList(ownHosts) };
+  }
+  if (openedByDecision && row.mirror === 'wayback') {
+    return {
+      ...base,
+      action: { kind: 'mirror', mirror: 'wayback' },
+      hosts: hostList(WAYBACK_HOSTS),
+    };
   }
   return 'not_planned';
 }

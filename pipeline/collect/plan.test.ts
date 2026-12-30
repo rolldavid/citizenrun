@@ -53,13 +53,18 @@ function recipe(id: string, sourceId: string, hosts: readonly string[]): Collect
 
 function inputs(
   rows: readonly SourceEntry[],
-  opts: { hostModes?: HostModes; recipes?: readonly CollectRecipe[] } = {},
+  opts: {
+    hostModes?: HostModes;
+    recipes?: readonly CollectRecipe[];
+    termsDecisions?: ReadonlyMap<string, 'allow' | 'refuse'>;
+  } = {},
 ): PlanInputs {
   return {
     rows,
     rules: sourceHostRules(rows).modeRules ?? NO_MODE_RULES,
     hostModes: opts.hostModes ?? {},
     recipes: new Map((opts.recipes ?? []).map((entry) => [entry.id, entry] as const)),
+    ...(opts.termsDecisions === undefined ? {} : { termsDecisions: opts.termsDecisions }),
   };
 }
 
@@ -164,6 +169,33 @@ describe('the collect plan', () => {
       { sourceId: 'terms-recipe', reason: 'terms_forbid' },
       { sourceId: 'terms-wayback', reason: 'terms_forbid' },
     ]);
+
+    // When the terms decision file opens the host, terms_forbid rows are planned instead of dropped,
+    // while technical refusals (login_or_captcha or host challenges) remain dropped.
+    const opened = planCollect(
+      inputs(
+        [
+          ...rows,
+          row({
+            id: 'login-blocked',
+            url: 'https://t.example.test/login-gated',
+            mode: 'manual',
+            mode_reason: 'login_or_captcha',
+            mode_checked_on: CHECKED,
+            owner_item: 'fixture-login-item',
+            recipe: 'terms-export',
+          }),
+        ],
+        {
+          recipes: [recipe('terms-export', 'terms-recipe', ['t.example.test'])],
+          termsDecisions: new Map([['t.example.test', 'allow']]),
+        },
+      ),
+      ALL,
+    );
+    expect(ids(opened.entries)).toEqual(['terms-recipe', 'terms-wayback']);
+    expect(opened.summary.dropped.terms_forbid).toBe(0);
+    expect(opened.summary.dropped.local_only).toBe(1);
   });
 
   it('a browser-local row is not planned, but its mirror is', () => {

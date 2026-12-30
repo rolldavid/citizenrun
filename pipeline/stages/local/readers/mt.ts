@@ -35,6 +35,10 @@ import {
   readMtDemocraticCountyOfficers,
 } from '../../../sources/state-local-rosters/mt-party-batch1.ts';
 import {
+  MT_COUNTY_SCHOOL_FILINGS_KEY,
+  readMtCountySchoolFilingsDirectory,
+} from '../../../sources/mt-school-filings.ts';
+import {
   MT_SILVER_BOW_PRECINCT_COMMITTEE,
   readMtSilverBowPrecinctCommittee,
 } from '../../../sources/state-local-rosters/mt-silver-bow-party.ts';
@@ -72,6 +76,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MT_RAVALLI_PRECINCT_COMMITTEE.key, (ctx) => readMtRavalliPrecinctCommittee(ctx)],
   [MT_FERGUS_PRECINCT_COMMITTEE.key, (ctx) => readMtFergusPrecinctCommittee(ctx)],
   [MT_CARBON_PRECINCT_COMMITTEE.key, (ctx) => readMtCarbonPrecinctCommittee(ctx)],
+  [MT_COUNTY_SCHOOL_FILINGS_KEY, (ctx) => readMtCountySchoolFilingsDirectory(ctx)],
   ...countyLocalDirectoryReaders('MT'),
 ];
 

@@ -367,17 +367,14 @@ describe('Montana special districts', () => {
   });
 
   it('elections follow the schedules', () => {
-    // Rural fire districts (MCA 7-33-2106(1)(a), elected in part every year) and hospital
-    // districts with unknown seat count receive the annual May special-district schedule
-    // (MCA 13-1-504(1)); the remaining fixed-size staggered boards without cited groups and
-    // placeholders have no schedule.
+    // Rural fire, county water/sewer, and hospital districts carry verified elected-in-part annual
+    // May special-district elections (MCA 13-1-504(1)); conservation, resort area, and placeholders
+    // stay undated when no stagger group is cited.
+    const annualMayUnits = new Set(['census:219163', 'census:219165', 'census:195037']);
     const offices = run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'));
     expect(offices).toHaveLength(7);
     for (const office of offices) {
-      if (
-        office.jurisdiction_key === 'census:195037' ||
-        office.jurisdiction_key === 'census:219163'
-      ) {
+      if (annualMayUnits.has(office.jurisdiction_key)) {
         expect(
           electionsOf(run, office.slug).map((e) => [e.election_date, e.kind, e.party]),
           office.title,

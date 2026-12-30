@@ -39,6 +39,8 @@ function cleanHeading(raw: string): string {
     .replace(/\bh\.?\s*s\.?\s*d\.?\b/gu, 'hsd')
     .replace(/\bs\.?\s*d\.?\b/gu, 'sd')
     .replace(/\bf\.?\s*d\.?\b/gu, 'fd')
+    .replace(/\s*[-–—]\s*gbm(?:\s*[-–—]\s*(?:2|4)\s*yr)?\b/gu, ' governing board member')
+    .replace(/\bgbm(?:\s*[-–—]?\s*(?:2|4)\s*yr)?\b/gu, 'governing board member')
     .replace(/\bno\.\s*/gu, 'no ')
     .replace(/#\s*(\d{1,3})\b/gu, 'no $1')
     .replace(/,\s*/gu, ' ')
@@ -246,11 +248,15 @@ function azSchool(
   if (exact.length === 1) return exact[0] ?? null;
 
   // Tier 2: base-name match enforcing district number agreement whenever BOTH sides carry one.
+  const isKindOnly = /^(?:unified|elementary|union high|high)$/u.test(baseNoNum);
   const matched = narrowByCounty(
     schoolUnits.filter((unit) => {
       const unitNum = extractAzDistrictNumber(unit.name);
       if (rawNum !== null && unitNum !== null && rawNum !== unitNum) return false;
       const unitBase = stripAzSchoolSuffixes(unit.name, true);
+      if (isKindOnly) {
+        return rawNum !== null && unitNum === rawNum && unitBase.endsWith(baseNoNum);
+      }
       if (unitBase === baseNoNum) return true;
       // Also allow matching when contest omitted "unified"/"elementary"/"union high" (e.g. `Holbrook SD #3` vs `Holbrook Unified School District`).
       const looseRaw = baseNoNum
@@ -662,6 +668,47 @@ export const AZ_RESULTS_CONTEST_RULES: readonly AzResultsContestRule[] = [
           parse,
         );
         if (byDist !== null) return byDist;
+      }
+      return pickOne(
+        seats.filter((office) => !/,\s*district\s+\d+/iu.test(office.title)),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'school-board-short',
+    test: rx(
+      String.raw`(?:governing board(?: member)? )?(?<school>(?:[a-z0-9 -]+? (?:unified|elementary|union high|high|uhsd|usd|esd|hsd)(?: school district| sd)?|(?:uhsd|usd|esd|hsd)|[a-z0-9 -]+?)(?: (?:no\.? |# ?)?\d{1,3})?)(?: governing)?(?: board(?: member)?)?(?: district (?<n>[1-5]))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const schoolText = (m.groups?.['school'] ?? '').trim();
+      const rawClean = cleanHeading(row.office_text);
+      // Require an explicit school/governing-board cue so non-school headings do not match loosely.
+      if (
+        !/\b(?:governing board|unified|elementary|union high|school district|uhsd|usd|esd|hsd)\b/u.test(
+          rawClean,
+        )
+      ) {
+        return null;
+      }
+      const school = azSchool(schoolText, row, parse);
+      if (school === null) return null;
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === school.key &&
+          office.officeTypeId === 'school-board',
+      );
+      const n = readNumber(m, row);
+      if (n !== null) {
+        const resolved = resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) => seatMatches(office, school.key, 'district', n)),
+          seat: { kind: 'district', value: n },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
+        if (resolved !== null) return resolved;
       }
       return pickOne(
         seats.filter((office) => !/,\s*district\s+\d+/iu.test(office.title)),

@@ -818,12 +818,12 @@ describe('field families', () => {
     const ctx = filingsRunContext({ bucket: createMemoryBucket(), now: NOW });
     const result = await runFreshness(ctx, {
       check: true,
-      sources: ['fl-dos'],
+      sources: ['co-tracer'],
       states: 'all',
       out: null,
     });
     expect(result.report.sources).toEqual([]);
-    expect(result.lines).toEqual(['recorded only: fl-dos (adapter none, terms)']);
+    expect(result.lines).toEqual(['recorded only: co-tracer (adapter none, no_list)']);
     expect(result.exitCode).toBe(0);
   });
 });

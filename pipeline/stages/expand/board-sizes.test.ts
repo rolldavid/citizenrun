@@ -5271,10 +5271,14 @@ describe('arrangement district bridge and four-way district-line coverage breakd
     expect(countyRef?.needs_boundary_search).toBe(true);
     expect(countyRef?.district_line_note).toBe(BY_DISTRICT_NO_LINE_NOTE);
 
-    // seat_count_known cleared on graduated board, untouched on unrelated unknown board.
+    // seat_count_known cleared on graduated BOffice, preserved on officeRef when no stagger groups
+    // are provided (protecting next-vote derivation), and untouched on unrelated unknown board.
+    expect(
+      applied.offices.find((o) => o.slug === 'zz-sample-school-board')?.seat_count_known,
+    ).toBeUndefined();
     expect(
       applied.officeRefs.find((r) => r.slug === 'zz-sample-school-board')?.seat_count_known,
-    ).toBeUndefined();
+    ).toBe(false);
     expect(
       applied.officeRefs.find((r) => r.slug === 'zz-unknown-town-board')?.seat_count_known,
     ).toBe(false);

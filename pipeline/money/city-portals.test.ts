@@ -167,6 +167,15 @@ describe('the city portal survey', () => {
           expect(entry.robots_checked_on, id).not.toBeNull();
           expect(entry.fetch_class, id).toBe('api');
           expect(entry.fields?.length, id).toBeGreaterThan(0);
+        } else if (
+          portal.reason === 'terms' &&
+          entry.adapter === undefined &&
+          entry.schedule !== undefined &&
+          'none' in entry.schedule
+        ) {
+          // Public government portal unlocked from terms hold, awaiting a totals adapter.
+          expect(entry.terms_read_on, id).not.toBeNull();
+          expect(entry.schedule.none.length, id).toBeGreaterThan(0);
         } else {
           // A portal not read keeps a register row that says why.
           expect(entry.adapter, id).toBe('none');

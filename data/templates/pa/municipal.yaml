@@ -1172,6 +1172,11 @@ government_types:
           quote: Unless the borough provides for one appointed auditor under section 1005(7) (relating to powers of council), three auditors or one controller.
           citation: 8 Pa.C.S. § 806(a)(3)
         stagger: []
+        elected_in_part:
+          value: true
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+          quote: In boroughs providing for three elected auditors, one auditor shall be elected at each municipal election for a term of six years.
+          citation: 8 Pa.C.S. § 806(a)(3)(i)
         term_years:
           value: 6
           source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true

@@ -296,9 +296,11 @@ describe('the filing adapter registry', () => {
     // Ohio's host refused automation; Illinois's Board is a crawl host with no filing adapter.
     expect(noneIds).toContain('oh-sos');
     expect(none.find((entry) => entry.id === 'oh-sos')?.reason).toBe('blocked');
-    // Pennsylvania's database answered a challenge; Hawaii's terms forbid automated collection.
+    // Pennsylvania's database answered a challenge; Hawaii's terms note is recorded while its adapter remains pending.
     expect(none.find((entry) => entry.id === 'pa-dos')?.reason).toBe('blocked');
-    expect(none.find((entry) => entry.id === 'hi-elections')?.reason).toBe('terms');
+    const hiEntry = (await loadSources()).find((entry) => entry.id === 'hi-elections');
+    expect(hiEntry?.schedule).toBeDefined();
+    expect(hiEntry?.schedule !== undefined && 'none' in hiEntry.schedule).toBe(true);
     // Massachusetts's and New York's lists answered a challenge.
     expect(none.find((entry) => entry.id === 'ma-sos')?.reason).toBe('blocked');
     expect(none.find((entry) => entry.id === 'ny-sbe')?.reason).toBe('blocked');

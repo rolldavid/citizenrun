@@ -638,6 +638,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
   'charter-county-auditor': ['election-administration'], // RCW 29A.04.216
   'charter-county-clerk': ['public-fund-investment'], // RCW 36.23.030
   'charter-county-prosecuting-attorney': ['charging-decisions'], // RCW 36.27.020
+  'charter-county-prosecuting-attorney-partisan': ['charging-decisions'], // RCW 36.27.020
   'charter-county-sheriff': ['jail-and-patrol'], // RCW 36.28.010
   'charter-county-treasurer': ['public-fund-investment'], // RCW 36.29.020
   'pierce-county-assessor-treasurer': ['property-assessment', 'public-fund-investment'],

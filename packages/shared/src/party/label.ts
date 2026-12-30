@@ -50,8 +50,39 @@ export type PartyProof = {
   readonly lastChecked?: boolean;
 };
 
+/** Plain wording for precinct-committee seats where an official vote produced no winner. */
+export const NO_WINNER_SEAT_TEXT = 'No one won this seat';
+
+/** Plain wording for a candidate-choice seat where the winner chose not to list a party. */
+export const STATED_NO_PARTY_TEXT = 'stated no party';
+
+/** Formats the no-vote appointment notice for a holder appointed before any election for this term. */
+export function formatAppointedNoVoteLine(appointedOn: string): string {
+  return `Appointed on ${appointedOn}. No vote for this seat yet.`;
+}
+
+/** Formats ballot-line context for a holder's election year and one or more party display names. */
+export function formatRanAsLine(partyNames: readonly string[], year: number): string {
+  const unique: string[] = [];
+  for (const name of partyNames) {
+    const trimmed = name.trim();
+    if (trimmed !== '' && !unique.includes(trimmed)) unique.push(trimmed);
+  }
+  const [first] = unique;
+  if (first === undefined) return '';
+  if (unique.length === 1) {
+    return `ran as ${first}, ${String(year)}`;
+  }
+  return `ran on the lines of ${unique.join(' and ')}, ${String(year)}`;
+}
+
+/** Formats a precinct-committee no-winner outcome with its official vote date (never "vacant"). */
+export function formatNoWinnerSeatLine(voteDate: string): string {
+  return `${NO_WINNER_SEAT_TEXT} (${voteDate})`;
+}
+
 export type PartyLabelInput = {
-  /** The person's (or candidacy's) party key (PC-05); null when no source states one. */
+  /** The person's (or candidacy's) party key; null when no source states one. */
   readonly partyKey: string | null;
   /** The office's `partisan`; undefined without an office in context (a person's own label). */
   readonly officePartisan: boolean | null | undefined;
@@ -64,6 +95,21 @@ export type PartyLabelInput = {
   /** The proof of the office's `partisan` (its `field_meta.partisan`), shown on a nonpartisan label. */
   readonly officeProof?: PartyProof | null;
   readonly now: Date;
+  /**
+   * When true, an office whose partisan-by-law mark is null/unknown also withholds any ballot
+   * party label unless an official appointment explicitly states a party.
+   */
+  readonly requirePartisanByLaw?: boolean;
+  /**
+   * True when the holder's party comes from an official appointment paper or statutory same-party
+   * succession rule rather than an unverified ballot line.
+   */
+  readonly officialAppointmentParty?: boolean;
+  /**
+   * True when the holder was appointed for this term without a vote and no official appointment
+   * record states a party.
+   */
+  readonly appointedWithoutParty?: boolean;
 };
 
 /** No filing window or session decides the target of a party or of an office's partisan proof. */
@@ -118,6 +164,23 @@ export function toPartyLabel(input: PartyLabelInput): PartyLabel {
       name: null,
       lines: [],
       ...sourced(input.officeProof, PARTISAN_FAMILY, now),
+      conflict: false,
+    };
+  }
+  if (
+    input.appointedWithoutParty === true ||
+    (input.requirePartisanByLaw === true &&
+      input.officePartisan === null &&
+      input.officialAppointmentParty !== true)
+  ) {
+    return {
+      kind: 'unknown',
+      key: null,
+      name: null,
+      lines: [],
+      sourceUrl: null,
+      asOf: null,
+      stale: false,
       conflict: false,
     };
   }
