@@ -25,6 +25,9 @@ government_types:
           name_pattern: ' city$'
           population_min: null
           population_max: null
+          # Council-Manager cities under Wis. Stat. ch. 64 have no directly elected mayor.
+          exclude_unit_keys:
+            - census:177137
         title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large

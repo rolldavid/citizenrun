@@ -140,4 +140,15 @@ describe('resultsDue', () => {
       }),
     ).toEqual([]);
   });
+
+  it('resultsPlanStates skips live-listing sources gracefully under NO_FETCHER (e.g. NE)', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({
+      bucket,
+      now: new Date('2027-01-04T12:10:00.000Z'),
+    });
+    const [ne] = await resultsPlanStates(ctx, ['NE']);
+    expect(ne?.state).toBe('NE');
+    expect(Array.isArray(ne?.electionDates)).toBe(true);
+  });
 });

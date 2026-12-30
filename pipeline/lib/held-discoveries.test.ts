@@ -28,8 +28,11 @@ describe('held discovery registries', () => {
     const totalOpenSeats = boards.entries.reduce((sum, e) => sum + (e.seats_open ?? 0), 0);
     expect(totalOpenSeats).toBeGreaterThanOrEqual(10_100);
 
-    expect(minutes.entries).toHaveLength(197);
+    expect(minutes.entries).toHaveLength(198);
     expect(minutes.entries.filter((e) => e.votes_printed === 'names')).toHaveLength(18);
+    expect(minutes.entries.find((e) => e.unit_key === 'census:177137')?.url).toBe(
+      'https://eauclairewi.granicus.com/ViewPublisher.php?view_id=1',
+    );
 
     expect(papers.county_papers).toHaveLength(38);
     expect(papers.county_papers.filter((p) => p.opened)).toHaveLength(29);

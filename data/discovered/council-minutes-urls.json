@@ -1767,6 +1767,15 @@
     },
     {
       "state": "WI",
+      "kind": "city",
+      "body": "CITY OF EAU CLAIRE",
+      "unit_key": "census:177137",
+      "url": "https://eauclairewi.granicus.com/ViewPublisher.php?view_id=1",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "WI",
       "kind": "school_district",
       "body": "Milwaukee School District",
       "unit_key": "census:203883",

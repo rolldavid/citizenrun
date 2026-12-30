@@ -4252,4 +4252,76 @@ describe('verified board sizes', () => {
     expect(unlinked.offices[0]?.field_meta.term_years).toBeUndefined();
     expect(unlinked.officeRefs[0]?.term_years).toBeNull();
   });
+
+  it('models City of Eau Claire, WI (census:177137) as an 11-seat council-manager council with no elected mayor', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const eauClaire = file.sizes.find(
+      (r) =>
+        r.state === 'WI' && r.unit_key === 'census:177137' && r.office_type_id === 'city-council',
+    );
+    expect(eauClaire).toMatchObject({
+      state: 'WI',
+      unit_key: 'census:177137',
+      office_type_id: 'city-council',
+      seats: 11,
+      arrangement: 'mixed',
+      term_years: 3,
+      replaces_default: true,
+    });
+    const source = eauClaire !== undefined ? file.sources[eauClaire.source] : undefined;
+    expect(source?.url).toBe('https://eauclairewi.granicus.com/ViewPublisher.php?view_id=1');
+    const planSource =
+      eauClaire?.seat_plan_source !== undefined
+        ? file.sources[eauClaire.seat_plan_source]
+        : undefined;
+    expect(planSource?.url).toBe(
+      'https://cms2.revize.com/revize/eauclairecountywi/Documents/Departments/Elected%20Offices/County%20Clerk/Elections/Election%20Results/EauClaireFinalCanvasCertifcation04012025.pdf',
+    );
+
+    const wiData = verifiedBoardSizesForState(file, 'WI');
+    const applied = applyVerifiedBoardSizes({
+      data: wiData,
+      checkedAt: '2026-12-30T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'wi-eau-claire-city-common-council',
+          slug: 'wi-eau-claire-city-common-council',
+          jurisdiction_key: 'census:177137',
+          office_type_id: 'city-council',
+          title: 'Eau Claire city Common Council',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+          term_years: 2,
+          partisan: false,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'wi-eau-claire-city-common-council',
+          identity: 'census:177137|wi-muni-city-alderpersons|tiger:place:5522300',
+          template_key: 'wi-muni-city-alderpersons',
+          jurisdiction_key: 'census:177137',
+          jurisdiction_kind: 'city',
+          office_type_id: 'city-council',
+          partisan: false,
+          term_years: 2,
+        }),
+      ],
+      officePowers: [],
+    });
+    expect(applied.sized).toBe(1);
+    expect(applied.offices[0]?.seats).toBe(11);
+    expect(applied.offices[0]?.body_size).toBe(11);
+    expect(applied.offices[0]?.term_years).toBe(3);
+
+    const wiTemplate = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(join(repoRoot(), 'data', 'templates', 'wi')), 'wi'),
+    );
+    const mayorOffice = wiTemplate.government_types
+      .flatMap((gt) => gt.offices)
+      .find((o) => o.key === 'wi-muni-city-mayor');
+    expect(mayorOffice?.applies_to?.exclude_unit_keys).toContain('census:177137');
+  });
 });
