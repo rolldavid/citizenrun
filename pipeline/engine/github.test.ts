@@ -86,6 +86,24 @@ describe('GitHub as the valve asks it', () => {
     });
   });
 
+  it('looks for finished jobs whatever GitHub calls a run that waits', async () => {
+    for (const status of ['pending', 'waiting', 'requested']) {
+      const { github } = fake({
+        '/runs/1/jobs': { jobs: [{ status: 'completed' }, { status: 'waiting' }] },
+        '/runs/2/jobs': { jobs: [] },
+        [`/runs?status=${status}`]: {
+          total_count: 2,
+          workflow_runs: [run(1, status), run(2, status)],
+        },
+        '/runs?status=': { total_count: 0, workflow_runs: [] },
+      });
+      expect((await github.unfinished()).map(({ id, begun }) => [id, begun])).toEqual([
+        [1, true],
+        [2, false],
+      ]);
+    }
+  });
+
   it('says what failed and with which answer, and refuses an answer it does not understand', async () => {
     await expect(fake({}, 403).github.disable('a.yml')).rejects.toThrow(GitHubError);
     await expect(fake({}, 403).github.states()).rejects.toThrow(GitHubError);

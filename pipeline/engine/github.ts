@@ -121,14 +121,11 @@ export function createGitHub(input: {
     throw new GitHubError(`${what}: too many of them`, null);
   }
 
-  // A run that waits for its group has no job yet. One that is `queued` may have finished jobs
-  // behind it and wait for a machine for the next.
+  // A run that waits for its group has no job yet. One that waits for a machine, or for the group
+  // of its next job, may have finished jobs behind it, whatever GitHub calls that.
   async function begun(run: z.infer<typeof RunSchema>): Promise<boolean> {
     if (run.status === 'in_progress') {
       return true;
-    }
-    if (run.status !== 'queued') {
-      return false;
     }
     const { jobs } = await get(
       'show the jobs of a run',
