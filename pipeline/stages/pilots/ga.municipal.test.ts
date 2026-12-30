@@ -162,7 +162,7 @@ describe('Georgia municipal family', () => {
     const council = officeTitled(MOUNTAIN_PARK, 'Mountain Park city City Council');
     expect([council?.term_years, council?.partisan, council?.pay_annual_cents]).toEqual([
       null,
-      null,
+      false,
       null,
     ]);
     const expectedDates: [string, string, string | null][] = [
