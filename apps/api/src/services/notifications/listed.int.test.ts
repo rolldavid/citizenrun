@@ -51,6 +51,7 @@ import {
   updateRoomMember,
 } from '@citizenrun/db/testing';
 import {
+  CandidacyStatusSchema,
   MarkNotificationsReadResponseSchema,
   MeSchema,
   NotificationsPageSchema,
@@ -380,6 +381,7 @@ describe('news of a known candidacy in the list and the count', () => {
   it('a filing is in neither once its candidacy is gone', async () => {
     const me = await viewer();
     const { candidacy, ids } = await registration(me);
+    await setStatus(candidacy.id, 'filed');
     await write(me.id, newFilingRow(ids));
     expect((await shown(me)).unread).toBe(2);
     await run(sql`delete from candidacies where id = ${candidacy.id}::uuid`);
@@ -486,6 +488,7 @@ describe('the other rows in the list and the count', () => {
   it('a filing, a prompt and a claim decision of a retired person are in neither', async () => {
     const me = await viewer();
     const { ids, person, candidacy } = await registration(me);
+    await setStatus(candidacy.id, 'filed');
     await write(me.id, newFilingRow(ids));
     await write(me.id, claimPromptRow(ids));
     await write(
@@ -496,6 +499,19 @@ describe('the other rows in the list and the count', () => {
     await retirePerson(person.id);
     expect(await shown(me)).toEqual(NOTHING);
   });
+
+  it.each(CandidacyStatusSchema.options)(
+    'a filing and a prompt with a candidacy that is %s say what is on file',
+    async (status) => {
+      const me = await viewer();
+      const { ids, candidacy } = await registration(await viewer());
+      await setStatus(candidacy.id, status);
+      await write(me.id, newFilingRow(ids));
+      await write(me.id, claimPromptRow(ids));
+      // Both sentences say that the person filed. Who has only a committee did not.
+      expect((await shown(me)).unread).toBe(status === 'committee_registered' ? 0 : 2);
+    },
+  );
 
   it('a person merged into one who has a page keeps the row', async () => {
     const me = await viewer();

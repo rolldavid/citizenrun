@@ -41,17 +41,8 @@ export const officeStore = inStoreNames(officeFixtures.officeReady);
 /** runPlanOpen for the office of officeStore, on its days and under its names. */
 export const runPlanStore = inStoreNames(withTexts(runPlanFixtures.runPlanOpen, onStoreDays));
 
-/** The list of offices and people, in Wren County, without the posts whose photos are test patterns. */
-export const exploreGridStore = inStoreNames({
-  ...exploreGrid,
-  data: {
-    ...exploreGrid.data,
-    grid: {
-      ...exploreGrid.data.grid,
-      items: exploreGrid.data.grid.items.filter((item) => item.kind !== 'post'),
-    },
-  },
-}) satisfies ExploreViewModel;
+/** The list of offices and people, in Wren County. */
+export const exploreGridStore = inStoreNames(exploreGrid) satisfies ExploreViewModel;
 
 /** campaignsReady with its places under the store art's names. */
 export const campaignsStore = inStoreNames(campaignsFixtures.campaignsReady);

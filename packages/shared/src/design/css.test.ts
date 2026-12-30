@@ -5,6 +5,7 @@ import {
   EMAIL_STYLES,
   EXPLORE_HERO_CSS,
   LANDING_HERO_CSS,
+  OFFICE_HERO_CSS,
   PAGE_HERO_CSS,
   FONT_FACE_CSS,
   NO_SCROLLBAR_CSS,
@@ -13,6 +14,7 @@ import {
   SHELL_CSS,
   tokensCss,
 } from './css.ts';
+import { px } from './css-values.ts';
 import { issue } from './issues.ts';
 import { landingNight } from './landing.ts';
 import { level } from './levels.ts';
@@ -389,6 +391,7 @@ describe('server CSS from tokens', () => {
       EXPLORE_HERO_CSS,
       LANDING_HERO_CSS,
       SIGN_IN_HERO_CSS,
+      OFFICE_HERO_CSS,
       PAGE_HERO_CSS,
       ...Object.values(EMAIL_STYLES),
     ];
@@ -723,10 +726,45 @@ describe('server CSS from tokens', () => {
   });
 
   it('the views the app draws again keep the space at the end of a line, as its texts do', () => {
-    for (const css of [EXPLORE_HERO_CSS, LANDING_HERO_CSS, SIGN_IN_HERO_CSS, PAGE_HERO_CSS]) {
+    for (const css of [
+      EXPLORE_HERO_CSS,
+      LANDING_HERO_CSS,
+      SIGN_IN_HERO_CSS,
+      OFFICE_HERO_CSS,
+      PAGE_HERO_CSS,
+    ]) {
       const view = css.split('\n').find((line) => line.startsWith('#os-hero{box-sizing'));
       expect(declarationValue(view ?? '', 'white-space')).toBe('pre-wrap');
     }
+  });
+
+  it('the buttons of the landing keep room over and under larger words, as the app has it', () => {
+    const rules = LANDING_HERO_CSS.replace(/\}/gu, '}\n').split('\n');
+    for (const [start, sides] of [
+      ['.os-landing__nav a{', space.x3],
+      ['.os-landing__go{', space.x6],
+    ] as const) {
+      const button = rules.find((line) => line.startsWith(start));
+      expect(declarationValue(button ?? '', 'padding')).toBe(`${px(space.x2)} ${px(sides)}`);
+    }
+  });
+
+  it('the ways in at the top of the landing have three ranks at every width', () => {
+    const rules = LANDING_HERO_CSS.split('\n');
+    // Before any rule for a wider window: the phone has them too.
+    const narrow = rules.slice(
+      0,
+      rules.findIndex((line) => line.startsWith('@media (min-width')),
+    );
+    const ranks = narrow.find((line) => line.includes('.os-landing__nav a:first-child{')) ?? '';
+    const [words, edge, filled] = ranks.replace(/\}/gu, '}\n').split('\n');
+    expect(declarationValue(words ?? '', 'border')).toBe('0');
+    expect(declarationValue(edge ?? '', 'border-color')).toBe('currentColor');
+    expect(declarationValue(filled ?? '', 'background')).toBe('var(--on-hero)');
+    const all = narrow.find((line) => line.includes('.os-landing__nav a{')) ?? '';
+    expect(all).not.toContain('background');
+    // What is drawn is lower than a target, which reaches over and under it.
+    expect(all).toContain(`inset:${px((size.buttonSmall - size.target) / 2)} 0`);
   });
 
   it('the hero reserves the app bar', () => {

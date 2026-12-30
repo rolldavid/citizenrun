@@ -7,7 +7,7 @@ import { WordSpace } from '@/ui/components/word-space';
 import { space } from '@/ui/tokens';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import type { VoteRow } from './present-office';
+import type { VoteRow } from '@citizenrun/shared/pages/office-parts';
 
 const LIST: ViewStyle = { gap: space.x4 };
 

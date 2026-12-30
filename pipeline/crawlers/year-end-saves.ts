@@ -137,6 +137,8 @@ export type YearEndOutcome = {
   readonly bytes: number | null;
   /** True for linked files discovered via `recipe.follow` rather than top-level recipe URLs. */
   readonly followed?: boolean;
+  /** True when the entry's window ended while the job did not run, so that this was the last try. */
+  readonly late?: boolean;
 };
 
 /** Maximum allowed top-level page failures within a single multi-page entry before failing it. */
@@ -156,6 +158,25 @@ export function urlPartId(url: string): string {
 /** True when `today` falls inside any configured window of `entry`. */
 export function isYearEndDue(entry: YearEndSaveEntry, today: string): boolean {
   return entry.windows.some((win) => win.from <= today && today <= win.to);
+}
+
+/** True when a window of `entry` ended after the job last ran and before `today`. */
+export function endedMeanwhile(
+  entry: YearEndSaveEntry,
+  today: string,
+  missedSince: Date | null,
+): boolean {
+  const lastRun = missedSince?.toISOString().slice(0, 10);
+  return lastRun !== undefined && entry.windows.some((win) => lastRun < win.to && win.to < today);
+}
+
+const isKept = ({ result }: YearEndOutcome): boolean =>
+  result === 'saved' || result === 'unchanged';
+
+/** The entries whose window ended while the job did not run, and of which a page is gone by now. */
+export function lostYearEndEntries(outcomes: readonly YearEndOutcome[]): string[] {
+  const lost = outcomes.filter((outcome) => outcome.late === true && !isKept(outcome));
+  return [...new Set(lost.map(({ entry }) => entry))].sort(byteOrder);
 }
 
 function byteOrder(a: string, b: string): number {
@@ -478,9 +499,11 @@ export function failedYearEndEntries(outcomes: readonly YearEndOutcome[]): strin
     }
     byEntry.set(outcome.entry, counts);
   }
+  const lost = new Set(lostYearEndEntries(outcomes));
   const failed: string[] = [];
   for (const [entry, counts] of byEntry) {
     if (
+      lost.has(entry) ||
       (counts.succeeded === 0 && counts.failed > 0) ||
       counts.followFailed > 0 ||
       counts.failed > MAX_ALLOWED_ENTRY_FAILURES
@@ -553,6 +576,8 @@ export async function runYearEndSaves(
     readonly states: readonly string[] | 'all';
     readonly onlyEntries?: readonly string[] | null;
     readonly force?: boolean;
+    /** When the job last ran, on a run that catches up. */
+    readonly missedSince?: Date | null;
   },
 ): Promise<YearEndOutcome[]> {
   const allOutcomes: YearEndOutcome[] = [];
@@ -565,7 +590,9 @@ export async function runYearEndSaves(
   for (const item of entries) {
     if (opts.states !== 'all' && !opts.states.includes(item.state)) continue;
     if (entryFilter !== null && !entryFilter.has(item.entry)) continue;
-    if (opts.force !== true && !isYearEndDue(item, ctx.today)) continue;
+    const due = isYearEndDue(item, ctx.today);
+    const late = !due && endedMeanwhile(item, ctx.today, opts.missedSince ?? null);
+    if (opts.force !== true && !due && !late) continue;
 
     const entryOutcomes: YearEndOutcome[] = [];
     const followPattern = item.recipe.follow;
@@ -674,7 +701,7 @@ export async function runYearEndSaves(
     }
 
     logYearEndEntrySummary(ctx.log, item.entry, item.state, entryOutcomes);
-    allOutcomes.push(...entryOutcomes);
+    allOutcomes.push(...entryOutcomes.map((one) => (late ? { ...one, late } : one)));
   }
 
   return allOutcomes;

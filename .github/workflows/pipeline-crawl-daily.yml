@@ -1,3 +1,4 @@
+# engine: step=sources looks-back
 name: pipeline-crawl-daily
 
 on:
@@ -9,6 +10,12 @@ on:
         description: State codes separated by commas, or all
         type: string
         default: all
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -21,6 +28,9 @@ concurrency:
 # Logs print counts only, the run report goes to the bucket, and no job uploads an artifact (D-116).
 # The crawl and reground jobs run in the Playwright container with the browser on, so a page the
 # register marks `browser` is rendered (D-1005); the plan job needs none.
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   plan:
     if: vars.RAILWAY_STAGING_READY == 'true'
@@ -111,7 +121,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm run pipeline templates-reground --state all --since "$(date -u -d yesterday +%F)"
+      - run: pnpm run pipeline templates-reground --state all --since "$(pnpm -s run engine:look-back since 1)"
       - name: Daily law watch
         run: pnpm run pipeline law-watch
       - name: Daily Missouri filing notices

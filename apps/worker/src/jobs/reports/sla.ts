@@ -1,3 +1,4 @@
+import { readDataEngine } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
@@ -9,6 +10,7 @@ import {
   reportKeepsContent,
 } from '../account/report-hold.ts';
 import { recordDigestCounts } from '../records/digest-counts.ts';
+import { engineValues } from '../data-ops/engine-line.ts';
 import type { JobDefinition } from '../types.ts';
 
 // J-reports.sla: the moderation clocks' hourly alerts, the restart of a deletion that lost its next
@@ -200,6 +202,7 @@ async function digest(ctx: JobContext, now: Date): Promise<void> {
     {
       kind: 'moderation_digest',
       values: {
+        ...engineValues(await readDataEngine(ctx.db)),
         reports: counts?.reports ?? 0,
         heldMedia: counts?.held_media ?? 0,
         heldText: counts?.held_text ?? 0,

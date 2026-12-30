@@ -280,18 +280,11 @@ function altTexts(vm: ReadyExplore): string[] {
   );
 }
 
-/** The posts of a grid, in its order. */
-function postCells(vm: ReadyExplore): Extract<ExploreCell, { kind: 'post' }>[] {
-  return vm.data.grid.items.flatMap((cell) => (cell.kind === 'post' ? [cell] : []));
-}
-
 /** The id of the cell the grid draws for one of its items. */
 function cellId(cell: ExploreCell): string {
   switch (cell.kind) {
     case 'office':
       return `explore.grid-${cell.office.office.id}`;
-    case 'post':
-      return `explore.grid-${cell.post.id}`;
     case 'candidate':
       return `explore.grid-candidate-${cell.candidacy.id}`;
   }
@@ -412,7 +405,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(68);
+    expect(Object.keys(FIXTURES)).toHaveLength(67);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -453,12 +446,12 @@ describe('ExploreScreenView', () => {
     draw(vm);
     const grid = gridAt(COMPACT[0]);
     const links = within(grid).getAllByRole('link');
-    // Eight offices, and the three posts and the two candidates among them, in the order given.
-    expect(links).toHaveLength(13);
+    // Eight offices, and the two candidates among them, in the order given.
+    expect(links).toHaveLength(10);
     expect(links.map((link) => link.getAttribute('data-testid'))).toEqual(
       vm.data.grid.items.map(cellId),
     );
-    const others = new Set([...postCells(vm), ...candidateCells(vm)].map(cellId));
+    const others = new Set(candidateCells(vm).map(cellId));
     const offices = links.filter((link) => !others.has(link.getAttribute('data-testid') ?? ''));
     expect(offices).toHaveLength(8);
     expect(offices.map(nameOf)).toEqual(altTexts(vm));
@@ -482,7 +475,7 @@ describe('ExploreScreenView', () => {
     draw(fixtures.exploreGrid, NARROW);
     const grid = gridAt(NARROW[0]);
     const links = within(grid).getAllByRole('link');
-    expect(links).toHaveLength(13);
+    expect(links).toHaveLength(10);
     // A row card says its office, or its candidate, in native text.
     expect(nativeWords(grid)).toContain('Fixture County Treasurer');
     expect(nativeWords(grid)).toContain('Fixture Candidate Lee');
@@ -490,79 +483,7 @@ describe('ExploreScreenView', () => {
     const wide = gridAt(360);
     expect(nativeWords(wide)).not.toContain('Fixture County Treasurer');
     expect(nativeWords(wide)).not.toContain('Fixture Candidate Lee');
-    expect(within(wide).getAllByRole('link')).toHaveLength(13);
-  });
-
-  it("a post cell is a link to the post with the author's alt text", () => {
-    const vm = fixtures.exploreGrid;
-    draw(vm);
-    const grid = gridAt(COMPACT[0]);
-    const posts = postCells(vm);
-    expect(posts).toHaveLength(3);
-    for (const cell of posts) {
-      const link = within(grid).getByTestId(cellId(cell));
-      expect(link.getAttribute('role')).toBe('link');
-      expect(link.getAttribute('href')).toBe(`/p/${cell.post.id}`);
-      expect(nameOf(link)).toBe(
-        cell.post.media[0]?.kind === 'video' ? 'Video by Ames Fixture' : 'Photo by Ames Fixture',
-      );
-      // Nothing stands over a single photo: no word, no count, no badge and no icon. A video has
-      // its one mark.
-      expect(link.textContent).toBe('');
-      expect(link.querySelectorAll('svg')).toHaveLength(
-        cell.post.media[0]?.kind === 'video' || cell.post.media.length > 1 ? 1 : 0,
-      );
-      expect(within(link).queryAllByRole('button')).toHaveLength(0);
-    }
-    // An author with no name is named by the handle.
-    const [first] = posts;
-    if (first === undefined) throw new Error('the fixture has a post');
-    const unnamed: ExploreCell = {
-      ...first,
-      post: { ...first.post, author: { ...first.post.author, name: null } },
-    };
-    draw(withData(vm, { grid: { ...vm.data.grid, items: [unnamed] } }));
-    expect(nameOf(within(gridAt(COMPACT[0])).getByTestId(cellId(unnamed)))).toBe(
-      `Photo by @${first.post.author.handle}`,
-    );
-
-    // The grid of offices and posts draws every post it is given, at each width.
-    for (const viewport of [COMPACT, EXPANDED]) {
-      draw(fixtures.exploreGridPosts, viewport);
-      const mixed = gridAt(viewport[0]);
-      expect(
-        within(mixed)
-          .getAllByRole('link')
-          .map((link) => link.getAttribute('data-testid')),
-      ).toEqual(fixtures.exploreGridPosts.data.grid.items.map(cellId));
-      expect(postCells(fixtures.exploreGridPosts)).toHaveLength(6);
-    }
-  });
-
-  it('a video cell shows its poster and one small mark', async () => {
-    const vm = fixtures.exploreGrid;
-    draw(vm);
-    const grid = gridAt(COMPACT[0]);
-    const video = postCells(vm).find((cell) => cell.post.media[0]?.kind === 'video');
-    const media = video?.post.media[0];
-    if (video === undefined || media === undefined) throw new Error('the fixture has a video');
-    const link = within(grid).getByTestId(cellId(video));
-    // The picture is the poster's small copy, a still: never the clip.
-    const picture = await waitFor(() => {
-      const found = link.querySelector<HTMLElement>('[data-stand-in="photo"]');
-      if (found === null) throw new Error('the cell draws no picture yet');
-      return found;
-    });
-    expect(picture.getAttribute('data-uri')).toBe(media.display.thumb?.url);
-    expect(picture.getAttribute('data-uri')).not.toBe(media.display.url);
-    expect(link.querySelector('video')).toBeNull();
-    // One mark at the corner and no duration; the picture is hidden from a screen reader.
-    const mark = within(grid).getByTestId(`${cellId(video)}-mark`);
-    expect([...link.querySelectorAll('svg')].every((drawn) => mark.contains(drawn))).toBe(true);
-    expect(link.querySelectorAll('svg')).toHaveLength(1);
-    expect(link.textContent).toBe('');
-    expect(picture.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(nameOf(link)).toBe('Video by Ames Fixture');
+    expect(within(wide).getAllByRole('link')).toHaveLength(10);
   });
 
   it('hands the chip, the mode and the filter button to the view-model', () => {
@@ -1985,15 +1906,17 @@ describe('ExploreScreenView', () => {
     const onApplyFilters = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
     draw(withData(fixtures.exploreFiltersOpen, { onApplyFilters }), EXPANDED);
     const kind = (id: string): HTMLElement => screen.getByTestId(`explore.filter-show-${id}`);
-    for (const id of ['office', 'candidate', 'post']) {
+    const kinds = within(screen.getByTestId('explore.filter-show')).getAllByRole('checkbox');
+    expect(kinds.map(nameOf)).toEqual(['Offices', 'Candidates']);
+    for (const id of ['office', 'candidate']) {
       expect(kind(id).getAttribute('aria-checked'), id).toBe('true');
     }
     fireEvent.click(kind('candidate'));
     expect(onApplyFilters).toHaveBeenLastCalledWith({
       ...DEFAULT_EXPLORE_FILTERS,
-      show: { office: true, candidate: false, post: true },
+      show: { office: true, candidate: false },
     });
-    const only = { office: false, candidate: false, post: true };
+    const only = { office: false, candidate: true };
     draw(
       withData(fixtures.exploreFiltersOpen, {
         onApplyFilters,
@@ -2002,7 +1925,7 @@ describe('ExploreScreenView', () => {
       EXPANDED,
     );
     onApplyFilters.mockClear();
-    fireEvent.click(kind('post'));
+    fireEvent.click(kind('candidate'));
     expect(onApplyFilters).not.toHaveBeenCalled();
     expect(nameOf(screen.getByTestId('explore.filter-apply'))).toBe('Done');
 
@@ -2407,7 +2330,7 @@ describe('ExploreScreenView', () => {
       draw(fixtures.exploreVisitorDailyLimit);
       const grid = gridAt(COMPACT[0]);
       expect(screen.getByTestId(EXPLORE_TEST_IDS.limit)).toBeTruthy();
-      expect(within(grid).getAllByRole('link').length).toBeGreaterThan(10);
+      expect(within(grid).getAllByRole('link')).toHaveLength(10);
       expect(within(grid).queryByRole('button', { name: t('common:device.tryAgain') })).toBeNull();
       fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.limitSignUp));
       expect(routerCalls.at(-1)?.path).toBe('/sign-in?next=%2Fexplore');
@@ -2431,7 +2354,7 @@ describe('ExploreScreenView', () => {
     expect(screen.getByTestId(EXPLORE_TEST_IDS.limit).textContent).toContain(
       t('explore:rateLimited'),
     );
-    expect(within(grid).getAllByRole('link').length).toBeGreaterThan(10);
+    expect(within(grid).getAllByRole('link')).toHaveLength(10);
   });
 
   it('names of an office only what is known, and guesses nothing', () => {
@@ -2466,7 +2389,7 @@ describe('ExploreScreenView', () => {
   it('keeps the last offices under the offline line', () => {
     const root = draw(fixtures.exploreStale);
     expect(root.textContent).toContain(t('common:ui.offline'));
-    expect(within(gridAt(COMPACT[0])).getAllByRole('link')).toHaveLength(13);
+    expect(within(gridAt(COMPACT[0])).getAllByRole('link')).toHaveLength(10);
     expect(draw(fixtures.exploreGrid).textContent).not.toContain(t('common:ui.offline'));
   });
 

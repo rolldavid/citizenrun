@@ -1,3 +1,4 @@
+# engine: step=checks
 name: pipeline-ops
 
 on:
@@ -64,6 +65,12 @@ on:
         description: office-coverage only, an earlier office-coverage report id to compare with
         type: string
         default: ''
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -74,12 +81,15 @@ concurrency:
   cancel-in-progress: false
   queue: max
 
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   ops:
     # Runs once staging exists: it reads the staging Environment's data bucket (D-561).
     # Logs print counts only, and the job uploads no artifact (D-116).
     # Runs on the daily 10:43 schedule or ops-snapshot/ops-reconcile dispatch (not the hourly alarm cron).
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '43 10 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command != 'job-alarms' && inputs.command != 'daily-exception-report' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')))
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '43 10 * * *' || inputs.catch_up == '43 10 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command != 'job-alarms' && inputs.command != 'daily-exception-report' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')))
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -120,7 +130,7 @@ jobs:
   # Zero-PII daily exception report (directory loss work orders, immediate safety stops, and
   # edition transition bridge). Runs on demand via workflow_dispatch (and nightly inside ops).
   daily-exception-report:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'daily-exception-report'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'daily-exception-report'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -141,7 +151,7 @@ jobs:
   # Lightweight hourly job-alarms check at minute 13: looks back 3 hours, reports root/blocking
   # failures first, and writes reports/ops/job-alarms.json for operator alerting.
   job-alarms:
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '13 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'job-alarms'))
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '13 * * * *' || inputs.catch_up == '13 * * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'job-alarms'))
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -168,7 +178,7 @@ jobs:
   # Two coverage reports compared per state and office level (D-1005). Dispatch only; the report
   # goes to the staging bucket and the log prints counts only.
   coverage-diff:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'coverage-diff'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'coverage-diff'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -194,7 +204,7 @@ jobs:
   # bundle versions and earlier reports, and writes reports/office-coverage/ in the staging bucket.
   # It loads no owner save, publishes no bundle, moves no pointer and uploads no artifact.
   office-coverage:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'office-coverage'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'office-coverage'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 30
@@ -232,7 +242,7 @@ jobs:
   # move under their states' keys, and the old keys' cached tallies are dropped. Run it when no
   # pipeline-results run is in progress. The log prints counts only.
   results-rekey:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'results-rekey'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'results-rekey'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 30
@@ -257,7 +267,7 @@ jobs:
   # dispatches stay lines for an operator. It loads, seeds and publishes nothing, moves no pointer
   # and uploads no artifact; the log prints state codes, counts and dispatch lines.
   replay:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && startsWith(inputs.command, 'replay-')
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && startsWith(inputs.command, 'replay-')
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15

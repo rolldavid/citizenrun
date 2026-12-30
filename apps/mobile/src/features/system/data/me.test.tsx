@@ -129,6 +129,16 @@ describe('useMe', () => {
       expect(stub.requests).toHaveLength(asked);
     });
 
+    it('says of somebody known to be signed in only that no answer came', async () => {
+      stub.use([{ method: 'GET', path: '/v1/me', reply: apiError(503, 'unavailable') }]);
+      setBoot('ready');
+      setSessionPresence('present');
+      const { result } = renderHookWithClient(() => useMe());
+      expect(result.current.unanswered).toBe(false);
+      await pass(0);
+      expect(result.current).toMatchObject({ checkFailed: false, unanswered: true });
+    });
+
     it('does not ask again for a version that is refused', async () => {
       stub.use([{ method: 'GET', path: '/v1/me', reply: apiError(426, 'upgrade_required') }]);
       setBoot('ready');

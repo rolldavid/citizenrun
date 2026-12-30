@@ -381,16 +381,21 @@ export function resolveOfficialParty(
     });
   const second = allAgreeing.find((row) => row.source_url !== best.source_url) ?? null;
 
+  const derivedInputs =
+    winningTier === 'ballot_line' &&
+    best.derived_inputs !== undefined &&
+    best.derived_inputs.length > 0
+      ? best.derived_inputs
+      : null;
+
   const proof: FieldMetaRow = {
     source_url: best.source_url,
     quote: best.quote,
-    confidence: second !== null ? 'high' : 'medium',
+    confidence: derivedInputs !== null ? 'low' : second !== null ? 'high' : 'medium',
     checked_at: best.checked_at,
     ...(second !== null ? { second_source_url: second.source_url } : {}),
-    ...(winningTier === 'ballot_line' &&
-    best.derived_inputs !== undefined &&
-    best.derived_inputs.length > 0
-      ? { derived: { rule: 'result_winner' as const, inputs: [...best.derived_inputs] } }
+    ...(derivedInputs !== null
+      ? { derived: { rule: 'result_winner' as const, inputs: [...derivedInputs] } }
       : {}),
   };
 

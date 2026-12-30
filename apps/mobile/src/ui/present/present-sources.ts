@@ -1,4 +1,5 @@
 import type { FieldMeta, TFunction } from '@citizenrun/shared';
+import { sourceDomain } from '@citizenrun/shared/pages/source-domain';
 import { formatList } from '@citizenrun/shared/pages/words';
 
 import type { SourcesSheetProps } from '@/ui/components/sources-sheet';
@@ -30,23 +31,6 @@ type Row = { field: string; label: string; meta: SourceProof };
 type Group = { id: string; first: Row; rest: Row[]; canvasLine: string | null };
 
 const CONFIDENCE_ORDER: Readonly<Record<Confidence, number>> = { low: 0, medium: 1, high: 2 };
-
-/** The host of an https link without a leading "www.", not shortened; null otherwise. */
-export function sourceDomain(sourceUrl: string | null): string | null {
-  if (sourceUrl === null) {
-    return null;
-  }
-  let url: URL;
-  try {
-    url = new URL(sourceUrl);
-  } catch {
-    return null;
-  }
-  if (url.protocol !== 'https:' || url.hostname === '') {
-    return null;
-  }
-  return url.hostname.replace(/^www\./u, '');
-}
 
 /**
  * The text of a source row on a page: "wrencounty.gov. Checked Nov 9.", "Checked today." where the

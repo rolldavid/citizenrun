@@ -1,3 +1,4 @@
+# engine: catch-up=none step=ai finishes=ai-batches/open/
 name: pipeline-ai-collect
 
 on:
@@ -9,6 +10,12 @@ on:
         description: Not used by the AI commands
         type: string
         default: all
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -22,6 +29,9 @@ concurrency:
 # (D-561). It also joins the group pipeline-ai, which it shares with pipeline-ai-submit.yml, so the
 # AI ledger has one writer (D-283; PIPE-ai-ledger). Without the key the command logs ai.skipped and
 # the job passes (D-562). Logs print counts only, and no job uploads an artifact (D-116).
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   ai-collect:
     if: vars.RAILWAY_STAGING_READY == 'true'

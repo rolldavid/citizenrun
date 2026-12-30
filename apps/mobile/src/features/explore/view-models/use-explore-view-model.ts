@@ -1148,8 +1148,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     const offices = new Map<string, OfficeSummary>();
     for (const cell of gridCells) {
       if (cell.kind === 'office') offices.set(cell.office.office.id, cell.office.office);
-      else if (cell.kind === 'candidate')
-        offices.set(`candidate-${cell.candidacy.id}`, cell.office);
+      else offices.set(`candidate-${cell.candidacy.id}`, cell.office);
     }
     return offices;
   }, [gridCells]);

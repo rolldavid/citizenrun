@@ -18,7 +18,6 @@ import { Notice } from '@/ui/components/notice';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
 import { useFontsReady } from '@/ui/fonts';
-import { presentPostCell } from '@/ui/present/post-cell';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { color, issue, space, z } from '@/ui/tokens';
@@ -301,8 +300,6 @@ export function ExploreGrid({
           // A canvas waits for the app's faces; a photo waits for nothing.
           return fontsReady ? drawn : { ...drawn, canvas: wait };
         }
-        case 'post':
-          return presentPostCell(cell, t);
         case 'candidate': {
           const drawn = presentCandidate(cell);
           return fontsReady ? drawn : { ...drawn, canvas: wait };
@@ -311,7 +308,7 @@ export function ExploreGrid({
           return assertNever(cell);
       }
     });
-  }, [grid.items, present, presentCandidate, t, fontsReady, edge]);
+  }, [grid.items, present, presentCandidate, fontsReady, edge]);
   // The part of the list that begins at a cell is named over it.
   const cells = useMemo(() => {
     const headings = presentPhaseHeadings(data, t);
