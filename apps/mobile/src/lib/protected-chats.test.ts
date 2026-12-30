@@ -1,8 +1,15 @@
 import type { Me } from '@citizenrun/shared';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { notedHere } from '@/lib/private-chats-note';
-import { followPrivateStanding, privateStandingOf } from '@/lib/protected-chats';
+import {
+  followPrivateStanding,
+  heldPrivately,
+  privateChatsNow,
+  privateStandingOf,
+  showPrivateChats,
+} from '@/lib/protected-chats';
+import { chatsMark } from '@/lib/realtime/chats-mark';
 import { advanceSession, endSession } from '@/lib/session-generation';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { storage } from '@/platform/storage';
@@ -75,4 +82,22 @@ it('notes nobody by the word of the server alone, so the next one it names goes 
   // The page is loaded again, and the server is honest.
   endSession();
   expect(hears(me(ADA, true))).toBe('open');
+});
+
+it('holds nothing of a session in the next one', () => {
+  const atStart = structuredClone(heldPrivately());
+  const forget = vi.spyOn(chatsMark, 'forget');
+  const held = heldPrivately();
+  showPrivateChats({ status: 'opening' });
+  held.wasPaused = true;
+  held.drafts.set('a-chat', 'not sent');
+  // Each of its values was changed: one that is added has to be named here.
+  for (const name of Object.keys(atStart) as (keyof typeof atStart)[]) {
+    expect(held[name], name).not.toEqual(atStart[name]);
+  }
+  endSession();
+  expect(heldPrivately()).toEqual(atStart);
+  expect(heldPrivately()).not.toBe(held);
+  expect(privateChatsNow().status).toBe('closed');
+  expect(forget).toHaveBeenCalled();
 });

@@ -10,7 +10,10 @@ import { repoRoot } from './lib/repo-root.ts';
 
 type Env = Readonly<Record<string, string | undefined>>;
 
-/** The two switches as they are to stand. Closed, private chats are what the seed left. */
+/**
+ * The two switches as they are to stand. Closed, private chats are paused: a server that has had them
+ * open once takes no ordinary words between two people any more.
+ */
 export function switchesSql(isOpen: boolean): string {
   const values = [`('protected_chats', ${String(isOpen)})`, `('dms_open', true)`].join(', ');
   return `insert into app_flags (key, enabled) values ${values}

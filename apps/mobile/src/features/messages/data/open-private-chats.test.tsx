@@ -262,6 +262,20 @@ describe('opening the private chats', () => {
     }
   });
 
+  it('begins and notes nothing by an answer that comes after the session is over', async () => {
+    answer(devices([]));
+    openPrivateChats(FIXTURE_USER_ID);
+    const asked = await until('asking');
+    act(() => {
+      endSession();
+    });
+    readSessionPersonWith(() => ({ id: OTHER_ID, signedInAt: '2026-11-17T12:00:00.000Z' }));
+    asked.onKeep('trusted');
+    expect(privateChatsNow().status).toBe('closed');
+    expect(privateCoreFake.opened).toEqual([]);
+    expect(storage.privateChatsNotes()).toEqual([]);
+  });
+
   it('opens nothing for somebody who has left meanwhile', () => {
     readSessionPersonWith(() => null);
     openPrivateChats(FIXTURE_USER_ID);

@@ -243,6 +243,8 @@ const NEVER = (): (() => void) => () => undefined;
 
 /** Opens them on this device, as a new one of the account where it is none yet. */
 function run(account: string, keep: Keep, isFresh: boolean): void {
+  // An answer to a question from an earlier session: nothing begins, and nothing is noted.
+  if (sessionOwner() !== account) return;
   stop();
   showPrivateChats({ status: 'opening' });
   noteOpen(account);

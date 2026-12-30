@@ -4,6 +4,7 @@ import type { Me } from '@citizenrun/shared';
 import { useSyncExternalStore } from 'react';
 
 import { hasRunOut, isNoted, notedHere, noteOnlyHere, noteOpen } from '@/lib/private-chats-note';
+import { chatsMark } from '@/lib/realtime/chats-mark';
 import { hasSignedIn, nameSession, namedPerson, onSessionEnd } from '@/lib/session-generation';
 import { links } from '@/platform/links';
 
@@ -103,17 +104,37 @@ export function isPrivateOnly(error: unknown): boolean {
   );
 }
 
+/** All that this app holds in memory of the private chats of one session, beside what runs them. */
+type Held = {
+  chats: PrivateChats;
+  /** Whether they were paused when they were opened. */
+  wasPaused: boolean;
+  /** What is typed and not sent, by its chat. It is written nowhere: there it would not be encrypted. */
+  drafts: Map<string, string>;
+};
+
 const CLOSED: PrivateChats = { status: 'closed' };
-let now: PrivateChats = CLOSED;
+const nothingHeld = (): Held => ({ chats: CLOSED, wasPaused: false, drafts: new Map() });
+let held = nothingHeld();
 const listeners = new Set<() => void>();
 
-export function showPrivateChats(next: PrivateChats): void {
-  if (now === next) return;
-  now = next;
+/** It is another one in each session: what began in an earlier one finds its own gone. */
+export const heldPrivately = (): Held => held;
+
+function tell(): void {
   for (const listener of [...listeners]) listener();
 }
+
+export function showPrivateChats(next: PrivateChats): void {
+  if (held.chats === next) return;
+  held.chats = next;
+  tell();
+}
+// The one place where a session's end takes it all: what is added to it goes with the rest.
 onSessionEnd(() => {
-  showPrivateChats(CLOSED);
+  held = nothingHeld();
+  chatsMark.forget();
+  tell();
 });
 
 function subscribe(listener: () => void): () => void {
@@ -122,7 +143,7 @@ function subscribe(listener: () => void): () => void {
     listeners.delete(listener);
   };
 }
-export const privateChatsNow = (): PrivateChats => now;
+export const privateChatsNow = (): PrivateChats => held.chats;
 const onServer = (): PrivateChats => CLOSED;
 
 export function usePrivateChats(): PrivateChats {

@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useMe } from '@/features/system';
 import { onDemand } from '@/lib/on-demand';
 import {
-  privateChatsNow,
+  heldPrivately,
   privateStandingOf,
   showPrivateChats,
   usePrivateChats,
@@ -16,20 +16,22 @@ const code = onDemand(() => import('../data/open-private-chats'));
 const CLOSED: PrivateChats = { status: 'closed' };
 const OPENING: PrivateChats = { status: 'opening' };
 
-/** Whether they were paused when they were opened. */
-let wasPaused = false;
-
 function open(account: string, isPaused: boolean): void {
-  wasPaused = isPaused;
+  const held = heldPrivately();
+  held.wasPaused = isPaused;
   showPrivateChats(OPENING);
   // They open in a page of their own code alone.
   if (auth.leaveScripts()) return;
   code.load().then(
     ({ openPrivateChats }) => {
       // Two may have asked meanwhile; the last one knows how they stand.
-      if (wasPaused === isPaused) openPrivateChats(account, isPaused);
+      if (heldPrivately() === held && held.wasPaused === isPaused) {
+        openPrivateChats(account, isPaused);
+      }
     },
     () => {
+      // Whoever is here now has their own.
+      if (heldPrivately() !== held) return;
       showPrivateChats({
         status: 'failed',
         onRetry: () => {
@@ -42,17 +44,18 @@ function open(account: string, isPaused: boolean): void {
 
 /** Opens them, or takes them along as they are paused and go on. */
 function follow(account: string, isPaused: boolean): void {
-  const now = privateChatsNow();
+  const held = heldPrivately();
+  const now = held.chats;
   if (now.status === 'closed') {
     open(account, isPaused);
     return;
   }
-  if (wasPaused === isPaused) return;
+  if (held.wasPaused === isPaused) return;
   if (now.status !== 'open' || now.open.place !== 'here') {
     open(account, isPaused);
     return;
   }
-  wasPaused = isPaused;
+  held.wasPaused = isPaused;
   // What waited meanwhile is read now, and not at the next chance.
   if (!isPaused) now.open.chats.sync(null).catch(() => undefined);
 }
