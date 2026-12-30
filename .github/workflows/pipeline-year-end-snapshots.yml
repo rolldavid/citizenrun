@@ -18,6 +18,12 @@ on:
         description: Ignore date windows and run selected entries immediately
         type: boolean
         default: true
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -25,6 +31,9 @@ permissions:
 concurrency:
   group: pipeline-year-end-snapshots
   cancel-in-progress: false
+
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
 
 jobs:
   year-end-snapshots:
@@ -47,7 +56,7 @@ jobs:
       - env:
           STATES: ${{ inputs.states || 'all' }}
           ENTRIES: ${{ inputs.entries || '' }}
-          FORCE: ${{ inputs.force || 'false' }}
+          FORCE: ${{ (!inputs.catch_up && inputs.force) || 'false' }}
         run: |
           args=(year-end-snapshots --state "$STATES")
           if [ -n "$ENTRIES" ]; then args+=(--entry "$ENTRIES"); fi
