@@ -335,7 +335,8 @@ export const RATE_LIMIT_POLICIES = {
   'rooms.write': [{ subject: 'user', action: 'roomw', limit: 120, window: '1m', store: 'db' }],
   'chats.read': [{ subject: 'user', action: 'chatr', limit: 120, window: '1m', store: 'db' }],
   'chats.links': [{ subject: 'user', action: 'chatl', limit: 120, window: '1m', store: 'db' }],
-  'chats.unread': [{ subject: 'user', action: 'chatu', limit: 60, window: '1m', store: 'db' }],
+  // As many as the list: the app reads the two together at each message.
+  'chats.unread': [{ subject: 'user', action: 'chatu', limit: 120, window: '1m', store: 'db' }],
   'ws.upgrade': [{ subject: 'user', action: 'ws', limit: 30, window: '1m', store: 'db' }], // E-WS-01, after authentication
   // D-854: a /v1 request that no route's metadata matches
   'v1.unmatched': [
