@@ -52,7 +52,6 @@ export const explore = {
     like: 'Like {{issue}}',
     unlike: 'Unlike {{issue}}',
     // Until a topic was chosen or liked once.
-    hint: 'Tap a topic to filter. Use its heart to save it.',
     panelBody:
       'Liked topics come first. Choose any topic to filter, or tap its heart to change what you like.',
     notSaved: 'The change to {{issue}} was not saved.',
@@ -180,10 +179,9 @@ export const explore = {
     // The name of the button that reads "Near me".
     nearMe: 'Show offices near me',
     listEnd: 'Sign up to see more offices',
-    listEndBody: 'Without an account, a list stops here.',
   },
   rateLimited: 'Too many requests from this network. Try again in a minute.',
-  locationOff: 'Showing offices nationwide. Add where you live to see your own.',
+  locationOff: 'Add where you live to see your own offices.',
   map: {
     label: 'Map of districts and offices',
     keyboardHint:

@@ -295,8 +295,7 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
       ' aria-pressed="false"',
     ) +
     '</div>';
-  // Which topics a person with an account likes the app alone knows, and with it whether they still
-  // need the hint.
+  // Which topics a person with an account likes the app alone knows.
   const issues =
     '<div class="os-explore__issues">' +
     `<p class="os-explore__issues-name">${words('explore:topics.label')}</p>` +
@@ -305,7 +304,6 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
       : `<div class="os-explore__topics" role="group" aria-label="${words('explore:topics.label')}">${topics}</div>`) +
     button('issues-all', 'topics', 'panel', null, words('explore:topics.open')) +
     views +
-    (visitor ? `<p class="os-explore__hint">${words('explore:topics.hint')}</p>` : '') +
     '</div>';
   // A visitor's list is the whole country's and has no line over it: only a screen reader reads its heading.
   const title = `<h1 class="os-explore__title">${words('explore:results.nation')}</h1>`;

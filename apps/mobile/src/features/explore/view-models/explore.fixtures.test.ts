@@ -92,7 +92,6 @@ describe('the Explore fixtures', () => {
         'explorePhases',
         'exploreTopicEmpty',
         'exploreTopicsFailed',
-        'exploreTopicsHint',
         'exploreUpdatesReady',
       ].sort(),
     );

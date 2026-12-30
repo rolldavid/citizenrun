@@ -410,7 +410,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(67);
+    expect(Object.keys(FIXTURES)).toHaveLength(66);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -661,13 +661,11 @@ describe('ExploreScreenView', () => {
     expect(screen.getByRole('heading', { name: 'No offices match.' })).toBeTruthy();
   });
 
-  it("says the offices are the whole country's and offers to set a location", () => {
+  it('offers a person without a place to say where they live', () => {
     draw(fixtures.exploreLocationOff);
     gridAt(COMPACT[0]);
     const notice = screen.getByTestId(EXPLORE_TEST_IDS.locationOff);
-    expect(notice.textContent).toContain(
-      'Showing offices nationwide. Add where you live to see your own.',
-    );
+    expect(notice.textContent).toContain('Add where you live to see your own offices.');
     const action = screen.getByTestId(EXPLORE_TEST_IDS.locationOffSet);
     expect(nameOf(action)).toBe('Set location');
     fireEvent.click(action);

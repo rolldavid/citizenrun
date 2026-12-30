@@ -212,8 +212,6 @@ export type ExploreReadyData = {
   hearts: {
     /** Likes an issue or takes the like back; asks a visitor for an account. Never touches the filter. */
     onToggle: (issueId: string) => void;
-    /** Until a heart has been pressed on this device. */
-    showsHint: boolean;
     /** The issues whose last press was not saved. */
     failedIssueIds: readonly string[];
     onRetry: () => void;

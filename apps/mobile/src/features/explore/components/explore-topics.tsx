@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
 import { Button, QUIET_EDGE } from '@/ui/components/button';
-import { Text } from '@/ui/components/text';
 import { motion } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
@@ -22,7 +21,6 @@ import { useExploreT } from './use-explore-t';
 
 const LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
 const TOPICS: ViewStyle = { flex: 1, minWidth: 0 };
-const UNDER: ViewStyle = { paddingTop: space.x2 };
 const NO_IDS: readonly string[] = [];
 /** How long after a heart has moved topics a press on one of them is taken for a second press of the first. */
 const MOVE_MS = motion.duration.heartHold;
@@ -188,13 +186,6 @@ export function ExploreTopics({
   const under = (
     <View style={{ paddingHorizontal: compact ? gutter : 0 }}>
       <TopicsNotice {...notice} testID={EXPLORE_TEST_IDS.topicsNotice} />
-      {hearts.showsHint && notice.text === null && !floats ? (
-        <View style={UNDER}>
-          <Text role="caption" tone="secondary">
-            {t('explore:topics.hint')}
-          </Text>
-        </View>
-      ) : null}
     </View>
   );
   if (compact) {

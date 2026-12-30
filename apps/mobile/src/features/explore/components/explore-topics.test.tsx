@@ -11,7 +11,6 @@ import {
   exploreGrid,
   exploreHeartFailed,
   exploreTopicsFailed,
-  exploreTopicsHint,
 } from '../view-models/explore.fixtures';
 import type { ExploreReadyData } from '../view-models/explore.types';
 
@@ -371,13 +370,6 @@ describe('the topics', () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-
-  it('says what the two controls do until a heart has been pressed', () => {
-    draw(exploreTopicsHint.data);
-    expect(screen.getByText('Tap a topic to filter. Use its heart to save it.')).toBeTruthy();
-    draw();
-    expect(screen.queryByText('Tap a topic to filter. Use its heart to save it.')).toBeNull();
   });
 
   it('says in one line which heart was not saved, and tries again', () => {

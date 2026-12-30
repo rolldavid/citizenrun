@@ -489,7 +489,6 @@ function exploreHeroRules(): string[] {
     `.os-explore__chip:not(:last-child){border-radius:${px(radius.control)} 0 0 ${px(radius.control)}}`,
     `#os-hero .os-explore__chip[aria-checked=true]{padding:0 ${px(space.x3)};background:var(--tint-blue);color:var(--brand-text);box-shadow:inset 0 0 0 ${px(rule.tab)} var(--brand-text)}`,
     `.os-explore__heart{display:flex;align-items:center;justify-content:center;width:${px(size.target)};border-radius:0 ${px(radius.control)} ${px(radius.control)} 0;color:var(--text-secondary)}`,
-    `.os-explore__hint{grid-column:1/-1;padding-top:${px(space.x2)};color:var(--text-secondary);${cssRole('caption')}}`,
     `.os-explore__topics i{flex:none;width:${px(2 * size.target)};height:${px(size.chip)};border-radius:${px(radius.small)};background:var(--well)}`,
     '.os-explore__panes{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column}',
     '.os-explore__map{display:none;flex:none;background:var(--well)}',

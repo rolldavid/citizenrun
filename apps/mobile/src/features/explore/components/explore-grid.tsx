@@ -157,9 +157,6 @@ function VisitorListEnd({ data }: { data: ExploreReadyData }): JSX.Element | nul
       <Text role="bodyStrong" align="center">
         {t('explore:visitor.listEnd')}
       </Text>
-      <Text role="caption" tone="secondary" align="center">
-        {t('explore:visitor.listEndBody')}
-      </Text>
       <View style={LIST_END_BUTTON}>
         <Button variant="primary" {...signUp} />
       </View>
