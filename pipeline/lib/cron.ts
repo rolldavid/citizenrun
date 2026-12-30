@@ -187,3 +187,150 @@ export function firesEvery(cron: Cron, period: CronPeriod): boolean {
 function distinct(days: readonly number[], key: (at: Date) => number): number {
   return new Set(days.map((day) => key(new Date(SAMPLE_START + day * DAY_MS)))).size;
 }
+
+const HOUR_MS = 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+
+/**
+ * Canonical two-year UTC span covering a leap year (including Feb 29), US spring and fall DST
+ * transition windows, and a year-end rollover (Dec 31 -> Jan 1).
+ */
+export const CALENDAR_SLOT_SAMPLE_RANGE: { readonly start: Date; readonly end: Date } =
+  Object.freeze({
+    start: new Date(Date.UTC(2024, 0, 1, 0, 0, 0)),
+    end: new Date(Date.UTC(2026, 0, 1, 0, 0, 0)),
+  });
+
+/**
+ * Expands one or more five-field UTC cron expressions into every firing instant (epoch ms) within
+ * `[range.start, range.end)`, reporting sorted unique slots and any duplicate collisions across
+ * multiple expressions.
+ */
+export function expandCronSlots(
+  crons: readonly string[],
+  range: { readonly start: Date; readonly end: Date } = CALENDAR_SLOT_SAMPLE_RANGE,
+): { readonly slots: readonly number[]; readonly duplicateSlots: readonly number[] } {
+  const startMs = range.start.getTime();
+  const endMs = range.end.getTime();
+  if (endMs <= startMs || crons.length === 0) {
+    return { slots: [], duplicateSlots: [] };
+  }
+  const parsed = crons.map((text) => parseCron(text));
+  const seen = new Set<number>();
+  const duplicates = new Set<number>();
+
+  const firstDayUtc = Date.UTC(
+    range.start.getUTCFullYear(),
+    range.start.getUTCMonth(),
+    range.start.getUTCDate(),
+  );
+  for (let dayMs = firstDayUtc; dayMs < endMs; dayMs += DAY_MS) {
+    const dayDate = new Date(dayMs);
+    for (const cron of parsed) {
+      if (!firesOnDay(cron, dayDate)) continue;
+      for (const hour of cron.hours) {
+        const hourMs = dayMs + hour * HOUR_MS;
+        for (const minute of cron.minutes) {
+          const slotMs = hourMs + minute * MINUTE_MS;
+          if (slotMs < startMs || slotMs >= endMs) continue;
+          if (seen.has(slotMs)) {
+            duplicates.add(slotMs);
+          } else {
+            seen.add(slotMs);
+          }
+        }
+      }
+    }
+  }
+  return {
+    slots: [...seen].sort((a, b) => a - b),
+    duplicateSlots: [...duplicates].sort((a, b) => a - b),
+  };
+}
+
+export type EffectiveSlotComparison = {
+  readonly equivalent: boolean;
+  readonly expectedCount: number;
+  readonly actualCount: number;
+  readonly missingSlots: readonly string[];
+  readonly extraSlots: readonly string[];
+  readonly duplicateActualSlots: readonly string[];
+};
+
+/**
+ * Compares the effective UTC firing slots of `expectedCrons` against `actualCrons` across `range`
+ * (by default a full leap year + non-leap year span covering Feb 29, DST transitions, and
+ * year-end). Recognizes semantically equivalent split crons while flagging any missing, extra, or
+ * duplicate slots.
+ */
+export function compareEffectiveCronSlots(
+  expectedCrons: readonly string[],
+  actualCrons: readonly string[],
+  range: { readonly start: Date; readonly end: Date } = CALENDAR_SLOT_SAMPLE_RANGE,
+): EffectiveSlotComparison {
+  const expected = expandCronSlots(expectedCrons, range);
+  const actual = expandCronSlots(actualCrons, range);
+  const expectedSet = new Set(expected.slots);
+  const actualSet = new Set(actual.slots);
+
+  const missingSlots: string[] = [];
+  for (const slot of expected.slots) {
+    if (!actualSet.has(slot)) missingSlots.push(new Date(slot).toISOString());
+  }
+  const extraSlots: string[] = [];
+  for (const slot of actual.slots) {
+    if (!expectedSet.has(slot)) extraSlots.push(new Date(slot).toISOString());
+  }
+  const duplicateActualSlots = actual.duplicateSlots.map((slot) => new Date(slot).toISOString());
+
+  return {
+    equivalent:
+      missingSlots.length === 0 && extraSlots.length === 0 && duplicateActualSlots.length === 0,
+    expectedCount: expected.slots.length,
+    actualCount: actual.slots.length,
+    missingSlots,
+    extraSlots,
+    duplicateActualSlots,
+  };
+}
+
+/**
+ * True when the union of `crons` fires at least once in every `period` across the two-year sample.
+ */
+export function combinedCronsFireEvery(crons: readonly string[], period: CronPeriod): boolean {
+  if (crons.length === 0) return false;
+  const parsed = crons.map((text) => parseCron(text));
+  if (parsed.some((cron) => cron.minutes.size === 0 || cron.hours.size === 0)) {
+    return false;
+  }
+  const dayHours = new Map<number, Set<number>>();
+  for (let day = 0; day < SAMPLE_DAYS; day += 1) {
+    const at = new Date(SAMPLE_START + day * DAY_MS);
+    for (const cron of parsed) {
+      if (!firesOnDay(cron, at)) continue;
+      const hours = dayHours.get(day) ?? new Set<number>();
+      for (const h of cron.hours) hours.add(h);
+      dayHours.set(day, hours);
+    }
+  }
+  const days = [...dayHours.keys()].sort((a, b) => a - b);
+  const everyDay = days.length === SAMPLE_DAYS;
+  switch (period) {
+    case 'hour':
+      return everyDay && days.every((day) => (dayHours.get(day)?.size ?? 0) === 24);
+    case 'day':
+      return everyDay;
+    case 'week': {
+      for (let week = 0; week + 7 <= SAMPLE_DAYS; week += 7) {
+        if (!days.some((day) => day >= week && day < week + 7)) {
+          return false;
+        }
+      }
+      return true;
+    }
+    case 'month':
+      return distinct(days, (at) => at.getUTCFullYear() * 12 + at.getUTCMonth()) === 24;
+    case 'year':
+      return distinct(days, (at) => at.getUTCFullYear()) === 2;
+  }
+}

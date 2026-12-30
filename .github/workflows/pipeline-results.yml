@@ -2,10 +2,12 @@ name: pipeline-results
 
 on:
   schedule:
-    # hourly: election night, daily through the canvass, Mondays otherwise (D-945); money daily at
-    # 07 UTC (and 08 UTC full retry for late nightly FEC files) and at 2, 5, 11, 14, 17, 20 and 23
-    # UTC in report deadline windows (money --due)
+    # hourly at :37: election night, daily through the canvass, Mondays otherwise (with Tuesday
+    # catch-up for missed Mondays); money daily at 07 UTC (and 08 UTC full retry for late nightly
+    # FEC files) and at 2, 5, 11, 14, 17, 20 and 23 UTC in report deadline windows (money --due).
+    # Half-hour at :07: non-sleeping election-night follow-up reads for eligible post-close sources.
     - cron: '37 * * * *'
+    - cron: '7 * * * *'
   workflow_dispatch:
     inputs:
       command:
@@ -64,13 +66,15 @@ jobs:
       - id: plan
         env:
           EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
           COMMAND: ${{ inputs.command }}
           FROM_YEAR: ${{ inputs.from_year || '2018' }}
         run: |
-          # The plan names each state's mode for this hour (D-945): election_night, canvass or
-          # weekly; a state with none is skipped. Money runs every day at 07 UTC (37 7 * * *) and
-          # again at 08 UTC (37 8 * * *) in full (so a late FEC summary file is read before the
-          # 09:07 UTC nightly edition), and at 2, 5, 11, 14, 17, 20 and 23 UTC
+          # The plan names each state's mode for this run: election_night, canvass or weekly; a
+          # state with none is skipped. On the :07 half-hour slot, only due election-night reads
+          # run (replacing any runner sleep) and money stays skipped. Money runs every day at 07 UTC
+          # (37 7 * * *) and again at 08 UTC (37 8 * * *) in full (so a late FEC summary file is
+          # read before the 09:07 UTC nightly edition), and at 2, 5, 11, 14, 17, 20 and 23 UTC
           # (37 2,5,11,14,17,20,23 * * *) as money --due, only the finance states in a report
           # deadline window. A dispatch reads the states it names in full and picks its jobs;
           # history runs by dispatch only, never on the schedule.
@@ -87,14 +91,20 @@ jobs:
           fi
           pnpm run pipeline results --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"
           if [ "$EVENT" = "schedule" ]; then
-            matrix=$(jq -c '[.modes[] | {state, mode}]' "$RUNNER_TEMP/plan.json")
-            if [ "$matrix" = "[]" ]; then run_results=false; else run_results=true; fi
-            now=$(date -u +%u-%H)
-            case "${now#*-}" in
-              07 | 08) run_money=true ;;
-              02 | 05 | 11 | 14 | 17 | 20 | 23) run_money=true; money_due=true ;;
-              *) run_money=false ;;
-            esac
+            if [ "$SCHEDULE" = "7 * * * *" ]; then
+              matrix=$(jq -c '[.modes[] | select(.mode == "election_night") | {state, mode}]' "$RUNNER_TEMP/plan.json")
+              if [ "$matrix" = "[]" ]; then run_results=false; else run_results=true; fi
+              run_money=false
+            else
+              matrix=$(jq -c '[.modes[] | {state, mode}]' "$RUNNER_TEMP/plan.json")
+              if [ "$matrix" = "[]" ]; then run_results=false; else run_results=true; fi
+              now=$(date -u +%u-%H)
+              case "${now#*-}" in
+                07 | 08) run_money=true ;;
+                02 | 05 | 11 | 14 | 17 | 20 | 23) run_money=true; money_due=true ;;
+                *) run_money=false ;;
+              esac
+            fi
           else
             matrix=$(jq -c '[.states[] | {state: ., mode: "weekly"}]' "$RUNNER_TEMP/plan.json")
             case "$COMMAND" in
@@ -188,12 +198,6 @@ jobs:
         env:
           CERTIFIED_STATES: ${{ steps.results.outputs.certified_states }}
         run: pnpm run pipeline lean --state "$CERTIFIED_STATES"
-      - name: Results 30 minutes later
-        if: matrix.mode == 'election_night'
-        run: |
-          # Election night: a second read, at the host's 30-minute pace (D-945).
-          sleep 1800
-          pnpm run pipeline results --state "$STATE" --part state
 
   # History (D-1017): every archived election of each named state from 1 January of
   # from_year on, the contest inventory first and then every results part, by dispatch only. Like
