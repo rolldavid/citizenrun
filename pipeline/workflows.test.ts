@@ -960,7 +960,7 @@ describe('pipeline-bundle.yml', () => {
     const deriveStep = stages.steps.find((step) => step.run?.includes('pipeline derive'));
     expect(deriveStep?.if).toContain('!cancelled()');
     expect(deriveStep?.['continue-on-error']).toBeUndefined();
-    expect(deriveStep?.['timeout-minutes']).toBe(15);
+    expect(deriveStep?.['timeout-minutes']).toBe(45);
     const bundleJob = job(bundle, 'bundle');
     expect(bundleJob.needs).toEqual(['plan', 'stages']);
     expect(bundleJob.if).toContain("needs.stages.result != 'cancelled'");
