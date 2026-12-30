@@ -2053,6 +2053,14 @@
     {
       "finder": "function",
       "day": "2027-01-05",
+      "target": "pay.payWindowLines:https://www.cga.ct.gov/current/pub/chap_872.htm",
+      "state": "US",
+      "status": "law",
+      "notes": "Connecticut 2023-2027 statewide officer pay window ending before the January 6, 2027 statutory term schedule."
+    },
+    {
+      "finder": "function",
+      "day": "2027-01-05",
       "target": "pay.payWindowLines:https://www.nhcounties.org/_files/ugd/2d2e8b_b8bca616ce36491bbb64015b497a8d5e.pdf",
       "state": "US",
       "status": "review",
@@ -3273,6 +3281,54 @@
       "state": "TX",
       "status": "law",
       "notes": "Texas May 1, 2027 uniform election filing window opens January 13, 2027 for Panhandle Groundwater Conservation District (Tex. Elec. Code secs. 143.007 and 144.005)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "state": "AZ",
+      "target": "pipeline/sources/state-local-rosters/az-pima-schools.ts",
+      "status": "law",
+      "notes": "Arizona school board term end date for 2022 four-year cycle (A.R.S. 15-427)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "state": "OK",
+      "target": "pipeline/sources/state-local-rosters/ok-seb-county-officers.ts",
+      "status": "law",
+      "notes": "Oklahoma county officer 2024 roster term end boundary before first Monday in January 2027 (19 O.S. 131)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "state": "CA",
+      "target": "pipeline/sources/state-results/ca-county-files.ts",
+      "status": "law",
+      "notes": "California county officers take office at noon on the first Monday after January 1 (Cal. Gov. Code 24200)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "state": "KY",
+      "target": "pipeline/sources/state-local-rosters/ky-kaco-officials.ts",
+      "status": "law",
+      "notes": "Kentucky county officials elected in November 2026 take office on the first Monday in January 2027 (Ky. Const. 99)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "state": "US",
+      "target": "pipeline/crawlers/mo-filing-saves.ts",
+      "status": "law",
+      "notes": "Missouri April municipal election candidate filing deadline on January 5, 2027 (RSMo 115.127)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/sources/state-local-rosters/nyc-education-councils.ts",
+      "state": "NY",
+      "status": "review",
+      "notes": "NYC Community and Citywide Education Councils 2027 parent-elected application opening calendar date."
     }
   ]
 }

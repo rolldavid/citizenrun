@@ -1,12 +1,12 @@
 // Only the party printed with a named serving official. Never infer from a race,
 // a voter file, the party of a predecessor or the body's majority.
-import { PartySchema, looksPersonal } from '@citizenrun/shared';
+import { IsoDateSchema, PartySchema, looksPersonal } from '@citizenrun/shared';
 import { filingParty } from '../../filings/status-map.ts';
 import type { DirectoryHolder } from '../../stages/local/state.ts';
 import { isAzPrecinctCommitteemenKey } from './az-precinct-committeemen.ts';
 import { MD_MANUAL } from './md.ts';
 import { PA_DCED_OFFICIALS } from './pa.ts';
-import { paEvidence } from './pa-statewide.ts';
+import { paCycleStart, paEvidence } from './pa-statewide.ts';
 import type { DirectoryRow } from './types.ts';
 
 type Party = NonNullable<DirectoryHolder['roster_party']>;
@@ -231,11 +231,13 @@ const paKinds = new Map([
 function pennsylvania(row: DirectoryHolder, name: string, today: string): Party | null {
   // Require an actual political-affiliation column and its exact place in the
   // report. Statewide workbook rows are validated against each person's own
-  // running term and edit day; county-only CSV rows keep the 365-day bound.
+  // running term and edit day; county-only CSV rows require an edit on or after
+  // the first Monday of January of the current municipal cycle.
   if (
     row.source_url !== PA_DCED_OFFICIALS.url ||
     !row.roster_party ||
     !row.as_of ||
+    !IsoDateSchema.safeParse(row.as_of).success ||
     row.as_of > row.read_on ||
     !row.office_title ||
     !row.unit_kind ||
@@ -264,8 +266,8 @@ function pennsylvania(row: DirectoryHolder, name: string, today: string): Party 
       ? row.roster_party
       : null;
   }
-  // County-only CSV verification keeps its original 365-day bound and narrower role list.
-  if (!(Date.parse(today) - Date.parse(row.as_of) <= 365 * 86400000)) return null;
+  // County-only CSV verification requires an edit in the current municipal cycle and narrower role list.
+  if (row.as_of < paCycleStart(today)) return null;
   if (!/^(?:Mayor \/ Executive|Council Member|Commissioner|Supervisor)$/u.test(row.office_title))
     return null;
   const labels =

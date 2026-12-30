@@ -14,7 +14,7 @@ import type { TypeRole } from '@/ui/typography';
 
 import type { LandingOpen, LandingStepId } from '../view-models/landing.types';
 
-import { keepEnd } from './keep-end';
+import { keepEnd, keepSmall, PHONE_END } from './keep-end';
 
 const STEP: ViewStyle = { gap: space.x3 };
 const HEADING = { heading: 2 } as const;
@@ -104,7 +104,7 @@ export function LandingStep({
       <TextGrow even>
         <View style={breakpoint === 'compact' ? WIDER : null}>
           <Text role={TITLES[breakpoint]} {...(isPicture ? {} : HEADING)} align={align}>
-            {words.title}
+            {keepSmall(words.title)}
           </Text>
         </View>
         <Text
@@ -112,7 +112,7 @@ export function LandingStep({
           tone="secondary"
           align={align}
         >
-          {keepEnd(words.line)}
+          {keepEnd(words.line, PHONE_END)}
         </Text>
       </TextGrow>
     </View>

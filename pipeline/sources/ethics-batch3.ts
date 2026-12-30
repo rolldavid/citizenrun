@@ -7,9 +7,30 @@
 // penalty or an address is read past the parser.
 import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
+import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { storeText } from '../crawlers/text-store.ts';
 import type { RunContext } from '../lib/runner.ts';
+import {
+  isLink,
+  matchStateStatement,
+  normalizeDistrictToken,
+  statementNameAgrees,
+} from '../records/documents-match.ts';
+import type {
+  AliasEntry,
+  KnownPerson,
+  MatchResult,
+  NicknameIndex,
+  StatementHolder,
+  StatementSeat,
+} from '../records/documents-match.ts';
+import {
+  isScEthicsWaitingRoomOrChallenge,
+  normalizeScEthicsFilerName,
+  parseScEthicsFilingDate,
+} from './state-local-rosters/sc-ethics-local.ts';
+import { failureOf } from './state-local-rosters/types.ts';
 import {
   BODY_SEARCH_CHARS,
   TITLE_MAX,
@@ -926,6 +947,753 @@ export async function readVtStatements(
   return { statements, listings, changed, counts, faults: [...new Set(faults)] };
 }
 
+// ---- North Dakota Statements of Interests (soi.sos.nd.gov) -------------------------------------
+
+export const ND_SOI_HOSTS: readonly string[] = ['soi.sos.nd.gov'];
+export const ND_SOI_GRID_URL = 'https://soi.sos.nd.gov/api/Public/Report/getReportGrid';
+export const ND_SOI_TITLE = 'Statement of Interests';
+export const ND_SOI_PAGE_SIZE = 2000;
+
+const ND_SOI_MAX_BYTES = 20_000_000;
+
+/**
+ * Exact four-key request body required by `soi.sos.nd.gov/api/Public/Report/getReportGrid`.
+ * Sending any extra property causes the endpoint to return HTTP 400.
+ */
+export function buildNdSoiGridBody(
+  pageNumber = 1,
+  pageSize = ND_SOI_PAGE_SIZE,
+): {
+  readonly pageNumber: number;
+  readonly pageSize: number;
+  readonly sortColumn: '';
+  readonly sortOrder: '';
+} {
+  return {
+    pageNumber,
+    pageSize,
+    sortColumn: '',
+    sortOrder: '',
+  };
+}
+
+export type NdSoiRegisterRow = {
+  readonly filerId: string;
+  readonly filerName: string;
+  readonly office: string;
+  readonly officeTypeId: string;
+  readonly filingYear: number;
+  readonly filedOn: string | null;
+  readonly reportStatus: string | null;
+  readonly s3ReportFilePath: string | null;
+};
+
+const ND_SOI_OFFICE_MAP: readonly (readonly [RegExp, string])[] = [
+  [/\b(?:state\s+)?representative\b|\bhouse\s+of\s+representatives\b/iu, 'state-house'],
+  [/\b(?:state\s+)?senator\b|\bstate\s+senate\b/iu, 'state-senate'],
+  [/^governor$/iu, 'governor'],
+  [/^lieutenant\s+governor$/iu, 'statewide-executive-other'],
+  [/^secretary\s+of\s+state$/iu, 'secretary-of-state'],
+  [/^attorney\s+general$/iu, 'attorney-general'],
+  [/^state\s+auditor$/iu, 'state-auditor'],
+  [/^state\s+treasurer$/iu, 'state-treasurer'],
+  [
+    /^(?:agriculture\s+commissioner|commissioner\s+of\s+agriculture|insurance\s+commissioner|public\s+service\s+commissioner|superintendent\s+of\s+public\s+instruction|tax\s+commissioner)$/iu,
+    'statewide-executive-other',
+  ],
+  [/\bsupreme\s+court\b/iu, 'state-appellate-judge'],
+  [/\bdistrict\s+(?:court\s+)?judge\b/iu, 'trial-judge'],
+];
+
+function isJsonRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function jsonText(value: unknown): string {
+  if (typeof value === 'string') return oneLine(value);
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return '';
+}
+
+function ndSoiDate(value: unknown): string | null {
+  const raw = jsonText(value);
+  if (raw === '') return null;
+  const iso = isoDay(raw);
+  if (iso !== null) return iso;
+  return usDate(raw);
+}
+
+/** Maps a North Dakota SOI `office` label to a canonical `officeTypeId` (null for non-elected/unknown). */
+export function ndSoiOfficeTypeId(office: string): string | null {
+  const cleaned = oneLine(office);
+  if (cleaned === '') return null;
+  for (const [pattern, officeTypeId] of ND_SOI_OFFICE_MAP) {
+    if (pattern.test(cleaned)) return officeTypeId;
+  }
+  return null;
+}
+
+function sha256Hex(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+/**
+ * Parses the JSON response of `soi.sos.nd.gov/api/Public/Report/getReportGrid` into register rows
+ * and `StateStatementLink` entries. Never retains `address` or contact/personal data; stores
+ * structured office metadata with `allowDistrictlessOfficeMatch: true` so downstream linking
+ * attaches ONLY when full name and office agree uniquely with one current officeholder.
+ */
+export function parseNdStatementGrid(
+  payload: unknown,
+  sourceUrl: string = ND_SOI_GRID_URL,
+): {
+  readonly totalRecords: number;
+  readonly registerRows: NdSoiRegisterRow[];
+  readonly statements: StateStatementLink[];
+  readonly skipped: number;
+} | null {
+  if (!isJsonRecord(payload) || !Array.isArray(payload.data)) {
+    return null;
+  }
+  const totalRecords =
+    typeof payload.totalRecords === 'number' && Number.isFinite(payload.totalRecords)
+      ? payload.totalRecords
+      : payload.data.length;
+
+  const registerRows: NdSoiRegisterRow[] = [];
+  const statements: StateStatementLink[] = [];
+  const seenIds = new Set<string>();
+  let skipped = 0;
+
+  for (const item of payload.data) {
+    if (!isJsonRecord(item)) {
+      skipped += 1;
+      continue;
+    }
+    const filerId = jsonText(item.filerID ?? item.filerId ?? item.id);
+    const joinedName = oneLine(
+      `${jsonText(item.firstName ?? item.filerFirstName)} ${jsonText(item.middleName ?? '')} ${jsonText(item.lastName ?? item.filerLastName)}`,
+    );
+    const rawName = jsonText(item.filerName ?? item.name ?? item.fullName) || joinedName;
+    const filerName = normalizeScEthicsFilerName(rawName);
+    const office = jsonText(item.office ?? item.officeName ?? item.officeTitle);
+    const officeTypeId = ndSoiOfficeTypeId(office);
+    const yearNum = Number(item.filingYear ?? item.year ?? 0);
+    const filedOn = ndSoiDate(item.filedDate ?? item.dateFiled ?? item.submittedDate);
+    const reportStatus = jsonText(item.reportStatus ?? item.status) || null;
+    const s3ReportFilePath = jsonText(item.s3ReportFilePath) || null;
+
+    if (
+      filerId === '' ||
+      filerName === '' ||
+      officeTypeId === null ||
+      !Number.isInteger(yearNum) ||
+      yearNum < 1990 ||
+      yearNum > 2100 ||
+      looksPersonal(filerName)
+    ) {
+      skipped += 1;
+      continue;
+    }
+    if (
+      reportStatus !== null &&
+      /\b(?:draft|withdrawn|deleted|void|rejected)\b/iu.test(reportStatus)
+    ) {
+      skipped += 1;
+      continue;
+    }
+
+    const row: NdSoiRegisterRow = {
+      filerId,
+      filerName,
+      office,
+      officeTypeId,
+      filingYear: yearNum,
+      filedOn,
+      reportStatus,
+      s3ReportFilePath,
+    };
+    registerRows.push(row);
+
+    const key = `${filerId}|${String(yearNum)}|${officeTypeId}|${filedOn ?? ''}|${s3ReportFilePath ?? ''}`;
+    const documentId = sha256Hex(`nd-sos-soi\n${key}`).slice(0, 40);
+    if (seenIds.has(documentId)) continue;
+    seenIds.add(documentId);
+
+    const seat: StatementSeat = {
+      state: 'ND',
+      officeTypeId,
+      officeTitle: office,
+      district: null,
+      allowDistrictlessOfficeMatch: true,
+    };
+    const documentUrl = `https://soi.sos.nd.gov/public/report?filerId=${encodeURIComponent(filerId)}&year=${String(yearNum)}`;
+    statements.push({
+      publisher: 'nd-sos-soi',
+      kind: STATEMENT_KIND,
+      documentId,
+      filerName,
+      seats: [seat],
+      title: `${office} ${ND_SOI_TITLE}`.slice(0, TITLE_MAX),
+      year: yearNum,
+      filedOn,
+      documentUrl,
+      sourceUrl,
+    });
+  }
+
+  return { totalRecords, registerRows, statements, skipped };
+}
+
+/**
+ * Matches a North Dakota Statement of Interests link strictly against current officeholders.
+ * Because the ND register includes candidates and omits districts, a row links ONLY when both the
+ * filer's full name and office agree uniquely with ONE current officeholder (never attaching a
+ * candidate who is not a current officeholder).
+ */
+export function matchNdStatementToHolder(
+  statement: Pick<StateStatementLink, 'filerName' | 'year' | 'seats'>,
+  opts: {
+    readonly aliases: readonly AliasEntry[];
+    readonly holders: readonly StatementHolder[];
+    readonly nicknames: NicknameIndex;
+    readonly proposalPool?: readonly KnownPerson[];
+  },
+): MatchResult {
+  return matchStateStatement(statement, {
+    aliases: opts.aliases,
+    holders: opts.holders,
+    nicknames: opts.nicknames,
+    proposalPool: opts.proposalPool ?? [],
+  });
+}
+
+type StreamJsonOutcome =
+  | { readonly kind: 'ok'; readonly url: string; readonly raw: string; readonly json: unknown }
+  | { readonly kind: 'refused' }
+  | { readonly kind: 'deferred' }
+  | { readonly kind: 'failed' };
+
+async function streamApiJson(
+  ctx: RunContext,
+  opts: {
+    readonly url: string;
+    readonly state: string;
+    readonly maxBytes: number;
+    readonly postBody?: unknown;
+    readonly checkWaitingRoom?: boolean;
+  },
+): Promise<StreamJsonOutcome> {
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  const result = await ctx.fetcher.stream(
+    {
+      url: opts.url,
+      class: 'api',
+      state: opts.state,
+      transientStream: true,
+      maxBytes: opts.maxBytes,
+      ...(opts.postBody !== undefined
+        ? {
+            method: 'POST' as const,
+            headers: { 'Content-Type': 'application/json' },
+            body: new TextEncoder().encode(JSON.stringify(opts.postBody)),
+          }
+        : {}),
+    },
+    async (body) => {
+      for await (const chunk of body) {
+        if (!(chunk instanceof Uint8Array) || total + chunk.length > opts.maxBytes) {
+          return 'abort';
+        }
+        chunks.push(chunk);
+        total += chunk.length;
+      }
+      return 'done';
+    },
+  );
+  if (result.kind !== 'streamed') {
+    if (
+      result.kind === 'error' &&
+      (result.status === 403 || result.status === 429 || result.status === 503)
+    ) {
+      return { kind: 'refused' };
+    }
+    const fail = failureOf(opts.url, result);
+    if (fail.kind === 'refused') return { kind: 'refused' };
+    if (fail.kind === 'deferred') return { kind: 'deferred' };
+    return { kind: 'failed' };
+  }
+  if (result.status === 403 || result.status === 429 || result.status === 503) {
+    return { kind: 'refused' };
+  }
+  if (result.aborted || result.status !== 200) {
+    return { kind: 'failed' };
+  }
+  const raw = Buffer.concat(chunks).toString('utf8');
+  if (opts.checkWaitingRoom === true && isScEthicsWaitingRoomOrChallenge(raw)) {
+    return { kind: 'refused' };
+  }
+  try {
+    return { kind: 'ok', url: result.finalUrl, raw, json: JSON.parse(raw) as unknown };
+  } catch {
+    return { kind: 'failed' };
+  }
+}
+
+/**
+ * Reads North Dakota's Statement of Interests register (`soi.sos.nd.gov`) via JSON POST strictly
+ * in memory. Never fetches short-lived CloudFront PDF links here and never retains addresses.
+ */
+export async function readNdStatements(
+  ctx: RunContext,
+  opts: StateStatementOptions = {},
+): Promise<StateStatementsRead> {
+  const prior = new Map((opts.prior ?? []).map((check) => [check.url, check]));
+  const counts = { pages: 0, statements: 0, statementsSkipped: 0 };
+  const listings: ListingCheck[] = [];
+  const now = ctx.now.toISOString();
+  const empty = (fault: string, changed = false): StateStatementsRead => ({
+    statements: [],
+    listings,
+    changed,
+    counts,
+    faults: [fault],
+  });
+
+  const statements: StateStatementLink[] = [];
+  const seenIds = new Set<string>();
+  const fingerprints: string[] = [];
+  let pageNumber = 1;
+  let totalRecords = 0;
+  let totalRead = 0;
+
+  for (;;) {
+    const res = await streamApiJson(ctx, {
+      url: ND_SOI_GRID_URL,
+      state: 'ND',
+      maxBytes: ND_SOI_MAX_BYTES,
+      postBody: buildNdSoiGridBody(pageNumber, ND_SOI_PAGE_SIZE),
+    });
+    if (res.kind === 'refused' || res.kind === 'deferred') {
+      return empty(res.kind);
+    }
+    if (res.kind === 'failed') {
+      return empty('listing_failed:nd-sos-soi');
+    }
+    counts.pages += 1;
+    const parsed = parseNdStatementGrid(res.json, ND_SOI_GRID_URL);
+    if (parsed === null) {
+      return empty('layout_changed:nd-sos-soi', true);
+    }
+    totalRecords = parsed.totalRecords;
+    totalRead += parsed.registerRows.length + parsed.skipped;
+    counts.statementsSkipped += parsed.skipped;
+    fingerprints.push(
+      `p${String(pageNumber)}|${String(parsed.totalRecords)}|${sha256Hex(res.raw)}`,
+    );
+    for (const stmt of parsed.statements) {
+      if (seenIds.has(stmt.documentId)) continue;
+      seenIds.add(stmt.documentId);
+      statements.push(stmt);
+    }
+    if (
+      opts.changeTest === true ||
+      totalRead >= totalRecords ||
+      parsed.registerRows.length + parsed.skipped === 0
+    ) {
+      break;
+    }
+    pageNumber += 1;
+    if (pageNumber > 20) break;
+  }
+
+  const textSha256 = sha256Hex(fingerprints.join('\n'));
+  const changed = prior.get(ND_SOI_GRID_URL)?.textSha256 !== textSha256;
+  listings.push({
+    url: ND_SOI_GRID_URL,
+    etag: null,
+    lastModified: null,
+    textSha256,
+    rawKey: null,
+    checkedAt: now,
+  });
+  counts.statements = statements.length;
+  return { statements, listings, changed, counts, faults: [] };
+}
+
+// ---- South Carolina Legislative Statements of Economic Interests (ethicsfiling.sc.gov) ---------
+
+export const SC_SEI_HOSTS: readonly string[] = ['ethicsfiling.sc.gov'];
+export const SC_SEI_POSITIONS_URL =
+  'https://ethicsfiling.sc.gov/api/Ethics/Get/Public/All/Offices/Positions';
+export const SC_SEI_REPORTS_URL =
+  'https://ethicsfiling.sc.gov/api/Ethics/Get/Public/Search/For/Sei/Reports';
+export const SC_SEI_TITLE = 'Statement of Economic Interests';
+
+const SC_SEI_MAX_BYTES = 15_000_000;
+
+export type ScSeiLegislativePosition = {
+  readonly chamber: 'senate' | 'house';
+  readonly positionSearch: string;
+  readonly positionInfo: Readonly<Record<string, unknown>>;
+};
+
+/**
+ * Strictly allowlisted projection of a South Carolina legislative SEI report row.
+ * Home addresses, family/spouse details, and personal financial details are never read or stored.
+ */
+export type ScSeiReportRecord = {
+  readonly reportId: string;
+  readonly seiFilerId: string;
+  readonly filerName: string;
+  readonly officeName: string;
+  readonly officeType: string;
+  readonly chamber: 'senate' | 'house';
+  readonly district: string;
+  readonly year: number;
+  readonly filedOn: string | null;
+};
+
+function scLegislativeChamberOf(text: string): 'senate' | 'house' | null {
+  const upper = oneLine(text).toUpperCase();
+  if (/\b(?:SC\s+|SOUTH\s+CAROLINA\s+|STATE\s+)?SENATE\b|\bSTATE\s+SENATOR\b/u.test(upper)) {
+    return 'senate';
+  }
+  if (
+    /\b(?:SC\s+|SOUTH\s+CAROLINA\s+|STATE\s+)?HOUSE(?:\s+OF\s+REPRESENTATIVES)?\b|\bSTATE\s+REPRESENTATIVE\b/u.test(
+      upper,
+    )
+  ) {
+    return 'house';
+  }
+  return null;
+}
+
+/** Selects South Carolina Senate and House positions from `/All/Offices/Positions`. */
+export function selectScLegislativePositions(
+  payload: unknown,
+): readonly ScSeiLegislativePosition[] | null {
+  const list = Array.isArray(payload)
+    ? payload
+    : isJsonRecord(payload) && Array.isArray(payload.result)
+      ? payload.result
+      : isJsonRecord(payload) && Array.isArray(payload.data)
+        ? payload.data
+        : null;
+  if (list === null) return null;
+
+  const out: ScSeiLegislativePosition[] = [];
+  const seen = new Set<string>();
+  for (const item of list) {
+    if (!isJsonRecord(item)) continue;
+    const label = jsonText(
+      item.officeName ?? item.positionName ?? item.name ?? item.label ?? item.position ?? '',
+    );
+    const entity = jsonText(item.governmentEntity ?? item.entityName ?? '');
+    const chamber = scLegislativeChamberOf(`${label} ${entity}`);
+    if (chamber === null) continue;
+    const positionSearch = label !== '' ? label : chamber === 'senate' ? 'Senate' : 'House';
+    const key = `${chamber}|${positionSearch.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ chamber, positionSearch, positionInfo: item });
+  }
+  return out;
+}
+
+/** Builds the POST JSON body for one SC legislative SEI position query. */
+export function buildScSeiReportSearchBody(
+  position: ScSeiLegislativePosition,
+  reportYear: number,
+): Readonly<Record<string, unknown>> {
+  return {
+    filerName: '',
+    positionInfo: position.positionInfo,
+    positionSearch: position.positionSearch,
+    reportYear,
+  };
+}
+
+/**
+ * Parses `/api/Ethics/Get/Public/Search/For/Sei/Reports` JSON `result[]` into zero-PII
+ * legislative SEI records and `StateStatementLink` entries.
+ * Note: SC legislative SEI rows commonly carry `officeType === 'Candidate'` for sitting
+ * legislators; joining relies strictly on `seiFilerId` + holder district + full name.
+ */
+export function parseScSeiReports(
+  payload: unknown,
+  opts: {
+    readonly defaultYear: number;
+    readonly sourceUrl?: string;
+    readonly today?: string;
+  },
+): {
+  readonly records: ScSeiReportRecord[];
+  readonly statements: StateStatementLink[];
+  readonly skipped: number;
+} | null {
+  const list = Array.isArray(payload)
+    ? payload
+    : isJsonRecord(payload) && Array.isArray(payload.result)
+      ? payload.result
+      : isJsonRecord(payload) && Array.isArray(payload.data)
+        ? payload.data
+        : null;
+  if (list === null) return null;
+
+  const sourceUrl = opts.sourceUrl ?? SC_SEI_REPORTS_URL;
+  const records: ScSeiReportRecord[] = [];
+  const statements: StateStatementLink[] = [];
+  const seen = new Set<string>();
+  let skipped = 0;
+
+  for (const item of list) {
+    if (!isJsonRecord(item)) {
+      skipped += 1;
+      continue;
+    }
+    const reportId = jsonText(item.reportId ?? item.seiReportId ?? item.id);
+    const seiFilerId = jsonText(item.seiFilerId ?? item.filerId);
+    const joinedName = oneLine(
+      `${jsonText(item.firstName ?? item.filerFirstName)} ${jsonText(item.middleName ?? '')} ${jsonText(item.lastName ?? item.filerLastName)}`,
+    );
+    const rawName = jsonText(item.filerName ?? item.name ?? item.fullName) || joinedName;
+    const filerName = normalizeScEthicsFilerName(rawName);
+    const officeName = jsonText(item.officeName ?? item.office ?? item.positionName);
+    const officeType =
+      jsonText(item.officeType ?? item.filerType ?? item.positionType) || 'Candidate';
+    const chamber = scLegislativeChamberOf(officeName);
+    const district = normalizeDistrictToken(officeName);
+    const yearVal = Number(item.reportYear ?? item.year ?? opts.defaultYear);
+    const filedOn = parseScEthicsFilingDate(
+      item.filedDate ?? item.filingDate ?? item.dateFiled ?? item.submittedDate,
+    );
+
+    if (
+      !/^\d{1,15}$/u.test(reportId) ||
+      !/^\d{1,15}$/u.test(seiFilerId) ||
+      filerName === '' ||
+      chamber === null ||
+      district === null ||
+      !Number.isInteger(yearVal) ||
+      yearVal < 1990 ||
+      yearVal > 2100 ||
+      looksPersonal(filerName)
+    ) {
+      skipped += 1;
+      continue;
+    }
+    if (
+      filedOn !== null &&
+      opts.today !== undefined &&
+      IsoDateSchema.safeParse(opts.today).success &&
+      filedOn > opts.today
+    ) {
+      skipped += 1;
+      continue;
+    }
+
+    const record: ScSeiReportRecord = {
+      reportId,
+      seiFilerId,
+      filerName,
+      officeName,
+      officeType,
+      chamber,
+      district,
+      year: yearVal,
+      filedOn,
+    };
+    records.push(record);
+
+    const documentId = `sei-${seiFilerId}-${reportId}`;
+    if (seen.has(documentId)) continue;
+    seen.add(documentId);
+
+    const officeTypeId = chamber === 'senate' ? 'state-senate' : 'state-house';
+    const seat: StatementSeat = {
+      state: 'SC',
+      officeTypeId,
+      officeTitle: officeName,
+      district,
+    };
+    statements.push({
+      publisher: 'sc-ethics-sei',
+      kind: STATEMENT_KIND,
+      documentId,
+      filerName,
+      seats: [seat],
+      title: `${officeName} ${SC_SEI_TITLE}`.slice(0, TITLE_MAX),
+      year: yearVal,
+      filedOn,
+      documentUrl: `https://ethicsfiling.sc.gov/#/public/sei-reports/${reportId}`,
+      sourceUrl,
+    });
+  }
+
+  return { records, statements, skipped };
+}
+
+/**
+ * Joins a South Carolina legislative SEI report to a sitting legislator using `seiFilerId`
+ * (when a verified `seiFilerId -> personKey` mapping exists) together with strict `(district, name)`
+ * verification via `matchStateStatement`. Never links on `seiFilerId` alone if the holder's
+ * district or name disagrees.
+ */
+export function matchScSeiStatementToHolder(
+  record: ScSeiReportRecord,
+  opts: {
+    readonly aliases: readonly AliasEntry[];
+    readonly holders: readonly StatementHolder[];
+    readonly nicknames: NicknameIndex;
+    readonly knownBySeiFilerId?: ReadonlyMap<string, string>;
+    readonly proposalPool?: readonly KnownPerson[];
+  },
+): MatchResult {
+  const officeTypeId = record.chamber === 'senate' ? 'state-senate' : 'state-house';
+  const seat: StatementSeat = {
+    state: 'SC',
+    officeTypeId,
+    officeTitle: record.officeName,
+    district: record.district,
+  };
+  const mappedPersonKey = opts.knownBySeiFilerId?.get(record.seiFilerId) ?? null;
+  if (mappedPersonKey !== null) {
+    const matchingHolder = opts.holders.find(
+      (holder) =>
+        holder.person.personKey === mappedPersonKey &&
+        holder.state === 'SC' &&
+        holder.officeTypeId === officeTypeId &&
+        holder.district === record.district &&
+        statementNameAgrees(record.filerName, holder.person, opts.nicknames),
+    );
+    if (matchingHolder !== undefined) {
+      return { personKey: matchingHolder.person.personKey, basis: 'state_district_name' };
+    }
+    return { miss: 'name_disagrees' };
+  }
+  const result = matchStateStatement(
+    {
+      filerName: record.filerName,
+      year: record.year,
+      seats: [seat],
+    },
+    {
+      aliases: opts.aliases,
+      holders: opts.holders,
+      nicknames: opts.nicknames,
+      proposalPool: opts.proposalPool ?? [],
+    },
+  );
+  return isLink(result) ? result : result;
+}
+
+export type ScSeiStatementOptions = StateStatementOptions & {
+  /** Report year to query (defaults to current calendar year from `ctx.today`). */
+  readonly reportYear?: number;
+  /** Optional explicit positions list (for targeted runs and unit tests). */
+  readonly positions?: readonly ScSeiLegislativePosition[];
+};
+
+/**
+ * Reads South Carolina legislative Statements of Economic Interests one position at a time from
+ * `ethicsfiling.sc.gov/api`. Applies the strict waiting-room / 403 / 429 / 503 stop-for-the-day
+ * guard and zero-PII rule.
+ */
+export async function readScLegislativeStatements(
+  ctx: RunContext,
+  opts: ScSeiStatementOptions = {},
+): Promise<StateStatementsRead> {
+  const prior = new Map((opts.prior ?? []).map((check) => [check.url, check]));
+  const counts = { pages: 0, statements: 0, statementsSkipped: 0 };
+  const listings: ListingCheck[] = [];
+  const now = ctx.now.toISOString();
+  const reportYear = opts.reportYear ?? Number(ctx.today.slice(0, 4));
+  const empty = (fault: string, changed = false): StateStatementsRead => ({
+    statements: [],
+    listings,
+    changed,
+    counts,
+    faults: [fault],
+  });
+
+  let positions: readonly ScSeiLegislativePosition[];
+  if (opts.positions !== undefined) {
+    positions = opts.positions;
+  } else {
+    const catalog = await streamApiJson(ctx, {
+      url: SC_SEI_POSITIONS_URL,
+      state: 'SC',
+      maxBytes: SC_SEI_MAX_BYTES,
+      checkWaitingRoom: true,
+    });
+    if (catalog.kind === 'refused' || catalog.kind === 'deferred') {
+      return empty(catalog.kind);
+    }
+    if (catalog.kind === 'failed') {
+      return empty('listing_failed:sc-ethics-sei');
+    }
+    counts.pages += 1;
+    const selected = selectScLegislativePositions(catalog.json);
+    if (selected === null || selected.length === 0) {
+      return empty('layout_changed:sc-ethics-sei', true);
+    }
+    positions = selected;
+  }
+
+  const toQuery = opts.changeTest === true ? positions.slice(0, 1) : positions;
+  const statements: StateStatementLink[] = [];
+  const seenIds = new Set<string>();
+  const fingerprints: string[] = [];
+
+  for (const position of toQuery) {
+    const res = await streamApiJson(ctx, {
+      url: SC_SEI_REPORTS_URL,
+      state: 'SC',
+      maxBytes: SC_SEI_MAX_BYTES,
+      postBody: buildScSeiReportSearchBody(position, reportYear),
+      checkWaitingRoom: true,
+    });
+    // Strict stop-for-the-day guard on any refusal, waiting room, or daily deferral.
+    if (res.kind === 'refused' || res.kind === 'deferred') {
+      return empty(res.kind);
+    }
+    if (res.kind === 'failed') {
+      return empty('listing_failed:sc-ethics-sei');
+    }
+    counts.pages += 1;
+    const parsed = parseScSeiReports(res.json, {
+      defaultYear: reportYear,
+      sourceUrl: SC_SEI_REPORTS_URL,
+      today: ctx.today,
+    });
+    if (parsed === null) {
+      return empty('layout_changed:sc-ethics-sei', true);
+    }
+    counts.statementsSkipped += parsed.skipped;
+    fingerprints.push(`${position.positionSearch}|${String(reportYear)}|${sha256Hex(res.raw)}`);
+    for (const stmt of parsed.statements) {
+      if (seenIds.has(stmt.documentId)) continue;
+      seenIds.add(stmt.documentId);
+      statements.push(stmt);
+    }
+  }
+
+  const textSha256 = sha256Hex(fingerprints.join('\n'));
+  const changed = prior.get(SC_SEI_REPORTS_URL)?.textSha256 !== textSha256;
+  listings.push({
+    url: SC_SEI_REPORTS_URL,
+    etag: null,
+    lastModified: null,
+    textSha256,
+    rawKey: null,
+    checkedAt: now,
+  });
+  counts.statements = statements.length;
+  return { statements, listings, changed, counts, faults: [] };
+}
+
 // ---- The reader table rows ---------------------------------------------------------------------
 
 const ethicsRow = (
@@ -935,8 +1703,11 @@ const ethicsRow = (
 
 /** New Hampshire: the Legislative Ethics Committee's complaint dispositions; statements are search-only. */
 export const NH_READERS: StateReaderRow = ethicsRow('nh-ethics-complaints', readNhComplaints);
-/** North Dakota: the Ethics Commission's public complaint resolutions; statements are search-only. */
-export const ND_READERS: StateReaderRow = ethicsRow('nd-ethics-resolutions', readNdResolutions);
+/** North Dakota: the Ethics Commission's public complaint resolutions and the Secretary of State's Statements of Interests. */
+export const ND_READERS: StateReaderRow = {
+  ethics: { id: 'nd-ethics-resolutions', read: readNdResolutions },
+  statements: { id: 'nd-sos-soi', read: readNdStatements },
+};
 /** Arkansas: the Ethics Commission's decisions in contested matters; statements are search-only. */
 export const AR_READERS: StateReaderRow = ethicsRow('ar-ethics-decisions', readArDecisions);
 /** The District: the Board of Ethics and Government Accountability's orders and negotiated dispositions. */

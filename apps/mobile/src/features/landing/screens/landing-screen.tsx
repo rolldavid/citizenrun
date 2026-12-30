@@ -1,5 +1,5 @@
 import { landingScene, landingWords } from '@citizenrun/shared/landing';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -14,6 +14,7 @@ import { useReducedMotion } from '@/ui/motion';
 import { useScreenReader } from '@/ui/screen-reader';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
+import { StatusBar } from '@/ui/status-bar';
 import { size, space } from '@/ui/tokens';
 
 import { LandingClose } from '../components/landing-close';
@@ -29,6 +30,7 @@ import type { WideFrame } from '../scene/wide/frame';
 import type { LandingStepId, LandingViewModel } from '../view-models/landing.types';
 
 import { useKeptStep } from './use-kept-step';
+import { useStatusBar } from './use-status-bar';
 
 const AnimatedScroll = Animated.createAnimatedComponent(ScrollView);
 
@@ -55,6 +57,26 @@ const PICTURE_LEAST = 300;
 
 type Box = { width: number; height: number };
 
+/** A phone paints a new ground a moment later: the still one lies over it for this long at least. */
+const PAINT_MS = 400;
+
+/** True once what came with `isThere` has had the time to be painted. */
+function usePainted(isThere: boolean): boolean {
+  const [isPainted, setPainted] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(
+      () => {
+        setPainted(isThere);
+      },
+      isThere ? PAINT_MS : 0,
+    );
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [isThere]);
+  return isPainted;
+}
+
 /**
  * The start of the site for a person who is not signed in (D-1184). In words it is whole at once, with
  * its pictures under them: what reduced motion, large text, a low window and a phone's screen reader
@@ -64,7 +86,8 @@ type Box = { width: number; height: number };
 export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('landing');
-  const { breakpoint, width: windowWidth, freeHeight } = useBreakpoint();
+  const { breakpoint, width: windowWidth, freeHeight, fontScale } = useBreakpoint();
+  const grown = theme.textScale * fontScale;
   const insets = useSafeAreaInsets();
   const scene = useScene();
   const isReduced = useReducedMotion();
@@ -81,9 +104,18 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
   const [wakeScene] = useState(() => () => {
     wakeRef.current();
   });
+  const { style: barStyle, onScrolled, setGrounds } = useStatusBar();
+  // Until the first scroll the still ground stays over the scene's, which is the same picture.
+  const [hasLeft, setLeft] = useState(false);
+  const leaves = useSharedValue(false);
   const onScroll = useAnimatedScrollHandler((event) => {
     'worklet';
     offset.set(event.contentOffset.y);
+    if (event.contentOffset.y > 0 && !leaves.get()) {
+      leaves.set(true);
+      scheduleOnRN(setLeft, true);
+    }
+    onScrolled(event.contentOffset.y);
     if (resting.get()) scheduleOnRN(wakeScene);
   });
 
@@ -125,16 +157,19 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
       words,
       heroEnd,
       insets: { top: insets.top, bottom: insets.bottom },
+      grown,
     });
-  }, [mayMove, scene, route, heroEnd, heights, steps, box.width, box.height, insets]);
+  }, [mayMove, scene, route, heroEnd, heights, steps, box.width, box.height, insets, grown]);
 
   const isMoving = laid !== null || widePlan !== null;
+  const isPainted = usePainted(laid !== null);
   const heroHeight =
     isMoving || stage !== null ? box.height : Math.max(box.height, (heroEnd ?? 0) + PICTURE_LEAST);
   const hero =
     scene === null || heroEnd === null
       ? null
       : scene.heroOf({ width: box.width, height: heroHeight, heroEnd });
+  const [closeTop, setCloseTop] = useState<number | null>(null);
   const keep = useKeptStep({
     scroll,
     offset,
@@ -157,6 +192,10 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
     if (laid === null) frame.set(null);
     if (widePlan === null) wideFrame.set(null);
   }, [laid, frame, widePlan, wideFrame]);
+  useLayoutEffect(() => {
+    // In the scene the hero's ground is gone before the words on it are.
+    setGrounds({ heroEnd: (laid?.plan.edges[0] ?? 1) * heroHeight, closeTop });
+  }, [setGrounds, laid, heroHeight, closeTop]);
 
   return (
     <View
@@ -179,6 +218,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
       }}
     >
       <head.Title>{t('page.title')}</head.Title>
+      <StatusBar style={barStyle} />
       {scene === null || laid === null || route === null ? null : (
         <scene.TallScene
           plan={laid.plan}
@@ -210,6 +250,9 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
         style={PAGE}
         onScroll={onScroll}
         scrollEventThrottle={EACH_FRAME}
+        // The words would leave the picture that stands behind them.
+        bounces={false}
+        overScrollMode="never"
       >
         <View
           style={{ minHeight: heroHeight }}
@@ -218,7 +261,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
             keep.onSteps(event.nativeEvent.layout.height);
           }}
         >
-          {isMoving ? null : (
+          {isMoving && (widePlan !== null || (isPainted && hasLeft)) ? null : (
             <View style={COVER}>
               <LandingGround width={box.width} isWide={stage !== null}>
                 <View
@@ -266,6 +309,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
                     step={id}
                     open={open}
                     width={pictureWidth}
+                    grown={grown}
                     isFirst={index === 0}
                   />
                 )}
@@ -292,20 +336,26 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
             ))}
           </View>
         )}
-        <LandingClose
-          width={box.width}
-          height={isMoving ? box.height : 0}
-          stage={stage}
-          frame={wideFrame}
-          isOnScene={widePlan !== null}
-          onExplore={vm.onExplore}
-          onNearExplore={vm.onNearExplore}
-          picture={
-            scene === null || laid === null ? null : (
-              <scene.EndPicture width={box.width} height={box.height} />
-            )
-          }
-        />
+        <View
+          onLayout={(event) => {
+            setCloseTop(event.nativeEvent.layout.y);
+          }}
+        >
+          <LandingClose
+            width={box.width}
+            height={isMoving ? box.height : 0}
+            stage={stage}
+            frame={wideFrame}
+            isOnScene={widePlan !== null}
+            onExplore={vm.onExplore}
+            onNearExplore={vm.onNearExplore}
+            picture={
+              scene === null || laid === null ? null : (
+                <scene.EndPicture width={box.width} height={box.height} />
+              )
+            }
+          />
+        </View>
       </AnimatedScroll>
       {wide === null || widePlan === null || stage === null ? null : (
         <wide.WideWords steps={steps} open={open} stage={stage} frame={wideFrame} />

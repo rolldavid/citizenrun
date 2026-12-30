@@ -118,6 +118,11 @@ export type DirectoryRow = {
    * Never inferred from silence, missing cards, or unparseable text.
    */
   readonly vacant?: boolean;
+  /**
+   * Explicit restricted-electorate tag when a board is elected by a statutory non-universal
+   * electorate (for example public-school parents, landowners, or taxpaying electors).
+   */
+  readonly restrictedElectorate?: 'parent_elected' | 'landowner' | 'taxpaying_elector' | null;
 };
 
 type RowRequired = 'directory' | 'unit' | 'sourceUrl' | 'quote' | 'readOn';

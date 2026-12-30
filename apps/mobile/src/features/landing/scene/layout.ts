@@ -87,6 +87,10 @@ const MORE_FROM = 314;
 function sized(px: number): number {
   return px / NAME_SIZE;
 }
+/** The scale `s`, or the one with which the name still fits `room` points in text `grown` times as large. */
+function fitting(s: number, room: number, grown: number): number {
+  return grown > 1 ? Math.min(s, sized((room * NAME_SHARE) / grown)) : s;
+}
 function pose(x: number, y: number, s: number): Pose {
   return { x, y, s };
 }
@@ -96,6 +100,8 @@ export function drawnAt(
   width: number,
   space: { page: number; room: number },
   stacked: boolean,
+  /** How many times as large the reader's text is. */
+  grown = 1,
 ): { places: Place[]; shape: Shape } {
   // The office's page, and the person's over it, leave out what there is no room for.
   const most = Math.min(space.page, page.most);
@@ -115,6 +121,7 @@ export function drawnAt(
   const lines = row.eyebrow + row.name + row.line;
   const rowHeight = 2 * row.padding + lines + (stacked ? row.gap + row.button : 0);
   const rowWords = row.padding + row.tile + row.gap;
+  const rowName = fitting(sized(16), width - rowWords - row.padding, grown);
   const noticeHeight = 2 * row.padding + 2 * row.name + row.line;
   const roomHeight = Math.min(space.room, room.height);
 
@@ -123,13 +130,21 @@ export function drawnAt(
     y: 0,
     w: cardWidth,
     h: card.art + card.gap + card.name + card.line + 8 + card.pay + card.below,
-    name: pose(16, card.art + card.gap + card.name / 2, sized(cardName)),
+    name: pose(
+      16,
+      card.art + card.gap + card.name / 2,
+      fitting(sized(cardName), cardWidth - 32, grown),
+    ),
     art: pose(cardWidth / 2, card.art - 4 - card.artSide / 2, card.artSide),
   };
-  const office: Place = { ...pageBox, name: pose(20, band - 89, sized(pageName)), art: pageArt };
+  const office: Place = {
+    ...pageBox,
+    name: pose(20, band - 89, fitting(sized(pageName), width - 114, grown)),
+    art: pageArt,
+  };
   const person: Place = {
     ...pageBox,
-    name: pose(page.nameLeft, band - 73, sized(15)),
+    name: pose(page.nameLeft, band - 73, fitting(sized(15), width - page.nameLeft - 16, grown)),
     art: pageArt,
   };
   const inCampaigns: Place = {
@@ -137,7 +152,7 @@ export function drawnAt(
     y: 0,
     w: width,
     h: rowHeight,
-    name: pose(rowWords, row.padding + row.eyebrow + row.name / 2, sized(16)),
+    name: pose(rowWords, row.padding + row.eyebrow + row.name / 2, rowName),
     art: pose(row.padding + row.tile / 2, row.padding + lines / 2, row.tile),
   };
   const discussion: Place = {
@@ -145,7 +160,7 @@ export function drawnAt(
     y: 0,
     w: width,
     h: roomHeight,
-    name: pose(96, 25, sized(chatName)),
+    name: pose(96, 25, fitting(sized(chatName), width - 112, grown)),
     art: pose(66, room.head / 2, room.tile),
   };
   const notice: Place = {
@@ -153,7 +168,7 @@ export function drawnAt(
     y: 0,
     w: width,
     h: noticeHeight,
-    name: pose(rowWords, row.padding + row.name * 1.5, sized(16)),
+    name: pose(rowWords, row.padding + row.name * 1.5, rowName),
     art: pose(row.padding + row.tile / 2, noticeHeight / 2, row.tile),
   };
   return {
@@ -183,6 +198,8 @@ export type Measured = {
   heroEnd: number;
   /** What the system keeps at the top and at the bottom of the window. */
   insets: { top: number; bottom: number };
+  /** How many times as large the reader's text is; 1 where it is not told. */
+  grown?: number;
 };
 
 /** The least a place needs under its words; a window with less gets the still page. */
@@ -317,7 +334,7 @@ export function heroOf(measured: Pick<Measured, 'width' | 'height' | 'heroEnd'>)
 
 /** The scene in a window; null where the window is too low for it. */
 export function layOut(route: Route, measured: Measured): { plan: Plan; shape: Shape } | null {
-  const { width, height, words, heroEnd, insets } = measured;
+  const { width, height, words, heroEnd, insets, grown } = measured;
   const small = width < SMALL_WINDOW;
   const objectWidth = Math.min(width - 2 * (small ? SIDE.compact : SIDE.medium), WIDEST);
   const left = (width - objectWidth) / 2;
@@ -335,7 +352,12 @@ export function layOut(route: Route, measured: Measured): { plan: Plan; shape: S
     (route.places.includes(6) && free(5) < LEAST.notice);
   if (isLow) return null;
 
-  const drawn = drawnAt(objectWidth, { page: free(2), room: Math.max(LEAST.room, free(4)) }, small);
+  const drawn = drawnAt(
+    objectWidth,
+    { page: free(2), room: Math.max(LEAST.room, free(4)) },
+    small,
+    grown,
+  );
   const step = [1, 1, 2, 2, 3, 4, 5, 5] as const;
   const places = drawn.places.map((place, id): Place => {
     const at = step[id] ?? 1;

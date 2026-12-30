@@ -400,6 +400,12 @@ export type StatementSeat = {
   readonly county?: string | null;
   readonly district?: string | null;
   readonly seatLabel?: string | null;
+  /**
+   * When true (for sources whose public register omits legislative district numbers, such as North
+   * Dakota's statement grid), allows office-level matching across holders of the same office type
+   * while `matchStateStatement` still requires a unique full-name match to one current holder.
+   */
+  readonly allowDistrictlessOfficeMatch?: boolean;
 };
 
 /** One known officeholder sitting in a state or local seat, for statement matching only. */
@@ -665,7 +671,10 @@ export function seatMatchesHolder(seat: StatementSeat, holder: StatementHolder):
   const seatDistrict = normalizeDistrictToken(seat.district);
   const isLegislative =
     holder.officeTypeId === 'state-house' || holder.officeTypeId === 'state-senate';
-  if (seatDistrict !== null || (isLegislative && holder.district !== null)) {
+  if (
+    seatDistrict !== null ||
+    (isLegislative && holder.district !== null && seat.allowDistrictlessOfficeMatch !== true)
+  ) {
     if (seatDistrict === null || holder.district === null || seatDistrict !== holder.district) {
       return false;
     }

@@ -491,15 +491,18 @@ export function TallScene({
       accessibilityElementsHidden={true}
       importantForAccessibility="no-hide-descendants"
     >
-      <MapPart frame={frame} how="country" drawnSize={COUNTRY_SIZE} scale={COUNTRY_SCALE}>
-        <CountryMap onHero={false} />
-      </MapPart>
-      <MapPart frame={frame} how="home" drawnSize={HOME_BOX} scale={HOME_SCALE}>
-        <HomeMap />
-      </MapPart>
-      {shown.includes(6)
-        ? RINGS.map((turn) => <Ring key={turn} frame={frame} turn={turn} />)
-        : null}
+      {/* A plane of its own: an iPhone sorts what lies tilted by depth, and would draw it over the cards. */}
+      <View style={[COVER, HIDES_OVER]} collapsable={false}>
+        <MapPart frame={frame} how="country" drawnSize={COUNTRY_SIZE} scale={COUNTRY_SCALE}>
+          <CountryMap onHero={false} />
+        </MapPart>
+        <MapPart frame={frame} how="home" drawnSize={HOME_BOX} scale={HOME_SCALE}>
+          <HomeMap />
+        </MapPart>
+        {shown.includes(6)
+          ? RINGS.map((turn) => <Ring key={turn} frame={frame} turn={turn} />)
+          : null}
+      </View>
       <Veil frame={frame} height={plan.wordsTop + landingScene.fade} />
       <PinPart frame={frame} />
       {shown.map((id) => (

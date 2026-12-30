@@ -3,6 +3,7 @@ import type { Logger } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
   BrowserExportError,
+  MAX_PAGE_CLOSED_PER_PAGE,
   anyRefusePath,
   createRouteGate,
   decideRoute,
@@ -886,5 +887,59 @@ describe('registered school page gate', () => {
     await gate.handle(normal.route);
     expect(normal.outcome.value).toBe('continue');
     gate.release(normal.request);
+  });
+
+  it('caps page_closed refusals at 20 per page and fast-aborts further subrequests without waiting on host slots', async () => {
+    const { routeDeps, calls } = deps({});
+    const events: string[] = [];
+    const log = createLogger({
+      service: 'pipeline',
+      level: 'info',
+      sink: (line) => {
+        const parsed = JSON.parse(line) as { event?: string };
+        if (parsed.event) events.push(parsed.event);
+      },
+    });
+    const gate = createRouteGate(routeDeps, log);
+    gate.begin();
+    const closedPage = { isClosed: () => true };
+    for (let i = 0; i < MAX_PAGE_CLOSED_PER_PAGE + 15; i += 1) {
+      const outcome: { value: 'continue' | 'abort' | null } = { value: null };
+      const req: GateRequest = {
+        url: () => `https://a.example.test/asset-${String(i)}.js`,
+        method: () => 'GET',
+        resourceType: () => 'script',
+        isNavigationRequest: () => false,
+        frame: () => ({ parentFrame: () => null, page: () => closedPage }),
+      };
+      const route: GateRoute = {
+        request: () => req,
+        abort: () => {
+          outcome.value = 'abort';
+          return Promise.resolve();
+        },
+        continue: () => {
+          outcome.value = 'continue';
+          return Promise.resolve();
+        },
+      };
+      await gate.handle(route);
+      expect(outcome.value).toBe('abort');
+    }
+    expect(MAX_PAGE_CLOSED_PER_PAGE).toBe(20);
+    expect(gate.pageClosedCapReached()).toBe(true);
+    expect(calls.slots).toHaveLength(MAX_PAGE_CLOSED_PER_PAGE);
+    expect(events.filter((e) => e === 'browser.request_refused')).toHaveLength(
+      MAX_PAGE_CLOSED_PER_PAGE,
+    );
+    expect(events.filter((e) => e === 'browser.page_closed_cap')).toHaveLength(1);
+
+    // A new page starts cleanly with its own budget.
+    gate.begin();
+    expect(gate.pageClosedCapReached()).toBe(false);
+    const fresh = routed('https://a.example.test/next');
+    await gate.handle(fresh.route);
+    expect(fresh.outcome.value).toBe('continue');
+    gate.release(fresh.request);
   });
 });

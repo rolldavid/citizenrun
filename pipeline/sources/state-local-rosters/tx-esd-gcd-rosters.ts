@@ -15,13 +15,15 @@
 // - Harris County ESDs 9 (`census:140400`), 11 (`census:140401`), and 48 (`census:157616`):
 //   November uniform-date resolution support for ESD 11 (Nov 2027 / Nov 2029 cohorts) and unopposed
 //   cancellation tracking for ESD 48.
-// - Smith County ESD 2 (`census:247117`): tracks the Dec 31, 2026 Vice President service-conclusion
-//   resolution cleanly without letting a proposed 2027 holiday calendar letterhead override it,
-//   while STRICTLY preserving the owner gate against fabricating or copying Smith County ESD 1 & 2
-//   single-member district boundary geometry.
+// - Smith County ESD 1 (`census:195700`) & ESD 2 (`census:247117`): tracks the Dec 31, 2026 Vice
+//   President service-conclusion resolution cleanly without letting a proposed 2027 holiday
+//   calendar letterhead override it, and accepts verified official county/district GIS single-member
+//   commissioner district boundary releases while STRICTLY refusing fabricated, approximate, or
+//   cross-authority copied polygons.
 // - Utopia/Vanderpool Area ESD 1 (`census:247009`) & Caldwell-Hays ESD 1 (`census:247024`):
 //   multi-county elected ESDs under Tex. Health & Safety Code § 775.035; partial cancellation
 //   orders never imply whole-board re-election.
+import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
 import {
   cleanRows,
@@ -33,11 +35,255 @@ import {
 } from './types.ts';
 
 /**
- * Owner gate: Smith County ESD 1 (`census:195700`) and Smith County ESD 2 (`census:247117`)
- * single-member commissioner district boundary lines MUST NOT be fabricated or copied across
- * authorities without an official county/district GIS boundary release approved by the owner.
+ * Owner gate lifted (`false`): official county/district GIS single-member commissioner district
+ * boundary releases for Smith County ESD 1 (`census:195700`) and Smith County ESD 2
+ * (`census:247117`) may now be ingested through `ingestSmithCountyEsdBoundaryRelease`, while
+ * fabricated, approximate, and cross-authority copied polygons remain strictly refused.
  */
-export const SMITH_ESD_BOUNDARY_OWNER_GATE = true as const;
+export const SMITH_ESD_BOUNDARY_OWNER_GATE: boolean = false;
+
+/** Strict permanent guard: fabricated or cross-authority copied ESD boundary polygons are never allowed. */
+export const SMITH_ESD_BOUNDARY_REFUSE_FABRICATED_OR_COPIED = true as const;
+
+export type SmithEsdUnitKey = 'census:195700' | 'census:247117';
+
+export const SMITH_ESD_OFFICIAL_GIS_HOSTS: ReadonlySet<string> = new Set([
+  'smith-county.com',
+  'www.smith-county.com',
+  'gis.smith-county.com',
+  'maps.smith-county.com',
+  'smithcountyesd1.com',
+  'www.smithcountyesd1.com',
+  'smithcountyesd2.org',
+  'www.smithcountyesd2.org',
+  'smithcountyfire.community.diligentoneplatform.com',
+  'data.tnris.org',
+  'tnris.org',
+  'txgio.org',
+  'data.txgio.org',
+]);
+
+export type GeoJsonPolygonGeometry =
+  | {
+      readonly type: 'Polygon';
+      readonly coordinates: readonly (readonly (readonly [number, number])[])[];
+    }
+  | {
+      readonly type: 'MultiPolygon';
+      readonly coordinates: readonly (readonly (readonly (readonly [number, number])[])[])[];
+    };
+
+export type SmithEsdBoundaryFeature = {
+  readonly districtNumber: number;
+  readonly authorityUnitKey: string;
+  readonly geometry: GeoJsonPolygonGeometry;
+};
+
+export type SmithEsdBoundaryRelease = {
+  readonly targetUnitKey: SmithEsdUnitKey;
+  readonly sourceUrl: string;
+  readonly publishedOn: string;
+  readonly provenance:
+    | 'official_county_gis'
+    | 'official_district_gis'
+    | 'fabricated'
+    | 'approximate'
+    | 'copied_cross_authority';
+  readonly features: readonly SmithEsdBoundaryFeature[];
+};
+
+export type SmithEsdBoundaryIngestResult =
+  | {
+      readonly accepted: true;
+      readonly targetUnitKey: SmithEsdUnitKey;
+      readonly sourceUrl: string;
+      readonly publishedOn: string;
+      readonly districts: ReadonlyMap<number, GeoJsonPolygonGeometry>;
+      readonly geometryFingerprints: ReadonlyMap<number, string>;
+    }
+  | {
+      readonly accepted: false;
+      readonly reason:
+        | 'owner_gate_active'
+        | 'untrusted_source_host'
+        | 'fabricated_or_approximate_refused'
+        | 'cross_authority_copy_refused'
+        | 'invalid_district_number'
+        | 'invalid_geometry'
+        | 'incomplete_or_duplicate_districts';
+      readonly detail: string;
+    };
+
+// Generous bounding box covering Smith County, Texas (longitudes roughly -95.75..-94.90, latitudes 32.00..32.75).
+const SMITH_COUNTY_BBOX = { minLon: -95.8, maxLon: -94.85, minLat: 31.95, maxLat: 32.8 };
+
+function isClosedValidRing(ring: readonly (readonly [number, number])[]): boolean {
+  if (ring.length < 4) return false;
+  const first = ring[0];
+  const last = ring[ring.length - 1];
+  if (first === undefined || last === undefined) return false;
+  if (first[0] !== last[0] || first[1] !== last[1]) return false;
+  for (const pt of ring) {
+    if (!Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) return false;
+    if (
+      pt[0] < SMITH_COUNTY_BBOX.minLon ||
+      pt[0] > SMITH_COUNTY_BBOX.maxLon ||
+      pt[1] < SMITH_COUNTY_BBOX.minLat ||
+      pt[1] > SMITH_COUNTY_BBOX.maxLat
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isValidSmithPolygon(geometry: GeoJsonPolygonGeometry): boolean {
+  if (geometry.type === 'Polygon') {
+    return geometry.coordinates.length > 0 && geometry.coordinates.every(isClosedValidRing);
+  }
+  return (
+    geometry.coordinates.length > 0 &&
+    geometry.coordinates.every((poly) => poly.length > 0 && poly.every(isClosedValidRing))
+  );
+}
+
+function geometryFingerprint(geometry: GeoJsonPolygonGeometry): string {
+  return createHash('sha256').update(JSON.stringify(geometry), 'utf8').digest('hex').slice(0, 32);
+}
+
+/**
+ * Validates and ingests an official county or district GIS single-member commissioner district
+ * boundary release for Smith County ESD 1 (`census:195700`) or Smith County ESD 2
+ * (`census:247117`).
+ *
+ * Strictly refuses:
+ * - fabricated, approximate, or unverified polygons,
+ * - untrusted / non-official source hosts,
+ * - cross-authority copied geometry (including mismatched `authorityUnitKey` or polygons whose
+ *   fingerprint matches another authority's districts in `otherAuthorityFingerprints`), and
+ * - out-of-range district numbers or invalid/out-of-county polygon geometry.
+ */
+export function ingestSmithCountyEsdBoundaryRelease(
+  release: SmithEsdBoundaryRelease,
+  opts: { readonly otherAuthorityFingerprints?: ReadonlySet<string> } = {},
+): SmithEsdBoundaryIngestResult {
+  if (SMITH_ESD_BOUNDARY_OWNER_GATE) {
+    return {
+      accepted: false,
+      reason: 'owner_gate_active',
+      detail: 'Owner gate blocks Smith County ESD boundary ingestion.',
+    };
+  }
+  if (release.provenance === 'fabricated' || release.provenance === 'approximate') {
+    return {
+      accepted: false,
+      reason: 'fabricated_or_approximate_refused',
+      detail: `Refused ${release.provenance} geometry for ${release.targetUnitKey}.`,
+    };
+  }
+  if (release.provenance === 'copied_cross_authority') {
+    return {
+      accepted: false,
+      reason: 'cross_authority_copy_refused',
+      detail: `Refused cross-authority copied geometry for ${release.targetUnitKey}.`,
+    };
+  }
+
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(release.sourceUrl);
+  } catch {
+    return {
+      accepted: false,
+      reason: 'untrusted_source_host',
+      detail: 'Invalid boundary release URL.',
+    };
+  }
+  if (
+    parsedUrl.protocol !== 'https:' ||
+    !SMITH_ESD_OFFICIAL_GIS_HOSTS.has(parsedUrl.hostname.toLowerCase())
+  ) {
+    return {
+      accepted: false,
+      reason: 'untrusted_source_host',
+      detail: `Source host ${parsedUrl.hostname} is not an official Smith County / ESD / TXGIO GIS host.`,
+    };
+  }
+
+  const districts = new Map<number, GeoJsonPolygonGeometry>();
+  const geometryFingerprints = new Map<number, string>();
+  const seenFingerprints = new Set<string>();
+
+  for (const feature of release.features) {
+    if (feature.authorityUnitKey !== release.targetUnitKey) {
+      return {
+        accepted: false,
+        reason: 'cross_authority_copy_refused',
+        detail: `Feature authority ${feature.authorityUnitKey} does not match target ${release.targetUnitKey}.`,
+      };
+    }
+    if (
+      !Number.isInteger(feature.districtNumber) ||
+      feature.districtNumber < 1 ||
+      feature.districtNumber > 5
+    ) {
+      return {
+        accepted: false,
+        reason: 'invalid_district_number',
+        detail: `Invalid single-member district number ${String(feature.districtNumber)}.`,
+      };
+    }
+    if (!isValidSmithPolygon(feature.geometry)) {
+      return {
+        accepted: false,
+        reason: 'invalid_geometry',
+        detail: `Invalid or out-of-county polygon geometry for district ${String(feature.districtNumber)}.`,
+      };
+    }
+    if (districts.has(feature.districtNumber)) {
+      return {
+        accepted: false,
+        reason: 'incomplete_or_duplicate_districts',
+        detail: `Duplicate district number ${String(feature.districtNumber)}.`,
+      };
+    }
+    const fp = geometryFingerprint(feature.geometry);
+    if (opts.otherAuthorityFingerprints?.has(fp) === true) {
+      return {
+        accepted: false,
+        reason: 'cross_authority_copy_refused',
+        detail: `District ${String(feature.districtNumber)} polygon duplicates another authority's boundary.`,
+      };
+    }
+    if (seenFingerprints.has(fp)) {
+      return {
+        accepted: false,
+        reason: 'incomplete_or_duplicate_districts',
+        detail: `Duplicate polygon geometry reused across districts in ${release.targetUnitKey}.`,
+      };
+    }
+    seenFingerprints.add(fp);
+    districts.set(feature.districtNumber, feature.geometry);
+    geometryFingerprints.set(feature.districtNumber, fp);
+  }
+
+  if (districts.size === 0) {
+    return {
+      accepted: false,
+      reason: 'incomplete_or_duplicate_districts',
+      detail: 'No valid single-member district features provided.',
+    };
+  }
+
+  return {
+    accepted: true,
+    targetUnitKey: release.targetUnitKey,
+    sourceUrl: release.sourceUrl,
+    publishedOn: release.publishedOn,
+    districts,
+    geometryFingerprints,
+  };
+}
 
 export const TX_TRACKED_SPECIAL_DISTRICTS = Object.freeze({
   panhandleGcd: {
@@ -169,14 +415,16 @@ export type SmithEsd2MemberObservation = {
   readonly districtNumber: number | null;
   readonly concludedOn: string | null;
   readonly status: 'active' | 'departing' | 'departed';
-  /** Always null under `SMITH_ESD_BOUNDARY_OWNER_GATE`; never fabricates boundary geometry. */
-  readonly boundaryGeometry: null;
+  /** Verified official GIS boundary polygon when supplied and validated; otherwise null (never fabricated). */
+  readonly boundaryGeometry: GeoJsonPolygonGeometry | null;
 };
 
 export type SmithEsd2DepartureCheck = {
   readonly unitKey: 'census:247117';
   readonly authorityName: string;
-  readonly boundaryOwnerGatePreserved: true;
+  readonly boundaryOwnerGatePreserved: boolean;
+  readonly boundaryRefuseFabricatedOrCopied: true;
+  readonly boundaryRejectedReason: string | null;
   readonly members: readonly SmithEsd2MemberObservation[];
   readonly departingVicePresident: {
     readonly fullName: string;
@@ -193,16 +441,39 @@ const HOLIDAY_LETTERHEAD_RE = /\b(?:proposed\s+)?20\d{2}\s+holiday\s+calendar\b/
 /**
  * Parses Smith County ESD 2 (`census:247117`) board portal HTML and optional service-recognition
  * departure text so a December 31 Vice President departure is tracked cleanly without letting a
- * proposed next-year holiday calendar letterhead extend the departing member's term, and without
- * ever fabricating or attaching single-member district boundary geometry.
+ * proposed next-year holiday calendar letterhead extend the departing member's term. Accepts an
+ * optional verified official GIS boundary release while refusing fabricated or cross-authority
+ * copied polygons.
  */
 export function parseSmithCountyEsd2Board(input: {
   readonly portalHtml: string;
   readonly departureNoticeText?: string | undefined;
   readonly holidayLetterheadText?: string | undefined;
+  readonly officialBoundaryRelease?: SmithEsdBoundaryRelease | undefined;
+  readonly otherAuthorityFingerprints?: ReadonlySet<string> | undefined;
   readonly readOn: string;
   readonly sourceUrl: string;
 }): SmithEsd2DepartureCheck {
+  const boundaryCheck =
+    input.officialBoundaryRelease !== undefined
+      ? ingestSmithCountyEsdBoundaryRelease(input.officialBoundaryRelease, {
+          ...(input.otherAuthorityFingerprints !== undefined
+            ? { otherAuthorityFingerprints: input.otherAuthorityFingerprints }
+            : {}),
+        })
+      : null;
+  const acceptedBoundaries =
+    boundaryCheck !== null &&
+    boundaryCheck.accepted &&
+    boundaryCheck.targetUnitKey === 'census:247117'
+      ? boundaryCheck.districts
+      : null;
+  const boundaryRejectedReason =
+    boundaryCheck !== null && !boundaryCheck.accepted
+      ? boundaryCheck.reason
+      : boundaryCheck !== null && boundaryCheck.targetUnitKey !== 'census:247117'
+        ? 'cross_authority_copy_refused'
+        : null;
   const $ = load(input.portalHtml.replace(/></gu, '> <'));
   const parsedMembers: {
     readonly fullName: string;
@@ -278,7 +549,10 @@ export function parseSmithCountyEsd2Board(input: {
       districtNumber: m.districtNumber,
       concludedOn,
       status,
-      boundaryGeometry: null,
+      boundaryGeometry:
+        m.districtNumber !== null && acceptedBoundaries !== null
+          ? (acceptedBoundaries.get(m.districtNumber) ?? null)
+          : null,
     });
 
     // Once past the explicit service-end date, do not emit the departed commissioner as active.
@@ -311,7 +585,9 @@ export function parseSmithCountyEsd2Board(input: {
   return {
     unitKey: 'census:247117',
     authorityName: TX_TRACKED_SPECIAL_DISTRICTS.smithEsd2.name,
-    boundaryOwnerGatePreserved: true,
+    boundaryOwnerGatePreserved: SMITH_ESD_BOUNDARY_OWNER_GATE,
+    boundaryRefuseFabricatedOrCopied: SMITH_ESD_BOUNDARY_REFUSE_FABRICATED_OR_COPIED,
+    boundaryRejectedReason,
     members,
     departingVicePresident,
     rows: cleanRows(rawRows).rows,

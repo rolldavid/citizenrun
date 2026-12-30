@@ -5,6 +5,7 @@
 import {
   BCampaignLinkSchema,
   BCommitteeMembershipSchema,
+  BContactPointSchema,
   BDistrictFallbackSchema,
   BDistrictRegistrationSchema,
   BDistrictSchema,
@@ -74,17 +75,28 @@ type KeyedRow = { readonly source_key: string };
 /** The keys of the rows left out, by table. */
 export type DroppedKeys = ReadonlyMap<StateTable, ReadonlySet<string>>;
 
-/** What stands for a person whose row is left out, so that the seats stay. */
+/** What stands for a person whose row is left out, so that the seats stay, or accepted fallback rows. */
 export type HoldOptions = {
   /** The rows another scope leaves to this one, by key (the nation's, of a person it shares). */
   readonly otherPeople?: ReadonlyMap<string, KeyedRow>;
   /** The people another state has a row of its own of: their seats wait for `settleScopes`. */
   readonly shared?: ReadonlySet<string>;
+  /** Optional last accepted full-edition rows used when the pre-merge row is also invalid. */
+  readonly acceptedRows?: Partial<AssembledRows> | null;
+  /** Today's ISO date (`YYYY-MM-DD`), preventing restoration of expired officeholders. */
+  readonly today?: string;
+};
+
+export type HoldInvalidStateOptions = HoldOptions;
+
+export type DroppedRowRef = {
+  readonly file: StateTable;
+  readonly source_key: string;
 };
 
 /** How many rows each file has: what is asked of the rows before, which are then not kept. */
 export type RowCounts = Readonly<
-  Partial<Record<StateTable | 'contact_points', { readonly length: number } | undefined>>
+  Partial<Record<StateTable, { readonly length: number } | undefined>>
 >;
 
 /** One scope of an edition, a state or the nation: how much it had, its rows, and what was left out. */
@@ -116,7 +128,7 @@ function reopens(table: StateTable, row: unknown, prior: KeyedRow): boolean {
   );
 }
 
-type StateTable =
+export type StateTable =
   | 'jurisdictions'
   | 'districts'
   | 'district_fallbacks'
@@ -134,7 +146,8 @@ type StateTable =
   | 'finance_report_deadlines'
   | 'campaign_links'
   | 'legislative_committees'
-  | 'committee_memberships';
+  | 'committee_memberships'
+  | 'contact_points';
 
 const STATE_TABLE_SCHEMAS: readonly (readonly [StateTable, z.ZodType])[] = [
   ['jurisdictions', BJurisdictionSchema],
@@ -155,10 +168,11 @@ const STATE_TABLE_SCHEMAS: readonly (readonly [StateTable, z.ZodType])[] = [
   ['campaign_links', BCampaignLinkSchema],
   ['legislative_committees', BLegislativeCommitteeSchema],
   ['committee_memberships', BCommitteeMembershipSchema],
+  ['contact_points', BContactPointSchema],
 ];
 
 /** The files whose rows may go with a row left out. */
-const LOSS_TABLES = [...STATE_TABLE_SCHEMAS.map(([table]) => table), 'contact_points'] as const;
+const LOSS_TABLES = STATE_TABLE_SCHEMAS.map(([table]) => table);
 
 /** The number of rows of each file, without the rows. */
 export function rowCounts(rows: AssembledRows): RowCounts {
@@ -178,6 +192,37 @@ function isOwnUnit(state: string, table: StateTable, row: unknown): boolean {
     table === 'districts' &&
     (key === NATION_KEY || (typeof key === 'string' && key.startsWith('tiger:state:')))
   );
+}
+
+/** True when any string value in `value` matches `looksPersonal` (excluding URL fields). */
+function valueHasPersonalData(value: unknown, fieldName = ''): boolean {
+  if (typeof value === 'string') {
+    if (
+      fieldName === 'source_url' ||
+      fieldName === 'website' ||
+      fieldName === 'url' ||
+      fieldName === 'value'
+    ) {
+      return false;
+    }
+    return looksPersonal(value);
+  }
+  if (Array.isArray(value)) {
+    return value.some((item) => valueHasPersonalData(item, fieldName));
+  }
+  if (value !== null && typeof value === 'object') {
+    for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+      if (valueHasPersonalData(nested, key)) return true;
+    }
+  }
+  return false;
+}
+
+/** True when an accepted-edition officeholder row has already reached its term end. */
+function isExpiredAcceptedHolder(row: unknown, today: string | undefined): boolean {
+  if (today === undefined) return false;
+  const termEnd = (row as { term_end?: unknown } | null | undefined)?.term_end;
+  return typeof termEnd === 'string' && termEnd !== '' && termEnd < today;
 }
 
 /** Drops the rows that name one of `offices` from `rows`; gives the keys of the elections dropped. */
@@ -328,16 +373,17 @@ function readRow(table: StateTable, schema: z.ZodType, row: unknown, all: RowCut
  * addresses right, and scans it for personal data as the loader will (`cuts` counts what was taken
  * out, per file).
  * For any invalid row, restores its valid pre-merge row when present, or for a person the row another
- * scope has of the same person (`options`), or for a unit the row without the wrong value; otherwise
- * omits that single row and cascades removal of dependent rows in the same state so referential
- * integrity holds. What went with it, here and in another scope, is for `settleScopes`.
+ * scope has of the same person (`options`), or for a unit the row without the wrong value, or else its
+ * valid non-expired row from the last accepted edition when supplied; otherwise omits that single row
+ * and cascades removal of dependent rows in the same state so referential integrity holds. What went
+ * with it, here and in another scope, is for `settleScopes`.
  */
 export function holdInvalidStateRows(
   state: string,
   current: AssembledRows,
   preMerge: AssembledRows,
   preHeld: readonly HeldRow[] = [],
-  { otherPeople, shared }: HoldOptions = {},
+  { otherPeople, shared, acceptedRows, today }: HoldOptions = {},
 ): {
   readonly rows: AssembledRows;
   readonly heldRows: HeldRow[];
@@ -345,6 +391,7 @@ export function holdInvalidStateRows(
   readonly clearedRows: HeldRow[];
   readonly exceededFiles: string[];
   readonly cuts: RowCuts;
+  readonly droppedKeys: readonly DroppedRowRef[];
 } & Pick<HeldScope, 'dropped' | 'left' | 'ownUnitLeft'> &
   Required<Pick<HeldScope, 'cleared'>> {
   const cuts: RowCuts = new Map();
@@ -357,6 +404,7 @@ export function holdInvalidStateRows(
 
   const next: AssembledRows = { ...current };
   const dropped = new Map<StateTable, Set<string>>();
+  const droppedKeys: DroppedRowRef[] = [];
   const undated = new Set<unknown>();
   const left = new Map<string, number>();
   let ownUnitLeft = false;
@@ -378,6 +426,7 @@ export function holdInvalidStateRows(
     const list = (current[table] ?? []) as readonly KeyedRow[];
     totalByFile.set(table, list.length);
     let priorMap: Map<string, KeyedRow> | null = null;
+    let acceptedMap: Map<string, KeyedRow> | null = null;
     // Allocate the replacement array lazily so valid tables never retain a full Zod-cloned copy.
     let kept: KeyedRow[] | null = null;
 
@@ -431,6 +480,26 @@ export function holdInvalidStateRows(
         noteCleared(table, restored.row, restored.cleared);
         continue;
       }
+      if (acceptedRows != null) {
+        if (acceptedMap === null) {
+          const accList = (acceptedRows[table] ?? []) as readonly KeyedRow[];
+          acceptedMap = new Map(accList.map((item) => [item.source_key, item]));
+        }
+        const accepted = acceptedMap.get(key);
+        if (
+          accepted !== undefined &&
+          !reopens(table, row, accepted) &&
+          (table !== 'officeholders' || !isExpiredAcceptedHolder(accepted, today)) &&
+          !valueHasPersonalData(accepted)
+        ) {
+          const acceptedRead = readRow(table, schema, accepted, cuts);
+          if (acceptedRead.row !== null) {
+            kept.push(acceptedRead.row);
+            noteCleared(table, acceptedRead.row, acceptedRead.cleared);
+            continue;
+          }
+        }
+      }
       left.set(table, (left.get(table) ?? 0) + 1);
       ownUnitLeft ||= isOwnUnit(state, table, row);
       if (table === 'filing_tracks') undated.add((row as { election_key?: unknown }).election_key);
@@ -440,6 +509,7 @@ export function holdInvalidStateRows(
         dropped.set(table, set);
       }
       set.add(key);
+      droppedKeys.push({ file: table, source_key: key });
     }
 
     if (kept !== null) {
@@ -477,6 +547,7 @@ export function holdInvalidStateRows(
     left,
     cleared,
     ownUnitLeft,
+    droppedKeys,
   };
 }
 
@@ -739,4 +810,55 @@ export function settleScopes(
     });
     return { rows: settled, failures, cuts };
   }
+}
+
+/**
+ * Validates rows of a bundle table before serialization, holding back any schema-invalid row
+ * (restoring its last accepted copy when supplied and clean) instead of throwing across the
+ * whole edition.
+ */
+export function filterValidBundleRows<T>(
+  file: string,
+  rows: readonly T[],
+  schema: z.ZodType<T>,
+  opts: {
+    readonly state?: string;
+    readonly accepted?: readonly T[];
+  } = {},
+): {
+  readonly rows: T[];
+  readonly heldRows: HeldRow[];
+} {
+  let acceptedMap: Map<string, T> | null = null;
+  const kept: T[] = [];
+  const heldRows: HeldRow[] = [];
+  const state = opts.state ?? 'US';
+
+  for (const row of rows) {
+    const parsed = schema.safeParse(row);
+    if (parsed.success) {
+      kept.push(parsed.data);
+      continue;
+    }
+    const key = rowKey(row);
+    heldRows.push({
+      file,
+      state,
+      source_key: looksPersonal(key) ? NO_KEY : key,
+      rule: schemaRule(parsed.error),
+    });
+    if (opts.accepted !== undefined) {
+      if (acceptedMap === null) {
+        acceptedMap = new Map(opts.accepted.map((item) => [rowKey(item), item]));
+      }
+      const prior = acceptedMap.get(key);
+      if (prior !== undefined && !valueHasPersonalData(prior)) {
+        const priorParsed = schema.safeParse(prior);
+        if (priorParsed.success) {
+          kept.push(priorParsed.data);
+        }
+      }
+    }
+  }
+  return { rows: kept, heldRows };
 }

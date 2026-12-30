@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { layOut, routeOf } from './layout';
+import { typeRoles } from '@citizenrun/shared';
+
+import { drawnAt, layOut, routeOf } from './layout';
 import type { Route } from './layout';
 import { frameOf, goOn, standAt } from './story';
 import type { Frame, Plan, Story } from './story';
@@ -218,6 +220,23 @@ describe('the route', () => {
         insets: NO_INSETS,
       }),
     ).toBeNull();
+  });
+
+  it('keeps the name on its line in larger text, and changes nothing in text of the usual size', () => {
+    const room = { page: 560, room: 420 };
+    const usual = drawnAt(350, room, true).places;
+    expect(drawnAt(350, room, true, 1).places).toEqual(usual);
+    for (const grown of [1.15, 1.35, 2, 3]) {
+      const { places } = drawnAt(350, room, true, grown);
+      for (const [index, place] of places.entries()) {
+        const { size } = typeRoles.heading;
+        // The name is as wide as eleven and a third times the size of its letters.
+        const end = place.name.x + (place.name.s * size * grown) / 0.0885;
+        const edge = index === 2 ? place.art.x - place.art.s / 2 : place.w;
+        expect(end).toBeLessThanOrEqual(edge);
+        expect(place.name.s).toBeLessThanOrEqual(usual[index]?.name.s ?? 0);
+      }
+    }
   });
 
   it('stands at once where a leap leads', () => {

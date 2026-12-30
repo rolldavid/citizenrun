@@ -210,7 +210,7 @@ function Loaded({
                 kind="info"
                 text={t('messages:inbox.added')}
                 action={{
-                  label: t('common:done'),
+                  label: t('common:ok'),
                   onPress: data.added.onClose,
                   testID: 'messages.added-close',
                 }}
