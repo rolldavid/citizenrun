@@ -1032,7 +1032,6 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'github.com',
   'glendaleaz.gov',
   'gloucestercountynj.gov',
-  'gmanet.com',
   'go.boarddocs.com',
   'goelect.txelections.civixapps.com',
   'goffstownnh.gov',

@@ -1036,6 +1036,7 @@ const MEETING_PLATFORM_DOMAINS: readonly (readonly [string, BodyPlatform])[] = [
   ['primegov.com', 'primegov'],
   ['escribemeetings.com', 'escribe'],
   ['granicus.com', 'granicus'],
+  ['civicclerk.com', 'civicclerk'],
 ];
 
 /** The meeting platform a host belongs to, or null. */

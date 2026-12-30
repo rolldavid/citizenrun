@@ -5,14 +5,13 @@
 import { FORBIDDEN_PLATFORMS, forbiddenPlatformOfHost, hostIsOrUnder } from '../lib/fetch/hosts.ts';
 
 /**
- * The register ids of the meeting platforms that serve challenge pages:
+ * The register ids of the meeting platforms that serve hard challenge pages:
  * their `forbidden: true` rows of data/sources.yaml.
  */
-export const MINUTES_DENY_SOURCE_IDS = ['boarddocs', 'civicclerk-portal'] as const;
+export const MINUTES_DENY_SOURCE_IDS = ['boarddocs'] as const;
 
 /**
- * The host patterns of those rows: every host under one of these domains is denied, except the
- * CivicClerk API tenants, which keep their own entry (FORBIDDEN_PLATFORMS' `except`).
+ * The host patterns of those rows: every host under one of these domains is denied.
  */
 export const MINUTES_DENY_HOSTS: readonly string[] = Object.freeze(
   FORBIDDEN_PLATFORMS.map((platform) => platform.domain),

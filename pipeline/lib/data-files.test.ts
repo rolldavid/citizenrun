@@ -367,9 +367,8 @@ describe('the register files', () => {
   it('records ci_status unknown everywhere and the state results exports as results hosts', async () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
-    // Commercial/competitor directories, LDA hosts, Senate eFD search behind a terms gate,
-    // and meeting platforms that answer challenge pages (BoardDocs, CivicClerk portals).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(15);
+    // Technical walls only: Senate eFD click-through terms gate and hard-403 BoardDocs challenge.
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(2);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -849,8 +848,10 @@ describe('SourcesFileSchema', () => {
 describe('sourceHostRules', () => {
   it('sourceHostRules lists the forbidden hosts', async () => {
     const rules = sourceHostRules(await loadSources());
-    expect(rules.forbiddenHosts).toContain('ballotpedia.org');
-    expect(rules.forbiddenHosts).toContain('www.ncsl.org');
+    expect(rules.forbiddenHosts).toContain('efdsearch.senate.gov');
+    expect(rules.forbiddenHosts).toContain('go.boarddocs.com');
+    expect(rules.forbiddenHosts).not.toContain('ballotpedia.org');
+    expect(rules.forbiddenHosts).not.toContain('www.ncsl.org');
     expect(rules.forbiddenHosts).not.toContain('elections.il.gov');
     expect(rules.forbiddenHosts).not.toContain('www2.census.gov');
     // The hosts of the state results exports, refused on election night (7.1 rule 6).
