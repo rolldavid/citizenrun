@@ -101,7 +101,20 @@ export function withSealedRows(
   return [...begun, ...merged].sort(byActivity);
 }
 
-/** The first words of a request, which only this device can read. */
+/** A device without the private chats: of theirs the server names the person and never a word. */
+export function asElsewhere<Row extends ChatEntry | ConversationEntry>(
+  rows: readonly Row[],
+): Row[] {
+  return rows.map((row) => {
+    const isWordless =
+      'thread' in row
+        ? row.thread.kind === 'dm' && row.thread.preview === null
+        : row.conversation.lastMessage === null;
+    return isWordless ? { ...row, isElsewhere: true } : row;
+  });
+}
+
+/** The first words of a request, and whether they were looked at, which only this device knows. */
 export function withSealedRequests(
   rows: readonly ConversationEntry[],
   chats: readonly ChatView[],
@@ -118,6 +131,7 @@ export function withSealedRequests(
       ...row,
       conversation: {
         ...row.conversation,
+        unread: chat.unread > 0,
         lastMessage: {
           id: last.message,
           isOwn: last.isOwn,

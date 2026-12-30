@@ -14,7 +14,7 @@ import {
 } from '../data/use-sealed-chats';
 
 import type { InboxRouteInput, InboxViewModel } from './inbox.types';
-import { withSealedRequests, withSealedRows } from './sealed-inbox.build';
+import { asElsewhere, withSealedRequests, withSealedRows } from './sealed-inbox.build';
 import { useInboxViewModel } from './use-inbox-view-model';
 
 const ACCOUNT_PATH = '/settings/account';
@@ -56,17 +56,18 @@ export function useSealedInboxViewModel(
   const rows = vm.status === 'ready' ? vm.data.chats.list.items : NO_CHATS;
   const requests = vm.status === 'ready' ? vm.data.conversations.items : NO_CHATS;
   const filter = vm.status === 'ready' ? vm.data.chats.filter : 'all';
-  const items = useMemo(
-    () =>
-      withSealedRows(rows, list, {
-        takesDms: filter === 'all' || filter === 'dm',
-        personOf: recipientFor,
-      }),
-    [rows, list, filter],
-  );
+  const isHere = open.place === 'here';
+  const items = useMemo(() => {
+    if (!isHere) return asElsewhere(rows);
+    const takesDms = filter === 'all' || filter === 'dm';
+    return withSealedRows(rows, list, { takesDms, personOf: recipientFor });
+  }, [rows, list, filter, isHere]);
   const askers = useMemo(() => requests.map(({ conversation }) => conversation.other), [requests]);
   useSeenNames(open, askers, null);
-  const asked = useMemo(() => withSealedRequests(requests, list), [requests, list]);
+  const asked = useMemo(
+    () => (isHere ? withSealedRequests(requests, list) : asElsewhere(requests)),
+    [requests, list, isHere],
+  );
   if (vm.status !== 'ready') return vm;
   const { data } = vm;
   return {

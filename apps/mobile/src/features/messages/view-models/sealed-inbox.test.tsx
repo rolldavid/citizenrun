@@ -1,13 +1,15 @@
-import type { UserSummary } from '@citizenrun/shared';
+import { createI18n } from '@citizenrun/shared';
+import type { TFunction, UserSummary } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { privateChat } from '@/test/private-chats';
 
+import { presentChatRow } from '../components/present-chat-row';
 import type { ChatThread } from '../data/chat-types';
 
 import type { ChatEntry, ConversationEntry } from './inbox.types';
-import { withSealedRequests, withSealedRows } from './sealed-inbox.build';
+import { asElsewhere, withSealedRequests, withSealedRows } from './sealed-inbox.build';
 
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
@@ -19,6 +21,8 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
+const t = createI18n().getFixedT('en') as unknown as TFunction;
+const CTX = { locale: 'en-US', now: new Date('2026-11-16T12:00:00.000Z'), zone: 'UTC' };
 const DANA: UserSummary = fixtureUser({ id: 'dana', handle: 'dana.okafor', name: 'Dana Okafor' });
 const at = (iso: string): number => Date.parse(iso) / 1_000;
 
@@ -107,6 +111,31 @@ describe('the list with private chats', () => {
     });
     expect(withSealedRequests(rows, [chat])[0]?.conversation.lastMessage?.preview).toBe('Hello');
     expect(withSealedRequests(rows, [{ ...chat, other: 'mallory' }])).toEqual(rows);
+    // It is new until it was looked at. The server does not know which.
+    for (const unread of [1, 0]) {
+      const [only] = withSealedRequests(rows, [{ ...chat, unread }]);
+      expect(only?.conversation.unread).toBe(unread > 0);
+    }
+  });
+
+  it('says on a device without the chats that their texts are not here, and never that there are none', () => {
+    const preview = {
+      text: 'From before',
+      own: false,
+      author: null,
+      attachment: null,
+      shared: false,
+    };
+    const rows = [row({}), row({ preview }), row({ kind: 'group' })];
+    const words = asElsewhere(rows).map((entry) => presentChatRow(entry, t, CTX, false).preview);
+    expect(words).toEqual([
+      "This message can't be shown on this device.",
+      'From before',
+      'Start the conversation',
+    ]);
+    const asks = { conversation: { id: 'a', other: DANA, lastMessage: null } };
+    const requests = asElsewhere([asks] as unknown as readonly ConversationEntry[]);
+    expect(requests.map(({ isElsewhere }) => isElsewhere)).toEqual([true]);
   });
 
   it('holds a chat whose first text has not left yet, where direct messages stand', () => {

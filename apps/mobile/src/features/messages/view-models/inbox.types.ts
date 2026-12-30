@@ -16,6 +16,7 @@ export type ConversationEntry = {
   href: Href; // '/chats/dm/<id>'
   /** As in the inbox. */
   isNotOpened?: boolean;
+  isElsewhere?: boolean;
 };
 
 /** One row of the inbox: a direct message, a group or a discussion. */
@@ -24,6 +25,8 @@ export type ChatEntry = {
   href: Href;
   /** This device cannot open the chat, and holds no text of it. */
   isNotOpened?: boolean;
+  /** Its texts are on other devices of the person alone. */
+  isElsewhere?: boolean;
 };
 
 export type InboxToast = { seq: number; code: ErrorCode }; // a new seq is a new toast: the screen shows errors:<code> once for it
