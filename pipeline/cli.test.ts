@@ -358,6 +358,7 @@ describe('the command line', () => {
         'owner-saves load',
         'owner-saves list',
         'ops-snapshot',
+        'ops-reconcile',
         'snapshot-rosters',
         'records-congress',
         'records-openstates',

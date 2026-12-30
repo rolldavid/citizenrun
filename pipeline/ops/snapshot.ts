@@ -34,6 +34,7 @@ import type { RunContext } from '../lib/runner.ts';
 import { UNREACHABLE_FAILURES, buildBlockers } from './blockers.ts';
 import type { CrawlHostCounts, FetchQueueCounts } from './blockers.ts';
 import { coverageRows } from './coverage-rows.ts';
+import { checkReportClockFromBucket, verifyLoadedEditionFromBucket } from './readback.ts';
 import { checkDailyAiSubmitFromRuns, cronsOf, readSchedules } from './schedules.ts';
 
 /** The crawl reports and index files read: the last 8 days (PIPE-ops-snapshot). */
@@ -344,6 +345,28 @@ export async function runOpsSnapshot(
   const keys = { dated: bucketKeys.opsSnapshot(opsStamp(ctx.now)), latest: bucketKeys.opsLatest() };
   await ctx.bucket.putJson(keys.dated, snapshot, OpsSnapshotSchema);
   await ctx.bucket.putJson(keys.latest, snapshot, OpsSnapshotSchema);
+  if (!ctx.bucket.dryRun) {
+    const readback = await verifyLoadedEditionFromBucket(ctx.bucket, {
+      now: ctx.now,
+      write: true,
+    });
+    if (readback !== null && !readback.passed) {
+      ctx.log.warn('ops_snapshot.readback_failed', {
+        expectedEdition: readback.expected_edition,
+        loadedEdition: readback.loaded_edition,
+        reasons: readback.failure_reasons,
+      });
+    }
+    const clockAlarm = await checkReportClockFromBucket(ctx.bucket, ctx.now);
+    if (!clockAlarm.ok) {
+      ctx.log.warn('ops_snapshot.report_clock_alarm', {
+        reasons: clockAlarm.reasons,
+        latestReportAt: clockAlarm.latestReportAt,
+        reportAgeHours: clockAlarm.reportAgeHours,
+        activeEdition: clockAlarm.activeEdition,
+      });
+    }
+  }
   const byKind = blockerCounts(snapshot);
   ctx.log.info('ops_snapshot.done', {
     schedules: snapshot.schedules.length,
