@@ -339,7 +339,7 @@ async function readMap(page: PwPage): Promise<MapRead> {
 }
 
 /** An ApiCall on the context's request client, so the session cookie lands in the context. */
-function webCall(context: PwContext, baseUrl: string): ApiCall {
+export function webCall(context: Pick<PwContext, 'request'>, baseUrl: string): ApiCall {
   return async (method, path, body) => {
     let response: PwResponse;
     try {
@@ -373,7 +373,7 @@ function webCall(context: PwContext, baseUrl: string): ApiCall {
 const AGREEMENT_KINDS = ['terms', 'content_policy', 'privacy_policy'] as const;
 
 /** Records the account's agreement to each document asked again (E-ME-11): the notice covers the map. */
-async function agreeToCurrentDocuments(call: ApiCall): Promise<void> {
+export async function agreeToCurrentDocuments(call: ApiCall): Promise<void> {
   const me = await call('GET', '/v1/me');
   const needed = (me.body as { consents?: { needed?: unknown } } | null)?.consents?.needed;
   if (me.status !== 200 || !Array.isArray(needed)) {

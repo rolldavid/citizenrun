@@ -141,7 +141,7 @@ describe('non-elected special districts and inactive local offices', () => {
     expect(file.removals.filter((r) => r.reason === 'unverified_electorate').length).toBe(0);
     expect(
       file.removals.filter((r) => r.reason === 'office_not_elected').length,
-    ).toBeGreaterThanOrEqual(2840);
+    ).toBeGreaterThanOrEqual(2750);
     expect(
       file.removals.filter(
         (r) =>
@@ -419,5 +419,32 @@ describe('non-elected special districts and inactive local offices', () => {
       datedRemovals,
       'removed special districts must not have dated local election cycles',
     ).toEqual([]);
+  });
+
+  it('keeps Nelsonville director of law and unprinted-uncontested Ohio county offices off inactive-local-offices.yaml', async () => {
+    const text = await readFile(
+      join(repoRoot(), 'data/board-size-rules/inactive-local-offices.yaml'),
+      'utf8',
+    );
+    const doc = parse(text) as {
+      removals: readonly { state: string; unit_key: string; template_key?: string }[];
+    };
+    const ohKeys = new Set(
+      doc.removals
+        .filter((r) => r.state === 'OH')
+        .map((r) => `${r.unit_key}|${r.template_key ?? ''}`),
+    );
+    for (const held of [
+      'census:132394|city-director-of-law', // Nelsonville city
+      'census:172329|city-auditor', // Springfield city (Clark County)
+      'census:172332|city-director-of-law', // Milford city (Clermont County)
+      'census:132467|city-treasurer', // Steubenville city (Jefferson County)
+      'census:172535|city-auditor', // Piqua city (Miami County)
+      'census:132540|city-auditor', // Lebanon city (Warren County)
+      'census:132386|larger-village-clerk', // Bluffton village (Allen County)
+      'census:194866|larger-village-treasurer', // Swanton village (Fulton County)
+    ]) {
+      expect(ohKeys.has(held), held).toBe(false);
+    }
   });
 });

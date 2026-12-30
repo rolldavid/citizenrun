@@ -236,14 +236,16 @@ describe('the head and the data block', () => {
     expect(JSON.stringify(person)).not.toContain('test_marker_handle');
   });
 
-  it("Explore's data carries the first page of the list", () => {
+  it("Explore's data carries the first page of the list and the topics", () => {
     const page = { items: [], nextCursor: null };
-    expect(buildPublicPageData({ route: 'explore', data: page })).toEqual({
+    const issues = [{ id: 'rent-housing', name: 'Housing and rent', icon: 'rent', sort: 1 }];
+    expect(buildPublicPageData({ route: 'explore', data: page, issues })).toEqual({
       v: 1,
       route: 'explore',
       params: {},
       mode: 'initial',
       data: page,
+      issues,
     });
   });
 

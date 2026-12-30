@@ -28,6 +28,8 @@ import {
   UnavailableInStateScreenView,
   stateUnavailableViewModel,
 } from '@/features/system';
+import { useFacesSettled } from '@/ui/use-faces-settled';
+import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { head } from '@/platform/head';
 import { Button } from '@/ui/components/button';
 import { Checkbox } from '@/ui/components/checkbox';
@@ -462,6 +464,9 @@ export function SignInScreenView({ vm }: { vm: SignInViewModel }): JSX.Element {
 export function SignInScreen({ next }: { next: string | null }): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
   const vm = useSignInViewModel({ next });
+  // The view the server drew of this page goes once the app's own stands in its faces (E-WEB-05).
+  const settled = useFacesSettled(true);
+  usePublicHeroRemoval({ tookPageData: true, chromeShown: false, ready: settled, list: TEST_ID });
   return (
     <>
       <head.Title>

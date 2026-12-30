@@ -1,3 +1,5 @@
+import type { RunContext } from '../../../lib/runner.ts';
+import type { DirectoryRead } from '../../../sources/state-local-rosters/types.ts';
 import type { DirectoryReader } from './types.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
@@ -46,9 +48,29 @@ import {
   VA_LOUDOUN_SUPERVISORS,
   readVaLoudounSupervisors,
 } from '../../../sources/state-local-rosters/va-loudoun-supervisors.ts';
+import {
+  VA_PURCELLVILLE_COUNCIL,
+  readVaPurcellvilleCouncil,
+} from '../../../sources/state-local-rosters/va-purcellville-council.ts';
+
+const scheduleReadByCtx = new WeakMap<RunContext, Promise<DirectoryRead>>();
+
+/**
+ * Reads the Virginia Department of Elections local seat schedules once per `RunContext` and shares
+ * the parsed rows with both the schedules reader and the election-winners reader so 2-year terms,
+ * printed 4-year council terms, and off-cycle mayor rest-of-term dates resolve without fetching the
+ * PDFs twice.
+ */
+export function readVirginiaSchedulesOnce(ctx: RunContext): Promise<DirectoryRead> {
+  const existing = scheduleReadByCtx.get(ctx);
+  if (existing !== undefined) return existing;
+  const pending = readVirginiaSchedules(ctx);
+  scheduleReadByCtx.set(ctx, pending);
+  return pending;
+}
 
 export const READERS: readonly DirectoryReader[] = [
-  [VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)],
+  [VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedulesOnce(ctx)],
   [VA_CIRCUIT.key, readVaCircuit],
   [VA_SHERIFFS.key, readVaSheriffs],
   [VA_GOV_WEBSITES.key, readVaWebsites],
@@ -60,7 +82,17 @@ export const READERS: readonly DirectoryReader[] = [
   [VA_LOUDOUN_SUPERVISORS.key, readVaLoudounSupervisors],
   [VA_FAIRFAX_SCHOOL_BOARD.key, readVaFairfaxSchoolBoard],
   [VA_DEMOCRATIC_STEERING_COMMITTEE.key, (ctx) => readVaDemocraticSteeringCommittee(ctx)],
-  [VA_ELECTION_WINNERS.key, (ctx) => readVirginiaElectionWinners(ctx)],
+  [
+    VA_ELECTION_WINNERS.key,
+    async (ctx) => {
+      const schedules = await readVirginiaSchedulesOnce(ctx);
+      return readVirginiaElectionWinners(
+        ctx,
+        schedules.kind === 'ok' ? { scheduleRows: schedules.rows } : {},
+      );
+    },
+  ],
+  [VA_PURCELLVILLE_COUNCIL.key, (ctx) => readVaPurcellvilleCouncil(ctx)],
   ...countyLocalDirectoryReaders('VA'),
 ];
 

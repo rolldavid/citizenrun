@@ -13,23 +13,30 @@ import {
   WORDMARK,
 } from '@citizenrun/cards';
 import type { CanvasColors, CardContext } from '@citizenrun/cards';
-import { renderTiles } from '@citizenrun/cards/server';
+import { issueShortLabel, renderIssueTile, renderTiles } from '@citizenrun/cards/server';
 import type { GridTile } from '@citizenrun/cards/server';
 import {
   color,
   cssColor,
   cssIssueColor,
+  cssIssueTint,
   cssLevelColor,
+  EXPLORE_CONTROLS,
+  EXPLORE_TOPIC_CONTROLS,
+  FIRST_VIEW,
+  isIssueId,
   issue,
   LEVEL_IDS,
   openSeatCertainty,
+  radius,
   signInPath,
   size,
   START_PATH,
 } from '@citizenrun/shared';
-import type { ColorToken, OfficeSummary, TFunction } from '@citizenrun/shared';
+import type { ColorToken, Issue, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { landingScene } from '@citizenrun/shared/landing';
 import { brandMark } from '../brand-header.ts';
+import { EARLY_PRESS } from '../early-press.ts';
 import { escapeHtml } from '../escape.ts';
 import type { PageContext } from './context.ts';
 import type { ExploreFirstItem } from './explore-first.ts';
@@ -190,50 +197,182 @@ function place(
   );
 }
 
+/** A button of the app's page that answers before the app does. `label` names one drawn as an icon. */
+function button(
+  block: string,
+  control: keyof typeof EXPLORE_CONTROLS,
+  group: 'panel' | 'mode' | 'place',
+  label: string | null,
+  inner: string,
+  state = '',
+): string {
+  return (
+    `<button type="button" class="os-explore__${block}" ${FIRST_VIEW.control}="${EXPLORE_CONTROLS[control]}" ${FIRST_VIEW.group}="${group}"` +
+    `${label === null ? '' : ` aria-label="${label}"`}${state}>${inner}</button>`
+  );
+}
+
+/** A field that keeps what is typed until the app has it. `empty` is what it reads while it is empty. */
+function field(
+  block: string,
+  control: 'search' | 'zip',
+  label: string,
+  empty: string,
+  kind: string,
+): string {
+  const icon = serverIcon(control === 'search' ? 'search' : 'pin', MEDIUM);
+  return (
+    `<label class="os-explore__${block}">${icon}<span class="os-explore__entry">` +
+    `<input type="text" placeholder=" " aria-label="${label}" ${kind} ${FIRST_VIEW.control}="${EXPLORE_CONTROLS[control]}">` +
+    `<span class="os-explore__empty" aria-hidden="true">${empty}</span></span></label>`
+  );
+}
+
+/** How many topics are drawn: what the row of a very wide window holds. */
+export const EXPLORE_VIEW_TOPICS = 14;
+
+/** One control of a topic. The row is one stop of the Tab key, as in the app: its first control. */
+function topicControl(
+  part: 'chip' | 'heart',
+  id: string,
+  label: string | null,
+  inner: string,
+): string {
+  const { filter, heart, all } = EXPLORE_TOPIC_CONTROLS;
+  const control = `${part === 'chip' ? filter : heart}-${id}`;
+  const isAll = id === all;
+  return (
+    `<button type="button" class="os-explore__${part}" ${FIRST_VIEW.control}="${escapeHtml(control)}"` +
+    // Only the last topic that was chosen counts, and each heart for itself.
+    (part === 'chip'
+      ? ` ${FIRST_VIEW.group}="topic" role="checkbox" aria-checked="${String(isAll)}"`
+      : '') +
+    `${isAll ? '' : ' tabindex="-1"'}${label === null ? '' : ` aria-label="${escapeHtml(label)}"`}>${inner}</button>`
+  );
+}
+
+/** The topics of a visitor, who likes none yet: every one at once, then the first of the catalog. */
+export function exploreTopics(issues: readonly Issue[], { t }: PageContext): string {
+  const tile = { side: size.chipSmall, corner: radius.small, icon: MEDIUM };
+  const all = topicControl(
+    'chip',
+    EXPLORE_TOPIC_CONTROLS.all,
+    null,
+    `${serverIcon('check', MEDIUM)}${escapeHtml(t('explore:topics.all'))}`,
+  );
+  const known = issues.flatMap(({ id }) => (isIssueId(id) ? [id] : []));
+  // The heart is drawn once, and each other one refers to it.
+  const heart = serverIcon('heart', MEDIUM).replace('<path ', '<path id="os-heart" ');
+  const again = heart.replace(/<path .*?\/>/, '<use href="#os-heart"/>');
+  const topics = known.slice(0, EXPLORE_VIEW_TOPICS).map((id, index) => {
+    const name = issueShortLabel(id, t);
+    const drawn = renderIssueTile(id, { icon: cssIssueColor(id), tint: cssIssueTint(id) }, tile);
+    return (
+      topicControl(
+        'chip',
+        id,
+        t('explore:topics.filterBy', { issue: name }),
+        drawn + escapeHtml(name),
+      ) +
+      topicControl(
+        'heart',
+        id,
+        t('explore:topics.like', { issue: name }),
+        index === 0 ? heart : again,
+      )
+    );
+  });
+  return [all, ...topics].map((one) => `<div class="os-explore__topic">${one}</div>`).join('');
+}
+
 export type ExploreViewInput = {
   /** 'account' gets the frame, whoever they are. */
   viewer: 'visitor' | 'account';
   /** What `exploreCells` drew. */
   cells: string;
+  /** What `exploreTopics` drew; null for an account, whose likes come first, and where there are none. */
+  topics: string | null;
 };
 
 /** The `#os-hero` block of `/explore`. */
 export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
-  const { viewer, cells } = input;
+  const { viewer, cells, topics } = input;
   const { t, appName } = ctx;
   const main = escapeHtml(t('common:ui.nav.main'));
   const visitor = viewer === 'visitor';
   const words = (key: string): string => escapeHtml(t(key));
   const places = visitor ? VISITOR_PLACES : PLACES;
-  // What only the app can answer is drawn as not ready and not said: a screen reader meets no control
-  // that is dead, and nobody types where nothing listens.
+  // A control that only the app can answer notes its press, and the app carries it out (early-press.ts).
+  const order = escapeHtml(t('explore:sort.button', { order: t('explore:sort.opportunity') }));
+  const filters = words('explore:filters.button');
+  const sort = `${serverIcon('sort', MEDIUM)}<span class="os-explore__word">${order}</span><b class="os-explore__word">${serverIcon('chevronDown', SMALL)}</b>`;
+  const filter = `${serverIcon('filter', MEDIUM)}<span class="os-explore__word">${filters}</span>`;
   const controls =
-    '<div class="os-explore__controls" aria-hidden="true">' +
-    `<div class="os-explore__field">${serverIcon('search', MEDIUM)}<span class="os-explore__short">${words('explore:search.shortPlaceholder')}</span>` +
-    `<span class="os-explore__long">${words(visitor ? 'explore:search.visitorPlaceholder' : 'explore:search.placeholder')}</span></div>` +
-    `<div class="os-explore__button">${serverIcon('sort', MEDIUM)}<span class="os-explore__word">${escapeHtml(
-      t('explore:sort.button', { order: t('explore:sort.opportunity') }),
-    )}</span><b class="os-explore__word">${serverIcon('chevronDown', SMALL)}</b></div>` +
-    `<div class="os-explore__button">${serverIcon('filter', MEDIUM)}<span class="os-explore__word">${words('explore:filters.button')}</span></div></div>`;
-  // Which topics somebody likes the app alone knows, and with it whether they still need the hint.
+    '<div class="os-explore__controls">' +
+    field(
+      'field',
+      'search',
+      words('explore:search.label'),
+      `<span class="os-explore__short">${words('explore:search.shortPlaceholder')}</span>` +
+        `<span class="os-explore__long">${words(visitor ? 'explore:search.visitorPlaceholder' : 'explore:search.placeholder')}</span>`,
+      'autocomplete="off" enterkeyhint="search"',
+    ) +
+    button('button', 'sort', 'panel', order, sort) +
+    button('button', 'filters', 'panel', filters, filter) +
+    '</div>';
+  // Which topics a person with an account likes the app alone knows, and with it whether they still
+  // need the hint.
   const issues =
-    '<div class="os-explore__issues" aria-hidden="true">' +
+    '<div class="os-explore__issues">' +
     `<p class="os-explore__issues-name">${words('explore:topics.label')}</p>` +
-    '<div class="os-explore__topics"><i></i><i></i><i></i></div>' +
-    `<span class="os-explore__issues-all">${words('explore:topics.open')}</span>` +
+    (topics === null
+      ? '<div class="os-explore__topics" aria-hidden="true"><i></i><i></i><i></i></div>'
+      : `<div class="os-explore__topics" role="group" aria-label="${words('explore:topics.label')}">${topics}</div>`) +
+    button('issues-all', 'topics', 'panel', null, words('explore:topics.open')) +
     (visitor ? `<p class="os-explore__hint">${words('explore:topics.hint')}</p>` : '') +
     '</div>';
   const line =
     `<div class="os-explore__line"><h1 class="os-explore__title">${words('explore:results.nation')}</h1>` +
-    `<div class="os-explore__views" aria-hidden="true"><span class="os-explore__view--on">${serverIcon('grid', SMALL)}${words('explore:mode.grid')}</span>` +
-    `<span>${serverIcon('map', SMALL)}${words('explore:mode.map')}</span></div></div>`;
+    `<div class="os-explore__views" role="group" aria-label="${words('explore:mode.label')}">` +
+    button(
+      'view',
+      'grid',
+      'mode',
+      null,
+      `${serverIcon('grid', SMALL)}${words('explore:mode.grid')}`,
+      ' aria-pressed="true"',
+    ) +
+    button(
+      'view',
+      'map',
+      'mode',
+      null,
+      `${serverIcon('map', SMALL)}${words('explore:mode.map')}`,
+      ' aria-pressed="false"',
+    ) +
+    '</div></div>';
   const ask =
-    '<div class="os-explore__ask" aria-hidden="true">' +
+    '<div class="os-explore__ask">' +
     `<div class="os-explore__where"><p class="os-explore__prompt">${words('common:ui.zip.prompt')}</p>` +
-    `<span class="os-explore__near">${serverIcon('near', MEDIUM)}${words('explore:map.nearMe')}</span></div>` +
-    `<div class="os-explore__zip">${serverIcon('pin', MEDIUM)}<span>${words('common:ui.zip.label')}</span><b>${words('explore:filters.apply')}</b></div></div>`;
+    button(
+      'near',
+      'near',
+      'place',
+      null,
+      `${serverIcon('near', MEDIUM)}${words('explore:map.nearMe')}`,
+    ) +
+    '</div><div class="os-explore__zip">' +
+    field(
+      'code',
+      'zip',
+      words('common:ui.zip.label'),
+      `<span>${words('common:ui.zip.label')}</span>`,
+      `inputmode="numeric" autocomplete="postal-code" autocorrect="off" maxlength="10" enterkeyhint="go" ${FIRST_VIEW.group}="place"`,
+    ) +
+    button('go', 'zipGo', 'place', null, words('explore:filters.apply')) +
+    '</div></div>';
   return (
-    '<div id="os-hero" class="os-explore">' +
+    `<div id="os-hero" class="os-explore">${EARLY_PRESS}` +
     (visitor
       ? `<nav class="os-explore__bar" aria-label="${main}">${lockup(appName, 'bar')}<div class="os-explore__ways">${ways(t, ['sign-in', 'sign-up'])}</div></nav>`
       : '') +

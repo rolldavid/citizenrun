@@ -16,16 +16,33 @@ const code = (name: string) => () => {
 };
 
 /** Opens the app at a path, and says which code it asked for before anything else ran. */
-async function openAt(openedAt: string | null): Promise<string[]> {
+async function openAt(openedAt: string | null, forAccount = false): Promise<string[]> {
   vi.resetModules();
   asked.codes = [];
   vi.doMock('expo', () => ({}));
-  vi.doMock('@/platform/links/opened-path', () => ({ openedPath: () => openedAt }));
+  vi.doMock('@/platform/links/opened-path', () => ({
+    openedPath: () => openedAt,
+    isOpenedForAccount: () => forAccount,
+  }));
+  vi.doMock('@/lib/realtime/live-code', () => ({
+    loadLiveUpdates: () => {
+      asked.codes.push('live connection');
+      return asked.comes ? Promise.resolve({}) : Promise.reject(new Error('it did not come'));
+    },
+  }));
+  vi.doMock('@/platform/links/side-code', () => ({
+    loadSideNavigation: () => asked.codes.push('side navigation'),
+  }));
+  vi.doMock('@/platform/links/joined-scripts', () => ({
+    loadJoinedScript: () => asked.codes.push('joined file'),
+  }));
   vi.doMock('../../../app/(tabs)/explore', code('page'));
   vi.doMock('../../features/explore/components/explore-ready', code('what draws it'));
   await import('../../../first-page');
   await new Promise((resolve) => setTimeout(resolve, 20));
-  return asked.codes;
+  return asked.codes.filter(
+    (name) => (name !== 'joined file' && name !== 'side navigation') || forAccount,
+  );
 }
 
 beforeEach(() => {
@@ -42,6 +59,13 @@ describe('the code of the opened page', () => {
   it('is left to the router on every other page and on a phone', async () => {
     await expect(openAt('/office/fixture-alder-school-board')).resolves.toEqual([]);
     await expect(openAt(null)).resolves.toEqual([]);
+  });
+
+  it('begins with the live connection where somebody is signed in, before the joined file', async () => {
+    const both = ['live connection', 'side navigation', 'joined file'];
+    await expect(openAt('/office/fixture-alder-school-board', true)).resolves.toEqual(both);
+    asked.comes = false;
+    await expect(openAt('/office/fixture-alder-school-board', true)).resolves.toEqual(both);
   });
 
   it('never stops the app when it cannot be asked for', async () => {

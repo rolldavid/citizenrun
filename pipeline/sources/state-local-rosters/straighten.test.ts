@@ -510,7 +510,7 @@ describe('validateRosterRead (4 Universal Pre-Publish Guards)', () => {
     expect(holderName('Majority Leader Casey Brooks')?.full).toBe('Casey Brooks');
     expect(holderName('Speaker Morgan Ellis')?.full).toBe('Morgan Ellis');
     expect(holderName('Speaker A. Morgan Ellis')?.full).toBe('A. Morgan Ellis');
-    expect(holderName('At Large Taylor Bennett')?.full).toBe('Taylor Bennett');
+    expect(holderName('At Large Taylor Bennett')).toBeNull();
     expect(holderName('Taylor Bennett, At Large')?.full).toBe('Taylor Bennett');
     // Speaker is also a surname: keep it untouched as a last name or when fewer than 2 words follow.
     expect(holderName('John Speaker')?.full).toBe('John Speaker');

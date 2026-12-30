@@ -6998,20 +6998,6 @@ removals:
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
   - state: OH
-    unit_key: census:110711
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:110711
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
     unit_key: census:110713
     office_type_id: city-officer
     template_key: larger-village-clerk
@@ -7524,27 +7510,6 @@ removals:
     remove_sized: true
   - state: OH
     unit_key: census:110753
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:110759
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:110759
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:110760
     office_type_id: city-officer
     template_key: village-treasurer
     reason: office_not_elected
@@ -8104,20 +8069,6 @@ removals:
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
   - state: OH
-    unit_key: census:110819
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:110819
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
     unit_key: census:110820
     office_type_id: city-officer
     template_key: village-clerk
@@ -8254,20 +8205,6 @@ removals:
     unit_key: census:110835
     office_type_id: city-officer
     template_key: city-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:132386
-    office_type_id: city-officer
-    template_key: larger-village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:132386
-    office_type_id: city-officer
-    template_key: larger-village-treasurer
     reason: office_not_elected
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
@@ -8363,13 +8300,6 @@ removals:
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
   - state: OH
-    unit_key: census:132394
-    office_type_id: city-officer
-    template_key: city-director-of-law
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
     unit_key: census:132395
     office_type_id: city-officer
     template_key: larger-village-clerk
@@ -8462,20 +8392,6 @@ removals:
     remove_sized: true
   - state: OH
     unit_key: census:132404
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:132405
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:132405
     office_type_id: city-officer
     template_key: village-treasurer
     reason: office_not_elected
@@ -9119,20 +9035,6 @@ removals:
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
   - state: OH
-    unit_key: census:132465
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:132465
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
     unit_key: census:132466
     office_type_id: city-officer
     template_key: village-clerk
@@ -9143,41 +9045,6 @@ removals:
     unit_key: census:132466
     office_type_id: city-officer
     template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:132467
-    office_type_id: city-officer
-    template_key: city-auditor
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:132467
-    office_type_id: city-officer
-    template_key: city-director-of-law
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:132467
-    office_type_id: city-officer
-    template_key: city-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:132468
-    office_type_id: city-officer
-    template_key: larger-village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:132468
-    office_type_id: city-officer
-    template_key: larger-village-treasurer
     reason: office_not_elected
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
@@ -10043,27 +9910,6 @@ removals:
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
   - state: OH
-    unit_key: census:132540
-    office_type_id: city-officer
-    template_key: city-auditor
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:132540
-    office_type_id: city-officer
-    template_key: city-director-of-law
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:132540
-    office_type_id: city-officer
-    template_key: city-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
     unit_key: census:132543
     office_type_id: city-officer
     template_key: village-clerk
@@ -10641,104 +10487,6 @@ removals:
     unit_key: census:172326
     office_type_id: city-officer
     template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172328
-    office_type_id: city-officer
-    template_key: city-auditor
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172328
-    office_type_id: city-officer
-    template_key: city-director-of-law
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172328
-    office_type_id: city-officer
-    template_key: city-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172329
-    office_type_id: city-officer
-    template_key: city-auditor
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172329
-    office_type_id: city-officer
-    template_key: city-director-of-law
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172329
-    office_type_id: city-officer
-    template_key: city-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172330
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172330
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172331
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172331
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172332
-    office_type_id: city-officer
-    template_key: city-auditor
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172332
-    office_type_id: city-officer
-    template_key: city-council-president
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172332
-    office_type_id: city-officer
-    template_key: city-director-of-law
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172332
-    office_type_id: city-officer
-    template_key: city-treasurer
     reason: office_not_elected
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
@@ -12423,76 +12171,6 @@ removals:
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
   - state: OH
-    unit_key: census:172466
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172466
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172467
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172467
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172469
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172469
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172470
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172470
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172473
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172473
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
     unit_key: census:172474
     office_type_id: city-officer
     template_key: village-clerk
@@ -13075,55 +12753,6 @@ removals:
     remove_sized: true
   - state: OH
     unit_key: census:172530
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172534
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172534
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172535
-    office_type_id: city-officer
-    template_key: city-auditor
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172535
-    office_type_id: city-officer
-    template_key: city-director-of-law
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172535
-    office_type_id: city-officer
-    template_key: city-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172536
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172536
     office_type_id: city-officer
     template_key: village-treasurer
     reason: office_not_elected
@@ -14481,90 +14110,6 @@ removals:
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
   - state: OH
-    unit_key: census:172658
-    office_type_id: city-officer
-    template_key: city-auditor
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172658
-    office_type_id: city-officer
-    template_key: city-director-of-law
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172658
-    office_type_id: city-officer
-    template_key: city-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172660
-    office_type_id: city-officer
-    template_key: city-auditor
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172660
-    office_type_id: city-officer
-    template_key: city-director-of-law
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172660
-    office_type_id: city-officer
-    template_key: city-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172661
-    office_type_id: city-officer
-    template_key: larger-village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172661
-    office_type_id: city-officer
-    template_key: larger-village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172662
-    office_type_id: city-officer
-    template_key: city-auditor
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172662
-    office_type_id: city-officer
-    template_key: city-council-president
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172662
-    office_type_id: city-officer
-    template_key: city-director-of-law
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:172662
-    office_type_id: city-officer
-    template_key: city-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
     unit_key: census:172664
     office_type_id: city-officer
     template_key: village-clerk
@@ -14999,20 +14544,6 @@ removals:
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
   - state: OH
-    unit_key: census:186936
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:186936
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
     unit_key: census:186938
     office_type_id: city-officer
     template_key: city-auditor
@@ -15058,20 +14589,6 @@ removals:
     unit_key: census:186940
     office_type_id: city-officer
     template_key: city-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:186943
-    office_type_id: city-officer
-    template_key: larger-village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:186943
-    office_type_id: city-officer
-    template_key: larger-village-treasurer
     reason: office_not_elected
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
@@ -15643,20 +15160,6 @@ removals:
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
   - state: OH
-    unit_key: census:193880
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:193880
-    office_type_id: city-officer
-    template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
     unit_key: census:193881
     office_type_id: city-officer
     template_key: village-clerk
@@ -15727,20 +15230,6 @@ removals:
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
   - state: OH
-    unit_key: census:193884
-    office_type_id: city-officer
-    template_key: larger-village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:193884
-    office_type_id: city-officer
-    template_key: larger-village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
     unit_key: census:193885
     office_type_id: city-officer
     template_key: city-auditor
@@ -15807,20 +15296,6 @@ removals:
     unit_key: census:193889
     office_type_id: city-officer
     template_key: larger-village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:193890
-    office_type_id: city-officer
-    template_key: village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:193890
-    office_type_id: city-officer
-    template_key: village-treasurer
     reason: office_not_elected
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
@@ -16266,34 +15741,6 @@ removals:
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
   - state: OH
-    unit_key: census:194866
-    office_type_id: city-officer
-    template_key: larger-village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:194866
-    office_type_id: city-officer
-    template_key: larger-village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:202326
-    office_type_id: city-officer
-    template_key: larger-village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:202326
-    office_type_id: city-officer
-    template_key: larger-village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
     unit_key: census:202328
     office_type_id: city-officer
     template_key: city-auditor
@@ -16399,27 +15846,6 @@ removals:
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
   - state: OH
-    unit_key: census:202336
-    office_type_id: city-officer
-    template_key: city-auditor
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:202336
-    office_type_id: city-officer
-    template_key: city-director-of-law
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:202336
-    office_type_id: city-officer
-    template_key: city-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
     unit_key: census:202338
     office_type_id: city-officer
     template_key: larger-village-clerk
@@ -16458,20 +15884,6 @@ removals:
     unit_key: census:202340
     office_type_id: city-officer
     template_key: village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:202341
-    office_type_id: city-officer
-    template_key: larger-village-clerk
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:202341
-    office_type_id: city-officer
-    template_key: larger-village-treasurer
     reason: office_not_elected
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
@@ -16812,34 +16224,6 @@ removals:
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true
   - state: OH
-    unit_key: census:205144
-    office_type_id: city-officer
-    template_key: city-auditor
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:205144
-    office_type_id: city-officer
-    template_key: city-council-president
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:205144
-    office_type_id: city-officer
-    template_key: city-director-of-law
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:205144
-    office_type_id: city-officer
-    template_key: city-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
     unit_key: census:205145
     office_type_id: city-officer
     template_key: village-clerk
@@ -17522,27 +16906,6 @@ removals:
     unit_key: census:209099
     office_type_id: city-officer
     template_key: larger-village-treasurer
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:209101
-    office_type_id: city-officer
-    template_key: city-auditor
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:209101
-    office_type_id: city-officer
-    template_key: city-director-of-law
-    reason: office_not_elected
-    source_url: https://www.ohiosos.gov/elections/
-    remove_sized: true
-  - state: OH
-    unit_key: census:209101
-    office_type_id: city-officer
-    template_key: city-treasurer
     reason: office_not_elected
     source_url: https://www.ohiosos.gov/elections/
     remove_sized: true

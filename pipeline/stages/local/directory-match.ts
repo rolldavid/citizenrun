@@ -813,6 +813,33 @@ function alternateUnitNames(name: string): readonly string[] {
       if (trimmed.length > 5) out.push(trimmed);
     }
   }
+  const albemarleSwcd =
+    /^Albemarle\s*[-–—]\s+(.+\bSoil\s+(?:and|&)\s+Water\s+Conservation\s+District)$/iu.exec(
+      name.trim(),
+    );
+  if (albemarleSwcd?.[1] !== undefined) {
+    out.push(albemarleSwcd[1].trim());
+  }
+  const invertedSwcd =
+    /^([A-Za-z][A-Za-z.' -]+?),\s*(East|West|North|South)\s+Soil\s+(?:and|&)\s+Water\s+Conservation\s+District$/iu.exec(
+      name.trim(),
+    );
+  if (invertedSwcd?.[1] !== undefined && invertedSwcd[2] !== undefined) {
+    out.push(
+      `${invertedSwcd[2]} ${invertedSwcd[1]} Soil and Water Conservation District`,
+      `${invertedSwcd[2]} ${invertedSwcd[1]} Soil & Conservation District`,
+    );
+  }
+  const doubledSwcd =
+    /^(.+?)\s+Conservation\s+District\s+Soil\s+(?:and|&)\s+Water\s+Conservation\s+District$/iu.exec(
+      name.trim(),
+    );
+  if (doubledSwcd?.[1] !== undefined) {
+    out.push(
+      `${doubledSwcd[1].trim()} County Soil and Water Conservation District`,
+      `${doubledSwcd[1].trim()} Soil and Water Conservation District`,
+    );
+  }
   return out;
 }
 
@@ -1734,10 +1761,44 @@ const NATIONAL_PRESIDENT_TITLE =
 const EXPLICIT_US_PRESIDENT_TITLE =
   /^(?:u\.?\s?s\.?\s+|united\s+states?\s+)president\b|\bpresident\s+of\s+(?:the\s+)?united\s+states\b/iu;
 
+const FEDERAL_OFFICE_TITLE =
+  /\b(?:u\.?\s?s\.?\s+(?:senat(?:or|e)|rep(?:resentative)?|house(?:\s+of\s+representatives)?|congress(?:man|woman|person)?|president|vice\s+president)|united\s+states\s+(?:senat(?:or|e)|rep(?:resentative)?|house(?:\s+of\s+representatives)?|congress(?:man|woman|person)?|president|vice\s+president)|congress(?:man|woman|person)|member\s+of\s+congress|president\s+of\s+(?:the\s+)?united\s+states|vice\s+president\s+of\s+(?:the\s+)?united\s+states)\b/iu;
+
+const EXPLICIT_CITY_CLERK_OR_TREASURER_TITLE =
+  /\bcity\s+(?:clerk(?:\s*(?:[-/&]|and)\s*treasurer)?|treasurer)\b/iu;
+
+const MUNICIPAL_CLERK_OR_TREASURER_TITLE =
+  /^\s*(?:(?:city|town|village|borough|township|municipal)\s+)?(?:clerk(?:\s*(?:[-/&]|and)\s*treasurer)?|treasurer(?:\s*(?:[-/&]|and)\s*collector)?|clerk\s*[-/]\s*(?:tax\s+)?collector)\s*$/iu;
+
 const COUNTY_BOARD_CHAIR_TITLE =
   /^(?:county\s+board\s+chair(?:man|woman|person)?|chair(?:man|woman|person)?\s+of\s+the\s+(?:county\s+board|board\s+of\s+(?:county\s+)?(?:commissioners|supervisors)))$/iu;
 
 const COUNTY_MAGISTRATE_TITLE = /^\s*(?:county\s+)?magistrate\s*$/iu;
+
+/**
+ * True when a row's title or body names a federal office (U.S. Senator, U.S. Representative,
+ * Congressman/Congresswoman, U.S. President/Vice President) so it never fills a county or local seat.
+ */
+export function isFederalOfficeTitle(title: string | null | undefined): boolean {
+  const trimmed = title?.trim() ?? '';
+  return trimmed !== '' && FEDERAL_OFFICE_TITLE.test(trimmed);
+}
+
+/**
+ * True when a non-district row names a municipal City Clerk or City Treasurer (which may only match
+ * an office whose own title contains Clerk or Treasurer, never a city council seat). Special-district
+ * and school-district board treasurers stay eligible as board members.
+ */
+export function isCityClerkOrTreasurerTitle(
+  title: string | null | undefined,
+  unitKind?: BJurisdiction['kind'],
+): boolean {
+  if (unitKind === 'special_district' || unitKind === 'school_district') return false;
+  const trimmed = title?.trim() ?? '';
+  if (trimmed === '') return false;
+  if (EXPLICIT_CITY_CLERK_OR_TREASURER_TITLE.test(trimmed)) return true;
+  return unitKind === 'city' && MUNICIPAL_CLERK_OR_TREASURER_TITLE.test(trimmed);
+}
 
 /**
  * True when a row names the President of the United States (e.g. a county roster listing
@@ -1751,7 +1812,7 @@ export function isNationalPresidentRow(
 ): boolean {
   const title = (row.office_title ?? '').trim();
   if (title === '') return false;
-  if (EXPLICIT_US_PRESIDENT_TITLE.test(title)) return true;
+  if (EXPLICIT_US_PRESIDENT_TITLE.test(title) || isFederalOfficeTitle(title)) return true;
   return row.unit_kind === 'county' && NATIONAL_PRESIDENT_TITLE.test(title);
 }
 
@@ -1783,7 +1844,24 @@ export function classifyDirectoryRole(
 ): 'mayor' | 'executive' | 'member' | null {
   const title = row.office_title ?? '';
   const body = row.body_name ?? '';
-  if (isNationalPresidentRow(row)) return null;
+  if (isNationalPresidentRow(row) || isFederalOfficeTitle(title) || isFederalOfficeTitle(body)) {
+    return null;
+  }
+  // Municipal Clerk and Treasurer rows (outside special/school districts, where a board treasurer
+  // is a governing-body member) must never classify as governing-body members even when body_name
+  // names a council or town board.
+  if (
+    unitKind !== 'special_district' &&
+    unitKind !== 'school_district' &&
+    (EXPLICIT_CITY_CLERK_OR_TREASURER_TITLE.test(title) ||
+      MUNICIPAL_CLERK_OR_TREASURER_TITLE.test(title))
+  ) {
+    return null;
+  }
+  // County board supervisors never fill a city council seat.
+  if (unitKind === 'city' && /\bcounty\s+(?:board\s+)?supervisors?\b/iu.test(title)) {
+    return null;
+  }
   if (COUNTY_EXECUTIVE_TITLE.test(title)) return 'executive';
   if (COUNCIL_PRESIDENT_TITLE.test(title)) return 'member';
   // County Judge is an executive office in states such as TX and AR, but a judicial office in NY.
@@ -2609,7 +2687,7 @@ export function canonicalRowOfficerFamily(
   rawTitle: string,
   officeTypeId?: string,
 ): CanonicalRowOfficerFamily | null {
-  if (hasNonPrincipalOfficerQualifier(rawTitle)) return null;
+  if (isFederalOfficeTitle(rawTitle) || hasNonPrincipalOfficerQualifier(rawTitle)) return null;
   const cleaned = cleanRolePhrase(rawTitle);
   if (cleaned === '') return null;
   // State-specific short titles that are unambiguous only when paired with their office type.
@@ -2725,6 +2803,9 @@ function classifyRowOfficerTitle(
   if (stripped === 'justice' || stripped === 'justices') {
     if (/\btown\s+(?:court\s+)?justices?\b/u.test(fullCleaned)) return 'town_justice';
     if (/\bvillage\s+(?:court\s+)?justices?\b/u.test(fullCleaned)) return 'village_justice';
+  }
+  if (stripped === 'marshal' && /\bcity\s+marshal\b/u.test(fullCleaned)) {
+    return 'city_marshal';
   }
   const direct = canonicalRowOfficerFamily(stripped, officeTypeId);
   if (direct !== null) return direct;
@@ -4943,10 +5024,17 @@ export type DirectoryDropReason =
   | 'not_current'
   | 'directory_out_of_scope'
   | 'manual_out_of_scope'
-  | 'retained_expired';
+  | 'retained_expired'
+  | 'non_person_name';
 
 export type DirectorySampleCount = {
   readonly value: string;
+  readonly count: number;
+};
+
+export type DirectoryReasonTitleLoss = {
+  readonly reason: DirectoryDropReason;
+  readonly title: string;
   readonly count: number;
 };
 
@@ -4955,6 +5043,8 @@ export type DirectoryMatchTelemetry = {
   readonly rows: number;
   readonly holders: number;
   readonly placed: number;
+  readonly held: number;
+  readonly waitingForFirstDay: number;
   readonly canonicalRowPlaced: number;
   readonly unmatchedHolders: number;
   /** Fraction of holder rows placed (`0..1`), rounded to 4 decimals; `null` when `holders === 0`. */
@@ -4964,6 +5054,8 @@ export type DirectoryMatchTelemetry = {
   /** Placed holdings that retained a party label. */
   readonly partyKept: number;
   readonly dropReasons: Readonly<Partial<Record<DirectoryDropReason, number>>>;
+  /** Full per-reason and per-title loss breakdown (including rows without a matched unit; zero PII). */
+  readonly lossesByReasonAndTitle: readonly DirectoryReasonTitleLoss[];
   /** Count of party-precinct holder rows whose precinct label still failed after all tiers. */
   readonly failedPrecinctLabels?: number;
   /** Top unmatched office titles (sanitized, capped, strictly zero PII). */
@@ -4996,11 +5088,17 @@ type MutableDirectoryStats = {
   rows: number;
   holders: number;
   placed: number;
+  held: number;
+  waitingForFirstDay: number;
   canonicalRowPlaced: number;
   partyPrinted: number;
   partyKept: number;
   failedPrecinctLabels: number;
   dropReasons: Partial<Record<DirectoryDropReason, number>>;
+  lossesByReasonAndTitle: Map<
+    string,
+    { readonly reason: DirectoryDropReason; readonly title: string; count: number }
+  >;
   unmatchedTitles: Map<string, number>;
   unmatchedUnits: Map<string, number>;
   unmatchedSeats: Map<string, number>;
@@ -5017,11 +5115,14 @@ export class DirectoryTelemetryCollector {
         rows: 0,
         holders: 0,
         placed: 0,
+        held: 0,
+        waitingForFirstDay: 0,
         canonicalRowPlaced: 0,
         partyPrinted: 0,
         partyKept: 0,
         failedPrecinctLabels: 0,
         dropReasons: {},
+        lossesByReasonAndTitle: new Map(),
         unmatchedTitles: new Map(),
         unmatchedUnits: new Map(),
         unmatchedSeats: new Map(),
@@ -5047,6 +5148,16 @@ export class DirectoryTelemetryCollector {
     if (canonicalRow) entry.canonicalRowPlaced += 1;
   }
 
+  noteHeld(directory: string, by = 1): void {
+    if (by <= 0) return;
+    this.#entry(directory).held += by;
+  }
+
+  noteWaitingForFirstDay(directory: string, by = 1): void {
+    if (by <= 0) return;
+    this.#entry(directory).waitingForFirstDay += by;
+  }
+
   notePartyKept(directory: string): void {
     this.#entry(directory).partyKept += 1;
   }
@@ -5062,6 +5173,16 @@ export class DirectoryTelemetryCollector {
   ): void {
     const entry = this.#entry(directory);
     entry.dropReasons[reason] = (entry.dropReasons[reason] ?? 0) + 1;
+    // Count EVERY dropped row by (reason, title) — including rows without a matched unit —
+    // using sanitized office title labels only (never person names or quotes).
+    const lossTitle = sanitizeTelemetrySample(row.office_title) ?? '(untitled)';
+    const lossKey = `${reason}|${lossTitle.toLowerCase()}`;
+    const existingLoss = entry.lossesByReasonAndTitle.get(lossKey);
+    if (existingLoss === undefined) {
+      entry.lossesByReasonAndTitle.set(lossKey, { reason, title: lossTitle, count: 1 });
+    } else {
+      existingLoss.count += 1;
+    }
     // Only sample structural labels (unit name, office title, seat) — never person names or quotes.
     if (reason === 'unit_unmatched') {
       const unitSample = sanitizeTelemetrySample(row.unit_name);
@@ -5088,11 +5209,21 @@ export class DirectoryTelemetryCollector {
         const unmatchedHolders = Math.max(0, stats.holders - stats.placed);
         const matchRate =
           stats.holders === 0 ? null : Math.round((stats.placed / stats.holders) * 10000) / 10000;
+        const lossesByReasonAndTitle: DirectoryReasonTitleLoss[] = [
+          ...stats.lossesByReasonAndTitle.values(),
+        ].sort(
+          (a, b) =>
+            b.count - a.count ||
+            (a.reason < b.reason ? -1 : a.reason > b.reason ? 1 : 0) ||
+            (a.title < b.title ? -1 : a.title > b.title ? 1 : 0),
+        );
         return {
           directory,
           rows: stats.rows,
           holders: stats.holders,
           placed: stats.placed,
+          held: stats.held,
+          waitingForFirstDay: stats.waitingForFirstDay,
           canonicalRowPlaced: stats.canonicalRowPlaced,
           unmatchedHolders,
           matchRate,
@@ -5102,6 +5233,7 @@ export class DirectoryTelemetryCollector {
             ? { failedPrecinctLabels: stats.failedPrecinctLabels }
             : {}),
           dropReasons: { ...stats.dropReasons },
+          lossesByReasonAndTitle,
           topUnmatchedTitles: topSamples(stats.unmatchedTitles),
           topUnmatchedUnits: topSamples(stats.unmatchedUnits),
           topUnmatchedSeats: topSamples(stats.unmatchedSeats),

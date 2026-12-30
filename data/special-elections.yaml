@@ -5620,3 +5620,35 @@
   rule_citation: 'Tex. Elec. Code § 41.001(a)(1)'
   verified_on: 2026-12-28
   notes: 'First direct at-large mayoral election for Waxahachie; previously the City Council selected the Mayor from its members.'
+
+- id: ma-2027-burlington-annual-town-select-board
+  state: MA
+  kind: general
+  election_date: 2027-04-03
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: null
+  target:
+    office_type_id: township-board
+    template_key: town-select-board
+    jurisdiction_name: 'Burlington'
+    jurisdiction_kind: township
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-04
+      closes_on: null
+      closes_time: null
+      petition_opens: 2027-01-04
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Town Clerk, Town of Burlington'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.burlington.org/160/Elections-Voting
+  quote: 'Burlington Annual Town Election is Saturday, April 3, 2027; nomination papers are available beginning January 4, 2027 (closing day not printed).'
+  rule_citation: null
+  verified_on: 2026-12-29
+  notes: 'Confirmed annual town election date and nomination paper opening date; closing day is intentionally left empty because the town page does not print it.'

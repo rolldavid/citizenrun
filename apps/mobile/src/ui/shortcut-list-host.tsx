@@ -8,7 +8,6 @@ import { onDemand } from '@/lib/on-demand';
 import { EmptyState } from './components/empty-state';
 import { Skeleton } from './components/skeleton';
 import { OnDemandDialog } from './on-demand-dialog';
-import { useShortcutList } from './shortcuts';
 import { size } from './tokens';
 
 // The list `?` opens loads the first time it is asked for, so its rows stay off every route's first
@@ -80,10 +79,4 @@ export function ShortcutListHost({
       {(parts, takesOver) => <parts.ShortcutListDialog takesOver={takesOver} />}
     </OnDemandDialog>
   );
-}
-
-/** The shortcut list's place: nothing until `?` is pressed. */
-export function ShortcutListSlot(): JSX.Element | null {
-  const { entries, close } = useShortcutList();
-  return entries === null ? null : <ShortcutListHost count={entries.length} onClose={close} />;
 }

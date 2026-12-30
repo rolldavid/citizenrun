@@ -18,6 +18,8 @@ import { repoRoot } from '../shared/repo.ts';
 import {
   VerifiedBoardSizeRowSchema,
   applyVerifiedBoardSizes,
+  findBoardSizeSourceStateMismatches,
+  inferBoardSizeSourceState,
   loadVerifiedBoardSizes,
   mergeVerifiedBoardSizesFiles,
   verifiedBoardSizesForState,
@@ -169,17 +171,37 @@ describe('verified board sizes', () => {
       );
       expect(entry?.seats, unitKey).toBe(expectedSeats);
     }
-    // Single-election-only cities (e.g. Berkley, Ferndale, Royal Oak) must not be guessed by doubling.
-    for (const singleBallotKey of ['census:166758', 'census:204665', 'census:166767']) {
-      expect(
-        file.sizes.some(
-          (r) =>
-            r.state === 'MI' &&
-            r.unit_key === singleBallotKey &&
-            r.office_type_id === 'city-council',
-        ),
-        singleBallotKey,
-      ).toBe(false);
+    // Berkley, Ferndale, and Royal Oak are verified from the full sitting Oakland County directory
+    // roster (il-mi-wi-sc-county-book-sizes.yaml), never guessed by doubling a single ballot.
+    for (const [unitKey, expectedSeats] of [
+      ['census:166758', 6], // Berkley
+      ['census:204665', 4], // Ferndale
+      ['census:166767', 6], // Royal Oak
+    ] as const) {
+      const entry = file.sizes.find(
+        (r) => r.state === 'MI' && r.unit_key === unitKey && r.office_type_id === 'city-council',
+      );
+      expect(entry?.seats, unitKey).toBe(expectedSeats);
+      expect(file.sources[entry?.source ?? -1]?.url, unitKey).toContain(
+        '2026-oakland-county-directory',
+      );
+    }
+    // County handbook board sizes from data/board-size-rules/il-mi-wi-sc-county-book-sizes.yaml.
+    for (const [state, unitKey, officeTypeId, expectedSeats] of [
+      ['IL', 'census:102676', 'city-council', 6], // Mason town
+      ['MI', 'census:128508', 'township-board', 4], // Addison township
+      ['MI', 'census:128546', 'township-board', 4], // Owosso township
+      ['MI', 'census:201924', 'city-council', 7], // Owosso city
+      ['WI', 'census:209884', 'township-board', 5], // Jefferson town
+      ['WI', 'census:177269', 'city-council', 4], // Lac La Belle village
+      ['WI', 'census:177158', 'city-council', 5], // Fort Atkinson city
+      ['WI', 'census:202816', 'city-council', 8], // Jefferson city
+      ['WI', 'census:115093', 'city-council', 6], // Durand city
+    ] as const) {
+      const entry = file.sizes.find(
+        (r) => r.state === state && r.unit_key === unitKey && r.office_type_id === officeTypeId,
+      );
+      expect(entry?.seats, `${state}|${unitKey}`).toBe(expectedSeats);
     }
     // Vancouver, Olympia, and Washougal elect their mayors directly and must never be removed.
     for (const unitKey of ['census:176816', 'census:176884', 'census:187881']) {
@@ -4154,6 +4176,205 @@ describe('verified board sizes', () => {
       ['tx-matagorda-district-clerk', 1, 1, undefined],
       ['tx-franklin-constable', 1, null, false],
     ]);
+  });
+
+  it('supports source_url and seat_plan_source_url on board-size rows without shifting proof links across merges', async () => {
+    const baseRow = {
+      state: 'TX',
+      unit_key: 'census:999001',
+      office_type_id: 'city-council',
+      seats: 7,
+      basis: 'official_source' as const,
+    };
+    // Must provide exactly one of source or source_url.
+    expect(VerifiedBoardSizeRowSchema.safeParse(baseRow).success).toBe(false);
+    expect(
+      VerifiedBoardSizeRowSchema.safeParse({
+        ...baseRow,
+        source: 0,
+        source_url: 'https://www.tcole.texas.gov/document/example.xlsx',
+      }).success,
+    ).toBe(false);
+    expect(
+      VerifiedBoardSizeRowSchema.safeParse({
+        ...baseRow,
+        source_url: 'https://www.tcole.texas.gov/document/example.xlsx',
+      }).success,
+    ).toBe(true);
+
+    const dir = await mkdtemp(join(tmpdir(), 'board-size-source-url-'));
+    try {
+      await mkdir(join(dir, 'data', 'board-size-rules'), { recursive: true });
+      await writeFile(
+        join(dir, 'data', 'verified-board-sizes.yaml'),
+        [
+          'schema_version: 1',
+          'sources:',
+          '  - url: https://www.pasadenatx.gov/city-council',
+          '    quote: Pasadena elects eight council members.',
+          '  - url: https://www.tcole.texas.gov/document/constables.xlsx',
+          '    quote: Statewide constable precinct roster.',
+          'sizes:',
+          '  - state: TX',
+          '    unit_key: census:999001',
+          '    office_type_id: city-council',
+          '    seats: 8',
+          '    basis: official_source',
+          '    source: 0',
+          '  - state: TX',
+          '    unit_key: census:999002',
+          '    office_type_id: county-row-other',
+          '    seats: 4',
+          '    basis: official_source',
+          '    source_url: https://www.tcole.texas.gov/document/constables.xlsx',
+          'removals: []',
+          '',
+        ].join('\n'),
+        'utf8',
+      );
+      await writeFile(
+        join(dir, 'data', 'board-size-rules', 'branch-a.yaml'),
+        [
+          'schema_version: 1',
+          'sources: []',
+          'sizes:',
+          '  - state: PA',
+          '    unit_key: census:999003',
+          '    office_type_id: township-board',
+          '    seats: 9',
+          '    basis: official_source',
+          '    source_url: https://apps.dced.pa.gov/MunicipalOfficials/example',
+          '    quote: Nine commissioners by ward.',
+          '    seat_plan_source_url: https://www.alleghenycounty.pa.gov/elections/example',
+          '    seat_plan_quote: Staggered 4-year terms.',
+          '    groups:',
+          '      - seats: 5',
+          '        every: 4',
+          '        first: 2025',
+          '      - seats: 4',
+          '        every: 4',
+          '        first: 2027',
+          'removals: []',
+          '',
+        ].join('\n'),
+        'utf8',
+      );
+      const loaded = await loadVerifiedBoardSizes(dir);
+      const tx = verifiedBoardSizesForState(loaded, 'TX');
+      expect(tx.sizes.get('census:999002|county-row-other')).toMatchObject({
+        seats: 4,
+        sourceUrl: 'https://www.tcole.texas.gov/document/constables.xlsx',
+        quote: 'Statewide constable precinct roster.',
+      });
+      const pa = verifiedBoardSizesForState(loaded, 'PA');
+      expect(pa.sizes.get('census:999003|township-board')).toMatchObject({
+        seats: 9,
+        sourceUrl: 'https://apps.dced.pa.gov/MunicipalOfficials/example',
+        quote: 'Nine commissioners by ward.',
+        seatPlanSourceUrl: 'https://www.alleghenycounty.pa.gov/elections/example',
+        seatPlanQuote: 'Staggered 4-year terms.',
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('enforces that every board-size row state agrees with its proof source state (or cites a national source)', async () => {
+    const [file, sourcesList] = await Promise.all([loadVerifiedBoardSizes(), loadSources()]);
+    const hostStates = new Map<string, Set<string>>();
+    for (const src of sourcesList) {
+      const hosts = new Set<string>(src.hosts ?? []);
+      if (typeof src.url === 'string') {
+        try {
+          hosts.add(new URL(src.url).hostname);
+        } catch {
+          // ignore malformed URLs
+        }
+      }
+      if (src.state !== undefined) {
+        for (const host of hosts) {
+          const lower = host.toLowerCase();
+          const set = hostStates.get(lower) ?? new Set<string>();
+          set.add(src.state);
+          hostStates.set(lower, set);
+        }
+      }
+    }
+    const singleStateHostMap = new Map<string, string>();
+    for (const [host, states] of hostStates) {
+      const nonNational = [...states].filter((s) => s !== 'US');
+      if (nonNational.length === 1 && !states.has('US') && nonNational[0] !== undefined) {
+        singleStateHostMap.set(host, nonNational[0]);
+      }
+    }
+
+    expect(findBoardSizeSourceStateMismatches(file, singleStateHostMap)).toEqual([]);
+
+    // National/federal hosts are always allowed for any state.
+    expect(inferBoardSizeSourceState('https://www2.census.gov/example.zip')).toBe('US');
+    expect(inferBoardSizeSourceState('https://nces.ed.gov/ccd/example')).toBe('US');
+    expect(inferBoardSizeSourceState('https://ce.naco.org/?dset=Government%20Structure')).toBe(
+      'US',
+    );
+
+    // Cross-state domain mismatch (TX row citing CA state source) is caught.
+    const crossStateDomain = findBoardSizeSourceStateMismatches(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://elections.cdn.sos.ca.gov/example.pdf' }],
+        sizes: [
+          {
+            state: 'TX',
+            unit_key: 'census:999010',
+            office_type_id: 'county-row-other',
+            seats: 4,
+            basis: 'official_source',
+            source: 0,
+          },
+        ],
+        removals: [],
+      },
+      singleStateHostMap,
+    );
+    expect(crossStateDomain).toHaveLength(1);
+    expect(crossStateDomain[0]).toMatchObject({
+      kind: 'domain_state_mismatch',
+      state: 'TX',
+      sourceState: 'CA',
+    });
+
+    // Index-shift corruption where a TX row and a CA row both point to the same local city URL is caught.
+    const sharedLocalUrl = findBoardSizeSourceStateMismatches(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://www.cityofexample.org/council' }],
+        sizes: [
+          {
+            state: 'CA',
+            unit_key: 'census:999011',
+            office_type_id: 'city-council',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+          },
+          {
+            state: 'TX',
+            unit_key: 'census:999012',
+            office_type_id: 'county-row-other',
+            seats: 4,
+            basis: 'official_source',
+            source: 0,
+          },
+        ],
+        removals: [],
+      },
+      singleStateHostMap,
+    );
+    expect(sharedLocalUrl).toHaveLength(1);
+    expect(sharedLocalUrl[0]).toMatchObject({
+      kind: 'shared_non_national_url',
+      sourceState: 'CA,TX',
+    });
   });
 
   it('keeps an office unchanged and increments skippedInvalid instead of throwing when schema validation fails', () => {

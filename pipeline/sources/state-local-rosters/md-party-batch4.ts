@@ -126,6 +126,7 @@ function cleanMdMemberName(raw: string): HolderName | null {
   s = s.replace(/[.;:,]+$/u, '').trim();
   if (!s || NON_INCUMBENT.test(s) || /\d|@/u.test(s)) return null;
   s = words(s.replace(HONORIFIC_PREFIX, '').replace(CREDENTIAL_SUFFIX, ''));
+  s = s.replace(/^At[- ]Large(?:\s*[,:–—-]\s*|\s+)/iu, '').trim();
   s = s.replace(/,\s*$/u, '').trim();
   if (!s || NON_INCUMBENT.test(s)) return null;
   const holder = holderName(s);

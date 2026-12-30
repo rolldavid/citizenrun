@@ -124,11 +124,16 @@ export interface Links {
    *  already read, or invalid. Phones: null. */
   readPublicPageData(): PublicPageData | null;
   /** Web: whether the server read a session with this page load's request; null where the page does not say.
-   *  It is for the first frame only: E-ME-01 decides who is here. Phones: null. */
+   *  It is for the first frame: E-ME-01 decides who is here, but for a visitor in a browser that knows of no
+   *  sign-in, who is not asked for. Phones: null. */
   pageViewer(): PageViewer | null;
   /** Web: removes #os-hero, and gives the focus a link in it had to the same link of the app, or else to the
-   *  list whose test id is given. Idempotent. Phones: does nothing. */
+   *  list whose test id is given. With a list, what was pressed and typed on it is done on the app's own
+   *  controls, and it stays a moment until those are drawn. Idempotent. Phones: does nothing. */
   removePublicHero(list?: string): void;
+  /** Web: whether a view the server drew still stands on the page, so what the app draws under it is not seen to
+   *  come in. Phones: false. */
+  hasPublicHero(): boolean;
   /** Web: until the returned function is called, what the router writes over the current history entry
    *  leaves the address as it stands; for the time the navigator is gone and starts again on its first
    *  route. Phones: returns a function that does nothing. */
