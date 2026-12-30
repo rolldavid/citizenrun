@@ -38,6 +38,7 @@ import type { PublicPageResult } from './inject.ts';
 import { classifyUserAgent } from './go-host.ts';
 import { pageContextOf, pageTranslator } from './public-pages/context.ts';
 import { exploreFirstSource } from './public-pages/explore-first.ts';
+import { withLightOutlines } from './public-pages/explore-outlines.ts';
 import { exploreCells, exploreView, landingCard } from './public-pages/explore-view.ts';
 import { landingView } from './public-pages/landing-view.ts';
 import { officePage } from './public-pages/office.ts';
@@ -328,7 +329,9 @@ async function exploreShell(
         ctx,
       );
   const data =
-    page === null ? '' : renderDataBlock(buildPublicPageData({ route: 'explore', data: page }));
+    page === null
+      ? ''
+      : renderDataBlock(buildPublicPageData({ route: 'explore', data: withLightOutlines(page) }));
   const head = renderHeadTags(meta, ctx.appName, {
     preloadSrc: null,
     heroCss: opensPlace ? false : 'explore',
