@@ -21,7 +21,8 @@ export const API_LOCK_TIMEOUT_MS = 3000;
  */
 export function createApiPool(env: ApiEnv): Pool {
   return createPool(env.DATABASE_URL, {
-    max: API_POOL_MAX,
+    // The key log's one connection to its own database comes out of these.
+    max: env.keyLog === null ? API_POOL_MAX : API_POOL_MAX - 1,
     applicationName: API_APPLICATION_NAME,
     lockTimeoutMs: API_LOCK_TIMEOUT_MS,
     jit: false,

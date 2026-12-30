@@ -194,6 +194,9 @@ function explicitParameters(
     getChatInvitation: [{ path: { id: target.queueId }, query: { place: '1' } }],
     listChatPeople: [{ path: { id: target.queueId }, query: {} }],
     getMessageState: [{ path: { id: target.sealedMessageId }, query: {} }],
+    readChatLogState: [{ query: {} }],
+    followChatLog: [{ query: { from: '0', to: '1' } }],
+    readOwnChatLog: [{ query: { account: '0', handle: '0' } }],
     lookupConversation: [{ path: { userId: target.userId }, query: {} }],
     // The discussion of the office A saved, which A is in, and A's own group.
     getDiscussion: [{ path: { kind: 'office', id: target.officeId }, query: {} }],

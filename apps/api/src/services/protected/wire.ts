@@ -1,5 +1,5 @@
-import type * as wire from '@citizenrun/messaging/schemas/protected';
-import type { z } from 'zod';
+import * as wire from '@citizenrun/messaging/schemas/protected';
+import { z } from 'zod';
 
 // The shapes of the routes of protected chats, by name.
 
@@ -26,3 +26,15 @@ export type ProtectedQueue = z.infer<typeof wire.ProtectedQueueSchema>;
 export type ProtectedQueuePage = z.infer<typeof wire.ProtectedQueuePageSchema>;
 export type ProtectedStartBody = z.infer<typeof wire.ProtectedStartBodySchema>;
 export type ProtectedTextBody = z.infer<typeof wire.ProtectedTextBodySchema>;
+
+// Of the key log. The package has a schema for its proofs, and none yet for these three answers.
+const LogProofSchema = wire.ProtectedDeviceListSchema.shape.proof.unwrap();
+export const KeyLogStateSchema = LogProofSchema.omit({ type: true, bytes: true }).meta({
+  id: 'KeyLogState',
+});
+export const KeyLogOwnSchema = z
+  .object({ account: LogProofSchema, handle: LogProofSchema.nullable() })
+  .meta({ id: 'KeyLogOwn' });
+export const KeyLogStepsSchema = z.object({ proof: z.string() }).meta({ id: 'KeyLogSteps' });
+export type KeyLogState = z.infer<typeof KeyLogStateSchema>;
+export type KeyLogOwn = z.infer<typeof KeyLogOwnSchema>;

@@ -6,6 +6,7 @@ import {
   peopleShared,
   readDeviceList,
 } from '@citizenrun/messaging/server/protected';
+import type { StoredList } from '@citizenrun/messaging/server/protected';
 import * as wire from '@citizenrun/messaging/schemas/protected';
 import { ApiError, startMode } from '@citizenrun/shared';
 import type { DmPolicy } from '@citizenrun/shared';
@@ -16,6 +17,7 @@ import type { Viewer } from '../../middleware/session.ts';
 import { textOf } from './bytes.ts';
 import { listAnswer, requireDevice } from './devices.ts';
 import { protectedOf } from './host.ts';
+import { proofBytesOf, proofsOf } from './key-log.ts';
 import { countClaim } from './limits.ts';
 import { refusedInChat, writeProtected } from './refusals.ts';
 import { sayable } from './sayable.ts';
@@ -109,19 +111,23 @@ export async function readIdentities(
   const asked = [...once.values()].filter(
     ({ account }) => open.has(account) || shared.has(account),
   );
-  if (asked.length > 1 && (await sizeOfLists(deps.db, asked)) > LISTS_BYTES_MAX) {
+  const proofs = await proofBytesOf(deps, asked.length);
+  if (asked.length > 1 && (await sizeOfLists(deps.db, asked)) + proofs > LISTS_BYTES_MAX) {
     throw new ApiError('payload_too_large');
   }
-  const lists: ProtectedIdentities['lists'] = [];
+  const found: StoredList[] = [];
   for (const { account, known, identity } of asked) {
     const list = await readDeviceList(deps.db, {
       accountId: account,
       known: identity === null ? null : { number: known, identity },
     });
     if (list !== null) {
-      lists.push(listAnswer(list));
+      found.push(list);
     }
   }
+  const accounts = found.map(({ account }) => account);
+  const said = await proofsOf(deps, viewer, { accounts, handles: body.handles });
+  const lists = found.map((list) => listAnswer(list, said.get(list.account)));
   return { lists: await sayable(deps, 'person', wire.ProtectedDeviceListSchema, lists) };
 }
 

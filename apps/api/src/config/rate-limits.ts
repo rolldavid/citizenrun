@@ -361,6 +361,22 @@ export const RATE_LIMIT_POLICIES = {
   ],
   // Encrypted files of protected chats: a text has ten, each with a small picture of its own.
   'protected.files': [{ subject: 'user', action: 'pcf', limit: 60, window: '1m', store: 'db' }],
+  // The state of the key log and what lies between two, for whoever watches it. Without a sign-in, so for
+  // each address, and for the visitors of one IPv6 /48 together.
+  'keyLog.state': [
+    { subject: 'ip', action: 'keylog_state', limit: 600, window: '1h', store: 'memory' },
+    { subject: 'network', action: 'keylog_state', limit: 6000, window: '1h', store: 'memory' },
+  ],
+  // One answer holds up to 500 epochs and a megabyte.
+  'keyLog.follow': [
+    { subject: 'ip', action: 'keylog_follow', limit: 60, window: '1h', store: 'memory' },
+    { subject: 'network', action: 'keylog_follow', limit: 600, window: '1h', store: 'memory' },
+  ],
+  // A device asks once a day, and when its own list or handle changed.
+  'keyLog.own': [
+    { subject: 'session', action: 'keylog_own', limit: 20, window: '1h', store: 'db' },
+    { subject: 'user', action: 'keylog_own', limit: 60, window: '1h', store: 'db' },
+  ],
   'chats.read': [{ subject: 'user', action: 'chatr', limit: 120, window: '1m', store: 'db' }],
   'chats.links': [{ subject: 'user', action: 'chatl', limit: 120, window: '1m', store: 'db' }],
   // As many as the list: the app reads the two together at each message.

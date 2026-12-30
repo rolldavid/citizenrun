@@ -42,10 +42,13 @@ export async function requireDevice(tx: Tx, viewer: Viewer): Promise<ActiveDevic
   return device;
 }
 
-/** The proofs of the public log are null while there is none. */
-export function listAnswer(list: StoredList): ProtectedDeviceList {
+/** `proofs`: what the key log says of a contact. Of the own list a device asks the log itself. */
+export function listAnswer(
+  list: StoredList,
+  proofs: Pick<ProtectedDeviceList, 'proof' | 'handleProof'> = { proof: null, handleProof: null },
+): ProtectedDeviceList {
   const { account, identity, entries } = list;
-  return { account, identity, entries: entries.map(textOf), proof: null, handleProof: null };
+  return { account, identity, entries: entries.map(textOf), ...proofs };
 }
 
 /** The own devices; 404 for an account that never had one. */

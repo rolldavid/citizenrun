@@ -28,6 +28,7 @@ import { codeEmailsSettled } from '../services/auth/code-email.ts';
 import { createModelCache } from '../services/feed/model-cache.ts';
 import { createSearchRerankCache } from '../services/search/rerank-cache.ts';
 import { loadLegalDocuments } from '../web/documents/load.ts';
+import type { KeyLog } from '@citizenrun/key-log';
 import type { SignatureChecks } from '@citizenrun/messaging/server/protected';
 import type { LegalDocumentPages } from '../web/documents/load.ts';
 import type { CapturedMailbox } from '../lib/mailer.ts';
@@ -53,6 +54,8 @@ export type TestAppOverrides = {
   documents?: LegalDocumentPages;
   /** Replaces the signature checks of tests, which know no key. */
   signatureChecks?: SignatureChecks;
+  /** Default: none. */
+  keyLog?: KeyLog;
   /** Replaces the seeded random source of the feed build. */
   rng?: () => number;
   /** The socket hub the app's `GET /v1/ws` hands sockets to (TEST-harness-ws); default none, so the route answers 503. */
@@ -206,6 +209,7 @@ export async function createTestApp(overrides: TestAppOverrides = {}): Promise<T
     rng: overrides.rng ?? seededRandom(TEST_RNG_SEED),
     fontDir: FONT_DIR,
     realtime: overrides.realtime ?? null,
+    keyLog: overrides.keyLog ?? null,
   };
   const app = createApp(deps, { devMailbox: devMailboxEnabled(env) });
   const resetStatementCount = (): void => {
