@@ -58,6 +58,10 @@ import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
 import { isCountyScopedSource, resolveResultContests, siteCountyFips } from './contest.ts';
 import { COUNTY_ARCHIVE_STATES, countyArchiveOfficialSource } from './county-archive-loader.ts';
+import {
+  COUNTY_LOCAL_VOTE_PAPER_STATES,
+  countyLocalVotePapersSource,
+} from './county-local-vote-papers.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { parseIdRetainMagistrateTitle } from './contest-maps/id.ts';
 import { SOURCE as ctCtemsResults } from './ct-ctems.ts';
@@ -360,6 +364,7 @@ function sourcesOf(state: StateCode): readonly StateResultsSource[] {
   if (listed(CIVERA_ARCHIVE_STATES, state)) list.push(civeraArchivesSource(state));
   if (state === 'CA') list.push(caCountyFilesSource());
   if (listed(COUNTY_ARCHIVE_STATES, state)) list.push(countyArchiveOfficialSource(state));
+  if (listed(COUNTY_LOCAL_VOTE_PAPER_STATES, state)) list.push(countyLocalVotePapersSource(state));
   return Object.freeze(list.map(registered));
 }
 

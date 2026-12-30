@@ -83900,3 +83900,66 @@
   notes: 'OFRPC regional cities index and detail pages across 5 Southeast Missouri counties; held on 2027-04-06.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: county-local-vote-papers
+  kind: crawl_host
+  name: 'County Official Local Election Vote Summary Papers'
+  publisher: 'County Clerks and County Boards of Elections (IL, MO, NY, WI)'
+  url: https://jacksoncounty-il.gov/DocumentCenter/View/1140/Consolidated-Election-Cumulative-Results---4-1-2025
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Verified open official county election result summaries and canvass PDFs/HTML pages published directly by county clerks and boards of elections across Illinois, Missouri, New York, and Wisconsin. Enforces county-in-header verification and refuses unofficial election-night tallies and excluded wrong-county or refusing hosts.'
+  licence_spdx: null
+  attribution: 'County Clerks and Boards of Elections'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: US
+  hosts:
+    - jacksoncounty-il.gov
+    - www.jerseycountyclerk-il.com
+    - www.menardcountyil.gov
+    - richlandcounty.illinois.gov
+    - www.starkco.illinois.gov
+    - www.whitesidecountyil.gov
+    - woodfordcountyil.gov
+    - www.cortlandcountyny.gov
+    - www.schuylercountyny.gov
+    - www.waynecountyny.gov
+    - elections.countyofdane.com
+    - www.douglascountywi.gov
+    - www.co.lincoln.wi.us
+    - co.taylor.wi.us
+  fetch_class: adapter
+  notes: 'Reads verified official open county local-vote papers listed in data/discovered/county-local-vote-papers.json after enforcing county-in-header verification and rejecting unofficial election-night counts, wrong-county links, and refusing clerks.'
+  cadence: weekly
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+
+- id: ca-lafco-districts
+  kind: crawl_host
+  name: 'California County LAFCO Special District Directories (Websites)'
+  publisher: 'California County Local Agency Formation Commissions (LAFCO)'
+  url: https://www.kernlafco.org/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public special-district directory link lists published by California county Local Agency Formation Commissions (LAFCO), starting with Kern, Mendocino, Lassen, Trinity, and Modoc counties. Reads only elected special-district names, counties, and official website URLs; strictly excludes appointed districts, mailing addresses, phone numbers, emails, and personal names.'
+  licence_spdx: null
+  attribution: 'California County Local Agency Formation Commissions'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts:
+    - www.kernlafco.org
+    - www.mendolafco.org
+    - www.lassenlafco.org
+    - www.trinitylafco.org
+    - www.modoclafco.org
+    - www.calaveraslafco.org
+    - www.delnortelafco.org
+    - humboldtlafco.org
+    - www.lakelafco.org
+    - www.sjlafco.org
+    - www.solanolafco.gov
+  fetch_class: adapter
+  notes: 'Monthly link-list reader for California county LAFCO special-district directories keeping special-district websites automatically linked as URLs change while filtering out appointed districts and all contact data.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
