@@ -14,6 +14,7 @@ import {
   requiresCityRunoffMajority,
   requiresMajorityWinner,
   resolveContestMagnitude,
+  resultSourceKey,
   runoffThresholdRule,
   tallyToResult,
 } from './aggregate.ts';
@@ -1370,6 +1371,52 @@ describe('parseContestTermFromTitle', () => {
     expect(parseContestTermFromTitle('City Tax Levy for a 5 year term')).toBeNull();
     expect(parseContestTermFromTitle('MAYOR')).toBeNull();
   });
+
+  it('recovers all 3 seats for mis-coded Indiana non-staggered at-large township board general contests while respecting staggered and districted boards', () => {
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Ohio Township Board, Crawford County', magnitude: 1 },
+        seatsUpNext: 3,
+        officeSeats: 3,
+        state: 'IN',
+        officeTypeId: 'township-board',
+        kind: 'general',
+      }),
+    ).toBe(3);
+    // Staggered township board (e.g. Hendricks County with 1 seat up) keeps magnitude 1.
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Guilford Township Board, Hendricks County', magnitude: 1 },
+        seatsUpNext: 1,
+        officeSeats: 3,
+        state: 'IN',
+        officeTypeId: 'township-board',
+        kind: 'general',
+      }),
+    ).toBe(1);
+    // Single-member districted seat (Marion County) keeps magnitude 1.
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Center Township Board, District 2', magnitude: 1 },
+        seatsUpNext: 1,
+        officeSeats: 1,
+        state: 'IN',
+        officeTypeId: 'township-board',
+        kind: 'general',
+      }),
+    ).toBe(1);
+    // Unexpired term keeps magnitude 1.
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Ohio Township Board Unexpired Term', magnitude: 1 },
+        seatsUpNext: 3,
+        officeSeats: 3,
+        state: 'IN',
+        officeTypeId: 'township-board',
+        kind: 'general',
+      }),
+    ).toBe(1);
+  });
 });
 
 describe('majority winner requirement (runoff hold)', () => {
@@ -1802,5 +1849,54 @@ describe('majority winner requirement (runoff hold)', () => {
       'Loser Tied B',
     ]);
     expect(flagRes.margin_votes).toBe(378);
+  });
+});
+
+describe('resultSourceKey and seat-level magnitude handling', () => {
+  it('keeps the exact 4-part key format until the database seat column migration lands', () => {
+    expect(resultSourceKey('zz-mayor', '2025-11-04', 'general', null)).toBe(
+      'zz-mayor|2025-11-04|general|',
+    );
+    expect(resultSourceKey('zz-mayor', '2025-11-04', 'general', null, null)).toBe(
+      'zz-mayor|2025-11-04|general|',
+    );
+    expect(resultSourceKey('zz-mayor', '2025-11-04', 'primary', 'democratic')).toBe(
+      'zz-mayor|2025-11-04|primary|democratic',
+    );
+    expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'seat-3')).toBe(
+      'zz-board|2025-11-04|general|',
+    );
+    expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'district-2')).toBe(
+      'zz-board|2025-11-04|general|',
+    );
+    const built = row(build(tally([['Alice', 50]]), 1, { seatKey: 'district-2' }));
+    expect(built.source_key).toBe('nc-fixture-office|2025-11-04|general|');
+  });
+
+  it('does not apply whole-board seatsUpNext across a single seat-labelled sub-contest', () => {
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'School Board Position 3', magnitude: null },
+        seatsUpNext: 4,
+        officeSeats: 7,
+        seatKey: 'position-3',
+      }),
+    ).toBe(1);
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Board of Supervisors', magnitude: null },
+        seatsUpNext: 4,
+        officeSeats: 7,
+        seatKey: 'chancellor',
+      }),
+    ).toBeNull();
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Board of Supervisors', magnitude: 1 },
+        seatsUpNext: 4,
+        officeSeats: 7,
+        seatKey: 'chancellor',
+      }),
+    ).toBe(1);
   });
 });

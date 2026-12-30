@@ -7,6 +7,8 @@ import { ConflictRowSchema } from '../../lib/conflicts.ts';
 import { parseContestTerm } from '../../sources/state-results/contest-term.ts';
 import { toContestTermRow } from '../shared/contest-terms.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
+import { OfficeRefRowSchema } from '../shared/office-ref.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { ElectRowSchema } from './output.ts';
 import {
   GA_UNOPPOSED_PRIMARY_PROVENANCE,
@@ -14,7 +16,11 @@ import {
   canReplaceSourcedHolder,
   comparePageHolderToResult,
   deriveHolders,
+  hasClearMajorityForIncoming,
   isCertifiedRetained,
+  newestGeneral,
+  newestGenerals,
+  resultSeatKey,
   requiresArkansasLocalRunoff,
   requiresGeorgiaMayNonpartisanRunoff,
   seatClaim,
@@ -465,7 +471,9 @@ describe('derived holders', () => {
     expect(onStartStale.conflicts).toEqual([]);
     expect(onStartStale.counts).toEqual({ derived_holders: 1, derived_replaced_sourced: 1 });
 
-    // On term start with fresh sourced evidence (checked_at >= handover): keeps sourced holder and reports conflict.
+    // On term start with fresh sourced evidence (checked_at >= handover): keeps sourced holder,
+    // reports conflict, and keeps the incoming certified winner visible in elects and resultStarts
+    // until confirmed as holder or 100 days have passed.
     const freshSourced: BOfficeholder = {
       ...sourced,
       field_meta: { person: proof({ checked_at: '2027-01-04T12:00:00.000Z' }) },
@@ -481,9 +489,23 @@ describe('derived holders', () => {
       }),
     );
     expect(onStartFresh.officeholders).toEqual([]);
-    expect(onStartFresh.elects).toEqual([]);
+    expect(onStartFresh.elects).toEqual([
+      expect.objectContaining({
+        office_key: SHERIFF,
+        name: 'Dana Fox',
+        takes_office_on: '2027-01-04',
+        basis: 'cited_term_start',
+      }),
+    ]);
+    expect(onStartFresh.resultStarts).toEqual([
+      expect.objectContaining({
+        result_key: win2026.source_key,
+        takes_office_on: '2027-01-04',
+        takes_office_basis: 'cited_term_start',
+      }),
+    ]);
     expect(onStartFresh.conflicts).toHaveLength(1);
-    expect(onStartFresh.counts).toEqual({ holder_conflict: 1 });
+    expect(onStartFresh.counts).toMatchObject({ holder_conflict: 1, derived_elected: 1 });
   });
 
   it('holds back a recent winner when the office has no cited term-start rule', () => {
@@ -2110,6 +2132,155 @@ describe('derived holders', () => {
     );
     expect(boardOut.officeholders).toHaveLength(4);
     expect(boardOut.counts['seat_empty']).toBeUndefined();
+  });
+
+  it('seats certified winners before fallback holdovers and holds ambiguous holdover sets', () => {
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const board = office('in-sample-township-board', {
+      office_type_id: 'township-board',
+      seats: 3,
+      term_years: 4,
+    });
+    const fallback = (name: string) => ({
+      officeKey: board.slug,
+      sourceKey: 'in-gateway-100r:2025:sample',
+      name,
+      dataset: 'in-gateway-100r',
+      sourceUrl: 'https://gateway.ifionline.org/report_builder/Default3a.aspx',
+      quote: `Form 100R Board Member: ${name}`,
+      checkedAt: '2027-01-15T00:00:00.000Z',
+    });
+
+    // 1 winner elected on a 3-seat board + 3 non-winning prior members -> 3 > 2 open seats:
+    // certified winner IS seated, ambiguous holdovers are HELD (county commissioners decide).
+    const ambiguous = deriveHolders(
+      input({
+        today: '2027-01-15',
+        state: 'IN',
+        offices: [board],
+        termStarts: new Map([[board.slug, jan1]]),
+        results: [
+          result(board.slug, '2026-11-03', {
+            candidates: [{ name: 'Alex Winner', party: null, votes: 210, winner: true }],
+          }),
+        ],
+        fallbackHolders: [fallback('Prior One'), fallback('Prior Two'), fallback('Prior Three')],
+      }),
+    );
+    expect(ambiguous.officeholders).toHaveLength(1);
+    expect(ambiguous.people.map((p) => p.name)).toEqual(['Alex Winner']);
+    expect(ambiguous.counts['fallback_holdover_ambiguous']).toBe(3);
+    expect(ambiguous.counts['fallback_holdover_seated']).toBeUndefined();
+
+    // 2 winners elected (1 re-elected + 1 newcomer) + 3 prior members where 2 match or only 1 differs:
+    // wait: if 1 prior matches a winner and 2 remain for 1 open seat -> ambiguous; if 2 match winners and 1 remains -> seats the 1!
+    const exact = deriveHolders(
+      input({
+        today: '2027-01-15',
+        state: 'IN',
+        offices: [board],
+        termStarts: new Map([[board.slug, jan1]]),
+        results: [
+          result(board.slug, '2026-11-03', {
+            candidates: [
+              { name: 'Prior One', party: null, votes: 250, winner: true },
+              { name: 'Prior Two', party: null, votes: 220, winner: true },
+            ],
+          }),
+        ],
+        fallbackHolders: [fallback('Prior One'), fallback('Prior Two'), fallback('Prior Three')],
+      }),
+    );
+    expect(exact.officeholders).toHaveLength(3);
+    expect(exact.people.map((p) => p.name).sort()).toEqual([
+      'Prior One',
+      'Prior Three',
+      'Prior Two',
+    ]);
+    expect(exact.counts['derived_holders']).toBe(2);
+    expect(exact.counts['fallback_holdover_seated']).toBe(1);
+
+    // Partial staggered multi-seat board: 1 continuing sourced member stays (mid-term through 2029)
+    // and 1 expired sourced member is replaced by 1 certified winner on a 3-seat board.
+    // Staying (1) + winner (1) = 2 occupied seats -> only 1 open seat remains, so 1 non-staying
+    // fallback candidate fits cleanly (total 3 <= 3 seats), while 2 non-staying fallback candidates
+    // are held as ambiguous rather than pushing the board to 4 > 3 seats.
+    const stayingPerson = person('p-stay', {
+      name: 'Jordan Staying',
+      first_name: 'Jordan',
+      last_name: 'Staying',
+    });
+    const expiredPerson = person('p-exp', {
+      name: 'Casey Expired',
+      first_name: 'Casey',
+      last_name: 'Expired',
+    });
+    const stayingHolder = holder(board.slug, stayingPerson.source_key, {
+      since: '2025-01-01',
+      term_end: '2029-01-01',
+      seat_up_next: false,
+    });
+    const expiredHolder = holder(board.slug, expiredPerson.source_key, {
+      since: '2023-01-01',
+      term_end: '2027-01-01',
+      term_ended_on: '2027-01-01',
+      seat_up_next: true,
+    });
+    const partialFit = deriveHolders(
+      input({
+        today: '2027-01-15',
+        state: 'IN',
+        offices: [board],
+        people: new Map([
+          [stayingPerson.source_key, stayingPerson],
+          [expiredPerson.source_key, expiredPerson],
+        ]),
+        holders: [stayingHolder, expiredHolder],
+        termStarts: new Map([[board.slug, jan1]]),
+        results: [
+          result(board.slug, '2026-11-03', {
+            candidates: [{ name: 'Morgan Winner', party: null, votes: 210, winner: true }],
+          }),
+        ],
+        fallbackHolders: [fallback('Jordan Staying'), fallback('Taylor Holdover')],
+      }),
+    );
+    // Continuing member stays in sourced (1) + derived winner (1) + fallback holdover (1) = 3 seats.
+    // Jordan Staying is recognized via stayingSourced name readings and NOT duplicated as fallback.
+    expect(partialFit.officeholders).toHaveLength(2);
+    expect(partialFit.people.map((p) => p.name).sort()).toEqual([
+      'Morgan Winner',
+      'Taylor Holdover',
+    ]);
+    expect(partialFit.counts['derived_holders']).toBe(1);
+    expect(partialFit.counts['derived_replaced_sourced']).toBe(1);
+    expect(partialFit.counts['fallback_holdover_seated']).toBe(1);
+
+    const partialOver = deriveHolders(
+      input({
+        today: '2027-01-15',
+        state: 'IN',
+        offices: [board],
+        people: new Map([
+          [stayingPerson.source_key, stayingPerson],
+          [expiredPerson.source_key, expiredPerson],
+        ]),
+        holders: [stayingHolder, expiredHolder],
+        termStarts: new Map([[board.slug, jan1]]),
+        results: [
+          result(board.slug, '2026-11-03', {
+            candidates: [{ name: 'Morgan Winner', party: null, votes: 210, winner: true }],
+          }),
+        ],
+        fallbackHolders: [fallback('Extra One'), fallback('Extra Two')],
+      }),
+    );
+    // 1 staying + 1 winner = 2 occupied -> only 1 open seat, so 2 fallback candidates are HELD
+    // (never seated to push the 3-seat board to 4).
+    expect(partialOver.officeholders).toHaveLength(1);
+    expect(partialOver.people.map((p) => p.name)).toEqual(['Morgan Winner']);
+    expect(partialOver.counts['fallback_holdover_ambiguous']).toBe(2);
+    expect(partialOver.counts['fallback_holdover_seated']).toBeUndefined();
   });
 
   it('fills party on already-seated partisan holders from uncertified, unmarked-winner, primary, unexpired, 6-year judicial, nickname, fusion, and losing ballot lines without seating from them', () => {
@@ -5336,5 +5507,1013 @@ describe('derived holders', () => {
         term_end: '2029-01-03',
       }),
     ]);
+  });
+
+  it('seats all seven distinct winners of a seven-seat board with seven separate seat-labelled contests on one date (and emits all seven elects before handover)', () => {
+    const SPOTSYLVANIA = 'va-spotsylvania-county-board-of-supervisors';
+    const board = office(SPOTSYLVANIA, {
+      jurisdiction_key: 'census:114530',
+      office_type_id: 'county-commission',
+      title: 'Spotsylvania County Board of Supervisors',
+      seats: 7,
+      term_years: 4,
+    });
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const districts = [
+      ['battlefield', 'Alice Mercer'],
+      ['berkeley', 'Brian Carter'],
+      ['chancellor', 'Carla Hayes'],
+      ['courtland', 'David Morales'],
+      ['lee-hill', 'Elena Brooks'],
+      ['livingston', 'Frank Foster'],
+      ['salem', 'Grace Kim'],
+    ] as const;
+    const districtResults = districts.map(([district, winner]) =>
+      result(SPOTSYLVANIA, '2023-11-07', {
+        source_key: `${SPOTSYLVANIA}|2023-11-07|general||${district}`,
+        candidates: [
+          { name: winner, party: null, votes: 4200, winner: true },
+          { name: `${winner} Opponent`, party: null, votes: 3100, winner: false },
+        ],
+        checked_at: '2023-12-10T00:00:00.000Z',
+      }),
+    );
+
+    expect(resultSeatKey(`${SPOTSYLVANIA}|2023-11-07|general||chancellor`)).toBe('chancellor');
+    expect(resultSeatKey(`${SPOTSYLVANIA}|2023-11-07|general|`)).toBeNull();
+    expect(newestGeneral(districtResults)?.election_date).toBe('2023-11-07');
+    expect(newestGenerals(districtResults)).toHaveLength(7);
+
+    // Before handover (2023-12-20): all 7 distinct winners are held as pending elects.
+    const pendingOut = deriveHolders(
+      input({
+        today: '2023-12-20',
+        state: 'VA',
+        offices: [board],
+        results: districtResults,
+        termStarts: new Map([[SPOTSYLVANIA, jan1]]),
+      }),
+    );
+    expect(pendingOut.officeholders).toEqual([]);
+    expect(pendingOut.elects.map((e) => e.name).sort()).toEqual(
+      districts.map(([, winner]) => winner).sort(),
+    );
+    expect(pendingOut.counts).toEqual({ derived_elected: 7 });
+
+    // On/after handover (2026-12-26): all 7 distinct winners are seated with zero collisions or drops.
+    const seatedOut = deriveHolders(
+      input({
+        today: '2026-12-26',
+        state: 'VA',
+        offices: [board],
+        results: districtResults,
+        termStarts: new Map([[SPOTSYLVANIA, jan1]]),
+      }),
+    );
+    expect(seatedOut.elects).toEqual([]);
+    expect(seatedOut.people.map((p) => p.name).sort()).toEqual(
+      districts.map(([, winner]) => winner).sort(),
+    );
+    expect(seatedOut.officeholders).toHaveLength(7);
+    expect(seatedOut.counts).toEqual({ derived_holders: 7 });
+    // Each derived holder's proof points to its own seat-labelled result key.
+    const proofInputs = seatedOut.officeholders
+      .flatMap((h) => h.field_meta['person']?.derived?.inputs ?? [])
+      .sort();
+    expect(proofInputs).toEqual(districtResults.map((r) => r.source_key).sort());
+  });
+
+  it('preserves staggered multi-cycle seat-labelled boards, isolates seat-specific specials and runoffs, and excludes short-term seats from full-term derivation', () => {
+    const BOARD = 'zz-metro-city-council';
+    const board = office(BOARD, {
+      office_type_id: 'city-council',
+      seats: 5,
+      term_years: 4,
+    });
+    const termStarts = new Map([[BOARD, FIRST_MONDAY_OF_JANUARY]]);
+
+    // 2023 cycle elected Ward 1, Ward 2, Ward 3; 2025 cycle elected Ward 4, At-Large, plus a
+    // short-term contest on the same date (must NOT receive a 4-year term or drop the others).
+    const r2023 = (
+      [
+        ['ward-1', 'Alice Mercer'],
+        ['ward-2', 'Brian Carter'],
+        ['ward-3', 'Carla Hayes'],
+      ] as const
+    ).map(([seat, name]) =>
+      result(BOARD, '2023-11-07', {
+        source_key: `${BOARD}|2023-11-07|general||${seat}`,
+        candidates: [{ name, party: null, votes: 1200, winner: true }],
+      }),
+    );
+    const r2025 = [
+      result(BOARD, '2025-11-04', {
+        source_key: `${BOARD}|2025-11-04|general||ward-4`,
+        candidates: [{ name: 'David Morales', party: null, votes: 1400, winner: true }],
+      }),
+      result(BOARD, '2025-11-04', {
+        source_key: `${BOARD}|2025-11-04|general||at-large`,
+        candidates: [{ name: 'Elena Brooks', party: null, votes: 1500, winner: true }],
+      }),
+      result(BOARD, '2025-11-04', {
+        source_key: `${BOARD}|2025-11-04|general||at-large-short-term`,
+        candidates: [{ name: 'Short Term Winner', party: null, votes: 900, winner: true }],
+      }),
+    ];
+
+    // All 5 regular winners seat across the two staggered cycles; same-date at-large short-term
+    // is not seated for a full 4-year term and does not quarantine the 2023 ward seats.
+    const staggered = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [board],
+        results: [...r2023, ...r2025],
+        termStarts,
+      }),
+    );
+    expect(staggered.people.map((p) => p.name).sort()).toEqual([
+      'Alice Mercer',
+      'Brian Carter',
+      'Carla Hayes',
+      'David Morales',
+      'Elena Brooks',
+    ]);
+
+    // An unlabelled 2025 short-term contest conservatively quarantines the earlier 2023 cycle
+    // (cannot tell which 2023 ward resigned) while keeping same-date 2025 regular winners seated.
+    const unlabelledShort2025 = result(BOARD, '2025-11-04', {
+      source_key: `${BOARD}|2025-11-04|general||short-term`,
+      candidates: [{ name: 'Unlabelled Short Winner', party: null, votes: 850, winner: true }],
+    });
+    const afterUnlabelledShort = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [board],
+        results: [...r2023, ...r2025.slice(0, 2), unlabelledShort2025],
+        termStarts,
+      }),
+    );
+    expect(afterUnlabelledShort.people.map((p) => p.name).sort()).toEqual([
+      'David Morales',
+      'Elena Brooks',
+    ]);
+
+    // A later seat-specific special on ward-2 quarantines ONLY ward-2, keeping ward-1, ward-3, ward-4, at-large.
+    const specialWard2 = result(BOARD, '2025-11-04', {
+      source_key: `${BOARD}|2025-11-04|special||ward-2-short-term`,
+      kind: 'special',
+      candidates: [{ name: 'Replacement Ward Two', party: null, votes: 800, winner: true }],
+    });
+    const afterSpecial = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [board],
+        results: [...r2023, ...r2025.slice(0, 2), specialWard2],
+        termStarts,
+      }),
+    );
+    expect(afterSpecial.people.map((p) => p.name).sort()).toEqual([
+      'Alice Mercer',
+      'Carla Hayes',
+      'David Morales',
+      'Elena Brooks',
+    ]);
+
+    // A same-cycle runoff on ward-4 supersedes ONLY ward-4, leaving at-large from November seated.
+    const runoffWard4 = result(BOARD, '2025-12-02', {
+      source_key: `${BOARD}|2025-12-02|general_runoff||ward-4`,
+      kind: 'general_runoff',
+      candidates: [{ name: 'Runoff Winner', party: null, votes: 1600, winner: true }],
+    });
+    const withRunoff = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [board],
+        results: [...r2023, ...r2025.slice(0, 2), runoffWard4],
+        termStarts,
+      }),
+    );
+    expect(withRunoff.people.map((p) => p.name).sort()).toEqual([
+      'Alice Mercer',
+      'Brian Carter',
+      'Carla Hayes',
+      'Elena Brooks',
+      'Runoff Winner',
+    ]);
+
+    // A newer regular election for ward-1 supersedes the older ward-1 winner instead of over-seating the board.
+    const ward1Reelected = result(BOARD, '2025-11-04', {
+      source_key: `${BOARD}|2025-11-04|general||ward-1`,
+      candidates: [{ name: 'Zoe Lin', party: null, votes: 1700, winner: true }],
+    });
+    const supersededSeat = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [board],
+        results: [...r2023, ...r2025.slice(0, 2), ward1Reelected],
+        termStarts,
+      }),
+    );
+    expect(supersededSeat.people.map((p) => p.name).sort()).toEqual([
+      'Brian Carter',
+      'Carla Hayes',
+      'David Morales',
+      'Elena Brooks',
+      'Zoe Lin',
+    ]);
+  });
+
+  it('replaces only the outgoing seats on a partial staggered board handover without resurrecting older cohorts', () => {
+    const BOARD = 'zz-county-board';
+    const termStarts = new Map([
+      [
+        BOARD,
+        { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' as const }, year_offset: 1 },
+      ],
+    ]);
+    const win2024 = result(BOARD, '2024-11-05', {
+      candidates: [
+        { name: 'Resigned Prior', party: null, votes: 2000, winner: true },
+        { name: 'Sitting Continuing', party: null, votes: 1900, winner: true },
+      ],
+      checked_at: '2024-12-01T00:00:00.000Z',
+    });
+    const win2026 = result(BOARD, '2026-11-03', {
+      candidates: [
+        { name: 'Incoming One', party: null, votes: 2500, winner: true },
+        { name: 'Incoming Two', party: null, votes: 2400, winner: true },
+      ],
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+    const sourcedHolders: BOfficeholder[] = [
+      holder(BOARD, 'roster:zz:old-1', {
+        since: '2023-01-02',
+        term_end: '2027-01-04',
+        seat_up_next: true,
+        field_meta: { person: proof({ checked_at: '2026-10-01T00:00:00.000Z' }) },
+      }),
+      holder(BOARD, 'roster:zz:old-2', {
+        since: '2023-01-02',
+        term_end: '2027-01-04',
+        seat_up_next: true,
+        field_meta: { person: proof({ checked_at: '2026-10-01T00:00:00.000Z' }) },
+      }),
+      holder(BOARD, 'roster:zz:mid-appointee', {
+        since: '2025-07-01',
+        term_end: '2029-01-01',
+        seat_up_next: false,
+        field_meta: { person: proof({ checked_at: '2026-10-01T00:00:00.000Z' }) },
+      }),
+    ];
+    const people = peopleOf(
+      person('roster:zz:old-1', { name: 'Outgoing One', first_name: 'Outgoing', last_name: 'One' }),
+      person('roster:zz:old-2', { name: 'Outgoing Two', first_name: 'Outgoing', last_name: 'Two' }),
+      person('roster:zz:mid-appointee', {
+        name: 'Appointed Member',
+        first_name: 'Appointed',
+        last_name: 'Member',
+      }),
+    );
+
+    const out = deriveHolders(
+      input({
+        today: '2027-01-04',
+        offices: [office(BOARD, { seats: 5, term_years: 4 })],
+        termStarts,
+        results: [win2024, win2026],
+        holders: sourcedHolders,
+        people,
+      }),
+    );
+    expect(out.people.map((p) => p.name)).toEqual(['Incoming One', 'Incoming Two']);
+    expect(out.officeholders.every((h) => h.since === '2027-01-04')).toBe(true);
+    expect(out.counts['derived_replaced_sourced']).toBe(2);
+  });
+
+  it('writes resultStarts with takes_office_on and enforces majority, short-term, departed, and 100-day guards', () => {
+    const OFFICE_A = 'zz-clerk';
+    const exactStart = new Map([
+      [
+        OFFICE_A,
+        { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' as const }, year_offset: 1 },
+      ],
+    ]);
+    const windowStart = new Map([
+      [
+        OFFICE_A,
+        {
+          kind: 'window' as const,
+          not_before: { kind: 'fixed' as const, month: 1, day: 1, year_offset: 1 },
+          not_after: { kind: 'fixed' as const, month: 1, day: 20, year_offset: 1 },
+        },
+      ],
+    ]);
+    const cleanWin = result(OFFICE_A, '2026-11-03', {
+      candidates: [
+        { name: 'Dana Winner', party: null, votes: 6000, winner: true },
+        { name: 'Pat Runner', party: null, votes: 4000, winner: false },
+      ],
+      total_votes: 10000,
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+
+    // 1. Exact cited term start: before handover, on day 100 after handover, and expired on day 101.
+    const before = deriveHolders(
+      input({
+        today: '2026-12-20',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: exactStart,
+        results: [cleanWin],
+      }),
+    );
+    expect(before.resultStarts).toEqual([
+      {
+        result_key: cleanWin.source_key,
+        takes_office_on: '2027-01-04',
+        takes_office_basis: 'cited_term_start',
+      },
+    ]);
+    expect(before.elects).toHaveLength(1);
+
+    // Day 100 after 2027-01-04 is 2027-04-14: resultStarts still carries the date; winner is now seated so elects is empty.
+    const day100 = deriveHolders(
+      input({
+        today: '2027-04-14',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: exactStart,
+        results: [cleanWin],
+      }),
+    );
+    expect(day100.resultStarts).toEqual([
+      {
+        result_key: cleanWin.source_key,
+        takes_office_on: '2027-01-04',
+        takes_office_basis: 'cited_term_start',
+      },
+    ]);
+    expect(day100.elects).toEqual([]);
+
+    // Day 101 after 2027-01-04 is 2027-04-15: outside the 100-day window.
+    const day101 = deriveHolders(
+      input({
+        today: '2027-04-15',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: exactStart,
+        results: [cleanWin],
+      }),
+    );
+    expect(day101.resultStarts).toEqual([]);
+
+    // 2. Window start rule emits takes_office_on: null with takes_office_basis: 'window_start'.
+    const windowed = deriveHolders(
+      input({
+        today: '2026-12-20',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: windowStart,
+        results: [cleanWin],
+      }),
+    );
+    expect(windowed.resultStarts).toEqual([
+      {
+        result_key: cleanWin.source_key,
+        takes_office_on: null,
+        takes_office_basis: 'window_start',
+      },
+    ]);
+
+    // 3. Guard (a): majority-required state (GA) plurality winner without majority stays null.
+    const pluralityWin = result(OFFICE_A, '2026-11-03', {
+      candidates: [
+        { name: 'Dana Winner', party: null, votes: 4800, winner: true },
+        { name: 'Pat Runner', party: null, votes: 4200, winner: false },
+        { name: 'Third Party', party: null, votes: 1000, winner: false },
+      ],
+      total_votes: 10000,
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+    const gaRunoffDue = deriveHolders(
+      input({
+        state: 'GA',
+        today: '2026-12-20',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: exactStart,
+        results: [pluralityWin],
+      }),
+    );
+    expect(gaRunoffDue.resultStarts).toEqual([]);
+    expect(gaRunoffDue.elects).toEqual([]);
+
+    // Guard (a2): razor-thin 50.2% margin in majority-required state when total_votes omits write-ins stays null.
+    const thinMajority = result(OFFICE_A, '2026-11-03', {
+      candidates: [
+        { name: 'Dana Winner', party: null, votes: 5020, winner: true },
+        { name: 'Pat Runner', party: null, votes: 4980, winner: false },
+      ],
+      total_votes: 10000,
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+    const gaThin = deriveHolders(
+      input({
+        state: 'GA',
+        today: '2026-12-20',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: exactStart,
+        results: [thinMajority],
+      }),
+    );
+    expect(gaThin.resultStarts).toEqual([]);
+    expect(gaThin.elects).toEqual([]);
+
+    // 4. Guard (b): unexpired / short-term contest stays null.
+    const unexpired = result(OFFICE_A, '2026-11-03', {
+      source_key: `${OFFICE_A}|2026-11-03|general||unexpired`,
+      candidates: [{ name: 'Dana Winner', party: null, votes: 6000, winner: true }],
+      total_votes: 6000,
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+    const shortTerm = deriveHolders(
+      input({
+        today: '2026-12-20',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: exactStart,
+        results: [unexpired],
+      }),
+    );
+    expect(shortTerm.resultStarts).toEqual([]);
+    expect(shortTerm.elects).toEqual([]);
+
+    // 5. Guard (c): departed/replaced winner (winner has until !== null or fresh vacancy after handover) stays null.
+    const departedHolder = holder(OFFICE_A, 'roster:zz:dana-winner', {
+      since: '2027-01-04',
+      until: '2027-01-20',
+      field_meta: { person: proof({ checked_at: '2027-01-21T00:00:00.000Z' }) },
+    });
+    const departed = deriveHolders(
+      input({
+        today: '2027-01-25',
+        offices: [office(OFFICE_A, { term_years: 4 })],
+        termStarts: exactStart,
+        results: [cleanWin],
+        holders: [departedHolder],
+        people: peopleOf(
+          person('roster:zz:dana-winner', {
+            name: 'Dana Winner',
+            first_name: 'Dana',
+            last_name: 'Winner',
+          }),
+        ),
+      }),
+    );
+    expect(departed.resultStarts).toEqual([]);
+    expect(departed.elects).toEqual([]);
+  });
+
+  it('computes term_end from the next regular election when term_years is null', () => {
+    const IL_SENATE = 'il-state-senator-district-1';
+    const termStarts = new Map([
+      [
+        IL_SENATE,
+        { month: 1, day: null, nth_weekday: { n: 2, weekday: 'wed' as const }, year_offset: 1 },
+      ],
+    ]);
+    const win2026 = result(IL_SENATE, '2026-11-03', {
+      candidates: [{ name: 'Elena Senator', party: 'democratic', votes: 18000, winner: true }],
+      total_votes: 18000,
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+    const nextGeneral = {
+      source_key: `${IL_SENATE}|2028-11-07|general|`,
+      office_key: IL_SENATE,
+      election_date: '2028-11-07',
+      kind: 'general' as const,
+      party: null,
+      turnout_class: 'presidential_general' as const,
+      deadline_conflict: null,
+      elects_outright: null,
+      field_meta: {},
+    };
+    const out = deriveHolders(
+      input({
+        state: 'IL',
+        today: '2027-01-13',
+        offices: [office(IL_SENATE, { office_type_id: 'state-senate', term_years: null })],
+        elections: [nextGeneral],
+        termStarts,
+        results: [win2026],
+      }),
+    );
+    expect(out.people.map((p) => p.name)).toEqual(['Elena Senator']);
+    expect(out.officeholders).toEqual([
+      expect.objectContaining({
+        office_key: IL_SENATE,
+        since: '2027-01-13',
+        term_end: '2029-01-10',
+      }),
+    ]);
+  });
+
+  it('lets unopposed winners without votes pass majority and Arkansas runoff checks while keeping vote tests', () => {
+    const gaMayor = office('ga-fixture-mayor', {
+      office_type_id: 'mayor',
+      seats: 1,
+      term_years: 4,
+    });
+    const gaCouncil = office('ga-fixture-city-council', {
+      office_type_id: 'city-council',
+      seats: 3,
+      term_years: 4,
+    });
+    const arMayor = office('ar-fixture-mayor', {
+      office_type_id: 'mayor',
+      seats: 1,
+      term_years: 4,
+    });
+    const arSheriff = office('ar-fixture-sheriff', {
+      office_type_id: 'sheriff',
+      seats: 1,
+      term_years: 4,
+    });
+
+    const unopposedNullTotals = result(gaMayor.slug, '2026-11-03', {
+      contested: false,
+      total_votes: null,
+      winner_votes: null,
+      margin_votes: null,
+      candidates: [{ name: 'Alex Unopposed', party: null, votes: 0, winner: true }],
+    });
+    const unopposedZeroTotals = result(gaMayor.slug, '2026-11-03', {
+      contested: false,
+      total_votes: 0,
+      winner_votes: 0,
+      margin_votes: null,
+      candidates: [{ name: 'Alex Unopposed', party: null, votes: 0, winner: true }],
+    });
+    const multiSeatUnopposed = result(gaCouncil.slug, '2026-11-03', {
+      contested: false,
+      total_votes: null,
+      winner_votes: null,
+      margin_votes: null,
+      candidates: [
+        { name: 'Blair One', party: null, votes: 0, winner: true },
+        { name: 'Casey Two', party: null, votes: 0, winner: true },
+      ],
+    });
+    const contestedNullNoVotes = result(gaMayor.slug, '2026-11-03', {
+      contested: null,
+      total_votes: null,
+      winner_votes: null,
+      margin_votes: null,
+      candidates: [{ name: 'Alex Unopposed', party: null, votes: 0, winner: true }],
+    });
+    const contestedTrueNoVotes = result(gaMayor.slug, '2026-11-03', {
+      contested: true,
+      total_votes: 0,
+      winner_votes: 0,
+      margin_votes: null,
+      candidates: [{ name: 'Alex Unopposed', party: null, votes: 0, winner: true }],
+    });
+    const unopposedWithOpponent = result(gaMayor.slug, '2026-11-03', {
+      contested: false,
+      total_votes: null,
+      winner_votes: null,
+      margin_votes: null,
+      candidates: [
+        { name: 'Alex Unopposed', party: null, votes: 0, winner: true },
+        { name: 'Jordan Rival', party: null, votes: 0, winner: false },
+      ],
+    });
+    const soleWithBelowHalfVotes = result(gaMayor.slug, '2026-11-03', {
+      contested: false,
+      total_votes: 100,
+      winner_votes: 45,
+      margin_votes: null,
+      candidates: [{ name: 'Alex Unopposed', party: null, votes: 45, winner: true }],
+    });
+    const soleWithMajorityVotes = result(gaMayor.slug, '2026-11-03', {
+      contested: false,
+      total_votes: 100,
+      winner_votes: 100,
+      margin_votes: null,
+      candidates: [{ name: 'Alex Unopposed', party: null, votes: 100, winner: true }],
+    });
+
+    expect(hasClearMajorityForIncoming(unopposedNullTotals, 1)).toBe(true);
+    expect(hasClearMajorityForIncoming(unopposedZeroTotals, 1)).toBe(true);
+    expect(hasClearMajorityForIncoming(multiSeatUnopposed, 3)).toBe(true);
+    expect(hasClearMajorityForIncoming(multiSeatUnopposed, 1)).toBe(false);
+    expect(hasClearMajorityForIncoming(contestedNullNoVotes, 1)).toBe(false);
+    expect(hasClearMajorityForIncoming(contestedTrueNoVotes, 1)).toBe(false);
+    expect(hasClearMajorityForIncoming(unopposedWithOpponent, 1)).toBe(false);
+    expect(hasClearMajorityForIncoming(soleWithBelowHalfVotes, 1)).toBe(false);
+    expect(hasClearMajorityForIncoming(soleWithMajorityVotes, 1)).toBe(true);
+
+    // Arkansas local runoff guard: off-ballot unopposed declarations (total_votes: null) pass;
+    // recorded zero totals, contested ballots, and voted pluralities still require a runoff.
+    expect(
+      requiresArkansasLocalRunoff(
+        { ...unopposedNullTotals, office_key: arMayor.slug },
+        arMayor,
+        'AR',
+      ),
+    ).toBe(false);
+    expect(
+      requiresArkansasLocalRunoff(
+        { ...unopposedZeroTotals, office_key: arSheriff.slug },
+        arSheriff,
+        'AR',
+      ),
+    ).toBe(true);
+    expect(
+      requiresArkansasLocalRunoff(
+        { ...contestedNullNoVotes, office_key: arMayor.slug },
+        arMayor,
+        'AR',
+      ),
+    ).toBe(true);
+    expect(
+      requiresArkansasLocalRunoff(
+        { ...unopposedWithOpponent, office_key: arSheriff.slug },
+        arSheriff,
+        'AR',
+      ),
+    ).toBe(true);
+    expect(
+      requiresArkansasLocalRunoff(
+        { ...soleWithBelowHalfVotes, office_key: arSheriff.slug },
+        arSheriff,
+        'AR',
+      ),
+    ).toBe(true);
+
+    // End-to-end: certified Georgia general with contested=false and 0/null votes emits takes_office_on before handover and seats on handover.
+    const jan1Rule: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const preHandover = deriveHolders(
+      input({
+        state: 'GA',
+        today: '2026-12-15',
+        offices: [gaMayor],
+        termStarts: new Map([[gaMayor.slug, jan1Rule]]),
+        results: [unopposedZeroTotals],
+      }),
+    );
+    expect(preHandover.resultStarts).toEqual([
+      {
+        result_key: unopposedZeroTotals.source_key,
+        takes_office_on: '2027-01-01',
+        takes_office_basis: 'cited_term_start',
+      },
+    ]);
+    expect(preHandover.elects).toHaveLength(1);
+
+    const postHandoverAr = deriveHolders(
+      input({
+        state: 'AR',
+        today: '2027-01-05',
+        offices: [arMayor],
+        termStarts: new Map([[arMayor.slug, jan1Rule]]),
+        results: [
+          result(arMayor.slug, '2026-11-03', {
+            contested: false,
+            total_votes: null,
+            winner_votes: null,
+            margin_votes: null,
+            candidates: [{ name: 'Morgan Sole', party: null, votes: 0, winner: true }],
+          }),
+        ],
+      }),
+    );
+    expect(postHandoverAr.officeholders).toEqual([
+      expect.objectContaining({
+        office_key: arMayor.slug,
+        since: '2027-01-01',
+        term_end: '2031-01-01',
+      }),
+    ]);
+    expect(postHandoverAr.resultStarts).toEqual([
+      expect.objectContaining({
+        takes_office_on: '2027-01-01',
+        takes_office_basis: 'cited_term_start',
+      }),
+    ]);
+  });
+
+  it('computes next senate election from state rules for all 67 Minnesota senators on 2027-01-05 and preserves the 2-year 2030 term', () => {
+    const mnTermStart = FIRST_MONDAY_OF_JANUARY;
+    const mnOffices = Array.from({ length: 67 }, (_, i) => {
+      const district = i + 1;
+      const slug = `mn-state-senator-district-${String(district)}`;
+      return office(slug, {
+        office_type_id: 'state-senate',
+        district_key: `tiger:sldu:27${String(district).padStart(3, '0')}`,
+        term_years: null,
+      });
+    });
+    const mnResults = mnOffices.map((o, i) =>
+      result(o.slug, '2026-11-03', {
+        turnout_class: 'midterm_general',
+        candidates: [
+          {
+            name: `Taylor Senator${String(i + 1)}`,
+            party: 'democratic',
+            votes: 15000,
+            winner: true,
+          },
+          {
+            name: `Casey Opponent${String(i + 1)}`,
+            party: 'republican',
+            votes: 12000,
+            winner: false,
+          },
+        ],
+        checked_at: '2026-12-01T00:00:00.000Z',
+      }),
+    );
+    const termStarts = new Map(mnOffices.map((o) => [o.slug, mnTermStart]));
+
+    // No 2030 election row in `elections` (only the 2026 vote): rules fallback finds 2030-11-05.
+    const elections2026Only = mnOffices.map((o) => ({
+      source_key: `${o.slug}|2026-11-03|general|`,
+      office_key: o.slug,
+      election_date: '2026-11-03',
+      kind: 'general' as const,
+      party: null,
+      turnout_class: 'midterm_general' as const,
+      deadline_conflict: null,
+      elects_outright: null,
+      field_meta: {},
+    }));
+    const jan5 = deriveHolders(
+      input({
+        state: 'MN',
+        today: '2027-01-05',
+        offices: mnOffices,
+        elections: elections2026Only,
+        termStarts,
+        results: mnResults,
+      }),
+    );
+    expect(jan5.officeholders).toHaveLength(67);
+    expect(jan5.counts.term_unknown ?? 0).toBe(0);
+    expect(jan5.officeholders[0]).toMatchObject({
+      since: '2027-01-04',
+      term_end: '2031-01-06',
+    });
+
+    // A Minnesota senator elected in 2030 serves a 2-year term (next vote 2032, ends 2033-01-03).
+    const districtOne = mnOffices[0];
+    if (districtOne === undefined) throw new Error('expected MN district 1');
+    const win2030 = result(districtOne.slug, '2030-11-05', {
+      turnout_class: 'midterm_general',
+      candidates: [
+        { name: 'Jordan Shortterm', party: 'democratic', votes: 18000, winner: true },
+        { name: 'Riley Challenger', party: 'republican', votes: 14000, winner: false },
+      ],
+      checked_at: '2030-12-01T00:00:00.000Z',
+    });
+    const term2030 = deriveHolders(
+      input({
+        state: 'MN',
+        today: '2031-01-10',
+        offices: [districtOne],
+        elections: [],
+        termStarts: new Map([[districtOne.slug, mnTermStart]]),
+        results: [win2030],
+      }),
+    );
+    expect(term2030.counts.term_unknown ?? 0).toBe(0);
+    expect(term2030.officeholders).toEqual([
+      expect.objectContaining({
+        office_key: districtOne.slug,
+        since: '2031-01-06',
+        term_end: '2033-01-03',
+      }),
+    ]);
+  });
+
+  it('computes next senate election from state rules for IL, NJ, DE, and HI when elections omit the next cycle', () => {
+    const senateRef = (overrides: {
+      slug: string;
+      state: string;
+      districtKey: string;
+      schedule: string;
+      trackSet: string;
+      staggerGroup: string;
+      first: number;
+    }): OfficeRefRow =>
+      OfficeRefRowSchema.parse({
+        slug: overrides.slug,
+        identity: overrides.slug,
+        origin: 's02-known',
+        template_key: null,
+        office_type_id: 'state-senate',
+        jurisdiction_key: `state:${overrides.state}`,
+        jurisdiction_kind: 'state',
+        district_key: overrides.districtKey,
+        county_geoid: null,
+        party: null,
+        party_selection: null,
+        partisan: true,
+        schedule: overrides.schedule,
+        track_set: overrides.trackSet,
+        stagger: [{ group: overrides.staggerGroup, seats: 1, every: 2, first: overrides.first }],
+        stagger_group: overrides.staggerGroup,
+        seats: 1,
+        body_size: null,
+        term_years: null,
+        pay_annual_cents: null,
+        pay_range: null,
+        template_seats: null,
+        population: null,
+      });
+
+    // Illinois: Group A elected in 2026 serves 4 years (next vote 2030 -> ends 2031-01-08);
+    // Group B elected in 2026 serves 2 years (next vote 2028 -> ends 2029-01-10).
+    const ilStart: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'wed' },
+      year_offset: 1,
+    };
+    const ilA = office('il-state-senator-district-2', {
+      office_type_id: 'state-senate',
+      district_key: 'tiger:sldu:17002',
+      term_years: null,
+    });
+    const ilB = office('il-state-senator-district-3', {
+      office_type_id: 'state-senate',
+      district_key: 'tiger:sldu:17003',
+      term_years: null,
+    });
+    const ilOut = deriveHolders(
+      input({
+        state: 'IL',
+        today: '2027-01-14',
+        offices: [ilA, ilB],
+        officeRefs: [
+          senateRef({
+            slug: ilA.slug,
+            state: 'IL',
+            districtKey: ilA.district_key,
+            schedule: 'il_senate',
+            trackSet: 'il_established_party',
+            staggerGroup: 'A',
+            first: 2022,
+          }),
+          senateRef({
+            slug: ilB.slug,
+            state: 'IL',
+            districtKey: ilB.district_key,
+            schedule: 'il_senate',
+            trackSet: 'il_established_party',
+            staggerGroup: 'B',
+            first: 2022,
+          }),
+        ],
+        elections: [],
+        termStarts: new Map([
+          [ilA.slug, ilStart],
+          [ilB.slug, ilStart],
+        ]),
+        results: [
+          result(ilA.slug, '2026-11-03', {
+            candidates: [{ name: 'Dana GroupA', party: 'democratic', votes: 12000, winner: true }],
+          }),
+          result(ilB.slug, '2026-11-03', {
+            candidates: [{ name: 'Evan GroupB', party: 'republican', votes: 11000, winner: true }],
+          }),
+        ],
+      }),
+    );
+    expect(ilOut.counts.term_unknown ?? 0).toBe(0);
+    expect(ilOut.officeholders.map((h) => [h.office_key, h.since, h.term_end])).toEqual([
+      [ilA.slug, '2027-01-13', '2031-01-08'],
+      [ilB.slug, '2027-01-13', '2029-01-10'],
+    ]);
+
+    // New Jersey: 2027 election serves 4 years (next vote 2031 -> ends 2032-01-13);
+    // 2031 election serves 2 years (next vote 2033 -> ends 2034-01-10).
+    const njStart: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'tue' },
+      year_offset: 1,
+    };
+    const njSenate = office('nj-state-senator-district-1', {
+      office_type_id: 'state-senate',
+      district_key: 'tiger:sldu:34001',
+      term_years: null,
+    });
+    const nj2027 = deriveHolders(
+      input({
+        state: 'NJ',
+        today: '2028-01-15',
+        offices: [njSenate],
+        elections: [],
+        termStarts: new Map([[njSenate.slug, njStart]]),
+        results: [
+          result(njSenate.slug, '2027-11-02', {
+            turnout_class: 'odd_year_general',
+            candidates: [{ name: 'Fran Jersey', party: 'democratic', votes: 15000, winner: true }],
+          }),
+        ],
+      }),
+    );
+    expect(nj2027.counts.term_unknown ?? 0).toBe(0);
+    expect(nj2027.officeholders).toEqual([
+      expect.objectContaining({
+        office_key: njSenate.slug,
+        since: '2028-01-11',
+        term_end: '2032-01-13',
+      }),
+    ]);
+
+    const nj2031 = deriveHolders(
+      input({
+        state: 'NJ',
+        today: '2032-01-20',
+        offices: [njSenate],
+        elections: [],
+        termStarts: new Map([[njSenate.slug, njStart]]),
+        results: [
+          result(njSenate.slug, '2031-11-04', {
+            turnout_class: 'odd_year_general',
+            candidates: [{ name: 'Fran Jersey', party: 'democratic', votes: 16000, winner: true }],
+          }),
+        ],
+      }),
+    );
+    expect(nj2031.counts.term_unknown ?? 0).toBe(0);
+    expect(nj2031.officeholders).toEqual([
+      expect.objectContaining({
+        office_key: njSenate.slug,
+        since: '2032-01-13',
+        term_end: '2034-01-10',
+      }),
+    ]);
+
+    // Delaware Group A and Hawaii Group A (2026 -> 2030) seat after unknown-start hold with zero term_unknown.
+    const deSenate = office('de-state-senator-district-1', {
+      office_type_id: 'state-senate',
+      district_key: 'tiger:sldu:10001',
+      term_years: null,
+    });
+    const deOut = deriveHolders(
+      input({
+        state: 'DE',
+        today: '2027-03-01',
+        offices: [deSenate],
+        officeRefs: [
+          senateRef({
+            slug: deSenate.slug,
+            state: 'DE',
+            districtKey: deSenate.district_key,
+            schedule: 'de_senate',
+            trackSet: 'de_partisan',
+            staggerGroup: 'A',
+            first: 2022,
+          }),
+        ],
+        elections: [],
+        results: [
+          result(deSenate.slug, '2026-11-03', {
+            candidates: [{ name: 'Gale Delaware', party: 'democratic', votes: 9000, winner: true }],
+          }),
+        ],
+      }),
+    );
+    expect(deOut.counts.term_unknown ?? 0).toBe(0);
+    expect(deOut.officeholders).toHaveLength(1);
+
+    const hiSenate = office('hi-state-senator-district-2', {
+      office_type_id: 'state-senate',
+      district_key: 'tiger:sldu:15002',
+      term_years: null,
+    });
+    const hiOut = deriveHolders(
+      input({
+        state: 'HI',
+        today: '2027-03-01',
+        offices: [hiSenate],
+        officeRefs: [
+          senateRef({
+            slug: hiSenate.slug,
+            state: 'HI',
+            districtKey: hiSenate.district_key,
+            schedule: 'hi_senate',
+            trackSet: 'hi_partisan',
+            staggerGroup: 'A',
+            first: 2022,
+          }),
+        ],
+        elections: [],
+        results: [
+          result(hiSenate.slug, '2026-11-03', {
+            candidates: [{ name: 'Hana Hawaii', party: 'democratic', votes: 10000, winner: true }],
+          }),
+        ],
+      }),
+    );
+    expect(hiOut.counts.term_unknown ?? 0).toBe(0);
+    expect(hiOut.officeholders).toHaveLength(1);
   });
 });

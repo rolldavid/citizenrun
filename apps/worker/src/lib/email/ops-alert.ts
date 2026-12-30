@@ -46,6 +46,7 @@ type OpsAlertName =
   | 'pushCredentials'
   | 'costProjection'
   | 'legalHoldExpiring'
+  | 'pipelineJobAlarm'
   | 'moderationDigest'
   | 'stuckItems';
 type CostLineBody =
@@ -197,6 +198,11 @@ function subjectAndBody(
           options.replace['read'] === 'landing_failed'
             ? t('notifications:opsAlert.readsDegraded.bodyLanding', options)
             : t('notifications:opsAlert.readsDegraded.bodyLastGood', options),
+      };
+    case 'pipeline_job_alarm':
+      return {
+        subject: t('notifications:opsAlert.pipelineJobAlarm.subject', options),
+        body: t('notifications:opsAlert.pipelineJobAlarm.body', options),
       };
     case 'moderation_digest':
       return {

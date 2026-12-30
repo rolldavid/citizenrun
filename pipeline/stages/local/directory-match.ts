@@ -1,7 +1,7 @@
 // Local directory unit normalization, canonical row-officer title matching, governing-body role
 // classification, party precinct title normalization, and zero-PII per-directory match telemetry.
 // Pure functions only: no I/O, no clock, no guessing on ambiguity.
-import { looksPersonal } from '@citizenrun/shared';
+import { looksPersonal, nameKey } from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
   COUNTY_COMBINED_OFFICE_FAMILY_SET,
@@ -1622,7 +1622,7 @@ function matchUnitByName(row: DirectoryUnitRow, units: readonly DirectoryUnitRef
 
 /** Words naming a seat on a general-purpose or special-district governing body. */
 const BODY_WORDS =
-  /\b(?:council(?:member|man|woman|person|lor|or)?s?|supervisors?|super\.\s*\/\s*treas\.?|commissioners?|county\s+commission|city\s+commission|town\s+commission|village\s+commission|borough\s+commission|municipal\s+commission|commissioners'?\s+court|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board|assembly(?:member|man|woman|person)?s?|borough\s+assembly|municipal\s+assembly|police\s+jur(?:y|ors?)|quorum\s+court|fiscal\s+court|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|school\s+directors?|board\s+of\s+school\s+directors|board\s+of\s+directors|board\s+of\s+governors|board\s+of\s+regents|(?:soil\s+(?:and|&)\s+water\s+)?conservation\s+district\s+(?:directors?|supervisors?|commissioners?)|governing\s+board|freeholders?|township\s+committee|town\s+board|village\s+board|county\s+board|prudential\s+committee|city\s+representatives?)\b/iu;
+  /\b(?:council(?:member|man|woman|person|lor|or)?s?|supervisors?|super\.\s*\/\s*treas\.?|commissioners?|county\s+commission|city\s+commission|town\s+commission|village\s+commission|borough\s+commission|municipal\s+commission|commissioners'?\s+court|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board|representative\s+town\s+meeting|board\s+of\s+representatives|burgess(?:es)?|assembly(?:member|man|woman|person)?s?|borough\s+assembly|municipal\s+assembly|police\s+jur(?:y|ors?)|quorum\s+court|fiscal\s+court|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|school\s+directors?|board\s+of\s+school\s+directors|board\s+of\s+directors|board\s+of\s+governors|board\s+of\s+regents|(?:soil\s+(?:and|&)\s+water\s+)?conservation\s+district\s+(?:directors?|supervisors?|commissioners?)|governing\s+board|freeholders?|township\s+committee|town\s+board|village\s+board|county\s+board|prudential\s+committee|city\s+representatives?)\b/iu;
 
 /** Non-governing appointed or specialized boards that must never route to a general governing board. */
 const ALWAYS_OTHER_BODY_WORDS =
@@ -2427,13 +2427,13 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
 
   // Tax Collector / Tax Commissioner
   [
-    /^(?:(?:county|parish|city|town(?:ship)?|village(?:\s+district)?|plantation|district|precinct)\s+)?(?:(?:tax\s+)?collector(?:\s+of\s+(?:taxes|revenue))?|tax\s+commissioner)$/u,
+    /^(?:(?:county|parish|city|town(?:ship)?|village(?:\s+district)?|plantation|district|borough|precinct)\s+)?(?:(?:tax\s+)?collector(?:\s+of\s+(?:taxes|revenue))?|tax\s+commissioner)$/u,
     'tax_collector',
   ],
 
   // Treasurer / County Trustee / Fiscal Officer / Collector-Treasurer
   [
-    /^(?:(?:county|parish|city|town(?:ship)?|village(?:\s+district)?|plantation|district|precinct)\s+)?(?:treasurer(?:\s*-\s*tax\s+collector|\s+and\s+tax\s+collector)?|collector(?:\s*-\s*|\s+and\s+)treasurer|fiscal\s+officer)$/u,
+    /^(?:(?:county|parish|city|town(?:ship)?|village(?:\s+district)?|plantation|district|borough|precinct)\s+)?(?:treasurer(?:\s*-\s*tax\s+collector|\s+and\s+tax\s+collector)?|collector(?:\s*-\s*|\s+and\s+)treasurer|fiscal\s+officer)$/u,
     'treasurer',
   ],
 
@@ -2444,9 +2444,9 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   ],
   [/^(?:(?:county|city|town)\s+)?(?:comptroller|controller)$/u, 'comptroller'],
 
-  // County / City / Town / Township / Plantation / District Clerk
+  // County / City / Town / Township / Plantation / Borough / District Clerk
   [
-    /^(?:(?:county|city|town(?:ship)?|village(?:\s+district)?|plantation|district|precinct)\s+clerk|clerk\s+of\s+(?:the\s+)?county\s+commission|clerk)$/u,
+    /^(?:(?:county|city|town(?:ship)?|village(?:\s+district)?|plantation|borough|district|precinct)\s+clerk|clerk\s+of\s+(?:the\s+)?county\s+commission|clerk)$/u,
     'county_clerk',
   ],
 
@@ -5130,6 +5130,93 @@ export function actionableDirectoryTelemetry(
         (a.directory < b.directory ? -1 : a.directory > b.directory ? 1 : 0),
     )
     .slice(0, limit);
+}
+
+// ---------------------------------------------------------------------------------------------
+// 5. Connecticut single-seat municipal office order-of-trust hold rule
+
+/** Source precedence for Connecticut single-seat municipal offices (highest to lowest). */
+export type CtOneSeatSourceKind =
+  'special_election' | 'ct_opm_ceos' | 'certified_result' | 'ct_sots_register';
+
+export const CT_ONE_SEAT_SOURCE_RANK: Readonly<Record<CtOneSeatSourceKind, number>> = {
+  special_election: 4,
+  ct_opm_ceos: 3,
+  certified_result: 2,
+  ct_sots_register: 1,
+};
+
+/** Returns the numeric trust rank for a Connecticut single-seat municipal office source. */
+export function ctOneSeatTrustRank(kind: CtOneSeatSourceKind): number {
+  return CT_ONE_SEAT_SOURCE_RANK[kind];
+}
+
+export type CtOneSeatHoldInput = {
+  /** Candidate/holder from the incoming CT Register (or lower-trust) row. */
+  readonly candidate: { readonly first: string | null; readonly last: string | null };
+  /** Source kind of the incoming row (typically `ct_sots_register`). */
+  readonly candidateSource: CtOneSeatSourceKind;
+  /** Authoritative holder from a certified result, OPM CEO list, or later special election. */
+  readonly authoritative?: {
+    readonly first: string | null;
+    readonly last: string | null;
+    readonly source: CtOneSeatSourceKind;
+    readonly asOf: string | null;
+  } | null;
+  /** Known prior-cycle winners (e.g. 2023 winners) who lost in the 2025 election for this seat. */
+  readonly defeatedPriorWinners?: readonly {
+    readonly first: string | null;
+    readonly last: string | null;
+  }[];
+};
+
+export type CtOneSeatHoldDecision =
+  | { readonly hold: false }
+  | {
+      readonly hold: true;
+      readonly reason:
+        | 'defeated_prior_winner'
+        | 'superseded_by_official_result'
+        | 'superseded_by_higher_trust_source';
+    };
+
+/**
+ * Evaluates whether a Connecticut single-seat municipal office row from an older or lower-trust
+ * source (such as the State Register) must be held so it never overwrites a certified November 4,
+ * 2025 winner, a newer OPM CEO listing, or a later special election winner, and never reinstates
+ * a 2023 winner who lost in 2025.
+ */
+export function shouldHoldCtRegisterOneSeatRow(input: CtOneSeatHoldInput): CtOneSeatHoldDecision {
+  const candidateKey = nameKey(input.candidate.first, input.candidate.last);
+
+  if (candidateKey !== null && input.defeatedPriorWinners !== undefined) {
+    const isDefeatedPriorWinner = input.defeatedPriorWinners.some(
+      (prior) => nameKey(prior.first, prior.last) === candidateKey,
+    );
+    if (isDefeatedPriorWinner && input.candidateSource === 'ct_sots_register') {
+      return { hold: true, reason: 'defeated_prior_winner' };
+    }
+  }
+
+  const auth = input.authoritative;
+  if (auth === undefined || auth === null) return { hold: false };
+
+  const authKey = nameKey(auth.first, auth.last);
+  if (candidateKey !== null && authKey !== null && candidateKey === authKey) {
+    return { hold: false };
+  }
+
+  if (ctOneSeatTrustRank(auth.source) > ctOneSeatTrustRank(input.candidateSource)) {
+    return {
+      hold: true,
+      reason:
+        auth.source === 'certified_result'
+          ? 'superseded_by_official_result'
+          : 'superseded_by_higher_trust_source',
+    };
+  }
+
+  return { hold: false };
 }
 
 export { buildWinnerSeatIndex, wardFromWinner } from './lost-office-remap.ts';

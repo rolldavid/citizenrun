@@ -1,252 +1,275 @@
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
+import { meetingClassesOf } from '../../crawlers/parsers/bodies/sentences.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
-  buildTmlPostBody,
   classifyTmlTitle,
-  extractTmlWebForm,
+  computeTmlCityChangeRatio,
+  mergeTmlProfiles,
   normalizeTmlCity,
-  parseTmlOfficialsPage,
-  parseTmlOfficialsPages,
+  normalizeTmlGovernmentType,
+  normalizeTmlMeetingSchedule,
+  parseTmlProfilePage,
   readTexasTmlMunicipal,
-  TX_TML_ELECTED_TITLE_CODES,
+  TX_TML_KNOWN_PROFILE_IDS,
   TX_TML_MUNICIPAL,
-  TX_TML_URL,
+  TX_TML_PROFILE_BASE_URL,
+  TX_TML_PROVENANCE,
+  txTmlFallback,
+  txTmlProfileUrl,
 } from './tx-tml.ts';
 
-const READ_ON = '2026-12-24';
+const READ_ON = '2026-12-26';
 
-const SEARCH_PAGE_HTML = `<!doctype html>
+function buildTmlProfileHtml(opts: {
+  readonly heading: string;
+  readonly county: string;
+  readonly phone?: string;
+  readonly websiteText?: string;
+  readonly websiteHref?: string;
+  readonly governmentType?: string;
+  readonly councilDate?: string;
+  readonly officials: readonly {
+    readonly name: string;
+    readonly title: string;
+    readonly address?: string;
+    readonly phone?: string;
+    readonly email?: string;
+  }[];
+}): string {
+  const officialRows = opts.officials
+    .map(
+      (o) => `<tr>
+  <td><div class="row">
+    <div class="col-sm-3"><img src="/assets/images/default/person.png" /></div>
+    <div class="col-sm-9">
+      <p><b>${o.name}</b><br><em>${o.title}</em><br>${o.address ?? '100 Main St<br>Anytown, TX 76000'}<br><b>p: </b>${o.phone ?? '(512) 555-0199'}${o.email ? `<br>${o.email}` : ''}<br></p>
+    </div>
+  </div></td>
+</tr>`,
+    )
+    .join('\n');
+
+  return `<!doctype html>
 <html>
 <body>
-  <form method="post" action="/Online/Directories/TML-Directory-Officials.aspx">
-    <input type="hidden" name="__VIEWSTATE" value="STATE_0" />
-    <input type="hidden" name="__VIEWSTATEGENERATOR" value="GEN_0" />
-    <input type="hidden" name="__EVENTVALIDATION" value="VAL_0" />
-    <select name="ctl00$TemplateBody$TitleList" multiple="multiple">
-      <option value="AAAA">Mayor</option>
-      <option value="AB01">Mayor Pro Tem</option>
-      <option value="AB02">Deputy Mayor Pro Tem</option>
-      <option value="ABAB">Alderman</option>
-      <option value="ABAC">Commissioner</option>
-      <option value="ABAD">Council Member</option>
-      <option value="ABRN">City Representative</option>
-      <option value="CMGR">City Manager</option>
-    </select>
-    <input type="submit" name="ctl00$TemplateBody$btnFind" value="Find" />
-  </form>
-</body>
-</html>`;
-
-const RESULT_PAGE_1_HTML = `<!doctype html>
-<html>
-<body>
-  <form method="post" action="/Online/Directories/TML-Directory-Officials.aspx">
-    <input type="hidden" name="__VIEWSTATE" value="STATE_1" />
-    <p>Showing 1 - 500 of 7,364 results</p>
-    <table>
-      <thead>
-        <tr>
-          <th><a href="javascript:__doPostBack('ctl00$Grid','Sort$Hidden')">Hidden</a></th>
-          <th>City</th>
-          <th>Official Title</th>
-          <th>Full Name</th>
-          <th>Email</th>
-          <th>Phone</th>
-          <th>Address</th>
-        </tr>
-      </thead>
+  <div id="ste_container_ciOrgProfileSnapshotIQA">
+    <table class="rgMasterTable">
       <tbody>
-        <tr>
-          <td>100001</td>
-          <td>City of Cedar Park</td>
-          <td>Mayor</td>
-          <td>Alex Rivera</td>
-          <td>mayor@example.test</td>
-          <td>512-555-0101</td>
-          <td>450 Cypress Creek Rd, Cedar Park, TX 78613</td>
-        </tr>
-        <tr>
-          <td>100002</td>
-          <td>City of Cedar Park</td>
-          <td>Mayor Pro Tem, Place 2</td>
-          <td>Morgan Lee</td>
-          <td>mlee@example.test</td>
-          <td>512-555-0102</td>
-          <td>100 Main St, Cedar Park, TX 78613</td>
-        </tr>
-        <tr>
-          <td>100003</td>
-          <td>City of Cedar Park</td>
-          <td>Council Member, Place 4</td>
-          <td>Casey Patel, Jr.</td>
-          <td>cpatel@example.test</td>
-          <td>512-555-0103</td>
-          <td>PO Box 99, Cedar Park, TX 78613</td>
-        </tr>
-        <tr>
-          <td>100004</td>
-          <td>City of Cedar Park</td>
-          <td>City Manager</td>
-          <td>Pat Admin</td>
-          <td>manager@example.test</td>
-          <td>512-555-0104</td>
-          <td>450 Cypress Creek Rd</td>
-        </tr>
-        <tr>
-          <td>100005</td>
-          <td>City of Cedar Park</td>
-          <td>City Secretary</td>
-          <td>Robin Clerk</td>
-          <td>clerk@example.test</td>
-          <td>512-555-0105</td>
-          <td>450 Cypress Creek Rd</td>
-        </tr>
-        <tr>
-          <td>100006</td>
-          <td>City of Cedar Park</td>
-          <td>Police Chief</td>
-          <td>Sam Officer</td>
-          <td>chief@example.test</td>
-          <td>512-555-0106</td>
-          <td>911 Quest Pkwy</td>
-        </tr>
-        <tr>
-          <td>100007</td>
-          <td>City of Cedar Park</td>
-          <td>City Attorney</td>
-          <td>Jamie Legal</td>
-          <td>attorney@example.test</td>
-          <td>512-555-0107</td>
-          <td>450 Cypress Creek Rd</td>
-        </tr>
-        <tr>
-          <td>100008</td>
-          <td>City of Cedar Park</td>
-          <td>Finance Director</td>
-          <td>Taylor Budget</td>
-          <td>finance@example.test</td>
-          <td>512-555-0108</td>
-          <td>450 Cypress Creek Rd</td>
-        </tr>
-        <tr>
-          <td>100009</td>
-          <td>Town of Quintana</td>
-          <td>Alderman, Ward 1</td>
-          <td>Jordan Kim</td>
-          <td>jkim@example.test</td>
-          <td>979-555-0199</td>
-          <td>814 N Lamar St</td>
-        </tr>
-        <tr>
-          <td>100010</td>
-          <td>Town of Quintana</td>
-          <td>Council Member</td>
-          <td>Vacant</td>
-          <td></td>
-          <td></td>
-          <td></td>
-        </tr>
-        <tr>
-          <td>100011</td>
-          <td>El Paso Utility Board</td>
-          <td>Commissioner</td>
-          <td>Devon Water</td>
-          <td>water@example.test</td>
-          <td>915-555-0111</td>
-          <td>1154 Hawkins Blvd</td>
+        <tr class="rgRow">
+          <td>
+            <section>
+              <header class="profile-header">
+                <h1>${opts.heading}</h1>
+                <span class="status-badge">Member - City</span>
+              </header>
+              <div class="profile-grid">
+                <div class="profile-section">
+                  <h2>Address</h2>
+                  <p>500 S Oak St<br>City, TX 76262<br><span style="font-weight: 600;">County: </span>${opts.county}</p>
+                  <h2>Contact Information</h2>
+                  <p>
+                    <strong>Phone:</strong> ${opts.phone ?? '(817) 555-0100'}<br>
+                    <strong>Website:&nbsp;</strong><a href="${opts.websiteHref ?? 'http://'}">${opts.websiteText ?? ''}</a>
+                  </p>
+                </div>
+                <div>
+                  <strong>Current Population</strong>: 10,798<br>
+                  <strong>Government Type:</strong> ${opts.governmentType ?? 'Home Rule'}<br>
+                  <strong>Council Date:</strong> ${opts.councilDate ?? '(2 & 4 TU 7 P.M.)'}<br>
+                </div>
+              </div>
+            </section>
+          </td>
         </tr>
       </tbody>
     </table>
-    <a title="Next Page" href="javascript:__doPostBack('ctl00$Grid$Pager','Next')">Next Page</a>
-  </form>
-</body>
-</html>`;
-
-const RESULT_PAGE_2_HTML = `<!doctype html>
-<html>
-<body>
-  <form method="post" action="/Online/Directories/TML-Directory-Officials.aspx">
-    <input type="hidden" name="__VIEWSTATE" value="STATE_2" />
-    <table>
-      <thead>
-        <tr>
-          <th>Hidden</th>
-          <th>City</th>
-          <th>Official Title</th>
-          <th>Full Name</th>
-          <th>Email</th>
-          <th>Phone</th>
-        </tr>
-      </thead>
+  </div>
+  <div id="ste_container_ciProfileGovernmentOfficials">
+    <table id="ctl01_TemplateBody_ciProfileGovernmentOfficials_ResultsGrid_Grid1_ctl00" class="rgMasterTable">
+      <thead><tr><th>HideHeader</th></tr></thead>
       <tbody>
-        <tr>
-          <td>100020</td>
-          <td>Village of Bee Cave</td>
-          <td>Deputy Mayor Pro Tem</td>
-          <td>Samira Vance</td>
-          <td>svance@example.test</td>
-          <td>512-555-0120</td>
-        </tr>
-        <tr>
-          <td>100021</td>
-          <td>City of El Paso</td>
-          <td>City Representative, District 3</td>
-          <td>Ortiz, Elena</td>
-          <td>eortiz@example.test</td>
-          <td>915-555-0121</td>
-        </tr>
-        <tr>
-          <td>100022</td>
-          <td>City of Brownsville</td>
-          <td>City Commissioner, At-Large A</td>
-          <td>Marcus Delgado</td>
-          <td>mdelgado@example.test</td>
-          <td>956-555-0122</td>
-        </tr>
+        ${officialRows}
       </tbody>
     </table>
-    <a title="Next Page" class="disabled" disabled="disabled">Next Page</a>
-  </form>
+  </div>
+</body>
+</html>`;
+}
+
+const EMPTY_PROFILE_HTML = `<!doctype html>
+<html>
+<body>
+  <div id="ste_container_ciOrgProfileSnapshotIQA">
+    <table class="rgMasterTable">
+      <tbody>
+        <tr class="rgNoRecords"><td colspan="1"><div>There are no records.</div></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="ste_container_ciProfileGovernmentOfficials">
+    <table id="ctl01_TemplateBody_ciProfileGovernmentOfficials_ResultsGrid_Grid1_ctl00" class="rgMasterTable">
+      <tbody>
+        <tr class="rgNoRecords"><td colspan="1"><div>There are no records.</div></td></tr>
+      </tbody>
+    </table>
+  </div>
 </body>
 </html>`;
 
-describe('tx-tml municipal officials reader', () => {
-  it('classifies elected municipal titles and excludes appointed staff titles', () => {
+const ROANOKE_PROFILE_HTML = buildTmlProfileHtml({
+  heading: 'City of Roanoke',
+  county: 'Denton, Tarrant',
+  phone: '(817) 555-2411',
+  websiteText: 'www.roanoketexas.com',
+  websiteHref: 'http://',
+  governmentType: 'Home Rule',
+  councilDate: '(2 & 4 TU 7 P.M.)',
+  officials: [
+    { name: 'Carl E. Gierisch', title: 'Mayor', phone: '(817) 555-0101' },
+    { name: 'Holly Gray', title: 'Mayor Pro Tem - Ward 1', phone: '(817) 555-0102' },
+    { name: 'Ernie Adams', title: 'City Councilmember - Ward 2', phone: '(817) 555-0103' },
+    { name: 'Gay Donnell Willis, CFRE', title: 'Deputy Mayor Pro Tem, Dist 13' },
+    { name: 'Position Vacant', title: 'City Councilmember, Ward 3' },
+    { name: 'Cody Petree, CPM', title: 'City Manager', email: 'manager@example.test' },
+    { name: 'Lindsay Rawlinson, TRMC', title: 'City Secretary', email: 'sec@example.test' },
+    { name: 'Cynthia Wilson', title: "Chief of Staff, Mayor's Office" },
+    { name: 'Pat Planner', title: 'P&Z Commissioner' },
+  ],
+});
+
+const CARBON_PROFILE_HTML = buildTmlProfileHtml({
+  heading: 'City of Carbon',
+  county: 'Eastland',
+  phone: '(254) 555-1600',
+  websiteText: 'https://cityofcarbon.example.org/',
+  governmentType: 'General Law Type B',
+  councilDate: '(3 M 6:30 P.M.)',
+  officials: [
+    { name: 'Corey Hull', title: 'Mayor' },
+    { name: 'Lindsey McGaha, II', title: 'Alderperson, Place One' },
+    { name: 'Christina Rainey', title: 'Alderman, Place 5 / Treasurer' },
+    { name: 'Position Vacant', title: 'Alderman Place 2' },
+    { name: 'Sylvia Gosnell', title: 'City Secretary' },
+    { name: 'Chad Gosnell', title: 'Waterworks Superintendent' },
+  ],
+});
+
+const DUPLICATE_MPT_PROFILE_HTML = buildTmlProfileHtml({
+  heading: 'Town of Quintana',
+  county: 'Brazoria',
+  websiteText: 'www.quintanatx.org',
+  governmentType: 'General Law Type A',
+  councilDate: '(3 TU 6 P.M.)',
+  officials: [
+    { name: 'Mike Cassata', title: 'Mayor' },
+    { name: 'Adam I. Valadez', title: 'City Councilmember, Position 4' },
+    { name: 'Adam I. Valadez', title: 'Mayor Pro Tem' },
+    { name: 'Jana Henderson', title: 'City Council Memeber, At Large Pos 1' },
+  ],
+});
+
+const TWO_MAYORS_PROFILE_HTML = buildTmlProfileHtml({
+  heading: 'City of Splitville',
+  county: 'Travis',
+  websiteText: 'https://www.facebook.com/splitvilletx',
+  governmentType: 'General Law Type C',
+  councilDate: '(1 & 3 TH 6 P.M.)',
+  officials: [
+    { name: 'Alex First', title: 'Mayor' },
+    { name: 'Morgan Second', title: 'City Mayor' },
+    { name: 'Taylor Council', title: 'City Commissioner - Place 1' },
+  ],
+});
+
+describe('tx-tml cookie-free city profile reader', () => {
+  it('maintains curated active Texas city profile IDs and builds cookie-free profile URLs', () => {
+    expect(TX_TML_KNOWN_PROFILE_IDS.length).toBeGreaterThanOrEqual(1194);
+    expect(new Set(TX_TML_KNOWN_PROFILE_IDS).size).toBe(TX_TML_KNOWN_PROFILE_IDS.length);
+    for (let i = 1; i < TX_TML_KNOWN_PROFILE_IDS.length; i += 1) {
+      const curr = TX_TML_KNOWN_PROFILE_IDS[i] ?? 0;
+      const prev = TX_TML_KNOWN_PROFILE_IDS[i - 1] ?? 0;
+      expect(curr).toBeGreaterThan(prev);
+    }
+    expect(TX_TML_KNOWN_PROFILE_IDS).toContain(300);
+    expect(TX_TML_KNOWN_PROFILE_IDS).toContain(60);
+    expect(TX_TML_KNOWN_PROFILE_IDS).toContain(812);
+    expect(TX_TML_KNOWN_PROFILE_IDS).not.toContain(7);
+    expect(txTmlProfileUrl(300)).toBe(`${TX_TML_PROFILE_BASE_URL}?ID=300`);
+    expect(TX_TML_PROVENANCE).toEqual({
+      undated: true,
+      fillEmptyOnly: true,
+      leagueFallback: true,
+      estimatedStaleRate: 0.18,
+    });
+  });
+
+  it('classifies elected municipal titles, maps Mayor Pro Tem to council member, and rejects staff/P&Z', () => {
     expect(classifyTmlTitle('Mayor')).toEqual({
       officeTitle: 'Mayor',
       bodyName: 'City Council',
       seat: null,
       role: null,
     });
-    expect(classifyTmlTitle('Mayor Pro Tem, Place 2')).toEqual({
+    expect(classifyTmlTitle('Mayor Pro Tem - Ward 1')).toEqual({
       officeTitle: 'Council Member',
       bodyName: 'City Council',
-      seat: 'Place 2',
+      seat: 'Ward 1',
       role: 'Mayor Pro Tem',
     });
-    expect(classifyTmlTitle('Deputy Mayor Pro Tem')).toEqual({
+    expect(classifyTmlTitle('Mayor Pro-Tem Position 2')).toEqual({
+      officeTitle: 'Council Member',
+      bodyName: 'City Council',
+      seat: 'Position 2',
+      role: 'Mayor Pro Tem',
+    });
+    expect(classifyTmlTitle('Deputy Mayor Pro Tem, Dist 13')).toEqual({
+      officeTitle: 'Council Member',
+      bodyName: 'City Council',
+      seat: 'District 13',
+      role: 'Deputy Mayor Pro Tem',
+    });
+    expect(classifyTmlTitle('Council Member Place Five')).toEqual({
+      officeTitle: 'Council Member',
+      bodyName: 'City Council',
+      seat: 'Place 5',
+      role: null,
+    });
+    expect(classifyTmlTitle('Council Member, At Large Pos 1')).toEqual({
+      officeTitle: 'Council Member',
+      bodyName: 'City Council',
+      seat: 'At-Large Position 1',
+      role: null,
+    });
+    expect(classifyTmlTitle('City Council Memeber')).toEqual({
       officeTitle: 'Council Member',
       bodyName: 'City Council',
       seat: null,
-      role: 'Deputy Mayor Pro Tem',
+      role: null,
     });
-    expect(classifyTmlTitle('Alderman, Ward 3')).toEqual({
+    expect(classifyTmlTitle('Alderman, Place 5 / Treasurer')).toEqual({
       officeTitle: 'Alderman',
       bodyName: 'Board of Aldermen',
-      seat: 'Ward 3',
+      seat: 'Place 5',
       role: null,
     });
-    expect(classifyTmlTitle('City Commissioner, District 1')).toEqual({
+    expect(classifyTmlTitle('Alderperson, Place One')).toEqual({
+      officeTitle: 'Alderman',
+      bodyName: 'Board of Aldermen',
+      seat: 'Place 1',
+      role: null,
+    });
+    expect(classifyTmlTitle('City Commissioner - Place 1')).toEqual({
       officeTitle: 'Commissioner',
       bodyName: 'City Commission',
-      seat: 'District 1',
+      seat: 'Place 1',
       role: null,
     });
-    expect(classifyTmlTitle('City Representative, District 5')).toEqual({
+    expect(classifyTmlTitle('City Representative, District 3')).toEqual({
       officeTitle: 'City Representative',
       bodyName: 'City Council',
-      seat: 'District 5',
+      seat: 'District 3',
       role: null,
     });
 
@@ -254,154 +277,434 @@ describe('tx-tml municipal officials reader', () => {
       'City Manager',
       'Assistant City Manager',
       'City Secretary',
-      'Deputy City Secretary',
       'Police Chief',
       'Fire Chief',
       'City Attorney',
       'Finance Director',
-      'Public Works Director',
-      'Municipal Judge',
+      'Municipal Court Judge',
+      'P&Z Commissioner',
+      'PZC Commissioner',
       'Planning Commissioner',
+      "Chief of Staff, Mayor's Office",
+      'Waterworks Superintendent',
       'Utility Board Member',
     ]) {
       expect(classifyTmlTitle(staffTitle), staffTitle).toBeNull();
     }
   });
 
-  it('normalizes city, town, and village names and rejects non-municipal entities', () => {
-    expect(normalizeTmlCity('City of Cedar Park')).toEqual({ name: 'Cedar Park', kind: 'city' });
+  it('normalizes city names, government types, and TML meeting schedules compatible with meetingClassesOf', () => {
+    expect(normalizeTmlCity('City of DeCordova')).toEqual({ name: 'DeCordova', kind: 'city' });
     expect(normalizeTmlCity('Town of Quintana')).toEqual({ name: 'Quintana', kind: 'town' });
     expect(normalizeTmlCity('Village of Bee Cave')).toEqual({ name: 'Bee Cave', kind: 'village' });
-    expect(normalizeTmlCity('Austin, City of')).toEqual({ name: 'Austin', kind: 'city' });
     expect(normalizeTmlCity('El Paso Utility Board')).toBeNull();
     expect(normalizeTmlCity('Travis County MUD 12')).toBeNull();
+
+    expect(normalizeTmlGovernmentType('Home Rule')).toBe('Home Rule');
+    expect(normalizeTmlGovernmentType('General Law Type A')).toBe('General Law Type A');
+    expect(normalizeTmlGovernmentType('General Law Type B')).toBe('General Law Type B');
+    expect(normalizeTmlGovernmentType('General Law Type C')).toBe('General Law Type C');
+
+    const tueEvening = normalizeTmlMeetingSchedule('(2 & 4 TU 7 P.M.)');
+    expect(tueEvening).toBe('2nd & 4th Tuesday 7:00 PM');
+    if (tueEvening !== null) {
+      expect(meetingClassesOf(tueEvening)).toMatchObject({ classes: 'evenings' });
+    }
+
+    const monEvening = normalizeTmlMeetingSchedule('(3 M 6:30 P.M.)');
+    expect(monEvening).toBe('3rd Monday 6:30 PM');
+    if (monEvening !== null) {
+      expect(meetingClassesOf(monEvening)).toMatchObject({ classes: 'evenings' });
+    }
+
+    const altTueDay = normalizeTmlMeetingSchedule('(ALT TU 9 A.M.)');
+    expect(altTueDay).toBe('Alternate Tuesday 9:00 AM');
+    if (altTueDay !== null) {
+      expect(meetingClassesOf(altTueDay)).toMatchObject({ classes: 'daytime' });
+    }
   });
 
-  it('parses officials table while stripping staff, vacancies, utility boards, and all contact PII', () => {
-    const parsed = parseTmlOfficialsPage(RESULT_PAGE_1_HTML, {
-      sourceUrl: TX_TML_URL,
+  it('parses real TML profile HTML with Mayor Pro Tem, Position Vacant signals, city metadata, and zero PII', () => {
+    const parsed = parseTmlProfilePage(ROANOKE_PROFILE_HTML, {
+      profileId: 812,
+      sourceUrl: txTmlProfileUrl(812),
       readOn: READ_ON,
     });
-    expect(parsed.foundTable).toBe(true);
-    expect(parsed.skippedStaff).toBe(5);
-    expect(parsed.skippedVacant).toBe(1);
-    expect(parsed.rows).toHaveLength(4);
-    expect(
-      parsed.rows.map((r) => [
-        r.unit.name,
-        r.unit.kind,
-        r.officeTitle,
-        r.role,
-        r.seat,
-        r.holder?.full,
-      ]),
-    ).toEqual([
-      ['Cedar Park', 'city', 'Mayor', null, null, 'Alex Rivera'],
-      ['Cedar Park', 'city', 'Council Member', 'Mayor Pro Tem', 'Place 2', 'Morgan Lee'],
-      ['Cedar Park', 'city', 'Council Member', null, 'Place 4', 'Casey Patel, Jr.'],
-      ['Quintana', 'town', 'Alderman', null, 'Ward 1', 'Jordan Kim'],
+    expect(parsed.kind).toBe('ok');
+    if (parsed.kind !== 'ok') return;
+
+    // Multi-county city ("Denton, Tarrant") clears county so single-county matcher succeeds.
+    expect(parsed.metadata).toEqual({
+      profileId: 812,
+      unit: { state: 'TX', name: 'Roanoke', kind: 'city', county: null },
+      unitSite: 'https://www.roanoketexas.com/',
+      meetingSchedule: '2nd & 4th Tuesday 7:00 PM',
+      formOfGovernment: 'Home Rule',
+    });
+    expect(parsed.skippedStaff).toBe(4);
+    expect(parsed.heldMultiMayor).toBe(false);
+
+    // Explicit Position Vacant signal (never parsed as a person name!).
+    expect(parsed.vacancies).toHaveLength(1);
+    expect(parsed.vacancies[0]).toMatchObject({
+      profileId: 812,
+      officeTitle: 'Council Member',
+      seat: 'Ward 3',
+      reason: 'position_vacant',
+    });
+
+    // Rows include: 1 unit metadata row + 1 holder-null vacancy row + 1 Mayor + 3 council members.
+    const mayors = parsed.rows.filter((r) => r.officeTitle === 'Mayor');
+    expect(mayors).toHaveLength(1);
+    expect(mayors[0]?.holder?.full).toBe('Carl E. Gierisch');
+
+    const councilHolders = parsed.rows.filter(
+      (r) => r.officeTitle === 'Council Member' && r.holder !== null,
+    );
+    expect(councilHolders.map((r) => [r.holder?.full, r.role, r.seat])).toEqual([
+      ['Gay Donnell Willis', 'Deputy Mayor Pro Tem', 'District 13'],
+      ['Holly Gray', 'Mayor Pro Tem', 'Ward 1'],
+      ['Ernie Adams', null, 'Ward 2'],
     ]);
 
+    const vacantRow = parsed.rows.find(
+      (r) => r.officeTitle === 'Council Member' && r.holder === null,
+    );
+    expect(vacantRow?.seat).toBe('Ward 3');
+    expect(vacantRow?.quote).toContain('Position Vacant');
+
+    // Every row is undated (`asOf: null`) with `readOn` stamped.
+    expect(parsed.rows.every((r) => r.asOf === null && r.readOn === READ_ON)).toBe(true);
+
+    // Zero contact PII or appointed staff anywhere in parsed output.
     const serialized = JSON.stringify(parsed);
     for (const forbidden of [
-      'mayor@example.test',
-      'mlee@example.test',
-      'cpatel@example.test',
-      '512-555-0101',
-      '979-555-0199',
-      '450 Cypress Creek',
+      '555-0101',
+      '555-0102',
+      '555-0103',
+      '555-2411',
+      '555-0199',
+      '500 S Oak St',
       '100 Main St',
-      'PO Box 99',
-      'Pat Admin',
-      'Robin Clerk',
-      'Sam Officer',
-      'Jamie Legal',
-      'Taylor Budget',
-      'Devon Water',
+      'manager@example.test',
+      'sec@example.test',
+      'Cody Petree',
+      'Lindsay Rawlinson',
+      'Cynthia Wilson',
+      'Pat Planner',
     ]) {
       expect(serialized).not.toContain(forbidden);
     }
   });
 
-  it('extracts WebForms fields, builds title-filtered POST payloads, and paginates end-to-end', async () => {
-    const form = extractTmlWebForm(SEARCH_PAGE_HTML);
-    expect(form).not.toBeNull();
-    if (form === null) return;
-    expect(form.titleSelectName).toBe('ctl00$TemplateBody$TitleList');
-    expect(form.findButtonName).toBe('ctl00$TemplateBody$btnFind');
-    const body = buildTmlPostBody(form, {
-      titleCodes: TX_TML_ELECTED_TITLE_CODES,
-      clickFind: true,
+  it('deduplicates Mayor Pro Tem listed twice on the same council and holds cities with two mayors', () => {
+    const quintana = parseTmlProfilePage(DUPLICATE_MPT_PROFILE_HTML, {
+      profileId: 790,
+      sourceUrl: txTmlProfileUrl(790),
+      readOn: READ_ON,
     });
-    const params = new URLSearchParams(body);
-    expect(params.getAll('ctl00$TemplateBody$TitleList')).toEqual([...TX_TML_ELECTED_TITLE_CODES]);
-    expect(params.get('__VIEWSTATE')).toBe('STATE_0');
-    expect(params.get('ctl00$TemplateBody$btnFind')).toBe('Find');
+    expect(quintana.kind).toBe('ok');
+    if (quintana.kind === 'ok') {
+      const holders = quintana.rows.filter((r) => r.holder !== null);
+      // Adam I. Valadez is merged into ONE council seat with both Position 4 and Mayor Pro Tem.
+      expect(holders.map((r) => [r.officeTitle, r.role, r.seat, r.holder?.full])).toEqual([
+        ['Mayor', null, null, 'Mike Cassata'],
+        ['Council Member', null, 'At-Large Position 1', 'Jana Henderson'],
+        ['Council Member', 'Mayor Pro Tem', 'Position 4', 'Adam I. Valadez'],
+      ]);
+    }
 
+    const splitville = parseTmlProfilePage(TWO_MAYORS_PROFILE_HTML, {
+      profileId: 999,
+      sourceUrl: txTmlProfileUrl(999),
+      readOn: READ_ON,
+    });
+    expect(splitville.kind).toBe('ok');
+    if (splitville.kind === 'ok') {
+      expect(splitville.heldMultiMayor).toBe(true);
+      // Zero mayors emitted when two distinct people are titled Mayor.
+      expect(splitville.rows.filter((r) => r.officeTitle === 'Mayor')).toHaveLength(0);
+      // Social media URL (facebook.com) rejected from unitSite.
+      expect(splitville.metadata.unitSite).toBeNull();
+      // Non-mayor elected commissioner still preserved.
+      expect(splitville.rows.filter((r) => r.officeTitle === 'Commissioner')).toHaveLength(1);
+    }
+  });
+
+  it('skips empty and 404 profiles, retries rate limits with backoff, and merges end-to-end', async () => {
     const bucket = createMemoryBucket();
     const ctx = fixtureContext({
       bucket,
       fetcher: fakeFetcher(bucket, {}),
-      now: new Date('2026-12-24T12:00:00.000Z'),
+      now: new Date('2026-12-26T12:00:00.000Z'),
     });
 
-    const requests: (string | undefined)[] = [];
-    const responses = [
-      SEARCH_PAGE_HTML,
-      RESULT_PAGE_1_HTML, // after Find POST
-      RESULT_PAGE_1_HTML, // after Sort$Hidden POST
-      RESULT_PAGE_2_HTML, // after Next Page POST
-    ];
-    let idx = 0;
+    let roanokeAttempts = 0;
+    const sleepCalls: number[] = [];
 
     const result = await readTexasTmlMunicipal(ctx, {
-      fetchHtml: (url, formBody) => {
-        requests.push(formBody);
-        const html = responses[idx] ?? RESULT_PAGE_2_HTML;
-        idx += 1;
-        return Promise.resolve({ kind: 'ok', html, finalUrl: url });
+      profileIds: [7, 60, 404, 812, 999],
+      retryDelayMs: 25,
+      maxRetries: 2,
+      sleep: (ms) => {
+        sleepCalls.push(ms);
+        return Promise.resolve();
+      },
+      fetchHtml: (url) => {
+        if (url.endsWith('ID=7')) {
+          return Promise.resolve({ kind: 'ok', html: EMPTY_PROFILE_HTML, finalUrl: url });
+        }
+        if (url.endsWith('ID=404')) {
+          return Promise.resolve({ kind: 'not_found', url });
+        }
+        if (url.endsWith('ID=60')) {
+          return Promise.resolve({ kind: 'ok', html: CARBON_PROFILE_HTML, finalUrl: url });
+        }
+        if (url.endsWith('ID=812')) {
+          roanokeAttempts += 1;
+          if (roanokeAttempts === 1) {
+            return Promise.resolve({ kind: 'rate_limited', url, retryAfterMs: 10 });
+          }
+          return Promise.resolve({ kind: 'ok', html: ROANOKE_PROFILE_HTML, finalUrl: url });
+        }
+        if (url.endsWith('ID=999')) {
+          return Promise.resolve({ kind: 'ok', html: TWO_MAYORS_PROFILE_HTML, finalUrl: url });
+        }
+        return Promise.resolve({ kind: 'not_found', url });
       },
     });
 
-    expect(requests).toHaveLength(4);
-    expect(requests[0]).toBeUndefined();
-    expect(requests[1]).toContain('AAAA');
-    expect(requests[2]).toContain('Sort%24Hidden');
-    expect(requests[3]).toContain('Next');
-
+    expect(roanokeAttempts).toBe(2);
+    expect(sleepCalls).toEqual([10]);
     expect(result.kind).toBe('ok');
     if (result.kind !== 'ok') return;
-    expect(result.directory).toBe(TX_TML_MUNICIPAL.key);
-    expect(result.counts.documents).toBe(2);
-    expect(result.counts.droppedContact).toBe(0);
-    expect(result.rows).toHaveLength(7);
-    expect(
-      result.rows.map((r) => [r.unit.name, r.officeTitle, r.role, r.seat, r.holder?.full]),
-    ).toEqual([
-      ['Bee Cave', 'Council Member', 'Deputy Mayor Pro Tem', null, 'Samira Vance'],
-      ['Brownsville', 'Commissioner', null, 'At-Large', 'Marcus Delgado'],
-      ['Cedar Park', 'Council Member', 'Mayor Pro Tem', 'Place 2', 'Morgan Lee'],
-      ['Cedar Park', 'Council Member', null, 'Place 4', 'Casey Patel, Jr.'],
-      ['Cedar Park', 'Mayor', null, null, 'Alex Rivera'],
-      ['El Paso', 'City Representative', null, 'District 3', 'Elena Ortiz'],
-      ['Quintana', 'Alderman', null, 'Ward 1', 'Jordan Kim'],
-    ]);
 
-    // Verify no contact PII leaked anywhere in the final DirectoryRead.
-    const serialized = JSON.stringify(result);
-    expect(serialized).not.toMatch(/@example\.test|555-01|Cypress Creek|Main St|PO Box/);
+    expect(result.directory).toBe(TX_TML_MUNICIPAL.key);
+    expect(result.undated).toBe(true);
+    expect(result.fillEmptyOnly).toBe(true);
+    expect(result.leagueFallback).toBe(true);
+    expect(result.citiesRead).toBe(3);
+    expect(result.skippedEmptyProfiles).toBe(2);
+    expect(result.activeProfileIds).toEqual([60, 812, 999]);
+    expect(result.heldMultiMayorCities).toEqual(['Splitville']);
+    expect(result.vacancies).toHaveLength(2);
+    expect(result.counts.droppedContact).toBe(0);
+    expect(result.failed).toEqual([]);
+    expect(result.refused).toEqual([]);
+
+    // Confirm Carbon Aldermen + Roanoke Mayor/Council + Splitville Commissioner (0 mayors for Splitville).
+    expect(
+      result.rows.filter((r) => r.unit.name === 'Splitville' && r.officeTitle === 'Mayor'),
+    ).toHaveLength(0);
+    expect(
+      result.rows.filter(
+        (r) => r.unit.name === 'Carbon' && r.officeTitle === 'Alderman' && r.holder !== null,
+      ),
+    ).toHaveLength(2);
   });
 
-  it('returns format error on malformed HTML without an officials table', () => {
-    expect(
-      parseTmlOfficialsPages(['<html><body><p>Empty page</p></body></html>'], {
-        sourceUrl: TX_TML_URL,
-        readOn: READ_ON,
-      }),
-    ).toEqual({
-      kind: 'format',
-      directory: TX_TML_MUNICIPAL.key,
-      url: TX_TML_URL,
+  it('supports numeric discovery range and streams via ctx.fetcher without cookies', async () => {
+    const bucket = createMemoryBucket();
+    const pages: Record<string, { readonly status: number; readonly body: string }> = {
+      [txTmlProfileUrl(1)]: { status: 200, body: EMPTY_PROFILE_HTML },
+      [txTmlProfileUrl(2)]: { status: 200, body: CARBON_PROFILE_HTML },
+      [txTmlProfileUrl(3)]: { status: 404, body: 'Not Found' },
+    };
+    const seenTransient: boolean[] = [];
+    const baseFetcher = fakeFetcher(bucket, {});
+    const streamFetcher: typeof baseFetcher = {
+      ...baseFetcher,
+      stream: async (req, consumer) => {
+        seenTransient.push(req.transientStream === true);
+        const entry = pages[req.url];
+        if (entry === undefined) {
+          return { kind: 'error', status: 404, reason: 'http_status' };
+        }
+        if (entry.status !== 200) {
+          return { kind: 'error', status: entry.status, reason: 'http_status' };
+        }
+        const payload = Buffer.from(entry.body, 'utf8');
+        const chunks = Readable.from([payload]);
+        const action = await consumer(chunks, {
+          status: 200,
+          contentType: 'text/html; charset=utf-8',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: payload.byteLength,
+        });
+        return {
+          kind: 'streamed',
+          status: 200,
+          finalUrl: req.url,
+          contentType: 'text/html; charset=utf-8',
+          bytes: payload.byteLength,
+          aborted: action === 'abort',
+        };
+      },
+    };
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: streamFetcher,
+      now: new Date('2026-12-26T12:00:00.000Z'),
     });
+
+    const result = await readTexasTmlMunicipal(ctx, {
+      discoverRange: { start: 1, end: 3 },
+      retryDelayMs: 0,
+    });
+
+    expect(seenTransient).toEqual([true, true, true]);
+    expect(result.kind).toBe('ok');
+    if (result.kind !== 'ok') return;
+    expect(result.citiesRead).toBe(1);
+    expect(result.skippedEmptyProfiles).toBe(2);
+    expect(result.activeProfileIds).toEqual([2]);
+    expect(result.counts.holders).toBe(3);
+  });
+
+  it('enforces undated fill-empty-only league fallback so certified results and city pages outrank TML', () => {
+    const tmlMayor = {
+      kind: 'directory',
+      directory: TX_TML_MUNICIPAL.key,
+      officeKey: 'tx-roanoke-mayor',
+      proof: { source_url: txTmlProfileUrl(812) },
+    };
+    const cityPageMayor = {
+      kind: 'body_page',
+      officeKey: 'tx-roanoke-mayor',
+      proof: { source_url: 'https://www.roanoketexas.com/city-council' },
+    };
+    const tmlEmptySeat = {
+      kind: 'directory',
+      directory: TX_TML_MUNICIPAL.key,
+      officeKey: 'zz-fixture-council-ward-2',
+      proof: { source_url: txTmlProfileUrl(812) },
+    };
+    const tmlExistingSeat = {
+      kind: 'directory',
+      directory: TX_TML_MUNICIPAL.key,
+      officeKey: 'zz-fixture-council-ward-1',
+      proof: { source_url: txTmlProfileUrl(812) },
+    };
+    const tmlVacantSeat = {
+      kind: 'directory',
+      directory: TX_TML_MUNICIPAL.key,
+      officeKey: 'zz-fixture-council-ward-3',
+      proof: { source_url: txTmlProfileUrl(812) },
+    };
+
+    const filtered = txTmlFallback(
+      [tmlMayor, cityPageMayor, tmlEmptySeat, tmlExistingSeat, tmlVacantSeat],
+      [
+        { office_key: 'zz-fixture-council-ward-1', until: null },
+        { office_key: 'zz-fixture-council-ward-2', until: '2025-05-01' }, // ended term -> empty seat!
+      ],
+      [{ office_key: 'zz-fixture-council-ward-3' }],
+    );
+
+    // City page wins Mayor; existing sitting incumbent & recorded vacancy block TML; TML fills empty seat!
+    expect(filtered).toEqual([cityPageMayor, tmlEmptySeat]);
+  });
+
+  it('preserves last-good read when city count falls below floor or daily change exceeds threshold', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, {}),
+      now: new Date('2026-12-26T12:00:00.000Z'),
+    });
+
+    const prevRead = mergeTmlProfiles(
+      [
+        parseTmlProfilePage(ROANOKE_PROFILE_HTML, {
+          profileId: 812,
+          sourceUrl: txTmlProfileUrl(812),
+          readOn: '2026-12-19',
+        }),
+        parseTmlProfilePage(CARBON_PROFILE_HTML, {
+          profileId: 60,
+          sourceUrl: txTmlProfileUrl(60),
+          readOn: '2026-12-19',
+        }),
+      ],
+      { sourceUrl: TX_TML_PROFILE_BASE_URL, readOn: '2026-12-19' },
+    );
+    expect(prevRead.kind).toBe('ok');
+    if (prevRead.kind !== 'ok') return;
+
+    // Floor violation (only 1 city read when floor is 2) -> preserves last-good read with its original readOn.
+    const floorHeld = await readTexasTmlMunicipal(ctx, {
+      profileIds: [60],
+      minExpectedCities: 2,
+      previousRead: prevRead,
+      fetchHtml: (url) => Promise.resolve({ kind: 'ok', html: CARBON_PROFILE_HTML, finalUrl: url }),
+    });
+    expect(floorHeld.kind).toBe('ok');
+    if (floorHeld.kind === 'ok') {
+      expect(floorHeld.preservedLastGood).toBe(true);
+      expect(floorHeld.anomalyReason).toContain('city_count_below_floor');
+      expect(floorHeld.rows).toEqual(prevRead.rows);
+      expect(floorHeld.rows[0]?.readOn).toBe('2026-12-19');
+    }
+
+    // Daily change > 3% -> preserves last-good read.
+    const mutatedCarbon = CARBON_PROFILE_HTML.replace('Corey Hull', 'Different Mayor');
+    const changedRatio = computeTmlCityChangeRatio(
+      prevRead.rows,
+      mergeTmlProfiles(
+        [
+          parseTmlProfilePage(ROANOKE_PROFILE_HTML, {
+            profileId: 812,
+            sourceUrl: txTmlProfileUrl(812),
+            readOn: READ_ON,
+          }),
+          parseTmlProfilePage(mutatedCarbon, {
+            profileId: 60,
+            sourceUrl: txTmlProfileUrl(60),
+            readOn: READ_ON,
+          }),
+        ],
+        { sourceUrl: TX_TML_PROFILE_BASE_URL, readOn: READ_ON },
+      ).kind === 'ok'
+        ? (
+            mergeTmlProfiles(
+              [
+                parseTmlProfilePage(ROANOKE_PROFILE_HTML, {
+                  profileId: 812,
+                  sourceUrl: txTmlProfileUrl(812),
+                  readOn: READ_ON,
+                }),
+                parseTmlProfilePage(mutatedCarbon, {
+                  profileId: 60,
+                  sourceUrl: txTmlProfileUrl(60),
+                  readOn: READ_ON,
+                }),
+              ],
+              { sourceUrl: TX_TML_PROFILE_BASE_URL, readOn: READ_ON },
+            ) as Extract<ReturnType<typeof mergeTmlProfiles>, { kind: 'ok' }>
+          ).rows
+        : [],
+    );
+    expect(changedRatio).toBe(0.5);
+
+    const diffHeld = await readTexasTmlMunicipal(ctx, {
+      profileIds: [60, 812],
+      minExpectedCities: 2,
+      maxDailyChangeRatio: 0.03,
+      previousRead: prevRead,
+      fetchHtml: (url) =>
+        Promise.resolve({
+          kind: 'ok',
+          html: url.endsWith('ID=60') ? mutatedCarbon : ROANOKE_PROFILE_HTML,
+          finalUrl: url,
+        }),
+    });
+    expect(diffHeld.kind).toBe('ok');
+    if (diffHeld.kind === 'ok') {
+      expect(diffHeld.preservedLastGood).toBe(true);
+      expect(diffHeld.anomalyReason).toContain('daily_change_above_threshold');
+      expect(diffHeld.rows).toEqual(prevRead.rows);
+    }
   });
 });

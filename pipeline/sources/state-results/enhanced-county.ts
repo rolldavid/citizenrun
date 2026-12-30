@@ -6,7 +6,8 @@ import { filingParty } from '../../filings/status-map.ts';
 import type { ContestOffice, ParseContext } from '../../filings/types.ts';
 import { foldUnitName } from '../../stages/contests/resolve.ts';
 import type { UnitIndexEntry } from '../../stages/contests/resolve.ts';
-import { contestRow, kindFromLabel } from './contest.ts';
+import { contestRow, isShortOrVacancyContestTitle, kindFromLabel } from './contest.ts';
+import { parseContestTerm } from './contest-term.ts';
 import type {
   InventoryResolveContext,
   ResolvedResultContest,
@@ -530,21 +531,65 @@ function resolveWhollyContainedCountyContest(
     tally.partyText !== null && !/^nonpartisan$/iu.test(tally.partyText)
       ? filingParty(tally.partyText)
       : null;
+  const shortOrVacancy =
+    isShortOrVacancyContestTitle(tally.contestName) ||
+    parseContestTerm(tally.contestName, { electionDate })?.kind === 'short';
   const calendar = parse.elections.filter(
     (e) => e.officeSlug === officeSlug && e.date === electionDate,
   );
   const chosen = calendar.length === 1 ? calendar[0] : calendar.find((e) => e.party === party);
   if (chosen !== undefined) {
+    if (
+      chosen.kind === 'primary' ||
+      chosen.kind === 'primary_runoff' ||
+      chosen.kind === 'general_runoff'
+    ) {
+      return {
+        officeSlug,
+        kind: chosen.kind,
+        party: chosen.party,
+        electionKey: chosen.key,
+        ...(shortOrVacancy ? { seatKey: 'short-term' } : {}),
+      };
+    }
+    if (shortOrVacancy) {
+      const specialMatches = calendar.filter((e) => e.kind === 'special');
+      return {
+        officeSlug,
+        kind: 'special',
+        party: null,
+        electionKey: specialMatches.length === 1 ? (specialMatches[0]?.key ?? null) : null,
+        seatKey: 'short-term',
+      };
+    }
     return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
   }
-  const kind = kindFromLabel(tally.electionLabel);
-  if (kind === null) return undefined;
+  const baseKind = kindFromLabel(tally.electionLabel);
+  if (baseKind === null) {
+    return shortOrVacancy
+      ? {
+          officeSlug,
+          kind: 'special',
+          party: null,
+          electionKey: null,
+          seatKey: 'short-term',
+        }
+      : undefined;
+  }
+  const kind =
+    shortOrVacancy &&
+    baseKind !== 'primary' &&
+    baseKind !== 'primary_runoff' &&
+    baseKind !== 'general_runoff'
+      ? 'special'
+      : baseKind;
   const partyKind = kind === 'primary' || kind === 'primary_runoff';
   return {
     officeSlug,
     kind,
     party: partyKind && state !== 'WA' ? party : null,
     electionKey: null,
+    ...(shortOrVacancy ? { seatKey: 'short-term' } : {}),
   };
 }
 
@@ -595,19 +640,53 @@ export function resolveEnhancedCounty(
       tally.partyText !== null && !/^nonpartisan$/iu.test(tally.partyText)
         ? filingParty(tally.partyText)
         : null;
+    const shortOrVacancy =
+      isShortOrVacancyContestTitle(tally.contestName) ||
+      parseContestTerm(tally.contestName, { electionDate })?.kind === 'short';
     const calendar = parse.elections.filter(
       (e) => e.officeSlug === officeSlug && e.date === electionDate,
     );
     const chosen = calendar.length === 1 ? calendar[0] : calendar.find((e) => e.party === party);
     if (chosen !== undefined) {
+      if (
+        chosen.kind === 'primary' ||
+        chosen.kind === 'primary_runoff' ||
+        chosen.kind === 'general_runoff'
+      ) {
+        return {
+          officeSlug,
+          kind: chosen.kind,
+          party: chosen.party,
+          electionKey: chosen.key,
+          ...(shortOrVacancy ? { seatKey: 'short-term' } : {}),
+        };
+      }
+      if (shortOrVacancy) {
+        const specialMatches = calendar.filter((e) => e.kind === 'special');
+        return {
+          officeSlug,
+          kind: 'special',
+          party: null,
+          electionKey: specialMatches.length === 1 ? (specialMatches[0]?.key ?? null) : null,
+          seatKey: 'short-term',
+        };
+      }
       return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
     }
-    const kind = kindFromLabel(tally.electionLabel) ?? ballot.kind;
+    const baseKind = kindFromLabel(tally.electionLabel) ?? ballot.kind;
+    const kind =
+      shortOrVacancy &&
+      baseKind !== 'primary' &&
+      baseKind !== 'primary_runoff' &&
+      baseKind !== 'general_runoff'
+        ? 'special'
+        : baseKind;
     return {
       officeSlug,
       kind,
       party: kind === 'primary' || kind === 'primary_runoff' ? party : null,
       electionKey: null,
+      ...(shortOrVacancy ? { seatKey: 'short-term' } : {}),
     };
   }
   const full = county ? county + ' ' : '';
@@ -684,22 +763,62 @@ export function resolveEnhancedCounty(
     }
     const localSlug = idCountyLocal(tally, electionDate, fips, parse, inventory);
     if (localSlug === null) return undefined;
+    const shortOrVacancy =
+      isShortOrVacancyContestTitle(tally.contestName) ||
+      parseContestTerm(tally.contestName, { electionDate })?.kind === 'short';
     const calendar = parse.elections.filter(
       (e) => e.officeSlug === localSlug && e.date === electionDate && e.party === null,
     );
     if (calendar.length === 1 && calendar[0] !== undefined) {
+      const chosen = calendar[0];
+      if (
+        chosen.kind === 'primary' ||
+        chosen.kind === 'primary_runoff' ||
+        chosen.kind === 'general_runoff'
+      ) {
+        return {
+          officeSlug: localSlug,
+          kind: chosen.kind,
+          party: null,
+          electionKey: chosen.key,
+          ...(shortOrVacancy ? { seatKey: 'short-term' } : {}),
+        };
+      }
+      if (shortOrVacancy) {
+        const specialMatches = calendar.filter((e) => e.kind === 'special');
+        return {
+          officeSlug: localSlug,
+          kind: 'special',
+          party: null,
+          electionKey: specialMatches.length === 1 ? (specialMatches[0]?.key ?? null) : null,
+          seatKey: 'short-term',
+        };
+      }
       return {
         officeSlug: localSlug,
-        kind: calendar[0].kind,
+        kind: chosen.kind,
         party: null,
-        electionKey: calendar[0].key,
+        electionKey: chosen.key,
       };
     }
-    const kind =
+    const baseKind =
       ballot.kind === 'general_runoff'
         ? ballot.kind
         : (kindFromLabel(tally.electionLabel) ?? ballot.kind);
-    return { officeSlug: localSlug, kind, party: null, electionKey: null };
+    const kind =
+      shortOrVacancy &&
+      baseKind !== 'primary' &&
+      baseKind !== 'primary_runoff' &&
+      baseKind !== 'general_runoff'
+        ? 'special'
+        : baseKind;
+    return {
+      officeSlug: localSlug,
+      kind,
+      party: null,
+      electionKey: null,
+      ...(shortOrVacancy ? { seatKey: 'short-term' } : {}),
+    };
   }
   if (!match?.[1] && !committee) {
     if (state === 'WA') {
@@ -816,6 +935,9 @@ export function resolveEnhancedCounty(
   const calendar = parse.elections.filter(
     (e) => e.officeSlug === office.slug && e.date === electionDate,
   );
+  // Washington charter county officers (e.g. San Juan, Clark, Clallam, King, Pierce, Whatcom) may
+  // vote on county-specific cycles absent from the generic calendar: fall through to inventory rules.
+  if (state === 'WA' && calendar.length === 0) return undefined;
   if (
     calendar.some((e) => e.kind !== ballot.kind || (party !== null && e.party === null)) ||
     (party === null && calendar.length !== 1)

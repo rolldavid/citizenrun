@@ -39,6 +39,8 @@ const TITLE_32 = 'https://olls.info/crs/crs2026-title-32.htm';
 export const CO_DISTRICT_REGULAR = 'co_district_regular';
 /** The Regional Transportation District's director elections (32-9-111 (3)); no contest is generated (D-923). */
 export const CO_DISTRICT_RTD = 'co_district_rtd';
+/** Restricted-electorate conservation and groundwater districts whose schedules sit outside Title 32. */
+export const CO_DISTRICT_RESTRICTED = 'co_district_restricted';
 /** The self-nomination and acceptance form of 1-13.5-303 and the write-in affidavit of 1-13.5-305. */
 export const CO_DISTRICT_SELF_NOMINATION = 'co_district_self_nomination';
 /** The Regional Transportation District director's nominating petition of 32-9-111 (5)(a). */
@@ -202,6 +204,11 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     case CO_DISTRICT_RTD:
       // D-923: 32-9-111 gives the board's even-year election and four-year terms, not the years of
       // each director district, and the fifteen districts end on 1 January 2029 (32-9-109.5 (2)(b)).
+      return [];
+    case CO_DISTRICT_RESTRICTED:
+      // Conservation districts (Title 35) and groundwater management districts (Title 37) use
+      // restricted landowner or taxpaying-elector elections outside Title 32; no Title 32 May
+      // contest is generated here.
       return [];
     default:
       throw new RangeError(`co special districts: unknown schedule ${office.schedule}`);
@@ -459,7 +466,7 @@ function runPlan(
 
 export const coSpecialDistrictsPart: StateRulesPart = {
   family: 'special-districts',
-  schedules: [CO_DISTRICT_REGULAR, CO_DISTRICT_RTD],
+  schedules: [CO_DISTRICT_REGULAR, CO_DISTRICT_RTD, CO_DISTRICT_RESTRICTED],
   trackSets: [CO_DISTRICT_SELF_NOMINATION, CO_DISTRICT_RTD_PETITION],
   runPlanOfficeTypes: RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),

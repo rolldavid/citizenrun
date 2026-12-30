@@ -1,6 +1,7 @@
-// California county-site results (`ca-county-results` and CA `enhanced-voting`): resolves whole-county
-// and single-county municipal, school, community-college and special-district contests strictly within
-// the reporting county so no cross-county district or statewide race can receive a partial result.
+// California county-site results (`ca-county-results`, CA `enhanced-voting`, and CA `civera-archives`):
+// resolves whole-county (including multi-post combined county titles) and single-county municipal,
+// school, community-college and special-district contests strictly within the reporting county so
+// no cross-county district or statewide race can receive a partial result.
 import { isSubUnitDistrictKey } from '../../lib/district-keys.ts';
 import { normaliseOfficeText } from '../../filings/filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../filings/types.ts';
@@ -15,6 +16,271 @@ import type {
 import type { ContestTally } from './types.ts';
 
 const JOINT_OR_PORTION = /\b(?:joint|jt\.?|portion only|rcv|short term|unexpired|recall)\b/iu;
+
+/** San Diego County FIPS code: Charter § 401.3 sends top two to November, so June elects no county officer. */
+const SAN_DIEGO_COUNTY_FIPS = '06073';
+
+/** Nonpartisan California county office types subject to Cal. Elec. Code § 8140 majority-in-primary rule. */
+export const CA_NONPARTISAN_COUNTY_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'county-commission',
+  'county-executive',
+  'sheriff',
+  'district-attorney',
+  'county-assessor',
+  'county-clerk',
+  'county-treasurer',
+  'county-row-other',
+  'school-superintendent',
+  'trial-judge',
+]);
+
+/** County-site source IDs whose California contests are resolved by this module. */
+export const CA_COUNTY_SOURCE_IDS: ReadonlySet<string> = new Set([
+  'ca-county-results',
+  'ca-county-files',
+  'enhanced-voting',
+  'civera-archives',
+]);
+
+// Rule 1: bare Controller, Treasurer, or Attorney General (with or without Nonpartisan Party) is the STATE office.
+const CA_BARE_STATE_OFFICE_RE =
+  /^(?:state\s+)?(?:controller|treasurer|attorney general)(?:(?:\s*[-–—,]\s*|\s+|\s*\()nonpartisan(?:\s+party)?\)?)?$/u;
+
+// Rule 2: non-county offices (municipal, state executive/legislative, and special/school district boards).
+const CA_NON_COUNTY_WORD_RE =
+  /\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|district boards?|school district|community college|water district|fire(?: protection)? district|sanitary district|irrigation district|hospital district|healthcare district|community services district|public utility district|municipal utility district|transit district|recreation and park|park and recreation|harbor district|airport district|memorial district|police protection district|soil(?: and water)? conservation|resource conservation|board of education|board of trustees|board of directors|governing board)\b/u;
+
+// Rule 3: county superintendent of schools (without the word "state").
+const CA_COUNTY_SUPERINTENDENT_RE = /\bsuperintendent of schools\b/u;
+
+// Rule 4: county supervisor with a district number before or after (never Soil Conservation supervisor).
+const CA_SUPERVISOR_AFTER_RE =
+  /\b(?:board of supervisors|supervisors?|supervisorial)\b[^0-9]*?(?:(?:supervisorial\s+)?(?:district|dist\.?)\s*(?:no\.?\s*|#\s*)?(?<numA>\d{1,2})|(?<numB>\d{1,2})(?:st|nd|rd|th)?\s+(?:supervisorial\s+)?(?:district|dist\.?)|(?:^|[\s,-])(?<numC>\d{1,2})$)/u;
+const CA_SUPERVISOR_BEFORE_RE =
+  /(?:(?:district|dist\.?)\s*(?:no\.?\s*|#\s*)?(?<numA>\d{1,2})|(?<numB>\d{1,2})(?:st|nd|rd|th)\s+(?:supervisorial\s+)?(?:district|dist\.?)?)\s*(?:,|-|\s)\s*(?:county\s+)?(?:board of )?supervisors?\b/u;
+
+// Rule 5: Superior Court judge (whole county; office number is NOT a district).
+const CA_SUPERIOR_COURT_RE = /\bsuperior court\b/u;
+
+export type CaCountyOfficePost =
+  | { readonly kind: 'school-superintendent'; readonly officeTypeId: 'school-superintendent' }
+  | {
+      readonly kind: 'supervisor';
+      readonly officeTypeId: 'county-commission';
+      readonly district: number;
+    }
+  | { readonly kind: 'superior-court'; readonly officeTypeId: 'trial-judge' }
+  | {
+      readonly kind:
+        | 'assessor'
+        | 'recorder'
+        | 'auditor'
+        | 'tax-collector'
+        | 'treasurer'
+        | 'clerk'
+        | 'sheriff'
+        | 'coroner'
+        | 'public-administrator'
+        | 'district-attorney'
+        | 'county-executive';
+      readonly officeTypeId: string;
+      readonly titleMatch?: RegExp;
+    };
+
+export type CaCountyTitleClassification = {
+  readonly posts: readonly CaCountyOfficePost[];
+  readonly rejected: 'state_office' | 'not_county' | 'san_diego_june' | null;
+};
+
+type RowPostKind = Exclude<
+  CaCountyOfficePost['kind'],
+  'school-superintendent' | 'supervisor' | 'superior-court' | 'county-executive'
+>;
+
+type RowPostSpec = {
+  readonly kind: RowPostKind;
+  readonly pattern: RegExp;
+  readonly officeTypeId: string;
+  readonly titleMatch?: RegExp;
+};
+
+// Rule 6: county row office words; every word standing in the title fills one county post.
+// `Auditor-Controller` maps to `auditor` (`Controller` alone is not a county post).
+const CA_COUNTY_ROW_POSTS: readonly RowPostSpec[] = [
+  { kind: 'assessor', pattern: /\bassessor\b/u, officeTypeId: 'county-assessor' },
+  {
+    kind: 'recorder',
+    pattern: /\brecorder\b/u,
+    officeTypeId: 'county-row-other',
+    titleMatch: /\brecorder\b/iu,
+  },
+  {
+    kind: 'auditor',
+    pattern: /\bauditor\b/u,
+    officeTypeId: 'county-row-other',
+    titleMatch: /\bauditor\b/iu,
+  },
+  {
+    kind: 'tax-collector',
+    pattern: /\btax collector\b/u,
+    officeTypeId: 'county-row-other',
+    titleMatch: /\btax collector\b/iu,
+  },
+  { kind: 'treasurer', pattern: /\btreasurer\b/u, officeTypeId: 'county-treasurer' },
+  { kind: 'clerk', pattern: /\bclerk\b/u, officeTypeId: 'county-clerk' },
+  { kind: 'sheriff', pattern: /\bsheriff\b/u, officeTypeId: 'sheriff' },
+  {
+    kind: 'coroner',
+    pattern: /\bcoroner\b/u,
+    officeTypeId: 'county-row-other',
+    titleMatch: /\bcoroner\b/iu,
+  },
+  {
+    kind: 'public-administrator',
+    pattern: /\bpublic administrator\b/u,
+    officeTypeId: 'county-row-other',
+    titleMatch: /\bpublic administrator\b/iu,
+  },
+  {
+    kind: 'district-attorney',
+    pattern: /\bdistrict attorney\b/u,
+    officeTypeId: 'district-attorney',
+  },
+];
+
+function isSanDiegoJune(options?: {
+  readonly countyFips?: string | null | undefined;
+  readonly countyName?: string | null | undefined;
+  readonly electionDate?: string | null | undefined;
+}): boolean {
+  if (options?.electionDate == null || options.electionDate.slice(5, 7) !== '06') return false;
+  if (options.countyFips === SAN_DIEGO_COUNTY_FIPS) return true;
+  return options.countyName != null && /\bsan diego\b/iu.test(options.countyName);
+}
+
+/**
+ * Classifies a California county ballot title into zero, one, or up to three county office posts
+ * following the seven ordered title rules:
+ * 1. Bare Controller, Treasurer, or Attorney General (with or without Nonpartisan Party) -> none (state office).
+ * 2. City, town, legislative, statewide executive, or district board titles -> none (not a county office).
+ * 3. Superintendent of Schools (without "state") -> county superintendent of schools.
+ * 4. Supervisor with a district number before or after (excluding Soil Conservation) -> board of supervisors district.
+ * 5. Superior Court -> superior court judge (whole county; office number is not a district).
+ * 6. Assessor / Recorder / Auditor / Tax Collector / Treasurer / Clerk / Sheriff / Coroner /
+ *    Public Administrator / District Attorney -> one county post per word present (with bare Treasurer guarded).
+ * 7. San Diego County June files -> none (County Charter § 401.3 sends top two to November).
+ */
+export function classifyCaCountyTitle(
+  contestName: string,
+  options?: {
+    readonly countyFips?: string | null | undefined;
+    readonly countyName?: string | null | undefined;
+    readonly electionDate?: string | null | undefined;
+  },
+): CaCountyTitleClassification {
+  if (JOINT_OR_PORTION.test(contestName)) {
+    return { posts: [], rejected: 'not_county' };
+  }
+  // Strip repeated PDF page headers (e.g. "STANISLAUS COUNTY, CALIFORNIA ... OFFICIAL RESULTS")
+  // before inspecting the contest title so a county header cannot disguise a state office.
+  const strippedHeader = contestName
+    .replace(
+      /^(?:[a-z][a-z\s.'-]{1,40}\bcounty,?\s+california\b[\s\S]{0,160}?(?:(?:official|final|certified|precinct)\s+(?:election\s+)?(?:results?|canvass|summary)|statement\s+of\s+votes?\s+cast|(?:general|primary)\s+election|page\s+\d+\s+of\s+\d+)\s*[-–—:|]*\s*)+/iu,
+      '',
+    )
+    .replace(/^(?:county\s+of\s+[a-z\s.'-]{1,40},?\s+california\s*[-–—:|]*\s*)/iu, '')
+    .trim();
+  const text = normaliseCaCountyText(strippedHeader || contestName);
+  if (text === '') return { posts: [], rejected: null };
+
+  // Strip optional trailing "- Nonpartisan" / "(Nonpartisan Party)" for matching.
+  const withoutParty = text
+    .replace(/(?:\s*[-–—,]\s*|\s+|\s*\()nonpartisan(?:\s+party)?\)?$/u, '')
+    .trim();
+
+  // Order 1: bare Controller, Treasurer, or Attorney General -> state office, never county.
+  if (
+    CA_BARE_STATE_OFFICE_RE.test(text) ||
+    CA_BARE_STATE_OFFICE_RE.test(withoutParty) ||
+    /(?:^|[\n|:–—-]\s*)(?:state\s+)?(?:treasurer|controller|attorney\s+general)$/u.test(
+      strippedHeader || contestName,
+    )
+  ) {
+    return { posts: [], rejected: 'state_office' };
+  }
+
+  // Order 2: city, town, assembly, senator, governor, secretary, insurance, equalization,
+  // public instruction, and district boards -> not a county office.
+  if (CA_NON_COUNTY_WORD_RE.test(withoutParty)) {
+    return { posts: [], rejected: 'not_county' };
+  }
+
+  let posts: CaCountyOfficePost[] = [];
+
+  // Order 3: Superintendent of Schools without the word "state".
+  if (CA_COUNTY_SUPERINTENDENT_RE.test(withoutParty)) {
+    if (!/\bstate\b/u.test(withoutParty)) {
+      posts = [{ kind: 'school-superintendent', officeTypeId: 'school-superintendent' }];
+    }
+  } else if (/\bsupervisor(?:s|ial)?\b/u.test(withoutParty)) {
+    // Order 4: Supervisor with a district number before or after (never Soil Conservation).
+    if (!/\b(?:soil|conservation|elections?)\b/u.test(withoutParty)) {
+      const after = CA_SUPERVISOR_AFTER_RE.exec(withoutParty);
+      const before = after === null ? CA_SUPERVISOR_BEFORE_RE.exec(withoutParty) : null;
+      const rawNum =
+        after?.groups?.['numA'] ??
+        after?.groups?.['numB'] ??
+        after?.groups?.['numC'] ??
+        before?.groups?.['numA'] ??
+        before?.groups?.['numB'];
+      if (rawNum !== undefined) {
+        const district = Number(rawNum);
+        if (Number.isInteger(district) && district >= 1 && district <= 12) {
+          posts = [{ kind: 'supervisor', officeTypeId: 'county-commission', district }];
+        }
+      }
+    }
+  } else if (CA_SUPERIOR_COURT_RE.test(withoutParty) && !/\bclerk\b/u.test(withoutParty)) {
+    // Order 5: Superior Court -> county superior court judge (office number is not a district).
+    posts = [{ kind: 'superior-court', officeTypeId: 'trial-judge' }];
+  } else {
+    // Order 6: every county row office word standing in the title fills one post.
+    const tokenText = withoutParty
+      .replace(/[-/&]+/gu, ' ')
+      .replace(/\s+/gu, ' ')
+      .trim();
+    const matched: RowPostSpec[] = [];
+    for (const spec of CA_COUNTY_ROW_POSTS) {
+      if (spec.pattern.test(tokenText)) {
+        matched.push(spec);
+      }
+    }
+    // Defense-in-depth for bare Treasurer (Order 1): require "county", "tax collector",
+    // or another combined county office word before matching county treasurer.
+    const filtered = matched.filter((spec) => {
+      if (spec.kind !== 'treasurer') return true;
+      return (
+        /\bcounty\b/u.test(tokenText) || /\btax collector\b/u.test(tokenText) || matched.length > 1
+      );
+    });
+    if (filtered.length > 0) {
+      posts = filtered.map((spec) => ({
+        kind: spec.kind,
+        officeTypeId: spec.officeTypeId,
+        ...(spec.titleMatch === undefined ? {} : { titleMatch: spec.titleMatch }),
+      }));
+    } else if (/^(?:county )?executive$/u.test(tokenText)) {
+      posts = [{ kind: 'county-executive', officeTypeId: 'county-executive' }];
+    }
+  }
+
+  // Order 7: San Diego County Charter § 401.3 — top two go to November, so no June winner.
+  if (posts.length > 0 && isSanDiegoJune(options)) {
+    return { posts: [], rejected: 'san_diego_june' };
+  }
+
+  return { posts, rejected: null };
+}
 
 const CA_ABBREV: readonly (readonly [RegExp, string])[] = [
   [/\bsmud\b/giu, 'sacramento municipal utility district'],
@@ -150,91 +416,13 @@ const FIRE_STRIP = ['fire protection district', 'fire district'] as const;
 const PARK_STRIP = ['recreation and park district', 'park and recreation district'] as const;
 const TRANSIT_STRIP = ['transit district'] as const;
 
-function resolveCaCountySlug(
-  tally: ContestTally,
+function resolveCaLocalNonCountySlug(
+  text: string,
+  countyFips: string,
   electionDate: string,
   parse: ParseContext,
   inventory: InventoryResolveContext,
 ): string | null {
-  if (tally.districtText !== null || JOINT_OR_PORTION.test(tally.contestName)) return null;
-  const countyFips = siteCountyFips(tally.jurisdictionText, inventory.units);
-  if (countyFips === null || !/^06\d{3}$/u.test(countyFips)) return null;
-  const county = countyUnit(inventory.units, countyFips);
-  if (county === null) return null;
-
-  const text = normaliseCaCountyText(tally.contestName);
-
-  // County Board of Supervisors by district (post-2021 lines for >= 2022).
-  const sup =
-    /^(?:member,? )?(?:county )?(?:board of supervisors|supervisor),? (?:(?:district|dist\.?) (?:no\.? )?(\d{1,2})|(\d{1,2})(?:st|nd|rd|th) (?:supervisorial )?district)$/u.exec(
-      text,
-    );
-  const supNum = sup?.[1] ?? sup?.[2];
-  if (supNum !== undefined) {
-    if (electionDate < '2022-01-01') return null;
-    return matchOffice(
-      parse,
-      electionDate,
-      county.key,
-      'county-commission',
-      `:district-${String(Number(supNum))}`,
-    );
-  }
-
-  // Whole-county row and school officers.
-  if (/^(?:county )?sheriff(?:[-/]coroner(?:[-/]public administrator)?)?$/u.test(text)) {
-    return matchOffice(parse, electionDate, county.key, 'sheriff', null);
-  }
-  if (/^(?:county )?district attorney$/u.test(text)) {
-    return matchOffice(parse, electionDate, county.key, 'district-attorney', null);
-  }
-  if (/^(?:county )?assessor(?:[-/]recorder(?:[-/](?:county )?clerk)?)?$/u.test(text)) {
-    return matchOffice(parse, electionDate, county.key, 'county-assessor', null);
-  }
-  if (/^(?:county )?clerk(?:[-/]recorder)?$/u.test(text)) {
-    return matchOffice(parse, electionDate, county.key, 'county-clerk', null);
-  }
-  if (/^(?:county )?treasurer(?:[-/]tax collector)?$/u.test(text)) {
-    return matchOffice(parse, electionDate, county.key, 'county-treasurer', null);
-  }
-  if (
-    /^(?:county )?auditor(?:[-/]controller(?:[-/](?:county )?clerk[-/]recorder)?)?$/u.test(text)
-  ) {
-    return matchOffice(parse, electionDate, county.key, 'county-row-other', null, /\bauditor\b/iu);
-  }
-  if (/^(?:county )?recorder$/u.test(text)) {
-    return matchOffice(parse, electionDate, county.key, 'county-row-other', null, /\brecorder\b/iu);
-  }
-  if (/^(?:county )?coroner$/u.test(text)) {
-    return matchOffice(parse, electionDate, county.key, 'county-row-other', null, /\bcoroner\b/iu);
-  }
-  if (/^(?:county )?tax collector$/u.test(text)) {
-    return matchOffice(
-      parse,
-      electionDate,
-      county.key,
-      'county-row-other',
-      null,
-      /\btax collector\b/iu,
-    );
-  }
-  if (/^(?:county )?public administrator$/u.test(text)) {
-    return matchOffice(
-      parse,
-      electionDate,
-      county.key,
-      'county-row-other',
-      null,
-      /\bpublic administrator\b/iu,
-    );
-  }
-  if (/^(?:county )?executive$/u.test(text)) {
-    return matchOffice(parse, electionDate, county.key, 'county-executive', null);
-  }
-  if (/^(?:county )?superintendent of schools$/u.test(text)) {
-    return matchOffice(parse, electionDate, county.key, 'school-superintendent', null);
-  }
-
   // Municipal Mayor.
   const mayor =
     /^(?:mayor(?:,?| -) (?:city of )?(?<cityA>[a-z][a-z .'-]+?)|(?:city of )?(?<cityB>[a-z][a-z .'-]+?),? mayor)$/u.exec(
@@ -545,24 +733,16 @@ function resolveCaCountySlug(
   return null;
 }
 
-/** Resolves a California county-site local contest; returns null when none fits safely. */
-export function resolveCaCounty(
+function isNonpartisanPartyText(partyText: string | null): boolean {
+  return partyText === null || /^nonpartisan(?:\s+party)?$/iu.test(partyText.trim());
+}
+
+function toResolvedContest(
+  officeSlug: string,
   tally: ContestTally,
   electionDate: string,
   parse: ParseContext,
-  source: ResultContestSource,
-  inventory: InventoryResolveContext,
 ): ResolvedResultContest | null {
-  if (
-    parse.state !== 'CA' ||
-    source.severalPerDate !== true ||
-    (source.id !== 'ca-county-results' && source.id !== 'enhanced-voting') ||
-    tally.partyText !== null
-  ) {
-    return null;
-  }
-  const officeSlug = resolveCaCountySlug(tally, electionDate, parse, inventory);
-  if (officeSlug === null) return null;
   const elections = parse.elections.filter(
     (e) => e.officeSlug === officeSlug && e.date === electionDate && e.party === null,
   );
@@ -572,4 +752,113 @@ export function resolveCaCounty(
   const kind = kindFromLabel(tally.electionLabel);
   if (kind === null) return null;
   return { officeSlug, kind, party: null, electionKey: null };
+}
+
+/**
+ * True when a California county-site tally must be refused outright (bare state office like
+ * `TREASURER`, or a San Diego County county office in a June election under Charter § 401.3).
+ */
+export function isCaCountyRejected(
+  tally: ContestTally,
+  electionDate: string,
+  inventory: InventoryResolveContext,
+): boolean {
+  const countyFips = siteCountyFips(tally.jurisdictionText, inventory.units);
+  const county =
+    countyFips !== null && /^06\d{3}$/u.test(countyFips)
+      ? countyUnit(inventory.units, countyFips)
+      : null;
+  const classified = classifyCaCountyTitle(tally.contestName, {
+    countyFips,
+    countyName: county?.name ?? tally.jurisdictionText,
+    electionDate,
+  });
+  return classified.rejected === 'state_office' || classified.rejected === 'san_diego_june';
+}
+
+/**
+ * Resolves a California county-site local contest into zero, one, or multiple county posts (when a
+ * joined county office title fills up to three posts in the county office model).
+ */
+export function resolveCaCountyContests(
+  tally: ContestTally,
+  electionDate: string,
+  parse: ParseContext,
+  source: ResultContestSource,
+  inventory: InventoryResolveContext,
+): readonly ResolvedResultContest[] {
+  if (
+    parse.state !== 'CA' ||
+    source.severalPerDate !== true ||
+    !CA_COUNTY_SOURCE_IDS.has(source.id) ||
+    !isNonpartisanPartyText(tally.partyText) ||
+    tally.districtText !== null ||
+    JOINT_OR_PORTION.test(tally.contestName)
+  ) {
+    return [];
+  }
+  const countyFips = siteCountyFips(tally.jurisdictionText, inventory.units);
+  if (countyFips === null || !/^06\d{3}$/u.test(countyFips)) return [];
+  const county = countyUnit(inventory.units, countyFips);
+  if (county === null) return [];
+
+  const classified = classifyCaCountyTitle(tally.contestName, {
+    countyFips,
+    countyName: county.name,
+    electionDate,
+  });
+  if (classified.rejected === 'state_office' || classified.rejected === 'san_diego_june') {
+    return [];
+  }
+
+  if (classified.posts.length > 0) {
+    const slugs = new Set<string>();
+    for (const post of classified.posts) {
+      let slug: string | null = null;
+      if (post.kind === 'supervisor') {
+        if (electionDate >= '2022-01-01') {
+          slug = matchOffice(
+            parse,
+            electionDate,
+            county.key,
+            'county-commission',
+            `:district-${String(post.district)}`,
+          );
+        }
+      } else {
+        slug = matchOffice(
+          parse,
+          electionDate,
+          county.key,
+          post.officeTypeId,
+          null,
+          'titleMatch' in post ? post.titleMatch : undefined,
+        );
+      }
+      if (slug !== null) slugs.add(slug);
+    }
+    const out: ResolvedResultContest[] = [];
+    for (const slug of slugs) {
+      const resolved = toResolvedContest(slug, tally, electionDate, parse);
+      if (resolved !== null) out.push(resolved);
+    }
+    return out;
+  }
+
+  const text = normaliseCaCountyText(tally.contestName);
+  const localSlug = resolveCaLocalNonCountySlug(text, countyFips, electionDate, parse, inventory);
+  if (localSlug === null) return [];
+  const resolved = toResolvedContest(localSlug, tally, electionDate, parse);
+  return resolved === null ? [] : [resolved];
+}
+
+/** Resolves a California county-site local contest; returns null when none fits safely. */
+export function resolveCaCounty(
+  tally: ContestTally,
+  electionDate: string,
+  parse: ParseContext,
+  source: ResultContestSource,
+  inventory: InventoryResolveContext,
+): ResolvedResultContest | null {
+  return resolveCaCountyContests(tally, electionDate, parse, source, inventory)[0] ?? null;
 }

@@ -191,15 +191,18 @@ describe('official government directory as a last resort', () => {
     ])
       expect(unitDomains('ZZ', [place], [row]).size).toBe(0);
   });
-  it('rejects reused domains, duplicate units, inactive rows, inconsistent IDs and competing websites', () => {
+  it('rejects reused domains, duplicate units, inactive rows, inconsistent IDs and competing websites while allowing .gov fallback when a unit already has a different website', () => {
     for (const units of [
       [place, { ...place, census_active: false, source_key: 'census:000129' }],
       [{ ...place, census_id: '000140' }],
       [{ ...place, census_active: false }],
-      [{ ...place, website: 'https://other.example.gov/' }],
       [place, { ...county, website: 'https://www.example-town.gov/' }],
     ])
       expect(unitDomains('ZZ', units, [town]).size).toBe(0);
+    // A unit with an existing different website still receives its .gov address as a final fallback.
+    expect(
+      unitDomains('ZZ', [{ ...place, website: 'https://other.example.org/' }], [town]).get(owner),
+    ).toBe(site);
     for (const other of [
       { ...town, domain: 'other.gov' },
       { ...town, state: 'XX' },

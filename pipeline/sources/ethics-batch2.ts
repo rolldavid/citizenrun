@@ -16,6 +16,7 @@ import type {
   RequestOptions,
   SeenDocument,
 } from './house-ethics.ts';
+import { readScLegislativeStatements } from './ethics-batch3.ts';
 import {
   DISPOSITION_MAX,
   STATEMENT_KIND,
@@ -526,9 +527,10 @@ export function readKyStatements(
 
 // ---- The reader table's rows -------------------------------------------------------------------
 
-/** South Carolina: orders only (its statements are a script-rendered search). */
-export const SC_READERS: Partial<StateReaders> = {
+/** South Carolina: resolved ethics orders and legislative Statements of Economic Interests. */
+export const SC_READERS: StateReaders = {
   ethics: { id: 'sc-ethics-orders', read: readScOrders },
+  statements: { id: 'sc-ethics-sei', read: readScLegislativeStatements },
 };
 
 /** Oklahoma: orders only (its statements are in a filing application). */
