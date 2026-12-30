@@ -126,7 +126,7 @@ const giveChatPackagesRoute = protectedRoute({
   bodyLimitBytes: 256 * 1024,
   body: wire.ProtectedPackagesBodySchema,
   answer: wire.ProtectedPackagesLeftSchema,
-  errors: ['signature_invalid', 'device_not_active'],
+  errors: ['signature_invalid', 'device_not_active', 'daily_limit_reached'],
 });
 
 const giveChatPackagesHandler =
@@ -157,7 +157,7 @@ const openChatPairingRoute = protectedRoute({
   rateLimit: 'protected.devices',
   body: wire.ProtectedPairingBodySchema,
   answer: wire.ProtectedPairingOpenSchema,
-  errors: [],
+  errors: ['daily_limit_reached'],
 });
 
 const openChatPairingHandler =
@@ -230,6 +230,7 @@ const answerChatPairingRoute = protectedRoute({
     'tree_missing',
     'too_many_changes',
     'later',
+    'daily_limit_reached',
     'id_conflict',
   ],
 });

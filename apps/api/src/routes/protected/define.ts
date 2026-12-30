@@ -31,8 +31,11 @@ const EVERY_WRITE = [
   'payload_too_large',
 ] as const satisfies readonly ErrorCode[];
 
-/** What a new chat, a new period and a change carry, for the devices of two people. */
-export const CHANGE_BODY_BYTES = 2_000_000;
+/**
+ * What a new chat, a new period and a change carry, for the devices of two people: some four times the
+ * largest there is. A group will need more, by the number of its devices.
+ */
+export const CHANGE_BODY_BYTES = 640 * 1024;
 
 type Shape = {
   method: 'get' | 'post';

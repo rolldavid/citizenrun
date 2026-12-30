@@ -32177,7 +32177,8 @@
           "account_suspended",
           "payload_too_large",
           "signature_invalid",
-          "device_not_active"
+          "device_not_active",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -32259,7 +32260,7 @@
             }
           },
           "429": {
-            "description": "One of: rate_limited.",
+            "description": "One of: rate_limited, daily_limit_reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32301,7 +32302,8 @@
           "protected_paused",
           "origin_rejected",
           "account_suspended",
-          "payload_too_large"
+          "payload_too_large",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -32383,7 +32385,7 @@
             }
           },
           "429": {
-            "description": "One of: rate_limited.",
+            "description": "One of: rate_limited, daily_limit_reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32534,7 +32536,7 @@
         "x-route": {
           "auth": "onboarded",
           "rateLimit": "protected.devices",
-          "bodyLimitBytes": 2000000
+          "bodyLimitBytes": 655360
         },
         "x-errors": [
           "invalid_request",
@@ -32559,6 +32561,7 @@
           "tree_missing",
           "too_many_changes",
           "later",
+          "daily_limit_reached",
           "id_conflict"
         ],
         "security": [
@@ -32671,7 +32674,7 @@
             }
           },
           "429": {
-            "description": "One of: rate_limited, too_many_changes, later.",
+            "description": "One of: rate_limited, too_many_changes, later, daily_limit_reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33683,7 +33686,7 @@
         "x-route": {
           "auth": "onboarded",
           "rateLimit": "protected.write",
-          "bodyLimitBytes": 2000000
+          "bodyLimitBytes": 655360
         },
         "x-errors": [
           "invalid_request",
@@ -33710,7 +33713,8 @@
           "awaiting_reply",
           "tree_missing",
           "too_many_changes",
-          "later"
+          "later",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -33832,7 +33836,7 @@
             }
           },
           "429": {
-            "description": "One of: rate_limited, too_many_changes, later.",
+            "description": "One of: rate_limited, too_many_changes, later, daily_limit_reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34408,7 +34412,7 @@
         "x-route": {
           "auth": "onboarded",
           "rateLimit": "protected.write",
-          "bodyLimitBytes": 2000000
+          "bodyLimitBytes": 655360
         },
         "x-errors": [
           "invalid_request",
@@ -34435,7 +34439,9 @@
           "awaiting_reply",
           "tree_missing",
           "id_out_of_window",
-          "upload_invalid"
+          "upload_invalid",
+          "daily_limit_reached",
+          "later"
         ],
         "security": [
           {
@@ -34557,7 +34563,7 @@
             }
           },
           "429": {
-            "description": "One of: rate_limited.",
+            "description": "One of: rate_limited, daily_limit_reached, later.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34753,7 +34759,8 @@
           "signature_invalid",
           "device_not_active",
           "device_not_in_chat",
-          "not_found"
+          "not_found",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -34848,7 +34855,7 @@
             }
           },
           "429": {
-            "description": "One of: rate_limited.",
+            "description": "One of: rate_limited, daily_limit_reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35043,7 +35050,8 @@
           "request_not_accepted",
           "awaiting_reply",
           "id_out_of_window",
-          "upload_invalid"
+          "upload_invalid",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -35165,7 +35173,7 @@
             }
           },
           "429": {
-            "description": "One of: rate_limited.",
+            "description": "One of: rate_limited, daily_limit_reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -49227,7 +49235,7 @@
         "x-route": {
           "auth": "onboarded",
           "rateLimit": "protected.send",
-          "bodyLimitBytes": 2000000
+          "bodyLimitBytes": 655360
         },
         "x-errors": [
           "invalid_request",

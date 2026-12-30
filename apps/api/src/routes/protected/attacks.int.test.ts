@@ -1,11 +1,20 @@
+import { randomUUID } from 'node:crypto';
 import { getTestDb, idAt, insertConversation } from '@citizenrun/db/testing';
 import { ERROR_CODES } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
+import { rateLimits } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { TestPhone, some } from '../../testing/protected-phone.ts';
+import { countWindow, userKey } from '../../middleware/rate-limit-store.ts';
+import {
+  CHANGES_PER_DAY,
+  PERIODS_PER_DAY,
+  WRITTEN_KB_PER_DAY,
+} from '../../services/protected/limits.ts';
+import { fakePackage } from '../../testing/fakes/signature-checks.ts';
+import { TestPhone, hashOfText, some, wire } from '../../testing/protected-phone.ts';
 import type { TestResponse } from '../../testing/request.ts';
 
 // What somebody could try against protected chats with an account of their own, over the real routes.
@@ -112,6 +121,125 @@ describe('a number that is made up', () => {
     );
     expect(lines).toMatchObject([{ parsed: { level: 'error', chat: wrong } }]);
     expect(JSON.stringify(lines)).not.toContain(ada.account);
+  });
+});
+
+describe('bytes that nobody can read', () => {
+  const stored = async (table: 'chat_envelopes' | 'chat_tree_pieces') => {
+    const [row] = await getTestDb().execute<{ n: number }>(
+      sql`select count(*)::int as n from ${sql.identifier(table)}`,
+      'objects',
+    );
+    return row?.n ?? 0;
+  };
+  /** As if so much had been counted today already. */
+  const counted = (key: string, units: number) => {
+    const { db, clock } = testApp.deps;
+    return countWindow(db, key, '1d', clock.now(), units);
+  };
+  const change = (sendNumber: number, fields: Record<string, unknown> = {}) => ({
+    period: 1,
+    epoch: 1,
+    change: some(),
+    invitation: null,
+    removed: [],
+    sendNumber,
+    lists: 1,
+    isRenewal: true,
+    ...fields,
+  });
+
+  it('are not kept for a piece that no tree names', async () => {
+    const [ada, ben] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
+    const before = await stored('chat_tree_pieces');
+    const { chat } = ada.chatWith(ben);
+    const more = Array.from({ length: 20 }, () => some(20_000));
+    chat.start.invitation?.pieces.push(...more);
+    await ada.took(await ada.post('/protected-chats', chat));
+    expect(await stored('chat_tree_pieces')).toBe(before + 2);
+  });
+
+  it('are refused when one piece or the whole is larger than any real one', async () => {
+    const [ada, ben] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
+    const { chat } = ada.chatWith(ben);
+    const large = some(33 * 1024);
+    chat.start.invitation?.pieces.push(large);
+    chat.start.invitation?.tree.push(hashOfText(large));
+    await refused(await ada.post('/protected-chats', chat), 'payload_too_large');
+    const other = ada.chatWith(ben).chat;
+    other.start.invitation?.pieces.push(...Array.from({ length: 30 }, () => some(24_000)));
+    await refused(await ada.post('/protected-chats', other), 'payload_too_large');
+  });
+
+  it('come with ten new periods of a chat in a day, and with no more', async () => {
+    const { ada, ben, chat } = await chatting();
+    let place = 2;
+    const begin = (period: number) =>
+      ben.post(`/chat-queues/${chat}/periods`, {
+        ...ben.startOf([ada]),
+        period,
+        previousPlace: place,
+        text: null,
+      });
+    for (let period = 2; period < 2 + PERIODS_PER_DAY; period += 1) {
+      await ben.took(await begin(period));
+      place += 1;
+    }
+    const answer = await begin(2 + PERIODS_PER_DAY);
+    expect(answer.headers.get('retry-after')).not.toBeNull();
+    await refused(answer, 'later');
+    // What was refused has left nothing.
+    expect(await ada.chats()).toMatchObject([{ period: 1 + PERIODS_PER_DAY, head: place }]);
+  });
+
+  it('come with so many changes of a chat in a day, whatever each one does', async () => {
+    const { ada, ben, chat } = await chatting();
+    await counted(`chat:${chat}:change:1d`, CHANGES_PER_DAY - 1);
+    const rejoin = async (epoch: number, sendNumber: number) => {
+      const again = { package: wire(fakePackage(ben.device, randomUUID())) };
+      await ben.took(await ben.post(`/chat-queues/${chat}/rejoin`, again));
+      const { invitation } = ada.startOf([ben]);
+      const removed = [{ account: ben.account, device: ben.device }];
+      const body = change(sendNumber, { epoch, invitation, removed, isRenewal: false });
+      return ada.post(`/chat-queues/${chat}/changes`, body);
+    };
+    // One device out and in again: the kind that was never counted.
+    await ada.took(await rejoin(1, 8));
+    await refused(await rejoin(2, 9), 'later');
+  });
+
+  it('end for one account when it has written all it may in a day', async () => {
+    const { ada, ben, chat } = await chatting();
+    const key = userKey(ada.account, 'protected_kb', '1d');
+    const used = () => counted(key, 0);
+    const before = await used();
+    const large = { ...ada.text().body, envelope: some(9_000) };
+    await ada.took(await ada.post(`/chat-queues/${chat}/texts`, large));
+    expect((await used()) - before).toBe(12);
+
+    await counted(key, WRITTEN_KB_PER_DAY);
+    const kept = await stored('chat_envelopes');
+    const answer = await ada.post(`/chat-queues/${chat}/texts`, ada.text().body);
+    expect(answer.headers.get('retry-after')).not.toBeNull();
+    await refused(answer, 'daily_limit_reached');
+    await refused(
+      await ada.post(`/chat-queues/${chat}/changes`, change(20)),
+      'daily_limit_reached',
+    );
+    await refused(await ada.post('/chat-devices/packages', ada.packages(1)), 'daily_limit_reached');
+    expect(await stored('chat_envelopes')).toBe(kept);
+    // It is the account that stops, not the chat.
+    await ben.took(await ben.post(`/chat-queues/${chat}/texts`, ben.text().body));
+  });
+
+  it('are counted by a number beside the chat and by one beside the account, never both', async () => {
+    const { ada, ben, chat } = await chatting();
+    await ada.took(await ada.post(`/chat-queues/${chat}/changes`, change(8)));
+    const rows = await testApp.deps.db.select({ key: rateLimits.key }).from(rateLimits);
+    const about = rows.map(({ key }) => key).filter((key) => key.includes(chat));
+    expect(about).toEqual([`chat:${chat}:change:1d`]);
+    expect(about.join()).not.toContain(ada.account);
+    expect(about.join()).not.toContain(ben.account);
   });
 });
 

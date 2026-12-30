@@ -14,6 +14,7 @@ import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { bytesOf, changeIn, idOf, textOf } from './bytes.ts';
 import { protectedOf } from './host.ts';
+import { countInChat } from './limits.ts';
 import { refused, refusedInChat, writeProtected } from './refusals.ts';
 import type {
   ProtectedDeviceList,
@@ -141,21 +142,25 @@ export async function givePackages(
   viewer: Viewer,
   packages: ProtectedPackagesBody['packages'],
 ): Promise<number> {
-  return writeProtected(deps, async (tx, now) => {
-    const stored = await protectedOf(deps).storePackages(tx, {
-      device: await requireDevice(tx, viewer),
-      packages: packages.map(({ package: bytes, lastResort, expiresAt }) => ({
-        package: bytesOf(bytes),
-        lastResort,
-        expiresAt: new Date(expiresAt * 1000),
-      })),
-      now,
-    });
-    if (!stored.ok) {
-      throw refused(stored.code, now);
-    }
-    return stored.left;
-  });
+  return writeProtected(
+    deps,
+    async (tx, now) => {
+      const stored = await protectedOf(deps).storePackages(tx, {
+        device: await requireDevice(tx, viewer),
+        packages: packages.map(({ package: bytes, lastResort, expiresAt }) => ({
+          package: bytesOf(bytes),
+          lastResort,
+          expiresAt: new Date(expiresAt * 1000),
+        })),
+        now,
+      });
+      if (!stored.ok) {
+        throw refused(stored.code, now);
+      }
+      return stored.left;
+    },
+    { userId: viewer.userId, body: packages },
+  );
 }
 
 export async function openPairing(
@@ -164,13 +169,17 @@ export async function openPairing(
   body: { request: string; offer: string },
 ): Promise<{ expiresAt: string }> {
   const input = { ...personOf(viewer), request: body.request, offer: bytesOf(body.offer) };
-  return writeProtected(deps, async (tx, now) => {
-    const opened = await protectedOf(deps).openPairing(tx, { ...input, now });
-    if (!opened.ok) {
-      throw refused(opened.code, now);
-    }
-    return { expiresAt: opened.expiresAt.toISOString() };
-  });
+  return writeProtected(
+    deps,
+    async (tx, now) => {
+      const opened = await protectedOf(deps).openPairing(tx, { ...input, now });
+      if (!opened.ok) {
+        throw refused(opened.code, now);
+      }
+      return { expiresAt: opened.expiresAt.toISOString() };
+    },
+    { userId: viewer.userId, body: body },
+  );
 }
 
 export async function readOwnPairing(
@@ -200,34 +209,39 @@ export async function answerPairing(
 ): Promise<{ place: number }> {
   const store = protectedOf(deps, viewer.userId);
   const id = idOf(request);
-  return writeProtected(deps, async (tx, now) => {
-    const change = await changeIn(tx, deps, body.ownChange, now);
-    const alongside = async (own: { id: string; lists: number } | null): Promise<number> => {
-      const device = await requireDevice(tx, viewer);
-      if (own === null) {
-        throw new ApiError('not_found');
+  return writeProtected(
+    deps,
+    async (tx, now) => {
+      const change = await changeIn(tx, deps, body.ownChange, now);
+      const alongside = async (own: { id: string; lists: number } | null): Promise<number> => {
+        const device = await requireDevice(tx, viewer);
+        if (own === null) {
+          throw new ApiError('not_found');
+        }
+        const { id: queueId, lists } = own;
+        const input = { queueId, device, change: { ...change, lists }, now };
+        const stored = await store.storeChange(tx, input);
+        if (!stored.ok) {
+          throw refusedInChat(stored.code, now);
+        }
+        await countInChat(tx, queueId, 'change', now);
+        return stored.place;
+      };
+      const done = await store.approvePairing(tx, {
+        ...personOf(viewer),
+        request: id,
+        entry: bytesOf(body.entry),
+        expected: body.expected,
+        answer: bytesOf(body.answer),
+        lists: change.lists,
+        alongside,
+        now,
+      });
+      if (!done.ok) {
+        throw refused(done.code, now);
       }
-      const { id: queueId, lists } = own;
-      const input = { queueId, device, change: { ...change, lists }, now };
-      const stored = await store.storeChange(tx, input);
-      if (!stored.ok) {
-        throw refusedInChat(stored.code, now);
-      }
-      return stored.place;
-    };
-    const done = await store.approvePairing(tx, {
-      ...personOf(viewer),
-      request: id,
-      entry: bytesOf(body.entry),
-      expected: body.expected,
-      answer: bytesOf(body.answer),
-      lists: change.lists,
-      alongside,
-      now,
-    });
-    if (!done.ok) {
-      throw refused(done.code, now);
-    }
-    return { place: done.place };
-  });
+      return { place: done.place };
+    },
+    { userId: viewer.userId, body: body },
+  );
 }

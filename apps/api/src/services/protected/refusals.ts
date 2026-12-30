@@ -8,6 +8,7 @@ import type { WriteRefusal } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
+import { countWritten } from './limits.ts';
 
 // What the store of protected chats refuses, as an error of the API.
 
@@ -57,15 +58,24 @@ export function refusedInChat(code: StoreRefusal, now: Date): ApiError {
 /** Two who begin at once: the second finds what the first has made. */
 const RACE_ATTEMPTS = 3;
 
-/** One transaction of the store: `run` throws to refuse, so that nothing of it stays. */
+/**
+ * One transaction of the store: `run` throws to refuse, so that nothing of it stays. `written`: whose
+ * bytes come in, for what an account may write in a day.
+ */
 export async function writeProtected<T>(
   deps: Deps,
   run: (tx: Tx, now: Date) => Promise<T>,
+  written?: { userId: string; body: unknown },
 ): Promise<T> {
   const now = deps.clock.now();
   for (let attempt = 1; ; attempt += 1) {
     try {
-      return await deps.db.transaction((tx) => run(tx, now));
+      return await deps.db.transaction(async (tx) => {
+        if (written !== undefined) {
+          await countWritten(tx, written, now);
+        }
+        return run(tx, now);
+      });
     } catch (error) {
       if (error instanceof ChatRefusedError) {
         throw refusedInChat(error.refusal.code, now);
