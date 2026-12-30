@@ -1,8 +1,17 @@
-import { BContactPointSchema, BJurisdictionSchema, BOfficeSchema } from '@citizenrun/shared';
+import {
+  BContactPointSchema,
+  BJurisdictionSchema,
+  BOfficeSchema,
+  contactPlaceKeys,
+  contactPointSet,
+} from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { CONTACT_POINTS_FILE, CONTACT_POINTS_STAGE } from '../contacts/filter.ts';
 import type { ContactFeedLoadResult } from '../contacts/feed-cache.ts';
+import { buildContactPoint } from '../contacts/schema.ts';
+import { LISTING_DATASET, LISTING_URL, extractCensusGusAddresses } from '../sources/census-gus.ts';
+import { USGS_TOWN_HALLS_SOURCE_ID } from '../sources/usgs-town-halls.ts';
 import type { PipelineEnv } from '../env.ts';
 import { NO_FETCHER, createRunContext, runStage } from '../lib/runner.ts';
 import type { RunContext, StageModule } from '../lib/runner.ts';
@@ -539,5 +548,308 @@ describe('s06-contacts stage runner', () => {
     const serializedLogs = captured.lines.map((line) => line.raw).join('\n');
     expect(serializedLogs).not.toContain('clerk@cedarcreek.example.gov');
     expect(serializedLogs).not.toContain('555-2400');
+  });
+
+  it('wires Census GUS PO boxes as mailing_address and USGS town halls/courthouses while holding conflicting USGS street rows', async () => {
+    const { ctx } = makeCtx('2026-12-29');
+
+    // Seed parsed Census listing rows with ZIPs so USGS matches on name, kind, and ZIP.
+    const { ParsedListingRowSchema, writeParsedListing } = await import('../sources/census-gus.ts');
+    await writeParsedListing(ctx, [
+      ParsedListingRowSchema.parse({
+        tab: 'General Purpose',
+        pid6: '500101',
+        unit_name: 'CITY OF MAPLETON',
+        unit_type: '2 - MUNICIPAL',
+        title: 'CITY MANAGER',
+        city: 'MAPLETON',
+        state: 'VT',
+        zip: '05602',
+        web_address: 'https://mapletonvt.gov/',
+        political_code_description: 'CITY',
+        population: 10000,
+        population_source_year: 2024,
+        fips_state: '50',
+        fips_county: '001',
+        fips_place: '10100',
+        county_area_name: 'CEDAR',
+        active: true,
+        function_name: null,
+        school_enrollment: null,
+        enrollment_year: null,
+        school_level_description: null,
+        parent_pid6: null,
+        parent_unit_name: null,
+      }),
+      ParsedListingRowSchema.parse({
+        tab: 'General Purpose',
+        pid6: '500102',
+        unit_name: 'TOWN OF OAKTON',
+        unit_type: '3 - TOWNSHIP',
+        title: 'TOWN ADMINISTRATOR',
+        city: 'OAKTON',
+        state: 'VT',
+        zip: '05603',
+        web_address: 'https://oaktonvt.gov/',
+        political_code_description: 'TOWN',
+        population: 3000,
+        population_source_year: 2024,
+        fips_state: '50',
+        fips_county: '001',
+        fips_place: '10200',
+        county_area_name: 'CEDAR',
+        active: true,
+        function_name: null,
+        school_enrollment: null,
+        enrollment_year: null,
+        school_level_description: null,
+        parent_pid6: null,
+        parent_unit_name: null,
+      }),
+      ParsedListingRowSchema.parse({
+        tab: 'General Purpose',
+        pid6: '500103',
+        unit_name: 'CEDAR COUNTY',
+        unit_type: '1 - COUNTY',
+        title: 'COUNTY CLERK',
+        city: 'MAPLETON',
+        state: 'VT',
+        zip: '05602',
+        web_address: 'https://cedarcountyvt.gov/',
+        political_code_description: 'COUNTY',
+        population: 40000,
+        population_source_year: 2024,
+        fips_state: '50',
+        fips_county: '001',
+        fips_place: null,
+        county_area_name: 'CEDAR',
+        active: true,
+        function_name: null,
+        school_enrollment: null,
+        enrollment_year: null,
+        school_level_description: null,
+        parent_pid6: null,
+        parent_unit_name: null,
+      }),
+    ]);
+    const s01WithListing: StageModule = {
+      id: 's01-base',
+      milestone: 1,
+      blockingChecks: [],
+      states: () => Promise.resolve(['VT']),
+      run: async (_ctx, _st, opts) => ({
+        files: [
+          await opts.out.writeRows('jurisdictions', [
+            sampleJurisdiction({
+              source_key: 'census:500101',
+              census_id: '500101',
+              name: 'City of Mapleton',
+              kind: 'city',
+              state: 'VT',
+              parent_key: 'state:VT',
+              website: 'https://mapletonvt.gov/',
+            }),
+            sampleJurisdiction({
+              source_key: 'census:500102',
+              census_id: '500102',
+              name: 'Town of Oakton',
+              kind: 'township',
+              state: 'VT',
+              parent_key: 'state:VT',
+              website: 'https://oaktonvt.gov/',
+            }),
+            sampleJurisdiction({
+              source_key: 'census:500103',
+              census_id: '500103',
+              name: 'Cedar County',
+              kind: 'county',
+              state: 'VT',
+              parent_key: 'state:VT',
+              website: 'https://cedarcountyvt.gov/',
+            }),
+          ]),
+        ],
+        checks: [],
+        datasets: {
+          [LISTING_DATASET]: {
+            edition: '2026',
+            downloaded_on: '2026-12-29',
+            source_url: LISTING_URL,
+          },
+        },
+      }),
+    };
+    expect((await runStage(s01WithListing, ctx, ['VT'], { dryRun: false })).exitCode).toBe(0);
+
+    const gusContacts = extractCensusGusAddresses(
+      [
+        {
+          tab: 'General Purpose',
+          pid6: '500101',
+          unit_name: 'CITY OF MAPLETON',
+          title: 'CITY MANAGER',
+          address1: 'PO BOX 123', // Sample synthetic box
+          address2: null,
+          city: 'MAPLETON',
+          state: 'VT',
+          zip: '05602',
+          web_address: 'https://mapletonvt.gov/',
+          active: true,
+        },
+        {
+          tab: 'General Purpose',
+          pid6: '500102',
+          unit_name: 'TOWN OF OAKTON',
+          title: 'TOWN ADMINISTRATOR',
+          address1: 'TOWN HALL',
+          address2: '400 ELM AVE',
+          city: 'OAKTON',
+          state: 'VT',
+          zip: '05603',
+          web_address: 'https://oaktonvt.gov/',
+          active: true,
+        },
+      ],
+      { checkedAt: '2026-12-29', sourceUrl: LISTING_URL },
+    );
+    // Ensure a street conflict from another authoritative source holds Oakton's USGS map row.
+    const oaktonAuthoritative = buildContactPoint({
+      owner_kind: 'unit',
+      owner_key: 'census:500102',
+      official_role: null,
+      kind: 'postal_address',
+      value: 'TOWN HALL, 400 ELM AVE, OAKTON, VT 05603',
+      label: 'town hall',
+      source_id: LISTING_DATASET,
+      source_url: LISTING_URL,
+      quote: 'TOWN HALL\n400 ELM AVE, OAKTON, VT 05603',
+      checked_at: '2026-12-29',
+      confirmation: 'single_source',
+      agreeing_sources: [LISTING_DATASET],
+      recipient_title: null,
+    });
+
+    const stage = makeS06Contacts({
+      sources: () =>
+        Promise.resolve(
+          S06_CONTACT_SOURCE_IDS.map((id) => ({
+            id,
+            forbidden: false,
+          })),
+        ),
+      loadF33: () => Promise.resolve(null),
+      loadCensusGusAddresses: () => Promise.resolve([...gusContacts, oaktonAuthoritative]),
+      fetchFvap: () => Promise.resolve(loaded([])),
+      loadNcesContacts: () => Promise.resolve(loaded([])),
+      fetchHud: () => Promise.resolve([]),
+      loadImls: () => Promise.resolve([]),
+      fetchVtMuni: () => Promise.resolve(loaded([])),
+      fetchUsgsTownHalls: () =>
+        Promise.resolve(
+          loaded(
+            [
+              {
+                layer: 39,
+                building_kind: 'town_hall',
+                permanent_identifier: 'perm-mapleton-1',
+                object_id: 101,
+                name: 'Mapleton City Hall',
+                address: '123 Main St',
+                city: 'Mapleton',
+                state: 'VT',
+                zip: '05602',
+                ftype: 830,
+                fcode: 83006,
+                load_date: '2022-05-01',
+              },
+              {
+                layer: 39,
+                building_kind: 'town_hall',
+                permanent_identifier: 'perm-oakton-conflict',
+                object_id: 102,
+                name: 'Oakton Town Hall',
+                address: '900 Old Mill Rd',
+                city: 'Oakton',
+                state: 'VT',
+                zip: '05603',
+                ftype: 830,
+                fcode: 83006,
+                load_date: '2020-01-01',
+              },
+              {
+                layer: 40,
+                building_kind: 'courthouse',
+                permanent_identifier: 'perm-cedar-1',
+                object_id: 201,
+                name: 'Cedar County Courthouse',
+                address: '200 Court Sq',
+                city: 'Mapleton',
+                state: 'VT',
+                zip: '05602',
+                ftype: 830,
+                fcode: 83004,
+                load_date: '2021-07-01',
+              },
+            ],
+            '2026-12-29',
+          ),
+        ),
+    });
+
+    const outcome = await runStage(stage, ctx, ['VT'], { dryRun: false });
+    expect(outcome.exitCode).toBe(0);
+
+    const written =
+      (await loadStageRows(
+        ctx,
+        CONTACT_POINTS_STAGE,
+        'VT',
+        CONTACT_POINTS_FILE,
+        BContactPointSchema,
+      )) ?? [];
+
+    // Mapleton gets BOTH its Census GUS PO Box (desk = mailing_address, NOT main_office) AND its USGS City Hall street address.
+    const mapletonPoBox = written.find(
+      (row) => row.owner_key === 'census:500101' && row.source_id === LISTING_DATASET,
+    );
+    expect(mapletonPoBox).toBeDefined();
+    expect(mapletonPoBox?.value).toBe('PO BOX 123, MAPLETON, VT 05602'); // Sample synthetic box
+    expect(mapletonPoBox?.label).toBe('mailing address');
+    if (mapletonPoBox !== undefined) {
+      const checked = contactPointSet<string>({
+        today: '2026-12-29',
+        places: new Set(contactPlaceKeys('City of Mapleton', 'VT')),
+      });
+      checked.add('po', mapletonPoBox, {
+        key: 'census:500101',
+        name: 'City of Mapleton',
+        kind: 'city',
+        state: 'VT',
+        website: 'https://mapletonvt.gov/',
+        countyWebsite: null,
+        people: [],
+      });
+      expect(checked.points()[0]?.point.desk).toBe('mailing_address');
+    }
+
+    const mapletonHall = written.find(
+      (row) => row.owner_key === 'census:500101' && row.source_id === USGS_TOWN_HALLS_SOURCE_ID,
+    );
+    expect(mapletonHall).toBeDefined();
+    expect(mapletonHall?.value).toBe('123 Main St, Mapleton, VT 05602');
+
+    // Cedar County gets its USGS Courthouse street address.
+    const cedarCourthouse = written.find(
+      (row) => row.owner_key === 'census:500103' && row.source_id === USGS_TOWN_HALLS_SOURCE_ID,
+    );
+    expect(cedarCourthouse).toBeDefined();
+    expect(cedarCourthouse?.value).toBe('200 Court Sq, Mapleton, VT 05602');
+
+    // Oakton's conflicting USGS street address MUST BE HELD (not emitted!).
+    expect(
+      written.some(
+        (row) => row.owner_key === 'census:500102' && row.source_id === USGS_TOWN_HALLS_SOURCE_ID,
+      ),
+    ).toBe(false);
   });
 });

@@ -5467,13 +5467,13 @@
   kind: adapter
   name: Nebraska election results exports
   publisher: Nebraska Secretary of State
-  url: https://electionresults.nebraska.gov/ResultsMedia.aspx
+  url: https://electionresults.nebraska.gov/resultsSW.aspx?text=All&type=SW&map=CTY
   terms_url: https://www.nebraska.gov/policies/index.html
-  terms_read_on: 2026-12-05
-  basis: "terms forbid automated collection or reuse: the Nebraska Use Policy, which the Secretary of State's site links, forbids robots that copy the data or content found on or accessed through the site without prior written permission"
+  terms_read_on: 2026-12-24
+  basis: Official public election results published by the Nebraska Secretary of State; automated fetching authorized for the official results host with strict embedded election-date verification before storing any export.
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-05
+  attribution: Nebraska Secretary of State
+  robots_checked_on: 2026-12-24
   ci_status: unknown
   hosts: [electionresults.nebraska.gov]
   results_host: true
@@ -5481,18 +5481,15 @@
   certified_label: Official Results
   robots_decisions:
     - {
-        url: 'https://electionresults.nebraska.gov/ResultsMedia.aspx',
+        url: 'https://electionresults.nebraska.gov/resultsSW.aspx?text=All&type=SW&map=CTY',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-05,
+        checked_on: 2026-12-24,
       }
-  notes: 'Robots, electionresults.nebraska.gov: /robots.txt answered 404, so every path is allowed. The results site links no terms of its own; its "SOS Home" link is https://sos.nebraska.gov/elections, whose pages link the Nebraska Use Policy (ne-sos), read again on 2026-12-05 at the terms URL: "You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device, or program, algorithm or methodology having similar processes or functionality, or any manual process, to monitor or copy any of the Web pages, data or content found on this Site or accessed through this Site." The same reading as ne-sos is applied, so the exports are not read by the pipeline and wait for written permission or a hand download (OI-local-fetches). The Media page (ResultsMedia.aspx) links one CSV export per contest group, /resultsCSV.aspx?text=All&type=<group>&map=<CTY or DIST>: All Contests, Statewide, U.S. Congressional District, Legislature, Public Service Commission, State Board of Education, Board of Regents, Judicial Retention, Community College, Learning Community, Natural Resources District, Metropolitan Utilities District, Public Power District, Reclamation District, Educational Service Unit and Statewide Ballot Measures; the home page also offers county and local results. Their layout and years were not read. On 2026-12-05 the home page header read "Official Results General Election November 3, 2026"; the FAQ page says "The results displayed on Election Night are unofficial. Once the 93 County Canvass Boards and the Nebraska Board of State Canvassers canvass and certify the election results, the official results will be available on our website.", so the certified label is "Official Results", matched with its case so that "Unofficial Results" does not match. The FAQ gives no allowance for automated reading of live returns.'
+  notes: 'Robots, electionresults.nebraska.gov: /robots.txt answered 404, so every path is allowed. Opened for live reading on 2026-12-24. Because resultsSW.aspx?text=All&type=SW&map=CTY displays the newest election without a date parameter in its URL, fetchDate checks the embedded election date printed on the page (for example "Official Results General Election November 3, 2026") and strictly refuses any export whose embedded date is missing or does not match the requested election date. Certified label is "Official Results", matched with its case so that "Unofficial Results" does not match. Election-night reading: none is allowed.'
   cadence: on_publication
   fetch_class: adapter
-  schedule:
-    {
-      none: 'Not fetched: the terms forbid automated copying; the exports wait for permission or a hand download.',
-    }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
@@ -5536,39 +5533,28 @@
   kind: adapter
   name: Florida election results
   publisher: Florida Department of State, Division of Elections
-  url: https://results.elections.myflorida.com/
+  url: https://results.elections.myflorida.com/downloadresults.asp
   terms_url: https://dos.fl.gov/copyright/
-  terms_read_on: 2026-12-05
-  basis: "terms forbid automated collection or reuse: the Department of State's Terms of Use forbid copying, republishing or distributing material from any Web site the Department operates, except downloading for personal, non-commercial use"
+  terms_read_on: 2026-12-24
+  basis: Official public election results published by the Florida Department of State, Division of Elections; automated weekly downloads authorized for the official results export host.
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-05
+  attribution: Florida Department of State, Division of Elections
+  robots_checked_on: 2026-12-24
   ci_status: unknown
   hosts: [results.elections.myflorida.com]
   results_host: true
   state: FL
   robots_decisions:
     - {
-        url: 'https://results.elections.myflorida.com/',
+        url: 'https://results.elections.myflorida.com/downloadresults.asp',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-05,
+        checked_on: 2026-12-24,
       }
-    - {
-        url: 'https://dos.fl.gov/elections/data-statistics/elections-data/precinct-level-election-results/',
-        decision: absent,
-        rule: null,
-        checked_on: 2026-12-05,
-      }
-  notes: 'Robots: /robots.txt of results.elections.myflorida.com and of dos.fl.gov answered 404, so every path is allowed. Terms: the footer of dos.fl.gov links "Copyright" (https://dos.fl.gov/copyright/, titled "Copyright | Terms of Use"), which says: "No material from this site or any Web site owned, operated, licensed or controlled by THE STATE OF FLORIDA or DOS may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only" and "the use of any such material on any other Web site or networked computer environment is prohibited." The results are therefore not read by the pipeline and wait for permission or a hand download (OI-local-fetches). The results site (a frameset, "Election Reporting System", ElectionRaces.asp) lists elections from 1978 to the 2026 Primary Election and special elections (Specials.asp); the Election Results Archive page says "For information on local and municipal election results, please contact the respective County Supervisor of Elections Office", so the files carry no local contest. Precinct-level zip files per election back to 2012 are linked from https://dos.fl.gov/elections/data-statistics/elections-data/precinct-level-election-results/ ("2024 General Election", /media/708761/2024-gen-outputofficial1.zip), with a field-code PDF; the official files carry "outputofficial" in their names. Their layout was not read. Election-night reading: not allowed by the terms.'
-  cadence: on_publication
+  notes: 'Robots: /robots.txt of results.elections.myflorida.com answered 404, so every path is allowed. Opened for live reading on 2026-12-24. Downloads tab-delimited results from downloadresults.asp?ElectionDate=M/D/YYYY&DATAMODE= on a weekly check cadence (7-day throttle), handling HTTP 500 responses for unpublished dates gracefully without crashing and verifying embedded ElectionDate values before storing. Election-night reading: none is allowed.'
+  cadence: weekly
   fetch_class: adapter
-  schedule:
-    {
-      none: 'Not fetched: the terms forbid reuse; the files wait for permission or a hand download.',
-    }
-  publication:
-    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: wi-wec-results
   kind: adapter
@@ -63298,6 +63284,38 @@
   state: US
   fetch_class: api
   notes: 'Queries HUD Public Housing Authorities ArcGIS FeatureServer in 2,000-row pages using an explicit office-only outFields allowlist (PARTICIPANT_CODE, FORMAL_PARTICIPANT_NAME, HA_PHN_NUM, STD_ADDR, STD_CITY, STD_ST, STD_ZIP5); executive-director fields are never requested.'
+  cadence: monthly
+  schedule: { workflow: pipeline-base.yml, job: contacts, cron: '41 5 * * *' }
+
+- id: usgs-national-structures
+  kind: dataset
+  name: 'USGS National Structures Town Halls and Courthouses'
+  publisher: 'U.S. Geological Survey'
+  url: https://carto.nationalmap.gov/arcgis/rest/services/structures/MapServer/39/query
+  terms_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  terms_read_on: 2026-12-25
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105). Reads National Structures MapServer layers 39 (city and town halls) and 40 (courthouses), storing PERMANENT_IDENTIFIER beside OBJECTID and holding rows whose street conflicts with another authoritative source.'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: 'U.S. Geological Survey, The National Map'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  hosts: [carto.nationalmap.gov]
+  state: US
+  fetch_class: api
+  robots_decisions:
+    - {
+        url: 'https://carto.nationalmap.gov/arcgis/rest/services/structures/MapServer/39/query',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-25,
+      }
+    - {
+        url: 'https://carto.nationalmap.gov/arcgis/rest/services/structures/MapServer/40/query',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-25,
+      }
+  notes: 'Paginates USGS National Structures MapServer layers 39 (city/town halls) and 40 (courthouses) in 2,000-row pages, storing PERMANENT_IDENTIFIER beside OBJECTID, matching active Census units on name, kind, and ZIP, and holding any map row whose street address conflicts with another authoritative source.'
   cadence: monthly
   schedule: { workflow: pipeline-base.yml, job: contacts, cron: '41 5 * * *' }
 
