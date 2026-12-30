@@ -9,6 +9,7 @@
 import { novemberElectionDay } from '@citizenrun/rules';
 import { load } from 'cheerio';
 import { getDocumentProxy } from 'unpdf';
+import { FetcherUnavailableError } from '../../lib/runner.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { decodeText, fetchPage, sortTallies } from './read.ts';
 import { downloadExport } from './store.ts';
@@ -723,11 +724,13 @@ async function discoverCanvassBooks(ctx: RunContext): Promise<ReadonlyMap<string
         }
       }
     } catch (error) {
+      if (error instanceof FetcherUnavailableError) throw error;
       lastError = error;
     }
   }
 
   if (succeeded === 0) {
+    if (lastError instanceof FetcherUnavailableError) throw lastError;
     if (lastError instanceof ResultsFetchError) throw lastError;
     throw new ResultsFetchError(
       NE_CANVASS_SOURCE_ID,

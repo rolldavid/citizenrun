@@ -402,7 +402,7 @@ import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
 import { deliverySummary } from './ops/delivery.ts';
 import { formatFullEditionAgeAlarm } from './ops/edition-watch.ts';
-import { formatJobAlarm } from './ops/job-alarms.ts';
+import { HOURLY_JOB_ALARM_LOOKBACK_HOURS, formatJobAlarm } from './ops/job-alarms.ts';
 import { corpusUnavailable } from './lib/fetch/recipes/corpus-ledger.ts';
 import { orderFor } from './ops/collection/work-order.ts';
 import { rosterOrder } from './ops/collection/roster-order.ts';
@@ -421,7 +421,7 @@ import {
   groupQuoteDateAlerts,
   scanTemplatesDirectory,
 } from './ops/law-watch.ts';
-import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
+import { runHourlyJobAlarms, runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
 import { buildDailyPlan, renderDailyPlanMarkdown } from './ops/daily-plan.ts';
 import type { DailyGapPlan, DailyPlanOptions } from './ops/daily-plan.ts';
 import {
@@ -1454,6 +1454,9 @@ function bundleCommand(deps: CliDeps): Command {
           ctx.bucket,
           await listTemplateFiles(defaultTemplatesDir()),
           wanted,
+          (state) => {
+            ctx.log.warn('bundle.plan_unsupported_state', { state });
+          },
         );
         const path = isAbsolute(planOut) ? planOut : resolve(repoRoot(), planOut);
         mkdirSync(dirname(path), { recursive: true });
@@ -4718,6 +4721,62 @@ const opsSnapshotCommand: Command = {
   },
 };
 
+const JOB_ALARMS_USAGE = 'job-alarms [--lookback-hours <n>] [--dry-run]';
+
+/**
+ * Lightweight hourly job-alarms check: inspects recent GitHub Actions job conclusions (default
+ * 3 hours), reports root/blocking failures first, and writes `reports/ops/job-alarms.json`.
+ */
+const jobAlarmsCommand: Command = {
+  name: 'job-alarms',
+  usage: JOB_ALARMS_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (args.states !== null) {
+      console.error(`usage: pnpm run pipeline ${JOB_ALARMS_USAGE}`);
+      return Promise.resolve(2);
+    }
+    for (const flag of args.flags.keys()) {
+      if (flag !== 'lookback-hours') {
+        console.error(`usage: pnpm run pipeline ${JOB_ALARMS_USAGE}`);
+        return Promise.resolve(2);
+      }
+    }
+    const rawLookback = args.flags.get('lookback-hours');
+    if (rawLookback !== undefined) {
+      const parsed = Number(rawLookback);
+      if (!Number.isInteger(parsed) || parsed < 1 || parsed > 168) {
+        console.error(`usage: pnpm run pipeline ${JOB_ALARMS_USAGE}`);
+        return Promise.resolve(2);
+      }
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const rawLookback = args.flags.get('lookback-hours');
+    const lookbackHours =
+      rawLookback === undefined ? HOURLY_JOB_ALARM_LOOKBACK_HOURS : Number(rawLookback);
+    const result = await runHourlyJobAlarms(ctx, { lookbackHours });
+    if (result.status === 'not_checked') {
+      console.warn('::warning title=Job alarms::not checked');
+    }
+    for (const alarm of result.alarms) {
+      console.error('::error title=Job alarm::' + formatJobAlarm(alarm));
+    }
+    if (!result.fullEditionAlarm.ok) {
+      console.error(
+        '::error title=Full edition age::' + formatFullEditionAgeAlarm(result.fullEditionAlarm),
+      );
+    }
+    const summary = `job-alarms: status=${result.status} alarms=${String(result.alarms.length)} lookback_hours=${String(lookbackHours)}`;
+    console.log(args.dryRun ? `dry run ${summary}` : summary);
+    if (!args.dryRun && (result.alarms.length > 0 || !result.fullEditionAlarm.ok)) {
+      return 1;
+    }
+    return 0;
+  },
+};
+
 const OPS_RECONCILE_USAGE = 'ops-reconcile [--dry-run]';
 
 /**
@@ -7776,6 +7835,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     ownerSavesLoadCommand,
     ownerSavesListCommand,
     opsSnapshotCommand,
+    jobAlarmsCommand,
     opsReconcileCommand,
     snapshotRostersCommand,
     aiForecastCommand,

@@ -128,8 +128,8 @@ import type {
 } from './bundle-rows.ts';
 import { committeesScopes, copiedServiceScope, copyCommittees } from './build-service.ts';
 import { COMMITTEES_STAGE } from './committees.ts';
-import { EXECUTIVE_SCOPES } from './executive.ts';
-import { loadHolderIndex } from './executive-holders.ts';
+import { EXECUTIVE_SCOPES, draftFromRow } from './executive.ts';
+import { ExecutiveDraftError, loadHolderIndex, rowFromDraft } from './executive-holders.ts';
 import { ruleLabels } from './executive-labels.ts';
 import type { HolderIndex } from './executive-holders.ts';
 import { EXECUTIVE_STAGE, latestExecutiveOutput } from './executive-io.ts';
@@ -792,6 +792,102 @@ export function executiveLabelsGate(
   };
 }
 
+function executiveRowMismatchReason(
+  row: ExecutivePart['rows'][number],
+  index: HolderIndex,
+): 'office' | 'person' | 'term' | null {
+  if (!index.offices.has(row.office_key)) return 'office';
+  if (row.person_key === null) return null;
+  if (!index.people.has(row.person_key)) return 'person';
+  const covered = (index.terms.get(row.office_key) ?? []).some(
+    (term) =>
+      term.personKey === row.person_key &&
+      term.since !== null &&
+      term.since <= row.action_date &&
+      (term.until === null || term.until >= row.action_date),
+  );
+  return covered ? null : 'term';
+}
+
+export type ReconciledExecutiveParts = {
+  readonly parts: readonly ExecutivePart[];
+  readonly rematchedRows: number;
+  readonly heldBackKeys: readonly string[];
+  readonly byReason: Readonly<Record<string, number>>;
+};
+
+/**
+ * When the newest full edition is newer than kept executive rows, re-matches any row that no longer
+ * fits the full edition against `index` and holds back any row that still fails to match an office,
+ * person, or covering term (along with its action labels) instead of refusing the entire bundle.
+ */
+export function reconcileExecutiveParts(
+  parts: readonly ExecutivePart[],
+  index: HolderIndex,
+): ReconciledExecutiveParts {
+  const fullPublishedAt = index.publishedAt;
+  if (fullPublishedAt === undefined) {
+    return { parts, rematchedRows: 0, heldBackKeys: [], byReason: {} };
+  }
+  let rematchedRows = 0;
+  const heldBackKeys: string[] = [];
+  const byReason: Record<string, number> = {};
+  const reconciled: ExecutivePart[] = [];
+
+  for (const part of parts) {
+    const conflicts = new Map(
+      part.holderConflicts.entries.map((entry) => [entry.key, entry] as const),
+    );
+    const nextRows: ExecutivePart['rows'][number][] = [];
+    const droppedKeys = new Set<string>();
+
+    for (const row of part.rows) {
+      if (!BExecutiveActionSchema.safeParse(row).success || row.scope !== part.scope) {
+        nextRows.push(row);
+        continue;
+      }
+      const mismatch = executiveRowMismatchReason(row, index);
+      if (mismatch === null || fullPublishedAt <= row.checked_at) {
+        nextRows.push(row);
+        continue;
+      }
+      // The full edition is newer than this kept row and it no longer fits: try re-matching first.
+      if (index.offices.has(row.office_key)) {
+        const draft = draftFromRow(row, index, conflicts);
+        if (draft !== null) {
+          try {
+            const rebuilt = rowFromDraft(index, draft, row.checked_at).row;
+            const rebuiltMismatch = executiveRowMismatchReason(rebuilt, index);
+            const keptHolderOrUnset = row.person_key === null || rebuilt.person_key !== null;
+            if (rebuiltMismatch === null && keptHolderOrUnset) {
+              nextRows.push(rebuilt);
+              rematchedRows += 1;
+              continue;
+            }
+          } catch (error) {
+            if (!(error instanceof ExecutiveDraftError)) throw error;
+          }
+        }
+      }
+      droppedKeys.add(row.key);
+      heldBackKeys.push(row.key);
+      byReason[mismatch] = (byReason[mismatch] ?? 0) + 1;
+    }
+
+    if (droppedKeys.size === 0) {
+      reconciled.push({ ...part, rows: nextRows });
+    } else {
+      reconciled.push({
+        ...part,
+        rows: nextRows,
+        labels: part.labels.filter((label) => !droppedKeys.has(label.action_key)),
+      });
+    }
+  }
+
+  return { parts: reconciled, rematchedRows, heldBackKeys, byReason };
+}
+
 /** The holder index for gate 12, read only when there are executive rows; null when it cannot be read. */
 async function executiveGateIndex(
   ctx: RunContext,
@@ -1257,7 +1353,11 @@ export async function runRecordsBundle(
   if (!phrases.passed) {
     const copied = await copyScopeReports(ctx, version, loaded.outputs);
     ctx.log.info('records.reports_copied', { version, files: copied });
-    ctx.log.warn('records.bundle_refused', { reason: 'gates', gates: [phrases.name] });
+    ctx.log.warn('records.bundle_refused', {
+      reason: 'gates',
+      gates: [phrases.name],
+      details: { [phrases.name]: phrases.detail },
+    });
     return outcome([phrases], null);
   }
 
@@ -1277,8 +1377,24 @@ export async function runRecordsBundle(
     unknownPeopleFilter.kind === 'held_back' ? unknownPeopleFilter.documents : documents.rows;
   const service =
     unknownPeopleFilter.kind === 'held_back' ? unknownPeopleFilter.service : rawService;
-  const executiveParts =
+  const rawExecutiveParts =
     unknownPeopleFilter.kind === 'held_back' ? unknownPeopleFilter.executiveParts : executive.parts;
+  const execIndex =
+    rawExecutiveParts.length === 0 ? null : await executiveGateIndex(ctx, rawExecutiveParts);
+  const executiveReconciled =
+    execIndex === null
+      ? { parts: rawExecutiveParts, rematchedRows: 0, heldBackKeys: [], byReason: {} }
+      : reconcileExecutiveParts(rawExecutiveParts, execIndex);
+  const executiveParts = executiveReconciled.parts;
+  if (executiveReconciled.rematchedRows > 0 || executiveReconciled.heldBackKeys.length > 0) {
+    ctx.log.warn('records.executive_rows_held_back', {
+      fullVersion: execIndex?.fullVersion ?? null,
+      rematchedRows: executiveReconciled.rematchedRows,
+      heldBackRows: executiveReconciled.heldBackKeys.length,
+      keys: executiveReconciled.heldBackKeys.slice(0, GATE_SHOWN_KEYS),
+      byReason: executiveReconciled.byReason,
+    });
+  }
   const publishers = documentPublishers(documentRows, sources);
 
   // 12. The reports, before the gates decide, so a refused bundle still leaves them.
@@ -1363,9 +1479,23 @@ export async function runRecordsBundle(
     ...(executiveParts.length === 0
       ? []
       : [
-          executiveGate(executiveParts, await executiveGateIndex(ctx, executiveParts)),
+          executiveGate(executiveParts, execIndex),
           executiveLabelsGate(executiveParts, rows.issue_families),
         ]),
+    ...(executiveReconciled.heldBackKeys.length > 0 || executiveReconciled.rematchedRows > 0
+      ? [
+          {
+            name: 'executive_rows_reconciled',
+            passed: true,
+            detail:
+              `rematched=${String(executiveReconciled.rematchedRows)} ` +
+              `held_back=${String(executiveReconciled.heldBackKeys.length)}` +
+              (executiveReconciled.heldBackKeys.length > 0
+                ? `: ${executiveReconciled.heldBackKeys.slice(0, GATE_SHOWN_KEYS).join(', ')}`
+                : ''),
+          },
+        ]
+      : []),
     ...(unknownPeopleFilter.kind === 'held_back'
       ? [
           {
@@ -1409,6 +1539,7 @@ export async function runRecordsBundle(
     ctx.log.warn('records.bundle_refused', {
       reason: 'gates',
       gates: failed.map((check) => check.name),
+      details: Object.fromEntries(failed.map((check) => [check.name, check.detail])),
     });
     return outcome([...preliminary.filter((check) => !check.passed), ...checks], null);
   }

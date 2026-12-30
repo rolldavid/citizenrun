@@ -15,6 +15,7 @@ import type { StateCode } from '@citizenrun/shared';
 import { z } from 'zod';
 import { BucketJsonError, BucketKeyError, bucketKeys } from '../lib/bucket.ts';
 import { loadSources } from '../lib/data-files.ts';
+import { errorDetail } from '../lib/error-detail.ts';
 import { NdjsonLineError } from '../lib/ndjson.ts';
 import {
   StageOutputMismatchError,
@@ -884,7 +885,16 @@ export async function resultsPlanStates(
       for (const date of (await readListing(ctx, state))?.dates ?? []) dates.add(date);
     } else {
       for (const source of sources) {
-        for (const date of (await source.listDates(ctx)) ?? []) dates.add(date);
+        try {
+          for (const date of (await source.listDates(ctx)) ?? []) dates.add(date);
+        } catch (error) {
+          ctx.log.warn('results_plan.source_list_dates_failed', {
+            state,
+            source: source.id,
+            errorClass: error instanceof Error ? error.name : 'unknown',
+            ...errorDetail(error),
+          });
+        }
       }
     }
     const reader = sources

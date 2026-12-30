@@ -15,7 +15,14 @@ import type { RunContext } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { writeStageOutput } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
-import { UNKNOWN_PERSON_MAX_PERCENT, filterUnknownPeople } from './bundle.ts';
+import {
+  UNKNOWN_PERSON_MAX_PERCENT,
+  executiveGate,
+  filterUnknownPeople,
+  reconcileExecutiveParts,
+} from './bundle.ts';
+import { buildHolderIndex } from './executive-holders.ts';
+import type { ExecutiveRow } from './executive-types.ts';
 import type { FinalRows } from './bundle-assemble.ts';
 import { recordsBundleCases } from './bundle-cases.ts';
 import { recordsDocumentsBundleCases } from './bundle-documents-cases.ts';
@@ -658,5 +665,155 @@ describe('records-bundle: unknown-person tolerance guard', { timeout: 60_000 }, 
     expect(outcome.published).toBeNull();
     expect(failedNames(outcome)).toContain('unknown_people');
     expect(await recordsBundleKeys(bucket)).toEqual([]);
+  });
+
+  it('logs gate failure details in records.bundle_refused and holds back stale governor rows when a governor is removed from a newer full edition', async () => {
+    const bucket = createMemoryBucket();
+    await writeHome(bucket);
+
+    // 1. Prove records.bundle_refused includes gate details in the log payload.
+    const refusedLog = captureLogger();
+    const extraKnown = Array.from(
+      { length: 10 },
+      (_, i) => `bioguide:Z72${String(i).padStart(4, '0')}`,
+    );
+    await addExtraPeopleToFull(bucket, extraKnown);
+    const us = fixtureScopeRows().US;
+    await writeScope(bucket, 'US', {
+      ...us,
+      member_votes: [
+        ...us.member_votes,
+        {
+          source_key: `${RC.R1}|bioguide:Z999991`,
+          roll_call_key: RC.R1,
+          person_key: 'bioguide:Z999991',
+          option: 'yes' as const,
+        },
+        {
+          source_key: `${RC.R1}|bioguide:Z999992`,
+          roll_call_key: RC.R1,
+          person_key: 'bioguide:Z999992',
+          option: 'yes' as const,
+        },
+      ],
+    });
+    const refused = await runBundle(bucket, { log: refusedLog.log });
+    expect(refused.published).toBeNull();
+    const refusedEvent = refusedLog.lines.find(
+      (line) => line.parsed.event === 'records.bundle_refused',
+    )?.parsed;
+    expect(refusedEvent).toMatchObject({
+      reason: 'gates',
+      gates: expect.arrayContaining(['unknown_people']),
+      details: expect.objectContaining({
+        unknown_people: expect.stringContaining('exceeds 2% limit'),
+      }),
+    });
+
+    // 2. Prove reconcileExecutiveParts holds back a stale governor row whose governor was removed
+    //    from a newer full edition so executiveGate passes cleanly while keeping valid rows.
+    const govOffice = 'governor-of-north-carolina';
+    const validOffice = 'durham-mayor';
+    const removedGov = 'openstates:ocd-person/00000000-0000-4000-8000-000000000101';
+    const currentMayor = 'local:nc-durham-mayor-1';
+    const govRow: ExecutiveRow = {
+      key: 'exec:NC:bill_signed:hb-101',
+      kind: 'bill_signed',
+      scope: 'NC',
+      office_key: govOffice,
+      person_key: removedGov,
+      holder_basis: 'term_dates',
+      holder_conflict: false,
+      measure_key: 'openstates:ocd-bill/00000000-0000-4000-8000-000000000001',
+      identifier: 'HB 101',
+      title: 'Budget Measure',
+      action_date: '2026-12-01',
+      action_text: 'Signed by Governor',
+      number: null,
+      agreement_model: null,
+      source_url: 'https://example.test/bill/101',
+      document_url: null,
+      checked_at: '2026-12-28T07:00:00.000Z',
+    };
+    const validRow: ExecutiveRow = {
+      ...govRow,
+      key: 'exec:NC:matter_vetoed:legistar-1',
+      kind: 'matter_vetoed',
+      office_key: validOffice,
+      person_key: currentMayor,
+      measure_key: 'legistar:durham:1',
+      action_text: 'Vetoed by Mayor',
+    };
+    const newerFullIndex = buildHolderIndex({
+      fullVersion: '20261230T090000Z-full',
+      publishedAt: '2026-12-30T09:15:00.000Z',
+      jurisdictions: [
+        { source_key: 'state:NC', kind: 'state', name: 'North Carolina', state: 'NC' },
+      ],
+      offices: [
+        { source_key: govOffice, office_type_id: 'governor', jurisdiction_key: 'state:NC' },
+        { source_key: validOffice, office_type_id: 'mayor', jurisdiction_key: 'state:NC' },
+      ],
+      // Governor removed from the newer full edition; only the mayor remains.
+      people: [{ source_key: currentMayor, name: 'Alex Mayor' }],
+      officeholders: [
+        {
+          office_key: validOffice,
+          person_key: currentMayor,
+          since: '2025-01-01',
+          until: null,
+        },
+      ],
+    });
+
+    const parts = [
+      {
+        scope: 'NC',
+        rows: [govRow, validRow],
+        holderConflicts: { scope: 'NC', entries: [] },
+        agenciesUnmatched: { scope: 'NC', entries: [] },
+        report: {
+          scope: 'NC',
+          rows: 2,
+          by_kind: {
+            bill_signed: 1,
+            bill_vetoed: 0,
+            bill_line_item_veto: 0,
+            bill_pocket_veto: 0,
+            bill_became_law_unsigned: 0,
+            veto_overridden: 0,
+            executive_order: 0,
+            tie_breaking_vote: 0,
+            agreement_287g: 0,
+            matter_vetoed: 1,
+          },
+          holder: {
+            resolved: 2,
+            no_row: 0,
+            since_unknown: 0,
+            several_rows: 0,
+            named_differs: 0,
+          },
+          single_source: 2,
+          source_agreed: 0,
+          holder_conflicts: 0,
+          agencies_unmatched: 0,
+          dropped: {},
+        },
+        labels: [],
+      },
+    ];
+
+    const reconciled = reconcileExecutiveParts(parts, newerFullIndex);
+    expect(reconciled.heldBackKeys).toEqual(['exec:NC:bill_signed:hb-101']);
+    expect(reconciled.byReason).toEqual({ person: 1 });
+    expect(reconciled.parts[0]?.rows.map((r) => r.key)).toEqual([
+      'exec:NC:matter_vetoed:legistar-1',
+    ]);
+    expect(executiveGate(reconciled.parts, newerFullIndex)).toEqual({
+      name: 'records_gate_12',
+      passed: true,
+      detail: 'checked 1; failed 0',
+    });
   });
 });

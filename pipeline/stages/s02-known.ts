@@ -122,13 +122,18 @@ import {
 } from '../sources/openstates-pulls.ts';
 import type { OpenStatesPullSummary } from '../sources/openstates-pulls.ts';
 import {
+  OPENSTATES_FALLBACK_MAX_AGE_DAYS,
   evaluateOpenStatesStaleness,
   loadOpenStates,
   officialWebsite,
   parseOpenStatesCsv,
   wikipediaUrls,
 } from '../sources/openstates.ts';
-import type { OpenStatesChamber, OpenStatesPerson } from '../sources/openstates.ts';
+import type {
+  LoadedOpenStatesFile,
+  OpenStatesChamber,
+  OpenStatesPerson,
+} from '../sources/openstates.ts';
 import { matchWaHouse, readWaHouse } from '../sources/wa-house.ts';
 import type { WaHouseSeat } from '../sources/wa-house.ts';
 import {
@@ -3246,7 +3251,7 @@ export function makeS02Known(deps: {
       const payInputs = await payStamps(ctx.bucket, state, true);
       const template = await readTemplateOutput(ctx, state);
 
-      let openStatesFile: { key: string; text: string; lastModified: string | null } | null = null;
+      let openStatesFile: LoadedOpenStatesFile | null = null;
       let legislators: ParsedLegislators;
       try {
         try {
@@ -3386,6 +3391,23 @@ export function makeS02Known(deps: {
         await replaceConflicts(ctx, 's02-known', state, output.conflicts);
       }
       const extraChecks: StageResult['checks'][number][] = [...holderFiles.checks];
+      if (
+        openStatesFile !== null &&
+        openStatesFile.fromStoredFallback &&
+        openStatesFile.ageDays > OPENSTATES_FALLBACK_MAX_AGE_DAYS
+      ) {
+        ctx.log.warn('openstates.fallback_stale_alarm', {
+          state,
+          edition: openStatesFile.edition,
+          ageDays: openStatesFile.ageDays,
+          maxAgeDays: OPENSTATES_FALLBACK_MAX_AGE_DAYS,
+        });
+        extraChecks.push({
+          name: 'openstates_fallback_age',
+          passed: false,
+          detail: `edition=${openStatesFile.edition} age_days=${String(openStatesFile.ageDays)} max_days=${String(OPENSTATES_FALLBACK_MAX_AGE_DAYS)}`,
+        });
+      }
       if (holderFiles.legislature !== null && openStatesFile !== null) {
         const archiveCommitDate = (await loadExecutives(ctx).catch(() => null))?.commitDate ?? null;
         const staleness = evaluateOpenStatesStaleness({
@@ -3444,7 +3466,7 @@ export function makeS02Known(deps: {
       const datasets: Record<string, StageResult['datasets'][string]> = {
         ...(openStatesFile === null
           ? {}
-          : { openstates: datasetEntry(ctx, 'openstates', ctx.today) }),
+          : { openstates: datasetEntry(ctx, 'openstates', openStatesFile.edition) }),
         'congress-legislators': datasetEntry(ctx, 'congress-legislators', ctx.today),
       };
       if (holderFiles.congress !== null) {
