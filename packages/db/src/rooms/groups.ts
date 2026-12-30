@@ -737,7 +737,34 @@ export async function endInvitationsBetween(
   );
 }
 
-/** The invitations a person sent since `since`, and when the first of them was. */
+/** SQL: whether this person follows whoever invites them, or has a chat with them that is accepted. */
+function knows(person: SQL, inviterId: string): SQL {
+  const i = sql`${inviterId}::uuid`;
+  // index: follows_pkey, conversations_pair_key
+  return sql`(exists (select 1 from follows f
+                      where f.follower_id = ${person} and f.target_type = 'user' and f.target_id = ${i})
+    or exists (select 1 from conversations c
+               where c.user_a = least(${person}, ${i}) and c.user_b = greatest(${person}, ${i})
+                 and c.status = 'active'))`;
+}
+
+/** Those of these people for whom an invitation of this person is a first contact. */
+export async function strangersAmong(
+  db: Db | Tx,
+  input: { inviterId: string; userIds: readonly string[] },
+): Promise<string[]> {
+  const rows = await db.execute<{ id: string }>(
+    sql`select one.id from unnest(${sql.param([...input.userIds])}::uuid[]) one (id)
+        where not ${knows(sql`one.id`, input.inviterId)}`,
+    'objects',
+  );
+  return rows.map(({ id }) => id);
+}
+
+/**
+ * The people a person invited since `since` who had nothing to do with them, and when the first of them
+ * was. Whoever follows the person by now, or has an accepted chat with them, is none.
+ */
 export async function countInvitationsSent(
   db: Db | Tx,
   input: { userId: string; since: Date },
@@ -746,7 +773,8 @@ export async function countInvitationsSent(
   const [row] = await db.execute<{ count: number; oldest: string | null }>(
     sql`select count(*)::int as count, ${isoInstant(sql`min(created_at)`)} as oldest
         from room_invitations
-        where inviter_id = ${input.userId}::uuid and created_at > ${at(input.since)}`,
+        where inviter_id = ${input.userId}::uuid and created_at > ${at(input.since)}
+          and not ${knows(sql`invitee_id`, input.userId)}`,
     'objects',
   );
   return { count: row?.count ?? 0, oldest: row?.oldest == null ? null : new Date(row.oldest) };

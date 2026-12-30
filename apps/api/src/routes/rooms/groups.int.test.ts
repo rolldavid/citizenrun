@@ -7,7 +7,7 @@ import {
   rooms,
   users,
 } from '@citizenrun/db';
-import { insertBlock } from '@citizenrun/db/testing';
+import { insertBlock, insertConversation, insertFollow } from '@citizenrun/db/testing';
 import {
   FIRST_CONTACTS_PER_DAY,
   GROUPS_PER_DAY,
@@ -226,6 +226,62 @@ describe('making a group', () => {
     expect(await db().select().from(conversations)).toEqual([]);
     pass(testApp, DAY_MS + 1);
     sentOf(await invite(other, room.id, more.slice(2)));
+  });
+});
+
+describe('the people a day has for somebody who invites', () => {
+  const several = async (count: number, to: (person: Person) => Promise<unknown>) => {
+    const all: Person[] = [];
+    for (let n = 0; n < count; n += 1) {
+      const person = await personOf(testApp);
+      await to(person);
+      all.push(person);
+    }
+    return all;
+  };
+  const ways: [string, (inviter: Person, person: Person) => Promise<unknown>][] = [
+    [
+      'follow them',
+      (inviter, { id }) =>
+        insertFollow(db(), { followerId: id, targetType: 'user', targetId: inviter.id }),
+    ],
+    [
+      'have an accepted chat with them',
+      (inviter, { id }) =>
+        insertConversation(db(), {
+          ...{ users: [inviter.id, id], status: 'active', requestedBy: id },
+        }),
+    ],
+  ];
+
+  it.each(ways)('are not used up by those who %s', async (_way, know) => {
+    const fresh = await personOf(testApp, { ageMs: 60_000 });
+    const known = await several(FIRST_CONTACTS_PER_DAY.newAccount + 2, (one) => know(fresh, one));
+    const strangers = await several(FIRST_CONTACTS_PER_DAY.newAccount + 1, () => Promise.resolve());
+    const { room } = groupOf(await tryGroup(testApp, fresh, known));
+    // They count neither in the request that asks them nor in what the day has had before the next one.
+    sentOf(await invite(fresh, room.id, strangers.slice(1)));
+    expect(errorOf(await invite(fresh, room.id, strangers.slice(0, 1)))).toEqual([
+      429,
+      'daily_limit_reached',
+    ]);
+    const late = await several(1, (one) => know(fresh, one));
+    sentOf(await invite(fresh, room.id, late));
+  });
+
+  it('are used up by those the inviter follows, and by a request nobody accepted', async () => {
+    const fresh = await personOf(testApp, { ageMs: 60_000 });
+    const strangers = await several(FIRST_CONTACTS_PER_DAY.newAccount + 1, async ({ id }) => {
+      await insertFollow(db(), { followerId: fresh.id, targetType: 'user', targetId: id });
+      await insertConversation(db(), {
+        ...{ users: [fresh.id, id], status: 'request', requestedBy: id },
+      });
+    });
+    expect(errorOf(await tryGroup(testApp, fresh, strangers))).toEqual([
+      429,
+      'daily_limit_reached',
+    ]);
+    groupOf(await tryGroup(testApp, fresh, strangers.slice(1)));
   });
 });
 
