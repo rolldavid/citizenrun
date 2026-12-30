@@ -12,6 +12,8 @@ import {
 } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { DataBucket } from '../lib/bucket.ts';
+import { loadSeasonFilings } from '../lib/data-files.ts';
+import type { SeasonFilingEntry } from '../lib/data-files.ts';
 import type { RunContext } from '../lib/runner.ts';
 import {
   OverdueSourceAlertSchema,
@@ -20,6 +22,12 @@ import {
   writeDailyDuePlan,
 } from './due-plan.ts';
 import type { OverdueSourceAlert } from './due-plan.ts';
+import type { OfficeCoverageRecord } from './office-coverage.ts';
+import type {
+  FanOutWatchedPagesResult,
+  PerRaceExtractionWorkItem,
+  WatchedSiteScopeBinding,
+} from './registration-events.ts';
 import {
   NATIONAL_ROW_STATES,
   NATIONAL_STATE,
@@ -30,10 +38,35 @@ import {
   readRunRecords,
 } from './run.ts';
 import type { Publication, RunStateRecord } from './run.ts';
+import {
+  DEFAULT_READER_REVISION,
+  buildSourceScopeObligation,
+  readRunScopeReceipts,
+  readStoredBodyRecord,
+  reconcileScopeReceipts,
+} from './scope-receipts.ts';
+import type {
+  ScopeObligationRecord,
+  ScopeReconciliationResult,
+  StoredBodyRecord,
+} from './scope-receipts.ts';
+import {
+  expectationFromSeasonEntry,
+  findAuthorityScopedCalendarGaps,
+  runOrderedWatchedChangesFanOut,
+  runSeasonWatchChecks,
+} from './season-watch.ts';
+import type {
+  AuthorityCalendarContest,
+  AuthoritySeasonCalendarGap,
+  SeasonWatchRunReceipt,
+} from './season-watch.ts';
+import { markSlotsCompleted, readSlotLedger, writeSlotLedger } from './slot-seeder.ts';
 import { readAttempts, readPublished, readSourceSnapshot, writeAttempts } from './state-files.ts';
 import type { AttemptsFile } from './state-files.ts';
-import { watchedRegistrationChanges } from './watched.ts';
+import { REGISTRATION_PAGE_KINDS } from './watched.ts';
 import type { RegistrationPageChange } from './watched.ts';
+import type { ZoneResolver } from './windows.ts';
 
 const count = z.int().min(0);
 const RunIdSchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/);
@@ -103,16 +136,31 @@ export type FilingsReport = z.infer<typeof FilingsReportSchema>;
 export type PublishRunDeps = {
   /** BUNDLE_SCHEMA_REVISION; only tests set it. */
   readonly writerRevision?: number;
-  /** The watched registration pages' changes since a UTC day (`watchedRegistrationChanges` by default). */
+  /** Optional override for watched registration pages (defaults to midnight-spanning `runOrderedWatchedChangesFanOut`). */
   readonly watched?: (ctx: RunContext, since: string) => Promise<RegistrationPageChange[]>;
   /** Local-only sources excluded from automatic overdue retry eligibility. */
   readonly localOnly?: ReadonlySet<string>;
+  /** Office coverage records used when fanning out ordered watched page changes per race. */
+  readonly coverageRecords?: readonly OfficeCoverageRecord[];
+  readonly siteScopes?: readonly WatchedSiteScopeBinding[];
+  readonly existingWork?: readonly PerRaceExtractionWorkItem[];
+  /** Optional season filing entries override for `runSeasonWatchChecks` and calendar gap checks. */
+  readonly seasonEntries?: readonly SeasonFilingEntry[];
+  readonly zoneOf?: ZoneResolver;
+  /** Optional modeled calendar contests for authority-scoped `findAuthorityScopedCalendarGaps`. */
+  readonly calendarContests?: readonly AuthorityCalendarContest[];
+  /** Reader revision bound into scope receipt reconciliation (defaults to `reader-v1`). */
+  readonly readerRevision?: string;
 };
 
 export type PublishRunResult = {
   readonly publication: Publication;
   readonly report: FilingsReport;
   readonly exitCode: 0 | 1;
+  readonly seasonWatch?: SeasonWatchRunReceipt | null;
+  readonly calendarGaps?: readonly AuthoritySeasonCalendarGap[];
+  readonly orderedWatchedFanOut?: FanOutWatchedPagesResult | null;
+  readonly scopeReconciliation?: ScopeReconciliationResult;
 };
 
 function byteOrder(a: string, b: string): number {
@@ -212,13 +260,159 @@ export async function publishRun(
   });
 
   let pages: RegistrationPageChange[] = [];
+  let orderedWatchedFanOut: FanOutWatchedPagesResult | null = null;
   try {
-    pages = await (deps.watched ?? watchedRegistrationChanges)(ctx, ctx.today);
+    if (deps.watched !== undefined) {
+      pages = await deps.watched(ctx, ctx.today);
+    } else {
+      const ordered = await runOrderedWatchedChangesFanOut(ctx, {
+        coverageRecords: deps.coverageRecords ?? [],
+        ...(deps.siteScopes !== undefined ? { siteScopes: deps.siteScopes } : {}),
+        ...(deps.existingWork !== undefined ? { existingWork: deps.existingWork } : {}),
+      });
+      orderedWatchedFanOut = ordered.fanOut;
+      const publicByKey = new Map<string, RegistrationPageChange>();
+      for (const pointer of ordered.orderedPointers) {
+        if (
+          (pointer.event_kind !== 'changed' && pointer.event_kind !== 'gone') ||
+          !REGISTRATION_PAGE_KINDS.has(pointer.page_kind)
+        ) {
+          continue;
+        }
+        const key = `${pointer.state}|${pointer.site_key}|${pointer.page_kind}|${pointer.host}|${pointer.event_kind}|${pointer.day}`;
+        if (!publicByKey.has(key)) {
+          publicByKey.set(key, {
+            state: pointer.state,
+            site_key: pointer.site_key,
+            category: pointer.category,
+            page_kind: pointer.page_kind,
+            host: pointer.host,
+            kind: pointer.event_kind,
+            day: pointer.day,
+            observed_at: pointer.observed_at,
+          });
+        }
+      }
+      pages = [...publicByKey.values()].sort(
+        (a, b) =>
+          byteOrder(a.state, b.state) ||
+          byteOrder(a.day, b.day) ||
+          byteOrder(a.host, b.host) ||
+          byteOrder(a.site_key, b.site_key) ||
+          byteOrder(a.page_kind, b.page_kind) ||
+          byteOrder(a.kind, b.kind),
+      );
+      ctx.log.info('filings.watched_fan_out', {
+        runId,
+        pointers: ordered.orderedPointers.length,
+        addedWork: ordered.fanOut.counts.addedWork,
+        addedReviews: ordered.fanOut.counts.addedReviews,
+        unresolvedHostReports: ordered.fanOut.counts.unresolvedHostReports,
+      });
+    }
   } catch (error) {
     // The watched pages are reported only; their absence never stops a publication.
     ctx.log.warn('filings.watched_unread', {
       errorClass: error instanceof Error ? error.name.slice(0, 100) : 'UnknownError',
     });
+  }
+
+  let seasonWatch: SeasonWatchRunReceipt | null = null;
+  let calendarGaps: AuthoritySeasonCalendarGap[] = [];
+  try {
+    seasonWatch = await runSeasonWatchChecks(ctx, {
+      ...(deps.seasonEntries !== undefined ? { entries: deps.seasonEntries } : {}),
+      ...(deps.zoneOf !== undefined ? { zoneOf: deps.zoneOf } : {}),
+    });
+    if (deps.calendarContests !== undefined) {
+      const entriesForGaps = deps.seasonEntries ?? (await loadSeasonFilings());
+      calendarGaps = findAuthorityScopedCalendarGaps(
+        entriesForGaps.map((entry) => expectationFromSeasonEntry(entry)),
+        deps.calendarContests,
+      );
+      if (calendarGaps.length > 0) {
+        ctx.log.warn('filings.season_calendar_gaps', {
+          runId,
+          gaps: calendarGaps.length,
+        });
+      }
+    }
+  } catch (error) {
+    ctx.log.warn('filings.season_watch_unread', {
+      errorClass: error instanceof Error ? error.name.slice(0, 100) : 'UnknownError',
+    });
+  }
+
+  const readerRevision = deps.readerRevision ?? DEFAULT_READER_REVISION;
+  const persistedScopeReceipts = await readRunScopeReceipts(ctx.bucket, runId);
+  const scopeReceiptsBySource = new Map<string, typeof persistedScopeReceipts>();
+  for (const receipt of persistedScopeReceipts) {
+    const list = scopeReceiptsBySource.get(receipt.source) ?? [];
+    list.push(receipt);
+    scopeReceiptsBySource.set(receipt.source, list);
+  }
+  const scopeObligations: ScopeObligationRecord[] = [];
+  const storedBodies = new Map<string, StoredBodyRecord>();
+  for (const entry of attempted) {
+    const sourceReceipts = scopeReceiptsBySource.get(entry.source) ?? [];
+    const bodyRec = await readStoredBodyRecord(ctx.bucket, entry.source);
+    if (bodyRec !== null) {
+      storedBodies.set(bodyRec.bodySha256, bodyRec);
+    }
+    const baseObligation =
+      sourceReceipts[0]?.coverageManifest[0]?.obligation ??
+      bodyRec?.coverageManifest[0]?.obligation;
+    if (baseObligation !== undefined) {
+      scopeObligations.push({
+        source: entry.source,
+        obligation: { ...baseObligation, revision: readerRevision },
+        requiredReaderRevision: readerRevision,
+      });
+    } else {
+      scopeObligations.push(
+        buildSourceScopeObligation({
+          state: entry.state,
+          source: entry.source,
+          jurisdictionKey: null,
+          expectedPublicationDay: ctx.today,
+          track: 'daily',
+          revision: readerRevision,
+        }),
+      );
+    }
+  }
+  const scopeReconciliation = reconcileScopeReceipts({
+    obligations: scopeObligations,
+    receipts: persistedScopeReceipts,
+    storedBodies,
+  });
+  if (scopeObligations.length > 0) {
+    ctx.log.info('filings.scope_reconciliation', {
+      runId,
+      closed: scopeReconciliation.closed.length,
+      open: scopeReconciliation.open.length,
+      reparseRequired: scopeReconciliation.reparseRequired.length,
+    });
+  }
+
+  if (!ctx.bucket.dryRun) {
+    const slotLedger = await readSlotLedger(ctx.bucket);
+    if (slotLedger !== null) {
+      const closedSources = new Set<string>(scopeReconciliation.closed.map((item) => item.source));
+      const completedSlotKeys = new Set<string>(
+        slotLedger.slots
+          .filter(
+            (slot) =>
+              (slot.status === 'delivered' || slot.status === 'pending') &&
+              closedSources.has(slot.source),
+          )
+          .map((slot) => slot.slot_key),
+      );
+      if (completedSlotKeys.size > 0) {
+        const updatedLedger = markSlotsCompleted(slotLedger, completedSlotKeys, ctx.now);
+        await writeSlotLedger(ctx.bucket, updatedLedger);
+      }
+    }
   }
   const national = records.find((record) => record.state === NATIONAL_STATE)?.checks ?? null;
   const newKeys: Record<string, number> = {};
@@ -329,5 +523,9 @@ export async function publishRun(
     publication,
     report,
     exitCode: publication.status === 'refused' || publication.status === 'unreadable' ? 1 : 0,
+    seasonWatch,
+    calendarGaps,
+    orderedWatchedFanOut,
+    scopeReconciliation,
   };
 }

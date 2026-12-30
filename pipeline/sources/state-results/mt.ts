@@ -89,6 +89,21 @@ export const MT_COUNTIES: readonly { readonly code: string; readonly name: strin
 const MT_COUNTY_BY_CODE = new Map<string, string>(MT_COUNTIES.map((c) => [c.code, c.name]));
 
 /**
+ * Montana counties whose November 2026 state portal pages (`electionresults.mt.gov`) omit all or
+ * most county offices (Meagher `30`, Petroleum `35`, Roosevelt `43`). A missing county race on
+ * these pages must NOT be treated as a vacant seat; verify against county commissioner records.
+ */
+export const MT_SPARSE_COUNTY_RESULT_CODES: ReadonlySet<string> = new Set(['30', '35', '43']);
+
+/** True when a Montana county code or name is known to publish incomplete county races on the state portal. */
+export function isMtSparseCountyResultPage(countyCodeOrName: string): boolean {
+  const trimmed = countyCodeOrName.trim();
+  if (MT_SPARSE_COUNTY_RESULT_CODES.has(trimmed)) return true;
+  const lower = trimmed.toLowerCase().replace(/\s+county$/u, '');
+  return lower === 'meagher' || lower === 'petroleum' || lower === 'roosevelt';
+}
+
+/**
  * Montana's 22 statutory judicial districts and their constituent counties (MCA 3-5-101).
  * A multi-county district court judge's retention question prints once on each county's CTYALL
  * page, so county tallies must be summed across every county in the judicial district before
@@ -128,9 +143,36 @@ export const MT_JUDICIAL_DISTRICT_COUNTIES: Readonly<Record<number, readonly str
     22: ['Big Horn County', 'Carbon County', 'Stillwater County'],
   });
 
+/** Maximum accepted candidate/option name length; longer Montana ballot text is a question, never a candidate. */
+export const MT_CANDIDATE_NAME_MAX = 300;
+
 const MT_NON_SEAT_CHOICE = /^(?:yes|no|for|against|retain|do not retain)$/iu;
+const MT_BALLOT_MEASURE_CHOICE_PREFIX =
+  /^(?:for|against|yes|no|in\s+favor|opposed|approve|disapprove|adopt|reject|retain)\b/iu;
 const MT_QUESTION_HEADING =
-  /\b(?:ballot\s+issue|constitutional|initiative|referendum|mill\s+levy|levy|bond|study\s+commission|local\s+government\s+review|shall\s+|question\b)\b/iu;
+  /\b(?:ballot\s+issue|constitutional|initiative|referendum|mill\s+levy|levy|bond|study\s+commission|local\s+government\s+review|alternative\s+form\s+of\s+(?:local\s+)?government|amended\s+plan\s+of|proposed\s+(?:change|revisions?|amendments?|charter)|gov\s+study|sub-?option\s+\d+|shall\s+|question\b)\b/iu;
+
+/**
+ * True when a non-retention Montana contest block's options are ballot-question or referendum
+ * wording rather than candidate names: either any option exceeds the 300-character candidate-name
+ * limit, or every option begins with a ballot-measure stance prefix (`FOR ...`, `AGAINST ...`,
+ * `YES ...`, `NO ...`) with descriptive multi-word measure wording. Never truncates question text
+ * into a fake candidate name.
+ */
+export function isMtBallotMeasureOptions(choices: readonly string[]): boolean {
+  if (choices.length === 0) return false;
+  if (choices.some((choice) => choice.length > MT_CANDIDATE_NAME_MAX)) return true;
+  const allMeasurePrefix = choices.every((choice) => MT_BALLOT_MEASURE_CHOICE_PREFIX.test(choice));
+  if (!allMeasurePrefix) return false;
+  return choices.some((choice) => choice.length >= 35 || choice.split(/\s+/u).length >= 5);
+}
+
+/** Report of a Montana HTML parse, including ballot-question blocks left out cleanly. */
+export type MtHtmlParseReport = {
+  readonly tallies: readonly ContestTally[];
+  readonly skippedBallotQuestions: number;
+  readonly skippedLongOptions: number;
+};
 const MT_RETENTION_HEADING =
   /^shall\s+(?:chief\s+justice|justice|judge)\s+(?<judge>.+?)\s+of\s+the\s+(?<office>.+?)(?:\s+of\s+the\s+state\s+of\s+montana)?\s+be\s+retained(?:\s+in\s+office(?:\s+for\s+another\s+term)?)?\??$/iu;
 const MT_DISTRICT_JUDGE_SEAT =
@@ -291,15 +333,18 @@ export function parseMtElectionDate(html: string): string | null {
   return `${match[3] ?? ''}-${(match[1] ?? '').padStart(2, '0')}-${(match[2] ?? '').padStart(2, '0')}`;
 }
 
-/** Parses one Montana `resultsSW.aspx` HTML page into contest tallies. */
-export function parseMtHtml(
+/**
+ * Parses one Montana `resultsSW.aspx` HTML page into contest tallies together with counts of
+ * ballot-question and long-option blocks left out cleanly.
+ */
+export function parseMtHtmlWithReport(
   html: string,
   options?: {
     readonly sourceId?: string;
     readonly countyName?: string | null;
     readonly skipQuestionsAndRetention?: boolean;
   },
-): readonly ContestTally[] {
+): MtHtmlParseReport {
   const sourceId = options?.sourceId ?? SOURCE_ID;
   const countyName = options?.countyName ?? null;
   const skipQuestions = options?.skipQuestionsAndRetention ?? false;
@@ -318,6 +363,8 @@ export function parseMtHtml(
   const isPrimary = /\bprimary\b/iu.test(electionType) || /\bprimary\b/iu.test(electionLabel ?? '');
 
   const tallies: ContestTally[] = [];
+  let skippedBallotQuestions = 0;
+  let skippedLongOptions = 0;
   boxes.each((_, box) => {
     const contestName = cleanCell($(box).find('.display-results-box-a h1').first().text()).replace(
       /\s+/gu,
@@ -328,6 +375,7 @@ export function parseMtHtml(
     }
     const retention = parseMtRetentionHeading(contestName);
     if (retention === null && skipQuestions && MT_QUESTION_HEADING.test(contestName)) {
+      skippedBallotQuestions += 1;
       return;
     }
     const nestedRows = $(box)
@@ -378,8 +426,9 @@ export function parseMtHtml(
         magnitude: null,
       });
     });
+    const choiceList = [...rawChoices];
     const isYesNoChoices =
-      rawChoices.size > 0 && [...rawChoices].every((choice) => MT_NON_SEAT_CHOICE.test(choice));
+      choiceList.length > 0 && choiceList.every((choice) => MT_NON_SEAT_CHOICE.test(choice));
     if (retention !== null && isYesNoChoices) {
       for (const contest of byParty.values()) {
         tallies.push({
@@ -389,7 +438,17 @@ export function parseMtHtml(
       }
       return;
     }
+    // Ballot measure / referendum options (>300 chars or multi-word FOR/AGAINST clauses) are never
+    // person candidates; leave them out cleanly rather than truncating them into fake names.
+    if (retention === null && isMtBallotMeasureOptions(choiceList)) {
+      skippedBallotQuestions += 1;
+      if (choiceList.some((choice) => choice.length > MT_CANDIDATE_NAME_MAX)) {
+        skippedLongOptions += 1;
+      }
+      return;
+    }
     if (skipQuestions && isYesNoChoices) {
+      skippedBallotQuestions += 1;
       return;
     }
     const expandedTitles =
@@ -408,7 +467,23 @@ export function parseMtHtml(
       }
     }
   });
-  return sortTallies(tallies);
+  return {
+    tallies: sortTallies(tallies),
+    skippedBallotQuestions,
+    skippedLongOptions,
+  };
+}
+
+/** Parses one Montana `resultsSW.aspx` HTML page into contest tallies. */
+export function parseMtHtml(
+  html: string,
+  options?: {
+    readonly sourceId?: string;
+    readonly countyName?: string | null;
+    readonly skipQuestionsAndRetention?: boolean;
+  },
+): readonly ContestTally[] {
+  return parseMtHtmlWithReport(html, options).tallies;
 }
 
 /** Parses one Montana county `CTYALL` results page, scoping local contests to that county while keeping judicial retention votes and skipping ballot questions. */
@@ -588,7 +663,7 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   certifiedLabel: null,
   severalPerDate: true,
-  parserVersion: 3,
+  parserVersion: 4,
 
   expectedExportUrls(): readonly string[] {
     return MT_RESULT_CATEGORIES.map((cat) => mtCategoryUrl(cat.code, cat.map));
@@ -645,7 +720,7 @@ export const mtCountyResults: StateResultsSource = {
   certifiedLabel: null,
   severalPerDate: true,
   countyScoped: true,
-  parserVersion: 2,
+  parserVersion: 3,
 
   expectedExportUrls(): readonly string[] {
     return MT_COUNTIES.map((county) => mtCountyUrl(county.code));

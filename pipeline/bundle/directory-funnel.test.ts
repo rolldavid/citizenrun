@@ -20,13 +20,19 @@ import {
   DIRECTORY_FUNNEL_FILE,
   STATE_HOLDER_DROP_ALARM_PERCENT,
   STATE_HOLDER_DROP_MIN_PERCENT,
+  buildNightlyDirectoryLines,
+  buildSilentDirectoryHost,
   buildStateDirectoryFunnel,
   detectStateHolderDropAlarms,
   detectStateHolderDrops,
   detectUnexplainedHolderDropFallbacks,
   emitBundleDirectoryFunnelLogs,
+  evaluateTwoNightDirectoryWorkOrders,
+  formatNightlyDirectoryLine,
   holderDropFallbackActive,
+  isExpectedDirectoryLoss,
   previousStateHolderCounts,
+  qualifiesForDirectoryLossAlarm,
   reconcileBundleDirectoryFunnel,
   stateHolderDropAlarmChecks,
   summarizeBundleDirectoryFunnel,
@@ -704,6 +710,137 @@ describe('directory funnel accounting', () => {
           line.parsed.event === 'bundle.directory_funnel_unreadable' && line.parsed.state === 'ZZ',
       ),
     ).toBe(true);
+  });
+
+  it('filters expected directory losses, triggers work orders only after 2 consecutive qualifying nights, and flags silent hosts approaching 21-day expiry', () => {
+    const expected = [
+      {
+        list: 'ca-roster',
+        title: 'City Manager',
+        reason: 'office_not_body',
+        reviewed_on: '2026-12-29',
+        notes: 'Appointed executive staff.',
+      },
+      {
+        list: 'sc-sic-school-councils',
+        title: '*',
+        reason: '*',
+        reviewed_on: '2026-12-29',
+        notes: 'Not a public office.',
+      },
+    ];
+
+    expect(isExpectedDirectoryLoss('ca-roster', 'City Manager', 'office_not_body', expected)).toBe(
+      true,
+    );
+    expect(isExpectedDirectoryLoss('ca-roster', 'City Council', 'seat_unknown', expected)).toBe(
+      false,
+    );
+    expect(
+      isExpectedDirectoryLoss(
+        'sc-sic-school-councils',
+        'Parent Member',
+        'unit_unmatched',
+        expected,
+      ),
+    ).toBe(true);
+
+    const nightlyLines = buildNightlyDirectoryLines(
+      [
+        {
+          directory: 'ca-roster',
+          state: 'CA',
+          names: 100,
+          placed: 40,
+          held: 5,
+          waiting_for_first_day: 0,
+          losses_by_reason_title: [
+            { reason: 'office_not_body', title: 'City Manager', count: 40 },
+            { reason: 'seat_unknown', title: 'City Council', count: 15 },
+          ],
+        },
+        {
+          directory: 'ar-ade-school-boards',
+          state: 'AR',
+          names: 60,
+          placed: 20,
+          held: 0,
+          waiting_for_first_day: 4,
+          losses_by_reason_title: [
+            { reason: 'unit_unmatched', title: 'School Board Member', count: 30 },
+          ],
+        },
+        {
+          directory: 'ks-small-list',
+          state: 'KS',
+          names: 24,
+          placed: 12,
+          held: 0,
+          waiting_for_first_day: 0,
+          // 10 unexpected lost >= 10 AND 10/24 >= 1/3 -> qualifies!
+          losses_by_reason_title: [{ reason: 'unit_unmatched', title: 'County Clerk', count: 10 }],
+        },
+      ],
+      expected,
+    );
+
+    const caLine = nightlyLines.find((l) => l.directory === 'ca-roster');
+    const arLine = nightlyLines.find((l) => l.directory === 'ar-ade-school-boards');
+    const ksLine = nightlyLines.find((l) => l.directory === 'ks-small-list');
+    // ca-roster: 40 City Managers are expected; 15/100 unexpected (< 25 and < 1/3) -> does NOT qualify.
+    expect(caLine?.expected_lost).toBe(40);
+    expect(caLine?.unexpected_lost).toBe(15);
+    expect(caLine?.qualifies_for_alarm).toBe(false);
+    // ar-ade-school-boards: 30 unexpected >= 25 -> qualifies.
+    expect(arLine?.qualifies_for_alarm).toBe(true);
+    expect(arLine?.waiting_for_first_day).toBe(4);
+    // ks-small-list: 10 unexpected >= 10 and >= 1/3 of 24 -> qualifies.
+    expect(ksLine?.qualifies_for_alarm).toBe(true);
+    expect(qualifiesForDirectoryLossAlarm({ names: 31, unexpected_lost: 10 })).toBe(false);
+    expect(arLine).toBeDefined();
+    if (!arLine) return;
+    expect(formatNightlyDirectoryLine(arLine)).toContain('waiting_for_first_day=4');
+
+    // Night 1 (no prior qualifying lists) -> 0 work orders yet, 2 lists tracked for streak 1.
+    const night1 = evaluateTwoNightDirectoryWorkOrders(nightlyLines, new Set());
+    expect(night1.qualifyingTonight.map((l) => l.directory)).toEqual([
+      'ar-ade-school-boards',
+      'ks-small-list',
+    ]);
+    expect(night1.workOrders).toEqual([]);
+
+    // Night 2 (ar-ade-school-boards qualified last night too) -> triggers work order ONLY for ar-ade-school-boards.
+    const night2 = evaluateTwoNightDirectoryWorkOrders(
+      nightlyLines,
+      new Set(['ar-ade-school-boards']),
+    );
+    expect(night2.workOrders).toHaveLength(1);
+    expect(night2.workOrders[0]).toMatchObject({
+      directory: 'ar-ade-school-boards',
+      state: 'AR',
+      consecutive_nights: 2,
+      unexpected_lost: 30,
+    });
+
+    // Silent host approaching 21-day expiry.
+    const expiringHost = buildSilentDirectoryHost({
+      directory: 'oh-ccao',
+      state: 'OH',
+      host: 'ccao.org',
+      lastReadOn: '2026-12-12',
+      cachedRows: 970,
+      today: '2026-12-29',
+    });
+    expect(expiringHost).toEqual({
+      directory: 'oh-ccao',
+      state: 'OH',
+      host: 'ccao.org',
+      last_read_on: '2026-12-12',
+      cached_rows: 970,
+      age_days: 17,
+      days_until_expiry: 4,
+      expiring_soon: true,
+    });
   });
 });
 

@@ -102,30 +102,39 @@ export function assertCertifiedElection(
   }
 }
 
+function hostOfUrl(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
 /** One page or listing through the fetch layer (`adapter` class), its bytes read back from the cache. Null on a 404. */
 export async function fetchPage(
   ctx: RunContext,
   source: { readonly id: ResultsSourceId; readonly state: ResultsState },
   url: string,
 ): Promise<{ readonly bytes: Uint8Array; readonly finalUrl: string } | null> {
+  const host = hostOfUrl(url);
   const result = await ctx.fetcher.fetch({ url, class: 'adapter', state: source.state });
   switch (result.kind) {
     case 'ok': {
       const bytes = await ctx.bucket.getBytes(result.cacheKey);
       if (bytes === null) {
-        throw new ResultsFetchError(source.id, 'not_cached');
+        throw new ResultsFetchError(source.id, 'not_cached', host);
       }
       return { bytes, finalUrl: result.finalUrl };
     }
     case 'error':
       if (result.status === 404) return null;
-      throw new ResultsFetchError(source.id, result.reason);
+      throw new ResultsFetchError(source.id, result.reason, host);
     case 'disallowed':
-      throw new ResultsFetchError(source.id, result.reason);
+      throw new ResultsFetchError(source.id, result.reason, host);
     case 'challenge':
-      throw new ResultsFetchError(source.id, 'challenge');
+      throw new ResultsFetchError(source.id, 'challenge', host);
     case 'not_modified':
-      throw new ResultsFetchError(source.id, 'not_modified');
+      throw new ResultsFetchError(source.id, 'not_modified', host);
   }
 }
 

@@ -805,6 +805,124 @@ export function checkPerfDispatch(workflowText: string): Violation[] {
   return violations;
 }
 
+export const KEEPALIVE_WORKFLOW_FILE = '.github/workflows/keepalive.yml';
+export const WORKFLOW_PAUSES_FILE = 'data/workflow-pauses.yaml';
+
+/**
+ * Ensures keepalive.yml respects the versioned pause registry and only re-enables workflows
+ * disabled by inactivity (`disabled_inactivity`), never silently overriding deliberate safety
+ * pauses or manually disabled workflows.
+ */
+export function checkKeepalivePauseGuard(
+  workflowText: string,
+  pauseRegistryText: string,
+): Violation[] {
+  const violations: Violation[] = [];
+  const add = (file: string, message: string): void => {
+    violations.push({ file, rule: 'keepalive-pause-guard', message });
+  };
+  const parsedWorkflow = parseYaml(workflowText);
+  if (!parsedWorkflow.ok || !isMap(parsedWorkflow.value)) {
+    add(KEEPALIVE_WORKFLOW_FILE, 'keepalive.yml does not parse');
+    return violations;
+  }
+  const jobs = isMap(parsedWorkflow.value.jobs) ? parsedWorkflow.value.jobs : {};
+  const enable = isMap(jobs.enable) ? jobs.enable : null;
+  const runText = stepsOf(enable)
+    .map((step) => (typeof step.run === 'string' ? step.run : ''))
+    .join('\n');
+  if (!workflowText.includes(WORKFLOW_PAUSES_FILE)) {
+    add(KEEPALIVE_WORKFLOW_FILE, `must consult ${WORKFLOW_PAUSES_FILE} before enabling workflows`);
+  }
+  if (!runText.includes('disabled_inactivity')) {
+    add(
+      KEEPALIVE_WORKFLOW_FILE,
+      'must restrict automatic re-enable to workflows with state disabled_inactivity',
+    );
+  }
+  const parsedPauses = parseYaml(pauseRegistryText);
+  if (!parsedPauses.ok || !isMap(parsedPauses.value)) {
+    add(WORKFLOW_PAUSES_FILE, 'pause registry does not parse as a YAML map');
+  } else if (parsedPauses.value.version !== 1 || !Array.isArray(parsedPauses.value.paused)) {
+    add(WORKFLOW_PAUSES_FILE, 'pause registry must declare version: 1 and a paused list');
+  }
+  return violations;
+}
+
+/**
+ * Guards against silent overlaps between scheduled year-end `snapshot-rosters` jobs and regular
+ * `local-bodies` runs across workflows.
+ */
+export function checkRosterSnapshotWorkflowOverlaps(
+  workflowTexts: readonly { readonly file: string; readonly text: string }[],
+): Violation[] {
+  const violations: Violation[] = [];
+  const snapshotJobs: { file: string; job: string; group: string | null; crons: string[] }[] = [];
+  const localJobs: { file: string; job: string; group: string | null; crons: string[] }[] = [];
+
+  for (const { file, text } of workflowTexts) {
+    const parsed = parseYaml(text);
+    if (!parsed.ok || !isMap(parsed.value)) continue;
+    const on = isMap(parsed.value.on) ? parsed.value.on : {};
+    const schedule = Array.isArray(on.schedule) ? on.schedule : [];
+    const allCrons = schedule
+      .map((entry) => (isMap(entry) && typeof entry.cron === 'string' ? entry.cron : null))
+      .filter((cron): cron is string => cron !== null);
+    if (allCrons.length === 0) continue;
+    const conc = isMap(parsed.value.concurrency) ? parsed.value.concurrency : {};
+    const group = typeof conc.group === 'string' ? conc.group : null;
+    const jobs = isMap(parsed.value.jobs) ? parsed.value.jobs : {};
+
+    for (const [id, job] of Object.entries(jobs)) {
+      if (!isMap(job)) continue;
+      const cond = typeof job.if === 'string' ? job.if : '';
+      const explicit = [...cond.matchAll(/github\.event\.schedule\s*==\s*'([^']*)'/g)].map(
+        (m) => m[1] ?? '',
+      );
+      const jobCrons =
+        explicit.length > 0 ? allCrons.filter((c) => explicit.includes(c)) : allCrons;
+      if (jobCrons.length === 0) continue;
+      const runText = stepsOf(job)
+        .map((step) => (typeof step.run === 'string' ? step.run : ''))
+        .join('\n');
+      if (runText.includes('pnpm run pipeline snapshot-rosters')) {
+        snapshotJobs.push({ file, job: id, group, crons: jobCrons });
+      }
+      if (runText.includes('pnpm run pipeline local-bodies')) {
+        localJobs.push({ file, job: id, group, crons: jobCrons });
+      }
+    }
+  }
+
+  for (let i = 0; i < snapshotJobs.length; i += 1) {
+    const a = snapshotJobs[i];
+    if (a === undefined) continue;
+    for (let j = i + 1; j < snapshotJobs.length; j += 1) {
+      const b = snapshotJobs[j];
+      if (b === undefined) continue;
+      const shared = a.crons.find((cron) => b.crons.includes(cron));
+      if (shared !== undefined) {
+        violations.push({
+          file: b.file,
+          rule: 'roster-snapshot-overlap',
+          message: `job ${b.job} overlaps snapshot-rosters cron "${shared}" with ${a.file}#${a.job}`,
+        });
+      }
+    }
+    for (const local of localJobs) {
+      if (a.group === null || local.group === null || a.group !== local.group) {
+        violations.push({
+          file: a.file,
+          rule: 'roster-snapshot-overlap',
+          message: `job ${a.job} (group ${a.group ?? 'none'}) must share a concurrency group with ${local.file}#${local.job} (group ${local.group ?? 'none'})`,
+        });
+      }
+    }
+  }
+
+  return violations;
+}
+
 /** Repository-relative paths of every workflow file and every action.yml under .github/actions. */
 export function workflowFiles(root: string): { workflows: string[]; actions: string[] } {
   const list = (dir: string): string[] => {
@@ -833,15 +951,24 @@ function main(): number {
       return '';
     }
   };
+  const workflowTexts = workflows.map((file) => ({
+    file,
+    text: readFileSync(join(root, file), 'utf8'),
+  }));
   const violations = [
-    ...workflows.flatMap((file) => checkWorkflowText(file, readFileSync(join(root, file), 'utf8'))),
+    ...workflowTexts.flatMap(({ file, text }) => checkWorkflowText(file, text)),
     ...actions.flatMap((file) => checkActionText(file, readFileSync(join(root, file), 'utf8'))),
-    ...workflows
-      .filter((file) => basename(file) === 'ci.yml')
-      .flatMap((file) => checkCiJobs(file, readFileSync(join(root, file), 'utf8'))),
+    ...workflowTexts
+      .filter(({ file }) => basename(file) === 'ci.yml')
+      .flatMap(({ file, text }) => checkCiJobs(file, text)),
     ...checkEasProfiles(readOrEmpty(EAS_WORKFLOW_FILE), readOrEmpty(EAS_JSON_FILE)),
     ...checkEasPlan(readOrEmpty(EAS_WORKFLOW_FILE)),
     ...checkPerfDispatch(readOrEmpty(PERF_WORKFLOW_FILE)),
+    ...checkKeepalivePauseGuard(
+      readOrEmpty(KEEPALIVE_WORKFLOW_FILE),
+      readOrEmpty(WORKFLOW_PAUSES_FILE),
+    ),
+    ...checkRosterSnapshotWorkflowOverlaps(workflowTexts),
   ];
   for (const { file, rule, message: detail } of violations) {
     console.log(`${file}: ${rule} ${detail}`);
@@ -849,8 +976,8 @@ function main(): number {
   if (violations.length > 0) {
     return 1;
   }
-  // eas.json is the one file checked here that is not a workflow or an action.
-  console.log(`check-workflows: ${String(workflows.length + actions.length + 1)} files ok`);
+  // eas.json and workflow-pauses.yaml are the non-workflow files checked here.
+  console.log(`check-workflows: ${String(workflows.length + actions.length + 2)} files ok`);
   return 0;
 }
 

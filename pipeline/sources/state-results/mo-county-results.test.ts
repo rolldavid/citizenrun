@@ -8,16 +8,20 @@ import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fak
 import type { TermStartRule } from '../../templates/schema.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { resolveResultContest } from './contest.ts';
+import { parseCountyCanvassLines } from './county-canvass-pdf.ts';
 import { STATE_RESULTS_SOURCES } from './index.ts';
 import {
   MO_ARCHIVE_COMMIT_SHA,
   MO_DIRECT_COUNTY_DATES,
   MO_DIRECT_COUNTY_TARGETS,
+  combineJacksonCountyBoardTallies,
   isMoDirectExportCertified,
   loadMoCountyResultsRegistry,
   moCountyResults,
   parseMoDirectCountyExport,
   parseScannedCountyResultText,
+  resolveMoCountyTargets,
+  summarizeMoRegistryCoverage,
 } from './mo-county-results.ts';
 import { liveVoterTurnoutSummaryUrl } from './mo-st-charles.ts';
 
@@ -133,16 +137,81 @@ describe('Missouri county election results registry, scan parser, and direct sou
     expect(entries.length).toBeGreaterThanOrEqual(80);
 
     const archiveMirrors = entries.filter((e) => e.source_channel === 'archive_mirror');
-    expect(archiveMirrors).toHaveLength(68);
+    expect(archiveMirrors).toHaveLength(67);
     expect(archiveMirrors.every((e) => e.commit_sha === MO_ARCHIVE_COMMIT_SHA)).toBe(true);
 
-    const directCountySites = entries.filter((e) => e.source_channel === 'direct_county_site');
-    expect(directCountySites).toHaveLength(12);
+    // St. Louis County is deduplicated to its single direct BOE official PDF for 2026-11-03.
+    const stl2026 = entries.filter(
+      (e) => e.authority === 'St. Louis County' && e.election_date === '2026-11-03',
+    );
+    expect(stl2026).toHaveLength(1);
+    expect(stl2026[0]?.source_channel).toBe('direct_county_pdf');
 
-    // Franklin County (election-night XML) and explicitly unofficial county files stay unofficial.
+    // Butler, Cedar, and Laclede are routed through fresh OCR (`pdf_scan`) because their hidden
+    // text layers carry wrong letters; Camden, Ralls, and St. Francois are unblocked by new rules.
+    for (const ocrCounty of ['Butler County', 'Cedar County', 'Laclede County']) {
+      const entry = entries.find((e) => e.authority === ocrCounty);
+      expect(entry?.kind, ocrCounty).toBe('pdf_scan');
+      expect(entry?.hold_reason, ocrCounty).toBeUndefined();
+    }
+    expect(entries.find((e) => e.authority === 'Camden County')?.hold_reason).toBeUndefined();
+    expect(entries.find((e) => e.authority === 'Ralls County')?.hold_reason).toBeUndefined();
+    expect(entries.find((e) => e.authority === 'St. Francois County')).toMatchObject({
+      layout: 'sovc_precinct_matrix',
+    });
+
+    // Two-column counties and Webster precinct-columns layout carry explicit metadata.
+    for (const twoCol of ['Howard County', 'Cass County', 'Knox County', 'Scott County']) {
+      const entry = entries.find((e) => e.authority === twoCol);
+      expect(entry?.columns, twoCol).toEqual([0, 306]);
+      expect(entry?.layout, twoCol).toBe('two_column_total_above');
+    }
+    expect(entries.find((e) => e.authority === 'Webster County')?.layout).toBe(
+      'precinct_columns_no_total',
+    );
+
+    // Cooper, Crawford, Macon, and Jackson direct official PDF are registered; Madison's bogus 911 form is removed.
+    expect(entries.find((e) => e.authority === 'Cooper County')?.url).toBe(
+      'https://www.livevoterturnout.com/ENR/coopermoenr/16/summary_16.xml',
+    );
+    expect(entries.find((e) => e.authority === 'Crawford County')?.kind).toBe('pdf_scan');
+    expect(entries.find((e) => e.authority === 'Macon County')?.kind).toBe('pdf_scan');
+    expect(
+      entries.find(
+        (e) => e.authority === 'Jackson County' && e.source_channel === 'direct_county_pdf',
+      )?.url,
+    ).toBe('https://jcebmo.org/wp-content/uploads/ALL-Election-Summary-Official.pdf');
+    expect(entries.find((e) => e.authority === 'Madison County')).toBeUndefined();
+
+    // Every 2026-11-03 registry entry is classified cleanly as active or held with a named reason.
+    const coverage = summarizeMoRegistryCoverage(entries, '2026-11-03');
+    expect(coverage.unclassified).toEqual([]);
+    expect(coverage.activePdfScan.length).toBeGreaterThanOrEqual(48);
+    expect(coverage.heldWithReason.map((h) => h.authority).sort()).toEqual([
+      'Jackson County',
+      'Jefferson County',
+      'St. Charles County',
+    ]);
+
+    // Resolved targets deduplicate direct county files over archive mirrors and skip held entries.
+    const targets2026 = resolveMoCountyTargets(entries, '2026-11-03');
+    expect(targets2026.length).toBeGreaterThan(65);
+    expect(targets2026.some((t) => t.county === 'Jackson County')).toBe(true);
+    expect(targets2026.filter((t) => t.county === 'St. Charles County')).toHaveLength(1);
+    expect(targets2026.find((t) => t.county === 'St. Charles County')?.kind).toBe('xml');
+    expect(moCountyResults.expectedExportUrls?.('2026-11-03').length).toBe(targets2026.length);
+
+    const directCountySites = entries.filter((e) => e.source_channel === 'direct_county_site');
+    expect(directCountySites).toHaveLength(13);
+
+    // Franklin, Cooper, Henry (prints both Unofficial & OFFICIAL), and explicitly unofficial county files stay unofficial.
     for (const authority of [
+      'Cooper County',
+      'Crawford County',
       'Franklin County',
+      'Henry County',
       'Lewis County',
+      'Macon County',
       'Monroe County',
       'Texas County',
       'Wright County',
@@ -151,11 +220,10 @@ describe('Missouri county election results registry, scan parser, and direct sou
       expect(entry?.status, authority).toBe('unofficial');
     }
 
-    // Jackson County Election Board and Kansas City Election Board are marked partial_authority.
-    const partialAuthorities = entries
-      .filter((e) => e.scope === 'partial_authority')
-      .map((e) => e.authority)
-      .sort();
+    // Jackson County Election Board (direct + archive) and Kansas City Election Board are marked partial_authority.
+    const partialAuthorities = [
+      ...new Set(entries.filter((e) => e.scope === 'partial_authority').map((e) => e.authority)),
+    ].sort();
     expect(partialAuthorities).toEqual([
       'Jackson County',
       'Kansas City Election Board (Jackson County)',
@@ -601,5 +669,267 @@ describe('Missouri county election results registry, scan parser, and direct sou
     expect(holderName('mo-adair-circuit-clerk')).toBe('Linda Decker');
     expect(holderName('mo-adair-collector')).toBe('Sonja Harden');
     expect(holderName('mo-franklin-presiding')).not.toBe('Unofficial Leader');
+  });
+
+  it('routes pdf_scan registry entries through OCR and accepts scanned contests only when votes sum to printed totals', async () => {
+    const entries = await loadMoCountyResultsRegistry();
+    const andrewEntry = entries.find((e) => e.authority === 'Andrew County');
+    expect(andrewEntry?.kind).toBe('pdf_scan');
+    if (andrewEntry === undefined) throw new Error('expected Andrew County entry');
+
+    const storedScan = {
+      url: andrewEntry.url,
+      objectKey: 'results/mo-county-results/2026-11-03/mo-andrew-county-2026.pdf',
+      date: '2026-11-03',
+    };
+    const fakePdfBytes = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34]);
+
+    const verifiedScanText = [
+      'ANDREW COUNTY, MISSOURI',
+      'OFFICIAL CERTIFIED GENERAL ELECTION RESULTS',
+      'November 3, 2026',
+      'Presiding Commissioner',
+      'Vote for 1',
+      'Morgan Sample (REP) 4,120',
+      'Casey Rival (DEM) 1,850',
+      'Write-In 30',
+      'Total Votes Cast 6,000',
+      'County Clerk',
+      'Vote for 1',
+      'Jordan Misread (REP) 5,100',
+      'Total Votes Cast 5,250',
+    ].join('\n');
+
+    const tallies = await parseMoDirectCountyExport(storedScan, fakePdfBytes, {
+      entries,
+      ocrPdf: () => Promise.resolve(verifiedScanText),
+    });
+    expect(tallies).toHaveLength(1);
+    expect(tallies[0]).toMatchObject({
+      contestName: 'Presiding Commissioner',
+      jurisdictionText: 'Andrew County',
+      writeInTotal: 30,
+    });
+    expect(
+      await isMoDirectExportCertified(storedScan, fakePdfBytes, {
+        entries,
+        ocrPdf: () => Promise.resolve(verifiedScanText),
+      }),
+    ).toBe(true);
+
+    // Held entry (synthetic hold_reason) returns empty tallies and never self-certifies.
+    const heldEntry = {
+      ...andrewEntry,
+      authority: 'Fixture Held County',
+      url: 'https://example.test/fixture-held.pdf',
+      hold_reason: 'corrupt_scan_text',
+    };
+    const heldStored = {
+      url: heldEntry.url,
+      objectKey: 'results/mo-county-results/2026-11-03/mo-fixture-held-county-2026.pdf',
+      date: '2026-11-03',
+    };
+    expect(
+      await parseMoDirectCountyExport(heldStored, fakePdfBytes, {
+        entries: [...entries, heldEntry],
+        ocrPdf: () => Promise.resolve(verifiedScanText),
+      }),
+    ).toEqual([]);
+    expect(
+      await isMoDirectExportCertified(heldStored, fakePdfBytes, {
+        entries: [...entries, heldEntry],
+        ocrPdf: () => Promise.resolve(verifiedScanText),
+      }),
+    ).toBe(false);
+  });
+
+  it('proves scanned contests by printed shares (Vernon/Laclede) and combines Jackson County two-board tallies', () => {
+    const shareScan = [
+      'VERNON COUNTY, MISSOURI',
+      'OFFICIAL CANVASS RESULTS',
+      'November 3, 2026',
+      'Presiding Commissioner',
+      'Vote for 1',
+      'Avery Share (REP) 3,000 60.00%',
+      'Blake Share (DEM) 2,000 40.00%',
+      'County Clerk',
+      'Vote for 1',
+      'Casey Badshare (REP) 3,000 70.00%',
+      'Devon Badshare (DEM) 2,000 30.00%',
+    ].join('\n');
+    const parsedShare = parseScannedCountyResultText(shareScan, {
+      county: 'Vernon County',
+      electionDate: '2026-11-03',
+    });
+    expect(parsedShare.tallies.map((t) => t.contestName)).toEqual(['Presiding Commissioner']);
+    expect(parsedShare.withheld.map((w) => [w.contestName, w.reason])).toEqual([
+      ['County Clerk', 'withheld_no_total'],
+    ]);
+
+    const combined = combineJacksonCountyBoardTallies({
+      electionDate: '2026-11-03',
+      jcebTallies: [
+        {
+          contestName: 'County Executive',
+          jurisdictionText: 'Jackson County Election Board',
+          districtText: null,
+          partyText: null,
+          electionLabel: '2026 General Election',
+          magnitude: 1,
+          candidates: [
+            { name: 'Morgan Alpha', partyText: 'DEM', votes: 60000, writeIn: false },
+            { name: 'Taylor Beta', partyText: 'REP', votes: 55000, writeIn: false },
+          ],
+          writeInTotal: 100,
+        },
+        {
+          contestName: 'County Legislature District 5',
+          jurisdictionText: 'Jackson County Election Board',
+          districtText: '5',
+          partyText: null,
+          electionLabel: '2026 General Election',
+          magnitude: 1,
+          candidates: [{ name: 'Quinn Gamma', partyText: 'REP', votes: 22000, writeIn: false }],
+          writeInTotal: 0,
+        },
+      ],
+      kcTallies: [
+        {
+          contestName: 'County Executive',
+          jurisdictionText: 'Kansas City Election Board',
+          districtText: null,
+          partyText: null,
+          electionLabel: '2026 General Election',
+          magnitude: 1,
+          candidates: [
+            { name: 'MORGAN ALPHA', partyText: 'DEM', votes: 72000, writeIn: false },
+            { name: 'TAYLOR BETA', partyText: 'REP', votes: 21000, writeIn: false },
+          ],
+          writeInTotal: 50,
+        },
+      ],
+    });
+    expect(combined).toHaveLength(2);
+    const exec = combined.find((t) => t.contestName === 'County Executive');
+    expect(exec?.jurisdictionText).toBe('Jackson County');
+    expect(exec?.writeInTotal).toBe(150);
+    expect(exec?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Morgan Alpha', 132000],
+      ['Taylor Beta', 76000],
+    ]);
+  });
+
+  it('supports write-in-excluded totals, total-above-names, precinct-columns row sums, and inline next-title totals in county-canvass-pdf', () => {
+    // 1. Write-in votes printed apart from Total Votes (Lafayette, Pike, Phelps, Nodaway layout).
+    const writeInExcludedLines = [
+      'OFFICIAL ELECTION RESULTS',
+      'November 3, 2026 General Election',
+      'Presiding Commissioner',
+      'Vote for 1',
+      'Avery Sample (REP) 4,200 60.00%',
+      'Blake Rival (DEM) 2,800 40.00%',
+      'Total Votes 7,000',
+      'Write-In 35',
+      'County Collector',
+      'Vote for 1',
+      'Casey Sample (REP) 5,500',
+      'Write-In 22',
+      'Total Votes 5,500',
+      'County Assessor',
+      'Vote for 1',
+      'Devon Badsum (REP) 4,100',
+      'Write-In 15',
+      'Total Votes 4,500',
+    ];
+    const wiParsed = parseCountyCanvassLines(writeInExcludedLines, {
+      jurisdictionText: 'Lafayette County',
+      requirePrintedTotal: true,
+    });
+    expect(wiParsed.tallies.map((t) => [t.contestName, t.writeInTotal])).toEqual([
+      ['County Collector', 22],
+      ['Presiding Commissioner', 35],
+    ]);
+    expect(wiParsed.withheld.map((w) => [w.contestName, w.verification])).toEqual([
+      ['County Assessor', 'withheld_arithmetic_mismatch'],
+    ]);
+
+    // 2. Total standing above candidate names (Howard, Cass, Knox, Scott two-column layout).
+    const totalAboveLines = [
+      'OFFICIAL GENERAL ELECTION RESULTS',
+      'November 3, 2026',
+      'Presiding Commissioner',
+      'Vote for 1',
+      'Total Votes 3,600',
+      'Taylor Sample (REP) 2,400 66.67%',
+      'Jordan Rival (DEM) 1,180 32.78%',
+      'Write-In 20 0.56%',
+      'Recorder of Deeds',
+      'Vote for 1',
+      'Total Votes 3,200',
+      'Quinn Sample (REP) 3,200 100.00%',
+    ];
+    const aboveParsed = parseCountyCanvassLines(totalAboveLines, {
+      jurisdictionText: 'Howard County',
+      requirePrintedTotal: true,
+    });
+    expect(
+      aboveParsed.tallies.map((t) => [
+        t.contestName,
+        [...t.candidates].sort((a, b) => b.votes - a.votes)[0]?.name,
+      ]),
+    ).toEqual([
+      ['Presiding Commissioner', 'Taylor Sample'],
+      ['Recorder of Deeds', 'Quinn Sample'],
+    ]);
+    expect(aboveParsed.withheld).toHaveLength(0);
+
+    // 3. Precinct-columns layout with no contest total line (Webster County layout).
+    const precinctColsLines = [
+      'OFFICIAL FINAL RESULTS',
+      'November 3, 2026 General Election',
+      'Presiding Commissioner (Vote for 1)',
+      'Candidate Precinct 1 Precinct 2 Precinct 3 Total',
+      'Robin Sample (REP) 412 389 501 1,302',
+      'Ellis Rival (DEM) 210 195 245 650',
+      'Write-In 4 2 3 9',
+      'County Clerk (Vote for 1)',
+      'Candidate Precinct 1 Precinct 2 Precinct 3 Total',
+      'Morgan Broken (REP) 400 300 200 999',
+    ];
+    const pctParsed = parseCountyCanvassLines(precinctColsLines, {
+      jurisdictionText: 'Webster County',
+      requirePrintedTotal: true,
+    });
+    expect(pctParsed.tallies).toHaveLength(1);
+    expect(pctParsed.tallies[0]).toMatchObject({
+      contestName: 'Presiding Commissioner',
+      writeInTotal: 9,
+      candidates: [
+        { name: 'Ellis Rival', partyText: 'DEM', votes: 650, writeIn: false },
+        { name: 'Robin Sample', partyText: 'REP', votes: 1302, writeIn: false },
+      ],
+    });
+    expect(pctParsed.withheld.map((w) => [w.contestName, w.verification])).toEqual([
+      ['County Clerk', 'withheld_arithmetic_mismatch'],
+    ]);
+
+    // 4. Total standing beside the title of the next contest (Christian County layout).
+    const inlineNextLines = [
+      'OFFICIAL ELECTION SUMMARY',
+      'November 3, 2026 General Election',
+      'Presiding Commissioner (Vote for 1)',
+      'Jamie Sample (REP) 8,200',
+      'Total Votes 8,200 County Clerk (Vote for 1)',
+      'Skyler Sample (REP) 8,050',
+      'Total Votes 8,050',
+    ];
+    const inlineParsed = parseCountyCanvassLines(inlineNextLines, {
+      jurisdictionText: 'Christian County',
+      requirePrintedTotal: true,
+    });
+    expect(inlineParsed.tallies.map((t) => t.contestName)).toEqual([
+      'County Clerk',
+      'Presiding Commissioner',
+    ]);
   });
 });

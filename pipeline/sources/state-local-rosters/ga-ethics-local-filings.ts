@@ -1,29 +1,30 @@
 // Georgia State Ethics Commission (PeachFile): Local Filings Personal Financial
-// Disclosure Statement (PFDS) public CSV grid reader and dated second-proof
-// corroborator.
+// Disclosure Statement (PFDS) public CSV grid reader, municipal roster adapter,
+// dated second-proof corroborator, and 2027+ nightly public filer early-warning reader.
 //
 // Reads the public PeachFile local filings CSV export via HTTP POST:
 // `https://api-peachfile.ethics.ga.gov/api/PublicGridDownload/DownloadPublicGridData`
-// (public portal: `https://peachfile.ethics.ga.gov/`).
+// using `documentTypeCode: 'DTPFDS'` (public portal: `https://peachfile.ethics.ga.gov/`).
 //
 // Under O.C.G.A. §§ 21-5-3(22)(G) and 21-5-50(a)(3.1), elected municipal officials
 // file annual Personal Financial Disclosure Statements with their city clerk, who
 // forwards them to the Ethics Commission. This module streams the CSV strictly in
 // memory (`transientStream: true`), skips the title line above the real CSV header,
-// reads `Local Filing Office Name` and `Document Type`, never opens individual
-// disclosure forms, and strips any contact or address columns at parse time.
-//
-// CRITICAL CORROBORATION-ONLY RULE:
-// PeachFile omits the seat/post on most rows and mixes incumbents with candidates,
-// judges, and municipal staff. It ONLY confirms and dates an existing GMA or
-// official municipal roster name (`corroborateWithPeachFile`) and MUST NEVER seat
-// a person by itself.
+// keeps January–July municipal filings (since candidates file from August onward),
+// checks the statement year embedded in the document name so late prior-year forms
+// never seat a former member, seats a city only when the count of filers does not
+// exceed council + mayor (holding over-count cities without inventing wards or posts),
+// never opens individual disclosure forms, and drops all address/contact columns at
+// parse time. Also supports the Jan 1, 2027+ state public filer list (`office`,
+// `place`, `district`, `next vote`, `incumbent` flag) as an early-warning signal of
+// new local officers.
 import { nameKey } from '@citizenrun/shared';
 import { parse } from 'csv-parse/sync';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanRows,
   countsOf,
+  directoryRow,
   failureOf,
   hasUnsafeComma,
   holderName,
@@ -37,6 +38,14 @@ export const SOURCE_IDS = ['ga-ethics-local-filings'] as const;
 export const GA_PEACHFILE_PORTAL_URL = 'https://peachfile.ethics.ga.gov/';
 export const GA_PEACHFILE_LOCAL_GRID_URL =
   'https://api-peachfile.ethics.ga.gov/api/PublicGridDownload/DownloadPublicGridData';
+export const GA_PEACHFILE_PUBLIC_FILERS_URL =
+  'https://api-peachfile.ethics.ga.gov/api/PublicFilerDetails/GetCandidateDetails';
+
+/** Default cap for Georgia municipal council + mayor seats when an exact city seat count is not supplied. */
+export const DEFAULT_GA_CITY_SEAT_CAP = 7;
+
+/** Maximum filing month (July = 7) admitted from the municipal PFDS grid before August candidate filings begin. */
+export const GA_MUNICIPAL_PFDS_MAX_MONTH = 7;
 
 export const GA_ETHICS_LOCAL_FILINGS: DirectorySource = {
   key: SOURCE_IDS[0],
@@ -54,9 +63,9 @@ export const GA_ETHICS_LOCAL_FILINGS: DirectorySource = {
       'Public financial disclosure filing index offered by the Georgia State Ethics Commission via PeachFile; its privacy and security policy states no limit on reading or public reuse.',
     readOn: '2026-12-24',
   },
-  fields: ['asOf'],
+  fields: ['officeTitle', 'bodyName', 'holder', 'selection', 'asOf'],
   notes:
-    'Streams the PeachFile LocalFilingsPublicGrid CSV strictly in memory (`transientStream: true`), skipping the leading title line and reading `Local Filing Office Name` across Georgia cities as a dated second-proof corroborator only. Never seats a person by itself, holds Declaration of Intent filers, never opens individual disclosure PDFs, and discards all address or contact columns.',
+    'Streams the PeachFile LocalFilingsPublicGrid CSV strictly in memory (`transientStream: true`) with `documentTypeCode: DTPFDS`, keeping January-July municipal filings whose document year matches the current cycle, seating a city only when filer count does not exceed council plus mayor (holding over-count cities and never fabricating wards or posts), dropping all address/contact columns, and supporting the 2027+ nightly public filer list as an early-warning signal of new officers.',
 };
 
 const MAX_CSV_BYTES = 20_000_000;
@@ -148,23 +157,63 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** Builds the PeachFile LocalFilingsPublicGrid CSV download POST payload. */
+/** Builds the PeachFile LocalFilingsPublicGrid CSV download POST payload queried with `documentTypeCode: DTPFDS`. */
 export function buildGaLocalFilingsPayload(): Readonly<Record<string, unknown>> {
   return {
     publicGridName: 'LocalFilingsPublicGrid',
     localFilingDetailsSearch: {
       pageNumber: 1,
-      pageSize: 10,
+      pageSize: 100,
       sortBy: 'Date Received',
       sortType: 'desc',
       filerName: null,
       documentName: null,
-      documentTypeCode: null,
+      documentTypeCode: 'DTPFDS',
       localFilingOffice: null,
     },
     fileName: 'LocalFilingsDownload',
     type: 'CSV',
   };
+}
+
+/**
+ * Extracts a 4-digit statement year printed inside the document name/type
+ * (e.g. `2024 Personal Financial Disclosure Statement` -> 2024) so late filings
+ * for prior years never seat a former officeholder.
+ */
+export function extractGaDocumentStatementYear(docName: string, docType: string): number | null {
+  const combined = `${docName} ${docType}`;
+  const matches = [...combined.matchAll(/\b(20\d{2})\b/gu)].map((m) => Number(m[1]));
+  if (matches.length === 0) return null;
+  // Use the minimum printed year when a range is absent or single year is present; if multiple,
+  // prefer the latest year explicitly named for the statement.
+  return Math.max(...matches);
+}
+
+/**
+ * Returns true when a printed statement year belongs to an older cycle and must NOT seat a
+ * current official (for example, a 2024 PFDS filed late in 2026). Annual PFDS filings due in
+ * `filingYear` cover calendar year `filingYear - 1` (or may be labeled `filingYear`).
+ */
+export function isPriorYearLateStatement(
+  statementYear: number | null,
+  filingYear: number,
+): boolean {
+  if (statementYear === null) return false;
+  return statementYear < filingYear - 1 || statementYear > filingYear;
+}
+
+/** Strips any address/contact keys from a parsed CSV or JSON record immediately at read time. */
+const ADDRESS_OR_CONTACT_COL_RE =
+  /\b(?:address|street|city|state|zip|postal|phone|tel|fax|email|mail|contact|suite|apt)\b/iu;
+
+function stripContactColumns(record: Record<string, unknown>): Record<string, unknown> {
+  const clean: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(record)) {
+    if (ADDRESS_OR_CONTACT_COL_RE.test(key)) continue;
+    clean[key] = value;
+  }
+  return clean;
 }
 
 /**
@@ -406,11 +455,16 @@ export type ParseGaLocalFilingsOptions = {
   readonly sourceUrl: string;
   readonly readOn: string;
   readonly filingYear: number;
+  /**
+   * Optional per-city combined seat limit (`council + mayor`) keyed by `normalizeGaUnitKey(city)`.
+   * Cities whose valid Jan–Jul filer count exceeds their limit are held and emit zero seated rows.
+   */
+  readonly seatLimitsByCity?: ReadonlyMap<string, number>;
 };
 
 /**
- * A dated PeachFile disclosure record used strictly as a second-proof corroboration
- * signal for an existing GMA or municipal official row. Never seats a person alone.
+ * A dated PeachFile disclosure record used as a second-proof corroboration signal
+ * for an existing municipal official row.
  */
 export type PeachFileProof = {
   readonly unitName: string;
@@ -423,21 +477,48 @@ export type PeachFileProof = {
 };
 
 export type ParsedGaLocalFilings = {
-  /** Always empty: PeachFile is corroboration-only and never seats a person by itself. */
+  /** Seated municipal rows for cities within their council + mayor seat limit. */
   readonly rows: readonly DirectoryRow[];
   readonly proofs: readonly PeachFileProof[];
   readonly unread: readonly string[];
+  readonly heldOverCountCities: readonly string[];
 };
+
+const GA_EXPLICIT_SEAT_RE = /\b(?:Ward|Post|District|Seat)\s+(?:No\.?\s*)?([1-9]\d?|[A-H])\b/iu;
+
+function extractReportedSeat(reportedTitle: string | null): string | null {
+  if (reportedTitle === null) return null;
+  const match = GA_EXPLICIT_SEAT_RE.exec(reportedTitle);
+  return match !== null ? words(match[0]) : null;
+}
+
+function resolveSeatedOffice(reportedTitle: string | null): {
+  readonly officeTitle: string;
+  readonly bodyName: string;
+} {
+  if (
+    reportedTitle !== null &&
+    /\bMayor\b/iu.test(reportedTitle) &&
+    !/\bPro\s+Tem\b/iu.test(reportedTitle)
+  ) {
+    return { officeTitle: 'Mayor', bodyName: 'Office of the Mayor' };
+  }
+  return { officeTitle: 'Council Member', bodyName: 'City Council' };
+}
 
 /**
  * Parses the Georgia PeachFile LocalFilingsPublicGrid CSV strictly in memory:
+ * - Drops all address and contact columns immediately while reading.
  * - Skips the leading title line above the real CSV header.
- * - Reads `Local Filing Office Name` (and legacy aliases) plus `Document Type`.
- * - Keeps current-year PFDS filers as dated `PeachFileProof` records.
+ * - Reads `Local Filing Office Name` (and legacy aliases), `Document Type`, and `Document Name`.
+ * - Keeps municipal PFDS filings received in January through July of `filingYear`
+ *   (from August onward candidates file too).
+ * - Checks any 4-digit statement year inside the document name so late prior-year filings
+ *   (such as a 2024 form filed in 2026) NEVER seat a former member.
  * - Holds any filer with a Declaration of Intent (DOI) in the target year.
  * - Deduplicates amended filings to the latest receipt date.
- * - Strips all home addresses, emails, and phones at parse time.
- * - ALWAYS returns `rows: []` so PeachFile can NEVER seat a person by itself.
+ * - Seats a city ONLY when its valid filer count does not exceed `council + mayor`
+ *   (holding over-count cities) and writes no ward/post when the filing prints none.
  */
 export function parseGaLocalFilingsCsv(
   csvText: string,
@@ -459,23 +540,28 @@ export function parseGaLocalFilingsCsv(
     return null;
   }
 
-  if (records.length === 0) return { rows: [], proofs: [], unread: [] };
+  if (records.length === 0) {
+    return { rows: [], proofs: [], unread: [], heldOverCountCities: [] };
+  }
 
   const targetYearStr = String(opts.filingYear);
 
   type NormalizedFiling = {
     readonly place: ResolvedGaPlace;
     readonly filerName: string;
+    readonly holder: NonNullable<ReturnType<typeof holderName>>;
     readonly personKey: string;
     readonly docType: string;
     readonly receivedIso: string;
   };
 
-  // Pass 1: identify every (cityKey, personKey) with a Declaration of Intent in the target year.
+  // Pass 1: strip address/contact columns, filter Jan–Jul municipal PFDS & statement year, and track DOI holds.
   const doiHoldKeys = new Set<string>();
   const pfdsFilings: NormalizedFiling[] = [];
+  const unread: string[] = [];
 
-  for (const rec of records) {
+  for (const rawRec of records) {
+    const rec = stripContactColumns(rawRec) as Record<string, string>;
     const rawFiler = pickColumn(rec, ['Filer Name', 'FilerName', 'Name', 'Official Name']);
     const rawDocType = pickColumn(rec, [
       'Document Type',
@@ -531,20 +617,42 @@ export function parseGaLocalFilingsCsv(
       continue;
     }
 
-    if (PFDS_DOCUMENT_RE.test(docCombined)) {
-      pfdsFilings.push({
-        place,
-        filerName: parsedHolder.full,
-        personKey,
-        docType: rawDocType || rawDocCode || rawDocName,
-        receivedIso,
-      });
+    if (!PFDS_DOCUMENT_RE.test(docCombined) && !/\bDTPFDS\b/iu.test(docCombined)) continue;
+
+    // Keep only January–July municipal filings (from August on, candidates file too).
+    const receivedMonth = Number(receivedIso.slice(5, 7));
+    if (receivedMonth < 1 || receivedMonth > GA_MUNICIPAL_PFDS_MAX_MONTH) {
+      unread.push(
+        `GA PeachFile ${place.unitName}: skipped post-July filing (${receivedIso}) to avoid candidate filings`,
+      );
+      continue;
     }
+
+    // Check the year printed inside the document name so late prior-year filings never seat former officers.
+    const statementYear = extractGaDocumentStatementYear(rawDocName, rawDocType);
+    if (isPriorYearLateStatement(statementYear, opts.filingYear)) {
+      unread.push(
+        `GA PeachFile ${place.unitName}: skipped prior-year statement (${String(statementYear)} filed ${receivedIso})`,
+      );
+      continue;
+    }
+
+    pfdsFilings.push({
+      place,
+      filerName: parsedHolder.full,
+      holder: parsedHolder,
+      personKey,
+      docType: rawDocType || rawDocCode || rawDocName,
+      receivedIso,
+    });
   }
 
   // Pass 2: deduplicate amended PFDS filings per (unit, person) while holding DOI filers.
-  const deduped = new Map<string, PeachFileProof>();
-  const unread: string[] = [];
+  type DedupEntry = {
+    readonly proof: PeachFileProof;
+    readonly holder: NonNullable<ReturnType<typeof holderName>>;
+  };
+  const deduped = new Map<string, DedupEntry>();
 
   for (const filing of pfdsFilings) {
     const cityPersonKey = `${normalizeGaUnitKey(filing.place.unitName)}|${filing.personKey}`;
@@ -557,27 +665,313 @@ export function parseGaLocalFilingsCsv(
 
     const proofKey = `${filing.place.unitKind}|${cityPersonKey}`;
     const existing = deduped.get(proofKey);
-    if (existing === undefined || filing.receivedIso > existing.receivedIso) {
+    if (existing === undefined || filing.receivedIso > existing.proof.receivedIso) {
       deduped.set(proofKey, {
-        unitName: filing.place.unitName,
-        unitKind: filing.place.unitKind,
-        personKey: filing.personKey,
-        filerName: filing.filerName,
-        receivedIso: filing.receivedIso,
-        docType: filing.docType,
-        reportedTitle: filing.place.reportedTitle ?? existing?.reportedTitle ?? null,
+        holder: filing.holder,
+        proof: {
+          unitName: filing.place.unitName,
+          unitKind: filing.place.unitKind,
+          personKey: filing.personKey,
+          filerName: filing.filerName,
+          receivedIso: filing.receivedIso,
+          docType: filing.docType,
+          reportedTitle: filing.place.reportedTitle ?? existing?.proof.reportedTitle ?? null,
+        },
       });
     }
   }
 
-  const proofs = [...deduped.values()].sort((a, b) => {
-    const byUnit = byteOrder(a.unitName.toLowerCase(), b.unitName.toLowerCase());
+  const dedupEntries = [...deduped.values()].sort((a, b) => {
+    const byUnit = byteOrder(a.proof.unitName.toLowerCase(), b.proof.unitName.toLowerCase());
     if (byUnit !== 0) return byUnit;
-    return byteOrder(a.filerName.toLowerCase(), b.filerName.toLowerCase());
+    return byteOrder(a.proof.filerName.toLowerCase(), b.proof.filerName.toLowerCase());
   });
+  const proofs = dedupEntries.map((entry) => entry.proof);
 
-  // CRITICAL: `rows` is ALWAYS empty so PeachFile never seats a person by itself.
-  return { rows: [], proofs, unread };
+  // Pass 3: group municipal (city/town) filers by city and seat ONLY cities whose filer count
+  // does not exceed council + mayor seat capacity. Hold over-count cities.
+  const byCity = new Map<string, DedupEntry[]>();
+  for (const entry of dedupEntries) {
+    if (entry.proof.unitKind !== 'city' && entry.proof.unitKind !== 'town') continue;
+    const cityKey = normalizeGaUnitKey(entry.proof.unitName);
+    const list = byCity.get(cityKey) ?? [];
+    list.push(entry);
+    byCity.set(cityKey, list);
+  }
+
+  const seatedRows: DirectoryRow[] = [];
+  const heldOverCountCities: string[] = [];
+
+  for (const [cityKey, entries] of byCity) {
+    const cityName = entries[0]?.proof.unitName ?? cityKey;
+    const limit = opts.seatLimitsByCity?.get(cityKey) ?? DEFAULT_GA_CITY_SEAT_CAP;
+    if (entries.length > limit) {
+      heldOverCountCities.push(cityName);
+      unread.push(
+        `GA PeachFile ${cityName}: held over-count city (${String(entries.length)} filers > ${String(limit)} council+mayor seats)`,
+      );
+      continue;
+    }
+
+    for (const { proof, holder } of entries) {
+      const { officeTitle, bodyName } = resolveSeatedOffice(proof.reportedTitle);
+      // Never write a ward or post when the filing prints none.
+      const seat = extractReportedSeat(proof.reportedTitle);
+      seatedRows.push(
+        directoryRow({
+          directory: GA_ETHICS_LOCAL_FILINGS.key,
+          unit: {
+            state: 'GA',
+            name: proof.unitName,
+            kind: proof.unitKind,
+            county: null,
+          },
+          officeTitle,
+          bodyName,
+          seat,
+          holder,
+          selection: 'elected',
+          sourceUrl: opts.sourceUrl,
+          quote: words(
+            `${proof.unitName} | ${officeTitle}${seat !== null ? ` (${seat})` : ''} | ${holder.full} | ${proof.docType} ${proof.receivedIso}`,
+          ),
+          readOn: opts.readOn,
+          asOf: proof.receivedIso,
+        }),
+      );
+    }
+  }
+
+  const cleaned = cleanRows(seatedRows);
+  return {
+    rows: cleaned.rows,
+    proofs,
+    unread,
+    heldOverCountCities: heldOverCountCities.sort(byteOrder),
+  };
+}
+
+/**
+ * One parsed entry from the Jan 1, 2027+ Georgia Ethics Commission nightly public filer list
+ * (`office`, `place`, `district`, `next vote`, `incumbent` flag). All address/contact columns
+ * are dropped immediately while reading.
+ */
+export type GaPublicFilerEntry = {
+  readonly filerName: string;
+  readonly personKey: string;
+  readonly office: string;
+  readonly place: string;
+  readonly unitKind: DirectoryUnitKind;
+  readonly district: string | null;
+  readonly nextVoteYear: number | null;
+  readonly incumbent: boolean;
+  readonly pastNextVote: boolean;
+};
+
+/** Early-warning signal raised when a new local incumbent appears on the 2027+ nightly public filer list. */
+export type GaNewOfficerSignal = {
+  readonly key: string;
+  readonly place: string;
+  readonly unitKind: DirectoryUnitKind;
+  readonly office: string;
+  readonly district: string | null;
+  readonly nextVoteYear: number | null;
+  readonly incumbent: boolean;
+  readonly observedOn: string;
+};
+
+/** Stable privacy-safe key for deduplicating and diffing nightly public filer records. */
+export function gaPublicFilerSignalKey(
+  entry: Pick<GaPublicFilerEntry, 'place' | 'office' | 'district' | 'personKey'>,
+): string {
+  return [
+    normalizeGaUnitKey(entry.place),
+    words(entry.office).toLowerCase(),
+    words(entry.district ?? '').toLowerCase(),
+    entry.personKey,
+  ].join('|');
+}
+
+function parseBoolFlag(raw: unknown): boolean {
+  if (typeof raw === 'boolean') return raw;
+  const rawStr = typeof raw === 'string' || typeof raw === 'number' ? String(raw) : '';
+  const text = words(rawStr).toLowerCase();
+  return text === 'true' || text === 'yes' || text === 'y' || text === '1' || text === 'incumbent';
+}
+
+function inferPublicFilerUnitKind(place: string, office: string): DirectoryUnitKind {
+  const combined = `${place} ${office}`;
+  if (
+    /\b(?:school\s+board|board\s+of\s+education|school\s+district|city\s+schools?)\b/iu.test(
+      combined,
+    )
+  ) {
+    return 'school_district';
+  }
+  if (/\bCounty\b/iu.test(place) && !/\b(?:City|Town)\s+of\b/iu.test(place)) {
+    return 'county';
+  }
+  if (/\bTown\b/iu.test(place)) return 'town';
+  return 'city';
+}
+
+/**
+ * Parses the Jan 1, 2027+ Georgia Ethics Commission nightly public filer list (CSV or JSON records)
+ * with `office`, `place`, `district`, `next vote`, and `incumbent` fields, dropping all address
+ * and contact columns at parse time and flagging officers past their next election year.
+ */
+export function parseGaPublicFilerList(
+  input: string | readonly Record<string, unknown>[],
+  opts: { readonly readOn: string; readonly currentYear?: number },
+): readonly GaPublicFilerEntry[] {
+  const currentYear = opts.currentYear ?? Number(opts.readOn.slice(0, 4));
+  let rawRows: Record<string, unknown>[];
+
+  if (typeof input === 'string') {
+    const cleanedText = input.replace(/^\uFEFF/u, '').trim();
+    if (cleanedText === '') return [];
+    if (cleanedText.startsWith('[') || cleanedText.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(cleanedText) as unknown;
+        rawRows = Array.isArray(parsed)
+          ? (parsed.filter((x) => typeof x === 'object' && x !== null) as Record<string, unknown>[])
+          : [];
+      } catch {
+        return [];
+      }
+    } else {
+      try {
+        rawRows = parse<Record<string, string>>(cleanedText, {
+          columns: true,
+          skip_empty_lines: true,
+          relax_column_count: true,
+          bom: true,
+          trim: true,
+        });
+      } catch {
+        return [];
+      }
+    }
+  } else {
+    rawRows = [...input];
+  }
+
+  const pickField = (rec: Record<string, unknown>, names: readonly string[]): string => {
+    for (const want of names) {
+      const wantLow = want.toLowerCase();
+      for (const [k, v] of Object.entries(rec)) {
+        if (
+          words(k).toLowerCase() === wantLow &&
+          (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean')
+        ) {
+          const text = words(String(v));
+          if (text !== '') return text;
+        }
+      }
+    }
+    return '';
+  };
+
+  const seen = new Set<string>();
+  const out: GaPublicFilerEntry[] = [];
+
+  for (const rawRec of rawRows) {
+    const rec = stripContactColumns(rawRec);
+    const rawName = pickField(rec, [
+      'name',
+      'filer name',
+      'filername',
+      'candidate name',
+      'official name',
+    ]);
+    const office = pickField(rec, ['office', 'office sought', 'office held', 'title']);
+    const place = pickField(rec, [
+      'place',
+      'jurisdiction',
+      'municipality',
+      'county',
+      'local filing office',
+    ]);
+    const districtRaw = pickField(rec, ['district', 'ward', 'post', 'seat']);
+    const nextVoteRaw = pickField(rec, [
+      'next vote',
+      'next election',
+      'nextelection',
+      'election year',
+      'next election date',
+    ]);
+    const incumbentRaw = pickField(rec, [
+      'incumbent',
+      'is incumbent',
+      'isincumbent',
+      'status',
+      'reason',
+    ]);
+
+    if (rawName === '' || office === '' || place === '') continue;
+    if (NON_MUNICIPAL_OR_APPOINTED_RE.test(office) || /\bappointed\b/iu.test(incumbentRaw)) {
+      continue;
+    }
+
+    const candidateName = flipLastFirst(rawName);
+    if (VACANT_OR_PLACEHOLDER_RE.test(candidateName)) continue;
+    const parsedHolder = holderName(candidateName);
+    if (parsedHolder === null || hasUnsafeComma(candidateName, parsedHolder)) continue;
+
+    const personKey =
+      nameKey(parsedHolder.first, parsedHolder.last) ?? parsedHolder.full.toLowerCase();
+    const yearMatch = /\b(20\d{2})\b/u.exec(nextVoteRaw);
+    const nextVoteYear = yearMatch?.[1] !== undefined ? Number(yearMatch[1]) : null;
+    const pastNextVote = nextVoteYear !== null && nextVoteYear < currentYear;
+    const incumbent = parseBoolFlag(incumbentRaw);
+    const unitKind = inferPublicFilerUnitKind(place, office);
+
+    const entry: GaPublicFilerEntry = {
+      filerName: parsedHolder.full,
+      personKey,
+      office,
+      place,
+      unitKind,
+      district: districtRaw === '' ? null : districtRaw,
+      nextVoteYear,
+      incumbent,
+      pastNextVote,
+    };
+    const key = gaPublicFilerSignalKey(entry);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(entry);
+  }
+
+  return out.sort((a, b) => byteOrder(gaPublicFilerSignalKey(a), gaPublicFilerSignalKey(b)));
+}
+
+/**
+ * Compares tonight's Georgia 2027+ public filer list against previously observed filer keys
+ * and emits privacy-safe early-warning signals for newly observed active local incumbents.
+ */
+export function detectGaNewOfficerSignals(
+  currentFilers: readonly GaPublicFilerEntry[],
+  previousFilerKeys: ReadonlySet<string>,
+  observedOn: string,
+): readonly GaNewOfficerSignal[] {
+  const signals: GaNewOfficerSignal[] = [];
+  for (const entry of currentFilers) {
+    if (!entry.incumbent || entry.pastNextVote) continue;
+    const key = gaPublicFilerSignalKey(entry);
+    if (previousFilerKeys.has(key)) continue;
+    signals.push({
+      key,
+      place: entry.place,
+      unitKind: entry.unitKind,
+      office: entry.office,
+      district: entry.district,
+      nextVoteYear: entry.nextVoteYear,
+      incumbent: entry.incumbent,
+      observedOn,
+    });
+  }
+  return signals;
 }
 
 /**
@@ -639,9 +1033,12 @@ export function shouldKeepPriorFilingYear(currentCount: number, priorCount: numb
 export type GaLocalFilingsOptions = {
   readonly filingYear?: number | undefined;
   /**
-   * Optional existing Georgia municipal directory rows (e.g. from GMA or official city pages)
-   * to corroborate with dated PeachFile receipt dates. When omitted, `readGaEthicsLocalFilings`
-   * returns zero rows so PeachFile never seats a person by itself.
+   * Optional per-city combined seat limit (`council + mayor`) keyed by `normalizeGaUnitKey(city)`.
+   */
+  readonly seatLimitsByCity?: ReadonlyMap<string, number> | undefined;
+  /**
+   * Optional existing Georgia municipal directory rows (e.g. from official city pages)
+   * to corroborate with dated PeachFile receipt dates instead of emitting standalone seated rows.
    */
   readonly corroborateRows?: readonly DirectoryRow[] | undefined;
 };
@@ -649,6 +1046,7 @@ export type GaLocalFilingsOptions = {
 export type GaPeachFileFetchResult =
   | {
       readonly kind: 'ok';
+      readonly rows: readonly DirectoryRow[];
       readonly proofs: readonly PeachFileProof[];
       readonly unread: readonly string[];
       readonly filingYear: number;
@@ -657,11 +1055,12 @@ export type GaPeachFileFetchResult =
 
 /**
  * Streams the Georgia Ethics Commission PeachFile LocalFilingsPublicGrid CSV strictly
- * in memory via HTTP POST and returns dated second-proof disclosure records only.
+ * in memory via HTTP POST (`documentTypeCode: DTPFDS`) and returns both seated municipal rows
+ * (for cities within council + mayor capacity) and dated disclosure proofs.
  */
 export async function fetchGaPeachFileProofs(
   ctx: RunContext,
-  options: Pick<GaLocalFilingsOptions, 'filingYear'> = {},
+  options: Pick<GaLocalFilingsOptions, 'filingYear' | 'seatLimitsByCity'> = {},
 ): Promise<GaPeachFileFetchResult> {
   const directory = GA_ETHICS_LOCAL_FILINGS.key;
   const currentYear = options.filingYear ?? Number(ctx.today.slice(0, 4));
@@ -702,11 +1101,15 @@ export async function fetchGaPeachFileProofs(
   }
 
   const csvText = Buffer.concat(chunks).toString('utf8');
-  const primary = parseGaLocalFilingsCsv(csvText, {
+  const parseOpts = (year: number): ParseGaLocalFilingsOptions => ({
     sourceUrl: GA_PEACHFILE_PORTAL_URL,
     readOn: ctx.today,
-    filingYear: currentYear,
+    filingYear: year,
+    ...(options.seatLimitsByCity !== undefined
+      ? { seatLimitsByCity: options.seatLimitsByCity }
+      : {}),
   });
+  const primary = parseGaLocalFilingsCsv(csvText, parseOpts(currentYear));
   if (primary === null) {
     return { kind: 'format', directory, url: res.finalUrl };
   }
@@ -716,11 +1119,7 @@ export async function fetchGaPeachFileProofs(
 
   // On calendar rollover, keep reading the prior filing year until the new year has at least 80% as many filers.
   if (options.filingYear === undefined) {
-    const prior = parseGaLocalFilingsCsv(csvText, {
-      sourceUrl: GA_PEACHFILE_PORTAL_URL,
-      readOn: ctx.today,
-      filingYear: currentYear - 1,
-    });
+    const prior = parseGaLocalFilingsCsv(csvText, parseOpts(currentYear - 1));
     if (
       prior !== null &&
       shouldKeepPriorFilingYear(chosenParsed.proofs.length, prior.proofs.length)
@@ -736,6 +1135,7 @@ export async function fetchGaPeachFileProofs(
 
   return {
     kind: 'ok',
+    rows: chosenParsed.rows,
     proofs: chosenParsed.proofs,
     unread: chosenParsed.unread,
     filingYear: chosenYear,
@@ -744,25 +1144,30 @@ export async function fetchGaPeachFileProofs(
 
 /**
  * Streams the Georgia Ethics Commission PeachFile LocalFilingsPublicGrid CSV strictly
- * in memory via HTTP POST.
+ * in memory via HTTP POST (`documentTypeCode: DTPFDS`).
  *
- * CRITICAL CORROBORATION-ONLY RULE:
- * - When called standalone (without `corroborateRows`), emits ZERO `DirectoryRow`s so
- *   PeachFile NEVER seats a person by itself.
- * - When called with `corroborateRows`, returns only those existing rows with dated
- *   `asOf` confirmations applied where matched, never adding any new seat or person.
+ * - When called standalone (without `corroborateRows`), emits seated municipal `DirectoryRow`s
+ *   for January–July PFDS cities whose filer count does not exceed council + mayor (holding
+ *   over-count cities and never fabricating wards or posts).
+ * - When called with `corroborateRows`, applies dated `asOf` confirmations to those existing
+ *   rows without adding any extra seat or person.
  */
 export async function readGaEthicsLocalFilings(
   ctx: RunContext,
   options: GaLocalFilingsOptions = {},
 ): Promise<DirectoryRead> {
   const directory = GA_ETHICS_LOCAL_FILINGS.key;
-  const fetched = await fetchGaPeachFileProofs(ctx, { filingYear: options.filingYear });
+  const fetched = await fetchGaPeachFileProofs(ctx, {
+    filingYear: options.filingYear,
+    seatLimitsByCity: options.seatLimitsByCity,
+  });
   if (fetched.kind !== 'ok') return fetched;
 
-  const baseRows = options.corroborateRows ?? [];
-  const { rows: corroboratedRows } = corroborateWithPeachFile(baseRows, fetched.proofs);
-  const cleaned = cleanRows(corroboratedRows);
+  const outputRows =
+    options.corroborateRows !== undefined
+      ? corroborateWithPeachFile(options.corroborateRows, fetched.proofs).rows
+      : fetched.rows;
+  const cleaned = cleanRows(outputRows);
 
   return {
     kind: 'ok',
