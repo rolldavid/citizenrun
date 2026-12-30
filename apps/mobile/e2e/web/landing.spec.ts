@@ -21,10 +21,17 @@ const ZIP = '27514';
 /** Every form of the bar, from the narrowest phone. */
 const BAR_SIZES = [
   [360, 740],
+  [390, 844],
+  [412, 915],
   [430, 932],
+  [599, 900],
   [820, 1180],
   [1440, 900],
 ] as const;
+/** The bar's name in the server's view, and in the app's. */
+const NAMES = ['#os-hero .os-landing__name', '#root [role="img"]'] as const;
+/** The least room a finger needs, in points. */
+const FINGER = 44;
 /** A script on a slow line comes this much later. */
 const LATE_MS = 600;
 /** The card may move this far between two frames, in points: its own slow lean, and no jump. */
@@ -83,6 +90,30 @@ function placesOf(links: Element[]): { href: string | null; box: number[] }[] {
     const { x, y, width, height } = link.getBoundingClientRect();
     return { href: link.getAttribute('href'), box: [x, y, width, height] };
   });
+}
+
+/** The name beside the mark: all of it in its line, or out of sight, or else a part of it. */
+function nameShown(box: Element): 'whole' | 'none' | 'cut' {
+  const line = box.getBoundingClientRect();
+  const name = [...box.querySelectorAll('svg')].at(-1)?.getBoundingClientRect();
+  if (name === undefined || name.top >= line.bottom) return 'none';
+  const isIn =
+    name.left >= line.left &&
+    name.right <= line.right + 0.5 &&
+    name.top >= line.top &&
+    name.bottom <= line.bottom;
+  return isIn ? 'whole' : 'cut';
+}
+
+/** How high the part around a link's middle is that a press on opens the link. */
+function pressHeight(link: Element): number {
+  const { left, top, width, height } = link.getBoundingClientRect();
+  const isLinks = (y: number): boolean =>
+    link.contains(document.elementFromPoint(left + width / 2, y));
+  let [from, to] = [top + height / 2, top + height / 2];
+  while (isLinks(from - 1)) from -= 1;
+  while (isLinks(to + 1)) to += 1;
+  return to - from + 1;
 }
 
 type CardFrame = {
@@ -220,6 +251,11 @@ test('the ways on stand in the same place in the view of the server and in the a
     );
     await expect(links, at).toHaveCount(4);
     const written = await links.evaluateAll(placesOf);
+    const name = await page.locator(NAMES[0]).evaluate(nameShown);
+    // Whole where there is room, away where there is none, never cut.
+    expect(name, at).not.toBe('cut');
+    if (width <= 360) expect(name, at).toBe('none');
+    if (width >= 430) expect(name, at).toBe('whole');
     release();
     await expect(page.locator('#os-hero')).toHaveCount(0);
     await page.unroute('**/*.js');
@@ -229,6 +265,11 @@ test('the ways on stand in the same place in the view of the server and in the a
         .join(','),
     );
     const now = await drawn.evaluateAll(placesOf);
+    expect(await page.locator(NAMES[1]).first().evaluate(nameShown), at).toBe(name);
+    for (const id of [landing.signIn, landing.signUp, landing.navExplore]) {
+      const high = await page.getByTestId(id).evaluate(pressHeight);
+      expect(high, `${at} ${id}`).toBeGreaterThanOrEqual(FINGER - 1);
+    }
     expect(now.map(({ href }) => href)).toEqual(written.map(({ href }) => href));
     now.forEach(({ href, box }, index) => {
       box.forEach((value, side) => {

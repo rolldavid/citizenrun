@@ -741,6 +741,24 @@ describe('server CSS from tokens', () => {
     }
   });
 
+  it('the ways in at the top of the landing have three ranks at every width', () => {
+    const rules = LANDING_HERO_CSS.split('\n');
+    // Before any rule for a wider window: the phone has them too.
+    const narrow = rules.slice(
+      0,
+      rules.findIndex((line) => line.startsWith('@media (min-width')),
+    );
+    const ranks = narrow.find((line) => line.includes('.os-landing__nav a:first-child{')) ?? '';
+    const [words, edge, filled] = ranks.replace(/\}/gu, '}\n').split('\n');
+    expect(declarationValue(words ?? '', 'border')).toBe('0');
+    expect(declarationValue(edge ?? '', 'border-color')).toBe('currentColor');
+    expect(declarationValue(filled ?? '', 'background')).toBe('var(--on-hero)');
+    const all = narrow.find((line) => line.includes('.os-landing__nav a{')) ?? '';
+    expect(all).not.toContain('background');
+    // What is drawn is lower than a target, which reaches over and under it.
+    expect(all).toContain(`inset:${px((size.buttonSmall - size.target) / 2)} 0`);
+  });
+
   it('the hero reserves the app bar', () => {
     expect(PUBLIC_HERO_CSS).toContain('padding:64px 16px 24px');
     expect(PUBLIC_HERO_CSS).toContain('.os-hero__media--card{aspect-ratio:4/5}');

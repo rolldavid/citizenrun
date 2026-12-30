@@ -9,7 +9,6 @@ import Animated from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '@/ui/components/button';
 import { Lockup } from '@/ui/components/lockup';
 import { Link } from '@/ui/components/link';
 import { Text } from '@/ui/components/text';
@@ -39,41 +38,67 @@ const BAR: ViewStyle = {
   gap: space.x2,
 };
 const NAV: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
+/** A way in at the top of a wide window. */
 const NAV_LINK: ViewStyle = {
   justifyContent: 'center',
   minHeight: size.target,
   paddingHorizontal: space.x4,
   borderRadius: radius.control,
 };
+/** In a narrow window it is as high as the small button beside it, and its target higher than that. */
+const NAV_LINK_SMALL: ViewStyle = {
+  justifyContent: 'center',
+  minHeight: size.buttonSmall,
+  paddingVertical: space.x2,
+  paddingHorizontal: space.x3,
+  borderRadius: radius.control,
+};
+const SMALL_TARGET = { width: size.target, height: size.buttonSmall };
+/** Words alone need less room at their sides, and stand closer to the next way in. */
+const SMALL_WORDS: ViewStyle = { paddingHorizontal: space.x2 };
+const CLOSER: ViewStyle = { marginRight: -space.x1 };
 const WAYS: ViewStyle = { width: '100%', maxWidth: size.landing.field, gap: space.x3 };
 
-/** A way in at the top of a wide window, in words alone or with an edge. */
+/** A way in at the top, in words alone or with an edge. */
 function NavLink({
   href,
   label,
   hasEdge,
+  isSmall,
   testID,
 }: {
   href: string;
   label: string;
   hasEdge: boolean;
+  isSmall: boolean;
   testID: string;
 }): JSX.Element {
   const theme = useTheme();
-  return (
-    <Link href={href} variant="bare" label={label} testID={testID}>
+  const link = (
+    <Link
+      href={href}
+      variant="bare"
+      label={label}
+      testID={testID}
+      {...(isSmall ? { drawn: SMALL_TARGET } : {})}
+    >
       <View
         style={[
-          NAV_LINK,
-          hasEdge ? { borderWidth: rule.control, borderColor: theme.color.onHero } : null,
+          isSmall ? NAV_LINK_SMALL : NAV_LINK,
+          hasEdge
+            ? { borderWidth: rule.control, borderColor: theme.color.onHero }
+            : isSmall
+              ? SMALL_WORDS
+              : null,
         ]}
       >
-        <Text role="bodyStrong" tone="onHero">
+        <Text role={isSmall ? 'label' : 'bodyStrong'} tone="onHero">
           {label}
         </Text>
       </View>
     </Link>
   );
+  return isSmall && !hasEdge ? <View style={CLOSER}>{link}</View> : link;
 }
 
 const TITLES = {
@@ -123,45 +148,25 @@ export function LandingHero({
       }}
     >
       <View style={[BAR, stage === null ? null : { minHeight: landingWide.header }]}>
-        {/* On a phone the three ways on take the row, so the mark stands without the name. */}
         <Lockup
-          form={breakpoint === 'compact' ? 'mark' : 'full'}
+          form={stage === null ? 'fits' : 'full'}
           capHeight={stage === null ? size.wordmarkCap.appBar : landingWide.mark}
         />
         <View style={NAV}>
-          {stage !== null ? (
-            <>
-              <NavLink
-                href={vm.signInHref}
-                label={t('landing:nav.signIn')}
-                hasEdge={false}
-                testID={LANDING_TEST_IDS.signIn}
-              />
-              <NavLink
-                href={vm.signUpHref}
-                label={t('landing:nav.signUp')}
-                hasEdge
-                testID={LANDING_TEST_IDS.signUp}
-              />
-            </>
-          ) : (
-            <>
-              <Button
-                variant="onHero"
-                size="sm"
-                label={t('landing:nav.signIn')}
-                href={vm.signInHref}
-                testID={LANDING_TEST_IDS.signIn}
-              />
-              <Button
-                variant="onHero"
-                size="sm"
-                label={t('landing:nav.signUp')}
-                href={vm.signUpHref}
-                testID={LANDING_TEST_IDS.signUp}
-              />
-            </>
-          )}
+          <NavLink
+            href={vm.signInHref}
+            label={t('landing:nav.signIn')}
+            hasEdge={false}
+            isSmall={stage === null}
+            testID={LANDING_TEST_IDS.signIn}
+          />
+          <NavLink
+            href={vm.signUpHref}
+            label={t('landing:nav.signUp')}
+            hasEdge
+            isSmall={stage === null}
+            testID={LANDING_TEST_IDS.signUp}
+          />
           <WayIn
             way={vm.explore}
             onNear={vm.onNearExplore}
