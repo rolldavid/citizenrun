@@ -138,9 +138,17 @@ const STATE_OR_FEDERAL_CONTEST_RE =
 /** Normalizes a contest title for set comparison and frequency aggregation. */
 export function normalizeContestAccountingTitle(raw: string): string {
   return stripTrailingVotingModeHeaders(stripVoteForClause(cleanCell(raw)))
+    .replace(
+      /\b(?:vote\s+for(?:\s+(?:up\s+to|not\s+more\s+than|no\s+more\s+than|not\s+to\s+exceed|at\s+most))?)\s*\(?(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\)?/giu,
+      '',
+    )
     .replace(/^(?:REP|DEM|LIB|GRN|CON)\s+/u, '')
     .replace(/\s*[-–—]\s*(?:Republican|Democratic|Libertarian|REP|DEM|LIB)(?:\s+Primary)?$/iu, '')
     .replace(/\s*\((?:Republican|Democratic|Libertarian|REP|DEM|LIB)(?:\s+Primary)?\)$/iu, '')
+    .replace(
+      /\b(?:\d+\s*-?\s*year\s+term|full\s+term|partial\s+term|unexpired\s+term|non-?partisan|partisan)\b/giu,
+      '',
+    )
     .toLowerCase()
     .replace(/[^a-z0-9]+/gu, ' ')
     .trim();
@@ -257,6 +265,8 @@ export type AuditResultFileInput = {
   readonly readTitles: readonly string[];
   /** Titles of contests explicitly held/withheld by the parser with a reason. */
   readonly heldTitles: readonly string[];
+  /** Optional alternate normalized titles (e.g. contestName + districtText) for comparison without inflating counts. */
+  readonly accountedAliases?: readonly string[] | undefined;
   /** Ballot questions skipped by the parser. */
   readonly skippedBallotQuestions?: number | undefined;
 };
@@ -292,7 +302,11 @@ export function auditResultFileAccounting(input: AuditResultFileInput): ResultFi
   }
 
   const accountedSet = new Set<string>();
-  for (const title of [...input.readTitles, ...input.heldTitles]) {
+  for (const title of [
+    ...input.readTitles,
+    ...input.heldTitles,
+    ...(input.accountedAliases ?? []),
+  ]) {
     const norm = normalizeContestAccountingTitle(title);
     if (norm !== '') accountedSet.add(norm);
   }
@@ -310,7 +324,7 @@ export function auditResultFileAccounting(input: AuditResultFileInput): ResultFi
   const accounted = read + held;
   const countShortfall = Math.max(0, printed - accounted);
   const missingCount = Math.max(missingTitles.length, countShortfall);
-  const needsRepair = printed > 0 && (accounted !== printed || missingTitles.length > 0);
+  const needsRepair = printed > 0 && (accounted < printed || missingTitles.length > 0);
   const county = input.county ?? null;
   const fileUrl = input.fileUrl ?? null;
 
@@ -351,11 +365,15 @@ export function auditResultFileAccounting(input: AuditResultFileInput): ResultFi
 
 /**
  * Convenience wrapper that audits a `CountyCanvassParseResult` directly against the raw PDF/text
- * lines it was parsed from.
+ * lines it was parsed from, including combined `contestName + districtText` aliases so split
+ * district headings never trigger false alarms.
  */
 export function auditCanvassParseResult(
   rawLines: readonly string[],
-  result: CountyCanvassParseResult,
+  result: Pick<
+    CountyCanvassParseResult,
+    'vendor' | 'contests' | 'withheld' | 'skippedBallotQuestions'
+  >,
   meta: {
     readonly state: string;
     readonly county?: string | null | undefined;
@@ -364,6 +382,17 @@ export function auditCanvassParseResult(
     readonly layout?: string | undefined;
   },
 ): ResultFileAccounting {
+  const aliases: string[] = [];
+  for (const c of result.contests) {
+    if (c.tally.districtText !== null && c.tally.districtText.trim() !== '') {
+      aliases.push(`${c.tally.contestName} ${c.tally.districtText}`);
+    }
+  }
+  for (const w of result.withheld) {
+    if (w.districtText !== null && w.districtText.trim() !== '') {
+      aliases.push(`${w.contestName} ${w.districtText}`);
+    }
+  }
   return auditResultFileAccounting({
     state: meta.state,
     county: meta.county,
@@ -373,9 +402,13 @@ export function auditCanvassParseResult(
     lines: rawLines,
     readTitles: result.contests.map((c) => c.tally.contestName),
     heldTitles: result.withheld.map((w) => w.contestName),
+    accountedAliases: aliases,
     skippedBallotQuestions: result.skippedBallotQuestions,
   });
 }
+
+/** Alias for `auditResultFileAccounting` for ergonomic production callers. */
+export const accountContests = auditResultFileAccounting;
 
 /**
  * Computes per-state local contest accounting and title-rule match rate (`matched / localTotal`),

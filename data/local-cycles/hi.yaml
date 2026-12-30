@@ -1,0 +1,49 @@
+# Verified statutory local election cycles for HI (Haw. Const. art. II, § 8; Revised Charter of Honolulu § 13-116(1); Neighborhood Plan § 2-17-304(a)).
+- state: HI
+  unit_key: census:183701
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  status: held
+  citation: Revised Charter of Honolulu § 13-116(1)
+  source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+  quote: Except as otherwise provided in this charter, such special elections shall be held in conjunction with the primary and general elections of the applicable year; a special election held in conjunction with the primary election shall be designated the first special election and a special election held in conjunction with the general election shall be designated the second special election.
+  read_on: 2026-12-30
+- state: HI
+  unit_key: census:183701
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: Revised Charter of Honolulu § 13-116(1)
+  source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+  quote: Except as otherwise provided in this charter, such special elections shall be held in conjunction with the primary and general elections of the applicable year; a special election held in conjunction with the primary election shall be designated the first special election and a special election held in conjunction with the general election shall be designated the second special election.
+  read_on: 2026-12-30
+- state: HI
+  unit_key: census:183701
+  office_type_id: city-officer
+  seat_label: Neighborhood Board 1
+  first: 2027
+  every: 2
+  election_date: 2027-05-21
+  status: held
+  citation: Neighborhood Plan § 2-17-304(a)
+  source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+  quote: The ballot return deadline shall be the third Friday in May of the election year.
+  read_on: 2026-12-30
+- state: HI
+  unit_key: census:189877
+  office_type_id: county-commission
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: Haw. Const. art. II, § 8
+  source_url: https://lrb.hawaii.gov/constitution/
+  quote: General elections shall be held on the first Tuesday after the first Monday in November in all even-numbered years.
+  read_on: 2026-12-30

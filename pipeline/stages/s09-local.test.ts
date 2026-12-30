@@ -11718,10 +11718,21 @@ describe('a directory older than the last certified vote', () => {
       derived: ['Dana Q. Winner'],
     });
 
-    // A list of the new term is later than the vote and wins, whomever it names.
-    const newer = await night('2027-02-21', '2027-01-15');
-    expect(newer).toMatchObject({ listed: ['Lee Sitting'], reasons: [], derived: [] });
-    expect(newer.files).toContain('list_days');
+    // A post-handover printed date still naming the losing incumbent does not beat the certified
+    // winner, while a post-handover printed date naming a new appointee takes precedence.
+    const staleDateLosing = await night('2027-02-21', '2027-01-15');
+    expect(staleDateLosing).toMatchObject({
+      listed: [],
+      reasons: ['older_than_vote'],
+      derived: ['Dana Q. Winner'],
+    });
+    const newerAppointee = await night('2027-02-21', '2027-01-15', 'Morgan Appointee');
+    expect(newerAppointee).toMatchObject({
+      listed: ['Morgan Appointee'],
+      reasons: [],
+      derived: [],
+    });
+    expect(newerAppointee.files).toContain('list_days');
   });
 
   it('keeps the sitting member where no rule states the first day, and counts the office', async () => {

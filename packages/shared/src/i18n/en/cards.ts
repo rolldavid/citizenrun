@@ -395,6 +395,11 @@ export const cards = {
     paid: 'Offices that pay {{amount}} or more a year.',
     filed: '{{name}} filed for {{office}}, {{place}}, on {{date}}.',
     filedNoDate: '{{name}} filed for {{office}}, {{place}}.',
+    // A registered committee is no filing, and a list tells who is no longer on it, not why.
+    committee: '{{name}} registered a campaign committee for {{office}}, {{place}}, on {{date}}.',
+    committeeNoDate: '{{name}} registered a campaign committee for {{office}}, {{place}}.',
+    withdrawn: '{{name}} is no longer running for {{office}}, {{place}}.',
+    disqualified: '{{name}} was disqualified from the race for {{office}}, {{place}}.',
     storyStates: 'States: {{list}}.',
     setLocation: 'Set your location to see the offices on your own ballot.',
     confirmDistricts: 'District lines changed near you. Confirm your location.',

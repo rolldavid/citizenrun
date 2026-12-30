@@ -10216,36 +10216,6 @@
   name_order: first_last
   notes: Presque Isle County Township Treasurer HTML table covering elected Treasurers across all 14 townships and 2 cities (Onaway and Rogers City).
 
-- directory: mi-muskegon-local-directory
-  state: MI
-  county: Muskegon
-  county_geoid: '26121'
-  publisher: Muskegon County
-  landing_url: https://co.muskegon.mi.us/directory.aspx
-  edition_link:
-    href_pattern: null
-    text_pattern: null
-    direct_url: https://co.muskegon.mi.us/directory.aspx
-    pick: direct
-  format: html
-  shape: mi_wi_county_book
-  term_date_order: none
-  skip_words:
-    - assessor
-    - appointed
-  expected_refresh_by: '2027-03-31'
-  turnover_hold_on: null
-  edition_date: null
-  last_election_date: '2024-11-05'
-  effective_from: null
-  expected_kinds:
-    - township
-    - city
-    - village
-  column_split: false
-  name_order: first_last
-  notes: Muskegon County CivicEngage directory traversing all 27 municipal department pages (16 townships, 7 cities, 4 villages) to extract sitting local unit Treasurers and officers.
-
 - directory: mi-wayne-school-boards
   state: MI
   county: Wayne
@@ -10267,7 +10237,7 @@
     - administrative personnel
     - appointed
   expected_refresh_by: '2027-03-31'
-  turnover_hold_on: '2027-01-01'
+  turnover_hold_on: null
   edition_date: '2026-09-01'
   last_election_date: '2024-11-05'
   effective_from: null
@@ -10276,7 +10246,7 @@
   column_split: true
   name_order: first_last
   max_bytes: 12000000
-  notes: Wayne RESA 2026-2027 Wayne County Schools Directory PDF covering Board of Education members across all 33 constituent public school districts (excluding RESA ISD and charter academies); holds pre-2027 edition rows on 2027-01-01 until post-handover refresh.
+  notes: Wayne RESA 2026-2027 Wayne County Schools Directory PDF covering Board of Education members across all 33 constituent public school districts (excluding RESA ISD and charter academies); retains continuing staggered members past 2027-01-01 while holding only expiring or canvass-replaced seats per row.
 
 - directory: mi-maresa-school-boards
   state: MI
@@ -10299,7 +10269,7 @@
     - teaching staff
     - appointed
   expected_refresh_by: '2027-03-31'
-  turnover_hold_on: '2027-01-01'
+  turnover_hold_on: null
   edition_date: '2025-10-02'
   last_election_date: '2024-11-05'
   effective_from: null
@@ -10308,7 +10278,7 @@
   column_split: false
   name_order: first_last
   max_bytes: 12000000
-  notes: Marquette-Alger RESA 2025-2026 Regional Directory PDF covering Board of Education members across constituent Marquette and Alger County public school districts (excluding MARESA ISD and staff); holds pre-2027 edition rows on 2027-01-01 until post-handover refresh.
+  notes: Marquette-Alger RESA 2025-2026 Regional Directory PDF covering Board of Education members across constituent Marquette and Alger County public school districts (excluding MARESA ISD and staff); retains continuing staggered members past 2027-01-01 while holding only expiring or canvass-replaced seats per row.
 
 - directory: mi-charemisd-school-boards
   state: MI
@@ -15217,7 +15187,7 @@
     - appointed
     - county superintendent of schools
   expected_refresh_by: '2027-01-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -15253,7 +15223,7 @@
     - appointed
     - city manager
   expected_refresh_by: '2027-01-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -15286,7 +15256,7 @@
     - appointed
     - vacant
   expected_refresh_by: '2027-01-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -15318,7 +15288,7 @@
     - appointed
     - vacant
   expected_refresh_by: '2027-01-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -15349,7 +15319,7 @@
     - appointed
     - vacant
   expected_refresh_by: '2028-12-15'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -15601,7 +15571,7 @@
     - vacant
     - party officials
   expected_refresh_by: '2027-02-15'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -15794,7 +15764,7 @@
     - city hall
     - town hall
   expected_refresh_by: '2027-06-30'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -15830,7 +15800,7 @@
     - police chief
     - vacant
   expected_refresh_by: '2027-02-15'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -15862,7 +15832,7 @@
     - town clerk
     - superintendent
   expected_refresh_by: '2027-02-15'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -15894,7 +15864,7 @@
     - clerk
     - county commissioners
   expected_refresh_by: '2027-02-15'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -15926,7 +15896,7 @@
     - superintendent
     - judges
   expected_refresh_by: '2027-02-15'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -16017,7 +15987,7 @@
   skip_words:
     - city clerk
   expected_refresh_by: '2027-06-30'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -16047,7 +16017,7 @@
     - vacant
     - location
   expected_refresh_by: '2027-02-15'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -16077,7 +16047,7 @@
     - city hall
     - meetings
   expected_refresh_by: '2027-06-30'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -16108,7 +16078,7 @@
     - police chief
     - photo of
   expected_refresh_by: '2027-06-30'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -16139,7 +16109,7 @@
     - superintendent
     - photo of
   expected_refresh_by: '2027-06-30'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -16169,7 +16139,7 @@
     - superintendent
     - city manager
   expected_refresh_by: '2027-06-30'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -16227,7 +16197,7 @@
   skip_words:
     - superintendent
   expected_refresh_by: '2027-02-15'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -16255,7 +16225,7 @@
   skip_words:
     - superintendent
   expected_refresh_by: '2027-02-15'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -16311,7 +16281,7 @@
   skip_words:
     - superintendent
   expected_refresh_by: '2027-02-15'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -16339,7 +16309,7 @@
   skip_words:
     - superintendent
   expected_refresh_by: '2027-02-15'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -16367,7 +16337,7 @@
   skip_words:
     - superintendent
   expected_refresh_by: '2027-02-15'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -16504,7 +16474,7 @@
     - appointment
     - appointed
   expected_refresh_by: '2027-01-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
@@ -19047,7 +19017,7 @@
   term_date_order: after_name
   skip_words: []
   expected_refresh_by: '2028-01-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-01-01'
   edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null

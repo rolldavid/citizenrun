@@ -465,4 +465,40 @@ describe('the Washington finance-registration fetch', () => {
       );
     }
   });
+
+  it('wires independent registration-event ledger projection into parseWaFinance', () => {
+    const csv = [
+      WA_FINANCE_COLUMNS.join(','),
+      [
+        'rec-1',
+        'cand-100',
+        'CA',
+        'JORDAN SAMPLE',
+        'MAYOR',
+        'CITY OF OLYMPIA',
+        'Municipality',
+        'Thurston',
+        '',
+        '',
+        'NONPARTISAN',
+        '2026-12-10T00:00:00.000',
+        '2026-12-15T00:00:00.000',
+        '',
+        '',
+        '2027',
+        '2027-11-02T00:00:00.000',
+        'Candidate registered',
+        'https://my.pdc.wa.gov/campaigns/100',
+        '2026-12-16T08:00:00.000',
+      ].join(','),
+    ].join('\n');
+    const parsed = parseWaFinance(new TextEncoder().encode(csv), waFinanceParseContext);
+    expect(parsed.registrationEvents).toBeDefined();
+    expect(parsed.registrationEvents?.counts.registered).toBe(1);
+    expect(parsed.registrationEvents?.counts.declared).toBe(1);
+    expect(parsed.registrationEvents?.newEvents.map((e) => e.event_kind)).toEqual([
+      'registered',
+      'declared',
+    ]);
+  });
 });

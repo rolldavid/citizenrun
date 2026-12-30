@@ -2,6 +2,7 @@ import { formatMoney, formatNumber, sentOrNull } from '@citizenrun/shared';
 import type { CommitteeDetail, TopicMoneyList } from '@citizenrun/shared';
 import { ROW_FLOOR_CENTS, cycleLabel } from '@citizenrun/shared/funding';
 import { line } from '@citizenrun/shared/record';
+import { formatList } from '@citizenrun/shared/pages/words';
 
 import type { BasisSheetProps } from '@/ui/components/basis-sheet';
 import type { CommitteeFactsProps } from '@/ui/components/committee-facts';
@@ -10,7 +11,6 @@ import type { CommitteeTotalsProps } from '@/ui/components/committee-totals';
 import type { MethodTableProps } from '@/ui/components/method-table';
 import type { DisplayValue } from '@/ui/display-value';
 
-import { formatList } from './list';
 import { presentPeriodSources, stateNamed } from './present-funding';
 import type { FundingT, PeriodSourcesView, PresentCtx } from './present-funding';
 import { presentLine } from './present-line';

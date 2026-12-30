@@ -1,6 +1,7 @@
 import { illustrationFor } from '@citizenrun/cards';
 import { officeFilingWindow } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
+import { deadlineDate } from '@citizenrun/shared/pages/filing-words';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -8,7 +9,7 @@ import type { RunMoment as Moment } from '@/lib/run-request';
 import { RunCelebration } from '@/ui/components/run-celebration';
 import { RunQuestion } from '@/ui/components/run-question';
 import type { RunQuestionProps } from '@/ui/components/run-question';
-import { closingAhead, deadlineDate, officeRowPlace } from '@/ui/present';
+import { closingAhead, officeRowPlace } from '@/ui/present';
 
 import { useRunMomentActions } from '../view-models/use-run-moment-actions';
 

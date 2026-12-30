@@ -1,0 +1,158 @@
+# Statute pay file for Delaware. Executive salaries reflect 85 Del. Laws ch. 324 (FY 2027 Budget
+# Act) § 10; local school boards are unpaid by statute under 14 Del. C. § 1046.
+schema_version: 1
+state: DE
+entries:
+  - key: de-governor
+    office_types:
+      - governor
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18509600
+      period: year
+      source_url: https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594
+      quote: The salaries displayed below represent the salary effective on the first day of the first full pay cycle of the fiscal year.
+      citation: 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10, Governor ($185,096)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: de-lieutenant-governor
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^lieutenant-governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 9444100
+      period: year
+      source_url: https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594
+      quote: The salaries displayed below represent the salary effective on the first day of the first full pay cycle of the fiscal year.
+      citation: 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10, Lieutenant Governor ($94,441)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: de-insurance-commissioner
+    office_types:
+      - insurance-commissioner
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^insurance-commissioner$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14812200
+      period: year
+      source_url: https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594
+      quote: The salaries displayed below represent the salary effective on the first day of the first full pay cycle of the fiscal year.
+      citation: 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10, Insurance Commissioner ($148,122)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: de-attorney-general
+    office_types:
+      - attorney-general
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^attorney-general$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17721000
+      period: year
+      source_url: https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594
+      quote: The salaries displayed below represent the salary effective on the first day of the first full pay cycle of the fiscal year.
+      citation: 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10, Attorney General ($177,210)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: de-state-treasurer
+    office_types:
+      - state-treasurer
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-treasurer$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14812200
+      period: year
+      source_url: https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594
+      quote: The salaries displayed below represent the salary effective on the first day of the first full pay cycle of the fiscal year.
+      citation: 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10, State Treasurer ($148,122)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: de-auditor-of-accounts
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^auditor-of-accounts$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14812200
+      period: year
+      source_url: https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594
+      quote: The salaries displayed below represent the salary effective on the first day of the first full pay cycle of the fiscal year.
+      citation: 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10, Auditor of Accounts ($148,122)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: de-school-board-unpaid
+    office_types:
+      - school-board
+    applies_to:
+      jurisdiction_kind: school_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+      quote: A school board member shall receive no compensation for that member’s services.
+      citation: 14 Del. C. § 1046
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Local school board members receive no compensation under 14 Del. C. § 1046.

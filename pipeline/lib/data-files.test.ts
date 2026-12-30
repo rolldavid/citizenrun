@@ -390,9 +390,25 @@ describe('the register files', () => {
   it('records ci_status unknown everywhere and the state results exports as results hosts', async () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
-    // Commercial/competitor directories, LDA hosts, Senate eFD search behind a terms gate,
-    // and meeting platforms that answer challenge pages (BoardDocs, CivicClerk portals).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(15);
+    // Private election/legislative databases plus technical walls (Senate eFD click-through terms
+    // gate and hard-403 BoardDocs challenge).
+    expect(
+      sources
+        .filter((entry) => entry.forbidden)
+        .map((entry) => entry.id)
+        .sort(),
+    ).toEqual([
+      'ballotpedia',
+      'ballotready',
+      'boarddocs',
+      'cicero',
+      'csg',
+      'legiscan',
+      'littlesis',
+      'ncsl',
+      'senate-efd',
+      'track-aipac',
+    ]);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -875,8 +891,16 @@ describe('SourcesFileSchema', () => {
 describe('sourceHostRules', () => {
   it('sourceHostRules lists the forbidden hosts', async () => {
     const rules = sourceHostRules(await loadSources());
+    expect(rules.forbiddenHosts).toContain('efdsearch.senate.gov');
+    expect(rules.forbiddenHosts).toContain('go.boarddocs.com');
     expect(rules.forbiddenHosts).toContain('ballotpedia.org');
+    expect(rules.forbiddenHosts).toContain('www.ballotready.org');
+    expect(rules.forbiddenHosts).toContain('www.cicerodata.com');
+    expect(rules.forbiddenHosts).toContain('legiscan.com');
+    expect(rules.forbiddenHosts).toContain('littlesis.org');
+    expect(rules.forbiddenHosts).toContain('www.trackaipac.com');
     expect(rules.forbiddenHosts).toContain('www.ncsl.org');
+    expect(rules.forbiddenHosts).toContain('www.csg.org');
     expect(rules.forbiddenHosts).not.toContain('elections.il.gov');
     expect(rules.forbiddenHosts).not.toContain('www2.census.gov');
     // The hosts of the state results exports, refused on election night (7.1 rule 6).
@@ -4020,10 +4044,10 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(207);
+    expect(entries).toHaveLength(209);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
-    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(89);
+    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(91);
     expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(104);
     expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(14);
   });
@@ -4227,11 +4251,11 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(541);
+    expect(entries).toHaveLength(540);
     expect(ca).toHaveLength(17);
     expect(wi).toHaveLength(56);
     expect(ny).toHaveLength(33);
-    expect(mi).toHaveLength(29);
+    expect(mi).toHaveLength(28);
     expect(il).toHaveLength(63);
     expect(mn).toHaveLength(48);
     expect(nd).toHaveLength(25);
@@ -4262,7 +4286,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('MS')).toHaveLength(1);
     expect(byState('TN')).toHaveLength(19);
     expect(byState('NJ')).toHaveLength(9);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(541);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(540);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
     expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
@@ -4312,7 +4336,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('mi-wayne-school-boards');
     expect(entries.map((entry) => entry.directory)).toContain('mi-maresa-school-boards');
     expect(entries.map((entry) => entry.directory)).toContain('mi-menominee-directory');
-    expect(entries.filter((entry) => entry.shape === 'mi_wi_county_book')).toHaveLength(38);
+    expect(entries.filter((entry) => entry.shape === 'mi_wi_county_book')).toHaveLength(37);
     expect(entries.map((entry) => entry.directory)).toContain('mi-tuscola-directory');
     expect(entries.map((entry) => entry.directory)).toContain('mi-wexford-townships');
     expect(entries.map((entry) => entry.directory)).toContain('mi-lenawee-directory');

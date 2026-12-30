@@ -24,7 +24,7 @@ describe('fixed-days 14-day guard', () => {
     expect(files.length).toBeGreaterThan(100);
     expect(files.some((f) => f.includes('node_modules'))).toBe(false);
     expect(files.some((f) => f.endsWith('.test.ts'))).toBe(false);
-    expect(Object.keys(DIRECTORY_READERS).length).toBe(51);
+    expect(Object.keys(DIRECTORY_READERS).length).toBe(52);
   });
 
   it('loads data/fixed-days.json with valid schema and unique entries', () => {

@@ -5,10 +5,10 @@ import { formatCompact } from '../i18n/format/compact.ts';
 import { formatDate } from '../i18n/format/date.ts';
 import { formatMoney } from '../i18n/format/money.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
-import type { PersonRecordCoverage } from '../schemas/index.ts';
+import type { CandidacyStatus, PersonRecordCoverage } from '../schemas/index.ts';
 import { sentOrNull } from '../text/sent-or-null.ts';
 import { formatPartDay } from '../text/unnamed-seats.ts';
-import { candidacyTimeline } from '../time/status-day.ts';
+import { filingDay } from '../time/status-day.ts';
 import { OFFICIAL_HOST } from '../web/official-host.ts';
 import { statusWord } from './candidacy-status.ts';
 import type { FactLine, RoleLine } from './over-time.types.ts';
@@ -49,7 +49,17 @@ export function moneyLine(
     : t('profile:person.contributions', { amount, year: period.cycle });
 }
 
-/** "Filed Mar 12, 2026", or how far the newest race got where no day of filing is on file. */
+/** The statuses that say no filing stands: a committee alone, and a race that was left. */
+const NO_FILING: ReadonlySet<CandidacyStatus> = new Set([
+  'committee_registered',
+  'withdrawn',
+  'disqualified',
+]);
+
+/**
+ * "Filed Mar 12, 2026" of a filing that stands or stood to its election. Of a registered committee, of a
+ * race that was left and where no day of filing is on file, how far the newest race got.
+ */
 export function filingsLine(
   { person }: PersonFacts,
   t: TFunction,
@@ -59,7 +69,7 @@ export function filingsLine(
   if (newest === undefined) {
     return null;
   }
-  const filed = sentOrNull(newest.filedOn) ?? candidacyTimeline(newest).filed;
+  const filed = NO_FILING.has(newest.status) ? null : sentOrNull(filingDay(newest));
   const day = (date: string): string => formatDate(date, locale, 'medium');
   if (filed !== null) {
     return t('profile:person.filedOn', { date: day(filed) });

@@ -1054,6 +1054,18 @@ government_types:
           quote: Every member of the council shall hold the office for the term of two years, except the members of the council first appointed, and before entering on the duties of the office, the member shall take and subscribe the oath of office.
           citation: A.R.S. § 9-232(B)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://www.azleg.gov/ars/9/00232.htm
+          quote: Except for a common council organized as prescribed by section 9-232.04, the common council shall assemble within twenty days after their appointment or election, and choose a mayor from among their number.
+          citation: A.R.S. § 9-232(C)
         schedule: az_muni_even
         track_set: az_muni_nonpartisan
         partisan:
@@ -1164,6 +1176,18 @@ government_types:
           quote: Every member of the council shall hold the office for the term of two years, except the members of the council first appointed, and before entering on the duties of the office, the member shall take and subscribe the oath of office.
           citation: A.R.S. § 9-232(B)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://www.azleg.gov/ars/9/00232.htm
+          quote: Except for a common council organized as prescribed by section 9-232.04, the common council shall assemble within twenty days after their appointment or election, and choose a mayor from among their number.
+          citation: A.R.S. § 9-232(C)
         schedule: az_muni_even
         track_set: az_muni_nonpartisan
         partisan:
@@ -1274,6 +1298,18 @@ government_types:
           quote: Every member of the council shall hold the office for the term of two years, except the members of the council first appointed, and before entering on the duties of the office, the member shall take and subscribe the oath of office.
           citation: A.R.S. § 9-232(B)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://www.azleg.gov/ars/9/00232.htm
+          quote: Except for a common council organized as prescribed by section 9-232.04, the common council shall assemble within twenty days after their appointment or election, and choose a mayor from among their number.
+          citation: A.R.S. § 9-232(C)
         schedule: az_muni_even
         track_set: az_muni_nonpartisan
         partisan:

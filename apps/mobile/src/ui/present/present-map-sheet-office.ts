@@ -23,6 +23,8 @@ export function presentMapSheetOffice(
   office: OfficeSummary,
   t: TFunction,
   ctx: CardContext,
+  /** The vote its filing day is for, where the caller says another vote beside it. */
+  filedVote: string | null = null,
 ): MapSheetOffice {
   const issueId = office.headlineIssueId ?? office.issues[0]?.issueId ?? null;
   const closing = officeRowClosing(office, t, ctx);
@@ -37,7 +39,10 @@ export function presentMapSheetOffice(
     deadline:
       office.filingStatus === 'no_election' && filledAt(office) === null
         ? null
-        : { flagLabel: closing.flagLabel, text: closing.text },
+        : {
+            flagLabel: closing.flagLabel,
+            text: filedVote === null ? closing.text : `${closing.text} · ${filedVote}`,
+          },
     href: `/office/${office.slug}`,
   };
 }

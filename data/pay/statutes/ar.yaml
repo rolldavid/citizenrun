@@ -1,0 +1,286 @@
+# Statute pay and service rules for Arkansas. County elected officer salaries are carried via
+# the Association of Arkansas Counties survey register; statewide executive and judicial rates
+# follow the Independent Citizens Commission resolutions and Ark. Const. amend. 80, § 14.
+schema_version: 1
+state: AR
+entries:
+  - key: ar-governor
+    office_types:
+      - governor
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17180788
+      period: year
+      source_url: https://media.ark.org/citcom/Resolution-10-2-2026-signed.pdf
+      quote: in the next full pay period that occurs following ten (10) days from the filing of this Resolution with the Auditor of State
+      citation: Arkansas Independent Citizens Commission Resolution (Oct. 12, 2026), Governor ($171,807.88)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ar-lieutenant-governor
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^lieutenant-governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5054960
+      period: year
+      source_url: https://media.ark.org/citcom/Resolution-10-2-2026-signed.pdf
+      quote: in the next full pay period that occurs following ten (10) days from the filing of this Resolution with the Auditor of State
+      citation: Arkansas Independent Citizens Commission Resolution (Oct. 12, 2026), Lieutenant Governor ($50,549.60)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ar-attorney-general
+    office_types:
+      - attorney-general
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^attorney-general$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 15840426
+      period: year
+      source_url: https://media.ark.org/citcom/Resolution-10-2-2026-signed.pdf
+      quote: in the next full pay period that occurs following ten (10) days from the filing of this Resolution with the Auditor of State
+      citation: Arkansas Independent Citizens Commission Resolution (Oct. 12, 2026), Attorney General ($158,404.26)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ar-secretary-of-state
+    office_types:
+      - secretary-of-state
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^secretary-of-state$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 11400763
+      period: year
+      source_url: https://media.ark.org/citcom/Resolution-10-2-2026-signed.pdf
+      quote: in the next full pay period that occurs following ten (10) days from the filing of this Resolution with the Auditor of State
+      citation: Arkansas Independent Citizens Commission Resolution (Oct. 12, 2026), Secretary of State ($114,007.63)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ar-treasurer-of-state
+    office_types:
+      - state-treasurer
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^treasurer-of-state$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10767387
+      period: year
+      source_url: https://media.ark.org/citcom/Resolution-10-2-2026-signed.pdf
+      quote: in the next full pay period that occurs following ten (10) days from the filing of this Resolution with the Auditor of State
+      citation: Arkansas Independent Citizens Commission Resolution (Oct. 12, 2026), State Treasurer ($107,673.87)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ar-auditor-of-state
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^auditor-of-state$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10767387
+      period: year
+      source_url: https://media.ark.org/citcom/Resolution-10-2-2026-signed.pdf
+      quote: in the next full pay period that occurs following ten (10) days from the filing of this Resolution with the Auditor of State
+      citation: Arkansas Independent Citizens Commission Resolution (Oct. 12, 2026), Auditor of State ($107,673.87)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ar-commissioner-of-state-lands
+    office_types:
+      - oil-gas-land-commission
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^commissioner-of-state-lands$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10767387
+      period: year
+      source_url: https://media.ark.org/citcom/Resolution-10-2-2026-signed.pdf
+      quote: in the next full pay period that occurs following ten (10) days from the filing of this Resolution with the Auditor of State
+      citation: Arkansas Independent Citizens Commission Resolution (Oct. 12, 2026), Commissioner of State Lands ($107,673.87)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ar-supreme-court-chief-justice
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^supreme-court-chief-justice$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 23309676
+      period: year
+      source_url: https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf
+      quote: Chief Justice of the Supreme Court $233,096.76 $13,990
+      citation: Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025) (State Board of Election Commissioners, Running for Public Office (2026 Edition))
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf
+      quote: Shall not practice law during their terms of office Amendment 80, §14
+      citation: Ark. Const. amend. 80, § 14 (State Board of Election Commissioners, Running for Public Office (2026 Edition))
+    hours_per_week: null
+    note: null
+  - key: ar-supreme-court-associate-justice
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^supreme-court-justice-position-[2-7]$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21584253
+      period: year
+      source_url: https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf
+      quote: Associate Justice of the Supreme Court $215,842.53 $12,960
+      citation: Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025) (State Board of Election Commissioners, Running for Public Office (2026 Edition))
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf
+      quote: Shall not practice law during their terms of office Amendment 80, §14
+      citation: Ark. Const. amend. 80, § 14 (State Board of Election Commissioners, Running for Public Office (2026 Edition))
+    hours_per_week: null
+    note: null
+  - key: ar-court-of-appeals-judge
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^court-of-appeals-district-\d+$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20945221
+      period: year
+      source_url: https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf
+      quote: Judge of the Court of Appeals $209,452.21 $10,480
+      citation: Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025) (State Board of Election Commissioners, Running for Public Office (2026 Edition))
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf
+      quote: Shall not practice law during their terms of office Amendment 80, §14
+      citation: Ark. Const. amend. 80, § 14 (State Board of Election Commissioners, Running for Public Office (2026 Edition))
+    hours_per_week: null
+    note: null
+  - key: ar-circuit-judge
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^circuit-judge-district-[a-z0-9-]+$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20449365
+      period: year
+      source_url: https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf
+      quote: Circuit Judge $204,493.65 $8,180
+      citation: Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025) (State Board of Election Commissioners, Running for Public Office (2026 Edition))
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf
+      quote: Shall not practice law during term of office Amendment 80, §14
+      citation: Ark. Const. amend. 80, § 14 (State Board of Election Commissioners, Running for Public Office (2026 Edition))
+    hours_per_week: null
+    note: null
+  - key: ar-state-district-judge
+    office_types:
+      - trial-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^state-district-judge-district-[a-z0-9-]+$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17893205
+      period: year
+      source_url: https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf
+      quote: State District Judge $178,932.05 $5,370
+      citation: Independent Citizens Commission Resolution of 11/15/2024 (annual salary, year 2025) (State Board of Election Commissioners, Running for Public Office (2026 Edition))
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

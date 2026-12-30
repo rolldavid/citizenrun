@@ -4,5 +4,6 @@ export {
   partyFactsOf,
   officeDepthOf,
   personDepthOf,
+  seatFactsOf,
 } from '@citizenrun/shared/pages/depth';
 export type { SeatOfficeFacts } from '@citizenrun/shared/pages/depth';
