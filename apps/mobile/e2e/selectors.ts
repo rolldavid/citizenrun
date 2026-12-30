@@ -384,6 +384,20 @@ export const SELECTORS = {
     // The ways on from an empty list.
     emptyNew: 'messages.empty-new',
     emptyExplore: 'messages.empty-explore',
+    // The question before one deletes a chat.
+    deleteConfirm: 'messages.delete-confirm',
+  },
+  sealed: {
+    // What a browser is to keep of private chats: the card over the list and the sheet before a chat.
+    card: 'sealed.card',
+    cardKeep: 'sealed.card-keep-trusted',
+    cardSession: 'sealed.card-keep-session',
+    keepSheet: 'sealed.keep-sheet',
+    // Where the chats are on another device: the sheet, and its way to begin anew.
+    noOther: 'sealed.no-other',
+    fresh: 'sealed.fresh',
+    // The question before a sign-out takes them away.
+    signOutConfirm: 'sealed.sign-out-confirm',
   },
   profile: {
     screen: 'profile.screen',

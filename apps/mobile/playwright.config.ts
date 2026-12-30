@@ -9,18 +9,25 @@ const PHONE = {
 };
 const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 };
 
-/** The journey of the open chats. It opens them for the whole stack, so it is a project of its own, the last. */
+/** The journeys of the open chats. Each opens them for the whole stack, so it is a project of its own, after the rest. */
 const CHATS_OPEN = 'rooms.spec.ts';
+const CHATS_PRIVATE = 'private-chats.spec.ts';
 
 export default defineConfig({
   testDir: './e2e/web',
-  testIgnore: CHATS_OPEN,
+  testIgnore: [CHATS_OPEN, CHATS_PRIVATE],
   projects: [
     { name: 'phone-light', use: { ...PHONE, colorScheme: 'light', browserName: 'chromium' } },
     { name: 'phone-dark', use: { ...PHONE, colorScheme: 'dark', browserName: 'chromium' } },
     { name: 'desktop-light', use: { ...DESKTOP, colorScheme: 'light', browserName: 'chromium' } },
     { name: 'desktop-dark', use: { ...DESKTOP, colorScheme: 'dark', browserName: 'chromium' } },
     { name: 'chats-open', use: { browserName: 'chromium' }, testMatch: CHATS_OPEN, testIgnore: [] },
+    {
+      name: 'chats-private',
+      use: { browserName: 'chromium' },
+      testMatch: CHATS_PRIVATE,
+      testIgnore: [],
+    },
   ],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:8080',
