@@ -71,8 +71,6 @@ vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
   };
 });
 
-type OfficeRowProps = Extract<ActionRowProps, { kind: 'office' }>;
-
 /** The office states. */
 const STATE_NAMES = [
   'rowRunIdle',
@@ -103,19 +101,11 @@ const DISCUSS_STATE_NAMES = [
   'stackedDiscuss',
 ] as const;
 
-/** A title page's one button and a prompt's two. */
-const SINGLE_STATE_NAMES = ['single', 'singleStates', 'singleLong'] as const;
-const LOCATION_STATE_NAMES = ['location'] as const;
-
 type StateName = (typeof STATE_NAMES)[number];
-type SingleRowProps = Extract<ActionRowProps, { kind: 'single' }>;
-type LocationRowProps = Extract<ActionRowProps, { kind: 'location' }>;
 
-const ALL: Readonly<Record<StateName, OfficeRowProps>> = STATES;
+const ALL: Readonly<Record<StateName, ActionRowProps>> = STATES;
 /** The office fixtures by a name built in a loop. */
-const FIXTURES: Readonly<Partial<Record<string, OfficeRowProps>>> = ALL;
-const SINGLES: Readonly<Record<(typeof SINGLE_STATE_NAMES)[number], SingleRowProps>> = STATES;
-const LOCATIONS: Readonly<Record<(typeof LOCATION_STATE_NAMES)[number], LocationRowProps>> = STATES;
+const FIXTURES: Readonly<Partial<Record<string, ActionRowProps>>> = ALL;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const RUN_LONG = 'Run for this office';
@@ -137,7 +127,7 @@ function written(value: string): string {
 }
 
 /** The ids of a row's three parts. */
-function ids(props: OfficeRowProps): { run: string; follow: string; bookmark: string } {
+function ids(props: ActionRowProps): { run: string; follow: string; bookmark: string } {
   return {
     run: props.partTestIDs?.run ?? `${props.testID}-run`,
     follow: props.partTestIDs?.follow ?? `${props.testID}-follow`,
@@ -150,8 +140,7 @@ function draw(props: ActionRowProps, options: RenderWithProvidersOptions = {}): 
   cleanup();
   pressables.props = [];
   renderWithProviders(<ActionRow {...props} />, options);
-  // A title page's one button takes the row's id, and its row the id after it.
-  return screen.getByTestId(props.kind === 'single' ? `${props.testID}-row` : props.testID);
+  return screen.getByTestId(props.testID);
 }
 
 /** The props C-Pressable gave the native Pressable of one part. */
@@ -219,7 +208,7 @@ function slotOf(control: HTMLElement, root: HTMLElement): HTMLElement {
 }
 
 /** What fixes the size of each slot of a row, in order: its flex, its width and its twin's box. */
-function slotShapes(props: OfficeRowProps): string[] {
+function slotShapes(props: ActionRowProps): string[] {
   const root = draw(props);
   const controls = [ids(props).run, ids(props).follow, ids(props).bookmark].map((id) =>
     screen.getByTestId(id),
@@ -312,7 +301,7 @@ function watch(ms: number, read: () => number): number[] {
 }
 
 /** A row that holds its own truth, as a screen does: a press follows or bookmarks, and undoes it. */
-function Live({ fixture }: { fixture: OfficeRowProps }): JSX.Element {
+function Live({ fixture }: { fixture: ActionRowProps }): JSX.Element {
   const [following, setFollowing] = useState(fixture.following);
   const [bookmarked, setBookmarked] = useState(fixture.bookmarked);
   return (
@@ -385,25 +374,12 @@ describe('ActionRow', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the office states, then a title page and a prompt', () => {
+  it('the fixtures hold the office states', () => {
     expect(Object.keys(STATES)).toEqual([
       ...STATE_NAMES.slice(0, -2),
       ...DISCUSS_STATE_NAMES,
       ...STATE_NAMES.slice(-2),
-      ...SINGLE_STATE_NAMES,
-      ...LOCATION_STATE_NAMES,
     ]);
-    expect(STATES.single).toMatchObject({ kind: 'single', label: 'See the 5 offices' });
-    expect(STATES.singleStates).toMatchObject({ kind: 'single', label: 'See the states' });
-    expect(STATES.singleLong.kind).toBe('single');
-    expect(STATES.location).toMatchObject({
-      kind: 'location',
-      primaryLabel: 'Use my location',
-      secondaryLabel: 'Type an address',
-    });
-    for (const state of [...SINGLE_STATE_NAMES, ...LOCATION_STATE_NAMES] as const) {
-      expect(STATES[state].testID, state).toMatch(/^gallery\.action-row-[a-z0-9-]+$/);
-    }
     for (const state of STATE_NAMES) {
       expect(ALL[state].kind, state).toBe('office');
       expect(ALL[state].itemKey, state).toBe('fixture-office');
@@ -502,7 +478,7 @@ describe('ActionRow', () => {
 
   it('the way into the discussion stands after Follow, in a form there is room for', () => {
     const asked = (
-      fixture: OfficeRowProps,
+      fixture: ActionRowProps,
       width: number,
       textScale: 1 | 1.3 = 1,
     ): { forms: DiscussForm[]; ids: (string | null)[] } => {
@@ -710,7 +686,7 @@ describe('ActionRow', () => {
       for (const run of runs) {
         for (const isTight of [false, true]) {
           layout.isTight = isTight;
-          const fixture: OfficeRowProps = { ...STATES.rowRunIdle, layout: rowLayout, run };
+          const fixture: ActionRowProps = { ...STATES.rowRunIdle, layout: rowLayout, run };
           draw(fixture);
           const button = screen.getByTestId(ids(fixture).run);
           const where = `${rowLayout} ${run.state} ${isTight ? 'tight' : 'wide'}`;
@@ -1116,7 +1092,7 @@ describe('ActionRow', () => {
 
   it('the sticky bar fills the bottom inset', () => {
     const inset = { top: 47, right: 0, bottom: 34, left: 0 };
-    const within34 = (props: OfficeRowProps): HTMLElement => {
+    const within34 = (props: ActionRowProps): HTMLElement => {
       cleanup();
       renderWithProviders(
         <SafeAreaInsetsContext.Provider value={inset}>
@@ -1189,133 +1165,6 @@ describe('ActionRow', () => {
         expect(disc.style.boxShadow, state).toBe(drawnShadow('light', 'raised'));
       }
     }
-  });
-
-  it('renders the states of a title page and a prompt', () => {
-    const errors = vi.spyOn(console, 'error');
-    const warnings = vi.spyOn(console, 'warn');
-    for (const theme of ['light', 'dark'] as const) {
-      for (const scale of [1, 1.3]) {
-        for (const state of [...SINGLE_STATE_NAMES, ...LOCATION_STATE_NAMES] as const) {
-          const fixture = STATES[state];
-          const root = draw(fixture, { theme, textScale: scale });
-          const name = `${state} ${theme} ${String(scale)}`;
-          // The row is the card's: its height, its padding, and nothing drawn round it.
-          expect(root.style.minHeight, name).toBe(`${String(size.actionRow)}px`);
-          expect(root.style.paddingLeft, name).toBe(`${String(space.cardPadding)}px`);
-          expect(root.style.columnGap, name).toBe(`${String(space.x2)}px`);
-          expect(root.style.borderTopWidth, name).toBe('');
-          // Every button has a name, a role and an id, and the first is the brand's.
-          const buttons = within(root).getAllByRole('button');
-          expect(buttons, name).toHaveLength(fixture.kind === 'single' ? 1 : 2);
-          for (const button of buttons) {
-            expect(button.getAttribute('data-testid') ?? '', name).toMatch(TEST_ID);
-            expect(wordsOf(button), name).not.toBe('');
-          }
-          const [first] = buttons;
-          expect(first === undefined ? '' : boxOf(first).style.backgroundColor, name).toBe(
-            written(color[theme].brand),
-          );
-        }
-      }
-    }
-    cleanup();
-    expect(errors).not.toHaveBeenCalled();
-    expect(warnings).not.toHaveBeenCalled();
-    errors.mockRestore();
-    warnings.mockRestore();
-  });
-
-  it('single has one primary button and an empty third slot', () => {
-    const onPress = vi.fn();
-    for (const state of SINGLE_STATE_NAMES) {
-      const fixture = SINGLES[state];
-      const root = draw({ ...fixture, onPress });
-      // One button, named by its label, under the row's own id.
-      const button = screen.getByRole('button', { name: fixture.label });
-      expect(within(root).getAllByRole('button'), state).toEqual([button]);
-      expect(button.getAttribute('data-testid'), state).toBe(fixture.testID);
-      expect(root.getAttribute('data-testid'), state).toBe(`${fixture.testID}-row`);
-      // It spans the two slots: the one box that takes the free width, then the slot left empty,
-      // as wide as a target, at the right edge. Nothing to bookmark, and no fourth thing.
-      expect(root.childElementCount, state).toBe(2);
-      const [span, slot] = [...root.children];
-      expect(span instanceof HTMLElement && span.style.flexGrow, state).toBe('1');
-      expect(span?.contains(button), state).toBe(true);
-      expect(slot instanceof HTMLElement && slot.style.width, state).toBe(
-        `${String(size.target)}px`,
-      );
-      expect(slot?.childElementCount, state).toBe(0);
-      expect(within(root).queryByLabelText('Bookmark'), state).toBeNull();
-      expect(movedIn(root), state).toEqual([]);
-    }
-    expect(screen.getByRole('button', { name: STATES.singleLong.label })).toBeDefined();
-    // A press reaches the caller, once, and is not felt.
-    draw({ ...STATES.single, onPress });
-    onPress.mockClear();
-    fireEvent.click(screen.getByRole('button', { name: 'See the 5 offices' }));
-    expect(onPress).toHaveBeenCalledTimes(1);
-    expect(hapticsFake.calls).toEqual([]);
-    // Given an address in place of a handler, the button is a link to it.
-    const { onPress: _onPress, ...plain } = STATES.single;
-    draw({ ...plain, href: '/office/fixture-county-treasurer' });
-    const link = screen.getByTestId(STATES.single.testID);
-    expect(link.getAttribute('role')).toBe('link');
-    expect(link.getAttribute('href')).toBe('/office/fixture-county-treasurer');
-  });
-
-  it('location has two buttons and an empty third slot', () => {
-    const onPrimary = vi.fn();
-    const onSecondary = vi.fn();
-    const fixture = LOCATIONS.location;
-    const root = draw({ ...fixture, onPrimary, onSecondary });
-    const primary = screen.getByRole('button', { name: 'Use my location' });
-    const secondary = screen.getByRole('button', { name: 'Type an address' });
-    expect(within(root).getAllByRole('button')).toEqual([primary, secondary]);
-    expect(primary.getAttribute('data-testid')).toBe(`${fixture.testID}-primary`);
-    expect(secondary.getAttribute('data-testid')).toBe(`${fixture.testID}-secondary`);
-    // The brand button, then the surface one.
-    expect(boxOf(primary).style.backgroundColor).toBe(written(color.light.brand));
-    expect(boxOf(secondary).style.backgroundColor).toBe(written(color.light.surface));
-    // Two equal slots, then the slot left empty at the right edge.
-    expect(root.childElementCount).toBe(3);
-    const [first, second, slot] = [...root.children];
-    for (const equal of [first, second]) {
-      expect(equal instanceof HTMLElement && equal.style.flexGrow).toBe('1');
-      expect(equal instanceof HTMLElement && equal.style.minWidth).toBe('0px');
-    }
-    expect(slot instanceof HTMLElement && slot.style.width).toBe(`${String(size.target)}px`);
-    expect(slot?.childElementCount).toBe(0);
-    expect(within(root).queryByLabelText('Bookmark')).toBeNull();
-    fireEvent.click(primary);
-    expect(onPrimary).toHaveBeenCalledTimes(1);
-    expect(onSecondary).not.toHaveBeenCalled();
-    fireEvent.click(secondary);
-    expect(onSecondary).toHaveBeenCalledTimes(1);
-    expect(onPrimary).toHaveBeenCalledTimes(1);
-    // Neither is felt.
-    expect(hapticsFake.calls).toEqual([]);
-  });
-
-  it('the three rows under a card share one grid', () => {
-    // What places each child of a row: its share of the free width, or its fixed width.
-    const grid = (props: ActionRowProps): string[] => {
-      const root = draw(props);
-      return [
-        `${root.style.minHeight} ${root.style.paddingLeft} ${root.style.paddingTop} ${root.style.columnGap}`,
-        ...[...root.children].map((slot) =>
-          slot instanceof HTMLElement ? `${slot.style.flexGrow} ${slot.style.width}` : '',
-        ),
-      ];
-    };
-    const office = grid(STATES.rowRunIdle);
-    expect(office).toHaveLength(4);
-    // A prompt's two buttons stand where Run and Follow do, and the empty slot where Bookmark does.
-    expect(grid(STATES.location)).toEqual(office);
-    // A title page's one button takes the two slots; the frame and the third slot are the same.
-    const single = grid(STATES.single);
-    expect(single[0]).toBe(office[0]);
-    expect(single.slice(1)).toEqual([office[1], office[3]]);
   });
 });
 

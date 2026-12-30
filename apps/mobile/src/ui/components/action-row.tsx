@@ -32,59 +32,34 @@ export type RunSlot =
 
 type Part = 'run' | 'follow' | 'bookmark' | 'share';
 
-export type ActionRowProps =
-  | {
-      kind: 'office';
-      /** 'row' (default): under a card, in a sheet. 'sticky': the office page's bar. 'stacked': the desktop action card. */
-      layout?: 'row' | 'sticky' | 'stacked';
-      /** 'sticky' only: room past the gutter at each side, where the bar is wider than the page's content. */
-      sideRoom?: number;
-      run: RunSlot;
-      following: boolean;
-      bookmarked: boolean;
-      onRun: () => void;
-      /** Null: the control is not offered and is not drawn. */
-      onToggleFollow: (() => void) | null;
-      onToggleBookmark: (() => void) | null;
-      /**
-       * 'sticky' and 'stacked': the way into the office's conversation, beside Follow, drawn in the
-       * form asked for. Left out, or null, its place is not kept.
-       */
-      discuss?: ((form: DiscussForm) => ReactNode) | null;
-      /** 'row' only: the share icon beside the bookmark. Left out, or null, it is not drawn; 'held' keeps its place empty. */
-      onShare?: (() => void) | 'held' | null;
-      /** The item the row acts on: a done state stamps once for each press on it. */
-      itemKey: string;
-      /** The ids a screen names for the row's parts; a part without one is `<testID>-<part>` (D-522). */
-      partTestIDs?: Partial<Record<Part, string>>;
-      testID: string;
-    }
-  | {
-      /** A title page, the Nationwide story: one button across the two slots, and the empty third slot. */
-      kind: 'single';
-      label: string;
-      onPress?: () => void;
-      href?: string;
-      /** The button's own id; the row round it is `<testID>-row`. */
-      testID: string;
-    }
-  | {
-      /** A prompt for the viewer's place: two buttons in the two slots, and the empty third slot. */
-      kind: 'location';
-      partTestIDs?: Partial<Record<'primary' | 'secondary', string>>;
-      primaryLabel: string;
-      primaryDisabled?: boolean;
-      onPrimary: () => void;
-      secondaryLabel: string;
-      onSecondary: () => void;
-      /** The row's id; the buttons are `<testID>-primary` and `<testID>-secondary`. */
-      testID: string;
-    };
+export type ActionRowProps = {
+  kind: 'office';
+  /** 'row' (default): under a card, in a sheet. 'sticky': the office page's bar. 'stacked': the desktop action card. */
+  layout?: 'row' | 'sticky' | 'stacked';
+  /** 'sticky' only: room past the gutter at each side, where the bar is wider than the page's content. */
+  sideRoom?: number;
+  run: RunSlot;
+  following: boolean;
+  bookmarked: boolean;
+  onRun: () => void;
+  /** Null: the control is not offered and is not drawn. */
+  onToggleFollow: (() => void) | null;
+  onToggleBookmark: (() => void) | null;
+  /**
+   * 'sticky' and 'stacked': the way into the office's conversation, beside Follow, drawn in the
+   * form asked for. Left out, or null, its place is not kept.
+   */
+  discuss?: ((form: DiscussForm) => ReactNode) | null;
+  /** 'row' only: the share icon beside the bookmark. Left out, or null, it is not drawn; 'held' keeps its place empty. */
+  onShare?: (() => void) | 'held' | null;
+  /** The item the row acts on: a done state stamps once for each press on it. */
+  itemKey: string;
+  /** The ids a screen names for the row's parts; a part without one is `<testID>-<part>` (D-522). */
+  partTestIDs?: Partial<Record<Part, string>>;
+  testID: string;
+};
 
-type OfficeRowProps = Extract<ActionRowProps, { kind: 'office' }>;
-type SingleRowProps = Extract<ActionRowProps, { kind: 'single' }>;
-type LocationRowProps = Extract<ActionRowProps, { kind: 'location' }>;
-type RowLayout = NonNullable<OfficeRowProps['layout']>;
+type RowLayout = NonNullable<ActionRowProps['layout']>;
 
 /**
  * The style that stamps Run's content when it becomes "Running" (MO-run): from the run scale onto
@@ -318,16 +293,15 @@ type RowGridProps = {
   /** Slot 1; with `second` null it spans slots 1 and 2 and the gap between them. */
   first: ReactNode;
   second: ReactNode | null;
-  /** Slot 3, at the right edge: the bookmark, or null for the slot left empty (D-513). */
+  /** Slot 3, at the right edge: the bookmark, or null for the slot left empty. */
   third: ReactNode | null;
   /** A second fixed slot at the edge, before the bookmark: the share icon. Left out, it takes no room. */
   share?: ReactNode;
 };
 
 /**
- * The grid of every row under a card: two equal slots, then the fixed slot at the right edge. One
- * layout for an office's three actions, a title page's one button and a prompt's two, so the three
- * can never differ. The third slot is always there, as wide as a target, whatever it holds.
+ * The grid of a row under a card: two equal slots, then the fixed slot at the right edge, which is
+ * always there, as wide as a target, whatever it holds.
  */
 function RowGrid({ testID, first, second, third, share = null }: RowGridProps): JSX.Element {
   return (
@@ -400,7 +374,7 @@ function OfficeActions({
   onShare = null,
   partTestIDs,
   testID,
-}: OfficeRowProps): JSX.Element {
+}: ActionRowProps): JSX.Element {
   const { t } = useTranslation('common');
   const signAlone = useSignAlone(run);
   const idOf = (part: Part): string => partTestIDs?.[part] ?? `${testID}-${part}`;
@@ -483,84 +457,13 @@ function OfficeActions({
 }
 
 /**
- * A title page's row: one primary button across the two slots, which may take two lines, and the
- * third slot empty (D-513): a set of offices has nothing to bookmark.
- */
-function SingleAction({ label, onPress, href, testID }: SingleRowProps): JSX.Element {
-  return (
-    <RowGrid
-      testID={`${testID}-row`}
-      first={
-        <Button
-          variant="primary"
-          label={label}
-          fullWidth={true}
-          {...(onPress === undefined ? {} : { onPress })}
-          {...(href === undefined ? {} : { href })}
-          testID={testID}
-        />
-      }
-      second={null}
-      third={null}
-    />
-  );
-}
-
-/** A prompt's row: the primary and the secondary button in the two slots, and the third slot empty. */
-function LocationActions({
-  partTestIDs,
-  primaryLabel,
-  primaryDisabled = false,
-  onPrimary,
-  secondaryLabel,
-  onSecondary,
-  testID,
-}: LocationRowProps): JSX.Element {
-  return (
-    <RowGrid
-      testID={testID}
-      first={
-        <Button
-          variant="primary"
-          label={primaryLabel}
-          disabled={primaryDisabled}
-          fullWidth={true}
-          onPress={onPrimary}
-          testID={partTestIDs?.primary ?? `${testID}-primary`}
-        />
-      }
-      second={
-        <Button
-          variant="secondary"
-          label={secondaryLabel}
-          fullWidth={true}
-          onPress={onSecondary}
-          testID={partTestIDs?.secondary ?? `${testID}-secondary`}
-        />
-      }
-      third={null}
-    />
-  );
-}
-
-/**
  * C-ActionRow: the fixed action row of an office. Run, Follow and Bookmark stand in the same three
  * places under a card, in the office page's bar and in the desktop action card. A done state is the
  * brand button with its check inside a slot that keeps its size, so no neighbour ever moves; turning
  * on stamps once, and turning off cuts back. Run is always in its slot: where it cannot be taken it
- * is a disabled button that says why. A title page's one button, which spans the two slots, and a
- * prompt's two leave the bookmark's slot empty.
+ * is a disabled button that says why.
  */
 export function ActionRow(props: ActionRowProps): JSX.Element {
-  switch (props.kind) {
-    case 'office':
-      // A row handed another item starts again, so a done state it arrives with never stamps.
-      return <OfficeActions key={props.itemKey} {...props} />;
-    case 'single':
-      return <SingleAction {...props} />;
-    case 'location':
-      return <LocationActions {...props} />;
-    default:
-      return assertNever(props);
-  }
+  // A row handed another item starts again, so a done state it arrives with never stamps.
+  return <OfficeActions key={props.itemKey} {...props} />;
 }

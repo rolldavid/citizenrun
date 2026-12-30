@@ -847,12 +847,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-card-shell',
-    path: '/dev/gallery?only=card-shell',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-action-row',
     path: '/dev/gallery?only=action-row',
     auth: 'none',
@@ -861,12 +855,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-follow-button',
     path: '/dev/gallery?only=follow-button',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-office-card',
-    path: '/dev/gallery?only=office-card',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -903,12 +891,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-slider',
     path: '/dev/gallery?only=slider',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-page-dots',
-    path: '/dev/gallery?only=page-dots',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1815,12 +1797,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-card-shell-x130',
-    path: '/dev/gallery?only=card-shell&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-action-row-x130',
     path: '/dev/gallery?only=action-row&textScale=1.3',
     auth: 'none',
@@ -1829,12 +1805,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-follow-button-x130',
     path: '/dev/gallery?only=follow-button&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-office-card-x130',
-    path: '/dev/gallery?only=office-card&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1871,12 +1841,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-slider-x130',
     path: '/dev/gallery?only=slider&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-page-dots-x130',
-    path: '/dev/gallery?only=page-dots&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },

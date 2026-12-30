@@ -997,59 +997,6 @@ export function useDialogEnter(shown: boolean): AnimatedStyle {
   };
 }
 
-/** How long the large heart stands still between its two fades under reduced motion. */
-const HEART_STILL_MS = Math.max(0, motion.duration.heartHold - 2 * REDUCED_FADE_MS);
-
-/**
- * MO-like's double-tap form: the large heart lands from motion.scale.like on stamp and is cut after
- * motion.duration.heartHold, each time playKey changes to a non-null value. Under reduced motion it
- * fades in, holds and fades out inside the same time.
- */
-export function useDoubleTapHeart(playKey: number | null): {
-  style: AnimatedStyle;
-  visible: boolean;
-} {
-  const reduced = useReducedMotion();
-  const scale = useSharedValue(1);
-  const fade = useSharedValue(0);
-  const [seenKey, setSeenKey] = useState(playKey);
-  // The key whose heart is up; null while none is.
-  const [shownKey, setShownKey] = useState<number | null>(null);
-  // Read while rendering, so the heart is drawn in the frame of the second tap.
-  if (seenKey !== playKey) {
-    setSeenKey(playKey);
-    setShownKey(playKey);
-  }
-
-  useEffect(() => {
-    if (shownKey === null) return undefined;
-    if (reduced) {
-      fade.set(0);
-      fade.set(
-        withSequence(
-          withTiming(1, REDUCED_FADE),
-          withDelay(HEART_STILL_MS, withTiming(0, REDUCED_FADE)),
-        ),
-      );
-    } else {
-      scale.set(motion.scale.like);
-      scale.set(withSpring(1, STAMP_SPRING));
-    }
-    const cut = setTimeout(() => {
-      setShownKey((current) => (current === shownKey ? null : current));
-    }, motion.duration.heartHold);
-    return () => {
-      clearTimeout(cut);
-    };
-  }, [shownKey, reduced, scale, fade]);
-
-  const style = useWorkletStyle(() => {
-    'worklet';
-    return reduced ? { opacity: fade.get() } : { transform: [{ scale: scale.get() }] };
-  }, [reduced, fade, scale]);
-  return { style, visible: shownKey !== null };
-}
-
 /** Whether a video may start by itself: never when the system asks for reduced motion (D-177). */
 export function useVideoAutoplayAllowed(): boolean {
   return !useReducedMotion();

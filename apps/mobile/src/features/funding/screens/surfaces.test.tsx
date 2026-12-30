@@ -9,7 +9,6 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import type { MapSheetProps } from '@/ui/components/map-sheet';
 import type { NotificationRowProps } from '@/ui/components/notification-row';
-import type { OfficeCardProps } from '@/ui/components/office-card';
 import type { OfficeRowProps } from '@/ui/components/office-row';
 import type { PersonRowProps } from '@/ui/components/person-row';
 import type { SharedItemCardProps } from '@/ui/components/shared-item-card';
@@ -50,23 +49,6 @@ function keysAre<Props>() {
 const RECORD_KEY = /funding|money|committee|donor|record|vote|measure/iu;
 
 const SURFACES: Readonly<Record<string, readonly string[]>> = {
-  'C-OfficeCard': keysAre<OfficeCardProps>()(
-    'header',
-    'canvas',
-    'altText',
-    'href',
-    'onOpen',
-    'actions',
-    'ease',
-    'impact',
-    'closingLine',
-    'winLine',
-    'costLine',
-    'source',
-    'onOpenMenu',
-    'itemKey',
-    'testID',
-  ),
   'C-OfficeRow': keysAre<OfficeRowProps>()(
     'illustration',
     'title',
@@ -239,8 +221,8 @@ afterEach(() => {
 });
 
 describe('nothing leaks to other surfaces', () => {
-  it('the cards, the rows, the map sheet and the notification row take what they took', () => {
-    expect(Object.keys(SURFACES)).toHaveLength(6);
+  it('the rows, the shared item, the map sheet and the notification row take what they took', () => {
+    expect(Object.keys(SURFACES)).toHaveLength(5);
     for (const [component, keys] of Object.entries(SURFACES)) {
       expect(new Set(keys).size, component).toBe(keys.length);
       for (const key of keys) {

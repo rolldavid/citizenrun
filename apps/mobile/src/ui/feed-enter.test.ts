@@ -1,23 +1,24 @@
 import { describe, expect, it } from 'vitest';
 
-// MO-feed-enter has no preset: it is the rule that a feed item and its canvas are whole in their
-// first frame. Each file a feed item is drawn by is read as text and must name no entering motion.
+// MO-feed-enter has no preset: it is the rule that what a list draws is whole in its first frame.
+// The list's file is read as text and must name no entering motion.
 // The photo fade, the meters' fill and the figure's rise live in files of their own, which are not
-// read here; neither is the "New posts" pill, which is no feed item and rises in over the feed.
+// read here; neither is the "New posts" pill, which rises in over the list.
 
-const SCANNED = ['card-shell', 'office-card', 'list'] as const;
+const SCANNED = ['list'] as const;
 
 // Read as text: a component file loaded as a module would be the component, not its source.
-const SOURCES = import.meta.glob(
-  ['./components/card-shell.tsx', './components/office-card.tsx', './components/list.tsx'],
-  { query: '?raw', import: 'default', eager: true },
-);
+const SOURCES = import.meta.glob(['./components/list.tsx'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 const ENTERING =
   /(FadeIn|FadeOut|SlideIn|SlideOut|ZoomIn|BounceIn|FlipIn|LightSpeedIn|PinwheelIn|RollIn|RotateIn|StretchIn)\w*|LinearTransition|LayoutAnimation|\bentering=|\bexiting=|\blayout=\{|\buseRise\(|\buseFade\(|\buseStagger\(/;
 
 describe('MO-feed-enter', () => {
-  it('reads every file a feed item is drawn by', () => {
+  it('reads the file a list is drawn by', () => {
     expect(Object.keys(SOURCES).sort()).toEqual(
       SCANNED.map((name) => `./components/${name}.tsx`).sort(),
     );

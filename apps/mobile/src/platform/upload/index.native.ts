@@ -132,25 +132,6 @@ async function pickAvatarPhoto(): Promise<PickOutcome> {
   }
 }
 
-async function pickPostMedia(): Promise<PickOutcome> {
-  try {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images', 'videos'],
-      allowsMultipleSelection: true,
-      selectionLimit: LIMITS.photosPerPost,
-      orderedSelection: true,
-      quality: 1,
-      exif: false,
-    });
-    if (result.canceled) {
-      return { kind: 'cancelled' };
-    }
-    return classifyPicked(result.assets.map(assetToPicked));
-  } catch (error: unknown) {
-    return pickFailure(error);
-  }
-}
-
 async function pickVideo(): Promise<PickOutcome> {
   try {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -218,32 +199,6 @@ async function requestCameraPermission(): Promise<PermissionState> {
     return fromExpoPermission(await ImagePicker.requestCameraPermissionsAsync(), false);
   } catch {
     return 'unsupported';
-  }
-}
-
-async function capture(mode: 'photo' | 'video'): Promise<PickOutcome> {
-  // The caller asks with requestCameraPermission first; capture never prompts.
-  const state = await getCameraPermission();
-  if (state !== 'granted') {
-    return { kind: 'denied', state };
-  }
-  try {
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: [mode === 'photo' ? 'images' : 'videos'],
-      quality: 1,
-      exif: false,
-      videoMaxDuration: LIMITS.videoSeconds,
-    });
-    if (result.canceled) {
-      return { kind: 'cancelled' };
-    }
-    const asset = result.assets[0];
-    if (asset === undefined) {
-      return PICKER_FAILED;
-    }
-    return { kind: 'picked', items: [assetToPicked(asset)], truncated: false };
-  } catch {
-    return PICKER_FAILED;
   }
 }
 
@@ -453,11 +408,8 @@ export const upload: UploadModule = {
   preparePhoto,
   send,
   release,
-  captureSupported: true,
   dropSupported: false,
   videoCompressionSupported: true,
-  pickPostMedia,
-  capture,
   getCameraPermission,
   requestCameraPermission,
   prepareVideo,

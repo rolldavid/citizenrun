@@ -1,9 +1,5 @@
-import { titlePageActionLabel } from '@citizenrun/cards';
-
 import type { ColorToken } from '@/ui/tokens';
 
-import { FIXTURE_STRINGS } from './__fixtures__/feed-items';
-import { fixtureT } from './__fixtures__/fixture-canvas';
 import { discussStandIn } from './__fixtures__/discuss-stand-in';
 import type { ActionRowProps, RunSlot } from './action-row';
 import type { InteractionPreviewState } from './pressable';
@@ -172,36 +168,6 @@ export const STATES = {
       bookmark: 'office.bookmark-button',
     },
     testID: 'office.actions',
-  },
-  // A title page: one button across the two slots, and the bookmark's slot left empty.
-  single: {
-    kind: 'single',
-    label: titlePageActionLabel({ type: 'issue_spotlight', officeCount: 5 }, fixtureT()),
-    onPress: () => undefined,
-    testID: 'gallery.action-row-single',
-  },
-  // The Nationwide story's.
-  singleStates: {
-    kind: 'single',
-    label: titlePageActionLabel({ type: 'nationwide_story', officeCount: 5 }, fixtureT()),
-    onPress: () => undefined,
-    testID: 'gallery.action-row-single-states',
-  },
-  // A label too long for one line: the button grows, and the empty slot stays where it is.
-  singleLong: {
-    kind: 'single',
-    label: 'See the 5 offices that decide property taxes and school budgets around Fixture Alder',
-    onPress: () => undefined,
-    testID: 'gallery.action-row-single-long',
-  },
-  // A prompt for the viewer's place: two buttons in the two slots, and the empty slot.
-  location: {
-    kind: 'location',
-    primaryLabel: FIXTURE_STRINGS.useMyLocation,
-    onPrimary: () => undefined,
-    secondaryLabel: FIXTURE_STRINGS.typeAddress,
-    onSecondary: () => undefined,
-    testID: 'gallery.action-row-location',
   },
 } as const satisfies Readonly<Record<string, ActionRowProps>>;
 

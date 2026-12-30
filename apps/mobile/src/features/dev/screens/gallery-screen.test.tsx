@@ -21,7 +21,6 @@ import * as basisSheetFixtures from '@/ui/components/basis-sheet.fixtures';
 import * as bigNumberFixtures from '@/ui/components/big-number.fixtures';
 import * as buttonFixtures from '@/ui/components/button.fixtures';
 import * as calendarListFixtures from '@/ui/components/calendar-list.fixtures';
-import * as cardShellFixtures from '@/ui/components/card-shell.fixtures';
 import * as checkboxFixtures from '@/ui/components/checkbox.fixtures';
 import * as checklistStepFixtures from '@/ui/components/checklist-step.fixtures';
 import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
@@ -110,10 +109,8 @@ import * as progressRingFixtures from '@/ui/components/progress-ring.fixtures';
 import * as noticeFixtures from '@/ui/components/notice.fixtures';
 import * as nudgeFixtures from '@/ui/components/nudge.fixtures';
 import * as notificationRowFixtures from '@/ui/components/notification-row.fixtures';
-import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
 import * as officeRowFixtures from '@/ui/components/office-row.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
-import * as pageDotsFixtures from '@/ui/components/page-dots.fixtures';
 import * as pendingActionRowFixtures from '@/ui/components/pending-action-row.fixtures';
 import * as personRowFixtures from '@/ui/components/person-row.fixtures';
 import * as quietRowFixtures from '@/ui/components/quiet-row.fixtures';
@@ -391,10 +388,8 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   },
   { id: 'C-MapCard', slug: 'map-card', states: Object.keys(mapCardFixtures.STATES) },
   { id: 'C-LeavePopover', slug: 'leave-popover', states: Object.keys(leavePopoverFixtures.STATES) },
-  { id: 'C-CardShell', slug: 'card-shell', states: Object.keys(cardShellFixtures.STATES) },
   { id: 'C-ActionRow', slug: 'action-row', states: Object.keys(actionRowFixtures.STATES) },
   { id: 'C-FollowButton', slug: 'follow-button', states: Object.keys(followButtonFixtures.STATES) },
-  { id: 'C-OfficeCard', slug: 'office-card', states: Object.keys(officeCardFixtures.STATES) },
   {
     id: 'C-NewPostsPill',
     slug: 'new-posts-pill',
@@ -406,7 +401,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-DropZone', slug: 'drop-zone', states: Object.keys(dropZoneFixtures.STATES) },
   { id: 'C-MediaStrip', slug: 'media-strip', states: Object.keys(mediaStripFixtures.STATES) },
   { id: 'C-Slider', slug: 'slider', states: Object.keys(sliderFixtures.STATES) },
-  { id: 'C-PageDots', slug: 'page-dots', states: Object.keys(pageDotsFixtures.STATES) },
   {
     id: 'C-AttachmentPreview',
     slug: 'attachment-preview',
@@ -616,10 +610,8 @@ const CIVIC_SLUGS = [
   'deadline-line',
   'office-tile',
   'profile-header',
-  'card-shell',
   'action-row',
   'follow-button',
-  'office-card',
 ] as const;
 
 /** The component fixtures files on disk, read as text for their names. */
@@ -829,10 +821,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-ProfileHeader',
       'C-MapCard',
       'C-LeavePopover',
-      'C-CardShell',
       'C-ActionRow',
       'C-FollowButton',
-      'C-OfficeCard',
       'C-NewPostsPill',
       'C-VideoPlayer',
       'C-MediaGrid',
@@ -840,7 +830,6 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-DropZone',
       'C-MediaStrip',
       'C-Slider',
-      'C-PageDots',
       'C-AttachmentPreview',
       'C-Composer',
       'C-AvatarStack',
@@ -942,8 +931,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('every civic component has its section', () => {
-    expect(CIVIC_SLUGS).toHaveLength(21);
-    // Each has exactly one section, and the 23 stand in this order among the others.
+    expect(CIVIC_SLUGS).toHaveLength(19);
+    // Each has exactly one section, and they stand in this order among the others.
     const slugs = COMPONENTS.map((component) => component.slug);
     for (const slug of CIVIC_SLUGS) {
       expect(
@@ -1242,7 +1231,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     }
     // In the whole gallery it comes right after the strip of chosen photos.
     const ids = COMPONENTS.map((component) => component.id);
-    expect(ids[ids.indexOf('C-PageDots') + 1]).toBe('C-AttachmentPreview');
+    expect(ids[ids.indexOf('C-Slider') + 1]).toBe('C-AttachmentPreview');
   });
 
   it('keeps its heading clear of the status bar', () => {
