@@ -816,7 +816,8 @@ describe('staggered board next-vote restoration and board-size regression guard'
       expect(resolved.seatsUp, label).toBeNull();
     }
 
-    // Texas trial judges and justices of the peace must no longer stand under tx_no_public_election.
+    // Texas trial judges and justices of the peace must no longer stand under tx_no_public_election
+    // (home-rule municipal court judges stay under their city charter schedule).
     const txCourtsPath = join(dataDir(), 'templates', 'tx', 'courts.yaml');
     const txCourts = parseYaml(readFileSync(txCourtsPath, 'utf8'), txCourtsPath) as {
       readonly statewide?: readonly RawOffice[];
@@ -824,7 +825,9 @@ describe('staggered board next-vote restoration and board-size regression guard'
     };
     const allTxCourtOffices = [
       ...(txCourts.statewide ?? []),
-      ...(txCourts.government_types ?? []).flatMap((g) => g.offices ?? []),
+      ...(txCourts.government_types ?? [])
+        .filter((g) => g.key !== 'city')
+        .flatMap((g) => g.offices ?? []),
     ];
     expect(allTxCourtOffices.some((o) => o.schedule === 'tx_no_public_election')).toBe(false);
     const jp = allTxCourtOffices.find((o) => o.key === 'justice-of-the-peace');

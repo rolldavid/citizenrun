@@ -350,10 +350,12 @@ describe('the Texas pilot expansion', () => {
     // Hays County Criminal District Attorney and the Employees Retirement System's trustee (no
     // public election), the six library boards (their own date) and the 28 city council
     // placeholders (each city's own date).
-    const noCycle = run.expand.offices.filter((o) =>
-      ['trial-judge', 'community-college-board'].includes(o.office_type_id),
+    const noCycle = run.expand.offices.filter(
+      (o) =>
+        ['trial-judge', 'community-college-board'].includes(o.office_type_id) &&
+        electionsOf(run, o.slug).length === 0,
     );
-    expect(noCycle).toHaveLength(33);
+    expect(noCycle).toHaveLength(31);
     const libraries = run.expand.offices.filter((o) =>
       o.title.endsWith('Library District Trustee'),
     );
@@ -632,7 +634,25 @@ describe('the Texas template beyond the pilot scope', () => {
     }
     for (const judge of run.expand.offices.filter((o) => o.office_type_id === 'trial-judge')) {
       expect(judge.partisan, judge.title).toBe(true);
-      expect(electionsOf(run, judge.slug), judge.title).toEqual([]);
+      if (judge.placeholder) {
+        expect(
+          electionsOf(run, judge.slug).map((e) => [e.election_date, e.kind, e.party]),
+          judge.title,
+        ).toEqual([
+          ['2026-03-03', 'primary', 'democratic'],
+          ['2026-03-03', 'primary', 'republican'],
+          ['2026-05-26', 'primary_runoff', 'democratic'],
+          ['2026-05-26', 'primary_runoff', 'republican'],
+          ['2026-11-03', 'general', null],
+          ['2028-03-07', 'primary', 'democratic'],
+          ['2028-03-07', 'primary', 'republican'],
+          ['2028-05-23', 'primary_runoff', 'democratic'],
+          ['2028-05-23', 'primary_runoff', 'republican'],
+          ['2028-11-07', 'general', null],
+        ]);
+      } else {
+        expect(electionsOf(run, judge.slug), judge.title).toEqual([]);
+      }
     }
   });
 
@@ -651,7 +671,7 @@ describe('the Texas template beyond the pilot scope', () => {
     expect([jp.office_type, jp.placeholder, jp.schedule]).toEqual([
       'trial-judge',
       true,
-      'tx_no_public_election',
+      'tx_county_general',
     ]);
   });
 
