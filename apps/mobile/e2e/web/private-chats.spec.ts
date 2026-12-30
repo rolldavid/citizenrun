@@ -777,7 +777,10 @@ async function declined(browser: Browser): Promise<void> {
   await seen(b.page, messages.row).click();
   await openMenuItem(b.page, t('messages:menu.delete'));
   await b.page.getByTestId(messages.deleteConfirm).click();
+  // The page leaves the chat once the deletion is done; a reload before that would cut it off.
+  await expect(b.page).not.toHaveURL(/\/chats\/dm\//u);
   await b.page.goto('/chats/requests');
+  await expect(b.page.getByText(t('messages:inbox.requestsEmpty'))).toBeVisible();
   await expect(seen(b.page, messages.row)).toHaveCount(0);
 
   await test.step('the next message of who asked stands as sent', async () => {
