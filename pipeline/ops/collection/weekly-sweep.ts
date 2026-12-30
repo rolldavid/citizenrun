@@ -43,6 +43,28 @@ import {
   vacancyRssFeedsForState,
   type HeldDiscoveriesIndex,
 } from '../../lib/held-discoveries.ts';
+import {
+  collectHeldCountySites,
+  isCountyDocCenterWalkDue,
+  walkCountyDocCenters,
+  type CountyDocCenterSnapshot,
+  type CountyDocFetcher,
+  type CountyDocWalkOutcome,
+  type HeldCountySite,
+} from '../../sources/county-doc-center-walker.ts';
+import {
+  routeOtherLaneUrls,
+  type RoutedOtherLanesByDestination,
+} from '../../sources/other-lane-registry.ts';
+import {
+  loadVacancyMonitorInventory,
+  probeNewspaperFeed,
+  runVacancyRssMonitor,
+  type FeedFetcher,
+  type FeedProbeVerdict,
+  type VacancyRssMonitorReport,
+} from '../../sources/vacancy-rss-monitor.ts';
+import { buildSingleBoardWatchQueue } from '../../stages/local/watched-board-freshness.ts';
 
 export const WEEKLY_SWEEP_SHARD_COUNT = 7;
 
@@ -861,6 +883,26 @@ export function heldDiscoverySweepTargets(
     });
   }
 
+  for (const watch of buildSingleBoardWatchQueue({
+    ...(stateFilter !== undefined ? { state: stateFilter } : {}),
+    index,
+  })) {
+    push({
+      url: watch.entry.url,
+      addressClass: watch.entry.address_status === 'held_address' ? 'own' : 'new_discovery',
+      turn: watch.priority,
+      unitKey: watch.entry.unit_key,
+      state: watch.entry.state,
+      openSeats: watch.entry.seats_in_table ?? 0,
+      hostInCode: false,
+      newAddressKind:
+        watch.entry.page_kind === 'minutes_or_agenda'
+          ? 'board or meeting page'
+          : 'roster page of one body',
+      requiresSiteCheck: true,
+    });
+  }
+
   for (const entry of index.councilMinutes.entries) {
     push({
       url: entry.url,
@@ -1003,4 +1045,96 @@ export function planWeeklySweepEngineDispatch(input: {
       windows: [],
     };
   return planDailyEngineDispatch(input.watches, input.siteHealth ?? null, windows, input.today);
+}
+
+/**
+ * Plans and runs the free local-newspaper RSS vacancy monitor (including optional one-time
+ * feed probing for newly discovered newspaper hosts) with non-blocking error isolation.
+ */
+export async function runWeeklySweepVacancyRss(opts: {
+  readonly state?: string;
+  readonly fetchFn: FeedFetcher;
+  readonly sinceDate?: string;
+  readonly probeUntestedHosts?: boolean;
+  readonly maxProbes?: number;
+  readonly index?: HeldDiscoveriesIndex;
+}): Promise<{
+  readonly report: VacancyRssMonitorReport;
+  readonly probes: readonly FeedProbeVerdict[];
+  readonly totalNewspapers: number;
+}> {
+  const inventory = loadVacancyMonitorInventory({
+    ...(opts.state !== undefined ? { state: opts.state } : {}),
+    ...(opts.index !== undefined ? { index: opts.index } : {}),
+  });
+  const report = await runVacancyRssMonitor(inventory.workingFeeds, opts.fetchFn, {
+    ...(opts.sinceDate !== undefined ? { sinceDate: opts.sinceDate } : {}),
+  });
+  const probes: FeedProbeVerdict[] = [];
+  if (opts.probeUntestedHosts === true) {
+    const cap = opts.maxProbes ?? 50;
+    for (const candidate of inventory.candidateHostsToProbe.slice(0, cap)) {
+      probes.push(await probeNewspaperFeed(candidate.host, opts.fetchFn));
+    }
+  }
+  return { report, probes, totalNewspapers: inventory.totalNewspapers };
+}
+
+/**
+ * Plans the post-turnover/election county document-center walks across held county sites due on `today`.
+ */
+export function planCountyDocCenterWalks(opts: {
+  readonly today: string;
+  readonly state?: string;
+  readonly lastWalkedByHost?: ReadonlyMap<string, string>;
+  readonly index?: HeldDiscoveriesIndex;
+}): {
+  readonly totalHeldSites: number;
+  readonly dueSites: readonly HeldCountySite[];
+} {
+  const sites = collectHeldCountySites({
+    ...(opts.state !== undefined ? { state: opts.state } : {}),
+    ...(opts.index !== undefined ? { heldIndex: opts.index } : {}),
+  });
+  const dueSites = sites.filter(
+    (site) =>
+      isCountyDocCenterWalkDue(opts.today, opts.lastWalkedByHost?.get(site.host) ?? null).due,
+  );
+  return { totalHeldSites: sites.length, dueSites };
+}
+
+/** Runs the due county document-center walks with non-blocking error isolation. */
+export async function executeCountyDocCenterWalks(opts: {
+  readonly today: string;
+  readonly state?: string;
+  readonly fetchFn: CountyDocFetcher;
+  readonly previousSnapshots?: ReadonlyMap<string, CountyDocCenterSnapshot>;
+  readonly index?: HeldDiscoveriesIndex;
+}): Promise<readonly CountyDocWalkOutcome[]> {
+  const lastWalkedByHost = new Map<string, string>();
+  if (opts.previousSnapshots !== undefined) {
+    for (const [host, snap] of opts.previousSnapshots.entries()) {
+      lastWalkedByHost.set(host, snap.walkedOn);
+    }
+  }
+  const plan = planCountyDocCenterWalks({
+    today: opts.today,
+    ...(opts.state !== undefined ? { state: opts.state } : {}),
+    lastWalkedByHost,
+    ...(opts.index !== undefined ? { index: opts.index } : {}),
+  });
+  return walkCountyDocCenters(plan.dueSites, opts.fetchFn, {
+    today: opts.today,
+    ...(opts.previousSnapshots !== undefined ? { previousSnapshots: opts.previousSnapshots } : {}),
+  });
+}
+
+/** Routes all other-lane official URLs into their respective free pipeline lanes. */
+export function planOtherLaneFreeRoutes(
+  opts: {
+    readonly state?: string;
+    readonly index?: HeldDiscoveriesIndex;
+  } = {},
+): RoutedOtherLanesByDestination {
+  return routeOtherLaneUrls(opts);
 }

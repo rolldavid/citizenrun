@@ -512,6 +512,7 @@ describe('runStateResults', () => {
       'clarity-enr',
       'co-sos-results',
       'county-archive-official',
+      'county-local-vote-papers',
       'ct-ctems-results',
       'ct-sots-results',
       'dc-boe-certified-results',
