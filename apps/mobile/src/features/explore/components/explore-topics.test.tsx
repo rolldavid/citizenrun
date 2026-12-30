@@ -4,6 +4,7 @@ import type { JSX } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
+import { InteractionPreview } from '@/ui/components/pressable';
 
 import {
   exploreGrid,
@@ -86,6 +87,40 @@ function draw(
   setViewport(width, height);
   renderWithProviders(<Live data={data} {...(onFilter === undefined ? {} : { onFilter })} />);
 }
+
+/** An element of the page as it is drawn. */
+const drawn = (element: Element | null | undefined): CSSStyleDeclaration => {
+  if (element === null || element === undefined) throw new Error('nothing is drawn there');
+  return getComputedStyle(element);
+};
+
+describe('the line round a chosen topic', () => {
+  it('lies over what a pointer shades, whose two parts meet in a straight edge', () => {
+    for (const viewport of [...PHONES, ...WIDE]) {
+      cleanup();
+      setViewport(viewport[0], viewport[1]);
+      renderWithProviders(
+        <InteractionPreview state={{ hovered: true }}>
+          <ExploreTopics data={{ ...DATA, selectedIssueId: 'climate' }} />
+        </InteractionPreview>,
+      );
+      const line = label('climate').parentElement?.parentElement?.lastElementChild;
+      expect(line?.contains(heart('climate'))).toBe(false);
+      expect(drawn(line).borderTopWidth).not.toBe('0px');
+      expect(drawn(line).pointerEvents).toBe('none');
+      // Neither control draws a corner of its own inside the chip.
+      const [of, saves] = [drawn(label('climate')), drawn(heart('climate'))];
+      expect(of.backgroundColor).not.toBe('');
+      expect(saves.backgroundColor).toBe(of.backgroundColor);
+      expect([of.borderTopRightRadius, of.borderBottomRightRadius]).toEqual(['0px', '0px']);
+      expect([saves.borderTopLeftRadius, saves.borderBottomLeftRadius]).toEqual(['0px', '0px']);
+      expect(of.borderTopLeftRadius).toBe(drawn(line).borderTopLeftRadius);
+      expect(saves.borderTopRightRadius).toBe(drawn(line).borderTopRightRadius);
+      // "All issues" is one control: it is shaded whole.
+      expect(drawn(label('all')).borderTopRightRadius).toBe(of.borderTopLeftRadius);
+    }
+  });
+});
 
 function openPanel(): HTMLElement {
   fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.topicsOpen));
