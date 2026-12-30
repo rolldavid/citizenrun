@@ -210,6 +210,8 @@ async function play(seed: number, real: readonly EngineWorkflow[] = []): Promise
 
   await set(true);
   let value = true;
+  const gone = random(seed + 2);
+  let whole = false;
   let look = start;
   while (github.now.getTime() < end) {
     const flip = flips[0] ?? Infinity;
@@ -224,6 +226,10 @@ async function play(seed: number, real: readonly EngineWorkflow[] = []): Promise
       continue;
     }
     look = github.now.getTime() + (15 + (dice.chance(0.2) ? dice.int(1, 25) : 0)) * MINUTE;
+    if (whole && gone.chance(0.03)) {
+      await bucket.delete([VALVE_STATE_KEY]);
+      says.push(`${github.now.toISOString()} THE FIRST PLACE OF THE MEMORY IS EMPTY`);
+    }
     if (!(await work())) {
       continue;
     }
@@ -238,11 +244,13 @@ async function play(seed: number, real: readonly EngineWorkflow[] = []): Promise
         dryRun: false,
         say: (line) => says.push(`${github.now.toISOString()} ${line}`),
       });
+      whole = true;
     } catch (error) {
       if (!(error instanceof Lost)) {
         throw error;
       }
       losses -= 1;
+      whole = false;
       says.push(`${github.now.toISOString()} THE MACHINE IS LOST ${error.message}`);
     }
   }

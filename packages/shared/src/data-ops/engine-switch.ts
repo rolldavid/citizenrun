@@ -1,5 +1,7 @@
 // The master switch of the engine's recurring work: the file that says whether the engine is on, and
 // what the valve reports back. The worker writes the first into the data bucket and reads the second.
+// Neither is updated at the same moment as the other: a field that is added later needs a default,
+// and none of these files is refused for a field that is not known.
 import { z } from 'zod';
 import { IsoInstantSchema } from '../bundle/common.ts';
 
@@ -14,7 +16,7 @@ export const ENGINE_FILE_MAX_BYTES = 262_144;
 /** The most minutes between two looks of the valve, by its timer. */
 export const ENGINE_LOOK_MINUTES = 15;
 
-export const EngineSwitchFileSchema = z.strictObject({
+export const EngineSwitchFileSchema = z.object({
   version: z.literal(1),
   on: z.boolean(),
   /** When the switch was last set; since when it is off, while it is off. */
@@ -22,15 +24,19 @@ export const EngineSwitchFileSchema = z.strictObject({
 });
 export type EngineSwitchFile = z.infer<typeof EngineSwitchFileSchema>;
 
-/** Why a look changed nothing, or not everything it wanted to. */
-export const ENGINE_LOOK_PROBLEMS = ['no_switch', 'github', 'partly'] as const;
+/**
+ * Why a look changed nothing, or not everything it wanted to. `memory`: what the valve remembers
+ * cannot be read. `failed`: anything else.
+ */
+export const ENGINE_LOOK_PROBLEMS = ['no_switch', 'github', 'partly', 'memory', 'failed'] as const;
 
 export const EngineLookFileSchema = z.object({
   version: z.literal(1),
   looked_at: IsoInstantSchema,
   /** The switch as the look read it; null when there was no file yet. */
   switch_on: z.boolean().nullable(),
-  problem: z.enum(ENGINE_LOOK_PROBLEMS).nullable(),
+  /** A word that is not known yet still says that something went wrong. */
+  problem: z.enum(ENGINE_LOOK_PROBLEMS).nullable().catch('failed'),
 });
 export type EngineLookFile = z.infer<typeof EngineLookFileSchema>;
 
@@ -53,7 +59,6 @@ const total = z.int().min(0);
 export const EngineStateSchema = z.enum(['on', 'off', 'catching_up']);
 export type EngineState = z.infer<typeof EngineStateSchema>;
 
-/** Not strict: an older app reads a report with more in it. */
 export const EngineReportSchema = z.object({
   version: z.literal(1),
   reported_at: IsoInstantSchema,
@@ -67,9 +72,9 @@ export const EngineReportSchema = z.object({
   /** What still runs, or still collects, although the engine is off. */
   finishing: jobs,
   /** While the engine is on: what GitHub has turned off, but neither this switch nor a pause did. */
-  off_elsewhere: jobs,
+  off_elsewhere: jobs.default([]),
   /** When the valve found that it had forgotten what it had turned off; null while it knows. */
-  memory_lost_at: IsoInstantSchema.nullable(),
+  memory_lost_at: IsoInstantSchema.nullable().default(null),
   /** What was missed: how much is waiting, running, done, and what did not work. */
   catch_up: z.object({ total, done: total, waiting: jobs, running: jobs, failed: jobs }),
 });

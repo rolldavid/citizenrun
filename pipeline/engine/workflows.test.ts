@@ -86,11 +86,13 @@ describe('the workflows of this repository', () => {
 describe('the workflow of the valve', () => {
   const file = readFileSync(join(repoRoot(), '.github/workflows/engine-valve.yml'), 'utf8');
   const { jobs } = parse(file) as {
-    jobs: { valve: { env: Record<string, string>; steps: { run?: string }[] } };
+    jobs: {
+      valve: { env: Record<string, string>; steps: { id?: string; if?: string; run?: string }[] };
+    };
   };
 
   it('hands a trial on to the command, and makes one of every "as if"', () => {
-    const script = jobs.valve.steps.at(-1)?.run ?? '';
+    const script = jobs.valve.steps.find(({ id }) => id === 'valve')?.run ?? '';
     const told = (DRY_RUN: string, AS_IF: string): string =>
       execFileSync('bash', ['-ec', `pnpm() { echo "$@"; }\n${script}`], {
         env: { DRY_RUN, AS_IF },
@@ -103,5 +105,12 @@ describe('the workflow of the valve', () => {
     expect(jobs.valve.env.DRY_RUN).toBe(
       "${{ (inputs.dry_run || inputs.as_if) && 'true' || 'false' }}",
     );
+  });
+
+  it('writes down that the valve was to run and could not even be started', () => {
+    expect(jobs.valve.steps.at(-1)).toEqual({
+      if: "failure() && steps.look.outcome == 'success' && steps.valve.outcome == 'skipped'",
+      run: 'node scripts/engine-look.ts --failed',
+    });
   });
 });

@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { repoRoot } from '../lib/paths.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../testing/memory-bucket.ts';
-import { CUT_CHAINS_PREFIX, VALVE_STATE_KEY } from './files.ts';
+import { CUT_CHAINS_PREFIX, VALVE_STATE_BEFORE_KEY, VALVE_STATE_KEY } from './files.ts';
 import { CutChainSchema, ValveStateSchema } from './plan.ts';
 import type { ValveState } from './plan.ts';
 import type { FakeRun } from './testing.ts';
@@ -925,7 +925,7 @@ describe('when something does not work', () => {
     expect(await engine.report()).toMatchObject({ off_elsewhere: [], memory_lost_at: null });
     await engine.set(false);
     await engine.look();
-    await engine.bucket.delete([VALVE_STATE_KEY]);
+    await engine.bucket.delete([VALVE_STATE_KEY, VALVE_STATE_BEFORE_KEY]);
     engine.github.advance(at('2026-12-02T00:00'));
     await engine.look();
     expect(await engine.report()).toMatchObject({ memory_lost_at: '2026-12-02T00:00:00.000Z' });

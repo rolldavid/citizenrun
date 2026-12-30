@@ -1,7 +1,8 @@
 // The valve's quick look, run every quarter of an hour: is there anything to do at all? It needs
 // nothing but Node, so that a look costs seconds instead of an installation. It reads two small files
 // of the data bucket, writes down that it looked, and says `work=true` when the valve itself has to run.
-//   node scripts/engine-look.ts
+//   node scripts/engine-look.ts [--failed]
+// With --failed it only writes down that the valve could not be started.
 import { createHash, createHmac } from 'node:crypto';
 import { appendFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -124,10 +125,19 @@ export type Look = {
   readonly work: boolean;
 };
 
-/** What the two files say. Throws when one of them is not understood. */
+/** What the valve remembers; null when it cannot be read, for the valve has a second copy. */
+function remembered(text: string | null): Record<string, unknown> | null {
+  try {
+    return fields(text, 'what the valve remembers');
+  } catch {
+    return null;
+  }
+}
+
+/** What the two files say. Throws when the switch is not understood. */
 export function lookAt(switchText: string | null, stateText: string | null, now: Date): Look {
   const setting = fields(switchText, 'the switch');
-  const state = fields(stateText, 'what the valve remembers');
+  const state = remembered(stateText);
   if (setting === null) {
     return { on: null, work: false };
   }
@@ -145,7 +155,29 @@ export function lookAt(switchText: string | null, stateText: string | null, now:
   };
 }
 
-async function main(): Promise<void> {
+async function writeLook(store: Store, on: boolean | null, problem: string | null): Promise<void> {
+  if (process.env.DRY_RUN === 'true') {
+    return;
+  }
+  const look = { version: 1, looked_at: new Date().toISOString(), switch_on: on, problem };
+  await send(store, 'PUT', LOOK_KEYS.look, JSON.stringify(look));
+}
+
+/** Looks at the files in the bucket. A look that fails is written down, if the bucket still answers. */
+async function lookAtBucket(store: Store): Promise<Look> {
+  try {
+    return lookAt(
+      await send(store, 'GET', LOOK_KEYS.switch),
+      await send(store, 'GET', LOOK_KEYS.state),
+      new Date(),
+    );
+  } catch (error) {
+    await writeLook(store, null, 'failed').catch(() => undefined);
+    throw error;
+  }
+}
+
+async function main(args: readonly string[]): Promise<void> {
   const value = (name: string): string => {
     const found = process.env[name];
     if (found === undefined || found === '') {
@@ -161,21 +193,14 @@ async function main(): Promise<void> {
     secretAccessKey: value('DATA_SECRET_ACCESS_KEY'),
     forcePathStyle: process.env.S3_FORCE_PATH_STYLE === 'true',
   };
-  const now = new Date();
-  const { on, work } = lookAt(
-    await send(store, 'GET', LOOK_KEYS.switch),
-    await send(store, 'GET', LOOK_KEYS.state),
-    now,
-  );
-  if (!work && process.env.DRY_RUN !== 'true') {
+  if (args.includes('--failed')) {
+    await writeLook(store, null, 'failed');
+    return;
+  }
+  const { on, work } = await lookAtBucket(store);
+  if (!work) {
     // The valve writes its own look when it runs.
-    const problem = on === null ? 'no_switch' : null;
-    await send(
-      store,
-      'PUT',
-      LOOK_KEYS.look,
-      JSON.stringify({ version: 1, looked_at: now.toISOString(), switch_on: on, problem }),
-    );
+    await writeLook(store, on, on === null ? 'no_switch' : null);
   }
   const engine = on === null ? 'has no switch yet' : on ? 'is on' : 'is off';
   console.log(
@@ -189,7 +214,7 @@ async function main(): Promise<void> {
 const entry = process.argv[1];
 if (entry !== undefined && realpathSync(entry) === fileURLToPath(import.meta.url)) {
   try {
-    await main();
+    await main(process.argv.slice(2));
   } catch (error) {
     console.error(
       `::error::${error instanceof Error ? error.message : 'something failed'}. Nothing is changed.`,

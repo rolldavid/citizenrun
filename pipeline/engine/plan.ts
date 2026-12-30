@@ -41,21 +41,28 @@ export const FORGOTTEN_MS = 3 * DAY_MS;
 /** How long the outcome of a catch-up is remembered. */
 export const KEEP_OUTCOME_MS = 7 * DAY_MS;
 
-const TimerSeenSchema = z.strictObject({
+// The valve's memory. A file that an earlier valve wrote has to be read by every later one, or what is
+// turned off stays off: a field that is added has a default, the tests hold one sample of every form,
+// and a field that is not known is kept.
+const kept = <S extends z.ZodRawShape>(shape: S): z.ZodObject<S> =>
+  // The fields that are not known are kept, but nobody here may count on one: the type is silent.
+  z.looseObject(shape);
+
+const TimerSeenSchema = kept({
   cron: z.string(),
   timezone: z.string().nullable(),
   /** Since when it does not fire. */
   since: IsoInstantSchema,
 });
 
-const TurnedOffSchema = z.strictObject({
+const TurnedOffSchema = kept({
   file: z.string(),
   since: IsoInstantSchema,
   timers: z.array(TimerSeenSchema),
 });
 export type TurnedOff = z.infer<typeof TurnedOffSchema>;
 
-const CancelledSchema = z.strictObject({
+const CancelledSchema = kept({
   run_id: z.int(),
   file: z.string(),
   cron: z.string(),
@@ -72,7 +79,7 @@ export const ITEM_STATES = [
   'failed',
 ] as const;
 
-const ItemSchema = z.strictObject({
+const ItemSchema = kept({
   file: z.string(),
   cron: z.string(),
   timezone: z.string().nullable(),
@@ -95,7 +102,7 @@ const ItemSchema = z.strictObject({
 });
 export type Item = z.infer<typeof ItemSchema>;
 
-export const ValveStateSchema = z.strictObject({
+export const ValveStateSchema = kept({
   version: z.literal(1),
   /** The setting in force. */
   on: z.boolean(),
@@ -105,12 +112,14 @@ export const ValveStateSchema = z.strictObject({
   turned_off: z.array(TurnedOffSchema),
   cancelled: z.array(CancelledSchema),
   queue: z.array(ItemSchema),
-  /** The step the queue is at, and since when. */
-  step: z.strictObject({ name: z.enum(STEPS), since: IsoInstantSchema }).nullable(),
+  /** The step the queue is at, and since when. One that is no longer known begins anew. */
+  step: kept({ name: z.enum(STEPS), since: IsoInstantSchema })
+    .nullable()
+    .catch(null),
   /** While the engine is off: when a run of it was last seen that was not finished. */
-  busy_at: IsoInstantSchema.nullable(),
+  busy_at: IsoInstantSchema.nullable().default(null),
   /** When the valve found that what it remembered was gone; null once that no longer matters. */
-  memory_lost_at: IsoInstantSchema.nullable(),
+  memory_lost_at: IsoInstantSchema.nullable().default(null),
   /** When the next full look is due, if the switch does not change before. */
   look_again_at: IsoInstantSchema,
 });

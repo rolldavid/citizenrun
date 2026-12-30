@@ -63,10 +63,14 @@ jobs:
           node-version-file: .nvmrc
       - if: steps.look.outputs.work == 'true' || github.event_name == 'workflow_dispatch'
         run: pnpm install --frozen-lockfile --ignore-scripts --filter @citizenrun/pipeline...
-      - if: steps.look.outputs.work == 'true' || github.event_name == 'workflow_dispatch'
+      - id: valve
+        if: steps.look.outputs.work == 'true' || github.event_name == 'workflow_dispatch'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ "$DRY_RUN" = 'true' ]; then set -- --dry-run; fi
           if [ -n "$AS_IF" ]; then set -- "$@" "--as-if=$AS_IF"; fi
           pnpm --dir pipeline exec tsx engine/valve.ts "$@"
+      # The valve writes down its own failures; this one is about what comes before it.
+      - if: failure() && steps.look.outcome == 'success' && steps.valve.outcome == 'skipped'
+        run: node scripts/engine-look.ts --failed

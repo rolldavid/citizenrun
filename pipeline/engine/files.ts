@@ -5,6 +5,8 @@ import type { DataBucket } from '../lib/bucket.ts';
 
 /** What the valve remembers; nobody else reads it. */
 export const VALVE_STATE_KEY = 'pipeline-state/engine/valve.json';
+/** The same as it was one step before, for when the first is gone or cannot be read. */
+export const VALVE_STATE_BEFORE_KEY = 'pipeline-state/engine/valve-before.json';
 /** One file for each chain whose next part could not start. */
 export const CUT_CHAINS_PREFIX = 'pipeline-state/engine/cut/';
 

@@ -22,12 +22,12 @@ import type { DataBucket } from '../lib/bucket.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { loadWorkflowPauses } from '../ops/schedules.ts';
 import { LATE_MS } from './due.ts';
-import { CUT_CHAINS_PREFIX, VALVE_STATE_KEY } from './files.ts';
+import { CUT_CHAINS_PREFIX } from './files.ts';
 import { GitHubError, createGitHub } from './github.ts';
 import type { GitHub } from './github.ts';
+import { MemoryError, recall, remember } from './memory.ts';
 import {
   CutChainSchema,
-  ValveStateSchema,
   firstState,
   followSwitch,
   heldOff,
@@ -158,7 +158,10 @@ export async function runValve(input: ValveInput): Promise<ValveResult> {
     await writeLook(input, null, 'no_switch');
     return 'no_switch';
   }
-  const kept = await bucket.getJson(VALVE_STATE_KEY, ValveStateSchema);
+  const { state: kept, fromBefore } = await recall(bucket);
+  if (fromBefore) {
+    say('What the valve remembers is gone or cannot be read: its second copy is taken.');
+  }
   const { workflows, problems } = await input.readWorkflows();
   const paused = new Set(await input.readPaused());
   if (workflows.length === 0) {
@@ -186,9 +189,11 @@ export async function runValve(input: ValveInput): Promise<ValveResult> {
       return false;
     }
   };
+  let last = kept;
   const save = async (state: ValveState): Promise<void> => {
     if (!dryRun) {
-      await bucket.putJson(VALVE_STATE_KEY, state, ValveStateSchema);
+      await remember(bucket, state, last);
+      last = state;
     }
   };
 
@@ -373,11 +378,15 @@ export async function runCommand(input: {
   try {
     return (await runValve(look)) === 'partly' ? 1 : 0;
   } catch (error) {
-    if (error instanceof GitHubError) {
-      await writeLook(look, null, 'github');
-    }
     const message = error instanceof Error ? error.message : 'something failed';
     input.complain(`::error::${message}. Nothing more is changed.`);
+    const problem =
+      error instanceof GitHubError ? 'github' : error instanceof MemoryError ? 'memory' : 'failed';
+    try {
+      await writeLook(look, null, problem);
+    } catch {
+      input.complain('::error::That could not be written down either.');
+    }
     return 1;
   }
 }

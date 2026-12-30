@@ -8,10 +8,11 @@ import { createLogger } from '@citizenrun/shared';
 import { loadEnv } from '../env.ts';
 import { createDataBucket, dataBucketConfig } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
-import { CUT_CHAINS_PREFIX, VALVE_STATE_KEY } from './files.ts';
+import { CUT_CHAINS_PREFIX } from './files.ts';
 import { GitHubError, createGitHub } from './github.ts';
 import type { GitHub } from './github.ts';
-import { CutChainSchema, ValveStateSchema } from './plan.ts';
+import { recall } from './memory.ts';
+import { CutChainSchema } from './plan.ts';
 
 /** Starts `file` with `inputs`, or leaves the note. Throws when GitHub refuses for another reason. */
 export async function handOn(input: {
@@ -28,7 +29,7 @@ export async function handOn(input: {
     if (!(error instanceof GitHubError)) {
       throw error;
     }
-    const remembered = await input.bucket.getJson(VALVE_STATE_KEY, ValveStateSchema);
+    const { state: remembered } = await recall(input.bucket);
     const byTheValve = remembered?.turned_off.some(({ file }) => file === input.file) === true;
     if (!byTheValve || (await input.github.states()).get(input.file) !== 'disabled_manually') {
       throw error;
