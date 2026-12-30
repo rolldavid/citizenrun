@@ -1,11 +1,12 @@
 import { assertNever, typeRoles } from '@citizenrun/shared';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
-import type { LayoutChangeEvent, ViewStyle } from 'react-native';
+import type { LayoutChangeEvent, ViewInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import type { HapticName } from '@/ui/haptic';
+import { widthOfHost } from '@/ui/host-height';
 import type { IconName } from '@/ui/icons';
 import { usePulse } from '@/ui/motion';
 import { useTight } from '@/ui/shells/use-tight';
@@ -286,6 +287,11 @@ export function Button({
   const side = variant === 'quiet' ? space.x2 : small ? space.x3 : space.x4;
   // A full-width button measures what it holds, so a label never breaks inside a word.
   const [room, setRoom] = useState<number | null>(null);
+  const box = useRef<ViewInstance>(null);
+  // Before the first paint where the platform can tell, so the label does not change once it is seen.
+  useLayoutEffect(() => {
+    if (fullWidth) setRoom((known) => known ?? widthOfHost(box.current));
+  }, [fullWidth]);
   const [labelWidth, setLabelWidth] = useState<number | null>(null);
   const [wordWidths, setWordWidths] = useState<Readonly<Partial<Record<string, number>>>>({});
   const iconsOf = (withLeading: boolean): number =>
@@ -348,6 +354,7 @@ export function Button({
   return (
     // Never wider than the room it stands in: in a row that wraps, a long label takes a second line.
     <View
+      ref={box}
       style={{ alignSelf: fullWidth ? 'stretch' : 'flex-start', maxWidth: '100%' }}
       {...(fullWidth
         ? {

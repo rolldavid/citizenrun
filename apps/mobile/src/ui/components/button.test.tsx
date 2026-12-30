@@ -718,6 +718,23 @@ describe('Button', () => {
     expect(within(roomy.target).queryByText('Run')).toBeNull();
   });
 
+  it('a label too long for its button is short from the first frame', () => {
+    // Every line of words is wider than the button; the platform says both before anything is painted.
+    const width = vi
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.textContent === STATES.run.label ? 150 : this.textContent === 'Run' ? 28 : 139;
+      });
+    layout.isTight = false;
+    try {
+      expect(draw({ ...STATES.run, fullWidth: true, shortLabel: 'Run' }).label.textContent).toBe(
+        'Run',
+      );
+    } finally {
+      width.mockRestore();
+    }
+  });
+
   it('a label too long for its button takes the short one', () => {
     // The long label on one line, with 16 and the outline at each side, against the button's width.
     const beside = 2 * space.x4 + 2 * rule.hairline;
