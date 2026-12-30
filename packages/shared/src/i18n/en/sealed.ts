@@ -23,6 +23,8 @@ export const sealed = {
   shut: {
     outdated: 'Update {{appName}} to read and write here.',
     notLinked: 'Add this device to read and write here.',
+    paused: 'Private chats are paused right now. Try again later.',
+    unsure: "This chat can't be opened right now.",
     notInChat: 'Open the chat on your other device once.',
     stopped:
       "Something is wrong with {{name}}'s devices. This chat has stopped. Ask them in person.",

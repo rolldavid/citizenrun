@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { useLogout } from '@/features/auth';
 import { useMe, useThemeChoice } from '@/features/system';
-import { takesPrivateChats } from '@/lib/protected-chats';
+import { privateStandingOf } from '@/lib/protected-chats';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
 import { session } from '@/platform/session';
@@ -51,9 +51,9 @@ export function useSettingsViewModel(): SettingsViewModel {
         },
         supportEmail,
         logoutStatus: logout.status,
-        // Only where private chats are open there may be some to lose, and their code tells.
+        // Only where private chats have begun there may be some to lose, and their code tells.
         onLogout: () => {
-          if (!takesPrivateChats(me)) {
+          if (privateStandingOf(me) === 'none') {
             leave();
             return;
           }

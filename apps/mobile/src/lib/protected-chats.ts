@@ -1,8 +1,10 @@
 import type { ProtectedChats } from '@citizenrun/messaging/protected/client';
+import { ApiError } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { useSyncExternalStore } from 'react';
 
 import { onSessionEnd } from '@/lib/session-generation';
+import { storage } from '@/platform/storage';
 
 // The private chats of this device, as the messaging package's client answers for them. Every page may
 // read here how they stand; the code that runs them loads with the pages of Chats, once they are open.
@@ -22,8 +24,11 @@ export type { DeviceState, ProtectedContent } from '@citizenrun/messaging/protec
 export type OpenChats = {
   chats: ProtectedChats;
   onNews: (listener: () => void) => () => void;
-  /** 'elsewhere': on other devices alone. 'nextVersion': this version of the app cannot encrypt. */
-  place: 'here' | 'elsewhere' | 'nextVersion';
+  /**
+   * 'elsewhere': on other devices alone. 'nextVersion': this version of the app cannot encrypt.
+   * 'nowhere': this device has none, and while they are paused nothing can be asked of it.
+   */
+  place: 'here' | 'elsewhere' | 'nextVersion' | 'nowhere';
 };
 
 export type PrivateChats =
@@ -41,10 +46,31 @@ export type PrivateChats =
     }
   | { status: 'open'; open: OpenChats };
 
-/** Whether private chats are encrypted ones for this person. A server from before does not say. */
-export function takesPrivateChats(me: Me | null): boolean {
-  const flags: Partial<Me['flags']> | undefined = me?.flags;
-  return flags?.protectedChats?.enabled === true;
+/**
+ * How private chats stand for a person. Once they have begun no chat of two takes ordinary words again,
+ * whatever the switch says: with the switch off they are paused, and an ordinary field never comes back.
+ */
+export type PrivateStanding = 'none' | 'open' | 'paused';
+
+type Flags = Partial<Me['flags']> & { protectedOnly?: Me['flags']['protectedChats'] };
+
+/** The server refused ordinary words in this session, so they have begun, whatever Me said before. */
+let hasRefused = false;
+
+export function privateStandingOf(me: Me): PrivateStanding {
+  const flags: Flags = me.flags;
+  if (flags.protectedChats?.enabled === true) return 'open';
+  // A server from before does not say it; this device knows whether it had them.
+  const hasBegun = flags.protectedOnly?.enabled ?? storage.privateChatsOf() === me.id;
+  return hasBegun || hasRefused ? 'paused' : 'none';
+}
+
+/** Whether the server refused something because words between two people are taken encrypted alone. */
+export function isPrivateOnly(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    (error.code === 'chat_protected' || error.code === 'protected_paused')
+  );
 }
 
 const CLOSED: PrivateChats = { status: 'closed' };
@@ -56,7 +82,14 @@ export function showPrivateChats(next: PrivateChats): void {
   now = next;
   for (const listener of [...listeners]) listener();
 }
+/** After such a refusal no ordinary field stands in this session any more. */
+export function noteRefused(): void {
+  if (hasRefused) return;
+  hasRefused = true;
+  for (const listener of [...listeners]) listener();
+}
 onSessionEnd(() => {
+  hasRefused = false;
   showPrivateChats(CLOSED);
 });
 
@@ -71,4 +104,13 @@ const onServer = (): PrivateChats => CLOSED;
 
 export function usePrivateChats(): PrivateChats {
   return useSyncExternalStore(subscribe, privateChatsNow, onServer);
+}
+
+const refusedNow = (): boolean => hasRefused;
+const notOnServer = (): boolean => false;
+
+/** Null until it is known who is here. */
+export function usePrivateStanding(me: Me | null): PrivateStanding | null {
+  useSyncExternalStore(subscribe, refusedNow, notOnServer);
+  return me === null ? null : privateStandingOf(me);
 }

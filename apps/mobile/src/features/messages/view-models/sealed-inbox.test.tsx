@@ -6,8 +6,8 @@ import { privateChat } from '@/test/private-chats';
 
 import type { ChatThread } from '../data/chat-types';
 
-import type { ChatEntry } from './inbox.types';
-import { withSealedRows } from './sealed-inbox.build';
+import type { ChatEntry, ConversationEntry } from './inbox.types';
+import { withSealedRequests, withSealedRows } from './sealed-inbox.build';
 
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
@@ -34,6 +34,7 @@ function row(fields: Partial<ChatThread>): ChatEntry {
     unread: false,
     muted: false,
     subject: null,
+    personId: DANA.id,
     ...fields,
   };
   return { thread, href: '/chats/dm/a' };
@@ -69,6 +70,33 @@ describe('the list with private chats', () => {
       preview: { text: 'See you there', own: false },
     });
     expect(second).toBe(rows[0]);
+  });
+
+  it('gives a row no words of a chat with somebody else, nor where nobody knows whom it is about', () => {
+    const chat = privateChat({
+      chat: 'c',
+      conversation: 'a',
+      other: 'mallory',
+      unread: 2,
+      last: last('2026-11-16T12:00:00.000Z', 'It is me'),
+    });
+    const rows = [row({})];
+    expect(withSealedRows(rows, [chat], OPTIONS)).toEqual(rows);
+    const nobody = [row({ personId: null })];
+    expect(withSealedRows(nobody, [{ ...chat, other: 'dana' }], OPTIONS)).toEqual(nobody);
+  });
+
+  it('shows the first words of a request only from the person who asks', () => {
+    const asks = { conversation: { id: 'a', other: DANA, lastMessage: null } };
+    const rows = [asks] as unknown as readonly ConversationEntry[];
+    const chat = privateChat({
+      chat: 'c',
+      conversation: 'a',
+      other: 'dana',
+      last: last('2026-11-16T12:00:00.000Z', 'Hello'),
+    });
+    expect(withSealedRequests(rows, [chat])[0]?.conversation.lastMessage?.preview).toBe('Hello');
+    expect(withSealedRequests(rows, [{ ...chat, other: 'mallory' }])).toEqual(rows);
   });
 
   it('holds a chat whose first text has not left yet, where direct messages stand', () => {

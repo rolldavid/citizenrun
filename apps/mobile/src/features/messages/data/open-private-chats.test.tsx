@@ -170,6 +170,37 @@ describe('opening the private chats', () => {
     expect(stub.requests).toEqual([]);
   });
 
+  it('asks and begins nothing while they are paused, and says that nothing of them is here', async () => {
+    openPrivateChats(FIXTURE_USER_ID, true);
+    const { chats, place } = await opened();
+    expect(place).toBe('nowhere');
+    expect(await chats.list(null)).toEqual([]);
+    expect(await chats.device(null)).toMatchObject({ hasOthers: false });
+    expect(stub.requests).toEqual([]);
+    expect(privateCoreFake.opened).toEqual([]);
+  });
+
+  it('shows what this device keeps while they are paused', async () => {
+    privateCoreFake.keep(FIXTURE_USER_ID);
+    answer(apiError(503, 'protected_paused'));
+    openPrivateChats(FIXTURE_USER_ID, true);
+    expect((await opened()).place).toBe('here');
+  });
+
+  it('has Me read again when the server says that they are paused, and Me did not know', async () => {
+    const client = queryClient.get();
+    const me = fixtureMe();
+    const open = {
+      ...me,
+      flags: { ...me.flags, protectedChats: { enabled: true, message: null } },
+    };
+    writeMeToCache(client, open);
+    answer(apiError(503, 'protected_paused'));
+    openPrivateChats(FIXTURE_USER_ID);
+    await until('failed');
+    expect(client.getQueryState(liveKeys.me())?.isInvalidated).toBe(true);
+  });
+
   it('says that it failed, and tries again', async () => {
     answer(apiError(503, 'protected_paused'));
     openPrivateChats(FIXTURE_USER_ID);

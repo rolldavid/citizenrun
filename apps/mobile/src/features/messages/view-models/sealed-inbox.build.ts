@@ -65,7 +65,10 @@ export function withSealedRows(
   );
   const merged = rows.map((row) => {
     const chat = row.thread.kind === 'dm' ? known.get(row.thread.id) : undefined;
-    return chat === undefined ? row : { ...row, thread: withLast(row.thread, chat) };
+    // Which conversation a chat belongs to is the server's word: the person has to be the same as well.
+    const isTheirs =
+      chat !== undefined && chat.other !== null && chat.other === row.thread.personId;
+    return !isTheirs ? row : { ...row, thread: withLast(row.thread, chat) };
   });
   const begun = !takesDms
     ? []
@@ -96,7 +99,10 @@ export function withSealedRequests(
   chats: readonly ChatView[],
 ): readonly ConversationEntry[] {
   return rows.map((row) => {
-    const last = chats.find(({ conversation }) => conversation === row.conversation.id)?.last;
+    const last = chats.find(
+      ({ conversation, other }) =>
+        conversation === row.conversation.id && other === row.conversation.other.id,
+    )?.last;
     if (last === null || last === undefined) return row;
     return {
       ...row,

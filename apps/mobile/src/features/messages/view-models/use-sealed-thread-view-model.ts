@@ -10,6 +10,7 @@ import type { ChatSeal } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH, dmPath } from '@/lib/chat-paths';
+import { usePrivateStanding } from '@/lib/protected-chats';
 import type { ChatView, LineView, OpenChats } from '@/lib/protected-chats';
 import { liveThread } from '@/lib/realtime';
 import { liveKeys } from '@/lib/realtime/query-keys';
@@ -35,7 +36,12 @@ import {
   useSealedNews,
   useSealedThread,
 } from '../data/use-sealed-chats';
-import { invalidateConversationLists } from '../data/use-send-message';
+import {
+  discardRefused,
+  invalidateConversationLists,
+  refusedSends,
+  useLocalSends,
+} from '../data/use-send-message';
 import { useConversation } from '../data/use-thread';
 
 import { pagedStatus, userEntryFor } from './inbox.build';
@@ -46,6 +52,7 @@ import {
   placeToMark,
   refusalCode,
   refusedFor,
+  refusedEntry,
   refusedHere,
   sealedLines,
   seenText,
@@ -112,6 +119,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const newPairUserId = route.kind === 'newPair' ? route.userId : null;
   const { me, source: meSource } = useMe();
   const online = useIsOnline();
+  const isPaused = usePrivateStanding(me) === 'paused';
   const appFocused = useAppFocused();
   const client = useQueryClient();
   const router = useRouter();
@@ -123,12 +131,6 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   useSealedNews(open);
   const device = useSealedDevice(open);
   const list = useSealedList(open);
-  const chat = useMemo(
-    () => chatFor(list.data, { id: conversationId, person: newPairUserId }),
-    [list.data, conversationId, newPairUserId],
-  );
-  const chatId = chat?.chat ?? null;
-  const thread = useSealedThread(open, chatId);
   const conversationQuery = useConversation(conversationId);
   const lookup = useConversationLookup(newPairUserId);
   const actions = useConversationActions(conversationId);
@@ -136,12 +138,22 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const conversation: ConversationView | null = conversationQuery.data ?? null;
   const other: UserSummary | null =
     conversation?.other ?? (newPairUserId === null ? null : recipientFor(newPairUserId));
+  // The one person of this screen: whose name stands on it, whose chat it shows, and who is written to.
   const otherId = other?.id ?? null;
+  const known = lookup.data?.conversation ?? null;
+  const found = useMemo(
+    () => chatFor(list.data, { id: conversationId ?? known?.id ?? null, person: otherId }),
+    [list.data, conversationId, known, otherId],
+  );
+  const isUnsure = found.isUnsure || (known !== null && known.other.id !== otherId);
+  const chat = isUnsure ? null : found.chat;
+  const chatId = chat?.chat ?? null;
+  const thread = useSealedThread(open, chatId);
   const otherName = other?.name ?? other?.handle ?? '';
 
   // Once the server knows the pair, its conversation is the address.
   const foundId =
-    newPairUserId === null ? null : (chat?.conversation ?? lookup.data?.conversation?.id ?? null);
+    newPairUserId === null || isUnsure ? null : (chat?.conversation ?? known?.id ?? null);
   useEffect(() => {
     if (foundId !== null) replaceWith(router, dmPath(foundId));
   }, [foundId, router]);
@@ -253,16 +265,19 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     return note === null ? drawn.notes : [...drawn.notes, note];
   }, [person, otherName, drawn, onCompare]);
 
-  const shut =
-    device.data === undefined
-      ? null
-      : (shutOf({
-          // The first round with the server makes it a device; nothing is in the way of writing.
-          device:
-            device.data.state === 'new' && !device.data.hasOthers ? 'active' : device.data.state,
-          chat,
-          isTooOld: place === 'nextVersion' || chat?.isTooOld === true,
-        }) ?? refusedHere(lines));
+  const shut = isPaused
+    ? 'paused'
+    : isUnsure
+      ? 'unsure'
+      : device.data === undefined
+        ? null
+        : (shutOf({
+            // The first round with the server makes it a device; nothing is in the way of writing.
+            device:
+              device.data.state === 'new' && !device.data.hasOthers ? 'active' : device.data.state,
+            chat,
+            isTooOld: place === 'nextVersion' || chat?.isTooOld === true,
+          }) ?? refusedHere(lines));
   const onSync = useCallback(() => {
     const path: string = CHATS_PATH;
     assertRouterPath(path);
@@ -328,6 +343,24 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
       send().catch(showFailure);
     },
     [chats, client, showFailure],
+  );
+
+  const ordinary = refusedSends(useLocalSends({ conversationId, recipientId: otherId }));
+  const canSendAgain = composer.mode === 'open' && shut === null;
+  const unsent = ordinary.map((send) =>
+    refusedEntry(send, {
+      viewerId: me?.id ?? '',
+      conversationId: conversationId ?? '',
+      retry: canSendAgain
+        ? ({ variables: { input } }) => {
+            discardRefused(client, input.id);
+            onSend(input.body ?? '');
+          }
+        : null,
+      discard: (message) => {
+        discardRefused(client, message);
+      },
+    }),
   );
 
   const onAccept = useCallback(() => {
@@ -444,7 +477,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     conversation,
     other: userEntryFor(other),
     startMode,
-    messages: { items: drawn.messages, status, onEndReached, onRetryMore },
+    messages: { items: [...drawn.messages, ...unsent], status, onEndReached, onRetryMore },
     attachments: NO_ACCESS,
     seenMessageId: seenText(chat, lines),
     composer: {

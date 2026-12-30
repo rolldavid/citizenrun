@@ -80,7 +80,7 @@ export type ChatSeal = {
   /** Why the bar gives way to a line; null where one may write. */
   shut:
     | { reason: 'notLinked'; onSync: () => void }
-    | { reason: 'notInChat' | 'stopped' | 'outdated' }
+    | { reason: 'paused' | 'unsure' | 'notInChat' | 'stopped' | 'outdated' }
     | null;
   onDetails: () => void;
   report: AccountReport;

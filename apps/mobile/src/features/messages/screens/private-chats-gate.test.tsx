@@ -7,10 +7,13 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { loadSealedParts } from '@/features/sealed';
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
-import { showPrivateChats } from '@/lib/protected-chats';
+import { noteRefused, showPrivateChats } from '@/lib/protected-chats';
 import type { PrivateChats } from '@/lib/protected-chats';
+import { endSession, readSessionPersonWith } from '@/lib/session-generation';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
+import { storage } from '@/platform/storage';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { privateCoreFake } from '@/test/platform/private-core';
@@ -82,6 +85,11 @@ beforeEach(() => {
   setViewport(390, 844);
   stub = installApiStub([]);
   configureTestApiClient();
+  privateCoreFake.reset();
+  readSessionPersonWith(() => ({
+    id: fixtureMe().id,
+    signedInAt: '2026-11-16T12:00:00.000Z',
+  }));
   markNavigationReady();
   const me = fixtureMe();
   writeMeToCache(queryClient.get(), {
@@ -91,8 +99,10 @@ beforeEach(() => {
 });
 afterEach(() => {
   act(() => {
-    showPrivateChats({ status: 'closed' });
+    endSession();
   });
+  vi.restoreAllMocks();
+  readSessionPersonWith(() => null);
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
@@ -103,6 +113,101 @@ it('loads nothing of private chats while they are closed for a person', async ()
   await draw(<ThreadScreen routeId={ID} />);
   expect(privateCoreFake.opened).toEqual([]);
   expect(stub.requests.some(({ path }) => path.startsWith('/v1/chat-devices'))).toBe(false);
+});
+
+/** Me as the server says it once private chats have begun; null leaves out what an older one does not say. */
+function begun(isOpen: boolean, only: boolean | null = true): void {
+  const me = fixtureMe();
+  const flags = {
+    ...me.flags,
+    protectedChats: { enabled: isOpen, message: null },
+    ...(only === null ? {} : { protectedOnly: { enabled: only, message: null } }),
+  };
+  act(() => {
+    writeMeToCache(queryClient.get(), { ...me, flags });
+  });
+}
+const PAUSED = 'Private chats are paused right now. Try again later.';
+const CONVERSATION = {
+  id: ID,
+  other: fixtureUser({ id: '01890000-0000-7000-8000-0000000066a3', handle: 'dana.okafor' }),
+  state: 'active',
+  muted: false,
+  unread: false,
+  lastReadId: null,
+  otherLastReadId: null,
+  canSend: true,
+  requestMessagesLeft: null,
+  linksClickable: true,
+  unverifiedCandidate: false,
+  lastMessage: null,
+  createdAt: '2026-11-16T11:00:00.000Z',
+};
+function answerThread(): void {
+  stub.use([
+    { method: 'GET', path: `/v1/conversations/${ID}`, reply: json(200, CONVERSATION) },
+    {
+      method: 'GET',
+      path: `/v1/conversations/${ID}/messages`,
+      reply: json(200, { items: [], nextCursor: null }),
+    },
+  ]);
+}
+
+it('draws no ordinary field once private chats have begun and are paused, also after a reload', async () => {
+  begun(false);
+  answerThread();
+  await draw(<ThreadScreen routeId={ID} />);
+  await waitFor(() => {
+    expect(text()).toContain(PAUSED);
+  });
+  expect(screen.queryByTestId('messages.composer')).toBeNull();
+  expect(stub.requests.some(({ path }) => path.startsWith('/v1/chat-'))).toBe(false);
+  expect(stub.requests.some(({ path }) => path.endsWith('/messages'))).toBe(false);
+});
+
+it('takes the field away when the switch goes off while the chat is open', async () => {
+  privateCoreFake.keep(fixtureMe().id);
+  begun(true);
+  answerThread();
+  await draw(<ThreadScreen routeId={ID} />);
+  await screen.findByTestId('messages.composer');
+  begun(false);
+  await waitFor(() => {
+    expect(text()).toContain(PAUSED);
+  });
+  expect(screen.queryByTestId('messages.composer')).toBeNull();
+  begun(true);
+  expect(await screen.findByTestId('messages.composer')).toBeTruthy();
+});
+
+it('knows from this device that they had begun where the server does not say it', async () => {
+  vi.spyOn(storage, 'privateChatsOf').mockReturnValue(fixtureMe().id);
+  begun(false, null);
+  answerThread();
+  await draw(<ThreadScreen routeId={ID} />);
+  await waitFor(() => {
+    expect(text()).toContain(PAUSED);
+  });
+});
+
+it('draws no ordinary chat before it is known who is here', async () => {
+  queryClient.get().clear();
+  await draw(<ThreadScreen routeId={ID} />);
+  expect(screen.queryByTestId('messages.composer')).toBeNull();
+  expect(stub.requests.some(({ path }) => path.startsWith('/v1/conversations'))).toBe(false);
+});
+
+it('leaves the ordinary field as soon as the server refuses ordinary words', async () => {
+  begun(false, false);
+  answerThread();
+  await draw(<ThreadScreen routeId={ID} />);
+  await screen.findByTestId('messages.composer');
+  act(noteRefused);
+  await waitFor(() => {
+    expect(text()).toContain(PAUSED);
+  });
+  expect(screen.queryByTestId('messages.composer')).toBeNull();
 });
 
 it('never draws an open chat in place of a private one that is still opening', async () => {

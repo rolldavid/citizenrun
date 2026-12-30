@@ -2,7 +2,12 @@ import { useEffect } from 'react';
 
 import { useMe } from '@/features/system';
 import { onDemand } from '@/lib/on-demand';
-import { showPrivateChats, takesPrivateChats, usePrivateChats } from '@/lib/protected-chats';
+import {
+  privateChatsNow,
+  showPrivateChats,
+  usePrivateChats,
+  usePrivateStanding,
+} from '@/lib/protected-chats';
 import type { PrivateChats } from '@/lib/protected-chats';
 
 const code = onDemand(() => import('../data/open-private-chats'));
@@ -10,32 +15,64 @@ const code = onDemand(() => import('../data/open-private-chats'));
 const CLOSED: PrivateChats = { status: 'closed' };
 const OPENING: PrivateChats = { status: 'opening' };
 
-function open(account: string): void {
+/** Whether they were paused when they were opened. */
+let wasPaused = false;
+
+function open(account: string, isPaused: boolean): void {
+  wasPaused = isPaused;
   showPrivateChats(OPENING);
   code.load().then(
     ({ openPrivateChats }) => {
-      openPrivateChats(account);
+      // Two may have asked meanwhile; the last one knows how they stand.
+      if (wasPaused === isPaused) openPrivateChats(account, isPaused);
     },
     () => {
       showPrivateChats({
         status: 'failed',
         onRetry: () => {
-          open(account);
+          open(account, isPaused);
         },
       });
     },
   );
 }
 
-/** The private chats for a page of Chats. The first one opens them; until then nothing of them loads. */
+/** Opens them, or takes them along as they are paused and go on. */
+function follow(account: string, isPaused: boolean): void {
+  const now = privateChatsNow();
+  if (now.status === 'closed') {
+    open(account, isPaused);
+    return;
+  }
+  if (wasPaused === isPaused) return;
+  if (now.status !== 'open' || now.open.place !== 'here') {
+    open(account, isPaused);
+    return;
+  }
+  wasPaused = isPaused;
+  // What waited meanwhile is read now, and not at the next chance.
+  if (!isPaused) now.open.chats.sync(null).catch(() => undefined);
+}
+
+/**
+ * The private chats for a page of Chats. The first one opens them; until then nothing of them loads.
+ * 'closed' stands for ordinary chats, so it is never said before it is known who is here.
+ */
 export function usePrivateChatsHere(): PrivateChats {
-  const { me } = useMe();
+  const { me, source } = useMe();
   const state = usePrivateChats();
-  const account = me !== null && takesPrivateChats(me) ? me.id : null;
-  const isClosed = state.status === 'closed';
+  const standing = usePrivateStanding(me);
+  const account = me !== null && standing !== 'none' ? me.id : null;
+  const isPaused = standing === 'paused';
+  const { status } = state;
   useEffect(() => {
-    if (account !== null && isClosed) open(account);
-  }, [account, isClosed]);
+    if (account !== null) follow(account, isPaused);
+  }, [account, isPaused, status]);
+  if (standing === null) {
+    return source.status === 'error'
+      ? { status: 'failed', onRetry: () => void source.refetch() }
+      : OPENING;
+  }
   if (account === null) return CLOSED;
-  return isClosed ? OPENING : state;
+  return state.status === 'closed' ? OPENING : state;
 }

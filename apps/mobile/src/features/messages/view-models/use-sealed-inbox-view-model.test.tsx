@@ -43,6 +43,7 @@ const THREAD: ChatThread = {
   unread: false,
   muted: false,
   subject: null,
+  personId: OTHER_ID,
 };
 const INBOX: InboxRouteInput = {
   box: 'inbox',

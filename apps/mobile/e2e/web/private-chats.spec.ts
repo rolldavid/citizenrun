@@ -389,6 +389,72 @@ async function freshStart(browser: Browser): Promise<void> {
   for (const context of [a.context, b.context, other]) await context.close();
 }
 
+/** The switch goes off while private chats exist. Runs last: it switches for the whole stack. */
+async function pause(browser: Browser): Promise<void> {
+  const sent: string[] = [];
+  const a = await somebody(browser, sent);
+  const b = await somebody(browser, sent);
+  const paused = t('sealed:shut.paused');
+
+  await openHere(b.page);
+  await openHere(a.page);
+  await writeTo(a.page, b);
+  await say(a.page, HELLO);
+  await b.page.goto('/chats/requests');
+  await seen(b.page, messages.row).click();
+  await seen(b.page, messages.requestAccept).click();
+  await say(b.page, ANSWER);
+  await expect(bubble(a.page, ANSWER)).toBeVisible({ timeout: LIVE_MS });
+  const chat = a.page.url();
+
+  privateChats('--close');
+  await expect
+    .poll(async () => (await me(a.page)).flags.protectedChats.enabled, { timeout: SWITCHED_MS })
+    .toBe(false);
+
+  await test.step('an app that did not hear of it says so with the first words, and sends them no other way', async () => {
+    await say(b.page, WHILE_AWAY);
+    await expect(b.page.getByText(paused)).toBeVisible({ timeout: LIVE_MS });
+    await expect(seen(b.page, messages.composer)).toHaveCount(0);
+    await expect(b.page.getByText(t('sealed:sending.waiting'))).toBeVisible();
+  });
+
+  await test.step('after a reload the chat is there to read, and has no field', async () => {
+    await a.page.goto(chat);
+    await expect(a.page.getByText(paused)).toBeVisible({ timeout: OPENED_MS });
+    for (const word of [HELLO, ANSWER]) await expect(bubble(a.page, word)).toBeVisible();
+    await expect(bubble(a.page, WHILE_AWAY)).toHaveCount(0);
+    await expect(seen(a.page, messages.composer)).toHaveCount(0);
+    await expectNoA11yViolations(a.page);
+  });
+
+  await test.step('a browser without its own private chats has no field either', async () => {
+    const other = await browser.newContext();
+    const page = await other.newPage();
+    await signIn(page, a.email);
+    await page.goto(chat);
+    await expect(page.getByText(paused)).toBeVisible({ timeout: OPENED_MS });
+    await expect(seen(page, messages.composer)).toHaveCount(0);
+    await expect(page.getByText(HELLO)).toHaveCount(0);
+    await other.close();
+  });
+
+  await test.step('once they go on, what waited arrives', async () => {
+    privateChats();
+    await expect
+      .poll(async () => (await me(a.page)).flags.protectedChats.enabled, { timeout: SWITCHED_MS })
+      .toBe(true);
+    await b.page.reload();
+    await a.page.reload();
+    await expect(bubble(a.page, WHILE_AWAY)).toBeVisible({ timeout: OPENED_MS * 2 });
+    await expect(seen(a.page, messages.composer)).toBeVisible();
+  });
+  for (const word of [HELLO, ANSWER, WHILE_AWAY]) {
+    expect(sent.filter((body) => body.includes(word))).toEqual([]);
+  }
+  for (const { context } of [a, b]) await context.close();
+}
+
 test.beforeAll(() => {
   test.setTimeout(SWITCHING_MS);
   privateChats();
@@ -422,4 +488,11 @@ test('who has no other device any more starts fresh, and everybody is told', asy
 }) => {
   test.setTimeout(JOURNEY_MS);
   await freshStart(browser);
+});
+
+test('paused private chats stay readable and never turn into ordinary ones', async ({
+  browser,
+}) => {
+  test.setTimeout(JOURNEY_MS);
+  await pause(browser);
 });

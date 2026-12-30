@@ -1,19 +1,22 @@
-import type { ConversationView, UserSummary } from '@citizenrun/shared';
+import type { ConversationView, Me, UserSummary } from '@citizenrun/shared';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import type { OpenChats } from '@/lib/protected-chats';
+import { endSession } from '@/lib/session-generation';
 import { rememberRecipient, resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
-import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
 import { privateChat, privateChats, privateText } from '@/test/private-chats';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
+
+import { useSendMessage } from '../data/use-send-message';
 
 import type { ThreadReady, ThreadViewModel } from './thread.types';
 import { useSealedThreadViewModel } from './use-sealed-thread-view-model';
@@ -38,6 +41,11 @@ const OTHER: UserSummary = fixtureUser({
   id: OTHER_ID,
   handle: 'dana.okafor',
   name: 'Dana Okafor',
+});
+const STRANGER: UserSummary = fixtureUser({
+  id: '01890000-0000-7000-8000-0000000064a3',
+  handle: 'mallory',
+  name: 'Mallory',
 });
 const FIRST = '01890000-0000-7000-8000-000000006401';
 const SECOND = '01890000-0000-7000-8000-000000006402';
@@ -96,8 +104,19 @@ function ready(vm: ThreadViewModel): ThreadReady {
 const own = (fields: Parameters<typeof privateText>[0]) => privateText({ isOwn: true, ...fields });
 const known = privateChat({ chat: CHAT, conversation: ID, other: OTHER_ID });
 
-async function render(open: OpenChats, routeId = ID) {
-  writeMeToCache(queryClient.get(), fixtureMe());
+/** Me where private chats have begun. */
+function meWith(isOpen: boolean): Me {
+  const me = fixtureMe();
+  const flags = {
+    ...me.flags,
+    protectedChats: { enabled: isOpen, message: null },
+    protectedOnly: { enabled: true, message: null },
+  };
+  return { ...me, flags };
+}
+
+async function render(open: OpenChats, routeId = ID, me = fixtureMe()) {
+  writeMeToCache(queryClient.get(), me);
   const hook = renderHookWithClient((id: string) => useSealedThreadViewModel(id, open), {
     initialProps: routeId,
   });
@@ -116,6 +135,9 @@ beforeEach(() => {
   answer();
 });
 afterEach(() => {
+  act(() => {
+    endSession();
+  });
   vi.unstubAllGlobals();
   resetRouterMock();
   queryClientFake.setOnline(true);
@@ -409,6 +431,113 @@ describe('a private chat on this device', () => {
     open.now.device = { ...open.now.device, state: 'new' };
     const { data } = await render(open);
     expect(data().seal?.shut).toBeNull();
+  });
+
+  it.each([
+    ['a conversation', ID, null],
+    ['somebody one has written to before', `to-${OTHER_ID}`, conversation({ other: STRANGER })],
+  ])(
+    'never shows or writes to a chat with somebody else under the name of %s',
+    async (_, route, found) => {
+      stub.use([
+        { method: 'GET', path: `/v1/conversations/${ID}`, reply: json(200, conversation()) },
+        {
+          method: 'GET',
+          path: `/v1/conversations/with/${OTHER_ID}`,
+          reply: json(200, { conversation: found, startMode: 'active' }),
+        },
+      ]);
+      rememberRecipient(OTHER);
+      // The server says that a chat with a stranger belongs to the conversation with Dana.
+      const open = privateChats(FIXTURE_USER_ID, {
+        chats: [{ ...known, other: STRANGER.id }],
+        lines: [privateText({ message: FIRST, body: 'Hi, it is me' })],
+      });
+      const { data } = await render(open, route);
+      expect(data().other.user).toMatchObject({ name: 'Dana Okafor' });
+      expect(data().messages.items).toEqual([]);
+      expect(data().seal?.shut?.reason).toBe('unsure');
+      await run(() => {
+        data().composer.onSend('For Dana alone');
+      });
+      expect(open.chats.send).not.toHaveBeenCalled();
+      expect(open.chats.chatWith).not.toHaveBeenCalled();
+      expect(open.chats.thread).not.toHaveBeenCalled();
+      expect(routerCalls).toEqual([]);
+    },
+  );
+
+  it('writes to the person on the screen, in the chat with that person alone', async () => {
+    const stranger = privateChat({ chat: SECOND, conversation: null, other: STRANGER.id });
+    const open = privateChats(FIXTURE_USER_ID, { chats: [stranger, known] });
+    const { data } = await render(open);
+    await run(() => {
+      data().composer.onSend('Hi Dana');
+    });
+    expect(open.chats.send).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ chat: CHAT }),
+    );
+  });
+
+  it('stands as it is while private chats are paused, says so, and takes no words', async () => {
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [known],
+      lines: [privateText({ message: FIRST, body: 'Hi Jo' })],
+    });
+    const { data } = await render(open, ID, meWith(true));
+    expect(data().seal?.shut).toBeNull();
+    // The switch goes off while the chat is on screen.
+    await run(() => {
+      writeMeToCache(queryClient.get(), meWith(false));
+    });
+    expect(data().seal?.shut?.reason).toBe('paused');
+    expect(data().messages.items.map(({ message }) => message.body)).toEqual(['Hi Jo']);
+    await run(() => {
+      data().composer.onSend('Hello');
+    });
+    expect(open.chats.send).not.toHaveBeenCalled();
+    await run(() => {
+      writeMeToCache(queryClient.get(), meWith(true));
+    });
+    expect(data().seal?.shut).toBeNull();
+    expect(open.chats.send).not.toHaveBeenCalled();
+  });
+
+  it('keeps ordinary words the server refused as not sent, until the person does something', async () => {
+    stub.use([
+      { method: 'GET', path: `/v1/conversations/${ID}`, reply: json(200, conversation()) },
+      {
+        method: 'POST',
+        path: `/v1/conversations/${ID}/messages`,
+        reply: apiError(409, 'chat_protected'),
+      },
+    ]);
+    const plain = renderHookWithClient(() => useSendMessage(ID));
+    await run(() => {
+      plain.result.current.send({
+        conversationId: ID,
+        recipientId: OTHER_ID,
+        input: { id: SECOND, body: 'Written before' },
+        local: { attachment: null, sharing: null },
+      });
+    });
+    const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
+    const { data } = await render(open, ID, meWith(false));
+    const last = () => data().messages.items.at(-1);
+    expect(last()).toMatchObject({
+      local: 'failed',
+      message: { body: 'Written before' },
+      onRetry: null,
+    });
+    await run(() => {
+      writeMeToCache(queryClient.get(), meWith(true));
+    });
+    expect(open.chats.send).not.toHaveBeenCalled();
+    await run(() => last()?.onRetry?.());
+    expect(open.chats.send).toHaveBeenCalledTimes(1);
+    expect(last()).toBeUndefined();
+    const sent = stub.requests.filter(({ method }) => method === 'POST');
+    expect(sent).toHaveLength(1);
   });
 
   it('asks for the next version where this one cannot encrypt', async () => {

@@ -34,11 +34,15 @@ export function SealedBar({
       text={
         shut.reason === 'outdated'
           ? t('sealed:shut.outdated')
-          : shut.reason === 'notInChat'
-            ? t('sealed:shut.notInChat')
-            : otherName === null
-              ? t('sealed:shut.stoppedGroup')
-              : t('sealed:shut.stopped', { name: otherName })
+          : shut.reason === 'paused'
+            ? t('sealed:shut.paused')
+            : shut.reason === 'unsure'
+              ? t('sealed:shut.unsure')
+              : shut.reason === 'notInChat'
+                ? t('sealed:shut.notInChat')
+                : otherName === null
+                  ? t('sealed:shut.stoppedGroup')
+                  : t('sealed:shut.stopped', { name: otherName })
       }
       testID="messages.composer-closed"
     />

@@ -12,9 +12,11 @@ import type { InfiniteData, MutationCache, QueryClient } from '@tanstack/react-q
 import { useCallback, useMemo } from 'react';
 
 import { isAppOnline } from '@/lib/app-activity';
+import { isPrivateOnly, noteRefused } from '@/lib/protected-chats';
 import { liveSocket } from '@/lib/realtime/live-thread';
 import { oweWhole, pageReads } from '@/lib/realtime/page-reads-holder';
 import { liveKeys } from '@/lib/realtime/query-keys';
+import { readAgain } from '@/lib/realtime/read-again';
 import { refreshConversation, refreshConversationLists } from '@/lib/realtime/refresh';
 import { holdSession } from '@/lib/session-generation';
 import { storage } from '@/platform/storage';
@@ -72,7 +74,7 @@ function statusOf(error: unknown): number | null {
 
 /** Up to three automatic retries after a network failure, a 5xx or a 429, never while offline. */
 export function sendRetry(failureCount: number, error: unknown): boolean {
-  if (error instanceof SessionOverError) return false;
+  if (error instanceof SessionOverError || isPrivateOnly(error)) return false;
   if (!isAppOnline()) return false;
   if (failureCount >= SEND_RETRY_DELAYS_MS.length) return false;
   const status = statusOf(error);
@@ -222,6 +224,11 @@ export function useLocalSendMutation<T>(
     onError: (error, variables) => {
       // Its bubble went with the session, and what it held goes too.
       if (error instanceof SessionOverError) releaseLocalFile(variables.input.id);
+      // The words stay where they are, unsent: the person decides, and nothing sends them another way.
+      if (isPrivateOnly(error)) {
+        noteRefused();
+        readAgain(client, liveKeys.me());
+      }
     },
   });
 
@@ -257,6 +264,24 @@ export function useLocalSendMutation<T>(
   );
 
   return useMemo(() => ({ send, retry, discard }), [send, retry, discard]);
+}
+
+/** What the server did not take in this chat because it takes private words alone. */
+export function refusedSends(sends: readonly LocalSendState[]): readonly LocalSendState[] {
+  return sends.filter(
+    ({ status, errorCode }) =>
+      status === 'error' && (errorCode === 'chat_protected' || errorCode === 'protected_paused'),
+  );
+}
+
+/** Drops one of them, whichever way it was to go. */
+export function discardRefused(client: QueryClient, messageId: string): void {
+  for (const key of [SEND_MESSAGE_KEY, START_CONVERSATION_KEY]) {
+    for (const mutation of failedSends(client, key, messageId)) {
+      client.getMutationCache().remove(mutation);
+    }
+  }
+  releaseLocalFile(messageId);
 }
 
 /** Pending and failed sends for one thread, by conversation id or by recipient, in id order. */

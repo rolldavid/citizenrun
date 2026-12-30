@@ -9,7 +9,7 @@ import {
 } from '@citizenrun/messaging/protected/client';
 import type { HttpPostHost, PostRequest } from '@citizenrun/messaging/protected/client';
 import { ApiError, apiFetch, newId } from '@citizenrun/shared';
-import type { ConversationView } from '@citizenrun/shared';
+import type { ConversationView, Me } from '@citizenrun/shared';
 import {
   acceptConversation,
   blockUser,
@@ -21,13 +21,14 @@ import { focusManager, onlineManager } from '@tanstack/react-query';
 
 import { reportStaticCode } from '@/lib/client-errors';
 import { getI18n } from '@/lib/i18n';
-import { showPrivateChats } from '@/lib/protected-chats';
+import { isPrivateOnly, privateStandingOf, showPrivateChats } from '@/lib/protected-chats';
 import type { OpenChats, ProtectedChats, ThisDevice } from '@/lib/protected-chats';
 import { isCount, isId } from '@/lib/realtime/frame';
 import { chatsMark } from '@/lib/realtime/chats-mark';
 import { liveRooms } from '@/lib/realtime/live-rooms';
 import { liveThread } from '@/lib/realtime/live-thread';
 import { liveKeys } from '@/lib/realtime/query-keys';
+import { readAgain } from '@/lib/realtime/read-again';
 import { refreshConversation, refreshConversationLists } from '@/lib/realtime/refresh';
 import { onSessionEnd, sessionOwner } from '@/lib/session-generation';
 import { privateCore } from '@/platform/private-core';
@@ -45,6 +46,15 @@ const seconds = (): number => Math.floor(Date.now() / SECOND_MS);
 
 /** What runs now, and how it ends. */
 let end: (() => void) | null = null;
+/** The last time they were opened: an earlier one that is still looking shows nothing any more. */
+let turn = 0;
+
+/** The switch went off since Me was read: the screens are to say so, and not at Me's next turn. */
+function heardPaused(): void {
+  const client = queryClient.get();
+  const me = client.getQueryData<Me>(liveKeys.me());
+  if (me !== undefined && privateStandingOf(me) === 'open') readAgain(client, liveKeys.me());
+}
 
 async function request({ method, path, query, body }: PostRequest): Promise<unknown> {
   const asked = new URLSearchParams(query).toString();
@@ -57,6 +67,7 @@ async function request({ method, path, query, body }: PostRequest): Promise<unkn
     });
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
+    if (isPrivateOnly(error)) heardPaused();
     throw new ServerRefusal(error.status, error.code, error.retryAfterSeconds);
   }
 }
@@ -106,6 +117,7 @@ async function hasOwnDevices(): Promise<boolean> {
     return (await listChatDevices()).entries.length > 0;
   } catch (error) {
     if (error instanceof ApiError && error.status === NO_LIST) return false;
+    if (isPrivateOnly(error)) heardPaused();
     throw error;
   }
 }
@@ -367,6 +379,13 @@ function showElsewhere(account: string): void {
   });
 }
 
+function showNowhere(account: string): void {
+  const chats = chatsElsewhere(account, 'active', () =>
+    Promise.reject(new AskedError('device_not_active')),
+  );
+  showPrivateChats({ status: 'open', open: { chats, onNews: NEVER, place: 'nowhere' } });
+}
+
 function askFirst(account: string): void {
   showPrivateChats({
     status: 'asking',
@@ -379,9 +398,11 @@ function askFirst(account: string): void {
 }
 
 /** Opens the private chats of who is signed in, or shows what stands in the way. */
-export function openPrivateChats(account: string): void {
+export function openPrivateChats(account: string, isPaused = false): void {
   stop();
-  const isHere = (): boolean => sessionOwner() === account;
+  turn += 1;
+  const own = turn;
+  const isHere = (): boolean => sessionOwner() === account && turn === own;
   if (!isHere()) return;
   if (!privateCore.supported) {
     const chats = chatsElsewhere(account, 'active', () =>
@@ -397,6 +418,11 @@ export function openPrivateChats(account: string): void {
       if (isHere()) run(account, kept, false);
       return;
     }
+    if (isPaused) {
+      // Nothing can be asked now, and nothing begun: the chats stand without their words.
+      if (isHere()) showNowhere(account);
+      return;
+    }
     const hasDevices = await hasOwnDevices();
     if (!isHere()) return;
     if (hasDevices) showElsewhere(account);
@@ -407,7 +433,7 @@ export function openPrivateChats(account: string): void {
     showPrivateChats({
       status: 'failed',
       onRetry: () => {
-        openPrivateChats(account);
+        openPrivateChats(account, isPaused);
       },
     });
   });

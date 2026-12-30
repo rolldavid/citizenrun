@@ -11,6 +11,9 @@ import type {
   ThreadView,
 } from '@/lib/protected-chats';
 
+import type { LocalSendState } from '../data/use-send-message';
+
+import { localMessageView } from './thread.build';
 import type { ThreadMessage } from './thread.types';
 
 // SCR-messages-id for a private chat: the pure rules from the lines of this device to the thread.
@@ -22,19 +25,24 @@ function isoOf(seconds: number): string {
   return new Date(seconds * 1_000).toISOString();
 }
 
-/** The chat of a route: by the conversation the server knows it as, by its own id, or by the person. */
+/**
+ * The chat with a person, whom the screen names. Which conversation a chat belongs to is the server's
+ * word alone, so it is never enough: a chat with somebody else is not shown under this name. Where the
+ * word and the person do not fit together, `isUnsure` says so and there is no chat at all.
+ */
 export function chatFor(
   chats: readonly ChatView[] | undefined,
   { id, person }: { id: string | null; person: string | null },
-): ChatView | null {
-  return (
-    chats?.find(
-      ({ kind, chat, conversation, other }) =>
-        kind === 'dm' &&
-        ((id !== null && (conversation === id || chat === id)) ||
-          (person !== null && other === person)),
-    ) ?? null
+): { chat: ChatView | null; isUnsure: boolean } {
+  const ofTwo = (chats ?? []).filter(({ kind }) => kind === 'dm');
+  const named = ofTwo.filter(
+    ({ chat, conversation }) => id !== null && (conversation === id || chat === id),
   );
+  const own = person === null ? undefined : ofTwo.find(({ other }) => other === person);
+  const isElsewhere =
+    id !== null && own !== undefined && own.conversation !== null && !named.includes(own);
+  const isUnsure = isElsewhere || named.some((chat) => chat !== own);
+  return { chat: isUnsure ? null : (own ?? null), isUnsure };
 }
 
 /** The lines read so far, each once, oldest first (pages come newest first). */
@@ -151,6 +159,40 @@ function textEntry(
           : null,
     },
     standing: isUnreadable ? 'unreadable' : sent.standing,
+  };
+}
+
+/**
+ * Words that were written before the app knew that the chat takes private ones alone. They stand under
+ * the rest as not sent. `retry` is null where nothing can be sent; it is always the person who presses.
+ */
+export function refusedEntry(
+  send: LocalSendState,
+  input: {
+    viewerId: string;
+    conversationId: string;
+    retry: ((send: LocalSendState) => void) | null;
+    discard: (message: string) => void;
+  },
+): ThreadMessage {
+  const { retry, discard } = input;
+  const message = localMessageView(send.variables, input.viewerId, input.conversationId);
+  const { attachment, sharing } = send.variables.local;
+  const isText = attachment === null && sharing === null && message.body !== null;
+  return {
+    ...NOTHING_TO_DO,
+    message,
+    localAttachment: attachment,
+    local: 'failed',
+    onRetry:
+      retry === null || !isText
+        ? null
+        : () => {
+            retry(send);
+          },
+    onDiscard: () => {
+      discard(message.id);
+    },
   };
 }
 
