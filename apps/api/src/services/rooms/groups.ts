@@ -13,6 +13,7 @@ import {
   revokeInvitation,
   selectOpenInvitations,
   setGroupRole,
+  strangersAmong,
   transferGroup,
 } from '@citizenrun/db';
 import type { Db, SentInvitationRow, Tx } from '@citizenrun/db';
@@ -78,8 +79,9 @@ function tooMany(oldest: Date | null, now: Date): ApiError {
 }
 
 /**
- * The people written to for the first time in the last day, by a conversation or an invitation. It is
- * the turn of the person.
+ * The people written to for the first time in the last day, by a conversation or an invitation. Whoever
+ * follows the person, or has an accepted chat with them, may be invited without number. It is the turn of
+ * the person.
  */
 async function requireFirstContacts(tx: Tx, actor: Actor, added: number, now: Date): Promise<void> {
   const limit = isNewAccount(actor.createdAt, now)
@@ -160,9 +162,10 @@ async function storeInvitations(
   const { actor, roomId, invitees, now } = input;
   const open = new Set((await readSentInvitations(tx, roomId, now)).map((row) => row.inviteeId));
   // One that is still open is not sent a second time and counts nothing.
-  const added = invitees.filter(({ userId }) => !open.has(userId)).length;
-  if (added > 0) {
-    await requireFirstContacts(tx, actor, added, now);
+  const added = invitees.filter(({ userId }) => !open.has(userId)).map(({ userId }) => userId);
+  const strangers = await strangersAmong(tx, { inviterId: actor.userId, userIds: added });
+  if (strangers.length > 0) {
+    await requireFirstContacts(tx, actor, strangers.length, now);
   }
   const name = (await readRoomNames(tx, [roomId])).get(roomId) ?? '';
   // The one text of a group that reaches somebody who did not ask for it.
