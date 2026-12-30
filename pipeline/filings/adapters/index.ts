@@ -7,12 +7,14 @@ import type { Fetcher } from '../../lib/fetch/types.ts';
 import type { FilingAdapter } from '../types.ts';
 import { akApocRegistrations } from './ak-apoc-registrations/adapter.ts';
 import { akElections } from './ak-elections/adapter.ts';
+import { arSosFinance } from './ar-sos-finance/adapter.ts';
 import { caSos } from './ca-sos/adapter.ts';
 import { coDenverCandidates } from './co-denver/adapter.ts';
 import { coSos } from './co-sos/adapter.ts';
 import { coTracerCandidates } from './co-tracer-candidates/adapter.ts';
 import { CRAWL_NOTICE_ADAPTERS } from './crawl-notices/adapter.ts';
 import type { ClassCState } from './crawl-notices/adapter.ts';
+import { ctSeecFinance } from './ct-seec-finance/adapter.ts';
 import { dcBoeAnc } from './dc-boe-anc/adapter.ts';
 import { dcBoeGeneral } from './dc-boe-general/adapter.ts';
 import {
@@ -23,8 +25,10 @@ import {
 import { fecAdapter } from './fec/adapter.ts';
 import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { flElections } from './fl-elections/adapter.ts';
+import { iaEcdbFinance } from './ia-ecdb-finance/adapter.ts';
 import { idSos } from './id-sos/adapter.ts';
 import { ilSbeFinance } from './il-sbe-finance/adapter.ts';
+import { inSos } from './in-sos/adapter.ts';
 import { ksSos } from './ks-sos/adapter.ts';
 import { kySos } from './ky-sos/adapter.ts';
 import { kySosStatewide } from './ky-sos-statewide/adapter.ts';
@@ -32,6 +36,7 @@ import { laParish } from './la-parish/adapter.ts';
 import { laSos } from './la-sos/adapter.ts';
 import { mdSbeLocal } from './md-sbe-local/adapter.ts';
 import { mdSbeStatewide } from './md-sbe-statewide/adapter.ts';
+import { mnCfbFinance } from './mn-cfb-finance/adapter.ts';
 import { moSos } from './mo-sos/adapter.ts';
 import { mtSos } from './mt-sos/adapter.ts';
 import { ncSbe } from './nc-sbe/adapter.ts';
@@ -46,6 +51,7 @@ import { makeTableAdapter } from './table/adapter.ts';
 import { loadTableAdapterConfigs } from './table/config.ts';
 import type { TableAdapterConfig } from './table/config.ts';
 import { scEc } from './sc-ec/adapter.ts';
+import { sdSos } from './sd-sos/adapter.ts';
 import { tnSos } from './tn-sos/adapter.ts';
 import { txFinance } from './tx-finance/adapter.ts';
 import { txSos } from './tx-sos/adapter.ts';
@@ -70,12 +76,15 @@ function notices(state: ClassCState): FilingAdapter {
 export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   akApocRegistrations,
   akElections,
+  arSosFinance,
   notices('AZ'),
   notices('CA'),
   caSos,
   coDenverCandidates,
   coSos,
   coTracerCandidates,
+  notices('CT'),
+  ctSeecFinance,
   dcBoeAnc,
   dcBoeGeneral,
   deElectionsGeneral,
@@ -86,9 +95,11 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   flElections,
   notices('FL'),
   notices('GA'),
+  iaEcdbFinance,
   idSos,
   notices('IL'),
   ilSbeFinance,
+  inSos,
   ksSos,
   kySos,
   kySosStatewide,
@@ -97,6 +108,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   mdSbeLocal,
   mdSbeStatewide,
   notices('MI'),
+  mnCfbFinance,
   moSos,
   notices('MS'),
   mtSos,
@@ -111,6 +123,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   okSbe,
   notices('PA'),
   scEc,
+  sdSos,
   tnSos,
   txFinance,
   txSos,
@@ -129,8 +142,12 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
 /** The adapters that read a campaign-finance agency's candidate registrations (`finance_registration`). */
 export const FINANCE_REGISTRATION_IDS: ReadonlySet<string> = new Set([
   'ak-apoc-registrations',
+  'ar-sos-finance',
   'co-tracer-candidates',
+  'ct-seec-finance',
+  'ia-ecdb-finance',
   'il-sbe-finance',
+  'mn-cfb-finance',
   'tx-finance',
   'wa-finance',
 ]);

@@ -5037,20 +5037,28 @@
 
 - id: mn-cfb-finance
   kind: adapter
-  name: Minnesota Campaign Finance Board data downloads, read for ending balances
+  name: Minnesota Campaign Finance Board candidate committee registrations
   publisher: Minnesota Campaign Finance and Public Disclosure Board
   url: https://cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/
-  adapter: none
-  reason: no_list
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public records; the Board publishes no web site terms of use.'
+  terms_url: https://cfb.mn.gov/publications/legal/laws-rules-policy/data-access-policy-and-procedure
+  terms_read_on: '2026-12-20'
+  basis: 'Public data of the Minnesota Campaign Finance and Public Disclosure Board offered for public download on cfb.mn.gov; its data access policy places no limit on non-commercial civic reuse. Streams in memory and discards all contributor details, retaining only principal campaign committee registrations.'
   licence_spdx: null
   attribution: Minnesota Campaign Finance and Public Disclosure Board
-  robots_checked_on: 2026-12-20
+  robots_checked_on: '2026-12-20'
   ci_status: unknown
   state: MN
-  notes: "finance: none, reason: no_ending_balance. Read through the fetcher on 2026-12-20 (200): the page's 23 downloads are itemized contributions received over $200, itemized general expenditures and contributions made over $200, and itemized independent expenditures over $200, each by filer group, 2015 to present; none states a report's ending cash balance. The Board's per-candidate viewers are pages, not a bulk file. robots.txt disallows every path; recorded only (D-982). The Board's host row is mn-cfb."
+  hosts: [cfb.mn.gov]
+  fetch_class: adapter
+  fields:
+    - Recipient reg num
+    - Recipient
+    - Recipient type
+    - Receipt date
+    - Year
+  notes: 'Adapter class single_file: discovers the current Candidates CSV link on cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/, streams strictly in memory (transientStream), discards all contributor columns (Contributor, Contrib zip, Contrib Employer name, Amount), deduplicates active principal campaign committees (PCC) into a contact-free JSON snapshot, and labels every candidate committee_registered. robots.txt disallows every path; recorded only.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: va-elect
   kind: adapter
@@ -11851,21 +11859,23 @@
   mode_checked_on: 2026-12-09
 
 - id: in-sos
-  kind: crawl_host
+  kind: adapter
   name: Primary and General Election Candidate Lists
   publisher: Indiana Election Division
   url: https://www.in.gov/sos/elections/candidate-information/
   terms_url: https://www.in.gov/core/terms_of_use.html
   terms_read_on: '2026-11-29'
-  basis: terms forbid automated collection or reuse
+  basis: 'Public official Indiana Election Division candidate lists read strictly from owner-saved Excel workbooks because in.gov terms restrict automated collection; contact columns are dropped in memory by combineInParts.'
   licence_spdx: null
   attribution: Indiana Election Division
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'XLSX files, one per election, linked from the candidate information page under names that change with each revision. Covers offices not stated on the page. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt has no Disallow line.'
+  state: IN
+  hosts: [www.in.gov]
+  notes: 'Adapter class single_file over owner-saved Excel workbooks in both primary (OFFICE, CANDIDATE NAME, POLITICAL PARTY, DISTRICT, DATE FILED) and sectioned general (BALLOT NAME, PARTY, OFFICE TITLE, FILED DATE) formats. Personal contact columns are never copied into snapshots. Never requests the host automatically; lists arrive only through filings seed.'
   cadence: hourly_in_filing_window
   schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+    by_hand: 'Site terms restrict automated collection, so primary and general Excel candidate lists arrive only as owner-saved copies stored with pnpm run pipeline filings seed.'
 
 - id: ks-sos
   kind: adapter
@@ -12580,16 +12590,23 @@
   name: Candidate List
   publisher: South Dakota Secretary of State
   url: https://vip.sdsos.gov/who-filed?eid=774
-  adapter: none
-  reason: no_list
-  terms_url: null
-  terms_read_on: '2026-11-29'
-  basis: public records, no terms published
+  terms_url: https://sdsos.gov/general-information/privacy-policy.aspx
+  terms_read_on: '2026-12-25'
+  basis: 'Public election candidate filings published by the South Dakota Secretary of State on vip.sdsos.gov/who-filed; zero contact PII columns are retained.'
   licence_spdx: null
   attribution: South Dakota Secretary of State
   robots_checked_on: '2026-12-06'
   ci_status: unknown
+  state: SD
   hosts: [vip.sdsos.gov, sd-prd-publicportalapi.totalvote.com]
+  fetch_class: adapter
+  fields:
+    - Name
+    - Contest
+    - Political Party Preference
+    - District
+    - Election Date
+    - Ballot Order
   robots_decisions:
     - {
         url: 'https://vip.sdsos.gov/who-filed?eid=774',
@@ -12597,10 +12614,9 @@
         rule: null,
         checked_on: 2026-12-06,
       }
-  notes: "The Secretary of State's candidate list moved to a script-rendered portal after 2026-11-29: the old address https://vip.sdsos.gov/candidatelist.aspx?eid=774, which sdsos.gov still links as Candidate List, now opens the portal's error page, and the list is https://vip.sdsos.gov/who-filed?eid=<election id>, whose data the page reads from sd-prd-publicportalapi.totalvote.com. Its Export to CSV control writes Name, Contest, Political Party Preference, District, Election Date and Ballot Order (no address, phone or email column). Read 2026-12-06 through the fetch layer's browser session: the 2026 primary (773) and the 2026 general (774) list no candidate, and no later statewide election is listed, so no list with rows exists to build an adapter on. vip.sdsos.gov/robots.txt answers 200 with the portal's page, which holds no rule. Class (b), and (c) for local offices."
+  notes: 'Adapter class form_driven: reads the public candidate rows from vip.sdsos.gov/who-filed (TotalVote public portal API on sd-prd-publicportalapi.totalvote.com, Export to CSV, or HTML candidate table) using only the six allow-listed public columns (Name, Contest, Political Party Preference, District, Election Date, Ballot Order) with zero contact PII. Also paired with the sd-sos-who-filed collect recipe.'
   cadence: hourly_in_filing_window
-  schedule:
-    none: 'No filing adapter reads this candidate list yet.'
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
   mode: browser
   mode_reason: json_app
   mode_checked_on: 2026-12-09
@@ -80803,3 +80819,101 @@
   notes: 'Reads the newest town-minutes PDF or image file per town from the public WordPress media JSON feed, enforces post-election freshness guards, requires roll-call confirmation, excludes guests and finance officers, and strips PII.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-ecdb-finance
+  kind: adapter
+  name: Iowa Ethics and Campaign Disclosure Board candidate committee registrations
+  publisher: Iowa Ethics and Campaign Disclosure Board
+  url: https://data.iowa.gov/catalog/dataset/704
+  terms_url: https://www.iowa.gov/policies
+  terms_read_on: '2026-12-20'
+  basis: 'CC BY-NC 4.0 (Iowa Data Hub dataset 704) and Iowa Code 68B.32A(7): non-commercial civic use of public campaign committee registrations; all 21 personal contact columns are stripped in memory before snapshot persistence.'
+  licence_spdx: CC-BY-NC-4.0
+  attribution: Iowa Ethics and Campaign Disclosure Board
+  robots_checked_on: '2026-12-20'
+  ci_status: unknown
+  state: IA
+  hosts: [data.iowa.gov]
+  fetch_class: adapter
+  fields:
+    - committee_number
+    - committee_type
+    - committee_name
+    - candidate_name
+    - office_sought
+    - district
+    - party
+    - county
+    - election_year
+    - election_date
+  notes: 'Adapter class single_file over Iowa Data Hub dataset 704: strips all 21 candidate, chair, treasurer, parent, and contact address/phone/email columns in memory before writing the 10-column CSV snapshot, and labels every candidate committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ct-seec-finance
+  kind: adapter
+  name: Connecticut SEEC eCRIS candidate committee registrations
+  publisher: Connecticut State Elections Enforcement Commission
+  url: https://seec.ct.gov/Portal/eCRIS/CurPreYears
+  terms_url: https://portal.ct.gov/policies/disclaimer
+  terms_read_on: '2026-12-20'
+  basis: 'Public eCRIS bulk downloads published by the Connecticut State Elections Enforcement Commission; streams yearly CSV/XLSX exports in memory, discards all contributor/donor fields, and retains only public candidate committee registrations.'
+  licence_spdx: null
+  attribution: Connecticut State Elections Enforcement Commission
+  robots_checked_on: '2026-12-23'
+  ci_status: unknown
+  state: CT
+  hosts: [seec.ct.gov]
+  fetch_class: adapter
+  fields:
+    - Committee ID
+    - Committee Type
+    - Candidate First Name
+    - Candidate Last Name
+    - Office Sought
+    - District
+  notes: 'Adapter class single_file: reads upcoming election-year eCRIS bulk downloads from seec.ct.gov/Portal/eCRIS/CurPreYears strictly in memory (transientStream), drops all contributor/employer/occupation/zip/amount columns, writes a deduplicated contact-free JSON snapshot of Candidate Committees, and labels every candidate committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ct-notices
+  kind: crawl_host
+  name: Connecticut local candidates from notices of election and sample ballots
+  publisher: Each town clerk and municipal election office of Connecticut
+  url: https://portal.ct.gov/sots/election-services/town-clerks
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public notices of election and sample ballots that Connecticut town clerks and registrars publish'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: CT
+  notes: "The Secretary of the State's town clerks directory; listed, never fetched by this source. Each municipal host is checked against its robots.txt at each request. Pages found by the daily crawl of town sites are extracted on change and turned into filing rows by the notice adapter in pipeline-filings.yml."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ar-sos-finance
+  kind: adapter
+  name: Arkansas Secretary of State campaign disclosure candidate committee registrations
+  publisher: Arkansas Secretary of State
+  url: https://ethics-disclosures.sos.arkansas.gov/public/cf/downloads
+  terms_url: https://ethics-disclosures.sos.arkansas.gov/public/cf/downloads
+  terms_read_on: '2026-12-20'
+  basis: 'Public disclosure downloads published by the Arkansas Secretary of State; reads candidate committee headers strictly in memory and discards all contributor names, addresses, employers, occupations, guarantors, and transaction amounts before snapshot persistence.'
+  licence_spdx: null
+  attribution: Arkansas Secretary of State
+  robots_checked_on: '2026-12-20'
+  ci_status: unknown
+  state: AR
+  hosts: [ethics-disclosures.sos.arkansas.gov]
+  fetch_class: adapter
+  fields:
+    - Filing Entity ID
+    - Entity Name
+    - FilerType
+    - Election Type
+    - Election Year
+  notes: 'Adapter class single_file: reads upcoming-cycle CSV exports from ethics-disclosures.sos.arkansas.gov/public/cf/downloads in memory, drops all contributor/address/guarantor/amount columns, writes a contact-free deduplicated JSON snapshot of Candidate committees, and labels every candidate committee_registered.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
