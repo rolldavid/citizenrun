@@ -91,17 +91,25 @@ function parseField(text: string, field: Field): { values: Set<number>; any: boo
   return { values, any };
 }
 
-type ParsedCron = {
-  minutes: readonly number[];
-  hours: readonly number[];
-  daysOfMonth: ReadonlySet<number>;
-  months: ReadonlySet<number>;
-  daysOfWeek: ReadonlySet<number>;
-  anyDayOfMonth: boolean;
-  anyDayOfWeek: boolean;
+/** The fields of a cron, each as the values it takes, in order. */
+export type Cron = {
+  readonly minutes: ReadonlySet<number>;
+  readonly hours: ReadonlySet<number>;
+  readonly daysOfMonth: ReadonlySet<number>;
+  readonly months: ReadonlySet<number>;
+  /** 0 is Sunday; 7 is read as 0. */
+  readonly daysOfWeek: ReadonlySet<number>;
+  /** The day-of-month field is `*` (or a full step of it). */
+  readonly anyDayOfMonth: boolean;
+  /** The day-of-week field is `*` (or a full step of it). */
+  readonly anyDayOfWeek: boolean;
 };
 
-function readCron(text: string): ParsedCron {
+const ordered = (values: Iterable<number>): Set<number> =>
+  new Set([...values].sort((a, b) => a - b));
+
+/** Reads a five-field cron; anything else throws CronFieldError. */
+export function parseCron(text: string): Cron {
   const parts = text.trim().split(/\s+/);
   if (parts.length !== FIELDS.length) {
     throw new CronFieldError('a cron has five fields');
@@ -120,8 +128,8 @@ function readCron(text: string): ParsedCron {
   }
   const weekdays = new Set([...dayOfWeek.values].map((day) => (day === 7 ? 0 : day)));
   return {
-    minutes: [...minute.values].sort((a, b) => a - b),
-    hours: [...hour.values].sort((a, b) => a - b),
+    minutes: ordered(minute.values),
+    hours: ordered(hour.values),
     daysOfMonth: dayOfMonth.values,
     months: month.values,
     daysOfWeek: weekdays,
@@ -130,7 +138,11 @@ function readCron(text: string): ParsedCron {
   };
 }
 
-function firesOnDay(cron: ParsedCron, day: Date): boolean {
+/**
+ * Whether the cron fires on a date, given as its midnight in UTC: a restricted day of month and a
+ * restricted day of week match either one.
+ */
+export function cronFiresOnDay(cron: Cron, day: Date): boolean {
   if (!cron.months.has(day.getUTCMonth() + 1)) {
     return false;
   }
@@ -232,13 +244,13 @@ function localTimes(day: number, clockTimes: readonly number[], offsetAt: Offset
 type DayFires = (day: number) => readonly number[];
 
 function dayFires(cron: string, timezone: string | null): DayFires {
-  const parsed = readCron(cron);
-  const clockTimes = parsed.hours.flatMap((hour) =>
-    parsed.minutes.map((minute) => (hour * 60 + minute) * MINUTE_MS),
+  const parsed = parseCron(cron);
+  const clockTimes = [...parsed.hours].flatMap((hour) =>
+    [...parsed.minutes].map((minute) => (hour * 60 + minute) * MINUTE_MS),
   );
   const offsetAt = timezone === null ? null : offsetsOf(timezone);
   return (day) => {
-    if (!firesOnDay(parsed, new Date(day))) {
+    if (!cronFiresOnDay(parsed, new Date(day))) {
       return [];
     }
     return offsetAt === null
@@ -293,6 +305,28 @@ export function lastCronFire(cron: string, at: Date, timezone: string | null = n
   return null;
 }
 
+/** The times the cron fires strictly after `after` and up to `until`, in order. */
+export function* cronFireTimes(
+  cron: string,
+  after: Date,
+  until: Date,
+  timezone: string | null = null,
+): Generator<Date, void> {
+  const fires = dayFires(cron, timezone);
+  const margin = timezone === null ? 0 : DAY_MS;
+  for (
+    let day = utcDayOf(after.getTime()) - margin;
+    day <= until.getTime() + margin;
+    day += DAY_MS
+  ) {
+    for (const time of fires(day)) {
+      if (time > after.getTime() && time <= until.getTime()) {
+        yield new Date(time);
+      }
+    }
+  }
+}
+
 /** How often a cron fired in a span, and the first and the last time. */
 export type CronFires = {
   readonly count: number;
@@ -307,27 +341,13 @@ export function cronFiresBetween(
   until: Date,
   timezone: string | null = null,
 ): CronFires {
-  const fires = dayFires(cron, timezone);
-  const margin = timezone === null ? 0 : DAY_MS;
   let count = 0;
-  let first: number | null = null;
-  let last: number | null = null;
-  for (
-    let day = utcDayOf(after.getTime()) - margin;
-    day <= until.getTime() + margin;
-    day += DAY_MS
-  ) {
-    for (const time of fires(day)) {
-      if (time > after.getTime() && time <= until.getTime()) {
-        count += 1;
-        first ??= time;
-        last = time;
-      }
-    }
+  let first: Date | null = null;
+  let last: Date | null = null;
+  for (const time of cronFireTimes(cron, after, until, timezone)) {
+    count += 1;
+    first ??= time;
+    last = time;
   }
-  return {
-    count,
-    first: first === null ? null : new Date(first),
-    last: last === null ? null : new Date(last),
-  };
+  return { count, first, last };
 }

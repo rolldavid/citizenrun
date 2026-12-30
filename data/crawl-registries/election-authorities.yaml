@@ -5311,6 +5311,22 @@
     url: 'https://www.sos.nd.gov/disclaimer'
     read_on: '2026-12-05'
     decision: allow
+- key: ne-state-election-office
+  state: NE
+  name: 'Nebraska state election office'
+  site: 'https://sos.nebraska.gov/elections'
+  pages:
+    - url: 'https://sos.nebraska.gov/elections/information-candidates'
+      page_kind: candidate_list_page
+  listed_by:
+    source: usagov-election-offices
+    page: 'https://www.usa.gov/state-election-office'
+  read_on: '2026-12-30'
+  terms:
+    url: 'https://www.nebraska.gov/policies/index.html'
+    read_on: '2026-12-24'
+    decision: allow
+  notes: 'Public official Nebraska Secretary of State elections authority; sos.nebraska.gov is allowed in terms-decisions.yaml and pairs with the ne-sos filing adapter.'
 - key: nh-state-election-office
   state: NH
   name: 'New Hampshire state election office'

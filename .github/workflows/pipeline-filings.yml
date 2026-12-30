@@ -65,6 +65,9 @@ jobs:
           echo "states=$(jq -c .states "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
           echo "local=$(jq -c '[.states[] | select(. != "US")]' "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
           echo "national=$(jq -c '.states | index("US") != null' "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+      # Daily per-order check of pending special-election watches (idempotent per state civil day).
+      - if: ${{ !cancelled() }}
+        run: pnpm run pipeline filings special-watch
 
   filings:
     needs: plan

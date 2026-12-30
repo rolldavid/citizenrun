@@ -30,6 +30,8 @@ export const MAX_TRIES = 2;
 export const MAX_REFUSALS = 4;
 /** A failed run is tried again only when no regular run follows within this time. */
 export const RETRY_WHEN_ALONE_MS = 8 * DAY_MS;
+/** A missed run that found no free place in its group for this long is given up, and shown so. */
+export const NO_PLACE_MS = 4 * DAY_MS;
 /** A start without an answer is looked up this long before it counts as refused. */
 export const START_UNKNOWN_MS = 5 * MINUTE_MS;
 /** How long a workflow may stay on to finish what it began. */
@@ -132,6 +134,8 @@ export type World = {
   readonly recent: readonly Run[];
   /** The files whose workflow still has something to finish. */
   readonly unfinishedWork: ReadonlySet<string>;
+  /** The files somebody paused on purpose: never turned on here, and not caught up meanwhile. */
+  readonly paused: ReadonlySet<string>;
 };
 
 const iso = (at: Date): string => at.toISOString();
@@ -321,11 +325,17 @@ export function planOff(state: ValveState, world: World): TurnOffPlan {
 
 // -------------------------------------------------------------------------------------- On again
 
+/**
+ * What the valve turned off and may turn on. A paused workflow stays with the valve until its pause
+ * ends.
+ */
+export function heldOff(state: ValveState, world: World): readonly string[] {
+  return state.turned_off.map(({ file }) => file).filter((file) => !world.paused.has(file));
+}
+
 /** The workflows to turn on again: those the valve turned off and GitHub still has turned off. */
 export function planOn(state: ValveState, world: World): readonly string[] {
-  return state.turned_off
-    .map((entry) => entry.file)
-    .filter((file) => world.states.get(file) === 'disabled_manually');
+  return heldOff(state, world).filter((file) => world.states.get(file) === 'disabled_manually');
 }
 
 function merge(queue: readonly Item[], added: Item): Item[] {
@@ -611,6 +621,10 @@ export function planStarts(state: ValveState, world: World): StartPlan {
       (a, b) => stepIndex(a.found?.timer.step ?? 'data') - stepIndex(b.found?.timer.step ?? 'data'),
     );
   for (const { item, found } of inOrder) {
+    if (found !== null && world.now.getTime() - ms(item.changed_at) > NO_PLACE_MS) {
+      queue[queue.indexOf(item)] = { ...item, state: 'failed', changed_at: now };
+      continue;
+    }
     if (room <= 0 || found === null || !allowed.has(stepIndex(found.timer.step))) {
       continue;
     }
@@ -620,8 +634,8 @@ export function planStarts(state: ValveState, world: World): StartPlan {
       }
       continue;
     }
-    if (world.states.get(item.file) !== 'active') {
-      // Somebody turned it off by hand since: it stays off, and so does what it missed.
+    if (world.states.get(item.file) !== 'active' || world.paused.has(item.file)) {
+      // Somebody turned it off or paused it since: it stays off, and so does what it missed.
       queue[queue.indexOf(item)] = { ...item, state: 'gone', changed_at: now };
       continue;
     }
@@ -697,7 +711,7 @@ const nameOf = (file: string): string => file.replace(/^pipeline-/, '').replace(
 /** When the next full look is due: at the next one while anything moves, seldom otherwise. */
 export function lookAgainAt(state: ValveState, world: World): Date {
   const now = world.now.getTime();
-  if (state.queue.some(isOpen) || (state.on && state.turned_off.length > 0)) {
+  if (state.queue.some(isOpen) || (state.on && heldOff(state, world).length > 0)) {
     return world.now;
   }
   if (state.on) {
@@ -734,7 +748,7 @@ export function reportOf(state: ValveState, world: World): EngineReport {
     reported_at: iso(world.now),
     state: !state.on
       ? 'off'
-      : state.queue.some(isOpen) || state.turned_off.length > 0
+      : state.queue.some(isOpen) || heldOff(state, world).length > 0
         ? 'catching_up'
         : 'on',
     switch_changed_at: state.switch_changed_at,

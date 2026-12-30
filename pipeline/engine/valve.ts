@@ -18,6 +18,7 @@ import { loadEnv } from '../env.ts';
 import { createDataBucket, dataBucketConfig } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { repoRoot } from '../lib/paths.ts';
+import { loadWorkflowPauses } from '../ops/schedules.ts';
 import { CUT_CHAINS_PREFIX, VALVE_STATE_KEY } from './files.ts';
 import { GitHubError, createGitHub } from './github.ts';
 import type { GitHub } from './github.ts';
@@ -26,6 +27,7 @@ import {
   ValveStateSchema,
   firstState,
   followSwitch,
+  heldOff,
   isOpen,
   lookAgainAt,
   planOff,
@@ -46,6 +48,8 @@ export type ValveInput = {
   readonly bucket: DataBucket;
   readonly github: GitHub;
   readonly readWorkflows: () => Promise<ReadWorkflows>;
+  /** The files somebody paused on purpose. */
+  readonly readPaused: () => Promise<readonly string[]>;
   readonly now: () => Date;
   readonly dryRun: boolean;
   readonly say: (line: string) => void;
@@ -119,6 +123,7 @@ export async function runValve(input: ValveInput): Promise<ValveResult> {
   }
   const kept = await bucket.getJson(VALVE_STATE_KEY, ValveStateSchema);
   const { workflows, problems } = await input.readWorkflows();
+  const paused = new Set(await input.readPaused());
   if (workflows.length === 0) {
     throw new Error('no workflow with a timer was found');
   }
@@ -169,6 +174,7 @@ export async function runValve(input: ValveInput): Promise<ValveResult> {
     unfinished: await github.unfinished(),
     recent: await recentRuns(github, state),
     unfinishedWork,
+    paused,
   };
   state = settle(state, world);
 
@@ -189,7 +195,7 @@ export async function runValve(input: ValveInput): Promise<ValveResult> {
     }
     world = { ...world, unfinished: world.unfinished.filter((run) => !cancelled.has(run.id)) };
   } else {
-    const back = new Set(state.turned_off.map(({ file }) => file));
+    const back = new Set(heldOff(state, world));
     for (const file of planOn(state, world)) {
       if (await change(`turn on ${file}`, () => github.enable(file))) {
         states.set(file, 'active');
@@ -278,6 +284,8 @@ async function main(): Promise<number> {
     bucket,
     github: createGitHub({ repository, token, branch: 'main' }),
     readWorkflows: () => readEngineWorkflows(repoRoot()),
+    readPaused: async () =>
+      (await loadWorkflowPauses(repoRoot())).paused.map(({ workflow }) => workflow),
     now: () => new Date(),
     dryRun,
     say,

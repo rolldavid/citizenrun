@@ -12,6 +12,16 @@ import { Hex64Schema, IsoDateSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { registrableDomain } from '../crawlers/discover.ts';
 import type { FetchedPage } from '../crawlers/discover.ts';
+import {
+  CRAWL_READER_VERSION,
+  buildQuarantinedItem,
+  isQuarantinedForReader,
+  mergeQuarantineFile,
+  readDailyShardQuarantine,
+  selectUnfinishedScopes,
+  writeDailyShardQuarantine,
+} from '../crawlers/quarantine.ts';
+import type { CrawlQuarantineFile, CrawlStep, QuarantinedItem } from '../crawlers/quarantine.ts';
 import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText, isHtmlAtPdfUrl } from '../crawlers/text-pdf.ts';
@@ -334,6 +344,10 @@ export type ShardDeps = {
    * host that is not one of them, nor a site's, is screened like a unit host (D-331 rule 6) before any request.
    */
   readonly registeredHosts?: ReadonlySet<string>;
+  /** Reader version recorded on quarantined items; changing it retries quarantined items. */
+  readonly readerVersion?: string;
+  /** When true, skips sites already completed in the shard's quarantine state. */
+  readonly unfinishedOnly?: boolean;
 };
 
 type Entry = {
@@ -711,9 +725,15 @@ class ShardRun {
   requests = 0;
   retried = 0;
   skippedItems = 0;
+  quarantinedItems = 0;
   nonStandardStatus = 0;
   unreadablePdfs = 0;
   listedSites = new Set<string>();
+  readonly quarantined: QuarantinedItem[] = [];
+  readonly completedScopes = new Set<string>();
+  readonly unfinishedScopes = new Set<string>();
+  previousQuarantine: CrawlQuarantineFile | null = null;
+  readonly readerVersion: string;
 
   readonly ctx: RunContext;
   readonly key: string;
@@ -725,7 +745,49 @@ class ShardRun {
     this.key = key;
     this.member = member;
     this.deps = deps;
+    this.readerVersion = deps.readerVersion ?? CRAWL_READER_VERSION;
     this.started = deps.clock.now();
+  }
+
+  quarantine(input: {
+    readonly scopeKind: 'daily_site' | 'daily_page';
+    readonly state: string;
+    readonly authorityKey: string;
+    readonly itemKey: string;
+    readonly failedStep: CrawlStep;
+    readonly lastSuccessfulStep: CrawlStep;
+    readonly error: unknown;
+  }): void {
+    const previous =
+      this.previousQuarantine?.items.find((item) => item.authority_key === input.authorityKey) ??
+      null;
+    const record = buildQuarantinedItem({
+      scopeKind: input.scopeKind,
+      state: input.state,
+      authorityKey: input.authorityKey,
+      itemKey: input.itemKey,
+      failedStep: input.failedStep,
+      lastSuccessfulStep: input.lastSuccessfulStep,
+      error: input.error,
+      readerVersion: this.readerVersion,
+      now: this.ctx.now,
+      previous,
+    });
+    this.quarantined.push(record);
+    this.unfinishedScopes.add(record.authority_key);
+    this.quarantinedItems += 1;
+    this.ctx.log.warn('crawl_daily.item_quarantined', {
+      shard: this.key,
+      state: input.state,
+      scopeKind: record.scope_kind,
+      authorityKey: record.authority_key,
+      fingerprint: record.fingerprint,
+      itemHash: record.item_hash,
+      errorClass: record.error_class,
+      failedStep: record.failed_step,
+      lastSuccessfulStep: record.last_successful_step,
+      readerVersion: record.reader_version,
+    });
   }
 
   timeUp(): boolean {
@@ -810,6 +872,7 @@ class ShardRun {
 
   async prepare(): Promise<void> {
     const { member } = this;
+    this.previousQuarantine = await readDailyShardQuarantine(this.ctx.bucket, this.key);
     const rows = (await readStateIndex(this.ctx.bucket, member.owner)).filter((row) =>
       member.inShard(registrableDomain(row.host)),
     );
@@ -1354,17 +1417,54 @@ class ShardRun {
 
   /** The work of one registrable domain: its sites' screens and discovery, then its pages oldest first. */
   async domain(domain: string, sites: readonly CrawlSite[]): Promise<void> {
-    for (const site of sites) {
-      if (this.timeUp()) break;
+    const activeSites =
+      this.deps.unfinishedOnly === true
+        ? selectUnfinishedScopes(
+            sites,
+            (site) => site.site_key,
+            this.previousQuarantine,
+            this.readerVersion,
+          )
+        : sites;
+    for (const site of activeSites) {
+      if (this.timeUp()) {
+        this.unfinishedScopes.add(site.site_key);
+        break;
+      }
+      if (isQuarantinedForReader(this.previousQuarantine, site.site, this.readerVersion)) {
+        this.unfinishedScopes.add(site.site_key);
+        continue;
+      }
       const host = this.host(site.host);
       if (host.stopped !== null) continue;
-      if (this.screenDue(site)) await this.screen(site);
-      host.held = this.heldNow(site.host);
-      // The screen may have stopped the host.
-      if (host.held || this.host(site.host).stopped !== null) continue;
-      const due = discoveryDue(site.site_key, this.ctx.today, this.listedSites.has(site.site_key));
-      if (due && classFor(site.host) === 'crawl' && this.left(site.host) >= DISCOVERY_FETCHES) {
-        await this.discover(site);
+      let lastStep: CrawlStep = 'select';
+      try {
+        if (this.screenDue(site)) {
+          await this.screen(site);
+          lastStep = 'fetch';
+        }
+        host.held = this.heldNow(site.host);
+        // The screen may have stopped the host.
+        if (host.held || this.host(site.host).stopped !== null) continue;
+        const due = discoveryDue(
+          site.site_key,
+          this.ctx.today,
+          this.listedSites.has(site.site_key),
+        );
+        if (due && classFor(site.host) === 'crawl' && this.left(site.host) >= DISCOVERY_FETCHES) {
+          await this.discover(site);
+          lastStep = 'discover';
+        }
+      } catch (error) {
+        this.quarantine({
+          scopeKind: 'daily_site',
+          state: site.state,
+          authorityKey: site.site_key,
+          itemKey: site.site,
+          failedStep: lastStep === 'select' ? 'fetch' : 'discover',
+          lastSuccessfulStep: lastStep,
+          error,
+        });
       }
     }
     // A template page's host no one has read the terms of is screened first (D-331 rule 6).
@@ -1377,7 +1477,19 @@ class ShardRun {
     for (const [hostName, entry] of screens) {
       if (this.timeUp() || this.host(hostName).stopped !== null) continue;
       if (this.templateScreenDue(hostName)) {
-        await this.screenHost(`https://${hostName}/`, hostName, entry.site.state);
+        try {
+          await this.screenHost(`https://${hostName}/`, hostName, entry.site.state);
+        } catch (error) {
+          this.quarantine({
+            scopeKind: 'daily_site',
+            state: entry.site.state,
+            authorityKey: entry.site.site_key,
+            itemKey: `https://${hostName}/`,
+            failedStep: 'fetch',
+            lastSuccessfulStep: 'select',
+            error,
+          });
+        }
       }
     }
     for (const entry of this.entries.values()) {
@@ -1385,19 +1497,69 @@ class ShardRun {
       const host = this.host(entry.host);
       host.held = host.held || this.heldNow(entry.host);
     }
+    const domainEntries = [...this.entries.values()].filter((entry) => entry.domain === domain);
+    const filteredEntries =
+      this.deps.unfinishedOnly === true
+        ? selectUnfinishedScopes(
+            domainEntries,
+            (entry) => entry.site.site_key,
+            this.previousQuarantine,
+            this.readerVersion,
+          )
+        : domainEntries;
     const pages = pageOrder(
-      [...this.entries.values()]
-        .filter((entry) => entry.domain === domain)
-        .map((entry) => ({ entry, url: entry.url, checked_at: entry.row?.checked_at ?? null })),
+      filteredEntries.map((entry) => ({
+        entry,
+        url: entry.url,
+        checked_at: entry.row?.checked_at ?? null,
+      })),
     );
+    const quarantinedSites = new Set<string>();
     for (const { entry } of pages) {
-      await this.check(entry, false);
+      if (isQuarantinedForReader(this.previousQuarantine, entry.url, this.readerVersion)) {
+        this.unfinishedScopes.add(entry.site.site_key);
+        quarantinedSites.add(entry.site.site_key);
+        continue;
+      }
+      try {
+        await this.check(entry, false);
+      } catch (error) {
+        quarantinedSites.add(entry.site.site_key);
+        this.quarantine({
+          scopeKind: 'daily_page',
+          state: entry.site.state,
+          authorityKey: entry.site.site_key,
+          itemKey: entry.url,
+          failedStep: 'parse',
+          lastSuccessfulStep: 'fetch',
+          error,
+        });
+      }
     }
     for (const host of new Set(pages.map(({ entry }) => entry.host))) {
-      await this.settle(host);
+      try {
+        await this.settle(host);
+      } catch (error) {
+        const sample = pages.find(({ entry }) => entry.host === host)?.entry;
+        if (sample !== undefined) {
+          quarantinedSites.add(sample.site.site_key);
+          this.quarantine({
+            scopeKind: 'daily_page',
+            state: sample.site.state,
+            authorityKey: sample.site.site_key,
+            itemKey: sample.url,
+            failedStep: 'commit',
+            lastSuccessfulStep: 'extract',
+            error,
+          });
+        }
+      }
     }
     for (const { entry } of pages) {
       this.bodies.delete(entry.url);
+      if (!quarantinedSites.has(entry.site.site_key)) {
+        this.completedScopes.add(entry.site.site_key);
+      }
     }
   }
 
@@ -1563,6 +1725,22 @@ class ShardRun {
       states: this.stateReports(rows),
     };
     await writeCrawlReport(ctx, report);
+    if (
+      this.quarantined.length > 0 ||
+      this.unfinishedScopes.size > 0 ||
+      this.previousQuarantine !== null
+    ) {
+      const mergedQuarantine = mergeQuarantineFile({
+        scopeId: this.key,
+        previous: this.previousQuarantine,
+        newItems: this.quarantined,
+        completedScopes: this.completedScopes,
+        unfinishedScopes: this.unfinishedScopes,
+        readerVersion: this.readerVersion,
+        now: ctx.now,
+      });
+      await writeDailyShardQuarantine(ctx.bucket, this.key, mergedQuarantine);
+    }
     const totals = reportTotals(report);
     // PIPE-run-records: the shard's record counts what its report says.
     addRunCounts({

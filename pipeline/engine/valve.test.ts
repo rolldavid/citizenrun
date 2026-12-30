@@ -49,6 +49,7 @@ class Engine {
   readonly github: FakeGitHub;
   readonly said: string[] = [];
   dryRun = false;
+  paused: readonly string[] = [];
 
   constructor(workflows: readonly EngineWorkflow[], start: string) {
     this.github = new FakeGitHub(workflows, at(start));
@@ -68,6 +69,7 @@ class Engine {
       bucket: this.bucket,
       github: this.github,
       readWorkflows: () => Promise.resolve({ workflows: this.github.workflows, problems: [] }),
+      readPaused: () => Promise.resolve(this.paused),
       now: () => this.github.now,
       dryRun: this.dryRun,
       say: (line) => this.said.push(line),
@@ -194,6 +196,85 @@ describe('turning the engine off and on', () => {
     await engine.until('2026-12-09T05:00');
     expect(engine.off()).toEqual(['pipeline-weekly.yml']);
     expect(engine.caughtUp().map((run) => run.file)).toEqual(['pipeline-daily.yml']);
+  });
+
+  it('leaves a paused workflow off, and catches it up once its pause is over', async () => {
+    const engine = new Engine([daily, weekly], '2026-12-01T00:00');
+    await engine.set(true);
+    await engine.until('2026-12-02T10:00');
+    await engine.set(false);
+    await engine.until('2026-12-04T10:00');
+    engine.paused = [daily.file];
+    await engine.set(true);
+    await engine.until('2026-12-06T10:00');
+    expect(engine.off()).toEqual([daily.file]);
+    expect(engine.caughtUp()).toEqual([]);
+    expect(await engine.report()).toMatchObject({ state: 'on', catch_up: { total: 0 } });
+    engine.paused = [];
+    await engine.until('2026-12-07T12:00');
+    expect(engine.off()).toEqual([]);
+    expect(engine.caughtUp()).toHaveLength(1);
+  });
+
+  it('starts nothing for a workflow that was paused before its catch-up began', async () => {
+    const engine = new Engine([daily, weekly], '2026-12-01T00:00');
+    await engine.set(true);
+    await engine.until('2026-12-02T10:00');
+    await engine.set(false);
+    await engine.until('2026-12-04T05:30');
+    await engine.set(true);
+    await engine.until('2026-12-04T05:45'); // Left to its regular time at six.
+    engine.github.state.set(daily.file, 'disabled_manually');
+    engine.paused = [daily.file];
+    await engine.until('2026-12-05T10:00');
+    expect(engine.off()).toEqual([daily.file]);
+    expect(engine.caughtUp()).toEqual([]);
+    expect(await engine.report()).toMatchObject({ state: 'on' });
+  });
+
+  it('starts nothing for a paused workflow that GitHub still has turned on', async () => {
+    const late = workflow('pipeline-late.yml', [timer('0 7 * * 1', { step: 'checks' })]);
+    const engine = new Engine([daily, late], '2026-12-01T00:00');
+    await engine.set(true);
+    await engine.until('2026-12-02T10:00');
+    await engine.set(false);
+    await engine.until('2026-12-08T10:00');
+    await engine.set(true);
+    await engine.look();
+    expect(await engine.report()).toMatchObject({ catch_up: { waiting: [{ name: 'late' }] } });
+    engine.paused = [late.file];
+    await engine.until('2026-12-08T18:00');
+    expect(engine.off()).toEqual([]);
+    expect(engine.caughtUp().map((run) => run.file)).toEqual([daily.file]);
+    expect(await engine.report()).toMatchObject({ state: 'on' });
+  });
+
+  it('gives up a missed run that never finds its group free, and says so', async () => {
+    // One keeps the group they share busy from its first run on; the other looks back, and waits.
+    const shared = { group: 'shared', keepsWaiting: false };
+    const often = workflow('pipeline-often.yml', [timer('*/20 * * * *')], shared);
+    const rare = workflow(
+      'pipeline-rare.yml',
+      [timer('0 7 * * 1', { looksBack: true, step: 'checks' })],
+      shared,
+    );
+    const engine = new Engine([often, rare], '2026-12-06T00:00');
+    await engine.set(true);
+    await engine.look();
+    await engine.set(false);
+    await engine.until('2026-12-08T00:00');
+    await engine.set(true);
+    await engine.until('2026-12-11T00:00');
+    expect(await engine.report()).toMatchObject({
+      state: 'catching_up',
+      catch_up: { waiting: [{ name: 'rare' }] },
+    });
+    await engine.until('2026-12-12T12:00');
+    expect(await engine.report()).toMatchObject({
+      state: 'on',
+      catch_up: { failed: [{ name: 'rare' }] },
+    });
+    expect(engine.caughtUp().map((run) => run.file)).not.toContain(rare.file);
   });
 
   it('turns off again what somebody turned on meanwhile', async () => {
@@ -595,6 +676,8 @@ describe('the workflows of this repository', () => {
     const { workflows, problems } = await readEngineWorkflows(repoRoot());
     expect(problems).toEqual([]);
     const engine = new Engine(workflows, '2026-12-01T12:00');
+    // A look for a counting night on an ordinary day ends after its plan.
+    engine.github.minutes = (run) => (run.cron === '7 * * * *' ? 3 : 30);
     await engine.set(true);
     await engine.look();
     await engine.set(false);

@@ -313,6 +313,7 @@ describe('the command line', () => {
         'contests-measure',
         'filings',
         'filings publish',
+        'filings special-watch',
         'filings replay',
         'filings seed',
         'money-bulk',
@@ -357,6 +358,7 @@ describe('the command line', () => {
         'owner-saves load',
         'owner-saves list',
         'ops-snapshot',
+        'ops-reconcile',
         'snapshot-rosters',
         'records-congress',
         'records-openstates',
@@ -467,12 +469,22 @@ describe('the command line', () => {
           { state: 'WA', mode: 'weekly' },
         ],
       });
-      // Before 06:00 local in WA on Tuesday (13:37 UTC = 05:37 PST): no mode is due.
+      // Tuesday carries over Monday's missed weekly run when no weekly finish is recorded yet.
       vi.setSystemTime(new Date('2026-12-08T13:37:00.000Z'));
+      expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
+      expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({
+        states: ['NC', 'WA'],
+        modes: [
+          { state: 'NC', mode: 'weekly' },
+          { state: 'WA', mode: 'weekly' },
+        ],
+      });
+      // Before 06:00 local in WA on Wednesday (13:37 UTC = 05:37 PST): no mode is due.
+      vi.setSystemTime(new Date('2026-12-09T13:37:00.000Z'));
       expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
       expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['NC', 'WA'], modes: [] });
       // At 07:37 local in WA (15:37 UTC), WA's uncertified 2026-11-03 election still needs today's canvass run.
-      vi.setSystemTime(new Date('2026-12-08T15:37:00.000Z'));
+      vi.setSystemTime(new Date('2026-12-09T15:37:00.000Z'));
       expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
       expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({
         states: ['NC', 'WA'],
@@ -1987,7 +1999,7 @@ describe('field-reports', () => {
 });
 
 describe('field-reports pull', () => {
-  it('needs --since-days from 1 to 7 and --out, before the environment', async () => {
+  it('needs --since-days from 1 to 31 and --out, before the environment', async () => {
     const errors: string[] = [];
     vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
       errors.push(parts.map(String).join(' '));
@@ -1997,7 +2009,7 @@ describe('field-reports pull', () => {
         throw new Error('a usage error reads no environment');
       },
     });
-    for (const days of ['0', '8', '9', '2.5', '02', 'two']) {
+    for (const days of ['0', '32', '99', '2.5', '02', 'two']) {
       errors.length = 0;
       const args = ['field-reports', 'pull', '--since-days', days, '--out', dir];
       expect(await main(args, deps), days).toBe(2);
@@ -4898,5 +4910,21 @@ describe('daily-plan and adapter-health commands', () => {
       ['2026-12-29', 36],
       ['2026-12-30', 0],
     ]);
+  });
+
+  it('filings special-watch runs the daily special-order watch caller over all 16 entries and rejects unknown flags', async () => {
+    const preset = newMemoryBucket();
+    bucketCalls.memory = true;
+    bucketCalls.preset = preset;
+    const { deps } = fixtureDeps();
+    const errLines: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errLines.push(parts.map(String).join(' '));
+    });
+
+    expect(await main(['filings', 'special-watch', '--unknown', '1'], deps)).toBe(2);
+    printed.length = 0;
+    expect(await main(['filings', 'special-watch', '--dry-run'], deps)).toBe(0);
+    expect(printed.some((line) => line.includes('filings special-watch: 16 watches'))).toBe(true);
   });
 });
