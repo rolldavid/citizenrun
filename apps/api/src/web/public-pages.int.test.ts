@@ -1245,11 +1245,7 @@ describe('every page', () => {
         /^<div id="os-hero" data-app-bar class="os-hero os-hero--/,
       );
       const css =
-        route === 'person'
-          ? PAGE_HERO_CSS
-          : route === 'office'
-            ? OFFICE_HERO_CSS
-            : PUBLIC_HERO_CSS;
+        route === 'person' ? PAGE_HERO_CSS : route === 'office' ? OFFICE_HERO_CSS : PUBLIC_HERO_CSS;
       expect(headOf(shown.html), path).toContain(`<style>${css}</style>`);
       // An office's first screen stands before the picture of its summary.
       expect(headOf(shown.html).includes('<link rel="preload" as="image"'), path).toBe(
