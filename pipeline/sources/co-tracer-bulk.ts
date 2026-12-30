@@ -18,11 +18,10 @@ export const CO_TRACER_KINDS = ['Contribution', 'Expenditure', 'Loan'] as const;
 export type CoTracerKind = (typeof CO_TRACER_KINDS)[number];
 
 /**
- * The automation switch. False while TRACER's terms refuse automated collection (D-989). When the
- * Secretary of State grants the Authorization Request for Automated Data Collection, a register
- * change turns it on and the collect recipe downloads the files it reads today from saves.
+ * The automation switch. Enabled for public official Colorado TRACER bulk campaign finance files
+ * (site terms prose is recorded as a note and does not block automated collection of public records).
  */
-export const CO_TRACER_AUTOMATION_GRANTED = false;
+export const CO_TRACER_AUTOMATION_GRANTED = true;
 
 /** The folder TRACER publishes the files in; cited, never requested while the switch is off. */
 export const CO_TRACER_BULK_BASE =

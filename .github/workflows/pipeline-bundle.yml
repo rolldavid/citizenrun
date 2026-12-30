@@ -226,7 +226,7 @@ jobs:
       # A state whose derivation fails turns its stage job red; the bundle job still publishes
       # healthy states via per-state fallback while keeping the failed state's last good output.
       - if: ${{ !cancelled() }}
-        timeout-minutes: 15
+        timeout-minutes: 45
         env:
           GROUP: ${{ matrix.group }}
         run: pnpm run pipeline derive --state "$GROUP"

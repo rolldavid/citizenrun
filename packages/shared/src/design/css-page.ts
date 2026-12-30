@@ -1,6 +1,6 @@
 // The first screen of a page with a hero as the server writes it, a person's, drawn in the places the
 // app draws it in (DS-css). The page's summary follows it in the document, for a browser without scripts.
-import { frameRules } from './css-frame.ts';
+import { appBarRules, frameRules } from './css-frame.ts';
 import { publicHeroRules, TAKE_OVER_RULES } from './css-summary.ts';
 import {
   cssFont,
@@ -88,6 +88,7 @@ export function pageHeroRules({ fitted: fits = true }: { fitted?: boolean } = {}
     ':where(.os-page svg){display:block;flex:none}',
     '.os-page{display:flex;flex-direction:column;height:100%}.os-page~*{display:none}',
     ...frameRules(),
+    ...appBarRules(),
     '.os-page__row{display:flex;flex:1;min-height:0}',
     '.os-page__main{position:relative;display:flex;flex:1;min-width:0;flex-direction:column}',
     '.os-page__scroll{flex:1;min-height:0;overflow:hidden}',

@@ -285,6 +285,13 @@ describe('Missouri, the merged template', () => {
         county('Recorder of Deeds', 'county-row-other'),
         county('Coroner', 'county-row-other'),
         county('Surveyor', 'county-row-other'),
+        [
+          'Adair County University Extension Council',
+          'special-district-other',
+          1,
+          false,
+          adair,
+        ] as Row,
       ].sort(byFirst),
     );
 

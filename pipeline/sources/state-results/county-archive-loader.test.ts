@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
+import ExcelJS from 'exceljs';
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
@@ -10,6 +11,7 @@ import {
   entriesForState,
   evaluateArchiveOfficialGate,
   loadCountyArchiveManifest,
+  parseOfficialCountyWorkbook,
   pinnedCountyArchiveUrl,
   readCountyArchiveFile,
   selectOfficialFilesFromFolder,
@@ -549,5 +551,93 @@ describe('shared 11-state public-archive county official-file loader', () => {
     expect(tallies[0]?.candidates.map((c) => c.name)).toEqual(['Morgan Clerk']);
     expect(tallies.some((t) => /recorder\s+of\s+deeds/iu.test(t.contestName))).toBe(false);
     expect(JSON.stringify(tallies)).not.toContain('unverified_no_total');
+  });
+
+  it('accepts Final Results for Canvassing Authority and write-in unofficial lines while reading .xlsx county workbooks', async () => {
+    expect(
+      evaluateArchiveOfficialGate({
+        archivePath: '2026/general/Fixture_County.pdf',
+        pageOrHeaderText:
+          'Final Results for Canvassing Authority\nCounty Judge\nJordan Vance 500\nWrite-In (Unofficial) 2\nTotal Votes 502',
+      }),
+    ).toEqual({
+      accepted: true,
+      certified: true,
+      reason: 'accepted_official',
+      matchedIn: 'header',
+    });
+
+    // Build a synthetic TX county canvass workbook with both a Summary sheet and a Precincts sheet.
+    const wb = new ExcelJS.Workbook();
+    const summary = wb.addWorksheet('Official Summary');
+    summary.addRow(['Final Results for Canvassing Authority']);
+    summary.addRow([
+      'Contest',
+      'Candidate',
+      'Party',
+      'Vote For',
+      'Early Voting',
+      'Election Day',
+      'Total',
+    ]);
+    summary.addRow(['County Judge', 'Jordan Vance', 'REP', 1, 800, 400, 1200]);
+    summary.addRow(['County Judge', 'Avery Quill', 'DEM', 1, 500, 350, 850]);
+    summary.addRow(['County Judge', 'Write-In', '', 1, 2, 3, 5]);
+    const pct = wb.addWorksheet('Precinct 1');
+    pct.addRow(['Contest', 'Candidate', 'Party', 'Total']);
+    pct.addRow(['County Judge', 'Jordan Vance', 'REP', 200]);
+    pct.addRow(['County Judge', 'Avery Quill', 'DEM', 300]);
+
+    const xlsxBytes = new Uint8Array(await wb.xlsx.writeBuffer());
+
+    const direct = parseOfficialCountyWorkbook(xlsxBytes, {
+      state: 'TX',
+      county: 'Fixture County',
+      electionDate: '2026-11-03',
+    });
+    expect(direct).toHaveLength(1);
+    expect(direct[0]?.contestName).toBe('County Judge');
+    expect(direct[0]?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Avery Quill', 850],
+      ['Jordan Vance', 1200],
+    ]);
+    expect(direct[0]?.writeInTotal).toBe(5);
+
+    // End-to-end read through readCountyArchiveFile with pinned commit SHA.
+    const entry: CountyArchiveManifestEntry = {
+      state: 'TX',
+      county: 'Fixture County',
+      unit_key: 'census:199999',
+      repo: 'openelections-sources-tx',
+      election_date: '2026-11-03',
+      election_dir: '2026/general',
+      entry_kind: 'file',
+      format: 'xlsx',
+      archive_path: '2026/general/Fixture_County_Official.xlsx',
+      name_hint: 'official',
+      commit_sha: PINNED_SHA,
+    };
+    const expectedUrl = pinnedCountyArchiveUrl({
+      repo: entry.repo,
+      commitSha: PINNED_SHA,
+      filePath: entry.archive_path,
+    });
+    expect(expectedUrl).not.toBeNull();
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, {
+      [expectedUrl ?? '']: {
+        body: xlsxBytes,
+        contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-30T12:00:00Z') });
+    const res = await readCountyArchiveFile(ctx, entry);
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+    expect(res.record.tallies).toHaveLength(1);
+    expect(res.record.tallies[0]?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Avery Quill', 850],
+      ['Jordan Vance', 1200],
+    ]);
   });
 });

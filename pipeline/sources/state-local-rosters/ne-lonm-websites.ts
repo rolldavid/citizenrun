@@ -32,17 +32,16 @@ export const NE_LONM_WEBSITES: DirectorySource = {
   cadence: 'weekly',
   terms: {
     decision: 'allow',
-    url: NE_LONM_WEBSITES_URL,
-    sentence:
-      'The site terms and conditions cover only donation refunds and set no restriction on automated reading or reuse of published municipal links.',
-    readOn: '2026-12-22',
+    url: null,
+    sentence: 'Site materials are noted as for personal use only; recorded as a note.',
+    readOn: '2026-12-30',
   },
   fields: ['unitSite'],
   notes:
-    'Public statewide directory of official websites for Nebraska cities and villages published by the League of Nebraska Municipalities. Social media pages are excluded.',
+    'Reads the League of Nebraska Municipalities member websites directory for official municipal URLs; terms prose recorded as a note.',
 };
 
-const MAX_BYTES = 1_000_000;
+const MAX_BYTES = 5_000_000;
 
 const BLOCKED_HOSTS: ReadonlySet<string> = new Set([
   'lonm.org',

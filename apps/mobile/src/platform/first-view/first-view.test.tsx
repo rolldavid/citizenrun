@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { firstView } from './index.web';
 
@@ -38,5 +38,23 @@ describe('the first view', () => {
     expect(firstView.partRead()).toBeNull();
     hero.remove();
     expect(firstView.partRead()).toBeNull();
+  });
+
+  it('says once that its bar was closed, now or before anybody asked', () => {
+    const closed = vi.fn();
+    firstView.onBarClosed(closed)();
+    const bar = document.createElement('div');
+    bar.setAttribute('data-os-bar', '');
+    serverView().append(bar);
+    const stop = firstView.onBarClosed(closed);
+    bar.click();
+    expect(closed).not.toHaveBeenCalled();
+    bar.hidden = true;
+    bar.click();
+    bar.click();
+    expect(closed).toHaveBeenCalledTimes(1);
+    stop();
+    firstView.onBarClosed(closed);
+    expect(closed).toHaveBeenCalledTimes(2);
   });
 });

@@ -100,12 +100,57 @@ describe('normaliseParty', () => {
     expect(normalisePartyLines('Write In', parties)).toEqual([]);
   });
 
-  it('reads every FEC party code as the FEC adapter does, but NPA, NPP and D/C', () => {
+  it('reads every FEC party code as the FEC adapter does, except NPA, NPP, NA, TX and D/C', () => {
     const differ = Object.entries(FEC_PARTY_CODES)
       .filter(([code, key]) => normaliseParty(code, parties) !== key)
       .map(([code]) => code);
-    // NPA and NPP map to independent in the register; D/C is not a label it can hold.
-    expect(differ.sort()).toEqual(['D/C', 'NPA', 'NPP']);
+    // NPA and NPP map to independent in the register; NA and TX are non-party tokens outside FEC;
+    // D/C is not a label it can hold.
+    expect(differ.sort()).toEqual(['D/C', 'NA', 'NPA', 'NPP', 'TX']);
+  });
+
+  it('maps New York CON and C to conservative while keeping CON as constitution in South Carolina and Kentucky', () => {
+    expect(normaliseParty('CON', parties, 'NY')).toBe('conservative');
+    expect(normaliseParty('C', parties, 'NY')).toBe('conservative');
+    expect(normaliseParty('WF', parties, 'NY')).toBe('working_families');
+    expect(normaliseParty('CON', parties, 'SC')).toBe('constitution');
+    expect(normaliseParty('CON', parties, 'KY')).toBe('constitution');
+    expect(normaliseParty('CON', parties)).toBe('constitution');
+    expect(normaliseParty('AI', parties, 'CA')).toBe('american_independent');
+    expect(normaliseParty('PF', parties, 'CA')).toBe('peace_and_freedom');
+    expect(normaliseParty('AI', parties, 'AK')).toBe('alaskan_independence');
+    expect(normaliseParty('UAF', parties, 'CO')).toBe('independent');
+    expect(normaliseParty('NPL', parties, 'ND')).toBe('democratic_nonpartisan_league');
+  });
+
+  it.each([
+    'NA',
+    'N/A',
+    'N / A',
+    'INC',
+    'Incumbent',
+    'Vacant',
+    'Not Listed',
+    'NOPTY',
+    'No Party Designated',
+    'Not Applicable',
+    'None Listed',
+    'TX',
+  ])('treats non-party placeholder %j as null rather than inventing a party', (token) => {
+    expect(normaliseParty(token, parties)).toBeNull();
+    expect(normaliseParty(token, parties, 'NY')).toBeNull();
+    expect(normalisePartyLines(token, parties)).toEqual([]);
+  });
+
+  it('splits Vermont Democratic/Progressive fusion labels into two ordered party lines', () => {
+    expect(normalisePartyLines('Democratic/Progressive', parties, 'VT')).toEqual([
+      'democratic',
+      'progressive',
+    ]);
+    expect(normalisePartyLines('Prog/Dem', parties, 'VT')).toEqual(['progressive', 'democratic']);
+    expect(normalisePartyLines('DEM/PROG', parties, 'VT')).toEqual(['democratic', 'progressive']);
+    expect(normalisePartyLines('P/D', parties, 'VT')).toEqual(['progressive', 'democratic']);
+    expect(normaliseParty('DEM/PROG', parties, 'VT')).toBeNull();
   });
 });
 

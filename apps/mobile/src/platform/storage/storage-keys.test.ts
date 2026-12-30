@@ -1,4 +1,4 @@
-import { KEPT_PRESS_KEY, NUDGE_IDS } from '@citizenrun/shared';
+import { APP_BAR_CLOSED, KEPT_PRESS_KEY, NUDGE_IDS } from '@citizenrun/shared';
 import type { NudgeId } from '@citizenrun/shared';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
@@ -26,6 +26,12 @@ describe('storage keys', () => {
     const key: StorageKey = 'action.pending';
     expect(KEPT_PRESS_KEY).toBe(`${WEB_KEY_PREFIX}${key}`);
     expect(ruleFor(key)?.scope).toBe('visit');
+  });
+
+  it("keeps a closed bar where the server's pages look for it, for as long", () => {
+    const key: StorageKey = 'appBar.closedAt';
+    expect(APP_BAR_CLOSED).toEqual({ key: `${WEB_KEY_PREFIX}${key}`, days: APP_BAR_RETURN_DAYS });
+    expect(ruleFor(key)?.scope).toBe('persistent');
   });
 
   it('the key union equals the allowed list', () => {

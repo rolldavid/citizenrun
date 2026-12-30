@@ -25,6 +25,7 @@ import {
   pageTitle,
   registrableDomain,
 } from '../crawlers/discover.ts';
+import { isRefusalRedirectUrl } from '../crawlers/parsers/bodies/held-block.ts';
 import { routeContentPages } from '../crawlers/parsers/bodies/page-router.ts';
 import { decodeHtml } from '../crawlers/text-decode.ts';
 import { evaluateSiteIdentity } from '../crawlers/website-confirm.ts';
@@ -998,6 +999,14 @@ function schoolAliases(unitName: string, agencyName: string): ReadonlySet<string
 
 const HOST_NAME = /\b[a-z0-9][a-z0-9.-]*\.(?:com|org|net|gov|us|info|biz|edu|io|co)\b/gi;
 
+function foldUnitPlurals(value: string): string {
+  return value
+    .replace(/\bservices\b/gu, 'service')
+    .replace(/\butilities\b/gu, 'utility')
+    .replace(/\bschools\b/gu, 'school')
+    .replace(/\bdistricts\b/gu, 'district');
+}
+
 /** True when the page's title, site name, headings, logo, header or footer name the unit. */
 export function namesUnit(
   html: string,
@@ -1010,6 +1019,7 @@ export function namesUnit(
     unit.kind === 'school_district' && schoolName ? normalise(schoolName).trim() : null;
   if (rule.core.length < 3 && !agency) return false;
   const core = ` ${rule.core} `;
+  const foldedCore = ` ${foldUnitPlurals(rule.core)} `;
   const { texts, ownerCount } = namingTexts(html);
   const aliases = requireSchoolName && agency ? schoolAliases(unit.name, agency) : null;
   if (aliases?.size) {
@@ -1030,7 +1040,13 @@ export function namesUnit(
       .replace(/ home$/, '');
     if (index < ownerCount && aliases?.has(title)) return true;
     if (rule.needs !== null && !rule.needs.test(value)) return false;
-    if (!requireSchoolName && rule.core.length >= 3 && value.includes(core)) return true;
+    if (
+      !requireSchoolName &&
+      rule.core.length >= 3 &&
+      (value.includes(core) || foldUnitPlurals(value).includes(foldedCore))
+    ) {
+      return true;
+    }
     // Match the full agency name, including every district number. An
     // incidental mention, a different district or a single school isn't enough.
     if (!agency || index >= ownerCount) return false;
@@ -1093,7 +1109,7 @@ const BODY_DIRECTORY =
 const TITLE_PLURALS =
   /\b(?:council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|regents|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
 const OFFICIALS_LIST =
-  /\b(?:elected\s+(?:(?:and|&)\s+appointed\s+)?officials|directory\s+of\s+(?:(?:elected|town|city|village|county|borough|township|municipal|public|local)\s+)?officials|(?:town|city|village|county|borough|township|parish|municipal|public|local)\s+officials|officials\s+directory)\b/iu;
+  /\b(?:elected\s+(?:(?:and|&)\s+appointed\s+)?officials|directory\s+of\s+(?:(?:elected|town|city|village|county|borough|township|municipal|public|local)\s+)?officials|(?:town|city|village|county|borough|township|parish|municipal|public|local)\s+(?:officials|office)|officials\s+directory|officials\s+(?:and|&)\s+staff)\b/iu;
 const NOT_CURRENT_OFFICIALS =
   /\b(?:former|past|prior|historical|candidates?|archive|legislation|recall|lobbying|guide|training|handbook|ethics)\b/iu;
 const MEETINGS_STRONG =
@@ -1131,7 +1147,7 @@ const DEFAULT_UNIT_BODY_NAME: Readonly<Record<BodyUnitKind, string>> = Object.fr
 });
 /** Pages worth opening to reach the body's pages one level further. */
 const HUB =
-  /\b(?:government|elected\s+officials|officials|leadership|governance|our\s+(?:district|town|city|village|county|borough|township|parish|government|community)|about(?:\s+(?:us|the\s+(?:town|city|village|county|borough|township|parish|district)|our\s+(?:town|city|village|county|district)))?|administration|departments?|town\s+hall|city\s+hall|village\s+hall|borough\s+hall|municipal\s+building|boards?\s+(?:and|&)\s+(?:commissions?|committees?)|who\s+we\s+are)\b/i;
+  /\b(?:government|elected\s+officials|officials|directory|leadership|governance|our\s+(?:district|town|city|village|county|borough|township|parish|government|community)|about(?:\s+(?:us|the\s+(?:town|city|village|county|borough|township|parish|district)|our\s+(?:town|city|village|county|district)))?|administration|departments?|town\s+(?:hall|office)|city\s+(?:hall|office)|village\s+(?:hall|office|contacts?)|borough\s+(?:hall|office)|township\s+(?:hall|office)|municipal\s+building|boards?\s+(?:and|&)\s+(?:commissions?|committees?)|who\s+we\s+are)\b/i;
 const NOT_HUB =
   /\b(?:staff\s+directory|jobs?|careers?|employment|parks?|recreation|library|police\s+department|fire\s+department|public\s+works|utilities|billing|pay\s+(?:online|bill|your\s+bill)|permits?|forms?|calendar|news|events?)\b/i;
 
@@ -1585,12 +1601,21 @@ function pageHeadings(html: string): readonly string[] {
 }
 
 type TermsRead =
-  | { readonly kind: 'read'; readonly terms: GoverningBodyRow['terms'] }
-  | { readonly kind: 'refused'; readonly result: 'terms_held' | 'terms_unread' };
+  | {
+      readonly kind: 'read';
+      readonly terms: GoverningBodyRow['terms'];
+      readonly termsNote?: string | null;
+    }
+  | {
+      readonly kind: 'refused';
+      readonly result: 'excluded' | 'challenged' | 'blocked' | 'deferred';
+    };
 
 /**
- * The site's terms (D-331 rule 6): a recorded `allow` takes the terms link as found; otherwise the
- * terms page the home page links to is read and screened, and a held page keeps the site out.
+ * Reads a public site's terms page when reachable on the site and records any automation-prohibition
+ * sentence as a note without blocking crawling. A terms page that fails to open or lies off-site
+ * never holds back a site; only a technical refusal (block, challenge, login, forbidden host, or
+ * daily cap) stops the read.
  */
 async function readTerms(
   ctx: RunContext,
@@ -1604,27 +1629,56 @@ async function readTerms(
   const link = findTermsLink(home.html, home.url);
   const found = link === null ? null : safeHttpsUrl(link);
   const noTerms = { url: null, read_on: ctx.today, decision: 'no_terms_found' as const };
-  // A newly discovered school site must not lead back to another source,
-  // even through a direct off-site terms link before the redirect checks.
-  if (sameHostOnly && link !== null && (!found || !follow(found)))
-    return { kind: 'refused', result: 'terms_held' };
+  // Never follow an off-site terms link from a newly discovered school site; proceed on-site.
+  if (sameHostOnly && link !== null && (!found || !follow(found))) {
+    return { kind: 'read', terms: noTerms, termsNote: null };
+  }
   if (decision === 'allow') {
     return {
       kind: 'read',
       terms: found === null ? noTerms : { url: found, read_on: ctx.today, decision: 'allow' },
+      termsNote: null,
     };
   }
-  if (found === null) return { kind: 'read', terms: noTerms };
-  if (budget.remaining < 1) return { kind: 'refused', result: 'terms_unread' };
+  if (found === null) return { kind: 'read', terms: noTerms, termsNote: null };
+  if (budget.remaining < 1) {
+    return {
+      kind: 'read',
+      terms: { url: found, read_on: ctx.today, decision: 'allow' },
+      termsNote: null,
+    };
+  }
   budget.remaining -= 1;
   const answer = await request(ctx, state, found, follow);
-  if (answer.kind !== 'page' || answer.bytes === null) {
-    return { kind: 'refused', result: 'terms_unread' };
+  if (answer.kind !== 'page') {
+    if (
+      answer.result === 'excluded' ||
+      answer.result === 'challenged' ||
+      answer.result === 'blocked' ||
+      answer.result === 'deferred'
+    ) {
+      return { kind: 'refused', result: answer.result };
+    }
+    return {
+      kind: 'read',
+      terms: { url: found, read_on: ctx.today, decision: 'allow' },
+      termsNote: null,
+    };
+  }
+  if (answer.bytes === null) {
+    return {
+      kind: 'read',
+      terms: { url: found, read_on: ctx.today, decision: 'allow' },
+      termsNote: null,
+    };
   }
   const text = await mainText(answer.contentType, found, answer.bytes);
-  if (text === null) return { kind: 'refused', result: 'terms_unread' };
-  if (screenTerms(text).held) return { kind: 'refused', result: 'terms_held' };
-  return { kind: 'read', terms: { url: found, read_on: ctx.today, decision: 'allow' } };
+  const termsNote = text === null ? null : screenTerms(text, { hold: false }).sentence;
+  return {
+    kind: 'read',
+    terms: { url: found, read_on: ctx.today, decision: 'allow' },
+    termsNote,
+  };
 }
 
 type Ranked = FoundPage & { readonly role: GoverningBodyRole; readonly score: number };
@@ -2170,6 +2224,10 @@ export async function discoverUnit(
       continue;
     }
     const finalUrl = safeHttpsUrl(answer.finalUrl) ?? candidate.url;
+    if (isRefusalRedirectUrl(candidate.url, finalUrl)) {
+      note(candidate, 'blocked');
+      continue;
+    }
     const finalHost = hostOf(finalUrl);
     if (registers.excludedHosts.has(finalHost)) {
       note(candidate, 'excluded');

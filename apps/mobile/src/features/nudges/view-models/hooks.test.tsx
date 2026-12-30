@@ -33,6 +33,18 @@ const focus = await vi.hoisted(async () => {
 });
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+const onView = vi.hoisted(() => ({ close: null as (() => void) | null }));
+vi.mock('@/platform/first-view', () => ({
+  firstView: {
+    partRead: () => null,
+    onBarClosed: (closed: () => void) => {
+      onView.close = closed;
+      return () => {
+        onView.close = null;
+      };
+    },
+  },
+}));
 vi.mock('@/lib/navigation', async (importOriginal) => {
   const actual = await importOriginal<typeof Navigation>();
   return {
@@ -268,6 +280,24 @@ describe('the nudge hooks', () => {
     closeBarNow();
     setRoute('/');
     renderWithProviders(<BarProbe />);
+    expect(reserveSlot()).toBe(false);
+  });
+
+  it("a bar closed on the server's view is closed for good and keeps its place on this page", () => {
+    linksFake.scriptPublicPageData(null);
+    linksFake.scriptPublicHero(true);
+    setRoute('/explore');
+    renderWithProviders(<BarProbe />);
+    expect(barState()).toEqual({ showing: true, reserveSlot: false });
+    act(() => {
+      onView.close?.();
+    });
+    expect(barState()).toEqual({ showing: false, reserveSlot: true });
+    expect(storage.get('appBar.closedAt')).not.toBeNull();
+    expect(onView.close).toBeNull();
+    act(() => {
+      setRoute('/campaigns');
+    });
     expect(reserveSlot()).toBe(false);
   });
 

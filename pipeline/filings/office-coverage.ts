@@ -393,7 +393,7 @@ export const DEFAULT_STATE_DAILY_SIGNALS: Readonly<Record<string, DailySignalDes
     },
     MO: {
       state: 'MO',
-      adapter_ids: ['mo-sos'],
+      adapter_ids: ['mo-notices', 'mo-sos'],
       signal: 'committee registration',
       lead_url: null,
     },

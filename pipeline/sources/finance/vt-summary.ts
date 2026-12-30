@@ -295,6 +295,7 @@ async function fetchVtSummaryPayload(ctx: RunContext): Promise<StoredSummaryPayl
     fetchedOn: ctx.today,
     balances,
     summaries,
+    counts,
   };
 }
 

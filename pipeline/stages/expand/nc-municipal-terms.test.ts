@@ -270,11 +270,8 @@ describe('North Carolina municipal council term lengths and cycles', () => {
       ['2027-10-05', 'general'],
       ['2027-11-02', 'general_runoff'],
     ]);
-    // New Bern elects quadrennially in 2029, not 2027.
-    expect(datesFor('nc-new-bern-city')).toEqual([
-      ['2029-10-09', 'general'],
-      ['2029-11-06', 'general_runoff'],
-    ]);
+    // New Bern elects quadrennially in 2030 under S.L. 2026-18 (nonpartisan plurality), not 2027 or 2029.
+    expect(datesFor('nc-new-bern-city')).toEqual([['2030-11-05', 'general']]);
     // Montreat elects in even years (2028-11-07), not 2027.
     expect(datesFor('nc-montreat-town')).toEqual([['2028-11-07', 'general']]);
     // Excluded towns and mayor emit no elections.
@@ -396,5 +393,76 @@ describe('North Carolina municipal council term lengths and cycles', () => {
       ['nc-sparta-town', 3],
       ['nc-gamewell-town', 2],
     ]);
+  });
+
+  it('moves municipalities whose 2027 votes were cancelled by S.L. 2026-25, S.L. 2026-18, and S.L. 2025-13 to 2028 or 2030', async () => {
+    const data = ncMunicipalTermsByUnit(await loadNcMunicipalTerms());
+    const checkedAt = '2026-12-30T12:00:00.000Z';
+    const today = '2026-12-30';
+    const now = new Date(checkedAt);
+
+    const movedTo2028: readonly (readonly [
+      string,
+      string,
+      'nc_municipal_partisan' | 'nc_municipal',
+    ])[] = [
+      ['nc-kannapolis-city', 'census:208949', 'nc_municipal_partisan'],
+      ['nc-aberdeen-town', 'census:110093', 'nc_municipal_partisan'],
+      ['nc-cameron-town', 'census:171238', 'nc_municipal_partisan'],
+      ['nc-carthage-town', 'census:171239', 'nc_municipal_partisan'],
+      ['nc-foxfire-village', 'census:131748', 'nc_municipal_partisan'],
+      ['nc-pinebluff-town', 'census:131746', 'nc_municipal_partisan'],
+      ['nc-pinehurst-village', 'census:171242', 'nc_municipal_partisan'],
+      ['nc-robbins-town', 'census:171240', 'nc_municipal_partisan'],
+      ['nc-southern-pines-town', 'census:171241', 'nc_municipal_partisan'],
+      ['nc-taylortown-town', 'census:110094', 'nc_municipal_partisan'],
+      ['nc-vass-town', 'census:131747', 'nc_municipal_partisan'],
+      ['nc-whispering-pines-village', 'census:193815', 'nc_municipal_partisan'],
+      ['nc-belville-town', 'census:191043', 'nc_municipal'],
+      ['nc-bolivia-town', 'census:205060', 'nc_municipal'],
+      ['nc-brookford-town', 'census:208953', 'nc_municipal'],
+      ['nc-catawba-town', 'census:205065', 'nc_municipal'],
+      ['nc-claremont-city', 'census:186779', 'nc_municipal'],
+      ['nc-conover-city', 'census:212978', 'nc_municipal'],
+      ['nc-hickory-city', 'census:208954', 'nc_municipal'],
+      ['nc-long-view-town', 'census:131707', 'nc_municipal'],
+      ['nc-maiden-town', 'census:171162', 'nc_municipal'],
+      ['nc-marion-city', 'census:205076', 'nc_municipal'],
+      ['nc-newton-city', 'census:208955', 'nc_municipal'],
+      ['nc-old-fort-town', 'census:208974', 'nc_municipal'],
+      ['nc-pink-hill-town', 'census:205075', 'nc_municipal'],
+      ['nc-snow-hill-town', 'census:110072', 'nc_municipal'],
+      ['nc-grantsboro-town', 'census:139457', 'nc_municipal'],
+    ];
+
+    const offices = movedTo2028.map(([slug, unitKey]) => ncCouncilOffice(slug, unitKey));
+    const refs = movedTo2028.map(([slug, unitKey]) => ncCouncilRef(slug, unitKey));
+
+    const applied = applyNcMunicipalTerms({ data, offices, officeRefs: refs, checkedAt });
+    const cycles = ncMunicipalDerivedCycles({ data, refs: applied.officeRefs, checkedAt });
+    const built = buildElections({
+      refs: applied.officeRefs.map((ref) => ({
+        ref: { ...ref, derived_cycle: cycles.get(ref.slug) ?? null },
+        statewide: false,
+      })),
+      rules: ncRules,
+      state: 'NC',
+      today,
+      now,
+      newestRetrievedOn: today,
+      heldCycles: new Map(),
+    });
+
+    for (const [slug, unitKey, expectedSchedule] of movedTo2028) {
+      expect(data.get(unitKey)?.schedule, slug).toBe(expectedSchedule);
+      const generalDates = built.elections
+        .filter((e) => e.office_key === slug && e.kind === 'general' && e.election_date >= today)
+        .map((e) => e.election_date);
+      expect(
+        generalDates.some((d) => d.startsWith('2027-')),
+        `${slug} must not vote in 2027`,
+      ).toBe(false);
+      expect(generalDates[0], `${slug} next general must be 2028`).toBe('2028-11-07');
+    }
   });
 });

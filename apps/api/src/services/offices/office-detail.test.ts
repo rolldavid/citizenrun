@@ -808,7 +808,7 @@ describe('buildOfficeDetail', () => {
 
     it('is sent with its proof', () => {
       const detail = said(WINDOW);
-      expect(detail.noDate).toEqual(WINDOW);
+      expect(detail.noDate).toEqual({ ...WINDOW, dates: null, filingWindows: null });
       expect(detail.fieldMeta.noDate).toMatchObject({
         sourceUrl: PROOF.source_url,
         quote: PROOF.quote,

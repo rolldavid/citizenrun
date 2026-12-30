@@ -1,3 +1,5 @@
+import { isGeneralVoterElectorate } from '../bundle/electorate.ts';
+import type { TemplateElectorate, WireElectorate } from '../bundle/electorate.ts';
 import { ceilDiv } from '../num/rounding.ts';
 import type { ScoringElection } from './target-election.ts';
 import type { ElectionKind, TurnoutClass } from './turnout-class.ts';
@@ -66,7 +68,7 @@ export type VotesTurnout = {
 export type VotesInput = {
   target: ScoringElection | null;
   results: readonly ScoringResult[];
-  electorateKind: 'public' | 'members' | 'party';
+  electorateKind: WireElectorate | TemplateElectorate;
   electorateCount: number | null;
   population18: number | null;
   geometryQuality: 'exact' | 'parent_fallback' | 'county_approx';
@@ -121,9 +123,9 @@ function measuredBase(input: VotesInput, adultBase: number | null): number | nul
   if (measured.baseKind === 'adults') {
     return adultBase;
   }
-  // A registered-voter count is the electorate of a public office only; a co-op's or a party's
-  // electorate keeps rule 5.
-  if (input.electorateKind !== 'public' || input.electorateCount !== null) {
+  // A registered-voter count is the electorate of a public office only; a co-op's, limited
+  // district's, or party's electorate keeps rule 5.
+  if (!isGeneralVoterElectorate(input.electorateKind) || input.electorateCount !== null) {
     return null;
   }
   return input.registeredVoters ?? null;
@@ -189,7 +191,7 @@ export function votesToWin(input: VotesInput): VotesOutput {
   let base: number | null = null;
   if (input.electorateCount !== null) {
     base = input.electorateCount;
-  } else if (input.electorateKind === 'public' && input.geometryQuality === 'exact') {
+  } else if (isGeneralVoterElectorate(input.electorateKind) && input.geometryQuality === 'exact') {
     base = input.population18;
   }
   const measured = input.measuredTurnout ?? null;

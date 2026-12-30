@@ -98,6 +98,129 @@ const PARTY_TAIL =
 const TERM_TAIL =
   /(?:\s*(?:-|\u2013|\u2014|\()?\s*(?:\d+[- ]?(?:year|yr\.?) term|full term|unexpired term|special(?: election)?|to fill (?:a )?vacancy|retention|vote for (?:not more than |up to )?\d+)\)?)+$/u;
 
+/**
+ * Rejects any parsed candidate/winner name containing `Township`, `Borough`, or `Ward` so
+ * column-header precinct/municipality layouts (such as Wyoming County) never seat a municipality
+ * or ward label as an elected official.
+ */
+const PA_MUNICIPAL_LABEL_WINNER_RE = /\b(?:township|borough|ward)\b/iu;
+
+export function isPaMunicipalLabelWinner(name: string): boolean {
+  const cleaned = name.trim();
+  return cleaned !== '' && PA_MUNICIPAL_LABEL_WINNER_RE.test(cleaned);
+}
+
+export type PaSchoolBoardCycleInput = {
+  readonly seats?: number;
+  readonly winners2023: readonly string[];
+  readonly winners2025Full: readonly string[];
+  readonly winners2025Unexpired: readonly string[];
+  /** Explicit 2023 winners confirmed to have vacated the seat(s) filled by 2025 2-year winners. */
+  readonly departed2023?: readonly string[];
+};
+
+export type PaSchoolBoardReconciliation = {
+  readonly status: 'resolved' | 'held_ambiguous_unexpired' | 'held_oversized';
+  readonly seated: readonly string[];
+  readonly held2023: readonly string[];
+  readonly heldUnexpired2025: readonly string[];
+  readonly rejectedMunicipalLabels: readonly string[];
+};
+
+function normWinnerKey(name: string): string {
+  return name.trim().toLowerCase().replace(/\s+/gu, ' ');
+}
+
+function dedupeCleanWinners(names: readonly string[], rejected: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of names) {
+    const trimmed = raw.trim().replace(/\s+/gu, ' ');
+    if (trimmed === '') continue;
+    if (isPaMunicipalLabelWinner(trimmed)) {
+      rejected.push(trimmed);
+      continue;
+    }
+    const key = normWinnerKey(trimmed);
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(trimmed);
+    }
+  }
+  return out;
+}
+
+/**
+ * Reconciles 2023 and 2025 Pennsylvania school director winners (including 2-year unexpired terms
+ * elected in 2025). When a 2-year unexpired winner fills a vacated 2023 seat and the board record
+ * does not identify which 2023 winner departed, holds the ambiguous 2023 and 2025-unexpired cohort
+ * rather than guessing who left.
+ */
+export function reconcilePaSchoolBoardCycles(
+  input: PaSchoolBoardCycleInput,
+): PaSchoolBoardReconciliation {
+  const seats = input.seats ?? 9;
+  const rejectedMunicipalLabels: string[] = [];
+  const full2025 = dedupeCleanWinners(input.winners2025Full, rejectedMunicipalLabels);
+  const full2025Keys = new Set(full2025.map(normWinnerKey));
+  const cohort2023 = dedupeCleanWinners(input.winners2023, rejectedMunicipalLabels).filter(
+    (name) => !full2025Keys.has(normWinnerKey(name)),
+  );
+  const unexpired2025 = dedupeCleanWinners(
+    input.winners2025Unexpired,
+    rejectedMunicipalLabels,
+  ).filter((name) => !full2025Keys.has(normWinnerKey(name)));
+
+  if (unexpired2025.length === 0) {
+    const combined = [...full2025, ...cohort2023];
+    if (combined.length > seats) {
+      return {
+        status: 'held_oversized',
+        seated: full2025,
+        held2023: cohort2023,
+        heldUnexpired2025: [],
+        rejectedMunicipalLabels,
+      };
+    }
+    return {
+      status: 'resolved',
+      seated: combined,
+      held2023: [],
+      heldUnexpired2025: [],
+      rejectedMunicipalLabels,
+    };
+  }
+
+  const departedKeys = new Set(
+    (input.departed2023 ?? []).map(normWinnerKey).filter((k) => k !== ''),
+  );
+  const remaining2023 = cohort2023.filter((name) => !departedKeys.has(normWinnerKey(name)));
+  const removedCount = cohort2023.length - remaining2023.length;
+
+  // Accept unexpired replacement only when the departed 2023 seat(s) are explicitly identified
+  // (or there are no conflicting 2023 winners on file) and the resulting board fits within `seats`.
+  if (
+    (cohort2023.length === 0 || removedCount === unexpired2025.length) &&
+    full2025.length + remaining2023.length + unexpired2025.length <= seats
+  ) {
+    return {
+      status: 'resolved',
+      seated: [...full2025, ...remaining2023, ...unexpired2025],
+      held2023: [],
+      heldUnexpired2025: [],
+      rejectedMunicipalLabels,
+    };
+  }
+
+  return {
+    status: 'held_ambiguous_unexpired',
+    seated: full2025,
+    held2023: cohort2023,
+    heldUnexpired2025: unexpired2025,
+    rejectedMunicipalLabels,
+  };
+}
+
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
@@ -255,25 +378,304 @@ function paTownship(
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
+/**
+ * Canonical county lookup for Pennsylvania school districts that share names or acronyms across
+ * counties so results files can disambiguate identical district names even when `parentKey` is
+ * omitted on a jurisdiction record.
+ */
+const PA_SCHOOL_DISTRICT_COUNTY_BY_NAME: Readonly<Record<string, string>> = {
+  'wilson school district': 'berks',
+  'wilson area school district': 'northampton',
+  'union school district': 'clarion',
+  'union area school district': 'lawrence',
+  'hempfield school district': 'lancaster',
+  'hempfield area school district': 'westmoreland',
+  'hanover area school district': 'luzerne',
+  'hanover public school district': 'york',
+  'franklin area school district': 'venango',
+  'franklin regional school district': 'westmoreland',
+  'riverside school district': 'lackawanna',
+  'riverside beaver county school district': 'beaver',
+  'springfield school district': 'delaware',
+  'springfield township school district': 'montgomery',
+  'armstrong school district': 'armstrong',
+  'altoona area school district': 'blair',
+  'abington school district': 'montgomery',
+  'allentown city school district': 'lehigh',
+  'carlisle area school district': 'cumberland',
+  'chambersburg area school district': 'franklin',
+  'corry area school district': 'erie',
+  'clearfield area school district': 'clearfield',
+  'coatesville area school district': 'chester',
+  'clarion area school district': 'clarion',
+  'williamsport area school district': 'lycoming',
+  'waynesboro area school district': 'franklin',
+  'wallenpaupack area school district': 'wayne',
+  'wyomissing area school district': 'berks',
+  'mount carmel area school district': 'northumberland',
+  'st marys area school district': 'elk',
+  'saint marys area school district': 'elk',
+  'seneca valley school district': 'butler',
+  'punxsutawney area school district': 'jefferson',
+  'montgomery area school district': 'lycoming',
+  'muncy school district': 'lycoming',
+  'warrior run school district': 'northumberland',
+};
+
+const PA_SCHOOL_TOKEN_EXPANSIONS: Readonly<Record<string, string>> = {
+  wmspt: 'williamsport',
+  wmpt: 'williamsport',
+  mt: 'mount',
+  st: 'st',
+  saint: 'st',
+  twp: 'township',
+  boro: 'borough',
+  co: 'county',
+  cmnty: 'community',
+  comm: 'community',
+  sch: 'school',
+  dist: 'district',
+  elem: 'elementary',
+  reg: 'regional',
+  cons: 'consolidated',
+};
+
+const PA_SCHOOL_DIRECT_ABBREVS: Readonly<Record<string, readonly string[]>> = {
+  mcasd: ['mount carmel area'],
+  sma: ['st marys area'],
+  smasd: ['st marys area'],
+  wmspt: ['williamsport area'],
+  wmsptasd: ['williamsport area'],
+  wasd: ['williamsport area', 'waynesboro area', 'wallenpaupack area', 'wyomissing area'],
+  casd: [
+    'carlisle area',
+    'chambersburg area',
+    'corry area',
+    'clearfield area',
+    'coatesville area',
+    'clarion area',
+    'canton area',
+    'carbondale area',
+  ],
+  asd: ['armstrong', 'altoona area', 'abington', 'allentown city'],
+};
+
+const PA_SCHOOL_DIRECTOR_MARKER_RE =
+  /\b(?:board of school directors|school(?: board)? directors?|sch\.?\s*dir(?:ector)?s?|members? of (?:the )?school board|school board(?: members?)?)\b/iu;
+
+const PA_SCHOOL_NON_DIRECTOR_RE =
+  /\b(?:superintendent|solicitor|secretary|treasurer|auditor|tax collector|constable|inspector|judge of election)\b/iu;
+
+function normalizeSchoolTokens(raw: string): string {
+  return normaliseOfficeText(raw)
+    .replace(/['’.]/gu, '')
+    .replace(/[-/,:;()]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .split(' ')
+    .filter((tok) => tok !== '')
+    .map((tok) => PA_SCHOOL_TOKEN_EXPANSIONS[tok] ?? tok)
+    .join(' ');
+}
+
+function cleanSchoolStrict(raw: string): string {
+  return normalizeSchoolTokens(raw)
+    .replace(/\bboard of school directors\b/gu, ' ')
+    .replace(
+      /\b(?:(?:public|unified|regional|joint|merged|community|consolidated) )?school district\b$/u,
+      '',
+    )
+    .replace(/\b(?:asd|csd|bsd|tsd|sd)\b$/u, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function cleanSchoolBase(raw: string): string {
+  return cleanSchoolStrict(raw)
+    .replace(/\b(?:area|public|unified|regional|joint|merged|community|consolidated)\b$/u, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function schoolUnitAcronyms(unitName: string): readonly string[] {
+  const norm = normalizeSchoolTokens(unitName);
+  const words = norm.split(' ').filter((w) => w !== '' && w !== 'of' && w !== 'the');
+  if (words.length < 2) return [];
+  const full = words.map((w) => w[0] ?? '').join('');
+  const out = new Set<string>([full]);
+  if (words.at(-2) === 'school' && words.at(-1) === 'district') {
+    const stemWords = words.slice(0, -2);
+    if (stemWords.length >= 2) {
+      out.add(stemWords.map((w) => w[0] ?? '').join(''));
+    }
+    const noArea = stemWords.filter((w) => w !== 'area' && w !== 'city' && w !== 'public');
+    if (noArea.length >= 1) {
+      out.add(`${noArea.map((w) => w[0] ?? '').join('')}sd`);
+    }
+  }
+  return [...out].filter((code) => code.length >= 3);
+}
+
+function stripSchoolOfficeNoise(raw: string): string {
+  return normalizeSchoolTokens(raw)
+    .replace(/\bboard of school directors\b/gu, ' ')
+    .replace(/\bschool board directors?\b/gu, ' ')
+    .replace(/\bschool directors?\b/gu, ' ')
+    .replace(/\bschool dir(?:ector)?s?\b/gu, ' ')
+    .replace(/\bmembers? of (?:the )?school board\b/gu, ' ')
+    .replace(/\bschool board members?\b/gu, ' ')
+    .replace(/\bschool board\b/gu, ' ')
+    .replace(
+      /\b(?:region|regional|district|zone|section|ward|subdistrict)\s+(?:[ivx]{1,4}|\d{1,2}|[a-z])\b/gu,
+      ' ',
+    )
+    .replace(/\bat large\b/gu, ' ')
+    .replace(
+      /\b(?:\d+\s*(?:year|yr)s?(?:\s+term)?|(?:full|unexpired|short|partial)(?:\s+\d+\s*(?:year|yr)s?)?\s+term|to fill(?:\s+a|\s+the)?\s+vacancy|vote for(?:\s+not more than|\s+up to)?\s+\d+)\b/gu,
+      ' ',
+    )
+    .replace(/\b(?:democratic|republican|libertarian|green|nonpartisan|dem|rep)\b/gu, ' ')
+    .replace(/^(?:of|for|in|the)\s+/gu, '')
+    .replace(/\s+(?:of|for|in|the)$/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function unitMatchesCounty(
+  unit: ContestJurisdiction,
+  wantedCounty: string,
+  countyKey: string | null,
+): boolean {
+  if (wantedCounty === '') return false;
+  if (countyKey !== null && unit.parentKey === countyKey) return true;
+  const normUnit = normalizeSchoolTokens(unit.name);
+  const mappedCounty = PA_SCHOOL_DISTRICT_COUNTY_BY_NAME[normUnit];
+  if (mappedCounty !== undefined) return mappedCounty === wantedCounty;
+  if (normUnit.includes(`${wantedCounty} county`)) return true;
+  return false;
+}
+
+function narrowPaSchoolByCounty(
+  candidates: readonly ContestJurisdiction[],
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  if (candidates.length === 0) return null;
+  const wantedCounty = countyBase(row.jurisdiction_text ?? '');
+  if (candidates.length === 1) {
+    const only = candidates[0] ?? null;
+    if (only === null || wantedCounty === '') return only;
+    const normOnly = normalizeSchoolTokens(only.name);
+    const mapped = PA_SCHOOL_DISTRICT_COUNTY_BY_NAME[normOnly];
+    if (mapped !== undefined && mapped !== wantedCounty) return null;
+    const countyUnit = parse.jurisdictions.find(
+      (u) => u.kind === 'county' && countyBase(u.name) === wantedCounty,
+    );
+    if (
+      only.parentKey !== null &&
+      countyUnit !== undefined &&
+      only.parentKey !== countyUnit.key &&
+      parse.jurisdictions.some((u) => u.kind === 'county' && u.key === only.parentKey)
+    ) {
+      return null;
+    }
+    return only;
+  }
+  if (wantedCounty === '') return null;
+  const countyUnit = parse.jurisdictions.find(
+    (u) => u.kind === 'county' && countyBase(u.name) === wantedCounty,
+  );
+  const scoped = candidates.filter((unit) =>
+    unitMatchesCounty(unit, wantedCounty, countyUnit?.key ?? null),
+  );
+  return scoped.length === 1 ? (scoped[0] ?? null) : null;
+}
+
 function paSchoolDistrict(
   named: string,
   row: AllowedFilingRow,
   parse: ParseContext,
 ): ContestJurisdiction | null {
-  const clean = (raw: string) =>
-    normaliseOfficeText(raw)
-      .replace(
-        / (?:(?:area |public |unified |regional |joint )?(?:school|sch\.?) (?:district|dist\.?)|sd)$/u,
-        '',
-      )
-      .replace(/ board of school directors$/u, '')
-      .trim();
-  const wanted = clean(named !== '' ? named : (row.jurisdiction_text ?? ''));
-  if (wanted === '') return null;
-  const found = parse.jurisdictions.filter(
-    (unit) => unit.kind === 'school_district' && clean(unit.name) === wanted,
-  );
-  return found.length === 1 ? (found[0] ?? null) : null;
+  const schoolUnits = parse.jurisdictions.filter((unit) => unit.kind === 'school_district');
+  if (schoolUnits.length === 0) return null;
+
+  const rawFragment = named !== '' ? named : stripSchoolOfficeNoise(row.office_text);
+  const strictWanted = cleanSchoolStrict(rawFragment);
+  const baseWanted = cleanSchoolBase(rawFragment);
+
+  // 1. Exact strict match (preserving Township/Borough/Area distinction such as Bristol Borough vs
+  //    Township or Wilson Area vs Wilson). When the query omits qualifiers (`strictWanted === baseWanted`)
+  //    and multiple districts share the same base name across counties, require county disambiguation.
+  const exactBase =
+    baseWanted !== '' ? schoolUnits.filter((u) => cleanSchoolBase(u.name) === baseWanted) : [];
+  if (strictWanted !== '' && (strictWanted !== baseWanted || exactBase.length <= 1)) {
+    const exactStrict = schoolUnits.filter((u) => cleanSchoolStrict(u.name) === strictWanted);
+    const picked = narrowPaSchoolByCounty(exactStrict, row, parse);
+    if (picked !== null) return picked;
+  }
+
+  // 2. Relaxed base match (allows omitting/including Area, Public, Regional, SD, ASD, etc.).
+  if (exactBase.length > 0) {
+    const picked = narrowPaSchoolByCounty(exactBase, row, parse);
+    if (picked !== null) return picked;
+    if (exactBase.length > 1) return null;
+  }
+
+  // 3. Direct short-form/acronym expansion & derived acronym matching (SD, MCASD, SMA, Wmspt, ASD, CASD, WASD...).
+  const fragmentTokens = rawFragment.split(' ').filter((tok) => tok.length >= 3);
+  const acronymCandidates = new Map<string, ContestJurisdiction>();
+  for (const tok of fragmentTokens) {
+    const expandedNames = PA_SCHOOL_DIRECT_ABBREVS[tok];
+    if (expandedNames !== undefined) {
+      for (const expanded of expandedNames) {
+        for (const u of schoolUnits) {
+          if (
+            cleanSchoolStrict(u.name) === expanded ||
+            cleanSchoolBase(u.name) === cleanSchoolBase(expanded)
+          ) {
+            acronymCandidates.set(u.key, u);
+          }
+        }
+      }
+    }
+    for (const u of schoolUnits) {
+      if (schoolUnitAcronyms(u.name).includes(tok)) {
+        acronymCandidates.set(u.key, u);
+      }
+    }
+  }
+  if (acronymCandidates.size > 0) {
+    const picked = narrowPaSchoolByCounty([...acronymCandidates.values()], row, parse);
+    if (picked !== null) return picked;
+  }
+
+  // 4. Anywhere-in-title phrase containment (handles district names embedded in the middle or
+  //    surrounded by municipality/region/term text, preferring the longest matching district name).
+  const fullNormalized = stripSchoolOfficeNoise(row.office_text);
+  const padded = ` ${fullNormalized} `;
+  let bestLen = 0;
+  let bestUnits: ContestJurisdiction[] = [];
+  for (const u of schoolUnits) {
+    const variants = [cleanSchoolStrict(u.name), cleanSchoolBase(u.name)].filter(
+      (v) => v.length >= 4,
+    );
+    for (const v of variants) {
+      if (padded.includes(` ${v} `)) {
+        if (v.length > bestLen) {
+          bestLen = v.length;
+          bestUnits = [u];
+        } else if (v.length === bestLen && !bestUnits.some((existing) => existing.key === u.key)) {
+          bestUnits.push(u);
+        }
+      }
+    }
+  }
+  if (bestUnits.length > 0) {
+    const picked = narrowPaSchoolByCounty(bestUnits, row, parse);
+    if (picked !== null) return picked;
+  }
+
+  return null;
 }
 
 function seatMatches(office: ContestOffice, unitKey: string, label: string, num: number): boolean {
@@ -569,15 +971,10 @@ export const PA_RESULTS_CONTEST_RULES: readonly PaResultsContestRule[] = [
   },
   {
     id: 'school-director',
-    test: rx(
-      String.raw`(?:(?<school1>[a-z .'-]+?) )?(?:board of school directors|school(?: board)? directors?)(?: (?<school2>[a-z .'-]+?))?`,
-    ),
-    resolve: (m, row, parse) => {
-      const school = paSchoolDistrict(
-        m.groups?.['school1'] || m.groups?.['school2'] || '',
-        row,
-        parse,
-      );
+    test: PA_SCHOOL_DIRECTOR_MARKER_RE,
+    resolve: (_m, row, parse) => {
+      if (PA_SCHOOL_NON_DIRECTOR_RE.test(row.office_text)) return null;
+      const school = paSchoolDistrict(stripSchoolOfficeNoise(row.office_text), row, parse);
       if (school === null) return null;
       return pickOne(
         parse.offices.filter(
@@ -692,6 +1089,7 @@ export const PA_RESULTS_CONTEST_RULES: readonly PaResultsContestRule[] = [
 
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
   if (parse.state !== 'PA') return null;
+  if (isPaMunicipalLabelWinner(row.name)) return null;
   const raw = normaliseOfficeText(row.office_text);
   if (raw === '' || REJECT_PATTERN.test(raw)) return null;
   const text = cleanHeading(row.office_text);

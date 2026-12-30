@@ -1,7 +1,7 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
-import { resolveOffice } from './pa.ts';
+import { isPaMunicipalLabelWinner, reconcilePaSchoolBoardCycles, resolveOffice } from './pa.ts';
 
 function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): AllowedFilingRow {
   return {
@@ -314,5 +314,318 @@ describe('PA results contest map', () => {
       'pa-pgh-council-8',
     );
     expect(resolveOffice(row('Township Commissioner Unknown Twp'), PARSE)).toBeNull();
+  });
+
+  it('matches PA school districts anywhere in the title, with short forms/abbreviations and county disambiguation', () => {
+    const schoolJurisdictions: readonly ContestJurisdiction[] = [
+      { key: 'state:PA', kind: 'state', name: 'Pennsylvania', parentKey: null },
+      { key: 'census:42005', kind: 'county', name: 'Armstrong County', parentKey: null },
+      { key: 'census:42011', kind: 'county', name: 'Berks County', parentKey: null },
+      { key: 'census:42041', kind: 'county', name: 'Cumberland County', parentKey: null },
+      { key: 'census:42047', kind: 'county', name: 'Elk County', parentKey: null },
+      { key: 'census:42055', kind: 'county', name: 'Franklin County', parentKey: null },
+      { key: 'census:42081', kind: 'county', name: 'Lycoming County', parentKey: null },
+      { key: 'census:42095', kind: 'county', name: 'Northampton County', parentKey: null },
+      { key: 'census:42097', kind: 'county', name: 'Northumberland County', parentKey: null },
+      {
+        key: 'census:182506',
+        kind: 'school_district',
+        name: 'Armstrong School District',
+        parentKey: 'census:42005',
+      },
+      {
+        key: 'census:182519',
+        kind: 'school_district',
+        name: 'Wilson School District',
+        parentKey: 'census:42011',
+      },
+      {
+        key: 'census:118539',
+        kind: 'school_district',
+        name: 'Wilson Area School District',
+        parentKey: 'census:42095',
+      },
+      {
+        key: 'census:118478',
+        kind: 'school_district',
+        name: 'Carlisle Area School District',
+        parentKey: 'census:42041',
+      },
+      {
+        key: 'census:118493',
+        kind: 'school_district',
+        name: 'Chambersburg Area School District',
+        parentKey: 'census:42055',
+      },
+      {
+        key: 'census:182634',
+        kind: 'school_district',
+        name: 'Williamsport Area School District',
+        parentKey: 'census:42081',
+      },
+      {
+        key: 'census:112769',
+        kind: 'school_district',
+        name: 'Waynesboro Area School District',
+        parentKey: 'census:42055',
+      },
+      {
+        key: 'census:182644',
+        kind: 'school_district',
+        name: 'Mount Carmel Area School District',
+        parentKey: 'census:42097',
+      },
+      {
+        key: 'census:210889',
+        kind: 'school_district',
+        name: 'St. Marys Area School District',
+        parentKey: 'census:42047',
+      },
+    ];
+    const schoolOffices: readonly ContestOffice[] = [
+      {
+        slug: 'pa-armstrong-sd',
+        title: 'Armstrong School District Board of School Directors',
+        jurisdictionKey: 'census:182506',
+        districtKey: 'tiger:unsd:4201001',
+        officeTypeId: 'school-board',
+        seats: 9,
+        placeholder: false,
+      },
+      {
+        slug: 'pa-wilson-berks-sd',
+        title: 'Wilson School District Board of School Directors',
+        jurisdictionKey: 'census:182519',
+        districtKey: 'tiger:unsd:4201002',
+        officeTypeId: 'school-board',
+        seats: 9,
+        placeholder: false,
+      },
+      {
+        slug: 'pa-wilson-northampton-sd',
+        title: 'Wilson Area School District Board of School Directors',
+        jurisdictionKey: 'census:118539',
+        districtKey: 'tiger:unsd:4201003',
+        officeTypeId: 'school-board',
+        seats: 9,
+        placeholder: false,
+      },
+      {
+        slug: 'pa-carlisle-sd',
+        title: 'Carlisle Area School District Board of School Directors',
+        jurisdictionKey: 'census:118478',
+        districtKey: 'tiger:unsd:4201004',
+        officeTypeId: 'school-board',
+        seats: 9,
+        placeholder: false,
+      },
+      {
+        slug: 'pa-chambersburg-sd',
+        title: 'Chambersburg Area School District Board of School Directors',
+        jurisdictionKey: 'census:118493',
+        districtKey: 'tiger:unsd:4201005',
+        officeTypeId: 'school-board',
+        seats: 9,
+        placeholder: false,
+      },
+      {
+        slug: 'pa-williamsport-sd',
+        title: 'Williamsport Area School District Board of School Directors',
+        jurisdictionKey: 'census:182634',
+        districtKey: 'tiger:unsd:4201006',
+        officeTypeId: 'school-board',
+        seats: 9,
+        placeholder: false,
+      },
+      {
+        slug: 'pa-waynesboro-sd',
+        title: 'Waynesboro Area School District Board of School Directors',
+        jurisdictionKey: 'census:112769',
+        districtKey: 'tiger:unsd:4201007',
+        officeTypeId: 'school-board',
+        seats: 9,
+        placeholder: false,
+      },
+      {
+        slug: 'pa-mcasd',
+        title: 'Mount Carmel Area School District Board of School Directors',
+        jurisdictionKey: 'census:182644',
+        districtKey: 'tiger:unsd:4201008',
+        officeTypeId: 'school-board',
+        seats: 9,
+        placeholder: false,
+      },
+      {
+        slug: 'pa-sma',
+        title: 'St. Marys Area School District Board of School Directors',
+        jurisdictionKey: 'census:210889',
+        districtKey: 'tiger:unsd:4201009',
+        officeTypeId: 'school-board',
+        seats: 9,
+        placeholder: false,
+      },
+    ];
+    const schoolParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: schoolJurisdictions,
+      offices: schoolOffices,
+    };
+
+    // Short forms and district names embedded anywhere in the heading.
+    expect(
+      resolveOffice(
+        row('School Director - Region 1 - Wmspt Area SD (4 Year Term)', {
+          jurisdiction_text: 'Lycoming County',
+        }),
+        schoolParse,
+      ),
+    ).toBe('pa-williamsport-sd');
+    expect(
+      resolveOffice(
+        row('MCASD School Director 4 Yr (Vote for 5)', {
+          jurisdiction_text: 'Northumberland County',
+        }),
+        schoolParse,
+      ),
+    ).toBe('pa-mcasd');
+    expect(
+      resolveOffice(
+        row('Region II - School Director SMA - At Large', {
+          jurisdiction_text: 'Elk County',
+        }),
+        schoolParse,
+      ),
+    ).toBe('pa-sma');
+    expect(
+      resolveOffice(
+        row('School Director ASD (4 Year Term)', {
+          jurisdiction_text: 'Armstrong County',
+        }),
+        schoolParse,
+      ),
+    ).toBe('pa-armstrong-sd');
+
+    // Same acronym or identical district name disambiguated by the county of the results file.
+    expect(
+      resolveOffice(
+        row('School Director CASD', { jurisdiction_text: 'Cumberland County' }),
+        schoolParse,
+      ),
+    ).toBe('pa-carlisle-sd');
+    expect(
+      resolveOffice(
+        row('School Director CASD', { jurisdiction_text: 'Franklin County' }),
+        schoolParse,
+      ),
+    ).toBe('pa-chambersburg-sd');
+    expect(
+      resolveOffice(
+        row('School Director WASD - 2 Year Term', { jurisdiction_text: 'Lycoming County' }),
+        schoolParse,
+      ),
+    ).toBe('pa-williamsport-sd');
+    expect(
+      resolveOffice(
+        row('School Director WASD - 4 Year Term', { jurisdiction_text: 'Franklin County' }),
+        schoolParse,
+      ),
+    ).toBe('pa-waynesboro-sd');
+    expect(
+      resolveOffice(
+        row('School Director - Wilson SD', { jurisdiction_text: 'Berks County' }),
+        schoolParse,
+      ),
+    ).toBe('pa-wilson-berks-sd');
+    expect(
+      resolveOffice(
+        row('School Director - Wilson SD', { jurisdiction_text: 'Northampton County' }),
+        schoolParse,
+      ),
+    ).toBe('pa-wilson-northampton-sd');
+    // Without county, ambiguous identical district names fail closed.
+    expect(resolveOffice(row('School Director - Wilson SD'), schoolParse)).toBeNull();
+    expect(resolveOffice(row('School Director CASD'), schoolParse)).toBeNull();
+  });
+
+  it('rejects any winner containing Township, Borough, or Ward', () => {
+    expect(isPaMunicipalLabelWinner('Tunkhannock Township')).toBe(true);
+    expect(isPaMunicipalLabelWinner('Meshoppen Borough')).toBe(true);
+    expect(isPaMunicipalLabelWinner('First Ward')).toBe(true);
+    expect(isPaMunicipalLabelWinner('Alice Mercer')).toBe(false);
+
+    expect(
+      resolveOffice(row('School Director Lower Merion SD', { name: 'Eaton Township' }), PARSE),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('School Director Lower Merion SD', { name: 'Factoryville Borough' }),
+        PARSE,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(row('School Director Lower Merion SD', { name: 'Second Ward' }), PARSE),
+    ).toBeNull();
+  });
+
+  it('holds 2-year unexpired 2025 winners when the departed 2023 seat is ambiguous, and seats them when explicit', () => {
+    const winners2023 = [
+      'Alice Mercer',
+      'Brian Patel',
+      'Carla Gomez',
+      'Devon Brooks',
+      'Elena Sato',
+    ];
+    const winners2025Full = ['Frank Lin', 'Grace Okafor', 'Henry Alvarez', 'Iris Chen'];
+
+    // Without a 2-year unexpired race, 5 (2023) + 4 (2025) = 9 seats cleanly.
+    const clean = reconcilePaSchoolBoardCycles({
+      seats: 9,
+      winners2023,
+      winners2025Full,
+      winners2025Unexpired: [],
+    });
+    expect(clean.status).toBe('resolved');
+    expect(clean.seated).toHaveLength(9);
+
+    // With a 2-year unexpired winner in 2025 and no record of which 2023 winner vacated, hold both
+    // cohorts rather than guessing who left.
+    const held = reconcilePaSchoolBoardCycles({
+      seats: 9,
+      winners2023,
+      winners2025Full,
+      winners2025Unexpired: ['Jordan Kim'],
+    });
+    expect(held.status).toBe('held_ambiguous_unexpired');
+    expect(held.seated).toEqual(winners2025Full);
+    expect(held.held2023).toEqual(winners2023);
+    expect(held.heldUnexpired2025).toEqual(['Jordan Kim']);
+
+    // When the vacated 2023 seat is explicitly known, the unexpired winner replaces that seat cleanly.
+    const replaced = reconcilePaSchoolBoardCycles({
+      seats: 9,
+      winners2023,
+      winners2025Full,
+      winners2025Unexpired: ['Jordan Kim'],
+      departed2023: ['Devon Brooks'],
+    });
+    expect(replaced.status).toBe('resolved');
+    expect(replaced.seated).toHaveLength(9);
+    expect(replaced.seated).toContain('Jordan Kim');
+    expect(replaced.seated).not.toContain('Devon Brooks');
+
+    // Municipal label winners are rejected before reconciliation.
+    const filtered = reconcilePaSchoolBoardCycles({
+      seats: 9,
+      winners2023: ['Tunkhannock Township', 'Alice Mercer'],
+      winners2025Full: ['Meshoppen Borough', 'Frank Lin'],
+      winners2025Unexpired: ['Third Ward'],
+    });
+    expect(filtered.status).toBe('resolved');
+    expect(filtered.seated).toEqual(['Frank Lin', 'Alice Mercer']);
+    expect(filtered.rejectedMunicipalLabels).toEqual([
+      'Meshoppen Borough',
+      'Tunkhannock Township',
+      'Third Ward',
+    ]);
   });
 });

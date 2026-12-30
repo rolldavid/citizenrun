@@ -26,7 +26,7 @@ describe('noDate', () => {
     };
     const office = await insertOffice(db, { noDate: REASON, fieldMeta: { no_date: LAW } });
     const said = await read(office.id);
-    expect(said.noDate).toEqual(REASON);
+    expect(said.noDate).toEqual({ ...REASON, dates: null, filingWindows: null });
     expect(said.filingStatus).toBe('no_election');
     expect(said.fieldMeta.noDate).toMatchObject({
       sourceUrl: LAW.source_url,
