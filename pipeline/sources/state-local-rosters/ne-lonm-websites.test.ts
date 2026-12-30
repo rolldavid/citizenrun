@@ -56,30 +56,25 @@ describe('Nebraska LONM municipal websites adapter', () => {
     ]);
   });
 
-  it('reads via fetcher and reports refused on 403', async () => {
-    const refused = await readNeLonmWebsites(
-      mockContext({ [NE_LONM_WEBSITES_URL]: { status: 403, body: '' } }),
-    );
-    expect(refused).toEqual({
-      kind: 'refused',
-      directory: NE_LONM_WEBSITES.key,
-      url: NE_LONM_WEBSITES_URL,
-      status: 403,
-    });
+  it('is paused pending terms review and makes zero network requests', async () => {
+    let fetchCalls = 0;
+    const ctx = {
+      ...mockContext({ [NE_LONM_WEBSITES_URL]: { status: 200, body: '<ul></ul>' } }),
+      fetcher: {
+        fetch: () => {
+          fetchCalls += 1;
+          return Promise.resolve({ kind: 'error', status: 500 });
+        },
+      },
+    } as unknown as RunContext;
 
-    const items = Array.from({ length: 210 }, (_, i) => {
-      const a = String.fromCharCode(65 + Math.floor(i / 26));
-      const b = String.fromCharCode(65 + (i % 26));
-      return `<li class="collection-item"><div class="collection-item-label"><a href="https://city${a.toLowerCase()}${b.toLowerCase()}.example.gov/">City${a}${b}</a></div></li>`;
-    }).join('');
-    const ok = await readNeLonmWebsites(
-      mockContext({ [NE_LONM_WEBSITES_URL]: { status: 200, body: `<ul>${items}</ul>` } }),
-    );
-    expect(ok.kind).toBe('ok');
-    if (ok.kind === 'ok') {
-      expect(ok.counts.rows).toBe(210);
-      expect(ok.counts.droppedContact).toBe(0);
-      expect(ok.rows[0]?.unit.kind).toBe('city');
+    expect(NE_LONM_WEBSITES.terms.decision).toBe('refuse');
+    const paused = await readNeLonmWebsites(ctx);
+    expect(paused.kind).toBe('ok');
+    if (paused.kind === 'ok') {
+      expect(paused.rows).toEqual([]);
+      expect(paused.counts.documents).toBe(0);
     }
+    expect(fetchCalls).toBe(0);
   });
 });

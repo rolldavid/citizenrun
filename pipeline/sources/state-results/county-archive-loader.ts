@@ -700,6 +700,7 @@ async function parseOfficialCountyBytes(
       sourceId: COUNTY_ARCHIVE_SOURCE_ID,
       jurisdictionText: opts.county,
       requireExplicitCertification: true,
+      requirePrintedTotal: true,
     });
     if (!parsed.certification.accepted) {
       throw new ResultsFormatError(

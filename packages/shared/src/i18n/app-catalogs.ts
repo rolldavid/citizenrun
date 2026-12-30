@@ -5,6 +5,7 @@ import { desks } from './en/desks.ts';
 import { errors } from './en/errors.ts';
 import { explore } from './en/explore.ts';
 import { feed } from './en/feed.ts';
+import { landing } from './en/landing.ts';
 import { native } from './en/native.ts';
 import { notifications } from './en/notifications.ts';
 import { office } from './en/office.ts';
@@ -38,6 +39,7 @@ export const CORE = {
   desks,
   feed,
   explore,
+  landing,
   cards,
   share,
   calendar,

@@ -344,7 +344,7 @@
       "target": "pipeline/sources/state-local-rosters/tx-appraisal-directors.ts",
       "state": "TX",
       "status": "law",
-      "notes": "Inaugural Texas elected appraisal district director terms end December 31, 2026 under Tex. Tax Code \u00a7 6.0301."
+      "notes": "Inaugural Texas elected appraisal district director terms end December 31, 2026 under Tex. Tax Code § 6.0301."
     },
     {
       "finder": "line",
@@ -448,7 +448,7 @@
       "target": "pipeline/sources/state-local-rosters/midatlantic-local-directories.ts",
       "state": "US",
       "status": "law",
-      "notes": "Virginia county and town term-end cutoff (Va. Code \u00a7 24.2-200) for Northampton County directory."
+      "notes": "Virginia county and town term-end cutoff (Va. Code § 24.2-200) for Northampton County directory."
     },
     {
       "finder": "line",
@@ -560,7 +560,7 @@
       "target": "pipeline/sources/state-local-rosters/az-precinct-officers.ts",
       "state": "AZ",
       "status": "law",
-      "notes": "Arizona precinct Justice of the Peace and Constable statutory term boundary (A.R.S. \u00a7\u00a7 22-102, 22-111)."
+      "notes": "Arizona precinct Justice of the Peace and Constable statutory term boundary (A.R.S. §§ 22-102, 22-111)."
     },
     {
       "finder": "line",
@@ -568,7 +568,7 @@
       "target": "pipeline/sources/state-local-rosters/az-unopposed-boards.ts",
       "state": "AZ",
       "status": "law",
-      "notes": "Arizona special-district and school board statutory term start after December 31 expiration (A.R.S. \u00a7 15-424)."
+      "notes": "Arizona special-district and school board statutory term start after December 31 expiration (A.R.S. § 15-424)."
     },
     {
       "finder": "line",
@@ -872,7 +872,7 @@
       "target": "pipeline/sources/state-local-rosters/tx-appraisal-directors.ts",
       "state": "TX",
       "status": "review",
-      "notes": "Texas appraisal district elected directors take office January 1 of odd years per Tex. Tax Code \u00a7 6.0301(e); Dallas cancelled November 2026 winners are gated on 2027-01-01."
+      "notes": "Texas appraisal district elected directors take office January 1 of odd years per Tex. Tax Code § 6.0301(e); Dallas cancelled November 2026 winners are gated on 2027-01-01."
     },
     {
       "finder": "line",
@@ -880,7 +880,7 @@
       "target": "pipeline/sources/state-local-rosters/tx-appraisal-openelections.ts",
       "state": "TX",
       "status": "review",
-      "notes": "Texas appraisal district November 2026 election winners take office January 1, 2027 per Tex. Tax Code \u00a7 6.0301(e) and must not be seated earlier."
+      "notes": "Texas appraisal district November 2026 election winners take office January 1, 2027 per Tex. Tax Code § 6.0301(e) and must not be seated earlier."
     },
     {
       "finder": "line",
@@ -2424,7 +2424,7 @@
       "target": "co-courts",
       "state": "CO",
       "status": "law",
-      "notes": "Colorado judicial terms begin on the second Tuesday of January (Colo. Const. art. VI, \u00a7 7); reader holds for that single swear-in transition day."
+      "notes": "Colorado judicial terms begin on the second Tuesday of January (Colo. Const. art. VI, § 7); reader holds for that single swear-in transition day."
     },
     {
       "finder": "reader",
@@ -3189,10 +3189,50 @@
     {
       "finder": "line",
       "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/fl-voterfocus-groups-data.ts",
+      "state": "FL",
+      "status": "review",
+      "notes": "Florida VoterFocus filing/election cycle date for special district candidate groups."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/nj-county-directories.ts",
+      "state": "NJ",
+      "status": "law",
+      "notes": "Statutory New Jersey municipal reorganization date (January 1) for county directory snapshots."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/county-local-directories.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Statutory Michigan school board January 1 handover guard."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/sources/state-local-rosters/fl-voterfocus-winners.ts",
+      "state": "FL",
+      "status": "law",
+      "notes": "Statutory Florida soil/water and mosquito district term-start handover date (first Tuesday after first Monday in January)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
       "target": "pipeline/sources/state-results/ny-dutchess.ts",
       "state": "NY",
       "status": "law",
       "notes": "Statutory December 31, 2026 term end for 2025 two-year town and county seats under New York Even-Year Law (L. 2023, ch. 741)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-29",
+      "target": "pipeline/sources/state-local-rosters/tx-esd-gcd-rosters.ts",
+      "state": "TX",
+      "status": "review",
+      "notes": "Year-end 2026 cutoff for expired Texas special district board terms."
     },
     {
       "finder": "line",
@@ -3225,6 +3265,14 @@
       "state": "US",
       "status": "law",
       "notes": "Third Wednesday of January 2027: the Hawaii Legislature convenes (Haw. Const. art. III, sec. 10)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-13",
+      "target": "pipeline/sources/state-local-rosters/tx-esd-gcd-rosters.ts",
+      "state": "TX",
+      "status": "law",
+      "notes": "Texas May 1, 2027 uniform election filing window opens January 13, 2027 for Panhandle Groundwater Conservation District (Tex. Elec. Code secs. 143.007 and 144.005)."
     }
   ]
 }

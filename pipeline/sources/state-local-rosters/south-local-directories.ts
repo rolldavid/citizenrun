@@ -29,6 +29,7 @@ import {
 import {
   parseArAshleyMunicipalities,
   parseArCrawfordLocalDirectory,
+  parseGaCarrollQualifiedCandidatesPdf,
   parseGaCoastalRegionalDirectoryPdf,
   parseGaDeKalbLocalDirectoryPdf,
   parseGaEffinghamLocalDirectory,
@@ -38,6 +39,7 @@ import {
   parseGaHoustonLocalDirectory,
   parseGaMadisonMunicipalities,
   parseGaOconeeLocalDirectory,
+  parseGaSwgaRegionalDirectoryPdf,
   parseGaTalbotLocalDirectory,
   parseGaWalkerLocalDirectoryDocx,
   parseGaWaltonLocalDirectory,
@@ -62,6 +64,7 @@ import {
   parseTnJohnsonLocalDirectory,
   parseTnMonroeLocalDirectoryPdf,
   parseTnMontgomeryLocalDirectoryPdf,
+  parseTnPickettLocalDirectoryPdf,
   parseTnScottLocalDirectory,
   parseTnScottSchoolBoard,
   parseTnSullivanLocalDirectory,
@@ -139,6 +142,12 @@ export async function readSouthLocalDirectory(
       case 'ga-coastal-rc-regional-directory':
         rows = parseGaCoastalRegionalDirectoryPdf(pages, parseCtx);
         break;
+      case 'ga-swga-rc-regional-directory':
+        rows = parseGaSwgaRegionalDirectoryPdf(pages, parseCtx);
+        break;
+      case 'ga-carroll-unopposed-2025':
+        rows = parseGaCarrollQualifiedCandidatesPdf(pages, parseCtx);
+        break;
       case 'ky-boone-local-directory':
         rows = parseKyBooneLocalDirectoryPdf(pages, parseCtx);
         break;
@@ -159,6 +168,9 @@ export async function readSouthLocalDirectory(
         break;
       case 'tn-unicoi-local-directory':
         rows = parseTnUnicoiLocalDirectoryPdf(pages, parseCtx);
+        break;
+      case 'tn-pickett-local-directory':
+        rows = parseTnPickettLocalDirectoryPdf(pages, parseCtx);
         break;
       default:
         return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };

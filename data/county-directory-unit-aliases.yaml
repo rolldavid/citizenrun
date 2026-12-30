@@ -546,3 +546,693 @@
   census_unit_key: census:136294
   census_name: Skagit County Cemetery District 5
   notes: Skagit County directory zero-pads district number and omits county prefix.
+
+# Wyoming special-district budget form spelling aliases (settled pairings and fallback variants).
+
+- state: WY
+  county_geoid: '56001'
+  printed_name: Sage Drive Community Improvement Special District
+  unit_kind: special_district
+  census_unit_key: census:215090
+  census_name: Sage Drive Community Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56001'
+  printed_name: South Knoll Road Improvement and Service District
+  unit_kind: special_district
+  census_unit_key: census:136972
+  census_name: South Knoll Road Improvement District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56003'
+  printed_name: Big Horn County Rural Health District No. 1
+  unit_kind: special_district
+  census_unit_key: census:223974
+  census_name: Big Horn County Rural Health Care District 1
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56003'
+  printed_name: North Big Horn Senior Citizens Service District
+  unit_kind: special_district
+  census_unit_key: census:220832
+  census_name: North Big Horn County Senior Citizen Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56003'
+  printed_name: Northwest Rural Water District
+  unit_kind: special_district
+  census_unit_key: census:207406
+  census_name: Northwest Rural Water District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56003'
+  printed_name: South Big Horn County Senior Service District
+  unit_kind: special_district
+  census_unit_key: census:236066
+  census_name: South Big Horn County Senior Citizens Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56003'
+  printed_name: South Central Big Horn County Cemetery District
+  unit_kind: special_district
+  census_unit_key: census:159976
+  census_name: South Central Cemetery Dist
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56005'
+  printed_name: Countryside ISD
+  unit_kind: special_district
+  census_unit_key: census:197088
+  census_name: Country Side Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56005'
+  printed_name: Crestview ISD
+  unit_kind: special_district
+  census_unit_key: census:159982
+  census_name: Crestview Estates Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56005'
+  printed_name: Fox Ridge ISD
+  unit_kind: special_district
+  census_unit_key: census:234343
+  census_name: Fox Ridge Subdivision Improvement and Services District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56005'
+  printed_name: Grace Land ISD
+  unit_kind: special_district
+  census_unit_key: census:197091
+  census_name: Graceland Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56005'
+  printed_name: Green Valley Improvement and Services Dist
+  unit_kind: special_district
+  census_unit_key: census:159986
+  census_name: Green Valley Estates Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56005'
+  printed_name: McKenney ISD
+  unit_kind: special_district
+  census_unit_key: census:159987
+  census_name: Mckenny Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56005'
+  printed_name: Means First Ext Water and Sewer Dist
+  unit_kind: special_district
+  census_unit_key: census:159983
+  census_name: Means First Extention Water and Sewer District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56005'
+  printed_name: Moon Ridge ISD
+  unit_kind: special_district
+  census_unit_key: census:234344
+  census_name: Moon Ridge Improvement and Services District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56005'
+  printed_name: North Rangeland ISD
+  unit_kind: special_district
+  census_unit_key: census:234345
+  census_name: North Rangeland Improvement and Services District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56005'
+  printed_name: Peoples ISD
+  unit_kind: special_district
+  census_unit_key: census:188101
+  census_name: "People's Improvement and Service District"
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56005'
+  printed_name: Pinnacle Heights ISD
+  unit_kind: special_district
+  census_unit_key: census:234353
+  census_name: Pinnacle Heights Improvement and Services District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56005'
+  printed_name: Prairieview Champion ISD
+  unit_kind: special_district
+  census_unit_key: census:115516
+  census_name: Prairie View Champion Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56005'
+  printed_name: Stone Gate ISD
+  unit_kind: special_district
+  census_unit_key: census:159989
+  census_name: Stonegate Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56007'
+  printed_name: 'East Riverside Wyoming Water & Sewer District'
+  unit_kind: special_district
+  census_unit_key: census:160003
+  census_name: East Riverside Water and Sewer District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56007'
+  printed_name: Highline WID
+  unit_kind: special_district
+  census_unit_key: census:197095
+  census_name: Highline Watershed Improvement District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56007'
+  printed_name: Little Snake River Museum
+  unit_kind: special_district
+  census_unit_key: census:115521
+  census_name: Little Snake River Museum District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56007'
+  printed_name: Med Bow Rural Health Care District
+  unit_kind: special_district
+  census_unit_key: census:136992
+  census_name: Medicine Bow Rural Health Care District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56009'
+  printed_name: Monkey Road Improvement District
+  unit_kind: special_district
+  census_unit_key: census:140976
+  census_name: Monkey Road Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56009'
+  printed_name: Ridgewater Improvement District
+  unit_kind: special_district
+  census_unit_key: census:160015
+  census_name: Ridgewater Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56013'
+  printed_name: Enterprise Watershed Improvement District
+  unit_kind: special_district
+  census_unit_key: census:220856
+  census_name: Enterprise Watershed Improvement District 1
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56013'
+  printed_name: 'Mountain View Acres Improvement District (road)'
+  unit_kind: special_district
+  census_unit_key: census:160027
+  census_name: Mountain View Acres Improvement District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56013'
+  printed_name: Mountain View Acres Water District
+  unit_kind: special_district
+  census_unit_key: census:239938
+  census_name: Mountain View Water District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56013'
+  printed_name: Raintree SID
+  unit_kind: special_district
+  census_unit_key: census:220854
+  census_name: Rain Tree Subdivision Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56013'
+  printed_name: Red Fox W S District
+  unit_kind: special_district
+  census_unit_key: census:160029
+  census_name: Redd Fox Water and Sewer District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56015'
+  printed_name: Fort Laramie Cemetery District
+  unit_kind: special_district
+  census_unit_key: census:115535
+  census_name: Ft Laramie Special Cemetery Dist
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56015'
+  printed_name: LaGrange Cemetery District
+  unit_kind: special_district
+  census_unit_key: census:137005
+  census_name: La Grange Cemetery District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56015'
+  printed_name: Lingle Rural Fire Protection District
+  unit_kind: special_district
+  census_unit_key: census:137006
+  census_name: Lingle Fire Protection District 12
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56015'
+  printed_name: North Platte Valley Conservation District
+  unit_kind: special_district
+  census_unit_key: census:115530
+  census_name: North Platte Valley Soil Conservation District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56015'
+  printed_name: Prairie Center Fire District
+  unit_kind: special_district
+  census_unit_key: census:160045
+  census_name: Prairie Center Fire District 3A
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56015'
+  printed_name: Torrington Fire Protection District No 3
+  unit_kind: special_district
+  census_unit_key: census:160044
+  census_name: Torrington Fire District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56017'
+  printed_name: Hot Springs Senior Services
+  unit_kind: special_district
+  census_unit_key: census:253571
+  census_name: Hot Springs County Senior Citizen Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56017'
+  printed_name: Redlane Watershed Improvement District
+  unit_kind: special_district
+  census_unit_key: census:160057
+  census_name: Red Lane Watershed Improvement District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56021'
+  printed_name: Deike Estates Improvement and Service District
+  unit_kind: special_district
+  census_unit_key: census:160070
+  census_name: Dieke Estates Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56021'
+  printed_name: Laramie County Fire District No 5
+  unit_kind: special_district
+  census_unit_key: census:140996
+  census_name: Pine Bluffs Fire District 5
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56021'
+  printed_name: Wold Improvement and Service District
+  unit_kind: special_district
+  census_unit_key: census:239944
+  census_name: The Wold Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56023'
+  printed_name: Bedford Cemetery District
+  unit_kind: special_district
+  census_unit_key: census:137020
+  census_name: 'Bedford-turnerville Cemetery District'
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56023'
+  printed_name: Freedom Wyoming Water and Sewer District
+  unit_kind: special_district
+  census_unit_key: census:137018
+  census_name: Freedom Water and Sewer District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56023'
+  printed_name: Upper Valley Fire Protection District
+  unit_kind: special_district
+  census_unit_key: census:115548
+  census_name: Upper Star Valley Fire District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56025'
+  printed_name: 'Air Base Acres I&S District'
+  unit_kind: special_district
+  census_unit_key: census:137027
+  census_name: Airbase Acres Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56025'
+  printed_name: 'Brookhurst Improvement & Service District'
+  unit_kind: special_district
+  census_unit_key: census:141006
+  census_name: Brookhurst Improvement District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56025'
+  printed_name: 'Sandy Lakes Improvement & Service District'
+  unit_kind: special_district
+  census_unit_key: census:160112
+  census_name: Sandy Lakes Estate Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56025'
+  printed_name: Skyline Ranches Improvement and Service District
+  unit_kind: special_district
+  census_unit_key: census:141007
+  census_name: Skyline Ranch Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56025'
+  printed_name: South Riverside Acres Water District
+  unit_kind: special_district
+  census_unit_key: census:115554
+  census_name: South Riverside Acres Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56025'
+  printed_name: Sunlight Road Improvement District
+  unit_kind: special_district
+  census_unit_key: census:197008
+  census_name: Sunlight Improvement and Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56025'
+  printed_name: 'Vista West Westgate Park Improvement & Service District'
+  unit_kind: special_district
+  census_unit_key: census:160097
+  census_name: 'Vista West-westgate Improvement Service District'
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56025'
+  printed_name: Red Butte Village Improvment and Service District
+  unit_kind: special_district
+  census_unit_key: census:160100
+  census_name: 'Westland Park Improvement and Service Dist (red Butte Village)'
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56027'
+  printed_name: Niobrara Conservation District
+  unit_kind: special_district
+  census_unit_key: census:160121
+  census_name: Niobrara County Soil Conservation District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56027'
+  printed_name: Niobrara Senior Citizen Serviced District
+  unit_kind: special_district
+  census_unit_key: census:197081
+  census_name: Niobrara Senior Citizen Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56029'
+  printed_name: 'Park County Fire Protection District No 4 - Clark Fire Department'
+  unit_kind: special_district
+  census_unit_key: census:137041
+  census_name: Clark Fire Protection District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56029'
+  printed_name: Crown Hill Cemetery District Number One
+  unit_kind: special_district
+  census_unit_key: census:160124
+  census_name: Crown Hill Cemetery District 1
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56029'
+  printed_name: Meeteetse Museum District
+  unit_kind: special_district
+  census_unit_key: census:215085
+  census_name: Meeteetse Museum District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56029'
+  printed_name: Powell Hospital District No 1
+  unit_kind: special_district
+  census_unit_key: census:137036
+  census_name: Powell Hospital District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56039'
+  printed_name: SPSC Improvement and Service Dist
+  unit_kind: special_district
+  census_unit_key: census:250043
+  census_name: 'South Park Service Center (spsc) Improvement & Service District'
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56045'
+  printed_name: 'Osage Improvement & Service District'
+  unit_kind: special_district
+  census_unit_key: census:115577
+  census_name: Osage Sewer District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56045'
+  printed_name: Weston County Museum District
+  unit_kind: special_district
+  census_unit_key: census:141043
+  census_name: Weston County Museum District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56007'
+  printed_name: 'Saratoga-Ryan Park Museum District'
+  unit_kind: special_district
+  census_unit_key: census:252974
+  census_name: 'Saratoga - Ryan Park Museum District'
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56009'
+  printed_name: Converse County Senior Citizen Service District
+  unit_kind: special_district
+  census_unit_key: census:250046
+  census_name: Converse County Senior Citizens Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56011'
+  printed_name: Crook County Museum District
+  unit_kind: special_district
+  census_unit_key: census:136997
+  census_name: Crook County Museum District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56013'
+  printed_name: "Riverton Senior Citizens' Service District"
+  unit_kind: special_district
+  census_unit_key: census:253572
+  census_name: Riverton Senior Citizen Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56015'
+  printed_name: Chugwater Cemetery District
+  unit_kind: special_district
+  census_unit_key: census:115538
+  census_name: Chugwater Cemetery District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56015'
+  printed_name: PV Bar Estates Improvement and Service District
+  unit_kind: special_district
+  census_unit_key: census:234348
+  census_name: Pv Bar Estates Improvement and Services District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56031'
+  printed_name: Platte County Senior Citizen Service District
+  unit_kind: special_district
+  census_unit_key: census:197082
+  census_name: Platte County Senior Citizens Service District
+  notes: Wyoming Department of Audit FY 2027 budget form spelling alias.
+
+- state: WY
+  county_geoid: '56001'
+  printed_name: Seven Mile Water and Sewer District
+  unit_kind: special_district
+  census_unit_key: census:159957
+  census_name: Seven Mile Water and Sewer District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56003'
+  printed_name: North Big Horn Hospital District
+  unit_kind: special_district
+  census_unit_key: census:159970
+  census_name: North Big Horn Hospital District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56015'
+  printed_name: Yoder Fire Protection District 3A
+  unit_kind: special_district
+  census_unit_key: census:115531
+  census_name: Yoder Fire District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56023'
+  printed_name: Auburn Cemetery District
+  unit_kind: special_district
+  census_unit_key: census:160078
+  census_name: Auburn Cemetery District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56023'
+  printed_name: Etna Water and Sewer District
+  unit_kind: special_district
+  census_unit_key: census:197099
+  census_name: Etna Water and Sewer District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56023'
+  printed_name: North Lincoln County Hospital District dba Star Valley Health
+  unit_kind: special_district
+  census_unit_key: census:188105
+  census_name: North Lincoln Hospital District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56023'
+  printed_name: Westview Improvement and Service District
+  unit_kind: special_district
+  census_unit_key: census:215098
+  census_name: Westview Improvement and Service District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56025'
+  printed_name: East Henrie Roadway Improvement and Service District
+  unit_kind: special_district
+  census_unit_key: census:220840
+  census_name: East Henrie Roadway Improvement and Service District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56025'
+  printed_name: Garden Creek Heights Improvement and Service District
+  unit_kind: special_district
+  census_unit_key: census:250038
+  census_name: Garden Creek Heights Improvement and Service District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56025'
+  printed_name: 'Poison Spider Imrpovement & Service District'
+  unit_kind: special_district
+  census_unit_key: census:160104
+  census_name: Poison Spider Improvement and Service District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56029'
+  printed_name: Big Valley Crossed Arrows Improvement District
+  unit_kind: special_district
+  census_unit_key: census:215074
+  census_name: Big Valley and Crossed Arrows Improvement and Service District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56029'
+  printed_name: Meeteetse Fire District
+  unit_kind: special_district
+  census_unit_key: census:160134
+  census_name: Meeteetse Fire Protection District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56037'
+  printed_name: 'Jamestown-Rio Vista Water & Sewer District'
+  unit_kind: special_district
+  census_unit_key: census:160176
+  census_name: 'Jamestown-rio Vista Water and Sewer District'
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56037'
+  printed_name: Reliance Fire District
+  unit_kind: special_district
+  census_unit_key: census:160165
+  census_name: Reliance Fire District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56039'
+  printed_name: Flat Creek Watershed Improvement District
+  unit_kind: special_district
+  census_unit_key: census:250225
+  census_name: Flat Creek Watershed Improvement District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56045'
+  printed_name: 'Cambria Improvement & Service District'
+  unit_kind: special_district
+  census_unit_key: census:137072
+  census_name: Cambria Improvement and Service District
+  notes: 'Wyoming Department of Audit prior-year fallback budget form spelling alias.'
+
+- state: WY
+  county_geoid: '56045'
+  printed_name: Weston County Hospital District
+  unit_kind: special_district
+  census_unit_key: census:141041
+  census_name: Weston County Health Services
+  notes: Weston County Clerk FY 2027 hospital district budget form spelling alias.

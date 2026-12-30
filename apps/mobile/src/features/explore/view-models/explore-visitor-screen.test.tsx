@@ -1,6 +1,6 @@
 import type { ExploreItemPage, OfficeSummary } from '@citizenrun/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
@@ -165,10 +165,8 @@ it.each([
   // In place of the notice about a place: the field that takes a ZIP code.
   expect(screen.queryByTestId('explore.location-off')).toBeNull();
   expect(screen.getByLabelText('ZIP code', { selector: 'input' })).toBeTruthy();
-  // On a phone the field and its button say it by themselves.
-  expect(screen.queryAllByText('Type a ZIP code to see offices near you.')).toHaveLength(
-    width < 700 ? 0 : 1,
-  );
+  expect(screen.getAllByText('See the offices near you.')).toHaveLength(1);
+  expect(within(screen.getByTestId('explore.zip-card')).getByText('Near me')).toBeTruthy();
   expect(stub.requests.filter((request) => request.path.startsWith('/v1/me'))).toEqual([]);
 });
 

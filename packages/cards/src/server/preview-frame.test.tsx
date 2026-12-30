@@ -469,8 +469,8 @@ describe('preview frame checks', () => {
     expect(light.onHero).not.toBe(light.accent);
     // The title and the link, and nothing else to read.
     expect(textsOf(markup).map((line) => line.text)).toEqual([
-      'See the offices',
-      'you could run for.',
+      'See who',
+      'represents you.',
       `${BRAND.displayName}.test/`,
     ]);
   });

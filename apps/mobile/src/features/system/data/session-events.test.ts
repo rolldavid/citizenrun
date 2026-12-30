@@ -72,7 +72,7 @@ describe('handleUnauthorized', () => {
     leaveForStart();
     await handleUnauthorized();
     expect(endLocalCalls()).toEqual([]);
-    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/explore' }]);
+    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/' }]);
   });
 
   it('a 401 on an unknown address or on explore opens no sign-in', async () => {

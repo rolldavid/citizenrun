@@ -17,7 +17,7 @@ export const getLandingRoute = defineRoute({
   responses: {
     200: {
       description:
-        'At most four offices whose filing closes soon and at most eight public posts or candidates; either list may be empty.',
+        'At most four offices whose filing closes soon and at most eight public posts or candidates; either list may be empty; and what is open today.',
       content: { 'application/json': { schema: LandingHighlightsSchema } },
     },
     400: { description: 'The client header is missing or malformed.', content: ERROR_RESPONSE },

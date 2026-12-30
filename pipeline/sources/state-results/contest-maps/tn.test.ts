@@ -38,6 +38,27 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
     name: 'Shelby County School District',
     parentKey: null,
   },
+  { key: 'census:470003', kind: 'county', name: 'Anderson County', parentKey: null },
+  {
+    key: 'census:470201',
+    kind: 'school_district',
+    name: 'Rutherford County School District',
+    parentKey: null,
+  },
+  {
+    key: 'census:470202',
+    kind: 'school_district',
+    name: 'Etowah City School District',
+    parentKey: null,
+  },
+  {
+    key: 'census:470203',
+    kind: 'school_district',
+    name: 'Bradford Special School District',
+    parentKey: null,
+  },
+  { key: 'census:470101', kind: 'city', name: 'Algood city', parentKey: null },
+  { key: 'census:470102', kind: 'city', name: 'Harriman city', parentKey: null },
 ];
 
 const OFFICES: readonly ContestOffice[] = [
@@ -176,6 +197,69 @@ const OFFICES: readonly ContestOffice[] = [
     seats: 5,
     placeholder: false,
   },
+  {
+    slug: 'tn-anderson-constable',
+    title: 'Anderson County Constable',
+    jurisdictionKey: 'census:470003',
+    districtKey: 'census:470003',
+    officeTypeId: 'county-row-other',
+    seats: 3,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-rutherford-sb',
+    title: 'Rutherford County School District Board of Education',
+    jurisdictionKey: 'census:470201',
+    districtKey: 'census:470201',
+    officeTypeId: 'school-board',
+    seats: 7,
+    placeholder: true,
+  },
+  {
+    slug: 'tn-etowah-sb',
+    title: 'Etowah City School District Board of Education',
+    jurisdictionKey: 'census:470202',
+    districtKey: 'census:470202',
+    officeTypeId: 'school-board',
+    seats: 5,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-bradford-ssd',
+    title: 'Bradford Special School District Board of Education',
+    jurisdictionKey: 'census:470203',
+    districtKey: 'census:470203',
+    officeTypeId: 'school-board',
+    seats: 5,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-algood-council',
+    title: 'Algood city Governing Body',
+    jurisdictionKey: 'census:470101',
+    districtKey: 'census:470101',
+    officeTypeId: 'city-council',
+    seats: 4,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-algood-judge',
+    title: 'Algood city City Judge',
+    jurisdictionKey: 'census:470101',
+    districtKey: 'census:470101',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-harriman-council',
+    title: 'Harriman city Governing Body',
+    jurisdictionKey: 'census:470102',
+    districtKey: 'census:470102',
+    officeTypeId: 'city-council',
+    seats: 6,
+    placeholder: false,
+  },
 ];
 
 const PARSE: ParseContext = {
@@ -230,6 +314,24 @@ describe('TN results contest map', () => {
     );
     expect(resolveOffice(row('Mayor, City of Germantown'), PARSE)).toBe('tn-germ-mayor');
     expect(resolveOffice(row('Germantown Alderman Position 2'), PARSE)).toBe('tn-germ-ald');
+  });
+
+  it('resolves county school boards, city school boards, special school districts, municipal councils/judges, and constables', () => {
+    expect(
+      resolveOffice(row('School Board Zone 4', { jurisdiction_text: 'Rutherford County' }), PARSE),
+    ).toBe('tn-rutherford-sb');
+    expect(resolveOffice(row('Etowah City School Board'), PARSE)).toBe('tn-etowah-sb');
+    expect(resolveOffice(row('Bradford Special School Trustee'), PARSE)).toBe('tn-bradford-ssd');
+    expect(resolveOffice(row('Council Member City of Algood'), PARSE)).toBe('tn-algood-council');
+    expect(resolveOffice(row('City Council (Unexpired Term) (Harriman)'), PARSE)).toBe(
+      'tn-harriman-council',
+    );
+    expect(resolveOffice(row('City Judge', { jurisdiction_text: 'Algood' }), PARSE)).toBe(
+      'tn-algood-judge',
+    );
+    expect(
+      resolveOffice(row('Constable District 3', { jurisdiction_text: 'Anderson County' }), PARSE),
+    ).toBe('tn-anderson-constable');
   });
 
   it('rejects retention ballots, amendments, party committees, out-of-range districts, and wrong state', () => {

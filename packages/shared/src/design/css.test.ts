@@ -4,6 +4,7 @@ import {
   DOCUMENT_PAGE_CSS,
   EMAIL_STYLES,
   EXPLORE_HERO_CSS,
+  LANDING_HERO_CSS,
   FONT_FACE_CSS,
   NO_SCROLLBAR_CSS,
   PUBLIC_HERO_CSS,
@@ -11,6 +12,7 @@ import {
   tokensCss,
 } from './css.ts';
 import { issue } from './issues.ts';
+import { landingNight } from './landing.ts';
 import { level } from './levels.ts';
 import {
   color,
@@ -376,12 +378,14 @@ describe('server CSS from tokens', () => {
       ...GRADIENT_STOPS,
       ...Object.values(issue).flatMap((one) => Object.values(one)),
       ...Object.values(level).flatMap((one) => Object.values(one)),
+      ...landingNight.stops.map(([ink]) => ink),
     ]);
     const sources = [
       tokensCss(),
       DOCUMENT_PAGE_CSS,
       PUBLIC_HERO_CSS,
       EXPLORE_HERO_CSS,
+      LANDING_HERO_CSS,
       ...Object.values(EMAIL_STYLES),
     ];
     let seen = 0;

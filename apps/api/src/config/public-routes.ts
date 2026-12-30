@@ -59,6 +59,7 @@ export const PUBLIC_ROUTES = [
   'POST /v1/auth/restore',
   'POST /v1/client-errors',
   'POST /v1/explore/query',
+  'POST /v1/geo/near',
   'POST /v1/geo/zip',
   'POST /v1/offices/query',
   'POST /v1/webhooks/resend',

@@ -37224,7 +37224,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IL
-  notes: 'Read only township, name, office and term year from the four official tables. Never retain contact fields. Require all four distinct trustees. Recheck before 2029.'
+  notes: 'Read only township, name, office and term year from the five official tables (trustees, clerks, highway commissioners, supervisors, and assessors). Never retain contact fields. Require all four distinct trustees. Recheck before 2029.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -48719,26 +48719,17 @@
   name: 'League of Nebraska Municipalities Member Websites Directory'
   publisher: 'League of Nebraska Municipalities'
   url: 'https://www.lonm.org/about/municipal-members/members.html'
-  terms_url: 'https://www.lonm.org/about/municipal-members/members.html'
-  terms_read_on: 2026-12-22
-  basis: 'Public directory of official websites for Nebraska cities and villages published by the League of Nebraska Municipalities. robots.txt explicitly allows all paths (Allow: /) and site terms cover only donation refunds with no automation or reuse restriction.'
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Paused pending terms review: prior review noted site materials are restricted to personal use only. Never fetched until terms are re-verified or written permission is obtained.'
   licence_spdx: null
-  attribution: 'League of Nebraska Municipalities'
-  robots_checked_on: 2026-12-22
+  attribution: null
+  robots_checked_on: null
   ci_status: unknown
-  notes: null
+  notes: 'Paused on 2026-12-29 pending terms review of personal-use restriction; reader returns empty without making network requests and host is blocked.'
   state: NE
-  hosts: [www.lonm.org]
-  fetch_class: adapter
-  cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-  robots_decisions:
-    - {
-        url: 'https://www.lonm.org/about/municipal-members/members.html',
-        decision: allowed,
-        rule: 'Allow: /',
-        checked_on: 2026-12-22,
-      }
+  hosts: [lonm.org, www.lonm.org]
+  forbidden: true
 
 - id: oh-boe-central-committees-batch8
   kind: crawl_host
@@ -62520,18 +62511,81 @@
   publisher: 'Georgia Municipal Association'
   url: https://www.gacities.com/gma-cities-districts/
   terms_url: null
-  terms_read_on: 2026-12-26
-  basis: 'Public statewide directory of elected Georgia municipal officials published by the Georgia Municipal Association. No terms of use limit found on the public city pages; streams strictly in memory, reads only elected mayor and council titles and names between Elected Officials and Appointed Officials, stamps asOf null as league fallback so official city pages and certified results always win, and discards all contact details.'
+  terms_read_on: 2026-12-29
+  basis: 'Never fetched: private association terms prohibit any robot, spider, or other automatic device without prior written permission.'
   licence_spdx: null
-  attribution: 'Georgia Municipal Association'
-  robots_checked_on: 2026-12-26
+  attribution: null
+  robots_checked_on: null
   ci_status: unknown
   state: GA
-  hosts: [www.gacities.com]
+  hosts: [gacities.com, www.gacities.com, gmanet.com, www.gmanet.com]
+  forbidden: true
+  notes: 'Switched off on 2026-12-29 because association terms forbid automated devices without written permission; reader returns empty with zero network requests and hosts are blocked.'
+
+- id: ga-swga-rc-regional-directory
+  kind: crawl_host
+  name: 'Southwest Georgia Regional Commission Digital Directory'
+  publisher: 'Southwest Georgia Regional Commission'
+  url: https://qrco.de/digitaldirectory
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public directory of elected municipal officials across 43 cities in 14 counties published by the Southwest Georgia Regional Commission, a public regional commission established under Georgia law (O.C.G.A. § 50-8-32). Always resolved from the public short link because signed target URLs expire; streams in memory and discards all contact data.'
+  licence_spdx: null
+  attribution: 'Southwest Georgia Regional Commission'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: GA
+  hosts: [qrco.de]
   fetch_class: adapter
-  notes: 'Reads Georgia Municipal Association member city profile pages strictly in memory (`transientStream: true`), rotating 1/7 of cities per daily run (Atlanta and Savannah prioritized first in shard 0) so every city refreshes weekly. Skips repeated first entries, maps Mayor Pro Tem as council member, blocks combined Clerk and Council titles, holds oversized or multi-mayor rosters, and acts strictly as undated league fallback.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  notes: 'Reads all 43 member cities (203 council members and 42 mayors; Climax has no mayor) from the October 2026 Southwest Georgia Regional Commission Digital Directory PDF starting from the short link, excludes staff cells, handles reversed pages 48-49 headers, disambiguates cities sharing county names (Calhoun, Decatur, Mitchell, Colquitt), and strips all contact fields.'
+
+- id: ga-cancelled-election-notices
+  kind: crawl_host
+  name: 'Georgia County and Municipal Notices of Election Cancellation'
+  publisher: 'Georgia County and Municipal Election Superintendents'
+  url: https://buttscountyga.com/2025/08/25/notice-election-cancellation-city-of-flovilla/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official statutory public notices of municipal election cancellation declaring unopposed candidates deemed elected under O.C.G.A. § 21-2-291 published on county and city government websites (Flovilla, Centerville, Roberta, Brooklet, Bainbridge, and Perry).'
+  licence_spdx: null
+  attribution: 'Georgia County and Municipal Election Superintendents'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: GA
+  hosts:
+    [
+      buttscountyga.com,
+      www.houstoncountyga.gov,
+      www.crawfordcountyga.org,
+      cityofbrooklet.org,
+      www.decaturcountyga.gov,
+      perry-ga.gov,
+    ]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  notes: 'Reads official O.C.G.A. § 21-2-291 notices of election cancellation (HTML, PDF, and DOCX) strictly in memory, capturing deemed-elected unopposed winners while excluding any signing clerk, qualifying officer, or election superintendent.'
+
+- id: ga-carroll-unopposed-2025
+  kind: crawl_host
+  name: 'Carroll County, Georgia — 2025 Unopposed Qualified Municipal Candidates'
+  publisher: 'Carroll County Board of Elections and Registration'
+  url: https://www.carrollcountyga.gov/DocumentCenter/View/6840
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official county elections list of qualified candidates for the November 4, 2025 municipal elections in Carroll County (Bowdon, Carrollton, Mt. Zion, Temple, Villa Rica, Whitesburg, and Carrollton City Schools). Emits only seats with a single unopposed qualified candidate and no write-in filer.'
+  licence_spdx: null
+  attribution: 'Carroll County Board of Elections and Registration'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: GA
+  hosts: [www.carrollcountyga.gov]
+  fetch_class: adapter
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  notes: 'Streams the Carroll County 2025 qualified municipal candidates PDF in memory, keeps only single-candidate unopposed seats with no write-in filers, excludes all contested races, and discards all contact data.'
 
 - id: pa-pccd-constables
   kind: crawl_host
@@ -63918,11 +63972,12 @@
   basis: Official public election records published by Oregon county clerks under Oregon public records law and ORS 255.335 for odd-year May regular district elections.
   licence_spdx: null
   attribution: Oregon County Clerks and Elections Divisions
-  robots_checked_on: 2026-12-26
+  robots_checked_on: 2026-12-29
   ci_status: unknown
   results_host: true
   state: OR
-  notes: 'Reads certified May 2023 (2023-05-16) and May 2025 (2025-05-20) county election result PDFs across 15 Oregon counties (Baker, Benton, Clackamas, Columbia, Coos, Gilliam, Grant, Josephine, Marion, Multnomah, Sherman, Union, Wasco, Washington, Yamhill) with county-scoped district guards and arithmetic verification; excludes Mount Angel Rural Fire Protection District (dissolving December 31, 2026) and dissolved Wasco County Columbia Rural Fire Protection District.'
+  hosts: [www.co.marion.or.us, www.tillamookcounty.gov, www.wheelercountyoregon.com, app.box.com]
+  notes: 'Reads certified May 2023 (2023-05-16) and May 2025 (2025-05-20) county election result PDFs, signed Wheeler County abstracts, and Tillamook County official May 2023 web text across 17 Oregon counties with county-scoped district guards, 2-year term exclusion on May 2023 results, unofficial-news hold guards, and arithmetic verification; excludes Mount Angel Rural Fire Protection District (dissolving December 31, 2026) and dissolved Wasco County Columbia Rural Fire Protection District.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -64465,7 +64520,7 @@
 - id: il-county-results
   kind: adapter
   name: Illinois county official consolidated election abstract PDFs
-  publisher: Illinois County Clerks (St. Clair, Clinton, Wayne, Bond, Montgomery, Menard, Fulton, Jasper)
+  publisher: Illinois County Clerks (St. Clair, Clinton, Wayne, Crawford, Bond, Montgomery, Menard, Fulton, Jasper, Saline, Clay, Lawrence, Massac, Pope)
   url: https://www.stclaircountyil.gov/WebDocuments/Departments/CountyClerk/previousResults/2025%20Consolidated%20Election%20Abstract.pdf
   terms_url: https://www.stclaircountyil.gov/
   terms_read_on: 2026-12-26
@@ -64478,6 +64533,7 @@
     - www.stclaircountyil.gov
     - clintonco.illinois.gov
     - waynecountyil.gov
+    - crawfordcounty.illinois.gov
     - bondcountyil.gov
     - montgomerycountyil.gov
     - menardcountyil.gov
@@ -64485,7 +64541,7 @@
     - jaspercountyillinois.gov
   results_host: true
   state: IL
-  notes: 'Reads verified machine-readable official county abstract and summary PDFs for April 2023 and April 2025 consolidated elections, enforcing election-night guards and arithmetic verification while excluding Hancock PDFs, Ford, McDonough, and image-only scans.'
+  notes: 'Reads verified official county abstract and signed canvass PDFs (including Crawford County signed canvass of 16 April 2025) for April 2023 and April 2025 consolidated elections, plus second-proof-gated parsers for April 1, 2025 election-night prints (Saline, Clay, Lawrence, Massac, Pope), while excluding Hancock PDFs, Ford, and McDonough.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -65594,20 +65650,20 @@
 
 - id: ca-cfmr009-unopposed
   kind: crawl_host
-  name: 'California County Unopposed Candidate Lists (San Joaquin, San Luis Obispo, Tehama)'
-  publisher: 'San Joaquin, San Luis Obispo, and Tehama County Election Officials'
+  name: 'California County Unopposed Candidate Lists (San Joaquin, San Luis Obispo, Tehama, Orange)'
+  publisher: 'San Joaquin, San Luis Obispo, Tehama, and Orange County Election Officials'
   url: https://www.sjgov.org/department/rov
   terms_url: null
   terms_read_on: 2026-12-27
-  basis: 'Public county election clerk candidate rosters (CFMR009 reports and Elections Code 10515 appointment-in-lieu notices) for San Joaquin, San Luis Obispo, and Tehama counties. No restrictive terms published; all personal addresses, phones, emails, and websites are stripped in memory at parse time.'
+  basis: 'Public county election clerk candidate rosters (CFMR009 reports and Elections Code 10515 appointment-in-lieu notices and registrar certificates) for San Joaquin, San Luis Obispo, Tehama, and Orange counties. No restrictive terms published; all personal addresses, phones, emails, and websites are stripped in memory at parse time.'
   licence_spdx: null
-  attribution: 'San Joaquin, San Luis Obispo, and Tehama County Election Officials'
+  attribution: 'San Joaquin, San Luis Obispo, Tehama, and Orange County Election Officials'
   robots_checked_on: 2026-12-27
   ci_status: unknown
   state: CA
-  hosts: [www.sjgov.org, www.slocounty.ca.gov, www.tehama.gov]
+  hosts: [www.sjgov.org, www.slocounty.ca.gov, www.tehama.gov, ocagendaext.oc.gov]
   fetch_class: adapter
-  notes: '2024 and 2026 CFMR009 county candidate rosters and Elections Code 10515 appointment-in-lieu notices for San Joaquin, San Luis Obispo, and Tehama counties under one directory key. Strips all personal contact data at read time, excludes ended 2024 short/partial/unexpired terms, and lets 2026 unexpired-term winners supersede 2024 seat holders.'
+  notes: '2024 and 2026 CFMR009 county candidate rosters and Elections Code 10515 appointment-in-lieu notices and Orange County registrar certificates under one directory key. Strips all personal contact data at read time, excludes ended 2024 short/partial/unexpired terms, and lets 2026 unexpired-term winners supersede 2024 seat holders.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -73919,13 +73975,13 @@
   basis: 'Official Wyoming Department of Audit Public Funds Division yearly special-district budget filings required under W.S. 16-12-403; extracts only board member names, roles, term-end dates, and board seat counts from Section S-C with all phone numbers and email addresses dropped at parse time.'
   licence_spdx: null
   attribution: 'Wyoming Department of Audit Public Funds Division'
-  robots_checked_on: 2026-12-27
+  robots_checked_on: 2026-12-29
   ci_status: unknown
   state: WY
   county_geoid: '56021'
-  hosts: [drive.google.com, drive.usercontent.google.com, audit.wyo.gov]
+  hosts: [drive.google.com, drive.usercontent.google.com, audit.wyo.gov, www.westongov.com]
   fetch_class: adapter
-  notes: 'Verified 2026-12-27 across all 23 Wyoming counties; walks robots-allowed /drive/folders/ listings at 1s Crawl-delay pacing, downloads PDFs transiently via drive.usercontent.google.com/download, reads newest FY budget forms (Amended/Final before Proposed), drops contact columns by x-coordinate at parse time, and takes precedence over WY county directories.'
+  notes: 'Verified 2026-12-29 across all 23 Wyoming counties; walks robots-allowed /drive/folders/ listings at 1s Crawl-delay pacing, downloads PDFs transiently via drive.usercontent.google.com/download, reads newest FY budget forms with up to 2-year folder fallback (keeping only post-2026 printed terms on fallback forms), includes the county-hosted Weston County Hospital District FY 2027 budget form, maps settled district spelling aliases, excludes dissolved districts and contact columns at parse time, and takes precedence over WY county directories.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -77629,6 +77685,26 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tn-pickett-local-directory
+  kind: crawl_host
+  name: 'Pickett County Officeholders Directory'
+  publisher: 'Pickett County Election Commission'
+  url: https://www.pickettelection.info/OfficeHolders.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Pickett County Election Commission PDF listing county officers, county commissioners, school board members, and Byrdstown officials.'
+  licence_spdx: null
+  attribution: 'Pickett County Election Commission'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TN
+  county_geoid: '47137'
+  hosts: [www.pickettelection.info]
+  fetch_class: adapter
+  notes: 'Undated official OfficeHolders.pdf covering 30 local seats; emits asOf: null and strips any contact details in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: or-clatsop-local-directory
   kind: crawl_host
   name: 'Clatsop County Special Districts Current Holders Directory'
@@ -79383,84 +79459,6 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
-- id: nj-ocean-local-directory
-  kind: crawl_host
-  name: 'Ocean County Clerk — Municipal Elected Officials'
-  publisher: 'Ocean County Clerk'
-  url: https://www.co.ocean.nj.us/WebContentFiles/70fc90f8-5e4e-4454-a3c1-8ca3d0911f87.pdf
-  terms_url: null
-  terms_read_on: 2026-12-27
-  basis: 'Official 2026 municipal elected officials PDF published by the Ocean County Clerk. Streamed transiently in memory and used strictly as fallback for boards missed by statewide NJ sources.'
-  licence_spdx: null
-  attribution: 'Ocean County Clerk'
-  robots_checked_on: 2026-12-27
-  ci_status: unknown
-  state: NJ
-  hosts: [www.co.ocean.nj.us]
-  robots_decisions:
-    - {
-        url: 'https://www.co.ocean.nj.us/WebContentFiles/70fc90f8-5e4e-4454-a3c1-8ca3d0911f87.pdf',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-27,
-      }
-  fetch_class: adapter
-  notes: 'Table-driven county local directory fallback reader for Ocean County NJ municipalities.'
-  cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-
-- id: nj-bergen-local-directory
-  kind: crawl_host
-  name: 'Bergen County Directory'
-  publisher: 'Bergen County Board of Commissioners'
-  url: https://bergencountynj.gov/wp-content/uploads/2026/07/BC_Directory_2026_Updated.pdf
-  terms_url: null
-  terms_read_on: 2026-12-27
-  basis: 'Official 2026 county and municipal directory PDF published by Bergen County. Streamed transiently in memory and used strictly as fallback for boards missed by statewide NJ sources.'
-  licence_spdx: null
-  attribution: 'Bergen County Board of Commissioners'
-  robots_checked_on: 2026-12-27
-  ci_status: unknown
-  state: NJ
-  hosts: [bergencountynj.gov]
-  robots_decisions:
-    - {
-        url: 'https://bergencountynj.gov/wp-content/uploads/2026/07/BC_Directory_2026_Updated.pdf',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-27,
-      }
-  fetch_class: adapter
-  notes: 'Table-driven county local directory fallback reader parsing Bergen County 4-column municipal mayor and council tables.'
-  cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-
-- id: nj-gloucester-local-directory
-  kind: crawl_host
-  name: 'Gloucester County Directory'
-  publisher: 'Gloucester County Board of Commissioners'
-  url: https://gloucestercountynj.gov/DocumentCenter/View/7330/2026-Directory?bidId=
-  terms_url: null
-  terms_read_on: 2026-12-27
-  basis: 'Official 2026 county and municipal directory PDF published by Gloucester County. Streamed transiently in memory and used strictly as fallback for boards missed by statewide NJ sources.'
-  licence_spdx: null
-  attribution: 'Gloucester County Board of Commissioners'
-  robots_checked_on: 2026-12-27
-  ci_status: unknown
-  state: NJ
-  hosts: [gloucestercountynj.gov]
-  robots_decisions:
-    - {
-        url: 'https://gloucestercountynj.gov/DocumentCenter/View/7330/2026-Directory?bidId=',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-27,
-      }
-  fetch_class: adapter
-  notes: 'Table-driven county local directory fallback reader covering Gloucester County municipal mayors, councils, and township committees.'
-  cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-
 - id: nj-hunterdon-local-directory
   kind: crawl_host
   name: 'Hunterdon County County & Municipal Directory'
@@ -79510,32 +79508,6 @@
       }
   fetch_class: adapter
   notes: 'Table-driven county local directory fallback reader covering Hunterdon County school boards with expired 2025 terms filtered out.'
-  cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-
-- id: nj-union-local-directory
-  kind: crawl_host
-  name: 'Union County Directory'
-  publisher: 'Union County Board of County Commissioners'
-  url: https://ucnj.org/wp-content/uploads/2026/02/Union-County-Directory-1.pdf
-  terms_url: null
-  terms_read_on: 2026-12-27
-  basis: 'Official 2026 county directory PDF published by Union County. Streamed transiently in memory and used strictly as fallback for boards missed by statewide NJ sources.'
-  licence_spdx: null
-  attribution: 'Union County Board of County Commissioners'
-  robots_checked_on: 2026-12-27
-  ci_status: unknown
-  state: NJ
-  hosts: [ucnj.org]
-  robots_decisions:
-    - {
-        url: 'https://ucnj.org/wp-content/uploads/2026/02/Union-County-Directory-1.pdf',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-27,
-      }
-  fetch_class: adapter
-  notes: 'Table-driven county local directory fallback reader covering Union County municipal mayors and ward/at-large council members.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -80029,5 +80001,805 @@
       }
   fetch_class: adapter
   notes: 'Queries Montana LGS portal Aura endpoints for school and special-district audits with period end June 2026 or later, batches CombinedAttachments lookups, streams PDF/XLSX files transiently in memory with scan-only OCR fallback, excludes hired staff, and reconciles re-elected and newly elected school trustees with the Montana OPI trustee directory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-county-results
+  kind: adapter
+  name: 'New Jersey Official County Summary Election Results PDFs (Camden, Hunterdon, Sussex, Salem)'
+  publisher: 'Camden, Hunterdon, Sussex, and Salem County Election Officials'
+  url: https://www.camdencounty.com/wp-content/elections/general2026/2026_General_Election_Canvasser.pdf
+  terms_url: https://www.camdencounty.com/service/voting-and-elections/
+  terms_read_on: 2026-12-29
+  basis: 'Official certified general election summary and canvasser PDFs published by Camden, Hunterdon, Sussex, and Salem county election offices in New Jersey (including Sussex Andover Township recount certificate).'
+  licence_spdx: null
+  attribution: 'Camden, Hunterdon, Sussex, and Salem County Clerks and Boards of Canvassers'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts:
+    - www.camdencounty.com
+    - www.co.hunterdon.nj.us
+    - sussexcountyclerk.org
+    - www.sussex.nj.us
+    - salemcountyclerk.org
+  results_host: true
+  fetch_class: adapter
+  notes: 'Official county summary and canvasser PDFs for 2023-2026 New Jersey general elections in the four counties without Clarity ENR feeds. Sums ballot-channel columns for Salem 2025 summary PDF lacking a Total column and applies Sussex Andover Township December 14, 2026 recount certificate.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    name: 'Official county general election summary PDFs'
+    every_days: 365
+
+- id: nj-union-local-directory
+  kind: crawl_host
+  name: 'Union County Municipal Elected Officials Directory'
+  publisher: 'Union County Clerk'
+  url: https://unioncountyvotes.com/elected-officials/
+  terms_url: https://unioncountyvotes.com/privacy-policy/
+  terms_read_on: 2026-12-29
+  basis: 'Official public municipal elected officials tables published by the Union County Clerk covering all 21 Union County municipalities with term expiration years.'
+  licence_spdx: null
+  attribution: 'Union County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [unioncountyvotes.com]
+  fetch_class: adapter
+  notes: 'Reads municipality tables on unioncountyvotes.com/elected-officials/ effective January 1, 2027. Retains only municipality, office/seat, holder name, party, and term-end year; strips all addresses, phones, emails, and appointed staff at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-ocean-local-directory
+  kind: crawl_host
+  name: 'Ocean County Municipal Elected Officials Roster and Official Winners List'
+  publisher: 'Ocean County Clerk'
+  url: https://www.co.ocean.nj.us/WebContentFiles/70fc90f8-5e4e-4454-a3c1-8ca3d0911f87.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official public municipal officials roster PDF and November Official Winners List PDF published by the Ocean County Clerk across all 33 municipalities.'
+  licence_spdx: null
+  attribution: 'Ocean County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [www.co.ocean.nj.us]
+  fetch_class: adapter
+  notes: 'Streams the March 19, 2026 clerk roster and November 18, 2026 Official Winners List PDFs transiently in memory, rejects any election-night or unofficial print, strips all street addresses and contact fields at parse time, and holds any municipality whose outgoing and winner counts differ.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-cape-may-local-directory
+  kind: crawl_host
+  name: 'Cape May County All Elected Officials Directory'
+  publisher: 'Cape May County Clerk'
+  url: https://www.capemaycountyvotes.com/wp-content/uploads/2026/04/2026-All-Elected-Officials-INTERNET-July.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official public All Elected Officials PDF published by the Cape May County Clerk covering all 16 municipalities with term expiration years.'
+  licence_spdx: null
+  attribution: 'Cape May County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [www.capemaycountyvotes.com]
+  fetch_class: adapter
+  notes: 'Streams the July 2026 Cape May County elected officials PDF transiently in memory; reads only municipality, office/seat, holder name, party, and term-end year while stripping all addresses and contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-gloucester-local-directory
+  kind: crawl_host
+  name: 'Gloucester County Municipal Officials Directory'
+  publisher: 'Gloucester County Clerk'
+  url: https://www.gloucestercountynj.gov/DocumentCenter/View/7330
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official public municipal officials directory PDF published by Gloucester County with term expiration years.'
+  licence_spdx: null
+  attribution: 'Gloucester County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [www.gloucestercountynj.gov]
+  fetch_class: adapter
+  notes: 'Streams the 2026 Gloucester County directory PDF transiently in memory; reads only municipality, office/seat, holder name, party, and term-end year while stripping all addresses and contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-bergen-local-directory
+  kind: crawl_host
+  name: 'Bergen County Municipal Officials Directory'
+  publisher: 'Bergen County Clerk'
+  url: https://bergencountynj.gov/wp-content/uploads/2026/07/BC_Directory_2026_Updated.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official public municipal directory PDF published by Bergen County covering 70 municipalities with term expiration years.'
+  licence_spdx: null
+  attribution: 'Bergen County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [bergencountynj.gov]
+  fetch_class: adapter
+  notes: 'Streams the July 2026 four-column side-by-side Bergen County directory PDF transiently in memory; splits X-coordinate columns cleanly, strips all addresses and contact fields, and drops outgoing 2026 terms pending certified winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-voterfocus-winners
+  kind: crawl_host
+  name: 'Florida Voter Focus County Candidate Group Winners'
+  publisher: 'VR Systems, for Florida county supervisors of elections'
+  url: https://www.voterfocus.com/CampaignFinance/candidate_pr.php
+  terms_url: https://www.voterfocus.com/
+  terms_read_on: 2026-12-29
+  basis: 'Public county candidate-group pages published without sign-in across 63 Florida county supervisors of elections on voterfocus.com. Reads only Elected and Unopposed status rows from HTML pages, never requests export files or the four refusing counties, and strips all personal contact fields in memory.'
+  licence_spdx: null
+  attribution: 'Florida County Supervisors of Elections (Voter Focus)'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: FL
+  hosts: [www.voterfocus.com]
+  fetch_class: crawl
+  notes: 'Reads 219 public candidate-group HTML pages across 63 Florida counties (excluding Holmes, Jackson, Liberty, and Washington). Extracts special-district and municipal Elected/Unopposed winners with vote dates, rejects synthetic Test Office rows, scopes boards by county, respects 2027-01-05 start dates for 2026 Soil & Water and Mosquito Control winners, and yields to newer board own-pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-lasalle-townships
+  kind: crawl_host
+  name: 'LaSalle County Townships Officials'
+  publisher: 'LaSalle County Clerk'
+  url: https://www.lasallecountyil.gov/305/Townships-Officials
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official LaSalle County Clerk township officials index and 37 same-host township pages; public office facts only with street addresses and phone numbers dropped at parse time.'
+  licence_spdx: null
+  attribution: 'LaSalle County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17099'
+  hosts: [www.lasallecountyil.gov]
+  fetch_class: adapter
+  notes: 'Follows the 37 same-host township links (/306 through /366), flips Last, First names, ignores side-menu county words and blank seats, and strips home addresses and phone lines.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-lasalle-highway-map
+  kind: crawl_host
+  name: 'LaSalle County Highway Department Township Commissioners'
+  publisher: 'LaSalle County Highway Department'
+  url: https://lasallecountyhighway.org/township-map-and-commissioners/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official LaSalle County Highway Department (2026) township highway commissioner roster used as second-proof corroboration; addresses and phones dropped at parse time.'
+  licence_spdx: null
+  attribution: 'LaSalle County Highway Department'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17099'
+  hosts: [lasallecountyhighway.org]
+  fetch_class: adapter
+  notes: '2026 township highway commissioner roster corroborating LaSalle County township pages and filling two omitted highway commissioner seats.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-pike-highway-commissioners
+  kind: crawl_host
+  name: 'Pike County Township Road Commissioners'
+  publisher: 'Pike County Highway Department'
+  url: https://www.pikecountyil.org/wp-content/uploads/2025/07/Road-Commissioners-by-Township-2025-2029-updated-07.25.2025.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Pike County Highway Department PDF listing elected 2025-2029 township road commissioners (605 ILCS 5/6-112); streets, phones, and emails dropped.'
+  licence_spdx: null
+  attribution: 'Pike County Highway Department'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17149'
+  hosts: [www.pikecountyil.org]
+  fetch_class: adapter
+  notes: 'Dynamically discovers the newest Road Commissioners PDF link on the Pike County page because the filename changes with each edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-richland-highway-commissioners
+  kind: crawl_host
+  name: 'Richland County Road District Commissioners'
+  publisher: 'Richland County Highway Department'
+  url: https://richlandcounty.illinois.gov/wp-content/uploads/2025/07/Road-District-Commissioner-List-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Richland County Highway Department PDF (February 11, 2026) listing elected township road district commissioners; streets, phones, and emails dropped.'
+  licence_spdx: null
+  attribution: 'Richland County Highway Department'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17159'
+  hosts: [richlandcounty.illinois.gov]
+  fetch_class: adapter
+  notes: 'Maps Road District Commissioner to Highway Commissioner across 9 townships and strips street lines standing before and after each name.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-greene-highway-commissioners
+  kind: crawl_host
+  name: 'Greene County Township Highway Commissioners'
+  publisher: 'Greene County Highway Department'
+  url: https://greenecountyil.org/highway-department/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Greene County Highway Department web page listing elected township highway commissioners across 13 townships; phones dropped and city contacts excluded.'
+  licence_spdx: null
+  attribution: 'Greene County Highway Department'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17061'
+  hosts: [greenecountyil.org]
+  fetch_class: adapter
+  notes: 'Reads only the township highway commissioner rows and stops before the city contacts table printed beneath the list.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-saline-township-assessors
+  kind: crawl_host
+  name: 'Saline County Township Assessors'
+  publisher: 'Saline County Supervisor of Assessments'
+  url: https://salinecounty.illinois.gov/assessor/township-assessors/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Saline County assessment office page listing township and multi-township assessors across 13 townships; phones dropped.'
+  licence_spdx: null
+  attribution: 'Saline County Supervisor of Assessments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17165'
+  hosts: [salinecounty.illinois.gov]
+  fetch_class: adapter
+  notes: 'Handles shared multi-township assessors only where the page explicitly names the shared townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-will-highway-commissioners
+  kind: crawl_host
+  name: 'Will County Township Highway Commissioners'
+  publisher: 'Will County Division of Transportation'
+  url: https://willcounty.gov/County-Offices/Economic-Development/Division-of-Transportation/Township-Highway-Commissioners
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Will County Division of Transportation web table listing elected township highway commissioners; addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'Will County Division of Transportation'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17197'
+  hosts: [willcounty.gov]
+  fetch_class: adapter
+  notes: 'Single-office-per-township HTML table reading township and highway commissioner name only.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-dekalb-townships-directory
+  kind: crawl_host
+  name: 'DeKalb County Township Officials'
+  publisher: 'DeKalb County Clerk'
+  url: https://www.dekalbcountymo.com/townships.html
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official DeKalb County Clerk April 2025 township officials text PDF linked from townships.html covering 9 organized townships (RSMo 65.110); streets and phones dropped.'
+  licence_spdx: null
+  attribution: 'DeKalb County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MO
+  county_geoid: '29063'
+  hosts: [www.dekalbcountymo.com]
+  fetch_class: adapter
+  notes: 'Follows the April 2025 text PDF link while skipping the scanned PDF, excludes 3 county officers at top, maps Trustee-Treasurer, and holds on April 6, 2027.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-linn-townships-directory
+  kind: crawl_host
+  name: 'Linn County Township Officials'
+  publisher: 'Linn County Clerk'
+  url: https://linncomo.com/township-officials/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Linn County township officials table covering 14 organized townships (RSMo 65.110); currently held undated pending a dated edition or second source.'
+  licence_spdx: null
+  attribution: 'Linn County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MO
+  county_geoid: '29115'
+  hosts: [linncomo.com]
+  fetch_class: adapter
+  notes: 'Held in HELD_COUNTY_LOCAL_DIRECTORIES until a dated edition or corroborating source confirms it post-dates the April 2025 election.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-jefferson-township-assessors
+  kind: crawl_host
+  name: 'Jefferson County Township Assessors'
+  publisher: 'Jefferson County Supervisor of Assessments'
+  url: https://jeffersoncounty.illinois.gov/township_assessors/index.php
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Jefferson County assessment office township assessors directory; home addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'Jefferson County Supervisor of Assessments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17081'
+  hosts: [jeffersoncounty.illinois.gov]
+  fetch_class: adapter
+  notes: 'Parses township, assessor, and elected/contracted/vacant status across 14 open assessor offices.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-fayette-township-assessors
+  kind: crawl_host
+  name: 'Fayette County Township Assessors'
+  publisher: 'Fayette County Supervisor of Assessments'
+  url: https://www.fayettecountyillinois.gov/county-offices/supervisor-of-assessments/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Fayette County Supervisor of Assessments directory; addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'Fayette County Supervisor of Assessments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17051'
+  hosts: [www.fayettecountyillinois.gov]
+  fetch_class: adapter
+  notes: 'Parses 17 named township assessors and records 3 county-reported vacancies without emitting vacant seats as holders.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-fulton-township-assessors
+  kind: crawl_host
+  name: 'Fulton County Township Assessors'
+  publisher: 'Fulton County Supervisor of Assessments'
+  url: https://fultoncountyil.gov/officials/appointed/about-the-supervisor-of-assessment/township-assessors/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Fulton County Supervisor of Assessments page listing 1 named township assessor and 25 county-assessed vacancies; contacts dropped.'
+  licence_spdx: null
+  attribution: 'Fulton County Supervisor of Assessments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17057'
+  hosts: [fultoncountyil.gov]
+  fetch_class: adapter
+  notes: 'Records 25 documented No Candidate county-assessed vacancies separately and never emits them as person holders.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-iroquois-township-assessors
+  kind: crawl_host
+  name: 'Iroquois County Township Assessors'
+  publisher: 'Iroquois County Supervisor of Assessments'
+  url: https://iroquoiscountyil.gov/wp-content/uploads/2026/01/Current-Assessor-List2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Iroquois County 2026 Current Assessor List PDF reporting elected, contracted, and vacant township assessors; contacts dropped.'
+  licence_spdx: null
+  attribution: 'Iroquois County Supervisor of Assessments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17075'
+  hosts: [iroquoiscountyil.gov]
+  fetch_class: adapter
+  notes: 'Distinguishes 7 elected and 8 contracted assessors (never marking contracted as elected) alongside 10 documented vacancies.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-dewitt-township-assessors
+  kind: crawl_host
+  name: 'De Witt County Township Assessors'
+  publisher: 'De Witt County Supervisor of Assessments'
+  url: https://www.dewittcountyil.gov/community/housing/township_assessors_1.php
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official De Witt County assessment office township assessors directory; addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'De Witt County Supervisor of Assessments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17039'
+  hosts: [www.dewittcountyil.gov]
+  fetch_class: adapter
+  notes: 'Parses 13 township assessor entries and joins shared multi-township lines cleanly.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-jackson-township-assessors
+  kind: crawl_host
+  name: 'Jackson County Township Assessors'
+  publisher: 'Jackson County Supervisor of Assessments'
+  url: https://www.jacksoncounty-il.gov/183/Township-Assessors
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Jackson County Township Assessors directory; addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'Jackson County Supervisor of Assessments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17077'
+  hosts: [www.jacksoncounty-il.gov]
+  fetch_class: adapter
+  notes: 'Parses 16 township assessor entries and joins shared multi-township lines cleanly.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-edgar-township-assessors
+  kind: crawl_host
+  name: 'Edgar County Township Assessors'
+  publisher: 'Edgar County Supervisor of Assessments'
+  url: https://edgarcountyillinois.com/offices/assessor/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Edgar County assessment office directory reporting elected and contracted township assessors; contacts dropped.'
+  licence_spdx: null
+  attribution: 'Edgar County Supervisor of Assessments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17045'
+  hosts: [edgarcountyillinois.com]
+  fetch_class: adapter
+  notes: 'Distinguishes 4 elected and 11 contracted assessors and never marks contracted assessors as elected.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-moultrie-township-assessors
+  kind: crawl_host
+  name: 'Moultrie County Township Assessors'
+  publisher: 'Moultrie County Assessment Office'
+  url: https://www.moultriecountyil.gov/departments/assessment/township_assessors.php
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Moultrie County Assessment Office directory reporting elected, contracted, and vacant township assessors; contacts dropped.'
+  licence_spdx: null
+  attribution: 'Moultrie County Assessment Office'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17139'
+  hosts: [www.moultriecountyil.gov]
+  fetch_class: adapter
+  notes: 'Distinguishes 3 elected and 4 contracted assessors (never marking contracted as elected) alongside 1 vacant seat.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-mcdonough-township-assessors
+  kind: crawl_host
+  name: 'McDonough County Township Assessors'
+  publisher: 'McDonough County Assessment Office'
+  url: https://mcg.mcdonough.il.us/documents/Assessors/assessors.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official McDonough County Assessment Office exact PDF file URL only (directory listings are never requested); addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'McDonough County Assessment Office'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17109'
+  hosts: [mcg.mcdonough.il.us]
+  fetch_class: adapter
+  notes: 'Exact file URL guard strictly refuses any parent directory path and stops cleanly if the host refuses the file.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-kankakee-township-assessors
+  kind: crawl_host
+  name: 'Kankakee County Township Assessors'
+  publisher: 'Kankakee County Supervisor of Assessments'
+  url: https://www.kankakeecountyil.gov/DocumentCenter/View/7282/2026-Township-Assessors
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Kankakee County 2026 Township Assessors PDF; addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'Kankakee County Supervisor of Assessments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17091'
+  hosts: [www.kankakeecountyil.gov]
+  fetch_class: adapter
+  notes: 'Parses 17 township assessor entries from the 2026 Kankakee County PDF.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-brown-township-assessors
+  kind: crawl_host
+  name: 'Brown County Township Assessors'
+  publisher: 'Brown County Supervisor of Assessments'
+  url: https://www.browncoil.org/officials/assessor/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Brown County Assessment Office directory listing 6 named township assessors and 3 county-assessed vacancies; contacts dropped.'
+  licence_spdx: null
+  attribution: 'Brown County Supervisor of Assessments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17009'
+  hosts: [www.browncoil.org]
+  fetch_class: adapter
+  notes: 'Parses 6 named assessors and tracks 3 vacancies without emitting vacant seats as holders.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-crawford-township-assessors
+  kind: crawl_host
+  name: 'Crawford County Township Assessors'
+  publisher: 'Crawford County Supervisor of Assessments'
+  url: https://crawfordcountyil.org/assessor/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Crawford County Assessment Office directory listing 4 named township assessors and 4 county-assessed vacancies; contacts dropped.'
+  licence_spdx: null
+  attribution: 'Crawford County Supervisor of Assessments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17033'
+  hosts: [crawfordcountyil.org]
+  fetch_class: adapter
+  notes: 'Parses 4 named assessors and tracks 4 vacancies without emitting vacant seats as holders.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-franklin-township-assessors
+  kind: crawl_host
+  name: 'Franklin County Township Assessors'
+  publisher: 'Franklin County Supervisor of Assessments'
+  url: https://franklincountyil.gov/supervisor-of-assessments/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Franklin County Supervisor of Assessments directory listing 12 township assessors; addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'Franklin County Supervisor of Assessments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17055'
+  hosts: [franklincountyil.gov]
+  fetch_class: adapter
+  notes: 'Parses 12 township assessor entries and joins shared multi-township lines cleanly.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-dor-ptax1175-assessors
+  kind: crawl_host
+  name: 'Illinois Department of Revenue PTAX-1175 Certified Township Assessors'
+  publisher: 'Illinois Department of Revenue'
+  url: https://tax.illinois.gov/content/dam/soi/en/web/tax/autopublish/AES/ptax1175twp.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Illinois Department of Revenue PTAX-1175 list of certified township and multi-township assessor candidates used strictly as second-proof corroboration.'
+  licence_spdx: null
+  attribution: 'Illinois Department of Revenue'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  hosts: [tax.illinois.gov]
+  fetch_class: adapter
+  notes: 'Annual January/February refresh; used solely as second-proof identity and shared-district corroboration and never emitted standalone as elected when contracted status is unknown.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-cesa4-school-directory
+  kind: crawl_host
+  name: 'CESA 4 Regional School Agency Directory'
+  publisher: 'Cooperative Educational Service Agency 4 (Wisconsin)'
+  url: https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/6151/Cesa4/1a679d03-5113-4e50-b101-613b538f65e3/CESA-4-Directory-2026-2027-Accessible.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official CESA 4 2026-2027 school agency directory PDF (November 23, 2026) listing school board members across member Wisconsin school districts; addresses and phones dropped.'
+  licence_spdx: null
+  attribution: 'CESA 4 (Wisconsin)'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WI
+  hosts: [files-backend.assets.thrillshare.com]
+  fetch_class: adapter
+  notes: 'Reads School Board Members per district page across 3-to-9 member boards, ignores street-address place names, excludes staff, and holds on April 26, 2027.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-forest-supervisors
+  kind: crawl_host
+  name: 'Forest County Board of Supervisors'
+  publisher: 'Forest County, Wisconsin'
+  url: https://co.forest.wi.gov/county-board-supervisors
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Forest County Board of Supervisors directory covering 21 supervisory districts (18 seated, districts 14, 16, and 18 vacant); home addresses stripped and image alt text ignored.'
+  licence_spdx: null
+  attribution: 'Forest County, Wisconsin'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WI
+  county_geoid: '55041'
+  hosts: [co.forest.wi.gov]
+  fetch_class: adapter
+  notes: 'Reads visible text/card headlines and District N only, explicitly discarding image alt/figcaption attributes and home addresses.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-florence-town-pages
+  kind: crawl_host
+  name: 'Florence County Town Boards'
+  publisher: 'Florence County, Wisconsin'
+  url: https://www.florencecountywi.com/government/municipalities/?i=37b8c1a8fd8a
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Florence County municipality pages for the towns of Aurora, Commonwealth, and Homestead; addresses and phones stripped at parse time.'
+  licence_spdx: null
+  attribution: 'Florence County, Wisconsin'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WI
+  county_geoid: '55037'
+  hosts: [www.florencecountywi.com]
+  fetch_class: adapter
+  notes: 'Reads town board chairs and supervisors for Aurora, Commonwealth, and Homestead and holds on April 20, 2027.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-management-notices
+  kind: crawl_host
+  name: 'Colorado Special District Management Firm C.R.S. 32-1-809 Transparency Notices'
+  publisher: 'Colorado Special Districts (via District Management Websites)'
+  url: https://resortareadevelopmentmd.com/wp-json/wp/v2/media?search=Disclosure&per_page=100&_fields=date,source_url
+  terms_url: https://resortareadevelopmentmd.com/
+  terms_read_on: 2026-12-29
+  basis: 'Public annual special-district transparency notices published for inspection under C.R.S. 32-1-809 on official district websites. Reads only district name, five-line board roster, role, term year, and next regular election date; discards all personal contact data.'
+  licence_spdx: null
+  attribution: 'Colorado Special Districts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: CO
+  fetch_class: crawl
+  notes: 'Parses five-line C.R.S. 32-1-809 disclosure PDFs from open district WordPress media feeds, accepting only boards printing next regular election 2027-05-04 and rejecting form placeholder blank lines.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-wbapc-abstracts
+  kind: adapter
+  name: 'Colorado Special District Combined Judges Abstracts of Votes'
+  publisher: 'Colorado Special Districts (Combined Election Abstracts)'
+  url: https://www.wbapc.com/election-updates/
+  terms_url: https://www.wbapc.com/election-updates/
+  terms_read_on: 2026-12-29
+  basis: 'Public Colorado special-district election judges abstracts of votes published under C.R.S. 1-13.5-111 and 1-13.5-1305. Admits uncontested candidate groups only while holding contested handwritten tally groups pending certified results.'
+  licence_spdx: null
+  attribution: 'Colorado Special Districts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: CO
+  hosts: [www.wbapc.com]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Splits multi-district judges abstract PDFs by district heading, corrects OCR No. S/l artifacts, skips candidates marked no longer eligible, and admits only uncontested seat groups.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'Colorado special district election judges abstracts', every_days: 730 }
+
+- id: tx-cancelled-elections
+  kind: crawl_host
+  name: 'Texas Local Orders Declaring Unopposed Candidates Elected and Cancelling Elections'
+  publisher: 'Texas County Election Administrators and Special Districts'
+  url: https://votetravis.gov/resources/required-notices/
+  terms_url: https://votetravis.gov/resources/required-notices/
+  terms_read_on: 2026-12-29
+  basis: 'Public Texas Election Code Section 2.053 orders cancelling unopposed local elections and declaring candidates elected, posted as individual PDF notices by Texas counties and political subdivisions.'
+  licence_spdx: null
+  attribution: 'Texas County Election Administrators and Political Subdivisions'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: TX
+  hosts:
+    - votetravis.gov
+    - www.egovlink.com
+    - www.guadalupetx.gov
+    - fernbluffmud.org
+  fetch_class: adapter
+  notes: 'Opens single-file PDF order papers from 2025 onward only (never requesting folder listings), distinguishes executed orders from certificates-only and plain notices, matches bodies by name rather than county host, and parses board rolls only from 2026+ orders without inferring board size.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-sai-town-budgets
+  kind: crawl_host
+  name: 'Oklahoma State Auditor Municipal Budget Filings'
+  publisher: 'Oklahoma State Auditor and Inspector'
+  url: https://www.sai.ok.gov/audit-reports/?type=47&rpp=500&years=2027
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public municipal FY 2027 budget filings published by the Oklahoma State Auditor and Inspector under the Oklahoma Open Records Act; reads only typed governing-board lists, typed roll-call minutes, and bound typed budget publication clippings with all personal contact data stripped in memory.'
+  licence_spdx: null
+  attribution: 'Oklahoma State Auditor and Inspector'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OK
+  hosts: [www.sai.ok.gov]
+  fetch_class: adapter
+  notes: 'Walks paginated FY 2027 municipal budget index pages (pg=1..3), downloads target town filings transiently, refuses handwritten signature-only certificates, stops before Attest, and strips all home addresses, phones, and email addresses.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-opa-budget-notices
+  kind: crawl_host
+  name: 'Oklahoma Press Association Budget Publication Notices'
+  publisher: 'Oklahoma Press Association'
+  url: https://opa.eclipping.org/opa/legals/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Statutory municipal budget publication notices required under 68 O.S. § 3002 and published across Oklahoma legal newspapers; extracts typed governing-board certificate rows before Attest with all contact PII stripped.'
+  licence_spdx: null
+  attribution: 'Oklahoma Press Association'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OK
+  hosts: [opa.eclipping.org]
+  fetch_class: adapter
+  notes: 'Queries Oklahoma Press Association public legal notices weekly from August through December for governing officers using MM-DD-YYYY date formatting and all 259 newspaper IDs, excluding county boards, school districts, and non-municipal notices.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-grant-county-review-minutes
+  kind: crawl_host
+  name: 'Grant County Review Legal Town Minutes'
+  publisher: 'Grant County Review'
+  url: https://www.grantcountyreview.com/category/legals
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public municipal meeting proceedings published under SDCL § 9-18-1 in the open legals category of the Grant County Review; skips subscriber-only posts and extracts roll-call board trustees with all guests, staff, and contact PII excluded.'
+  licence_spdx: null
+  attribution: 'Grant County Review'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: SD
+  county_geoid: '46051'
+  hosts: [www.grantcountyreview.com]
+  fetch_class: adapter
+  notes: 'Paces requests at 10 seconds, skips paywalled subscriber-only articles, requires statutory roll-call confirmation, excludes guests and finance officers, and leaves termEnd unset pending statutory election-month verification.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-clark-county-courier-minutes
+  kind: crawl_host
+  name: 'Clark County Courier Town Minutes Media Feed'
+  publisher: 'Clark County Courier'
+  url: https://www.clarkcountypublishing.com/wp-json/wp/v2/media?per_page=100&search=Town
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public municipal meeting minutes published under SDCL § 9-18-1 in the WordPress media library of the Clark County Courier; selects the newest file per town and extracts roll-call trustees with freshness and zero-PII guards.'
+  licence_spdx: null
+  attribution: 'Clark County Courier'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: SD
+  county_geoid: '46025'
+  hosts: [www.clarkcountypublishing.com]
+  fetch_class: adapter
+  notes: 'Reads the newest town-minutes PDF or image file per town from the public WordPress media JSON feed, enforces post-election freshness guards, requires roll-call confirmation, excludes guests and finance officers, and strips PII.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

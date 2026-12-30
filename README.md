@@ -2,7 +2,7 @@
 
 CitizenRun is a civic app that shows every elected office in the United States, what it pays and how to run for it. It runs on phones and on the web, and everything it shows comes from public data.
 
-## Running it locally
+## Running it locally for authorised development
 
 You need Node (the version in `.nvmrc`), pnpm and Docker with Compose.
 
@@ -20,6 +20,7 @@ Every product identifier (the app's name, bundle ids, URL scheme and hosts) is d
 
 ## Licence
 
-The code is licensed under the Apache License 2.0; see `LICENSE` and `NOTICE`. The compiled civic data will carry its own licence, added with the first data bundle.
+CitizenRun is proprietary. See the [CitizenRun licence](LICENSE) and [NOTICE](NOTICE).
 
-The code licence grants no rights to the project's name or logo.
+- [CitizenRun Messaging](https://github.com/rolldavid/citizenrun-messaging) remains open source under Apache 2.0.
+- The compiled civic data has its [own licence](data/LICENSE) and [source credits](ATTRIBUTION.md). [Third-party material](THIRD_PARTY_NOTICES.md) retains its own terms.

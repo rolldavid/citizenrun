@@ -1668,7 +1668,7 @@ describe('link previews', () => {
             previewParams('default', 'site'),
           )
         ).alt,
-      ).toBe('See the offices you could run for.');
+      ).toBe('See who represents you.');
     },
     RENDER_TIMEOUT_MS,
   );

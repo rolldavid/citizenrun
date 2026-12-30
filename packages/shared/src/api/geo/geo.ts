@@ -11,8 +11,10 @@ import type {
 
 import type {
   ErrorEnvelope,
+  FindNearestZipBody,
   GeoSuggestionsPage,
   LookupZipBody,
+  NearestZip,
   SuggestPlacesBody,
   ZipPlace,
 } from '../model';
@@ -132,6 +134,84 @@ export const useSuggestPlaces = <TError = ErrorType<ErrorEnvelope>, TContext = u
   TContext
 > => {
   return useMutation(getSuggestPlacesMutationOptions(options), queryClient);
+};
+export const getFindNearestZipUrl = () => {
+  return `/v1/geo/near`;
+};
+
+export const findNearestZip = async (
+  findNearestZipBody: FindNearestZipBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<NearestZip> => {
+  return apiFetch<NearestZip>(getFindNearestZipUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(findNearestZipBody),
+  });
+};
+
+export const getFindNearestZipMutationKey = () => ['findNearestZip'] as const;
+
+export const getFindNearestZipMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof findNearestZip>>,
+    TError,
+    FindNearestZipMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof findNearestZip>>,
+  TError,
+  FindNearestZipMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFindNearestZipMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof findNearestZip>>,
+    FindNearestZipMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return findNearestZip(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FindNearestZipMutationResult = NonNullable<Awaited<ReturnType<typeof findNearestZip>>>;
+export type FindNearestZipMutationBody = FindNearestZipBody;
+export type FindNearestZipMutationError = ErrorType<ErrorEnvelope>;
+export type FindNearestZipMutationVariables = { data: FindNearestZipBody };
+
+export const useFindNearestZip = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof findNearestZip>>,
+      TError,
+      FindNearestZipMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof findNearestZip>>,
+  TError,
+  FindNearestZipMutationVariables,
+  TContext
+> => {
+  return useMutation(getFindNearestZipMutationOptions(options), queryClient);
 };
 export const getLookupZipUrl = () => {
   return `/v1/geo/zip`;

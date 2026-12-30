@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../../lib/runner.ts';
 import { scriptedRun } from '../../../sources/dataset.fixtures.ts';
 import type { Answer } from '../../../sources/dataset.fixtures.ts';
+import { captureLogger } from '../../../testing/capture-log.ts';
 import type { CandidateFacts } from './candidate-master.ts';
 import {
   compareWithFile,
@@ -214,6 +216,12 @@ describe('OpenFEC Form 2 filings', () => {
       status: 'ok',
       since: '2026-11-04',
       truncated: false,
+      complete: true,
+      cursorAdvanced: true,
+      verifiedPages: 2,
+      missingPages: [],
+      malformedItems: 0,
+      diagnostics: [],
       pageUrls: [openFecForm2FilingsUrl('2026-11-04', 1), openFecForm2FilingsUrl('2026-11-04', 2)],
       filings: [
         {
@@ -272,14 +280,310 @@ describe('OpenFEC Form 2 filings', () => {
     expect(fetcher.requests).toHaveLength(1);
   });
 
-  it('a malformed response returns failed', async () => {
+  it('a malformed response returns failed with bounded schema_rejected diagnostic', async () => {
     const { ctx } = scriptedRun(
       () => ({ kind: 'body', contentType: 'application/json', body: '{"bad": true}' }),
       NOW,
     );
-    expect(await openFecForm2Filings(withKey(ctx, KEY), { minReceiptDate: '2026-11-04' })).toEqual({
+    const result = await openFecForm2Filings(withKey(ctx, KEY), { minReceiptDate: '2026-11-04' });
+    expect(result).toMatchObject({
       status: 'skipped',
       reason: 'failed',
+      failureKind: 'schema_rejected',
     });
+    if (result.status === 'skipped') {
+      expect(result.diagnostics).toHaveLength(1);
+      expect(result.diagnostics?.[0]).toMatchObject({
+        pageOrdinal: 1,
+        issuePath: 'pagination',
+        issueType: 'invalid_type',
+      });
+    }
+  });
+
+  it('distinguishes missing cached bytes, invalid JSON, and schema rejection with bounded logs only', async () => {
+    const secretContact = '123 Main St 555-0142 private@example.invalid';
+
+    // 1. Missing cached bytes
+    {
+      const { log, lines } = captureLogger();
+      const { ctx, bucket } = scriptedRun(
+        () => ({
+          kind: 'body',
+          contentType: 'application/json',
+          body: '{"pagination":{"pages":1},"results":[]}',
+        }),
+        NOW,
+      );
+      const missingBucket = { ...bucket, getBytes: () => Promise.resolve(null) };
+      const run: RunContext = { ...withKey(ctx, KEY), bucket: missingBucket, log };
+      const res = await openFecForm2Filings(run, { minReceiptDate: '2026-11-04' });
+      expect(res).toMatchObject({
+        status: 'skipped',
+        reason: 'failed',
+        failureKind: 'missing_cached_bytes',
+        diagnostics: [
+          {
+            pageOrdinal: 1,
+            responseDigest: null,
+            issuePath: '$body',
+            issueType: 'missing_cached_bytes',
+          },
+        ],
+      });
+      const warn = lines.find((line) => line.parsed['event'] === 'openfec.f2_skipped');
+      expect(warn?.parsed).toMatchObject({
+        kind: 'missing_cached_bytes',
+        pageOrdinal: 1,
+        responseDigest: null,
+        issuePath: '$body',
+        issueType: 'missing_cached_bytes',
+      });
+    }
+
+    // 2. Invalid JSON (must never log body or personal contact data)
+    {
+      const { log, lines } = captureLogger();
+      const badBody = `{not valid json ${secretContact}`;
+      const expectedDigest = createHash('sha256').update(badBody).digest('hex');
+      const { ctx } = scriptedRun(
+        () => ({ kind: 'body', contentType: 'application/json', body: badBody }),
+        NOW,
+      );
+      const res = await openFecForm2Filings(
+        { ...withKey(ctx, KEY), log },
+        {
+          minReceiptDate: '2026-11-04',
+        },
+      );
+      expect(res).toMatchObject({
+        status: 'skipped',
+        reason: 'failed',
+        failureKind: 'invalid_json',
+        diagnostics: [
+          {
+            pageOrdinal: 1,
+            responseDigest: expectedDigest,
+            issuePath: '$body',
+            issueType: 'invalid_json',
+          },
+        ],
+      });
+      const rawLogs = lines.map((line) => line.raw).join('\n');
+      expect(rawLogs).not.toContain('123 Main St');
+      expect(rawLogs).not.toContain('555-0142');
+      expect(rawLogs).not.toContain('private@example.invalid');
+      expect(rawLogs).not.toContain('not valid json');
+    }
+
+    // 3. Schema rejection on page envelope
+    {
+      const { log, lines } = captureLogger();
+      const badEnvelope = JSON.stringify({
+        pagination: { pages: 'not-a-number' },
+        results: [],
+        private_note: secretContact,
+      });
+      const expectedDigest = createHash('sha256').update(badEnvelope).digest('hex');
+      const { ctx } = scriptedRun(
+        () => ({ kind: 'body', contentType: 'application/json', body: badEnvelope }),
+        NOW,
+      );
+      const res = await openFecForm2Filings(
+        { ...withKey(ctx, KEY), log },
+        {
+          minReceiptDate: '2026-11-04',
+        },
+      );
+      expect(res).toMatchObject({
+        status: 'skipped',
+        reason: 'failed',
+        failureKind: 'schema_rejected',
+        diagnostics: [
+          {
+            pageOrdinal: 1,
+            responseDigest: expectedDigest,
+            issuePath: 'pagination.pages',
+            issueType: 'invalid_type',
+          },
+        ],
+      });
+      const rawLogs = lines.map((line) => line.raw).join('\n');
+      expect(rawLogs).not.toContain('123 Main St');
+      expect(rawLogs).not.toContain('not-a-number');
+    }
+  });
+
+  it('retains both valid rows around a malformed item, marks coverage incomplete, and blocks cursor advance', async () => {
+    const { log, lines } = captureLogger();
+    const pageBody = JSON.stringify({
+      pagination: { pages: 1, page: 1, per_page: 100 },
+      results: [
+        {
+          candidate_id: 'H8ZZ01001',
+          candidate_name: 'SAMPLE, ALEX',
+          office: 'H',
+          state: 'NC',
+          party: 'DEM',
+          election_year: 2028,
+          receipt_date: '2026-12-01T00:00:00',
+          file_number: 2070001,
+          sub_id: '4120120260001',
+          means_filed: 'e-file',
+          amendment_indicator: 'N',
+        },
+        {
+          candidate_id: 'H8ZZ01002',
+          candidate_name: 'BROKEN, JORDAN',
+          office: 'H',
+          state: 'NC',
+          party: 'REP',
+          election_year: 'bad-year-2028',
+          receipt_date: '2026-12-02T00:00:00',
+          file_number: 2070002,
+          street_address: '123 Main St',
+          email: 'broken@example.invalid',
+          phone: '555-0199',
+        },
+        {
+          candidate_id: 'S8ZZ00003',
+          candidate_name: 'FIXTURE, CASEY',
+          office: 'S',
+          state: 'WA',
+          party: 'IND',
+          election_year: 2028,
+          receipt_date: '2026-12-03T00:00:00',
+          file_number: 2070003,
+          sub_id: '4120320260003',
+          means_filed: 'paper',
+          amendment_indicator: 'N',
+        },
+      ],
+    });
+    const expectedDigest = createHash('sha256').update(pageBody).digest('hex');
+    const { ctx } = scriptedRun(
+      () => ({ kind: 'body', contentType: 'application/json', body: pageBody }),
+      NOW,
+    );
+    const result = await openFecForm2Filings(
+      { ...withKey(ctx, KEY), log },
+      {
+        minReceiptDate: '2026-11-04',
+      },
+    );
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') return;
+    expect(result.filings.map((f) => f.candidateId)).toEqual(['H8ZZ01001', 'S8ZZ00003']);
+    expect(result.complete).toBe(false);
+    expect(result.cursorAdvanced).toBe(false);
+    expect(result.verifiedPages).toBe(0);
+    expect(result.malformedItems).toBe(1);
+    expect(result.missingPages).toEqual([]);
+    expect(result.diagnostics).toEqual([
+      {
+        pageOrdinal: 1,
+        responseDigest: expectedDigest,
+        issuePath: 'results.1.election_year',
+        issueType: 'invalid_type',
+      },
+    ]);
+    const rawLogs = lines.map((line) => line.raw).join('\n');
+    expect(rawLogs).not.toContain('123 Main St');
+    expect(rawLogs).not.toContain('broken@example.invalid');
+    expect(rawLogs).not.toContain('555-0199');
+    expect(rawLogs).not.toContain('bad-year-2028');
+  });
+
+  it('on a missing later page, retains earlier valid observations, marks coverage incomplete, and stops cursor advance', async () => {
+    const { log } = captureLogger();
+    const { ctx } = scriptedRun((url) => {
+      const pageNum = Number(new URL(url).searchParams.get('page'));
+      if (pageNum === 1) {
+        return f2Page(
+          [
+            {
+              candidate_id: 'H8NC04010',
+              candidate_name: 'MOCK, MORGAN',
+              office: 'H',
+              state: 'NC',
+              party: 'DEM',
+              election_year: 2028,
+              receipt_date: '2026-12-04T00:00:00',
+              file_number: 2070010,
+              sub_id: '4120420260010',
+              means_filed: 'e-file',
+              amendment_indicator: 'N',
+            },
+          ],
+          2,
+        );
+      }
+      return { kind: 'error', status: 503, reason: 'http_status' };
+    }, NOW);
+    const result = await openFecForm2Filings(
+      { ...withKey(ctx, KEY), log },
+      {
+        minReceiptDate: '2026-11-04',
+      },
+    );
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') return;
+    expect(result.filings.map((f) => f.candidateId)).toEqual(['H8NC04010']);
+    expect(result.complete).toBe(false);
+    expect(result.cursorAdvanced).toBe(false);
+    expect(result.verifiedPages).toBe(1);
+    expect(result.missingPages).toEqual([2]);
+    expect(result.malformedItems).toBe(0);
+    expect(result.diagnostics).toEqual([
+      {
+        pageOrdinal: 2,
+        responseDigest: null,
+        issuePath: '$page',
+        issueType: 'missing_page',
+      },
+    ]);
+  });
+
+  it('refuses to advance cursor when an amendment link is unverified or pagination shifts mid-walk', async () => {
+    const { ctx } = scriptedRun((url) => {
+      const pageNum = Number(new URL(url).searchParams.get('page'));
+      if (pageNum === 1) {
+        return f2Page(
+          [
+            {
+              candidate_id: 'H8NC04020',
+              candidate_name: 'AMEND, TAYLOR',
+              office: 'H',
+              state: 'NC',
+              party: 'REP',
+              election_year: 2028,
+              receipt_date: '2026-12-05T00:00:00',
+              file_number: null,
+              sub_id: null,
+              means_filed: 'paper',
+              amendment_indicator: 'A',
+            },
+          ],
+          2,
+        );
+      }
+      return {
+        kind: 'body',
+        contentType: 'application/json',
+        body: JSON.stringify({
+          pagination: { pages: 3, page: 2, per_page: 100 },
+          results: [],
+        }),
+      };
+    }, NOW);
+    const result = await openFecForm2Filings(withKey(ctx, KEY), { minReceiptDate: '2026-11-04' });
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') return;
+    expect(result.complete).toBe(false);
+    expect(result.cursorAdvanced).toBe(false);
+    expect(result.diagnostics.map((d) => d.issueType)).toEqual([
+      'amendment_unverified',
+      'pagination_unverified',
+    ]);
   });
 });

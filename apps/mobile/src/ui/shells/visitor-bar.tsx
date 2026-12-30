@@ -5,10 +5,10 @@ import type { ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/ui/components/button';
-import { Lockup } from '@/ui/components/lockup';
 import { useTheme } from '@/ui/theme';
 import { rule, size, space, z } from '@/ui/tokens';
 
+import { HomeLockup } from './home-lockup';
 import { useBreakpoint } from './use-breakpoint';
 
 export type VisitorBarProps = {
@@ -52,7 +52,11 @@ export function VisitorBar({ onSignUp, onLogIn }: VisitorBarProps): JSX.Element 
         },
       ]}
     >
-      <Lockup form={layout.isTight ? 'mark' : 'full'} capHeight={size.wordmarkCap.appBar} />
+      <HomeLockup
+        form={layout.isTight ? 'mark' : 'full'}
+        capHeight={size.wordmarkCap.appBar}
+        testID="shell.visitor-home"
+      />
       <View style={ACTIONS}>
         <Button
           variant="quiet"

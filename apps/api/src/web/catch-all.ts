@@ -4,10 +4,13 @@ import {
   brandVariant,
   createI18n,
   explorePageMeta,
+  LANDING_PATH,
+  landingPageMeta,
   movedPath,
   RETIRED_CREATE_PATH,
   routeClassOf,
   signInPath,
+  START_PATH,
 } from '@citizenrun/shared';
 import { PAGE_READ_UNITS } from '../config/rate-limits.ts';
 import type { Deps } from '../deps.ts';
@@ -21,6 +24,7 @@ import {
 import type { Viewer } from '../middleware/session.ts';
 import { readSessionCookie } from '../middleware/session-cookie.ts';
 import type { ApiEnv as RouterEnv } from '../router.ts';
+import { landingOpen } from '../services/explore/landing-open.ts';
 import { webAssetsFor } from './assets.ts';
 import type { WebAssets } from './assets.ts';
 import {
@@ -34,7 +38,8 @@ import type { PublicPageResult } from './inject.ts';
 import { classifyUserAgent } from './go-host.ts';
 import { pageContextOf, pageTranslator } from './public-pages/context.ts';
 import { exploreFirstSource } from './public-pages/explore-first.ts';
-import { exploreCells, exploreView } from './public-pages/explore-view.ts';
+import { exploreCells, exploreView, landingCard } from './public-pages/explore-view.ts';
+import { landingView } from './public-pages/landing-view.ts';
 import { officePage } from './public-pages/office.ts';
 import { personPage } from './public-pages/person.ts';
 import { postPage } from './public-pages/post.ts';
@@ -337,6 +342,42 @@ async function exploreShell(
   );
 }
 
+/**
+ * The landing for a visitor (D-1184): its words, the first office of Explore's list, which is kept, and
+ * what is open. It holds nothing of anyone.
+ */
+async function landingShell(
+  c: Context<RouterEnv>,
+  deps: Deps,
+  assets: WebAssets,
+): Promise<Response> {
+  const now = deps.clock.now();
+  const [{ page, image, readAt }, open] = await Promise.all([
+    exploreFirstSource(deps, deps.env).get(now),
+    landingOpen(deps),
+  ]);
+  const ctx = pageContextOf(deps.env);
+  const first = page?.items.find((item) => item.kind === 'office')?.office ?? null;
+  const meta = landingPageMeta({
+    t: ctx.t,
+    origin: ctx.origin,
+    appStoreId: ctx.appStoreId,
+    image,
+  });
+  const head = renderHeadTags(meta, ctx.appName, { preloadSrc: null, heroCss: 'landing' });
+  const data = buildPublicPageData({
+    route: 'landing',
+    data: { offices: first === null ? [] : [first], open },
+  });
+  const body = landingView({ open, card: landingCard(first, ctx, readAt) }, ctx);
+  const html = fillShellParts(
+    assets.shell,
+    head,
+    bodyFor(c, deps.env, body + renderDataBlock(data)),
+  );
+  return shellResponse(c, assets, shellFor(null, html), 200);
+}
+
 /** Where a request goes on to; nobody keeps the answer, which may differ for the next person. */
 function goOn(c: Context<RouterEnv>, location: string): Response {
   return c.body(null, 302, {
@@ -354,8 +395,8 @@ function goOn(c: Context<RouterEnv>, location: string): Response {
  * session cookie answers 302 to `/sign-in?next=<path>`, an `onboarding` path 302 to `/welcome`; an
  * `unknown` path, and a `dev` path while dev routes are off, get the shell with status 404, the
  * not-found title and `noindex`; everything else gets the plain shell with the variant's display
- * name as its title. `/explore` is the first page, and `/` and every other address whose page has
- * another one now (`movedPath`, D-1175) answers 302 to it; the old page for a post is the plain app,
+ * name as its title. `/` is the landing for a visitor and answers 302 to `/explore` for a person with
+ * a session (D-1184); every address whose page has another one now (`movedPath`, D-1175) answers 302 to it; the old page for a post is the plain app,
  * never indexed, since the app says there that posting has ended.
  * A `record_page` path gets its page. The four public pages (E-WEB-15 to E-WEB-18) are filled for
  * the cookie's viewer. The query string never reaches the `next` of a page asked for, and the shell
@@ -389,6 +430,9 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
         : null;
       if (refusal !== null) {
         return refusal;
+      }
+      if (path === LANDING_PATH) {
+        return viewer === null ? landingShell(c, deps, assets) : goOn(c, START_PATH);
       }
       const page = publicPageOf(deps, path, viewer);
       if (page !== null) {

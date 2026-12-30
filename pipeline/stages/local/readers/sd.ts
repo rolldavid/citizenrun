@@ -40,6 +40,12 @@ import {
   SD_VACANCY_NOTICES,
   readSdVacancyNotices,
 } from '../../../sources/state-local-rosters/sd-vacancy-notices.ts';
+import {
+  SD_CLARK_COUNTY_COURIER_MINUTES,
+  SD_GRANT_COUNTY_REVIEW_MINUTES,
+  readSdClarkCountyCourierMinutes,
+  readSdGrantCountyReviewMinutes,
+} from '../../../sources/state-local-rosters/sd-weekly-minutes.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [SD_MANUAL.key, (ctx) => readSouthDakotaManual(ctx)],
@@ -55,6 +61,8 @@ export const READERS: readonly DirectoryReader[] = [
   [SD_SOS_REGISTERS_OF_DEEDS.key, (ctx) => readSdSosRegistersOfDeeds(ctx)],
   ...countyLocalDirectoryReaders('SD'),
   [SD_VACANCY_NOTICES.key, (ctx) => readSdVacancyNotices(ctx)],
+  [SD_GRANT_COUNTY_REVIEW_MINUTES.key, (ctx) => readSdGrantCountyReviewMinutes(ctx)],
+  [SD_CLARK_COUNTY_COURIER_MINUTES.key, (ctx) => readSdClarkCountyCourierMinutes(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [SD_MANUAL.key];

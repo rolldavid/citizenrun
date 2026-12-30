@@ -5,16 +5,7 @@
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
-import {
-  cleanRows,
-  countsOf,
-  directoryRow,
-  fetchBody,
-  officialUrl,
-  readFailure,
-  withoutContact,
-  words,
-} from './types.ts';
+import { countsOf, directoryRow, officialUrl, withoutContact, words } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['ne-lonm-municipal-websites'] as const;
@@ -31,18 +22,15 @@ export const NE_LONM_WEBSITES: DirectorySource = {
   form: 'html',
   cadence: 'weekly',
   terms: {
-    decision: 'allow',
-    url: NE_LONM_WEBSITES_URL,
-    sentence:
-      'The site terms and conditions cover only donation refunds and set no restriction on automated reading or reuse of published municipal links.',
-    readOn: '2026-12-22',
+    decision: 'refuse',
+    url: null,
+    sentence: 'Paused pending terms review: site materials are noted as for personal use only.',
+    readOn: '2026-12-29',
   },
   fields: ['unitSite'],
   notes:
-    'Public statewide directory of official websites for Nebraska cities and villages published by the League of Nebraska Municipalities. Social media pages are excluded.',
+    'Paused on 2026-12-29 pending terms review of personal-use restriction. Returns an empty read without making any network request.',
 };
-
-const MAX_BYTES = 1_000_000;
 
 const BLOCKED_HOSTS: ReadonlySet<string> = new Set([
   'lonm.org',
@@ -121,33 +109,20 @@ export function parseNeLonmWebsitesHtml(
   return { rows, unread: withoutContact(unread) };
 }
 
-/** Reads the League of Nebraska Municipalities member directory through the fetcher. */
-export async function readNeLonmWebsites(ctx: RunContext): Promise<DirectoryRead> {
+/**
+ * Paused reader for the League of Nebraska Municipalities member directory.
+ * Held pending terms review of personal-use wording; returns an empty result without making any
+ * network request.
+ */
+export function readNeLonmWebsites(ctx: RunContext): Promise<DirectoryRead> {
   const directory = NE_LONM_WEBSITES.key;
-  const file = await fetchBody(ctx, NE_LONM_WEBSITES_URL, {
-    class: 'adapter',
-    maxBytes: MAX_BYTES,
-    state: 'NE',
-  });
-  if (file.kind !== 'ok') return readFailure(directory, file);
-
-  const html = new TextDecoder('utf-8').decode(file.bytes);
-  const parsed = parseNeLonmWebsitesHtml(html, {
-    sourceUrl: file.finalUrl,
-    readOn: ctx.today,
-  });
-  if (parsed === null || parsed.rows.length === 0) {
-    return { kind: 'format', directory, url: file.finalUrl };
-  }
-
-  const clean = cleanRows(parsed.rows);
-  return {
+  return Promise.resolve({
     kind: 'ok',
     directory,
-    rows: clean.rows,
-    counts: countsOf(clean.rows, 1, clean.droppedContact, parsed.unread.length),
+    rows: [],
+    counts: countsOf([], 0, 0, 1),
     refused: [],
     failed: [],
-    unreadLines: [...parsed.unread],
-  };
+    unreadLines: [`paused on ${ctx.today}: terms review required (personal use only)`],
+  });
 }

@@ -196,6 +196,8 @@ export type ExploreVisitor = {
     onSubmit: (text: string) => boolean; // false when the text is not a ZIP code; nothing changes then
     onClear: () => void; // back to the whole nation
   };
+  /** Where the visitor is, by their device: asked for by a press alone, and shown as its ZIP code. */
+  near: { isBusy: boolean; onPress: () => void };
   reachedLimit: boolean; // the list ended at VISITOR_LIST_MAX, not because there is no more
   signUpHref: Href; // back to Explore after sign-up
 };

@@ -407,7 +407,7 @@ test('the bar returns after 14 days', async ({ browser }) => {
     await page.reload();
     await ready();
   };
-  await page.goto('/');
+  await page.goto('/explore');
   await ready();
   await expect(bar).toBeVisible();
   await closeAppBar(page);

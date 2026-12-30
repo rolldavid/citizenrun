@@ -27,7 +27,6 @@ import { checkoutGitSha } from '../bundle/publish.ts';
 import { hourlyEntries, isDue as snapshotIsDue } from '../crawlers/archiver.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
-import { loadSeasonFilings } from '../lib/data-files.ts';
 import type { SnapshotSource } from '../lib/data-files.ts';
 import type { Fact } from '../lib/facts.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
@@ -82,17 +81,64 @@ import type {
   PreviousSnapshot,
   RawSnapshot,
 } from './types.ts';
-import { listStageStates } from '../stages/shared/stage-io.ts';
-import { loadTimezoneRegister, zoneForState } from '../lib/timezones.ts';
 import {
-  DAILY_HOUR_UTC,
-  dueThisRun,
-  openAmong,
-  stateWindows,
-  windowsFromSeasonFilings,
+  DueSourceIdentitySchema,
+  buildDueSourceIdentity,
+  dailyDuePlanKey,
+  dueSourceKey,
+  isOverdueCarryoverEligible,
+  overdueEligibleSources,
+  persistDailyDuePlan,
+  readDailyDuePlan,
+  readIndividualAttempt,
+  reconcileDailyDuePlan,
+  recordIndividualAttempt,
+  retireDueSource,
+  runAttemptKey,
+  writeDailyDuePlan,
+} from './due-plan.ts';
+import type {
+  DailyDueEntry,
+  DailyDuePlan,
+  DueSourceIdentity,
+  IndividualAttemptRecord,
+  OverdueSourceAlert,
+  ReceiptLike,
+} from './due-plan.ts';
+import { DAILY_HOUR_UTC, dueThisRun, openParallelTracksByState } from './windows.ts';
+import type {
+  FilingWindow,
+  OpenWindows,
+  OpenWindowsDeps,
+  ParallelTrackOverlap,
+  ParallelTrackWindow,
 } from './windows.ts';
-import type { FilingWindow, OpenWindows, OpenWindowsDeps } from './windows.ts';
 import { appendAll } from '../lib/arrays.ts';
+
+export {
+  DueSourceIdentitySchema,
+  buildDueSourceIdentity,
+  dailyDuePlanKey,
+  dueSourceKey,
+  isOverdueCarryoverEligible,
+  overdueEligibleSources,
+  persistDailyDuePlan,
+  readDailyDuePlan,
+  readIndividualAttempt,
+  reconcileDailyDuePlan,
+  recordIndividualAttempt,
+  retireDueSource,
+  runAttemptKey,
+  writeDailyDuePlan,
+};
+export type {
+  DailyDueEntry,
+  DailyDuePlan,
+  DueSourceIdentity,
+  IndividualAttemptRecord,
+  OverdueSourceAlert,
+  ReceiptLike,
+};
 
 export type FilingsRunOptions = {
   readonly sources: readonly string[] | null;
@@ -122,6 +168,8 @@ export type FilingsRunOptions = {
    * of one is left for local collection and does not fail the run. None when not given.
    */
   readonly localOnly?: ReadonlySet<string>;
+  /** Overdue eligible sources carried forward from an earlier incomplete daily check. */
+  readonly overdue?: ReadonlySet<string>;
 };
 
 /** True when a source's `none` outcome is a refusal of a source left for local collection. */
@@ -247,7 +295,7 @@ export function sanitizeErrorMessage(message: string): string | null {
 export { checkoutGitSha } from '../bundle/publish.ts';
 
 /** Why a source is due on a run, or null when it is not. */
-export type DueReason = 'forced' | 'planned' | 'window' | 'daily';
+export type DueReason = 'forced' | 'planned' | 'window' | 'daily' | 'carryover';
 
 /** The id suffix of the notice adapters (8.8 PIPE-crawl-candidates). */
 const NOTICE_ADAPTER_SUFFIX = '-notices';
@@ -259,11 +307,11 @@ export function isNoticeAdapter(id: string): boolean {
 
 /**
  * Whether a source is due (D-945): `forced` when named in `--source`; with a plan, `planned` for
- * exactly its sources; else by `dueThisRun`: `window` while its jurisdiction's filing window is
- * open (a county or city adapter by its jurisdiction, any other by its state), `daily` on the
- * 09:29 UTC run (a national source only then). A notice adapter (8.8) is `window` while its state
- * has any open window (`openStates`, or a statewide one in `open`), else `daily` on the 09:29 run:
- * its body is built from the bucket, so an hourly run costs no request.
+ * exactly its sources; else `carryover` when an eligible overdue source failed or had no receipt
+ * earlier today; else by `dueThisRun`: `window` while its jurisdiction's filing window is open
+ * (a county or city adapter by its jurisdiction, any other by its state), `daily` on the 09:29 UTC
+ * run (a national source only then). A notice adapter (8.8) is `window` while its state has any
+ * open window (`openStates`, or a statewide one in `open`), else `daily` on the 09:29 run.
  */
 export function dueReason(input: {
   adapter: Pick<FilingAdapter, 'id' | 'state'>;
@@ -273,6 +321,7 @@ export function dueReason(input: {
   forced: boolean;
   planned: ReadonlySet<string> | null;
   openStates?: ReadonlySet<string>;
+  overdue?: ReadonlySet<string>;
 }): DueReason | null {
   if (input.forced) {
     return 'forced';
@@ -285,64 +334,46 @@ export function dueReason(input: {
     if (input.open.states.has(state) || (input.openStates?.has(state) ?? false)) {
       return 'window';
     }
+    if (input.overdue?.has(input.adapter.id) ?? false) {
+      return 'carryover';
+    }
     return input.now.getUTCHours() === DAILY_HOUR_UTC ? 'daily' : null;
   }
   const subject = { state: input.adapter.state, jurisdictionKey: input.jurisdictionKey };
-  if (!dueThisRun(subject, input.open, input.now)) {
-    return null;
-  }
   const windowOpen =
     input.adapter.state !== NATIONAL_STATE &&
     (input.jurisdictionKey === null
       ? input.open.states.has(input.adapter.state)
       : input.open.jurisdictions.has(input.jurisdictionKey));
-  return windowOpen ? 'window' : 'daily';
+  if (windowOpen) {
+    return 'window';
+  }
+  if (input.overdue?.has(input.adapter.id) ?? false) {
+    return 'carryover';
+  }
+  if (!dueThisRun(subject, input.open, input.now)) {
+    return null;
+  }
+  return 'daily';
 }
 
 /**
  * The open windows at `now` (as `openWindows` reads them, from every state's latest stage 5
- * output) and the states with any open window, statewide or a county's or city's: a local window's
- * jurisdiction key does not name its state, so the notice adapters' due rule needs both.
+ * output) and the states with any open window, statewide or a county's or city's, plus active
+ * parallel tracks and overlap diagnostics per state.
  */
 export async function openWindowsByState(
   ctx: RunContext,
   now: Date,
   deps: OpenWindowsDeps = {},
-): Promise<{ open: OpenWindows; openStates: Set<string> }> {
-  let zoneOf = deps.zoneOf;
-  if (zoneOf === undefined) {
-    const register = await loadTimezoneRegister();
-    zoneOf = (state) => zoneForState(register, state);
-  }
-  const extraWindows = deps.extraWindows ?? windowsFromSeasonFilings(await loadSeasonFilings());
-  const byState = new Map<string, FilingWindow[]>();
-  for (const window of extraWindows) {
-    if (window.state === NATIONAL_STATE) {
-      continue;
-    }
-    const list = byState.get(window.state) ?? [];
-    list.push(window);
-    byState.set(window.state, list);
-  }
-  for (const state of await listStageStates(ctx, 's05-deadlines')) {
-    if (state === NATIONAL_STATE) {
-      continue;
-    }
-    const list = byState.get(state) ?? [];
-    list.push(...(await stateWindows(ctx, state)));
-    byState.set(state, list);
-  }
-  const open: OpenWindows = { states: new Set(), jurisdictions: new Set() };
-  const openStates = new Set<string>();
-  for (const [state, stateList] of byState) {
-    const found = openAmong(stateList, now, zoneOf);
-    for (const key of found.states) open.states.add(key);
-    for (const key of found.jurisdictions) open.jurisdictions.add(key);
-    if (found.states.size > 0 || found.jurisdictions.size > 0) {
-      openStates.add(state);
-    }
-  }
-  return { open, openStates };
+): Promise<{
+  open: OpenWindows;
+  openStates: Set<string>;
+  parallelTracks: Map<string, ParallelTrackWindow[]>;
+  overlaps: Map<string, ParallelTrackOverlap[]>;
+  openWindowList: FilingWindow[];
+}> {
+  return openParallelTracksByState(ctx, now, deps);
 }
 
 /**
@@ -423,13 +454,23 @@ export function snapshotStatus(input: {
   errors: number;
   previousRows: number | null;
   withheld?: number;
+  /**
+   * True for fragmented multi-notice sources where single-notice parsing errors must preserve all
+   * other intact notices in the same run as a `partial` (incomplete) snapshot instead of dropping
+   * the entire batch.
+   */
+  preserveIntactOnErrors?: boolean;
 }):
   | { snapshot: 'full' }
   | { snapshot: 'partial' }
   | { snapshot: 'none'; reason: 'parse_errors' | 'empty' } {
   const total = input.rows + input.errors;
   if (input.errors * 100 > MAX_ERROR_PERCENT * total) {
-    if (input.rows > 0 && input.errors <= SHORT_LIST_MAX_ERRORS && total < SHORT_LIST_MAX_TOTAL) {
+    if (
+      input.rows > 0 &&
+      (input.preserveIntactOnErrors === true ||
+        (input.errors <= SHORT_LIST_MAX_ERRORS && total < SHORT_LIST_MAX_TOTAL))
+    ) {
       return { snapshot: 'partial' };
     }
     return { snapshot: 'none', reason: 'parse_errors' };
@@ -997,6 +1038,7 @@ async function runSource(
     // read list with no candidate yet, not a missing one (8.8, D-416).
     previousRows: published[source]?.rows ?? (isNoticeAdapter(source) ? 0 : null),
     withheld: result.withheld ?? 0,
+    preserveIntactOnErrors: isNoticeAdapter(source),
   });
   const personal = personalRowCount(built.rows);
   const checks: Check[] = [
@@ -1172,6 +1214,7 @@ export async function runFilingsDetailed(
       forced,
       planned,
       ...(openStates === undefined ? {} : { openStates }),
+      ...(opts.overdue === undefined ? {} : { overdue: opts.overdue }),
     });
     if (reason === null) {
       ctx.log.debug('filings.source_skipped', { source: adapter.id, state: adapter.state });
@@ -1230,8 +1273,37 @@ export async function runFilingsDetailed(
       !leftForLocalCollection(run.outcome, opts.localOnly) &&
       run.listedEmpty !== true;
     const recorded = records.get(adapter.state) ?? [];
-    recorded.push(runSourceRecord(ctx, run));
+    const sourceRec = runSourceRecord(ctx, run);
+    recorded.push(sourceRec);
     records.set(adapter.state, recorded);
+    if (!opts.dryRun) {
+      const priorSnap =
+        adapter.state === NATIONAL_STATE
+          ? await nationalSnapshot(ctx, adapter.id)
+          : await readSourceSnapshot(ctx.bucket, adapter.state, adapter.id);
+      const identity = buildDueSourceIdentity({
+        state: adapter.state,
+        source: adapter.id,
+        jurisdictionKey: jurisdictions.get(adapter.id) ?? null,
+        expectedPublicationDay: ctx.today,
+        track: reason,
+        kind: 'adapter',
+      });
+      await recordIndividualAttempt(ctx.bucket, {
+        run_id: ctx.runId,
+        identity,
+        state: adapter.state,
+        attempted_at: sourceRec.attempted_at,
+        outcome: sourceRec.outcome,
+        reason: sourceRec.reason,
+        rows: sourceRec.rows,
+        errors: sourceRec.errors,
+        preserved_evidence_at:
+          sourceRec.outcome === 'full' || sourceRec.outcome === 'partial'
+            ? (sourceRec.fetched_at ?? priorSnap?.fetched_at ?? null)
+            : (priorSnap?.fetched_at ?? null),
+      });
+    }
     const entry = states.get(adapter.state) ?? { files: [], checks: [] };
     appendAll(entry.files, run.files);
     appendAll(entry.checks, run.checks);
@@ -1472,6 +1544,8 @@ export const RunPlanSchema = z.strictObject({
   states: z.array(StateCodeSchema),
   sources: z.record(StateCodeSchema, z.array(SlugSchema)),
   snapshot_sources: z.record(StateCodeSchema, z.array(SlugSchema)),
+  /** Stable identities for every planned due source, persisted before dispatch. */
+  due_entries: z.array(DueSourceIdentitySchema).optional(),
 });
 export type RunPlan = z.infer<typeof RunPlanSchema>;
 
@@ -1674,12 +1748,30 @@ export async function writeRunPlan(bucket: DataBucket, plan: RunPlan): Promise<v
   await bucket.putJson(runPlanKey(plan.run_id), plan, RunPlanSchema);
 }
 
+function resolveDueTrackLabel(
+  state: string,
+  reason: 'daily' | 'window' | 'carryover' | 'forced',
+  parallelTracks?: ReadonlyMap<string, readonly ParallelTrackWindow[]>,
+): string {
+  const open = parallelTracks?.get(state);
+  if (open !== undefined && open.length > 0) {
+    const tracks = [...new Set(open.map((t) => t.track ?? t.contestKind ?? 'window'))].sort(
+      byteOrder,
+    );
+    const label = tracks.join('+');
+    if (label.length >= 1 && label.length <= 60) {
+      return label;
+    }
+  }
+  return reason;
+}
+
 /**
- * Pure: the run's plan (PIPE-wf-filings). With `due`, each adapter that `dueReason` makes due at `now` and each
- * snapshot-only list `hourlyEntries` selects; without, every adapter and every snapshot-only list
- * (not blocked, its own windows allowing) of the selected states. A snapshot-only list is an entry
- * of data/snapshot-sources.yaml no registered adapter reads. `states` is every state with a
- * planned source, `US` with a national one, in byte order.
+ * Pure: the run's plan (PIPE-wf-filings). With `due`, each adapter that `dueReason` makes due at `now`
+ * (including eligible overdue sources carried forward after 09 UTC) and each snapshot-only list
+ * `hourlyEntries` selects; without, every adapter and every snapshot-only list (not blocked, its
+ * own windows allowing) of the selected states. Each planned source receives a stable identity in
+ * `due_entries` (`issuer`, `source`, `scope`, `expected_publication_day`, `track`).
  */
 export function planFilings(input: {
   readonly runId: string;
@@ -1693,23 +1785,52 @@ export function planFilings(input: {
   readonly openStates?: ReadonlySet<string>;
   readonly states: readonly string[] | null;
   readonly due: boolean;
+  /** Explicit overdue eligible source ids to carry forward into hourly plans after 09 UTC. */
+  readonly overdue?: ReadonlySet<string>;
+  /** Existing persisted daily due plan; eligible overdue entries are carried forward automatically. */
+  readonly dailyPlan?: DailyDuePlan | null;
+  /** Local-only sources excluded from automatic overdue retries. */
+  readonly localOnly?: ReadonlySet<string>;
+  /** Active parallel tracks per state from `openWindowsByState` / `openParallelTracksByState`. */
+  readonly parallelTracks?: ReadonlyMap<string, readonly ParallelTrackWindow[]>;
 }): RunPlan {
   const inScope = (state: string): boolean => input.states === null || input.states.includes(state);
+  const carryover = new Set<string>(input.overdue ?? []);
+  for (const id of overdueEligibleSources(input.dailyPlan ?? null, {
+    ...(input.localOnly === undefined ? {} : { localOnly: input.localOnly }),
+  })) {
+    carryover.add(id);
+  }
   const sources: Record<string, string[]> = {};
+  const dueEntries: DueSourceIdentity[] = [];
   for (const adapter of input.adapters) {
     if (!inScope(adapter.state)) continue;
+    const jurisdictionKey = input.jurisdictions.get(adapter.id) ?? null;
     const reason = input.due
       ? dueReason({
           adapter,
-          jurisdictionKey: input.jurisdictions.get(adapter.id) ?? null,
+          jurisdictionKey,
           open: input.open,
           now: input.now,
           forced: false,
           planned: null,
           ...(input.openStates === undefined ? {} : { openStates: input.openStates }),
+          ...(carryover.size > 0 ? { overdue: carryover } : {}),
         })
       : 'forced';
-    if (reason !== null) (sources[adapter.state] ??= []).push(adapter.id);
+    if (reason !== null && reason !== 'planned') {
+      (sources[adapter.state] ??= []).push(adapter.id);
+      dueEntries.push(
+        buildDueSourceIdentity({
+          state: adapter.state,
+          source: adapter.id,
+          jurisdictionKey,
+          expectedPublicationDay: input.today,
+          track: resolveDueTrackLabel(adapter.state, reason, input.parallelTracks),
+          kind: 'adapter',
+        }),
+      );
+    }
   }
   const adapterIds = new Set(input.adapters.map((adapter) => adapter.id));
   const candidates = input.snapshots.filter(
@@ -1724,13 +1845,26 @@ export function planFilings(input: {
       })
     : candidates.filter((entry) => snapshotIsDue(entry, input.today));
   const snapshotSources: Record<string, string[]> = {};
-  for (const entry of listed) (snapshotSources[entry.state] ??= []).push(entry.source);
+  for (const entry of listed) {
+    (snapshotSources[entry.state] ??= []).push(entry.source);
+    dueEntries.push(
+      buildDueSourceIdentity({
+        state: entry.state,
+        source: entry.source,
+        jurisdictionKey: input.jurisdictions.get(entry.source) ?? null,
+        expectedPublicationDay: input.today,
+        track: 'snapshot',
+        kind: 'snapshot',
+      }),
+    );
+  }
   const sortValues = (record: Record<string, string[]>): Record<string, string[]> =>
     Object.fromEntries(
       Object.entries(record)
         .sort(([a], [b]) => byteOrder(a, b))
         .map(([state, ids]) => [state, [...new Set(ids)].sort(byteOrder)]),
     );
+  const sortedEntries = [...dueEntries].sort((a, b) => byteOrder(dueSourceKey(a), dueSourceKey(b)));
   return RunPlanSchema.parse({
     run_id: input.runId,
     planned_at: input.now.toISOString(),
@@ -1740,5 +1874,54 @@ export function planFilings(input: {
     ),
     sources: sortValues(sources),
     snapshot_sources: sortValues(snapshotSources),
+    ...(sortedEntries.length > 0 ? { due_entries: sortedEntries } : {}),
   });
+}
+
+/**
+ * Plans the run, persists the daily list of due sources BEFORE dispatch (preserving prior
+ * attempts, honest evidence timestamps, and closures), and writes the run's `plan.json`.
+ */
+export async function planAndPersistFilings(
+  bucket: DataBucket,
+  input: Parameters<typeof planFilings>[0],
+): Promise<{ readonly plan: RunPlan; readonly dailyPlan: DailyDuePlan }> {
+  const existingDaily = input.dailyPlan ?? (await readDailyDuePlan(bucket, input.today));
+  const plan = planFilings({ ...input, dailyPlan: existingDaily });
+  const adapterSet = new Set(Object.values(plan.sources).flat());
+  const stateOfSource = new Map<string, string>();
+  for (const [state, ids] of Object.entries(plan.sources)) {
+    for (const id of ids) stateOfSource.set(id, state);
+  }
+  for (const [state, ids] of Object.entries(plan.snapshot_sources)) {
+    for (const id of ids) stateOfSource.set(id, state);
+  }
+  const carryover = overdueEligibleSources(existingDaily, {
+    ...(input.localOnly === undefined ? {} : { localOnly: input.localOnly }),
+  });
+  const entries = (plan.due_entries ?? []).map((identity) => {
+    const state = stateOfSource.get(identity.source) ?? 'US';
+    const isAdapter = adapterSet.has(identity.source);
+    const dueReasonKind: 'daily' | 'window' | 'carryover' | 'forced' = !input.due
+      ? 'forced'
+      : carryover.has(identity.source)
+        ? 'carryover'
+        : input.now.getUTCHours() === DAILY_HOUR_UTC
+          ? 'daily'
+          : 'window';
+    const kind: 'adapter' | 'snapshot' = isAdapter ? 'adapter' : 'snapshot';
+    return {
+      identity,
+      state,
+      kind,
+      dueReason: dueReasonKind,
+    };
+  });
+  const dailyPlan = await persistDailyDuePlan(bucket, {
+    expectedPublicationDay: input.today,
+    plannedAt: plan.planned_at,
+    entries,
+  });
+  await writeRunPlan(bucket, plan);
+  return { plan, dailyPlan };
 }

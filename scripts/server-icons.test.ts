@@ -14,6 +14,7 @@ const FILE: Record<ServerIcon, string> = {
   sort: 'sort',
   filter: 'filter',
   pin: 'pin',
+  near: 'near',
   grid: 'grid',
   map: 'map',
   chevronDown: 'chevron-down',

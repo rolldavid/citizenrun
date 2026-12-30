@@ -589,7 +589,10 @@ const LANDING_DATA = {
   route: 'landing',
   params: {},
   mode: 'initial',
-  data: { offices: [fixtureOfficeSummary(), officeSummaryPayUpTo] },
+  data: {
+    offices: [fixtureOfficeSummary(), officeSummaryPayUpTo],
+    open: { dms: true, rooms: false, activity: false },
+  },
 } satisfies Shared.PublicPageData;
 
 describe('app hand-over', () => {

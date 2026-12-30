@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { ResultRoute } from './contest-feedback.ts';
+import {
+  appendNightlyDirectoryHistory,
+  buildDailyExceptionReport,
+  buildNightlyDirectoryRecord,
+} from './daily-exception-report.ts';
 import { dispatchFor } from './dispatch.ts';
 import { bit, prepare } from './engine.ts';
 import type { Observation } from './feedback.ts';
@@ -696,5 +701,86 @@ describe('automated gap-closure priority diagnostics (ENG-09)', () => {
     expect(md).toContain('#### Parser failure root causes by CMS family');
     expect(md).toContain('| CivicPlus | 18 | 2 | body_no_members | body_no_members=18 |');
     expect(md).not.toMatch(/https?:|census:/u);
+  });
+
+  it('folds shared-cause two-night work orders, immediate safety stops, and daily exception report into gap diagnostics', () => {
+    const history = appendNightlyDirectoryHistory(
+      { nights: [] },
+      buildNightlyDirectoryRecord({
+        day: '2026-12-28',
+        editionId: '20261228T120000Z-full',
+        observations: [
+          {
+            directory: 'il-county-alpha',
+            state: 'IL',
+            reader: 'county-civic-reader',
+            names: 100,
+            placed: 60,
+            held: 0,
+            waitingForFirstDay: 0,
+            expectedLost: 0,
+            unexpectedLost: 40,
+            losses: [{ reason: 'table_header_changed', title: 'Township Trustee', count: 40 }],
+          },
+        ],
+      }),
+    );
+
+    const { report: exceptionReport } = buildDailyExceptionReport({
+      day: '2026-12-29',
+      baselineEditionId: '20261228T120000Z-full',
+      candidateEditionId: '20261229T120000Z-full',
+      loadedEditionId: '20261229T120000Z-full',
+      history,
+      tonightObservations: [
+        {
+          directory: 'il-county-alpha',
+          state: 'IL',
+          reader: 'county-civic-reader',
+          names: 100,
+          placed: 65,
+          held: 0,
+          waitingForFirstDay: 0,
+          expectedLost: 0,
+          unexpectedLost: 35,
+          losses: [{ reason: 'table_header_changed', title: 'Township Trustee', count: 35 }],
+        },
+      ],
+      safetySignals: [
+        {
+          signalId: 'sig-pa-declined',
+          reader: 'pa-writein-reader',
+          directory: 'pa-dauphin',
+          state: 'PA',
+          reason: 'declined_award_seated',
+          affectedSeats: 1,
+          detectedOn: '2026-12-29',
+          evidenceDigest: '0123456789abcdef0123456789abcdef',
+        },
+      ],
+      replayComparisons: [],
+      dueSourcesWithoutComparableRead: [],
+      unresolvedTimeSensitiveChecks: [],
+      heldDisagreements: [],
+      attemptsPendingAcknowledgment: [],
+      transitionObservations: [],
+      coverageInventory: [],
+      candidateEligibleContestsWithCompleteList: 0,
+      candidateExplicitEmptyLists: 0,
+      ownerDependencies: [],
+    });
+
+    const acc = createGapDiagnosticsAccumulator();
+    acc.setDailyExceptionReport(exceptionReport);
+    const diag = acc.finish();
+
+    expect(diag.directoryWorkOrders).toHaveLength(1);
+    expect(diag.immediateSafetyStops).toHaveLength(1);
+    expect(diag.dailyExceptionReport?.day).toBe('2026-12-29');
+
+    const md = renderGapDiagnosticsMarkdown(diag).join('\n');
+    expect(md).toContain('### Daily exception report (2026-12-29)');
+    expect(md).toContain('#### Immediate safety stops (0-night wait)');
+    expect(md).toContain('#### Two-night shared-cause directory work orders');
   });
 });

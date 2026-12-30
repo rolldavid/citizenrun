@@ -7,7 +7,6 @@ const ID = '01890000-0000-7000-8000-000000000001';
 
 describe('movedPath', () => {
   it.each([
-    ['/', '/explore'],
     ['/messages', '/chats'],
     ['/messages/', '/chats'],
     ['/messages?share=1', '/chats?share=1'],
@@ -22,6 +21,8 @@ describe('movedPath', () => {
   });
 
   it.each([
+    '/',
+    '/?utm_source=mail',
     '/explore',
     '/explore?view=map&office=mayor-of-cedar-bend',
     '/campaigns',
@@ -51,8 +52,8 @@ describe('movedPath', () => {
   it('leads an old start address to where its page is now, in one step', () => {
     expect(movedPath(`/?next=${encodeURIComponent(`/messages/${ID}`)}`)).toBe(`/chats/dm/${ID}`);
     expect(movedPath('/?next=%2Fcreate')).toBe('/explore');
-    expect(movedPath('/?next=%2F')).toBe('/explore');
-    expect(movedPath(`/?next=${encodeURIComponent('/?next=/activity')}`)).toBe('/explore');
+    expect(movedPath('/?next=%2F')).toBeNull();
+    expect(movedPath(`/?next=${encodeURIComponent('/?next=/activity')}`)).toBeNull();
   });
 
   it.each([
@@ -66,7 +67,7 @@ describe('movedPath', () => {
     '/no-such-page',
     '%',
   ])('never follows %s', (next) => {
-    expect(movedPath(`/?next=${encodeURIComponent(next)}`)).toBe('/explore');
+    expect(movedPath(`/?next=${encodeURIComponent(next)}`)).toBeNull();
   });
 
   it('keeps the office of a map link and drops every other query of the page it names', () => {
@@ -76,7 +77,7 @@ describe('movedPath', () => {
   });
 
   it('answers a broken address without throwing', () => {
-    expect(movedPath('/?next=%E0%A4%A')).toBe('/explore');
+    expect(movedPath('/?next=%E0%A4%A')).toBeNull();
   });
 
   it('never leads to a page that has moved itself, or to none at all', () => {

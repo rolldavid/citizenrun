@@ -19,7 +19,6 @@ export const rootStarting = {
     account: null,
     page: null,
     searchKey: true,
-    searchControl: false,
     signedIn: false,
     showGetAppBar: false,
     suspended: null,
