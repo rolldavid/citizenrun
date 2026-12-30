@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { instantDateTime } from '@/features/settings/components/instant-text';
+import { loadAuthSheets } from '@/features/auth';
 import * as fixtures from '@/features/settings/view-models/settings-export.fixtures';
 import type { SettingsExportViewModel } from '@/features/settings/view-models/settings-export.types';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -26,6 +27,10 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
     throw new Error('a drawing of the app loads no asset');
   },
 }));
+
+beforeAll(async () => {
+  await loadAuthSheets();
+});
 
 const FIXTURES: Readonly<Record<string, SettingsExportViewModel>> = fixtures;
 type Ready = Extract<SettingsExportViewModel, { status: 'ready' }>;

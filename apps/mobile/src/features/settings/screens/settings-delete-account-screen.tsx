@@ -2,7 +2,7 @@ import { typeRoles } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ReauthSheet } from '@/features/auth';
+import { ReauthLayer } from '@/features/auth';
 import { errorText } from '@/features/settings/components/error-text';
 import { SettingsFooter, SettingsFrame } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
@@ -122,7 +122,7 @@ export function SettingsDeleteAccountScreenView({
             ]}
             testID="settings.delete-dialog"
           />
-          <ReauthSheet vm={data.reauth} />
+          <ReauthLayer vm={data.reauth} />
         </>
       )}
     </SettingsFrame>

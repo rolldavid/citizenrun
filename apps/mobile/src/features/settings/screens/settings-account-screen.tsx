@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { AddEmailSheet, ReauthSheet } from '@/features/auth';
+import { AddEmailLayer, ReauthLayer } from '@/features/auth';
 import { errorText } from '@/features/settings/components/error-text';
 import { SettingsFrame, SettingsGroup } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
@@ -163,14 +163,14 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
               ]}
               testID="settings.logout-all-dialog"
             />
-            <AddEmailSheet
+            <AddEmailLayer
               title={t('settings:account.addEmail')}
               stage={data.addEmail.stage}
               email={data.addEmail.email}
               code={data.addEmail.code}
               onClose={data.onCloseAddEmail}
             />
-            <ReauthSheet vm={data.reauth} />
+            <ReauthLayer vm={data.reauth} />
           </>
         );
       }}

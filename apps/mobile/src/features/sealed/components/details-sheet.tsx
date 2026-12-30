@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { PRIVATE_CHATS_PATH } from '@/lib/private-chats-open';
+import { PRIVATE_CHATS_PATH } from '@/lib/protected-chats';
 import { Button } from '@/ui/components/button';
 import { Disclosure } from '@/ui/components/disclosure';
 import { ListRow } from '@/ui/components/list-row';

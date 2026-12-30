@@ -47,6 +47,11 @@ export type PrivateChats =
     }
   | { status: 'open'; open: OpenChats };
 
+/** Whether the page of the connected devices is offered. */
+export const SEALED_OPEN: boolean = false;
+/** Its address. */
+export const PRIVATE_CHATS_PATH = '/settings/devices';
+
 /**
  * How private chats stand for a person. This app writes to one other person in private chats alone, so
  * with 'none' nothing can be written there, and with 'paused' the chats of this device can be read.

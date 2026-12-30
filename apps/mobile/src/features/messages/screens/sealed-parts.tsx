@@ -1,6 +1,6 @@
 import type { JSX } from 'react';
 
-import { ReauthSheet } from '@/features/auth';
+import { ReauthLayer } from '@/features/auth';
 import type { OpenChats } from '@/lib/protected-chats';
 
 import { InboxListPane } from '../components/inbox-list-pane';
@@ -32,7 +32,7 @@ export function SealedInbox({
   return (
     <>
       <InboxListPane vm={vm} box={input.box} variant={variant} />
-      <ReauthSheet vm={fresh.reauth} />
+      <ReauthLayer vm={fresh.reauth} />
     </>
   );
 }

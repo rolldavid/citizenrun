@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { ReauthSheet } from '@/features/auth';
+import { ReauthLayer } from '@/features/auth';
 import { errorText } from '@/features/settings/components/error-text';
 import { exportState } from '@/features/settings/components/export-state';
 import type { ExportScreenState } from '@/features/settings/components/export-state';
@@ -144,7 +144,7 @@ export function SettingsExportScreenView({ vm }: { vm: SettingsExportViewModel }
                 <OwnExportPart vm={data.own} />
               </View>
             )}
-            <ReauthSheet vm={data.reauth} />
+            <ReauthLayer vm={data.reauth} />
           </>
         );
       }}

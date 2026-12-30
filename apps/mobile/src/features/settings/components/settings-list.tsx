@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import type { GestureResponderEvent, ViewStyle } from 'react-native';
 
 import { replaceWith } from '@/lib/navigation';
-import { PRIVATE_CHATS_PATH, SEALED_OPEN } from '@/lib/private-chats-open';
+import { PRIVATE_CHATS_PATH, SEALED_OPEN } from '@/lib/protected-chats';
 import { Dialog } from '@/ui/components/dialog';
 import { Text } from '@/ui/components/text';
 import { elevationStyle } from '@/ui/elevation';
