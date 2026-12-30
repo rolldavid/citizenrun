@@ -26,6 +26,7 @@ import {
 import { fecAdapter } from './fec/adapter.ts';
 import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { flElections } from './fl-elections/adapter.ts';
+import { gaFultonQualifying } from './ga-fulton-qualifying/adapter.ts';
 import { hiCscFinance } from './hi-csc-finance/adapter.ts';
 import { iaEcdbFinance } from './ia-ecdb-finance/adapter.ts';
 import { idSos } from './id-sos/adapter.ts';
@@ -102,6 +103,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   fecF2Adapter,
   flElections,
   notices('FL'),
+  gaFultonQualifying,
   notices('GA'),
   hiCscFinance,
   iaEcdbFinance,

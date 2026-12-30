@@ -146,6 +146,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'assets01.aws.connect.clarityelections.com',
   'atascosagop.org',
   'atchisoncountyks.org',
+  'atlantaga.gov',
   'atlantic-county.org',
   'atlanticcountyclerk.org',
   'atlanticcountynj.gov',

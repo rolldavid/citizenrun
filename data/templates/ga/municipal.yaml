@@ -2792,9 +2792,48 @@ government_types:
           source_url: 'https://gov.georgia.gov/document/2026-signed-legislation/hb-1508/download'
           quote: 'The council members elected from Districts 1, 3, and 5 in the 2027 general election shall each serve an initial term of office of two years and until their successors are elected and qualified. The mayor and council members from Districts 2 and 4 elected in the 2027 general election shall each serve a term of office of four years'
           citation: 'Ga. L. 2026, HB 1508, § 1'
+      - key: mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?!(?:Atlanta city|Athens-Clarke County unified government|Augusta-Richmond County consolidated government \(balance\)|Columbus city|Macon-Bibb County|Pembroke city)$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ga_muni_general
+        track_set: ga_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        elected_in_part:
+          value: true
+          source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf
+          quote: 'All general municipal elections to fill municipal offices shall be held on the Tuesday next following the first Monday in November in each odd-numbered year.'
+          citation: 'O.C.G.A. § 21-2-9(c)'
       - key: city-council
         office_type: city-council
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!(?:Atlanta city|Athens-Clarke County unified government|Augusta-Richmond County consolidated government \(balance\)|Columbus city|Macon-Bibb County|Pembroke city)$).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} City Council'
         seats:
           arrangement: at_large
