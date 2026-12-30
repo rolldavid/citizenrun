@@ -539,12 +539,17 @@ async function freshStart(browser: Browser): Promise<void> {
     await expect(bubble(b.page, AGAIN)).toBeVisible({ timeout: LIVE_MS });
   });
 
-  await test.step('the browser from before says that its chats were started fresh elsewhere', async () => {
+  await test.step('the browser from before is signed out, and says why once at the next sign-in', async () => {
     await a.page.goto('/chats');
-    await expect(seen(a.page, sealed.card)).toContainText(t('sealed:card.account'), {
-      timeout: OPENED_MS,
-    });
+    await expect(a.page).toHaveURL(/\/sign-in/u);
+    await signIn(a.page, a.email);
+    const card = seen(a.page, sealed.card);
+    await expect(card).toContainText(t('sealed:card.replaced'), { timeout: OPENED_MS });
     await expect(a.page.getByText(AGAIN)).toHaveCount(0);
+    await card.getByRole('button', { name: t('common:ui.close') }).click();
+    await a.page.reload();
+    await expect(card).toContainText(t('sealed:card.sync'), { timeout: OPENED_MS });
+    await expect(a.page.getByText(t('sealed:card.replaced'))).toHaveCount(0);
   });
   for (const context of [a.context, b.context, other]) await context.close();
 }
