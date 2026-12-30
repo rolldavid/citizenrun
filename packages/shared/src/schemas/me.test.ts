@@ -125,6 +125,7 @@ const NEW_USER_ME = {
     dmsOpen: { enabled: true, message: null },
     sharesOpen: { enabled: true, message: null },
     protectedChats: { enabled: false, message: null },
+    protectedFiles: { enabled: false, message: null },
     protectedOnly: { enabled: false, message: null },
   },
   personalize: true,
@@ -974,6 +975,7 @@ describe('social pieces of Me and ExportFile', () => {
       'dmsOpen',
       'sharesOpen',
       'protectedChats',
+      'protectedFiles',
       'protectedOnly',
     ]);
     expect(me.FlagStateSchema.parse(ON)).toEqual(ON);
@@ -994,6 +996,7 @@ describe('social pieces of Me and ExportFile', () => {
         dmsOpen: ON,
         sharesOpen: ON,
         protectedChats: ON,
+        protectedFiles: ON,
         protectedOnly: ON,
       },
     };

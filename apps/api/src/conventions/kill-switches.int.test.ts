@@ -59,6 +59,7 @@ type FlagKey =
   | 'uploads_open'
   | 'web_video_open'
   | 'protected_chats'
+  | 'protected_files'
   | 'ai_screening_on';
 
 // Each request comes from an address of its own (TEST-NET-3), so no per-address window is shared.
@@ -138,6 +139,15 @@ function listDevices(testApp: TestApp, viewer: Member): Promise<TestResponse> {
     auth: viewer.auth,
     client: IOS,
     ip: freshIp(),
+  });
+}
+
+function askForFile(testApp: TestApp, viewer: Member): Promise<TestResponse> {
+  return testApp.request.post('/v1/chat-files', {
+    auth: viewer.auth,
+    client: IOS,
+    ip: freshIp(),
+    body: { chat: null, sealedBytes: 20 },
   });
 }
 
@@ -291,6 +301,17 @@ function switchCases(testApp: TestApp, postId: string): SwitchCase[] {
       },
     },
     {
+      key: 'protected_files',
+      meKey: 'protectedFiles',
+      whileOff: async (viewer) => {
+        await expectRefused(await askForFile(testApp, viewer), 'uploads_paused');
+      },
+      whenOn: async (viewer) => {
+        // Open: this session has only no device that could send one.
+        await expectRefused(await askForFile(testApp, viewer), 'device_not_active');
+      },
+    },
+    {
       key: 'uploads_open',
       meKey: 'uploadsOpen',
       whileOff: async (viewer) => {
@@ -353,6 +374,7 @@ const ME_KEYS = [
   'dmsOpen',
   'postingOpen',
   'protectedChats',
+  'protectedFiles',
   'protectedOnly',
   'sharesOpen',
   'signupsOpen',
@@ -367,9 +389,10 @@ describe('the kill switches', () => {
     const admin = await insertUser(db, { role: 'admin' });
     const viewer = await member(testApp);
     const post = await insertPost(db, { caption: 'Fixture post.' });
-    // The two switches the database starts with off.
+    // The three switches the database starts with off.
     await setFlag(testApp, admin.id, 'shares_open', true, null);
     await setFlag(testApp, admin.id, 'protected_chats', true, null);
+    await setFlag(testApp, admin.id, 'protected_files', true, null);
 
     for (const entry of switchCases(testApp, post.id)) {
       const message = `Fixture pause of ${entry.key}.`;

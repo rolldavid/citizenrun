@@ -8,13 +8,12 @@ import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { checkDailyLimit, countInTurn } from '../limits/daily-limits.ts';
-import { openHelpThread } from '../messages/help-thread.ts';
 import { canReceiveOffers } from './eligibility.ts';
 import { pairConversationIds } from './list-help-offers.ts';
 
-// E-HELP-01: "I'll help" (D-483). The offer is always recorded; the thread is
-// L-help-thread's; one notice per pair per 30 days (`help_offers.notified_at`). The notice payload
-// holds the two user ids only.
+// E-HELP-01: "I'll help" (D-483). The offer is recorded, and one notice per pair per 30 days goes to the
+// candidate (`help_offers.notified_at`); its payload holds the two user ids only. The server writes no
+// message for anybody and opens no conversation (D-1199).
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -33,7 +32,7 @@ async function offerState(db: Db | Tx, viewerId: string, candidateId: string): P
   return { standing: row !== undefined && !row.withdrawn, exists: row !== undefined };
 }
 
-/** The answer to an offer that already stands: the current state, the thread untouched (PC3C-28). */
+/** The answer to an offer that stands, with the chat the two have already, if any (PC3C-28). */
 async function standingAnswer(
   db: Db | Tx,
   viewerId: string,
@@ -43,7 +42,7 @@ async function standingAnswer(
   return { offered: true, conversationId: conversations.get(candidateId) ?? null };
 }
 
-/** E-HELP-01: records the viewer's offer to the candidate and opens or continues the thread. */
+/** E-HELP-01: records the viewer's offer to the candidate and tells them of it. */
 export async function offerHelp(
   deps: Deps,
   viewer: Viewer,
@@ -71,8 +70,7 @@ export async function offerHelp(
   if (state.standing) {
     return standingAnswer(deps.db, viewerId, candidateId);
   }
-  // 3. The count, the offer, the thread and the notice, in one transaction.
-  const flags = await flagsOf(deps).readAhead();
+  // 3. The count, the offer and the notice, in one transaction.
   return deps.db.transaction(async (tx): Promise<OfferHelpResponse> => {
     await countInTurn(tx, viewerId);
     // The daily limit counts offers made; a re-offer of a withdrawn row adds none (PC3C-27).
@@ -97,12 +95,6 @@ export async function offerHelp(
       // A concurrent request already made the offer stand.
       return standingAnswer(tx, viewerId, candidateId);
     }
-    // L-help-thread reads notified_at before it is updated below (PC3C-26).
-    const { conversationId } = await openHelpThread(
-      tx,
-      { offererId: viewerId, candidateId, now },
-      { flags },
-    );
     const notifiedAt = offer.notifiedAt === null ? null : new Date(offer.notifiedAt);
     if (
       notifiedAt === null ||
@@ -119,6 +111,6 @@ export async function offerHelp(
         { tx },
       );
     }
-    return { offered: true, conversationId };
+    return standingAnswer(tx, viewerId, candidateId);
   });
 }

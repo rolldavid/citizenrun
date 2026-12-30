@@ -359,6 +359,8 @@ export const RATE_LIMIT_POLICIES = {
     { subject: 'user', action: 'pcp', limit: 40, window: '1m', store: 'db' },
     { subject: 'user', action: 'pcp_day', limit: 500, window: '1d', store: 'db' },
   ],
+  // Encrypted files of protected chats: a text has ten, each with a small picture of its own.
+  'protected.files': [{ subject: 'user', action: 'pcf', limit: 60, window: '1m', store: 'db' }],
   'chats.read': [{ subject: 'user', action: 'chatr', limit: 120, window: '1m', store: 'db' }],
   'chats.links': [{ subject: 'user', action: 'chatl', limit: 120, window: '1m', store: 'db' }],
   // As many as the list: the app reads the two together at each message.

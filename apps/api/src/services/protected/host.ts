@@ -28,7 +28,7 @@ const WAKE_ONCE_SECONDS = 10;
 
 type Part = Parameters<ProtectedHost['isOpen']>[0];
 
-const isOn = (key: 'protected_chats' | 'dms_open'): SQL =>
+const isOn = (key: 'protected_chats' | 'protected_files' | 'dms_open'): SQL =>
   // index: app_flags_pkey
   sql`exists (select 1 from app_flags where key = ${key} and enabled)`;
 
@@ -46,6 +46,7 @@ function isOpen(part: Part): SQL {
     case 'protected_send_open':
       return sql`(${isOn('protected_chats')} and ${isOn('dms_open')})`;
     case 'protected_files_open':
+      return sql`(${isOn('protected_chats')} and ${isOn('protected_files')} and ${isOn('dms_open')})`;
     case 'protected_groups_open':
     case 'protected_recovery_open':
     case 'protected_reports_open':

@@ -553,7 +553,7 @@ describe('GET /v1/me notifications', () => {
   itWithFeedOpen('a flag turned off shows enabled false with its message', async () => {
     const { auth } = await newUser();
     const on = { enabled: true, message: null };
-    // Sharing and protected chats start switched off.
+    // Sharing, protected chats and their files start switched off.
     const sharesOpen = { enabled: false, message: null };
     // Not a switch: whether protected chats are the only private ones, which nobody can turn back.
     const noSwitch = { protectedOnly: { enabled: false, message: null } };
@@ -565,6 +565,7 @@ describe('GET /v1/me notifications', () => {
       dmsOpen: on,
       sharesOpen,
       protectedChats: sharesOpen,
+      protectedFiles: sharesOpen,
       ...noSwitch,
     });
     await testApp.deps.db.execute(
@@ -581,11 +582,12 @@ describe('GET /v1/me notifications', () => {
       dmsOpen: on,
       sharesOpen,
       protectedChats: sharesOpen,
+      protectedFiles: sharesOpen,
       ...noSwitch,
     });
   });
 
-  it('the seven user-facing switches and protectedOnly are present, and ai_screening_on is not', async () => {
+  it('the eight user-facing switches and protectedOnly are present, and ai_screening_on is not', async () => {
     const { auth } = await newUser();
     const hidden = 'Fixture message of a switch never sent';
     await testApp.deps.db.execute(
@@ -610,6 +612,7 @@ describe('GET /v1/me notifications', () => {
       'dmsOpen',
       'sharesOpen',
       'protectedChats',
+      'protectedFiles',
     ]);
     expect(text).not.toContain(hidden);
     expect(text).not.toMatch(/ai_?screening/i);

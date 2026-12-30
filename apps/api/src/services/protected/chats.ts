@@ -28,6 +28,7 @@ import { decideNewPair } from '../messages/start.ts';
 import { bytesOf, changeIn, idOf, startIn, textIn, textOf } from './bytes.ts';
 import { requireDevice } from './devices.ts';
 import { countInChat } from './limits.ts';
+import { noteArrived, refuseFilesInRequest } from './files.ts';
 import { protectedOf } from './host.ts';
 import { deviceIdOf } from './own-device.ts';
 import { countRead } from './reads.ts';
@@ -213,6 +214,7 @@ export async function startChat(
   viewer: Viewer,
   body: ProtectedChatBody,
 ): Promise<ProtectedQueue> {
+  const files = body.start.text?.files ?? [];
   return writeProtected(
     deps,
     async (tx, now) => {
@@ -230,10 +232,15 @@ export async function startChat(
       if (!started.ok && started.code !== 'exists') {
         throw refusedInChat(started.code, now);
       }
+      await refuseFilesInRequest(tx, started.queue.id, files);
       await noteTextTime(tx, started.queue.id);
       return queueFor(tx, device, started.queue.id);
     },
-    { viewer, body },
+    {
+      viewer,
+      body,
+      before: () => noteArrived(deps, viewer, files),
+    },
   );
 }
 
@@ -261,6 +268,7 @@ export async function startPeriod(
   body: ProtectedStartBody,
 ): Promise<ProtectedQueue> {
   const queueId = idOf(id);
+  const files = body.text?.files ?? [];
   return writeProtected(
     deps,
     async (tx, now) => {
@@ -276,12 +284,17 @@ export async function startPeriod(
       if (!started.ok) {
         throw refusedInChat(started.code, now);
       }
+      await refuseFilesInRequest(tx, queueId, files);
       const of = { chat: queueId, userId: viewer.userId, what: 'period' } as const;
       await countInChat(tx, deps.keyRing, of, now);
       await noteTextTime(tx, queueId);
       return queueFor(tx, device, queueId);
     },
-    { viewer, body },
+    {
+      viewer,
+      body,
+      before: () => noteArrived(deps, viewer, files),
+    },
   );
 }
 
@@ -306,10 +319,15 @@ export async function sendText(
       if (!stored.ok) {
         throw refusedInChat(stored.code, now);
       }
+      await refuseFilesInRequest(tx, queueId, body.files);
       await noteTextTime(tx, queueId);
       return { place: stored.place, createdAt: stored.createdAt.toISOString() };
     },
-    { viewer, body },
+    {
+      viewer,
+      body,
+      before: () => noteArrived(deps, viewer, body.files),
+    },
   );
 }
 

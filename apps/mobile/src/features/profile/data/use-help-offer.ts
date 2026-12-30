@@ -60,8 +60,8 @@ export function useHelpOffer(input: {
       {
         onSuccess: (answer) => {
           reread();
-          // Nothing is written for anybody: the page stays and reads the offered state, unless the
-          // two have a chat.
+          // An offer writes no message. Two who have a chat already are led to it; otherwise the page
+          // stays and reads the offered state.
           const next = afterOffer(answer.conversationId);
           if (next !== null) navigateTo(next);
         },

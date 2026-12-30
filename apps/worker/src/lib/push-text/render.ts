@@ -823,11 +823,15 @@ function socialMany(
   }
 }
 
-function socialUrl(row: SocialRow): string {
+function socialUrl(row: SocialRow, others: number): string {
   switch (row.type) {
     case 'follow':
+      return notificationDeepLink({ type: 'follow', actorHandle: row.actorHandle });
     case 'help_offer':
-      return notificationDeepLink({ type: row.type, actorHandle: row.actorHandle });
+      return notificationDeepLink({
+        type: 'help_offer',
+        actorHandle: others === 0 ? row.actorHandle : null,
+      });
     case 'repost':
       return notificationDeepLink({ type: 'repost', originalId: row.postId });
     case 'like':
@@ -841,7 +845,7 @@ function socialUrl(row: SocialRow): string {
 }
 
 // One row → the single key; rows of one group_key → grouped; rows of several → pushMany (4.5).
-// The link is the newest row's: its post, or the profile of the newest follower or helper.
+// The link is the newest row's: its post, the newest follower's profile, or that of the one who offered help.
 function socialText(rows: readonly SocialRow[], t: NotificationsT): PushText {
   const newest = rows[0];
   if (newest === undefined) {
@@ -850,7 +854,7 @@ function socialText(rows: readonly SocialRow[], t: NotificationsT): PushText {
   const actor = `@${newest.actorHandle}`;
   const others = new Set(rows.map((row) => row.actorId)).size - 1;
   const groups = new Set(rows.map((row) => row.groupKey)).size;
-  const url = socialUrl(newest);
+  const url = socialUrl(newest, others);
   if (others === 0) {
     return { title: null, body: socialSingle(newest.type, actor, t), url };
   }

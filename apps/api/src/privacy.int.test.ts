@@ -3077,6 +3077,8 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   readChatEnvelopes: 'Ids of chats, and places.',
   markChatFetched: 'Ids of chats, and places.',
   markChatRead: 'The id of a message.',
+  createChatFile: 'The id of a chat and a size.',
+  linkChatFiles: 'Ids of files.',
   askChatRejoin: 'Public keys.',
   changeChatGroup: 'A sealed change of the keys and bytes sealed for devices; no text is in one.',
   startChatPeriod: 'The start of a group; the text it may carry is the one of startProtectedChat.',

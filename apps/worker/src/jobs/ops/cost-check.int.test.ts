@@ -1,4 +1,12 @@
-import { addUsage, aiSpend, chatAttachments, dayPeriod, monthPeriod } from '@citizenrun/db';
+import { randomUUID } from 'node:crypto';
+import {
+  addUsage,
+  aiSpend,
+  chatAttachments,
+  chatSealedFiles,
+  dayPeriod,
+  monthPeriod,
+} from '@citizenrun/db';
 import {
   captureLogs,
   getTestBucket,
@@ -598,7 +606,14 @@ describe('J-cost.check, the lines of what chats store', () => {
       (await insertRoomMessageRow(db, { roomId: room.id, senderId })).id;
     await store(await sent(one), 2 * GB);
     // Whose account is gone counts in all, for nobody. What was deleted counts nowhere.
-    await store(await sent(null), 198 * GB);
+    await store(await sent(null), 197 * GB);
+    // An encrypted file counts until its object is gone.
+    await db.insert(chatSealedFiles).values({
+      id: randomUUID(),
+      state: 'gone',
+      objectKey: `sealed/${randomUUID()}`,
+      sealedBytes: GB,
+    });
     await store(await sent(two), 50 * GB, true);
     expect((await runJob(costCheckJob, {})).outcome).toBe('completed');
     expect(await peekQueue('ops.alert')).toEqual([]);

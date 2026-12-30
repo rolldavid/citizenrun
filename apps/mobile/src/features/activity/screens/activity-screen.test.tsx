@@ -520,7 +520,7 @@ describe('ActivityScreenView', () => {
     // Each leads where its kind leads: the person's page, or the viewer's own profile.
     expect(rows().map((row) => row.getAttribute('href'))).toEqual(rowsGiven.map((row) => row.href));
     expect(rows()[0]?.getAttribute('href')).toBe('/c/fixture-candidate-lee');
-    expect(rows()[1]?.getAttribute('href')).toBe('/u/test_ames');
+    expect(rows()[1]?.getAttribute('href')).toBe('/profile');
     // No row says more of a filing than that it happened.
     expect(screen.getByTestId('activity.screen').textContent).not.toMatch(/\bjust\b/i);
 

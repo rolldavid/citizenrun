@@ -18,7 +18,9 @@ const ROWS: readonly { input: DeepLinkInput; path: string }[] = [
   { input: { type: 'repost', originalId: ORIGINAL_ID }, path: `/p/${ORIGINAL_ID}` },
   { input: { type: 'follow', actorHandle: HANDLE }, path: '/u/test_1' },
   { input: { type: 'tag', postId: POST_ID }, path: `/p/${POST_ID}` },
-  { input: { type: 'help_offer', actorHandle: HANDLE }, path: '/u/test_1' },
+  { input: { type: 'help_offer', actorHandle: 'test_helper' }, path: '/u/test_helper' },
+  // Several who offered: the own profile has the list of them all.
+  { input: { type: 'help_offer', actorHandle: null }, path: '/profile' },
   {
     input: { type: 'new_filing', personSlug: PERSON, generic: false },
     path: '/c/fixture-person-1',

@@ -19,6 +19,8 @@ const UNNAMED: ReadonlySet<string> = new Set([
   'POST /v1/chat-queues/:id/changes',
   'POST /v1/chat-queues/:id/periods',
   'POST /v1/chat-queues/:id/removals',
+  // Its row stays with the chat, and beside the time of the text that took the file.
+  'POST /v1/chat-files',
 ]);
 
 /**

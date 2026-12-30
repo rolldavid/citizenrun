@@ -36,6 +36,10 @@ import type {
   ProtectedEnvelopes,
   ProtectedFetchBody,
   ProtectedFetchedBody,
+  ProtectedFileBody,
+  ProtectedFileLinks,
+  ProtectedFileLinksBody,
+  ProtectedFileTicket,
   ProtectedIdentities,
   ProtectedIdentitiesBody,
   ProtectedInvitation,
@@ -884,6 +888,162 @@ export const useResetChatIdentity = <TError = ErrorType<ErrorEnvelope>, TContext
   TContext
 > => {
   return useMutation(getResetChatIdentityMutationOptions(options), queryClient);
+};
+export const getCreateChatFileUrl = () => {
+  return `/v1/chat-files`;
+};
+
+export const createChatFile = async (
+  protectedFileBody: ProtectedFileBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProtectedFileTicket> => {
+  return apiFetch<ProtectedFileTicket>(getCreateChatFileUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(protectedFileBody),
+  });
+};
+
+export const getCreateChatFileMutationKey = () => ['createChatFile'] as const;
+
+export const getCreateChatFileMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createChatFile>>,
+    TError,
+    CreateChatFileMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createChatFile>>,
+  TError,
+  CreateChatFileMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateChatFileMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createChatFile>>,
+    CreateChatFileMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createChatFile(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateChatFileMutationResult = NonNullable<Awaited<ReturnType<typeof createChatFile>>>;
+export type CreateChatFileMutationBody = ProtectedFileBody;
+export type CreateChatFileMutationError = ErrorType<ErrorEnvelope>;
+export type CreateChatFileMutationVariables = { data: ProtectedFileBody };
+
+export const useCreateChatFile = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createChatFile>>,
+      TError,
+      CreateChatFileMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createChatFile>>,
+  TError,
+  CreateChatFileMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateChatFileMutationOptions(options), queryClient);
+};
+export const getLinkChatFilesUrl = () => {
+  return `/v1/chat-files/links`;
+};
+
+export const linkChatFiles = async (
+  protectedFileLinksBody: ProtectedFileLinksBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProtectedFileLinks> => {
+  return apiFetch<ProtectedFileLinks>(getLinkChatFilesUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(protectedFileLinksBody),
+  });
+};
+
+export const getLinkChatFilesMutationKey = () => ['linkChatFiles'] as const;
+
+export const getLinkChatFilesMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof linkChatFiles>>,
+    TError,
+    LinkChatFilesMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof linkChatFiles>>,
+  TError,
+  LinkChatFilesMutationVariables,
+  TContext
+> => {
+  const mutationKey = getLinkChatFilesMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof linkChatFiles>>,
+    LinkChatFilesMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return linkChatFiles(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LinkChatFilesMutationResult = NonNullable<Awaited<ReturnType<typeof linkChatFiles>>>;
+export type LinkChatFilesMutationBody = ProtectedFileLinksBody;
+export type LinkChatFilesMutationError = ErrorType<ErrorEnvelope>;
+export type LinkChatFilesMutationVariables = { data: ProtectedFileLinksBody };
+
+export const useLinkChatFiles = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof linkChatFiles>>,
+      TError,
+      LinkChatFilesMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof linkChatFiles>>,
+  TError,
+  LinkChatFilesMutationVariables,
+  TContext
+> => {
+  return useMutation(getLinkChatFilesMutationOptions(options), queryClient);
 };
 export const getReadChatIdentitiesUrl = () => {
   return `/v1/chat-identities`;

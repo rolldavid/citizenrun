@@ -1322,9 +1322,10 @@ describe('renderPush, candidates', () => {
   });
 
   it('several help offers are grouped by the distinct other offerers', () => {
-    expect(renderPush([helpOffer('c'), helpOffer('b')], ctx).body).toBe(
-      '@test_c and 1 other person offered to help your campaign.',
-    );
+    const two = renderPush([helpOffer('c'), helpOffer('b')], ctx);
+    expect(two.body).toBe('@test_c and 1 other person offered to help your campaign.');
+    // The own profile has the list of them all.
+    expect(two.data.url).toBe('/profile');
     expect(renderPush([helpOffer('c'), helpOffer('b'), helpOffer('a')], ctx).body).toBe(
       '@test_c and 2 other people offered to help your campaign.',
     );
