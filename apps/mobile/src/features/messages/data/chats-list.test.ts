@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ChatThread, ChatsPage } from './chat-types';
-import { firstPage, onlyKind, withHead, withTail, withThread, without } from './chats-list';
+import {
+  firstPage,
+  onlyKind,
+  withHead,
+  withNewest,
+  withTail,
+  withThread,
+  without,
+} from './chats-list';
 
 const at = (minute: number): string => `2026-12-29T10:${String(minute).padStart(2, '0')}:00.000Z`;
 
@@ -123,6 +131,27 @@ describe('the list of chats', () => {
     expect(withThread(read, 'discussion', 'a', { unread: false })).toBe(read);
     expect(withThread(read, 'group', 'a', { unread: true })).toBe(read);
     expect(without(read, 'discussion', 'a').threads.map(({ kind }) => kind)).toEqual(['dm']);
+  });
+
+  it('a chat somebody writes in moves to its place with the new words, and its time never goes back', () => {
+    const list = firstPage(page([thread('a', 9), thread('b', 8), thread('c', 7)]));
+    const preview = { author: 'Lee', own: false, text: 'Hello', attachment: null, shared: false };
+    const next = withNewest(list, 'discussion', 'c', { preview, activityAt: at(12) });
+    expect(next.threads.map(({ id, activityAt }) => [id, activityAt])).toEqual([
+      ['c', at(12)],
+      ['a', at(9)],
+      ['b', at(8)],
+    ]);
+    expect(next.threads[0]?.preview).toEqual(preview);
+    // A photo is there once it is checked, a while after it was sent.
+    const late = withNewest(list, 'discussion', 'b', { preview, activityAt: at(5) });
+    expect(late.threads.map(({ id, activityAt }) => [id, activityAt])).toEqual([
+      ['a', at(9)],
+      ['b', at(8)],
+      ['c', at(7)],
+    ]);
+    expect(late.threads[1]?.preview).toEqual(preview);
+    expect(withNewest(list, 'group', 'c', { preview, activityAt: at(12) })).toBe(list);
   });
 
   it('a filter begins with the rows that are known, and ends where all of them are', () => {

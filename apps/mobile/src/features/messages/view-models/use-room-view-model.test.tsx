@@ -289,6 +289,28 @@ describe('a room as it is read', () => {
     expect(entering()).toEqual([61]);
   });
 
+  it('writes the last words that came into its row of the list', async () => {
+    start(20);
+    const { member } = await open();
+    queryClient.get().setQueryData(chatsKeys.list('all'), listOf({ id: ROOM_ID, unread: false }));
+    const row = () =>
+      queryClient.get().getQueryData<ChatsList>(chatsKeys.list('all'))?.threads[0] ?? null;
+    server.put(roomMessage(21, { author: { ...MORGAN, name: null }, body: 'On Thursday.' }));
+    await advance(10_000);
+    expect(places(member().entries).at(-1)).toBe(21);
+    expect(row()?.preview).toEqual({
+      author: `@${MORGAN.handle}`,
+      own: false,
+      text: 'On Thursday.',
+      attachment: null,
+      shared: false,
+    });
+    // One that is changed further up says nothing of the last.
+    server.put(roomMessage(5, { body: 'Another word.' }));
+    await advance(10_000);
+    expect(row()?.preview?.text).toBe('On Thursday.');
+  });
+
   it('hears what has changed every ten seconds, and reads no page again', async () => {
     start(20);
     const { member } = await open();
