@@ -48,7 +48,6 @@ import { pagedStatus, userEntryFor } from './inbox.build';
 import {
   chatFor,
   linesOf,
-  personNote,
   placeToMark,
   refusalCode,
   refusedFor,
@@ -254,14 +253,10 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
         openedAt,
         sentHere: local.sentHere,
         bind,
+        other: otherId === null ? null : { id: otherId, name: otherName, onCompare },
       }),
-    [lines, conversationId, openedAt, local.sentHere, bind],
+    [lines, conversationId, openedAt, local.sentHere, bind, otherId, otherName, onCompare],
   );
-  const notes = useMemo(() => {
-    const note = personNote({ person, name: otherName, messages: drawn.messages, onCompare });
-    return note === null ? drawn.notes : [...drawn.notes, note];
-  }, [person, otherName, drawn, onCompare]);
-
   const shut = isPaused
     ? 'paused'
     : isUnsure
@@ -273,7 +268,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     router.push(path);
   }, [router]);
   const seal: ChatSeal = {
-    notes,
+    notes: drawn.notes,
     standing: drawn.standing,
     shut: shut === null ? null : shut === 'notLinked' ? { reason: shut, onSync } : { reason: shut },
     onDetails,
@@ -320,6 +315,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
         const into = chatId ?? (await chats.chatWith({ person: otherId }));
         await chats.send({
           chat: into,
+          person: otherId,
           message,
           content: { t: 'text', body, files: [] },
           replyTo: null,

@@ -134,6 +134,12 @@ describe('DetailsSheet', () => {
     expect(text()).toContain("Don't send anything private here.");
     expect(screen.queryByTestId('sealed.match')).toBeNull();
   });
+
+  it('says that the numbers are new, and lets them be compared again', async () => {
+    await draw(<DetailsSheet vm={fixtures.details.newNumbers} />);
+    expect(text()).toContain('numbers have just changed. Compare them again.');
+    expect(screen.getByTestId('sealed.match')).toBeTruthy();
+  });
 });
 
 describe('linking', () => {

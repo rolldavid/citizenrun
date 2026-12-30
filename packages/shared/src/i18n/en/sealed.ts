@@ -49,6 +49,7 @@ export const sealed = {
   },
   compare: {
     body: "Ask {{name}} to open this page. If both show the same numbers, you are writing to each other's devices.",
+    again: "{{name}}'s numbers have just changed. Compare them again.",
     you: 'You',
     match: 'They match',
     noMatch: "They don't match",

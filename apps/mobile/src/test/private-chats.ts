@@ -20,7 +20,16 @@ const done = () => Promise.resolve(null);
 export function privateChats(account: string, start: Partial<PrivateChatsStub['now']> = {}) {
   const listeners = new Set<() => void>();
   const now: PrivateChatsStub['now'] = {
-    device: { account, state: 'active', hasOthers: false, hasCodeFailed: false, round: 'ready' },
+    device: {
+      account,
+      state: 'active',
+      hasOthers: false,
+      hasReader: false,
+      hasPasskey: null,
+      listEntries: 1,
+      hasCodeFailed: false,
+      round: 'ready',
+    },
     chats: [],
     lines: [],
     people: [],
@@ -55,11 +64,11 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
       Promise.resolve({
         digits: ['11111', '22222'],
         code: 'numbers-of-two-people',
-        person: { account: person, changedAt: null, compared: null },
+        person: privatePerson(person),
       }),
     ),
     match: vi.fn<OpenChats['chats']['match']>(({ person }) =>
-      Promise.resolve({ account: person, changedAt: null, compared: { at: 1, stillTrue: true } }),
+      Promise.resolve(privatePerson(person, { compared: { at: 1, stillTrue: true } })),
     ),
     sync: vi.fn<OpenChats['chats']['sync']>(done),
     deleteChat: vi.fn<OpenChats['chats']['deleteChat']>(done),
@@ -67,7 +76,7 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
     setBlocked: vi.fn<OpenChats['chats']['setBlocked']>(done),
     heard: vi.fn<OpenChats['chats']['heard']>(done),
     heardRead: vi.fn<OpenChats['chats']['heardRead']>(done),
-    heardCleared: vi.fn<OpenChats['chats']['heardCleared']>(done),
+    sawNames: vi.fn<OpenChats['chats']['sawNames']>(done),
     heardDevices: vi.fn<OpenChats['chats']['heardDevices']>(done),
     showCode: vi.fn<OpenChats['chats']['showCode']>(() =>
       Promise.resolve({ text: 'a-code', expiresAt: 1_795_000_300 }),
@@ -79,7 +88,7 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
     scan: vi.fn<OpenChats['chats']['scan']>(({ person }) =>
       Promise.resolve({
         matches: true,
-        person: { account: person, changedAt: null, compared: { at: 1, stillTrue: true } },
+        person: privatePerson(person, { compared: { at: 1, stillTrue: true } }),
       }),
     ),
   };
@@ -99,6 +108,11 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
   } satisfies PrivateChatsStub;
 }
 
+/** What the device knows of somebody. */
+export function privatePerson(account: string, fields: Partial<PersonView> = {}): PersonView {
+  return { account, changedAt: null, compared: null, alsoNamed: false, named: null, ...fields };
+}
+
 /** A chat of two people, as the device answers for it. */
 export function privateChat(
   fields: Partial<ChatView> & Pick<ChatView, 'chat' | 'other'>,
@@ -109,6 +123,8 @@ export function privateChat(
     room: null,
     people: [],
     state: 'active',
+    isNotOpened: false,
+    orderDiffers: false,
     waitsFor: [],
     isTooOld: false,
     isRequest: false,

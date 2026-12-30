@@ -124,7 +124,16 @@ function Compare({ vm, name }: { vm: DetailsViewModel; name: string }): JSX.Elem
           testID="sealed.differs"
         />
       ) : (
-        <Text role="body">{t('sealed:compare.body', { name })}</Text>
+        <>
+          {vm.hasNewNumbers ? (
+            <Notice
+              kind="warning"
+              text={t('sealed:compare.again', { name })}
+              testID="sealed.new-numbers"
+            />
+          ) : null}
+          <Text role="body">{t('sealed:compare.body', { name })}</Text>
+        </>
       )}
       <View style={CODE}>
         {numbers === null ? (

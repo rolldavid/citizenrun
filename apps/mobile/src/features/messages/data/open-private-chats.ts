@@ -78,9 +78,17 @@ async function request({ method, path, query, body }: PostRequest): Promise<unkn
   }
 }
 
+function later(after: number, work: () => void): () => void {
+  const timer = setTimeout(work, after * SECOND_MS);
+  return () => {
+    clearTimeout(timer);
+  };
+}
+
 const connection: HttpPostHost = {
   request,
   now: seconds,
+  later,
   download: async (url) => {
     const answer = await fetch(url, { credentials: 'omit' });
     if (!answer.ok) throw new Error('no_answer');
@@ -95,13 +103,6 @@ const connection: HttpPostHost = {
     await (isBlocked ? blockUser(person) : unblockUser(person));
   },
 };
-
-function later(after: number, work: () => void): () => void {
-  const timer = setTimeout(work, after * SECOND_MS);
-  return () => {
-    clearTimeout(timer);
-  };
-}
 
 async function blockedPeople(): Promise<string[]> {
   const people: string[] = [];
@@ -149,7 +150,7 @@ async function fetching(fetch: () => Promise<null>): Promise<null> {
 function take(raw: unknown, chats: ProtectedChats): void {
   if (typeof raw !== 'object' || raw === null) return;
   const frame: Readonly<Record<string, unknown>> = { ...raw };
-  const { type, chat, head, own, message, isOwn, place } = frame;
+  const { type, chat, head, own, message, isOwn } = frame;
   const tell = (told: Promise<null>): void => {
     told.catch(nothing);
   };
@@ -175,11 +176,6 @@ function take(raw: unknown, chats: ProtectedChats): void {
       if (isId(chat) && isId(message) && typeof isOwn === 'boolean') {
         tell(chats.heardRead({ chat, message, isOwn }));
       }
-      return;
-    case 'chat_cleared':
-      if (isId(chat) && isCount(place, Number.MAX_SAFE_INTEGER)) {
-        tell(chats.heardCleared({ chat, place }));
-      }
   }
 }
 
@@ -201,6 +197,9 @@ function chatsElsewhere(
         account,
         state,
         hasOthers: state === 'new',
+        hasReader: false,
+        hasPasskey: null,
+        listEntries: 0,
         hasCodeFailed: false,
         round: 'ready' as const,
       }),
@@ -224,7 +223,7 @@ function chatsElsewhere(
     scan: refuse,
     heard: refuse,
     heardRead: refuse,
-    heardCleared: refuse,
+    sawNames: () => Promise.resolve(null),
     heardDevices: refuse,
     showCode: refuse,
     readCode: refuse,

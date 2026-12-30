@@ -49,6 +49,8 @@ export type DetailsViewModel = {
   } | null;
   /** The person said that the numbers differ. */
   differs: boolean;
+  /** Other numbers took the place of those that were compared: they are to be compared again. */
+  hasNewNumbers: boolean;
   /** Null where no camera can be used. */
   onScan: (() => void) | null;
   onCompare: () => void;

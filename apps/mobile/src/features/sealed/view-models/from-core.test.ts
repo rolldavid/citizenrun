@@ -6,7 +6,6 @@ import {
   devicesOf,
   halvesOf,
   incomingOf,
-  newDeviceNote,
   outgoingOf,
   recoveryOf,
   removesFrom,
@@ -128,33 +127,6 @@ describe('comparing', () => {
     const digits = Array.from({ length: 12 }, (_group, at) => String(at).padStart(5, '0'));
     expect(halvesOf(digits, 'a', 'b')).toEqual({ you: digits.slice(0, 6), other: digits.slice(6) });
     expect(halvesOf(digits, 'b', 'a')).toEqual({ you: digits.slice(6), other: digits.slice(0, 6) });
-  });
-});
-
-describe('newDeviceNote', () => {
-  const messages = [
-    { id: 'one', sentAt: '2026-11-14T10:00:00.000Z' },
-    { id: 'two', sentAt: '2026-11-16T10:00:00.000Z' },
-  ];
-  const at = (iso: string): number => Date.parse(iso) / 1_000;
-  const note = (iso: string | null) =>
-    newDeviceNote({
-      account: 'ben',
-      name: 'Ben',
-      changedAt: iso === null ? null : at(iso),
-      messages,
-      onCompare: () => undefined,
-    });
-
-  it('stands where it happened', () => {
-    expect(note('2026-11-15T10:00:00.000Z')?.after).toBe('one');
-    expect(note('2026-11-17T10:00:00.000Z')?.after).toBe('two');
-    expect(note('2026-11-01T10:00:00.000Z')?.after).toBeNull();
-    expect(note(null)).toBeNull();
-  });
-
-  it('is another line for another change', () => {
-    expect(note('2026-11-15T10:00:00.000Z')?.key).not.toBe(note('2026-11-17T10:00:00.000Z')?.key);
   });
 });
 

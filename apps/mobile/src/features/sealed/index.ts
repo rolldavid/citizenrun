@@ -9,7 +9,7 @@ export { asksBeforeSaving, shownFileName } from './files';
 export { useChatDetails } from './view-models/use-chat-details';
 export { useAccountReport } from './view-models/use-account-report';
 export { losesPrivateChats } from './view-models/loses-chats';
-export { newDeviceNote, outgoingOf, shutOf } from './view-models/from-core';
+export { outgoingOf, shutOf } from './view-models/from-core';
 export type {
   AccountReport,
   ChatNote,

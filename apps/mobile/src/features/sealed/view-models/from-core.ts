@@ -1,5 +1,4 @@
 import type {
-  ChatNote,
   DetailsViewModel,
   DeviceName,
   OwnDevice,
@@ -157,32 +156,6 @@ export function halvesOf(
   const half = digits.length / 2;
   const [first, second] = [digits.slice(0, half), digits.slice(half)];
   return ownAccount < otherAccount ? { you: first, other: second } : { you: second, other: first };
-}
-
-/** The line that somebody has another identity, behind the last message from before it. */
-export function newDeviceNote({
-  account,
-  name,
-  changedAt,
-  messages,
-  onCompare,
-}: {
-  account: string;
-  name: string;
-  changedAt: number | null;
-  /** Oldest first. */
-  messages: readonly { id: string; sentAt: string }[];
-  onCompare: () => void;
-}): ChatNote | null {
-  if (changedAt === null) return null;
-  const before = messages.findLast(({ sentAt }) => Date.parse(sentAt) <= changedAt * SECOND);
-  return {
-    key: `newDevice:${account}:${String(changedAt)}`,
-    after: before?.id ?? null,
-    kind: 'newDevice',
-    name,
-    onCompare,
-  };
 }
 
 /** The one line over the chats. */

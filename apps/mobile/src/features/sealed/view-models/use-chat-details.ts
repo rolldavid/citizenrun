@@ -13,14 +13,19 @@ type State = {
   /** A line of the chat led straight to comparing: there is no step back. */
   isDirect: boolean;
   numbers: DetailsViewModel['numbers'];
+  /** What the numbers on the screen stand for: "They match" is said of these alone. */
+  shown: string | null;
   differs: boolean;
+  hasNewNumbers: boolean;
 };
 const SHEET: State = {
   open: true,
   step: 'details',
   isDirect: false,
   numbers: null,
+  shown: null,
   differs: false,
+  hasNewNumbers: false,
 };
 
 function matrixOf(code: string): CodeMatrix | null {
@@ -29,6 +34,11 @@ function matrixOf(code: string): CodeMatrix | null {
   } catch {
     return null;
   }
+}
+
+/** The person has other keys by now, so the numbers on the screen say nothing any more. */
+function isNumbersChanged(error: unknown): boolean {
+  return (error as { code?: unknown }).code === 'numbers_changed';
 }
 
 /** The details of a private chat of two people, and comparing with the other one. */
@@ -57,16 +67,16 @@ export function useChatDetails({
   const otherId = other?.id ?? null;
 
   const compare = useCallback(
-    (isDirect: boolean) => {
+    (isDirect: boolean, hasNewNumbers = false) => {
       if (otherId === null || account === null) return;
       opening.current += 1;
       const own = opening.current;
-      setState({ ...SHEET, step: 'compare', isDirect });
+      setState({ ...SHEET, step: 'compare', isDirect, hasNewNumbers });
       chats.numbers({ person: otherId }).then(
         ({ digits, code }) => {
           if (opening.current !== own) return;
           const numbers = { ...halvesOf(digits, account, otherId), code: matrixOf(code) };
-          setState((now) => (now === null ? now : { ...now, numbers }));
+          setState((now) => (now === null ? now : { ...now, numbers, shown: code }));
         },
         (error: unknown) => {
           if (opening.current !== own) return;
@@ -91,10 +101,22 @@ export function useChatDetails({
   const onStep = useCallback(() => {
     compare(false);
   }, [compare]);
+  const shown = state?.shown ?? null;
+  const isDirect = state?.isDirect ?? false;
   const onMatch = useCallback(() => {
-    if (otherId === null) return;
-    chats.match({ person: otherId }).then(onClose, onFailed);
-  }, [chats, onClose, onFailed, otherId]);
+    if (otherId === null || shown === null) return;
+    const own = opening.current;
+    chats.match({ person: otherId, code: shown }).then(
+      () => {
+        if (opening.current === own) onClose();
+      },
+      (error: unknown) => {
+        if (opening.current !== own) return;
+        if (isNumbersChanged(error)) compare(isDirect, true);
+        else onFailed(error);
+      },
+    );
+  }, [chats, compare, isDirect, onClose, onFailed, otherId, shown]);
   const onNoMatch = useCallback(() => {
     setState((now) => (now === null ? now : { ...now, differs: true }));
   }, []);
@@ -115,6 +137,7 @@ export function useChatDetails({
       inBrowser: !scan.supported,
       numbers: state.numbers,
       differs: state.differs,
+      hasNewNumbers: state.hasNewNumbers,
       onScan: null,
       onCompare: onStep,
       onBlock: leave(onBlock),

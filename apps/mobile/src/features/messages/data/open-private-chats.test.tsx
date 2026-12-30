@@ -119,7 +119,7 @@ describe('opening the private chats', () => {
     // What is written stays here until it can leave.
     const chat = await chats.chatWith({ person: OTHER_ID });
     const content = { t: 'text', body: 'Hello', files: [] } as const;
-    await chats.send({ chat, message: newId(), content, replyTo: null });
+    await chats.send({ chat, person: OTHER_ID, message: newId(), content, replyTo: null });
     const thread = await chats.thread({ chat, before: null, limit: 10 });
     expect(thread?.lines[0]).toMatchObject({ isOwn: true, content });
   });
@@ -152,6 +152,7 @@ describe('opening the private chats', () => {
     await expect(
       chats.send({
         chat: OTHER_ID,
+        person: OTHER_ID,
         message: newId(),
         content: { t: 'text', body: 'Hello', files: [] },
         replyTo: null,

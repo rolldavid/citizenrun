@@ -1,12 +1,11 @@
 import { ERROR_CODES } from '@citizenrun/shared';
 import type { ErrorCode, MessageView } from '@citizenrun/shared';
 
-import { newDeviceNote, outgoingOf, shutOf } from '@/features/sealed';
+import { outgoingOf, shutOf } from '@/features/sealed';
 import type { ChatNote, SendStanding } from '@/features/sealed';
 import type {
   ChatView,
   LineView,
-  PersonView,
   ProtectedContent,
   ThisDevice,
   ThreadView,
@@ -80,6 +79,8 @@ type Input = {
   /** What was sent since then. */
   sentHere: ReadonlySet<string>;
   bind: SealedBinders;
+  /** The other one of the two, by the name on the screen. */
+  other: { id: string; name: string; onCompare: () => void } | null;
 };
 
 function viewOf(
@@ -240,6 +241,13 @@ export function sealedLines(input: Input): {
       case 'restarted':
         notes.push({ key: line.key, after, kind: 'restarted' });
         break;
+      case 'new_keys': {
+        // Of the other one alone: what this person did on their own devices is no news to them.
+        if (line.by !== input.other?.id) break;
+        const { name, onCompare } = input.other;
+        notes.push({ key: line.key, after, kind: 'newDevice', name, onCompare });
+        break;
+      }
       case 'missing':
         notes.push({
           key: line.key,
@@ -250,6 +258,7 @@ export function sealedLines(input: Input): {
         });
         break;
       // Who came, left and named a group: of groups alone.
+      case 'former_device':
       case 'people':
       case 'named':
       case 'left':
@@ -257,24 +266,6 @@ export function sealedLines(input: Input): {
     }
   }
   return { messages, standing, notes };
-}
-
-/** The line that the other person set up private chats anew. */
-export function personNote(input: {
-  person: PersonView | null;
-  name: string;
-  messages: readonly ThreadMessage[];
-  onCompare: () => void;
-}): ChatNote | null {
-  const { person, name, onCompare } = input;
-  if (person === null) return null;
-  return newDeviceNote({
-    account: person.account,
-    name,
-    changedAt: person.changedAt,
-    messages: input.messages.map(({ message: { id, createdAt } }) => ({ id, sentAt: createdAt })),
-    onCompare,
-  });
 }
 
 /** The code the newest own text was refused with; null where it was not. */

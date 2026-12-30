@@ -12,7 +12,7 @@ import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
-import { privateChat, privateChats, privateText } from '@/test/private-chats';
+import { privateChat, privateChats, privatePerson, privateText } from '@/test/private-chats';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
@@ -172,9 +172,11 @@ describe('a private chat on this device', () => {
         { key: 'missing/2', order: 2, type: 'missing', from: 1_500, to: 2_000 },
         { key: 'restarted/3', order: 3, type: 'restarted', at: 2_000 },
         { key: 'unreadable/4', order: 4, type: 'unreadable', at: 2_100 },
-        privateText({ message: SECOND, body: 'two', place: 5, time: 3_000 }),
+        { key: 'keys/5', order: 5, type: 'new_keys', at: 9_000, by: OTHER_ID },
+        { key: 'keys/6', order: 6, type: 'new_keys', at: 9_000, by: FIXTURE_USER_ID },
+        privateText({ message: SECOND, body: 'two', place: 7, time: 3_000 }),
       ],
-      people: [{ account: OTHER_ID, changedAt: 2_500, compared: null }],
+      people: [privatePerson(OTHER_ID, { changedAt: 9_000 })],
     });
     const { data } = await render(open);
     const seal = data().seal;
@@ -195,7 +197,11 @@ describe('a private chat on this device', () => {
     expect(open.chats.chatWith).not.toHaveBeenCalled();
     expect(open.chats.send).toHaveBeenCalledOnce();
     const [ask] = open.chats.send.mock.calls[0] ?? [];
-    expect(ask).toMatchObject({ chat: CHAT, content: { t: 'text', body: 'Hello', files: [] } });
+    expect(ask).toMatchObject({
+      chat: CHAT,
+      person: OTHER_ID,
+      content: { t: 'text', body: 'Hello', files: [] },
+    });
     expect(ask?.message).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7/);
   });
 
@@ -393,7 +399,36 @@ describe('a private chat on this device', () => {
     await run(() => data().seal?.details?.onBack?.());
     await run(() => data().seal?.details?.onCompare());
     await run(() => data().seal?.details?.onMatch());
-    expect(open.chats.match).toHaveBeenCalledWith({ person: OTHER_ID });
+    expect(open.chats.match).toHaveBeenCalledWith({
+      person: OTHER_ID,
+      code: 'numbers-of-two-people',
+    });
+    expect(data().seal?.details?.open).toBe(false);
+  });
+
+  it('asks again with the new numbers where they changed while two people compared', async () => {
+    const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
+    const { data } = await render(open);
+    await run(() => data().seal?.onDetails());
+    await run(() => data().seal?.details?.onCompare());
+    expect(data().seal?.details?.hasNewNumbers).toBe(false);
+    open.chats.numbers.mockResolvedValue({
+      digits: ['33333', '44444'],
+      code: 'other-numbers',
+      person: privatePerson(OTHER_ID),
+    });
+    open.chats.match.mockRejectedValueOnce(
+      Object.assign(new Error('refused'), { code: 'numbers_changed' }),
+    );
+    await run(() => data().seal?.details?.onMatch());
+    expect(data().seal?.details).toMatchObject({
+      open: true,
+      step: 'compare',
+      hasNewNumbers: true,
+      numbers: { you: ['33333'], other: ['44444'] },
+    });
+    await run(() => data().seal?.details?.onMatch());
+    expect(open.chats.match).toHaveBeenLastCalledWith({ person: OTHER_ID, code: 'other-numbers' });
     expect(data().seal?.details?.open).toBe(false);
   });
 
@@ -402,7 +437,7 @@ describe('a private chat on this device', () => {
     open.chats.numbers.mockResolvedValue({
       digits: ['11111', '22222'],
       code: 'x'.repeat(500),
-      person: { account: OTHER_ID, changedAt: null, compared: null },
+      person: privatePerson(OTHER_ID),
     });
     const { data } = await render(open);
     await run(() => data().seal?.onDetails());

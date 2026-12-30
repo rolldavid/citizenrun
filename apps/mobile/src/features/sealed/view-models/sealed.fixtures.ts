@@ -29,6 +29,7 @@ const DETAILS: DetailsViewModel = {
   inBrowser: false,
   numbers: null,
   differs: false,
+  hasNewNumbers: false,
   onScan: null,
   onCompare: noop,
   onBlock: noop,
@@ -58,6 +59,7 @@ export const details = {
   compareScan: { ...COMPARE, onScan: noop },
   comparing: { ...COMPARE, numbers: null },
   differs: { ...COMPARE, differs: true },
+  newNumbers: { ...COMPARE, hasNewNumbers: true },
 } satisfies Record<string, DetailsViewModel>;
 
 const SEAL: ChatSeal = {
