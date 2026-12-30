@@ -28,3 +28,26 @@ export function dateTile({ label, value, line, daysLeft = null }: DateTile): str
     : `<div class="os-page__date os-page__split"><div>${facts}</div>` +
         `<div class="os-page__days">${daysLeft.count === null ? '' : `<b>${escapeHtml(daysLeft.count)}</b>`}${escapeHtml(daysLeft.words)}</div></div>`;
 }
+
+/** One part of a page while it is closed. */
+type PartHead = { id: string; title: string; line: string | null };
+
+/**
+ * The parts of a page, each closed, under their heading. `group` is the test id of a part in the app
+ * without its own end.
+ */
+export function closedParts(heading: string, heads: readonly PartHead[], group: string): string {
+  if (heads.length === 0) {
+    return '';
+  }
+  const rows = heads.map(({ id, title, line }) => {
+    const said = line === null ? title : `${title}. ${line}`;
+    return (
+      `<h3${id === 'where' ? ' class="os-page__part--where"' : ''}><button type="button" class="os-page__part" ${control(`${group}-${id}`)} aria-expanded="false" aria-label="${escapeHtml(said)}">` +
+      `<span class="os-page__said"><b>${escapeHtml(title)}</b>${line === null ? '' : `<span>${escapeHtml(line)}</span>`}</span>${serverIcon('chevronDown', size.icon.medium)}</button></h3>`
+    );
+  });
+  // Beside a wide page the place stands on its map, so it is no part of the page there.
+  const alone = heads.every(({ id }) => id === 'where') ? ' os-page__more--where' : '';
+  return `<div class="os-page__more${alone}"><h2>${escapeHtml(heading)}</h2>${rows.join('')}</div>`;
+}

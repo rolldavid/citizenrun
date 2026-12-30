@@ -60,7 +60,7 @@ export const PERSON_CONTROLS = {
   part: 'person.part',
 } as const;
 
-/** The controls of the first view of an office's page. */
+/** The controls of the first view of an office's page; a closed part is `part` with `-<id>` behind. */
 export const OFFICE_CONTROLS = {
   bookmark: 'office.bookmark-button',
   share: 'office.share',
@@ -68,4 +68,8 @@ export const OFFICE_CONTROLS = {
   run: 'office.run-button',
   follow: 'office.follow-button',
   discuss: 'discuss',
+  allHolders: 'office.holders-show-all',
+  allRunning: 'office.running-show-all',
+  allOfBallot: 'office.last-ballot-show-all',
+  part: 'office.detail',
 } as const;

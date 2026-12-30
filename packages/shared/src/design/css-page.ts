@@ -98,8 +98,8 @@ export function pageHeroRules({ fitted: fits = true }: { fitted?: boolean } = {}
     '#os-hero .os-page__disc:focus-visible{outline-color:var(--on-hero)}',
     `.os-page__title{display:flex;align-items:center;gap:${px(space.x4)};padding:${px(space.x2)} var(--side) 0}`,
     '.os-page__name{flex:1;min-width:0}',
-    `.os-page__name h1{${cssRole('title')};${clamp(3)};overflow-wrap:break-word}`,
-    `.os-page__name p{color:var(--on-hero-secondary)}.os-page__name h1+p{margin-top:${px(space.x2)}}`,
+    `.os-page__heading{${cssRole('title')};${clamp(3)};overflow-wrap:break-word}`,
+    `.os-page__byline{color:var(--on-hero-secondary)}.os-page__heading+.os-page__byline{margin-top:${px(space.x2)}}`,
     `.os-page__plate{display:flex;flex:none;align-items:center;justify-content:center;width:${px(size.heroPlate.base)};height:${px(size.heroPlate.base)};border-radius:var(--radius-card);overflow:hidden;background:${color.light.surface};color:var(--hero-ink);box-shadow:var(--shadow-featured);${cssRole('initialsLg')}}`,
     '.os-page__plate img{display:block;width:100%;height:100%;object-fit:cover;background:var(--well)}',
     ...(fits ? PAGE_FIT_FROM : []).map((width, index) =>
@@ -109,7 +109,7 @@ export function pageHeroRules({ fitted: fits = true }: { fitted?: boolean } = {}
           `#os-hero .${pageFitClass('up', width)}{flex-direction:column-reverse;align-items:flex-start;gap:${px(space.x4)}}.${pageFitClass('up', width)} .os-page__name{flex:none;width:100%}.${pageFitClass('up', width)} h1{display:block}`,
       ),
     ),
-    `@media (max-width:${px(breakpoints.medium - 0.02)}){.os-page__title--less h1{${cssRole('heading')}}}`,
+    `@media (max-width:${px(breakpoints.medium - 0.02)}){.os-page__title--less .os-page__heading{${cssRole('heading')}}}`,
     // What rides over the hero's edge: the office, the race and the one date.
     `.os-page__over{display:grid;gap:${px(space.x2 + space.pip)};margin-top:${px(-size.heroOverlap)};padding:0 var(--side)}`,
     `.os-page__office{display:flex;align-items:center;min-height:${px(size.listRowMin)};padding:${px(space.x2)} ${px(space.rowPadding)};border-radius:${px(radius.row)};${raised}}`,

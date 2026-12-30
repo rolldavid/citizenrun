@@ -479,7 +479,11 @@ describe('the office page', () => {
     const db = testApp.deps.db;
     const { office } = await liveOffice();
     const marker = await insertUser(db, { handle: 'test_marker_handle', name: 'Marker Name' });
-    await insertDeclaration(db, { userId: marker.id, officeId: office.id, public: true }, ctx());
+    const declared = await insertDeclaration(
+      db,
+      { userId: marker.id, officeId: office.id, public: true },
+      ctx(),
+    );
     const tagger = await insertUser(db);
     const post = await insertPost(db, { authorId: tagger.id }, ctx());
     await insertPostTag(db, { postId: post.id, targetType: 'office', targetId: office.id });
@@ -490,7 +494,10 @@ describe('the office page', () => {
     expect(result.html).not.toContain(tagger.handle ?? 'no handle');
     const data = rawData(result.html)['data'] as Record<string, unknown>;
     expect(data).not.toHaveProperty('declaredRunners');
-    expect(data).not.toHaveProperty('declaredRunnersCount');
+    // How many say that they run, and nothing else of them (D-1201).
+    expect(data['declaredRunnersCount']).toBe(1);
+    expect(result.html).not.toContain(marker.id);
+    expect(result.html).not.toContain(declared.id);
   });
 
   it('office data is the logged-out answer without user content', async () => {
@@ -506,9 +513,34 @@ describe('the office page', () => {
     expect(read.status).toBe(200);
     const body = await read.json<Record<string, unknown>>();
     expect(body['declaredRunnersCount']).toBe(1);
-    expect(rawData(result.html)['data']).toEqual(
-      withoutKeys(body, ['declaredRunners', 'declaredRunnersCount']),
-    );
+    expect(rawData(result.html)['data']).toEqual(withoutKeys(body, ['declaredRunners']));
+  });
+
+  it('tells everybody the number a visitor is told, and says it nowhere else', async () => {
+    const db = testApp.deps.db;
+    const { office } = await liveOffice();
+    const before = (await page(`/office/${office.slug}`)).html;
+    const runners = await Promise.all([insertUser(db), insertUser(db), insertUser(db)]);
+    for (const runner of runners) {
+      await insertDeclaration(db, { userId: runner.id, officeId: office.id, public: true }, ctx());
+    }
+    const viewer = await insertUser(db, {}, ctx());
+    await insertBlock(db, { blockerId: viewer.id, blockedId: runners[0].id });
+    for (const cookie of [undefined, await cookieOf(viewer)]) {
+      const { html, headers } = await page(
+        `/office/${office.slug}`,
+        cookie === undefined ? {} : { cookie },
+      );
+      expect((rawData(html)['data'] as Record<string, unknown>)['declaredRunnersCount']).toBe(3);
+      // The title, the description and the structured data are the same as with nobody.
+      for (const part of [/<title>.*?<\/title>/, /<meta name="description"[^>]*>/, STRUCTURED]) {
+        expect(html.match(part)?.[0]).toBe(before.match(part)?.[0]);
+      }
+      expect(html).toContain(`content="${cookie === undefined ? 'visitor' : 'account'}"`);
+      // No store between keeps the page of the one for the other.
+      expect(headers.get('vary')).toContain('Cookie');
+      expect(headers.get('cache-control')).toBe('no-cache');
+    }
   });
 
   it('a hostile office title is escaped', async () => {
@@ -772,7 +804,7 @@ describe('the candidate page', () => {
     await insertOfficeholder(db, { personId: person.id, officeId: office.id });
     const { html } = await page(`/c/${person.slug}`);
     const view = heroOf(html).slice(0, -summaryOf(html).length);
-    expect(view).toContain(`<h1>${escapeHtml(person.name)}</h1>`);
+    expect(view).toContain(`<h1 class="os-page__heading">${escapeHtml(person.name)}</h1>`);
     expect(view).toContain(`href="/office/${office.slug}"`);
     expect(view).toContain(formatDate(election.electionDate, 'en', 'weekdayMedium'));
     const data = dataOf(html);

@@ -1952,8 +1952,11 @@ export const SearchResultSchema = z
 
 export type SearchResult = z.infer<typeof SearchResultSchema>;
 
-/** The keys of OfficeDetail that hold user-written or user-identifying content (D-480). */
-export const OFFICE_USER_CONTENT_KEYS = ['declaredRunners', 'declaredRunnersCount'] as const;
+/**
+ * The keys of OfficeDetail that hold user-written or user-identifying content (D-480). How many people
+ * say that they run is none of these (D-1201).
+ */
+export const OFFICE_USER_CONTENT_KEYS = ['declaredRunners'] as const;
 
 /** The item keys of OfficeDetail's listed people that the Record and Funding features add (D-575). */
 export const OFFICE_RECORD_KEYS = ['recordPointer', 'fundingPointer', 'trackRecord'] as const;

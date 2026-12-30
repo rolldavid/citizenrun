@@ -14,6 +14,17 @@ import type { PageCtx } from './words.ts';
 /** The rows of the last ballot drawn at first; the rest are one tap away. */
 const FIRST_ROWS = 5;
 
+/** The people who say that they run whom the page of an office lists before the full list. */
+export const DECLARED_RUNNERS_ON_OFFICE_PAGE = 20;
+
+/**
+ * How many rows stand in the place of the people who say that they run until the app has read them
+ * (D-1201): one for each the page would list. The number itself is never said.
+ */
+export function runnersAwaited(office: Pick<OfficeDetail, 'declaredRunnersCount'>): number {
+  return Math.min(office.declaredRunnersCount, DECLARED_RUNNERS_ON_OFFICE_PAGE);
+}
+
 /** How far a filing got, in words: "Filed Nov 12", "Qualified", "Withdrawn". */
 export function candidacyWords(candidacy: CandidacyView, t: TFunction, ctx: PageCtx): string {
   switch (candidacy.status) {

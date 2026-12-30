@@ -216,10 +216,16 @@ describe('the head and the data block', () => {
     }
     expect(JSON.stringify(office)).not.toContain('test_marker_handle');
     expect(JSON.stringify(office)).not.toContain('Marker Name');
+    // How many say that they run, and nothing else of them (D-1201).
+    expect(officeDetailFixture.declaredRunners).toHaveLength(1);
+    expect(office.data).toHaveProperty('declaredRunnersCount', 1);
+    for (const { id, user, declaredAt } of officeDetailFixture.declaredRunners) {
+      for (const theirs of [id, user.id, declaredAt]) {
+        expect(JSON.stringify(office)).not.toContain(theirs);
+      }
+    }
     const rest = Object.fromEntries(
-      Object.entries(officeDetailFixture).filter(
-        ([key]) => key !== 'declaredRunners' && key !== 'declaredRunnersCount',
-      ),
+      Object.entries(officeDetailFixture).filter(([key]) => key !== 'declaredRunners'),
     );
     expect(office.data).toEqual(rest);
 

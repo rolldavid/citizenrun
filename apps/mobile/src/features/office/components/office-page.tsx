@@ -2,6 +2,7 @@ import { candidatesExpected, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSectionAddress } from '@citizenrun/shared';
 import { presentAbout } from '@citizenrun/shared/pages/office-about';
 import type { OfficeDetailId } from '@citizenrun/shared/pages/office-parts';
+import { runnersAwaited } from '@citizenrun/shared/pages/office-running';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -194,8 +195,9 @@ function WholeOffice({
   const hasRunning =
     data.candidates.total > 0 ||
     data.declaredRunners.total > 0 ||
-    // The people who say they are running are not known before they are read.
-    (!data.userContentPending && candidatesExpected(office, now));
+    // Those who say that they run are not read yet, and how many they are is known (D-1201).
+    (data.userContentPending && runnersAwaited(office) > 0) ||
+    candidatesExpected(office, now);
   // The card stays beside the page as it scrolls, but not where the window is too low to hold it:
   // there it scrolls away with the hero, so its end can be reached.
   const [cardHeight, setCardHeight] = useState(0);

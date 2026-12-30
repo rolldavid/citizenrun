@@ -894,9 +894,12 @@ describe('OfficeScreenView', () => {
       expect(screen.queryByTestId('office.candidates-not-listed'), quiet.filingStatus).toBeNull();
       expect(screen.queryByRole('heading', { name: 'Who is running' })).toBeNull();
     }
-    // Who says they are running is not read yet: nothing is said of it too early.
-    drawWith({ filingStatus: 'open', upcomingElections: [] }, true);
+    // Somebody says they are running and is not read yet: nothing is said of it too early.
+    drawWith({ filingStatus: 'open', upcomingElections: [], declaredRunnersCount: 1 }, true);
     expect(screen.queryByTestId('office.candidates-not-listed')).toBeNull();
+    // Nobody does, and the page's own data says so: the line stands from the start.
+    drawWith({ filingStatus: 'open', upcomingElections: [], declaredRunnersCount: 0 }, true);
+    expect(screen.getByTestId('office.candidates-not-listed')).toBeTruthy();
   });
 
   it('a seat without a name says why at the top, in the words of the fact alone', () => {
@@ -2288,17 +2291,24 @@ describe('the office page of a visitor with no session on the web', () => {
     setViewport(...COMPACT);
     const placeholder = dataOf(fixtures.officeLoggedOutPlaceholder);
     expect(placeholder.userContentPending).toBe(true);
-    // With nobody on file the page keeps no place for them: most offices have none.
-    draw(fixtures.officeLoggedOutPlaceholder);
+    // With nobody on file and nobody to come the page keeps no place for them: most offices have none.
+    const quiet = { ...placeholder.office, filingStatus: 'closed', upcomingElections: [] } as const;
+    draw(loggedOutWith({ ...placeholder, office: { ...quiet, upcomingElections: [] } }));
     expect(screen.queryByRole('heading', { name: 'Who is running' })).toBeNull();
     const { candidates } = dataOf(fixtures.officeCandidatesSignedOut);
-    draw(loggedOutWith({ ...placeholder, candidates }));
+    const office = { ...placeholder.office, declaredRunnersCount: 3 };
+    draw(loggedOutWith({ ...placeholder, office, candidates }));
     const declared = screen.getByTestId('office.declared-runners');
     expect(declared.getAttribute('data-nosnippet')).toBe('');
     // Their head, then loading rows read as one busy indicator.
     expect(within(declared).getByText("Says they're running")).toBeTruthy();
     expect(within(declared).getAllByRole('progressbar')).toHaveLength(1);
     expect(nameOf(within(declared).getByRole('progressbar'))).toBe('Loading');
+    // A row in the place of each that is known to say so, and never their number.
+    const places = within(declared).getAllByTestId('office.declared-waiting');
+    expect(places).toHaveLength(3);
+    // As high as the row that comes: on a phone its tag stands under the name.
+    for (const place of places) expect(getComputedStyle(place).minHeight).toBe('65px');
     // No count that would take in people not known yet, and no row of theirs.
     expect(runningHead()).not.toMatch(/^Who is running\d/u);
     expect(screen.queryAllByTestId(/^office\.declared-runner-\d+$/u)).toHaveLength(0);
@@ -2312,6 +2322,25 @@ describe('the office page of a visitor with no session on the web', () => {
     expect(
       within(screen.getByTestId('office.declared-runners')).queryByRole('progressbar'),
     ).toBeNull();
+  });
+
+  it('draws the page as it will stay where it is known that nobody says they are running', () => {
+    setViewport(...COMPACT);
+    const placeholder = dataOf(fixtures.officeLoggedOutPlaceholder);
+    const { candidates } = dataOf(fixtures.officeCandidatesSignedOut);
+    draw(loggedOutWith({ ...placeholder, candidates }));
+    expect(screen.queryByTestId('office.declared-runners')).toBeNull();
+    expect(runningHead()).toBe(`Who is running${String(candidates.total)}`);
+    // More than a page shows keep no more places than it shows.
+    const office = { ...placeholder.office, declaredRunnersCount: 45 };
+    draw(loggedOutWith({ ...placeholder, office }));
+    expect(screen.getAllByTestId('office.declared-waiting')).toHaveLength(20);
+    setViewport(...EXPANDED);
+    draw(loggedOutWith({ ...placeholder, office }));
+    for (const place of screen.getAllByTestId('office.declared-waiting')) {
+      expect(getComputedStyle(place).minHeight).toBe('56px');
+    }
+    expect(runningHead()).not.toMatch(/\d/u);
   });
 
   it('onReady runs once on the first ready render', () => {
