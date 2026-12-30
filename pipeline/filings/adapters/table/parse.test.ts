@@ -391,4 +391,52 @@ describe('Florida county VoterFocus status mappings', () => {
       ['Morgan Fixture', 'withdrawn'],
     ]);
   });
+
+  it('recognizes VoterFocus explicit empty-list alert for Citrus and Lee 2028 separately from changed headers and partial row errors', () => {
+    const flFixturesDir = join(
+      import.meta.dirname,
+      '../../../../data/filings/table-adapters/counties/fl',
+    );
+    for (const source of ['fl-citrus-soe-2028', 'fl-lee-soe-2028'] as const) {
+      const cfg = parseTableAdapterConfig(
+        readFileSync(join(flFixturesDir, `${source}.yaml`), 'utf8'),
+        `${source}.yaml`,
+      );
+      const emptyFixture = readFileSync(join(flFixturesDir, '__fixtures__', `${source}.csv`));
+      // 1. Explicit VoterFocus empty-list response -> 0 errors, listedEmpty: true
+      expect(parseTable(cfg, emptyFixture, zzParseContext)).toEqual({
+        rows: [],
+        errors: 0,
+        partyLabels: [],
+        statusLabels: [],
+        listedEmpty: true,
+      });
+      // 2. Changed header / HTML block page still fails with errors > 0 and never listedEmpty
+      const changedHeader = parseTable(
+        cfg,
+        bytes('WrongCol,Office,Status\nAlex Example,Sheriff,Filed\n'),
+        zzParseContext,
+      );
+      expect(changedHeader.rows).toEqual([]);
+      expect(changedHeader.errors).toBe(1);
+      expect(changedHeader.listedEmpty).toBeUndefined();
+      const blockedHtml = parseTable(
+        cfg,
+        bytes('<html><body>Access denied</body></html>'),
+        zzParseContext,
+      );
+      expect(blockedHtml.errors).toBe(1);
+      expect(blockedHtml.listedEmpty).toBeUndefined();
+      // 3. Partial list with one bad row between two valid rows preserves both intact county records
+      const partialCsv = [
+        'Name,Address1,Address2,City,State,Zip,email,phone1,phone2,party,office,status',
+        'Avery Sample,123 Main St,,Testville,FL,00000,a@example.invalid,555-0101,,DEM,County Commissioner District 2,Filed',
+        'Bad Row Missing Columns,OnlyTwo',
+        'Casey Mock,123 Main St,,Testville,FL,00000,b@example.invalid,555-0102,,REP,School Board District 1,Qualified',
+      ].join('\n');
+      const partial = parseTable(cfg, bytes(partialCsv), zzParseContext);
+      expect(partial.errors).toBe(1);
+      expect(partial.rows.map((r) => r.row.name)).toEqual(['Avery Sample', 'Casey Mock']);
+    }
+  });
 });

@@ -34,15 +34,23 @@ import {
   RunStateRecordSchema,
   buildFilingRows,
   dueReason,
+  dueSourceKey,
   isNoticeAdapter,
   openWindowsByState,
+  overdueEligibleSources,
+  planAndPersistFilings,
   planFilings,
+  readDailyDuePlan,
+  readIndividualAttempt,
   readRunRecord,
+  reconcileDailyDuePlan,
+  retireDueSource,
   runFilings,
   runStateKey,
   sanitizeErrorMessage,
   snapshotStatus,
 } from './run.ts';
+import { publishRun } from './publish.ts';
 import { filingKey } from './filing-key.ts';
 import { firstSeenKey, readFirstSeen } from './first-seen.ts';
 import { openWindows } from './windows.ts';
@@ -2160,4 +2168,294 @@ describe('a national source', () => {
     },
     NATIONAL_TIMEOUT_MS,
   );
+});
+
+describe('daily due-source plan, individual receipts, overdue carryover, and alerts', () => {
+  it('persists due sources with stable identity before dispatch, carries overdue eligible sources past 09 UTC, preserves honest snapshot evidence, alerts even after publish, and closes only on comparable read or reviewed retirement', async () => {
+    const bucket = memoryBucket();
+    await bucket.putJson(
+      bucketKeys.loaderInfo(),
+      { schema_version: 1, schema_revision: 3, updated_at: '2027-05-01T00:00:00.000Z' },
+      LoaderInfoSchema,
+    );
+
+    const priorEvidenceAt = '2027-06-07T09:29:00.000Z';
+    const day = '2027-06-08';
+    const morning = new Date(`${day}T09:29:00.000Z`);
+
+    // Seed an accepted snapshot from the previous day for the failing source.
+    const goodInitial = adapter('zz-failing', [body(['Prior Candidate'])]);
+    const seeded = await runFilings(filingsRunContext({ bucket, now: priorEvidenceAt }), {
+      ...RUN,
+      sources: ['zz-failing'],
+      publish: false,
+      adapters: [goodInitial],
+    });
+    expect(seeded.outcomes[0]?.outcome).toBe('full');
+    const priorSnapshot = await readSourceSnapshot(bucket, 'ZZ', 'zz-failing');
+    expect(priorSnapshot?.fetched_at).toBe(priorEvidenceAt);
+
+    // Three daily sources on June 8 at 09:29 UTC:
+    // 1. zz-good succeeds and publishes
+    // 2. zz-failing hits temporary fetch_failed (eligible for hourly carryover)
+    // 3. zz-refused hits disallowed access stop (NOT retried automatically, still alerted)
+    // 4. zz-missing-receipt is planned but never writes a mergeRunRecord receipt
+    const adapters: FilingAdapter[] = [
+      adapter('zz-good', [body(['Fresh Candidate'])]),
+      {
+        ...adapter('zz-failing', []),
+        fetch: () => Promise.reject(new FilingFetchError('fetch_failed', 'temporary 503')),
+      },
+      {
+        ...adapter('zz-refused', []),
+        fetch: () => Promise.reject(new FilingFetchError('disallowed', 'terms forbid bots')),
+      },
+      adapter('zz-missing-receipt', [body(['Unrun Candidate'])]),
+    ];
+
+    // Step 1: Persist the daily due plan BEFORE dispatch.
+    const planned = await planAndPersistFilings(bucket, {
+      runId: 'daily-09',
+      now: morning,
+      today: day,
+      adapters,
+      jurisdictions: new Map(),
+      snapshots: [],
+      open: NO_WINDOW,
+      states: null,
+      due: true,
+    });
+    expect(planned.plan.due_entries?.map((e) => e.source)).toEqual([
+      'zz-failing',
+      'zz-good',
+      'zz-missing-receipt',
+      'zz-refused',
+    ]);
+    const persistedBefore = await readDailyDuePlan(bucket, day);
+    expect(persistedBefore?.entries).toHaveLength(4);
+    expect(persistedBefore?.entries.map((e) => dueSourceKey(e.identity))).toEqual(
+      planned.plan.due_entries?.map((e) => dueSourceKey(e)),
+    );
+
+    // Step 2: Run the first three sources (leave zz-missing-receipt unrun to simulate missing receipt).
+    const runCtx = filingsRunContext({ bucket, now: morning, runId: 'daily-09' });
+    const runResult = await runFilings(runCtx, {
+      ...RUN,
+      sources: ['zz-good', 'zz-failing', 'zz-refused'],
+      publish: false,
+      adapters,
+    });
+    expect(runResult.outcomes.map((o) => [o.source, o.outcome, o.reason])).toEqual([
+      ['zz-failing', 'none', 'fetch_failed'],
+      ['zz-good', 'full', null],
+      ['zz-refused', 'none', 'disallowed'],
+    ]);
+
+    // Individual attempt files are persisted separately with honest preserved evidence timestamps.
+    const failingAttempt = await readIndividualAttempt(bucket, 'daily-09', 'zz-failing');
+    expect(failingAttempt).toMatchObject({
+      outcome: 'none',
+      reason: 'fetch_failed',
+      preserved_evidence_at: priorEvidenceAt,
+    });
+    // Previous accepted snapshot on disk retains its honest original evidence date.
+    const preservedSnap = await readSourceSnapshot(bucket, 'ZZ', 'zz-failing');
+    expect(preservedSnap?.fetched_at).toBe(priorEvidenceAt);
+
+    // Step 3: Publish succeeds for zz-good, yet per-source overdue alerts are emitted for all 3 unresolved sources.
+    const { log: pubLog, lines: pubLines } = captureLogger();
+    const pubCtx = filingsRunContext({
+      bucket,
+      now: `${day}T09:45:00.000Z`,
+      runId: 'pub-09',
+      log: pubLog,
+    });
+    const pub = await publishRun(pubCtx, 'daily-09', {
+      writerRevision: 3,
+      watched: () => Promise.resolve([]),
+    });
+    expect(pub.publication.status).toBe('published');
+    expect(
+      pub.report.overdue_alerts?.map((a) => [a.identity.source, a.alert_status, a.retry_eligible]),
+    ).toEqual([
+      ['zz-failing', 'failed', true],
+      ['zz-missing-receipt', 'missing_receipt', true],
+      ['zz-refused', 'access_stopped', false],
+    ]);
+    const failingAlert = pub.report.overdue_alerts?.find((a) => a.identity.source === 'zz-failing');
+    expect(failingAlert?.preserved_evidence_at).toBe(priorEvidenceAt);
+    expect(failingAlert?.evidence_age_hours).toBe(24);
+    expect(
+      pubLines.filter((line) => line.parsed['event'] === 'filings.source_overdue_alert'),
+    ).toHaveLength(3);
+
+    // Step 4: At 10:29 UTC (past 09 UTC), overdue eligible sources carry forward into the hourly plan,
+    // while zz-good (completed) and zz-refused (access_stopped) do NOT retry!
+    const afterDaily = await readDailyDuePlan(bucket, day);
+    expect(overdueEligibleSources(afterDaily)).toEqual(
+      new Set(['zz-failing', 'zz-missing-receipt']),
+    );
+    const hourlyNow = new Date(`${day}T10:29:00.000Z`);
+    const hourlyPlan = planFilings({
+      runId: 'hourly-10',
+      now: hourlyNow,
+      today: day,
+      adapters,
+      jurisdictions: new Map(),
+      snapshots: [],
+      open: NO_WINDOW,
+      dailyPlan: afterDaily,
+      states: null,
+      due: true,
+    });
+    expect(hourlyPlan.sources).toEqual({ ZZ: ['zz-failing', 'zz-missing-receipt'] });
+    expect(
+      dueReason({
+        adapter: { id: 'zz-failing', state: 'ZZ' },
+        jurisdictionKey: null,
+        open: NO_WINDOW,
+        now: hourlyNow,
+        forced: false,
+        planned: null,
+        overdue: overdueEligibleSources(afterDaily),
+      }),
+    ).toBe('carryover');
+
+    // Step 5: A partial read does NOT close the incident; only a comparable read or reviewed retirement does.
+    expect(afterDaily).not.toBeNull();
+    if (afterDaily === null) return;
+    const partialRec = reconcileDailyDuePlan({
+      dailyPlan: afterDaily,
+      runId: 'hourly-10',
+      receipts: [
+        {
+          source: 'zz-failing',
+          state: 'ZZ',
+          outcome: 'partial',
+          reason: null,
+          attempted_at: `${day}T10:30:00.000Z`,
+          fetched_at: `${day}T10:30:00.000Z`,
+        },
+      ],
+      now: new Date(`${day}T10:35:00.000Z`),
+      preservedEvidenceBySource: new Map([['zz-failing', priorEvidenceAt]]),
+    });
+    expect(
+      partialRec.updatedPlan.entries.find((e) => e.identity.source === 'zz-failing')?.status,
+    ).toBe('overdue');
+
+    // Successful comparable read closes zz-failing; explicit reviewed retirement closes zz-refused.
+    const recovered = reconcileDailyDuePlan({
+      dailyPlan: partialRec.updatedPlan,
+      runId: 'hourly-11',
+      receipts: [
+        {
+          source: 'zz-failing',
+          state: 'ZZ',
+          outcome: 'full',
+          reason: null,
+          attempted_at: `${day}T11:30:00.000Z`,
+          fetched_at: `${day}T11:30:00.000Z`,
+        },
+      ],
+      now: new Date(`${day}T11:35:00.000Z`),
+      preservedEvidenceBySource: new Map([['zz-failing', `${day}T11:30:00.000Z`]]),
+    });
+    expect(
+      recovered.updatedPlan.entries.find((e) => e.identity.source === 'zz-failing'),
+    ).toMatchObject({
+      status: 'completed',
+      closure_reason: 'comparable_read',
+    });
+
+    const retired = retireDueSource(recovered.updatedPlan, 'zz-refused', {
+      retiredAt: `${day}T12:00:00.000Z`,
+      note: 'Replaced by reviewed alternate public feed',
+    });
+    expect(retired.entries.find((e) => e.identity.source === 'zz-refused')).toMatchObject({
+      status: 'retired',
+      closure_reason: 'reviewed_retirement',
+      retirement_note: 'Replaced by reviewed alternate public feed',
+    });
+  });
+
+  it('single-notice parsing errors in fragmented notice adapters preserve all other intact county notices as partial', async () => {
+    const bucket = memoryBucket();
+    // 13 malformed notice lines alongside 20 intact notices (would exceed 1% error cap without partial preservation).
+    const noticeLines = [
+      ...Array.from({ length: 20 }, (_, i) => `Intact Candidate ${String(i + 1)}`),
+      ...Array.from({ length: 13 }, () => 'ERROR'),
+    ];
+    const caNotices = {
+      ...adapter('ca-notices', [body(noticeLines)]),
+      state: 'CA',
+      class: 'fragmented' as const,
+    };
+    const result = await runFilings(
+      filingsRunContext({ bucket, now: '2026-12-29T09:29:00.000Z' }),
+      {
+        ...RUN,
+        sources: ['ca-notices'],
+        publish: false,
+        adapters: [caNotices],
+      },
+    );
+    expect(result.outcomes[0]).toMatchObject({
+      source: 'ca-notices',
+      outcome: 'partial',
+      rows: 20,
+      errors: 13,
+    });
+    const snap = await readSourceSnapshot(bucket, 'CA', 'ca-notices');
+    expect(snap?.rows).toBe(20);
+    expect(snap?.complete).toBe(false);
+  });
+
+  it('Indiana January 6 filing window schedules covered Indiana adapters in planFilings despite weekly-sweep turnover deferral through January 7', async () => {
+    const bucket = memoryBucket();
+    await writeStageOutput(bucket, 's04-expand', 'IN', {
+      offices: [{ slug: 'in-maple-city-mayor', jurisdiction_key: 'census:991001' }],
+      elections: [
+        {
+          source_key: 'in-maple-primary',
+          office_key: 'in-maple-city-mayor',
+          election_date: '2027-05-04',
+          kind: 'primary',
+          party: 'democratic',
+        },
+      ],
+    });
+    await writeStageOutput(bucket, 's05-deadlines', 'IN', {
+      filing_tracks: [
+        {
+          election_key: 'in-maple-primary',
+          opens_on: '2027-01-06',
+          closes_on: '2027-02-05',
+          track: 'party_primary',
+        },
+      ],
+    });
+    const jan6 = new Date('2027-01-06T14:29:00.000Z');
+    const ctx = filingsRunContext({ bucket, now: jan6 });
+    const windows = await openWindowsByState(ctx, jan6, {
+      zoneOf: () => 'America/Indiana/Indianapolis',
+      extraWindows: [],
+    });
+    const inLocal = stateAdapter('in-maple-clerk', 'IN');
+    const plan = planFilings({
+      runId: 'in-jan6-hourly',
+      now: jan6,
+      today: ctx.today,
+      adapters: [inLocal],
+      jurisdictions: new Map([['in-maple-clerk', 'census:991001']]),
+      snapshots: [],
+      open: windows.open,
+      openStates: windows.openStates,
+      parallelTracks: windows.parallelTracks,
+      states: null,
+      due: true,
+    });
+    expect(plan.states).toEqual(['IN']);
+    expect(plan.sources).toEqual({ IN: ['in-maple-clerk'] });
+  });
 });
