@@ -183,7 +183,6 @@ const CAUTION_KEY = 'common:confirmBeforeFiling';
 const CAUTION_SENTENCE = 'Confirm with your election office.';
 const CAUTION_PHRASE = 'confirm with your election office';
 /** The keys that may hold the caution inside a longer sentence. */
-const CAUTION_SENTENCE_PREFIXES: readonly string[] = ['common:ui.closing.'];
 const CAUTION_SENTENCE_KEYS: ReadonlySet<string> = new Set(['forms:packetNotice']);
 /** The keys that hold the caution itself, in an email, and must equal it exactly. */
 const CAUTION_EXACT_KEYS: ReadonlySet<string> = new Set([
@@ -228,10 +227,7 @@ function cautionProblems(catalogs: Catalogs): Problem[] {
         }
         continue;
       }
-      const allowed =
-        CAUTION_SENTENCE_KEYS.has(id) ||
-        CAUTION_SENTENCE_PREFIXES.some((prefix) => id.startsWith(prefix));
-      if (!allowed && value.toLowerCase().includes(CAUTION_PHRASE)) {
+      if (!CAUTION_SENTENCE_KEYS.has(id) && value.toLowerCase().includes(CAUTION_PHRASE)) {
         problems.push({
           kind: 'caution',
           detail: `${id} words the caution again; read ${CAUTION_KEY} (D-515)`,
@@ -326,15 +322,23 @@ type Apart = {
 /**
  * The words that stand apart which the app's code reads where it does not hold them, and would draw
  * the key itself, and the keys two catalogs hold. A key counts as read by a `t` call and by any text
- * that writes it with its namespace. The tests run over the full catalogs. Pure.
+ * that writes it with its namespace; `uses` are the calls of the files. The tests run over the full
+ * catalogs. Pure.
  */
 export function wordsApartProblems(
   app: Catalogs,
   { kind, words, why, name, readers }: Apart,
   files: readonly SourceText[],
+  uses: readonly Use[],
   dynamicKeys: readonly string[],
 ): Problem[] {
   const problems: Problem[] = [];
+  const usesOf = new Map<string, Use[]>();
+  for (const use of uses) {
+    const same = usesOf.get(use.file);
+    if (same === undefined) usesOf.set(use.file, [use]);
+    else same.push(use);
+  }
   const reads = (file: string, id: string): void => {
     problems.push({ kind, detail: `${file} reads ${id}, ${why}` });
   };
@@ -353,7 +357,7 @@ export function wordsApartProblems(
   );
   for (const file of appFiles) {
     const written = [...file.text.matchAll(/\b[a-z][a-zA-Z]*:[a-z][\w.]*/g)].map(([id]) => id);
-    const called = collectUses([file]).map(
+    const called = (usesOf.get(file.path) ?? []).map(
       ({ namespace, key }) => `${namespace ?? DEFAULT_NAMESPACE}:${key}`,
     );
     for (const id of new Set([...written, ...called])) {
@@ -489,12 +493,21 @@ function splitKey(written: string): { namespace: string | null; key: string } {
 }
 
 /**
+ * What stands in every file that reads a key: a `t` that begins a call, however the call is written,
+ * or an `i18nKey`. A file without either is not parsed. It matches some text that is no call too.
+ */
+const MAY_READ_A_KEY = /(?<![\w$])t\s*(?:\(|<|\?\.|\/[/*])|i18nKey/;
+
+/**
  * The literal keys each file reads: the first argument of `t(...)` and `<anything>.t(...)`, and
  * `i18nKey` attributes, in the file's `useTranslation('<namespace>')` namespace when unprefixed.
  */
 export function collectUses(files: readonly SourceText[]): Use[] {
   const uses: Use[] = [];
   for (const file of files) {
+    if (!MAY_READ_A_KEY.test(file.text)) {
+      continue;
+    }
     const kind = file.path.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
     const source = ts.createSourceFile(file.path, file.text, ts.ScriptTarget.Latest, true, kind);
     let fileNamespace: string | null = null;
@@ -831,14 +844,12 @@ export async function findProblems(root: string): Promise<Problem[]> {
     path,
     text: readFileSync(join(root, path), 'utf8'),
   }));
+  const uses = collectUses(files);
   const dynamicKeys = await loadDynamicKeys(root);
-  const problems = checkCatalogs(
-    catalogs,
-    collectUses(files),
-    Object.keys(ERROR_CODES),
-    BRAND_FORBIDDEN,
-    { features: folders(join(root, FEATURES_DIR)), dynamicKeys },
-  );
+  const problems = checkCatalogs(catalogs, uses, Object.keys(ERROR_CODES), BRAND_FORBIDDEN, {
+    features: folders(join(root, FEATURES_DIR)),
+    dynamicKeys,
+  });
   // A key's own text in the dynamic list is reported with the list, once.
   const code = files.filter(({ path }) => path !== DYNAMIC_KEYS_FILE);
   const first = await loadFolder(join(root, CATALOG_DIR));
@@ -854,6 +865,7 @@ export async function findProblems(root: string): Promise<Problem[]> {
         readers: [],
       },
       code,
+      uses,
       dynamicKeys,
     ),
     ...wordsApartProblems(
@@ -866,6 +878,7 @@ export async function findProblems(root: string): Promise<Problem[]> {
         readers: ON_DEMAND_READERS,
       },
       code,
+      uses,
       dynamicKeys,
     ),
   );

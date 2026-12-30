@@ -3,7 +3,7 @@ import type { ImagePickerAsset } from 'expo-image-picker';
 
 import type { PickOutcome, PickedMedia, PickedPhoto, PickedVideo } from './types';
 
-// PM-upload-post-media: what a pick, a capture or a drop chose, as the module answers it.
+// PM-upload-post-media: what a pick or a drop chose, as the module answers it.
 
 /** One picker asset as PickedMedia: type 'video' is a video, every other type (image, livePhoto) a photo. */
 export function assetToPicked(
@@ -60,7 +60,7 @@ export function classifyPicked(items: readonly PickedMedia[]): PickOutcome {
   if (video !== undefined) {
     return { kind: 'picked', items: [video], truncated: false };
   }
-  // The web ignores the picker's selectionLimit, so the limit is applied here (D-175).
+  // A drop can hold any number, so the limit is applied here (D-175).
   return {
     kind: 'picked',
     items: photos.slice(0, LIMITS.photosPerPost),

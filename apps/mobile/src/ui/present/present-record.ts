@@ -734,9 +734,6 @@ export function presentRecordSection(
       title: t('record:ui.section.title'),
       coverage,
       bodies,
-      topicsNote: topics.some(({ families }) => families.some((family) => family.figure !== null))
-        ? t('record:ui.section.topicsNote')
-        : null,
       topics,
       note: dropped > 0 ? t('record:ui.newerLines') : null,
       ownerReply:

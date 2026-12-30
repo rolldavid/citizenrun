@@ -411,8 +411,12 @@ export function buildConfig(input: BuildInput): ExpoConfig {
       package: v.androidPackage,
       // Unsent drafts are on the phone. A restore key is no part of this backup (D-1078).
       allowBackup: false,
-      // Expo's own manifest asks to draw over other apps, for React Native's development screens.
-      ...(isDevelopment ? {} : { blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'] }),
+      blockedPermissions: [
+        // The image picker's own manifest asks for it, and nothing in the app opens the camera.
+        'android.permission.CAMERA',
+        // Expo's own manifest asks to draw over other apps, for React Native's development screens.
+        ...(isDevelopment ? [] : ['android.permission.SYSTEM_ALERT_WINDOW']),
+      ],
       adaptiveIcon: icons.adaptive,
       ...(linkHost === null
         ? {}
@@ -520,8 +524,9 @@ export function buildConfig(input: BuildInput): ExpoConfig {
         'expo-image-picker',
         {
           photosPermission: nativeText(strings, 'NSPhotoLibraryUsageDescription'),
+          // The library can open the camera, and Apple asks every such app what for.
           cameraPermission: nativeText(strings, 'NSCameraUsageDescription'),
-          microphonePermission: nativeText(strings, 'NSMicrophoneUsageDescription'),
+          microphonePermission: false, // left out, or the library writes a text of its own
         },
       ],
       ['expo-video', { supportsBackgroundPlayback: false, supportsPictureInPicture: false }],

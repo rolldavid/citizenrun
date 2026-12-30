@@ -30,10 +30,7 @@ export function renderCodeEmail(input: { code: string; locale: string; appName: 
 } {
   const t = translatorFor(input.locale);
   const subject = t('auth:email.code.subject', { appName: input.appName });
-  const body = t('auth:email.code.body', {
-    code: input.code,
-    minutes: EMAIL_CODE_TTL_MS / MINUTE_MS,
-  });
+  const body = t('auth:email.code.body', { minutes: EMAIL_CODE_TTL_MS / MINUTE_MS });
   const html =
     `<!doctype html><html lang="${escapeHtml(input.locale)}"><head><meta charset="utf-8">` +
     `<title>${escapeHtml(subject)}</title></head>` +
@@ -43,7 +40,7 @@ export function renderCodeEmail(input: { code: string; locale: string; appName: 
     `<p ${style('code')}>${escapeHtml(input.code)}</p>` +
     `<p ${style('paragraph')}>${escapeHtml(body)}</p>` +
     '</div></body></html>';
-  return { subject, text: body, html };
+  return { subject, text: `${t('auth:email.code.said', { code: input.code })} ${body}`, html };
 }
 
 /**

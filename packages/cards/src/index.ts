@@ -74,7 +74,6 @@ export {
   issueMatchLine,
   titlePageActionLabel,
 } from './model/header.ts';
-export { officeShareHeaderLine, repostHeaderLine } from './model/repost.ts';
 export { validOutline } from './art/valid-outline.ts';
 export { locatePlace, stateAlone } from './art/locate-place.ts';
 export type { LocatedPlace } from './art/locate-place.ts';

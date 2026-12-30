@@ -4,7 +4,6 @@ export const onboarding = {
   },
   photo: {
     title: 'Add a photo',
-    body: 'People follow faces. You can change it later.',
     choose: 'Choose a photo',
     chooseAnother: 'Choose another',
     skip: 'Skip',
@@ -13,10 +12,8 @@ export const onboarding = {
   },
   handle: {
     title: 'Pick your handle',
-    body: 'It is how people find and tag you.',
     label: 'Handle',
-    helper:
-      '3 to 20 characters: letters, numbers, periods and underscores. You can change it once every 30 days.',
+    helper: 'You can change it once every 30 days.',
     continue: 'Continue',
     needHandle: 'Pick a handle that is free',
     free: 'That one is free.',
@@ -33,10 +30,9 @@ export const onboarding = {
   },
   issues: {
     title: 'What do you care about?',
-    body: 'Pick 3 to 10. Star up to three to rank them first.',
+    body: 'Star up to three to rank them first.',
     privacy:
       'Your issues are private. They help choose which offices come first and are never shown publicly.',
-    changeLater: 'You can change these later.',
     continueWith: 'Continue with {{picked}}',
     showAll: 'Show all {{total}}',
     count: '{{picked}} picked, {{starred}} starred',
@@ -70,9 +66,8 @@ export const onboarding = {
       'You live in <n>{{count}}</n> district with <n>{{offices}}</n>\u00a0elected\u00a0offices.',
     summaryManyOffices_other:
       'You live in <n>{{count}}</n> districts with <n>{{offices}}</n>\u00a0elected\u00a0offices.',
-    mayInclude_one: '{{count}} more district may include you. Each office page says how to check.',
-    mayInclude_other:
-      '{{count}} more districts may include you. Each office page says how to check.',
+    mayInclude_one: '{{count}} more district may include you.',
+    mayInclude_other: '{{count}} more districts may include you.',
     action: 'See them',
   },
 } as const;

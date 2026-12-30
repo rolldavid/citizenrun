@@ -170,7 +170,7 @@ export function NextStep({ data, t, ctx, writable, checklist }: StepsProps): JSX
               {due === null ? null : (
                 <>
                   <WordSpace />
-                  <DeadlineLine variant="row" {...due} />
+                  <DeadlineLine {...due} />
                 </>
               )}
             </View>
@@ -280,9 +280,7 @@ export function StepsBlock(props: StepsProps): JSX.Element {
           >
             {deadline === null && amount === null ? null : (
               <View style={SUMMARY}>
-                {deadline === null ? null : (
-                  <DeadlineLine variant="row" {...deadline} testID="run.step-due" />
-                )}
+                {deadline === null ? null : <DeadlineLine {...deadline} testID="run.step-due" />}
                 {amount === null ? null : (
                   <View>
                     <Progress kind="amount" {...amount} current={true} />

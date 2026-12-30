@@ -22,6 +22,7 @@ import {
   resetStorage,
   setUserIssues,
 } from './index.ts';
+import { APP_FLAG_KEYS } from '../flags.ts';
 import { bucketName, workerDatabaseName } from './names.ts';
 import { PrivacyLeakError, scanForLeaks } from './scan.ts';
 import { KEPT_ROWS_SCHEMA } from './worker.ts';
@@ -241,7 +242,7 @@ describe('the database harness', () => {
       return rows.map((found) => found.row);
     };
     const before = await flagsAsText();
-    expect(before).toHaveLength(21);
+    expect(before).toHaveLength(APP_FLAG_KEYS.length);
     const db = getTestDb();
     const admin = await insertUser(db);
     await db.execute(

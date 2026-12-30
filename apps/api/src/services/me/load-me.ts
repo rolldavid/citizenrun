@@ -24,6 +24,7 @@ import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ClientValue } from '../../middleware/client-version.ts';
 import { toAvatarMedia } from '../../lib/media.ts';
+import { readableState } from '../messages/readable.ts';
 import { noticeReaderOf } from '../notifications/reader.ts';
 import { countUnreadNotifications } from '../notifications/unread.ts';
 import { loadLocationState } from './location-state.ts';
@@ -77,8 +78,9 @@ export async function loadConsentState(db: Db | Tx, userId: string): Promise<Con
 }
 
 /**
- * The six user-facing kill switches, read only through the server flag helper and its
- * 30-second cache; `ai_screening_on`, the logging switches and the notice rows are never sent.
+ * The user-facing kill switches, read only through the server flag helper and its 30-second cache, and
+ * whether readable private messages are over, which is asked anew. `ai_screening_on`, the logging
+ * switches and the notice rows are never sent.
  */
 async function loadKillSwitches(deps: Deps): Promise<KillSwitches> {
   const flags = await flagsOf(deps).clientFlags();
@@ -93,6 +95,9 @@ async function loadKillSwitches(deps: Deps): Promise<KillSwitches> {
     webVideoOpen: state('web_video_open'),
     dmsOpen: state('dms_open'),
     sharesOpen: state('shares_open'),
+    protectedChats: state('protected_chats'),
+    protectedFiles: state('protected_files'),
+    protectedOnly: { enabled: (await readableState(deps.db)) !== 'taken', message: null },
   };
 }
 

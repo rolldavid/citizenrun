@@ -5,7 +5,7 @@ import * as fixtures from '@/features/settings/view-models/settings-privacy.fixt
 import type { SettingsPrivacyViewModel } from '@/features/settings/view-models/settings-privacy.types';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { ToastHost } from '@/ui/components/toast';
-import { opacity, space } from '@/ui/tokens';
+import { opacity } from '@/ui/tokens';
 
 import { SettingsPrivacyScreenView } from './settings-privacy-screen';
 
@@ -29,16 +29,11 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 const FIXTURES: Readonly<Record<string, SettingsPrivacyViewModel>> = fixtures;
 
-const INTRO = 'Your issues, your districts and your private runs are never shown on your profile.';
-
-/** "Who can message me": each choice and the sentence under it, in the order drawn. */
+/** "Who can message me": each choice in the order drawn, and what stands under it, if anything. */
 const MESSAGE_OPTIONS = [
-  { label: 'Everyone', helper: "People you don't follow go to your requests." },
-  { label: 'People I follow', helper: 'Only people you follow can start a conversation.' },
-  {
-    label: 'No one',
-    helper: 'Nobody can start a conversation. Conversations you already have stay open.',
-  },
+  { label: 'Everyone', helper: '' },
+  { label: 'People I follow', helper: '' },
+  { label: 'No one', helper: 'Conversations you already have stay open.' },
 ] as const;
 
 /** True when `second` stands after `first` in the page. */
@@ -103,10 +98,10 @@ describe('SettingsPrivacyScreenView', () => {
     }
   });
 
-  it('sets the sentence about the profile apart from the first switch', () => {
+  it('leaves no room above the first switch', () => {
     draw(fixtures.privacyAll);
     const box = screen.getByTestId('settings.privacy-personalize').parentElement as HTMLElement;
-    expect(window.getComputedStyle(box).marginTop).toBe(`${String(space.x6)}px`);
+    expect(window.getComputedStyle(box).marginTop).toBe('0px');
   });
 
   it('shows that a choice is being saved', () => {
@@ -127,10 +122,10 @@ describe('SettingsPrivacyScreenView', () => {
     }
   });
 
-  it('says what a profile never shows, and asks nothing about AI screening', () => {
+  it('starts with its first control, and asks nothing about AI screening', () => {
     for (const vm of [fixtures.privacyM1, fixtures.privacyStale]) {
       const root = draw(vm);
-      expect(root.textContent).toContain(INTRO);
+      expect(root.textContent).not.toContain('never shown on your profile');
       // The only switch controls personalization.
       expect(root.querySelectorAll('[role="checkbox"], input')).toHaveLength(0);
       expect(within(root).getAllByRole('switch')).toEqual([
@@ -156,9 +151,7 @@ describe('SettingsPrivacyScreenView', () => {
     ]) {
       draw({ ...vm, data: { ...vm.data, onSetPersonalize } });
       const control = screen.getByTestId('settings.privacy-personalize');
-      expect(control.textContent).toContain(
-        'Off: what you did in the feed before it closed does not train our models.',
-      );
+      expect(control.textContent).toContain('Off: it does not train our models.');
       fireEvent.click(control);
       expect(control.getAttribute('aria-checked')).toBe(String(vm.data.me.personalize));
     }
@@ -198,7 +191,7 @@ describe('SettingsPrivacyScreenView', () => {
     expect(screen.getAllByTestId('toast')).toHaveLength(1);
   });
 
-  it('the message group has three options in order with their helpers', () => {
+  it('the message group has three options in order, and explains only the last', () => {
     draw(fixtures.privacyAll);
     const group = screen.getByRole('radiogroup', { name: 'Who can message me' });
     expect(group.getAttribute('data-testid')).toBe('settings.dm-policy');
@@ -208,10 +201,7 @@ describe('SettingsPrivacyScreenView', () => {
     for (const [index, { label, helper }] of MESSAGE_OPTIONS.entries()) {
       const option = options[index] as HTMLElement;
       expect(option.getAttribute('aria-label'), label).toBe(label);
-      // The choice, then under it what it means for a new conversation.
-      const words = within(option).getByText(label);
-      const meaning = within(option).getByText(helper);
-      expect(follows(words, meaning), label).toBe(true);
+      // The choice, then under it what it leaves as it is.
       expect(option.textContent, label).toBe(label + helper);
     }
   });
@@ -294,7 +284,6 @@ describe('SettingsPrivacyScreenView', () => {
       draw(vm);
       const personalize = screen.getByTestId('settings.privacy-personalize');
       const messages = screen.getByTestId('settings.dm-policy');
-      expect(follows(screen.getByText(INTRO), personalize)).toBe(true);
       expect(follows(personalize, messages)).toBe(true);
     }
   });
@@ -320,7 +309,7 @@ describe('The help switch', () => {
     expect(on.getAttribute('role')).toBe('switch');
     expect(on.getAttribute('aria-checked')).toBe('true');
     expect(on.textContent).toContain('Let people offer to help my campaign');
-    expect(on.textContent).toContain("Off: the I'll help button does not show on your profile.");
+    expect(on.textContent).toBe('Let people offer to help my campaign');
     // The last control, after who can message the viewer.
     expect(follows(screen.getByTestId('settings.dm-policy'), on)).toBe(true);
 

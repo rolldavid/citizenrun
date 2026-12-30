@@ -27,6 +27,12 @@ export function closeAppBar(): void {
   notifyVisit();
 }
 
+/** The bar was closed on the server's view: closed as by its own button, and its place stays for this page. */
+export function closeAppBarOnView(): void {
+  visit().bar.closedAtLoad = true;
+  closeAppBar();
+}
+
 /** Fixes, once per visit after hydration, whether the bar was closed when this page load first read it. */
 function fixBarAtLoad(pathname: string): void {
   const { bar } = visit();

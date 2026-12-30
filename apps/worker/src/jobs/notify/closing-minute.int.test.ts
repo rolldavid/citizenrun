@@ -207,7 +207,7 @@ describe('a day that is not settled', () => {
     const id = await waitingUnsettled(s, '2027-01-03');
     await conflict(s, '2027-01-03');
     const [body] = await pushes(id, DAYTIME);
-    expect(body).toMatch(/^The filing day for .+ is not settled\. Ask the election office/u);
+    expect(body).toMatch(/^The filing day is not settled\. Ask the election office/u);
     expect(body).not.toMatch(/2027|Jan|\bdays?\b \w+ left|today/u);
     expect((await mails(id, DAYTIME))[0]).toMatch(/^The filing day for .+ is not settled$/u);
     const later = await scene();
@@ -230,9 +230,7 @@ describe.each(CASES)('a deadline at 17:00, read at %s', (_, input) => {
   it(open ? 'is pushed and emailed' : 'is neither pushed nor emailed', async () => {
     const s = await make();
     const id = await waiting(s, day, time);
-    expect(await pushes(id, at)).toEqual(
-      open ? [`Filing for ${s.office.title} closes today.`] : [],
-    );
+    expect(await pushes(id, at)).toEqual(open ? ['Filing closes today.'] : []);
     expect(await mails(id, at)).toEqual(open ? [`Filing for ${s.office.title} closes today`] : []);
   });
 
@@ -288,9 +286,7 @@ describe('a reminder of the closing day', () => {
     await getTestDb().execute(
       sql`update declarations set ballot_line = 'write_in' where id = ${s.run.id}::uuid`,
     );
-    expect(await pushes(id, NOON_PAST)).toEqual([
-      `Filing for ${s.office.title} closes in 16 days.`,
-    ]);
+    expect(await pushes(id, NOON_PAST)).toEqual(['Filing closes in 16 days.']);
   });
 
   it.each([

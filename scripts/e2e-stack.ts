@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { loadKeyRing, signToken } from '@citizenrun/shared/crypto';
 import { createS3Client, ensureBucket } from '@citizenrun/shared/storage';
 import { z } from 'zod';
+import { STORE_FORWARD_PORT, storeOrigin } from '../apps/mobile/e2e/store-origin.ts';
 import { mapEnvFor, startMapFixtureServer } from './e2e-map-server.ts';
 import { fetchModels } from './fetch-models.ts';
 import type { MapFixtureServer } from './e2e-map-server.ts';
@@ -34,6 +35,8 @@ import {
   stackWaitReason,
 } from './e2e-stack-wait.ts';
 import type { StackWaitInput } from './e2e-stack-wait.ts';
+import { startStoreForward } from './e2e-store-forward.ts';
+import type { StoreForward } from './e2e-store-forward.ts';
 import { mediaCorsRules } from './lib/cors.ts';
 import { run } from './lib/exec.ts';
 import { repoRoot } from './lib/repo-root.ts';
@@ -1161,7 +1164,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     throw error;
   }
   const root = repoRoot();
-  const base = process.env;
+  let base: Env = process.env;
   // The base map is read once: the fixtures on port 8090, or the real one (TEST-e2e-map-fixtures).
   let mapEnv: { serve: boolean; env: Record<string, string> };
   try {
@@ -1174,6 +1177,7 @@ export async function main(argv: readonly string[]): Promise<number> {
   }
   let fixtures: MapFixtureServer | null = null;
   let signInLimits: SignInLimitsServer | null = null;
+  let store: StoreForward | null = null;
   try {
     if (args.up) {
       const up = await run('docker', ['compose', 'up', '-d', '--wait'], {
@@ -1199,6 +1203,14 @@ export async function main(argv: readonly string[]): Promise<number> {
       );
     }
     await ensureClassifierFiles(root);
+    // From here on the store has one address, for the API, the worker and the browser alike.
+    const endpoint = stackStoreEndpoint(base);
+    const origin = storeOrigin(endpoint);
+    if (origin !== endpoint) {
+      store = await startStoreForward({ to: endpoint, port: STORE_FORWARD_PORT });
+      base = { ...base, TEST_S3_ENDPOINT: origin };
+      console.log(`e2e-stack: the object store at ${endpoint} is reached at ${origin}`);
+    }
     await prepareDatabase(root, args.mode, base);
     // The seed writes its placeholder images to the media bucket, so the buckets come first.
     await prepareBuckets(args.mode, base);
@@ -1223,6 +1235,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     console.error(error instanceof Error ? error.message : 'e2e-stack: failed');
     await fixtures?.close();
     await signInLimits?.close();
+    await store?.close();
     return 1;
   }
   console.log(
@@ -1269,8 +1282,15 @@ export async function main(argv: readonly string[]): Promise<number> {
       signInLimits = null;
     }
   };
-  const allExited = (): Promise<unknown> =>
-    Promise.all([...running().map((child) => child.exited), fixturesClosed, signInLimitsClosed]);
+  const allExited = async (): Promise<void> => {
+    await Promise.all([
+      ...running().map((child) => child.exited),
+      fixturesClosed,
+      signInLimitsClosed,
+    ]);
+    // The children finish what they have in hand first, and may need the store for it.
+    await store?.close();
+  };
 
   return new Promise<number>((resolve) => {
     const onSignal = (): void => {

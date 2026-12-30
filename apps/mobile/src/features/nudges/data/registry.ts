@@ -1,9 +1,7 @@
 import { routeClassOf } from '@citizenrun/shared';
 import type { NudgeId } from '@citizenrun/shared';
 
-import { CHATS_PATH } from '@/lib/chat-paths';
 import { safeInternalPath } from '@/lib/navigation';
-import { hasAsked, noteAsked } from '@/lib/one-question';
 import { getViewerPresence } from '@/lib/viewer';
 import { links } from '@/platform/links';
 import { storage } from '@/platform/storage';
@@ -16,19 +14,6 @@ import { getAppTarget } from './get-app-target';
 import type { GetAppTarget } from './get-app-target';
 import { readStored } from './storage-read';
 import { notifyVisit, visit } from './visit-state';
-import type { AfterNudgeId } from './visit-state';
-
-const AFTER_IDS: ReadonlySet<string> = new Set(['after_run', 'after_follow_office']);
-
-function isAfterId(id: InlineNudgeId): id is AfterNudgeId {
-  return AFTER_IDS.has(id);
-}
-
-/** The path the button of a nudge with a fixed screen opens. */
-const FIXED_PATHS: Readonly<Record<Exclude<InlineNudgeId, AfterNudgeId>, string>> = {
-  messages_inbox: CHATS_PATH,
-  activity_empty: '/activity',
-};
 
 /** Rule 6 (PC6B-36): never on an auth, onboarding or dev route. */
 export function nudgesAllowedOn(pathname: string): boolean {
@@ -37,17 +22,11 @@ export function nudgesAllowedOn(pathname: string): boolean {
 }
 
 /** Rule 5: synchronous, no I/O; asks for a nudge that follows an action. */
-export function requestNudge(id: AfterNudgeId, path: string): void {
+export function requestNudge(id: InlineNudgeId, path: string): void {
   if (!links.appOffered) {
     return;
   }
   const state = visit();
-  if (id === 'after_follow_office') {
-    if (state.followRequested) {
-      return;
-    }
-    state.followRequested = true;
-  }
   if (state.shown.has(id)) {
     return;
   }
@@ -59,14 +38,6 @@ export function requestNudge(id: AfterNudgeId, path: string): void {
 function dismissedOrUnknown(id: InlineNudgeId): boolean {
   const read = readStored(`nudge:dismissed:${id}`);
   return !read.hydrated || read.value !== null;
-}
-
-/**
- * Whether the id is the visit's one question. The run plan's is not: it is a part of the plan of
- * somebody who has just decided to run, whatever was asked before.
- */
-function isQuestion(id: InlineNudgeId): boolean {
-  return id !== 'after_run';
 }
 
 /** Whether this slot instance may display the id on this pathname now (rules 1 to 4 and 6). */
@@ -85,21 +56,17 @@ export function canDisplayNudge(
   if (isAppBarShowing() || dismissedOrUnknown(id) || !eligible) {
     return false;
   }
-  if (isAfterId(id) && !state.pending.has(id) && !ownsId) {
+  if (!state.pending.has(id) && !ownsId) {
     return false;
   }
-  if (((isQuestion(id) && hasAsked()) || state.shown.has(id)) && !ownsId) {
+  if (state.shown.has(id) && !ownsId) {
     return false;
   }
-  const displayed = state.displayedOnPath.get(pathname);
-  return displayed === undefined || (displayed === id && ownsId);
+  return !state.displayedOnPath.has(pathname) || ownsId;
 }
 
-/** Moves an "after" id's pending path to its claimed path; the button opens it from then on. */
+/** Moves an id's pending path to its claimed path; the button opens it from then on. */
 function takeButtonPath(id: InlineNudgeId): string {
-  if (!isAfterId(id)) {
-    return FIXED_PATHS[id];
-  }
   const state = visit();
   const pending = state.pending.get(id);
   if (pending !== undefined) {
@@ -110,16 +77,12 @@ function takeButtonPath(id: InlineNudgeId): string {
   return state.claimedPaths.get(id) ?? '/';
 }
 
-/** Displays the id in this slot; the path its button opens, or null when rule 1 refuses it. */
+/** Displays the id in this slot; the path its button opens, or null when another slot has it. */
 export function claimNudge(id: InlineNudgeId, pathname: string, holder: symbol): string | null {
   const state = visit();
-  const displayed = state.displayedOnPath.get(pathname);
-  if (displayed !== undefined && (displayed !== id || state.holders.get(id) !== holder)) {
-    return null;
-  }
-  // Rule 2: an id another slot instance has shown this visit is not displayed again.
+  // Rules 1 and 2: an id another slot instance has shown this visit is not displayed again.
   const owner = state.holders.get(id);
-  if (owner !== undefined ? owner !== holder : isQuestion(id) && hasAsked()) {
+  if (owner !== undefined && owner !== holder) {
     return null;
   }
   // A new holder records nudge_shown; the same holder again (a remount) records nothing.
@@ -129,9 +92,6 @@ export function claimNudge(id: InlineNudgeId, pathname: string, holder: symbol):
     queueNudgeEvent('nudge_shown', id);
   }
   state.displayedOnPath.set(pathname, id);
-  if (isQuestion(id)) {
-    noteAsked();
-  }
   const path = takeButtonPath(id);
   notifyVisit();
   return path;
@@ -147,7 +107,7 @@ export function displayedNudgePath(
   if (state.displayedOnPath.get(pathname) !== id || state.holders.get(id) !== holder) {
     return null;
   }
-  return isAfterId(id) ? (state.claimedPaths.get(id) ?? null) : FIXED_PATHS[id];
+  return state.claimedPaths.get(id) ?? null;
 }
 
 /** On unmount: frees the pathname. The id stays shown for the visit (rule 2). */
@@ -165,22 +125,6 @@ export function dismissNudge(id: InlineNudgeId, pathname: string, holder: symbol
   releaseNudge(id, pathname, holder);
   queueNudgeEvent('nudge_dismissed', id);
   notifyVisit();
-}
-
-/** Rule 4: the card shows once the bar is closed. */
-export function isGetAppCardVisible(): boolean {
-  return links.appOffered && !isAppBarShowing();
-}
-
-/** The card's nudge_shown, once per visit. */
-export function markGetAppCardShown(): void {
-  const state = visit();
-  if (state.cardShownRecorded) {
-    return;
-  }
-  state.cardShownRecorded = true;
-  state.shown.add('right_rail');
-  queueNudgeEvent('nudge_shown', 'right_rail');
 }
 
 /** A press of "Get the app" or "Open in app": records the click, follows a link target and returns the target. */

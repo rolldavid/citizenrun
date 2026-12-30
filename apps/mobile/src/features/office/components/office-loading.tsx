@@ -10,7 +10,6 @@ import { elevationStyle } from '@/ui/elevation';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
-import { HeroTarget } from '@/ui/transition';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { useOfficeFrame } from './use-office-frame';
@@ -54,17 +53,15 @@ const QUIET = {
 } as const;
 
 export type OfficeLoadingProps = {
-  /** The key the page shares with the cards that open it; null on no route of an office. */
-  heroKey: string | null;
   onBack: () => void;
 };
 
 /**
  * The office page while it loads, in the page's own frame: the hero with bars for its words, the
- * holder's row and the tile of the date over its edge, lines of text, and the actions as a bar under the page or as the card beside
- * it, with the map's block under that. The hero is where a card's transition lands and waits for the office (MO-card-to-page).
+ * holder's row and the tile of the date over its edge, lines of text, and the actions as a bar under
+ * the page or as the card beside it, with the map's block under that.
  */
-export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Element {
+export function OfficeLoading({ onBack }: OfficeLoadingProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
   const frame = useOfficeFrame();
@@ -89,12 +86,7 @@ export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Elem
     >
       <View style={[FILL, frame.area, frame.inside]}>
         <View ref={heroRef} style={frame.hero} onLayout={frame.onHeroLayout}>
-          <HeroTarget
-            kind="cardToPage"
-            heroKey={heroKey}
-            ready={false}
-            testID={OFFICE_TEST_IDS.hero}
-          >
+          <View testID={OFFICE_TEST_IDS.hero}>
             <HeroFrame
               appBar={{ variant: 'screen', title: null, onBack }}
               form={layout.breakpoint === 'compact' ? 'bleed' : 'block'}
@@ -108,7 +100,7 @@ export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Elem
               drawing={<View />}
               testID={OFFICE_TEST_IDS.heroLoading}
             />
-          </HeroTarget>
+          </View>
         </View>
         {frame.wide ? (
           <View {...QUIET} style={frame.rail}>

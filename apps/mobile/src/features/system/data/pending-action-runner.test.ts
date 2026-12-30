@@ -1,6 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { listenToFollows } from '@/lib/follow-notices';
 import { markNavigationReady, resetNavigationState, trackCurrentPath } from '@/lib/navigation';
 import {
   askForAccount,
@@ -81,6 +82,44 @@ describe('runPendingAction', () => {
     expect(pendingActionResult()).toMatchObject({ action, status: 'done', errorCode: null });
     pendingActionResult()?.onDismiss();
     expect(pendingActionResult()).toBeNull();
+  });
+
+  describe('a follow the server ties to a chat', () => {
+    const FOLLOWS = writes.filter(
+      ([{ kind }]) => kind === 'follow_office' || kind === 'follow_person',
+    );
+    const heard = vi.fn();
+    beforeEach(() => {
+      heard.mockReset();
+      onTestFinished(listenToFollows(heard));
+    });
+
+    it.each(FOLLOWS)(
+      'says what became of the chat, and nothing beside it: %o',
+      async (action, path) => {
+        for (const state of ['joined', 'pending', 'full', 'chat_limit', 'left']) {
+          heard.mockReset();
+          const response = { following: true, chat: { state, roomId: ID } };
+          answer(path, json(200, response));
+          await press(action, '/');
+          expect(heard, state).toHaveBeenCalledTimes(1);
+          expect(heard, state).toHaveBeenCalledWith(
+            expect.objectContaining({ following: true, response }),
+          );
+          expect(pendingActionResult(), state).toBeNull();
+        }
+      },
+    );
+
+    it('names what is followed where there is no chat to speak of', async () => {
+      const [action, path] = FOLLOWS[0] ?? expect.unreachable();
+      for (const state of ['paused', 'none', 'closed', 'unavailable']) {
+        answer(path, json(200, { following: true, chat: { state, roomId: null } }));
+        await press(action, '/');
+        expect(pendingActionResult(), state).toMatchObject({ action, status: 'done' });
+      }
+      expect(heard).not.toHaveBeenCalled();
+    });
   });
 
   it('likes the one issue that was pressed, by name, and nothing else', async () => {
@@ -205,14 +244,17 @@ describe('runPendingAction', () => {
     expect(stub.requests).toHaveLength(2);
   });
 
-  it('a session that ended while it ran shows nothing', async () => {
-    answer(`/v1/offices/${ID}/bookmark`, () => {
-      setSessionPresence('absent');
-      return apiError(401, 'unauthenticated');
-    });
-    await press({ kind: 'bookmark_office', ...OFFICE }, `/office/${OFFICE.slug}`);
-    expect(pendingActionResult()).toBeNull();
-  });
+  it.each(['unauthenticated', 'session_closed'] as const)(
+    'a session that ended while it ran shows nothing (%s)',
+    async (code) => {
+      answer(`/v1/offices/${ID}/bookmark`, () => {
+        setSessionPresence('absent');
+        return apiError(401, code);
+      });
+      await press({ kind: 'bookmark_office', ...OFFICE }, `/office/${OFFICE.slug}`);
+      expect(pendingActionResult()).toBeNull();
+    },
+  );
 
   it.each(['like_post', 'comment'])(
     'a press about a post that the version before kept (%s) is thrown away unread',

@@ -168,6 +168,27 @@ export function setShareWindowHere(here: boolean): void {
   notify();
 }
 
+// The menu a visitor's press opens: whether its code is still on the way, and which press asked for it.
+let menuAwaited = false;
+let lastPress = 0;
+
+/** Says that the menu somebody pressed for waits for its code, or that it stands or was given up. */
+export function setShareMenuAwaited(awaited: boolean): void {
+  if (menuAwaited === awaited) return;
+  menuAwaited = awaited;
+  notify();
+}
+
+/** The press whose menu is still on its way; 0 while none is. */
+function awaitedPress(): number {
+  return menuAwaited ? lastPress : 0;
+}
+
+function countPress(): number {
+  lastPress += 1;
+  return lastPress;
+}
+
 // What a control's press opened, read here and not in the hook: the React compiler takes a variable of
 // the module for one that never changes, and would read it after the press instead of before it.
 function openedBy(onPress: () => void): number | null {
@@ -188,7 +209,7 @@ function endWait(seq: number): void {
 }
 
 export type SharePress = {
-  /** From this control's press until the window stands: its code is on the way. */
+  /** From this control's press until what it opens stands: its code is on the way. */
   waiting: boolean;
   press: () => void;
 };
@@ -217,10 +238,14 @@ export function useSharePress(onPress: () => void, onStands?: () => void, here =
       endWait(waitsFor);
     };
   }, [waitsFor]);
+  // A visitor's press opens a menu and no window.
+  const [pressed, setPressed] = useState(0);
+  const awaited = useSyncExternalStore(subscribe, awaitedPress, () => 0);
   const press = useCallback(() => {
+    setPressed(countPress());
     setMine(openedBy(onPress));
   }, [onPress]);
-  return { waiting: state === 'waits', press };
+  return { waiting: state === 'waits' || (awaited !== 0 && awaited === pressed), press };
 }
 
 /** What the window was opened from, the nearest first: a control may have left with the sheet it stood in. */

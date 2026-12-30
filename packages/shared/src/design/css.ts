@@ -1,7 +1,7 @@
 // Plain CSS for the web shell, for the pages the server writes and for email (DS-css). Every color,
 // gradient, shadow, size and family is read from the token modules, so these strings cannot drift
 // from the app. Lint rule citizenrun/tokens-only is off in this file; it still states no color of its own.
-import { frameRules } from './css-frame.ts';
+import { appBarRules, frameRules } from './css-frame.ts';
 import { officeHeroRules } from './css-office.ts';
 import { pageHeroRules } from './css-page.ts';
 import { publicHeroRules, TAKE_OVER_RULES } from './css-summary.ts';
@@ -372,7 +372,12 @@ export const DOCUMENT_PAGE_CSS: string =
   FONT_FACE_CSS + '\n' + tokensCss() + '\n' + documentPageRules().join('\n');
 
 /** The stylesheet of the server-written #os-hero on the four public pages (DS-css). */
-export const PUBLIC_HERO_CSS: string = tokensCss() + '\n' + publicHeroRules().join('\n');
+export const PUBLIC_HERO_CSS: string = [
+  tokensCss(),
+  ...appBarRules({ states: true }),
+  '#os-hero~#root{visibility:hidden}',
+  ...publicHeroRules(),
+].join('\n');
 
 /** What a tile of Explore is drawn in beside the colors every server page has. */
 const TILE_COLOR_TOKENS = [
@@ -441,10 +446,11 @@ function exploreHeroRules(): string[] {
   const hairline = `${px(rule.hairline)} solid var(--rule-soft)`;
   const raised = `background:var(--surface);box-shadow:var(--elevation-raised)`;
   const edged = `border:${hairline};${raised}`;
-  const small = `display:inline-flex;align-items:center;justify-content:center;min-height:${px(size.buttonSmall)};padding:0 ${px(space.x2 + rule.hairline)};border-radius:${px(radius.full)};font:${cssFont('label')}`;
   const primary = 'background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand)';
   const wide = `display:flex;align-items:center;justify-content:center;min-height:${px(size.button)};border-radius:${px(radius.control)};font:${cssFont('bodyStrong')}`;
   const inset = space.x1 - rule.hairline;
+  // The room a control's focus ring takes over it.
+  const ring = rule.focus + rule.focusGap;
   // Two tiles stand in the gutters from the window that leaves each as wide as a canvas needs.
   const roomyFrom = 2 * size.canvasMinCell + gap + 2 * gutter.regular;
   const { two, three, four } = size.exploreResults;
@@ -461,6 +467,7 @@ function exploreHeroRules(): string[] {
     `#os-hero :is(a,button):focus-visible{outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(rule.focusGap)}}`,
     ':where(#os-hero svg){display:block;flex:none}',
     ...frameRules(),
+    ...appBarRules(),
     // The page.
     '.os-explore__page{display:flex;flex:1;min-width:0;min-height:0;flex-direction:row}',
     '.os-explore__main{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column}',
@@ -473,39 +480,38 @@ function exploreHeroRules(): string[] {
     '.os-explore__entry input{outline:0}',
     '.os-explore__empty{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--text-secondary);pointer-events:none}',
     '.os-explore__entry input:not(:placeholder-shown)+.os-explore__empty{visibility:hidden}',
-    '#os-hero :is(.os-explore__field,.os-explore__code)>svg{color:var(--text-secondary)}',
+    '#os-hero .os-explore__field>svg{color:var(--text-secondary)}',
     '.os-explore__long,.os-explore__word{display:none}',
     `.os-explore__button{display:flex;flex:none;align-items:center;justify-content:center;gap:${px(gap)};min-width:${px(size.button)};height:${px(size.button)};${edged};border-radius:${px(radius.control)};font:${cssFont('bodyStrong')}}`,
     // The topics under their heading, in a line that runs out at the edge of a phone.
-    `.os-explore__issues{display:grid;flex:none;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:${px(space.x3)};padding:0 var(--side)}`,
+    `.os-explore__issues{display:grid;flex:none;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:${px(space.x4)};padding:0 var(--side)}`,
     `.os-explore__issues-name{${cssRole('label')}}`,
     `.os-explore__issues-all{display:flex;grid-area:1/2;align-items:center;min-height:${px(size.target)};color:var(--brand-text);font:${cssFont('bodyStrong')}}`,
     // Its chips' shadow and focus ring have their room inside what is cut.
-    `.os-explore__topics{display:flex;grid-column:1/-1;gap:${px(gap)};height:${px(size.chip + space.x2 + space.x4)};margin:${px(-space.x2)} calc(-1*var(--side)) ${px(-space.x4)};padding:${px(space.x2)} 0 ${px(space.x4)} var(--side);overflow:hidden}`,
+    `.os-explore__topics{display:flex;grid-column:1/-1;gap:${px(gap)};height:${px(size.chip + space.x2 + space.x4)};margin:0 calc(-1*var(--side)) ${px(-space.x4)};padding:${px(space.x2)} 0 ${px(space.x4)} var(--side);overflow:hidden}`,
     `.os-explore__topic{display:flex;flex:none;height:${px(size.chip)};border-radius:${px(radius.control)};${raised}}`,
     `.os-explore__chip{display:flex;align-items:center;gap:${px(gap)};padding:0 ${px(space.x1)} 0 ${px((size.chip - size.chipSmall) / 2)};border-radius:${px(radius.control)};white-space:nowrap;${cssRole('label')}}`,
+    // Two controls in one outline: what shades either ends in a straight line between them.
+    `.os-explore__chip:not(:last-child){border-radius:${px(radius.control)} 0 0 ${px(radius.control)}}`,
     `#os-hero .os-explore__chip[aria-checked=true]{padding:0 ${px(space.x3)};background:var(--tint-blue);color:var(--brand-text);box-shadow:inset 0 0 0 ${px(rule.tab)} var(--brand-text)}`,
-    `.os-explore__heart{display:flex;align-items:center;justify-content:center;width:${px(size.target)};border-radius:${px(radius.control)};color:var(--text-secondary)}`,
-    `.os-explore__hint{grid-column:1/-1;padding-top:${px(space.x2)};color:var(--text-secondary);${cssRole('caption')}}`,
+    `.os-explore__heart{display:flex;align-items:center;justify-content:center;width:${px(size.target)};border-radius:0 ${px(radius.control)} ${px(radius.control)} 0;color:var(--text-secondary)}`,
     `.os-explore__topics i{flex:none;width:${px(2 * size.target)};height:${px(size.chip)};border-radius:${px(radius.small)};background:var(--well)}`,
     '.os-explore__panes{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column}',
     '.os-explore__map{display:none;flex:none;background:var(--well)}',
     '.os-explore__results{flex:1;min-height:0}',
-    `.os-explore__line{display:flex;align-items:center;gap:${px(space.x3)};min-height:${px(size.target)};padding:${px(space.x3)} var(--side) ${px(space.x2)}}`,
-    `.os-explore__title{flex:1;min-width:0;${cssRole('label')}}`,
-    `.os-explore__views{display:flex;gap:${px(space.pip)};padding:${px(inset)};border-radius:${px(radius.control)};background:var(--well)}`,
+    // An account's line, which only the app can write, and the heading only a screen reader reads.
+    `.os-explore__line{min-height:${px(size.target + space.x2)}}`,
+    `.os-explore__title{position:absolute;width:${px(rule.hairline)};height:${px(rule.hairline)};overflow:hidden}`,
+    `.os-explore__views{display:flex;grid-area:1/3;gap:${px(space.pip)};padding:${px(inset)};border-radius:${px(radius.control)};background:var(--well)}`,
     `.os-explore__view{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.segmented)};padding:0 ${px(space.x3)};border-radius:${px(radius.control - inset)};font:${cssFont('label')}}`,
     '#os-hero .os-explore__view[aria-pressed=true]{background:var(--selected-bg);color:var(--on-brand);box-shadow:var(--shadow-brand)}',
-    // The field for a ZIP code, which only the app reads.
-    // It is part of the list, which on a narrow phone reaches half a tile's gap over each edge.
-    `.os-explore__ask{display:grid;gap:${px(gap)};padding:0 calc(var(--side) - ${px(space.pip / 2)}) ${px(space.x3)}}`,
-    `.os-explore__where{display:flex;align-items:center;gap:${px(space.x3)}}`,
-    `.os-explore__prompt{flex:1;min-width:0;${cssRole('label')}}`,
-    `.os-explore__near{${small};gap:${px(gap)};padding:0 ${px(space.x3)};${edged}}`,
-    `.os-explore__near svg{margin:${px((typeRoles.label.lineHeight - size.icon.medium) / 2)} 0}`,
-    `.os-explore__zip{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.landing.fieldHeight)};padding:0 ${px(gap)} 0 ${px(space.x4)};border-radius:${px(radius.row)};${raised}}`,
-    `.os-explore__code{display:flex;flex:1;min-width:0;align-self:stretch;align-items:center;gap:${px(gap)};cursor:text}`,
-    `.os-explore__go{${wide};padding:0 ${px(space.x4 + rule.hairline)};${primary}}`,
+    // The field for a ZIP code, which only the app reads, and the button that asks the device.
+    // They are part of the list, which on a narrow phone reaches half a tile's gap over each edge.
+    `.os-explore__ask{display:flex;flex-wrap:wrap;align-items:flex-start;gap:${px(gap)};padding:${px(space.x2 + ring)} calc(var(--side) - ${px(space.pip / 2)}) ${px(space.x3)}}`,
+    `.os-explore__zip{display:flex;flex:1 1 ${px(4 * size.target)};max-width:${px(size.landing.field)};align-items:center;gap:${px(gap)};min-height:${px(size.input)};padding:0 ${px((size.input - size.button) / 2)} 0 ${px(space.x4)};border-radius:${px(radius.control)};${raised}}`,
+    '.os-explore__code{display:flex;flex:1;min-width:0;align-self:stretch;align-items:center;cursor:text}',
+    `.os-explore__go{${wide};width:${px(size.button)};border-radius:${px(radius.full)};${primary}}`,
+    `.os-explore__near{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.input)};padding:0 ${px(space.x4)};border-radius:${px(radius.control)};${edged};font:${cssFont('bodyStrong')}}`,
     // A press is seen at once, and until the app has carried it out.
     '#os-hero :is(.os-explore__button,.os-explore__near,.os-explore__view[aria-pressed=false],.os-explore__issues-all,.os-explore__chip[aria-checked=false],.os-explore__heart):is(:active,[data-os-pressed]){background:var(--pressed-bg)}',
     '#os-hero .os-explore__go:is(:active,[data-os-pressed]){background:var(--brand-hover)}',
@@ -535,10 +541,10 @@ function exploreHeroRules(): string[] {
       breakpoints.medium,
       '.os-explore__tabs,.os-explore__short,.os-explore__views{display:none}.os-explore__long{display:inline}' +
         // The topics that fit whole: the line after the first begins under what is cut.
-        `.os-explore__issues-name{display:none}.os-explore__topics{grid-area:1/1;flex-wrap:wrap;align-content:flex-start;gap:${px(size.chip)} ${px(gap)};margin:${px(-space.x2)} ${px(-space.x2)} ${px(-space.x4)};padding:${px(space.x2)} ${px(space.x2)} ${px(space.x4)}}.os-explore__issues{padding-bottom:${px(space.x3)}}` +
+        `.os-explore__issues-name{display:none}.os-explore__topics{grid-area:1/1;flex-wrap:wrap;align-content:flex-start;gap:${px(size.chip)} ${px(gap)};margin:${px(-space.x2)} ${px(-space.x2)} ${px(-space.x4)};padding:${px(space.x2)} ${px(space.x2)} ${px(space.x4)}}.os-explore__issues{grid-template-columns:minmax(0,1fr) auto;column-gap:${px(space.x3)};padding-bottom:${px(space.x3)}}` +
         `.os-explore__map{display:block;height:min(${px(size.explore.mapHeight)},(100vh - var(--bar))*.4);margin:0 var(--side);border-radius:var(--radius-card)}` +
-        `.os-explore__results{padding-top:${px(space.x2)}}.os-explore__line{padding-top:0;padding-bottom:0}` +
-        `.os-explore__ask{display:flex;flex-wrap:wrap;align-items:center;gap:${px(gap)} ${px(space.x6)}}.os-explore__where{flex:1 1 auto}.os-explore__zip{flex:1 1 ${px(size.landing.people)};max-width:${px(size.landing.field)}}` +
+        `.os-explore__results{padding-top:${px(space.x2)}}.os-explore__line{min-height:${px(size.target)}}` +
+        `.os-explore__ask{padding-top:${px(ring)}}.os-explore__go{width:auto;padding:0 ${px(space.x4 + rule.hairline)};border-radius:${px(radius.control)}}` +
         `.os-explore__grid{grid-template-columns:repeat(auto-fill,minmax(${px(size.canvasMinCell)},1fr))}`,
     ),
     from(
@@ -546,7 +552,7 @@ function exploreHeroRules(): string[] {
       '.os-explore__word{display:inline}' +
         `.os-explore__issues{padding-bottom:${px(space.x4)}}` +
         `.os-explore__controls{gap:${px(space.x3)};padding-top:${px(space.x3)};padding-bottom:${px(space.x3)}}.os-explore__field{min-width:${px(size.explore.fieldMin)}}.os-explore__button{padding:0 ${px(space.x4)}}` +
-        `.os-explore__panes{flex-direction:row}.os-explore__results{order:0;flex:none;width:${px(two)};padding:0 ${px(space.x4)} 0 var(--side)}.os-explore__line,.os-explore__ask,.os-explore__grid{padding-left:0;padding-right:0}` +
+        `.os-explore__panes{flex-direction:row}.os-explore__results{order:0;flex:none;width:${px(two)};padding:0 ${px(space.x4)} 0 var(--side)}.os-explore__ask,.os-explore__grid{padding-left:0;padding-right:0}` +
         `.os-explore__map{order:1;flex:1;height:auto;margin:0;border-radius:${px(radius.card)} 0 0 0}.os-explore__grid{grid-template-columns:1fr 1fr}`,
     ),
     from(
@@ -704,8 +710,6 @@ function landingHeroRules(): string[] {
 export const signInMeasures = {
   centered:
     2 * typeRoles.displayHero.lineHeight +
-    space.x3 +
-    2 * typeRoles.body.lineHeight +
     space.x8 +
     ((size.feedColumn - 2 * space.x3) / 3) * (5 / 4),
   leastTop: 2 * space.x12,
@@ -743,6 +747,7 @@ function signInHeroRules(): string[] {
     `@media (prefers-color-scheme:dark){:root{${colors('dark')}}}`,
     `#os-hero{box-sizing:border-box;margin:0;display:flex;flex-direction:column;height:100vh;overflow-x:hidden;overflow-y:auto;padding-top:var(--bar);background:var(--bg);color:var(--text);font:${cssFont('body')};${WRAPS_AS_THE_APP};--bar:0px;--side:${px(gutter.narrow)};--w:(100vw - ${px(2 * space.x3)})}`,
     `#os-hero[data-app-bar]{--bar:${px(size.getAppBar)}}`,
+    ...appBarRules(),
     ':where(#os-hero *){box-sizing:border-box;margin:0}',
     ':where(#os-hero a){color:inherit;text-decoration:none}',
     ':where(#os-hero :is(button,input)){appearance:none;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit}',
@@ -754,9 +759,7 @@ function signInHeroRules(): string[] {
     `.os-sign-in__name{display:flex;align-items:center;gap:${px(space.x2)}}`,
     `.os-sign-in__name svg{height:${px(Math.round(size.wordmarkCap.appBar * 1.5))};width:auto}.os-sign-in__name svg+svg{height:${px(size.wordmarkCap.appBar)}}`,
     `.os-sign-in__spare{flex:1 0 ${px(space.x6)}}`,
-    `.os-sign-in__words{display:grid;gap:${px(space.x2)}}`,
     `.os-sign-in__claim{${cssRole('display')}}`,
-    `.os-sign-in__line{max-width:${px(size.feedColumn)};color:var(--on-hero-secondary)}`,
     '.os-sign-in__side{flex:none;padding:0 var(--side)}',
     `.os-sign-in__form{width:100%;max-width:${px(size.authButtonMax)};margin:0 auto;padding-bottom:${px(space.x4)}}`,
     `.os-sign-in__head{display:none;align-items:center;min-height:${px(size.target)};margin-bottom:${px(headUnder)}}`,
@@ -770,6 +773,7 @@ function signInHeroRules(): string[] {
     `.os-sign-in__kept{height:${px(2 * space.rowPadding + size.avatar.sm)};margin-bottom:${px(space.x6)};border-radius:${px(radius.row)};background:var(--surface);box-shadow:var(--elevation-raised)}`,
     `.os-sign-in__kept--long{height:${px(2 * space.rowPadding + 2 * typeRoles.meta.lineHeight + typeRoles.label.lineHeight)}}`,
     `.os-sign-in__form h1{${cssRole('title')}}`,
+    '.os-sign-in__body[hidden]{display:none}',
     `.os-sign-in__body{margin-top:${px(space.x2)};color:var(--text-secondary)}`,
     `.os-sign-in__label{margin:${px(space.x4)} 0 ${px(space.x2)};${cssRole('label')}}`,
     `.os-sign-in__field{display:flex;min-height:${px(size.input)};padding:${px(space.x1)} ${px(space.x4)};border:${px(rule.control)} solid var(--rule);border-radius:${px(radius.control)};background:var(--surface);cursor:text}`,
@@ -795,7 +799,7 @@ function signInHeroRules(): string[] {
         `#os-hero .os-sign-in__hero{display:block;flex:none;align-self:flex-start;width:calc${half};min-height:calc(100vh - var(--bar) - ${px(2 * edge)});margin:${px(edge)} 0 ${px(edge)} ${px(edge)};padding:0 ${px(side)} ${px(foot)}}` +
         `.os-sign-in__column{display:block;position:relative;width:min(${px(size.feedColumn)},50vw - ${px(edge + 2 * side)});margin:0 auto;${top(edge)}}` +
         `.os-sign-in__name{position:absolute;top:${px(foot)};left:0}.os-sign-in__name svg{height:${px(size.wordmarkCap.rail * 1.5)}}.os-sign-in__name svg+svg{height:${px(size.wordmarkCap.rail)}}` +
-        `.os-sign-in__spare{display:none}.os-sign-in__words{gap:${px(space.x3)}}` +
+        '.os-sign-in__spare{display:none}' +
         '.os-sign-in__side{display:block;flex:1 1 0;min-width:0}.os-sign-in__head{display:flex}' +
         `#os-hero .os-sign-in__form{width:min(${px(size.authButtonMax)},50vw - ${px(2 * gutter.regular)});padding-bottom:${px(space.x8)};${top(size.target + headUnder)}}`,
     ),

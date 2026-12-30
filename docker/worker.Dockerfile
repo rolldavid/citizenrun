@@ -11,6 +11,7 @@ WORKDIR /app
 FROM base AS fetch
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY patches ./patches
+COPY vendor ./vendor
 RUN pnpm fetch
 
 FROM fetch AS build

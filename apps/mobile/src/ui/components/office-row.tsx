@@ -109,7 +109,7 @@ export function OfficeRow({
             {deadline === null ? null : (
               <>
                 <WordSpace />
-                <DeadlineLine variant="row" text={deadline} flagLabel={flag} />
+                <DeadlineLine text={deadline} flagLabel={flag} />
               </>
             )}
           </View>

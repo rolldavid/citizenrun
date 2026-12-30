@@ -62,6 +62,17 @@ describe('the root lint script', () => {
     expect([...ignored].sort()).toEqual([...earlier].sort());
   });
 
+  it('leaves out of a run only what an earlier run lints', () => {
+    const runs = lintSteps().filter((step) => step.startsWith('eslint '));
+    const paths = eslintRuns();
+    runs.forEach((run, index) => {
+      const earlier = paths.slice(0, index).flat();
+      for (const match of run.matchAll(/--ignore-pattern '([^']+)\/\*\*'/g)) {
+        expect(earlier, run).toContain(match[1]);
+      }
+    });
+  });
+
   it('checks formatting last', () => {
     expect(lintSteps().at(-1)).toBe('prettier --check .');
   });

@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
-import { color, gutter, opacity, rule, size, space, textScale, z } from '@/ui/tokens';
+import { color, gutter, opacity, rule, size, space, z } from '@/ui/tokens';
 
 import { InteractionPreview } from './pressable';
 import { QUIET_INSET } from './button';
@@ -169,7 +169,6 @@ describe('StickyFooter', () => {
     expect(STATES.primaryBusy.primary.busy).toBe(true);
     expect(STATES.withSecondary.secondary.label).toBe('Skip');
     expect(STATES.withSecondary.primary.label).toBe('Continue');
-    expect(STATES.withInfo.info.helper).toBeDefined();
     expect(STATES.withInfo.primary.label).toBe('Continue');
     expect(Object.keys(STATES.secondaryOnly)).toEqual(['secondary']);
     expect(STATES.publicPage.primary).toEqual({
@@ -256,15 +255,11 @@ describe('StickyFooter', () => {
   it('info is live', () => {
     const bar = draw(STATES.withInfo);
     const line = within(bar).getByText(STATES.withInfo.info.line);
-    const helper = within(bar).getByText(STATES.withInfo.info.helper);
     const info = line.closest<HTMLElement>('[aria-live]');
     expect(info?.getAttribute('aria-live')).toBe('polite');
-    expect(info?.contains(helper)).toBe(true);
-    // The line in the label role and the helper under it in the caption role, secondary.
+    // The line in the label role, and nothing under it.
     expect(line.style.fontSize).toBe('14px');
-    expect(helper.style.fontSize).toBe('13px');
-    expect(helper.style.color).toBe(written(color.light.textSecondary));
-    expect(line.compareDocumentPosition(helper) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(info?.textContent).toBe(STATES.withInfo.info.line);
     // The info takes the room the row has left, and the button keeps its own width at the right.
     expect(rowOf(bar).firstElementChild).toBe(info);
     expect(info?.style.flexGrow).toBe('1');
@@ -274,25 +269,11 @@ describe('StickyFooter', () => {
     expect(info?.contains(button)).toBe(false);
   });
 
-  it('a narrow window at a large text size of the screen is tight too', () => {
-    // The system's text size is the default; the screen's own is the large one.
-    layout.isTight = false;
-    layout.width = 360;
-    const bar = draw(STATES.withInfo, { textScale: textScale.tightFrom });
-    expect(within(bar).getByText(STATES.withInfo.info.line)).toBeDefined();
-    expect(within(bar).queryByText(STATES.withInfo.info.helper)).toBeNull();
-    // A wider phone at that size keeps the helper.
-    layout.width = 390;
-    const wide = draw(STATES.withInfo, { textScale: textScale.tightFrom });
-    expect(within(wide).getByText(STATES.withInfo.info.helper)).toBeDefined();
-  });
-
-  it('tight drops the helper', () => {
+  it('tight keeps the line', () => {
     layout.isTight = true;
     layout.width = 360;
     const bar = draw(STATES.withInfo);
     expect(within(bar).getByText(STATES.withInfo.info.line)).toBeDefined();
-    expect(within(bar).queryByText(STATES.withInfo.info.helper)).toBeNull();
     expect(bar.style.paddingLeft).toBe(`${String(gutter.narrow)}px`);
     // And the primary button shows its short label, under the name it keeps.
     const short = draw({

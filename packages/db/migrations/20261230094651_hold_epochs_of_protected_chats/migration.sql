@@ -1,0 +1,2 @@
+ALTER TABLE "chat_envelopes" ADD CONSTRAINT "chat_envelopes_epoch_check" CHECK ("period" >= 1 and "epoch" between 0 and 2147483647);--> statement-breakpoint
+ALTER TABLE "chat_queues" ADD CONSTRAINT "chat_queues_epoch_check" CHECK ("epoch" <= 2147483647);

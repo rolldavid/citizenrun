@@ -43,6 +43,8 @@ async function openTopics(page: Page) {
   await page.getByTestId(explore.topicsOpen).click();
   const panel = page.getByTestId(explore.topicsPanel);
   await expect(panel).toBeVisible();
+  // It is laid out unseen first, away from where it then stands.
+  await expect(panel).toHaveCSS('opacity', '1');
   return {
     panel,
     label: panel.getByTestId(explore.issueChip.id(TOPIC)),
@@ -108,7 +110,9 @@ test('a label filters, a heart saves, and neither does the work of the other', a
   await expect(again.heart).toHaveAccessibleName(/^Like /);
 });
 
-test('the heading on top names the part of the list that is being read', async ({ page }) => {
+test('the line over the own offices goes up with them, and none says the whole country', async ({
+  page,
+}) => {
   await freezeClock(page);
   await page.goto('/explore');
   const topics = await openTopics(page);
@@ -116,24 +120,16 @@ test('the heading on top names the part of the list that is being read', async (
   await expect(topics.panel).toBeHidden();
   const list = page.getByTestId(explore.gridList);
   await list.locator('a[href]').first().waitFor();
-  const top = page.getByTestId(explore.resultsSentence);
-  const first = (await top.textContent()) ?? '';
-  const later = list.getByRole('heading', { level: 2, name: /^(More offices in|Offices across)/ });
+  const line = page.getByTestId(explore.resultsLine);
+  await expect(line).toHaveText(/^Offices in /);
+  await expect(line).toBeInViewport();
   await list.hover();
-  await expect(async () => {
-    await page.mouse.wheel(0, 300);
-    await expect(later.first()).toBeInViewport({ timeout: 300 });
-  }).toPass();
-  const words = (await later.first().textContent()) ?? '';
-  expect(first).not.toContain(words);
-  await expect(async () => {
-    await page.mouse.wheel(0, 20);
-    await expect(top).toHaveText(words, { timeout: 100 });
-  }).toPass({ intervals: [0] });
-  // Not before the part's own heading has gone up out of view.
-  const bar = await top.boundingBox();
-  const row = (await later.count()) === 0 ? null : await later.first().boundingBox();
-  expect(row?.y ?? 0).toBeLessThan((bar?.y ?? 0) + (bar?.height ?? 0));
+  const country = list.getByText(/across the country/);
+  for (let turn = 0; turn < 8; turn += 1) {
+    await page.mouse.wheel(0, 600);
+    await expect(line).not.toBeInViewport();
+    await expect(country).toHaveCount(0);
+  }
   await page.mouse.wheel(0, -20_000);
-  await expect(top).toHaveText(first);
+  await expect(line).toBeInViewport();
 });

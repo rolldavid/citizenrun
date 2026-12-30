@@ -19,9 +19,8 @@ export const PICTURE_GAP = space.x3;
 export const PICTURES_OVER = space.x8;
 export const PICTURE_RATIO = 5 / 4;
 
-/** Two lines of headline and two of body, as the panel's words are written. */
-export const WORDS_HEIGHT =
-  2 * typeRoles.displayHero.lineHeight + space.x3 + 2 * typeRoles.body.lineHeight;
+/** Two lines of headline, as the panel's words are written. */
+export const WORDS_HEIGHT = 2 * typeRoles.displayHero.lineHeight;
 
 /**
  * What a wide window is centered on: the words of the panel with the offices under them. The step

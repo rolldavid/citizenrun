@@ -27,7 +27,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 const COMPACT = [390, 844] as const;
 const EXPANDED = [1440, 900] as const;
-const BODY = 'We count answers, not people. Your answer is not linked to you.';
+const BODY = 'Your answer is not linked to you.';
 
 /** The dialog, open unless told otherwise, with the answers it is given. */
 function draw(open = true): ReturnType<typeof vi.fn<(answer: 'yes' | 'no' | null) => void>> {

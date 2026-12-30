@@ -39,8 +39,8 @@ export async function afterMapIdle(page: Page, action: () => Promise<void>): Pro
 }
 
 /**
- * Waits until the map stands at the place it was sent to, with a level chosen: `prompt` is the line
- * that asks for a place of that level. From the view of the whole country the app says to zoom in
+ * Waits until the map stands at the place it was sent to, with a level chosen: `prompt` is what a
+ * screen reader is told to choose there. From the view of the whole country the app says to zoom in
  * instead, until the camera has come to rest where the level is drawn. A key pressed before then
  * ends the flight half way.
  */

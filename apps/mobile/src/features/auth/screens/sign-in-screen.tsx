@@ -67,15 +67,15 @@ function Or({ shown }: { shown: boolean }): JSX.Element {
   );
 }
 
-/** The first stage's heading and sentence: what was asked for that needs an account, or a plain welcome. */
+/** The first stage's heading, and what was asked for that needs an account. */
 function wordsFor(
   { reason, joinsOpen }: Pick<SignInViewModel, 'reason' | 'joinsOpen'>,
   t: AuthT,
-): { title: string; body: string } {
+): { title: string; body?: string } {
   const title = t('auth:methods.title');
   switch (reason) {
     case null:
-      return { title, body: t('auth:methods.body') };
+      return { title };
     case 'campaigns':
       return { title, body: t('auth:methods.reason.campaigns') };
     case 'chats':
@@ -295,6 +295,7 @@ function CodeStage({ vm, code }: CodeStageProps): JSX.Element {
       quiet={[{ ...resend, testID: RESEND_TEST_ID }]}
       after={
         <NoEmailLine
+          code={code}
           ways={{
             apple: vm.providersDrawn && vm.appleButton !== null,
             google: vm.providersDrawn && vm.googleButton !== null,

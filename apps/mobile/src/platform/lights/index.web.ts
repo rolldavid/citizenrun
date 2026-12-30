@@ -189,6 +189,9 @@ function open(
     gl.uniform1f(place('unit'), f.unit);
     gl.uniform2f(place('veil'), f.veil, f.veilShare);
     gl.uniform2f(place('fog'), f.soft, f.fog);
+    const { quiet } = f;
+    gl.uniform4f(place('quiet'), quiet.x, quiet.y, quiet.halfWidth, quiet.halfHeight);
+    gl.uniform3f(place('hush'), quiet.easeX, quiet.easeY, f.quietShare);
     gl.uniform3f(place('onSky'), ...f.onSky);
     gl.uniform3f(place('onPage'), ...f.onPage);
     gl.uniform1f(place('add'), f.isDark ? 1 : 0);

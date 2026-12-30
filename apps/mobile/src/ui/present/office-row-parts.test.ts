@@ -1,10 +1,6 @@
 import { createI18n } from '@citizenrun/shared';
 import type { FieldMeta, OfficeSummary, TFunction } from '@citizenrun/shared';
-import { createElement, Fragment } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-
-import { closingLineText } from '@/ui/components/deadline-line';
-import type { ClosingInput } from '@/ui/components/deadline-line';
 
 import {
   officePayMaximum,
@@ -13,10 +9,8 @@ import {
   officeRowPlace,
 } from './office-row-parts';
 import { FIXTURE_NOW, OFFICE_DEPTH_FIXTURES, OFFICE_FIXTURES } from './office-summary.fixtures';
-import { presentOfficeCard } from './present-office-card';
 
-// The closing text is pure and lives in C-DeadlineLine's file. The parts that draw the line load
-// modules only a page or a phone can, and this project has neither; the text needs none of them.
+// The closing text is pure; the parts that draw it load modules only a page or a phone can.
 vi.mock('@/ui/components/flag', () => ({ Flag: (): null => null }));
 vi.mock('@/ui/components/text', () => ({ Text: (): null => null }));
 
@@ -24,8 +18,6 @@ vi.mock('@/ui/components/text', () => ({ Text: (): null => null }));
 const t = createI18n().getFixedT('en') as unknown as TFunction;
 const ctx = { locale: 'en', now: FIXTURE_NOW };
 const ZONE = 'America/Los_Angeles';
-
-const noop = (): void => undefined;
 
 function proof(confidence: FieldMeta['confidence']): FieldMeta {
   return {
@@ -43,51 +35,6 @@ function proof(confidence: FieldMeta['confidence']): FieldMeta {
 
 function office(over: Partial<OfficeSummary> = {}): OfficeSummary {
   return { ...OFFICE_FIXTURES.known, ...over };
-}
-
-/** The closing state behind an office card's closing line: the one state whose line the card shows. */
-function cardClosingState(of: OfficeSummary): ClosingInput['state'] {
-  const line = presentOfficeCard(
-    {
-      office: of,
-      href: `/office/${of.slug}`,
-      actions: {
-        runState: 'idle',
-        runUnavailable: null,
-        following: false,
-        bookmarked: false,
-        onRun: noop,
-        onToggleFollow: noop,
-        onToggleBookmark: noop,
-      },
-      itemKey: `office:${of.id}`,
-    },
-    { element: createElement(Fragment), altText: 'A fixture canvas.' },
-    t,
-    ctx,
-    {
-      reason: 'Near you',
-      viewerIssueIds: [],
-      onOpenSources: noop,
-      onOpenEffort: noop,
-      testID: 'probe.card',
-    },
-  ).closingLine;
-  if (line === null) throw new Error('A card whose canvas states no date has its closing line.');
-  // The words of the two date-free states, and the opening words of the three that name a date.
-  const DATE = '\u0000';
-  // A closing day reads the same whether filing is known to be open or not.
-  const states: ClosingInput['state'][] = ['open', 'opens', 'closed', 'unknown', 'none'];
-  const matches = states.filter((state) => {
-    // Closed can be said without a day.
-    if (state === 'closed' && line === closingLineText({ state, date: null, time: null }, t)) {
-      return true;
-    }
-    const [head = ''] = closingLineText({ state, date: DATE, time: null }, t).split(DATE);
-    return line.startsWith(head);
-  });
-  expect(matches, line).toHaveLength(1);
-  return matches[0] ?? 'unknown';
 }
 
 describe('officeRowPlace', () => {
@@ -496,24 +443,5 @@ describe('officeRowClosing', () => {
     Reflect.deleteProperty(older, 'endedOn');
     expect(officeRowLine(older, t, ctx)).toBe(officeRowLine(standing, t, ctx));
     expect(officeRowClosing(older, t, ctx)).toEqual(officeRowClosing(standing, t, ctx));
-  });
-
-  it('same closing state as the office card', () => {
-    const offices: OfficeSummary[] = [
-      ...Object.values(OFFICE_FIXTURES),
-      // A closed status with no date, a passed date under an open status, a date in another year.
-      office({ filingStatus: 'closed', filingDeadline: null }),
-      office({ filingDeadline: { date: '2026-11-06', time: null, timezone: ZONE } }),
-      office({ filingDeadline: { date: '2027-02-05', time: '17:00', timezone: null } }),
-      office({ filingStatus: 'not_open_yet' }),
-      office({ filingStatus: 'not_open_yet', filingOpens: '2026-11-20' }),
-      office({ filingStatus: 'opens_not_known', filingDeadline: null }),
-    ];
-    for (const of of offices) {
-      const { state } = officeRowClosing(of, t, ctx);
-      expect(state === 'closes' ? 'open' : state, `${of.title} ${of.filingStatus}`).toBe(
-        cardClosingState(of),
-      );
-    }
   });
 });

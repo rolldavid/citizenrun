@@ -102,12 +102,14 @@ describe('the list of chats', () => {
       unread: true,
       muted: false,
       subject: { kind: 'office' },
+      personId: null,
       preview: { own: false, text: 'In the discussion', attachment: null, shared: false },
     });
     expect(threadOf(page, roomId)?.preview?.author).not.toBeNull();
     expect(threadOf(page, dm)).toMatchObject({
       kind: 'dm',
       subtitle: `@${other.handle}`,
+      personId: other.id,
       unread: true,
       preview: { author: null, text: 'A direct word' },
     });
@@ -115,6 +117,7 @@ describe('the list of chats', () => {
       kind: 'group',
       title: 'Fixture group',
       subtitle: null,
+      personId: null,
       preview: null,
       unread: false,
     });

@@ -76,7 +76,7 @@ export async function captureOsEvents(db: Db): Promise<OsEventCapture> {
     payloads,
     invalidPayloads,
     forUser(userId: string): OsEvent[] {
-      return events.filter((event) => userOfEvent(event) === userId);
+      return events.filter((event) => 'u' in event && [event.u].flat().includes(userId));
     },
     async flush(): Promise<void> {
       const token = newId();
@@ -111,7 +111,7 @@ export async function captureOsEvents(db: Db): Promise<OsEventCapture> {
   };
 }
 
-/** Whom an event is for; empty for one of a whole room. */
+/** Whom an event is for; empty for one of a whole room or of a protected chat. */
 export function userOfEvent(event: OsEvent): string {
-  return 'u' in event ? event.u : '';
+  return 'u' in event && typeof event.u === 'string' ? event.u : '';
 }

@@ -106,7 +106,6 @@ export function OnboardingPhotoScreenView({ vm }: { vm: OnboardingPhotoViewModel
       step={2}
       onBack={null}
       title={t('onboarding:photo.title')}
-      body={t('onboarding:photo.body')}
       offline={vm.offline}
       notice={noticeOf()}
       controlTakesFocus={true}

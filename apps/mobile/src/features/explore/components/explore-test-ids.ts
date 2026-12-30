@@ -27,6 +27,7 @@ export const EXPLORE_TEST_IDS = {
   filterLevelNote: 'explore.filter-level-note',
   filterShow: 'explore.filter-show',
   resultsSentence: 'explore.results-sentence',
+  resultsLine: 'explore.results-line',
   locationOff: 'explore.location-off',
   locationOffSet: 'explore.location-off-set',
   zipCard: 'explore.zip-card',

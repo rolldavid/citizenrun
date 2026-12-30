@@ -43,30 +43,21 @@ const WORDS: ViewStyle = { flexGrow: 1, flexShrink: 1, flexBasis: 2 * space.x12 
 // The clear button's round target reaches past the row, so its icon ends near the grid's end. At the
 // side it reaches no further than leaves its focus ring whole.
 const CLEAR: ViewStyle = { margin: -space.x2, marginRight: -space.x1 };
-// The sentence and the field share a line where both fit, and stand one over the other where not.
+// The two ways side by side, the room of a focus ring under the list's edge. With text too large for
+// one line the button stands under the field.
 const ASK: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
-  alignItems: 'center',
-  columnGap: space.x6,
-  rowGap: space.x2,
+  alignItems: 'flex-start',
+  gap: space.x2,
+  paddingTop: ROW_ROOM.content.paddingVertical,
 };
-// The sentence, and at the end of its line the way that asks the device.
-const WHERE: ViewStyle = {
-  flexGrow: 1,
-  flexShrink: 1,
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: space.x3,
-};
-const PROMPT: ViewStyle = { flex: 1, minWidth: 0 };
 const FIELD: ViewStyle = {
   flexGrow: 1,
   flexShrink: 1,
-  flexBasis: size.landing.people,
+  flexBasis: 4 * size.target,
   maxWidth: size.landing.field,
 };
-const WHOLE: ViewStyle = { width: '100%' };
 
 /** What a ZIP code's list is based on, the way to the exact one, and the way back. */
 function ZipCovers({ visitor }: { visitor: ExploreVisitor }): JSX.Element {
@@ -105,11 +96,10 @@ function ZipCovers({ visitor }: { visitor: ExploreVisitor }): JSX.Element {
   );
 }
 
-/** The two ways to the offices near a visitor: their device, or a ZIP code, which says when it led nowhere. */
+/** The two ways to the offices near a visitor: a ZIP code, which says when it led nowhere, or their device. */
 function ZipAsk({ visitor }: { visitor: ExploreVisitor }): JSX.Element {
   const { t } = useExploreT();
   const { zip, near } = visitor;
-  const compact = useBreakpoint().breakpoint === 'compact';
   // What is typed stays on this screen and goes to the view-model alone (D-1088).
   const [text, setText] = useKept('zip', () => '');
   const { hadFocus, onFocusChange } = useKeptFocus('zip');
@@ -124,22 +114,9 @@ function ZipAsk({ visitor }: { visitor: ExploreVisitor }): JSX.Element {
         : null;
   return (
     <View style={ASK}>
-      <View style={compact ? [WHERE, WHOLE] : WHERE}>
-        <View style={PROMPT}>
-          <Text role="label">{t('common:ui.zip.prompt')}</Text>
-        </View>
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="near"
-          label={t('explore:map.nearMe')}
-          busy={near.isBusy}
-          onPress={near.onPress}
-          testID={EXPLORE_TEST_IDS.zipNear}
-        />
-      </View>
-      <View style={compact ? WHOLE : FIELD}>
+      <View style={FIELD}>
         <ZipField
+          form="beside"
           label={t('common:ui.zip.label')}
           value={text}
           onChangeText={(next) => {
@@ -157,6 +134,16 @@ function ZipAsk({ visitor }: { visitor: ExploreVisitor }): JSX.Element {
           testID={EXPLORE_TEST_IDS.zipField}
         />
       </View>
+      <Button
+        variant="secondary"
+        size="lg"
+        icon="near"
+        label={t('explore:map.nearMe')}
+        accessibilityLabel={t('explore:visitor.nearMe')}
+        busy={near.isBusy}
+        onPress={near.onPress}
+        testID={EXPLORE_TEST_IDS.zipNear}
+      />
     </View>
   );
 }

@@ -26,6 +26,7 @@ import { CUT_CHAINS_PREFIX } from './files.ts';
 import { GitHubError, createGitHub } from './github.ts';
 import type { GitHub } from './github.ts';
 import { MemoryError, recall, remember } from './memory.ts';
+import { followFiles, goneFiles } from './moved.ts';
 import {
   CutChainSchema,
   firstState,
@@ -44,6 +45,7 @@ import {
   replaceStarting,
   reportOf,
   settle,
+  strangeJobs,
 } from './plan.ts';
 import type { CutChain, Item, Run, ValveState, World } from './plan.ts';
 import { readEngineWorkflows } from './workflows.ts';
@@ -97,11 +99,15 @@ async function holdsAnything(bucket: DataBucket, prefix: string): Promise<boolea
   return false;
 }
 
+const isStarting = (item: Item): boolean => item.state === 'starting';
+
 /** The runs that what is remembered is about, and those of the workflows that are turned off now. */
 async function recentRuns(
   github: GitHub,
   state: ValveState,
   turningOff: readonly string[],
+  /** The files that GitHub knows and that are there. */
+  asked: ReadonlySet<string>,
   now: Date,
 ): Promise<Run[]> {
   // A run is made some time after it was due, and what was due before it tells whose it is.
@@ -124,7 +130,11 @@ async function recentRuns(
     }
   }
   const runs = new Map<number, Run>();
+  const starting = new Set(open.filter(isStarting).map(({ file }) => file));
   for (const [file, at] of since) {
+    if (!asked.has(file) && !starting.has(file)) {
+      continue;
+    }
     for (const run of await github.recent(file, new Date(at))) {
       runs.set(run.id, run);
     }
@@ -172,7 +182,11 @@ export async function runValve(input: ValveInput): Promise<ValveResult> {
   });
 
   const refusals: string[] = [];
-  const change = async (what: string, act: () => Promise<unknown>): Promise<boolean> => {
+  const change = async (
+    what: string,
+    act: () => Promise<unknown>,
+    mayBeGone = false,
+  ): Promise<boolean> => {
     say(`${dryRun ? 'Would' : 'Will'} ${what}.`);
     if (dryRun) {
       return true;
@@ -183,6 +197,10 @@ export async function runValve(input: ValveInput): Promise<ValveResult> {
     } catch (error) {
       if (!(error instanceof GitHubError)) {
         throw error;
+      }
+      if (mayBeGone && (error.status === 404 || error.status === 422)) {
+        say(`${error.message}. Its file is gone.`);
+        return false;
       }
       say(`${error.message}. The next look tries again.`);
       refusals.push(what);
@@ -204,6 +222,18 @@ export async function runValve(input: ValveInput): Promise<ValveResult> {
     say('What the valve remembered is gone. It turns on nothing it does not know it turned off.');
   }
   let state = followSwitch(kept ?? firstState(now, memoryLost), setting, now);
+  strangeJobs(state, now).forEach(({ name }) => {
+    say(`Note: something noted for ${name} is not understood. It is kept as it is, and not run.`);
+  });
+  // The next part of a chain is noted under the name its file had then.
+  const gone = goneFiles(state, workflows);
+  const chains = state.on || gone.length > 0 ? await readCutChains(bucket) : [];
+  state = queueCutChains(
+    state,
+    chains.map(({ chain }) => chain),
+    now,
+  );
+  state = followFiles(state, workflows, now);
   const states = new Map(await github.states());
   // Read before the folders: what a run left there before it ended is seen in one of the two.
   const unfinished = await github.unfinished();
@@ -215,7 +245,6 @@ export async function runValve(input: ValveInput): Promise<ValveResult> {
       }
     }
   }
-  const chains = state.on ? await readCutChains(bucket) : [];
   const turningOff = state.on
     ? []
     : workflows.map(({ file }) => file).filter((file) => states.get(file) === 'active');
@@ -224,11 +253,22 @@ export async function runValve(input: ValveInput): Promise<ValveResult> {
     workflows,
     states,
     unfinished,
-    recent: await recentRuns(github, state, turningOff, now),
+    recent: await recentRuns(
+      github,
+      state,
+      turningOff,
+      new Set(workflows.map(({ file }) => file).filter((file) => states.has(file))),
+      now,
+    ),
     unfinishedWork,
     paused,
   };
   state = settle(state, world);
+  const forgetChains = async (): Promise<void> => {
+    if (!dryRun && chains.length > 0) {
+      await bucket.delete(chains.map(({ key }) => key));
+    }
+  };
 
   if (!state.on) {
     const plan = planOff(state, world);
@@ -238,6 +278,7 @@ export async function runValve(input: ValveInput): Promise<ValveResult> {
     }
     // Written before the first is off: one that is off and that nobody remembers stays off.
     await save(state);
+    await forgetChains();
     for (const file of plan.disable) {
       if (await change(`turn off ${file}`, () => github.disable(file))) {
         states.set(file, 'disabled_manually');
@@ -255,19 +296,19 @@ export async function runValve(input: ValveInput): Promise<ValveResult> {
     world = { ...world, unfinished: world.unfinished.filter((run) => !cancelled.has(run.id)) };
   } else {
     for (const file of planOn(state, world)) {
-      if (await change(`turn on ${file}`, () => github.enable(file))) {
+      const covered = workflows.some((workflow) => workflow.file === file);
+      const before = refusals.length;
+      if (await change(`turn on ${file}`, () => github.enable(file), !covered)) {
         states.set(file, 'active');
+      } else if (refusals.length === before) {
+        states.set(file, 'deleted');
       }
     }
     // What GitHub still has turned off stays with the valve, and what is due by now is missed.
     world = { ...world, now: input.now() };
     const back = heldOff(state, world).filter((file) => states.get(file) !== 'disabled_manually');
     const before = new Set(state.queue);
-    state = queueCutChains(
-      queueMissed(state, world, new Set(back)),
-      chains.map(({ chain }) => chain),
-      now,
-    );
+    state = queueMissed(state, world, new Set(back));
     for (const item of state.queue.filter((one) => !before.has(one) && one.inputs === null)) {
       say(
         `${dryRun ? 'Would note' : 'Noted'} as missed: ${item.file} for ${item.cron}, ` +
@@ -275,9 +316,7 @@ export async function runValve(input: ValveInput): Promise<ValveResult> {
       );
     }
     await save(state);
-    if (!dryRun && chains.length > 0) {
-      await bucket.delete(chains.map(({ key }) => key));
-    }
+    await forgetChains();
     const plan = planStarts(state, world);
     state = plan.state;
     if (plan.start.length > 0) {

@@ -231,6 +231,8 @@ describe("an office's page as the server writes it", () => {
       ['win', 'controls', 'where', 'contact'].map((id) => `${OFFICE_CONTROLS.part}-${id}`),
     );
     expect(html).toContain('aria-label="What it takes to win. 1,147 votes to win"');
+    // The words shown are the words of the name, with a space where the name has its full stop.
+    expect(html).toContain('<b>What it takes to win</b> <span>1,147 votes to win</span>');
     expect(html).toContain('<h3 class="os-page__part--where">');
   });
 

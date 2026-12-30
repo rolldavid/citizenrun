@@ -23,7 +23,7 @@ import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { sessionFake } from '@/test/platform/session';
 import { resetRouterMock, routerCalls, routerModule, setRoute } from '@/test/router-mock';
-import { FIXTURE_POSTER_OFFICE } from '@/ui/components/__fixtures__/feed-items';
+import { OFFICE_FIXTURES } from '@/ui/present/office-summary.fixtures';
 
 import RootLayout from '../../../../app/_layout';
 import { readMeFromCache } from '../data/me';
@@ -227,7 +227,7 @@ it('keeps the page of a visitor who signs in, and of a person who confirms who t
 it('forgets the office a person was asked about and what they were about to send', async () => {
   await renderRoot();
   await seen(FIRST);
-  const office = FIXTURE_POSTER_OFFICE;
+  const office = OFFICE_FIXTURES.known;
   const friend = fixtureUser();
   act(() => {
     askToRun({ office, path: '/', openPlan: true, onRan: null });

@@ -17,9 +17,10 @@ import { OfficeHolders, hasHolders } from '@/features/office/components/office-h
 import { OfficeLastBallot } from '@/features/office/components/office-last-ballot';
 import { OfficeNotices } from '@/features/office/components/office-notices';
 import { OfficeNow } from '@/features/office/components/office-now';
+import { partBodies } from '@/features/office/components/office-part-bodies-loader';
 import { OfficeRunning } from '@/features/office/components/office-running';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
-import { OfficeWhere } from '@/features/office/components/office-where';
+import { RailWhere } from '@/features/office/components/rail-where';
 import { discussSubjectOf, presentActions } from '@/features/office/components/present-office';
 import type { OfficeBlockId } from '@/features/office/components/present-office';
 import { PAGE_TOP, useOfficeFrame } from '@/features/office/components/use-office-frame';
@@ -30,9 +31,7 @@ import {
 } from '@/features/office/components/use-section-landing';
 import { completeOffice } from '@/features/office/view-models/office.build';
 import type { OfficeAnswer, OfficeViewModel } from '@/features/office/view-models/office.types';
-import { NudgeSlot } from '@/features/nudges';
 import { ShareMenu } from '@/features/safety';
-import { SeatLine, useSeatOffer } from '@/features/share';
 import type { DiscussForm, DiscussSlot } from '@/lib/discuss-slot';
 import { useOfficeNow } from '@/lib/filing-clock';
 import { nextDayIn, useNow } from '@/lib/now';
@@ -44,7 +43,6 @@ import { focusTarget } from '@/ui/focus';
 import type { ProofCtx } from '@/ui/present';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
-import { HeroTarget } from '@/ui/transition';
 
 // The screen asks the loaded parts for it when a visitor presses an action.
 export { presentSignUpSubject } from '@/features/office/components/present-office';
@@ -53,12 +51,8 @@ type ReadyOffice = Extract<OfficeViewModel, { status: 'ready' }>;
 type AnsweredOffice = Extract<OfficeAnswer, { status: 'ready' }>;
 
 const SECTION: ViewStyle = { paddingTop: space.x6 };
-// The map of the place stands under the card and travels with it. The nudge that follows a follow
-// comes last, so that nothing beside the page moves for it.
+// The map of the place stands under the card and travels with it.
 const UNDER_CARD: ViewStyle = { gap: space.x4 };
-// On a phone and a tablet the same nudge is a row of its own a step over the bar of actions. The
-// gap stands only between what is drawn, so the footer is the bar alone while there is no nudge.
-const OVER_BAR: ViewStyle = { gap: space.x2 };
 /** The rail's place among the scroll area's children, for the child that stays in view. */
 const RAIL_INDEX = [1];
 
@@ -74,8 +68,6 @@ export function OfficePage({
 
 type OfficePageProps = {
   vm: ReadyOffice;
-  /** The key the page shares with the cards that open it; null on no route of an office. */
-  heroKey: string | null;
   /** The section the page opens at; null for its top. */
   section: OfficeSectionAddress | null;
   /** The way back of the bar on the hero. */
@@ -99,17 +91,9 @@ function openedBy(section: OfficeSectionAddress | null): readonly OfficeBlockId[
  * (D-1175). Then in one sentence what the office does, with its pay and its term, who else holds it
  * and who is running; everything else stands behind its section link, and a part that has nothing to
  * show has none. A fact is said once, and nothing is said of how it was gathered or what is missing.
- * The screen loads this module on demand (D-1058). Block 1 is where a card's transition lands
- * (MO-card-to-page): the target stands still round the block, so the frame it reports is the hero's
- * resting one while the block enters inside it.
+ * The screen loads this module on demand (D-1058).
  */
-function WholeOffice({
-  vm,
-  heroKey,
-  section,
-  onBack,
-  discuss: slot = null,
-}: OfficePageProps): JSX.Element {
+function WholeOffice({ vm, section, onBack, discuss: slot = null }: OfficePageProps): JSX.Element {
   const { t, locale } = useOfficeT();
   const layout = useBreakpoint();
   // The dates are the office's own, so "today" ends when the office's day does (D-1140).
@@ -187,6 +171,7 @@ function WholeOffice({
   const { wide, spare, heroRef } = frame;
   const about = presentAbout(office, t, ctx, data.depth);
   const parts = officeParts(block, wide);
+  partBodies.useAhead(parts.length > 0);
   // While the last vote has no result, its ballot is the newest fact: it stands in the open.
   const hasLastBallot = sentOrNull(office.lastBallot) !== null;
   const landsOn = hasLastBallot
@@ -204,42 +189,26 @@ function WholeOffice({
   const pinned = wide && cardHeight + 2 * PAGE_TOP <= layout.freeHeight;
   // The card never hangs past the page's end.
   const columns: ViewStyle = wide ? { ...frame.columns, minHeight: cardHeight } : frame.columns;
-  // The nudge of a person who can follow. A visitor follows nothing before they have an account.
-  // The page asks one thing: where the seat was offered to be shared, the app's own notice waits for
-  // another page. The seat is offered only where somebody can still file for it, or will.
-  const canRun =
-    office.retiredAt === null && office.endedOn === null && office.filingStatus !== 'closed';
-  const seat = useSeatOffer(office.id, canRun);
-  const nudge =
-    data.publicPage !== null || seat === 'empty' ? null : seat === 'line' ? (
-      <SeatLine office={office} />
-    ) : (
-      <NudgeSlot slot="after_follow_office" eligible={true} />
-    );
-  // Under the page: the bar of actions, where no action card stands beside it. The nudge and the
-  // buttons keep the content's place, and the bar runs edge to edge. It stands under the scroll
-  // area, so nothing on the page moves when the nudge comes.
+  // Under the page: the bar of actions, where no action card stands beside it. The buttons keep the
+  // content's place, and the bar runs edge to edge.
   const footer = wide ? null : (
-    <View style={[OVER_BAR, { paddingHorizontal: layout.gutter }]}>
-      {nudge}
-      <View style={{ marginHorizontal: -(layout.gutter + spare) }}>
-        <ActionRow
-          {...presentActions(office, data.actions, t)}
-          layout="sticky"
-          sideRoom={spare}
-          discuss={discuss}
-        />
-      </View>
+    <View style={{ marginHorizontal: -spare }}>
+      <ActionRow
+        {...presentActions(office, data.actions, t)}
+        layout="sticky"
+        sideRoom={spare}
+        discuss={discuss}
+      />
     </View>
   );
   const hero = (
     <View key="hero" ref={heroRef} style={frame.hero} onLayout={frame.onHeroLayout}>
-      <HeroTarget kind="cardToPage" heroKey={heroKey} ready={true} testID={OFFICE_TEST_IDS.hero}>
+      <View testID={OFFICE_TEST_IDS.hero}>
         <Block id="hero" enter={0} onPlace={place}>
           <OfficeHero {...block} onBack={onBack} />
           <ShareAnchor anchor={shareAnchor} />
         </Block>
-      </HeroTarget>
+      </View>
     </View>
   );
   const rail = wide ? (
@@ -251,8 +220,7 @@ function WholeOffice({
         }}
       >
         <OfficeActionCard data={data} discuss={discuss} t={t} />
-        <OfficeWhere data={data} t={t} />
-        {nudge}
+        <RailWhere {...block} />
       </View>
     </View>
   ) : null;

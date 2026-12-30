@@ -17,6 +17,7 @@ import type { SQL } from 'drizzle-orm';
 import { ISSUE_IDS, STATE_CODES, newId } from '@citizenrun/shared';
 import { afterAll, describe, expect, inject, it } from 'vitest';
 import {
+  APP_FLAG_KEYS,
   CLIENT_ERRORS_RETENTION_DAYS,
   contactPoints,
   feedEvents,
@@ -501,6 +502,7 @@ const EXPECTED_OBJECTS = {
     'auth_identities',
     'email_codes',
     'sessions',
+    'closed_sessions',
     'restore_credentials',
     'auth_challenges',
     'user_consents',
@@ -600,6 +602,22 @@ const EXPECTED_OBJECTS = {
     'chat_attachments',
     'room_messages',
     'room_backfills',
+    'chat_cursors',
+    'chat_device_lists',
+    'chat_device_proofs',
+    'chat_devices',
+    'chat_envelopes',
+    'chat_identities',
+    'chat_invitations',
+    'chat_key_packages',
+    'chat_log_names',
+    'chat_log_seen',
+    'chat_pairings',
+    'chat_people',
+    'chat_queues',
+    'chat_sealed_files',
+    'chat_tree_pieces',
+    'chat_welcomes',
     'activity_reads',
     ...FEATURE_TABLES,
   ],
@@ -627,6 +645,8 @@ const EXPECTED_OBJECTS = {
     'sessions_token_hash_key',
     'sessions_user',
     'sessions_expires',
+    'closed_sessions_pkey',
+    'closed_sessions_expires',
     'restore_credentials_pkey',
     'restore_credentials_session_id_key',
     'auth_challenges_pkey',
@@ -908,6 +928,39 @@ const EXPECTED_OBJECTS = {
     'room_messages_purge',
     'room_messages_reply',
     'room_backfills_one',
+    'chat_cursors_device',
+    'chat_cursors_out',
+    'chat_cursors_rejoin',
+    'chat_people_account',
+    'chat_device_proofs_account',
+    'chat_device_proofs_expires',
+    'chat_devices_account',
+    'chat_devices_account_all',
+    'chat_devices_session',
+    'chat_envelopes_message',
+    'chat_identities_current',
+    'chat_invitations_tree',
+    'chat_invitations_age',
+    'chat_key_packages_next',
+    'chat_key_packages_last',
+    'chat_key_packages_expires',
+    'chat_log_names_wanted',
+    'chat_log_names_refused',
+    'chat_pairings_account',
+    'chat_pairings_session',
+    'chat_pairings_expires',
+    'chat_queues_conversation',
+    'chat_queues_room',
+    'chat_queues_account',
+    'chat_queues_unswept',
+    'chat_queues_age',
+    'chat_sealed_files_message',
+    'chat_sealed_files_queue',
+    'chat_sealed_files_account',
+    'chat_sealed_files_age',
+    'chat_sealed_files_gone',
+    'chat_tree_pieces_age',
+    'chat_welcomes_device',
   ],
   constraints: [
     'client_errors_platform_check',
@@ -1147,6 +1200,37 @@ const EXPECTED_OBJECTS = {
     'room_messages_sent_check',
     'room_backfills_mode_check',
     'room_backfills_status_check',
+    'chat_cursors_status_check',
+    'chat_people_cleared_check',
+    'chat_device_lists_number_check',
+    'chat_device_proofs_size_check',
+    'chat_devices_class_check',
+    'chat_devices_status_check',
+    'chat_devices_removed_check',
+    'chat_devices_session_check',
+    'chat_envelopes_epoch_check',
+    'chat_envelopes_kind_check',
+    'chat_envelopes_text_check',
+    'chat_envelopes_bytes_check',
+    'chat_identities_state_check',
+    'chat_identities_number_check',
+    'chat_invitations_tree_check',
+    'chat_log_names_kind_check',
+    'chat_log_names_wanted_check',
+    'chat_log_names_refused_check',
+    'chat_log_seen_id_check',
+    'chat_log_seen_root_check',
+    'chat_key_packages_claimed_check',
+    'chat_pairings_used_check',
+    'chat_queues_kind_check',
+    'chat_queues_due_check',
+    'chat_queues_of_check',
+    'chat_queues_epoch_check',
+    'chat_queues_places_check',
+    'chat_sealed_files_state_check',
+    'chat_sealed_files_used_check',
+    'chat_sealed_files_size_check',
+    'chat_tree_pieces_where_check',
     'activity_reads_cursor_check',
   ],
   // Primary keys and unique constraints, under PostgreSQL's names.
@@ -1164,6 +1248,7 @@ const EXPECTED_OBJECTS = {
     'email_codes_pending_token_hash_key',
     'sessions_pkey',
     'sessions_token_hash_key',
+    'closed_sessions_pkey',
     'restore_credentials_pkey',
     'restore_credentials_session_id_key',
     'auth_challenges_pkey',
@@ -1317,6 +1402,24 @@ const EXPECTED_OBJECTS = {
     'chat_attachments_pkey',
     'room_messages_pkey',
     'room_backfills_pkey',
+    'chat_cursors_pkey',
+    'chat_people_pkey',
+    'chat_device_lists_pkey',
+    'chat_envelopes_pkey',
+    'chat_identities_pkey',
+    'chat_invitations_pkey',
+    'chat_sealed_files_object_key_key',
+    'chat_tree_pieces_object_key_key',
+    'chat_welcomes_pkey',
+    'chat_device_proofs_pkey',
+    'chat_devices_pkey',
+    'chat_key_packages_pkey',
+    'chat_log_names_pkey',
+    'chat_log_seen_pkey',
+    'chat_pairings_pkey',
+    'chat_queues_pkey',
+    'chat_sealed_files_pkey',
+    'chat_tree_pieces_pkey',
     'activity_reads_pkey',
   ],
   functions: [
@@ -1324,6 +1427,11 @@ const EXPECTED_OBJECTS = {
     'os_ensure_month_partitions',
     'os_unaccent',
     'os_name_key',
+    'refuse_readable_message',
+    'chat_log_is_there',
+    'chat_log_want',
+    'chat_log_identity',
+    'chat_log_handle',
   ],
 } as const;
 
@@ -1497,6 +1605,24 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   room_messages_sender_id_fkey: 'n',
   room_messages_reply_to_id_fkey: 'n',
   room_backfills_started_by_fkey: 'n',
+  chat_cursors_queue_id_fkey: 'c',
+  chat_people_queue_id_fkey: 'c',
+  chat_people_account_id_fkey: 'c',
+  chat_device_lists_identity_fkey: 'c',
+  chat_device_proofs_account_id_fkey: 'c',
+  chat_devices_account_id_fkey: 'c',
+  chat_envelopes_queue_id_fkey: 'c',
+  chat_identities_account_id_fkey: 'c',
+  chat_invitations_queue_id_fkey: 'c',
+  chat_key_packages_device_id_fkey: 'c',
+  chat_pairings_account_id_fkey: 'c',
+  chat_queues_account_id_fkey: 'c',
+  chat_queues_room_id_fkey: 'c',
+  chat_queues_conversation_id_fkey: 'c',
+  chat_sealed_files_account_id_fkey: 'n',
+  chat_sealed_files_queue_id_fkey: 'n',
+  chat_welcomes_invitation_fkey: 'c',
+  chat_welcomes_device_id_fkey: 'c',
   activity_reads_bundle_id_fkey: 'c',
 };
 
@@ -2231,7 +2357,7 @@ describe('the migrations', () => {
     const flags = await rows<{ key: string; enabled: boolean }>(
       sql`select key, enabled from app_flags order by key`,
     );
-    expect(flags).toHaveLength(21);
+    expect(flags).toHaveLength(24);
     expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
       signups_open: true,
       room_joins_open: false,
@@ -2248,6 +2374,9 @@ describe('the migrations', () => {
       safety_registrations_done: false,
       outside_media_seen: false,
       funding_on: false,
+      protected_chats: false,
+      protected_files: false,
+      protected_key_log: false,
       records_on: false,
       topic_lines_on: false,
       disclosures_on: false,
@@ -2714,6 +2843,9 @@ describe('the social and moderation tables', () => {
       { key: 'disclosures_on', enabled: false, message: null, updated_by: null },
       { key: 'funding_on', enabled: false, message: null, updated_by: null },
       { key: 'lobbying_on', enabled: false, message: null, updated_by: null },
+      { key: 'protected_chats', enabled: false, message: null, updated_by: null },
+      { key: 'protected_files', enabled: false, message: null, updated_by: null },
+      { key: 'protected_key_log', enabled: false, message: null, updated_by: null },
       { key: 'records_on', enabled: false, message: null, updated_by: null },
       { key: 'room_files_open', enabled: false, message: null, updated_by: null },
       { key: 'room_joins_open', enabled: false, message: null, updated_by: null },
@@ -6607,4 +6739,71 @@ describe('the shares migration', () => {
       }
     },
   );
+});
+
+describe('the switches of private chats', () => {
+  // Another branch may bring a switch of its own, before or after these.
+  const OTHERS: Readonly<Record<string, string>> = {
+    'on a new database': '',
+    'on one that has the release before them': '20261230101928_add_data_engine_switch',
+  };
+  const PRIVATE_CHATS = '20261230062619_add_protected_chats';
+
+  async function keysOf(url: string): Promise<{ allowed: string[]; there: string[] }> {
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const check = await client.query<{ text: string }>(
+        `select pg_get_constraintdef(oid) as text from pg_constraint where conname = 'app_flags_key_check'`,
+      );
+      const flags = await client.query<{ key: string }>('select key from app_flags');
+      const allowed = [...(check.rows[0]?.text ?? '').matchAll(/'([a-z_]+)'/g)];
+      return {
+        allowed: allowed.map(([, key = '']) => key).sort(),
+        there: flags.rows.map((row) => row.key).sort(),
+      };
+    } finally {
+      await client.end();
+    }
+  }
+
+  for (const [where, released] of Object.entries(OTHERS)) {
+    it(`leave every key in the list ${where}`, { timeout: 90_000 }, async () => {
+      const source = harnessSettings().migrationsDir;
+      const url = await createScratchDatabase();
+      if (released !== '') {
+        const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+        scratchFolders.push(folder);
+        for (const name of readdirSync(source)) {
+          if (name < PRIVATE_CHATS || name === released) {
+            cpSync(join(source, name), join(folder, name), { recursive: true });
+          }
+        }
+        await runMigrations(url, { migrationsFolder: folder });
+        expect((await keysOf(url)).there).toContain('data_engine_on');
+      }
+      await runMigrations(url, { migrationsFolder: source });
+      const all = [...APP_FLAG_KEYS].sort();
+      expect(await keysOf(url)).toEqual({ allowed: all, there: all });
+    });
+  }
+
+  it('that of the key log keeps a key it does not know', { timeout: 90_000 }, async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(harnessSettings().migrationsDir, folder, { recursive: true });
+    // As if another branch had come in just before it.
+    const probe = join(folder, '20261230163344_add_another_switch');
+    mkdirSync(probe);
+    const list = [...APP_FLAG_KEYS.filter((key) => key !== 'protected_key_log'), 'another_on'];
+    writeFileSync(
+      join(probe, 'migration.sql'),
+      `alter table app_flags drop constraint app_flags_key_check, add constraint app_flags_key_check
+         check (key in (${list.map((key) => `'${key}'`).join(', ')}));--> statement-breakpoint
+       insert into app_flags (key, enabled) values ('another_on', true);`,
+    );
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const all = [...APP_FLAG_KEYS, 'another_on'].sort();
+    expect(await keysOf(url)).toEqual({ allowed: all, there: all });
+  });
 });

@@ -115,7 +115,7 @@ function OfficeResult({
             {row.deadline === null ? null : (
               <>
                 <WordSpace />
-                <DeadlineLine variant="row" text={row.deadline} flagLabel={row.flag} />
+                <DeadlineLine text={row.deadline} flagLabel={row.flag} />
               </>
             )}
           </View>
@@ -286,7 +286,6 @@ export function ExploreSearchResults({
         contentContainerStyle={EXAMPLES}
         showsVerticalScrollIndicator={false}
       >
-        <Text role="label">{t('explore:search.prompt')}</Text>
         <Text role="caption" tone="secondary">
           {t('explore:search.hint')}
         </Text>

@@ -371,6 +371,7 @@ type CaseOptions = {
   ioEnv?: Readonly<Record<string, string | undefined>>;
   prompt?: BootstrapIo['prompt'];
   deterministic?: boolean;
+  randomBytes?: BootstrapIo['randomBytes'];
   corsReadBack?: CORSRule[];
   home?: string;
   /** What `https://<host>/readyz` answers; by default 200 with db ok. */
@@ -640,10 +641,10 @@ async function runCase(argv: readonly string[], options: CaseOptions = {}): Prom
   cleanups.push(() => fake.cleanup());
   const root = await tempFolder('bootstrap-root-');
   await mkdir(join(root, 'packages', 'db', 'sql'), { recursive: true });
-  await cp(
-    join(repoRoot(), 'packages', 'db', 'sql', 'roles.sql'),
-    join(root, 'packages', 'db', 'sql', 'roles.sql'),
-  );
+  for (const script of ['roles.sql', 'key-log.sql']) {
+    const path = join('packages', 'db', 'sql', script);
+    await cp(join(repoRoot(), path), join(root, path));
+  }
   await writeFile(join(root, `.env.railway.${env}`), inputsFile(options.inputs, env));
   if (env === 'production' && options.stagingInputs !== undefined) {
     // Staging's own values by default: another key file, Resend key and push token.
@@ -675,6 +676,7 @@ async function runCase(argv: readonly string[], options: CaseOptions = {}): Prom
     ...(options.deterministic === true
       ? { randomBytes: (size: number) => Buffer.alloc(size, 0xab) }
       : {}),
+    ...(options.randomBytes === undefined ? {} : { randomBytes: options.randomBytes }),
     createS3: (credentials) => {
       s3Credentials.push(credentials);
       const client = createS3Client({ ...credentials, forcePathStyle: false });
@@ -1688,6 +1690,108 @@ describe('seal, owner values and database', { timeout: 30_000 }, () => {
       'worker',
       'admin',
     ]);
+  });
+
+  describe('the key log', () => {
+    const ONLY = ['--env', 'staging', '--only', 'key-log'];
+    const NAMES = ['KEY_LOG_NAME_SECRET', 'KEY_LOG_SIGNING_KEY', 'KEY_LOG_DB_PASSWORD'] as const;
+    const setOf = (calls: Parameters<typeof variableSets>[0]) =>
+      NAMES.flatMap((key) =>
+        variableSets(calls, key).map((call) => ({ key, on: serviceOf(call), value: call.stdin })),
+      );
+
+    it('gets its database, its two secrets and the password of its writer, written down before they are set', async () => {
+      const home = await tempFolder('bootstrap-home-');
+      let next = 0;
+      const randomBytes = (size: number) => Buffer.alloc(size, (next += 1));
+      const result = await runCase(ONLY, { home, randomBytes });
+      expect(result.code).toBe(0);
+      const script = result.calls.find((call) => call.stdin?.includes('create database keylog'));
+      expect(script?.args).toContain('psql');
+      const [names, signing] = [1, 2].map((fill) => Buffer.alloc(32, fill).toString('base64'));
+      const password = Buffer.alloc(32, 3).toString('base64url');
+      // The database gets what checks the password, and nothing that is the password.
+      expect(script?.stdin).toMatch(/alter role keylog_writer login .* password 'SCRAM-SHA-256\$/);
+      expect(script?.stdin).not.toContain('{{');
+      expect(script?.stdin).not.toContain(password);
+      expect(setOf(result.calls)).toEqual([
+        { key: 'KEY_LOG_NAME_SECRET', on: 'api', value: names },
+        { key: 'KEY_LOG_NAME_SECRET', on: 'worker', value: names },
+        { key: 'KEY_LOG_SIGNING_KEY', on: 'worker', value: signing },
+        { key: 'KEY_LOG_DB_PASSWORD', on: 'worker', value: password },
+      ]);
+      expect(JSON.parse(readFileSync(secretsFile(home), 'utf8'))).toEqual({
+        KEY_LOG_NAME_SECRET: names,
+        KEY_LOG_SIGNING_KEY: signing,
+        KEY_LOG_DB_PASSWORD: password,
+      });
+      for (const secret of [names, signing, password]) {
+        expect(result.lines.join()).not.toContain(secret);
+        expect(result.calls.flatMap((call) => call.args)).not.toContain(secret);
+      }
+    });
+
+    it('gets the password alone where it has its secrets already, and keeps it from then on', async () => {
+      const home = await tempFolder('bootstrap-home-');
+      const all = { KEY_LOG_NAME_SECRET: null, KEY_LOG_SIGNING_KEY: null };
+      const lists = { ...ALL_KEYS_LISTED, api: all, worker: all };
+      const result = await runCase(ONLY, { lists, home, randomBytes: () => DETERMINISTIC });
+      expect(result.code).toBe(0);
+      const password = DETERMINISTIC.toString('base64url');
+      expect(setOf(result.calls)).toEqual([
+        { key: 'KEY_LOG_DB_PASSWORD', on: 'worker', value: password },
+      ]);
+      expect(JSON.parse(readFileSync(secretsFile(home), 'utf8'))).toEqual({
+        KEY_LOG_DB_PASSWORD: password,
+      });
+
+      const listed = { ...lists, worker: { ...all, KEY_LOG_DB_PASSWORD: null } };
+      const roles = async (at: string): Promise<string> => {
+        const again = await runCase(ONLY, { lists: listed, home: at });
+        expect(setOf(again.calls)).toEqual([]);
+        return (
+          again.calls.find((call) => call.stdin?.includes('create database keylog'))?.stdin ?? ''
+        );
+      };
+      // A new server gets the password that was written down, and one that nobody knows here stays.
+      expect(await roles(home)).toMatch(
+        /alter role keylog_writer login .* password 'SCRAM-SHA-256\$/,
+      );
+      const unknown = await roles(await tempFolder('bootstrap-home-'));
+      expect(unknown).toContain('alter role keylog_writer login');
+      expect(unknown).not.toMatch(/password '|\{\{/);
+    });
+
+    it('never gets others: what is there stays, and what is missing is not made anew', async () => {
+      const all = { KEY_LOG_NAME_SECRET: null, KEY_LOG_SIGNING_KEY: null };
+      const there = { ...ALL_KEYS_LISTED, api: all, worker: { ...all, KEY_LOG_DB_PASSWORD: null } };
+      const again = await runCase(ONLY, { lists: there });
+      expect(again.code).toBe(0);
+      expect(setOf(again.calls)).toEqual([]);
+
+      const half = { ...there, api: {} };
+      const refused = await runCase(ONLY, { lists: half });
+      expect(refused.code).toBe(1);
+      expect(refused.lines).toContainEqual(
+        expect.stringContaining('key-log fail KEY_LOG_NAME_SECRET is not listed on api'),
+      );
+      expect(refused.calls.some((call) => call.args.includes('psql'))).toBe(false);
+
+      // A run that ended half way goes on with what it wrote down.
+      const home = await tempFolder('bootstrap-home-');
+      await mkdir(join(home, '.config', BRAND.slug), { recursive: true });
+      await writeFile(secretsFile(home), JSON.stringify({ KEY_LOG_NAME_SECRET: 'kept' }));
+      const finished = await runCase(ONLY, { lists: half, home });
+      expect(setOf(finished.calls)).toEqual([
+        { key: 'KEY_LOG_NAME_SECRET', on: 'api', value: 'kept' },
+      ]);
+    });
+
+    it('is no part of a whole run', async () => {
+      const result = await runCase(['--env', 'staging']);
+      expect(result.lines.some((line) => line.startsWith('key-log '))).toBe(false);
+      expect(result.calls.some((call) => call.stdin?.includes('keylog'))).toBe(false);
+    });
   });
 
   it('a re-run keeps role passwords it does not know', async () => {
@@ -2887,6 +2991,10 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
       'api/APP_SECRET',
       'worker/APP_SECRET',
       'admin/APP_SECRET',
+      'api/KEY_LOG_NAME_SECRET',
+      'worker/KEY_LOG_NAME_SECRET',
+      'worker/KEY_LOG_SIGNING_KEY',
+      'worker/KEY_LOG_DB_PASSWORD',
       'api/RESEND_API_KEY',
       'worker/RESEND_API_KEY',
       'admin/RESEND_API_KEY',
@@ -2923,7 +3031,9 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
       set.lines.filter((line) => line.startsWith('owner-values owner-check seal ')).sort(),
     ).toEqual(
       expected
-        .filter((entry) => !entry.startsWith('postgres/') && !entry.endsWith('/APP_SECRET'))
+        .filter(
+          (entry) => !entry.startsWith('postgres/') && !/\/(?:APP_SECRET$|KEY_LOG_)/.test(entry),
+        )
         .map((entry) => `owner-values owner-check seal ${entry}`)
         .sort(),
     );
@@ -2962,8 +3072,12 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
         APP_SECRET_PREVIOUS: null,
         GEO_API_KEY: null,
         RESEND_WEBHOOK_SECRET: null,
+        KEY_LOG_NAME_SECRET: null,
       },
       worker: {
+        KEY_LOG_NAME_SECRET: null,
+        KEY_LOG_SIGNING_KEY: null,
+        KEY_LOG_DB_PASSWORD: null,
         APP_SECRET: null,
         RESEND_API_KEY: null,
         APPLE_PRIVATE_KEY: null,

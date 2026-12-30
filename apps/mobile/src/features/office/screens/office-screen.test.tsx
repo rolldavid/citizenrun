@@ -1,15 +1,14 @@
 import { createI18n, officePageMeta, typeRoles } from '@citizenrun/shared';
 import type { OfficeDetail, TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { createElement, useContext, useEffect } from 'react';
-import type { JSX, ReactElement } from 'react';
-import { BackHandler, View } from 'react-native';
+import { createElement } from 'react';
+import type { ReactElement } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { loadTrackRecordParts } from '@/features/track-record';
 import { OfficeDocumentTitle } from '@/features/office/components/office-document-title';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
-import { requestNudge } from '@/features/nudges';
+import { partBodies } from '@/features/office/components/office-part-bodies-loader';
 import { useSectionLanding } from '@/features/office/components/use-section-landing';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
 import { completeOffice } from '@/features/office/view-models/office.build';
@@ -23,34 +22,21 @@ import type { DiscussSlot } from '@/lib/discuss-slot';
 import { getI18n } from '@/lib/i18n';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
-import { setViewerPresence } from '@/lib/viewer';
 import { fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
 import { officeDepthOf } from '@/lib/view-models/depth';
-import { resetNudgeVisitForTests } from '@/test/nudges';
 import { headFake } from '@/test/platform/head';
 import { emptySections } from '@/test/empty-sections';
-import { linksFake } from '@/test/platform/links';
-import { storageFake } from '@/test/platform/storage';
+import { shareMenuCode } from '@/test/share-menu';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { resetRouterMock, routerCalls, setCanGoBack, setRoute } from '@/test/router-mock';
-import { openSharing, resetSharing, takeShared } from '@/test/shares';
-import { offerSeat } from '@/features/share';
+import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
+import { openSharing, takeShared } from '@/test/shares';
 import { ToastHost } from '@/ui/components/toast';
 import { layoutFor } from '@/ui/shells/use-breakpoint';
 import { color, rule, size, space } from '@/ui/tokens';
-import {
-  HeroSourceScope,
-  HeroSourceView,
-  HeroTransitionProvider,
-  useHeroSource,
-} from '@/ui/transition';
-import { HeroContext } from '@/ui/transition/provider';
-import type { HeroRuntime } from '@/ui/transition/provider';
 
 import { OfficeScreen, OfficeScreenView } from './office-screen';
 
-// The page's nudge slot reads the route it stands on, which the router's stand-in answers.
 vi.mock('expo-router', async () => {
   const { routerModule } = await import('@/test/router-mock');
   const { TestLink, useTestIsFocused, useTestNavigation } = await import('@/test/router');
@@ -242,7 +228,12 @@ function follows(earlier: Element, later: Element): boolean {
 // What draws a loaded office arrives on demand: loaded first, every case draws the page at once.
 beforeAll(async () => {
   // The parts a person's rows load for themselves, so every case draws the whole page.
-  await Promise.all([loadOfficePage(), loadTrackRecordParts()]);
+  await Promise.all([
+    loadOfficePage(),
+    partBodies.load(),
+    shareMenuCode.load(),
+    loadTrackRecordParts(),
+  ]);
 });
 
 describe('OfficeScreenView', () => {
@@ -2424,369 +2415,57 @@ describe('the office page of a visitor with no session on the web', () => {
   });
 });
 
-describe('the nudge after a follow', () => {
-  const NUDGE = 'nudge.after_follow_office';
-  const PHONE = [360, 740] as const;
-  const PATH = `/office/${dataOf(fixtures.officeReady).office.slug}`;
-
-  /** Every nudge on the page and every part of one, by the ids they carry. */
-  function nudges(): Element[] {
-    return [...document.querySelectorAll('[data-testid^="nudge."]')];
-  }
-
-  /** The stack that holds two parts and nothing else: the first of its two children holds `first`. */
-  function stackOf(first: HTMLElement, second: HTMLElement): HTMLElement {
-    let stack: HTMLElement | null = first.parentElement;
-    while (stack !== null && !stack.contains(second)) {
-      stack = stack.parentElement;
-    }
-    if (stack === null) {
-      throw new Error('the two parts share no stack');
-    }
-    expect(stack.children).toHaveLength(2);
-    expect(stack.children[0]?.contains(first)).toBe(true);
-    expect(stack.children[1]?.contains(second)).toBe(true);
-    return stack;
-  }
-
-  /** The nudge in the footer: over the bar of actions, in one stack with it, under the scroll area. */
-  function expectOverBar(): void {
-    const nudge = screen.getByTestId(NUDGE);
-    const bar = screen.getByTestId('office.actions');
-    expect(screen.getAllByTestId(NUDGE)).toHaveLength(1);
-    expect(follows(nudge, bar)).toBe(true);
-    const footer = stackOf(nudge, bar);
-    expect(sectionOfOrNull(footer)).toBeNull();
-    expect(screen.queryByTestId('office.action-card')).toBeNull();
-    // One sentence and two buttons, each named.
-    expect(within(nudge).getByText('Hear the moment someone files.')).toBeTruthy();
-    expect(within(nudge).getByRole('button', { name: 'Get the app' })).toBeTruthy();
-    expect(nameOf(within(nudge).getByTestId('nudge.dismiss'))).toBe('Close');
-  }
-
-  beforeEach(() => {
-    resetNudgeVisitForTests();
-    linksFake.appPromotionSupported = true;
-    setViewerPresence('signedIn');
-    // The announcement bar was closed: nothing holds an inline nudge back.
-    storageFake.seed({ 'appBar.closedAt': new Date().toISOString() });
-    setRoute(PATH);
-  });
-
-  afterEach(() => {
-    cleanup();
-    resetNudgeVisitForTests();
-    resetRouterMock();
-    setViewerPresence('unknown');
-    setViewport(...COMPACT);
-  });
-
-  it('compact: the follow nudge sits in the footer above the action row', () => {
-    setViewport(...PHONE);
-    requestNudge('after_follow_office', PATH);
+describe('what stands beside the page', () => {
+  it('the bar of actions alone under it, and in a wide window the card with the map', () => {
+    setViewport(360, 740);
     draw(fixtures.officeReady);
-    expectOverBar();
-  });
-
-  it('medium: same place', () => {
-    setViewport(...MEDIUM);
-    requestNudge('after_follow_office', PATH);
-    draw(fixtures.officeReady);
-    expectOverBar();
-  });
-
-  it('expanded: the follow nudge sits under the action card', () => {
-    setViewport(...EXPANDED);
-    requestNudge('after_follow_office', PATH);
-    draw(fixtures.officeReady);
-    const nudge = screen.getByTestId(NUDGE);
-    const card = screen.getByTestId('office.action-card');
-    expect(screen.getAllByTestId(NUDGE)).toHaveLength(1);
-    // Under the card and after its last part, in the one stack of the right column.
-    expect(card.contains(nudge)).toBe(false);
-    expect(follows(within(card).getByTestId('office.follow-button'), nudge)).toBe(true);
-    // It comes last, under the map, so that nothing in the column moves for it.
-    const aside = card.parentElement;
-    expect(aside?.children).toHaveLength(3);
-    expect(aside?.children[1]?.contains(screen.getByTestId('office.mini-map'))).toBe(true);
-    expect(aside?.children[2]?.contains(nudge)).toBe(true);
-    expect(aside === null ? null : sectionOfOrNull(aside)).toBeNull();
-    // No bar stands under the page: the card's row is the only one.
-    expect(screen.getAllByTestId('office.actions')).toHaveLength(1);
-    expect(within(card).getByTestId('office.actions')).toBeTruthy();
-  });
-
-  it('no request, no slot', () => {
-    setViewport(...PHONE);
-    draw(fixtures.officeReady);
-    expect(nudges()).toEqual([]);
     // The footer holds the bar of actions and nothing else that is drawn.
     const bar = screen.getByTestId('office.actions');
-    const footer = bar.parentElement?.parentElement;
+    const footer = bar.parentElement;
     expect(footer?.children).toHaveLength(1);
     expect(footer?.textContent).toBe(bar.textContent);
     expect(sectionOfOrNull(bar)).toBeNull();
 
     setViewport(...EXPANDED);
     draw(fixtures.officeReady);
-    expect(nudges()).toEqual([]);
-    const card = screen.getByTestId('office.action-card');
-    // The card and the map under it.
-    expect(card.parentElement?.children).toHaveLength(2);
-  });
-
-  it('the bar holds it', () => {
-    storageFake.reset();
-    for (const viewport of [PHONE, EXPANDED]) {
-      setViewport(viewport[0], viewport[1]);
-      requestNudge('after_follow_office', PATH);
-      draw(fixtures.officeReady);
-      expect(nudges(), String(viewport[0])).toEqual([]);
-      expect(screen.getByTestId('office.actions')).toBeTruthy();
-    }
-  });
-
-  it('neither the app nor the seat asks on the page of the office just followed', () => {
-    const { office } = dataOf(fixtures.officeReady);
-    for (const viewport of [PHONE, EXPANDED]) {
-      setViewport(viewport[0], viewport[1]);
-      openSharing();
-      draw(fixtures.officeReady);
-      act(() => {
-        requestNudge('after_follow_office', PATH);
-        offerSeat(office.id);
-      });
-      expect(nudges()).toEqual([]);
-      expect(screen.queryByTestId('share.seat-line')).toBeNull();
-      cleanup();
-      resetSharing();
-    }
-  });
-
-  it('comes on the page of another office where nobody can file, and then the seat never does', () => {
-    const { office } = dataOf(fixtures.officeReady);
-    const other = { ...office, id: '018f3a52-0000-7000-8000-00000000ffff', slug: 'another-office' };
-    openSharing();
-    act(() => {
-      requestNudge('after_follow_office', PATH);
-      offerSeat(office.id);
-    });
-    setRoute('/office/another-office');
-    draw(readyWith({ office: { ...other, filingStatus: 'closed' } }));
-    expect(screen.queryByTestId('share.seat-line')).toBeNull();
-    expectOverBar();
-    cleanup();
-    draw(readyWith({ office: { ...other, id: '018f3a52-0000-7000-8000-00000000fffe' } }));
-    expect(screen.queryByTestId('share.seat-line')).toBeNull();
-    expect(nudges()).toEqual([]);
-    resetSharing();
-  });
-
-  it('a visitor gets no slot', () => {
-    for (const viewport of [PHONE, EXPANDED]) {
-      setViewport(viewport[0], viewport[1]);
-      requestNudge('after_follow_office', PATH);
-      draw(fixtures.officeLoggedOut);
-      expect(screen.getByTestId('office.actions'), String(viewport[0])).toBeTruthy();
-      expect(nudges(), String(viewport[0])).toEqual([]);
-    }
-  });
-
-  it('loading draws no slot', () => {
-    setViewport(...PHONE);
-    requestNudge('after_follow_office', PATH);
-    for (const vm of [
-      fixtures.officeLoading,
-      fixtures.officeError,
-      fixtures.officeOffline,
-      fixtures.officeNotFound,
-    ]) {
-      draw(vm);
-      expect(nudges(), vm.status).toEqual([]);
-    }
-    // An office shown from what the device kept still has its slot: the nudge needs no connection.
-    draw(fixtures.officeStale);
-    expect(screen.getByTestId(NUDGE)).toBeTruthy();
+    const aside = screen.getByTestId('office.action-card').parentElement;
+    expect(aside?.children).toHaveLength(2);
+    expect(aside?.children[1]?.contains(screen.getByTestId('office.mini-map'))).toBe(true);
+    // No bar stands under the page: the card's row is the only one.
+    expect(screen.getAllByTestId('office.actions')).toHaveLength(1);
+    setViewport(...COMPACT);
   });
 });
 
-// MO-card-to-page: the office page as the page a card grows into.
-describe('the office page as the page of a card transition', () => {
-  const SLUG = dataOf(fixtures.officeReady).office.slug;
-  const KEY = `/office/${SLUG}`;
-  /** Where the feed drew the card's canvas, and where the page draws its hero block. */
-  const CARD = { x: 16, y: 120, width: 358, height: 447.5 };
-  const LOADING_HERO = { x: 0, y: 0, width: 390, height: 240 };
-  const HERO = { x: 0, y: 0, width: 390, height: 560 };
-
-  const heroPush = vi.fn<(href: string) => void>();
-  const heroRelease = vi.fn<(href: string) => void>();
-  const handles: { runtime: HeroRuntime | null; open: (() => boolean) | null } = {
-    runtime: null,
-    open: null,
-  };
-
-  function Probe(): null {
-    const runtime = useContext(HeroContext);
-    useEffect(() => {
-      handles.runtime = runtime;
-    });
-    return null;
-  }
-
-  /** A card of the feed that opens the office: a fixture, as plain as a source can be. */
-  function FeedCard(): JSX.Element {
-    const binding = useHeroSource({
-      kind: 'cardToPage',
-      href: KEY,
-      content: <View testID="fixture.canvas" />,
-    });
-    useEffect(() => {
-      handles.open = () => binding.open();
-    });
-    return (
-      <HeroSourceView binding={binding}>
-        <View testID="fixture.card" />
-      </HeroSourceView>
-    );
-  }
-
-  /** The app round the page: the transition's provider over the feed's card and, once pushed, the page. */
-  function App({ vm, pathname }: { vm: OfficeViewModel | null; pathname: string }): JSX.Element {
-    return (
-      <NowOverrideContext.Provider value={NOW}>
-        <HeroTransitionProvider
-          push={heroPush}
-          release={heroRelease}
-          pathname={pathname}
-          viewTransitionsSupported={false}
-          runViewTransition={() => Promise.resolve('skipped')}
-        >
-          <Probe />
-          <HeroSourceScope testID="fixture.card-hero">
-            <FeedCard />
-          </HeroSourceScope>
-          {vm === null ? null : <OfficeScreenView vm={vm} slug={SLUG} />}
-        </HeroTransitionProvider>
-      </NowOverrideContext.Provider>
-    );
-  }
-
-  function runtime(): HeroRuntime {
-    if (handles.runtime === null) throw new Error('no provider is mounted');
-    return handles.runtime;
-  }
-
-  /** Says where the page drew an element, for the measurement the transition asks for. */
-  function placeAt(
-    testID: string,
-    frame: { x: number; y: number; width: number; height: number },
-  ): void {
-    screen.getByTestId(testID).getBoundingClientRect = () =>
-      new DOMRect(frame.x, frame.y, frame.width, frame.height);
-  }
-
-  /** Lets a measurement come back: the page answers it on the next turn. */
-  function settle(): void {
-    act(() => {
-      vi.advanceTimersByTime(1);
-    });
-  }
-
-  /** The opacity the whole page is drawn at: its wrapper holds the screen in every state. */
-  function pageOpacity(testID: string): string {
-    return screen.getByTestId(testID).parentElement?.style.opacity ?? 'no page';
-  }
-
+describe('the hero and the way back in every state', () => {
   beforeEach(() => {
     cleanup();
     setViewport(...COMPACT);
-    vi.useFakeTimers();
-    heroPush.mockReset();
-    heroRelease.mockReset();
-    handles.runtime = null;
-    handles.open = null;
     resetRouterMock();
     markNavigationReady();
     setCanGoBack(true);
-    // The web's BackHandler only reports that it does nothing there.
-    vi.spyOn(BackHandler, 'addEventListener').mockImplementation(() => ({
-      remove: () => undefined,
-    }));
   });
 
   afterEach(() => {
     cleanup();
-    vi.useRealTimers();
-    vi.restoreAllMocks();
     resetNavigationState();
     resetRouterMock();
   });
 
-  it('the hero is a transition target in every ready fixture', () => {
-    // Every fixture is drawn, and its hero block looked for, by the cases that render them all.
-    // Here the block of a ready office reports itself to the transition, ready, under the key of
-    // its own route, whatever the office: in the bar's layout and beside the action card.
-    for (const [viewport, vm] of [
-      [COMPACT, fixtures.officeReady],
-      [EXPANDED, fixtures.officeStale],
-      [COMPACT, fixtures.officeLoggedOut],
-    ] as const) {
-      cleanup();
-      setViewport(viewport[0], viewport[1]);
-      renderWithProviders(<App vm={vm} pathname={KEY} />);
-      placeAt('office.hero', HERO);
-      settle();
-      expect(runtime().getState().targets).toEqual({
-        [KEY]: { kind: 'cardToPage', frame: HERO, ready: true },
-      });
-      // The target holds block 1 whole: the hero with its bar, its tiles and the holder's row.
-      const target = screen.getByTestId('office.hero');
-      expect(within(target).getByTestId('office.hero-surface')).toBeTruthy();
-      expect(within(target).getByTestId('shell.app-bar-back')).toBeTruthy();
-      expect(target.style.opacity).toBe('');
-    }
-    // With no route of an office, as a fixture is drawn, the key is the office shown.
-    cleanup();
-    setViewport(...COMPACT);
-    renderWithProviders(
-      <HeroTransitionProvider
-        push={heroPush}
-        release={heroRelease}
-        pathname="/dev/screens"
-        viewTransitionsSupported={false}
-        runViewTransition={() => Promise.resolve('skipped')}
-      >
-        <Probe />
-        <OfficeScreenView vm={fixtures.officeReady} />
-      </HeroTransitionProvider>,
-    );
-    placeAt('office.hero', HERO);
-    settle();
-    expect(Object.keys(runtime().getState().targets)).toEqual([KEY]);
-  });
-
-  it('the loading hero is a target that is not ready, in the shape of the hero', () => {
+  it('the loading hero stands in the shape of the hero', () => {
     for (const viewport of [COMPACT, EXPANDED]) {
-      cleanup();
       setViewport(viewport[0], viewport[1]);
-      renderWithProviders(<App vm={fixtures.officeLoading} pathname={KEY} />);
-      const target = screen.getByTestId('office.hero');
-      // The target is the loading hero alone: the bar with its way back, and bars for the words.
-      expect(target.childElementCount).toBe(1);
-      expect(target.contains(screen.getByTestId('office.hero-loading'))).toBe(true);
-      expect(within(target).getByTestId('shell.app-bar-back')).toBeTruthy();
-      expect(within(target).getAllByRole('progressbar')).toHaveLength(1);
-      placeAt('office.hero', LOADING_HERO);
-      settle();
-      expect(runtime().getState().targets).toEqual({
-        [KEY]: { kind: 'cardToPage', frame: LOADING_HERO, ready: false },
-      });
+      draw(fixtures.officeLoading);
+      const hero = screen.getByTestId('office.hero');
+      // The loading hero alone: the bar with its way back, and bars for the words.
+      expect(hero.childElementCount).toBe(1);
+      expect(hero.contains(screen.getByTestId('office.hero-loading'))).toBe(true);
+      expect(within(hero).getByTestId('shell.app-bar-back')).toBeTruthy();
+      expect(within(hero).getAllByRole('progressbar')).toHaveLength(1);
     }
-    // On a phone the block leaves the gutters, as the hero does: the frame is as wide as the page.
+    // On a phone the block leaves the gutters, as the hero does: it is as wide as the page.
     setViewport(...COMPACT);
-    cleanup();
-    renderWithProviders(<App vm={fixtures.officeLoading} pathname={KEY} />);
+    draw(fixtures.officeLoading);
     const bleed = screen.getByTestId('office.hero').parentElement;
     const { gutter } = layoutFor({
       width: COMPACT[0],
@@ -2798,90 +2477,21 @@ describe('the office page as the page of a card transition', () => {
     expect(bleed?.style.marginRight).toBe(`-${String(gutter)}px`);
   });
 
-  it('no target when the office is not found, failed or offline', () => {
+  it('no hero when the office is not found, failed or offline', () => {
     for (const vm of [fixtures.officeNotFound, fixtures.officeError, fixtures.officeOffline]) {
-      cleanup();
-      renderWithProviders(<App vm={vm} pathname={KEY} />);
-      settle();
+      draw(vm);
       expect(screen.getByTestId('office.screen')).toBeTruthy();
       expect(screen.queryByTestId('office.hero'), vm.status).toBeNull();
-      expect(runtime().getState().targets, vm.status).toEqual({});
     }
   });
 
-  it('back with no transition calls the original back once', () => {
-    // Opened by a link, a row or a reload: no card flew here. In every state the bar's back is
-    // the page's own, once.
-    for (const [vm, root] of [
-      [fixtures.officeReady, 'office.screen'],
-      [fixtures.officeLoading, 'office.loading'],
-      [fixtures.officeNotFound, 'office.screen'],
-    ] as const) {
-      cleanup();
+  it("the bar's back leaves the page once", () => {
+    for (const vm of [fixtures.officeReady, fixtures.officeLoading, fixtures.officeNotFound]) {
       routerCalls.length = 0;
-      renderWithProviders(<App vm={vm} pathname={KEY} />);
-      settle();
-      expect(runtime().getState().records).toEqual([]);
-      // The page is whole from its first frame.
-      expect(['', '1']).toContain(pageOpacity(root));
+      draw(vm);
       fireEvent.click(screen.getByTestId('shell.app-bar-back'));
-      settle();
       expect(routerCalls, vm.status).toEqual([{ op: 'back', path: null }]);
     }
-    // And with no provider at all, as the page is drawn in a test or a fixture.
-    cleanup();
-    routerCalls.length = 0;
-    draw(fixtures.officeReady);
-    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
-    expect(routerCalls).toEqual([{ op: 'back', path: null }]);
-  });
-
-  it('a card lands on the loading hero, the office takes its place and back flies home', () => {
-    const view = renderWithProviders(<App vm={null} pathname="/" />);
-    placeAt('fixture.card-hero', CARD);
-    act(() => {
-      handles.open?.();
-    });
-    settle();
-    expect(heroPush.mock.calls).toEqual([[KEY]]);
-
-    // The route arrives while the office is on its way: the page starts unseen under the overlay,
-    // and the overlay flies to the hero's loading block.
-    view.rerender(<App vm={fixtures.officeLoading} pathname={KEY} />);
-    expect(pageOpacity('office.loading')).toBe('0');
-    placeAt('office.hero', LOADING_HERO);
-    settle();
-    expect(runtime().getState().records).toMatchObject([{ phase: 'flying', mode: 'overlay' }]);
-    expect(runtime().getState().overlay).toMatchObject({ to: LOADING_HERO, phase: 'flying' });
-    expect(screen.getByTestId('office.hero').style.opacity).toBe('0');
-    act(() => {
-      runtime().dispatch({ type: 'landed', recordId: 1, finished: true });
-    });
-    // It holds there until the office is drawn.
-    expect(runtime().getState().records).toMatchObject([{ phase: 'holding' }]);
-
-    // The office answers: the page draws its hero in the block's place, and the transition lands
-    // on it. Nothing is given up, and the route keeps its arrival.
-    view.rerender(<App vm={fixtures.officeReady} pathname={KEY} />);
-    placeAt('office.hero', HERO);
-    settle();
-    expect(runtime().getState().records).toMatchObject([
-      { id: 1, phase: 'landed', reversible: true },
-    ]);
-    expect(screen.getByTestId('office.hero').style.opacity).toBe('');
-    expect(heroRelease).not.toHaveBeenCalled();
-    expect(routerCalls).toEqual([]);
-
-    // Back: the overlay sits on the hero, the page leaves once, and the card is flown back to.
-    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
-    settle();
-    expect(routerCalls).toEqual([{ op: 'back', path: null }]);
-    expect(runtime().getState().records).toMatchObject([{ id: 1, phase: 'returning' }]);
-    expect(runtime().getState().overlay).toMatchObject({ direction: 'reverse', to: HERO });
-    // A second press while the page is on its way back does nothing more.
-    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
-    settle();
-    expect(routerCalls).toHaveLength(1);
   });
 });
 
@@ -2974,31 +2584,6 @@ describe('sharing from the office page', () => {
     fireEvent.click(screen.getByTestId(`office.results-${newest.id}`));
     expect(screen.queryByTestId(ICON)).toBeNull();
     expect(screen.getByTestId('office.share')).toBeDefined();
-  });
-
-  it('a seat whose filing has closed is not offered', () => {
-    openSharing();
-    act(() => {
-      offerSeat('018f3a52-0000-7000-8000-00000000ffff');
-    });
-    draw(readyWith({ office: { ...office, filingStatus: 'closed' } }));
-    expect(screen.queryByTestId('share.seat-line')).toBeNull();
-  });
-
-  it('after a follow the seat of the next office is offered, on a phone and on a wide page', () => {
-    for (const viewport of [COMPACT, EXPANDED]) {
-      setViewport(viewport[0], viewport[1]);
-      resetSharing();
-      openSharing();
-      act(() => {
-        offerSeat('018f3a52-0000-7000-8000-00000000ffff');
-      });
-      draw(fixtures.officeReady);
-      expect(screen.getAllByTestId('share.seat-line')).toHaveLength(1);
-      fireEvent.click(screen.getByTestId('share.seat-line-button'));
-      expect(takeShared()).toMatchObject({ type: 'office', key: office.id });
-      cleanup();
-    }
   });
 });
 

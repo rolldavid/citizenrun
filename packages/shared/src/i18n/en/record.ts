@@ -203,7 +203,6 @@ export const record = {
     notFound: { title: 'That page is not available.' },
     section: {
       title: 'Record',
-      topicsNote: 'Each row says which side it counts. Press a row to see every vote.',
     },
     lens: { label: 'Show', mine: 'Your issues', all: 'All topics' },
     priorOffice: 'Earlier office: {{name}}',
@@ -270,7 +269,6 @@ export const record = {
     allVotes: {
       title: 'All votes',
       pageTitle: 'All votes of {{name}}',
-      note: 'Newest first.',
       all: 'See all votes',
       topic: 'Topic: {{topic}}',
       empty: 'No votes are listed for this person yet.',

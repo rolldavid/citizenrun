@@ -5,6 +5,7 @@
 export const INFINITE_OPERATIONS: readonly string[] = [
   'getFeed',
   'getTopicMoneyList',
+  'listChatQueues',
   'listChats',
   'listComments',
   'listConversations',

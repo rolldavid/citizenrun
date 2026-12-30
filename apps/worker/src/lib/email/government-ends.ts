@@ -25,8 +25,8 @@ function namedText(
       : t('notifications:emailGovernmentEnds.subjectEnds', values),
     paragraphs: [
       named.ended
-        ? t('notifications:governmentEnds.ended', values)
-        : t('notifications:governmentEnds.ends', values),
+        ? t('notifications:emailGovernmentEnds.ended', PLAIN_TEXT)
+        : t('notifications:emailGovernmentEnds.ends', PLAIN_TEXT),
     ],
   };
 }
@@ -43,7 +43,7 @@ export function governmentEndsParts(data: Data, t: NotificationsT): EmailParts {
     named === null
       ? {
           subject: t('notifications:emailGovernmentEnds.subjectGeneric', PLAIN_TEXT),
-          paragraphs: [t('notifications:emailGovernmentEnds.genericBody', PLAIN_TEXT)],
+          paragraphs: [],
         }
       : namedText(named, data.locale, t);
   const target =

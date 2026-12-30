@@ -73,12 +73,15 @@ async function currentIndex(deps: Deps): Promise<Uint8Array | null> {
 
 /**
  * `GET /sitemap.xml` and `GET /sitemaps/:file`, mounted at the root in the route registry: level
- * `none`, no session read, the `web_seo` limiter in memory.
+ * `none`, no session read, the `web_seo` limiter in memory. A site closed to robots has none.
  */
 export function sitemapRoutes(deps: Deps): Hono<RouterEnv> {
   const router = new Hono<RouterEnv>();
 
   router.get('/sitemap.xml', limit(deps, 'web_seo'), compress({ encoding: 'gzip' }), async (c) => {
+    if (deps.env.closedToRobots) {
+      return notFound(c);
+    }
     const bytes = await currentIndex(deps);
     if (bytes === null) {
       return notFound(c);
@@ -93,7 +96,7 @@ export function sitemapRoutes(deps: Deps): Hono<RouterEnv> {
   // The parts are already gzip: served as stored, never compressed again and with no encoding.
   router.get('/sitemaps/:file', limit(deps, 'web_seo'), async (c) => {
     const file = c.req.param('file');
-    if (!PART_NAME.test(file)) {
+    if (deps.env.closedToRobots || !PART_NAME.test(file)) {
       return notFound(c);
     }
     const bytes = await readObject(deps, `sitemaps/${file}`);

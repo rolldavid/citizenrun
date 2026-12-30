@@ -1,4 +1,4 @@
-import { KEPT_PRESS_KEY, NUDGE_IDS } from '@citizenrun/shared';
+import { APP_BAR_CLOSED, KEPT_PRESS_KEY, NUDGE_IDS } from '@citizenrun/shared';
 import type { NudgeId } from '@citizenrun/shared';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
@@ -27,6 +27,12 @@ describe('storage keys', () => {
     expect(ruleFor(key)?.scope).toBe('visit');
   });
 
+  it("keeps a closed bar where the server's pages look for it, for as long", () => {
+    const key: StorageKey = 'appBar.closedAt';
+    expect(APP_BAR_CLOSED).toEqual({ key: `${WEB_KEY_PREFIX}${key}`, days: APP_BAR_RETURN_DAYS });
+    expect(ruleFor(key)?.scope).toBe('persistent');
+  });
+
   it('the key union equals the allowed list', () => {
     expect([...STORAGE_KEY_PATTERNS].sort()).toEqual([
       'action.pending',
@@ -35,7 +41,6 @@ describe('storage keys', () => {
       'draft:message:<uuid>',
       'draft:post',
       'emoji.recent',
-      'explore.topicsUsed',
       'nudge:dismissed:<nudge id>',
       'reload.chunkReloaded',
       'reload.upgradeReloaded',
@@ -49,7 +54,6 @@ describe('storage keys', () => {
       | 'reload.upgradeReloaded'
       | 'draft:post'
       | 'emoji.recent'
-      | 'explore.topicsUsed'
       | 'action.pending'
       | `draft:message:${string}`
       | `nudge:dismissed:${NudgeId}`
@@ -165,16 +169,7 @@ describe('storage keys', () => {
     const userData = Object.entries(STORAGE_KEY_RULES)
       .filter(([, rule]) => rule.userData)
       .map(([key]) => key);
-    expect(userData).toEqual([
-      'draft:post',
-      'emoji.recent',
-      'explore.topicsUsed',
-      'action.pending',
-      'chats.addedSeen',
-    ]);
-    // It says that a heart was pressed, and never which.
-    expect(STORAGE_KEY_RULES['explore.topicsUsed'].isValid(true)).toBe(true);
-    expect(STORAGE_KEY_RULES['explore.topicsUsed'].isValid('schools')).toBe(false);
+    expect(userData).toEqual(['draft:post', 'emoji.recent', 'action.pending', 'chats.addedSeen']);
     expect(STORAGE_KEY_RULES['action.pending'].scope).toBe('visit');
   });
 

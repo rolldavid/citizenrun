@@ -15,6 +15,7 @@ import {
 import { pageTranslator } from './context.ts';
 import type { PageContext } from './context.ts';
 import type { ExploreFirstItem } from './explore-first.ts';
+import { SERVER_ICONS } from './explore-icons.ts';
 import {
   EXPLORE_VIEW_TILES,
   EXPLORE_VIEW_TOPICS,
@@ -167,6 +168,12 @@ describe('exploreView', () => {
     const html = exploreView({ viewer: 'visitor', cells, topics: null }, CTX);
     expect(html.startsWith('<div id="os-hero" ')).toBe(true);
     expect(html.match(/<h1 /g)).toHaveLength(1);
+    // The list is the whole country's: its heading is there for a screen reader alone.
+    expect(html).toContain('<h1 class="os-explore__title">Offices across the country</h1>');
+    expect(EXPLORE_HERO_CSS).toMatch(
+      /\.os-explore__title\{position:absolute;width:1px;height:1px;overflow:hidden\}/,
+    );
+    expect(html).not.toContain('os-explore__line');
     expect(html).toContain('aria-label="Fixture &amp; App"');
     expect(html).toContain('/office/first-office');
     expect(linksOf(html)).toContain('/sign-in?next=%2Fexplore');
@@ -174,6 +181,18 @@ describe('exploreView', () => {
     for (const path of ['/campaigns', '/chats', '/activity', '/profile']) {
       expect(linksOf(html)).not.toContain(path);
     }
+  });
+
+  it('has the field for a ZIP code and Near me on one line, each with its whole name', () => {
+    const html = exploreView({ viewer: 'visitor', cells: '', topics: null }, CTX);
+    const [, ask = ''] = /<div class="os-explore__ask">(.*?)<ul /.exec(html) ?? [];
+    expect(wordsOf(ask).trim().replace(/\s+/g, ' ')).toBe('ZIP code Show offices Near me');
+    expect(ask).toMatch(/<input [^>]*aria-label="ZIP code"/);
+    expect(ask).toMatch(/<button [^>]*aria-label="Show offices"/);
+    expect(ask).toMatch(/<button [^>]*aria-label="Show offices near me"/);
+    // One sign of a place, the button's.
+    expect(ask.match(/<svg /g)).toHaveLength(2);
+    expect(ask).not.toContain(SERVER_ICONS.pin);
   });
 
   it('offers a visitor the one place that works without an account', () => {
@@ -213,15 +232,15 @@ describe('exploreView', () => {
   });
 
   it("gives each control the test id of the app's own and a name, and notes a press from the start", () => {
-    const { search, sort, filters, topics } = EXPLORE_CONTROLS;
+    const { search, sort, filters, topics, grid, map } = EXPLORE_CONTROLS;
     for (const viewer of ['visitor', 'account'] as const) {
       const html = exploreView({ viewer, cells, topics: null }, CTX);
       const controls = [...html.matchAll(/<(?:button|input) [^>]*data-os-control="([^"]+)"/g)];
-      // An account's frame has no line over the list yet: its view and its place are the app's to say.
+      // An account's frame has no line over the list yet: its place is the app's to say.
       expect(controls.map((match) => match[1]).sort()).toEqual(
         (viewer === 'visitor'
           ? Object.values(EXPLORE_CONTROLS)
-          : [search, sort, filters, topics]
+          : [search, sort, filters, topics, grid, map]
         ).sort(),
       );
       expect(html.match(/<(?:button|input) /g)).toHaveLength(controls.length);
@@ -238,19 +257,22 @@ describe('exploreView', () => {
     }
   });
 
-  it('has the topics in rows of their own under the controls, and tells only a visitor how they work', () => {
-    const hint = CTX.t('explore:topics.hint');
+  it('has the topics in rows of their own under the controls', () => {
     for (const viewer of ['visitor', 'account'] as const) {
       const html = exploreView({ viewer, cells, topics: null }, CTX);
       const [, issues = ''] =
         /<div class="os-explore__issues">(.*?)<div class="os-explore__panes">/.exec(html) ?? [];
-      const order = [CTX.t('explore:topics.label'), 'os-explore__topics', 'All topics'];
+      // The switch between the grid and the map stands at the end of their heading.
+      const order = [
+        CTX.t('explore:topics.label'),
+        'os-explore__topics',
+        'All topics',
+        'os-explore__views',
+      ];
       const places = order.map((part) => issues.indexOf(part));
       expect(places).toEqual([...places].sort((a, b) => a - b));
       expect(places).not.toContain(-1);
       expect(html.indexOf('os-explore__controls')).toBeLessThan(html.indexOf(issues));
-      // Whether a person with an account still needs it, the app alone knows.
-      expect(issues.includes(hint)).toBe(viewer === 'visitor');
     }
   });
 

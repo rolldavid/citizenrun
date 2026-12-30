@@ -9,7 +9,7 @@ import { renderHookWithClient } from '@/test/render-hook';
 
 import { useReportFlow } from './use-report-flow';
 
-const TARGET: ReportTarget = { type: 'post', id: '01890000-0000-7000-8000-000000000711' };
+const TARGET: ReportTarget = { type: 'message', id: '01890000-0000-7000-8000-000000000711' };
 const CREATED = json(201, { id: '01890000-0000-7000-8000-000000000741' });
 
 let stub: ApiStub;
@@ -70,7 +70,7 @@ describe('useReportFlow', () => {
     expect(stub.requests[0]).toMatchObject({
       method: 'POST',
       path: '/v1/reports',
-      body: { targetType: 'post', targetId: TARGET.id, reason: 'spam', note: 'x' },
+      body: { targetType: 'message', targetId: TARGET.id, reason: 'spam', note: 'x' },
     });
   });
 
@@ -88,8 +88,8 @@ describe('useReportFlow', () => {
     });
 
     expect(stub.requests.map((request) => request.body)).toEqual([
-      { targetType: 'post', targetId: TARGET.id, reason: 'spam', note: null },
-      { targetType: 'post', targetId: TARGET.id, reason: 'spam', note: null },
+      { targetType: 'message', targetId: TARGET.id, reason: 'spam', note: null },
+      { targetType: 'message', targetId: TARGET.id, reason: 'spam', note: null },
     ]);
   });
 
