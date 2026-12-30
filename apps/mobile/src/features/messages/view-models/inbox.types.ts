@@ -17,6 +17,7 @@ export type ConversationEntry = {
   /** As in the inbox. */
   isNotOpened?: boolean;
   isElsewhere?: boolean;
+  isSilent?: boolean;
 };
 
 /** One row of the inbox: a direct message, a group or a discussion. */
@@ -27,6 +28,8 @@ export type ChatEntry = {
   isNotOpened?: boolean;
   /** Its texts are on other devices of the person alone. */
   isElsewhere?: boolean;
+  /** A private chat this device has no word of, or not yet: nothing is said about its texts. */
+  isSilent?: boolean;
 };
 
 export type InboxToast = { seq: number; code: ErrorCode }; // a new seq is a new toast: the screen shows errors:<code> once for it

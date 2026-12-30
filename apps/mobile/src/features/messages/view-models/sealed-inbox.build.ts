@@ -101,17 +101,25 @@ export function withSealedRows(
   return [...begun, ...merged].sort(byActivity);
 }
 
+type Entry = ChatEntry | ConversationEntry;
+
+function isWordless(row: Entry): boolean {
+  return 'thread' in row
+    ? row.thread.kind === 'dm' && row.thread.preview === null
+    : row.conversation.lastMessage === null;
+}
+
 /** A device without the private chats: of theirs the server names the person and never a word. */
-export function asElsewhere<Row extends ChatEntry | ConversationEntry>(
-  rows: readonly Row[],
-): Row[] {
-  return rows.map((row) => {
-    const isWordless =
-      'thread' in row
-        ? row.thread.kind === 'dm' && row.thread.preview === null
-        : row.conversation.lastMessage === null;
-    return isWordless ? { ...row, isElsewhere: true } : row;
-  });
+export function asElsewhere<Row extends Entry>(rows: readonly Row[]): Row[] {
+  return rows.map((row) => (isWordless(row) ? { ...row, isElsewhere: true } : row));
+}
+
+/**
+ * A device with the private chats that has no word of one, or has not read it yet. The server knows no
+ * words either, so the row says neither that there are none nor that one was taken back.
+ */
+export function asSilent<Row extends Entry>(rows: readonly Row[]): readonly Row[] {
+  return rows.map((row) => (isWordless(row) ? { ...row, isSilent: true } : row));
 }
 
 /** The first words of a request, and whether they were looked at, which only this device knows. */

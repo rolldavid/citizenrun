@@ -86,22 +86,27 @@ function kindOf({ kind, subtitle }: ChatThread, t: TFunction): string {
 }
 
 /** What stands in place of the newest text of a private chat this device has no text of. */
-function unheld(t: TFunction, isNotOpened: boolean, isElsewhere: boolean): string | null {
-  if (isNotOpened) return t('sealed:line.notOpened');
-  return isElsewhere ? t('sealed:line.elsewhere') : null;
+function unheld(
+  { isNotOpened, isElsewhere, isSilent }: ChatEntry | ConversationEntry,
+  t: TFunction,
+): string | null {
+  if (isNotOpened === true) return t('sealed:line.notOpened');
+  if (isElsewhere === true) return t('sealed:line.elsewhere');
+  return isSilent === true ? '' : null;
 }
 
 export function presentChatRow(
-  { thread, href, isNotOpened = false, isElsewhere = false }: ChatEntry,
+  entry: ChatEntry,
   t: TFunction,
   ctx: RowCtx,
   selected: boolean,
 ): ChatRowProps {
+  const { thread, href } = entry;
   return {
     picture: pictureOf(thread),
     detail: kindOf(thread, t),
     title: thread.title,
-    preview: unheld(t, isNotOpened, isElsewhere) ?? chatPreview(thread, t),
+    preview: unheld(entry, t) ?? chatPreview(thread, t),
     time: chatTime(thread.activityAt, t, ctx),
     // What is open is being read.
     unread: thread.unread && !selected,
@@ -131,16 +136,16 @@ function requestText(last: LastMessage, t: TFunction): string {
 
 /** A message request: the person who asks, with the handle, and the first words. */
 export function presentRequestRow(
-  { conversation, href, isNotOpened = false, isElsewhere = false }: ConversationEntry,
+  entry: ConversationEntry,
   t: TFunction,
   ctx: RowCtx,
   selected: boolean,
 ): ChatRowProps {
+  const { conversation, href } = entry;
   const { other, lastMessage: last } = conversation;
   const handle = AT + other.handle;
   const text =
-    unheld(t, isNotOpened, isElsewhere) ??
-    (last === null ? t('common:ui.message.removed') : requestText(last, t));
+    unheld(entry, t) ?? (last === null ? t('common:ui.message.removed') : requestText(last, t));
   return {
     picture: {
       kind: 'person',

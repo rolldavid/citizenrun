@@ -189,7 +189,7 @@ export const ChatRow = memo(function ChatRow({
   const [touch, tell] = useState(UNTOUCHED);
   const press = usePressMotion('control', touch.pressed);
 
-  const said = [detail, time, title, preview, ...(muted === null ? [] : [muted])].join(STOP);
+  const said = [detail, time, title, preview, muted ?? ''].filter((part) => part !== '').join(STOP);
   const lettered = isLettered(picture);
   const drawn = <ChatPictureView picture={picture} onTint={selected} />;
 

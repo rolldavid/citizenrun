@@ -5,11 +5,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { privateChat } from '@/test/private-chats';
 
-import { presentChatRow } from '../components/present-chat-row';
+import { presentChatRow, presentRequestRow } from '../components/present-chat-row';
 import type { ChatThread } from '../data/chat-types';
 
 import type { ChatEntry, ConversationEntry } from './inbox.types';
-import { asElsewhere, withSealedRequests, withSealedRows } from './sealed-inbox.build';
+import { asElsewhere, asSilent, withSealedRequests, withSealedRows } from './sealed-inbox.build';
 
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
@@ -132,6 +132,22 @@ describe('the list with private chats', () => {
     const asks = { conversation: { id: 'a', other: DANA, lastMessage: null } };
     const requests = asElsewhere([asks] as unknown as readonly ConversationEntry[]);
     expect(requests.map(({ isElsewhere }) => isElsewhere)).toEqual([true]);
+  });
+
+  it('says nothing of a private chat whose words this device has not read yet', () => {
+    const rows = asSilent([row({}), row({ kind: 'group' })]);
+    const words = rows.map((entry) => presentChatRow(entry, t, CTX, false).preview);
+    expect(words).toEqual(['', 'Start the conversation']);
+    const asks = {
+      conversation: {
+        id: 'a',
+        other: DANA,
+        lastMessage: null,
+        createdAt: '2026-11-16T12:00:00.000Z',
+      },
+    };
+    const [asked] = asSilent([asks] as unknown as readonly ConversationEntry[]);
+    expect(asked === undefined ? null : presentRequestRow(asked, t, CTX, false).preview).toBe('');
   });
 
   it('holds a chat whose first text has not left yet, where direct messages stand', () => {
