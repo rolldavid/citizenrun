@@ -78,6 +78,10 @@ import {
 } from './derive/output.ts';
 import type { Counts, DerivedFact, TurnoverEvidenceRow } from './derive/output.ts';
 import { deriveHoldersWithOpenSeats } from './derive/open-seats.ts';
+import {
+  readPreviousOfficeWatchShadow,
+  runOfficeWatchShadowWithPreservation,
+} from './derive/office-watch-shadow.ts';
 import { seatVotesOf, termLimited, winsByName, wonByAnother } from './derive/term-limited.ts';
 import {
   SeatStateInputSchema,
@@ -1293,6 +1297,82 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         .slice(0, 2000);
       ctx.log.info('derive.state', { state, ...counts });
       const seatStates = seatVacancies.seatStates.map((row) => SeatStateRowSchema.parse(row));
+
+      // Shadow-mode office watch upsert and daily due-check generation (non-blocking, preserves
+      // prior valid generation on error or failed invariant audit).
+      const previousShadow = await readPreviousOfficeWatchShadow(ctx.bucket, state);
+      const supersededKeySet = new Set(preparedChanges.supersededSourcedKeys);
+      const editionOfficeholders: BOfficeholder[] = [
+        ...sourced.filter((row) => !supersededKeySet.has(row.source_key)),
+        ...mergedChanges.officeholders,
+      ];
+      const watchVacancies = seatStates
+        .filter(
+          (row): row is typeof row & { readonly source_url: string } =>
+            row.state === 'empty_since' && row.vacant_as_of !== null && row.source_url !== null,
+        )
+        .map((row) => ({
+          office_key: row.office_key,
+          seat_label: row.seat_label,
+          start: row.vacant_as_of ?? ctx.today,
+          end: null,
+          source_url: row.source_url,
+          checked_at: row.checked_at,
+        }));
+      const shadowTransitionKeys = new Set<string>();
+      const shadowOverdueKeys = new Set<string>();
+      for (const row of seatStates) {
+        if (row.state === 'leaves_on' && row.effective_on !== null) {
+          shadowTransitionKeys.add(row.office_key);
+          if (row.effective_on <= ctx.today) {
+            shadowOverdueKeys.add(row.office_key);
+          }
+        }
+      }
+      const shadowEditionVersion = `${ctx.today.replaceAll('-', '')}T${ctx.now
+        .toISOString()
+        .slice(11, 19)
+        .replaceAll(':', '')}Z-derive`;
+      const shadowGeneration = runOfficeWatchShadowWithPreservation({
+        state,
+        now: ctx.now.toISOString(),
+        today: ctx.today,
+        editionVersion: shadowEditionVersion,
+        offices,
+        officeRefs,
+        officeholders: editionOfficeholders,
+        elections,
+        elects: holders.elects,
+        vacancies: watchVacancies,
+        previousRecords: previousShadow.records,
+        previousMigrations: previousShadow.migrations,
+        previousDueChecks: previousShadow.dueChecks,
+        previousMeta: previousShadow.meta,
+        transitionKeys: shadowTransitionKeys,
+        overdueKeys: shadowOverdueKeys,
+      });
+      if (shadowGeneration.preservedPrevious) {
+        ctx.log.warn('derive.office_watch_shadow_preserved_previous', {
+          state,
+          reason: shadowGeneration.failureReason ?? 'unknown',
+          preservedRecords: shadowGeneration.records.length,
+        });
+      } else if (shadowGeneration.audit !== null && shadowGeneration.dueSummary !== null) {
+        ctx.log.info('derive.office_watch_shadow', {
+          state,
+          active_offices: shadowGeneration.audit.summary.active_offices,
+          filled_active_offices: shadowGeneration.audit.summary.filled_active_offices,
+          due_offices: shadowGeneration.dueSummary.total_due_offices,
+          open_seat_offices: shadowGeneration.dueSummary.open_seat_offices,
+          vacancy_followup_offices: shadowGeneration.dueSummary.vacancy_followup_offices,
+          unknown_size_offices: shadowGeneration.dueSummary.unknown_size_offices,
+          filled_without_route_offices: shadowGeneration.dueSummary.filled_without_route_offices,
+          duplicate_watch_keys: shadowGeneration.audit.summary.duplicate_watch_keys,
+          slots_balanced: shadowGeneration.audit.summary.slots_balanced,
+          audit_passed: shadowGeneration.audit.passed,
+        });
+      }
+
       const files = [
         await opts.out.writeRows(S10_DERIVE_FILES.people, mergedChanges.people),
         await opts.out.writeRows(S10_DERIVE_FILES.personAliases, mergedChanges.aliases),
@@ -1323,6 +1403,16 @@ export function makeS10Derive(deps: S10Deps): StageModule {
               checked_at: item.checkedAt,
             }),
           ),
+        ),
+        await opts.out.writeRows(S10_DERIVE_FILES.officeWatch, shadowGeneration.records),
+        await opts.out.writeRows(
+          S10_DERIVE_FILES.officeWatchMigrations,
+          shadowGeneration.migrations,
+        ),
+        await opts.out.writeRows(S10_DERIVE_FILES.officeWatchDueChecks, shadowGeneration.dueChecks),
+        await opts.out.writeRows(
+          S10_DERIVE_FILES.officeWatchMeta,
+          shadowGeneration.meta === null ? [] : [shadowGeneration.meta],
         ),
       ];
       return {

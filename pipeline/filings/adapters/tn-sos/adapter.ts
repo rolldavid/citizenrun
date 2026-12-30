@@ -13,9 +13,10 @@ import { load } from 'cheerio';
 import { parse as parseCsv } from 'csv-parse/sync';
 import type { AllowedFilingRow, CandidacyStatusFromFiling, ElectionKind } from '@citizenrun/shared';
 import { bucketKeys } from '../../../lib/bucket.ts';
-import type { Fetcher, FetchResult } from '../../../lib/fetch/types.ts';
+import type { Fetcher } from '../../../lib/fetch/types.ts';
 import { XlsxFormatError } from '../../../lib/xlsx.ts';
 import { readFirstSheetSync } from '../../../lib/xlsx-sync.ts';
+import { assertHostAvailable, recordHostFailure } from '../../host-guard.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
 import { putRawSnapshot, readRawBody, recordRawSnapshot } from '../../raw-snapshot.ts';
@@ -394,18 +395,6 @@ export function parseTnLists(raw: Uint8Array, parse: ParseContext): ParseResult 
   };
 }
 
-function fetchError(kind: Exclude<FetchResult, { kind: 'ok' }>['kind']): FilingFetchError {
-  switch (kind) {
-    case 'disallowed':
-      return new FilingFetchError('disallowed');
-    case 'challenge':
-      return new FilingFetchError('challenge');
-    case 'error':
-    case 'not_modified':
-      return new FilingFetchError('fetch_failed');
-  }
-}
-
 /** The https Excel list links of the page on the document host, in page order, each once. */
 export function listLinks(html: string, pageUrl: string): string[] {
   const $ = load(html);
@@ -440,9 +429,12 @@ export function listLinks(html: string, pageUrl: string): string[] {
  */
 export async function fetchTnLists(ctx: AdapterContext, fetcher: Fetcher): Promise<RawSnapshot> {
   const pageUrl = tnListPageUrl(Number(ctx.run.today.slice(0, 4)));
+  assertHostAvailable(ctx.run, pageUrl);
   const page = await fetcher.fetch({ url: pageUrl, class: 'adapter', state: TN_STATE });
   if (page.kind !== 'ok') {
-    throw fetchError(page.kind);
+    throw page.kind === 'not_modified'
+      ? new FilingFetchError('fetch_failed')
+      : recordHostFailure(ctx.run, pageUrl, page);
   }
   const html = await ctx.run.bucket.getBytes(page.cacheKey);
   if (html === null) {
@@ -455,6 +447,7 @@ export async function fetchTnLists(ctx: AdapterContext, fetcher: Fetcher): Promi
   const parts: RawPart[] = [];
   let last = ctx.run.now.getTime();
   for (const url of links) {
+    assertHostAvailable(ctx.run, url);
     const started = new Date(Math.max(Date.now(), last + 1000));
     last = started.getTime();
     const iso = started.toISOString();
@@ -470,7 +463,9 @@ export async function fetchTnLists(ctx: AdapterContext, fetcher: Fetcher): Promi
       bodyKey,
     );
     if (result.kind !== 'ok') {
-      throw fetchError(result.kind);
+      throw result.kind === 'not_modified'
+        ? new FilingFetchError('fetch_failed')
+        : recordHostFailure(ctx.run, url, result);
     }
     await recordRawSnapshot(ctx.run.bucket, {
       bodyKey,

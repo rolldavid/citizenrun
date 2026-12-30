@@ -12,14 +12,17 @@ import {
   detectParallelTrackOverlaps,
   dueThisRun,
   findSeasonCalendarGaps,
+  findUncoveredOpenFilingIssuers,
   isOpen,
   isSeasonWatchDue,
   openParallelTracks,
+  openParallelTracksByState,
   openWindows,
   stateWindows,
   windowsFromSeasonFilings,
   windowsFromTracks,
 } from './windows.ts';
+import { evaluateTurnoverFreshness, statutoryHoldoverPolicy } from '../stages/shared/turnover.ts';
 import type { FilingWindow, OpenWindows } from './windows.ts';
 
 // Fixture tracks of two states and one county: WA (Pacific) and NC (Eastern) each have a statewide
@@ -642,10 +645,10 @@ describe('parallel filing tracks overlapping primaries and write-in deadlines', 
     expect(
       openFeb18
         .filter((w) => w.officeSlug === 'pa-pine-county-commissioner')
-        .map((w) => [w.contestKind, w.track]),
+        .map((w) => [w.contestKind, w.track, w.opensOn]),
     ).toEqual([
-      ['primary', 'party_primary'],
-      ['general', 'independent'],
+      ['primary', 'party_primary', '2027-02-16'],
+      ['general', 'independent', '2027-02-17'],
     ]);
 
     // On 2027-01-05: VA special and regular tracks are both open simultaneously; on 2027-02-01 special closed, regular stays open.
@@ -678,6 +681,198 @@ describe('parallel filing tracks overlapping primaries and write-in deadlines', 
         generalBeforePrimary: true,
         writeInAfterRegularClose: false,
         petitionBeforeOpen: true,
+      },
+    ]);
+  });
+
+  it('wires parallel tracks into openParallelTracksByState while keeping transport windows grouped by jurisdiction', async () => {
+    const bucket = memoryBucket();
+    await writeStageOutput(bucket, 's04-expand', 'PA', {
+      offices: [
+        {
+          slug: 'pa-pine-county-commissioner',
+          jurisdiction_key: 'census:999050',
+          district_key: 'census:999050',
+        },
+      ],
+      elections: [
+        {
+          source_key: 'pa-pine-primary',
+          office_key: 'pa-pine-county-commissioner',
+          election_date: '2027-05-18',
+          kind: 'primary',
+          party: 'democratic',
+        },
+        {
+          source_key: 'pa-pine-general',
+          office_key: 'pa-pine-county-commissioner',
+          election_date: '2027-11-02',
+          kind: 'general',
+          party: null,
+        },
+      ],
+    });
+    await writeStageOutput(bucket, 's05-deadlines', 'PA', {
+      filing_tracks: [
+        {
+          election_key: 'pa-pine-primary',
+          opens_on: '2027-02-16',
+          closes_on: '2027-03-09',
+          track: 'party_primary',
+        },
+        {
+          election_key: 'pa-pine-general',
+          opens_on: '2027-03-10',
+          closes_on: '2027-08-02',
+          petition_opens: '2027-02-17',
+          track: 'independent',
+        },
+      ],
+    });
+
+    const now = new Date('2027-02-18T14:29:00.000Z');
+    const result = await openParallelTracksByState(filingsRunContext({ bucket, now }), now, {
+      zoneOf: () => 'America/New_York',
+      extraWindows: [],
+    });
+    // Transport polling stays grouped by jurisdiction.
+    expect(result.open.jurisdictions).toEqual(new Set(['census:999050']));
+    expect(result.openStates).toEqual(new Set(['PA']));
+    // Both parallel tracks remain independently addressable and overlap is detected.
+    expect(
+      result.parallelTracks.get('PA')?.map((t) => [t.contestKind, t.track, t.opensOn]),
+    ).toEqual([
+      ['primary', 'party_primary', '2027-02-16'],
+      ['general', 'independent', '2027-02-17'],
+    ]);
+    expect(result.overlaps.get('PA')).toEqual([
+      {
+        officeSlug: 'pa-pine-county-commissioner',
+        generalBeforePrimary: true,
+        writeInAfterRegularClose: false,
+        petitionBeforeOpen: true,
+      },
+    ]);
+  });
+});
+
+describe('Indiana January 6 filing window regression', () => {
+  it('weekly-sweep turnover deferral through January 7 never suppresses January 6 filing checks or uncovered-issuer discovery', async () => {
+    const bucket = memoryBucket();
+    // Synthetic Indiana offices with January 6, 2027 filing window opening:
+    // one covered municipal issuer and two uncovered issuers lacking original source references.
+    await writeStageOutput(bucket, 's04-expand', 'IN', {
+      offices: [
+        { slug: 'in-maple-city-mayor', jurisdiction_key: 'census:991001' },
+        { slug: 'in-cedar-town-council', jurisdiction_key: 'census:991002' },
+        { slug: 'in-birch-city-clerk', jurisdiction_key: 'census:991003' },
+      ],
+      elections: [
+        {
+          source_key: 'in-maple-primary',
+          office_key: 'in-maple-city-mayor',
+          election_date: '2027-05-04',
+          kind: 'primary',
+          party: 'democratic',
+        },
+        {
+          source_key: 'in-cedar-primary',
+          office_key: 'in-cedar-town-council',
+          election_date: '2027-05-04',
+          kind: 'primary',
+          party: 'republican',
+        },
+        {
+          source_key: 'in-birch-primary',
+          office_key: 'in-birch-city-clerk',
+          election_date: '2027-05-04',
+          kind: 'primary',
+          party: 'democratic',
+        },
+      ],
+    });
+    await writeStageOutput(bucket, 's05-deadlines', 'IN', {
+      filing_tracks: [
+        {
+          election_key: 'in-maple-primary',
+          opens_on: '2027-01-06',
+          closes_on: '2027-02-05',
+          track: 'party_primary',
+        },
+        {
+          election_key: 'in-cedar-primary',
+          opens_on: '2027-01-06',
+          closes_on: '2027-02-05',
+          track: 'party_primary',
+        },
+        {
+          election_key: 'in-birch-primary',
+          opens_on: '2027-01-06',
+          closes_on: '2027-02-05',
+          track: 'party_primary',
+        },
+      ],
+    });
+
+    // Weekly-sweep turnover hold for Indiana through 2027-01-07 is active on 2027-01-06.
+    const weeklySweepTurnoverDeferrals = new Map<string, string>([['IN', '2027-01-07']]);
+    const turnoverDecision = evaluateTurnoverFreshness({
+      today: '2027-01-06',
+      termStartedOn: '2027-01-01',
+      evidenceDate: '2026-12-28',
+      hasBaselineComparison: true,
+      hasCertifiedWinner: false,
+      holdoverPolicy: statutoryHoldoverPolicy('IN', 'city-council'),
+      noSuccessorCertified: false,
+    });
+    expect(turnoverDecision.status).toBe('hold_unconfirmed');
+
+    // Non-09 UTC hourly run on January 6, 2027 (Indiana Eastern time = 09:29 EST).
+    const jan6 = new Date('2027-01-06T14:29:00.000Z');
+    const evaluated = await openParallelTracksByState(
+      filingsRunContext({ bucket, now: jan6 }),
+      jan6,
+      {
+        zoneOf: (state) => (state === 'IN' ? 'America/Indiana/Indianapolis' : null),
+        extraWindows: [],
+      },
+    );
+
+    // Filing windows for all three Indiana issuers are OPEN on January 6 despite the Jan 7 turnover deferral.
+    expect(evaluated.open.jurisdictions).toEqual(
+      new Set(['census:991001', 'census:991002', 'census:991003']),
+    );
+    expect(
+      dueThisRun({ state: 'IN', jurisdictionKey: 'census:991001' }, evaluated.open, jan6),
+    ).toBe(true);
+
+    // Uncovered Indiana issuers lacking source references are queued for discovery.
+    const discoveryQueue = findUncoveredOpenFilingIssuers({
+      windows: evaluated.openWindowList,
+      now: jan6,
+      zoneOf: () => 'America/Indiana/Indianapolis',
+      coveredStates: new Set(),
+      coveredJurisdictions: new Set(['census:991001']),
+      weeklySweepTurnoverDeferrals,
+    });
+    expect(discoveryQueue).toEqual([
+      {
+        state: 'IN',
+        jurisdictionKey: 'census:991002',
+        issuer: 'census:991002',
+        opensOn: '2027-01-06',
+        closesOn: '2027-02-05',
+        electionDate: '2027-05-04',
+        reason: 'uncovered_open_filing_window',
+      },
+      {
+        state: 'IN',
+        jurisdictionKey: 'census:991003',
+        issuer: 'census:991003',
+        opensOn: '2027-01-06',
+        closesOn: '2027-02-05',
+        electionDate: '2027-05-04',
+        reason: 'uncovered_open_filing_window',
       },
     ]);
   });

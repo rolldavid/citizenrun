@@ -20,6 +20,7 @@ import { StoredDirectoriesSchema, writeRosterState } from '../stages/local/state
 import { CMS_FAILURE_REPORT_KEY, CmsFailureReportSchema } from './collection/gap-diagnostics.ts';
 import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import { ENDED_TERMS_KEY, EndedTermsReportSchema } from './collection/ended-terms.ts';
+import { evaluateUnprovedSeats } from './collection/unproved-seats.ts';
 import { prioritizeBodies, priorityKey, readPriorities } from './office-priority.ts';
 import {
   publishPriorities,
@@ -1321,6 +1322,176 @@ describe('scheduled office evidence', () => {
     expect(logged).toBeDefined();
     expect(JSON.stringify(logged)).not.toContain('Jordan Sample');
     expect(JSON.stringify(logged)).not.toContain('Alex Example');
+  });
+
+  it('keeps per-seat overdue alarms intact on a 5-seat board when 1 member starts today, refuses pre-start list re-reads, counts dated vacancies separately, and emits verify_start without evicting', async () => {
+    const bucket = createMemoryBucket();
+    const scanDay = '2026-12-29';
+    const base = editionRows('before');
+    const unit = {
+      ...(base.jurisdictions?.[0] as Record<string, unknown>),
+      source_key: 'census:500801',
+      kind: 'city',
+      name: 'Sample Board City',
+      state: 'VT',
+      census_id: '500801',
+      population: 45_000,
+    };
+    const boardOffice = {
+      ...(base.offices?.[0] as Record<string, unknown>),
+      source_key: 'vt-sample-board-council',
+      slug: 'vt-sample-board-council',
+      jurisdiction_key: 'census:500801',
+      office_type_id: 'city-council',
+      title: 'Sample Board City Council',
+      placeholder: false,
+      seats: 5,
+    };
+    const vacantMayorOffice = {
+      ...(base.offices?.[0] as Record<string, unknown>),
+      source_key: 'vt-sample-vacant-mayor',
+      slug: 'vt-sample-vacant-mayor',
+      jurisdiction_key: 'census:500801',
+      office_type_id: 'mayor',
+      title: 'Sample Board City Mayor',
+      placeholder: false,
+      seats: 1,
+    };
+    const unknownStartClerk = {
+      ...(base.offices?.[0] as Record<string, unknown>),
+      source_key: 'vt-sample-clerk',
+      slug: 'vt-sample-clerk',
+      jurisdiction_key: 'census:500801',
+      office_type_id: 'city-clerk',
+      title: 'Sample Board City Clerk',
+      placeholder: false,
+      seats: 1,
+    };
+
+    // 4 seats on the 5-seat board started 2026-06-01 (months overdue), re-read on Dec 28
+    // from a PRE-START list stated 2026-05-01 -> re-read MUST NOT clear post-start check!
+    const overdueBoardHolders = [1, 2, 3, 4].map((n) => ({
+      ...(base.officeholders?.[0] as Record<string, unknown>),
+      source_key: `vt-sample-board-council|person:sample-member-${String(n)}`,
+      office_key: 'vt-sample-board-council',
+      person_key: `person:sample-member-${String(n)}`,
+      since: '2026-06-01',
+      until: null,
+      term_end: '2030-06-01',
+      field_meta: {
+        person: {
+          source_url: 'https://sample-board.example.invalid/council',
+          quote: `Council Member ${String(n)}`,
+          confidence: 'high',
+          checked_at: '2026-12-28T12:00:00.000Z',
+          stated_on: '2026-05-01',
+          stated_by: 'printed_on_page',
+        },
+      },
+    }));
+    // 5th member starts TODAY (2026-12-29), inside the 30-day grace period.
+    const newBoardHolder = {
+      ...(base.officeholders?.[0] as Record<string, unknown>),
+      source_key: 'vt-sample-board-council|person:sample-member-5',
+      office_key: 'vt-sample-board-council',
+      person_key: 'person:sample-member-5',
+      since: '2026-12-29',
+      until: null,
+      term_end: '2030-12-29',
+      field_meta: {
+        person: {
+          source_url: 'https://sample-board.example.invalid/council',
+          quote: 'Council Member 5',
+          confidence: 'high',
+          checked_at: '2026-12-29T12:00:00.000Z',
+        },
+      },
+    };
+    // Clerk has a still-present holder whose term ended 2026-12-15, with no known firstDay rule.
+    const clerkHolder = {
+      ...(base.officeholders?.[0] as Record<string, unknown>),
+      source_key: 'vt-sample-clerk|person:sample-clerk',
+      office_key: 'vt-sample-clerk',
+      person_key: 'person:sample-clerk',
+      since: '2022-12-15',
+      until: null,
+      term_end: '2026-12-15',
+      field_meta: {
+        person: {
+          source_url: 'https://sample-board.example.invalid/clerk',
+          quote: 'City Clerk Sample',
+          confidence: 'high',
+          checked_at: '2026-12-28T12:00:00.000Z',
+          stated_on: '2026-10-01',
+          stated_by: 'printed_on_page',
+        },
+      },
+    };
+
+    await writeBundle(bucket, {
+      version,
+      createdAt: '2026-12-29T05:00:00.000Z',
+      rows: {
+        ...base,
+        jurisdictions: [unit],
+        offices: [boardOffice, vacantMayorOffice, unknownStartClerk],
+        officeholders: [...overdueBoardHolders, newBoardHolder, clerkHolder],
+        elections: [
+          {
+            source_key: 'vt-sample-vacant-mayor|2026-05-05|general|',
+            office_key: 'vt-sample-vacant-mayor',
+            election_date: '2026-05-05',
+            kind: 'general',
+            party: null,
+            turnout_class: 'standalone_local',
+            deadline_conflict: null,
+            elects_outright: true,
+            field_meta: {},
+          },
+        ],
+        filing_tracks: [],
+        results: [],
+        office_powers: [],
+      },
+    });
+
+    const scan = await scanOffices(bucket, version, scanDay, undefined, {
+      termStarts: new Map([
+        ['vt-sample-vacant-mayor', { month: 6, day: 1, nth_weekday: null, year_offset: 0 }],
+      ]),
+      vacantOffices: new Map([['vt-sample-vacant-mayor', '2026-07-15']]),
+    });
+
+    const report = evaluateUnprovedSeats(scan.monitoredSeats, scanDay);
+    const boardAlarm = report.alarms.find((a) => a.officeKey === 'vt-sample-board-council');
+    expect(boardAlarm).toMatchObject({
+      officeKey: 'vt-sample-board-council',
+      termStart: '2026-06-01',
+      seatCount: 4,
+      unprovedSeats: 4,
+      latestProofDate: '2026-05-01',
+      reason: 'stale_pre_start_proof',
+    });
+    expect(report.totals.inGraceWindowSeats).toBe(1);
+    expect(report.totals.confirmedVacantSeats).toBe(1);
+    expect(report.alarms.some((a) => a.officeKey === 'vt-sample-vacant-mayor')).toBe(false);
+
+    // Still-present clerk with unknown first day is NOT evicted by endedTerms, and gets verify_start action.
+    expect(scan.endedTerms.some((r) => r.officeKey === 'vt-sample-clerk')).toBe(false);
+    expect(scan.verifyStartActions).toEqual([
+      {
+        action: 'verify_start',
+        officeKey: 'vt-sample-clerk',
+        state: 'VT',
+        officeType: 'city-clerk',
+        population: 45_000,
+        lastTermEnd: '2026-12-15',
+        lastVote: null,
+        holderSince: '2022-12-15',
+        holderListDay: '2026-10-01',
+        evict: false,
+      },
+    ]);
   });
 });
 

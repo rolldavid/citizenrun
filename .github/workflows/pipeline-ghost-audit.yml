@@ -1,0 +1,37 @@
+name: pipeline-ghost-audit
+
+on:
+  schedule:
+    # Monthly on the 1st at 06:17 UTC (read-only audit report; never modifies data automatically)
+    - cron: '17 6 1 * *'
+  workflow_dispatch:
+    inputs:
+      input_path:
+        description: Optional path to a JSON audit snapshot; empty runs a zero-change readiness check
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-ghost-audit
+  cancel-in-progress: false
+
+jobs:
+  ghost-audit:
+    # Strictly read-only monthly audit: prints the ghost-office, ended-place, and missing-office
+    # lists to the workflow log and changes nothing automatically. Uploads no artifacts.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PIPELINE_HOST_DAILY_CAP: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          INPUT_PATH: ${{ inputs.input_path }}
+        run: |
+          args=()
+          if [ -n "$INPUT_PATH" ]; then args+=(--input "$INPUT_PATH"); fi
+          pnpm exec tsx pipeline/ops/ghost-offices.ts "${args[@]}"

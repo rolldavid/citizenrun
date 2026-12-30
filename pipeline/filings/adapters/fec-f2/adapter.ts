@@ -48,7 +48,7 @@ import type { CandidateFacts, CandidateMasterRecord } from '../fec/candidate-mas
 import { resolveFecSpecialOffice } from '../fec/contest-map.ts';
 import { cycleStartDate, parseCycle, runCycle } from '../fec/cycle.ts';
 import { openFecForm2Filings, openFecForm2FilingsUrl } from '../fec/openfec-check.ts';
-import type { OpenFecForm2Filing } from '../fec/openfec-check.ts';
+import type { OpenFecDiagnostic, OpenFecForm2Filing } from '../fec/openfec-check.ts';
 import { LOADED_STATES, byteOrder, fecCandidateRow, sameCandidacy } from '../fec/row.ts';
 import { fecParty } from '../fec/status-map.ts';
 import { f2Facts, f2Office } from './contest-map.ts';
@@ -725,10 +725,8 @@ async function previousFecParts(ctx: AdapterContext): Promise<Map<string, Uint8A
   }
   try {
     const map = new Map<string, Uint8Array>();
-    for (const part of splitF2Snapshot(body)) {
-      if (!isApiPart(part)) {
-        map.set(part.url, part.body);
-      }
+    for (const part of splitFecParts(body)) {
+      map.set(part.url, part.body);
     }
     return map;
   } catch (error) {
@@ -739,19 +737,61 @@ async function previousFecParts(ctx: AdapterContext): Promise<Map<string, Uint8A
   }
 }
 
+function splitFecParts(body: Uint8Array): F2Part[] {
+  return splitF2Snapshot(body).filter((part): part is F2Part => !isApiPart(part));
+}
+
+/** Prior OpenFEC Form 2 parts from the previous snapshot, carried forward on incomplete reads. */
+async function previousApiParts(ctx: AdapterContext, cycle: number): Promise<F2ApiPart[]> {
+  const key = ctx.previous?.rawKey ?? null;
+  const body = key === null ? null : await storedBody(ctx.run.bucket, key);
+  if (body === null) {
+    return [];
+  }
+  try {
+    return splitF2Snapshot(body).filter(
+      (part): part is F2ApiPart =>
+        isApiPart(part) && (part.electionYear === cycle || part.electionYear === cycle - 1),
+    );
+  } catch (error) {
+    if (error instanceof FilingFormatError) {
+      return [];
+    }
+    throw error;
+  }
+}
+
+/** Coverage and cursor verification details from the run's OpenFEC Form 2 fetch. */
+export type F2CoverageStatus = {
+  readonly complete: boolean;
+  readonly cursorAdvanced: boolean;
+  readonly verifiedPages: number;
+  readonly missingPages: readonly number[];
+  readonly malformedItems: number;
+  readonly diagnostics: readonly OpenFecDiagnostic[];
+};
+
 const runChecks = new WeakMap<RunContext, F2Check>();
+const runCoverage = new WeakMap<RunContext, F2CoverageStatus>();
 
 /** The Forms 2 counts of the run's `fec-f2` fetch, or null when it has not run. */
 export function f2RunCheck(run: RunContext): F2Check | null {
   return runChecks.get(run) ?? null;
 }
 
+/** Coverage and cursor status of the run's OpenFEC Form 2 fetch, or null when unavailable. */
+export function f2RunCoverage(run: RunContext): F2CoverageStatus | null {
+  return runCoverage.get(run) ?? null;
+}
+
 /**
  * The adapter's fetch:
  * - With `FEC_API_KEY`: reads every House and Senate Form 2 (electronic and paper) received since
  *   the day after the last general election from OpenFEC `/v1/filings/`, enriches district/party
- *   from the nightly candidate master, and labels against the current cycle's master entries. Any
- *   API failure or truncation throws FilingFetchError so the previous snapshot stays intact.
+ *   from the nightly candidate master, and labels against the current cycle's master entries. On
+ *   partial recovery (a malformed item or missing later page), retains valid observations for
+ *   review, carries forward prior candidates so none become withdrawals, marks coverage incomplete,
+ *   and refuses to advance the cursor past unverified pages.
  * - Without `FEC_API_KEY`: reads the 7-day RSS feed and each posted `.fec` file, carries forward
  *   previous snapshot parts of the current cycle so candidates never drop out on day 8, and labels
  *   against the current cycle's master entries.
@@ -764,15 +804,64 @@ async function fetchF2(ctx: AdapterContext, mapping: () => FecMapping): Promise<
     const minReceiptDate = cycleStartDate(cycle);
     const fetched = await openFecForm2Filings(run, { minReceiptDate });
     if (fetched.status !== 'ok') {
-      run.log.warn('fec_f2.openfec_failed', { reason: fetched.reason, cycle });
+      run.log.warn('fec_f2.openfec_failed', {
+        reason: fetched.reason,
+        failureKind: fetched.failureKind ?? null,
+        cycle,
+      });
       throw new FilingFetchError('fetch_failed', 'OpenFEC Form 2 filings could not be read');
     }
     if (fetched.truncated) {
       throw new FilingFetchError('fetch_failed', 'OpenFEC Form 2 filings exceeded page limit');
     }
-    const { parts, check } = buildApiParts(fetched.filings, master, cycle);
+    const built = buildApiParts(fetched.filings, master, cycle);
+    let parts = built.parts;
+    let check = built.check;
+    if (!fetched.complete) {
+      // Carry forward all prior cycle candidates so partial recovery never turns prior candidates
+      // into withdrawals while retaining newly observed valid filings for review.
+      const prior = await previousApiParts(ctx, cycle);
+      const seenKeys = new Set(
+        parts.map((part) => `${part.candidateId}|${String(part.electionYear)}`),
+      );
+      const carried = prior.filter(
+        (part) => !seenKeys.has(`${part.candidateId}|${String(part.electionYear)}`),
+      );
+      if (carried.length > 0) {
+        parts = [...parts, ...carried];
+        const inMaster = parts.filter((part) => part.label === 'in_master').length;
+        check = {
+          ...check,
+          forms: parts.length,
+          newCandidates: parts.length - inMaster,
+          inMaster,
+        };
+      }
+      run.log.warn('fec_f2.incomplete_coverage', {
+        cycle,
+        complete: false,
+        cursorAdvanced: fetched.cursorAdvanced,
+        verifiedPages: fetched.verifiedPages,
+        missingPages: fetched.missingPages.length,
+        malformedItems: fetched.malformedItems,
+      });
+    }
+    runCoverage.set(run, {
+      complete: fetched.complete,
+      cursorAdvanced: fetched.cursorAdvanced,
+      verifiedPages: fetched.verifiedPages,
+      missingPages: fetched.missingPages,
+      malformedItems: fetched.malformedItems,
+      diagnostics: fetched.diagnostics,
+    });
     runChecks.set(run, check);
-    run.log.info('fec_f2.read', { ...check, via: 'openfec', since: fetched.since });
+    run.log.info('fec_f2.read', {
+      ...check,
+      via: 'openfec',
+      since: fetched.since,
+      complete: fetched.complete,
+      cursorAdvanced: fetched.cursorAdvanced,
+    });
     return putRawSnapshot(run.bucket, {
       state: 'US',
       source: FEC_F2_SOURCE_ID,

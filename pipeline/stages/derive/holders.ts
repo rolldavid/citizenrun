@@ -11,6 +11,7 @@ import {
   alSeatTermYearsForOffice,
 } from '../../sources/state-results/al-seats-and-cycles.ts';
 import { mnCityTermYearsForOffice } from '../../sources/state-results/mn-city-terms.ts';
+import { evaluateNyEvenYearGuard } from '../../sources/state-results/ny-dutchess.ts';
 import {
   BOfficeholderSchema,
   BPersonAliasSchema,
@@ -1448,6 +1449,22 @@ export function seatClaim(
   // A judge who won a certified retention vote already sits in the office and remains seated
   // through the new statutory term end immediately after election day.
   const retainedIncumbent = isCertifiedRetained(result);
+  // New York Even-Year Election Law (L. 2023, ch. 741) and Dutchess two-year ward guard:
+  // never seat expired 2023 two-year city/town winners, 2025 two-year terms ending Dec 31, 2026,
+  // or 2023/2025 ward winners of Hyde Park, Poughkeepsie town, and Wappinger (take from 2026).
+  if (result.office_key.startsWith('ny-')) {
+    const nyGuard = evaluateNyEvenYearGuard({
+      electionDate: result.election_date,
+      officeTitleOrSlug: result.office_key,
+      termYears: opts?.contestTerm?.years ?? termYears,
+      unexpired: opts?.contestTerm?.kind === 'short',
+      printedTermEnd: opts?.contestTerm?.end ?? null,
+      today,
+    });
+    if (nyGuard.expired) {
+      return { state: 'expired' };
+    }
+  }
   if (opts?.contestTerm !== undefined && opts.contestTerm !== null) {
     return seatClaimWithContestTerm(
       result,

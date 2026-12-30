@@ -24,6 +24,7 @@ import {
   combineF2Parts,
   createFecF2,
   f2RunCheck,
+  f2RunCoverage,
   fecF2Adapter,
   parseF2,
   splitF2Parts,
@@ -797,6 +798,159 @@ describe('the Forms 2 adapter', () => {
     expect(forward2030?.principalCommitteeId).toBe('C00888002');
     if (forward2030 !== undefined) {
       expect(isStatutoryCandidateRecord(forward2030)).toBe(true);
+    }
+  });
+
+  it('partial recovery on malformed item or missing page retains valid rows, preserves prior candidates without withdrawals, and marks coverage incomplete', async () => {
+    const bucket = createMemoryBucket();
+    const priorPart: F2ApiPart = {
+      kind: 'openfec',
+      label: 'new',
+      candidateId: 'H8WA01777',
+      name: 'PRIOR, RILEY',
+      office: 'H',
+      state: 'WA',
+      district: '01',
+      partyCode: 'DEM',
+      electionYear: 2028,
+      receiptDate: '2026-11-20',
+      fileNumber: 2050100,
+      subId: '4112020260001',
+      meansFiled: 'e-file',
+    };
+    const priorSnap = await putRawSnapshot(bucket, {
+      state: 'US',
+      source: 'fec-f2',
+      now: new Date('2026-11-30T09:29:00.000Z'),
+      ext: 'txt',
+      body: combineF2ApiParts([priorPart]),
+      url: openFecForm2FilingsUrl('2026-11-04', 1),
+      status: 200,
+    });
+    const previous: PreviousSnapshot = {
+      url: priorSnap.url,
+      rawKey: priorSnap.bodyKey,
+      sha256: priorSnap.sha256,
+      etag: null,
+      lastModified: null,
+      fetchedAt: priorSnap.fetchedAt,
+    };
+
+    // Case (a): one malformed item between two valid rows on page 1
+    {
+      const fetcher = streamingFetcher(bucket, () => ({
+        kind: 'body',
+        contentType: 'application/json',
+        body: JSON.stringify({
+          pagination: { pages: 1, page: 1, per_page: 100 },
+          results: [
+            {
+              candidate_id: 'H8NC04101',
+              candidate_name: 'FIRST, AVERY',
+              office: 'H',
+              state: 'NC',
+              party: 'DEM',
+              election_year: 2028,
+              receipt_date: '2026-12-01T00:00:00',
+              file_number: 2071101,
+              sub_id: '4120120261101',
+              means_filed: 'e-file',
+              amendment_indicator: 'N',
+            },
+            {
+              candidate_id: 'H8NC04102',
+              candidate_name: 'CORRUPT, BLAKE',
+              office: 'H',
+              state: 'NC',
+              party: 'REP',
+              election_year: 'not-an-int',
+            },
+            {
+              candidate_id: 'H8NC04103',
+              candidate_name: 'SECOND, CASEY',
+              office: 'H',
+              state: 'NC',
+              party: 'REP',
+              election_year: 2028,
+              receipt_date: '2026-12-01T00:00:00',
+              file_number: 2071103,
+              sub_id: '4120120261103',
+              means_filed: 'e-file',
+              amendment_indicator: 'N',
+            },
+          ],
+        }),
+      }));
+      const run: RunContext = {
+        ...testContext(bucket, fetcher, new Date(NOW)),
+        env: { ...testContext(bucket, fetcher, new Date(NOW)).env, FEC_API_KEY: 'fixture-key' },
+      };
+      const snap = await adapter.fetch({ run, parse: PARSE, previous });
+      const coverage = f2RunCoverage(run);
+      expect(coverage).toMatchObject({
+        complete: false,
+        cursorAdvanced: false,
+        malformedItems: 1,
+        missingPages: [],
+      });
+      const rawBody = (await bucket.getBytes(snap?.bodyKey ?? '')) ?? new Uint8Array();
+      const parsed = adapter.parse(rawBody, PARSE);
+      // Both valid new observations AND prior candidate are retained; ZERO turned into withdrawals.
+      expect(parsed.rows.map((r) => r.row.name).sort()).toEqual([
+        'FIRST, AVERY',
+        'PRIOR, RILEY',
+        'SECOND, CASEY',
+      ]);
+      expect(parsed.rows.every((r) => r.row.status === 'committee_registered')).toBe(true);
+    }
+
+    // Case (b): missing page 2 after valid page 1
+    {
+      const fetcher = streamingFetcher(bucket, (url) => {
+        if (url === openFecForm2FilingsUrl('2026-11-04', 1)) {
+          return {
+            kind: 'body',
+            contentType: 'application/json',
+            body: JSON.stringify({
+              pagination: { pages: 2, page: 1, per_page: 100 },
+              results: [
+                {
+                  candidate_id: 'H8NC04201',
+                  candidate_name: 'PAGEONE, DANA',
+                  office: 'H',
+                  state: 'NC',
+                  party: 'DEM',
+                  election_year: 2028,
+                  receipt_date: '2026-12-01T00:00:00',
+                  file_number: 2071201,
+                  sub_id: '4120120261201',
+                  means_filed: 'e-file',
+                  amendment_indicator: 'N',
+                },
+              ],
+            }),
+          };
+        }
+        return { kind: 'error', status: 503, reason: 'http_status' };
+      });
+      const run: RunContext = {
+        ...testContext(bucket, fetcher, new Date('2026-12-01T10:29:00.000Z')),
+        env: {
+          ...testContext(bucket, fetcher, new Date('2026-12-01T10:29:00.000Z')).env,
+          FEC_API_KEY: 'fixture-key',
+        },
+      };
+      const snap = await adapter.fetch({ run, parse: PARSE, previous });
+      expect(f2RunCoverage(run)).toMatchObject({
+        complete: false,
+        cursorAdvanced: false,
+        verifiedPages: 1,
+        missingPages: [2],
+      });
+      const rawBody = (await bucket.getBytes(snap?.bodyKey ?? '')) ?? new Uint8Array();
+      const parsed = adapter.parse(rawBody, PARSE);
+      expect(parsed.rows.map((r) => r.row.name).sort()).toEqual(['PAGEONE, DANA', 'PRIOR, RILEY']);
+      expect(parsed.rows.every((r) => r.row.status === 'committee_registered')).toBe(true);
     }
   });
 });

@@ -20,8 +20,9 @@ import { parse as parseCsv } from 'csv-parse/sync';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
 import { decodeHtml } from '../../../crawlers/text-decode.ts';
 import { bucketKeys } from '../../../lib/bucket.ts';
-import type { Fetcher, FetchResult } from '../../../lib/fetch/types.ts';
+import type { Fetcher } from '../../../lib/fetch/types.ts';
 import { chooseListLink } from '../../../lib/reachability.ts';
+import { assertHostAvailable, recordHostFailure } from '../../host-guard.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
 import { putRawSnapshot, readRawBody, recordRawSnapshot } from '../../raw-snapshot.ts';
@@ -412,19 +413,6 @@ export function parseAkList(raw: Uint8Array, parse: ParseContext): ParseResult {
   };
 }
 
-/** The FilingFetchError of a refused or failed request. */
-function fetchError(result: Exclude<FetchResult, { kind: 'ok' }>): FilingFetchError {
-  switch (result.kind) {
-    case 'disallowed':
-      return new FilingFetchError('disallowed');
-    case 'challenge':
-      return new FilingFetchError('challenge');
-    case 'error':
-    case 'not_modified':
-      return new FilingFetchError('fetch_failed');
-  }
-}
-
 /** The https address of the list the Candidates page links (the greatest when several match), or null. */
 export function listLink(html: string, pageUrl: string): string | null {
   const link = chooseListLink(html, pageUrl, AK_LIST_LINK);
@@ -503,9 +491,12 @@ export async function fetchAkList(
   deps: AkElectionsDeps,
 ): Promise<RawSnapshot> {
   const fetcher = deps.fetcher ?? ctx.run.fetcher;
+  assertHostAvailable(ctx.run, AK_CANDIDATES_PAGE);
   const page = await fetcher.fetch({ url: AK_CANDIDATES_PAGE, class: 'adapter', state: AK_STATE });
   if (page.kind !== 'ok') {
-    throw fetchError(page);
+    throw page.kind === 'not_modified'
+      ? new FilingFetchError('fetch_failed')
+      : recordHostFailure(ctx.run, AK_CANDIDATES_PAGE, page);
   }
   const html = await ctx.run.bucket.getBytes(page.cacheKey);
   if (html === null) {
@@ -522,6 +513,7 @@ export async function fetchAkList(
   // the run's start, whose second names the combined body.
   let last = ctx.run.now.getTime();
   for (let url = queue.shift(); url !== undefined; url = queue.shift()) {
+    assertHostAvailable(ctx.run, url);
     const started = new Date(Math.max(deps.clock().getTime(), last + 1000));
     last = started.getTime();
     const bodyKey = partKey(started);
@@ -530,7 +522,9 @@ export async function fetchAkList(
       bodyKey,
     );
     if (result.kind !== 'ok') {
-      throw fetchError(result);
+      throw result.kind === 'not_modified'
+        ? new FilingFetchError('fetch_failed')
+        : recordHostFailure(ctx.run, url, result);
     }
     await recordRawSnapshot(ctx.run.bucket, {
       bodyKey,

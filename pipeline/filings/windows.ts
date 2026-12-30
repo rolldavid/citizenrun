@@ -36,6 +36,9 @@ export type WindowTrack = {
   readonly openingBasis?: OpeningBasis | null;
   readonly track?: string | null;
   readonly contestKind?: string | null;
+  readonly party?: string | null;
+  readonly districtKey?: string | null;
+  readonly termClass?: 'regular' | 'remainder' | null;
 };
 
 /** One track's independently evaluated filing window on an office. */
@@ -46,6 +49,9 @@ export type ParallelTrackWindow = {
   readonly track: string | null;
   readonly opensOn: string;
   readonly closesOn: string;
+  readonly party?: string | null;
+  readonly districtKey?: string | null;
+  readonly termClass?: 'regular' | 'remainder' | null;
 };
 
 /** Parallel-track overlap diagnostics for a single office within a cycle. */
@@ -56,8 +62,23 @@ export type ParallelTrackOverlap = {
   readonly petitionBeforeOpen: boolean;
 };
 
+/** An issuer with an open filing window that has no registered filing adapter or snapshot source. */
+export type FilingDiscoveryTask = {
+  readonly state: string;
+  readonly jurisdictionKey: string | null;
+  readonly issuer: string;
+  readonly opensOn: string;
+  readonly closesOn: string;
+  readonly electionDate: string;
+  readonly reason: 'uncovered_open_filing_window';
+};
+
 /** The office of a track: its slug and the jurisdiction it belongs to. */
-export type WindowOffice = { readonly slug: string; readonly jurisdictionKey: string };
+export type WindowOffice = {
+  readonly slug: string;
+  readonly jurisdictionKey: string;
+  readonly districtKey?: string | null;
+};
 
 /** The open windows at an instant: states with an open statewide window, and open county or city jurisdictions. */
 export type OpenWindows = { states: Set<string>; jurisdictions: Set<string> };
@@ -90,70 +111,10 @@ function byteOrder(a: string, b: string): number {
 }
 
 /**
- * One window per distinct (jurisdiction of the track's office, opens_on, closes_on), with the
- * earliest election date among its tracks. A statewide office's window has `jurisdictionKey` null.
- * When `opens_on` is null and `closes_on` is known, `opens_on` falls back to `closes_on - 90 days`
- * so tracks with no statutory opening date stay in hourly polling before filing closes. A track
- * with `closes_on` null, or whose office is not listed, gives no window.
- * Pure; the windows are sorted by jurisdiction, then opening and closing dates.
- */
-export function windowsFromTracks(
-  state: string,
-  tracks: readonly WindowTrack[],
-  offices: readonly WindowOffice[],
-): FilingWindow[] {
-  const jurisdictionOf = new Map(offices.map((office) => [office.slug, office.jurisdictionKey]));
-  const statewide = stateJurisdictionKey(state);
-  const windows = new Map<string, FilingWindow>();
-  for (const track of tracks) {
-    if (track.closesOn === null) {
-      continue;
-    }
-    const opensOn =
-      effectiveOpeningDate({
-        opens_on: track.opensOn,
-        closes_on: track.closesOn,
-        petition_opens: track.petitionOpens ?? null,
-        opening_basis: track.openingBasis ?? null,
-      }) ?? addDays(track.closesOn, -UNKNOWN_OPEN_LOOKBACK_DAYS);
-    const jurisdiction = jurisdictionOf.get(track.officeSlug);
-    if (jurisdiction === undefined) {
-      continue;
-    }
-    const jurisdictionKey = jurisdiction === statewide ? null : jurisdiction;
-    const id = JSON.stringify([jurisdictionKey, opensOn, track.closesOn]);
-    const found = windows.get(id);
-    if (found === undefined || track.electionDate < found.electionDate) {
-      windows.set(id, {
-        state,
-        jurisdictionKey,
-        opensOn,
-        closesOn: track.closesOn,
-        electionDate: track.electionDate,
-      });
-    }
-  }
-  return [...windows.values()].sort(
-    (a, b) =>
-      byteOrder(a.jurisdictionKey ?? '', b.jurisdictionKey ?? '') ||
-      byteOrder(a.opensOn, b.opensOn) ||
-      byteOrder(a.closesOn, b.closesOn),
-  );
-}
-
-/** Open when `opens_on - 1 day <= today <= closes_on + 7 days`; `today` is the local date in the state's zone. */
-export function isOpen(window: FilingWindow, today: string): boolean {
-  return (
-    addDays(window.opensOn, -WINDOW_LEAD_DAYS) <= today &&
-    today <= addDays(window.closesOn, WINDOW_GRACE_DAYS)
-  );
-}
-
-/**
  * Resolves each track's own independent `(opensOn, closesOn)` window without collapsing sibling
  * tracks on the same office or cycle. A track whose regular close has passed never closes an
- * independent general track, a linked primary track, a special-election track, or a later
- * same-cycle write-in track.
+ * independent general track, a linked primary track, a special-election track, a runoff track,
+ * or a later same-cycle write-in track.
  */
 export function parallelTrackWindows(tracks: readonly WindowTrack[]): ParallelTrackWindow[] {
   const out: ParallelTrackWindow[] = [];
@@ -179,6 +140,9 @@ export function parallelTrackWindows(tracks: readonly WindowTrack[]): ParallelTr
       track: track.track ?? null,
       opensOn,
       closesOn: track.closesOn,
+      ...(track.party !== undefined ? { party: track.party } : {}),
+      ...(track.districtKey !== undefined ? { districtKey: track.districtKey } : {}),
+      ...(track.termClass !== undefined ? { termClass: track.termClass } : {}),
     });
   }
   return out.sort(
@@ -194,7 +158,7 @@ export function parallelTrackWindows(tracks: readonly WindowTrack[]): ParallelTr
 
 /**
  * Returns every filing track independently open on `today` (using `opensOn - 1 <= today <= closesOn + 7`).
- * Closing one track on an office never closes parallel general, primary, special, or write-in tracks.
+ * Closing one track on an office never closes parallel general, primary, special, runoff, or write-in tracks.
  */
 export function openParallelTracks(
   tracks: readonly WindowTrack[],
@@ -301,6 +265,54 @@ export function detectParallelTrackOverlaps(
   return overlaps.sort((a, b) => byteOrder(a.officeSlug, b.officeSlug));
 }
 
+/**
+ * One window per distinct (jurisdiction of the track's office, opens_on, closes_on), with the
+ * earliest election date among its tracks. Built on `parallelTrackWindows` so transport polling
+ * stays grouped by jurisdiction while every parallel track (primary, general/independent, special,
+ * runoff, write-in, early petition circulation) keeps its own opening and closing bounds.
+ */
+export function windowsFromTracks(
+  state: string,
+  tracks: readonly WindowTrack[],
+  offices: readonly WindowOffice[],
+): FilingWindow[] {
+  const jurisdictionOf = new Map(offices.map((office) => [office.slug, office.jurisdictionKey]));
+  const statewide = stateJurisdictionKey(state);
+  const windows = new Map<string, FilingWindow>();
+  for (const track of parallelTrackWindows(tracks)) {
+    const jurisdiction = jurisdictionOf.get(track.officeSlug);
+    if (jurisdiction === undefined) {
+      continue;
+    }
+    const jurisdictionKey = jurisdiction === statewide ? null : jurisdiction;
+    const id = JSON.stringify([jurisdictionKey, track.opensOn, track.closesOn]);
+    const found = windows.get(id);
+    if (found === undefined || track.electionDate < found.electionDate) {
+      windows.set(id, {
+        state,
+        jurisdictionKey,
+        opensOn: track.opensOn,
+        closesOn: track.closesOn,
+        electionDate: track.electionDate,
+      });
+    }
+  }
+  return [...windows.values()].sort(
+    (a, b) =>
+      byteOrder(a.jurisdictionKey ?? '', b.jurisdictionKey ?? '') ||
+      byteOrder(a.opensOn, b.opensOn) ||
+      byteOrder(a.closesOn, b.closesOn),
+  );
+}
+
+/** Open when `opens_on - 1 day <= today <= closes_on + 7 days`; `today` is the local date in the state's zone. */
+export function isOpen(window: FilingWindow, today: string): boolean {
+  return (
+    addDays(window.opensOn, -WINDOW_LEAD_DAYS) <= today &&
+    today <= addDays(window.closesOn, WINDOW_GRACE_DAYS)
+  );
+}
+
 /** The local date at `now` in `zone`; the fallback zone (America/New_York) when the zone is null. */
 export function localDate(now: Date, zone: string | null): string {
   return localDateTimeIn(zone, now).date;
@@ -340,13 +352,20 @@ const TrackFields = z.object({
   closes_on: IsoDateSchema.nullable(),
   petition_opens: IsoDateSchema.nullable().optional(),
   opening_basis: OpeningBasisSchema.optional(),
+  track: z.string().nullable().optional(),
 });
 const ElectionFields = z.object({
   source_key: z.string(),
   office_key: z.string(),
   election_date: IsoDateSchema,
+  kind: z.string().nullable().optional(),
+  party: z.string().nullable().optional(),
 });
-const OfficeFields = z.object({ slug: z.string(), jurisdiction_key: z.string() });
+const OfficeFields = z.object({
+  slug: z.string(),
+  jurisdiction_key: z.string(),
+  district_key: z.string().nullable().optional(),
+});
 
 /** The stages whose offices and elections stage 5 computes tracks for. */
 const OFFICE_STAGES: readonly StageId[] = ['s02-known', 's04-expand'];
@@ -370,28 +389,48 @@ async function rowsOrNone<T>(
   }
 }
 
-/** The windows of one state from its latest complete stage 5 tracks and the elections and offices they are for. */
-export async function stateWindows(ctx: RunContext, state: string): Promise<FilingWindow[]> {
+/** Joined stage-5 tracks and stage-2/4 offices for one state. */
+export async function stateTrackInputs(
+  ctx: RunContext,
+  state: string,
+): Promise<{ readonly tracks: WindowTrack[]; readonly offices: WindowOffice[] }> {
   const tracks = await rowsOrNone(ctx, 's05-deadlines', state, 'filing_tracks', TrackFields);
   if (tracks.length === 0) {
-    return [];
+    return { tracks: [], offices: [] };
   }
-  const elections = new Map<string, { officeSlug: string; date: string }>();
+  const elections = new Map<
+    string,
+    { officeSlug: string; date: string; kind: string | null; party: string | null }
+  >();
   const offices: WindowOffice[] = [];
+  const districtByOffice = new Map<string, string | null>();
   for (const stage of OFFICE_STAGES) {
     for (const row of await rowsOrNone(ctx, stage, state, 'elections', ElectionFields)) {
       if (!elections.has(row.source_key)) {
-        elections.set(row.source_key, { officeSlug: row.office_key, date: row.election_date });
+        elections.set(row.source_key, {
+          officeSlug: row.office_key,
+          date: row.election_date,
+          kind: row.kind ?? null,
+          party: row.party ?? null,
+        });
       }
     }
     for (const row of await rowsOrNone(ctx, stage, state, 'offices', OfficeFields)) {
-      offices.push({ slug: row.slug, jurisdictionKey: row.jurisdiction_key });
+      offices.push({
+        slug: row.slug,
+        jurisdictionKey: row.jurisdiction_key,
+        ...(row.district_key !== undefined ? { districtKey: row.district_key } : {}),
+      });
+      if (!districtByOffice.has(row.slug) && row.district_key !== undefined) {
+        districtByOffice.set(row.slug, row.district_key);
+      }
     }
   }
   const joined: WindowTrack[] = [];
   for (const track of tracks) {
     const election = elections.get(track.election_key);
     if (election !== undefined) {
+      const districtKey = districtByOffice.get(election.officeSlug);
       joined.push({
         officeSlug: election.officeSlug,
         electionDate: election.date,
@@ -399,10 +438,44 @@ export async function stateWindows(ctx: RunContext, state: string): Promise<Fili
         closesOn: track.closes_on,
         ...(track.petition_opens !== undefined ? { petitionOpens: track.petition_opens } : {}),
         ...(track.opening_basis !== undefined ? { openingBasis: track.opening_basis } : {}),
+        ...(track.track !== undefined ? { track: track.track } : {}),
+        ...(election.kind !== null ? { contestKind: election.kind } : {}),
+        ...(election.party !== null ? { party: election.party } : {}),
+        ...(districtKey !== undefined ? { districtKey } : {}),
       });
     }
   }
-  return windowsFromTracks(state, joined, offices);
+  return { tracks: joined, offices };
+}
+
+/** The windows of one state from its latest complete stage 5 tracks and the elections and offices they are for. */
+export async function stateWindows(ctx: RunContext, state: string): Promise<FilingWindow[]> {
+  const { tracks, offices } = await stateTrackInputs(ctx, state);
+  return tracks.length === 0 ? [] : windowsFromTracks(state, tracks, offices);
+}
+
+/**
+ * Evaluates a state's grouped transport polling windows alongside its independently open
+ * parallel tracks and overlap diagnostics on `today`.
+ */
+export async function stateParallelTracks(
+  ctx: RunContext,
+  state: string,
+  today: string,
+): Promise<{
+  readonly windows: FilingWindow[];
+  readonly openTracks: ParallelTrackWindow[];
+  readonly overlaps: ParallelTrackOverlap[];
+}> {
+  const { tracks, offices } = await stateTrackInputs(ctx, state);
+  if (tracks.length === 0) {
+    return { windows: [], openTracks: [], overlaps: [] };
+  }
+  return {
+    windows: windowsFromTracks(state, tracks, offices),
+    openTracks: openParallelTracks(tracks, today),
+    overlaps: detectParallelTrackOverlaps(tracks),
+  };
 }
 
 /**
@@ -486,6 +559,83 @@ export type OpenWindowsDeps = {
 };
 
 /**
+ * Evaluates all states' open transport windows (`open`, `openStates`), active parallel tracks
+ * (`parallelTracks`), overlap diagnostics (`overlaps`), and open window records (`openWindowList`)
+ * at `now`. Transport polling stays grouped by jurisdiction while every parallel track stays
+ * addressable independently.
+ */
+export async function openParallelTracksByState(
+  ctx: RunContext,
+  now: Date,
+  deps: OpenWindowsDeps = {},
+): Promise<{
+  readonly open: OpenWindows;
+  readonly openStates: Set<string>;
+  readonly parallelTracks: Map<string, ParallelTrackWindow[]>;
+  readonly overlaps: Map<string, ParallelTrackOverlap[]>;
+  readonly openWindowList: FilingWindow[];
+}> {
+  let zoneOf = deps.zoneOf;
+  if (zoneOf === undefined) {
+    const register = await loadTimezoneRegister();
+    zoneOf = (state) => zoneForState(register, state);
+  }
+  const extraWindows = deps.extraWindows ?? windowsFromSeasonFilings(await loadSeasonFilings());
+  const byState = new Map<string, FilingWindow[]>();
+  for (const window of extraWindows) {
+    if (window.state === NATIONAL_STATE) {
+      continue;
+    }
+    const list = byState.get(window.state) ?? [];
+    list.push(window);
+    byState.set(window.state, list);
+  }
+  const parallelTracks = new Map<string, ParallelTrackWindow[]>();
+  const overlaps = new Map<string, ParallelTrackOverlap[]>();
+  for (const state of await listStageStates(ctx, 's05-deadlines')) {
+    if (state === NATIONAL_STATE) {
+      continue;
+    }
+    const day = localDate(now, zoneOf(state));
+    const evaluated = await stateParallelTracks(ctx, state, day);
+    const list = byState.get(state) ?? [];
+    list.push(...evaluated.windows);
+    byState.set(state, list);
+    if (evaluated.openTracks.length > 0) {
+      parallelTracks.set(state, evaluated.openTracks);
+    }
+    if (evaluated.overlaps.length > 0) {
+      overlaps.set(state, evaluated.overlaps);
+    }
+  }
+  const open: OpenWindows = { states: new Set(), jurisdictions: new Set() };
+  const openStates = new Set<string>();
+  const openWindowList: FilingWindow[] = [];
+  for (const [state, stateList] of byState) {
+    const day = localDate(now, zoneOf(state));
+    for (const win of stateList) {
+      if (isOpen(win, day)) {
+        openWindowList.push(win);
+      }
+    }
+    const found = openAmong(stateList, now, zoneOf);
+    for (const key of found.states) open.states.add(key);
+    for (const key of found.jurisdictions) open.jurisdictions.add(key);
+    if (found.states.size > 0 || found.jurisdictions.size > 0) {
+      openStates.add(state);
+    }
+  }
+  openWindowList.sort(
+    (a, b) =>
+      byteOrder(a.state, b.state) ||
+      byteOrder(a.jurisdictionKey ?? '', b.jurisdictionKey ?? '') ||
+      byteOrder(a.opensOn, b.opensOn) ||
+      byteOrder(a.closesOn, b.closesOn),
+  );
+  return { open, openStates, parallelTracks, overlaps, openWindowList };
+}
+
+/**
  * The open windows at `now` from every state's latest stage 5 output plus the committed season
  * table (`data/filings/season-2027.yaml`). A state with no stage 5 output, or an incomplete one,
  * still inherits any open season-table window.
@@ -495,27 +645,85 @@ export async function openWindows(
   now: Date,
   deps: OpenWindowsDeps = {},
 ): Promise<OpenWindows> {
-  let zoneOf = deps.zoneOf;
-  if (zoneOf === undefined) {
-    const register = await loadTimezoneRegister();
-    zoneOf = (state) => zoneForState(register, state);
-  }
-  const extraWindows = deps.extraWindows ?? windowsFromSeasonFilings(await loadSeasonFilings());
-  const windows: FilingWindow[] = [...extraWindows];
-  for (const state of await listStageStates(ctx, 's05-deadlines')) {
-    if (state !== NATIONAL_STATE) {
-      windows.push(...(await stateWindows(ctx, state)));
+  const { open } = await openParallelTracksByState(ctx, now, deps);
+  return open;
+}
+
+/**
+ * Finds every issuer with an open filing window at `now` that has neither a covering registered
+ * filing adapter nor an active snapshot-only source, queuing each for discovery.
+ *
+ * Weekly-sweep turnover deferrals (such as holding roster refreshes through a statutory handover
+ * date) are specific to officeholder turnover checks and intentionally never suppress filing-window
+ * evaluation or uncovered-issuer discovery here.
+ */
+export function findUncoveredOpenFilingIssuers(input: {
+  readonly windows: readonly FilingWindow[];
+  readonly now: Date;
+  readonly zoneOf: (state: string) => string | null;
+  readonly coveredStates: ReadonlySet<string>;
+  readonly coveredJurisdictions: ReadonlySet<string>;
+  /** Informational weekly-sweep turnover holds; never suppress filing checks or discovery. */
+  readonly weeklySweepTurnoverDeferrals?: ReadonlyMap<string, string>;
+}): FilingDiscoveryTask[] {
+  const seen = new Set<string>();
+  const tasks: FilingDiscoveryTask[] = [];
+  for (const win of input.windows) {
+    if (win.state === NATIONAL_STATE) {
+      continue;
     }
+    const day = localDate(input.now, input.zoneOf(win.state));
+    if (!isOpen(win, day)) {
+      continue;
+    }
+    const covered =
+      win.jurisdictionKey === null
+        ? input.coveredStates.has(win.state)
+        : input.coveredJurisdictions.has(win.jurisdictionKey);
+    if (covered) {
+      continue;
+    }
+    const issuer = win.jurisdictionKey ?? stateJurisdictionKey(win.state);
+    const dedupeKey = `${win.state}|${issuer}|${win.opensOn}|${win.closesOn}|${win.electionDate}`;
+    if (seen.has(dedupeKey)) {
+      continue;
+    }
+    seen.add(dedupeKey);
+    tasks.push({
+      state: win.state,
+      jurisdictionKey: win.jurisdictionKey,
+      issuer,
+      opensOn: win.opensOn,
+      closesOn: win.closesOn,
+      electionDate: win.electionDate,
+      reason: 'uncovered_open_filing_window',
+    });
   }
-  return openAmong(windows, now, zoneOf);
+  return tasks.sort(
+    (a, b) =>
+      byteOrder(a.state, b.state) ||
+      byteOrder(a.issuer, b.issuer) ||
+      byteOrder(a.opensOn, b.opensOn) ||
+      byteOrder(a.closesOn, b.closesOn),
+  );
 }
 
 /**
  * Whether a source is due on the run at `now`: a national source only on the 09:29 UTC run; a
  * county or city source every run while its jurisdiction's window is open; a statewide source
  * every run while its state has an open statewide window; any other only on the 09:29 UTC run.
+ * When `overdue` is true (an eligible due source whose daily check failed or had no receipt),
+ * it carries forward into subsequent hourly runs even after 09 UTC.
  */
-export function dueThisRun(subject: DueSubject, open: OpenWindows, now: Date): boolean {
+export function dueThisRun(
+  subject: DueSubject,
+  open: OpenWindows,
+  now: Date,
+  overdue = false,
+): boolean {
+  if (overdue) {
+    return true;
+  }
   const daily = now.getUTCHours() === DAILY_HOUR_UTC;
   if (subject.state === NATIONAL_STATE) {
     return daily;

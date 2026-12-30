@@ -16,7 +16,8 @@ import { resolveOfficeWithSeat as resolveFlWithSeat } from './contest-maps/fl.ts
 import { parseIdRetainMagistrateTitle, resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOfficeWithSeat as resolveIlWithSeat } from './contest-maps/il.ts';
 import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
-import { resolveOffice as resolveNy } from './contest-maps/ny.ts';
+import { parseNyContestMeta, resolveOffice as resolveNy } from './contest-maps/ny.ts';
+export { evaluateNyEvenYearGuard } from './ny-dutchess.ts';
 import { resolveOfficeWithSeat as resolveOhWithSeat } from './contest-maps/oh.ts';
 import { resolveOfficeWithSeat as resolveTnWithSeat } from './contest-maps/tn.ts';
 import type { ResolvedOfficeWithSeat } from './contest-maps/sole-board.ts';
@@ -514,10 +515,17 @@ function resolveWhollyContainedCountyContest(
     ...parse,
     jurisdictions: parse.jurisdictions.filter((j) => inCountyKeys.has(j.key)),
   };
+  const nyMeta = state === 'NY' ? parseNyContestMeta(tally.contestName, electionDate) : null;
   const cleanedTally: ContestTally = {
     ...tally,
     contestName: cleanEnhancedTitle(tally.contestName),
     jurisdictionText: countyUnit.name,
+    ...(nyMeta !== null
+      ? {
+          districtText: tally.districtText ?? nyMeta.wardOrDistrict,
+          magnitude: tally.magnitude ?? nyMeta.voteFor,
+        }
+      : {}),
   };
   const mapped = mapper(contestRow(state, cleanedTally, electionDate, sourceUrl), countyParse);
   if (mapped === null) return undefined;
