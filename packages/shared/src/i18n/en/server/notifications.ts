@@ -418,11 +418,11 @@ export const notifications = {
     },
     keyLogUnset: {
       subject: '[{{appName}} {{env}}] The key log is switched on without its secrets',
-      body: 'The switch protected_key_log is on, but the worker or the API does not have its secrets: the worker needs KEY_LOG_NAME_SECRET and KEY_LOG_SIGNING_KEY, the API the same KEY_LOG_NAME_SECRET. Until they are set nobody can begin a private chat with somebody new; the chats that stand go on. Take them from the password manager and never make new ones. Turning the switch off does not help.',
+      body: 'The switch protected_key_log is on, but the worker or the API does not have its secrets: the worker needs KEY_LOG_NAME_SECRET, KEY_LOG_SIGNING_KEY and KEY_LOG_DB_PASSWORD, the API the same KEY_LOG_NAME_SECRET. Until they are set nobody can begin a private chat with somebody new; the chats that stand go on. Take them from the password manager and never make new ones. Turning the switch off does not help.',
     },
     keyLogStopped: {
       subject: '[{{appName}} {{env}}] The key log stands still ({{why}})',
-      body: 'The key log stopped and gives out nothing until a person has looked at it ({{why}}). Until it runs again nobody can begin a private chat with somebody new; the chats that stand go on. Nothing is lost, the changes wait. Do not make new secrets and do not empty its database: read the runbook of the key log first.',
+      body: 'The key log stopped and gives out nothing ({{why}}). A person has to look at it; except for a split it goes on by itself once what is wrong is put right. Until it runs again nobody can begin a private chat with somebody new; the chats that stand go on. Nothing is lost, the changes wait. Do not make new secrets and do not empty its database: read the runbook of the key log first.',
     },
     keyLogLate: {
       subject: '[{{appName}} {{env}}] The key log is behind',

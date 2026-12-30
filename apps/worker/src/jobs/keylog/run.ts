@@ -143,7 +143,8 @@ export const keyLogRun: JobDefinition<'keylog.run'> = {
       await tellIfLate(ctx, ctx.keyLog).catch(() => undefined);
       throw error;
     }
-    if (run.end === 'split' || run.end === 'journal_gap') {
+    if (run.end !== 'quiet' && run.end !== 'more' && run.end !== 'busy') {
+      // Every run looks again: but for a split it goes on by itself when what is wrong is put right.
       await alert(ctx, 'key_log_stopped', { why: run.end });
       ctx.log.error('keylog.stopped', { why: run.end });
       return;

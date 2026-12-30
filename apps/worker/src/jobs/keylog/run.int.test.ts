@@ -1,4 +1,4 @@
-import { chatIdentities, chatLogNames, users } from '@citizenrun/db';
+import { chatIdentities, chatLogNames, chatLogSeen, users } from '@citizenrun/db';
 import {
   getTestBucket,
   getTestDb,
@@ -171,6 +171,37 @@ describe('J-keylog.run', () => {
     expect(result.outcome).toBe('completed');
     expect(lines(result, 'keylog.stopped')).toMatchObject([{ level: 'error', why: 'wrong_key' }]);
     expect(await alerts()).toEqual([{ kind: 'key_log_stopped', values: { why: 'wrong_key' } }]);
+  });
+
+  it('stands still under another key that signs, says so, and goes on when its own is back', async () => {
+    await run();
+    const log = new KeyLog(keyLog);
+    const before = await log.state();
+    const id = await person();
+    const other: WorkerKeyLog = { ...keyLog, signer: new StateSigner(newSecrets().signer) };
+    const stopped = await run(other);
+    expect(stopped.outcome).toBe('completed');
+    expect(lines(stopped, 'keylog.stopped')).toMatchObject([{ level: 'error', why: 'wrong_key' }]);
+    expect(await alerts()).toEqual([{ kind: 'key_log_stopped', values: { why: 'wrong_key' } }]);
+    await expect(log.state()).rejects.toMatchObject({ code: 'stopped' });
+
+    expect(lines(await run(), 'keylog.done')).toMatchObject([{ end: 'quiet', waiting: 0 }]);
+    expect((await log.state())?.signer).toBe(before?.signer);
+    expect(await log.lookup({ type: 'account', account: id })).not.toBeNull();
+  });
+
+  it('stands still beside a wrong row of what was shown, and goes on when that is gone', async () => {
+    await person();
+    await run();
+    const wrong = sql`update chat_log_seen set root = decode(repeat('ab', 32), 'hex')`;
+    await db().execute(wrong);
+    expect(lines(await run(), 'keylog.stopped')).toMatchObject([{ why: 'unproven' }]);
+    expect(lines(await run(), 'keylog.stopped')).toMatchObject([{ why: 'unproven' }]);
+    expect(await alerts()).toEqual([{ kind: 'key_log_stopped', values: { why: 'unproven' } }]);
+    await db().execute(sql`delete from chat_log_seen`);
+    expect(lines(await run(), 'keylog.done')).toMatchObject([{ end: 'quiet', waiting: 0 }]);
+    expect((await new KeyLog(keyLog).state())?.state.epoch).toBe(1);
+    expect(await db().$count(chatLogSeen)).toBe(1);
   });
 
   it('says that names wait too long, but not for the time before the log was begun', async () => {
