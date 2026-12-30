@@ -207,4 +207,11 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Kentucky Department for Local Government / Kentucky Association of Counties', url: 'https://kaco.org/' },
   { name: 'Oregon Secretary of State', url: 'https://data.oregon.gov/' },
   { name: 'U.S. Department of the Interior, Bureau of Indian Affairs', url: 'https://services1.arcgis.com/' },
+  { name: 'California Fair Political Practices Commission', url: 'https://www.fppc.ca.gov/' },
+  { name: 'Florida Commission on Ethics', url: 'https://disclosure.floridaethics.gov/' },
+  { name: 'Ohio Ethics Commission', url: 'https://disclosure.ethics.ohio.gov/' },
+  { name: 'Pennsylvania State Ethics Commission', url: 'https://www.ethics.pa.gov/' },
+  { name: 'Massachusetts State Ethics Commission', url: 'https://www.mass.gov/' },
+  { name: 'New Jersey Election Law Enforcement Commission', url: 'https://www.elec.nj.gov/' },
+  { name: 'Virginia Conflict of Interest and Ethics Advisory Council', url: 'https://ethicssearch.dls.virginia.gov/' },
 ] as const;

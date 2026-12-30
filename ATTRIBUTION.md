@@ -213,3 +213,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Kentucky Department for Local Government / Kentucky Association of Counties: https://kaco.org/
 - Oregon Secretary of State: https://data.oregon.gov/
 - U.S. Department of the Interior, Bureau of Indian Affairs: https://services1.arcgis.com/
+- California Fair Political Practices Commission: https://www.fppc.ca.gov/
+- Florida Commission on Ethics: https://disclosure.floridaethics.gov/
+- Ohio Ethics Commission: https://disclosure.ethics.ohio.gov/
+- Pennsylvania State Ethics Commission: https://www.ethics.pa.gov/
+- Massachusetts State Ethics Commission: https://www.mass.gov/
+- New Jersey Election Law Enforcement Commission: https://www.elec.nj.gov/
+- Virginia Conflict of Interest and Ethics Advisory Council: https://ethicssearch.dls.virginia.gov/

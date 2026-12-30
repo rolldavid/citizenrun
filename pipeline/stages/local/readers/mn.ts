@@ -60,6 +60,10 @@ import {
   MN_TOWN_BOARD_PAGES,
   readMnTownBoardPages,
 } from '../../../sources/state-local-rosters/mn-town-board-pages.ts';
+import {
+  MN_OSA_LOCAL_ROSTER,
+  readMnOsaLocalRoster,
+} from '../../../sources/audit-rosters/mn-osa-local-roster.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
@@ -91,6 +95,7 @@ export const READERS: readonly DirectoryReader[] = [
   ...countyLocalDirectoryReaders('MN'),
   [MN_PAPER_TOWN_NOTICES.key, readMnPaperTownNotices],
   [MN_TOWN_BOARD_PAGES.key, (ctx) => readMnTownBoardPages(ctx)],
+  [MN_OSA_LOCAL_ROSTER.key, (ctx) => readMnOsaLocalRoster(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [...mnTownships.map((s) => s.key)];

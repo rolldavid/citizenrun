@@ -78,6 +78,10 @@ import {
   WI_TYPE_A_SPRING_NOTICES,
   readWiSpringNotices,
 } from '../../../sources/state-local-rosters/wi-spring-notices.ts';
+import {
+  WI_CESA_SCHOOL_BOARDS,
+  readWiCesaSchoolBoards,
+} from '../../../sources/state-local-rosters/wi-cesa-school-boards.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
@@ -111,6 +115,7 @@ export const READERS: readonly DirectoryReader[] = [
   ...WI_BATCH23_READERS,
   ...countyLocalDirectoryReaders('WI'),
   [WI_TYPE_A_SPRING_NOTICES.key, (ctx) => readWiSpringNotices(ctx)],
+  [WI_CESA_SCHOOL_BOARDS.key, (ctx) => readWiCesaSchoolBoards(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [
