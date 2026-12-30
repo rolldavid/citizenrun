@@ -19,6 +19,15 @@ import {
 } from './verified-saves.ts';
 import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
 import { decodeText, fetchPage, withZip } from './read.ts';
+import {
+  clearParkedFailure,
+  evaluateParserParking,
+  parkParserFailure,
+  parkingSlotKey,
+  readParkedFailures,
+  writeParkedFailures,
+} from './parser-parking.ts';
+import type { ParkedParserFailure } from './parser-parking.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
 
@@ -557,9 +566,14 @@ export async function readDateTallies(
   exports: readonly StoredExport[],
   complete = true,
   checkLabelUrl = false,
+  options?: {
+    /** When true, unchanged broken (sha256, parserVersion) inputs are parked in bucket state and skipped until input or parserVersion changes. */
+    readonly useParking?: boolean;
+  },
 ): Promise<{
   readonly read: readonly ReadExport[];
   readonly failed: readonly { readonly stored: StoredExport; readonly error: ResultsFormatError }[];
+  readonly parked?: readonly ParkedParserFailure[];
 }> {
   const key = bucketKeys.resultsState(source.state, date);
   const cached = await readCachedTallies(ctx, key);
@@ -568,8 +582,24 @@ export async function readDateTallies(
       .filter((entry) => entry.source_id === source.id)
       .map((entry) => [entry.object_key, entry] as const),
   );
+  const useParking = options?.useParking === true;
+  let parkedList: readonly ParkedParserFailure[] = useParking
+    ? await readParkedFailures(ctx, source.state)
+    : [];
+  const parkedBySlot = new Map(
+    parkedList.map((entry) => [
+      parkingSlotKey({
+        sourceId: entry.source_id,
+        date: entry.date,
+        objectKey: entry.object_key,
+      }),
+      entry,
+    ]),
+  );
+  let parkedDirty = false;
   const read: ReadExport[] = [];
   const failed: { stored: StoredExport; error: ResultsFormatError }[] = [];
+  const skippedParked: ParkedParserFailure[] = [];
   const entries: CachedExport[] = [];
   let parsed = false;
   for (const stored of exports) {
@@ -583,6 +613,30 @@ export async function readDateTallies(
       });
       continue;
     }
+    const slotKey = parkingSlotKey({
+      sourceId: source.id,
+      date: stored.date,
+      objectKey: stored.objectKey,
+    });
+    if (useParking) {
+      const decision = evaluateParserParking({
+        inputDigest: stored.sha256,
+        readerRevision: source.parserVersion,
+        parked: parkedBySlot.get(slotKey) ?? null,
+      });
+      if (decision.action === 'skip_parked') {
+        skippedParked.push(decision.parked);
+        ctx.log.info('results_export.parser_parked_skipped', {
+          state: source.state,
+          source: source.id,
+          date: stored.date,
+          objectKey: stored.objectKey,
+          inputDigest: stored.sha256,
+          readerRevision: source.parserVersion,
+        });
+        continue;
+      }
+    }
     const hit = byObject.get(stored.objectKey);
     if (cacheHit(hit, source, stored)) {
       read.push({
@@ -591,6 +645,15 @@ export async function readDateTallies(
         certifiedStated: hit.certified_stated,
       });
       entries.push(hit);
+      if (useParking && parkedBySlot.has(slotKey)) {
+        parkedList = clearParkedFailure(parkedList, {
+          sourceId: source.id,
+          date: stored.date,
+          objectKey: stored.objectKey,
+        });
+        parkedBySlot.delete(slotKey);
+        parkedDirty = true;
+      }
       continue;
     }
     let entry: CachedExport;
@@ -713,15 +776,49 @@ export async function readDateTallies(
     } catch (error) {
       if (!(error instanceof ResultsFormatError)) throw error;
       failed.push({ stored, error });
+      if (useParking) {
+        parkedList = parkParserFailure(parkedList, {
+          sourceId: source.id,
+          state: source.state,
+          date: stored.date,
+          objectKey: stored.objectKey,
+          inputDigest: stored.sha256,
+          readerRevision: source.parserVersion,
+          errorDetail: error.message,
+          parkedAt: ctx.now.toISOString(),
+        });
+        const updated = parkedList.find(
+          (item) =>
+            parkingSlotKey({
+              sourceId: item.source_id,
+              date: item.date,
+              objectKey: item.object_key,
+            }) === slotKey,
+        );
+        if (updated !== undefined) parkedBySlot.set(slotKey, updated);
+        parkedDirty = true;
+      }
       continue;
     }
     parsed = true;
+    if (useParking && parkedBySlot.has(slotKey)) {
+      parkedList = clearParkedFailure(parkedList, {
+        sourceId: source.id,
+        date: stored.date,
+        objectKey: stored.objectKey,
+      });
+      parkedBySlot.delete(slotKey);
+      parkedDirty = true;
+    }
     read.push({
       stored,
       tallies: agreeing(ctx, source, stored, entry.tallies),
       certifiedStated: entry.certified_stated,
     });
     entries.push(entry);
+  }
+  if (useParking && parkedDirty) {
+    await writeParkedFailures(ctx, source.state, parkedList);
   }
   const kept = new Set(entries.map((entry) => entry.object_key));
   // A hand save is a fallback, never authority to prune a native cache entry.
@@ -742,7 +839,7 @@ export async function readDateTallies(
       'application/gzip',
     );
   }
-  return { read, failed };
+  return useParking ? { read, failed, parked: skippedParked } : { read, failed };
 }
 
 /**

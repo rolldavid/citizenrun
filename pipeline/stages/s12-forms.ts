@@ -28,6 +28,8 @@ import type { FieldMapFile } from '../forms/field-map.ts';
 import { accessOf, formAccess, FORM_CHECKS_FILE } from '../forms/recovery.ts';
 import type { Access, FormAccess } from '../forms/recovery.ts';
 import { fillableEligible, inspectPdf } from '../forms/inspect.ts';
+import { orderFormEntries, readFormCheckpoint, writeFormCheckpoint } from '../forms/plan.ts';
+import type { FormCheckpoint, FormCheckpointEntry } from '../forms/plan.ts';
 import { loadReferenceIds } from './shared/reference.ts';
 
 /** A state's form list and the field maps it names, by form id. */
@@ -164,15 +166,28 @@ function failedLibrary(error: unknown): StageResult {
   };
 }
 
+export type RunFormsOptions = Pick<StageOptions, 'dryRun' | 'out'> & {
+  readonly refusals: () => Promise<FormsRefusals>;
+  /** Plan identifier used to persist and resume per-form checkpoints across shard retries. */
+  readonly planId?: string;
+  /** Optional subset of form IDs to execute (when low-urgency entries rotate weekly). */
+  readonly formIds?: ReadonlySet<string>;
+  /** Optional per-form filing close date map (YYYY-MM-DD) for nearest-close-first ordering. */
+  readonly closeByFormId?: ReadonlyMap<string, string | null>;
+  /** Optional callback invoked immediately after each form's checkpoint is persisted. */
+  readonly onFormCheckpoint?: (formId: string) => void | Promise<void>;
+};
+
 /**
  * Steps 1 to 7 of stage 12 for one state, with the library `load` gives; a form whose host
  * `refusals` names is never requested and is read only from a seeded copy.
+ * Supports per-form checkpointing so an interrupted shard resumes without repeating completed forms.
  */
 export async function runForms(
   ctx: RunContext,
   state: string,
   load: () => Promise<FormsLibrary>,
-  opts: Pick<StageOptions, 'dryRun' | 'out'> & { readonly refusals: () => Promise<FormsRefusals> },
+  opts: RunFormsOptions,
 ): Promise<StageResult> {
   let library: FormsLibrary;
   try {
@@ -180,7 +195,11 @@ export async function runForms(
   } catch (error) {
     return failedLibrary(error);
   }
-  const entries = library.entries.length;
+  const activeEntries =
+    opts.formIds === undefined
+      ? library.entries
+      : library.entries.filter((entry) => opts.formIds?.has(entry.id) === true);
+  const entries = activeEntries.length;
   const maps = library.maps.size;
   if (opts.dryRun) {
     ctx.log.info('forms.dry_run', { state, entries, maps });
@@ -205,6 +224,17 @@ export async function runForms(
     return failedLibrary(error);
   }
   const previous = await readFormsState(ctx, state);
+  const previousById = new Map((previous?.forms ?? []).map((record) => [record.id, record]));
+  const orderedEntries =
+    opts.planId !== undefined || opts.formIds !== undefined || opts.closeByFormId !== undefined
+      ? orderFormEntries(activeEntries, previousById, opts.closeByFormId)
+      : activeEntries;
+  const priorCheckpoint: FormCheckpoint | null =
+    opts.planId !== undefined ? await readFormCheckpoint(ctx.bucket, state, opts.planId) : null;
+  const checkpointEntries: Record<string, FormCheckpointEntry> = {
+    ...(priorCheckpoint?.entries ?? {}),
+  };
+
   const hosts = new HostRegistry(ctx.bucket);
   await hosts.load();
   const records: FormStateRecord[] = [];
@@ -213,8 +243,57 @@ export async function runForms(
   let fillable = 0;
   let refused = 0;
   let noCopy = 0;
-  for (const entry of library.entries) {
-    const before = previous?.forms.find((record) => record.id === entry.id) ?? null;
+
+  const persistCheckpoint = async (
+    entry: FormEntry,
+    record: FormStateRecord,
+    check: FormAccess,
+    entryBForms: BForm[],
+    wasRefused: boolean,
+    hadNoCopy: boolean,
+    entryFillable: number,
+  ): Promise<void> => {
+    if (opts.planId === undefined) return;
+    checkpointEntries[entry.id] = {
+      form_id: entry.id,
+      source_url: entry.source_url,
+      record,
+      check,
+      rows: entryBForms,
+      refused: wasRefused,
+      no_copy: hadNoCopy,
+      fillable: entryFillable,
+      completed_at: ctx.now.toISOString(),
+    };
+    await writeFormCheckpoint(ctx.bucket, {
+      version: 1,
+      plan_id: opts.planId,
+      state,
+      updated_at: ctx.now.toISOString(),
+      completed_state: false,
+      entries: checkpointEntries,
+    });
+    await opts.onFormCheckpoint?.(entry.id);
+  };
+
+  for (const entry of orderedEntries) {
+    const resumed = checkpointEntries[entry.id];
+    if (resumed !== undefined && resumed.source_url === entry.source_url) {
+      records.push(resumed.record);
+      checks.push(resumed.check);
+      rows.push(...resumed.rows);
+      if (resumed.refused) refused += 1;
+      if (resumed.no_copy) noCopy += 1;
+      fillable += resumed.fillable;
+      ctx.log.info('forms.form_resumed', {
+        state,
+        formId: entry.id,
+        planId: opts.planId,
+      });
+      continue;
+    }
+
+    const before = previousById.get(entry.id) ?? null;
     const host = new URL(entry.source_url).hostname;
     let access: Access | undefined;
     const { record, bytes, result, refusal } = await collectForm(
@@ -246,10 +325,12 @@ export async function runForms(
       refused += 1;
     }
     if (bytes === null || record.sha256 === null || record.checked_at === null) {
-      checks.push(receipt(false, false));
+      const accessRow = receipt(false, false);
+      checks.push(accessRow);
       if (wasRefused) {
         noCopy += 1;
       }
+      await persistCheckpoint(entry, record, accessRow, [], wasRefused, wasRefused, 0);
       // A refused host with no seeded copy: the form stays a link to its page, with the reason.
       ctx.log.info('forms.form_done', {
         state,
@@ -265,7 +346,9 @@ export async function runForms(
       // scheduled run. A different edition needs review before it can be used.
       const current = createHash('sha256').update(bytes).digest('hex');
       const changed = current !== entry.past_sha256 || record.sha256 !== current;
-      checks.push(receipt(false, false, changed));
+      const accessRow = receipt(false, false, changed);
+      checks.push(accessRow);
+      await persistCheckpoint(entry, record, accessRow, [], wasRefused, false, 0);
       ctx.log.info('forms.edition_held', { state, formId: entry.id, changed });
       continue;
     }
@@ -274,32 +357,35 @@ export async function runForms(
       (entry.reviewed_sha256 !== record.sha256 ||
         createHash('sha256').update(bytes).digest('hex') !== entry.reviewed_sha256)
     ) {
-      checks.push(receipt(false, false, true));
+      const accessRow = receipt(false, false, true);
+      checks.push(accessRow);
       ctx.log.warn('forms.blank_review_required', {
         state,
         formId: entry.id,
         fileSha256Prefix: hashPrefix(record.sha256),
       });
+      const entryBForms: BForm[] = [];
       for (const row of entryRows(state, entry)) {
-        rows.push(
-          BFormSchema.parse({
-            source_key: row.sourceKey,
-            state,
-            office_type_id: row.officeTypeId,
-            jurisdiction_key: entry.jurisdiction_key,
-            kind: entry.kind,
-            ballot_line: row.ballotLine,
-            title: entry.title,
-            source_url: row.sourceUrl,
-            asset: `../../${bucketKeys.asset('forms', record.sha256, 'pdf')}`,
-            sha256: record.sha256,
-            field_map: null,
-            status: 'link_only',
-            check_by_hand: true,
-            checked_at: record.checked_at,
-          }),
-        );
+        const parsedRow = BFormSchema.parse({
+          source_key: row.sourceKey,
+          state,
+          office_type_id: row.officeTypeId,
+          jurisdiction_key: entry.jurisdiction_key,
+          kind: entry.kind,
+          ballot_line: row.ballotLine,
+          title: entry.title,
+          source_url: row.sourceUrl,
+          asset: `../../${bucketKeys.asset('forms', record.sha256, 'pdf')}`,
+          sha256: record.sha256,
+          field_map: null,
+          status: 'link_only',
+          check_by_hand: true,
+          checked_at: record.checked_at,
+        });
+        entryBForms.push(parsedRow);
+        rows.push(parsedRow);
       }
+      await persistCheckpoint(entry, record, accessRow, entryBForms, wasRefused, false, 0);
       continue;
     }
     const decided = await decideStatus(
@@ -310,14 +396,13 @@ export async function runForms(
       record.sha256,
       bytes,
     );
-    checks.push(
-      receipt(
-        true,
-        decided.status === 'link_only' && decided.reason === 'no_map',
-        decided.status === 'link_only' &&
-          ['map_hash_mismatch', 'unreadable', 'map_problem'].includes(decided.reason),
-      ),
+    const accessRow = receipt(
+      true,
+      decided.status === 'link_only' && decided.reason === 'no_map',
+      decided.status === 'link_only' &&
+        ['map_hash_mismatch', 'unreadable', 'map_problem'].includes(decided.reason),
     );
+    checks.push(accessRow);
     ctx.log.info('forms.form_done', {
       state,
       formId: entry.id,
@@ -329,27 +414,48 @@ export async function runForms(
       record.origin === 'seeded' ||
       !record.validators ||
       hosts.entry(host)?.status === 'blocked_from_ci';
+    const entryBForms: BForm[] = [];
+    let entryFillable = 0;
     for (const row of entryRows(state, entry)) {
-      rows.push(
-        BFormSchema.parse({
-          source_key: row.sourceKey,
-          state,
-          office_type_id: row.officeTypeId,
-          jurisdiction_key: entry.jurisdiction_key,
-          kind: entry.kind,
-          ballot_line: row.ballotLine,
-          title: entry.title,
-          source_url: row.sourceUrl,
-          asset: `../../${bucketKeys.asset('forms', record.sha256, 'pdf')}`,
-          sha256: record.sha256,
-          field_map: decided.status === 'fillable' ? decided.fieldMap : null,
-          status: decided.status,
-          check_by_hand: checkByHand,
-          checked_at: record.checked_at,
-        }),
-      );
+      const parsedRow = BFormSchema.parse({
+        source_key: row.sourceKey,
+        state,
+        office_type_id: row.officeTypeId,
+        jurisdiction_key: entry.jurisdiction_key,
+        kind: entry.kind,
+        ballot_line: row.ballotLine,
+        title: entry.title,
+        source_url: row.sourceUrl,
+        asset: `../../${bucketKeys.asset('forms', record.sha256, 'pdf')}`,
+        sha256: record.sha256,
+        field_map: decided.status === 'fillable' ? decided.fieldMap : null,
+        status: decided.status,
+        check_by_hand: checkByHand,
+        checked_at: record.checked_at,
+      });
+      entryBForms.push(parsedRow);
+      rows.push(parsedRow);
       if (decided.status === 'fillable') {
         fillable += 1;
+        entryFillable += 1;
+      }
+    }
+    await persistCheckpoint(
+      entry,
+      record,
+      accessRow,
+      entryBForms,
+      wasRefused,
+      false,
+      entryFillable,
+    );
+  }
+  // Carry forward prior records for any explicitly rotated low-urgency forms not in this run's subset.
+  if (opts.formIds !== undefined && previous !== null) {
+    const writtenIds = new Set(records.map((r) => r.id));
+    for (const priorRecord of previous.forms) {
+      if (!writtenIds.has(priorRecord.id)) {
+        records.push(priorRecord);
       }
     }
   }
@@ -369,6 +475,16 @@ export async function runForms(
     { state, updated_at: ctx.now.toISOString(), forms: records },
     FormsStateSchema,
   );
+  if (opts.planId !== undefined) {
+    await writeFormCheckpoint(ctx.bucket, {
+      version: 1,
+      plan_id: opts.planId,
+      state,
+      updated_at: ctx.now.toISOString(),
+      completed_state: true,
+      entries: checkpointEntries,
+    });
+  }
   ctx.log.info('forms.state_done', {
     state,
     entries,
@@ -396,6 +512,10 @@ export function makeS12Forms(deps: {
   states: (ctx: RunContext) => Promise<readonly string[]>;
   library: (state: string) => () => Promise<FormsLibrary>;
   refusals: () => Promise<FormsRefusals>;
+  planId?: string;
+  formIdsByState?: ReadonlyMap<string, ReadonlySet<string>>;
+  closeByState?: ReadonlyMap<string, ReadonlyMap<string, string | null>>;
+  onFormCheckpoint?: (state: string, formId: string) => void | Promise<void>;
 }): StageModule {
   return {
     id: 's12-forms',
@@ -403,10 +523,20 @@ export function makeS12Forms(deps: {
     blockingChecks: [FORMS_VALID],
     states: deps.states,
     run(ctx, state, opts) {
+      const formIds = deps.formIdsByState?.get(state);
+      const closeByFormId = deps.closeByState?.get(state);
       return runForms(ctx, state, deps.library(state), {
         dryRun: opts.dryRun,
         out: opts.out,
         refusals: deps.refusals,
+        ...(deps.planId === undefined ? {} : { planId: deps.planId }),
+        ...(formIds === undefined ? {} : { formIds }),
+        ...(closeByFormId === undefined ? {} : { closeByFormId }),
+        ...(deps.onFormCheckpoint === undefined
+          ? {}
+          : {
+              onFormCheckpoint: (formId: string) => deps.onFormCheckpoint?.(state, formId),
+            }),
       });
     },
   };
