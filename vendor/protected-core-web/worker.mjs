@@ -19,7 +19,15 @@ const keys = async (mode, work) => {
   opening.onupgradeneeded = () => opening.result.createObjectStore('keys');
   const database = await done(opening);
   try {
-    return await done(work(database.transaction('keys', mode).objectStore('keys')));
+    // The answer to a request says nothing of the disk: a key counts as stored when its transaction is
+    // complete, and as strictly as the records it is for.
+    const transaction = database.transaction('keys', mode, { durability: 'strict' });
+    const completed = new Promise((resolve, reject) => {
+      transaction.oncomplete = () => resolve(undefined);
+      transaction.onabort = () => reject(coded('keys_unavailable'));
+    });
+    const [answer] = await Promise.all([done(work(transaction.objectStore('keys'))), completed]);
+    return answer;
   } finally {
     database.close();
   }
