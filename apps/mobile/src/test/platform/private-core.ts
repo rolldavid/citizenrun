@@ -3,10 +3,11 @@ import { coresThatProtectNothing } from '@citizenrun/messaging/protected/testing
 
 import type { Keep, PrivateCoreModule } from '@/platform/private-core/types';
 
-const state: { supported: boolean; kept: Set<string>; opened: Keep[] } = {
+const state: { supported: boolean; kept: Set<string>; opened: Keep[]; stores: number } = {
   supported: true,
   kept: new Set(),
   opened: [],
+  stores: 0,
 };
 
 export const privateCore: PrivateCoreModule = {
@@ -20,7 +21,10 @@ export const privateCore: PrivateCoreModule = {
       name: account,
       deviceClass: 'web',
       openCore: coresThatProtectNothing(),
-      openStore: () => Promise.resolve(memoryStore()),
+      openStore: () => {
+        state.stores += 1;
+        return Promise.resolve(memoryStore());
+      },
       locks: processLocks(),
       openChannel: null,
     };
@@ -30,6 +34,8 @@ export const privateCore: PrivateCoreModule = {
 export const privateCoreFake = {
   /** What each opening was to keep. */
   opened: state.opened as readonly Keep[],
+  /** How many stores were opened. */
+  stores: (): number => state.stores,
   setSupported: (value: boolean): void => {
     state.supported = value;
   },
@@ -40,5 +46,6 @@ export const privateCoreFake = {
     state.supported = true;
     state.kept.clear();
     state.opened.length = 0;
+    state.stores = 0;
   },
 };

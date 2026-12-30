@@ -11,7 +11,7 @@ import {
 } from '@/lib/session-generation';
 import type { SessionPerson } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
-import { privateStoreName } from '@/platform/private-core/store-name';
+import { dropTabKey, forgetPrivateChats } from '@/platform/private-core/kept-here';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 
@@ -61,14 +61,6 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
     // dropped
   }
   try {
-    // The private chats of this browser stay until the person signs out, and no longer.
-    if (person !== null && reason !== 'unauthorized' && reason !== 'replaced') {
-      window.indexedDB.deleteDatabase(privateStoreName(person.id));
-    }
-  } catch {
-    // dropped
-  }
-  try {
     storage.clearUserData();
   } catch {
     // dropped
@@ -77,6 +69,11 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
     if (isOurs) storage.announceSession(null);
   } catch {
     // dropped
+  }
+  // The private chats of this browser stay until the person signs out, and no longer. After the other
+  // tabs have been told: one that takes the chats over sees that the session is not its own any more.
+  if (person !== null && reason !== 'unauthorized' && reason !== 'replaced') {
+    forgetPrivateChats(person.id);
   }
   try {
     queryClient.clear();
@@ -128,7 +125,10 @@ function startOver(): void {
   const wasSignedIn = sessionOwner() !== null;
   advanceSession();
   // A press or a share that waits for an account is a visitor's and goes on.
-  if (wasSignedIn) storage.clearUserData();
+  if (wasSignedIn) {
+    storage.clearUserData();
+    dropTabKey();
+  }
   window.location.reload();
 }
 

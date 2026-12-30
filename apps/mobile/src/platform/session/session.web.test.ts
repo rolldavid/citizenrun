@@ -5,7 +5,7 @@ import type { MockInstance } from 'vitest';
 import { readSessionPersonWith } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
 import { pdf } from '@/platform/pdf';
-import { privateStoreName } from '@/platform/private-core/store-name';
+import { privateStoreName, SESSION_STORE_NAME } from '@/platform/private-core/kept-here';
 import { queryClient } from '@/platform/query-client';
 import { PlatformNotReadyError } from '@/platform/shared';
 import { storage } from '@/platform/storage';
@@ -102,13 +102,22 @@ describe('session on the web', () => {
   it('takes the private chats away with a sign-out, and not with a session that ran out', async () => {
     const person = { id: 'an-account', signedInAt: '2026-11-16T12:00:00.000Z' };
     const deleteDatabase = vi.fn();
-    vi.stubGlobal('indexedDB', { deleteDatabase });
+    const announceSession = vi.spyOn(storage, 'announceSession');
+    vi.stubGlobal('indexedDB', { deleteDatabase, open: vi.fn(() => ({})) });
+    vi.stubGlobal('navigator', {});
     try {
       readSessionPersonWith(() => person);
       await session.endLocal('unauthorized');
+      await session.endLocal('replaced');
       expect(deleteDatabase).not.toHaveBeenCalled();
+      announceSession.mockClear();
       await session.endLocal('logout');
-      expect(deleteDatabase).toHaveBeenCalledExactlyOnceWith(privateStoreName(person.id));
+      expect(deleteDatabase.mock.calls).toEqual([
+        [privateStoreName(person.id)],
+        [SESSION_STORE_NAME],
+      ]);
+      // The other tabs hear of it first, so none of them opens the chats once more.
+      expect(callOrder(announceSession)).toBeLessThan(callOrder(deleteDatabase));
     } finally {
       readSessionPersonWith(() => null);
       vi.unstubAllGlobals();

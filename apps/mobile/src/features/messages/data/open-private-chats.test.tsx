@@ -9,6 +9,7 @@ import { liveRooms } from '@/lib/realtime/live-rooms';
 import { endSession, readSessionPersonWith } from '@/lib/session-generation';
 import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
+import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { privateCoreFake } from '@/test/platform/private-core';
@@ -83,6 +84,20 @@ describe('opening the private chats', () => {
     asked.onKeep('trusted');
     expect((await opened()).place).toBe('here');
     expect(privateCoreFake.opened).toEqual(['trusted']);
+  });
+
+  it('asks an account that has no devices yet, for which the server knows no list', async () => {
+    answer(apiError(404, 'not_found'));
+    openPrivateChats(FIXTURE_USER_ID);
+    expect((await until('asking')).isWanted).toBe(false);
+  });
+
+  it('stores nothing in a page whose session has ended in another one', async () => {
+    privateCoreFake.keep(FIXTURE_USER_ID);
+    vi.spyOn(storage, 'isSessionElsewhere').mockReturnValue(true);
+    openPrivateChats(FIXTURE_USER_ID);
+    await until('failed');
+    expect(privateCoreFake.stores()).toBe(0);
   });
 
   it('goes on without a question where they are kept, also without a connection', async () => {

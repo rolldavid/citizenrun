@@ -28,6 +28,7 @@ import { onSessionEnd, sessionOwner } from '@/lib/session-generation';
 import { privateCore } from '@/platform/private-core';
 import type { Keep } from '@/platform/private-core';
 import { queryClient } from '@/platform/query-client';
+import { storage } from '@/platform/storage';
 
 // Runs the private chats of the person who is signed in: the engine of the messaging package, with the
 // app's own requests, clock and socket. One runs for an account in a browser, whatever the tabs.
@@ -90,6 +91,18 @@ async function blockedPeople(): Promise<string[]> {
     cursor = page.nextCursor ?? undefined;
   } while (cursor !== undefined);
   return people;
+}
+
+const NO_LIST = 404;
+
+/** Whether the account has them on any device. The server knows no list before the first one. */
+async function hasOwnDevices(): Promise<boolean> {
+  try {
+    return (await listChatDevices()).entries.length > 0;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === NO_LIST) return false;
+    throw error;
+  }
 }
 
 /** A frame about private chats. It is a hint: what counts is what the engine then reads. */
@@ -172,16 +185,24 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
   const listeners = new Set<() => void>();
   let isOver = false;
   let isShown = false;
+  // This page may be the next to run them just as another one signs out: nothing is begun again then.
+  const isStillHere = (): boolean => !isOver && !storage.isSessionElsewhere();
 
   const pages = oneOfMany({
     host: { locks: parts.locks, openChannel: parts.openChannel, newId },
     name: parts.name,
     open: async (tell) => {
       try {
+        if (!isStillHere()) throw new AskedError('closed');
+        const store = await parts.openStore();
+        if (!isStillHere()) {
+          await store.close();
+          throw new AskedError('closed');
+        }
         const engine = await Engine.open(
           {
             openCore: parts.openCore,
-            store: await parts.openStore(),
+            store,
             openPost: (device) => httpPost(connection, device),
             now: seconds,
             later,
@@ -327,9 +348,9 @@ export function openPrivateChats(account: string): void {
       if (isHere()) run(account, 'trusted', false);
       return;
     }
-    const { entries } = await listChatDevices();
+    const hasDevices = await hasOwnDevices();
     if (!isHere()) return;
-    if (entries.length > 0) showElsewhere(account);
+    if (hasDevices) showElsewhere(account);
     else askFirst(account);
   };
   look().catch(() => {

@@ -2,7 +2,7 @@ import { indexedDbStore, memoryStore, processLocks } from '@citizenrun/messaging
 import { connect, openBy, startWorker } from '@citizenrun/messaging/protected/core';
 import { PROTECTED_CORE_WORKER_URL } from '@citizenrun/shared';
 
-import { privateStoreName } from './store-name';
+import { privateStoreName } from './kept-here';
 import type { PrivateCoreModule } from './types';
 
 // The core runs in a worker of its own, from files beside the bundle whose answers carry their own
