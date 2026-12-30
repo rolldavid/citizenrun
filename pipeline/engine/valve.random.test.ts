@@ -1,13 +1,14 @@
 // Time is what goes wrong with the valve: a run that is made late, a switch that is set twice in ten
 // minutes, a machine that is lost between two steps. So this throws random timers, random delays,
-// random switching and random losses at it, and then asks of every due time what became of it. The
+// random switching and random losses at it, and changes the workflow files under it; then it asks of
+// every due time what became of it. The
 // workflow files of this repository go through the same, so a new kind of timer does so too.
 import { ENGINE_REPORT_KEY, ENGINE_SWITCH_KEY } from '@citizenrun/shared';
 import { EngineReportSchema, EngineSwitchFileSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { repoRoot } from '../lib/paths.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
-import { dueTimes } from './due.ts';
+import { dueTimes as firesOf } from './due.ts';
 import { VALVE_STATE_KEY } from './files.ts';
 import { ValveStateSchema } from './plan.ts';
 import { FakeGitHub } from './testing.ts';
@@ -98,6 +99,74 @@ function workflowsOf(dice: Random, start: number, days: number): EngineWorkflow[
   });
 }
 
+/** What a timer was called, and until when. */
+type Name = { file: string; cron: string; timezone: string | null; until: number };
+/** The names each timer had before it was called what it is now, by that. */
+type Past = Map<string, Name[]>;
+const idOf = (file: string, cron: string): string => `${file} ${cron}`;
+
+/** The cron a little earlier or later on the same day. */
+function nudged(dice: Random, cron: string): string {
+  const [minute = '0', hour = '0', ...rest] = cron.split(' ');
+  const next = String((Number(minute) + dice.int(1, 59)) % 60);
+  const other = /^\d+$/.test(hour) && dice.chance(0.5) ? String(dice.int(0, 23)) : hour;
+  return [next, other, ...rest].join(' ');
+}
+
+/** The workflow files after somebody changed one of them, with what each timer was called before. */
+function changed(
+  dice: Random,
+  workflows: readonly EngineWorkflow[],
+  past: Past,
+  now: number,
+): readonly EngineWorkflow[] {
+  const old = dice.pick(workflows as [EngineWorkflow, ...EngineWorkflow[]]);
+  const name = `${old.file.replace(/(-n\d+)?\.yml$/, '')}-n${String(now / MINUTE)}.yml`;
+  const goesTo = (timer: Timer, file: string, cron: string): void => {
+    const names = past.get(idOf(old.file, timer.cron)) ?? [];
+    const { timezone } = timer;
+    past.set(idOf(file, cron), [
+      ...names,
+      { file: old.file, cron: timer.cron, timezone, until: now },
+    ]);
+  };
+  const move = (file: string, timers: readonly Timer[]): readonly Timer[] => {
+    // One at a time: of two that are moved at once nobody could say which is which.
+    const at = dice.int(0, timers.length - 1);
+    const taken = new Set(timers.map(({ cron }) => cron));
+    return timers.map((timer, index) => {
+      const cron = index === at ? nudged(dice, timer.cron) : timer.cron;
+      if (taken.has(cron)) {
+        return timer;
+      }
+      goesTo(timer, file, cron);
+      return { ...timer, cron };
+    });
+  };
+  const rename = (): EngineWorkflow => {
+    old.timers.forEach((timer) => {
+      goesTo(timer, name, timer.cron);
+    });
+    return { ...old, file: name };
+  };
+  const kind = dice.pick(['move', 'move', 'rename', 'split', 'order'] as const);
+  const next: readonly EngineWorkflow[] =
+    kind === 'move'
+      ? [{ ...old, timers: move(old.file, old.timers) }]
+      : kind === 'order'
+        ? [{ ...old, timers: [...old.timers].reverse() }]
+        : kind === 'rename' || old.timers.length < 2
+          ? [rename()]
+          : (() => {
+              const { timers } = rename();
+              return [
+                { ...old, timers: timers.slice(0, 1) },
+                { ...old, file: name, timers: timers.slice(1) },
+              ];
+            })();
+  return workflows.flatMap((one) => (one === old ? next : [one]));
+}
+
 class Lost extends Error {}
 
 /** `target`, whose methods sometimes take a minute, and one of which never comes back. */
@@ -129,6 +198,7 @@ function fragile<T extends object>(target: T, names: readonly string[], step: ()
 type Scenario = {
   github: FakeGitHub;
   workflows: readonly EngineWorkflow[];
+  past: Past;
   start: number;
   /** When the switch was turned on for good. */
   on: number;
@@ -157,17 +227,32 @@ async function play(seed: number, real: readonly EngineWorkflow[] = []): Promise
     at = (flips.at(-1) ?? at) + dice.int(...on) * MINUTE;
   }
   const days = Math.ceil(((flips.at(-1) ?? start) - start) / DAY);
-  const workflows = real.length > 0 ? real : workflowsOf(dice, start, days);
+  let workflows = real.length > 0 ? real : workflowsOf(dice, start, days);
   // Half of the time the engine goes off just after something was due.
   const timer = dice.pick(workflows.flatMap(({ timers }) => timers) as [Timer, ...Timer[]]);
   const [first = start] = flips;
-  const [due] = dueTimes(timer, first, first + 2 * DAY);
+  const [due] = firesOf(timer, first, first + 2 * DAY);
   if (due !== undefined && dice.chance(0.5)) {
     const later = due - first + dice.int(1, 50) * MINUTE;
     flips.splice(0, flips.length, ...flips.map((flip) => flip + later));
   }
   const on = flips.at(-1) ?? start;
-  const end = on + TAIL;
+  let end = on + TAIL;
+  // The files change around the moments the switch is turned on, or some time in between; not in the
+  // hour before it is turned off, for then a run of the old time may still be on its way.
+  const edit = random(seed + 3);
+  const past: Past = new Map();
+  const edits = flips
+    .flatMap((flip, index) =>
+      edit.chance(0.5)
+        ? [flip + (index % 2 === 0 ? edit.int(1, 1440) : edit.int(-200, 400)) * MINUTE]
+        : [],
+    )
+    .filter(
+      (moment) =>
+        !flips.some((flip, index) => index % 2 === 0 && moment <= flip && moment > flip - HOUR),
+    )
+    .sort((a, b) => a - b);
   const github = new FakeGitHub(workflows, new Date(start));
   const slow = dice.pick([20, 90, 240] as const);
   // One that runs often is through before the next: otherwise its group would never be free.
@@ -213,9 +298,36 @@ async function play(seed: number, real: readonly EngineWorkflow[] = []): Promise
   const gone = random(seed + 2);
   let whole = false;
   let look = start;
-  while (github.now.getTime() < end) {
+  /** Two months of a daily job that runs once for each day take longer than the days at the end. */
+  const goesOn = async (): Promise<boolean> => {
+    const report = await bucket.getJson(ENGINE_REPORT_KEY, EngineReportSchema);
+    if (report?.state !== 'catching_up' || end > on + 5 * TAIL) {
+      return false;
+    }
+    end += DAY;
+    return true;
+  };
+  while (github.now.getTime() < end || (await goesOn())) {
     const flip = flips[0] ?? Infinity;
-    github.advance(new Date(Math.min(flip, look, end)));
+    github.advance(new Date(Math.min(flip, edits[0] ?? Infinity, look, end)));
+    if (github.now.getTime() >= (edits[0] ?? Infinity)) {
+      edits.shift();
+      const before = workflows;
+      workflows = changed(edit, workflows, past, github.now.getTime());
+      github.workflows = workflows;
+      for (const { file } of workflows) {
+        github.state.set(file, github.state.get(file) ?? 'active');
+      }
+      for (const { file } of before.filter(
+        (one) => !workflows.some((two) => two.file === one.file),
+      )) {
+        // GitHub goes on listing a file that is gone, as deleted or as it was.
+        github.state.set(file, edit.chance(0.5) ? 'deleted' : (github.state.get(file) ?? 'active'));
+      }
+      says.push(
+        `${github.now.toISOString()} THE FILES ARE ${workflows.map(({ file, timers }) => `${file}: ${timers.map(({ cron }) => cron).join(', ')}`).join('; ')}`,
+      );
+    }
     if (github.now.getTime() >= flip) {
       flips.shift();
       value = !value;
@@ -256,7 +368,7 @@ async function play(seed: number, real: readonly EngineWorkflow[] = []): Promise
   }
   const report = await bucket.getJson(ENGINE_REPORT_KEY, EngineReportSchema);
   const left = [...github.state].flatMap(([file, state]) =>
-    state === 'active' ? [] : [`still off: ${file}`],
+    state === 'active' || !workflows.some((one) => one.file === file) ? [] : [`still off: ${file}`],
   );
   for (const [what, jobs] of Object.entries(report?.catch_up ?? {})) {
     if (typeof jobs !== 'number') {
@@ -266,14 +378,30 @@ async function play(seed: number, real: readonly EngineWorkflow[] = []): Promise
   if (report?.state !== 'on' || report.turned_off !== 0 || report.off_elsewhere.length !== 0) {
     left.push('the report does not say that all is on');
   }
-  return { github, workflows, start, on, says, left };
+  return { github, workflows, past, start, on, says, left };
 }
 
 /** What is wrong with the runs a timer got: a time that nothing ran for, or one that ran twice. */
 function wrongs(scenario: Scenario, workflow: EngineWorkflow, timer: Timer): string[] {
   const { github, start, on } = scenario;
   const end = github.now.getTime();
-  const mine = github.runs.filter((run) => run.file === workflow.file && run.cron === timer.cron);
+  const past = scenario.past.get(idOf(workflow.file, timer.cron)) ?? [];
+  const names = [
+    ...past,
+    { file: workflow.file, cron: timer.cron, timezone: timer.timezone, until: Infinity },
+  ];
+  const mine = github.runs.filter((run) =>
+    names.some(({ file, cron }) => run.file === file && run.cron === cron),
+  );
+  /** The times it was due, each under the name it had then. */
+  const dueTimes = (_timer: Timer, after: number, until: number): number[] =>
+    names.flatMap((name, index) =>
+      firesOf(
+        name,
+        Math.max(after, names[index - 1]?.until ?? -Infinity),
+        Math.min(until, name.until),
+      ),
+    );
   const did = (run: FakeRun): boolean => run.conclusion === 'success' || run.conclusion === null;
   const regular = new Map(
     mine.filter((run) => run.event === 'schedule').map((run) => [run.due?.getTime() ?? 0, run]),
@@ -314,7 +442,13 @@ function wrongs(scenario: Scenario, workflow: EngineWorkflow, timer: Timer): str
     }
     return at <= free + 3 * HOUR;
   };
-  const due = dueTimes(timer, start, end - 2 * DAY);
+  // A run that GitHub had still to make when the file changed may never come, with or without a switch.
+  const due = dueTimes(timer, start, end - 2 * DAY).filter(
+    (time) => !past.some(({ until }) => time <= until && time > until - 45 * MINUTE),
+  );
+  // A workflow that was still on because the machine was lost, and then got another name: what ran
+  // under the old one is not known any more. One run too many is better than one that is missing.
+  const renamed = past.length > 0 && scenario.says.some((line) => line.includes('IS LOST'));
   const found: string[] = [];
   const say = (what: string, at: number): void => {
     found.push(`${what}: ${workflow.file} ${timer.cron} at ${new Date(at).toISOString()}`);
@@ -331,7 +465,7 @@ function wrongs(scenario: Scenario, workflow: EngineWorkflow, timer: Timer): str
     if (timer.catchUp === 'each') {
       if (own.length === 0 && !settled(at)) {
         say('never ran', at);
-      } else if (own.length + (ran(at) ? 1 : 0) > 1) {
+      } else if (!renamed && own.length + (ran(at) ? 1 : 0) > 1) {
         say('ran twice', at);
       }
       continue;
@@ -359,11 +493,17 @@ function wrongs(scenario: Scenario, workflow: EngineWorkflow, timer: Timer): str
       const unclear = (time: number): boolean =>
         github.runs.some(
           (one) =>
-            one.file === workflow.file &&
+            names.some(({ file }) => file === one.file) &&
             one.replacedBy !== null &&
             Math.abs(one.createdAt.getTime() - time) < HOUR,
         );
-      if (times.every((time) => time > start && ran(time) && !unclear(time))) {
+      // A new time a few hours before the change may count: the valve looks seldom while it is off.
+      const early = past.some(({ until }) => firesOf(timer, until - 4 * HOUR, until).length > 0);
+      if (
+        !early &&
+        !renamed &&
+        times.every((time) => time > start && ran(time) && !unclear(time))
+      ) {
         say('ran twice', at);
       }
     });
@@ -373,7 +513,10 @@ function wrongs(scenario: Scenario, workflow: EngineWorkflow, timer: Timer): str
 
 /** What happened to the workflows something is wrong with, to be read when the test fails. */
 function story({ github, workflows, says }: Scenario, found: readonly string[]): string {
-  const files = workflows.filter(({ file }) => found.some((wrong) => wrong.includes(file)));
+  const stem = (file: string): string => file.replace(/(-n\d+)*\.yml$/, '');
+  const files = workflows
+    .filter(({ file }) => found.some((wrong) => wrong.includes(file)))
+    .map((one) => ({ ...one, file: stem(one.file) }));
   const runs = github.runs.map((run) => {
     const due = run.due === null ? 'caught up' : `due ${run.due.toISOString()}`;
     return `${run.createdAt.toISOString()} RUN ${run.file} ${run.cron}, ${due}: ${run.conclusion ?? 'open'}`;
