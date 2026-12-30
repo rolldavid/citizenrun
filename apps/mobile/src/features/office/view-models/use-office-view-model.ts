@@ -1,5 +1,6 @@
 import { useMapStyle } from '../data/use-map-style';
 import type { OfficeDetail, PublicDeclarationView, TFunction } from '@citizenrun/shared';
+import { officeAt } from '@citizenrun/shared/pages/office-run';
 import { useMemo, useState } from 'react';
 
 import { usePublicPageChrome } from '@/features/nudges';
@@ -31,7 +32,6 @@ import { useRunOffice } from '../data/use-run-office';
 
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
-import { officeAt } from './office-answer';
 import type { OfficeAnswer, OfficeAnsweredData } from './office.types';
 
 /** The page's own menu: Share alone. */

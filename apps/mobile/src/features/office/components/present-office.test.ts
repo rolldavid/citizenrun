@@ -1,6 +1,20 @@
 import { createI18n } from '@citizenrun/shared';
 import type { FieldMeta, OfficeDetail, TFunction } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
+import {
+  formatPayFigure,
+  presentAbout,
+  presentMembersLine,
+  presentPayFact,
+} from '@citizenrun/shared/pages/office-about';
+import {
+  presentHeldBy,
+  presentNextDate,
+  presentNotices,
+  presentOpenSeat,
+  presentWhereToVote,
+  standsAlone,
+} from '@citizenrun/shared/pages/office-top';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/office/view-models/office.fixtures';
@@ -11,8 +25,6 @@ import type { OfficeDepth } from '@/lib/view-models/depth.types';
 import {
   candidatePartyOf,
   formatBudgetFigure,
-  formatPayFigure,
-  presentAbout,
   presentBoard,
   presentBudget,
   presentCandidateRow,
@@ -20,21 +32,14 @@ import {
   presentElectoral,
   presentHero,
   presentHolders,
-  presentMembersLine,
-  presentNextDate,
-  presentNotices,
   presentOfficialLinks,
-  presentOpenSeat,
   presentPay,
-  presentPayFact,
   presentRunning,
   presentSignUpSubject,
   presentVotes,
-  presentWhereToVote,
 } from './present-office';
 import { presentLastBallot } from './present-office-ballot';
 import { presentIncoming } from './present-office-incoming';
-import { presentHeldBy, standsAlone } from './present-office-now';
 import { presentResultPeople } from './present-office-scores';
 import { presentWin } from './present-office-win';
 
