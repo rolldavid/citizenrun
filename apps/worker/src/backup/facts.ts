@@ -1,3 +1,4 @@
+import { KEY_LOG_DATABASE } from '@citizenrun/db';
 import pg from 'pg';
 
 /** What the manifest records about the database a dump was taken from. */
@@ -63,5 +64,49 @@ export async function readDatabaseFacts(
     if (connected) {
       await client.end().catch(() => undefined);
     }
+  }
+}
+
+/** The key log's own database, and the newest epoch in it. */
+export type KeyLogFacts = { readonly databaseUrl: string; readonly epoch: number };
+
+/**
+ * Finds the key log's database beside the application's by asking the server, so that no setting has to
+ * say that there is one. Null when there is none, or when the log in it was never begun.
+ */
+export async function readKeyLogFacts(
+  databaseUrl: string,
+  name: string = KEY_LOG_DATABASE,
+): Promise<KeyLogFacts | null> {
+  const [there] = await ask(databaseUrl, 'select 1 from pg_database where datname = $1', [name]);
+  if (there === undefined) {
+    return null;
+  }
+  const at = new URL(databaseUrl);
+  at.pathname = `/${name}`;
+  const url = at.href;
+  try {
+    const [head] = await ask(url, 'select epoch from log_head', []);
+    return head === undefined ? null : { databaseUrl: url, epoch: Number(head.epoch) };
+  } catch (error) {
+    if (isUndefinedTable(error)) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+async function ask(
+  url: string,
+  text: string,
+  values: readonly string[],
+): Promise<readonly Record<string, unknown>[]> {
+  const client = new pg.Client({ connectionString: url, application_name: 'backup' });
+  client.on('error', () => undefined);
+  await client.connect();
+  try {
+    return (await client.query<Record<string, unknown>>(text, [...values])).rows;
+  } finally {
+    await client.end().catch(() => undefined);
   }
 }

@@ -1,6 +1,6 @@
 import { GetObjectCommand, ListObjectsV2Command, PutObjectCommand } from '@aws-sdk/client-s3';
 import type { LogStore } from '@citizenrun/key-log';
-import { deleteKeys, headObject } from './bucket-ops.ts';
+import { headObject } from './bucket-ops.ts';
 import { OUTBOUND_TIMEOUT_MS } from './outbound-fetch.ts';
 import type { Bucket } from './storage.ts';
 
@@ -63,9 +63,6 @@ export function createLogStore(bucket: Bucket): LogStore {
       );
       const [first] = page.Contents ?? [];
       return first?.Key === undefined ? null : first.Key.slice(KEY_LOG_PREFIX.length);
-    },
-    remove: async (key) => {
-      await deleteKeys(bucket, [at(key).Key]);
     },
   };
 }

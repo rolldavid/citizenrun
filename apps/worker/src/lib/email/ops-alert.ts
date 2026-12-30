@@ -56,7 +56,8 @@ type OpsAlertName =
   | 'keyLogUnset'
   | 'keyLogStopped'
   | 'keyLogLate'
-  | 'keyLogRefused';
+  | 'keyLogRefused'
+  | 'keyLogDumpStale';
 type CostLineBody =
   | 'bodyStorage'
   | 'bodyUploadGrowth'
@@ -268,6 +269,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.keyLogRefused.subject', options),
         body: t('notifications:opsAlert.keyLogRefused.body', options),
+      };
+    case 'key_log_dump_stale':
+      return {
+        subject: t('notifications:opsAlert.keyLogDumpStale.subject', options),
+        body: t('notifications:opsAlert.keyLogDumpStale.body', options),
       };
     default:
       return assertNever(kind);

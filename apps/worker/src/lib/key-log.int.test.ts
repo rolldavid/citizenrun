@@ -363,8 +363,6 @@ describe('the journal in the bucket', () => {
     expect(Buffer.from((await store.get('epoch-000000000002')) ?? [])).toEqual(one);
     expect(await store.put('epoch-000000000001', other)).toBe('stored');
     expect(await store.first()).toBe('epoch-000000000001');
-    await store.remove('epoch-000000000001');
-    expect(await store.first()).toBe('epoch-000000000002');
     // The backups beside it are not its business.
     expect(KEY_LOG_PREFIX).toBe('key-log/');
   });

@@ -412,7 +412,7 @@ export const notifications = {
     },
     keyLogUnset: {
       subject: '[{{appName}} {{env}}] The key log is switched on without its secrets',
-      body: 'The switch protected_key_log is on, but the worker has neither KEY_LOG_NAME_SECRET nor KEY_LOG_SIGNING_KEY, so nothing is logged. Chats go on: phones say that the list of devices could not be checked. Set the two secrets, or turn the switch off.',
+      body: 'The switch protected_key_log is on, but the worker or the API does not have its secrets: the worker needs KEY_LOG_NAME_SECRET and KEY_LOG_SIGNING_KEY, the API the same KEY_LOG_NAME_SECRET. Chats go on: phones say that the list of devices could not be checked. Set the secrets, or turn the switch off.',
     },
     keyLogStopped: {
       subject: '[{{appName}} {{env}}] The key log stands still ({{why}})',
@@ -425,6 +425,10 @@ export const notifications = {
     keyLogRefused: {
       subject: '[{{appName}} {{env}}] The key log knows more than the database',
       body: 'For {{count}} names the key log did not take what the database says, because it has something newer or other. After a restore from a backup that is expected, and it ends when the devices of these people have handed their lists back. Without a restore it means that somebody changed the tables of devices by hand. Look at chat_log_names where refused is set.',
+    },
+    keyLogDumpStale: {
+      subject: '[{{appName}} {{env}}] No recent backup of the key log',
+      body: 'The newest dump of the key log is older than 36 hours or missing. Age in hours: {{hoursSinceNewest}}. Until there is one, no page of its journal is deleted, so nothing is lost. The line backup.failed with of key_log in the log of the backup service says which step failed.',
     },
   },
 } as const;

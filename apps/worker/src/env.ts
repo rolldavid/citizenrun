@@ -1,3 +1,4 @@
+import { KEY_LOG_SECRET_PATTERN, keyLogDatabaseUrl } from '@citizenrun/db';
 import { EnvError, parseEnv } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -269,9 +270,6 @@ function geoCap(fallback: number) {
 
 // The two secrets of the key log, each 32 bytes in base64: a pair, or neither.
 const KEY_LOG_SECRETS = ['KEY_LOG_NAME_SECRET', 'KEY_LOG_SIGNING_KEY'] as const;
-const KEY_LOG_SECRET = /^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/;
-/** The name of the key log's database. */
-const KEY_LOG_DATABASE = 'keylog';
 
 // A half or a malformed value is refused everywhere: a log under a wrong key would be another log.
 function parseKeyLog(source: Source, problems: Set<string>): WorkerEnv['keyLog'] {
@@ -280,7 +278,7 @@ function parseKeyLog(source: Source, problems: Set<string>): WorkerEnv['keyLog']
     return null;
   }
   for (const name of KEY_LOG_SECRETS) {
-    if (!KEY_LOG_SECRET.test(source[name] ?? '')) {
+    if (!KEY_LOG_SECRET_PATTERN.test(source[name] ?? '')) {
       problems.add(name);
     }
   }
@@ -290,13 +288,9 @@ function parseKeyLog(source: Source, problems: Set<string>): WorkerEnv['keyLog']
   if (nameSecret === undefined || signingKey === undefined || source.DATABASE_URL === undefined) {
     return null;
   }
-  try {
-    const url = new URL(source.DATABASE_URL);
-    url.pathname = `/${KEY_LOG_DATABASE}`;
-    return Object.freeze({ databaseUrl: url.href, nameSecret, signingKey });
-  } catch {
-    return null; // DATABASE_URL itself is refused by the schema
-  }
+  // One that is no URL is refused by the schema.
+  const databaseUrl = keyLogDatabaseUrl(source.DATABASE_URL);
+  return databaseUrl === null ? null : Object.freeze({ databaseUrl, nameSecret, signingKey });
 }
 
 const WorkerEnvSchema = z.object({

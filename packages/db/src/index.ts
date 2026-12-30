@@ -8,6 +8,7 @@ export {
 } from './client.ts';
 export type { Db, Tx } from './client.ts';
 export { MigrationConnectError, runMigrations } from './migrator.ts';
+export { KEY_LOG_DATABASE, KEY_LOG_SECRET_PATTERN, keyLogDatabaseUrl } from './key-log.ts';
 export { createEnqueue, QueueMissingError } from './queue/enqueue.ts';
 export type { Enqueue, EnqueueOptions } from './queue/enqueue.ts';
 export { bytea, citext, geometry, tsvector } from './types.ts';

@@ -15,7 +15,7 @@
     "@aws-sdk/client-s3": "catalog:",
     "@citizenrun/ai": "workspace:*",
     "@citizenrun/db": "workspace:*",
-    "@citizenrun/key-log": "file:../../vendor/citizenrun-key-log-0.1.0.tgz",
+    "@citizenrun/key-log": "file:../../vendor/citizenrun-key-log-0.1.1.tgz",
     "@citizenrun/messaging": "file:../../vendor/citizenrun-messaging-0.2.0-preview.5.tgz",
     "@citizenrun/rules": "workspace:*",
     "@citizenrun/shared": "workspace:*",
