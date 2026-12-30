@@ -35,7 +35,7 @@ const VM: LandingViewModel = {
   signInHref: '/sign-in',
   signUpHref: '/welcome',
   startsAt: null,
-  onExplore: () => undefined,
+  explore: { href: '/explore', onPress: () => undefined },
   onNearExplore: () => undefined,
   onZip: () => true,
 };
@@ -65,14 +65,28 @@ describe('the landing in words', () => {
     expect(screen.getByText('Message a neighbor.')).toBeTruthy();
   });
 
-  it('opens Explore from the bar, the hero and the end', () => {
-    const onExplore = vi.fn();
-    renderWithProviders(<LandingScreenView vm={{ ...VM, onExplore }} />);
-    for (const id of ['landing.nav-explore', 'landing.explore', 'landing.close-explore']) {
-      fireEvent.click(screen.getByTestId(id));
-    }
-    expect(onExplore).toHaveBeenCalledTimes(3);
-  });
+  it.each([
+    ['landing.nav-explore', 'explore'],
+    ['landing.explore', 'explore'],
+    ['landing.close-explore', 'explore'],
+  ] as const)(
+    'leads from %s to Explore by a link, and with a plain press its own way',
+    (id, way) => {
+      const onPress = vi.fn();
+      renderWithProviders(<LandingScreenView vm={{ ...VM, [way]: { ...VM[way], onPress } }} />);
+      const link = screen.getByTestId(id);
+      expect(link.tagName).toBe('A');
+      expect(link.getAttribute('href')).toBe(VM[way].href);
+      // A press with a key held is the browser's: a new tab or a new window.
+      for (const key of ['metaKey', 'ctrlKey', 'shiftKey']) {
+        fireEvent.click(link, { [key]: true });
+      }
+      expect(onPress).not.toHaveBeenCalled();
+      // The page goes there itself, so the browser does not.
+      expect(fireEvent.click(link)).toBe(false);
+      expect(onPress).toHaveBeenCalledOnce();
+    },
+  );
 
   it('gets Explore ready when a press on one of them is near', () => {
     const onNearExplore = vi.fn();

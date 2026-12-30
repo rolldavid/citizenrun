@@ -103,7 +103,7 @@ describe('the ways from the landing into Explore', () => {
   it('opens Explore first and then asks where the visitor is', async () => {
     const { result } = renderHookWithClient(() => useLandingViewModel());
     act(() => {
-      result.current.onExplore();
+      result.current.explore.onPress();
     });
     expect(calls).toEqual(['open /explore']);
     await waitFor(() => {
@@ -117,7 +117,7 @@ describe('the ways from the landing into Explore', () => {
     vi.spyOn(links, 'viewTransitionsSupported', 'get').mockReturnValue(true);
     const { result } = renderHookWithClient(() => useLandingViewModel());
     act(() => {
-      result.current.onExplore();
+      result.current.explore.onPress();
     });
     expect(run).toHaveBeenCalledOnce();
     const { fadeMs, moveMs } = run.mock.calls[0]?.[0].timing ?? { fadeMs: 1000, moveMs: 0 };

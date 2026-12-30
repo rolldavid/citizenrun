@@ -9,6 +9,7 @@ import { navigateTo, welcomeHref } from '@/lib/navigation';
 import { takePublicPageData } from '@/lib/public-page-data';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { askWithPress } from '@/lib/visitor-press';
+import type { Href } from '@/lib/view-models/common.types';
 import { setVisitorZip } from '@/lib/visitor-zip';
 import { firstView } from '@/platform/first-view';
 import { links } from '@/platform/links';
@@ -16,7 +17,7 @@ import { useReducedMotion } from '@/ui/motion';
 
 import { LANDING_TEST_IDS } from '../components/landing-test-ids';
 
-import type { LandingOpen, LandingViewModel } from './landing.types';
+import type { LandingOpen, LandingViewModel, LandingWay } from './landing.types';
 
 const STALE_MS = 300_000;
 const LEAVE_MS = 150;
@@ -30,9 +31,9 @@ const FLIGHT = { moveMs: 0, fadeMs: 200, easing: motion.easing.out } as const;
  * Opens Explore at once: over it the page fades, where Explore's code is there and the browser can.
  * `drawn` resolves when the page has given its place.
  */
-function openExplore(isStill: boolean, drawn: () => Promise<null>): void {
+function openExplore(path: Href, isStill: boolean, drawn: () => Promise<null>): void {
   if (isStill || !isExploreLoaded() || !links.viewTransitionsSupported) {
-    navigateTo(START_PATH);
+    navigateTo(path);
     return;
   }
   void links.runViewTransition({
@@ -40,7 +41,7 @@ function openExplore(isStill: boolean, drawn: () => Promise<null>): void {
     source: null,
     timing: FLIGHT,
     update: () => {
-      navigateTo(START_PATH);
+      navigateTo(path);
       return drawn();
     },
   });
@@ -91,6 +92,14 @@ export function useLandingViewModel(): LandingViewModel {
   const known = given ?? data;
   const open = known?.open ?? NOT_KNOWN;
   const steps = landingSteps(open);
+  const wayTo = (href: Href): LandingWay => ({
+    href,
+    onPress: () => {
+      openExplore(href, isStill, left);
+      // The question comes with the press and changes only which offices Explore shows.
+      askWithPress();
+    },
+  });
   return {
     steps,
     startsAt: steps.find((step) => step === part) ?? null,
@@ -98,17 +107,13 @@ export function useLandingViewModel(): LandingViewModel {
     office: known?.offices[0] ?? null,
     signInHref: '/sign-in',
     signUpHref: welcomeHref(null),
-    onExplore: () => {
-      openExplore(isStill, left);
-      // The question comes with the press and changes only which offices Explore shows.
-      askWithPress();
-    },
+    explore: wayTo(START_PATH),
     onNearExplore: () => {
       void askExploreAhead();
     },
     onZip: (text) => {
       if (!setVisitorZip(text)) return false;
-      openExplore(isStill, left);
+      openExplore(START_PATH, isStill, left);
       return true;
     },
   };

@@ -223,6 +223,23 @@ test('a press opens Explore at once and asks where, and Back leads to the same p
   expect(await placeOf(page)).toBeCloseTo(before, 1);
 });
 
+test('Explore is a link: a press with a key held opens it in a new tab', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#os-hero')).toHaveCount(0);
+  const [tab] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByTestId(landing.navExplore).click({ modifiers: ['ControlOrMeta'] }),
+  ]);
+  await tab.waitForURL('**/explore');
+  expect(new URL(page.url()).pathname).toBe('/');
+  await page.getByTestId(landing.navExplore).click();
+  await expect(page).toHaveURL((url) => url.pathname === '/explore' && url.search === '');
+  await expect(page.getByTestId(explore.gridList)).toBeVisible();
+});
+
 test('a ZIP code opens Explore and stays out of every address', async ({ page }) => {
   const questions = await watchPosition(page);
   const addresses: string[] = [];

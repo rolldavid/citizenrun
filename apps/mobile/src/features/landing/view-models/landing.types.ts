@@ -4,6 +4,9 @@ import type { Href } from '@/lib/view-models/common.types';
 
 export type { LandingOpen, LandingStepId };
 
+/** A way on from the page: its address, and what a plain press on it does. */
+export type LandingWay = { href: Href; onPress: () => void };
+
 export type LandingViewModel = {
   steps: readonly LandingStepId[];
   /** What the words and the pictures may speak of: nothing a visitor would not find after signing up. */
@@ -14,8 +17,8 @@ export type LandingViewModel = {
   startsAt: LandingStepId | null;
   signInHref: Href;
   signUpHref: Href;
-  /** Opens Explore for the whole country, at once. */
-  onExplore: () => void;
+  /** Explore for the whole country, at once. */
+  explore: LandingWay;
   /** A press on Explore is near: a pointer over it, a finger on it, the focus of a keyboard. */
   onNearExplore: () => void;
   /** Opens Explore for a ZIP code; false when the text is not one. */
