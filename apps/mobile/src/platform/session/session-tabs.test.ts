@@ -131,6 +131,29 @@ describe('the session of a browser over its tabs', () => {
     expect(await (await openTab(null, 'visitor')).session.hydrate()).toBe('absent');
   });
 
+  it('chats without a note and without their person run out, and only once it is known who is here', async () => {
+    const names = [`private-chats/${A}`, `private-chats/${B}`];
+    vi.stubGlobal('indexedDB', {
+      databases: () => Promise.resolve(names.map((name) => ({ name }))),
+      deleteDatabase: vi.fn(),
+      open: vi.fn(() => ({})),
+    });
+    const started = async (viewer: 'account' | 'visitor') => {
+      const tab = await openTab(null, viewer);
+      await tab.session.hydrate();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return tab.storage.privateChatsNotes();
+    };
+    // The page names an account, and the emptied store does not say which.
+    expect(await started('account')).toEqual([]);
+    const tab = await openTab();
+    await signIn(tab, { id: A, signedInAt: A_SIGNED_IN });
+    const ranOut = (person: string) => ({ person, until: expect.any(String) as string });
+    expect(await started('account')).toEqual([ranOut(B)]);
+    local.map.clear();
+    expect(await started('visitor')).toEqual([ranOut(A), ranOut(B)]);
+  });
+
   it('nobody is asked for where the page was written for a visitor and no sign-in is known', async () => {
     const tab = await openTab(null, 'visitor');
     expect(await tab.session.hydrate()).toBe('absent');

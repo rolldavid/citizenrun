@@ -8,6 +8,7 @@ import {
   noteRunOut,
   noteSignedIn,
   notedHere,
+  noteFound,
   notedToGo,
 } from '@/lib/private-chats-note';
 import {
@@ -22,7 +23,7 @@ import {
 import type { SessionPerson } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
 import { links } from '@/platform/links';
-import { dropTabKey, forgetPrivateChats } from '@/platform/private-core/kept-here';
+import { dropTabKey, forgetPrivateChats, keptAccounts } from '@/platform/private-core/kept-here';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 
@@ -84,6 +85,18 @@ function letGo(person: string | null, isEnded: boolean): void {
   if (person === null) return;
   if (isEnded) takeAway(person);
   else noteRunOut(person);
+}
+
+/**
+ * Chats this browser holds without a note, after its small store was emptied or took nothing, get one
+ * that has run out. Those of the person who is here get theirs as they open. Whom the server names is
+ * not enough to say who that is.
+ */
+async function noteWhatIsHere(): Promise<void> {
+  const accounts = await keptAccounts();
+  const here = storage.signedInPerson() ?? notedHere();
+  if (storage.isSessionElsewhere() || (here === null && !isNobodyHere())) return;
+  for (const account of accounts) if (account !== here) noteFound(account);
 }
 
 // CTL-11: the HttpOnly cookie is cleared by the server; the page clears drafts, the query cache and provider
@@ -238,6 +251,7 @@ export const session: Session = {
   hydrate: () => {
     const here = notedHere();
     for (const person of notedToGo()) takeAway(person, here === null);
+    void noteWhatIsHere();
     if (isEnding() || isNobodyHere()) return Promise.resolve('absent');
     resumeSession(storage.signedInPerson());
     return Promise.resolve('unknown');

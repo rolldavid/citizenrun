@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
   dropTabKey,
   forgetPrivateChats,
+  keptAccounts,
   KEYS_DATABASE,
   KEYS_TABLE,
   privateStoreName,
@@ -127,6 +128,14 @@ it('does it again once every page has let go, for what one of them wrote on its 
   browser.kept.set(KEYS_DATABASE, { [KEYS_TABLE]: new Set([ACCOUNT]) });
   await granted[0]?.();
   expect(browser.kept).toEqual(new Map([[KEYS_DATABASE, { [KEYS_TABLE]: new Set() }]]));
+});
+
+it('names whose chats are here, and nobody where the browser does not say', async () => {
+  const names = [privateStoreName(ACCOUNT), KEYS_DATABASE, SESSION_STORE_NAME, undefined];
+  vi.stubGlobal('indexedDB', { databases: () => Promise.resolve(names.map((name) => ({ name }))) });
+  expect(await keptAccounts()).toEqual([ACCOUNT]);
+  vi.stubGlobal('indexedDB', {});
+  expect(await keptAccounts()).toEqual([]);
 });
 
 it('makes no database where there was none', async () => {

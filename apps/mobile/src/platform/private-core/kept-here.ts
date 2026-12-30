@@ -2,7 +2,20 @@
 // without loading any of the code that writes it, so the names stand here apart from that code.
 
 /** The browser's database of one account's private chats, and the name under which one engine runs. */
-export const privateStoreName = (account: string): string => `private-chats/${account}`;
+const STORE_OF = 'private-chats/';
+export const privateStoreName = (account: string): string => STORE_OF + account;
+
+/** Whose private chats this browser holds; nobody's where it does not say. */
+export async function keptAccounts(): Promise<string[]> {
+  try {
+    const names = (await globalThis.indexedDB.databases()).map(({ name = '' }) => name);
+    return names.flatMap((name) =>
+      name.startsWith(STORE_OF) ? [name.slice(STORE_OF.length)] : [],
+    );
+  } catch {
+    return [];
+  }
+}
 
 /** Chats that are kept for now alone: their database, one for all accounts. */
 export const SESSION_STORE_NAME = 'private-chats-session';

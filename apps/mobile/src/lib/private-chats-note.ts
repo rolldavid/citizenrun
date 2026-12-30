@@ -60,6 +60,11 @@ export function noteRunOut(person: string): void {
   storage.set(keyOf(person), { until: inDays(KEPT_DAYS) });
 }
 
+/** This device holds chats of that person and knows nothing of them: they stay for its days. */
+export function noteFound(person: string): void {
+  if (noteOf(person) === null) storage.set(keyOf(person), { until: inDays(KEPT_DAYS) });
+}
+
 /** They are to go now. Whoever takes them away calls the answer once nothing is left. */
 export function noteLeaving(person: string): () => void {
   if (noteOf(person) !== null) storage.set(keyOf(person), { until: inDays(0) });
