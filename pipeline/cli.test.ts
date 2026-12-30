@@ -300,6 +300,7 @@ describe('the command line', () => {
         'daily-plan',
         'adapter-health',
         'daily-exception-report',
+        'office-watch-check',
         'results-rekey',
         'home-copy',
         'law-watch',

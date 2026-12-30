@@ -88,6 +88,7 @@ import {
 import { derivedCycles } from './expand/derived-cycle.ts';
 import type { HeldCycle } from './expand/derived-cycle.ts';
 import { withNoDateReasons } from './expand/no-date.ts';
+import { resolveMissingElectionDatesBatch } from './expand/missing-election-dates.ts';
 import { coDolaUnitStatus } from './expand/co-dola-inactive.ts';
 import { waSaoEndedUnits } from './expand/wa-sao-inactive.ts';
 import { texasWaterAssignments, txWaterReactivatedUnits } from './expand/tx-water.ts';
@@ -1409,18 +1410,45 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         receipts,
         input,
       });
+      const officesWithNoDate = withNoDateReasons(officesWithSeatsUp, {
+        state,
+        rules,
+        refs: derived.output.officeRefs,
+        elections: mergedElections,
+        heldCycles: derived.heldCycles,
+        today: ctx.today,
+        now: ctx.now,
+        newestRetrievedOn: fixtures.newestRetrievedOn,
+      });
+      const undatedOffices = officesWithNoDate.filter(
+        (office) => !office.placeholder && office.no_date != null,
+      );
+      if (undatedOffices.length > 0) {
+        const missingDateAudit = resolveMissingElectionDatesBatch(
+          undatedOffices.map((office) => ({
+            office_key: office.source_key,
+            state,
+            jurisdiction_key: office.jurisdiction_key,
+            seats: office.seats,
+            as_of: ctx.today,
+            existing_no_date: office.no_date ?? null,
+            prior_contests: [],
+            term_rule: null,
+            charter_rule: null,
+            stagger_config: null,
+          })),
+        );
+        ctx.log.info('expand.missing_election_dates', {
+          state,
+          total: missingDateAudit.total,
+          dates_resolved: missingDateAudit.dates_resolved,
+          absences_explained: missingDateAudit.absences_explained,
+          clerk_calendar_checks: missingDateAudit.routed_to_clerk_calendar_check,
+        });
+      }
       const final = {
         ...derived.output,
-        offices: withNoDateReasons(officesWithSeatsUp, {
-          state,
-          rules,
-          refs: derived.output.officeRefs,
-          elections: mergedElections,
-          heldCycles: derived.heldCycles,
-          today: ctx.today,
-          now: ctx.now,
-          newestRetrievedOn: fixtures.newestRetrievedOn,
-        }),
+        offices: officesWithNoDate,
         officeRefs: withSlugTransfers(derived.output.officeRefs, slugTransfers),
         elections: mergedElections.map((e) => electionCheck(state, e, checks)),
       };

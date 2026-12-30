@@ -6298,5 +6298,54 @@ describe('derived holders', () => {
     );
     expect(hiOut.counts.term_unknown ?? 0).toBe(0);
     expect(hiOut.officeholders).toHaveLength(1);
+  it('derives short-term special election winners with verified contestTerms and expires them at the short-term end', () => {
+    const slug = 'zz-special-short-term-mayor';
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const priorRegular = result(slug, '2024-11-05', {
+      candidates: [{ name: 'Morgan Departed', party: null, votes: 2100, winner: true }],
+    });
+    const specialVote = result(slug, '2025-11-04', {
+      source_key: `${slug}|2025-11-04|special|`,
+      kind: 'special',
+      candidates: [{ name: 'Jordan Special', party: null, votes: 1850, winner: true }],
+    });
+    const contestTerms = new Map([
+      [
+        specialVote.source_key,
+        {
+          result_key: specialVote.source_key,
+          kind: 'short' as const,
+          years: 2,
+          start: null,
+          end: '2029-01-01',
+        },
+      ],
+    ]);
+
+    const seated = deriveHolders(
+      input({
+        today: '2026-12-30',
+        offices: [office(slug, { seats: 1, term_years: 4 })],
+        results: [priorRegular, specialVote],
+        termStarts: new Map([[slug, jan1]]),
+        contestTerms,
+      }),
+    );
+    expect(seated.people.map((p) => p.name)).toEqual(['Jordan Special']);
+    expect(seated.officeholders[0]).toMatchObject({
+      office_key: slug,
+      term_end: '2029-01-01',
+    });
+
+    const expired = deriveHolders(
+      input({
+        today: '2029-04-01',
+        offices: [office(slug, { seats: 1, term_years: 4 })],
+        results: [priorRegular, specialVote],
+        termStarts: new Map([[slug, jan1]]),
+        contestTerms,
+      }),
+    );
+    expect(expired.officeholders).toEqual([]);
   });
 });

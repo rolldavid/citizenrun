@@ -72,6 +72,10 @@ import {
   NY_FIRE_DISTRICT_WINNERS_2026,
   readNyFireDistrictWinners2026,
 } from '../../../sources/state-local-rosters/ny-fire-district-winners.ts';
+import {
+  NY_TAGHKANIC_ROSTER,
+  readNyTaghkanicRoster,
+} from '../../../sources/state-local-rosters/ny-taghkanic.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
@@ -88,6 +92,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NY_SYRACUSE_SCHOOL_BOARD.key, readNySyracuseSchoolBoard],
   [NY_STATE_LIBRARY_DISTRICTS.key, (ctx) => readNyStateLibraryDistricts(ctx)],
   [NY_FIRE_DISTRICT_WINNERS_2026.key, (ctx) => readNyFireDistrictWinners2026(ctx)],
+  [NY_TAGHKANIC_ROSTER.key, (ctx) => readNyTaghkanicRoster(ctx)],
   [
     NY_DEMOCRATIC_STATE_COMMITTEE.key,
     (ctx) => readStatePartyBatch19(ctx, 'ny-democratic-state-committee'),

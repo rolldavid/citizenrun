@@ -5556,3 +5556,67 @@
   rule_citation: null
   verified_on: 2026-12-27
   notes: 'Florida Division of Elections Local Election Calendar (Orange County). Possible runoff on 2027-04-13.'
+
+# --- Georgia (verified municipal special election) ---
+
+- id: ga-2027-stockbridge-mayor
+  state: GA
+  election_date: 2027-03-16
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: 2029-12-31
+  seats: 1
+  target:
+    office_type_id: mayor
+    jurisdiction_name: 'Stockbridge'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2027-01-11
+      closes_on: 2027-01-15
+      closes_time: '16:30'
+      petition_opens: null
+      petition_due: null
+      fee_cents: 67200
+      signatures: null
+      where_to_file: 'Office of the Stockbridge City Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.prnewswire.com/news-releases/city-of-stockbridge-announces-march-16-2027-mayoral-special-election-302954557.html
+  quote: 'Following formal action taken by the Stockbridge City Council at its Work Session on November 30, 2026, the City of Stockbridge announces that a special election will be held on Tuesday, March 16, 2027, to fill the vacancy in the Office of the Mayor. The elected candidate will serve the remainder of the unexpired mayoral term, which concludes on December 31, 2029. Individuals seeking election to the Office of the Mayor may qualify through the Office of the Stockbridge City Clerk beginning Monday, January 11, 2027, through Friday, January 15, 2027, between the hours of 8:30 a.m. and 4:30 p.m. The candidate qualifying fee is $672.'
+  rule_citation: null
+  verified_on: 2026-12-26
+  notes: 'Official City of Stockbridge release (December 1, 2026); runoff April 13, 2027 if necessary; voter registration deadline February 16, 2027.'
+
+# --- Minnesota (additional verified municipal special election) ---
+
+- id: mn-2027-manhattan-beach-council
+  state: MN
+  election_date: 2027-02-09
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Manhattan Beach'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: 2026-12-01
+      closes_on: 2026-12-15
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'City of Manhattan Beach Clerk'
+      basis: scraped
+      rule_citation: null
+  source_url: https://manhattanbeachmn.org/wp-content/uploads/2026/11/ElectionNotice_2-27.pdf
+  quote: 'COUNTY OF CROW WING, CITY OF MANHATTAN BEACH, STATE OF MINNESOTA, NOTICE OF SPECIAL ELECTION, TUESDAY FEBRUARY 9TH 2027, FOR ONE (1) CITY COUNCIL SEAT, CANIDATE FILING DECEMBER 1ST - DECEMBER 15TH. Posted November 12th 2026.'
+  rule_citation: null
+  verified_on: 2026-12-26
+  notes: 'Signed city clerk special election notice posted November 12, 2026; mail ballot precinct administered with Crow Wing County Elections.'

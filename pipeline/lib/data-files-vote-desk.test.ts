@@ -74,6 +74,14 @@ describe('data/vote-desk.yaml loader and schema', () => {
     const ilCalendar = bodyCalendars.find((entry) => entry.calendar_id === 'IL-1');
     expect(ilCalendar?.last_day_to_withdraw).toBe('2027-01-28');
 
+    // Verified Montana school trustee withdrawal deadline matches MCA 20-3-305(3)(b)
+    // (same 5 pm closing as filing, while write-in declaration stays 2027-03-01).
+    const mt1Calendar = bodyCalendars.find((entry) => entry.calendar_id === 'MT-1');
+    const mt2Calendar = bodyCalendars.find((entry) => entry.calendar_id === 'MT-2');
+    expect(mt1Calendar?.last_day_to_withdraw).toBe('2027-02-03');
+    expect(mt2Calendar?.last_day_to_withdraw).toBe('2027-02-08 5 pm');
+    expect(mt2Calendar?.write_in_rule).toBe('2027-03-01');
+
     // Deeply frozen and registered in DATA_FILE_LOADERS.
     expect(Object.isFrozen(file)).toBe(true);
     expect(Object.isFrozen(file.papers)).toBe(true);

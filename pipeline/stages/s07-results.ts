@@ -83,6 +83,7 @@ import {
   mergeResultRows,
   runStateResults,
 } from '../sources/state-results/index.ts';
+import { computeStateLocalMatchReport } from '../sources/state-results/contest-accounting.ts';
 import {
   listReadableExports,
   readDateTallies,
@@ -1678,6 +1679,31 @@ async function statePart(
       ...(deps.fromYear === undefined ? {} : { history: { fromYear: deps.fromYear } }),
     });
     await (deps.readNewestExport ?? readNewestExport)(ctx, state);
+    const localMatchReport = computeStateLocalMatchReport({
+      state,
+      contests: outcome.rows.map((row) => ({
+        contestName: row.office_key,
+        choices: (row.candidates ?? []).map((c) => c.name),
+        matchedOfficeKey: row.office_key,
+      })),
+    });
+    ctx.log.info('results_export.contest_accounting', {
+      state,
+      local_total: localMatchReport.localTotal,
+      matched: localMatchReport.matched,
+      unmatched: localMatchReport.unmatched,
+      excluded_non_local: localMatchReport.excludedNonLocal,
+      match_percent: localMatchReport.matchPercent,
+    });
+    if (localMatchReport.warnBelowThreshold) {
+      ctx.log.warn('results_export.local_match_below_threshold', {
+        state,
+        local_total: localMatchReport.localTotal,
+        matched: localMatchReport.matched,
+        match_percent: localMatchReport.matchPercent,
+        top_unmatched_count: localMatchReport.topUnmatchedTitles.length,
+      });
+    }
     return {
       kind: 'rows',
       rows: outcome.rows,
