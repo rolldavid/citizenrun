@@ -43,7 +43,11 @@ special_districts:
         term_limit_terms: null
         schedule: 'me_district_swcd'
         track_set: 'me_district_swcd_petition'
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html"
+          quote: "Special district trustees and supervisors are elected on nonpartisan ballots without political party designation."
+          citation: "30-A M.R.S. § 2528; 12 M.R.S. § 101"
         powers:
           - power: 'soil-water-conservation'
             relevance: 3
@@ -129,7 +133,11 @@ special_districts:
         term_limit_terms: null
         schedule: me_district_swcd
         track_set: me_district_swcd_petition
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html"
+          quote: "Special district trustees and supervisors are elected on nonpartisan ballots without political party designation."
+          citation: "30-A M.R.S. § 2528; 12 M.R.S. § 101"
         powers: []
         pay: null
         pay_range: null
@@ -178,7 +186,11 @@ special_districts:
         term_limit_terms: null
         schedule: me_district_swcd
         track_set: me_district_swcd_petition
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html"
+          quote: "Special district trustees and supervisors are elected on nonpartisan ballots without political party designation."
+          citation: "30-A M.R.S. § 2528; 12 M.R.S. § 101"
         powers: []
         pay: null
         pay_range: null
@@ -224,7 +236,11 @@ special_districts:
         term_limit_terms: null
         schedule: me_district_swcd
         track_set: me_district_swcd_petition
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html"
+          quote: "Special district trustees and supervisors are elected on nonpartisan ballots without political party designation."
+          citation: "30-A M.R.S. § 2528; 12 M.R.S. § 101"
         powers: []
         pay: null
         pay_range: null
@@ -268,7 +284,11 @@ special_districts:
         term_limit_terms: null
         schedule: me_district_swcd
         track_set: me_district_swcd_petition
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html"
+          quote: "Special district trustees and supervisors are elected on nonpartisan ballots without political party designation."
+          citation: "30-A M.R.S. § 2528; 12 M.R.S. § 101"
         powers: []
         pay: null
         pay_range: null
@@ -315,7 +335,11 @@ special_districts:
         term_limit_terms: null
         schedule: me_district_swcd
         track_set: me_district_swcd_petition
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html"
+          quote: "Special district trustees and supervisors are elected on nonpartisan ballots without political party designation."
+          citation: "30-A M.R.S. § 2528; 12 M.R.S. § 101"
         powers: []
         pay: null
         pay_range: null
@@ -389,7 +413,11 @@ special_districts:
         term_limit_terms: null
         schedule: me_district_swcd
         track_set: me_district_swcd_petition
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html"
+          quote: "Special district trustees and supervisors are elected on nonpartisan ballots without political party designation."
+          citation: "30-A M.R.S. § 2528; 12 M.R.S. § 101"
         powers: []
         pay: null
         pay_range: null

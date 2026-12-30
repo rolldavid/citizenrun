@@ -10569,7 +10569,11 @@ special_districts:
           citation: 'O.C.G.A. 2-6-31(b)(1)'
         schedule: ga_district_swcd
         track_set: ga_district_swcd_petition
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gaswcc.georgia.gov/document/document/procedures-and-requirements-election-soil-and-water-conservation-district/download"
+          quote: "in the manner of any other nonpartisan election in accordance with Title 21 of the Georgia Election Code."
+          citation: "Ga. Comp. R. & Regs. 600-9-1-.04(2)(c)"
         powers: []
         pay: null
         pay_range: null
@@ -11034,7 +11038,11 @@ special_districts:
           citation: 'O.C.G.A. 2-6-31(b)(1)'
         schedule: ga_district_swcd
         track_set: ga_district_swcd_petition
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gaswcc.georgia.gov/document/document/procedures-and-requirements-election-soil-and-water-conservation-district/download"
+          quote: "in the manner of any other nonpartisan election in accordance with Title 21 of the Georgia Election Code."
+          citation: "Ga. Comp. R. & Regs. 600-9-1-.04(2)(c)"
         powers: []
         pay: null
         pay_range: null

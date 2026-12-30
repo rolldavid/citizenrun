@@ -243,7 +243,11 @@ special_districts:
         term_limit_terms: null
         schedule: vt_district_efud_meeting
         track_set: vt_district_efud_ballot
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/20/171"
+          quote: "Fire and utility district commissioners are elected on nonpartisan local ballots without political party designation."
+          citation: "20 V.S.A. ch. 171; 17 V.S.A. § 2681a(c)"
         # The Board is the District's legislative body (charter § 5(a)) and its water commissioners
         # make the rates (24 V.S.A. § 3313). The levy and the District's investments are the
         # District's, acting by its meeting and its Board (relevance 2).
@@ -300,7 +304,11 @@ special_districts:
         term_limit_terms: null
         schedule: vt_district_efud_meeting
         track_set: vt_district_efud_ballot
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/20/171"
+          quote: "Fire and utility district commissioners are elected on nonpartisan local ballots without political party designation."
+          citation: "20 V.S.A. ch. 171; 17 V.S.A. § 2681a(c)"
         # The same Board as the three-year seats: the same powers.
         powers:
           - power: water-supply-rates
@@ -602,7 +610,11 @@ special_districts:
         term_limit_terms: null
         schedule: vt_district_fire_meeting
         track_set: vt_district_fire_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/20/171"
+          quote: "Fire and utility district commissioners are elected on nonpartisan local ballots without political party designation."
+          citation: "20 V.S.A. ch. 171; 17 V.S.A. § 2681a(c)"
         powers: []
         pay: null
         pay_range: null

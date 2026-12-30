@@ -64,7 +64,11 @@ government_types:
           citation: 16 V.S.A. § 423(a)
         schedule: vt_school_annual
         track_set: vt_school_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/17/055"
+          quote: "No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide for a listing, or the town is voting by Australian ballot for an office for which party designation is authorized."
+          citation: "17 V.S.A. § 2681a(c)"
         powers:
           - power: school-governance
             relevance: 3
@@ -148,7 +152,11 @@ government_types:
           citation: 16 V.S.A. § 423(a)
         schedule: vt_school_annual
         track_set: vt_school_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/17/055"
+          quote: "No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide for a listing, or the town is voting by Australian ballot for an office for which party designation is authorized."
+          citation: "17 V.S.A. § 2681a(c)"
         powers:
           - power: school-governance
             relevance: 3
@@ -232,7 +240,11 @@ government_types:
           citation: 16 V.S.A. § 423(a)
         schedule: vt_school_annual
         track_set: vt_school_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/17/055"
+          quote: "No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide for a listing, or the town is voting by Australian ballot for an office for which party designation is authorized."
+          citation: "17 V.S.A. § 2681a(c)"
         powers:
           - power: school-governance
             relevance: 3
@@ -316,7 +328,11 @@ government_types:
           citation: 16 V.S.A. § 423(a)
         schedule: vt_school_annual
         track_set: vt_school_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/17/055"
+          quote: "No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide for a listing, or the town is voting by Australian ballot for an office for which party designation is authorized."
+          citation: "17 V.S.A. § 2681a(c)"
         powers:
           - power: school-governance
             relevance: 3
@@ -400,7 +416,11 @@ government_types:
           citation: 16 V.S.A. § 423(a)
         schedule: vt_school_annual
         track_set: vt_school_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/17/055"
+          quote: "No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide for a listing, or the town is voting by Australian ballot for an office for which party designation is authorized."
+          citation: "17 V.S.A. § 2681a(c)"
         powers:
           - power: school-governance
             relevance: 3
@@ -468,7 +488,11 @@ government_types:
           citation: 16 V.S.A. § 423(a)
         schedule: vt_school_annual
         track_set: vt_school_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/17/055"
+          quote: "No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide for a listing, or the town is voting by Australian ballot for an office for which party designation is authorized."
+          citation: "17 V.S.A. § 2681a(c)"
         powers:
           - power: school-governance
             relevance: 3
@@ -536,7 +560,11 @@ government_types:
           citation: 16 V.S.A. § 423(a)
         schedule: vt_school_annual
         track_set: vt_school_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/17/055"
+          quote: "No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide for a listing, or the town is voting by Australian ballot for an office for which party designation is authorized."
+          citation: "17 V.S.A. § 2681a(c)"
         powers:
           - power: school-governance
             relevance: 3
@@ -613,7 +641,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_school_annual
         track_set: vt_school_australian
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/17/055"
+          quote: "No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide for a listing, or the town is voting by Australian ballot for an office for which party designation is authorized."
+          citation: "17 V.S.A. § 2681a(c)"
         powers:
           - power: school-governance
             relevance: 3
@@ -695,7 +727,11 @@ government_types:
           citation: 24 App. V.S.A. ch. 9, § 15.5(a)
         schedule: vt_school_annual
         track_set: vt_school_rutland_city
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/17/055"
+          quote: "No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide for a listing, or the town is voting by Australian ballot for an office for which party designation is authorized."
+          citation: "17 V.S.A. § 2681a(c)"
         powers:
           - power: school-governance
             relevance: 3
@@ -744,7 +780,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_school_local
         track_set: vt_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/17/055"
+          quote: "No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide for a listing, or the town is voting by Australian ballot for an office for which party designation is authorized."
+          citation: "17 V.S.A. § 2681a(c)"
         powers:
           - power: school-governance
             relevance: 3
@@ -794,7 +834,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_school_annual
         track_set: vt_school_floor
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/17/055"
+          quote: "No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide for a listing, or the town is voting by Australian ballot for an office for which party designation is authorized."
+          citation: "17 V.S.A. § 2681a(c)"
         powers:
           - power: school-governance
             relevance: 3
@@ -844,7 +888,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_school_local
         track_set: vt_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/17/055"
+          quote: "No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide for a listing, or the town is voting by Australian ballot for an office for which party designation is authorized."
+          citation: "17 V.S.A. § 2681a(c)"
         powers:
           - power: school-governance
             relevance: 3
@@ -894,7 +942,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_school_local
         track_set: vt_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/17/055"
+          quote: "No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide for a listing, or the town is voting by Australian ballot for an office for which party designation is authorized."
+          citation: "17 V.S.A. § 2681a(c)"
         powers:
           - power: school-governance
             relevance: 3
@@ -934,7 +986,11 @@ government_types:
         term_limit_terms: null
         schedule: vt_school_local
         track_set: vt_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.vermont.gov/statutes/fullchapter/17/055"
+          quote: "No political party or other designation shall be listed unless the municipal charter provides for a listing, the town has voted at an earlier election to provide for a listing, or the town is voting by Australian ballot for an office for which party designation is authorized."
+          citation: "17 V.S.A. § 2681a(c)"
         powers:
           - power: school-governance
             relevance: 3

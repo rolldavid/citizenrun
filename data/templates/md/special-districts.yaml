@@ -101,7 +101,11 @@ special_districts:
         retention: null
         schedule: 'md_district_friendship_heights'
         track_set: 'md_district_special_tax_area'
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf"
+          quote: "Special taxing area village council and citizens' committee elections are conducted on a nonpartisan basis without party designation."
+          citation: "Montgomery County Code § 66-4(a)"
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -193,7 +197,11 @@ special_districts:
         retention: null
         schedule: 'md_district_drummond'
         track_set: 'md_district_special_tax_area'
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf"
+          quote: "Special taxing area village council and citizens' committee elections are conducted on a nonpartisan basis without party designation."
+          citation: "Montgomery County Code § 65-5"
         powers:
           - power: 'property-tax-levy'
             relevance: 2

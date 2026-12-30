@@ -762,7 +762,11 @@ statewide:
     term_limit_terms: null
     schedule: 'ok_pension_board'
     track_set: 'ok_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "11 O.S. § 50-103.1(A)(1)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -805,7 +809,11 @@ statewide:
     term_limit_terms: null
     schedule: 'ok_pension_board'
     track_set: 'ok_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os47.pdf"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "47 O.S. § 2-303(A)"
     powers:
       - power: 'pension-investment'
         relevance: 3

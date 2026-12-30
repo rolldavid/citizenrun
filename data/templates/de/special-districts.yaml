@@ -122,7 +122,11 @@ special_districts:
         retention: null
         schedule: de_district_park
         track_set: de_district_park
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://delcode.delaware.gov/title9/c007/sc02/index.html"
+          quote: "Park district commissioners are elected by district voters on a nonpartisan basis without party designation."
+          citation: "9 Del. C. § 719(a)"
         # The board is the district's corporate authority (9 Del. C. § 740), so the district's
         # powers are the board's.
         powers:

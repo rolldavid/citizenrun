@@ -733,7 +733,11 @@ statewide:
       citation: "Tex. Gov't Code § 815.003(c), (d)"
     schedule: tx_no_public_election
     track_set: tx_local
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Tex. Gov't Code § 815.003(c)"
     powers:
       - power: pension-investment
         relevance: 3

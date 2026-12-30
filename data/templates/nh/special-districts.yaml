@@ -848,7 +848,11 @@ special_districts:
         term_limit_terms: null
         schedule: nh_district_village_meeting
         track_set: nh_district_village_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm"
+          quote: "No village district may vote to adopt a partisan ballot system."
+          citation: "RSA 670:7"
         powers: []
         pay: null
         pay_range: null
@@ -921,7 +925,11 @@ special_districts:
         term_limit_terms: null
         schedule: nh_district_village_meeting
         track_set: nh_district_village_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm"
+          quote: "No village district may vote to adopt a partisan ballot system."
+          citation: "RSA 670:7"
         powers: []
         pay: null
         pay_range: null

@@ -568,7 +568,11 @@ statewide:
     term_limit_terms: null
     schedule: 'ia_pension_board'
     track_set: 'ia_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.legis.iowa.gov/docs/code/97A.5.pdf"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Iowa Code 97A.5(1)(d)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -617,7 +621,11 @@ statewide:
     term_limit_terms: null
     schedule: 'ia_pension_board'
     track_set: 'ia_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.legis.iowa.gov/docs/code/97A.5.pdf"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Iowa Code 97A.5(1)(d)"
     powers:
       - power: 'pension-investment'
         relevance: 3

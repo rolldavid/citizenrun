@@ -739,7 +739,11 @@ statewide:
     term_limit_terms: null
     schedule: 'ar_pension_board'
     track_set: 'ar_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.artrs.gov/PolicyManual/Code_of_Arkansas_Rules_CAR/24_CAR_10-0201_et_seq.pdf"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "24 CAR § 10-202(a)(2)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -781,7 +785,11 @@ statewide:
     term_limit_terms: null
     schedule: 'ar_pension_board'
     track_set: 'ar_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://media.ark.org/ardot/Retirement-Booklet-Revised-6-2025.pdf"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Arkansas State Highway Employees' Retirement System Guide, History"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -823,7 +831,11 @@ statewide:
     term_limit_terms: null
     schedule: 'ar_pension_board'
     track_set: 'ar_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://apers.org/wp-content/uploads/2024/05/ASPRS-Handbook-compressed_1.pdf"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Arkansas State Police Retirement System Member Handbook, Board of Trustees"
     powers:
       - power: 'pension-investment'
         relevance: 3

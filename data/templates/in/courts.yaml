@@ -44,7 +44,11 @@ statewide:
       comparison: 'more_than'
     schedule: 'in_court_appellate'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 2
@@ -227,7 +231,11 @@ statewide:
       comparison: 'more_than'
     schedule: 'in_court_appellate'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'assessment-appeals'
         relevance: 2
@@ -10088,7 +10096,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -10160,7 +10172,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -10232,7 +10248,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -10304,7 +10324,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -10376,7 +10400,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -10448,7 +10476,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -10520,7 +10552,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -10592,7 +10628,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -10664,7 +10704,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -10736,7 +10780,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -10808,7 +10856,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -10880,7 +10932,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -10952,7 +11008,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -11024,7 +11084,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -11096,7 +11160,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -11168,7 +11236,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -12380,7 +12452,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_marion_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3
@@ -16769,7 +16845,11 @@ statewide:
       citation: 'IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13'
     schedule: 'in_court_local_retention'
     track_set: 'in_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.in.gov/courts/about/retention"
+      quote: "Retention elections place the question of retaining each justice or judge on the general election ballot without party designation."
+      citation: "Ind. Const. art. 7, § 11; Indiana Judicial Branch, Judicial Retention System"
     powers:
       - power: 'bail-and-sentencing'
         relevance: 3

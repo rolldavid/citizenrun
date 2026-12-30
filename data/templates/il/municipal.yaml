@@ -121,7 +121,11 @@ government_types:
           citation: Illinois State Board of Elections, 2027 Candidates Guide (65 ILCS 20/21-5(b), 21-12)
         schedule: il_muni_chicago
         track_set: il_muni_nonpartisan_primary
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-22.htm"
+          quote: "Municipal officers of the City of Chicago are elected in nonpartisan elections with no party designation on the ballot."
+          citation: "65 ILCS 20/21-5(a); 65 ILCS 20/21-22(a); 65 ILCS 20/21-28"
         powers:
           - power: election-administration
             relevance: 1
@@ -180,7 +184,11 @@ government_types:
           citation: Illinois State Board of Elections, 2027 Candidates Guide (65 ILCS 20/21-5(b), 21-12)
         schedule: il_muni_chicago
         track_set: il_muni_nonpartisan_primary
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-22.htm"
+          quote: "Municipal officers of the City of Chicago are elected in nonpartisan elections with no party designation on the ballot."
+          citation: "65 ILCS 20/21-5(a); 65 ILCS 20/21-22(a); 65 ILCS 20/21-28"
         powers:
           - power: public-fund-investment
             relevance: 3
@@ -247,7 +255,11 @@ government_types:
           citation: 65 ILCS 20/21-22(a)
         schedule: il_muni_chicago
         track_set: il_muni_nonpartisan_primary
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-22.htm"
+          quote: "Municipal officers of the City of Chicago are elected in nonpartisan elections with no party designation on the ballot."
+          citation: "65 ILCS 20/21-5(a); 65 ILCS 20/21-22(a); 65 ILCS 20/21-28"
         powers:
           - power: zoning-land-use
             relevance: 3

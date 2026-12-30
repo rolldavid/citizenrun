@@ -490,7 +490,11 @@ statewide:
     term_limit_terms: null
     schedule: 'vt_pension_board'
     track_set: 'vt_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://legislature.vermont.gov/statutes/fullchapter/16/055"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "16 V.S.A. § 1942(b)(4)"
     powers:
       - power: 'pension-investment'
         relevance: 1
@@ -543,7 +547,11 @@ statewide:
     term_limit_terms: null
     schedule: 'vt_pension_board'
     track_set: 'vt_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://legislature.vermont.gov/statutes/fullchapter/24/125"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "24 V.S.A. § 5062(n)"
     powers:
       - power: 'pension-investment'
         relevance: 1

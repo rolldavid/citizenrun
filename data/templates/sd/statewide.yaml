@@ -154,7 +154,11 @@ statewide:
       citation: 'SDCL 3-1-2'
     schedule: 'sd_running_mate'
     track_set: 'sd_no_filing'
-    partisan: null
+    partisan:
+      value: true
+      source_url: "https://sdlegislature.gov/api/Statutes/12-5-21.html"
+      quote: "In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for lieutenant governor, who runs jointly with the party's nominee for Governor."
+      citation: "S.D. Const. art. IV, § 2; SDCL 12-5-21"
     powers:
       - power: 'state-legislation'
         relevance: 1
@@ -707,7 +711,11 @@ statewide:
     term_limit_terms: null
     schedule: 'sd_pension_board'
     track_set: 'sd_no_filing'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://sdlegislature.gov/api/Statutes/3-12C-204.html"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "SDCL 3-12C-204"
     powers:
       - power: 'pension-investment'
         relevance: 1

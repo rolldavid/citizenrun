@@ -978,7 +978,11 @@ statewide:
     term_start: null
     schedule: 'nd_pension_board'
     track_set: 'nd_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://ndlegis.gov/cencode/t54c52.pdf"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "N.D.C.C. § 54-52-03(4)"
     powers:
       - power: 'pension-investment'
         relevance: 2

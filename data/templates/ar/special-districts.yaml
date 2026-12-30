@@ -42,7 +42,11 @@ special_districts:
         term_limit_terms: null
         schedule: ar_district_conservation
         track_set: ar_district_conservation
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf"
+          quote: "Special district directors are elected by district electors or landowners on a nonpartisan basis without party nomination."
+          citation: "Ark. Code §§ 14-116-301, 14-125-301; U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas"
         powers: []
         pay: null
         pay_range: null
@@ -142,7 +146,11 @@ special_districts:
         retention: null
         schedule: 'ar_district_conservation'
         track_set: 'ar_district_conservation'
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf"
+          quote: "Special district directors are elected by district electors or landowners on a nonpartisan basis without party nomination."
+          citation: "Ark. Code §§ 14-116-301, 14-125-301; U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas"
         powers: []
         pay:
           local: true

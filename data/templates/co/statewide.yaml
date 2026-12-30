@@ -552,7 +552,11 @@ statewide:
       citation: 'C.R.S. 24-51-203(2)(a)'
     schedule: 'co_pension_board'
     track_set: 'co_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://olls.info/crs/crs2026-title-24.pdf"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "C.R.S. 24-51-203(1)(b)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -605,7 +609,11 @@ statewide:
       citation: 'C.R.S. 24-51-203(2)(a)'
     schedule: 'co_pension_board'
     track_set: 'co_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://olls.info/crs/crs2026-title-24.pdf"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "C.R.S. 24-51-203(1)(c)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -658,7 +666,11 @@ statewide:
       citation: 'C.R.S. 24-51-203(2)(a)'
     schedule: 'co_pension_board'
     track_set: 'co_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://olls.info/crs/crs2026-title-24.pdf"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "C.R.S. 24-51-203(1)(d)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -711,7 +723,11 @@ statewide:
       citation: 'C.R.S. 24-51-203(2)(a)'
     schedule: 'co_pension_board'
     track_set: 'co_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://olls.info/crs/crs2026-title-24.pdf"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "C.R.S. 24-51-203(1)(e)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -764,7 +780,11 @@ statewide:
       citation: 'C.R.S. 24-51-203(2)(a)'
     schedule: 'co_pension_board'
     track_set: 'co_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://olls.info/crs/crs2026-title-24.pdf"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "C.R.S. 24-51-203(1)(f)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -817,7 +837,11 @@ statewide:
       citation: 'C.R.S. 24-51-203(2)(a)'
     schedule: 'co_pension_board'
     track_set: 'co_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://olls.info/crs/crs2026-title-24.pdf"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "C.R.S. 24-51-203(1)(h)"
     powers:
       - power: 'pension-investment'
         relevance: 3

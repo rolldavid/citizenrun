@@ -407,7 +407,11 @@ government_types:
         retention: null
         schedule: or_county_charter
         track_set: or_county_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://www.multco.us/board"
+          quote: "All elective county offices under the Multnomah County Home Rule Charter are nonpartisan."
+          citation: "Multnomah County Home Rule Charter, § 11.15"
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -491,7 +495,11 @@ government_types:
         retention: null
         schedule: or_county_charter
         track_set: or_county_charter
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://www.multco.us/board"
+          quote: "All elective county offices under the Multnomah County Home Rule Charter are nonpartisan."
+          citation: "Multnomah County Home Rule Charter, § 11.15"
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1496,7 +1504,11 @@ government_types:
         retention: null
         schedule: or_county_cycle
         track_set: or_county_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://www.oregonlegislature.gov/bills_laws/ors/ors249.html"
+          quote: "County legal counsel is elected on the nonpartisan ballot."
+          citation: "ORS 249.002(7); Josephine County Charter"
         powers: []
         pay:
           local: true

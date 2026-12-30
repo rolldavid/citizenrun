@@ -158,7 +158,11 @@ statewide:
       citation: 'Ky. Const. § 73'
     schedule: 'ky_statewide'
     track_set: 'ky_partisan'
-    partisan: null
+    partisan:
+      value: true
+      source_url: "https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=78"
+      quote: "The Governor and Lieutenant Governor are nominated as a joint party slate in the primary election and elected jointly on the partisan general election ballot."
+      citation: "Ky. Const. § 70; KRS 118.125(1)"
     powers: []
     pay: null
     pay_range: null
@@ -585,7 +589,11 @@ statewide:
       citation: 'KRS 61.645(3)(a)'
     schedule: 'ky_pension_board'
     track_set: 'ky_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54857"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "KRS 61.645(1)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -627,7 +635,11 @@ statewide:
       citation: 'KRS 78.782(3)'
     schedule: 'ky_pension_board'
     track_set: 'ky_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54870"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "KRS 78.782(1)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -678,7 +690,11 @@ statewide:
       citation: 'KRS 161.260'
     schedule: 'ky_pension_board'
     track_set: 'ky_pension_trustee'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56060"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "KRS 161.250(1)(b)"
     powers:
       - power: 'pension-investment'
         relevance: 3

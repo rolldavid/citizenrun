@@ -362,7 +362,11 @@ statewide:
       citation: 'MCL 38.1545(5)'
     schedule: 'mi_pension_board'
     track_set: 'mi_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-38-1536"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "MCL 38.1536(6)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -424,7 +428,11 @@ statewide:
       citation: 'MCL 38.1545(5)'
     schedule: 'mi_pension_board'
     track_set: 'mi_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-38-1536"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "MCL 38.1536(6)"
     powers:
       - power: 'pension-investment'
         relevance: 3

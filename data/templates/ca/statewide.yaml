@@ -670,7 +670,11 @@ statewide:
     term_limit_terms: null
     schedule: ca_pension_board
     track_set: ca_no_filing
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20095"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Cal. Gov. Code § 20095"
     powers:
       - power: pension-investment
         relevance: 3
@@ -714,7 +718,11 @@ statewide:
     term_limit_terms: null
     schedule: ca_pension_board
     track_set: ca_no_filing
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20095"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Cal. Gov. Code § 20095"
     powers:
       - power: pension-investment
         relevance: 3
@@ -758,7 +766,11 @@ statewide:
     term_limit_terms: null
     schedule: ca_pension_board
     track_set: ca_no_filing
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20095"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Cal. Gov. Code § 20095"
     powers:
       - power: pension-investment
         relevance: 3
@@ -802,7 +814,11 @@ statewide:
     term_limit_terms: null
     schedule: ca_pension_board
     track_set: ca_no_filing
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20095"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Cal. Gov. Code § 20095"
     powers:
       - power: pension-investment
         relevance: 3
@@ -846,7 +862,11 @@ statewide:
     term_limit_terms: null
     schedule: ca_pension_board
     track_set: ca_no_filing
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20095"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Cal. Gov. Code § 20095"
     powers:
       - power: pension-investment
         relevance: 3
@@ -890,7 +910,11 @@ statewide:
     term_limit_terms: null
     schedule: ca_pension_board
     track_set: ca_no_filing
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=22200"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Cal. Educ. Code § 22200(a)(5)"
     powers:
       - power: pension-investment
         relevance: 3
@@ -934,7 +958,11 @@ statewide:
     term_limit_terms: null
     schedule: ca_pension_board
     track_set: ca_no_filing
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=22200"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Cal. Educ. Code § 22200(a)(5)"
     powers:
       - power: pension-investment
         relevance: 3
