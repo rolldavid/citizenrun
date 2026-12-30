@@ -267,8 +267,9 @@ export const OfficeEntrySchema = z.strictObject({
       name_pattern: z.string().max(400).nullable(), // a regular expression on the jurisdiction name
       population_min: z.int().min(0).nullable(),
       population_max: z.int().min(0).nullable(),
-      // optional explicit place-key/GEOID allowlist and denylist (e.g., census:123456 or FIPS GEOID)
-      unit_keys: z.array(z.string().min(1).max(60)).min(1).optional(),
+      // optional explicit place-key/GEOID allowlist and denylist (e.g., census:123456 or FIPS GEOID);
+      // an empty allowlist (`unit_keys: []`) hides a locally optional office by default until verified units are listed.
+      unit_keys: z.array(z.string().min(1).max(60)).optional(),
       exclude_unit_keys: z.array(z.string().min(1).max(60)).min(1).optional(),
       // optional dated denylist: exclude each unit starting on `from` (YYYY-MM-DD), keeping
       // sitting officers on screen until their running term expires.
@@ -305,7 +306,7 @@ export const OfficeEntrySchema = z.strictObject({
       district_count: cited(z.int().min(1)).nullable(), // by-district seats
       label_pattern: text(60).nullable(), // 'District {n}', or 'District {letter}' for lettered districts (label tokens)
       // D-965: members each district elects, only with arrangement 'by_district'; absent: 1
-      per_district: z.int().min(1).max(10).optional(),
+      per_district: z.int().min(1).max(60).optional(),
       // Explicit district/ward labels for non-contiguous or uniquely named districts.
       district_labels: z
         .array(
@@ -313,7 +314,7 @@ export const OfficeEntrySchema = z.strictObject({
             text(80),
             z.strictObject({
               label: text(80),
-              seats: z.int().min(1).max(10),
+              seats: z.int().min(1).max(60),
             }),
           ]),
         )

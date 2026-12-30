@@ -1,4 +1,4 @@
-# The five held editions explicitly specify the 2026 ballot. Check stable URLs for replacements.
+# The three held editions explicitly specify the 2026 ballot. Check stable URLs for replacements.
 # Kentucky's official candidate forms (PIPE-forms, D-334): the Secretary of State's filing packets
 # under https://web.sos.ky.gov/CandidateFilingDocuments/, one per office and ballot line, which its
 # Becoming a Candidate application serves (for offices filed with a county clerk, as sample forms).
@@ -145,7 +145,6 @@
   source_url: https://web.sos.ky.gov/CandidateFilingDocuments/USSenator_Independent.pdf
   field_map: null
 - id: ky-state-senator-independent
-  past_sha256: 68b07fcb5569aae88a5537733c8cf0a2b4d3f57688d7fe34c82d1e3805f61e84
   kind: petition
   title: Statement-of-Candidacy and Nominating Petition (Independent candidates or candidates of political groups/organizations) - State Senator
   office_types:
@@ -153,6 +152,7 @@
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://web.sos.ky.gov/CandidateFilingDocuments/StateSenator_Independent.pdf
+  reviewed_sha256: f633632915ed12fe00161bf90105cc0f422dff8ac3aaf87f00f8883d74f2e310
   field_map: null
 - id: ky-state-representative-independent
   kind: petition
@@ -164,7 +164,6 @@
   source_url: https://web.sos.ky.gov/CandidateFilingDocuments/StateRepresentative_Independent.pdf
   field_map: null
 - id: ky-state-representative-write-in
-  past_sha256: ba18b6baa7dfdb87c7b0c05852fa2046f65bf9e902ea1be1acfd1a2e47814e0d
   kind: declaration
   title: Declaration of Intent to be a Write-In Candidate - State Representative
   office_types:
@@ -172,6 +171,7 @@
   jurisdiction_key: null
   ballot_line: write_in
   source_url: https://web.sos.ky.gov/CandidateFilingDocuments/StateRepresentative_WriteIn.pdf
+  reviewed_sha256: 8863d048ba269f176c40a087c12b5f18d268f22003d151a3418e76de0c1138f9
   field_map: null
 - id: ky-supreme-court-justice-nonpartisan
   kind: petition
@@ -193,7 +193,7 @@
   source_url: https://web.sos.ky.gov/CandidateFilingDocuments/SupremeCourtJustice_WriteIn.pdf
   field_map: null
 - id: ky-magistrate-primary
-  past_sha256: 584ff6470e143cc1886713124fe76c04cc33412288ddc3de5fb6e09d0874bf7a
+  past_sha256: d2f1d5de4a5edae9858a5da39687650909ed53bada00081751cdb5e6649303a1
   kind: declaration
   title: Notification and Declaration (Republican and Democratic Candidates Filing for Primary Election) - Magistrate/Justice of the Peace
   office_types:
@@ -203,7 +203,7 @@
   source_url: https://web.sos.ky.gov/CandidateFilingDocuments/Magistrate_RepublicanDemocraticPrimary.pdf
   field_map: null
 - id: ky-surveyor-primary
-  past_sha256: 688dcc026a2856a62201e950136bca2eb69032e298362102b04e01815de24ec7
+  past_sha256: 542246a0d8294120451f034b7121f4f0624b84b898e9165b6b81edc8b1513af9
   kind: declaration
   title: Notification and Declaration (Republican and Democratic Candidates Filing for Primary Election) - Surveyor
   office_types:

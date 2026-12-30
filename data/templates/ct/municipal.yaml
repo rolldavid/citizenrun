@@ -1098,6 +1098,50 @@ government_types:
           name_pattern: '^(?!Union town$).*$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:101716
+            - census:101732
+            - census:124046
+            - census:124048
+            - census:124049
+            - census:124050
+            - census:124052
+            - census:124057
+            - census:124058
+            - census:124059
+            - census:124060
+            - census:124063
+            - census:161451
+            - census:161463
+            - census:161466
+            - census:161467
+            - census:161468
+            - census:161470
+            - census:161471
+            - census:161472
+            - census:161473
+            - census:161484
+            - census:161485
+            - census:161486
+            - census:161487
+            - census:161489
+            - census:161494
+            - census:161496
+            - census:161503
+            - census:161509
+            - census:161510
+            - census:161511
+            - census:161513
+            - census:161519
+            - census:183948
+            - census:183954
+            - census:183955
+            - census:189781
+            - census:193134
+            - census:193135
+            - census:201543
+            - census:204164
+            - census:207639
         title: 'First selectman, {jurisdiction}'
         seats:
           arrangement: at_large
@@ -1162,6 +1206,87 @@ government_types:
         roster_url: null
       # The two other selectmen of a town under 10,000; a larger town elects "not more than six",
       # a number each town sets, so its other selectmen are left to notices (§ 9-188).
+      # Nineteen charter towns elect a mayor rather than a first selectman (verified from
+      # 2021-2025 Connecticut SOTS municipal election returns and the State Register).
+      - key: town-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?!Union town$).*$'
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:101732
+            - census:124046
+            - census:124050
+            - census:124052
+            - census:124058
+            - census:124059
+            - census:124060
+            - census:161466
+            - census:161470
+            - census:161487
+            - census:161496
+            - census:161503
+            - census:161513
+            - census:161519
+            - census:183948
+            - census:189781
+            - census:193134
+            - census:204164
+            - census:207639
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Unless otherwise provided by special act or charter, (1) members of boards of assessment appeals, (2) selectmen, (3) town clerks, (4) town treasurers, (5) collectors of taxes, (6) constables, (7) registrars of voters,'
+            citation: 'Conn. Gen. Stat. § 9-185; charter mayor in nineteen towns from Connecticut SOTS municipal election returns'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers:
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_113.htm
+            quote: 'Except as hereinafter provided, when an employee organization has been designated, in accordance with the provisions of sections 7-467 to 7-477, inclusive, as the exclusive representative of employees in an appropriate unit, the chief executive officer, whether elected or appointed, or his designated representative or representatives, shall represent the municipal employer in collective bargaining with such employee organization.'
+            citation: 'Conn. Gen. Stat. § 7-474(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the municipality'
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'Each elected municipal officer and each justice of the peace shall be an elector of the municipality in which he is elected'
+            citation: 'Conn. Gen. Stat. § 9-186'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: town-selectmen
         office_type: township-board
         applies_to:
@@ -1457,6 +1582,63 @@ government_types:
           name_pattern: '^(?!Union town$).*$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:101713
+            - census:101723
+            - census:101750
+            - census:124046
+            - census:124047
+            - census:124048
+            - census:124049
+            - census:124050
+            - census:124057
+            - census:124059
+            - census:124060
+            - census:124061
+            - census:124063
+            - census:161461
+            - census:161462
+            - census:161463
+            - census:161464
+            - census:161465
+            - census:161466
+            - census:161468
+            - census:161469
+            - census:161471
+            - census:161476
+            - census:161481
+            - census:161483
+            - census:161484
+            - census:161486
+            - census:161489
+            - census:161495
+            - census:161503
+            - census:161504
+            - census:161509
+            - census:161511
+            - census:161513
+            - census:161514
+            - census:161515
+            - census:161519
+            - census:183939
+            - census:183940
+            - census:183941
+            - census:183942
+            - census:183950
+            - census:183951
+            - census:183954
+            - census:183955
+            - census:184677
+            - census:189781
+            - census:193134
+            - census:193138
+            - census:193139
+            - census:201543
+            - census:204165
+            - census:207639
+            - census:207640
+            - census:207641
+            - census:211229
         title: 'Town clerk, {jurisdiction}'
         seats:
           arrangement: at_large
@@ -1509,6 +1691,83 @@ government_types:
           name_pattern: '^(?!Union town$).*$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:101713
+            - census:101723
+            - census:101750
+            - census:124046
+            - census:124047
+            - census:124048
+            - census:124049
+            - census:124050
+            - census:124052
+            - census:124057
+            - census:124059
+            - census:124060
+            - census:124061
+            - census:124062
+            - census:124063
+            - census:124064
+            - census:124066
+            - census:161451
+            - census:161456
+            - census:161457
+            - census:161461
+            - census:161462
+            - census:161463
+            - census:161464
+            - census:161465
+            - census:161467
+            - census:161468
+            - census:161469
+            - census:161470
+            - census:161471
+            - census:161472
+            - census:161473
+            - census:161479
+            - census:161480
+            - census:161484
+            - census:161485
+            - census:161486
+            - census:161487
+            - census:161489
+            - census:161491
+            - census:161494
+            - census:161495
+            - census:161496
+            - census:161498
+            - census:161503
+            - census:161506
+            - census:161508
+            - census:161509
+            - census:161510
+            - census:161511
+            - census:161513
+            - census:161515
+            - census:161518
+            - census:161519
+            - census:183940
+            - census:183942
+            - census:183944
+            - census:183947
+            - census:183950
+            - census:183951
+            - census:183954
+            - census:183955
+            - census:184677
+            - census:184679
+            - census:189781
+            - census:193134
+            - census:193137
+            - census:193138
+            - census:193139
+            - census:201539
+            - census:201543
+            - census:204164
+            - census:207639
+            - census:207640
+            - census:207641
+            - census:211229
         title: 'Town treasurer, {jurisdiction}'
         seats:
           arrangement: at_large
@@ -1572,6 +1831,93 @@ government_types:
           name_pattern: '^(?!Union town$).*$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:101706
+            - census:101709
+            - census:101713
+            - census:101723
+            - census:101750
+            - census:124045
+            - census:124046
+            - census:124047
+            - census:124048
+            - census:124049
+            - census:124050
+            - census:124057
+            - census:124059
+            - census:124060
+            - census:124061
+            - census:124062
+            - census:124063
+            - census:124065
+            - census:161451
+            - census:161456
+            - census:161461
+            - census:161462
+            - census:161463
+            - census:161464
+            - census:161465
+            - census:161466
+            - census:161467
+            - census:161468
+            - census:161470
+            - census:161471
+            - census:161472
+            - census:161473
+            - census:161476
+            - census:161478
+            - census:161480
+            - census:161481
+            - census:161483
+            - census:161484
+            - census:161485
+            - census:161486
+            - census:161489
+            - census:161491
+            - census:161494
+            - census:161495
+            - census:161496
+            - census:161497
+            - census:161498
+            - census:161503
+            - census:161504
+            - census:161506
+            - census:161508
+            - census:161509
+            - census:161510
+            - census:161511
+            - census:161513
+            - census:161514
+            - census:161515
+            - census:161516
+            - census:161519
+            - census:183939
+            - census:183940
+            - census:183941
+            - census:183942
+            - census:183943
+            - census:183944
+            - census:183946
+            - census:183950
+            - census:183951
+            - census:183954
+            - census:183955
+            - census:184677
+            - census:184679
+            - census:189781
+            - census:193133
+            - census:193134
+            - census:193135
+            - census:193138
+            - census:193139
+            - census:201543
+            - census:204164
+            - census:204165
+            - census:207639
+            - census:207640
+            - census:207641
+            - census:207643
+            - census:211229
         title: 'Collector of taxes, {jurisdiction}'
         seats:
           arrangement: at_large
@@ -1633,6 +1979,33 @@ government_types:
           name_pattern: '^(?!Union town$).*$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:124046
+            - census:124048
+            - census:124049
+            - census:124050
+            - census:124057
+            - census:124059
+            - census:124062
+            - census:124063
+            - census:161451
+            - census:161466
+            - census:161470
+            - census:161471
+            - census:161472
+            - census:161473
+            - census:161484
+            - census:161485
+            - census:161496
+            - census:161503
+            - census:161513
+            - census:183947
+            - census:183954
+            - census:183955
+            - census:189779
+            - census:193135
+            - census:193139
+            - census:204164
         title: 'Board of assessment appeals member, {jurisdiction}'
         seats:
           arrangement: at_large

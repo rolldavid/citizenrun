@@ -19,6 +19,7 @@ import {
   ExploreItemPageSchema,
   IssuePageSchema,
   DOCUMENT_PAGE_CSS,
+  PAGE_HERO_CSS,
   PUBLIC_HERO_CSS,
   STATE_CODES,
   brandVariant,
@@ -764,7 +765,7 @@ describe('logged-out redirects and route classes', () => {
     for (const path of ['/welcome', '/welcome?x=1', '/sign-in']) {
       const body = await page(path);
       expect(body).toContain('data-os-control="auth.email-field"');
-      expect(body).not.toContain('class="os-sign-in__back"');
+      expect(body).toContain('class="os-sign-in__back" hidden');
     }
     const sent = await page('/sign-in?next=%2Fchats%2Fdiscussion%2Fprivate-room');
     expect(sent).toContain('<h1>Sign in to chat</h1>');
@@ -1113,7 +1114,8 @@ describe('the first page and the public pages', () => {
       expect(response.status, path).toBe(200);
       const html = await response.text();
       expect(html, path).toContain('id="os-hero"');
-      expect(html, path).toContain(`<style>${PUBLIC_HERO_CSS}</style>`);
+      const css = path.startsWith('/c/') ? PAGE_HERO_CSS : PUBLIC_HERO_CSS;
+      expect(html, path).toContain(`<style>${css}</style>`);
       expect(html, path).toContain('id="os-page-data"');
     }
     expectRedirect(await send(testApp, 'GET', '/activity'), '/sign-in?next=%2Factivity');

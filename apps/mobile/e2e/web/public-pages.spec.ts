@@ -335,6 +335,55 @@ function layoutShift(page: Page): Promise<number> {
   return page.evaluate(() => (window as unknown as { __layoutShift: number }).__layoutShift);
 }
 
+/** Keeps the app's scripts back until `release`, so the server's view is painted before them. */
+async function holdScripts(page: Page): Promise<{ release: () => void }> {
+  let release = (): void => undefined;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/_expo/static/js/**', async (route) => {
+    await released;
+    await route.continue();
+  });
+  return {
+    release: () => {
+      release();
+    },
+  };
+}
+
+/**
+ * Notes who drew each new largest paint. The page shows itself once its fonts are there: a text in
+ * the stand-in face is as wide as this machine's own Arial makes it.
+ */
+async function largestPaints(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const drawn: string[] = [];
+    Reflect.set(window, 'largestPaints', drawn);
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const element: unknown = Reflect.get(entry, 'element');
+        const inView = element instanceof Element && element.closest('#os-hero') !== null;
+        const drawnByApp = Reflect.get(entry, 'url') === '' ? 'app' : 'app picture';
+        drawn.push(inView ? 'view' : drawnByApp);
+      }
+    }).observe({ type: 'largest-contentful-paint', buffered: true });
+    document.addEventListener('readystatechange', () => {
+      if (document.readyState !== 'interactive') return;
+      document.body.style.visibility = 'hidden';
+      void Promise.all([...document.fonts].map((face) => face.load().catch(() => null))).then(
+        () => {
+          document.body.style.visibility = '';
+        },
+      );
+    });
+  });
+}
+
+function paintedBy(page: Page): Promise<unknown> {
+  return page.evaluate(() => Reflect.get(window, 'largestPaints'));
+}
+
 /** Waits for the take-over: the server's hero is gone, and the page is drawn. */
 async function takenOver(page: Page, target: PublicPage): Promise<void> {
   await expect(page.getByTestId(target.ready).first()).toBeVisible();
@@ -444,6 +493,79 @@ test.describe('the public pages are taken over from the server', () => {
         await expectNoA11yViolations(page);
         await page.close();
       }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('the app paints nothing larger than the server did', async ({ browser }, testInfo) => {
+    // Five pages at two sizes.
+    test.setTimeout(120_000);
+    const facts = seedFacts();
+    const paths = [
+      '/',
+      '/explore',
+      '/sign-in',
+      `/office/${facts.officeWithDeadline}`,
+      ...(facts.claimedPerson === null ? [] : [`/c/${facts.claimedPerson}`]),
+    ];
+    if (facts.claimedPerson === null) testInfo.annotations.push(NO_CANDIDACY);
+    const context = await visitorContext(browser);
+    try {
+      for (const [width, height] of [
+        [390, 844],
+        [1440, 900],
+      ] as const) {
+        for (const path of paths) {
+          const page = await context.newPage();
+          await page.setViewportSize({ width, height });
+          const app = await holdScripts(page);
+          await largestPaints(page);
+          await page.goto(path, { waitUntil: 'commit' });
+          await expect(page.locator('#os-hero')).toBeVisible();
+          await expect.poll(() => paintedBy(page), `${path} at ${String(width)}`).toContain('view');
+          app.release();
+          await expect(page.locator('#os-hero')).toHaveCount(0);
+          await page.waitForLoadState('networkidle');
+          const painted = await paintedBy(page);
+          expect(painted, `${path} at ${String(width)}`).not.toContain('app');
+          // The server leaves out the photo a claimed page may have from its owner, so it is new there.
+          if (!path.startsWith('/c/')) expect(painted, path).not.toContain('app picture');
+          await page.close();
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('what stands beside a wide page is there in the frame the server leaves in', async ({
+    browser,
+  }, testInfo) => {
+    const context = await visitorContext(browser);
+    try {
+      const target = publicPages(testInfo).find(({ name }) => name === 'person');
+      if (target === undefined) return;
+      const page = await context.newPage();
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.addInitScript((follow) => {
+        let seen = false;
+        const look = (): void => {
+          const hero = document.querySelector('#os-hero');
+          seen ||= hero !== null;
+          if (!seen || hero !== null) {
+            requestAnimationFrame(look);
+            return;
+          }
+          const box = document.querySelector(`#root [data-testid="${follow}"]`);
+          Reflect.set(window, 'besideAtOnce', (box?.getBoundingClientRect().width ?? 0) > 0);
+        };
+        requestAnimationFrame(look);
+      }, person.follow);
+      await page.goto(target.path);
+      await takenOver(page, target);
+      await expect(page.getByTestId(person.follow)).toBeVisible();
+      expect(await page.evaluate(() => Reflect.get(window, 'besideAtOnce'))).toBe(true);
     } finally {
       await context.close();
     }

@@ -39,6 +39,11 @@ import { loadLegistarDiscovery } from '../lib/data-files-local.ts';
 import type { LegistarDiscoveryClient } from '../lib/data-files-local.ts';
 import { loadSources, sourceHosts } from '../lib/data-files.ts';
 import type { SourceEntry } from '../lib/data-files.ts';
+import {
+  loadDiscoveredCountyDirectories,
+  loadDiscoveredMeetingPortals,
+} from '../lib/exa-discovered.ts';
+import type { DiscoveredCountyDirectory, DiscoveredMeetingPortal } from '../lib/exa-discovered.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
@@ -1301,10 +1306,26 @@ export type BodiesRegisters = {
   readonly verifiedUnits: ReadonlySet<string>;
   /** `data/legistar-discovery.yaml`'s clients. */
   readonly legistarClients: readonly LegistarDiscoveryClient[];
+  /** Live-verified vendor mirrors & portals from `data/discovered/exa-vendor-mirrors-and-portals.json`. */
+  readonly discoveredPortals?: readonly DiscoveredMeetingPortal[];
+  /** Live-verified county directories from `data/discovered/exa-county-directories.json`. */
+  readonly discoveredCountyDirectories?: readonly DiscoveredCountyDirectory[];
 };
 
 function isLinkOnly(entry: SourceEntry): boolean {
   return 'link_only' in entry && entry.link_only === true;
+}
+
+/**
+ * Returns crawlable discovered meeting portal URLs matching a state code.
+ * CivicClerk portals are metadata-only (`crawlable: false`) and are never returned as crawl targets.
+ */
+export function discoveredCrawlablePortalsForState(
+  state: string,
+  portals: readonly DiscoveredMeetingPortal[],
+): readonly DiscoveredMeetingPortal[] {
+  const code = state.toUpperCase();
+  return portals.filter((portal) => portal.crawlable && portal.state === code);
 }
 
 /** The registers from `data/`. */
@@ -1313,6 +1334,10 @@ export async function loadBodiesRegisters(): Promise<BodiesRegisters> {
   const registries = await loadCrawlRegistries();
   const verified = await loadGoverningBodies();
   const legistar = await loadLegistarDiscovery();
+  const [discoveredPortals, discoveredCountyDirectories] = await Promise.all([
+    loadDiscoveredMeetingPortals(),
+    loadDiscoveredCountyDirectories(),
+  ]);
   return {
     termsDecisions: new Map(registries.termsDecisions.map((row) => [row.host, row.decision])),
     excludedHosts: new Set(
@@ -1320,6 +1345,8 @@ export async function loadBodiesRegisters(): Promise<BodiesRegisters> {
     ),
     verifiedUnits: new Set(verified.map((entry) => entry.unit_key)),
     legistarClients: legistar.clients,
+    discoveredPortals,
+    discoveredCountyDirectories,
   };
 }
 

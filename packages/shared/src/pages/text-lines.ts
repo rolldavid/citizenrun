@@ -1,5 +1,5 @@
-import { typeRoles } from '@citizenrun/shared';
-import type { TypeRole } from '@citizenrun/shared';
+import { typeRoles } from '../design/type.ts';
+import type { TypeRole } from '../design/type.ts';
 
 /** About how wide a letter of the bold face is, as a share of its size, a little over the widest of its kind. */
 const WIDE = 0.92;

@@ -1242,11 +1242,16 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      # Elected unless the annual meeting made the office appointive or contracted it out (58-05-02):
-      # those townships are local exceptions left to their notices (D-330).
+      # Filled by vote, by the township board, or by contract with the county (N.D.C.C. § 58-05-02):
+      # hidden by default and expanded only for townships whose official county list names a
+      # dedicated assessor serving no other township.
       - key: 'township-assessor'
         office_type: 'township-officer'
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys: []
         title: '{jurisdiction} Assessor'
         seats:
           arrangement: 'at_large'

@@ -64891,3 +64891,53 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+  - key: city
+    offices:
+      - key: conroe-municipal-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: '^Conroe city$'
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:187683
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.29.htm
+            quote: "The judge and alternate judges of the municipal court in a home-rule city are selected under the municipality's charter provisions relating to the election or appointment of judges."
+            citation: "Tex. Gov't Code § 29.004(a); City of Conroe charter (elected municipal court judge)"
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.29.htm
+          quote: "The judge and alternate judges of the municipal court in a home-rule city are selected under the municipality's charter provisions relating to the election or appointment of judges."
+          citation: "Tex. Gov't Code § 29.004(a); City of Conroe charter (elected municipal court judge)"
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_no_public_election
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
+          quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 143.002
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

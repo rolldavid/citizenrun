@@ -80,6 +80,7 @@ export function PersonStates({
   useTakeOver(
     vm.status === 'ready' ? vm.data.publicPage : null,
     vm.status === 'ready' && (page.parts !== null || page.failed),
+    page.parts === null ? undefined : PERSON_TEST_IDS.screen,
   );
   switch (vm.status) {
     case 'loading':

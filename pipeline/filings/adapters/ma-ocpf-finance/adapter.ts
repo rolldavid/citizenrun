@@ -55,8 +55,84 @@ const MDY_DATE_RE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s.*)?$/u;
 const YEAR_RE = /\b(20\d{2})\b/u;
 const MA_LOCAL_OFFICE_RE =
   /\b(?:mayor|city\s+council|town\s+council|council(?:or|lor|member)?|alderman|selectman|selectmen|select\s+board|board\s+of\s+selectmen|municipal|town|village|school\s+(?:board|committee)|county|sheriff|district\s+attorney|register\s+of\s+(?:deeds|probate)|clerk\s+of\s+courts|assessor|moderator|constable|library|water|fire|housing)\b/iu;
+const MA_MUNICIPAL_OFFICE_RE =
+  /\b(?:mayor|city\s+council(?:or|lor|member)?|town\s+council(?:or|lor|member)?|council(?:or|lor|member)?|alderman|selectman|selectmen|select\s+board|board\s+of\s+selectmen|school\s+(?:board|committee)|municipal|city\s+clerk|town\s+clerk|town\s+meeting|moderator|constable|assessor|library\s+trustee|housing\s+authority)\b/iu;
 const MA_STATE_OR_FEDERAL_OFFICE_RE =
   /\b(?:statewide|governor|lieutenant\s+governor|lt\.?\s+governor|attorney\s+general|secretary\s+of\s+(?:state|the\s+commonwealth)|treasurer|auditor|governor'?s\s+council|state\s+senat(?:e|or)|state\s+rep(?:resentative)?|state\s+house|u\.?s\.?\s+(?:senat(?:e|or)|rep(?:resentative)?|house|congress)|representative\s+in\s+congress|united\s+states)\b|^(?:senate|senator|house|representative)$/iu;
+const SEAT_OR_DISTRICT_PART_RE =
+  /^(?:at[\s-]large|district\s+\w+|ward\s+\w+(?:\s+precinct\s+\w+)?|precinct\s+\w+|seat\s+\w+|pos(?:ition)?\.?\s+\w+)$/iu;
+
+/**
+ * Verified Massachusetts municipalities whose regular biennial municipal elections fall on the
+ * Tuesday next following the first Monday in November of odd-numbered years (M.G.L. c. 43, § 15
+ * and city charters, matching `data/local-cycles/ma.yaml`).
+ */
+const MA_ODD_YEAR_NOV_CITIES: ReadonlySet<string> = new Set([
+  'agawam',
+  'amesbury',
+  'amherst',
+  'attleboro',
+  'barnstable',
+  'beverly',
+  'boston',
+  'braintree',
+  'brockton',
+  'cambridge',
+  'chelsea',
+  'chicopee',
+  'easthampton',
+  'everett',
+  'fall river',
+  'fitchburg',
+  'framingham',
+  'franklin',
+  'gardner',
+  'gloucester',
+  'greenfield',
+  'haverhill',
+  'holyoke',
+  'lawrence',
+  'leominster',
+  'lowell',
+  'lynn',
+  'malden',
+  'marlborough',
+  'medford',
+  'melrose',
+  'methuen',
+  'new bedford',
+  'newburyport',
+  'newton',
+  'north adams',
+  'northampton',
+  'peabody',
+  'pittsfield',
+  'quincy',
+  'randolph',
+  'revere',
+  'salem',
+  'somerville',
+  'springfield',
+  'taunton',
+  'waltham',
+  'watertown',
+  'west springfield',
+  'westfield',
+  'weymouth',
+  'winthrop',
+  'woburn',
+  'worcester',
+]);
+
+/** Confirmed Massachusetts annual town election dates from `data/local-cycles/ma.yaml`. */
+const MA_CONFIRMED_TOWN_DATES: Readonly<Record<string, readonly string[]>> = {
+  bedford: ['2027-03-13'],
+  burlington: ['2027-04-03'],
+  freetown: ['2027-04-05'],
+  needham: ['2027-04-13'],
+  'north attleboro': ['2027-04-06'],
+  'north attleborough': ['2027-04-06'],
+};
 
 /** One contact-free Massachusetts OCPF candidate registration record stored in the sanitized snapshot. */
 export type MaOcpfCandidateRecord = {
@@ -66,7 +142,7 @@ export type MaOcpfCandidateRecord = {
   readonly district: string | null;
   readonly municipality: string | null;
   readonly party: string | null;
-  readonly electionYear: number;
+  readonly electionYear: number | null;
   readonly registeredOn: string | null;
 };
 
@@ -151,10 +227,183 @@ function isMaStateOrFederalOffice(office: string, municipality: string | null): 
   return MA_STATE_OR_FEDERAL_OFFICE_RE.test(norm);
 }
 
+function cleanPlaceName(raw: string): string {
+  return clean(raw)
+    .replace(/^(?:city|town)\s+of\s+/iu, '')
+    .replace(/\s+(?:city|town)$/iu, '')
+    .trim();
+}
+
+function normaliseMunicipalityKey(raw: string): string {
+  return normaliseOfficeText(cleanPlaceName(raw));
+}
+
+function nextOddYearNovemberDate(afterIso: string): string {
+  let year = Number(afterIso.slice(0, 4));
+  if (year % 2 === 0) year += 1;
+  while (novemberElectionDay(year) < afterIso) {
+    year += 2;
+  }
+  return novemberElectionDay(year);
+}
+
+function nextEvenYearNovemberDate(afterIso: string): string {
+  let year = Number(afterIso.slice(0, 4));
+  if (year % 2 !== 0) year += 1;
+  while (novemberElectionDay(year) < afterIso) {
+    year += 2;
+  }
+  return novemberElectionDay(year);
+}
+
+function nextUpcomingNovemberDate(afterIso: string): string {
+  let year = Number(afterIso.slice(0, 4));
+  while (novemberElectionDay(year) < afterIso) {
+    year += 1;
+  }
+  return novemberElectionDay(year);
+}
+
+/**
+ * Returns the next verified municipal election date on or after `afterIso` for a Massachusetts
+ * municipality with a known calendar, or `null` when no municipal election calendar is known.
+ */
+export function nextMaMunicipalElectionDate(
+  municipality: string | null,
+  afterIso: string,
+): string | null {
+  if (municipality === null) return null;
+  const key = normaliseMunicipalityKey(municipality);
+  if (key === '') return null;
+  if (MA_ODD_YEAR_NOV_CITIES.has(key)) {
+    return nextOddYearNovemberDate(afterIso);
+  }
+  const confirmed = Object.hasOwn(MA_CONFIRMED_TOWN_DATES, key)
+    ? MA_CONFIRMED_TOWN_DATES[key]
+    : undefined;
+  if (confirmed !== undefined) {
+    const next = confirmed.find((d) => d >= afterIso);
+    if (next !== undefined) return next;
+  }
+  return null;
+}
+
+/**
+ * Splits combined Massachusetts OCPF office labels such as `"City Councilor, Boston"` or
+ * `"City Councilor, District 4, Boston"` into separate `office`, `district`, and `municipality`
+ * fields without misclassifying state legislative districts as municipalities.
+ */
+export function splitMaOfficeAndMunicipality(
+  rawOffice: string,
+  rawDistrict: string | null,
+  rawMunicipality: string | null,
+): {
+  readonly office: string;
+  readonly district: string | null;
+  readonly municipality: string | null;
+} {
+  let office = clean(rawOffice);
+  let district = rawDistrict !== null ? clean(rawDistrict) || null : null;
+  let municipality = rawMunicipality !== null ? cleanPlaceName(rawMunicipality) || null : null;
+
+  if (municipality === null && office.includes(',')) {
+    const parts = office
+      .split(',')
+      .map((part) => clean(part))
+      .filter((part) => part !== '');
+    const head = parts[0] ?? '';
+    const rest = parts.slice(1);
+    if (head !== '' && rest.length > 0) {
+      if (MA_MUNICIPAL_OFFICE_RE.test(head) && !isMaStateOrFederalOffice(head, null)) {
+        if (rest.length === 1) {
+          const tail = rest[0] ?? '';
+          if (SEAT_OR_DISTRICT_PART_RE.test(tail)) {
+            office = head;
+            district = district ?? tail;
+          } else {
+            office = head;
+            municipality = cleanPlaceName(tail) || null;
+          }
+        } else {
+          const last = rest[rest.length - 1] ?? '';
+          const first = rest[0] ?? '';
+          if (!SEAT_OR_DISTRICT_PART_RE.test(last)) {
+            office = head;
+            municipality = cleanPlaceName(last) || null;
+            const middle = rest.slice(0, -1).join(', ');
+            if (middle !== '') district = district ?? middle;
+          } else if (!SEAT_OR_DISTRICT_PART_RE.test(first)) {
+            office = head;
+            municipality = cleanPlaceName(first) || null;
+            const tail = rest.slice(1).join(', ');
+            if (tail !== '') district = district ?? tail;
+          }
+        }
+      } else if (isMaStateOrFederalOffice(head, null) && district === null) {
+        office = head;
+        district = rest.join(', ');
+      }
+    }
+  }
+
+  if (
+    municipality === null &&
+    district !== null &&
+    MA_MUNICIPAL_OFFICE_RE.test(office) &&
+    !isMaStateOrFederalOffice(office, null) &&
+    !/\bcounty\b/iu.test(district)
+  ) {
+    if (district.includes(',')) {
+      const parts = district
+        .split(',')
+        .map((part) => clean(part))
+        .filter((part) => part !== '');
+      const last = parts[parts.length - 1] ?? '';
+      const first = parts[0] ?? '';
+      if (parts.length >= 2 && !SEAT_OR_DISTRICT_PART_RE.test(last)) {
+        municipality = cleanPlaceName(last) || null;
+        district = parts.slice(0, -1).join(', ') || null;
+      } else if (parts.length >= 2 && !SEAT_OR_DISTRICT_PART_RE.test(first)) {
+        municipality = cleanPlaceName(first) || null;
+        district = parts.slice(1).join(', ') || null;
+      }
+    } else if (!SEAT_OR_DISTRICT_PART_RE.test(district)) {
+      municipality = cleanPlaceName(district) || null;
+      district = null;
+    }
+  }
+
+  return { office, district, municipality };
+}
+
 function mapMaParty(raw: string | null): string | null {
   if (raw === null) return null;
   const key = raw.trim().toLowerCase();
   return Object.hasOwn(PARTY_MAP, key) ? (PARTY_MAP[key] ?? null) : null;
+}
+
+function localOfficeTypeOf(normOffice: string): string | null {
+  if (/\bmayor\b/iu.test(normOffice)) return 'mayor';
+  if (/\b(?:city|town)\s+council|councilor|councillor|alderman\b/iu.test(normOffice)) {
+    return 'city-council';
+  }
+  if (/\bschool\s+(?:committee|board)\b/iu.test(normOffice)) return 'school-board';
+  if (/\bselect\s*board|selectm[ae]n|board\s+of\s+selectmen\b/iu.test(normOffice)) {
+    return 'township-board';
+  }
+  return null;
+}
+
+function matchingMunicipalityJurisdictionKeys(
+  municipality: string,
+  parse: ParseContext,
+): ReadonlySet<string> {
+  const normMuni = normaliseMunicipalityKey(municipality);
+  return new Set(
+    parse.jurisdictions
+      .filter((j) => normaliseMunicipalityKey(j.name) === normMuni)
+      .map((j) => j.key),
+  );
 }
 
 /** Resolves a Massachusetts OCPF candidate record to a single `ParseContext` office slug, or null. */
@@ -165,37 +414,91 @@ export function resolveMaOcpfCandidateOffice(
   const direct = resolveMaOcpfOffice(`${record.office}|${record.district ?? ''}`, parse.offices);
   if (direct !== null) return direct;
 
-  // Also resolve Governor's Council and local/municipal offices when municipality is present.
+  // Also resolve local/municipal offices when municipality is present.
   const normOffice = normaliseOfficeText(record.office);
   const active = parse.offices.filter((o) => !o.placeholder);
 
   if (record.municipality !== null) {
-    const normMuni = normaliseOfficeText(record.municipality);
-    const jurKeys = new Set(
-      parse.jurisdictions
-        .filter((j) => {
-          const n = normaliseOfficeText(j.name);
-          return n === normMuni || n === `${normMuni} city` || n === `${normMuni} town`;
-        })
-        .map((j) => j.key),
-    );
+    const jurKeys = matchingMunicipalityJurisdictionKeys(record.municipality, parse);
     if (jurKeys.size > 0) {
-      const localType = /\bmayor\b/iu.test(normOffice)
-        ? 'mayor'
-        : /\bcity\s+council|councilor|councillor\b/iu.test(normOffice)
-          ? 'city-council'
-          : /\bschool\s+committee\b/iu.test(normOffice)
-            ? 'school-board'
-            : null;
+      const localType = localOfficeTypeOf(normOffice);
       if (localType !== null) {
         const matches = active.filter(
           (o) => o.officeTypeId === localType && jurKeys.has(o.jurisdictionKey),
         );
         if (matches.length === 1) return matches[0]?.slug ?? null;
+        if (matches.length > 1) {
+          const districtHint =
+            record.district !== null
+              ? normaliseOfficeText(record.district)
+              : /\bat[\s-]large\b/iu.test(normOffice)
+                ? 'at large'
+                : null;
+          if (districtHint !== null) {
+            const districtNameByKey = new Map(
+              parse.districts.map((d) => [d.key, normaliseOfficeText(d.name)]),
+            );
+            const narrowed = matches.filter((o) => {
+              const titleNorm = normaliseOfficeText(o.title);
+              const distNorm = districtNameByKey.get(o.districtKey) ?? '';
+              return titleNorm.includes(districtHint) || distNorm.includes(districtHint);
+            });
+            if (narrowed.length === 1) return narrowed[0]?.slug ?? null;
+          }
+        }
       }
     }
   }
 
+  return null;
+}
+
+function findContextElectionDate(
+  record: MaOcpfCandidateRecord,
+  officeHint: string | null,
+  parse: ParseContext,
+  afterIso: string,
+  requiredYear: number | null,
+): string | null {
+  const yearPrefix = requiredYear !== null ? String(requiredYear) : null;
+  const pickEarliest = (slugs: ReadonlySet<string>): string | null => {
+    const dates = parse.elections
+      .filter(
+        (e) =>
+          slugs.has(e.officeSlug) &&
+          e.kind === 'general' &&
+          e.date >= afterIso &&
+          (yearPrefix === null || e.date.startsWith(yearPrefix)),
+      )
+      .map((e) => e.date)
+      .sort(byteOrder);
+    return dates[0] ?? null;
+  };
+
+  if (officeHint !== null) {
+    const found = pickEarliest(new Set([officeHint]));
+    if (found !== null) return found;
+  }
+  if (record.municipality !== null) {
+    const jurKeys = matchingMunicipalityJurisdictionKeys(record.municipality, parse);
+    if (jurKeys.size > 0) {
+      const localType = localOfficeTypeOf(normaliseOfficeText(record.office));
+      const slugs = new Set(
+        parse.offices
+          .filter(
+            (o) =>
+              !o.placeholder &&
+              jurKeys.has(o.jurisdictionKey) &&
+              (localType === null || o.officeTypeId === localType),
+          )
+          .map((o) => o.slug),
+      );
+      if (slugs.size > 0) {
+        const found = pickEarliest(slugs);
+        if (found !== null) return found;
+      }
+    }
+  }
   return null;
 }
 
@@ -215,7 +518,7 @@ function normaliseObjects(
       continue;
     }
 
-    const office = pickCell(raw, [
+    const rawOffice = pickCell(raw, [
       'ocpf_office',
       'office_sought_description',
       'office_description',
@@ -223,7 +526,7 @@ function normaliseObjects(
       'office_type',
       'office',
     ]);
-    if (office === '') continue;
+    if (rawOffice === '') continue;
 
     const first = pickCell(raw, [
       'ocpf_candidate_first_name',
@@ -247,28 +550,50 @@ function normaliseObjects(
     const cpfId =
       pickCell(raw, ['cpf_id', 'filer_cpf_id', 'filer_id', 'candidate_id', 'id']) ||
       `MA-${candidateName.toLowerCase()}`;
-    const district =
+    const rawDistrict =
       pickCell(raw, ['ocpf_district', 'district_name', 'district_sought', 'district']) || null;
-    const municipality =
+    const rawMunicipality =
       pickCell(raw, ['municipality', 'city_town', 'city_or_town', 'jurisdiction']) || null;
+    const { office, district, municipality } = splitMaOfficeAndMunicipality(
+      rawOffice,
+      rawDistrict,
+      rawMunicipality,
+    );
+    if (office === '') continue;
+
     const party = pickCell(raw, ['party', 'party_affiliation']) || null;
     const registeredOn = parseMaRegistrationDate(
-      pickCell(raw, ['organization_date', 'registration_date', 'filing_date', 'date_organized']),
+      pickCell(raw, [
+        'organization_date',
+        'registration_date',
+        'filing_date',
+        'date_organized',
+        'organized_date',
+      ]),
     );
 
     const yearRaw = pickCell(raw, ['election_year', 'report_year', 'election_cycle', 'year']);
-    const yearMatch =
-      YEAR_RE.exec(yearRaw) ?? (registeredOn !== null ? YEAR_RE.exec(registeredOn) : null);
-    const parsedYear = yearMatch !== null ? Number(yearMatch[1]) : minYear;
-    const electionYear =
-      parsedYear % 2 === 0
-        ? parsedYear
-        : isMaStateOrFederalOffice(office, municipality)
-          ? parsedYear + 1
-          : parsedYear;
-    if (electionYear < minYear) continue;
+    const explicitYearMatch = YEAR_RE.exec(yearRaw);
+    let electionYear: number | null;
+    if (explicitYearMatch !== null) {
+      const parsedYear = Number(explicitYearMatch[1]);
+      electionYear =
+        parsedYear % 2 === 0
+          ? parsedYear
+          : isMaStateOrFederalOffice(office, municipality)
+            ? parsedYear + 1
+            : parsedYear;
+      if (electionYear < minYear) continue;
+    } else if (isMaStateOrFederalOffice(office, municipality)) {
+      electionYear =
+        registeredOn !== null ? Number(nextEvenYearNovemberDate(registeredOn).slice(0, 4)) : null;
+    } else {
+      const nextCityDate =
+        registeredOn !== null ? nextMaMunicipalElectionDate(municipality, registeredOn) : null;
+      electionYear = nextCityDate !== null ? Number(nextCityDate.slice(0, 4)) : null;
+    }
 
-    const key = `${cpfId}|${office.toUpperCase()}|${(district ?? '').toUpperCase()}|${String(electionYear)}`;
+    const key = `${cpfId}|${office.toUpperCase()}|${(district ?? '').toUpperCase()}|${(municipality ?? '').toUpperCase()}|${electionYear === null ? 'UNKNOWN' : String(electionYear)}`;
     if (!byKey.has(key)) {
       byKey.set(key, {
         cpfId,
@@ -285,7 +610,7 @@ function normaliseObjects(
 
   return [...byKey.values()].sort(
     (a, b) =>
-      a.electionYear - b.electionYear ||
+      (a.electionYear ?? Number.MAX_SAFE_INTEGER) - (b.electionYear ?? Number.MAX_SAFE_INTEGER) ||
       byteOrder(a.cpfId, b.cpfId) ||
       byteOrder(a.candidateName, b.candidateName),
   );
@@ -375,11 +700,47 @@ export function parseMaOcpfRecords(
       withheld += 1;
       continue;
     }
-    const electionDate = novemberElectionDay(rec.electionYear);
-    if (electionDate < parse.today) {
-      withheld += 1;
-      continue;
+    const officeHint = resolveMaOcpfCandidateOffice(rec, parse);
+    const anchor =
+      rec.registeredOn !== null && rec.registeredOn > parse.today ? rec.registeredOn : parse.today;
+
+    let electionDate: string;
+    if (rec.electionYear !== null) {
+      const yearStart = `${String(rec.electionYear)}-01-01`;
+      const fromContext = findContextElectionDate(
+        rec,
+        officeHint,
+        parse,
+        yearStart,
+        rec.electionYear,
+      );
+      const fromCalendar =
+        fromContext === null && rec.municipality !== null
+          ? nextMaMunicipalElectionDate(rec.municipality, yearStart)
+          : null;
+      electionDate =
+        fromContext ??
+        (fromCalendar !== null && fromCalendar.startsWith(String(rec.electionYear))
+          ? fromCalendar
+          : novemberElectionDay(rec.electionYear));
+      if (electionDate < parse.today) {
+        withheld += 1;
+        continue;
+      }
+    } else {
+      const fromContext = findContextElectionDate(rec, officeHint, parse, anchor, null);
+      const fromCalendar =
+        fromContext === null && rec.municipality !== null
+          ? nextMaMunicipalElectionDate(rec.municipality, anchor)
+          : null;
+      electionDate =
+        fromContext ??
+        fromCalendar ??
+        (isMaStateOrFederalOffice(rec.office, rec.municipality)
+          ? nextEvenYearNovemberDate(anchor)
+          : nextUpcomingNovemberDate(anchor));
     }
+
     if (rec.party !== null && rec.party !== '') {
       partyLabels.add(rec.party);
     }
@@ -416,7 +777,6 @@ export function parseMaOcpfRecords(
       continue;
     }
 
-    const officeHint = resolveMaOcpfCandidateOffice(rec, parse);
     const electionKind: ElectionKind = 'general';
     const key = filingKey({
       state: MA_OCPF_FINANCE_STATE,

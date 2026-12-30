@@ -1,4 +1,4 @@
-import { NUDGE_IDS } from '@citizenrun/shared';
+import { KEPT_PRESS_KEY, NUDGE_IDS } from '@citizenrun/shared';
 import type { NudgeId } from '@citizenrun/shared';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
@@ -13,6 +13,7 @@ import {
   STORAGE_KEY_FAMILIES,
   STORAGE_KEY_PATTERNS,
   STORAGE_KEY_RULES,
+  WEB_KEY_PREFIX,
 } from './keys';
 import type { StorageKey } from './types';
 
@@ -20,6 +21,12 @@ const CONVERSATION_ID = '01890000-0000-7000-8000-0000000042ab';
 const NOW = new Date('2027-03-10T12:00:00.000Z');
 
 describe('storage keys', () => {
+  it("keeps a press where the server's view of sign-in looks for it", () => {
+    const key: StorageKey = 'action.pending';
+    expect(KEPT_PRESS_KEY).toBe(`${WEB_KEY_PREFIX}${key}`);
+    expect(ruleFor(key)?.scope).toBe('visit');
+  });
+
   it('the key union equals the allowed list', () => {
     expect([...STORAGE_KEY_PATTERNS].sort()).toEqual([
       'action.pending',
