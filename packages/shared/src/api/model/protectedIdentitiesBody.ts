@@ -10,4 +10,5 @@ export interface ProtectedIdentitiesBody {
    */
   people: ProtectedIdentitiesBodyPeopleItem[];
   handles: boolean;
+  proofs?: boolean;
 }

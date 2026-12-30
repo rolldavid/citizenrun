@@ -13,7 +13,7 @@ export type ProtectedEnvelopes = z.infer<typeof wire.ProtectedEnvelopesSchema>;
 export type ProtectedFetchBody = z.infer<typeof wire.ProtectedFetchBodySchema>;
 export type ProtectedFetchedBody = z.infer<typeof wire.ProtectedFetchedBodySchema>;
 export type ProtectedIdentities = z.infer<typeof wire.ProtectedIdentitiesSchema>;
-export type ProtectedIdentitiesBody = z.infer<typeof wire.ProtectedIdentitiesBodySchema>;
+export type ProtectedIdentitiesBody = z.infer<typeof IdentitiesBodySchema>;
 export type ProtectedInvitation = z.infer<typeof wire.ProtectedInvitationSchema>;
 export type ProtectedMessageState = z.infer<typeof wire.ProtectedMessageStateSchema>;
 export type ProtectedPackagesBody = z.infer<typeof wire.ProtectedPackagesBodySchema>;
@@ -26,6 +26,14 @@ export type ProtectedQueue = z.infer<typeof wire.ProtectedQueueSchema>;
 export type ProtectedQueuePage = z.infer<typeof wire.ProtectedQueuePageSchema>;
 export type ProtectedStartBody = z.infer<typeof wire.ProtectedStartBodySchema>;
 export type ProtectedTextBody = z.infer<typeof wire.ProtectedTextBodySchema>;
+
+/**
+ * With `proofs` the lists come with what the key log says of them. An app without the keys of the log
+ * refuses a list that has a proof beside it, so it does not ask and gets none.
+ */
+export const IdentitiesBodySchema = wire.ProtectedIdentitiesBodySchema.extend({
+  proofs: z.boolean().optional(),
+}).meta({ id: 'ProtectedIdentitiesBody' });
 
 // Of the key log. The package has a schema for its proofs, and none yet for these three answers.
 const LogProofSchema = wire.ProtectedDeviceListSchema.shape.proof.unwrap();

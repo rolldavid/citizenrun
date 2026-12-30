@@ -111,8 +111,8 @@ export async function readIdentities(
   const asked = [...once.values()].filter(
     ({ account }) => open.has(account) || shared.has(account),
   );
-  const proofs = await proofBytesOf(deps, asked.length);
-  if (asked.length > 1 && (await sizeOfLists(deps.db, asked)) + proofs > LISTS_BYTES_MAX) {
+  const proofBytes = body.proofs === true ? await proofBytesOf(deps, asked.length) : 0;
+  if (asked.length > 1 && (await sizeOfLists(deps.db, asked)) + proofBytes > LISTS_BYTES_MAX) {
     throw new ApiError('payload_too_large');
   }
   const found: StoredList[] = [];
@@ -125,7 +125,7 @@ export async function readIdentities(
       found.push(list);
     }
   }
-  const accounts = found.map(({ account }) => account);
+  const accounts = body.proofs === true ? found.map(({ account }) => account) : [];
   const said = await proofsOf(deps, viewer, { accounts, handles: body.handles });
   const lists = found.map((list) => listAnswer(list, said.get(list.account)));
   return { lists: await sayable(deps, 'person', wire.ProtectedDeviceListSchema, lists) };

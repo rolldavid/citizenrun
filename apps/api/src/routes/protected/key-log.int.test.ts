@@ -97,9 +97,11 @@ const read = <T extends KeyLogState & { bytes: string }>(proof: T) => ({
   signature: Buffer.from(proof.signature, 'base64url'),
   bytes: Buffer.from(proof.bytes, 'base64url'),
 });
+/** As an app asks that has the log's keys. */
 const asked = (people: readonly TestPhone[], handles = true) => ({
   people: people.map(({ account }) => ({ account, known: 0, identity: null })),
   handles,
+  proofs: true,
 });
 
 let at: World;
@@ -135,6 +137,31 @@ describe('the key log beside the lists of devices', () => {
     ).toEqual({ type: 'handle', account: ben.account });
     // Only who asks for handles gets them, and nobody a proof of somebody whose list is not theirs to see.
     expect(await lists(false)).toMatchObject({ handleProof: null, proof: { type: 'lookup' } });
+  });
+
+  it('gives no proof to an app that does not ask for one, for it would refuse the list with it', async () => {
+    const { ann, ben } = await two(at.testApp);
+    const handle = await handleOf(ben.account);
+    await at.put({ type: 'account', account: ben.account }, { type: 'handle', handle });
+    const { people, handles } = asked([ben]);
+    // Without the field, as every app before the log asks.
+    for (const body of [
+      { people, handles },
+      { people, handles, proofs: false },
+    ]) {
+      const { lists } = await ann.took<ProtectedIdentities>(
+        await ann.post('/chat-identities', body),
+      );
+      expect(lists).toHaveLength(1);
+      expect(lists[0]?.entries).toHaveLength(1);
+      expect(lists[0]).toMatchObject({ proof: null, handleProof: null });
+    }
+    // The log was not asked: nothing is counted against what this person may look up.
+    const counted = await db().execute<{ key: string }>(
+      sql`select key from rate_limits where key like '%keylog_lookups%'`,
+      'objects',
+    );
+    expect(counted).toEqual([]);
   });
 
   it('gives a device what stands under its own account and handle, from the number it knows on', async () => {

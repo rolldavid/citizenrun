@@ -20590,6 +20590,9 @@
           },
           "handles": {
             "type": "boolean"
+          },
+          "proofs": {
+            "type": "boolean"
           }
         },
         "required": [
