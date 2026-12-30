@@ -185,7 +185,7 @@ function WholeOffice({
   const discuss =
     slot === null ? null : (form: DiscussForm): JSX.Element => slot({ subject, ...form });
   const frame = useOfficeFrame();
-  const { wide, spare } = frame;
+  const { wide, spare, heroRef } = frame;
   const about = presentAbout(office, t, ctx, data.depth);
   const parts = officeParts(block, wide);
   // While the last vote has no result, its ballot is the newest fact: it stands in the open.
@@ -233,7 +233,7 @@ function WholeOffice({
     </View>
   );
   const hero = (
-    <View key="hero" style={frame.hero} onLayout={frame.onHeroLayout}>
+    <View key="hero" ref={heroRef} style={frame.hero} onLayout={frame.onHeroLayout}>
       <HeroTarget kind="cardToPage" heroKey={heroKey} ready={true} testID={OFFICE_TEST_IDS.hero}>
         <Block id="hero" enter={0} onPlace={place}>
           <OfficeHero {...block} onBack={onBack} />

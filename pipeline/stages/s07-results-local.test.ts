@@ -169,7 +169,7 @@ describe('localOfficeOf', () => {
     });
   });
 
-  it('inventoryOffices keeps each slug once with its title', () => {
+  it('inventoryOffices keeps each slug once with its title and forwards placeholder/size/selection metadata', () => {
     const ref = {
       slug: 'zz-a',
       identity: 'x|y|z',
@@ -179,6 +179,13 @@ describe('localOfficeOf', () => {
     };
     expect(inventoryOffices([ref, ref], new Map([['zz-a', 'Title A']]))).toEqual([
       { ...ref, title: 'Title A' },
+    ]);
+
+    const meta = new Map([
+      ['zz-a', { placeholder: true, seat_count_known: true, chosen_by: 'elected' }],
+    ]);
+    expect(inventoryOffices([ref], new Map([['zz-a', 'Title A']]), meta)).toEqual([
+      { ...ref, title: 'Title A', placeholder: true, seat_count_known: true, chosen_by: 'elected' },
     ]);
   });
 });

@@ -68,6 +68,7 @@ export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Elem
   const theme = useTheme();
   const layout = useBreakpoint();
   const frame = useOfficeFrame();
+  const { heroRef } = frame;
   const surface = [elevationStyle(theme.name, 'raised'), { backgroundColor: theme.color.surface }];
   return (
     <Screen
@@ -87,7 +88,7 @@ export function OfficeLoading({ heroKey, onBack }: OfficeLoadingProps): JSX.Elem
       testID={OFFICE_TEST_IDS.loading}
     >
       <View style={[FILL, frame.area, frame.inside]}>
-        <View style={frame.hero} onLayout={frame.onHeroLayout}>
+        <View ref={heroRef} style={frame.hero} onLayout={frame.onHeroLayout}>
           <HeroTarget
             kind="cardToPage"
             heroKey={heroKey}

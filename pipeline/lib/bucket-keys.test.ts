@@ -364,3 +364,41 @@ describe('the browser collection keys (D-1005)', () => {
     }
   });
 });
+
+describe('the Exa discovery key builders', () => {
+  const SHA = 'c'.repeat(64);
+
+  it('give the exact keys', () => {
+    expect(bucketKeys.exaCache(SHA)).toBe(`cache/exa/v1/${SHA}.json`);
+    expect(bucketKeys.exaLedger('2026-12')).toBe('pipeline-state/exa/ledger/2026-12.json');
+    expect(bucketKeys.exaRun('2026-12', 'run-42')).toBe(
+      'pipeline-state/exa/runs/2026-12/run-42.json',
+    );
+    expect(bucketKeys.exaStopped('2026-12')).toBe('pipeline-state/exa/stopped/2026-12.json');
+    expect(bucketKeys.exaPilotReport('run-42')).toBe('reports/exa-pilot/run-42.json');
+    expect(bucketKeys.exaLeads('run-42')).toBe('pipeline-state/exa/leads/run-42.json');
+  });
+
+  it('refuse invalid hashes, months, and run ids', () => {
+    expect(() => bucketKeys.exaCache('C'.repeat(64))).toThrow(BucketKeyError);
+    expect(() => bucketKeys.exaCache('short')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.exaLedger('2026-13')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.exaRun('2026-12', 'run/42')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.exaStopped('202612')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.exaPilotReport('../run')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.exaLeads('run with spaces')).toThrow(BucketKeyError);
+  });
+
+  it('none of the Exa keys is private', () => {
+    for (const key of [
+      bucketKeys.exaCache(SHA),
+      bucketKeys.exaLedger('2026-12'),
+      bucketKeys.exaRun('2026-12', 'run-42'),
+      bucketKeys.exaStopped('2026-12'),
+      bucketKeys.exaPilotReport('run-42'),
+      bucketKeys.exaLeads('run-42'),
+    ]) {
+      expect(isPrivateKey(key)).toBe(false);
+    }
+  });
+});

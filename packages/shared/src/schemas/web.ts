@@ -1,7 +1,9 @@
 import { z } from 'zod';
+import { IsoDateSchema } from '../bundle/value-shapes.ts';
 import { PAGE_DESCRIPTION_MAX } from '../constants/form-choices.ts';
 import { OfficeDetailSchema, OfficeSummarySchema, PersonDetailSchema } from './civic.ts';
 import type { OFFICE_USER_CONTENT_KEYS, PERSON_USER_CONTENT_KEYS } from './civic.ts';
+import { FieldMetaSchema } from './common.ts';
 import { ExploreItemPageSchema, LandingOpenSchema } from './explore.ts';
 import { PostViewSchema } from './posts.ts';
 import { IssueSchema } from './reference.ts';
@@ -92,6 +94,20 @@ export const PublicPageDataSchema = z.discriminatedUnion('route', [
     params: z.object({ slug: z.string() }),
     mode: z.literal('placeholder'),
     data: PersonDetailPublicSchema,
+    /** What the office of the seat they hold adds to the page's top, until the app has that office. */
+    seat: z
+      .object({
+        slug: z.string(),
+        partisan: z.boolean().nullable(),
+        nextElection: z.object({ id: z.uuid(), electionDate: IsoDateSchema }).nullable(),
+        nextElectionDetail: z
+          .object({ id: z.uuid(), electionDateMeta: FieldMetaSchema.nullable() })
+          .nullable(),
+      })
+      .nullable()
+      .optional(),
+    /** The office whose place the page shows, and what that place is called. */
+    place: z.object({ slug: z.string(), name: z.string() }).nullable().optional(),
   }),
   z.object({
     v: z.literal(1),

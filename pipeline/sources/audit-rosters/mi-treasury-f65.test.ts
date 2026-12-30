@@ -53,7 +53,7 @@ describe('Michigan Treasury F-65 / Local Audit & Finance reader', () => {
       'Pine Charter Township,Township,Kent,411140,Avery Sample,Supervisor,2026,$1850000,$1720000,https://pinetwp.mi.gov,sup@example.invalid,616-555-0101,100 Pine Rd',
       'Pine Charter Township,Township,Kent,411140,Jordan Example,Clerk,2026,$1850000,$1720000,https://pinetwp.mi.gov,clerk@example.invalid,616-555-0102,100 Pine Rd',
       'Pine Charter Township,Township,Kent,411140,Casey Manager,Township Manager,2026,$1850000,$1720000,https://pinetwp.mi.gov,mgr@example.invalid,616-555-0103,100 Pine Rd',
-      'Village of Lakeview,Village,Montcalm,593030,Morgan Fixture,Village President,2026,$640000,$610000,https://lakeview.mi.gov,pres@example.invalid,989-555-0104,PO Box 19',
+      'Village of Lakeview,Village,Montcalm,593030,Morgan Fixture,Village President,2026,$640000,$610000,https://lakeview.mi.gov,pres@example.invalid,989-555-0104,PO Box 100 Sample',
       'Village of Lakeview,Village,Montcalm,593030,Riley CPA,CPA,2026,$640000,$610000,https://lakeview.mi.gov,,,',
     ].join('\n');
 
@@ -68,7 +68,7 @@ describe('Michigan Treasury F-65 / Local Audit & Finance reader', () => {
     expect(parsed.budgets).toHaveLength(2);
     expect(JSON.stringify(parsed)).not.toContain('example.invalid');
     expect(JSON.stringify(parsed)).not.toContain('555-0101');
-    expect(JSON.stringify(parsed)).not.toContain('PO Box 19');
+    expect(JSON.stringify(parsed)).not.toContain('PO Box 100 Sample');
   });
 
   it('parses Munetrix/Dashboard JSON and HTML tables via readMiTreasuryF65', async () => {

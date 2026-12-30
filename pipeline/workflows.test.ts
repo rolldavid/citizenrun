@@ -5626,6 +5626,77 @@ describe('pipeline-crawl-daily.yml', () => {
   });
 });
 
+describe('pipeline-exa-pilot.yml', () => {
+  const DispatchWorkflowSchema = z.looseObject({
+    name: z.string(),
+    on: z.strictObject({
+      workflow_dispatch: z.strictObject({
+        inputs: z.record(
+          z.string(),
+          z.looseObject({
+            type: z.string(),
+            default: z.union([z.string(), z.boolean()]),
+            options: z.array(z.string()).optional(),
+          }),
+        ),
+      }),
+    }),
+    permissions: z.unknown(),
+    concurrency: z.unknown(),
+    jobs: z.record(z.string(), JobSchema),
+  });
+
+  const exaPilot = DispatchWorkflowSchema.parse(parse(text('pipeline-exa-pilot.yml')));
+
+  it('is dispatch-only, defaults to dry-run, pins actions, uses staging env, and uploads no artifact', () => {
+    expect(exaPilot.name).toBe('pipeline-exa-pilot');
+    expect(Object.keys(exaPilot.on)).toEqual(['workflow_dispatch']);
+    expect(exaPilot.permissions).toEqual({ contents: 'read' });
+    expect(exaPilot.concurrency).toEqual({
+      group: 'pipeline-exa',
+      'cancel-in-progress': false,
+    });
+
+    const inputs = exaPilot.on.workflow_dispatch.inputs;
+    expect(inputs.mode).toMatchObject({
+      type: 'choice',
+      options: ['dry-run', 'live'],
+      default: 'dry-run',
+    });
+    expect(inputs.max_requests).toMatchObject({ type: 'string', default: '100' });
+    expect(inputs.max_dollars).toMatchObject({ type: 'string', default: '0.75' });
+    expect(inputs.gap_classes).toMatchObject({ type: 'string', default: 'all' });
+    expect(inputs.states).toMatchObject({ type: 'string', default: 'all' });
+    expect(inputs.verify_live).toMatchObject({ type: 'boolean', default: true });
+
+    expect(Object.keys(exaPilot.jobs)).toEqual(['pilot']);
+    const pilot = exaPilot.jobs.pilot;
+    expect(pilot).toBeDefined();
+    expect(pilot?.['runs-on']).toBe('ubuntu-24.04');
+    expect(pilot?.environment).toBe('staging');
+    expect(pilot?.if).toBe(READY);
+    expect(pilot?.['timeout-minutes']).toBe(45);
+    expect(pilot?.env).toMatchObject({
+      PIPELINE_HOST_DAILY_CAP: '0',
+      EXA_API_KEY: '${{ secrets.EXA_API_KEY }}',
+      DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
+    });
+
+    const runStep = pilot?.steps.find((s) => s.run !== undefined);
+    expect(runStep?.run).toContain('exa-pilot');
+    expect(runStep?.run).not.toContain('${{');
+    expect(runStep?.env).toMatchObject({
+      MODE: '${{ inputs.mode }}',
+      MAX_REQUESTS: '${{ inputs.max_requests }}',
+      MAX_DOLLARS: '${{ inputs.max_dollars }}',
+      GAP_CLASSES: '${{ inputs.gap_classes }}',
+      STATES: '${{ inputs.states }}',
+      VERIFY_LIVE: '${{ inputs.verify_live }}',
+    });
+    expect(text('pipeline-exa-pilot.yml')).not.toContain('upload-artifact');
+  });
+});
+
 describe('keepalive.yml safety pause protection', () => {
   it('only re-enables unpaused workflows disabled by inactivity and skips paused or manually disabled workflows', () => {
     const keepaliveRaw = text('keepalive.yml');

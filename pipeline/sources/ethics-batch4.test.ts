@@ -138,7 +138,7 @@ describe('ethics-batch4 open public SEI / FDS index readers', () => {
           office_held: 'County Commissioner',
           jurisdiction: 'Orange County',
           disclosure_url: 'https://disclosure.floridaethics.gov/PublicSearch/View/9001',
-          home_address: '450 Private Blvd',
+          home_address: '100 Private Blvd',
           spouse: 'Alex Dependent',
         },
         {
@@ -170,7 +170,7 @@ describe('ethics-batch4 open public SEI / FDS index readers', () => {
       'Form 6 Full and Public Disclosure of Financial Interests',
     );
     expect(parsed.statements[1]?.title).toBe('Form 1 Statement of Financial Interests');
-    expect(JSON.stringify(parsed)).not.toContain('450 Private Blvd');
+    expect(JSON.stringify(parsed)).not.toContain('100 Private Blvd');
     expect(JSON.stringify(parsed)).not.toContain('Alex Dependent');
   });
 
@@ -208,7 +208,7 @@ describe('ethics-batch4 open public SEI / FDS index readers', () => {
       </table>`;
     const vaCsv = [
       'FilerName,FilingStatus,FilingYear,FiledDate,OfficeHeld,DisclosureUrl,HomeAddress',
-      'Taylor Mockton,Filed,2026,2026-01-31,Delegate,https://ethicssearch.dls.virginia.gov/filing/501,77 Hidden Rd',
+      'Taylor Mockton,Filed,2026,2026-01-31,Delegate,https://ethicssearch.dls.virginia.gov/filing/501,100 Hidden Rd',
     ].join('\n');
 
     expect(parseOhEthicsFds(ohHtml).statements).toHaveLength(1);
@@ -255,6 +255,6 @@ describe('ethics-batch4 open public SEI / FDS index readers', () => {
     expect(JSON.stringify([ohRes, paRes, maRes, njRes, vaRes])).not.toContain('example.invalid');
     expect(JSON.stringify([ohRes, paRes, maRes, njRes, vaRes])).not.toContain('Chris Family');
     expect(JSON.stringify([ohRes, paRes, maRes, njRes, vaRes])).not.toContain('12 Secret St');
-    expect(JSON.stringify([ohRes, paRes, maRes, njRes, vaRes])).not.toContain('77 Hidden Rd');
+    expect(JSON.stringify([ohRes, paRes, maRes, njRes, vaRes])).not.toContain('100 Hidden Rd');
   });
 });

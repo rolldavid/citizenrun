@@ -459,8 +459,8 @@ describe('party-precinct-shared: zero-PII & anti-bleed invariants', () => {
       <tr><th>Candidate</th><th>Party</th><th>Votes</th><th>Residential Address</th><th>Phone</th><th>Email</th></tr>
     </thead>
     <tbody>
-      <tr><td>Morgan Ellis ${SYNTH_EMAIL}</td><td>DEM</td><td>310</td><td>45 Elm Road</td><td>${SYNTH_PHONE}</td><td>${SYNTH_EMAIL}</td></tr>
-      <tr><td>Riley Chen</td><td>DEM</td><td>275</td><td>89 Pine Lane</td><td>${SYNTH_PHONE}</td><td>${SYNTH_EMAIL}</td></tr>
+      <tr><td>Morgan Ellis ${SYNTH_EMAIL}</td><td>DEM</td><td>310</td><td>123 Elm Road</td><td>${SYNTH_PHONE}</td><td>${SYNTH_EMAIL}</td></tr>
+      <tr><td>Riley Chen</td><td>DEM</td><td>275</td><td>100 Pine Lane</td><td>${SYNTH_PHONE}</td><td>${SYNTH_EMAIL}</td></tr>
     </tbody>
   </table>
   <h3>Town Council - District 4</h3>

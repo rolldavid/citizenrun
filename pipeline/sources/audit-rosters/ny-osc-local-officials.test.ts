@@ -57,7 +57,7 @@ describe('New York State Comptroller (OSC) Local Government Data reader', () => 
       'Town of Meadowbrook,Town,Ulster,510345,Avery Sample,Town Supervisor,2026,$2400000,$2280000,https://meadowbrook.ny.gov,sup@example.invalid,845-555-0101,10 Main St',
       'Town of Meadowbrook,Town,Ulster,510345,Jordan Example,Town Council Member,2026,$2400000,$2280000,https://meadowbrook.ny.gov,board@example.invalid,845-555-0102,10 Main St',
       'Town of Meadowbrook,Town,Ulster,510345,Casey Bookkeeper,Chief Fiscal Officer,2026,$2400000,$2280000,https://meadowbrook.ny.gov,cfo@example.invalid,845-555-0103,10 Main St',
-      'Ridgeview Fire District,Fire District,Dutchess,130912,Morgan Fixture,Fire Commissioner Chair,2026,$480000,$460000,https://ridgeviewfire.ny.gov,fire@example.invalid,845-555-0104,PO Box 77',
+      'Ridgeview Fire District,Fire District,Dutchess,130912,Morgan Fixture,Fire Commissioner Chair,2026,$480000,$460000,https://ridgeviewfire.ny.gov,fire@example.invalid,845-555-0104,PO Box 100 Sample',
       'Ridgeview Fire District,Fire District,Dutchess,130912,Riley Staff,Fire District Secretary,2026,$480000,$460000,https://ridgeviewfire.ny.gov,,,',
     ].join('\n');
 
@@ -72,7 +72,7 @@ describe('New York State Comptroller (OSC) Local Government Data reader', () => 
     expect(parsed.budgets).toHaveLength(2);
     expect(JSON.stringify(parsed)).not.toContain('example.invalid');
     expect(JSON.stringify(parsed)).not.toContain('555-0101');
-    expect(JSON.stringify(parsed)).not.toContain('PO Box 77');
+    expect(JSON.stringify(parsed)).not.toContain('PO Box 100 Sample');
   });
 
   it('parses NY OSC JSON and HTML tables via readNyOscLocalOfficials', async () => {

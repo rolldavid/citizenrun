@@ -57,7 +57,7 @@ describe('Illinois Comptroller Local Government Warehouse AFR reader', () => {
       'Maple Township,Township,Sangamon,084/015/01,Jordan Example,Township Trustee,2026,$410000,$385000,$42000,https://mapletwp.il.gov,trustee@example.invalid,217-555-0102,200 Oak Ave',
       'Maple Township,Township,Sangamon,084/015/01,Casey Preparer,CPA Report Preparer,2026,$410000,$385000,$42000,https://mapletwp.il.gov,cpa@example.invalid,217-555-0103,300 Elm Rd',
       'Maple Township,Township,Sangamon,084/015/01,Midwest Audit Firm LLC,Trustee,2026,$410000,$385000,$42000,https://mapletwp.il.gov,,,',
-      'Prairie Fire Protection District,Fire Protection District,McLean,057/102/08,Morgan Fixture,Board President,2026,$220000,$198000,$15000,https://prairiefire.il.gov,chief@example.invalid,309-555-0111,PO Box 42',
+      'Prairie Fire Protection District,Fire Protection District,McLean,057/102/08,Morgan Fixture,Board President,2026,$220000,$198000,$15000,https://prairiefire.il.gov,chief@example.invalid,309-555-0111,PO Box 100 Sample',
       'Prairie Fire Protection District,Fire Protection District,McLean,057/102/08,Riley Counsel,District Attorney,2026,$220000,$198000,$15000,https://prairiefire.il.gov,,,',
       'Salt Creek Drainage District,Drainage District,Champaign,010/204/05,Vacant,Commissioner,2026,$85000,$74000,$6000,,,,',
     ].join('\n');
@@ -87,7 +87,7 @@ describe('Illinois Comptroller Local Government Warehouse AFR reader', () => {
     expect(serialized).not.toContain('example.invalid');
     expect(serialized).not.toContain('555-0101');
     expect(serialized).not.toContain('100 Main St');
-    expect(serialized).not.toContain('PO Box 42');
+    expect(serialized).not.toContain('PO Box 100 Sample');
     expect(JSON.stringify(parsed.rows)).not.toContain('Midwest Audit Firm');
   });
 

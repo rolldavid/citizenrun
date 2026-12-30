@@ -55,7 +55,7 @@ describe('Minnesota Office of the State Auditor Local Government Roster reader',
       'Birchwood Township,Town,Stearns,73001,Avery Sample,Town Supervisor Chair,Elected,2026,$210000,$195000,https://birchwoodtwp.mn.gov,chair@example.invalid,320-555-0101,55 Town Hall Rd',
       'Birchwood Township,Town,Stearns,73001,Jordan Example,Town Clerk,Elected,2026,$210000,$195000,https://birchwoodtwp.mn.gov,clerk@example.invalid,320-555-0102,55 Town Hall Rd',
       'Birchwood Township,Town,Stearns,73001,Casey Preparer,Report Preparer,Staff,2026,$210000,$195000,https://birchwoodtwp.mn.gov,prep@example.invalid,320-555-0103,88 Audit Ln',
-      'Cedar Creek Watershed District,Special District,Anoka,02901,Morgan Fixture,Board Member,Elected,2026,$520000,$490000,https://cedarcreekwd.mn.gov,info@example.invalid,763-555-0104,PO Box 10',
+      'Cedar Creek Watershed District,Special District,Anoka,02901,Morgan Fixture,Board Member,Elected,2026,$520000,$490000,https://cedarcreekwd.mn.gov,info@example.invalid,763-555-0104,PO Box 100 Sample',
     ].join('\n');
 
     const parsed = parseMnOsaLocalRosterCsv(csv, { readOn: '2026-12-30' });
@@ -65,7 +65,7 @@ describe('Minnesota Office of the State Auditor Local Government Roster reader',
     expect(parsed.budgets).toHaveLength(2);
     expect(JSON.stringify(parsed)).not.toContain('example.invalid');
     expect(JSON.stringify(parsed)).not.toContain('555-0101');
-    expect(JSON.stringify(parsed)).not.toContain('PO Box 10');
+    expect(JSON.stringify(parsed)).not.toContain('PO Box 100 Sample');
   });
 
   it('parses MN OSA JSON and HTML tables via readMnOsaLocalRoster', async () => {

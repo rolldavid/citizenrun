@@ -6,8 +6,9 @@ import { useTranslation } from 'react-i18next';
 
 import { useMe } from '@/features/system';
 import { onDemand } from '@/lib/on-demand';
-import { useSessionPresence } from '@/lib/session-state';
+import { useAssumedPresence } from '@/lib/session-state';
 import {
+  dropAskedShare,
   hideShareWindow,
   openShare,
   setSharesOpen,
@@ -35,7 +36,8 @@ export function ShareHost(): JSX.Element | null {
   const { opening, open } = useShareWindow();
   const { parts, failed, retry } = windowCode.useParts(open);
   windowCode.useAhead(useSharesOffered());
-  const visitor = useSessionPresence() === 'absent';
+  // Where the server does not say who is here, the person counts as a visitor.
+  const visitor = useAssumedPresence() === 'absent';
   // Anybody with an account may open the window; a visitor's pages keep the device's own ways.
   const { me } = useMe();
   const sharesOpen = visitor ? false : me === null ? null : true;
@@ -50,6 +52,7 @@ export function ShareHost(): JSX.Element | null {
 
   // A press belongs to its page: a window whose code comes after the person has gone on stays away.
   const path = usePathname();
+  useEffect(() => dropAskedShare, [path]);
   const pressedOn = useRef<{ seq: number; path: string } | null>(null);
   useEffect(() => {
     if (here || !open || opening === null) return;

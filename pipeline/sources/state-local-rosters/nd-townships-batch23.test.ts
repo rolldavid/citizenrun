@@ -4,6 +4,7 @@ import {
   ND_BATCH23_CONFIGS,
   ND_BATCH23_READERS,
   SOURCE_IDS,
+  filterDedicatedTownshipAssessors,
   parseDickeyLines,
   parseMcLeanLines,
   parseMountrailLines,
@@ -113,5 +114,24 @@ describe('North Dakota batch 23 county township adapters', () => {
       ['Cedar', 'Clerk', null, 'Skyler Walsh'],
       ['Cedar', 'Treasurer', null, 'Skyler Walsh'],
     ]);
+  });
+
+  it('retains a dedicated single-township assessor and excludes shared multi-township assessors', () => {
+    const page1 = [
+      [item(54, 900, 'Alpha Township')],
+      [item(90, 885, '•'), item(108, 885, 'Assessor')],
+      [item(126, 870, '•'), item(144, 870, 'Morgan Shared, 100 Oak Rd, Sample ND 58501')],
+      [item(54, 850, 'Beta Township')],
+      [item(90, 835, '•'), item(108, 835, 'Assessor')],
+      [item(126, 820, '•'), item(144, 820, 'Morgan Shared, 100 Oak Rd, Sample ND 58501')],
+      [item(54, 800, 'Gamma Township')],
+      [item(90, 785, '•'), item(108, 785, 'Assessor')],
+      [item(126, 770, '•'), item(144, 770, 'Taylor Own, 200 Elm Rd, Sample ND 58501')],
+    ];
+    const rows = parseMcLeanLines([page1], 'https://example.gov/mclean.pdf', '2026-12-23');
+    expect(rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Gamma', 'Assessor', 'Taylor Own'],
+    ]);
+    expect(filterDedicatedTownshipAssessors(rows)).toHaveLength(1);
   });
 });

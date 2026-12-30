@@ -450,6 +450,7 @@ export const NY_CHARTER_CYCLES: Readonly<Record<string, CharterCycle | null>> = 
   'albany-mayor': null,
   'albany-treasurer': null,
   'albany-chief-city-auditor': ALBANY_AUDITOR,
+  'albany-council-president': null,
   'yonkers-mayor': YONKERS_ODD_HALF,
   'yonkers-council-president': YONKERS_EVEN_HALF,
   'yonkers-council-district-1': YONKERS_ODD_HALF,

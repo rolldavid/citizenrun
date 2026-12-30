@@ -69,6 +69,11 @@ import {
   runSnapshots,
   snapshotsExitCode,
 } from './crawlers/archiver.ts';
+import {
+  failedYearEndEntries,
+  loadYearEndSaves,
+  runYearEndSaves,
+} from './crawlers/year-end-saves.ts';
 import { FILING_ADAPTERS, buildFilingRegistry } from './filings/adapters/index.ts';
 import type { FilingRegistry } from './filings/adapters/index.ts';
 import { loadTableAdapterConfigs } from './filings/adapters/table/config.ts';
@@ -93,6 +98,8 @@ import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './f
 import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
 import {
   CORPUS_LAW_MONTHLY_CAP_DEFAULT,
+  EXA_MAX_DOLLARS_PER_RUN_MAX,
+  EXA_MAX_REQUESTS_PER_RUN_MAX,
   EnvError,
   loadEnv,
   nycLegistarToken,
@@ -346,6 +353,14 @@ import {
   runMnTownshipFilingNotices,
 } from './sources/notice-portals.ts';
 import type { MnTownshipCensusUnit } from './sources/statutory-notices.ts';
+import {
+  AR_COUNTIES_LOCAL_DEFAULT_DELAY_MS,
+  runArCountiesLocal,
+} from './sources/state-local-rosters/ar-counties-local.ts';
+import type {
+  ArCountiesLocalOptions,
+  ArCountiesLocalResult,
+} from './sources/state-local-rosters/ar-counties-local.ts';
 import { loadStageRows } from './stages/shared/stage-io.ts';
 import { readTemplateOutput } from './templates/output.ts';
 import { withScratchDb } from './lib/scratch-db.ts';
@@ -425,6 +440,7 @@ import {
   scanTemplatesDirectory,
 } from './ops/law-watch.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
+import { parseGapClasses, runExaPilot } from './ops/exa-pilot.ts';
 import { buildDailyPlan, renderDailyPlanMarkdown } from './ops/daily-plan.ts';
 import type { DailyGapPlan, DailyPlanOptions } from './ops/daily-plan.ts';
 import {
@@ -626,6 +642,8 @@ export type CliDeps = {
   readonly moCensusUnits?: (ctx: RunContext) => Promise<readonly MoCensusUnit[]>;
   /** `mn-filing-notices`: Minnesota township Census unit table unless loaded from the Census listing. */
   readonly mnTownshipCensusUnits?: (ctx: RunContext) => Promise<readonly MnTownshipCensusUnit[]>;
+  /** `ar-counties-local`: local runner for the 76 Arkansas county pages unless a test injects another. */
+  readonly arCountiesLocal?: (opts: ArCountiesLocalOptions) => Promise<ArCountiesLocalResult>;
 };
 
 /** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
@@ -3792,6 +3810,81 @@ function mnFilingNoticesCommand(deps: CliDeps): Command {
       } else {
         console.log(
           `mn-filing-notices year=${String(result.targetElectionYear)} ok=${String(result.ok)} raw=${String(result.rawFetched)} unique=${String(result.uniqueRaw)} parsed=${String(result.parsed)} matched=${String(result.matched.length)} missing_county=${String(result.missingCounty)} unmatched=${String(result.unmatched)} pii_stripped=${String(result.piiTokensStripped)}`,
+        );
+      }
+      return result.ok ? 0 : 1;
+    },
+  };
+}
+
+const AR_COUNTIES_LOCAL_USAGE =
+  'ar-counties-local [--county <slug,slug>] [--delay-ms <ms>] [--as-of <YYYY-MM-DD>] [--winners <path>] [--out <path>] [--dry-run] [--json]';
+
+/**
+ * `ar-counties-local`: one-command local runner for the 76 Arkansas county directory pages
+ * (`www.arcounties.org/county-search/` and all 75 county pages). Checks `robots.txt`, rate-limits
+ * requests, scrubs all contact data, and applies the end-date / turnover gate. Runs without cloud
+ * bucket environment variables so it can be executed directly from a local machine.
+ */
+function arCountiesLocalCommand(deps: CliDeps): Command {
+  return {
+    name: 'ar-counties-local',
+    usage: AR_COUNTIES_LOCAL_USAGE,
+    description:
+      'Fetch and parse the 76 Arkansas county row-officer and quorum court pages locally',
+    needsFetcher: () => false,
+    run() {
+      return Promise.resolve(0);
+    },
+    async runWithoutEnv(args) {
+      const allowed = new Set(['county', 'delay-ms', 'as-of', 'winners', 'out', JSON_SWITCH]);
+      if (args.states !== null || [...args.flags.keys()].some((flag) => !allowed.has(flag))) {
+        console.error(`usage: pnpm run pipeline ${AR_COUNTIES_LOCAL_USAGE}`);
+        return 2;
+      }
+      const asOf = args.flags.get('as-of') ?? new Date().toISOString().slice(0, 10);
+      if (!isDay(asOf)) {
+        console.error(`usage: pnpm run pipeline ${AR_COUNTIES_LOCAL_USAGE}`);
+        return 2;
+      }
+      const delayRaw = args.flags.get('delay-ms');
+      let delayMs = AR_COUNTIES_LOCAL_DEFAULT_DELAY_MS;
+      if (delayRaw !== undefined) {
+        if (!/^\d+$/u.test(delayRaw)) {
+          console.error(`usage: pnpm run pipeline ${AR_COUNTIES_LOCAL_USAGE}`);
+          return 2;
+        }
+        delayMs = Number(delayRaw);
+      }
+      const countyRaw = args.flags.get('county');
+      const countySlugs =
+        countyRaw !== undefined
+          ? countyRaw
+              .split(',')
+              .map((s) => s.trim().toLowerCase())
+              .filter((s) => s !== '')
+          : undefined;
+      if (countyRaw !== undefined && (countySlugs === undefined || countySlugs.length === 0)) {
+        console.error(`usage: pnpm run pipeline ${AR_COUNTIES_LOCAL_USAGE}`);
+        return 2;
+      }
+      const winnersPath = args.flags.get('winners') ?? null;
+      const outPath = args.flags.get('out') ?? null;
+      const runner = deps.arCountiesLocal ?? runArCountiesLocal;
+      const result = await runner({
+        today: asOf,
+        ...(countySlugs !== undefined ? { countySlugs } : {}),
+        delayMs,
+        dryRun: args.dryRun,
+        outPath,
+        winnersPath,
+      });
+
+      if (args.flags.has(JSON_SWITCH)) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        console.log(
+          `ar-counties-local as_of=${result.today} ok=${String(result.ok)} robots=${String(result.robotsAllowed)} pages=${String(result.pagesAttempted)} counties=${String(result.countiesParsed)} row_officers=${String(result.rowOfficers)} justices=${String(result.justicesOfThePeace)} renewed=${String(result.renewedCounties.length)} held_old=${String(result.heldCounties.length)} refused=${String(result.refused.length)} failed=${String(result.failed.length)} dropped_contact=${String(result.droppedContact)}`,
         );
       }
       return result.ok ? 0 : 1;
@@ -7429,6 +7522,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     promoteCommand(),
     weeklySweepCommand(),
     engineDispatchCommand(),
+    exaPilotCommand(),
     phrasesDraftCommand({ aiFor: createPipelineAi }),
     {
       name: 'datasets seed',
@@ -7665,6 +7759,58 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       },
     },
     {
+      name: 'year-end-snapshots',
+      usage: 'year-end-snapshots [--state <ST,ST|all>] [--entry <id,id>] [--force] [--dry-run]',
+      needsFetcher: () => true,
+      async run(ctx, args) {
+        const entryRaw = args.flags.get('entry');
+        const forceFlag = args.flags.get('force');
+        const allowed = new Set(['entry', 'force']);
+        if (
+          [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
+          (forceFlag !== undefined && forceFlag !== SWITCH_ON)
+        ) {
+          console.error(
+            'usage: pnpm run pipeline year-end-snapshots [--state <ST,ST|all>] [--entry <id,id>] [--force] [--dry-run]',
+          );
+          return 2;
+        }
+        const onlyEntries =
+          entryRaw !== undefined && entryRaw !== ''
+            ? entryRaw
+                .split(',')
+                .map((s) => s.trim())
+                .filter((s) => s !== '')
+            : null;
+        const entries = await loadYearEndSaves();
+        const outcomes = await runYearEndSaves(ctx, entries, {
+          states: args.states ?? 'all',
+          onlyEntries,
+          force: forceFlag === SWITCH_ON,
+        });
+        const saved = outcomes.filter((o) => o.result === 'saved').length;
+        const unchanged = outcomes.filter((o) => o.result === 'unchanged').length;
+        const refused = outcomes.filter(
+          (o) => o.result === 'refused' || o.result === 'challenge' || o.result === 'disallowed',
+        ).length;
+        const errors = outcomes.filter((o) => o.result === 'error').length;
+        const failedEntries = failedYearEndEntries(outcomes);
+        ctx.log.info('year_end_snapshots.done', {
+          parts: outcomes.length,
+          saved,
+          unchanged,
+          refused,
+          errors,
+          failedEntries,
+        });
+        if (failedEntries.length > 0) {
+          console.error(`year-end-snapshots failed entries: ${failedEntries.join(', ')}`);
+          return 1;
+        }
+        return 0;
+      },
+    },
+    {
       name: 'reachability',
       usage: 'reachability --states <ST,ST|all> [--out <path>]',
       needsFetcher: () => true,
@@ -7770,6 +7916,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     lawWatchCommand,
     moFilingNoticesCommand(deps),
     mnFilingNoticesCommand(deps),
+    arCountiesLocalCommand(deps),
     localCyclesCommand,
     secondPassCommand,
     fieldReportsCommand,
@@ -7795,6 +7942,8 @@ const OWN_SPENDING_ONLY = 'own-spending-only';
 const NOTICES = 'notices';
 /** `money-conduits --force`: bypass closed-cycle reuse and stream every cycle; no value. */
 const FORCE = 'force';
+/** `exa-pilot --verify`: live CitizenRunBot verification of candidate URLs; no value (or =true|false). */
+const VERIFY = 'verify';
 const MONEY_BULK_USAGE = 'money-bulk [--datasets <id,id>] [--cycle <yyyy>] [--dry-run]';
 const MONEY_LINKS_USAGE = 'money-links [--dry-run]';
 const MONEY_CONDUITS_USAGE = 'money-conduits [--force] [--dry-run]';
@@ -8670,6 +8819,110 @@ function engineDispatchCommand(): Command {
   };
 }
 
+const EXA_PILOT_USAGE =
+  'exa-pilot [--dry-run] [--state <ST,ST|all>] [--gap-classes <list|all>] [--max-requests <n>] [--max-dollars <usd>] [--verify]';
+const EXA_PILOT_FLAGS: ReadonlySet<string> = new Set([
+  'gap-classes',
+  'max-requests',
+  'max-dollars',
+  VERIFY,
+]);
+
+function parseExaPilotArgs(args: ParsedArgs):
+  | {
+      readonly ok: true;
+      readonly states: readonly string[] | 'all';
+      readonly gapClasses: ReturnType<typeof parseGapClasses>;
+      readonly maxRequests: number | undefined;
+      readonly maxDollars: number | undefined;
+      readonly verifyLive: boolean;
+    }
+  | { readonly ok: false } {
+  for (const key of args.flags.keys()) {
+    if (!EXA_PILOT_FLAGS.has(key)) return { ok: false };
+  }
+  const gapClasses = parseGapClasses(args.flags.get('gap-classes'));
+  if (gapClasses === null) return { ok: false };
+
+  let maxRequests: number | undefined;
+  const maxReqRaw = args.flags.get('max-requests');
+  if (maxReqRaw !== undefined) {
+    if (!/^\d{1,3}$/.test(maxReqRaw)) return { ok: false };
+    maxRequests = Number(maxReqRaw);
+    if (maxRequests > EXA_MAX_REQUESTS_PER_RUN_MAX) return { ok: false };
+  }
+
+  let maxDollars: number | undefined;
+  const maxUsdRaw = args.flags.get('max-dollars');
+  if (maxUsdRaw !== undefined) {
+    if (!/^\d{1,2}(\.\d{1,2})?$/.test(maxUsdRaw)) return { ok: false };
+    maxDollars = Number(maxUsdRaw);
+    if (maxDollars > EXA_MAX_DOLLARS_PER_RUN_MAX) return { ok: false };
+  }
+
+  const verifyRaw = args.flags.get(VERIFY);
+  let verifyLive = false;
+  if (verifyRaw === SWITCH_ON || verifyRaw === 'true') {
+    verifyLive = true;
+  } else if (verifyRaw === undefined || verifyRaw === 'false') {
+    verifyLive = false;
+  } else {
+    return { ok: false };
+  }
+
+  return {
+    ok: true,
+    states: args.states ?? 'all',
+    gapClasses,
+    maxRequests,
+    maxDollars,
+    verifyLive,
+  };
+}
+
+function exaPilotCommand(): Command {
+  return {
+    name: 'exa-pilot',
+    usage: EXA_PILOT_USAGE,
+    needsFetcher(args) {
+      const parsed = parseExaPilotArgs(args);
+      return !args.dryRun && parsed.ok && parsed.verifyLive;
+    },
+    beforeEnv(args) {
+      if (!parseExaPilotArgs(args).ok) {
+        console.error(`usage: pnpm run pipeline ${EXA_PILOT_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const parsed = parseExaPilotArgs(args);
+      if (!parsed.ok || parsed.gapClasses === null) {
+        console.error(`usage: pnpm run pipeline ${EXA_PILOT_USAGE}`);
+        return 2;
+      }
+      const outcome = await runExaPilot(ctx, {
+        states: parsed.states,
+        gapClasses: parsed.gapClasses,
+        ...(parsed.maxRequests !== undefined ? { maxRequests: parsed.maxRequests } : {}),
+        ...(parsed.maxDollars !== undefined ? { maxDollars: parsed.maxDollars } : {}),
+        verifyLive: parsed.verifyLive,
+        dryRun: args.dryRun,
+        fetcher,
+      });
+      console.log(outcome.markdown.trimEnd());
+      if (ctx.env.GITHUB_STEP_SUMMARY) {
+        try {
+          appendFileSync(ctx.env.GITHUB_STEP_SUMMARY, `${outcome.markdown}\n`);
+        } catch {
+          // Summary write failure never replaces the command's own result.
+        }
+      }
+      return 0;
+    },
+  };
+}
+
 const TEMPLATES_CHECK_USAGE = 'templates --check';
 /** The paths a failed `templates.check` line names. */
 const CHECK_PATHS = 5;
@@ -8946,7 +9199,8 @@ export async function main(
   const artifactAll = summarySwitch === null ? null : takeSwitch(summarySwitch.argv, ARTIFACT_ALL);
   const packAll = artifactAll === null ? null : takeSwitch(artifactAll.argv, PACK_ALL);
   const forceSwitch = packAll === null ? null : takeSwitch(packAll.argv, FORCE);
-  const reconcileSwitch = forceSwitch === null ? null : takeSwitch(forceSwitch.argv, RECONCILE);
+  const verifySwitch = forceSwitch === null ? null : takeSwitch(forceSwitch.argv, VERIFY);
+  const reconcileSwitch = verifySwitch === null ? null : takeSwitch(verifySwitch.argv, RECONCILE);
   const unfinishedOnlySwitch =
     reconcileSwitch === null ? null : takeSwitch(reconcileSwitch.argv, UNFINISHED_ONLY);
   const replayState =
@@ -8988,6 +9242,7 @@ export async function main(
     artifactAll === null ||
     packAll === null ||
     forceSwitch === null ||
+    verifySwitch === null ||
     reconcileSwitch === null ||
     unfinishedOnlySwitch === null ||
     replayState === null
@@ -9059,6 +9314,7 @@ export async function main(
       [artifactAll.on, ARTIFACT_ALL],
       [packAll.on, PACK_ALL],
       [forceSwitch.on, FORCE],
+      [verifySwitch.on, VERIFY],
       [reconcileSwitch.on, RECONCILE],
       [unfinishedOnlySwitch.on, UNFINISHED_ONLY],
     ] as const) {

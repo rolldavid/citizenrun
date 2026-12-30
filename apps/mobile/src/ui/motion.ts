@@ -511,6 +511,11 @@ export function useDip(play: boolean): AnimatedStyle {
 // The visits that have opened, kept outside any screen: one returned to does not enter again.
 const visitsEntered = new Set<string>();
 
+/** A visit that stands already, as one under the server's own drawing of the page does: it does not enter. */
+export function standVisit(visitKey: string): void {
+  visitsEntered.add(visitKey);
+}
+
 const EntranceContext = createContext<string | null>(null);
 
 /**

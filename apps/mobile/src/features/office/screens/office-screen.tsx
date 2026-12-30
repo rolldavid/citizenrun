@@ -102,6 +102,7 @@ function OfficeStates({
   useTakeOver(
     vm.status === 'ready' ? vm.data.publicPage : null,
     vm.status === 'ready' && (page.parts !== null || page.failed),
+    page.parts === null ? undefined : OFFICE_TEST_IDS.screen,
   );
   switch (vm.status) {
     case 'loading':

@@ -10,7 +10,7 @@ import type { OfficeDetail, TFunction } from '@citizenrun/shared';
 
 import { partyFactsOf } from '@/lib/view-models/depth';
 import type { PersonRowProps } from '@/ui/components/person-row';
-import { partyWords } from '@/ui/present';
+import { partyWords } from '@citizenrun/shared/pages/words';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
 

@@ -102,15 +102,6 @@
     },
     {
       "state": "AZ",
-      "kind": "county",
-      "body": "COUNTY OF PINAL",
-      "unit_key": "census:160817",
-      "url": "https://public.destinyhosted.com/pinaldocs/2026/BOS/20260701_209/204_2026%2007.01%20Regular%20Minutes.pdf",
-      "page_type": "minutes_with_votes",
-      "votes_printed": "names"
-    },
-    {
-      "state": "AZ",
       "kind": "city",
       "body": "TOWN OF BUCKEYE",
       "unit_key": "census:160830",

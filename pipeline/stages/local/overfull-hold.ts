@@ -11,6 +11,10 @@ export type OverfullRosterHold = {
   readonly heldCount: number;
   readonly stage: OverfullRosterStage;
   readonly sourceKinds: readonly string[];
+  /** Optional machine-readable hold cause (e.g. `party_precinct_over_limit`). */
+  readonly cause?: string;
+  /** Optional zero-PII diagnostic detail (numeric counts/limits only). */
+  readonly detail?: string;
   /** Single zero-PII diagnostic line summarizing the overfull hold for this office. */
   readonly line: string;
 };
@@ -22,9 +26,14 @@ export function buildOverfullRosterHold(input: {
   readonly heldCount: number;
   readonly stage: OverfullRosterStage;
   readonly sourceKinds: readonly string[];
+  readonly cause?: string;
+  readonly detail?: string;
 }): OverfullRosterHold {
   const sourceKinds = [...new Set(input.sourceKinds)].sort();
-  const line = `overfull_roster_hold office=${input.officeKey} seats=${String(input.seats)} listed=${String(input.listedCount)} held=${String(input.heldCount)} stage=${input.stage} sources=${sourceKinds.join(',')}`;
+  const baseLine = `overfull_roster_hold office=${input.officeKey} seats=${String(input.seats)} listed=${String(input.listedCount)} held=${String(input.heldCount)} stage=${input.stage} sources=${sourceKinds.join(',')}`;
+  const causePart = input.cause !== undefined ? ` cause=${input.cause}` : '';
+  const detailPart = input.detail !== undefined ? ` ${input.detail}` : '';
+  const line = `${baseLine}${causePart}${detailPart}`;
   return {
     officeKey: input.officeKey,
     seats: input.seats,
@@ -32,6 +41,8 @@ export function buildOverfullRosterHold(input: {
     heldCount: input.heldCount,
     stage: input.stage,
     sourceKinds,
+    ...(input.cause !== undefined ? { cause: input.cause } : {}),
+    ...(input.detail !== undefined ? { detail: input.detail } : {}),
     line,
   };
 }
