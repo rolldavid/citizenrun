@@ -45,6 +45,7 @@ const STORAGE_LOCATIONS = [
   'legal/holds/',
   'backups/replay/moderation/',
   'backups/key-log/',
+  'keylog',
   'backups/pg-keylog/',
   'data/ml/',
   'data/models/',
@@ -288,6 +289,7 @@ describe('the data inventory', () => {
     expect(keptFor('backups/replay/moderation/')).toContain('35 days');
     expect(keptFor('backups/key-log/')).toContain('35 days');
     expect(keptFor('backups/pg-keylog/')).toContain('27 days');
+    expect(keptFor('keylog')).toContain('permanently');
     expect(keptFor('media/trash/')).toContain('7 days');
   });
 

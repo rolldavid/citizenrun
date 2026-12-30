@@ -267,6 +267,28 @@ describe('runBackup', () => {
       });
     });
 
+    it('keeps as many of its dumps as of the others, so that both end at the same time', async () => {
+      const now = new Date('2027-03-05T08:00:04.000Z').getTime();
+      for (const folder of ['pg', 'pg-keylog']) {
+        for (let night = 1; night <= 20; night += 1) {
+          const day = new Date(now - night * 86_400_000).toISOString().slice(0, 10);
+          const [year = '', month = ''] = day.split('-');
+          const stamp = `${day.replaceAll('-', '')}T080004Z`;
+          fake.objects.set(`${folder}/${year}/${month}/${stamp}.dump.enc`, {
+            body: Buffer.from('x'),
+            lastModified: new Date(now - night * 86_400_000),
+          });
+        }
+      }
+      expect(await runBackup(deps({ readKeyLogFacts }))).toBe(0);
+      const stampsIn = (folder: string) =>
+        [...fake.objects.keys()]
+          .filter((key) => key.startsWith(folder) && key.endsWith('.enc'))
+          .map((key) => key.slice(folder.length));
+      expect(stampsIn('pg/')).toHaveLength(14);
+      expect(stampsIn('pg-keylog/').sort()).toEqual(stampsIn('pg/').sort());
+    });
+
     it('fails without costing the first dump, and says whose it was', async () => {
       const runDump: BackupDeps['runDump'] = async (url, outFile) => {
         if (url === KEY_LOG_URL) throw new DumpFailedError('pg_dump', 1);
