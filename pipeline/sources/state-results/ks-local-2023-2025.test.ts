@@ -710,7 +710,7 @@ describe('end-to-end runStateResults and deriveHolders guards', () => {
 
     expect(outcome.rows.map((r) => [r.source_key, r.certified, r.winner_votes])).toEqual([
       ['ks-goessel-city-city-council|2025-11-04|general|', false, 12],
-      ['ks-goessel-city-city-council|2025-11-04|special|', false, 49],
+      ['ks-goessel-city-city-council|2025-11-04|special||short-term', false, 49],
       ['ks-goessel-usd-411-board-of-education|2023-11-07|general|', false, 210],
       ['ks-park-city-city-mayor|2025-11-04|general|', false, 980],
       ['ks-park-city-mayor|2025-11-04|general|', false, 34],

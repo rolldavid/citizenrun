@@ -384,7 +384,7 @@ describe('Boston and Cambridge ward committee PDF reader', () => {
           },
         ];
       });
-      const records = new Map(
+      const records = new Map<string, { title: string; placeholder: boolean; partisan: boolean }>(
         Object.keys(spec.seatsByWard).flatMap((wStr) => {
           const w = Number(wStr);
           const uName = `${spec.city} Ward ${String(w)} ${partyLabel} Ward Committee`;
@@ -392,12 +392,12 @@ describe('Boston and Cambridge ward committee PDF reader', () => {
             [
               `ma-${spec.city.toLowerCase()}-w${String(w)}-${spec.party}-member`,
               { title: `${uName} Member`, placeholder: false, partisan: true },
-            ],
+            ] as const,
             [
               `ma-${spec.city.toLowerCase()}-w${String(w)}-${spec.party}-chair`,
               { title: `${uName} Chair`, placeholder: true, partisan: true },
-            ],
-          ] as const;
+            ] as const,
+          ];
         }),
       );
       const holders = read.rows

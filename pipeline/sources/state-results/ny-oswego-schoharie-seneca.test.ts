@@ -410,6 +410,10 @@ describe('NY Oswego, Schoharie, and Seneca official county BOE results', () => {
     const parse: ParseContext = {
       state: 'NY',
       today: '2026-12-27',
+      checkedAt: '2026-12-27T12:00:00.000Z',
+      districts: [],
+      tracks: [],
+      officeholders: [],
       jurisdictions: [
         { key: 'state:NY', kind: 'state', name: 'New York', parentKey: null },
         { key: 'census:360750', kind: 'county', name: 'Oswego County', parentKey: null },
@@ -500,6 +504,7 @@ describe('NY Oswego, Schoharie, and Seneca official county BOE results', () => {
         {
           key: 'census:360750',
           name: 'Oswego County',
+          folded: 'oswego county',
           kind: 'county',
           active: true,
           countyGeoids: ['36075'],
@@ -507,6 +512,7 @@ describe('NY Oswego, Schoharie, and Seneca official county BOE results', () => {
         {
           key: 'census:360950',
           name: 'Schoharie County',
+          folded: 'schoharie county',
           kind: 'county',
           active: true,
           countyGeoids: ['36095'],
@@ -514,6 +520,7 @@ describe('NY Oswego, Schoharie, and Seneca official county BOE results', () => {
         {
           key: 'census:360990',
           name: 'Seneca County',
+          folded: 'seneca county',
           kind: 'county',
           active: true,
           countyGeoids: ['36099'],
@@ -521,6 +528,7 @@ describe('NY Oswego, Schoharie, and Seneca official county BOE results', () => {
         {
           key: 'census:3655574',
           name: 'Oswego city',
+          folded: 'oswego city',
           kind: 'city',
           active: true,
           countyGeoids: ['36075'],
@@ -528,6 +536,7 @@ describe('NY Oswego, Schoharie, and Seneca official county BOE results', () => {
         {
           key: 'census:3660015',
           name: 'Pulaski village',
+          folded: 'pulaski village',
           kind: 'city',
           active: true,
           countyGeoids: ['36075'],
@@ -535,6 +544,7 @@ describe('NY Oswego, Schoharie, and Seneca official county BOE results', () => {
         {
           key: 'census:36095001',
           name: 'Blenheim town',
+          folded: 'blenheim town',
           kind: 'township',
           active: true,
           countyGeoids: ['36095'],
@@ -542,6 +552,7 @@ describe('NY Oswego, Schoharie, and Seneca official county BOE results', () => {
         {
           key: 'census:36099001',
           name: 'Fayette town',
+          folded: 'fayette town',
           kind: 'township',
           active: true,
           countyGeoids: ['36099'],

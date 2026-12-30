@@ -246,6 +246,7 @@ describe('Dauphin, Bucks, and Northumberland certified write-in awards', () => {
       tally: inspectorTally,
       officeSlug: 'pa-dauphin-harrisburg-1-2-inspector',
       officeSeats: 1,
+      magnitude: 1,
       electionKey: 'pa-dauphin-harrisburg-1-2-inspector|2025-11-04|general|',
       electionDate: '2025-11-04',
       kind: 'general',
@@ -258,7 +259,7 @@ describe('Dauphin, Bucks, and Northumberland certified write-in awards', () => {
     expect('skipped' in noWinnerResult).toBe(false);
     if (!('skipped' in noWinnerResult)) {
       expect(noWinnerResult.winner_votes).toBeNull();
-      expect(noWinnerResult.candidates.every((c) => !c.winner)).toBe(true);
+      expect((noWinnerResult.candidates ?? []).every((c) => !c.winner)).toBe(true);
     }
   });
 

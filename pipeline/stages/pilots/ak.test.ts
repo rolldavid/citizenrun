@@ -306,6 +306,7 @@ describe('Alaska, the merged template', () => {
     expect(rows(unified, ANCHORAGE)).toEqual(
       [
         ...districts('Anchorage Assembly Member', 6, 2),
+        ['Anchorage Community Council Officer (Advisory)', 'city-council', 1, true] as Row,
         ['Mayor of Anchorage', 'county-executive', 1, false] as Row,
       ].sort(byFirst),
     );
@@ -418,14 +419,18 @@ describe('Alaska, the merged template', () => {
       ['North Pole city Mayor', 'mayor', 1, false],
     ]);
     expect(datesOf(municipal, NORTH_POLE, 'North Pole city Governing Body')).toEqual([]);
-    // Anchorage and Juneau take the counties family's entries and no municipal placeholder.
+    // Anchorage carries only the advisory community council placeholder; Juneau has no placeholder.
     const unified = capture('counties/unified');
-    for (const key of [ANCHORAGE, JUNEAU]) {
-      expect(
-        officesOf(unified, key).filter((o) => o.placeholder),
-        key,
-      ).toEqual([]);
-    }
+    expect(
+      officesOf(unified, ANCHORAGE)
+        .filter((o) => o.placeholder)
+        .map((o) => o.title),
+      ANCHORAGE,
+    ).toEqual(['Anchorage Community Council Officer (Advisory)']);
+    expect(
+      officesOf(unified, JUNEAU).filter((o) => o.placeholder),
+      JUNEAU,
+    ).toEqual([]);
   });
 
   it('elections follow the schedules', () => {

@@ -5703,6 +5703,7 @@ describe('derived holders', () => {
               years: 2,
               start: null,
               end: '2028-01-01',
+              endYear: 2028,
             }),
           ],
         ]),

@@ -54,9 +54,9 @@ export type CandidateMasterRecord = {
   readonly office: string;
   readonly district: string;
   /** `CAND_STATUS` (`C`, `F`, `N`, `P`), kept so status `N` is never upgraded to statutory `C`. */
-  readonly status?: string | null;
+  readonly status?: string | null | undefined;
   /** `CAND_PCC` (principal campaign committee id), kept for cross-cycle link matching only. */
-  readonly principalCommitteeId?: string | null;
+  readonly principalCommitteeId?: string | null | undefined;
 };
 
 /**

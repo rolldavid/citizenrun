@@ -270,7 +270,7 @@ export function preserveIncumbentOnOtherRaceLoss(input: {
   }
 
   const folded = foldName(holderName);
-  const candidate = otherOfficeResult.candidates.find((c) => foldName(c.name) === folded);
+  const candidate = (otherOfficeResult.candidates ?? []).find((c) => foldName(c.name) === folded);
   if (candidate === undefined) {
     return {
       holder,

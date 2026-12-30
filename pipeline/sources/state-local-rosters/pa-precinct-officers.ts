@@ -204,7 +204,7 @@ export type PaCandidateTally = {
   /** Optional lot number drawn (lower number wins in PA casting of lots). */
   readonly lotNumber?: number;
   /** Optional explicit inspector position declared on an official sheet. */
-  readonly declaredPosition?: 'majority' | 'minority';
+  readonly declaredPosition?: 'majority' | 'minority' | undefined;
 };
 
 export type PaBoardContest = {
@@ -757,7 +757,10 @@ function ballotTalliesAgree(a: PaBoardContest, b: PaBoardContest): boolean {
     for (const cand of c.candidates) {
       if (cand.isWriteIn || isUnnamedWriteInLabel(cand.rawName)) continue;
       const p = normalizeOfficerName(cand.rawName);
-      if (p !== null) m.set(nameKey(p.first, p.last), cand.votes);
+      if (p !== null) {
+        const key = nameKey(p.first, p.last);
+        if (key !== null) m.set(key, cand.votes);
+      }
     }
     return m;
   };
@@ -919,6 +922,7 @@ export function resolvePaPrecinctContests(
       const parsed = normalizeOfficerName(c.rawName);
       if (parsed === null) continue;
       const pKey = nameKey(parsed.first, parsed.last);
+      if (pKey === null) continue;
       const existing = byPerson.get(pKey);
       if (existing === undefined) {
         byPerson.set(pKey, {
@@ -1412,7 +1416,7 @@ export async function parsePhiladelphiaBoardWorkbook(
       precinctCode: matched.code,
       districtKey: matched.districtKey,
       holder,
-      personKey: nameKey(holder.first, holder.last),
+      personKey: nameKey(holder.first, holder.last) ?? holder.full.toLowerCase(),
       party: null,
       votes: null,
       isWriteIn: false,
@@ -2010,7 +2014,7 @@ export type PaLotDrawEntry = {
   readonly candidateName: string;
   readonly lotNumber: number;
   readonly explicitWinner?: boolean;
-  readonly declaredPosition?: 'majority' | 'minority';
+  readonly declaredPosition?: 'majority' | 'minority' | undefined;
 };
 
 /**
@@ -2566,9 +2570,11 @@ export function parseLancasterAgendaLines(
         ? 'Majority Inspector'
         : 'Minority Inspector';
 
+    const pKey = nameKey(holder.first, holder.last);
+    if (pKey === null) continue;
     entries.push({
       holder,
-      personKey: nameKey(holder.first, holder.last),
+      personKey: pKey,
       role,
       position,
       precinctCode4: m.groups['code'],

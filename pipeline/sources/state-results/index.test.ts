@@ -3874,7 +3874,7 @@ describe('results stage winner guard and shared-district guard', () => {
     const townKey = 'census:270010';
     const boardSlug = 'mn-demo-township-board';
     const mnSource: StateResultsSource = {
-      id: 'mn-sos-results-files',
+      id: 'mn-sos-results',
       state: 'MN',
       status: 'export',
       resolver: 'filing_map',
@@ -3943,7 +3943,7 @@ describe('results stage winner guard and shared-district guard', () => {
           slug: boardSlug,
           title: 'Demo Township Board of Supervisors',
           jurisdictionKey: townKey,
-          districtKey: null,
+          districtKey: townKey,
           officeTypeId: 'township-board',
           seats: 3,
           placeholder: false,

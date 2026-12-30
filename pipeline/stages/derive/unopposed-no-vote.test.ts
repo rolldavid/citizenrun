@@ -1,6 +1,7 @@
 import { BResultSchema } from '@citizenrun/shared';
 import type { BOffice, BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { office as baseOffice } from '../../bundle/testing/rows.ts';
 import { loadUnopposedRules } from '../../lib/data-files.ts';
 import {
   parseCancellationNotice,
@@ -54,35 +55,18 @@ function makeTally(
 }
 
 function makeOffice(slug: string, overrides: Partial<BOffice> = {}): BOffice {
-  return {
-    source_key: slug,
-    slug,
+  return baseOffice(slug, {
     jurisdiction_key: 'census:990001',
     district_key: 'census:990001',
     office_type_id: 'school-board',
     title: 'Cedar Valley School Board',
     seats: 3,
-    seats_known: true,
     body_size: 5,
     term_years: 4,
-    term_limit: null,
     partisan: false,
-    pay_cents: null,
-    pay_period: null,
-    pay_annual_cents: null,
-    pay_min_cents: null,
-    pay_min_period: null,
-    pay_min_annual_cents: null,
-    pay_max_cents: null,
-    pay_max_period: null,
-    pay_max_annual_cents: null,
-    pay_change_note: null,
-    selection: 'elected',
     placeholder: false,
-    filing_method: null,
-    field_meta: {},
     ...overrides,
-  };
+  });
 }
 
 describe('nationwide unopposed and results.no_vote engine', () => {
@@ -743,7 +727,6 @@ describe('nationwide unopposed and results.no_vote engine', () => {
       const mdParsed = parseCancellationNotice('md-municipal-cancellation', mdNotice, {
         electionDate: '2025-05-05',
         jurisdiction: 'Town of Bayview',
-        statutoryBasis: 'Bayview Town Charter Section 604',
         sourceUrl: 'https://bayview.example.invalid/cancelled-election.pdf',
       });
       expect(mdParsed.winners).toHaveLength(2);

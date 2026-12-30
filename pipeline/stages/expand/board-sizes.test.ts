@@ -4228,6 +4228,7 @@ describe('verified board sizes', () => {
         }
       }
       for (const host of hosts) {
+        if (src.state === undefined) continue;
         const lower = host.toLowerCase();
         const set = hostStates.get(lower) ?? new Set<string>();
         set.add(src.state);

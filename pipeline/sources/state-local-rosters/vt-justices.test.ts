@@ -269,6 +269,7 @@ describe('Vermont justice register', () => {
         VT_NOV_2026_WINNERS_ID,
         VT_SCHOOL_BOARDS_ID,
         VT_TOWN_MEETINGS.key,
+        'vt-town-reports',
         OPEN_DATA_WORKS_OFFICIALS.key,
         'civicpatch-verified-vt',
       ]),

@@ -2584,6 +2584,7 @@ export function unitHomePageContactFacts(input: {
           value: contactPoint.value,
           source_url: stored.url,
           quote: contactPoint.quote,
+          rule_citation: null,
           checked_at: stored.checkedAt,
         },
         origin: 's09-local',

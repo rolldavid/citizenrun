@@ -914,6 +914,11 @@ describe('MN results contest map', () => {
   it('disambiguates duplicate MN township names by county, maps combined Town Clerk - Treasurer, and strips term-length notes', () => {
     const parseTwps: ParseContext = {
       state: 'MN',
+      today: '2026-12-29',
+      checkedAt: '2026-12-29T00:00:00.000Z',
+      districts: [],
+      tracks: [],
+      officeholders: [],
       jurisdictions: [
         { key: 'census:270023', kind: 'county', name: 'Fillmore County', parentKey: 'state:MN' },
         { key: 'census:270068', kind: 'county', name: 'Roseau County', parentKey: 'state:MN' },

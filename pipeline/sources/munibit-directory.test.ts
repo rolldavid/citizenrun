@@ -666,7 +666,9 @@ describe('munibit-directory', () => {
         label: null,
       },
     ];
-    const records = new Map(offices.map((o) => [o.slug, { title: o.title, placeholder: false }]));
+    const records = new Map(
+      offices.map((o) => [o.slug, { title: o.title ?? '', placeholder: false }]),
+    );
     const placed = placeDirectoryRows({
       rows: holders,
       units,

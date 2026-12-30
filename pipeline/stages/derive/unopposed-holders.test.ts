@@ -26,6 +26,7 @@ import {
   containsPii,
   parseCancellationNotice,
 } from '../../sources/state-local-rosters/unopposed-winners.ts';
+import type { UnopposedWinnerRecord } from '../../sources/state-local-rosters/unopposed-winners.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { deriveHolders } from './holders.ts';
@@ -1210,72 +1211,39 @@ describe('unopposed-winners derivation wiring', () => {
 
   it('matches Oklahoma ward/seat council filers to whole-council offices, City Council Member to City Council, and Leflore to Le Flore without cross-ward or cross-county leaks', () => {
     const offices: BOffice[] = [
-      {
-        slug: 'ok-poteau-city-council',
+      baseOffice('ok-poteau-city-council', {
         jurisdiction_key: 'census:173476',
         district_key: 'tiger:place:4060350',
         office_type_id: 'city-council',
         title: 'Poteau city City Council',
         seats: 8,
         body_size: 8,
-        stagger: null,
         term_years: 4,
-        term_limit_terms: null,
         partisan: false,
-        pay_kind: null,
-        pay_amount_cents: null,
-        pay_period: null,
-        pay_range: null,
-        benefits: null,
-        eligibility: null,
-        job_restrictions: null,
-        roster_url: null,
         placeholder: false,
-      },
-      {
-        slug: 'ok-okc-council-ward-1',
+      }),
+      baseOffice('ok-okc-council-ward-1', {
         jurisdiction_key: 'census:200001',
         district_key: 'parent_fallback:census:200001:ward-1',
         office_type_id: 'city-council',
         title: 'Oklahoma City city Council, Ward 1',
         seats: 1,
         body_size: 9,
-        stagger: null,
         term_years: 4,
-        term_limit_terms: null,
         partisan: false,
-        pay_kind: null,
-        pay_amount_cents: null,
-        pay_period: null,
-        pay_range: null,
-        benefits: null,
-        eligibility: null,
-        job_restrictions: null,
-        roster_url: null,
         placeholder: false,
-      },
-      {
-        slug: 'ok-okc-council-ward-2',
+      }),
+      baseOffice('ok-okc-council-ward-2', {
         jurisdiction_key: 'census:200001',
         district_key: 'parent_fallback:census:200001:ward-2',
         office_type_id: 'city-council',
         title: 'Oklahoma City city Council, Ward 2',
         seats: 1,
         body_size: 9,
-        stagger: null,
         term_years: 4,
-        term_limit_terms: null,
         partisan: false,
-        pay_kind: null,
-        pay_amount_cents: null,
-        pay_period: null,
-        pay_range: null,
-        benefits: null,
-        eligibility: null,
-        job_restrictions: null,
-        roster_url: null,
         placeholder: false,
-      },
+      }),
     ];
 
     const jurisdictions = new Map([
@@ -1292,7 +1260,14 @@ describe('unopposed-winners derivation wiring', () => {
       seat: 'WARD 3',
       electionDate: '2025-04-01',
       candidateName: 'Avery Mercer',
-      holder: { full: 'Avery Mercer', first: 'Avery', middle: null, last: 'Mercer', suffix: null },
+      holder: {
+        full: 'Avery Mercer',
+        first: 'Avery',
+        middle: null,
+        last: 'Mercer',
+        suffix: null,
+        nickname: null,
+      },
       party: null,
       magnitude: 1,
       statusFlag: 'unopposed_sole_filer',

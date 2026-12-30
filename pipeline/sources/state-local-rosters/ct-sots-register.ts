@@ -1155,6 +1155,7 @@ export function ctStaleTownsByWinnerMatch(
       .replace(/\s+School\s+District$/iu, '')
       .trim()
       .toLowerCase();
+    if (row.holder === null) continue;
     const personKey = nameKey(row.holder.first, row.holder.last);
     if (personKey === null) continue;
     let set = registerKeysByTown.get(townKey);

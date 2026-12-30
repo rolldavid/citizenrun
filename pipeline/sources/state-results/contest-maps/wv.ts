@@ -64,7 +64,7 @@ const REJECT_PATTERN =
 
 const LEADING_FOR = /^for\s+/u;
 const PARTY_PREFIX =
-  /^(?:(?:np ballot|non-?partisan|municipal|democratic|republican|libertarian|mountain|dem|rep|lib|mtn|lbn)(?: party)?(?: primary)?(?:\s*[-:]\s*|\s+))+/u;
+  /^(?:(?:np ballot|non-?partisan|municipal(?!\s+judge\b)|democratic|republican|libertarian|mountain|dem|rep|lib|mtn|lbn)(?: party)?(?: primary)?(?:\s*[-:]\s*|\s+))+/u;
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|mountain|nonpartisan|dem|rep|lib)(?: party)?|\s*\((?:democratic|republican|libertarian|dem|rep|d|r|l|np)\))+$/u;
 const DIVISION_TAIL =
@@ -487,7 +487,7 @@ export const WV_RESULTS_CONTEST_RULES: readonly WvResultsContestRule[] = [
   {
     id: 'city-mayor',
     test: rx(
-      String.raw`(?:(?<city1>(?!(?:city|town|village) )[a-z .'-]+?) )?(?:city |town |village )?mayor(?: (?:city|town|village) of (?<city2>[a-z .'-]+)| (?<city3>(?!(?:city|town|village) of )[a-z .'-]+))?`,
+      String.raw`(?:(?<city1>(?!(?:city|town|village) (?!of ))[a-z .'-]+?) )?(?:city |town |village )?mayor(?: (?:city|town|village) of (?<city2>[a-z .'-]+)| (?<city3>(?!(?:city|town|village) of )[a-z .'-]+))?`,
     ),
     resolve: (m, row, parse) => {
       const city = wvCity(
@@ -511,7 +511,7 @@ export const WV_RESULTS_CONTEST_RULES: readonly WvResultsContestRule[] = [
   {
     id: 'city-recorder',
     test: rx(
-      String.raw`(?:(?<city1>(?!(?:city|town|village) )[a-z .'-]+?) )?(?:city |town |village )?recorder(?: (?:city|town|village) of (?<city2>[a-z .'-]+)| (?<city3>(?!(?:city|town|village) of )[a-z .'-]+))?`,
+      String.raw`(?:(?<city1>(?!(?:city|town|village) (?!of ))[a-z .'-]+?) )?(?:city |town |village )?recorder(?: (?:city|town|village) of (?<city2>[a-z .'-]+)| (?<city3>(?!(?:city|town|village) of )[a-z .'-]+))?`,
     ),
     resolve: (m, row, parse) => {
       const city = wvCity(

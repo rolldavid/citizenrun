@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { expectNoPersonalData } from '../../../testing/filings.ts';
 import { FilingFormatError } from '../../types.ts';
 import { MT_SCHOOL_2027_SOURCE_ID, mtSchool2027, parseMtSchool2027 } from './adapter.ts';
 
@@ -37,6 +38,7 @@ describe('mt-school-2027 adapter', () => {
       ),
     );
     expect(parsed.rows).toHaveLength(1);
+    expectNoPersonalData(parsed.rows);
     expect(parsed.rows[0]?.row.name).toBe('Jamie Trustee');
     expect(parsed.rows[0]?.row.election_date).toBe('2027-05-04');
 

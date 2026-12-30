@@ -602,8 +602,6 @@ export async function readMuniBitSite(
         payloads.push(Buffer.concat(chunks).toString('utf8'));
       } else if (streamed.kind === 'challenge' || streamed.kind === 'disallowed') {
         refused.push(scriptUrl);
-      } else if (streamed.kind === 'deferred') {
-        return { kind: 'deferred', directory: MUNIBIT_DIRECTORY_KEY };
       } else {
         failed.push(scriptUrl);
       }

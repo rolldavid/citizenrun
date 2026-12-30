@@ -73,7 +73,7 @@ describe('fl-dos-results', () => {
       Promise.resolve({
         kind: 'error',
         status: 500,
-        reason: 'http_500',
+        reason: 'http_status',
       }),
     );
     const ctxDay1 = createRunContext({

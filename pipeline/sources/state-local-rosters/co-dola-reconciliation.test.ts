@@ -206,6 +206,7 @@ describe('Colorado disclosures, district-site attachment guards, and DOLA reconc
           county: 'Weld',
           unit: 'census:111111',
           name: 'Sample Creek Metropolitan District No. 1',
+          aliases: new Set<string>(),
         },
       ],
     ]);

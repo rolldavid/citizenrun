@@ -127,9 +127,7 @@ export async function parseMtYellowstoneSchoolWorkbook(
 ): Promise<ParsedMtYellowstoneWorkbook | null> {
   const workbook = new ExcelJS.Workbook();
   try {
-    await workbook.xlsx.load(
-      buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength),
-    );
+    await workbook.xlsx.load(new Uint8Array(buffer).buffer);
   } catch {
     return null;
   }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { expectNoPersonalData } from '../../../testing/filings.ts';
 import { FilingFormatError } from '../../types.ts';
 import { IL_COUNTY_2027_SOURCE_ID, ilCounty2027, parseIlCounty2027 } from './adapter.ts';
 
@@ -21,6 +22,7 @@ describe('il-county-2027 adapter', () => {
     </body></html>`;
     const parsed = parseIlCounty2027(new TextEncoder().encode(html));
     expect(parsed.rows).toHaveLength(1);
+    expectNoPersonalData(parsed.rows);
     expect(parsed.rows[0]?.row.name).toBe('Alex Sample');
     expect(parsed.rows[0]?.row.election_date).toBe('2027-04-06');
   });
@@ -41,6 +43,7 @@ describe('il-county-2027 adapter', () => {
       ),
     );
     expect(kankakee.rows).toHaveLength(1);
+    expectNoPersonalData(kankakee.rows);
     expect(kankakee.rows[0]?.row.name).toBe('Jordan Example');
 
     const lasalle = parseIlCounty2027(
@@ -66,6 +69,7 @@ describe('il-county-2027 adapter', () => {
       ),
     );
     expect(lasalle.rows).toHaveLength(1);
+    expectNoPersonalData(lasalle.rows);
     expect(lasalle.rows[0]?.row.name).toBe('Morgan Writein');
 
     expect(() => parseIlCounty2027(new TextEncoder().encode('{"kind":"unknown"}'))).toThrow(

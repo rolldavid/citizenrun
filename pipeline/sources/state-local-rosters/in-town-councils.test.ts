@@ -10,13 +10,19 @@ import {
 
 function mockRow(overrides: Partial<AllowedFilingRow>): AllowedFilingRow {
   return {
+    name: 'Elena Brooks',
+    first_name: 'Elena',
+    middle_name: null,
+    last_name: 'Brooks',
+    suffix: null,
     office_text: 'Sample Town Council',
     district_text: null,
     jurisdiction_text: null,
-    party_text: null,
+    party: null,
+    filed_on: null,
+    status: 'filed',
     election_date: '2026-11-03',
-    election_kind: 'general',
-    candidate_name: 'Elena Brooks',
+    source_url: 'https://example.invalid/in-filings',
     ...overrides,
   };
 }
@@ -25,6 +31,11 @@ describe('Indiana town council contest map, ENR reconciliation, and direct roste
   it('resolves Town Board wording and county-scoped unique prefixes while quarantining township collisions', () => {
     const parse: ParseContext = {
       state: 'IN',
+      today: '2026-12-29',
+      checkedAt: '2026-12-29T00:00:00.000Z',
+      districts: [],
+      tracks: [],
+      officeholders: [],
       elections: [],
       jurisdictions: [
         {
@@ -73,6 +84,7 @@ describe('Indiana town council contest map, ENR reconciliation, and direct roste
           officeTypeId: 'city-council',
           title: 'Fairview Park Town Council',
           districtKey: 'tiger:place:1822576',
+          seats: 5,
           placeholder: false,
         },
         {
@@ -81,6 +93,7 @@ describe('Indiana town council contest map, ENR reconciliation, and direct roste
           officeTypeId: 'city-council',
           title: 'State Line City Town Council',
           districtKey: 'tiger:place:1872764',
+          seats: 5,
           placeholder: false,
         },
         {
@@ -89,6 +102,7 @@ describe('Indiana town council contest map, ENR reconciliation, and direct roste
           officeTypeId: 'city-council',
           title: 'Farmersburg Town Council',
           districtKey: 'tiger:place:1822738',
+          seats: 5,
           placeholder: false,
         },
         {
@@ -97,6 +111,7 @@ describe('Indiana town council contest map, ENR reconciliation, and direct roste
           officeTypeId: 'city-council',
           title: 'Borden Town Council',
           districtKey: 'tiger:place:1806634',
+          seats: 5,
           placeholder: false,
         },
       ],

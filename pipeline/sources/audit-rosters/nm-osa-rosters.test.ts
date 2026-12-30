@@ -34,28 +34,31 @@ function mockRunContext(
       requestedUrls.push(req.url);
       const hit = responses.get(req.url);
       if (hit === undefined) {
-        return { kind: 'error', status: 404, message: 'not found' };
+        return { kind: 'error', status: 404, reason: 'http_status' };
       }
       if (hit.status >= 400) {
-        return { kind: 'error', status: hit.status, message: 'http error' };
+        return { kind: 'error', status: hit.status, reason: 'http_status' };
       }
       if (req.maxBytes !== undefined && hit.body.byteLength > req.maxBytes) {
-        return { kind: 'error', status: null, message: 'body exceeds maxBytes' };
+        return { kind: 'error', status: null, reason: 'too_large' };
       }
       seq += 1;
       const cacheKey = `nm-osa-test/${String(seq)}`;
-      await bucket.putBytes(cacheKey, hit.body);
+      const written = await bucket.putBytes(cacheKey, hit.body, 'application/json');
       return {
         kind: 'ok',
         cacheKey,
         status: hit.status,
         finalUrl: req.url,
         contentType: 'application/json',
+        sha256: written.sha256,
         bytes: hit.body.byteLength,
         etag: null,
         lastModified: null,
       };
     },
+    download: () => Promise.reject(new Error('unexpected download')),
+    stream: () => Promise.reject(new Error('unexpected stream')),
   };
 
   return {

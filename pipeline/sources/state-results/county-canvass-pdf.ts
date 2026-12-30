@@ -1906,16 +1906,26 @@ function mergePrecinctContests(
 const PAGE_BREAK_MARKER_RE =
   /^(?:Page\s+\d+(?:\s+of\s+\d+)?|Run\s+(?:Time|Date)\b.*|Summary\s+Results\s+Report\b.*|Cumulative\s+Results\s+Report\b.*|Official\s+(?:Results|Canvass|Summary)\b.*)$/iu;
 
+const CONTEST_HEADING_HINT_RE =
+  /\b(?:president|senator|representative|governor|mayor|commissioner|council|trustee|supervisor|alder(?:man|woman|person)|judge|justice|magistrate|clerk|treasurer|sheriff|assessor|auditor|coroner|attorney|surveyor|constable|director|school\s+board|board\s+of\s+education|fire\s+dist(?:rict)?|hospital\s+dist(?:rict)?|conservation\s+dist(?:rict)?|precinct\s+committee|proposition|amendment|measure|question|referendum|ballot\s+issue)\b/iu;
+
 /**
  * Finds repeated page-header lines that appear beside page-break/banner markers on multiple pages
- * so vendor page headers never stick to the first contest title of a page.
+ * so vendor page headers never stick to the first contest title of a page. Never flags lines that
+ * are genuine contest headings (e.g. followed by `Vote For N` or a numeric tally row, or naming an
+ * elected office/ballot measure).
  */
 function detectRepeatedPageHeaders(lines: readonly string[]): ReadonlySet<string> {
   const counts = new Map<string, number>();
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
     if (line === undefined || line === '') continue;
-    if (parseVoteFor(line) !== null && stripVoteForClause(line) === '') continue;
+    if (parseVoteFor(line) !== null) continue;
+    if (CONTEST_HEADING_HINT_RE.test(line)) continue;
+    const nextLine = lines[i + 1] ?? '';
+    if (parseVoteFor(nextLine) !== null || parseNumericRow(nextLine, 'auto', 'unknown') !== null) {
+      continue;
+    }
     const nearMarker =
       (i > 0 && PAGE_BREAK_MARKER_RE.test(lines[i - 1] ?? '')) ||
       (i > 1 && PAGE_BREAK_MARKER_RE.test(lines[i - 2] ?? '')) ||

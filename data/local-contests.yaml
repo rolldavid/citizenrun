@@ -7033,24 +7033,6 @@
   strip_words: [county]
   district_from: none
   title: 'District Attorney'
-- state: NY
-  source: medsl
-  office_pattern: '^(?:TOWN OF )?(?<unit>.+?),? TOWN COUNCIL(?: ?MEMBER|PERSON)?$'
-  office_type_id: township-board
-  unit_kind: township
-  unit_from: unit
-  strip_words: [town]
-  district_from: none
-  title: 'Town Board'
-- state: NY
-  source: medsl
-  office_pattern: '^TOWN OF (?<unit>.+?) COUNCIL MEMBER(?: TFV)?$'
-  office_type_id: township-board
-  unit_kind: township
-  unit_from: unit
-  strip_words: [town]
-  district_from: none
-  title: 'Town Board'
 - state: CT
   source: ct-sots-results
   office_pattern: '^First Select(?:m[ae]n|wom[ae]n|person)(?: (?:Full|(?:Two|Four) Year) Term)?$'
@@ -7306,15 +7288,6 @@
   district_from: none
   title: 'Treasurer'
   match_title: true
-- state: ID
-  source: enhanced-voting
-  office_pattern: '^(?i:(?<unit>.+?) (?:city )?council(?: \d seats?)?(?:,| -)?(?: (?:seat|district|position) ?#?(?<seat>\d{1,2}))?)$'
-  office_type_id: city-council
-  unit_kind: city
-  unit_from: unit
-  strip_words: [city]
-  district_from: seat
-  title: 'Council'
 - state: IA
   source: ia-clarity-results
   office_pattern: '^(?i:city of (?<unit>[a-z].*?) - mayor)$'

@@ -652,7 +652,6 @@ const WANTED_ELECTION_KINDS: ReadonlySet<BElection['kind']> = new Set([
   'general',
   'general_runoff',
   'special',
-  'special_runoff',
 ]);
 
 /**

@@ -98,10 +98,10 @@ const WARD_NOISE_RE =
 const LABEL_ONLY_LINE_RE = /^(?:title|position|office|role|name|member)\s*:?$/iu;
 
 const SECTION_STOP_RE =
-  /^(?:mayor|city\s+clerk|city\s+treasurer|clerk|treasurer|committee\s+assignments?|committees?|meetings?|ward\s+map|city\s+charter|previous\s+council|past\s+council|staff|administration|department|contact\s+us)\b/iu;
+  /^(?:mayor|city\s+clerk|city\s+treasurer|clerk|treasurer|committee\s+assignments?|committees?|meetings?|ward\s+map|city\s+charter|previous\s+council|past\s+council|staff|administration|department|contact(?:\s+us)?|quick\s+links|our\s+community|city\s+hall)\b/iu;
 
 const NON_NAME_WORDS_RE =
-  /\b(?:mayor|clerk|treasurer|vacant|vacancy|unfilled|unknown|pending|interim|acting|appointed|former|previous|past|alderman|alderwoman|alderperson|aldermen|councilmember|councilman|councilwoman|council|ward|district|committee|committees|email|phone|call|fax|office|map|charter|meetings?|profile|view|click|about|contact|home|title|position|government|officials?|elected|current|city|village|town|hall|street|avenue|road|drive|lane|court|boulevard|illinois|term|expires?|expired|box|po\s+box|www|http|com|org|gov|net)\b/iu;
+  /\b(?:mayor|clerk|treasurer|vacant|vacancy|unfilled|unknown|pending|interim|acting|appointed|former|previous|past|alderman|alderwoman|alderperson|aldermen|councilmember|councilman|councilwoman|council|ward|district|committee|committees|email|phone|call|fax|office|map|charter|meetings?|profile|view|click|about|contact|home|title|position|government|officials?|elected|current|city|village|town|hall|street|avenue|road|drive|lane|court|boulevard|illinois|term|expires?|expired|box|po\s+box|www|http|com|org|gov|net|community|links|adobe|reader)\b/iu;
 
 const MONTH_NUM: Readonly<Record<string, string>> = {
   jan: '01',
@@ -408,11 +408,18 @@ function readAfterWard(lines: readonly string[], today: string): ReadingResult {
 
 function readUnderHeading(lines: readonly string[], today: string): ReadingResult {
   const byWard = new Map<number, RawSlot[]>();
+  const seenHeadings = new Set<number>();
   let currentWard: number | null = null;
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i] ?? '';
     const ward = parseWardNumber(line);
     if (ward !== null && isPureWardHeading(line)) {
+      // A true section-heading layout lists each ward heading once before its pair; repeated
+      // pure ward labels indicate per-card labels handled by readBeforeWard / readAfterWard.
+      if (seenHeadings.has(ward)) {
+        return { strategy: 'under_heading', byWard: new Map() };
+      }
+      seenHeadings.add(ward);
       currentWard = ward;
       continue;
     }

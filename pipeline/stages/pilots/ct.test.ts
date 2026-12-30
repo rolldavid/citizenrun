@@ -263,6 +263,8 @@ describe('Connecticut, the merged template', () => {
       'district-under-chapter-105',
       'windham-first-taxing-district',
       'willimantic-taxing-district',
+      'norwalk-taxing-districts-three-commissioners',
+      'norwalk-second-taxing-district',
     ]);
     // Each id an entry names is one the module exports, and each id the module exports is named.
     const ids = (entries: readonly { schedule: string; track_set: string }[]) =>

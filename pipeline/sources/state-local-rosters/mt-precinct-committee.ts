@@ -500,10 +500,12 @@ export function parseCascadeMtNoticePages(
         break;
       }
       if (manX === null || womanX === null) continue;
+      const manColX = manX;
+      const womanColX = womanX;
 
       const pctText = words(
         row.items
-          .filter((i) => i.x < manX - 10)
+          .filter((i) => i.x < manColX - 10)
           .map((i) => i.str)
           .join(' '),
       );
@@ -513,13 +515,13 @@ export function parseCascadeMtNoticePages(
 
       const manText = words(
         row.items
-          .filter((i) => i.x >= manX - 10 && i.x < womanX - 10)
+          .filter((i) => i.x >= manColX - 10 && i.x < womanColX - 10)
           .map((i) => i.str)
           .join(' '),
       );
       const womanText = words(
         row.items
-          .filter((i) => i.x >= womanX - 10)
+          .filter((i) => i.x >= womanColX - 10)
           .map((i) => i.str)
           .join(' '),
       );

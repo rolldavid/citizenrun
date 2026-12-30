@@ -58,12 +58,13 @@ function mockJsonFetcher(
     urls.push(req.url);
     const body = pages.get(req.url);
     if (body === undefined) {
-      return { kind: 'error', status: 404, reason: 'not_found' };
+      return { kind: 'error', status: 404, reason: 'http_status' };
     }
     const cacheKey = `cache/usgs/${String(urls.length)}.json`;
     await bucket.putBytes(cacheKey, new TextEncoder().encode(body), 'application/json');
     return {
       kind: 'ok',
+      finalUrl: req.url,
       status: 200,
       cacheKey,
       sha256: 'a'.repeat(64),

@@ -33,7 +33,6 @@ import {
   countsOf,
   directoryRow,
   holderName,
-  readFailure,
   rowCarriesContact,
   words,
 } from './types.ts';
@@ -1281,12 +1280,14 @@ async function readStateTownReports(
   let registry: NewEnglandTownReportsRegistry;
   try {
     registry = await loadNewEnglandTownReportsRegistry();
-  } catch (error) {
-    return readFailure(source, error instanceof Error ? error.message : String(error));
+  } catch {
+    return { kind: 'fetch_error', directory: source.key, url: source.url };
   }
 
   const entries = registry.reports.filter((r) => r.state === state && r.report_url !== null);
   const rows: DirectoryRow[] = [];
+  const failed: string[] = [];
+  let documents = 0;
 
   for (const entry of entries) {
     if (entry.report_url === null) continue;
@@ -1302,9 +1303,14 @@ async function readStateTownReports(
         },
         MAX_REPORT_BYTES,
       );
-      if (fetched.kind !== 'read') continue;
+      if (fetched.kind !== 'read') {
+        failed.push(entry.report_url);
+        continue;
+      }
       bytes = fetched.bytes;
+      documents += 1;
     } catch {
+      failed.push(entry.report_url);
       continue;
     }
 
@@ -1363,11 +1369,13 @@ async function readStateTownReports(
 
   const cleaned = cleanRows(rows);
   return {
-    source,
-    status: 'ok',
-    rows: cleaned,
-    counts: countsOf(cleaned),
-    error: null,
+    kind: 'ok',
+    directory: source.key,
+    rows: cleaned.rows,
+    counts: countsOf(cleaned.rows, documents, cleaned.droppedContact, 0),
+    refused: [],
+    failed,
+    unreadLines: [],
   };
 }
 

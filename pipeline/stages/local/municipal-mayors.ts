@@ -195,6 +195,7 @@ export function municipalCouncilTargets(input: Input, state: State): CouncilTarg
         continue;
     } else {
       if (
+        r.template_key === null ||
         !SC_MUNICIPAL_COUNCIL_TEMPLATE_KEY.test(r.template_key) ||
         r.seats < 1 ||
         o.title !== city.name + ' Municipal Council'

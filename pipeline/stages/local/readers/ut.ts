@@ -36,7 +36,7 @@ export const READERS: readonly DirectoryReader[] = [
   [UT_USBE_SCHOOL_WEBSITES.key, readUtUsbeSchoolWebsites],
   [UT_DEMOCRATIC_COUNTY_OFFICERS.key, readUtDemocraticCountyOfficers],
   [UT_USA_SHERIFFS.key, readUtUsaSheriffs],
-  [UT_PMN_MINUTES.key, readUtPmnMinutes],
+  [UT_PMN_MINUTES.key, (ctx) => readUtPmnMinutes(ctx)],
   [UT_SCHOOL_COMMUNITY_COUNCILS.key, (ctx) => readUtSchoolCommunityCouncils(ctx)],
 ];
 

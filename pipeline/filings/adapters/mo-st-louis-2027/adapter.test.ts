@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { expectNoPersonalData } from '../../../testing/filings.ts';
 import { FilingFormatError } from '../../types.ts';
 import {
   MO_ST_LOUIS_2027_SOURCE_ID,
@@ -24,6 +25,7 @@ describe('mo-st-louis-2027 adapter', () => {
       ),
     );
     expect(parsed.rows).toHaveLength(1);
+    expectNoPersonalData(parsed.rows);
     expect(parsed.rows[0]?.officeHint).toBe('mo-st-louis-city-st-louis-alderperson-ward-3');
     expect(parsed.rows[0]?.electionKind).toBe('primary');
 

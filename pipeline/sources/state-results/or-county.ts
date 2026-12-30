@@ -664,9 +664,7 @@ export function parseOrCountyCanvassLines(
 ): OrCountyParseResult {
   const countyLabel = normalizeCountyLabel(options.county);
   const countyFips = options.countyFips ?? null;
-  const normalizedLines = rawLines.map((line) => normalizeOrContestHeading(line));
-
-  const certification = evaluateCanvassCertification(normalizedLines.join('\n'), {
+  const certification = evaluateCanvassCertification(rawLines.join('\n'), {
     requireExplicitCertification: options.requireExplicitCertification,
   });
   if (!certification.accepted) {
@@ -677,9 +675,11 @@ export function parseOrCountyCanvassLines(
   }
 
   // Strip Oregon-specific official banner lines (e.g. "Official Certified Results",
-  // "Official Cumulative Results") after certification checks so they never prepend onto the
-  // first contest title.
-  const filteredLines = normalizedLines.filter((line) => !OR_REPORT_BANNER_LINE_RE.test(line));
+  // "Official Cumulative Results") after certification checks and BEFORE contest-heading
+  // normalization so they never leave trailing fragments on the first contest title.
+  const filteredLines = rawLines
+    .filter((line) => !OR_REPORT_BANNER_LINE_RE.test(cleanCell(line)))
+    .map((line) => normalizeOrContestHeading(line));
   const linesForParser = certification.certified
     ? ['Official Results', ...filteredLines]
     : filteredLines;

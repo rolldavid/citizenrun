@@ -959,8 +959,8 @@ describe('Stage 9 structured 6-number audit report and old-edition post-vote pla
           [
             {
               electionDate: '2026-11-03',
-              name: 'New Winner',
               first: 'New',
+              middle: null,
               last: 'Winner',
               suffix: null,
             },

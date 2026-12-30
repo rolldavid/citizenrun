@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { expectNoPersonalData } from '../../../testing/filings.ts';
 import { FilingFormatError } from '../../types.ts';
 import { WI_LOCAL_2027_SOURCE_ID, parseWiLocal2027, wiLocal2027 } from './adapter.ts';
 
@@ -30,6 +31,7 @@ describe('wi-local-2027 adapter', () => {
       ),
     );
     expect(neenah.rows).toHaveLength(1);
+    expectNoPersonalData(neenah.rows);
     expect(neenah.rows[0]?.row.name).toBe('Casey Example');
 
     const eauClaire = parseWiLocal2027(
@@ -49,6 +51,7 @@ describe('wi-local-2027 adapter', () => {
       ),
     );
     expect(eauClaire.rows).toHaveLength(1);
+    expectNoPersonalData(eauClaire.rows);
     expect(eauClaire.rows[0]?.row.status).toBe('qualified');
   });
 

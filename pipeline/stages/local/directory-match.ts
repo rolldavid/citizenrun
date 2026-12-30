@@ -3658,7 +3658,7 @@ function isPartyChairOfficeTitle(officeTitle: string): boolean {
 }
 
 const PARTY_STATE_COMMITTEE_TITLE =
-  /\b(?:state\s+(?:central\s+|executive\s+|democratic\s+executive\s+|republican\s+executive\s+)?committee|party\s+state\s+committee)\b/iu;
+  /\b(?:state\s+(?:central\s+|executive\s+|democratic\s+executive\s+|republican\s+executive\s+)?committee(?:man|woman|person|member)?|party\s+state\s+committee)\b/iu;
 const PARTY_LEGISLATIVE_DISTRICT_COMMITTEE_TITLE =
   /\b(?:(?:senatorial|representative|delegate|congressional)\s+(?:district\s+)?(?:executive\s+)?committee|assembly\s+district\s+delegate|executive\s+board\s+member)\b/iu;
 const PARTY_CONVENTION_DELEGATE_TITLE = /\b(?:state\s+)?convention\s+delegate\b/iu;

@@ -287,7 +287,6 @@ describe('MO statewide part, rules', () => {
         date: '2028-11-07',
         kind: 'general',
         party: null,
-        electsOutright: true,
       };
       const indep2028 = trackOf(office(REPRESENTATIVE), general2028, 'independent');
       expect(indep2028?.opensOn?.value).toBe('2026-11-04');

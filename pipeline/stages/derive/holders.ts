@@ -129,8 +129,8 @@ export type ContestTermOverride = {
   readonly years: number | null;
   readonly start: string | null;
   readonly end: string | null;
-  readonly end_year?: number | null;
-  readonly seat_label?: string | null;
+  readonly end_year?: number | null | undefined;
+  readonly seat_label?: string | null | undefined;
 };
 
 export type SeatClaim =

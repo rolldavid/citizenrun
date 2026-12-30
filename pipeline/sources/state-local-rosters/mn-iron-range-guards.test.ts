@@ -146,6 +146,7 @@ describe('Eagles Nest Township Jan 1/3/4 officer transitions and write-in coin-t
       tally: heldTally,
       officeSlug: 'mn-eagles-nest-township-board-of-supervisors',
       officeSeats: 1,
+      magnitude: 1,
       electionKey: 'mn-eagles-nest-township-board-of-supervisors|2026-11-03|general|',
       electionDate: '2026-11-03',
       kind: 'general',
@@ -158,7 +159,7 @@ describe('Eagles Nest Township Jan 1/3/4 officer transitions and write-in coin-t
     expect('skipped' in heldResult).toBe(false);
     if (!('skipped' in heldResult)) {
       expect(heldResult.winner_votes).toBeNull();
-      expect(heldResult.candidates.every((c) => !c.winner)).toBe(true);
+      expect((heldResult.candidates ?? []).every((c) => !c.winner)).toBe(true);
     }
 
     // After certified coin toss names Fiona Berg: winner is emitted cleanly.

@@ -103,7 +103,7 @@ const ContestTallySchema = z.strictObject({
 
 /** One stored export's tallies with its hash, the parser version and what it states about certification. */
 const CachedExportSchema = z.strictObject({
-  source_id: z.string().regex(/^[a-z][a-z-]{0,59}$/u),
+  source_id: z.string().regex(/^[a-z][a-z0-9-]{0,59}$/u),
   object_key: z.string().min(1).max(1024),
   source_sha256: Hex64Schema,
   parser_version: z.int().min(1),
@@ -131,7 +131,7 @@ export type ListingFile = z.infer<typeof ListingFileSchema>;
 
 const STATE = /^[A-Z]{2}$/;
 /** `datasets/<store id>-<YYYYMMDD>/<YYYY-MM-DD>/<file>`: a stored export, or its `.json` sidecar. */
-const DATASET_KEY = /^datasets\/([a-z-]+)-(\d{8})\/(\d{4}-\d{2}-\d{2})\/([^/]+)$/;
+const DATASET_KEY = /^datasets\/([a-z0-9-]+)-(\d{8})\/(\d{4}-\d{2}-\d{2})\/([^/]+)$/;
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;

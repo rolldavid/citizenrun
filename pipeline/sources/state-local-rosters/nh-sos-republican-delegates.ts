@@ -56,7 +56,7 @@ export const NH_SOS_REPUBLICAN_DELEGATES: DirectorySource = {
   url: NH_SOS_REP_DELEGATES_URL,
   hosts: ['mm.nh.gov', 'www.sos.nh.gov'],
   form: 'pdf',
-  cadence: 'yearly',
+  cadence: 'on_publication',
   terms: {
     decision: 'no_terms_found',
     url: 'https://www.sos.nh.gov/2026-state-primary-election-results',

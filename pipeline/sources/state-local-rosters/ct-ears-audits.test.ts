@@ -23,7 +23,7 @@ import type { CtEarsUploadEntry } from './ct-ears-audits.ts';
 import type { PdfItem } from './va.ts';
 
 function item(x: number, y: number, str: string): PdfItem {
-  return { x, y, str };
+  return { x, y, str, width: 0 };
 }
 
 function makeTestCtx(responses: Readonly<Record<string, Uint8Array | string>>) {
@@ -33,33 +33,34 @@ function makeTestCtx(responses: Readonly<Record<string, Uint8Array | string>>) {
     async fetch(req) {
       const payload = responses[req.url];
       if (payload === undefined) {
-        return { kind: 'error', status: 404, reason: 'not_found', url: req.url };
+        return { kind: 'error', status: 404, reason: 'http_status' };
       }
       counter += 1;
       const cacheKey = `raw/test/${String(counter)}`;
       const bytes = typeof payload === 'string' ? Buffer.from(payload, 'utf8') : payload;
-      await bucket.putBytes(cacheKey, bytes);
+      const contentType = req.url.endsWith('.pdf') ? 'application/pdf' : 'text/html';
+      await bucket.putBytes(cacheKey, bytes, contentType);
       return {
         kind: 'ok',
-        url: req.url,
         finalUrl: req.url,
         status: 200,
         cacheKey,
-        contentType: req.url.endsWith('.pdf') ? 'application/pdf' : 'text/html',
+        contentType,
         etag: null,
         lastModified: null,
         sha256: '0'.repeat(64),
         bytes: bytes.byteLength,
-        fromCache: false,
       };
     },
+    download: () => Promise.reject(new Error('unexpected download')),
+    stream: () => Promise.reject(new Error('unexpected stream')),
   };
   const logger = captureLogger();
   return createRunContext({
     env: { PIPELINE_TODAY: '2026-12-29' } as unknown as PipelineEnv,
     bucket,
     fetcher,
-    log: logger.logger,
+    log: logger.log,
     now: new Date('2026-12-29T12:00:00.000Z'),
   });
 }

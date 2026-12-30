@@ -899,7 +899,7 @@ export async function runState(
   needsSeed.push(...nces.needsSeed);
   const register = await once(ctx, 'register', () => loadTimezoneRegister());
   const overrides = await once(ctx, 'overrides', () => loadUnitOverrides());
-  const addedUnits = await once(ctx, 'nonCensusUnits', () => loadNonCensusUnits());
+  const addedUnits = await once(ctx, 'addedUnits', () => loadNonCensusUnits());
   const boundaries = await once(ctx, 'boundaries', () => loadBoundarySources());
   const finance = await once(ctx, 'finance', () => readGovFinance(ctx));
   const aspep = await readAspep(ctx);

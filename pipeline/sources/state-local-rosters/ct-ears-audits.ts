@@ -746,7 +746,7 @@ export async function readCtEarsAudits(
 
   const allRows: DirectoryRow[] = [];
   const allUnread: string[] = [];
-  const failed: { readonly url: string; readonly reason: string }[] = [];
+  const failed: string[] = [];
   let pagesRead = 1;
 
   for (const entry of targets) {
@@ -756,7 +756,7 @@ export async function readCtEarsAudits(
       state: 'CT',
     });
     if (file.kind !== 'ok') {
-      failed.push({ url: entry.pdfUrl, reason: file.kind });
+      failed.push(entry.pdfUrl);
       continue;
     }
     pagesRead += 1;
@@ -765,7 +765,7 @@ export async function readCtEarsAudits(
     try {
       pdfPages = await extractPdf(file.bytes);
     } catch {
-      failed.push({ url: entry.pdfUrl, reason: 'pdf_parse_error' });
+      failed.push(entry.pdfUrl);
       continue;
     }
 

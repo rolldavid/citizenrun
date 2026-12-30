@@ -281,14 +281,16 @@ describe('CA school and education boards', () => {
 
   it('board placeholders have no election until a source gives their years', () => {
     // Four-year terms on a two-year cycle with no stagger (D-923), and the placeholders' bodies with
-    // no stated term: no contest.
+    // no stated term: no contest, while Kern Community College District carries its odd-year cycle.
     for (const title of [
       'Colusa Unified School District Governing Board Member',
-      'Kern Community College District Governing Board Member',
       'Colusa County Board of Education Member',
     ]) {
       expect(dates(officeTitled(title).slug), title).toEqual([]);
     }
+    expect(
+      dates(officeTitled('Kern Community College District Governing Board Member').slug),
+    ).toEqual(['2025-11-04 general', '2027-11-02 general', '2029-11-06 general']);
   });
 
   it('the county superintendent is elected at the gubernatorial primary and general', () => {

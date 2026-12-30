@@ -203,7 +203,7 @@ describe('Alaska local council and school board pages reader', () => {
               aborted: false,
             };
           }
-          return { kind: 'error', status: 403, message: 'Forbidden' };
+          return { kind: 'error', status: 403, reason: 'http_status' };
         },
       },
     });

@@ -267,13 +267,18 @@ describe('West Virginia official results reader', () => {
   it('resolves plain town councils, May nonpartisan finals, Chester VF=ward, Westover townless wards, and two-county cities', () => {
     const parse: ParseContext = {
       state: 'WV',
+      today: '2026-12-29',
+      checkedAt: '2026-12-29T00:00:00.000Z',
+      districts: [],
+      tracks: [],
+      officeholders: [],
       jurisdictions: [
-        { key: 'census:136408', kind: 'city', name: 'Granville town' },
-        { key: 'census:209761', kind: 'city', name: 'Auburn town' },
-        { key: 'census:136401', kind: 'city', name: 'Benwood city' },
-        { key: 'census:176975', kind: 'city', name: 'Chester city' },
-        { key: 'census:187963', kind: 'city', name: 'Westover city' },
-        { key: 'census:209756', kind: 'city', name: 'Weirton city' },
+        { key: 'census:136408', kind: 'city', name: 'Granville town', parentKey: null },
+        { key: 'census:209761', kind: 'city', name: 'Auburn town', parentKey: null },
+        { key: 'census:136401', kind: 'city', name: 'Benwood city', parentKey: null },
+        { key: 'census:176975', kind: 'city', name: 'Chester city', parentKey: null },
+        { key: 'census:187963', kind: 'city', name: 'Westover city', parentKey: null },
+        { key: 'census:209756', kind: 'city', name: 'Weirton city', parentKey: null },
       ],
       offices: [
         {
@@ -281,7 +286,7 @@ describe('West Virginia official results reader', () => {
           jurisdictionKey: 'census:136408',
           officeTypeId: 'city-council',
           title: 'Granville town Council',
-          districtKey: null,
+          districtKey: 'census:136408',
           seats: 5,
           placeholder: false,
         },
@@ -290,7 +295,7 @@ describe('West Virginia official results reader', () => {
           jurisdictionKey: 'census:209761',
           officeTypeId: 'city-council',
           title: 'Auburn town Council',
-          districtKey: null,
+          districtKey: 'census:209761',
           seats: 5,
           placeholder: false,
         },
@@ -299,7 +304,7 @@ describe('West Virginia official results reader', () => {
           jurisdictionKey: 'census:136401',
           officeTypeId: 'city-council',
           title: 'Benwood city Council',
-          districtKey: null,
+          districtKey: 'census:136401',
           seats: 8,
           placeholder: false,
         },
@@ -308,7 +313,7 @@ describe('West Virginia official results reader', () => {
           jurisdictionKey: 'census:176975',
           officeTypeId: 'city-council',
           title: 'Chester city Council',
-          districtKey: null,
+          districtKey: 'census:176975',
           seats: 5,
           placeholder: false,
         },
@@ -317,7 +322,7 @@ describe('West Virginia official results reader', () => {
           jurisdictionKey: 'census:187963',
           officeTypeId: 'city-council',
           title: 'Westover city Council',
-          districtKey: null,
+          districtKey: 'census:187963',
           seats: 6,
           placeholder: false,
         },
@@ -326,7 +331,7 @@ describe('West Virginia official results reader', () => {
           jurisdictionKey: 'census:187963',
           officeTypeId: 'mayor',
           title: 'Westover city Mayor',
-          districtKey: null,
+          districtKey: 'census:187963',
           seats: 1,
           placeholder: false,
         },
@@ -335,7 +340,7 @@ describe('West Virginia official results reader', () => {
           jurisdictionKey: 'census:209756',
           officeTypeId: 'city-council',
           title: 'Weirton city Council',
-          districtKey: null,
+          districtKey: 'census:209756',
           seats: 7,
           placeholder: false,
         },
@@ -344,17 +349,19 @@ describe('West Virginia official results reader', () => {
     };
 
     const row = (office_text: string, jurisdiction_text = 'Monongalia'): AllowedFilingRow => ({
-      source_id: 'wv-sos-results',
-      state: 'WV',
-      election_date: '2026-05-12',
+      name: 'Avery Aldridge',
+      first_name: 'Avery',
+      middle_name: null,
+      last_name: 'Aldridge',
+      suffix: null,
       office_text,
       district_text: null,
       jurisdiction_text,
-      party_text: null,
-      candidate_name: 'Avery Aldridge',
-      filing_status: 'filed',
+      party: null,
+      filed_on: null,
+      status: 'filed',
+      election_date: '2026-05-12',
       source_url: 'https://results.enr.clarityelections.com/WV/',
-      checked_at: '2026-12-29T00:00:00.000Z',
     });
 
     expect(resolveWvOffice(row('COUNCIL MEMBER TOWN OF GRANVILLE'), parse)).toBe(
@@ -570,14 +577,21 @@ describe('West Virginia official results reader', () => {
     };
     const parse: ParseContext = {
       state: 'WV',
-      jurisdictions: [{ key: 'census:136401', kind: 'city', name: 'Benwood city' }],
+      today: '2026-12-29',
+      checkedAt: '2026-12-29T00:00:00.000Z',
+      districts: [],
+      tracks: [],
+      officeholders: [],
+      jurisdictions: [
+        { key: 'census:136401', kind: 'city', name: 'Benwood city', parentKey: null },
+      ],
       offices: [
         {
           slug: 'wv-benwood-council',
           jurisdictionKey: 'census:136401',
           officeTypeId: 'city-council',
           title: 'Benwood city Council',
-          districtKey: null,
+          districtKey: 'census:136401',
           seats: 8,
           placeholder: false,
         },
@@ -592,7 +606,7 @@ describe('West Virginia official results reader', () => {
     expect(combined.office_key).toBe('wv-benwood-council');
     expect(combined.kind).toBe('general');
     expect(
-      combined.candidates
+      (combined.candidates ?? [])
         .filter((c) => c.winner)
         .map((c) => c.name)
         .sort(),

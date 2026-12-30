@@ -12,7 +12,9 @@ import type { RunContext } from '../../lib/runner.ts';
 import { stripNoticePii } from '../statutory-notices.ts';
 import { pdfItems } from './va.ts';
 
-type UtPmnPdfItem = { readonly x: number; readonly y: number; readonly text: string };
+type UtPmnPdfItem =
+  | { readonly x: number; readonly y: number; readonly text: string }
+  | { readonly x: number; readonly y: number; readonly str: string };
 import {
   cleanRows,
   countsOf,
@@ -1006,7 +1008,7 @@ function pdfItemsToText(pages: readonly (readonly UtPmnPdfItem[])[]): string {
     const sortedYs = [...byLine.keys()].sort((a, b) => b - a);
     for (const y of sortedYs) {
       const items = (byLine.get(y) ?? []).sort((a, b) => a.x - b.x);
-      const line = words(items.map((i) => i.text).join(' '));
+      const line = words(items.map((i) => ('text' in i ? i.text : i.str)).join(' '));
       if (line !== '') lines.push(line);
     }
   }

@@ -1,8 +1,9 @@
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { BOfficeSchema } from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import type { Fetcher, StreamRequest } from '../../lib/fetch/types.ts';
+import type { Fetcher, FetchRequest } from '../../lib/fetch/types.ts';
 import {
   applyVerifiedBoardSizes,
   loadVerifiedBoardSizes,
@@ -11,6 +12,7 @@ import {
 import { stateJudgeSeatsBatch2 } from '../../stages/local/state-judges-batch2.ts';
 import { OfficeRefRowSchema } from '../../stages/shared/office-ref.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
 import { PA_MDJ, PA_MDJ_URL, parsePaMdjJson, readPaMdj } from './pa-magisterial-judges.ts';
 
@@ -210,33 +212,34 @@ describe('pa-magisterial-judges', () => {
 
   it('streams strictly with transientStream: true and places judges onto graduated county offices', async () => {
     const { bytes } = await readSavedSample(FIXTURE_PATH);
-    const requests: StreamRequest[] = [];
+    const requests: FetchRequest[] = [];
     const fetcher: Fetcher = {
       fetch: () => Promise.reject(new Error('must use transientStream, never fetch')),
       download: () => Promise.reject(new Error('must use transientStream, never download')),
       stream: async (req, consumer) => {
         requests.push(req);
-        async function* chunks() {
-          await Promise.resolve();
-          yield bytes;
-        }
-        await consumer(chunks(), {
+        await consumer(Readable.from([bytes]), {
           status: 200,
-          finalUrl: req.url,
           contentType: 'application/json',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.byteLength,
         });
         return {
           kind: 'streamed',
-          url: req.url,
           finalUrl: req.url,
           status: 200,
-          contentType: 'application/json',
           bytes: bytes.byteLength,
           aborted: false,
         };
       },
     };
-    const ctx = fixtureContext({ fetcher, now: new Date('2026-12-27T12:00:00.000Z') });
+    const ctx = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher,
+      now: new Date('2026-12-27T12:00:00.000Z'),
+    });
     const read = await readPaMdj(ctx);
 
     expect(requests).toHaveLength(1);

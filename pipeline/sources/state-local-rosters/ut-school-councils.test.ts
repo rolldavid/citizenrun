@@ -40,7 +40,7 @@ function mockRunContext(
       expect(req.transientStream).toBe(true);
       const entry = responses.get(req.url);
       if (entry === undefined) {
-        return { kind: 'error', status: 404, url: req.url, message: 'not found' };
+        return { kind: 'error', status: 404, reason: 'http_status' };
       }
       const meta: StreamMeta = {
         status: 200,

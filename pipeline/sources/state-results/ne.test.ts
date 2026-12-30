@@ -87,7 +87,7 @@ function mockNeFetcher(
         lastModified: null,
         sha256: 'd'.repeat(64),
         bytes: bytes.byteLength,
-        objectKey: destKey,
+        cacheKey: destKey,
       };
     },
     stream: () => Promise.reject(new Error('unexpected stream')),

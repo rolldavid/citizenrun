@@ -245,7 +245,7 @@ function combineDistinctWardResults(
   if (firstEntry === undefined) return null;
   const first = firstEntry.row;
   const candidates = entries
-    .flatMap((e) => e.row.candidates)
+    .flatMap((e) => e.row.candidates ?? [])
     .sort((a, b) => b.votes - a.votes || byteOrder(a.name, b.name));
   const winners = candidates.filter((c) => c.winner);
   const totalVotes = entries.reduce((sum, e) => sum + (e.row.total_votes ?? 0), 0);

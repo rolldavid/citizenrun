@@ -437,7 +437,7 @@ export function parseRestrictedDistrictRosterEntries(
     if (meta.franchise === 'appointed_excluded') continue;
     if (isTermEndBeyondReaderFloor(termEnd, meta.readOn)) continue;
 
-    const defaultRole = meta.franchise === 'soil_conservation' ? 'Supervisor' : 'Director';
+    const defaultRole = /\bconservation\b/iu.test(meta.districtName) ? 'Supervisor' : 'Director';
     rawRows.push(
       directoryRow({
         directory: meta.directory,

@@ -150,24 +150,40 @@ describe('tx-open-county-tax-boards', () => {
         async stream(req, consume) {
           calls.push(req.url);
           if (req.url === 'https://www.co.wharton.tx.us/page/wharton.Tax.Rate') {
-            await consume(Readable.from([Buffer.from(landingHtml, 'utf8')]));
+            const bytes = Buffer.from(landingHtml, 'utf8');
+            await consume(Readable.from([bytes]), {
+              status: 200,
+              contentType: 'text/html',
+              etag: null,
+              lastModified: null,
+              contentRange: null,
+              contentLength: bytes.byteLength,
+            });
             return {
               kind: 'streamed',
               status: 200,
               finalUrl: req.url,
-              contentType: 'text/html',
+              bytes: bytes.byteLength,
               aborted: false,
             };
           }
           if (req.url.includes('west-wharton-county-hospital-district.pdf')) {
-            return { kind: 'error', status: 403, message: 'Forbidden' };
+            return { kind: 'error', status: 403, reason: 'http_status' };
           }
-          await consume(Readable.from([Buffer.from('%PDF-1.4', 'utf8')]));
+          const pdfBytes = Buffer.from('%PDF-1.4', 'utf8');
+          await consume(Readable.from([pdfBytes]), {
+            status: 200,
+            contentType: 'application/pdf',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: pdfBytes.byteLength,
+          });
           return {
             kind: 'streamed',
             status: 200,
             finalUrl: req.url,
-            contentType: 'application/pdf',
+            bytes: pdfBytes.byteLength,
             aborted: false,
           };
         },
@@ -190,6 +206,7 @@ describe('tx-open-county-tax-boards', () => {
       format: 'html',
       shape: 'tx_county_tax_directory',
       term_date_order: 'none',
+      term_end_day: null,
       skip_words: [],
       expected_refresh_by: '2027-06-01',
       turnover_hold_on: null,
@@ -197,11 +214,12 @@ describe('tx-open-county-tax-boards', () => {
       last_election_date: '2026-05-02',
       effective_from: null,
       expected_kinds: ['special_district'],
+      county_board: null,
       column_split: false,
+      title_after_name: false,
       name_order: 'first_last',
       max_bytes: 15000000,
       voter_report_kind: null,
-      county_board_districts: null,
       notes: 'test',
     };
     const result = await readTxCountyTaxDirectory(ctx, entry);
