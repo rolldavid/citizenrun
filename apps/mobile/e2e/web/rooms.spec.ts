@@ -27,6 +27,8 @@ const PHOTO = resolve(import.meta.dirname, '../fixtures/photo-1600x2000.jpg');
 const SWITCHED_MS = 45_000;
 /** What somebody else does is here without a reload. */
 const LIVE_MS = 6_000;
+/** The same for a list alone, which reads itself at most every five seconds; by itself after 24. */
+const LISTED_MS = 10_000;
 /** A photo is delivered once it is checked. */
 const CHECKED_MS = 60_000;
 const JOURNEY_MS = 240_000;
@@ -39,6 +41,7 @@ const SIZES = {
 
 const GROUP = 'Library hours';
 const HELLO = 'Here is the hall.';
+const THANKS = 'Thank you, see you there.';
 
 type Person = {
   handle: string;
@@ -180,7 +183,7 @@ async function journey(browser: Browser): Promise<void> {
     await expect(bubble(a2, question)).toHaveCount(1);
     // Beside the open chat its row says the same.
     if (hasPanes(a2)) await expect(seen(a2, messages.row)).toContainText(answer);
-    // A list alone asks in its own time; opened now, it has the last words.
+    // Of a discussion a list alone hears in its own time; opened now, it has the last words.
     await a.page.goto('/chats');
     await expect(seen(a.page, messages.row)).toContainText(answer);
     await expectNoA11yViolations(b.page);
@@ -224,6 +227,14 @@ async function journey(browser: Browser): Promise<void> {
     await expectNoA11yViolations(b.page);
   });
 
+  await test.step('a list alone changes as somebody writes in a group', async () => {
+    await a2.goto('/chats');
+    const row = seen(a2, messages.row).filter({ hasText: GROUP });
+    await expect(row).toContainText(HELLO);
+    await say(b.page, THANKS);
+    await expect(row).toContainText(THANKS, { timeout: LISTED_MS });
+  });
+
   await test.step('whoever is taken out stops reading at once, and is told', async () => {
     await seen(a.page, messages.menu).click();
     await a.page.getByRole('menuitem', { name: 'Group members' }).click();
@@ -235,11 +246,23 @@ async function journey(browser: Browser): Promise<void> {
 
     await expect(seen(b.page, messages.bubble)).toHaveCount(0, { timeout: LIVE_MS });
     await expect(seen(b.page, messages.composer)).toHaveCount(0);
-    await expect(b.page.getByText(t('messages:thread.notFound'))).toBeVisible();
+    await expect(b.page.getByText(t('messages:thread.noAccess'))).toBeVisible();
     await expectNoA11yViolations(b.page);
     await b.page.goto('/chats');
     await expect(seen(b.page, messages.row)).toHaveCount(1);
     await expect(b.page.getByText(GROUP)).toHaveCount(0);
+  });
+
+  await test.step('a chat that is left in one browser is gone from the list in the other', async () => {
+    await expect(seen(a2, messages.row)).toHaveCount(2);
+    await a.page.goto(roomPath);
+    await seen(a.page, messages.menu).click();
+    await a.page.getByRole('menuitem', { name: t('messages:leave.confirm') }).click();
+    await a.page.getByTestId(messages.leaveConfirm).click();
+    await expect(seen(a.page, messages.join)).toBeVisible();
+    await expect(seen(a.page, messages.bubble)).toHaveCount(0);
+    await expect(seen(a2, messages.row)).toHaveCount(1, { timeout: LISTED_MS });
+    await expect(seen(a2, messages.row)).toContainText(GROUP);
   });
 
   await test.step('the next person in that browser finds nothing of it', async () => {
@@ -262,7 +285,7 @@ async function journey(browser: Browser): Promise<void> {
     await expect(seen(b.page, messages.emptyExplore)).toBeVisible();
     await expect(seen(b.page, messages.row)).toHaveCount(0);
     const kept = await keptBy(b.page);
-    for (const word of [question, answer, GROUP, HELLO, a.handle, b.handle]) {
+    for (const word of [question, answer, GROUP, HELLO, THANKS, a.handle, b.handle]) {
       expect(kept).not.toContain(word);
     }
     await c.context.close();
