@@ -799,8 +799,7 @@ describe('IN results contest map', () => {
 
   it('matches judicial-circuit prosecuting attorneys, school boards, undivided county councils, commissioners, clerks, townships, and town councils', () => {
     const extendedParse: ParseContext = {
-      state: 'IN',
-      elections: [],
+      ...PARSE,
       jurisdictions: [
         ...JURISDICTIONS,
         { key: 'census:180003', kind: 'county', name: 'Lawrence County', parentKey: null },

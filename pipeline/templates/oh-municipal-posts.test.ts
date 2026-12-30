@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { repoRoot } from '../lib/paths.ts';
-import type { AllowedFilingRow, ContestOffice, ParseContext } from '../filings/types.ts';
+import type { AllowedFilingRow } from '@citizenrun/shared';
+import type { ContestOffice, ParseContext } from '../filings/types.ts';
 import { resolveOffice as resolveOhOffice } from '../sources/state-results/contest-maps/oh.ts';
 import { parseOhCountyPdfLines } from '../sources/state-results/oh-county-results.ts';
 
@@ -164,11 +165,17 @@ describe('Ohio contest map finance director and clerk-treasurer resolution', () 
   ];
   const parse: ParseContext = {
     state: 'OH',
+    today: '2026-12-30',
+    checkedAt: '2026-12-30T00:00:00.000Z',
+    districts: [],
     offices,
+    elections: [],
+    tracks: [],
+    officeholders: [],
     jurisdictions: [
-      { key: 'census:132388', kind: 'city', name: 'Ashland city' },
-      { key: 'census:209091', kind: 'city', name: 'Shelby city' },
-      { key: 'census:110834', kind: 'city', name: 'Nevada village' },
+      { key: 'census:132388', kind: 'city', name: 'Ashland city', parentKey: null },
+      { key: 'census:209091', kind: 'city', name: 'Shelby city', parentKey: null },
+      { key: 'census:110834', kind: 'city', name: 'Nevada village', parentKey: null },
     ],
   };
 
@@ -179,7 +186,9 @@ describe('Ohio contest map finance director and clerk-treasurer resolution', () 
     party: null,
     name: 'Alex Fixture',
     first_name: null,
+    middle_name: null,
     last_name: null,
+    suffix: null,
     status: 'filed',
     election_date: '2025-11-04',
     filed_on: null,

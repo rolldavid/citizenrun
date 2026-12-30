@@ -524,7 +524,13 @@ export function vermilion(pages: Pages, o: Officers): void {
         }
         const ward = /^ward (\d)$/iu.exec(text);
         if (ward?.[1] !== undefined && title !== null && !title.single) {
-          title = { ...title, seat: `Ward ${ward[1]}` };
+          title = {
+            office: title.office,
+            body: title.body,
+            seat: `Ward ${ward[1]}`,
+            role: title.role,
+            single: title.single,
+          };
           open = true;
           continue;
         }

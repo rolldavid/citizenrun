@@ -1436,7 +1436,7 @@ async function runPdfTownReader(
   const parsed = parse(pages, {
     sourceUrl: fetched.finalUrl,
     readOn: ctx.today,
-    minExpected: opts.minExpected,
+    ...(opts.minExpected !== undefined ? { minExpected: opts.minExpected } : {}),
   });
   if (parsed === null || parsed.rows.length === 0) {
     return { kind: 'format', directory: source.key, url: fetched.finalUrl };
@@ -1539,7 +1539,7 @@ export async function readStoughtonTownMeeting(
   const parsed = parseStoughtonTownMeetingLines(lines, {
     sourceUrl: fetched.finalUrl,
     readOn: ctx.today,
-    minExpected: opts.minExpected,
+    ...(opts.minExpected !== undefined ? { minExpected: opts.minExpected } : {}),
   });
   if (parsed === null || parsed.rows.length === 0) {
     return { kind: 'format', directory: MA_STOUGHTON_TOWN_MEETING.key, url: fetched.finalUrl };

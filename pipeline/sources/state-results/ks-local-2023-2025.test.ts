@@ -1411,7 +1411,7 @@ describe('end-to-end runStateResults and deriveHolders guards', () => {
     });
     expect('skipped' in mixedResult).toBe(false);
     if (!('skipped' in mixedResult)) {
-      expect(mixedResult.candidates.map((c) => [c.name, c.votes, c.winner])).toEqual([
+      expect(mixedResult.candidates?.map((c) => [c.name, c.votes, c.winner])).toEqual([
         ['Avery Fifty', 54, true],
         ['Blake Fifty', 48, true],
         ['Casey Two', 2, true],
@@ -1444,7 +1444,7 @@ describe('end-to-end runStateResults and deriveHolders guards', () => {
     });
     expect('skipped' in glascoResult).toBe(false);
     if (!('skipped' in glascoResult)) {
-      expect(glascoResult.candidates.map((c) => [c.name, c.votes, c.winner])).toEqual([
+      expect(glascoResult.candidates?.map((c) => [c.name, c.votes, c.winner])).toEqual([
         ['Morgan Clear', 72, true],
         ['Quinn DrawWinner', 41, true],
         ['Riley DrawLoser', 41, false],
@@ -1490,6 +1490,8 @@ describe('end-to-end runStateResults and deriveHolders guards', () => {
       certified: true,
       source_url: 'https://example.invalid/official.pdf',
       checked_at: '2026-12-26T16:00:00.000Z',
+      takes_office_on: null,
+      takes_office_basis: null,
     });
     const derived = deriveHolders({
       today: '2026-12-26',

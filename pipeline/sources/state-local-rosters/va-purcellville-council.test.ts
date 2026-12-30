@@ -112,10 +112,11 @@ describe('va-purcellville-council', () => {
         requests.push(request);
         const verdict = await consume(Readable.from([Buffer.from(bytes)]), {
           status: 200,
-          finalUrl: VA_PURCELLVILLE_COUNCIL_URL,
           contentType: 'text/html',
           etag: null,
           lastModified: null,
+          contentRange: null,
+          contentLength: bytes.byteLength,
         });
         return {
           kind: 'streamed',

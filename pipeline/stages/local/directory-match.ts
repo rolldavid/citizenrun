@@ -4987,7 +4987,8 @@ export type DirectoryDropReason =
   | 'not_current'
   | 'directory_out_of_scope'
   | 'manual_out_of_scope'
-  | 'retained_expired';
+  | 'retained_expired'
+  | 'non_person_name';
 
 export type DirectorySampleCount = {
   readonly value: string;

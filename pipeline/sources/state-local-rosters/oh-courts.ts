@@ -207,8 +207,11 @@ export function extractOhUpdatesUrl(html: string, baseUrl = OH_COURTS.url): stri
 export function parseOhUpdateEntries(updatesHtml: string): readonly OhUpdateEntry[] {
   const u = load(updatesHtml);
   const container = u('main, article, .entry-content').first();
-  const scope = container.length > 0 ? container : u.root();
-  const nodes = scope.find('h2, h3, h4, h5, h6, p, li').toArray();
+  const nodes = (
+    container.length > 0
+      ? container.find('h2, h3, h4, h5, h6, p, li')
+      : u('h2, h3, h4, h5, h6, p, li')
+  ).toArray();
 
   const hasStructuredHeadings = nodes.some((el) => {
     const tag = el.tagName.toLowerCase();

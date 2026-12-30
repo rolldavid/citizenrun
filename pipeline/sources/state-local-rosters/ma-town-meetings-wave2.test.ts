@@ -78,10 +78,11 @@ function makeStreamingCtx(url: string): {
       requests.push(request);
       const verdict = await consume(Readable.from([Buffer.from(payload)]), {
         status: 200,
-        finalUrl: url,
         contentType: 'application/pdf',
         etag: null,
         lastModified: null,
+        contentRange: null,
+        contentLength: payload.byteLength,
       });
       return {
         kind: 'streamed',

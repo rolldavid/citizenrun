@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import {
   EXCLUDED_TX_CENSUS_DISTRICT_SITES,
@@ -16,7 +17,7 @@ import {
   parseTxWilliamsonPdfText,
   readTxMontgomeryTaxDistricts,
 } from './tx-county-tax-districts.ts';
-import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { rowCarriesContact } from './types.ts';
 
@@ -227,6 +228,7 @@ describe('Texas county tax-office district lists and Census-address sites', () =
     const bucket = createMemoryBucket();
     const baseCtx = fixtureContext({
       bucket,
+      fetcher: fakeFetcher(bucket, {}),
       now: new Date('2026-12-26T12:00:00Z'),
     });
     const ctx = {
@@ -234,8 +236,8 @@ describe('Texas county tax-office district lists and Census-address sites', () =
       fetcher: {
         ...baseCtx.fetcher,
         async stream(
-          req: { readonly url: string },
-          onBody: (body: AsyncIterable<Uint8Array>) => Promise<'done' | 'abort'>,
+          req: Parameters<typeof baseCtx.fetcher.stream>[0],
+          onBody: Parameters<typeof baseCtx.fetcher.stream>[1],
         ) {
           const text = responses[req.url];
           if (text === undefined) {
@@ -245,23 +247,23 @@ describe('Texas county tax-office district lists and Census-address sites', () =
               finalUrl: req.url,
               aborted: false,
               bytes: 0,
-              headers: {},
             };
           }
-          const buf = new Uint8Array(Buffer.from(text, 'utf8'));
-          await onBody(
-            (async function* () {
-              await Promise.resolve();
-              yield buf;
-            })(),
-          );
+          const buf = Buffer.from(text, 'utf8');
+          const verdict = await onBody(Readable.from([buf]), {
+            status: 200,
+            contentType: req.url.endsWith('.pdf') ? 'application/pdf' : 'text/html',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: buf.length,
+          });
           return {
             kind: 'streamed' as const,
             status: 200,
             finalUrl: req.url,
-            aborted: false,
+            aborted: verdict === 'abort',
             bytes: buf.length,
-            headers: {},
           };
         },
       },

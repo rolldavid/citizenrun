@@ -56,6 +56,7 @@ import {
   clientStateKey,
   readClientState,
 } from './local/state.ts';
+import type { DirectoryHolder } from './local/state.ts';
 import {
   HELD_COUNTY_LOCAL_DIRECTORIES,
   countyLocalDirectories,

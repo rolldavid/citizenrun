@@ -765,7 +765,9 @@ describe('wi-county-canvass', () => {
     await expect(wiCountyCanvassResults.parseStored?.(storedStats, statsOnly)).rejects.toThrow(
       ResultsFormatError,
     );
-    await expect(wiCountyCanvassResults.parse(statsOnly)).rejects.toThrow(ResultsFormatError);
+    await expect(wiCountyCanvassResults.parse(statsOnly, '2026-11-03')).rejects.toThrow(
+      ResultsFormatError,
+    );
     await expect(wiCountyCanvassResults.certifiedStored?.(storedStats, statsOnly)).resolves.toBe(
       false,
     );

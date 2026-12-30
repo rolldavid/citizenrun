@@ -292,7 +292,10 @@ async function cachedContestCountForDate(
 
 function primaryHostForSources(
   sources: readonly StateResultsSource[],
-  sourceEntries: ReadonlyMap<string, { readonly url: string; readonly hosts?: readonly string[] }>,
+  sourceEntries: ReadonlyMap<
+    string,
+    { readonly url: string; readonly hosts?: readonly string[] | undefined }
+  >,
 ): string | null {
   for (const source of sources) {
     const entry = sourceEntries.get(source.id);

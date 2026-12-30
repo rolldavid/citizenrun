@@ -3344,7 +3344,8 @@ export function placeDirectoryRows(input: {
       | 'not_current'
       | 'directory_out_of_scope'
       | 'manual_out_of_scope'
-      | 'retained_expired',
+      | 'retained_expired'
+      | 'non_person_name',
   ): void => {
     bump(reason);
     telemetry.noteDrop(row.directory, reason, row);
@@ -11220,7 +11221,7 @@ async function runRosters(
             const silentHost = buildSilentDirectoryHost({
               directory: key,
               state,
-              host: hostName(previous[0]?.source_url) ?? 'unknown',
+              host: hostName(previous[0]?.source_url ?? null) ?? 'unknown',
               lastReadOn: at,
               cachedRows: previous.length,
               today: ctx.today,
@@ -12461,7 +12462,8 @@ async function runRosters(
       const placed = (stats?.placed ?? 0) + judgePlaced;
       const held = stats?.held ?? 0;
       const waitingForFirstDay = stats?.waitingForFirstDay ?? 0;
-      const losses: NightlyDirectoryReasonTitleLoss[] = stats?.lossesByReasonAndTitle ?? [];
+      const losses: readonly NightlyDirectoryReasonTitleLoss[] =
+        stats?.lossesByReasonAndTitle ?? [];
       listInputs.push({
         directory,
         state,

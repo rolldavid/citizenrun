@@ -515,6 +515,7 @@ export async function readInEnrSchoolBoardsSave(
       kind: 'refused',
       directory: IN_ENR_SCHOOL_BOARDS.key,
       url: IN_ENR_SCHOOL_BOARDS.url,
+      status: null,
     };
   }
 

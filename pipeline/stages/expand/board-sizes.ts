@@ -163,7 +163,8 @@ export type VerifiedBoardSizeRow = Omit<VerifiedBoardSizeRowInput, 'source'> & {
   readonly source: number;
 };
 
-export type VerifiedBoardSizesFileInput = z.infer<typeof VerifiedBoardSizesFileSchema>;
+export type VerifiedBoardSizesFileInput =
+  z.infer<typeof VerifiedBoardSizesFileSchema> | VerifiedBoardSizesFile;
 
 export type VerifiedBoardSizesFile = {
   readonly schema_version: 1;

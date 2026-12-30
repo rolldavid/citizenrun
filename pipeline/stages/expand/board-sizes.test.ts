@@ -4116,11 +4116,13 @@ describe('verified board sizes', () => {
           // ignore malformed URLs
         }
       }
-      for (const host of hosts) {
-        const lower = host.toLowerCase();
-        const set = hostStates.get(lower) ?? new Set<string>();
-        set.add(src.state);
-        hostStates.set(lower, set);
+      if (src.state !== undefined) {
+        for (const host of hosts) {
+          const lower = host.toLowerCase();
+          const set = hostStates.get(lower) ?? new Set<string>();
+          set.add(src.state);
+          hostStates.set(lower, set);
+        }
       }
     }
     const singleStateHostMap = new Map<string, string>();

@@ -4287,6 +4287,6 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
     });
     expect(overSeat.rows).toHaveLength(0);
     expect(overSeat.diagnostics.overSeatBodies).toHaveLength(1);
-    expect(overSeat.diagnostics.overSeatBodies[0]?.seatLimit).toBe(3);
+    expect(overSeat.diagnostics.overSeatBodies[0]?.maxSeats).toBe(3);
   });
 });

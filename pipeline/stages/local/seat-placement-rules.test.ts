@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { BJurisdiction, BOffice, OfficeRefRow } from '@citizenrun/shared';
+import type { BJurisdiction, BOffice } from '@citizenrun/shared';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { mergeRosterHolders, placeDirectoryRows, type RosterHolding } from '../s09-local.ts';
 type DirectoryHolder = Parameters<typeof placeDirectoryRows>[0]['rows'][number];
 import type { BodyOffice } from './bodies.ts';
@@ -14,14 +15,19 @@ function makeUnit(
 ): BJurisdiction {
   return {
     source_key: sourceKey,
-    slug: sourceKey.replace(/[^a-z0-9]+/giu, '-').toLowerCase(),
     name,
     kind,
     state,
+    census_id: null,
     parent_key: parentKey,
     website: null,
     population: null,
-    geoid: null,
+    timezone: null,
+    budget_cents: null,
+    budget_year: null,
+    census_active: null,
+    label_lng: null,
+    label_lat: null,
     field_meta: {},
   };
 }
@@ -41,9 +47,6 @@ function makeOffice(
     seats,
     label,
     title,
-    level: 'local',
-    branch: 'legislative',
-    placeholder: false,
   };
 }
 
@@ -64,8 +67,6 @@ function makeRow(
     middle: overrides.middle ?? null,
     last: overrides.last ?? 'Ellis',
     suffix: overrides.suffix ?? null,
-    party: overrides.party ?? null,
-    selection: overrides.selection ?? 'elected',
     term_start: 'term_start' in overrides ? (overrides.term_start ?? null) : null,
     term_end: 'term_end' in overrides ? (overrides.term_end ?? null) : '2029-01-01',
     as_of: overrides.as_of ?? '2026-12-20',
@@ -534,7 +535,6 @@ describe('local directory seat-placement rules and soil-district aliases', () =>
     expect(
       matchDirectoryUnit(
         {
-          directory: 'nc-swcd-supervisors',
           unit_kind: 'special_district',
           unit_name: 'Albemarle - Camden Soil and Water Conservation District',
           unit_county: 'Camden County',
@@ -546,7 +546,6 @@ describe('local directory seat-placement rules and soil-district aliases', () =>
     expect(
       matchDirectoryUnit(
         {
-          directory: 'mn-cfb-officials',
           unit_kind: 'special_district',
           unit_name: 'Polk, East Soil and Water Conservation District',
           unit_county: null,
@@ -558,7 +557,6 @@ describe('local directory seat-placement rules and soil-district aliases', () =>
     expect(
       matchDirectoryUnit(
         {
-          directory: 'mn-cfb-officials',
           unit_kind: 'special_district',
           unit_name: 'Washington Conservation District Soil and Water Conservation District',
           unit_county: null,
@@ -578,7 +576,6 @@ describe('local directory seat-placement rules and soil-district aliases', () =>
       middle: null,
       last: 'Sheriff',
       suffix: null,
-      party: null,
       website: null,
       seatLabel: null,
       since: '2027-01-01',
@@ -612,7 +609,6 @@ describe('local directory seat-placement rules and soil-district aliases', () =>
       middle: null,
       last: 'Sheriff',
       suffix: null,
-      party: null,
       website: null,
       seatLabel: null,
       since: '2027-01-01',

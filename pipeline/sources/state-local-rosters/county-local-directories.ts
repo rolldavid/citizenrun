@@ -2964,7 +2964,7 @@ export function parseHubbardTownshipGrid(
   }
 
   const rows: DirectoryRow[] = [];
-  const overSeatBodies: OverSeatBodyDiagnostic[] = [];
+  const overSeatBodies: OverSeatAlarm[] = [];
 
   for (const [groupKey, items] of byTownshipRole) {
     const [township, officeTitle] = groupKey.split('|') as [
@@ -2975,11 +2975,11 @@ export function parseHubbardTownshipGrid(
     const cap = seatLimits?.get(bodyKey) ?? HUBBARD_ROLE_CAPS[officeTitle] ?? 1;
     if (items.length > cap) {
       overSeatBodies.push({
-        bodyKey,
         unitName: township,
+        unitKind: 'township',
         officeTitle,
-        parsedCount: items.length,
-        seatLimit: cap,
+        count: items.length,
+        maxSeats: cap,
       });
       unreadLines.push(
         `Hubbard ${township} ${officeTitle}: held over-seat township (${String(items.length)} > ${String(cap)})`,

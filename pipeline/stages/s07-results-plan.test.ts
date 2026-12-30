@@ -3,8 +3,9 @@ import { gzipSync } from 'node:zlib';
 import { BElectionSchema, BResultSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
-import type { Bucket } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
 import { StageMetaSchema } from '../lib/runner.ts';
+import type { StageId } from '../lib/runner.ts';
 import type { DarkStateAlertPayload } from '../ops/dark-states.ts';
 import { TalliesFileSchema } from '../sources/state-results/store.ts';
 import { runStateResults } from '../sources/state-results/index.ts';
@@ -19,8 +20,8 @@ import { auditVoteDayResults, resultsDue, resultsPlanStates } from './s07-result
 import type { ResultsPlanState } from './s07-results-plan.ts';
 
 async function writeStageRows(
-  bucket: Bucket,
-  stage: string,
+  bucket: DataBucket,
+  stage: StageId,
   stateCode: string,
   name: string,
   rows: readonly unknown[],

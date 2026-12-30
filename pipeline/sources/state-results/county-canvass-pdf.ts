@@ -1057,7 +1057,7 @@ function reconstructRotatedOverflowPage(items: readonly PdfGlyph[]): readonly st
     const prevGroup = groups.at(-1);
     const prev = prevGroup?.at(-1);
     const gap = prev !== undefined ? g.x - prev.x : Number.POSITIVE_INFINITY;
-    const lineStep = Math.max(prev?.fontSize ?? pFont, g.fontSize);
+    const lineStep = Math.max(prev?.fontSize ?? pFont, g.fontSize ?? pFont);
     const prevEndsCol = prev !== undefined && SOV_HEADER_BREAK_AFTER_RE.test(prev.text);
     if (prevGroup !== undefined && !prevEndsCol && gap <= lineStep * 2.05) {
       prevGroup.push(g);
@@ -1077,7 +1077,8 @@ function reconstructRotatedOverflowPage(items: readonly PdfGlyph[]): readonly st
     const colBuckets: PdfGlyph[][] = Array.from({ length: numCols.length }, () => []);
     for (const grp of groups) {
       const visualCenter =
-        grp.reduce((sum, g) => sum + (g.x - g.fontSize * 0.45), 0) / Math.max(1, grp.length);
+        grp.reduce((sum, g) => sum + (g.x - (g.fontSize ?? pFont) * 0.45), 0) /
+        Math.max(1, grp.length);
       const colIdx = nearestColumnIndex(visualCenter, numCols);
       colBuckets[colIdx]?.push(...grp);
     }
@@ -1203,7 +1204,7 @@ function extractDominionSovPageLines(items: readonly PdfGlyph[]): readonly strin
           !g.rotated &&
           g.y < bandY - 20 &&
           g.y > nextY + 18 &&
-          (g.fontSize >= 10.5 || parseVoteFor(g.text) !== null),
+          ((g.fontSize ?? 8) >= 10.5 || parseVoteFor(g.text) !== null),
       );
       if (nextTitles.length > 0) {
         lowerBoundY = Math.max(...nextTitles.map((t) => t.y)) + 2;
@@ -1234,7 +1235,7 @@ function extractDominionSovPageLines(items: readonly PdfGlyph[]): readonly strin
       const nextPh = distinctHeaders[s + 1];
       const maxX = nextPh !== undefined ? nextPh.x - 2 : Number.POSITIVE_INFINITY;
       const subItems = bandItems.filter((g) => {
-        const gx = g.rotated ? g.x - g.fontSize * 0.5 : g.x;
+        const gx = g.rotated ? g.x - (g.fontSize ?? 8) * 0.5 : g.x;
         return gx >= minX && gx < maxX;
       });
       const res = reconstructSovSubTable(ph, subItems);

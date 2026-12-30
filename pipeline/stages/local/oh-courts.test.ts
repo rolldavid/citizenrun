@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import { harness } from '../../crawlers/discover.fixtures.ts';
@@ -818,19 +819,21 @@ describe('Ohio Judicial Conference directory', () => {
         async stream(req, onBody) {
           fetchedUrls.push(req.url);
           if (req.url === OH_COURTS.url) {
-            await onBody(
-              (async function* () {
-                await Promise.resolve();
-                yield new Uint8Array(Buffer.from(dirHtml, 'utf8'));
-              })(),
-            );
+            const buf = Buffer.from(dirHtml, 'utf8');
+            const verdict = await onBody(Readable.from([buf]), {
+              status: 200,
+              contentType: 'text/html',
+              etag: null,
+              lastModified: null,
+              contentRange: null,
+              contentLength: buf.length,
+            });
             return {
               kind: 'streamed' as const,
               status: 200,
               finalUrl: req.url,
-              aborted: false,
-              bytes: dirHtml.length,
-              headers: {},
+              aborted: verdict === 'abort',
+              bytes: buf.length,
             };
           }
           return {
@@ -839,7 +842,6 @@ describe('Ohio Judicial Conference directory', () => {
             finalUrl: req.url,
             aborted: false,
             bytes: 0,
-            headers: {},
           };
         },
       },
