@@ -171,7 +171,7 @@ export const FlagStateSchema = z
 
 export type FlagState = z.infer<typeof FlagStateSchema>;
 
-/** The six user-facing kill switches; the screening and logging switches are never sent. */
+/** The seven user-facing kill switches; the screening and logging switches are never sent. */
 export const KillSwitchesSchema = z
   .object({
     signupsOpen: FlagStateSchema,
@@ -181,6 +181,8 @@ export const KillSwitchesSchema = z
     dmsOpen: FlagStateSchema,
     /** Sharing to one's followers (D-1160). */
     sharesOpen: FlagStateSchema,
+    /** Chats that only the devices of the people in them can read; readable ones are refused then. */
+    protectedChats: FlagStateSchema,
   })
   .meta({ id: 'KillSwitches' });
 

@@ -77,7 +77,7 @@ export async function loadConsentState(db: Db | Tx, userId: string): Promise<Con
 }
 
 /**
- * The six user-facing kill switches, read only through the server flag helper and its
+ * The seven user-facing kill switches, read only through the server flag helper and its
  * 30-second cache; `ai_screening_on`, the logging switches and the notice rows are never sent.
  */
 async function loadKillSwitches(deps: Deps): Promise<KillSwitches> {
@@ -93,6 +93,7 @@ async function loadKillSwitches(deps: Deps): Promise<KillSwitches> {
     webVideoOpen: state('web_video_open'),
     dmsOpen: state('dms_open'),
     sharesOpen: state('shares_open'),
+    protectedChats: state('protected_chats'),
   };
 }
 

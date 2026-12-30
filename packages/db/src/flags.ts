@@ -26,6 +26,7 @@ export const APP_FLAG_KEYS = [
   'room_sends_open',
   'room_files_open',
   'activity_reader_on',
+  'protected_chats',
 ] as const;
 export type AppFlagKey = (typeof APP_FLAG_KEYS)[number];
 
@@ -49,6 +50,7 @@ export const KILL_SWITCH_KEYS = [
   'room_sends_open',
   'room_files_open',
   'activity_reader_on',
+  'protected_chats',
 ] as const;
 export type KillSwitchKey = (typeof KILL_SWITCH_KEYS)[number];
 
@@ -60,6 +62,7 @@ export const CLIENT_FLAG_KEYS = [
   'web_video_open',
   'dms_open',
   'shares_open',
+  'protected_chats',
 ] as const;
 export type ClientFlagKey = (typeof CLIENT_FLAG_KEYS)[number];
 
@@ -100,7 +103,7 @@ export type FlagReader = {
   appFlag(key: KillSwitchKey): Promise<AppFlagState>;
   /** True when the switch is on; throws AppFlagMissingError when its row is missing. */
   isOn(key: KillSwitchKey): Promise<boolean>;
-  /** The six user-facing switches, keyed by their app_flags key. */
+  /** The seven user-facing switches, keyed by their app_flags key. */
   clientFlags(): Promise<Readonly<Record<ClientFlagKey, AppFlagState>>>;
   /** True once the first outside upload was recorded (D-556); read only before the one-time update. */
   outsideMediaSeen(): Promise<boolean>;
