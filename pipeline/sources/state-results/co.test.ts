@@ -8,7 +8,14 @@ import { loadParties, loadSources } from '../../lib/data-files.ts';
 import { normaliseParty } from '../../lib/party.ts';
 import { parseClarityDetailXml } from './clarity.ts';
 import type { ClarityElection } from './clarity.ts';
-import { CO_HISTORY_ELECTIONS, SOURCE, SOURCE_IDS, coElections } from './co.ts';
+import {
+  CO_HISTORY_ELECTIONS,
+  SOURCE,
+  SOURCE_IDS,
+  coElections,
+  normalizeCoDistrictHeading,
+  parseCoFirmAbstractLines,
+} from './co.ts';
 import { CO_RESULTS_CONTEST_RULES, coResultsRuleOf, resolveOffice } from './contest-maps/co.ts';
 import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext } from './contest.ts';
@@ -597,5 +604,55 @@ describe('co contest map', () => {
         inventory,
       ),
     ).toBeNull();
+  });
+
+  it('parses combined Colorado management-firm Judges Abstracts: splits districts, fixes OCR No. S/l, drops ineligible candidates, and holds contested groups', () => {
+    expect(normalizeCoDistrictHeading('Stonebridge Metropolitan District No. S')).toBe(
+      'Stonebridge Metropolitan District No. 5',
+    );
+    expect(normalizeCoDistrictHeading('Denmore Metropolitan District No. l')).toBe(
+      'Denmore Metropolitan District No. 1',
+    );
+
+    const parsed = parseCoFirmAbstractLines(
+      [
+        "ELECTION JUDGES' ABSTRACT OF VOTES",
+        'Stonebridge Metropolitan District No. S',
+        'Three (3) Directors to serve a 4-year term until May 2029',
+        'Avery Mercer 14',
+        'Jordan Ellis 12',
+        'Morgan Vance 11',
+        'Denmore Metropolitan District No. l',
+        'Two (2) Directors to serve a 2-year term until May 2027',
+        'Quinn Harrow 8',
+        'Rowan Pell - Candidate no longer eligible. Any votes cast were not counted.',
+        'Gunnison Rising Metropolitan District No. 5',
+        'One (1) Director to serve a 4-year term until May 2029',
+        'Taylor Brooks 22',
+        'Casey Lindqvist 19',
+      ],
+      { electionDate: '2025-05-06' },
+    );
+
+    expect(parsed.groups).toHaveLength(3);
+    expect(parsed.skippedIneligible).toEqual(['Rowan Pell']);
+    expect(parsed.contestedHeld).toHaveLength(1);
+    expect(parsed.contestedHeld[0]?.districtName).toBe(
+      'Gunnison Rising Metropolitan District No. 5',
+    );
+
+    expect(parsed.tallies).toHaveLength(2);
+    const stonebridge = parsed.tallies.find(
+      (t) => t.districtText === 'Stonebridge Metropolitan District No. 5',
+    );
+    expect(stonebridge?.candidates.map((c) => c.name)).toEqual([
+      'Avery Mercer',
+      'Jordan Ellis',
+      'Morgan Vance',
+    ]);
+    const denmore = parsed.tallies.find(
+      (t) => t.districtText === 'Denmore Metropolitan District No. 1',
+    );
+    expect(denmore?.candidates.map((c) => c.name)).toEqual(['Quinn Harrow']);
   });
 });

@@ -1,0 +1,114 @@
+# Documented vacant Illinois township assessor seats reported directly by county
+# assessment offices (often assessed by the county supervisor of assessments under
+# 35 ILCS 200/2-5 and 35 ILCS 200/2-60 when no candidate files or the office is vacant).
+# Recorded here so collection sweeps stop searching for non-existent officeholders;
+# rechecked annually because a township may appoint or hire an assessor later.
+schema_version: 1
+state: IL
+verified_on: '2026-12-29'
+next_look: '2027-12-31'
+counties:
+  - county_geoid: '17057'
+    county: 'Fulton'
+    open_assessor_offices: 26
+    named_count: 1
+    vacant_count: 25
+    status_note: 'County assessment office prints No Candidate, assessed by the county for 25 of 26 township assessor offices.'
+    citation: '35 ILCS 200/2-5; 35 ILCS 200/2-60'
+    source_url: https://fultoncountyil.gov/officials/appointed/about-the-supervisor-of-assessment/township-assessors/
+  - county_geoid: '17177'
+    county: 'Stephenson'
+    open_assessor_offices: 17
+    named_count: 1
+    vacant_count: 16
+    status_note: 'County assessment office reports 16 of 17 township assessor offices vacant or assessed by the county.'
+    citation: '35 ILCS 200/2-5; 35 ILCS 200/2-60'
+    source_url: https://stephensoncountyil.gov/departments/county_assessment_office/assessment_officials/index.php
+  - county_geoid: '17135'
+    county: 'Montgomery'
+    open_assessor_offices: 18
+    named_count: 4
+    vacant_count: 14
+    status_note: 'County supervisor of assessments page reports 14 of 18 township assessor offices vacant or assessed by the county.'
+    citation: '35 ILCS 200/2-5; 35 ILCS 200/2-60'
+    source_url: https://montgomerycountyil.gov/supervisor-of-assessments/township-assessors/
+  - county_geoid: '17075'
+    county: 'Iroquois'
+    open_assessor_offices: 26
+    named_count: 15
+    vacant_count: 10
+    status_note: 'County 2026 Current Assessor List PDF reports 10 township assessor offices vacant or assessed by the county.'
+    citation: '35 ILCS 200/2-5; 35 ILCS 200/2-60'
+    source_url: https://iroquoiscountyil.gov/wp-content/uploads/2026/01/Current-Assessor-List2026.pdf
+  - county_geoid: '17063'
+    county: 'Grundy'
+    open_assessor_offices: 14
+    named_count: 2
+    vacant_count: 8
+    status_note: 'County assessor directory reports 8 township assessor offices vacant or assessed by the county.'
+    citation: '35 ILCS 200/2-5; 35 ILCS 200/2-60'
+    source_url: https://grundycountyil.gov/services/assessor/township-assessors.php
+  - county_geoid: '17119'
+    county: 'Madison'
+    open_assessor_offices: 13
+    named_count: 7
+    vacant_count: 6
+    status_note: 'County Board of Review township assessors directory reports 6 of 13 township assessor offices vacant or assessed by the county.'
+    citation: '35 ILCS 200/2-5; 35 ILCS 200/2-60'
+    source_url: https://www.madisoncountyil.gov/departments/board_of_review/township_assessors.php
+  - county_geoid: '17033'
+    county: 'Crawford'
+    open_assessor_offices: 8
+    named_count: 4
+    vacant_count: 4
+    status_note: 'County assessor page reports 4 of 8 township assessor offices vacant or assessed by the county.'
+    citation: '35 ILCS 200/2-5; 35 ILCS 200/2-60'
+    source_url: https://crawfordcountyil.org/assessor/
+  - county_geoid: '17009'
+    county: 'Brown'
+    open_assessor_offices: 9
+    named_count: 6
+    vacant_count: 3
+    status_note: 'County assessor page reports 3 of 9 township assessor offices vacant or assessed by the county.'
+    citation: '35 ILCS 200/2-5; 35 ILCS 200/2-60'
+    source_url: https://www.browncoil.org/officials/assessor/
+  - county_geoid: '17051'
+    county: 'Fayette'
+    open_assessor_offices: 20
+    named_count: 17
+    vacant_count: 3
+    status_note: 'County supervisor of assessments page reports 3 of 20 township assessor offices vacant or assessed by the county.'
+    citation: '35 ILCS 200/2-5; 35 ILCS 200/2-60'
+    source_url: https://www.fayettecountyillinois.gov/county-offices/supervisor-of-assessments/
+  - county_geoid: '17085'
+    county: 'Jo Daviess'
+    open_assessor_offices: 22
+    named_count: 20
+    vacant_count: 2
+    status_note: 'County township assessors page reports 2 of 22 township assessor offices vacant or assessed by the county.'
+    citation: '35 ILCS 200/2-5; 35 ILCS 200/2-60'
+    source_url: https://www.jodaviesscountyil.gov/1214/Township-Assessors
+  - county_geoid: '17117'
+    county: 'Macoupin'
+    open_assessor_offices: 26
+    named_count: 24
+    vacant_count: 2
+    status_note: 'County 2026 Assessor List PDF reports 2 of 26 township assessor offices vacant or assessed by the county.'
+    citation: '35 ILCS 200/2-5; 35 ILCS 200/2-60'
+    source_url: https://macoupincountyil.gov/wp-content/uploads/2026/06/ASSESSOR-LIST-2026.pdf
+  - county_geoid: '17139'
+    county: 'Moultrie'
+    open_assessor_offices: 8
+    named_count: 7
+    vacant_count: 1
+    status_note: 'County assessment office township assessors page reports 1 of 8 township assessor offices vacant or assessed by the county.'
+    citation: '35 ILCS 200/2-5; 35 ILCS 200/2-60'
+    source_url: https://www.moultriecountyil.gov/departments/assessment/township_assessors.php
+  - county_geoid: '17197'
+    county: 'Will'
+    open_assessor_offices: 10
+    named_count: 9
+    vacant_count: 1
+    status_note: 'Will County Supervisor of Assessments directory reports 1 of 10 township assessor offices vacant or assessed by the county.'
+    citation: '35 ILCS 200/2-5; 35 ILCS 200/2-60'
+    source_url: https://willcountysoa.com/TownshipAssessorInfo

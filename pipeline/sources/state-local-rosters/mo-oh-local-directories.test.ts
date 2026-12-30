@@ -93,9 +93,9 @@ describe('Missouri and Ohio county local directory registration & deduplication'
     const moEntries = countyLocalDirectories('MO');
 
     expect(ohEntries).toHaveLength(32);
-    expect(moEntries).toHaveLength(17);
+    expect(moEntries).toHaveLength(19);
     expect(countyLocalDirectoryReaders('OH')).toHaveLength(32);
-    expect(countyLocalDirectoryReaders('MO')).toHaveLength(17);
+    expect(countyLocalDirectoryReaders('MO')).toHaveLength(19);
 
     // Zero duplicate OH counties
     expect(new Set(ohEntries.map((e) => e.county)).size).toBe(ohEntries.length);
