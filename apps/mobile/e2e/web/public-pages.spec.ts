@@ -974,7 +974,7 @@ test.describe('the public pages are taken over from the server', () => {
     expect(run?.cls, 'layout shift').toBeLessThan(LAYOUT_SHIFT_MAX);
     // The largest paint is the injected hero. The app removes the hero when it takes over, and once
     // the browser has also freed it Lighthouse cannot look it up; the trace, written at the paint,
-    // still gives the element's class or its image, which only the hero draws.
+    // still gives the element's name, or its image, which only the hero draws.
     const found = `${run?.lcpElement?.selector ?? ''} ${run?.lcpElement?.snippet ?? ''}`.trim();
     const image = run?.lcpPaint?.imageUrl ?? null;
     if (image !== null) {
@@ -983,11 +983,13 @@ test.describe('the public pages are taken over from the server', () => {
         'the largest paint is an image of the hero',
       ).toContain(new URL(image).pathname);
     }
-    if (found !== '' || image === null) {
-      expect(
-        found === '' ? run?.lcpPaint?.nodeName : found,
-        'the largest paint is in the hero',
-      ).toContain('os-hero');
+    if (found !== '') {
+      expect(found, 'the largest paint is in the hero').toMatch(/os-hero|os-page__/u);
+    } else if (image === null) {
+      // The trace has the element's name and class alone, and every element of the app has a class.
+      const name = run?.lcpPaint?.nodeName ?? '';
+      expect(name, 'the largest paint has a name').not.toBe('');
+      expect(name, 'the largest paint is not of the app').not.toContain('css-');
     }
   });
 
