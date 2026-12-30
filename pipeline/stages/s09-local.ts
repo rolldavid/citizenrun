@@ -11915,6 +11915,9 @@ async function runRosters(
     const { refusalAlarm: coRefusalAlarm, ...coNoticeNumericCounts } = notices.counts;
     add('co_notices_', { ...coNoticeNumericCounts, refusalAlarm: coRefusalAlarm ? 1 : 0 });
     appendAll(holdings, notices.holdings);
+    if (notices.vacancies.length > 0) {
+      appendAll(directoryVacancies, notices.vacancies);
+    }
     if (notices.facts.length > 0) {
       appendAll(facts, notices.facts);
       for (const fact of notices.facts) pushMeetingRuleFromFact(fact);

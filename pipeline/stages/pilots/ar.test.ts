@@ -483,9 +483,13 @@ describe('Arkansas, the merged template', () => {
       ['2026-03-03', 'primary', 'democratic', PARTY_2026],
       ['2028-03-07', 'primary', 'democratic', PARTY_2028],
     ]);
-    // The conservation directors' schedule returns no contest; step 3's placeholders have none.
+    // Carroll County Conservation District votes on 2027-03-02 under Act 690 of 2023; regional water
+    // and unclassified placeholders have no election.
     const districts = capture('special-districts');
-    for (const key of [CARROLL_CONSERVATION, CONWAY_REGIONAL_WATER, CONWAY_LEVEE]) {
+    expect(
+      elections(districts, CARROLL_CONSERVATION, 'Carroll County Conservation District Director'),
+    ).toEqual([['2027-03-02', 'general', null, []]]);
+    for (const key of [CONWAY_REGIONAL_WATER, CONWAY_LEVEE]) {
       expect(
         officesOf(districts, key).flatMap((o) => electionsOf(districts, o.slug)),
         key,
