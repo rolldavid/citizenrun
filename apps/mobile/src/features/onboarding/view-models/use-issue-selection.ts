@@ -1,3 +1,4 @@
+import { STARRED_MAX } from '@citizenrun/shared';
 import type { Issue } from '@citizenrun/shared';
 import { useState } from 'react';
 
@@ -44,6 +45,38 @@ function starToggled(selection: Selection, issueId: string): Selection {
   return { ...selection, starred: [...selection.starred, issueId] };
 }
 
+/**
+ * What a person changed since `before`, carried over to what is saved now: a like made elsewhere while
+ * the page is open comes in, and nothing they changed here is lost. Only where the stars of both are too
+ * many the one that was set here first goes, until the rest may stand (`tooMany`).
+ */
+function rebased(
+  chosen: Selection,
+  before: Selection,
+  now: Selection,
+  data: IssueSource,
+): { selection: Selection; tooMany: boolean } {
+  const merged = (mine: readonly string[], old: readonly string[], saved: readonly string[]) =>
+    new Set(
+      data.issues
+        .map((issue) => issue.id)
+        .filter((id) => (mine.includes(id) === old.includes(id) ? saved : mine).includes(id)),
+    );
+  const picked = merged(chosen.picked, before.picked, now.picked);
+  const stars = merged(chosen.starred, before.starred, now.starred);
+  const starred = [...stars].filter((id) => picked.has(id));
+  const setHere = chosen.starred.filter((id) => starred.includes(id) && !now.starred.includes(id));
+  const gone = setHere.slice(0, Math.max(0, starred.length - STARRED_MAX));
+  return {
+    selection: { picked: [...picked], starred: starred.filter((id) => !gone.includes(id)) },
+    tooMany: gone.length > 0,
+  };
+}
+
+function isSame(a: Selection, b: Selection): boolean {
+  return a.picked.join(' ') === b.picked.join(' ') && a.starred.join(' ') === b.starred.join(' ');
+}
+
 export type IssueSelection = {
   selection: Selection;
   /** The limit the last press ran into, until the next change. */
@@ -57,15 +90,30 @@ export type IssueSelection = {
 
 /**
  * What a person has picked and starred, held by the screen until it hands the picks over. `source` is
- * null until the issues are there; the saved picks are taken once, the first time they are.
+ * null until the issues are there; the saved picks are taken the first time they are. With
+ * `followsSaved` a later change of them comes in under what the person has changed here.
  */
-export function useIssueSelection(source: IssueSource | null): IssueSelection {
+export function useIssueSelection(
+  source: IssueSource | null,
+  followsSaved = false,
+): IssueSelection {
   const [chosen, setChosen] = useState<Selection | null>(null);
+  const [base, setBase] = useState<Selection>(NOTHING_PICKED);
   const [limitHit, setLimitHit] = useState<IssueLimit | null>(null);
   let selection = chosen ?? NOTHING_PICKED;
   if (chosen === null && source !== null) {
     selection = savedSelection(source);
     setChosen(selection);
+    setBase(selection);
+  } else if (followsSaved && chosen !== null && source !== null) {
+    const saved = savedSelection(source);
+    if (!isSame(saved, base)) {
+      const next = rebased(chosen, base, saved, source);
+      ({ selection } = next);
+      setChosen(selection);
+      if (next.tooMany) setLimitHit('starred');
+      setBase(saved);
+    }
   }
   const change = (next: Selection): void => {
     setChosen(next);

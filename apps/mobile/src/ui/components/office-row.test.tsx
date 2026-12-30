@@ -64,7 +64,6 @@ const ALL: Readonly<Record<StateName, OfficeRowProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const CHEVRON_RIGHT = 'M9.500 5l7 7-7 7';
-const UNKNOWN = 'not known yet';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 
@@ -213,8 +212,8 @@ describe('OfficeRow', () => {
       flag: '5 days to file',
     });
     expect(STATES.unknown).toMatchObject({
-      line: 'Fixture Alder, ZZ · pay not known yet',
-      deadline: 'Filing deadline not known yet',
+      line: 'Fixture Alder, ZZ',
+      deadline: 'Filing closes: date unavailable',
     });
     expect(STATES.long.title).toHaveLength(70);
     expect(STATES.withTag.tag).toBe('Running');
@@ -257,7 +256,7 @@ describe('OfficeRow', () => {
       illustration: 'us-president',
       title: 'President',
       line: 'Fixture Nation, US · pays $400,000 a year',
-      deadline: 'Filing deadline not known yet',
+      deadline: 'Filing closes: date unavailable',
       href: '/office/fixture-president',
     });
     expect(PREVIEW).toEqual({});
@@ -342,11 +341,10 @@ describe('OfficeRow', () => {
     for (const theme of ['light', 'dark'] as const) {
       const frame = frameOf(draw(STATES.unknown, { theme }));
       // Said in words, at the line's and the date's own contrast: never a dash or a blank.
-      const line = within(frame).getByText('Fixture Alder, ZZ · pay not known yet');
+      const line = within(frame).getByText('Fixture Alder, ZZ');
       expect(line.style.opacity, theme).toBe('');
-      const date = within(frame).getByText('Filing deadline not known yet');
+      const date = within(frame).getByText('Filing closes: date unavailable');
       expect(date.style.color, theme).toBe(written(color[theme].text));
-      expect(frame.textContent, theme).toContain(UNKNOWN);
       expect(frame.textContent, theme).not.toMatch(/—|–/);
     }
   });
@@ -571,8 +569,8 @@ describe('OfficeRow', () => {
 
   it('unknown in words', () => {
     const frame = frameOf(draw(STATES.unknown));
-    expect(within(frame).getByText(/pay not known yet/)).toBeDefined();
-    expect(within(frame).getByText('Filing deadline not known yet')).toBeDefined();
+    expect(within(frame).queryByText(/pay/iu)).toBeNull();
+    expect(within(frame).getByText('Filing closes: date unavailable')).toBeDefined();
     // No blank line: every text in the row has words.
     for (const part of frame.querySelectorAll<HTMLElement>('[dir="auto"]')) {
       if (part.getAttribute('aria-hidden') === 'true') continue;

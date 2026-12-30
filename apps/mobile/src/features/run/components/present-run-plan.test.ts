@@ -1,4 +1,4 @@
-import { createI18n, RUN_STEP_IDS } from '@citizenrun/shared';
+import { createI18n, RUN_STEP_IDS, trackDispute } from '@citizenrun/shared';
 import type {
   DeclarationDetail,
   FormView,
@@ -18,7 +18,6 @@ import { eligibilityRequirement } from '@/ui/present/eligibility';
 import type { EligibilityCheck } from '@/ui/present/eligibility';
 
 import {
-  assumptionSentence,
   ballotLineOptionValue,
   eligibilityRow,
   formFields,
@@ -35,10 +34,12 @@ import {
   presentTrackFacts,
   stepBody,
   stepDeadline,
+  stepFacts,
+  stepHolds,
+  stepRuleUrl,
   stepTestId,
   stepTitle,
   toFillValues,
-  winSourceText,
 } from './present-run-plan';
 
 // The presenters are pure. The parts the shared presenters' index loads draw only on a page or a
@@ -88,6 +89,20 @@ function step(over: Partial<RunPlanStep>): RunPlanStep {
     ...over,
   };
 }
+
+const CONFLICT: NonNullable<RunPlan['deadlineConflict']> = [
+  {
+    track: 'nonpartisan',
+    field: 'closes_on',
+    computed: { value: '2026-11-20', ruleCitation: null },
+    scraped: {
+      value: '2026-11-24',
+      sourceUrl: 'https://example.test/calendar',
+      quote: null,
+      checkedAt: '2026-11-09T15:00:00.000Z',
+    },
+  },
+];
 
 function check(over: Partial<EligibilityCheck>): EligibilityCheck {
   return {
@@ -318,11 +333,17 @@ describe('the run plan presenters', () => {
         ctx(),
       )?.text,
     ).toBe('Due Mar 5, 2027');
-    // A date nobody knows, and a step with no date.
-    expect(stepDeadline(step({ deadline: null }), true, t, ctx())).toEqual({
-      text: 'Date not known yet',
-      flagLabel: null,
-    });
+    // A date nobody knows, a date two sources give differently, and a step with no date.
+    const unavailable = { text: 'Date unavailable', flagLabel: null };
+    expect(stepDeadline(step({ deadline: null }), true, t, ctx())).toEqual(unavailable);
+    const own = { track: 'nonpartisan', opensOn: null, closesOn: '2026-11-20', closesTime: null };
+    const due = (conflict: typeof CONFLICT) =>
+      stepDeadline(step({}), true, t, ctx(), trackDispute(own, conflict));
+    expect(due(CONFLICT)).toEqual(unavailable);
+    // A conflict about another date, or about another track, leaves this one as it is.
+    const about = (over: object) => CONFLICT.map((entry) => ({ ...entry, ...over }));
+    expect(due(about({ field: 'opens_on' }))?.text).toBe('Due Fri, Nov 20');
+    expect(due(about({ track: 'write_in' }))?.text).toBe('Due Fri, Nov 20');
     expect(stepDeadline(step({ deadlineSource: null }), true, t, ctx())).toBeNull();
   });
 
@@ -344,7 +365,6 @@ describe('the run plan presenters', () => {
           },
         ],
         t,
-        { locale: 'en', now },
       );
       expect(months[0]?.label).toBe('March 2027');
       expect(months[0]?.days[0]).toMatchObject({ day: '5', weekday: 'Fri' });
@@ -372,7 +392,7 @@ describe('the run plan presenters', () => {
       eligibilityRow(check({}), 'notSure', t),
     ];
     expect(rows).toEqual([
-      { status: 'unknown', statusLabel: t('run:eligibility.noSource') },
+      { status: 'check', statusLabel: t('run:eligibility.askOffice') },
       { status: 'check', statusLabel: t('run:eligibility.unanswered') },
       { status: 'check', statusLabel: 'Not answered yet' },
       { status: 'meets', statusLabel: t('run:eligibility.meets') },
@@ -399,7 +419,7 @@ describe('the run plan presenters', () => {
       { kind: 'petition', date: '2026-11-20', closesTime: null, timezone: ZONE, sourceUrl: null },
       { kind: 'election', date: '2027-03-02', closesTime: null, timezone: ZONE, sourceUrl: source },
     ];
-    const months = presentCalendarMonths(events, t, ctx());
+    const months = presentCalendarMonths(events, t);
     expect(months.map((month) => [month.id, month.label])).toEqual([
       ['2026-11', 'November 2026'],
       ['2027-03', 'March 2027'],
@@ -416,7 +436,8 @@ describe('the run plan presenters', () => {
       t('run:calendar.deadline'),
     ]);
     expect(november.map((day) => day.note)).toEqual([null, null, 'Closes at 12:00 noon Eastern.']);
-    expect(november.map((day) => day.href)).toEqual([source, null, source]);
+    // A day is a day: it leads to no page.
+    expect(november.map((day) => day.href)).toEqual([null, null, null]);
     expect(months[1]?.days.map((day) => day.event)).toEqual([t('run:calendar.election')]);
 
     // A closing time with no zone is not shown.
@@ -431,28 +452,11 @@ describe('the run plan presenters', () => {
         },
       ],
       t,
-      ctx(),
     );
     expect(bare[0]?.days[0]?.note).toBeNull();
-    // A link that is not https is no link.
-    const plain = presentCalendarMonths(
-      [
-        {
-          kind: 'opens',
-          date: '2026-11-02',
-          closesTime: null,
-          timezone: null,
-          sourceUrl: 'http://example.test/elections',
-        },
-      ],
-      t,
-      ctx(),
-    );
-    expect(plain[0]?.days[0]?.href).toBeNull();
   });
 
   it('calendar texts', () => {
-    const caution = 'Confirm with your election office.';
     const events: RunCalendarEvent[] = [
       { kind: 'opens', date: '2026-11-02', closesTime: null, timezone: ZONE, sourceUrl: null },
       {
@@ -473,19 +477,19 @@ describe('the run plan presenters', () => {
     const words = { office: input.officeTitle, place: input.placeName };
     expect(texts.byKey.opens).toEqual({
       title: t('calendar:events.opens', words),
-      notes: caution,
+      notes: '',
     });
     expect(texts.byKey.petition).toEqual({
       title: t('calendar:events.petition', words),
-      notes: caution,
+      notes: '',
     });
     expect(texts.byKey.election).toEqual({
       title: t('calendar:events.election', words),
-      notes: caution,
+      notes: '',
     });
     expect(texts.byKey.deadline).toEqual({
       title: 'Filing deadline: Fixture County Treasurer, Wren County',
-      notes: `Closes at 12:00 noon Eastern.\n${caution}`,
+      notes: 'Closes at 12:00 noon Eastern.',
     });
 
     const untimed = presentCalendarTexts(
@@ -503,7 +507,7 @@ describe('the run plan presenters', () => {
       },
       t,
     );
-    expect(untimed.byKey.deadline?.notes).toBe(`Closing time not known yet.\n${caution}`);
+    expect(untimed.byKey.deadline?.notes).toBe('Closing time not known yet.');
     expect(Object.keys(untimed.byKey)).toEqual(['deadline']);
 
     // An hour the source states is told although the zone has no name, as the calendar file tells it.
@@ -522,17 +526,17 @@ describe('the run plan presenters', () => {
       },
       t,
     );
-    expect(unzoned.byKey.deadline?.notes).toBe(`Closes at 5:00 pm local time.\n${caution}`);
+    expect(unzoned.byKey.deadline?.notes).toBe('Closes at 5:00 pm local time.');
   });
 
-  it('a report is named by its own name, and an unsure day says so', () => {
-    const due = (key: string, date: string, disputed: boolean): RunCalendarEvent => ({
+  it('a report is named by its own name, and an expected day says so', () => {
+    const due = (key: string, date: string): RunCalendarEvent => ({
       kind: 'report',
       date,
       closesTime: null,
       timezone: null,
       sourceUrl: 'https://example.test/law',
-      report: { key, name: 'Pre-general report', disputed },
+      report: { key, name: 'Pre-general report' },
     });
     const events: RunCalendarEvent[] = [
       {
@@ -543,20 +547,15 @@ describe('the run plan presenters', () => {
         sourceUrl: null,
         expected: true,
       },
-      due('zz_pre-general-2027', '2027-03-18', false),
-      due('zz_q1-2027', '2027-03-05', true),
+      due('zz_pre-general-2027', '2027-03-18'),
+      due('zz_q1-2027', '2027-03-05'),
     ];
-    const days = presentCalendarMonths(events, t, ctx()).flatMap((month) => month.days);
+    const days = presentCalendarMonths(events, t).flatMap((month) => month.days);
     expect(days.map((day) => [day.id, day.event, day.note])).toEqual([
-      [
-        'report-zz_q1-2027',
-        'Pre-general report due',
-        "The agency's own calendar gives another day.",
-      ],
+      ['report-zz_q1-2027', 'Pre-general report due', null],
       ['report-zz_pre-general-2027', 'Pre-general report due', null],
-      ['election', 'Election day', 'Expected, not confirmed yet.'],
+      ['election', 'Election day', 'Expected date.'],
     ]);
-    const caution = 'Confirm with your election office.';
     const { byKey } = presentCalendarTexts(
       { events, officeTitle: 'Fixture County Treasurer', placeName: 'Wren County' },
       t,
@@ -564,15 +563,15 @@ describe('the run plan presenters', () => {
     expect(byKey).toEqual({
       'report-zz_q1-2027': {
         title: 'Pre-general report due: Fixture County Treasurer, Wren County',
-        notes: `The agency's own calendar gives another day. Check with the agency.\n${caution}`,
+        notes: '',
       },
       'report-zz_pre-general-2027': {
         title: 'Pre-general report due: Fixture County Treasurer, Wren County',
-        notes: caution,
+        notes: '',
       },
       election: {
         title: 'Election day: Fixture County Treasurer, Wren County',
-        notes: `This day is expected. It is not confirmed yet.\n${caution}`,
+        notes: 'This day is expected. It is not confirmed yet.',
       },
     });
   });
@@ -623,41 +622,23 @@ describe('the run plan presenters', () => {
     expect(unknown.neededCount).toBeNull();
     expect(unknown.needed.text).toBeNull();
     expect(unknown.collected).toBe(0);
-    expect(unknown.label).toBe(
-      '0 signatures collected. The number needed is not known yet. Due Fri, Nov 27.',
-    );
+    expect(unknown.label).toBe('0 signatures collected. Due Fri, Nov 27.');
   });
 
   it('form rows', () => {
-    const petition = presentFormRow(
-      formWith({ kind: 'petition', sheetsToPrint: 11, preparedOn: '2026-11-09' }),
-      t,
-      ctx(),
+    const petition = formWith({ kind: 'petition', sheetsToPrint: 11, preparedOn: '2026-11-09' });
+    expect(presentFormRow(petition, t)).toEqual({
+      title: petition.title,
+      line: 'Print 11 sheets',
+      action: 'fill',
+    });
+    expect(presentFormRow(formWith({ kind: 'petition', sheetsToPrint: 1 }), t).line).toBe(
+      'Print 1 sheet',
     );
-    expect(petition.lines).toEqual(['Official form, checked Nov 9, 2026', 'Print 11 sheets']);
-    expect(petition.action).toBe('fill');
-    expect(
-      presentFormRow(formWith({ kind: 'petition', sheetsToPrint: 1 }), t, ctx()).lines[1],
-    ).toBe('Print 1 sheet');
     // Only a petition says its sheets.
-    expect(
-      presentFormRow(formWith({ kind: 'declaration', sheetsToPrint: 11 }), t, ctx()).lines,
-    ).toHaveLength(1);
-    expect(presentFormRow(formWith({ status: 'link_only' }), t, ctx()).action).toBe('open');
-    expect(presentFormRow(formWith({ fieldMap: null }), t, ctx()).action).toBe('open');
-  });
-
-  it('the votes to win source line', () => {
-    expect(
-      winSourceText(
-        { url: 'https://www.example.test/elections', checkedAt: '2026-11-09T15:00:00.000Z' },
-        t,
-        ctx(),
-      ),
-    ).toBe('example.test. Checked Nov 9.');
-    expect(
-      winSourceText({ url: 'https://www.example.test/elections', checkedAt: null }, t, ctx()),
-    ).toBe('example.test');
+    expect(presentFormRow(formWith({ kind: 'declaration', sheetsToPrint: 11 }), t).line).toBeNull();
+    expect(presentFormRow(formWith({ status: 'link_only' }), t).action).toBe('open');
+    expect(presentFormRow(formWith({ fieldMap: null }), t).action).toBe('open');
   });
 
   it('form fields and values', () => {
@@ -753,11 +734,11 @@ describe('the run plan presenters', () => {
       t,
       ctx(),
     );
-    expect(facts.map((fact) => [fact.label, fact.value.text, fact.value.about])).toEqual([
-      [t('run:track.opens'), null, false],
-      [t('run:track.closes'), 'Fri, Nov 27 at 12:00 noon Eastern', false],
-      [t('run:track.fee'), t('office:filing.noFee'), false],
-      [t('run:track.signatures'), '1,200', true],
+    // A date that is not known has no row.
+    expect(facts.map((fact) => [fact.label, fact.value])).toEqual([
+      [t('run:track.closes'), 'Fri, Nov 27 at 12:00 noon Eastern'],
+      [t('run:track.fee'), t('office:filing.noFee')],
+      [t('run:track.signatures'), '1,200'],
     ]);
   });
 
@@ -766,10 +747,92 @@ describe('the run plan presenters', () => {
     expect(planDeadline({ ...data, plan: planWith({ election: null }) })).toBeNull();
     const own = planDeadline(data);
     expect(own?.window.closesOn).toBe(data.plan.track?.closesOn);
-    expect(own?.conflict).toBe(data.plan.deadlineConflict);
+    expect(own?.dispute.closes).toBeNull();
     // With no track of its own the plan counts to the election's window.
     const headline = planDeadline({ ...data, plan: planWith({ track: null }) });
     expect(headline?.window.closesOn).toBe(data.plan.election?.filingDeadline?.date ?? null);
+  });
+
+  it("a step's facts stand beside the step they belong to, and nowhere twice", () => {
+    const base = planData().plan;
+    const RULE = 'https://elections.example.gov/fees';
+    const steps = [
+      step({ id: 'collect_signatures' }),
+      step({ id: 'pay_filing_fee' }),
+      step({ id: 'file_paperwork' }),
+    ];
+    const plan = planWith({
+      steps,
+      fee: { value: 2500, meta: { ...PROOF, sourceUrl: RULE } },
+      whereToFile: { value: 'Fixture County clerk', meta: PROOF },
+      signatures: { ...base.signatures, required: { value: 85, meta: PROOF } },
+      petition: { ...base.petition, collected: null },
+      costToRun: {
+        ...base.costToRun,
+        requiredAdsCents: 4000,
+        notarizationCents: null,
+        campaignFundsChildcare: null,
+      },
+    });
+    const facts = (id: string, of: RunPlan = plan): unknown[] => {
+      const shown = of.steps.find((each) => each.id === id);
+      return shown === undefined
+        ? []
+        : stepFacts(shown, { plan: of }, t, ctx()).map(({ key, value }) => [key, value]);
+    };
+    expect(facts('collect_signatures')).toEqual([['signatures', '85']]);
+    expect(facts('pay_filing_fee')).toEqual([['fee', '$25']]);
+    expect(facts('file_paperwork')).toEqual([
+      ['where', 'Fixture County clerk'],
+      ['notices', '$40'],
+    ]);
+    // Once there is a count, the tracker says the need.
+    expect(
+      facts('collect_signatures', { ...plan, petition: { ...plan.petition, collected: 3 } }),
+    ).toEqual([]);
+    // A plan without a step for the fee says it where the paperwork is filed; a fee of nothing is said.
+    const filing = {
+      ...plan,
+      steps: steps.slice(2),
+      fee: { value: 0, meta: PROOF },
+      signatures: { ...base.signatures, required: { value: null, meta: null } },
+    };
+    expect(facts('file_paperwork', filing)).toEqual([
+      ['fee', t('office:filing.noFee')],
+      ['where', 'Fixture County clerk'],
+      ['notices', '$40'],
+    ]);
+    // What is not known has no row, and the cost of a campaign is said nowhere.
+    const bare = { ...filing, fee: { value: null, meta: null } };
+    expect(facts('file_paperwork', bare)).toEqual([
+      ['where', 'Fixture County clerk'],
+      ['notices', '$40'],
+    ]);
+  });
+
+  it('one way to the official text of a step, and only to an official page', () => {
+    const note = (sourceUrl: string): RunPlanStep['note'] => ({
+      quote: 'File in person.',
+      sourceUrl,
+      ruleCitation: null,
+    });
+    const LAW = 'https://legislature.example.gov/code/10-2';
+    expect(stepRuleUrl(step({ note: note(LAW) }))).toBe(LAW);
+    expect(stepRuleUrl(step({ note: note('https://news.example.test/story') }))).toBeNull();
+    const dated = step({
+      deadlineSource: { field: 'closes_on', meta: { ...PROOF, sourceUrl: LAW } },
+    });
+    expect(stepRuleUrl(dated)).toBe(LAW);
+    expect(stepRuleUrl(step({}))).toBeNull();
+  });
+
+  it('the office to ask stands with the steps that send a person there', () => {
+    const steps = [step({ id: 'check_eligibility' }), step({ id: 'file_paperwork' })];
+    const plan = planWith({ steps, ballotLine: null });
+    const [first, file] = steps;
+    if (first === undefined || file === undefined) throw new Error('two steps');
+    expect(stepHolds(first, { plan })).toMatchObject({ office: false, instructions: false });
+    expect(stepHolds(file, { plan })).toMatchObject({ office: true, instructions: true });
   });
 
   it('counts days to file only while filing is open on its line, and closes at its hour', () => {
@@ -804,16 +867,5 @@ describe('the run plan presenters', () => {
       planDeadline(data)?.window,
       { opensOn: null, closesOn: '2027-01-02', closesTime: '16:00', zone: ZONE },
     ]);
-  });
-
-  it('the assumptions of the estimate', () => {
-    const says = (key: string, value: number | null, unit: string): string | null =>
-      assumptionSentence({ key, value, unit }, t, ctx());
-    expect(says('conversations_per_vote', 3, 'count')).toBe('3 conversations for each vote needed');
-    expect(says('dollars_floor', 150000, 'cents')).toBe('At least $1,500 in all');
-    expect(says('filing_fee', 2500, 'cents')).toBe('Filing fee: $25');
-    // The fee's own fact says a fee nobody knows; an assumption with no words is left out.
-    expect(says('filing_fee', null, 'cents')).toBeNull();
-    expect(says('a_new_assumption', 4, 'count')).toBeNull();
   });
 });

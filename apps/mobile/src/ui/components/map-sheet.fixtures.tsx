@@ -35,9 +35,9 @@ const WATER: Office = {
   illustration: 'water-district-board',
   issueId: null,
   title: 'Water District Board',
-  line: 'Fixture Pike Landing, ZZ · pay not known yet',
+  line: 'Fixture Pike Landing, ZZ',
   win: null,
-  deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
+  deadline: { flagLabel: null, text: 'Filing closes: date unavailable' },
   href: '/office/fixture-water-district-board',
 };
 /** A row of a place's group: what it pays and when filing closes, on one line. */
@@ -97,7 +97,7 @@ const PRESIDENT: Office = {
   title: 'President',
   line: 'Fixture Nation, US · pays $400,000 a year',
   win: null,
-  deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
+  deadline: { flagLabel: null, text: 'Filing closes: date unavailable' },
   href: '/office/fixture-president',
 };
 
@@ -108,7 +108,6 @@ const SHARED = {
   offices: OFFICES,
   status: 'ready',
   emptyText: 'No offices here yet.',
-  caution: 'Confirm with your election office.',
   onSwipePlace: nothing,
   onHoverOffice: nothing,
   onCoveredHeightChange: nothing,

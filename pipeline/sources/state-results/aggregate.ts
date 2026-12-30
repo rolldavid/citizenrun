@@ -227,11 +227,14 @@ const CITY_RUNOFF_OFFICE_TYPES: ReadonlySet<string> = new Set([
 export const CITY_MAJORITY_RUNOFF_STATES: ReadonlySet<string> = new Set(['TX', 'GA', 'LA', 'MS']);
 
 /**
- * Specific municipalities outside `CITY_MAJORITY_RUNOFF_STATES` whose charters require a majority
- * runoff in single-seat general elections, keyed by state code to lowercase city slug prefixes.
+ * Specific municipalities outside `CITY_MAJORITY_RUNOFF_STATES` whose charters or ordinances
+ * require a majority runoff in single-seat general elections (such as Idaho cities adopting a
+ * majority-runoff ordinance under Idaho Code §§ 50-612 and 50-707B), keyed by state code to
+ * lowercase city slug prefixes.
  */
 export const CITY_MAJORITY_RUNOFF_CITIES: Readonly<Record<string, readonly string[]>> =
   Object.freeze({
+    ID: ['idaho-falls', 'pocatello'],
     TN: ['collierville'],
   });
 
@@ -360,6 +363,8 @@ export function resolveContestMagnitude(input: {
   readonly allowOfficeSizeFallback?: boolean | undefined;
 }): number | null {
   const officeCap =
+    input.seatCountKnown !== false &&
+    input.officePlaceholder !== true &&
     input.officeSeats !== null &&
     input.officeSeats !== undefined &&
     Number.isInteger(input.officeSeats) &&
@@ -705,7 +710,7 @@ export function tallyToResult(input: {
       total_votes: total,
       winner_votes: lowestWinnerVotes,
       margin_votes: marginVotes,
-      contested: namedCandidateCount > winnerLimit,
+      contested: namedCandidateCount > magnitude,
       candidates: listed.map((candidate) => ({
         name: candidate.name,
         party: candidate.party,
@@ -754,7 +759,7 @@ export function tallyToResult(input: {
       total_votes: total,
       winner_votes: null,
       margin_votes: null,
-      contested: namedCandidateCount > winnerLimit,
+      contested: namedCandidateCount > magnitude,
       candidates: listed,
       certified: input.certified,
       source_url: input.sourceUrl,
@@ -992,7 +997,7 @@ export function tallyToResult(input: {
       lowestNamedWinner === undefined || next === undefined || writeInHeldSeat || hasCutoffTie
         ? null
         : lowestNamedWinner.votes - next.votes,
-    contested: namedCandidateCount > winnerLimit,
+    contested: namedCandidateCount > magnitude,
     candidates: listed.map((candidate) => ({
       name: candidate.name,
       party: candidate.party,

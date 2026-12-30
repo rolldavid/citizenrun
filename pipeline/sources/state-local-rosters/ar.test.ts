@@ -177,6 +177,15 @@ it('binds exact titles to a single active county and refuses stale, mismatched o
       checkedAt: '2027-03-02T12:00:00.000Z',
     }).holdings,
   ).toEqual([]);
+  // Newly sworn 2027-2030 officers remain seated past the 60-day post-turnover hold window.
+  const currentNewMar2 = placeDirectoryRows({
+    ...m,
+    rows: jan5Rows,
+    today: '2027-03-02',
+    checkedAt: '2027-03-02T12:00:00.000Z',
+  }).holdings;
+  expect(currentNewMar2).toHaveLength(2);
+  expect(currentNewMar2.every((h) => h.termEndedOn === undefined)).toBe(true);
   for (const change of [
     { rows: rows.concat(rows) },
     { units: [unit, unit] },
@@ -207,7 +216,8 @@ it('shares the two statewide reads per run and keeps reading across the January 
   expect((await readArkansas(ctx, site)).kind).toBe('format');
   expect(calls).toBe(2);
   expect((await readArkansas(makeCtx('2027-01-01'), site)).kind).toBe('format');
+  expect((await readArkansas(makeCtx('2027-01-02'), site)).kind).toBe('format');
   expect((await readArkansas(makeCtx('2027-01-10'), site)).kind).toBe('format');
-  expect(calls).toBe(6);
+  expect(calls).toBe(8);
   expect((await readArkansas(makeCtx('2026-12-19'), site)).kind).toBe('not_found');
 });

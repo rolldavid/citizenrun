@@ -57,14 +57,7 @@ export function landingHero(
   const steps = landingCardSteps(
     featured === null ? null : buildLandingCardModel(featured, t, { locale: 'en', now }),
   );
-  const { source, sourcesPath } = promise;
-  const said = (source ?? [])
-    .map(({ text, tag }) =>
-      tag === null || sourcesPath === null
-        ? escapeHtml(text)
-        : `<a href="${escapeHtml(sourcesPath)}">${escapeHtml(text)}</a>`,
-    )
-    .join('');
+  const said = promise.about === null ? '' : escapeHtml(promise.about);
   return (
     `<div id="os-hero" class="${featured === null ? 'os-landing os-landing--alone' : 'os-landing'}">` +
     '<div class="os-landing__hero"><div class="os-landing__header">' +
@@ -76,7 +69,7 @@ export function landingHero(
     '</nav></div><div class="os-landing__row"><div class="os-landing__words">' +
     `<h1 class="os-landing__title">${escapeHtml(t('feed:landing.title'))}</h1>` +
     `<p class="os-landing__lead">${sentence}</p>` +
-    (source === null ? '' : `<p class="os-landing__source">${said}</p>`) +
+    (promise.about === null ? '' : `<p class="os-landing__source">${said}</p>`) +
     '<div class="os-landing__room"></div></div>' +
     `<div class="os-landing__card os-landing__card--${String(steps)}"></div></div></div></div>`
   );

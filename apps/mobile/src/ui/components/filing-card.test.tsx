@@ -167,7 +167,7 @@ describe('FilingCard', () => {
     expect(STATES.unknown).toMatchObject({
       ease: { score: null, phrase: null },
       impact: { score: null, phrase: null },
-      closingLine: 'Filing deadline not known yet. Confirm with your election office.',
+      closingLine: 'Filing closes: date unavailable.',
       source: { confidence: 'low' },
     });
     expect(PREVIEW).toEqual({});
@@ -259,7 +259,7 @@ describe('FilingCard', () => {
         ).toBeTruthy();
       }
       const closing = within(card).getByText(STATES.unknown.closingLine ?? '');
-      expect(closing.textContent).toContain(UNKNOWN);
+      expect(closing.textContent).toBe('Filing closes: date unavailable.');
       expect(closing.style.color).toBe(written(color[theme].text));
       expect(closing.style.opacity).toBe('');
       expect(

@@ -31,7 +31,7 @@ describe('fl-cdd-sites', () => {
     ]);
   });
 
-  it('handles pre-seat numbered layout, holds expired 11/2026 terms, and isolates voter seats', () => {
+  it('handles pre-seat numbered layout, drops terms older than one year, retains recently ended terms, and isolates voter seats', () => {
     const html = `
       <div>
         <p>Board of Supervisors</p>
@@ -42,12 +42,12 @@ describe('fl-cdd-sites', () => {
         <p>2</p>
         <p>Bo Carr</p>
         <p>Assistant Secretary</p>
-        <p>Term Expiration: November 2026</p>
+        <p>Term Expiration: November 2025</p>
         <p>3</p>
         <p>Clara Diaz</p>
         <p>Supervisor</p>
         <p>Appointed</p>
-        <p>Term Expiration: November 2028</p>
+        <p>Term Expiration: November 2026</p>
         <p>4</p>
         <p>Dan Lee</p>
         <p>Supervisor</p>
@@ -59,7 +59,7 @@ describe('fl-cdd-sites', () => {
       districtName: 'Parkland Community Development District',
       county: 'Broward',
       sourceUrl: 'https://parklandcdd.net/about.php',
-      readOn: '2026-12-24',
+      readOn: '2027-01-05',
       voterSeats: new Set([1, 2, 3]), // Seat 4 is landowner-elected -> held!
     });
 
@@ -67,7 +67,7 @@ describe('fl-cdd-sites', () => {
     expect(result.heldExpiredCount).toBe(1);
     expect(result.rows.map((r) => [r.holder?.full, r.seat, r.selection, r.termEnd])).toEqual([
       ['Ann Bell', 'Seat 1', 'elected', '2028-11'],
-      ['Clara Diaz', 'Seat 3', 'appointed', '2028-11'],
+      ['Clara Diaz', 'Seat 3', 'appointed', '2026-11'],
     ]);
   });
 

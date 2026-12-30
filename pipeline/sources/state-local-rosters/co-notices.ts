@@ -27,20 +27,41 @@ export const NoticeLink = z.strictObject({
 });
 export type NoticeLink = z.infer<typeof NoticeLink>;
 
-// Expand only terminal district designations before an optional integer.
-// Preserve decimals, suffixes and number order. A consolidated district
-// listing is never split into a set of separately modeled districts.
+const NO_NOTICE_ON_FILE_RE = /\bno\s+notice(?:\s+(?:is\s+)?on\s+file|\s+filed)?\b/iu;
+
+/** True when a directory entry states that no transparency notice is on file. */
+export function isNoNoticeOnFile(raw: string): boolean {
+  return NO_NOTICE_ON_FILE_RE.test(raw);
+}
+
+// Normalize Colorado district names for joining against SDA transparency notices.
+// Drop leading "The" and parenthetical qualifiers, expand common abbreviations
+// (Ctr, Metro, San, Rec, FPD, St/Mt/Ft), and treat hyphens as spaces while preserving
+// decimals, suffixes, and number order. Never normalize a "no notice on file" entry.
 export function noticeName(s: string) {
-  return words(s.normalize('NFKC'))
+  if (isNoNoticeOnFile(s)) return '';
+  return words(
+    s
+      .normalize('NFKC')
+      .replace(/[\u2018\u2019]/gu, "'")
+      .replace(/\s*\([^)]*\)/gu, ' ')
+      .replace(/-/gu, ' '),
+  )
     .toLowerCase()
+    .replace(/^the\s+/u, '')
     .replace(/\bst\.?\s+/gu, 'saint ')
     .replace(/\bmt\.?\s+/gu, 'mount ')
     .replace(/\bft\.?\s+/gu, 'fort ')
     .replace(/(?:\b(?:no\.?|number)\s*|#\s*)(?=\d)/gu, '')
-    .replace(/ & /gu, ' and ')
-    .replace(/ metro\.? dist(?:rict|\.)?(?=(?: \d+)?$)/u, ' metropolitan district')
-    .replace(/ dist\.?(?=(?: \d+)?$)/u, ' district')
-    .replace(/[\u2018\u2019]/gu, "'");
+    .replace(/\s*&\s*/gu, ' and ')
+    .replace(/\bctr\.?(?=\s|$)/gu, 'center')
+    .replace(/\bmetro\.?(?=\s|$)/gu, 'metropolitan')
+    .replace(/\bsan\.?(?=\s|$)/gu, 'sanitation')
+    .replace(/\brec\.?(?=\s|$)/gu, 'recreation')
+    .replace(/\bfpd\b/gu, 'fire protection district')
+    .replace(/\bdist\.?(?=(?: \d+)?$)/u, 'district')
+    .replace(/\s+/gu, ' ')
+    .trim();
 }
 
 export function parseCoNoticeLinks(html: string): NoticeLink[] {
@@ -54,10 +75,11 @@ export function parseCoNoticeLinks(html: string): NoticeLink[] {
     const links = $(row).find('a[href]');
     const name = words(links.first().text());
     const path = links.first().attr('href');
-    if (!path?.startsWith(detail)) continue;
+    if (!path?.startsWith(detail) || isNoNoticeOnFile(name)) continue;
     const parsed = NoticeLink.safeParse({ id: path.slice(detail.length), name });
     if (!parsed.success) continue;
     const key = noticeName(name);
+    if (!key) continue;
     if (
       ids.has(parsed.data.id) ||
       names.has(key) ||
@@ -202,7 +224,7 @@ const CO_VACANT_RE =
 // the whole field in the stored notice and quotation, and parse only the
 // person's name for the holder. Never reverse or split comma names.
 const boardTitle =
-  /^(?:(?:Board\s+)?(?:(?:Vice[- ])?(?:President|Chair(?:man|woman|person)?)|Director|Member)|Secretary(?:\s*(?:[/-]|&|and)\s*Treasurer)?|Treasurer(?:\s*(?:[/-]|&|and)\s*Secretary)?)$/iu;
+  /^(?:(?:Board\s+)?(?:(?:Vice[- ])?(?:President|Chair(?:man|woman|person)?)|Director|Member)|(?:(?:Assistant|Asst\.?)\s+)?(?:Secretary(?:\s*(?:[/-]|&|and)\s*Treasurer)?|Treasurer(?:\s*(?:[/-]|&|and)\s*Secretary)?|Sec\.?(?:\s*(?:[/-]|&|and)\s*Treas\.?)?|Treas\.?(?:\s*(?:[/-]|&|and)\s*Sec\.?)?)|Asst\.?)$/iu;
 export function personOf(raw: string) {
   if (looksPersonal(raw)) return null;
   const ending = /(?:, ([A-Za-z /&.-]+)| \(([A-Za-z /&.-]+)\)| [-–—] ([A-Za-z /&.-]+))$/u.exec(raw);
@@ -216,7 +238,7 @@ export function personOf(raw: string) {
         /\b(?:deceased|acting|retired|temporary|assistant|elect|former|deputy|vice|also|and|or|appointed|alternate|representative)\b/iu.test(
           name,
         ))) ||
-    /\b(?:vacan\w*|no|officer|board|position|not|seat|unoccupied|unassigned|unavailable|interim|unopposed|will|director|chair\w*|appointment|to be|member|pending|resigned|office|expired|unknown|none|open|unfilled|applicable|secretary|president|treasurer|district|candidate|tbd)\b/iu.test(
+    /\b(?:vacan\w*|no|officer|board|position|not|seat|unoccupied|unassigned|unavailable|interim|unopposed|will|director|chair\w*|appointment|to be|member|pending|resigned|office|expired|unknown|none|open|unfilled|applicable|secretary|president|treasurer|district|candidate|tbd|assistant)\b/iu.test(
       name,
     )
   )

@@ -167,7 +167,6 @@ const ALL: Readonly<Record<StateName, MediaGridProps>> = STATES;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 /** The width of a canvas thumbnail's box, 1080 by 1350. */
 const VIEW_BOX = '0 0 1080 1350';
-const UNKNOWN = 'not known yet';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 
@@ -535,16 +534,20 @@ describe('MediaGrid', () => {
   });
 
   it('shows not known yet', () => {
-    // An office that knows nothing: its alt text and its row card say so in words.
+    // An office that knows nothing: its alt text says so in words, its row card has a line less.
     const canvas = draw(STATES.allUnknown, 360);
     for (const cell of cellsOf(canvas, STATES.allUnknown)) {
-      expect(cell.getAttribute('aria-label')).toContain(UNKNOWN);
+      expect(cell.getAttribute('aria-label')).toBe('School Board, Fixture Alder, ZZ.');
       expect(thumbnailsIn(frameOf(cell))).toHaveLength(1);
     }
     const narrow = draw(STATES.allUnknown, 359);
     for (const cell of cellsOf(narrow, STATES.allUnknown)) {
-      expect(within(cell).getByText('Fixture Alder, ZZ · pay not known yet')).toBeDefined();
-      expect(within(cell).getByText('Filing deadline not known yet')).toBeDefined();
+      expect(within(cell).getByText('Fixture Alder, ZZ')).toBeDefined();
+      expect(cell.textContent).not.toMatch(/not known yet/iu);
+      // It keeps the line's room, so it stands as high as a row with a deadline.
+      expect(
+        within(cell).getByText('\u00a0', { trim: false, collapseWhitespace: false }),
+      ).toBeDefined();
     }
   });
 
@@ -597,6 +600,30 @@ describe('MediaGrid', () => {
     expect(spans()).toEqual([3, 3, 3, 3, 3, 3]);
     // 179 exactly holds its canvas.
     expect(thumbnailsIn(draw(STATES.threeColumns, 541))).toHaveLength(6);
+  });
+
+  it('a heading stands across the whole grid, over tiles and over row cards', () => {
+    const [first, second, third] = STATES.explore.cells;
+    if (first === undefined || second === undefined || third === undefined) {
+      throw new Error('the fixture has too few cells');
+    }
+    const words = 'More offices in Fixture State';
+    const cells = [
+      first,
+      second,
+      { kind: 'heading', id: 'phase-state', text: words },
+      third,
+    ] as const;
+    const grid = draw({ ...STATES.explore, cells }, 360);
+    const heading = within(grid).getByRole('heading', { name: words, level: 2 });
+    expect(spans()).toEqual([1, 1, 2, 1]);
+    // It is no cell: nothing of it can be pressed, and what follows it stands after it.
+    expect(heading.closest('a, button')).toBeNull();
+    expect(within(grid).getAllByRole('link')).toHaveLength(3);
+    const after = within(grid).getByTestId(`${STATES.explore.testID}-${third.id}`);
+    expect(heading.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    draw({ ...STATES.explore, cells }, 359);
+    expect(spans()).toEqual([2, 2, 2, 2]);
   });
 
   it('a hidden grid keeps its cells', () => {

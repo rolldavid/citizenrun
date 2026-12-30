@@ -298,7 +298,7 @@ function layoutSubject(subject: SharedQuietModel['subject'], base: number): Text
 /** A thing that is being checked or is gone: one sentence that fills the card, and whom or what it was about. */
 export function SharedQuietBody(props: BodyProps<SharedQuietModel>): JSX.Element {
   const { model, colors, id } = props;
-  const { base } = layoutFoot({ note: null, sources: [] });
+  const { base } = layoutFoot({ note: null, credits: [] });
   const about = layoutSubject(model.subject, base);
   const steps = CANVAS.type.shared.quietTitle.map((step) => layoutTitle(model.title, step, 0));
   const said = steps.find((each) => !each.cut) ?? layoutTitle(model.title, QUIET_LEAST, 0);

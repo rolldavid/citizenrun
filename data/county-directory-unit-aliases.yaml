@@ -4,6 +4,62 @@
 # never matches a city, town, village, or township of the same name.
 
 - state: CA
+  county_geoid: '06001'
+  printed_name: Bay Area Rapid Transit District (BART)
+  unit_kind: special_district
+  census_unit_key: census:100767
+  census_name: San Francisco Bay Area Rapid Transit District
+  notes: Alameda County directory omits San Francisco prefix and adds BART acronym.
+
+- state: CA
+  county_geoid: '06001'
+  printed_name: City of Alameda Healthcare District
+  unit_kind: special_district
+  census_unit_key: census:217455
+  census_name: City of Alameda Health Care District
+  notes: Alameda County directory writes Healthcare as one word.
+
+- state: CA
+  county_geoid: '06001'
+  printed_name: Eden Township Healthcare District
+  unit_kind: special_district
+  census_unit_key: census:189643
+  census_name: Eden Township Health Care District
+  notes: Alameda County directory writes Healthcare as one word.
+
+- state: CA
+  county_geoid: '06001'
+  printed_name: Washington Township Healthcare District
+  unit_kind: special_district
+  census_unit_key: census:123172
+  census_name: Washington Township Health Care District
+  notes: Alameda County directory writes Healthcare as one word.
+
+- state: CA
+  county_geoid: '06001'
+  printed_name: Alameda - Contra Costa Transit District (AC Transit)
+  unit_kind: special_district
+  census_unit_key: census:212909
+  census_name: Alameda-Contra Costa Transit District
+  notes: Alameda County directory adds spaces around hyphen and AC Transit acronym.
+
+- state: CA
+  county_geoid: '06001'
+  printed_name: Albany Board of Education
+  unit_kind: school_district
+  census_unit_key: census:123672
+  census_name: Albany City Unified School District
+  notes: Alameda County directory prints Albany Board of Education.
+
+- state: CA
+  county_geoid: '06001'
+  printed_name: Mountain House Elementary
+  unit_kind: school_district
+  census_unit_key: census:101202
+  census_name: Mountain House Elementary School District
+  notes: Alameda County directory omits School District suffix.
+
+- state: CA
   county_geoid: '06007'
   printed_name: FEATHER RIVER RECREATION AND PARK DISTRICT
   unit_kind: special_district
@@ -137,6 +193,62 @@
   unit_kind: special_district
   census_unit_key: census:143349
   census_name: Yolo Fire Protection District
+  notes: Yolo County directory printed heading.
+
+- state: CA
+  county_geoid: '06113'
+  printed_name: Cacheville Community Services District
+  unit_kind: special_district
+  census_unit_key: census:143357
+  census_name: Cacheville Service Dist
+  notes: Yolo County directory prints full Community Services District name.
+
+- state: CA
+  county_geoid: '06113'
+  printed_name: Esparto Community Services District
+  unit_kind: special_district
+  census_unit_key: census:143354
+  census_name: Esparto Community Services District
+  notes: Yolo County directory printed heading.
+
+- state: CA
+  county_geoid: '06113'
+  printed_name: Knights Landing Community Services District
+  unit_kind: special_district
+  census_unit_key: census:143353
+  census_name: Knights Landing Community Services Dist
+  notes: Yolo County directory prints full District suffix.
+
+- state: CA
+  county_geoid: '06113'
+  printed_name: Madison Community Services District
+  unit_kind: special_district
+  census_unit_key: census:189718
+  census_name: Madison Cmty Service Dist
+  notes: Yolo County directory prints full Community Services District name.
+
+- state: CA
+  county_geoid: '06113'
+  printed_name: Colusa County Water District
+  unit_kind: special_district
+  census_unit_key: census:141945
+  census_name: Colusa Co Water District
+  notes: Yolo County directory prints full County word.
+
+- state: CA
+  county_geoid: '06113'
+  printed_name: Colusa Basin Drainage District
+  unit_kind: special_district
+  census_unit_key: census:192382
+  census_name: Colusa Basin Drainage District
+  notes: Yolo County directory printed heading.
+
+- state: CA
+  county_geoid: '06113'
+  printed_name: North Delta Water Agency
+  unit_kind: special_district
+  census_unit_key: census:101025
+  census_name: North Delta Water Agency
   notes: Yolo County directory printed heading.
 
 - state: ID

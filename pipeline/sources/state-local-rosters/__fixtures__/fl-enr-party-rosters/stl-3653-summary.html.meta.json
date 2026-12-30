@@ -1,0 +1,11 @@
+{
+  "url": "https://enr.electionsfl.org/STL/3653/Summary/",
+  "fetchedAt": "2026-12-27T12:44:07.352Z",
+  "sha256": "30fbfa722a4d2524ed3fe1be272b0d1dbd7eadea00992e1259e06be2446233d3",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "5ed6ea24040d3697869aa7827a7c1becc3353fca4542b48b4fe2c6a99f778364",
+  "transformations": [
+    "Extracted first four St. Lucie County August 2024 committee contest blocks (layout 1) with navigation and scripts omitted.",
+    "Normalized CRLF line endings to LF."
+  ]
+}

@@ -11,6 +11,8 @@ export type ElectionCandidate = {
   filingDeadline: string | null;
   /** 'HH:MM', or null when no source states the hour. */
   filingDeadlineTime: string | null;
+  /** The last day a source gives to file by: later than the deadline only while sources differ on it. */
+  lastDay: string | null;
   /** The headline track's stored proof, or null. */
   proof: unknown;
 };
@@ -58,9 +60,9 @@ function isFileable(candidate: ElectionCandidate, zone: string | null, now: Date
   if (NEVER_FILEABLE.has(candidate.kind)) {
     return false;
   }
-  if (candidate.filingDeadline !== null) {
+  if (candidate.lastDay !== null) {
     // A deadline closed by its hour today is still fileable by this date rule.
-    return daysUntil(candidate.filingDeadline, zone, now) >= 0;
+    return daysUntil(candidate.lastDay, zone, now) >= 0;
   }
   return candidate.electionDate > localDateTimeIn(zone, now).date;
 }

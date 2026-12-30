@@ -184,27 +184,29 @@ describe('Wisconsin, the merged template', () => {
       template.government_types.map((g) => [g.key, g.kind, g.elected.value, g.offices.length]),
     ).toEqual([
       ['county', 'county', true, 13],
-      ['city', 'city', true, 8],
-      ['township', 'township', true, 4],
+      ['city', 'city', true, 12],
+      ['township', 'township', true, 5],
       ['school-district', 'school_district', true, 3],
       ['technical-college-district', 'school_district', false, 0],
       ['children-with-disabilities-education-board', 'school_district', false, 0],
     ]);
     expect(template.legislature.map((c) => c.office_type)).toEqual(['state-senate', 'state-house']);
-    // The counties family's one district attorney union and the courts family's 73 sets.
-    expect(template.county_sets).toHaveLength(74);
+    // The counties family's one district attorney union and the courts family's 82 sets.
+    expect(template.county_sets).toHaveLength(83);
     // 5 constitutional officers, 6 pension seat groups, 1 district attorney on a union, the State
-    // Superintendent and 74 courts.
-    expect(template.statewide).toHaveLength(87);
+    // Superintendent, 74 appellate/circuit courts, and 70 joint municipal courts.
+    expect(template.statewide).toHaveLength(157);
     // D-321's order: fire and water first; only the sanitary and lake districts are elected.
-    expect(template.special_districts.map((b) => b.key).slice(0, 4)).toEqual([
+    expect(template.special_districts.map((b) => b.key).slice(0, 5)).toEqual([
       'joint-fire-department',
       'water-authority',
+      'elected-town-sanitary-district',
       'town-sanitary-district',
       'lake-district',
     ]);
-    expect(template.special_districts).toHaveLength(13);
+    expect(template.special_districts).toHaveLength(14);
     expect(template.special_districts.filter((b) => b.elected.value).map((b) => b.key)).toEqual([
+      'elected-town-sanitary-district',
       'town-sanitary-district',
       'lake-district',
     ]);
@@ -364,6 +366,7 @@ describe('Wisconsin, the merged template', () => {
     expect(rows(capture('municipal'), WEST_ALLIS)).toEqual([
       ['West Allis city Common Council', 'city-council', 1, false, westAllis],
       ['West Allis city Mayor', 'mayor', 1, false, westAllis],
+      ['West Allis city Municipal Judge', 'trial-judge', 1, false, westAllis],
     ]);
 
     // Schools: a common school district's board (seat_count_known: false); Milwaukee's board of
@@ -478,6 +481,13 @@ describe('Wisconsin, the merged template', () => {
         5,
         false,
         'county_union:WI:court-appeals-district-4',
+      ],
+      [
+        'Municipal Judge, North Shore Municipal Court',
+        'trial-judge',
+        1,
+        false,
+        'county_union:WI:court-circuit-milwaukee',
       ],
     ]);
 

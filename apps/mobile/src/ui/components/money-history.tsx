@@ -17,8 +17,6 @@ import { OutsideKinds } from './outside-totals';
 import type { OutsideKind } from './outside-totals';
 import { Rule } from './rule';
 import { SectionHeader } from './section-header';
-import { SourceLine } from './source-line';
-import type { SourceLineProps } from './source-line';
 import { Text } from './text';
 
 /** One campaign period on record. */
@@ -26,7 +24,7 @@ export type MoneyHistoryEntryProps = {
   id: string;
   /** The period and the level it was run at. */
   heading: string;
-  /** The amount raised; null where a line says that it is not known, or why there is none. */
+  /** The amount raised; null where none is on file, or a line says why there is none. */
   amount: string | null;
   /** Said of the period the page already shows in full, whose entry is its head alone; else null. */
   shownAbove: string | null;
@@ -41,9 +39,6 @@ export type MoneyHistoryEntryProps = {
   outside: readonly OutsideKind[];
   /** Whose money the outside spending is, over it. */
   outsideLabel: string;
-  /** The line in the place of a total nobody reported or nobody could check. */
-  outsideNone: string | null;
-  source: SourceLineProps | null;
   testID: string;
 };
 
@@ -91,8 +86,7 @@ function Entry({ entry }: { entry: MoneyHistoryEntryProps }): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
   const stacked = Math.max(layout.fontScale, theme.textScale) >= textScale.tightFrom;
-  const { amount, shownAbove, office, lines, figures, covered, outside, outsideNone, source } =
-    entry;
+  const { amount, shownAbove, office, lines, figures, covered, outside } = entry;
   return (
     <View testID={entry.testID}>
       <FigureCard>
@@ -144,13 +138,6 @@ function Entry({ entry }: { entry: MoneyHistoryEntryProps }): JSX.Element {
             <OutsideKinds kinds={outside} />
           </View>
         )}
-        {outsideNone === null ? null : (
-          <View style={PART}>
-            <Text role="caption" tone="secondary" selectable={true}>
-              {outsideNone}
-            </Text>
-          </View>
-        )}
         {shownAbove === null ? null : (
           <View style={LINE}>
             <Text role="caption" tone="secondary">
@@ -158,7 +145,6 @@ function Entry({ entry }: { entry: MoneyHistoryEntryProps }): JSX.Element {
             </Text>
           </View>
         )}
-        {source === null ? null : <SourceLine {...source} />}
       </FigureCard>
     </View>
   );
@@ -167,8 +153,7 @@ function Entry({ entry }: { entry: MoneyHistoryEntryProps }): JSX.Element {
 /**
  * C-MoneyHistory: every campaign period on record, in the order given, each a card that reads the
  * same way: the period and its level with the amount at the right, the office, what the amount is,
- * then small donors and gifts, then what others spent, under a rule and a label of its own, and the
- * official page. The period the page shows above is its head alone. Periods are never added up or
+ * then small donors and gifts, then what others spent, under a rule and a label of its own. The period the page shows above is its head alone. Periods are never added up or
  * set against each other. The first few stand open and one button lists the rest.
  */
 export function MoneyHistory({

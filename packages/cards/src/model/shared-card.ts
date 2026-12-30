@@ -12,7 +12,6 @@ import type {
   OfficeSummary,
   ShareOfficeRef,
   SharePerson,
-  ShareSource,
   SharedThing,
   ShareStatement,
   TFunction,
@@ -23,12 +22,10 @@ import type { LocatedPlace } from '../art/locate-place.ts';
 import type { CardContext } from '../feed.ts';
 import { measureText } from '../layout-text.ts';
 import { canDraw, foldForCanvas } from '../text/fold.ts';
-import { checkedDate, officeSourceLines } from '../text/source-line.ts';
 import { filingCount, FLAG_DAYS, officePay, saysDate } from './office-facts.ts';
 import type { OfficePay } from './office-facts.ts';
 import { officePlace } from './office-place.ts';
 import { levelLabel, partyWords } from './office-text.ts';
-import { publisherSourceLine } from './poster-parts.ts';
 import {
   isAboutDeadline,
   moneyPeriodText,
@@ -65,8 +62,8 @@ export type SharedLine = {
 type Common = {
   /** Said when the fact was corrected after the share; null otherwise. */
   note: string | null;
-  /** The source, then the picture's credit. */
-  sources: readonly string[];
+  /** The credit of the picture, where the card draws one. */
+  credits: readonly string[];
 };
 
 export type SharedPosterModel = Common & {
@@ -165,24 +162,6 @@ function titleOf(
 function placeOf(place: string, state: string, t: TFunction): string | null {
   const drawn = foldForCanvas(place, 'medium');
   return drawn === '' ? null : placeWithState(drawn, state, t);
-}
-
-/** The source line of a fact, with the day it was checked; none where neither is known. */
-function sourceLine(source: ShareSource | null, t: TFunction, ctx: CardContext): string[] {
-  if (source === null) return [];
-  const { checkedAt } = source;
-  if (checkedAt === null) {
-    const bare = publisherSourceLine(source.url, (publisher) =>
-      t('cards:sharedCard.sourceNoDay', { publisher }),
-    );
-    return bare === null ? [] : [bare];
-  }
-  const date = checkedDate(checkedAt, ctx);
-  return [
-    publisherSourceLine(source.url, (publisher) =>
-      t('cards:sharedCard.source', { publisher, date }),
-    ) ?? t('cards:sharedCard.sourceChecked', { date }),
-  ];
 }
 
 function noteOf(shared: SharedThing, t: TFunction): string | null {
@@ -326,21 +305,16 @@ function officeModel(
           }),
         ),
       ],
-      sources: [],
+      credits: [],
     };
   }
   if (statement.template === 'share.office_retired') {
-    return { ...base, lines: [strong(t('cards:sharedCard.officeRetired'))], sources: [] };
+    return { ...base, lines: [strong(t('cards:sharedCard.officeRetired'))], credits: [] };
   }
   if (statement.template === 'share.office_filing') {
     const { closesOn } = statement.values;
     const low = isAboutDeadline(statement.values);
     const count = filingCount(office, ctx);
-    const filing = officeSourceLines(office, t, ctx).filter((line) => line.field === 'filing');
-    const sources = [
-      ...(filing.length > 0 ? filing.map((line) => line.line) : sourceLine(shared.source, t, ctx)),
-      t('common:confirmBeforeFiling'),
-    ];
     // Nobody counts to a day months away, nor while filing is not known to be open: there the day
     // itself leads. An estimated day has no count.
     const near =
@@ -383,16 +357,13 @@ function officeModel(
           ? [...opens, strong(lead)]
           : [strong(lead), strong(day)],
       soon,
-      sources,
+      credits: [],
     };
   }
   return {
     ...base,
     lines: officeLines(office, t, ctx),
-    sources: officeSourceLines(office, t, ctx)
-      .filter((line) => line.field !== 'filing')
-      .map((line) => line.line)
-      .slice(0, 2),
+    credits: [],
   };
 }
 
@@ -466,7 +437,7 @@ function resultModel(
           ]),
     ],
     soon: false,
-    sources: sourceLine(shared.source, t, ctx),
+    credits: [],
   };
 }
 
@@ -576,7 +547,7 @@ function standingLine(person: SharePerson, t: TFunction, ctx: CardContext): stri
         : t('cards:sharedCard.since', { year: person.since.slice(0, 4) });
     case 'term_ended':
       return person.until === null
-        ? t('cards:holder.notConfirmed')
+        ? t('cards:preview.ended')
         : t('cards:sharedCard.termEnded', { date: formatDate(person.until, ctx.locale, 'medium') });
     case 'candidate':
       return person.electionDate === null
@@ -629,7 +600,7 @@ function personModel(
     tileLine,
     squareLine: person.standing === 'term_ended' ? shortStanding(person, t) : tileLine,
     illustrationId: drawingOf(person.office),
-    sources: [...sourceLine(shared.source, t, ctx), ...creditLine(person, face, t)],
+    credits: creditLine(person, face, t),
   };
 }
 
@@ -693,7 +664,7 @@ function voteModel(
       lines: ledByStrong(lines),
     },
     tile: { standing: shortStanding(person, t), line: day, squareLine: null },
-    sources: [...sourceLine(shared.source, t, ctx), ...creditLine(person, face, t)],
+    credits: creditLine(person, face, t),
   };
 }
 
@@ -787,7 +758,7 @@ function moneyModel(
       line: t('cards:sharedCard.tileThrough', through),
       squareLine: t('cards:sharedCard.tileBy', through),
     },
-    sources: [...sourceLine(shared.source, t, ctx), ...creditLine(person, face, t)],
+    credits: creditLine(person, face, t),
   };
 }
 
@@ -818,7 +789,7 @@ function quietModel(shared: SharedThing, t: TFunction): SharedQuietModel {
     kind: 'quiet',
     kicker: checking ? t('cards:sharedKicker.checking') : '',
     note: null,
-    sources: [],
+    credits: [],
     title: checking ? checkingText(shared.type, t) : t('cards:sharedCard.gone'),
     more: checking ? t('cards:sharedCard.checkingMore') : t('cards:sharedCard.goneMore'),
     subject:
@@ -910,9 +881,7 @@ export function sharedCardAlt(shared: SharedThing, t: TFunction, ctx: CardContex
     say(vote.body);
   }
   if (shared.state === 'changed') more.push(t('cards:sharedCard.changed'));
-  // The caution of a filing deadline is in the sentence already.
-  const { sources } = buildSharedCard(shared, t, ctx, NO_PICTURES);
-  more.push(...sources.filter((source) => !sentence.includes(source)));
+  more.push(...buildSharedCard(shared, t, ctx, NO_PICTURES).credits);
   return [sentence, ...more].join(' ');
 }
 

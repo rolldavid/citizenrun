@@ -1,6 +1,7 @@
 // County registers of serving officers after the March meeting. Never split the
 // merged clerk-treasurer office (NDCC 58-05-02). The chairman is a supervisor
-// (58-06-07). A blank position in McHenry is not a stated supervisor title.
+// (58-06-07), and the two blank-title rows under each chairman in McHenry County
+// are the two remaining township supervisors (58-06-01).
 import { nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
@@ -74,10 +75,20 @@ function stutsman(pages: readonly Line[]) {
       const parts = person.split(', ');
       const [first = '', second = '', third = ''] = parts;
       const hasSuffix = parts.length === 3 && /^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(second);
+      const rawTitle = hasSuffix ? third : parts.length === 2 ? second : '';
+      const compound =
+        /^(Chairman|Supervisor)(?:\s*\/\s*(?:Supervisor|Road Overseer|Weed Control|Fire Director|Zoning(?: Administrator)?))+$/iu.exec(
+          rawTitle,
+        );
+      const title = compound?.[1]
+        ? compound[1].toLowerCase() === 'chairman'
+          ? 'Chairman'
+          : 'Supervisor'
+        : rawTitle;
       entries.push({
         town: label.slice(0, -9),
         name: hasSuffix ? first + ', ' + second : first,
-        title: hasSuffix ? third : parts.length === 2 ? second : '',
+        title,
         years: cell(row, 471),
       });
     }
@@ -164,7 +175,7 @@ export function normalizeNdTownshipTitle(
   // Never split a merged Clerk/Treasurer into either separate office.
   if (hasClerk && hasTreasurer) return null;
   if (hasChair) return 'Chairman';
-  if (hasSupervisor) return pdf ? 'Supervisor' : null;
+  if (hasSupervisor) return 'Supervisor';
   if (hasClerk) return 'Clerk';
   if (hasTreasurer) return 'Treasurer';
   return null;
@@ -176,7 +187,13 @@ export function ndOfficer(s: Source, entry: Entry, day: string) {
   const title = normalizeNdTownshipTitle(entry.title, pdf);
   if (title === null) return null;
   const single = title === 'Clerk' || title === 'Treasurer';
-  if (!ndPeriod(day) || !town || !/^[A-Za-z.' -]+$/.test(town)) return null;
+  if (
+    !ndPeriod(day) ||
+    !town ||
+    !/^[A-Za-z.' -]+$/.test(town) ||
+    (!single && title !== 'Chairman' && title !== 'Supervisor')
+  )
+    return null;
   const term = pdf ? /^(202[456])-(202[789])$/.exec(years) : null;
   const maxSpan = single ? 2 : 3;
   const span = term ? Number(term[2]) - Number(term[1]) : 0;
@@ -250,11 +267,19 @@ export function parseNdTownships(
     // Parse each line independently so one unknown/non-board title, empty cell, expired term, or
     // duplicate person drops only that line rather than the whole township. One person may hold
     // two distinct offices (e.g. Chairman and Clerk); two supervisors may share the same end year.
+    // In McHenry HTML tables, unnamed rows following Chairman represent the other two supervisors.
+    const chairIdx = !pdf ? group.findIndex((e) => e.title === 'Chairman') : -1;
+    const resolvedGroup =
+      !pdf && chairIdx >= 0
+        ? group.map((e, idx) =>
+            e.title === '' && idx > chairIdx ? { ...e, title: 'Supervisor' } : e,
+          )
+        : group;
     const boardCandidates: DirectoryRow[] = [];
     const clerkCandidates: DirectoryRow[] = [];
     const treasurerCandidates: DirectoryRow[] = [];
 
-    for (const entry of group) {
+    for (const entry of resolvedGroup) {
       const parsed = ndOfficer(s, entry, day);
       if (parsed === null) continue;
       if (parsed.officeTitle === 'Chairman' || parsed.officeTitle === 'Supervisor') {
@@ -266,7 +291,10 @@ export function parseNdTownships(
       }
     }
 
-    rows.push(...acceptNdOfficeBucket(boardCandidates, pdf ? 3 : 1));
+    const chairCount = boardCandidates.filter((r) => r.officeTitle === 'Chairman').length;
+    if (chairCount <= 1) {
+      rows.push(...acceptNdOfficeBucket(boardCandidates, 3));
+    }
     rows.push(...acceptNdOfficeBucket(clerkCandidates, 1));
     rows.push(...acceptNdOfficeBucket(treasurerCandidates, 1));
   }

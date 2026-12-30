@@ -1506,25 +1506,40 @@ government_types:
       quote: 'the educational service unit board, except the board of an educational service unit with only one member school district, shall be composed of one member elected to represent each election district established pursuant to section 79-1217.01.'
       citation: 'Neb. Rev. Stat. 79-1217(1)'
     offices:
-      # Each board sets its own election districts (79-1217.01), so the board is every unit's
-      # placeholder office with its elections and filing deadlines (validator rule 3). Units 18 and
-      # 19 have one member school district each and are governed by that district's school board
-      # (79-1217(1)): no entry applies to them.
-      - key: 'esu-board'
+      # Official Nebraska SOS General Election Canvass Books (2024, 2026) print the numbered
+      # election districts for all 15 multi-district educational service units (79-1217, 79-1217.01).
+      # Units 18 and 19 have one member school district each and are governed by that district's
+      # school board (79-1217(1)): no entry applies to them.
+      - key: 'esu-board-7-districts'
         office_type: 'school-board'
         applies_to:
-          name_pattern: '^(?!Educational Serv Unit 1[89]$)'
+          name_pattern: null
           population_min: null
           population_max: null
-        title: '{jurisdiction} Board'
+          unit_keys:
+            - 'census:180872'
+            - 'census:203417'
+        title: '{jurisdiction} Board, {label}'
         seats:
-          arrangement: 'at_large'
+          arrangement: 'by_district'
           count: null
-          district_count: null
-          label_pattern: null
-        body_size: null
+          district_count:
+            value: 7
+            source_url: 'https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf'
+            quote: 'Educational Service Units — District 1 through District 7'
+            citation: 'Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 79-1217'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf'
+          quote: 'Educational Service Units — District 1 through District 7'
+          citation: 'Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 79-1217'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'The successors to the members shall be elected for terms of four years.'
+          citation: 'Neb. Rev. Stat. 32-515'
         term_limit_terms: null
         schedule: 'ne_school_esu'
         track_set: 'ne_school_general_filing'
@@ -1563,7 +1578,385 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+      - key: 'esu-board-8-districts'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:117450'
+            - 'census:117456'
+            - 'census:180732'
+            - 'census:202136'
+        title: '{jurisdiction} Board, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 8
+            source_url: 'https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf'
+            quote: 'Educational Service Units — District 1 through District 8'
+            citation: 'Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 79-1217'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 8
+          source_url: 'https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf'
+          quote: 'Educational Service Units — District 1 through District 8'
+          citation: 'Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 79-1217'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'The successors to the members shall be elected for terms of four years.'
+          citation: 'Neb. Rev. Stat. 32-515'
+        term_limit_terms: null
+        schedule: 'ne_school_esu'
+        track_set: 'ne_school_general_filing'
+        partisan:
+          value: false
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'Board members shall be elected on the nonpartisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-515'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1226'
+            quote: 'The board of each educational service unit, prior to the levying of any tax as provided by law, shall prepare a budget for the operation and maintenance of the educational service unit for the ensuing year.'
+            citation: 'Neb. Rev. Stat. 79-1226'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1225'
+            quote: 'After the adoption of its budget statement, the board for each educational service unit, except as provided in subsection (2) of this section, may levy a tax in the amount which it requires under its adopted budget statement to be received from taxation. The levy shall be subject to the limits established by section 77-3442.'
+            citation: 'Neb. Rev. Stat. 79-1225(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1219'
+            quote: 'With the advice of the administrator, the board shall also employ and fix the compensation and duties of such professional and clerical assistants as shall be necessary.'
+            citation: 'Neb. Rev. Stat. 79-1219'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1217'
+          quote: 'Members of the board shall receive no compensation for their services but shall be reimbursed for the expenses incurred in the performance of their duties under the Educational Service Units Act as provided in sections 81-1174 to 81-1177.'
+          citation: 'Neb. Rev. Stat. 79-1217(3)'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'esu-board-9-districts'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:180840'
+            - 'census:203393'
+            - 'census:213190'
+        title: '{jurisdiction} Board, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf'
+            quote: 'Educational Service Units — District 1 through District 9'
+            citation: 'Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 79-1217'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf'
+          quote: 'Educational Service Units — District 1 through District 9'
+          citation: 'Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 79-1217'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'The successors to the members shall be elected for terms of four years.'
+          citation: 'Neb. Rev. Stat. 32-515'
+        term_limit_terms: null
+        schedule: 'ne_school_esu'
+        track_set: 'ne_school_general_filing'
+        partisan:
+          value: false
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'Board members shall be elected on the nonpartisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-515'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1226'
+            quote: 'The board of each educational service unit, prior to the levying of any tax as provided by law, shall prepare a budget for the operation and maintenance of the educational service unit for the ensuing year.'
+            citation: 'Neb. Rev. Stat. 79-1226'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1225'
+            quote: 'After the adoption of its budget statement, the board for each educational service unit, except as provided in subsection (2) of this section, may levy a tax in the amount which it requires under its adopted budget statement to be received from taxation. The levy shall be subject to the limits established by section 77-3442.'
+            citation: 'Neb. Rev. Stat. 79-1225(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1219'
+            quote: 'With the advice of the administrator, the board shall also employ and fix the compensation and duties of such professional and clerical assistants as shall be necessary.'
+            citation: 'Neb. Rev. Stat. 79-1219'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1217'
+          quote: 'Members of the board shall receive no compensation for their services but shall be reimbursed for the expenses incurred in the performance of their duties under the Educational Service Units Act as provided in sections 81-1174 to 81-1177.'
+          citation: 'Neb. Rev. Stat. 79-1217(3)'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'esu-board-10-districts'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:117387'
+            - 'census:202142'
+            - 'census:202145'
+        title: '{jurisdiction} Board, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 10
+            source_url: 'https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf'
+            quote: 'Educational Service Units — District 1 through District 10'
+            citation: 'Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 79-1217'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 10
+          source_url: 'https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf'
+          quote: 'Educational Service Units — District 1 through District 10'
+          citation: 'Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 79-1217'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'The successors to the members shall be elected for terms of four years.'
+          citation: 'Neb. Rev. Stat. 32-515'
+        term_limit_terms: null
+        schedule: 'ne_school_esu'
+        track_set: 'ne_school_general_filing'
+        partisan:
+          value: false
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'Board members shall be elected on the nonpartisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-515'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1226'
+            quote: 'The board of each educational service unit, prior to the levying of any tax as provided by law, shall prepare a budget for the operation and maintenance of the educational service unit for the ensuing year.'
+            citation: 'Neb. Rev. Stat. 79-1226'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1225'
+            quote: 'After the adoption of its budget statement, the board for each educational service unit, except as provided in subsection (2) of this section, may levy a tax in the amount which it requires under its adopted budget statement to be received from taxation. The levy shall be subject to the limits established by section 77-3442.'
+            citation: 'Neb. Rev. Stat. 79-1225(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1219'
+            quote: 'With the advice of the administrator, the board shall also employ and fix the compensation and duties of such professional and clerical assistants as shall be necessary.'
+            citation: 'Neb. Rev. Stat. 79-1219'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1217'
+          quote: 'Members of the board shall receive no compensation for their services but shall be reimbursed for the expenses incurred in the performance of their duties under the Educational Service Units Act as provided in sections 81-1174 to 81-1177.'
+          citation: 'Neb. Rev. Stat. 79-1217(3)'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'esu-board-12-districts'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:108839'
+            - 'census:108868'
+            - 'census:181062'
+        title: '{jurisdiction} Board, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 12
+            source_url: 'https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf'
+            quote: 'Educational Service Units — District 1 through District 12'
+            citation: 'Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 79-1217'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 12
+          source_url: 'https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf'
+          quote: 'Educational Service Units — District 1 through District 12'
+          citation: 'Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 79-1217'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'The successors to the members shall be elected for terms of four years.'
+          citation: 'Neb. Rev. Stat. 32-515'
+        term_limit_terms: null
+        schedule: 'ne_school_esu'
+        track_set: 'ne_school_general_filing'
+        partisan:
+          value: false
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'Board members shall be elected on the nonpartisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-515'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1226'
+            quote: 'The board of each educational service unit, prior to the levying of any tax as provided by law, shall prepare a budget for the operation and maintenance of the educational service unit for the ensuing year.'
+            citation: 'Neb. Rev. Stat. 79-1226'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1225'
+            quote: 'After the adoption of its budget statement, the board for each educational service unit, except as provided in subsection (2) of this section, may levy a tax in the amount which it requires under its adopted budget statement to be received from taxation. The levy shall be subject to the limits established by section 77-3442.'
+            citation: 'Neb. Rev. Stat. 79-1225(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1219'
+            quote: 'With the advice of the administrator, the board shall also employ and fix the compensation and duties of such professional and clerical assistants as shall be necessary.'
+            citation: 'Neb. Rev. Stat. 79-1219'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1217'
+          quote: 'Members of the board shall receive no compensation for their services but shall be reimbursed for the expenses incurred in the performance of their duties under the Educational Service Units Act as provided in sections 81-1174 to 81-1177.'
+          citation: 'Neb. Rev. Stat. 79-1217(3)'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'esu-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!Educational Serv Unit 1[89]$)'
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - 'census:108839'
+            - 'census:108868'
+            - 'census:117387'
+            - 'census:117450'
+            - 'census:117456'
+            - 'census:180732'
+            - 'census:180840'
+            - 'census:180872'
+            - 'census:181062'
+            - 'census:202136'
+            - 'census:202142'
+            - 'census:202145'
+            - 'census:203393'
+            - 'census:203417'
+            - 'census:213190'
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'Their successors shall be elected for terms of four years.'
+          citation: 'Neb. Rev. Stat. 32-515'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
+        schedule: 'ne_school_esu'
+        track_set: 'ne_school_general_filing'
+        partisan:
+          value: false
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'Board members shall be elected on the nonpartisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-515'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1226'
+            quote: 'The board of each educational service unit, prior to the levying of any tax as provided by law, shall prepare a budget for the operation and maintenance of the educational service unit for the ensuing year.'
+            citation: 'Neb. Rev. Stat. 79-1226'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1225'
+            quote: 'After the adoption of its budget statement, the board for each educational service unit, except as provided in subsection (2) of this section, may levy a tax in the amount which it requires under its adopted budget statement to be received from taxation. The levy shall be subject to the limits established by section 77-3442.'
+            citation: 'Neb. Rev. Stat. 79-1225(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1219'
+            quote: 'With the advice of the administrator, the board shall also employ and fix the compensation and duties of such professional and clerical assistants as shall be necessary.'
+            citation: 'Neb. Rev. Stat. 79-1219'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1217'
+          quote: 'Members of the board shall receive no compensation for their services but shall be reimbursed for the expenses incurred in the performance of their duties under the Educational Service Units Act as provided in sections 81-1174 to 81-1177.'
+          citation: 'Neb. Rev. Stat. 79-1217(3)'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        elected_in_part:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'Their successors shall be elected for terms of four years.'
+          citation: 'Neb. Rev. Stat. 32-515'
+        legal_sizes:
+          value:
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+            - 10
+            - 11
+            - 12
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1217.01'
+          quote: 'each educational service unit board, except boards of educational service units with only one member school district, shall divide the territory of the educational service unit into at least five and up to twelve numbered districts for the purpose of electing members to the board in compliance with section 32-553.'
+          citation: 'Neb. Rev. Stat. 79-1217.01'
   - key: 'community-college-area'
     kind: 'school_district'
     unit_type_codes: null
@@ -2954,3 +3347,66 @@ statewide:
     # D-965: no Wikidata item; holders come from the board's official member list.
     wikidata_position: null
     roster_url: 'https://www.education.ne.gov/stateboard/members/'
+  - key: 'learning-community-subcouncil'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Learning Community of Douglas and Sarpy Counties Coordinating Council, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 6
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-546.01'
+        quote: 'Beginning January 5, 2017, each learning community coordinating council shall consist of twelve members elected on a nonpartisan ballot from six numbered subcouncil districts created pursuant to section 32-555.01.'
+        citation: 'Neb. Rev. Stat. 32-546.01(1)'
+      label_pattern: 'Subcouncil {n}'
+      per_district: 2
+    body_size:
+      value: 12
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-546.01'
+      quote: 'Beginning January 5, 2017, each learning community coordinating council shall consist of twelve members elected on a nonpartisan ballot from six numbered subcouncil districts created pursuant to section 32-555.01.'
+      citation: 'Neb. Rev. Stat. 32-546.01(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-546.01'
+      quote: 'Members of a learning community coordinating council shall be elected for four-year terms.'
+      citation: 'Neb. Rev. Stat. 32-546.01'
+    term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-546.01'
+      quote: 'Members of a learning community coordinating council shall take office on the first Thursday after the first Tuesday in January following their election, except that members appointed to fill vacancies shall take office immediately following administration of the oath of office.'
+      citation: 'Neb. Rev. Stat. 32-546.01(8)'
+    schedule: 'ne_school_board'
+    track_set: 'ne_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-546.01'
+      quote: 'each learning community coordinating council shall consist of twelve members elected on a nonpartisan ballot from six numbered subcouncil districts created pursuant to section 32-555.01.'
+      citation: 'Neb. Rev. Stat. 32-546.01(1)'
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-546.01'
+      quote: 'Members of a learning community coordinating council shall receive no compensation for their services but shall be reimbursed for their actual and necessary expenses.'
+      citation: 'Neb. Rev. Stat. 32-546.01'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://learningcommunityds.org/coordinating-council/members/'
+    elected_in_part:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-546.01'
+      quote: 'Beginning January 5, 2017, each learning community coordinating council shall consist of twelve members elected on a nonpartisan ballot from six numbered subcouncil districts created pursuant to section 32-555.01.'
+      citation: 'Neb. Rev. Stat. 32-546.01(1)'

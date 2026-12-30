@@ -917,7 +917,8 @@ describe('Heading-based South Dakota parsing and Vermont Feb 2 justice turnover'
     expect(newRead.rows[0]?.asOf).toBe('2027-02-01');
     expect(vtJusticeTermEndForQuote(newRead.rows[0]?.quote)).toBe('2029-01-31');
 
-    // Expired 2025-2026 edition produces no accepted rows on 2 February 2027.
+    // On 2 February 2027 (within the one-year reader floor), the 2025-2026 edition still reads with
+    // its 2027-01-31 term end so derivation retires it; past the one-year floor it is refused.
     const expiredRead = await readVtJustices(
       streamCtx(feb2, () => '%PDF-vt-jp-2025'),
       () =>
@@ -928,7 +929,21 @@ describe('Heading-based South Dakota parsing and Vermont Feb 2 justice turnover'
           }),
         ),
     );
-    expect(expiredRead.kind).toBe('format');
+    expect(expiredRead.kind).toBe('ok');
+    if (expiredRead.kind === 'ok') {
+      expect(vtJusticeTermEndForQuote(expiredRead.rows[0]?.quote)).toBe('2027-01-31');
+    }
+    const staleRead = await readVtJustices(
+      streamCtx('2028-02-01', () => '%PDF-vt-jp-2025'),
+      () =>
+        Promise.resolve(
+          buildVtJusticePages({
+            updated: '12/4/2025',
+            heading: '2025 - 2026 VERMONT JUSTICES OF THE PEACE',
+          }),
+        ),
+    );
+    expect(staleRead.kind).toBe('format');
 
     // Placement seats all 5 new-term Shoreham justices on 2 February 2027.
     const unit = jurisdiction('census:5000165050', {

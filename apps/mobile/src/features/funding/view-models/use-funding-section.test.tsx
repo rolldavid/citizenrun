@@ -1,13 +1,12 @@
 import type { MoneyRow, MoneyRowPage, PersonMoney } from '@citizenrun/shared';
 import { getGetPersonMoneyQueryKey, getGetPersonQueryKey } from '@citizenrun/shared/api';
-import { line } from '@citizenrun/shared/record';
+import { line, parseFundingNoneKey } from '@citizenrun/shared/record';
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ItemFocus } from '@/features/record';
-import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubReply, StubRoute } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
@@ -15,7 +14,7 @@ import { renderWithProviders } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
 
 import * as moneyRows from '../data/money-rows';
-import { holdMoneyRow } from '../data/person-money';
+import { holdMoneyRows } from '../data/person-money';
 import { FundingSectionBlock } from '../screens/funding-section-screen';
 import { PersonFundingScreen } from '../screens/person-funding-screen';
 
@@ -39,6 +38,7 @@ import {
   noneTarget,
   personMoney,
 } from './money-fixture-builders';
+import { rowScope } from './funding-section.build';
 import { useFundingSection } from './use-funding-section';
 import { usePersonFundingViewModel } from './use-person-funding-view-model';
 
@@ -65,7 +65,6 @@ vi.mock('expo-constants', () => ({
 const ID = FIXTURE_PERSON.id;
 const MONEY_PATH = `/v1/people/${ID}/money`;
 const ROWS_PATH = `/v1/people/${ID}/money/rows`;
-const OFFICIAL = 'https://docquery.fec.gov/cgi-bin/forms/C00000001/1234567/';
 
 /** Committees with ids of their own, for long lists. */
 function rowsFrom(start: number, count: number): MoneyRow[] {
@@ -169,7 +168,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   queryClientFake.reset();
-  resetSessionPresence();
 });
 
 describe('useFundingSection', () => {
@@ -231,8 +229,6 @@ describe('useFundingSection', () => {
     expect(data.selectedCycle).toBe(2026);
     expect(data.all).toEqual({});
     expect(data.focus).toBeNull();
-    expect(data.methodHref).toBe('/how-we-count#money');
-    expect(data.notShownHref).toBe('/how-we-count#not-shown');
     // The query asks for every period at once: no cycle, no scope.
     expect(requests(MONEY_PATH)[0]?.query).toEqual({});
   });
@@ -313,42 +309,6 @@ describe('useFundingSection', () => {
     await settle();
     expect(requests(ROWS_PATH)).toHaveLength(2);
     expect(readyOf(hook.result.current).focus).toEqual({ param: 'row', value: target.key });
-  });
-
-  it('refetch after a held report', async () => {
-    setSessionPresence('present');
-    answer(json(200, MONEY), [
-      {
-        method: 'POST',
-        path: '/v1/record-reports',
-        reply: json(201, { id: 'r1', held: true, dueAt: '2026-11-23T17:00:00.000Z' }),
-      },
-    ]);
-    const hook = render();
-    await waitFor(() => {
-      expect(hook.result.current?.status).toBe('ready');
-    });
-    expect(requests(MONEY_PATH)).toHaveLength(1);
-    act(() => {
-      readyOf(hook.result.current).report.onOpen({
-        targetType: 'money_row',
-        targetKey: SMALL.reportTarget.targetKey,
-        subject: COMMITTEE_A.name,
-      });
-    });
-    act(() => {
-      readyOf(hook.result.current).report.onSubmit({
-        reason: 'wrong_value',
-        sourceUrl: OFFICIAL,
-        note: null,
-      });
-    });
-    await waitFor(() => {
-      expect(readyOf(hook.result.current).report.status).toBe('sent');
-    });
-    await waitFor(() => {
-      expect(requests(MONEY_PATH)).toHaveLength(2);
-    });
   });
 
   describe('funding scopes', () => {
@@ -1152,49 +1112,14 @@ describe('useFundingSection', () => {
       expect(requests(MONEY_PATH).map(({ query }) => query.scope)).toEqual([undefined, undefined]);
     });
 
-    it('a held report refreshes the selected scope and leaves closed lists alone', async () => {
-      setSessionPresence('present');
-      scopes();
-      const hook = render({ focus });
-      const data = await atScope(hook, 'WA');
-      stub.use([
-        {
-          method: 'POST',
-          path: '/v1/record-reports',
-          reply: json(201, { id: 'r1', held: true, dueAt: '2026-11-23T17:00:00.000Z' }),
-        },
-        { method: 'GET', path: MONEY_PATH, reply: json(200, STATE) },
-      ]);
-      act(() => {
-        data.report.onOpen({ ...target.reportTarget, subject: target.committee.name });
-      });
-      act(() => {
-        readyOf(hook.result.current).report.onSubmit({
-          reason: 'wrong_value',
-          sourceUrl: OFFICIAL,
-          note: null,
-        });
-      });
-      await waitFor(() => {
-        expect(readyOf(hook.result.current).report.status).toBe('sent');
-      });
-      expect(requests(MONEY_PATH).map((request) => request.query)).toEqual([
-        {},
-        { scope: 'WA' },
-        { scope: 'WA' },
-      ]);
-      expect(requests(ROWS_PATH)).toEqual([]);
-    });
-
-    it('keeps a reported Federal row under review when reopened offline at the default scope', async () => {
-      setSessionPresence('present');
+    it('keeps a held Federal row under review when reopened offline at the default scope', async () => {
       scopes();
       const hook = render();
       await atScope(hook, 'federal');
       select(hook, 'WA');
       await atScope(hook, 'WA');
       select(hook, 'federal');
-      const data = await atScope(hook, 'federal');
+      await atScope(hook, 'federal');
       const held = {
         ...SMALL,
         line: line('money.under_review', {}),
@@ -1205,23 +1130,8 @@ describe('useFundingSection', () => {
         underReview: true,
       };
       const periods = [moneyPeriod({ groups: [moneyGroup('campaign', [held, LARGE])] })];
-      answer(json(200, { ...FEDERAL, periods }), [
-        {
-          method: 'POST',
-          path: '/v1/record-reports',
-          reply: json(201, { id: 'r1', held: true, dueAt: '2026-11-23T17:00:00.000Z' }),
-        },
-      ]);
-      act(() => {
-        data.report.onOpen({ ...SMALL.reportTarget, subject: COMMITTEE_A.name });
-      });
-      act(() => {
-        readyOf(hook.result.current).report.onSubmit({
-          reason: 'wrong_value',
-          sourceUrl: OFFICIAL,
-          note: null,
-        });
-      });
+      const refresh = json(200, { ...FEDERAL, periods });
+      await holdRow(hook, SMALL, { scope: 'federal' }, refresh);
       await waitFor(() => {
         expect(readyOf(hook.result.current).money.periods[0]?.groups[0]?.rows[0]).toEqual(held);
       });
@@ -1262,31 +1172,34 @@ describe('useFundingSection', () => {
       await atScope(hook, 'federal');
     }
 
-    async function reportRow(hook: Hook, row: MoneyRow, refresh: StubReply) {
-      answer(refresh, [
-        {
-          method: 'POST',
-          path: '/v1/record-reports',
-          reply: json(201, { id: 'r1', held: true, dueAt: '2026-11-23T17:00:00.000Z' }),
-        },
-      ]);
-      act(() => {
-        readyOf(hook.result.current).report.onOpen({
-          ...row.reportTarget,
-          subject: row.committee.name,
-        });
-      });
-      act(() => {
-        readyOf(hook.result.current).report.onSubmit({
-          reason: 'wrong_value',
-          sourceUrl: OFFICIAL,
-          note: null,
-        });
+    /** A hold that another answer brought, then the summary the hook reads, asked for again. */
+    async function hold(
+      hook: Hook & { client: QueryClient },
+      targetKey: string,
+      scope: string | null,
+      read: { scope: string } | undefined,
+      refresh: StubReply,
+    ) {
+      answer(refresh);
+      await act(async () => {
+        holdMoneyRows(hook.client, ID, scope, new Set([targetKey]));
+        const queryKey = getGetPersonMoneyQueryKey(ID, read);
+        const reading = hook.client.refetchQueries({ queryKey, exact: true });
+        if (refresh.kind !== 'hang') await reading;
       });
       await waitFor(() => {
-        expect(readyOf(hook.result.current).report.status).toBe('sent');
         expect(hook.result.current).toMatchObject({ refreshing: refresh.kind === 'hang' });
       });
+    }
+
+    async function holdRow(
+      hook: Hook & { client: QueryClient },
+      row: MoneyRow,
+      read: { scope: string } | undefined,
+      refresh: StubReply,
+    ) {
+      const { targetKey } = row.reportTarget;
+      await hold(hook, targetKey, rowScope(targetKey), read, refresh);
     }
 
     function delayFetch(phase: 'request' | 'response') {
@@ -1308,79 +1221,6 @@ describe('useFundingSection', () => {
     function delayResponse() {
       return delayFetch('response');
     }
-
-    it.each(['draft', 'sending'])(
-      'closes a Washington report (%s) on a cached person change and keeps any hold with its owner',
-      async (phase) => {
-        setSessionPresence('present');
-        scopes();
-        const hook = renderPerson();
-        await atScope(hook, 'federal');
-        select(hook, 'WA');
-        const data = await atScope(hook, 'WA');
-        const secondKey = getGetPersonMoneyQueryKey(FIXTURE_LEE.id);
-        const second = {
-          ...STATE,
-          personId: FIXTURE_LEE.id,
-          name: FIXTURE_LEE.name,
-          scopes: ['WA'],
-        };
-        hook.client.setQueryData(secondKey, second);
-        stub.use([
-          { method: 'GET', path: secondPath, reply: apiError(500, 'internal') },
-          {
-            method: 'POST',
-            path: '/v1/record-reports',
-            reply: json(201, { id: 'r1', held: true, dueAt: '2026-11-23T17:00:00.000Z' }),
-          },
-        ]);
-        act(() => {
-          data.report.onOpen({ ...target.reportTarget, subject: target.committee.name });
-        });
-        const report = readyOf(hook.result.current).report;
-        expect(report.target?.targetKey).toBe(target.key);
-        const submit = () => {
-          report.onSubmit({ reason: 'wrong_value', sourceUrl: OFFICIAL, note: null });
-        };
-        const sending = phase === 'sending';
-        const release = sending ? delayResponse() : null;
-        if (sending) {
-          act(submit);
-          await waitFor(() => {
-            expect(stub.requests.at(-1)?.method).toBe('POST');
-          });
-        }
-        hook.rerender({ personId: FIXTURE_LEE.id, focus: null });
-        await waitFor(() => {
-          expect(hook.client.getQueryState(secondKey)?.status).toBe('error');
-        });
-        expect(readyOf(hook.result.current).report.target).toBeNull();
-        if (release) release();
-        else act(submit);
-        await settle();
-        expect(stub.requests.filter(({ method }) => method === 'POST')).toHaveLength(
-          sending ? 1 : 0,
-        );
-        expect(requests(secondPath)).toHaveLength(1);
-        expect(readyOf(hook.result.current).report.target).toBeNull();
-        expect(readyOf(hook.result.current).money).toEqual(second);
-        hook.unmount();
-        setOnline(false);
-        const reopened = await atScope(render({ focus }), 'WA');
-        const row = reopened.money.periods[0]?.groups[1]?.rows[0];
-        if (sending) {
-          expect(row).toMatchObject({
-            underReview: true,
-            amountCents: null,
-            count: null,
-            links: [],
-            line: line('money.under_review', {}),
-          });
-        } else {
-          expect(row).toEqual(target);
-        }
-      },
-    );
 
     it.each(['linked', 'reopened'])(
       'waits for explicit retry after a delayed 429 on a %s group',
@@ -1642,7 +1482,6 @@ describe('useFundingSection', () => {
     });
 
     it('keeps the confirmed hold in a cold default section when the Federal refresh fails', async () => {
-      setSessionPresence('present');
       scopes();
       const explicit = render();
       await atScope(explicit, 'federal');
@@ -1657,7 +1496,7 @@ describe('useFundingSection', () => {
       await waitFor(() => {
         expect(requests(MONEY_PATH)).toHaveLength(4);
       });
-      await reportRow(explicit, SMALL, apiError(500, 'internal'));
+      await holdRow(explicit, SMALL, { scope: 'federal' }, apiError(500, 'internal'));
       release();
       await settle();
       const held = readyOf(explicit.result.current).money;
@@ -1689,7 +1528,12 @@ describe('useFundingSection', () => {
         expect(requests(MONEY_PATH)).toHaveLength(3);
       });
       act(() => {
-        holdMoneyRow(state.client, ID, target.reportTarget.targetKey);
+        holdMoneyRows(
+          state.client,
+          ID,
+          rowScope(target.reportTarget.targetKey),
+          new Set([target.reportTarget.targetKey]),
+        );
       });
       release();
       await settle();
@@ -1751,8 +1595,8 @@ describe('useFundingSection', () => {
 
     function expectHeldCampaign(hook: Hook) {
       const view = renderWithProviders(<FundingSectionBlock model={hook.result.current} />);
-      expect(view.getByTestId('funding.group-campaign-row-0').textContent).toBe('Under review');
-      expect(view.queryByTestId('funding.group-campaign-row-0-receipt')).toBeNull();
+      // The held row is not drawn, and nothing says so.
+      expect(view.getByTestId('funding.group-campaign').textContent).not.toMatch(/under review/iu);
       expect(view.getByTestId('funding.group-campaign').textContent).not.toContain('$9,000');
       view.unmount();
     }
@@ -1816,7 +1660,12 @@ describe('useFundingSection', () => {
         expect(hook.result.current).toBeNull();
       });
       act(() => {
-        holdMoneyRow(hook.client, ID, SMALL.reportTarget.targetKey);
+        holdMoneyRows(
+          hook.client,
+          ID,
+          rowScope(SMALL.reportTarget.targetKey),
+          new Set([SMALL.reportTarget.targetKey]),
+        );
       });
       hook.unmount();
       setOnline(false);
@@ -1834,7 +1683,12 @@ describe('useFundingSection', () => {
       await waitFor(() => {
         expect(hook.result.current).toBeNull();
       });
-      holdMoneyRow(hook.client, ID, SMALL.reportTarget.targetKey);
+      holdMoneyRows(
+        hook.client,
+        ID,
+        rowScope(SMALL.reportTarget.targetKey),
+        new Set([SMALL.reportTarget.targetKey]),
+      );
       answer(apiError(500, 'internal'));
       await act(async () => {
         await hook.client.refetchQueries({ type: 'active' });
@@ -1899,13 +1753,12 @@ describe('useFundingSection', () => {
     );
 
     it('reopens a held Washington receipt offline after only the default answer expires', async () => {
-      setSessionPresence('present');
       scopes();
       const hook = render();
       await atScope(hook, 'federal');
       select(hook, 'WA');
       await atScope(hook, 'WA');
-      await reportRow(hook, target, apiError(500, 'internal'));
+      await holdRow(hook, target, { scope: 'WA' }, apiError(500, 'internal'));
       const key = getGetPersonMoneyQueryKey(ID);
       hook.client.removeQueries({ queryKey: key, exact: true, type: 'inactive' });
       hook.unmount();
@@ -1927,12 +1780,11 @@ describe('useFundingSection', () => {
     });
 
     it('reopens the cached default scope offline after its implicit entry expires', async () => {
-      setSessionPresence('present');
       scopes();
       const hook = render();
       await atScope(hook, 'federal');
       await returnToFederal(hook);
-      await reportRow(hook, SMALL, apiError(500, 'internal'));
+      await holdRow(hook, SMALL, { scope: 'federal' }, apiError(500, 'internal'));
       hook.client.removeQueries({
         queryKey: getGetPersonMoneyQueryKey(ID),
         exact: true,
@@ -2088,9 +1940,8 @@ describe('useFundingSection', () => {
       { field: 'ieNone', key: 'ie', claim: 'ie_none' },
       { field: 'noCommitteeMoney', key: 'committeeMoney', claim: 'no_committee_money' },
     ] as const)(
-      'holds only the reported $field through a failed refresh and offline switches',
+      'holds only the $field through a failed refresh and offline switches',
       async ({ field, key, claim }) => {
-        setSessionPresence('present');
         const periods = [2026, 2024].map(absencePeriod);
         stub.use([
           {
@@ -2102,27 +1953,9 @@ describe('useFundingSection', () => {
         const hook = render();
         await atScope(hook, 'federal');
         await returnToFederal(hook);
-        answer(apiError(500, 'internal'), [
-          {
-            method: 'POST',
-            path: '/v1/record-reports',
-            reply: json(201, { id: 'r1', held: true, dueAt: '2026-11-23T17:00:00.000Z' }),
-          },
-        ]);
-        act(() => {
-          readyOf(hook.result.current).report.onOpen({ ...noneTarget(claim), subject: MONEY.name });
-        });
-        act(() => {
-          readyOf(hook.result.current).report.onSubmit({
-            reason: 'missing',
-            sourceUrl: OFFICIAL,
-            note: null,
-          });
-        });
-        await waitFor(() => {
-          expect(readyOf(hook.result.current).report.status).toBe('sent');
-          expect(hook.result.current).toMatchObject({ refreshing: false });
-        });
+        const targetKey = noneTarget(claim).targetKey;
+        const scope = parseFundingNoneKey(targetKey)?.scope ?? null;
+        await hold(hook, targetKey, scope, { scope: 'federal' }, apiError(500, 'internal'));
         const expected = periods.map((period) =>
           period.cycle !== 2026
             ? period
@@ -2141,7 +1974,12 @@ describe('useFundingSection', () => {
         await returnToFederal(reopened);
         expect(readyOf(reopened.result.current).money.periods).toEqual(expected);
         const view = renderWithProviders(<FundingSectionBlock model={reopened.result.current} />);
-        expect(view.getByTestId('funding.under-review').textContent).toBe('Under review');
+        // Neither the held line nor that it is held is drawn.
+        expect(view.container.textContent).not.toMatch(/under review/iu);
+        // The other line of the period is not held: a zero the campaign reported stays.
+        expect(view.container.textContent.includes('No committee money in 2025-26.')).toBe(
+          field !== 'noCommitteeMoney',
+        );
         view.unmount();
         expect(requests(MONEY_PATH)).toHaveLength(4);
       },
@@ -2224,7 +2062,12 @@ describe('useFundingSection', () => {
         { method: 'GET', path: ROWS_PATH, reply: apiError(500, 'internal') },
       ]);
       await act(async () => {
-        holdMoneyRow(hook.client, ID, SMALL.reportTarget.targetKey);
+        holdMoneyRows(
+          hook.client,
+          ID,
+          rowScope(SMALL.reportTarget.targetKey),
+          new Set([SMALL.reportTarget.targetKey]),
+        );
         await hook.client.refetchQueries({ type: 'active' });
       });
       await settle();
@@ -2306,43 +2149,21 @@ describe('useFundingSection', () => {
       expect(readyOf(hook.result.current).all[key]?.rows).toEqual(heldPage);
     });
 
-    it('uses the confirmed hold when reversing a pending switch after closing the report', async () => {
-      setSessionPresence('present');
+    it('uses a hold confirmed during a pending switch when the switch is reversed', async () => {
       scopes();
       const hook = render();
-      const data = await atScope(hook, 'federal');
-      answer({ kind: 'hang' }, [
-        {
-          method: 'POST',
-          path: '/v1/record-reports',
-          reply: json(201, { id: 'r1', held: true, dueAt: '2026-11-23T17:00:00.000Z' }),
-        },
-      ]);
-      act(() => {
-        data.report.onOpen({ ...SMALL.reportTarget, subject: SMALL.committee.name });
-      });
-      const release = delayResponse();
-      act(() => {
-        readyOf(hook.result.current).report.onSubmit({
-          reason: 'wrong_value',
-          sourceUrl: OFFICIAL,
-          note: null,
-        });
-      });
-      await waitFor(() => {
-        expect(stub.requests.at(-1)?.method).toBe('POST');
-      });
-      act(() => {
-        readyOf(hook.result.current).report.onClose();
-      });
+      await atScope(hook, 'federal');
+      answer({ kind: 'hang' });
       select(hook, 'WA');
       expect(readyOf(hook.result.current).scope?.value).toBe('WA');
-      release();
+      act(() => {
+        const { targetKey } = SMALL.reportTarget;
+        holdMoneyRows(hook.client, ID, rowScope(targetKey), new Set([targetKey]));
+      });
       await waitFor(() => {
         const money = hook.client.getQueryData<PersonMoney>(getGetPersonMoneyQueryKey(ID));
         expect(money?.periods[0]?.groups[0]?.rows[0]).toEqual(heldRow);
       });
-      expect(readyOf(hook.result.current).report.status).toBe('idle');
       select(hook, 'federal');
       expect(hook.result.current).toMatchObject({
         refreshing: true,
@@ -2356,11 +2177,10 @@ describe('useFundingSection', () => {
     });
 
     it("finishes another section's pending first page after a confirmed hold", async () => {
-      setSessionPresence('present');
       scopes();
-      const reporter = render();
+      const reader = render();
       const other = render();
-      await atScope(reporter, 'federal');
+      await atScope(reader, 'federal');
       await atScope(other, 'federal');
       const release = delayResponse();
       act(() => {
@@ -2369,7 +2189,7 @@ describe('useFundingSection', () => {
       await waitFor(() => {
         expect(requests(ROWS_PATH)).toHaveLength(1);
       });
-      await reportRow(reporter, SMALL, json(200, heldFederal));
+      await holdRow(reader, SMALL, undefined, json(200, heldFederal));
       release();
       await waitFor(() => {
         expect(readyOf(other.result.current).all['2026:campaign']).toMatchObject({
@@ -2416,12 +2236,11 @@ describe('useFundingSection', () => {
     });
 
     it('hides a state amount, count and filing while the refresh is still pending', async () => {
-      setSessionPresence('present');
       scopes();
       const hook = render({ focus });
       await atScope(hook, 'WA');
       expect(target.count).toBe(6);
-      await reportRow(hook, target, { kind: 'hang' });
+      await holdRow(hook, target, { scope: 'WA' }, { kind: 'hang' });
       expect(readyOf(hook.result.current).money.periods[0]?.groups[1]?.rows[0]).toEqual({
         ...target,
         amountCents: null,
@@ -2434,12 +2253,11 @@ describe('useFundingSection', () => {
     });
 
     it('hides a confirmed hold through a failed refresh and offline reopening', async () => {
-      setSessionPresence('present');
       scopes();
       const hook = render();
       await atScope(hook, 'federal');
       await returnToFederal(hook);
-      await reportRow(hook, SMALL, apiError(500, 'internal'));
+      await holdRow(hook, SMALL, { scope: 'federal' }, apiError(500, 'internal'));
       expect(requests(MONEY_PATH)).toHaveLength(4);
       expect(readyOf(hook.result.current).money.periods[0]?.groups[0]?.rows).toEqual([
         heldRow,
@@ -2467,7 +2285,6 @@ describe('useFundingSection', () => {
     });
 
     it('redacts closed Show all and topic pages before reopening them offline', async () => {
-      setSessionPresence('present');
       stub.use([
         {
           method: 'GET',
@@ -2498,7 +2315,7 @@ describe('useFundingSection', () => {
         expect(readyOf(hook.result.current).all[key]?.rows).toEqual([SMALL, LARGE]);
       });
       await returnToFederal(hook);
-      await reportRow(hook, SMALL, json(200, heldFederal));
+      await holdRow(hook, SMALL, { scope: 'federal' }, json(200, heldFederal));
       expect(readyOf(hook.result.current).money).toEqual(heldFederal);
       hook.unmount();
       setOnline(false);
@@ -2516,7 +2333,6 @@ describe('useFundingSection', () => {
     });
 
     it('ignores an older default answer released after the explicit Federal hold', async () => {
-      setSessionPresence('present');
       scopes();
       const hook = render();
       await atScope(hook, 'federal');
@@ -2544,7 +2360,7 @@ describe('useFundingSection', () => {
         expect(requests(MONEY_PATH).at(-1)?.query.scope).toBe('WA');
       });
       vi.stubGlobal('fetch', stubbed);
-      await reportRow(hook, SMALL, json(200, heldFederal));
+      await holdRow(hook, SMALL, { scope: 'federal' }, json(200, heldFederal));
       expect(readyOf(hook.result.current).money).toEqual(heldFederal);
       release();
       await settle();

@@ -90,7 +90,7 @@ describe('verified board sizes', () => {
     expect(file.removals.length).toBeGreaterThanOrEqual(259);
     expect(
       file.sizes.filter((r) => r.state === 'PA' && r.office_type_id === 'county-row-other').length,
-    ).toBe(2001);
+    ).toBe(2295);
     expect(
       file.sizes.filter((r) => r.state === 'IA' && r.office_type_id === 'county-commission').length,
     ).toBe(95);
@@ -193,10 +193,37 @@ describe('verified board sizes', () => {
       expect(council?.adjust_for_elected_mayor, unitKey).toBe(true);
     }
     // Private municipal association rows from mma.org must never appear in verified board sizes.
-    expect(file.sources.some((src) => new URL(src.url).hostname.endsWith('mma.org'))).toBe(false);
+    expect(
+      file.sources.some((src) => {
+        const host = new URL(src.url).hostname.toLowerCase();
+        return host === 'mma.org' || host.endsWith('.mma.org');
+      }),
+    ).toBe(false);
     expect(
       file.sizes.filter((r) => r.state === 'MA' && r.basis !== 'charter_or_official_record'),
     ).toEqual([]);
+    // Nebraska council repairs (four wards, two members per ward) and verified council sizes.
+    for (const [unitKey, expectedSeats] of [
+      ['census:184189', 8], // Columbus
+      ['census:208710', 8], // Fairbury
+      ['census:208727', 8], // Gering
+      ['census:204902', 8], // Seward
+      ['census:208729', 5], // Scottsbluff
+      ['census:184191', 10], // Grand Island
+      ['census:169523', 8], // Hastings
+      ['census:169656', 8], // Norfolk
+      ['census:204893', 8], // O'Neill
+      ['census:169575', 4], // Broken Bow
+      ['census:208730', 4], // Rushville
+      ['census:130277', 4], // Indianola
+      ['census:130214', 4], // Sargent
+      ['census:208705', 4], // Wymore
+    ] as const) {
+      const council = file.sizes.find(
+        (r) => r.state === 'NE' && r.unit_key === unitKey && r.office_type_id === 'city-council',
+      );
+      expect(council?.seats, unitKey).toBe(expectedSeats);
+    }
 
     const sources = await loadSources();
     const uncitable = new Set(
@@ -1246,14 +1273,21 @@ describe('verified board sizes', () => {
     const file = await loadVerifiedBoardSizes();
     const mn = verifiedBoardSizesForState(file, 'MN');
 
-    // Castle Rock and Eureka each have 5-seat township boards overriding the 3-seat statutory default.
-    for (const unitKey of ['census:106996', 'census:167892']) {
+    // Castle Rock, Eureka, Pokegama, Eckles, Turtle River, and Monticello each have 5-seat boards.
+    for (const unitKey of [
+      'census:106996',
+      'census:167892',
+      'census:129022',
+      'census:106950',
+      'census:167758',
+      'census:168550',
+    ]) {
       const entry = mn.sizes.get(`${unitKey}|township-board`);
       expect(entry?.seats, unitKey).toBe(5);
       expect(entry?.replacesDefault, unitKey).toBe(true);
     }
 
-    // All 8 verified appointed MN township clerk/treasurer offices are registered with template_key.
+    // All 12 verified appointed MN township clerk/treasurer offices are registered with template_key.
     const expectedRemovals: readonly (readonly [string, string])[] = [
       ['census:129053', 'town-clerk'], // Bridgewater Clerk
       ['census:129054', 'town-clerk'], // Forest Clerk
@@ -1263,6 +1297,10 @@ describe('verified board sizes', () => {
       ['census:168550', 'town-treasurer'], // Monticello Treasurer
       ['census:128849', 'town-clerk'], // Franconia Clerk
       ['census:202010', 'town-clerk'], // Amador Clerk
+      ['census:168387', 'town-clerk'], // Fredenberg Clerk
+      ['census:168387', 'town-treasurer'], // Fredenberg Treasurer
+      ['census:168389', 'town-clerk'], // Gnesen Clerk
+      ['census:168389', 'town-treasurer'], // Gnesen Treasurer
     ];
     for (const [unitKey, templateKey] of expectedRemovals) {
       const removal = mn.removals.get(`${unitKey}|township-officer|${templateKey}`);
@@ -1531,6 +1569,145 @@ describe('verified board sizes', () => {
     expect(out.offices[0]?.seats).toBe(7);
     expect(out.offices[0]?.body_size).toBe(7);
     expect(out.officeRefs[0]?.seats).toBe(7);
+  });
+
+  it('graduates Michigan large-township trustees by template_key with full board body_size alongside Supervisor', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const mi = verifiedBoardSizesForState(file, 'MI');
+    expect(
+      mi.sizes.get('census:167127|township-board|mi-muni-large-township-trustees'),
+    ).toMatchObject({
+      seats: 4,
+      bodySize: 7,
+    });
+    expect(
+      mi.sizes.get('census:167062|township-board|mi-muni-large-township-trustees'),
+    ).toMatchObject({
+      seats: 2,
+      bodySize: 5,
+    });
+
+    const out = applyVerifiedBoardSizes({
+      data: mi,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'mi-macomb-township-supervisor',
+          slug: 'mi-macomb-township-supervisor',
+          jurisdiction_key: 'census:167127',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'mi-macomb-township-trustee',
+          slug: 'mi-macomb-township-trustee',
+          jurisdiction_key: 'census:167127',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'mi-napoleon-township-supervisor',
+          slug: 'mi-napoleon-township-supervisor',
+          jurisdiction_key: 'census:167062',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'mi-napoleon-township-trustee',
+          slug: 'mi-napoleon-township-trustee',
+          jurisdiction_key: 'census:167062',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'mi-macomb-township-supervisor',
+          jurisdiction_key: 'census:167127',
+          office_type_id: 'township-board',
+          template_key: 'mi-muni-township-supervisor',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: 'mi-macomb-township-trustee',
+          jurisdiction_key: 'census:167127',
+          office_type_id: 'township-board',
+          template_key: 'mi-muni-large-township-trustees',
+          seats: 1,
+          body_size: null,
+          seat_count_known: false,
+        }),
+        sampleRef({
+          slug: 'mi-napoleon-township-supervisor',
+          jurisdiction_key: 'census:167062',
+          office_type_id: 'township-board',
+          template_key: 'mi-muni-township-supervisor',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: 'mi-napoleon-township-trustee',
+          jurisdiction_key: 'census:167062',
+          office_type_id: 'township-board',
+          template_key: 'mi-muni-large-township-trustees',
+          seats: 1,
+          body_size: null,
+          seat_count_known: false,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(2);
+    const macombTrustee = out.offices.find((o) => o.slug === 'mi-macomb-township-trustee');
+    const napoleonTrustee = out.offices.find((o) => o.slug === 'mi-napoleon-township-trustee');
+    expect([
+      macombTrustee?.seats,
+      macombTrustee?.body_size,
+      macombTrustee?.seat_count_known,
+    ]).toEqual([4, 7, undefined]);
+    expect([
+      napoleonTrustee?.seats,
+      napoleonTrustee?.body_size,
+      napoleonTrustee?.seat_count_known,
+    ]).toEqual([2, 5, undefined]);
+    const macombSupervisor = out.offices.find((o) => o.slug === 'mi-macomb-township-supervisor');
+    expect([macombSupervisor?.seats, macombSupervisor?.body_size]).toEqual([1, null]);
+  });
+
+  it('loads Pennsylvania grade A and B municipal constable sizes from board-size-rules without disturbing held units', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const pa = verifiedBoardSizesForState(file, 'PA');
+    expect(pa.sizes.get('census:174099|county-row-other|city-constable')).toMatchObject({
+      seats: 1,
+      grade: 'A',
+    });
+    expect(pa.sizes.get('census:174015|county-row-other|city-constable')).toMatchObject({
+      seats: 19,
+      grade: 'A',
+    });
+    expect(pa.sizes.get('census:191350|county-row-other|city-constable')).toMatchObject({
+      seats: 3,
+      grade: 'B',
+    });
+    expect(pa.sizes.get('census:174551|county-row-other|township-constable')).toMatchObject({
+      seats: 1,
+      grade: 'B',
+    });
+    // Held rows (such as Abington township and Akron borough) are never loaded.
+    expect(pa.sizes.get('census:174627|county-row-other|township-constable')).toBeUndefined();
+    expect(pa.sizes.get('census:202473|county-row-other|city-constable')).toBeUndefined();
   });
 
   it('replaces an already-sized whole-body template office when replaces_default is true and never touches ward seats', () => {
@@ -1848,41 +2025,84 @@ describe('verified board sizes', () => {
     });
   });
 
-  it('holds verified IA (97), MN (181), and CA (45) seven-seat school boards while excluding anomalous and special-election cases', async () => {
+  it('holds verified IA (119: 97 Clarity + 22 audit-resolved), MN (181), and CA (45) school boards while excluding remaining anomalous and special-election cases', async () => {
     const file = await loadVerifiedBoardSizes();
 
-    // Iowa: 97 verified 7-seat school boards with replaces_default; 20 anomalous boards (6, 8, 9, 10) stay held.
+    // Iowa: 97 Clarity-verified 7-seat school boards plus 22 audit-resolved boards (12 seven-seat
+    // and 10 five-seat) with replaces_default: true.
     const iaSchools = file.sizes.filter(
       (r) => r.state === 'IA' && r.office_type_id === 'school-board',
     );
-    expect(iaSchools).toHaveLength(97);
-    expect(iaSchools.every((r) => r.seats === 7 && r.replaces_default === true)).toBe(true);
-    const iaUnitKeys = new Set(iaSchools.map((r) => r.unit_key));
-    const heldAnomalousIa = [
-      'census:185438', // Albia (10)
-      'census:179387', // Clarke (8)
-      'census:201790', // Clear Creek Amana (8)
-      'census:203163', // Colfax-Mingo (10)
-      'census:210312', // Dike-New Hartford (6)
-      'census:179454', // East Marshall (6)
-      'census:116582', // Forest City (10)
-      'census:126840', // Grinnell-Newburg (6)
-      'census:104602', // Hampton-Dumont (9)
-      'census:185441', // Lawton-Bronson (6)
-      'census:179403', // Maquoketa Valley (6)
-      'census:179424', // Mt. Pleasant (10)
-      'census:179410', // North Fayette Valley (8)
-      'census:179501', // North Iowa (8)
-      'census:104607', // PCM (8)
-      'census:203160', // Panorama (8)
-      'census:201786', // South Hamilton (6)
-      'census:211533', // Southeast Warren (9)
-      'census:116568', // Underwood (6)
-      'census:203156', // West Central (6)
+    expect(iaSchools).toHaveLength(119);
+    expect(
+      iaSchools.every((r) => (r.seats === 5 || r.seats === 7) && r.replaces_default === true),
+    ).toBe(true);
+    const iaSeatsByKey = new Map(iaSchools.map((r) => [r.unit_key, r.seats]));
+    const auditResolvedIa: readonly [string, 5 | 7][] = [
+      ['census:185438', 7], // Albia
+      ['census:179387', 7], // Clarke
+      ['census:201790', 7], // Clear Creek-Amana
+      ['census:203163', 7], // Colfax-Mingo
+      ['census:210312', 5], // Dike-New Hartford
+      ['census:179454', 5], // East Marshall
+      ['census:116582', 7], // Forest City
+      ['census:116546', 7], // Fort Madison
+      ['census:179428', 5], // Gilmore City-Bradgate
+      ['census:126840', 7], // Grinnell-Newburg
+      ['census:104602', 7], // Hampton-Dumont
+      ['census:185441', 5], // Lawton-Bronson
+      ['census:179403', 5], // Maquoketa Valley
+      ['census:179424', 7], // Mount Pleasant
+      ['census:179410', 7], // North Fayette Valley
+      ['census:179501', 7], // North Iowa
+      ['census:104607', 7], // PCM
+      ['census:203160', 5], // Panorama
+      ['census:201786', 5], // South Hamilton
+      ['census:211533', 5], // Southeast Warren
+      ['census:116568', 5], // Underwood
+      ['census:203156', 5], // West Central
     ];
-    for (const unitKey of heldAnomalousIa) {
-      expect(iaUnitKeys.has(unitKey), `IA anomalous board must stay held: ${unitKey}`).toBe(false);
+    for (const [unitKey, expectedSeats] of auditResolvedIa) {
+      expect(iaSeatsByKey.get(unitKey), `IA audit-resolved board: ${unitKey}`).toBe(expectedSeats);
     }
+
+    // Michigan district libraries: 32 appointed boards removed with source URLs; Brighton Area,
+    // Cromaine, Paw Paw, Plymouth, Ypsilanti, and Sanilac carry 7 seats under MCL 397.181.
+    const miLibraryRemovals = file.removals.filter(
+      (r) =>
+        r.state === 'MI' &&
+        r.office_type_id === 'special-district-other' &&
+        r.reason === 'appointed_not_elected',
+    );
+    expect(miLibraryRemovals).toHaveLength(32);
+    expect(miLibraryRemovals.some((r) => r.unit_key === 'census:149750')).toBe(false); // Brighton stays elected
+    expect(miLibraryRemovals.some((r) => r.unit_key === 'census:217063')).toBe(false); // Sanilac has 7
+    for (const unitKey of [
+      'census:149750', // Brighton Area District Library
+      'census:128588', // Cromaine District Library
+      'census:128609', // Paw Paw District Library
+      'census:149813', // Plymouth Library District
+      'census:128610', // Ypsilanti District Library
+      'census:217063', // Sanilac District Library
+    ]) {
+      expect(
+        file.sizes.find(
+          (r) =>
+            r.state === 'MI' &&
+            r.unit_key === unitKey &&
+            r.office_type_id === 'special-district-other',
+        )?.seats,
+        unitKey,
+      ).toBe(7);
+    }
+
+    // Wisconsin school boards: at least 350 verified boards, every size a legal Wis. Stat. 120.01/120.02 size (3, 5, 7, 9, or 11).
+    const wiSchools = file.sizes.filter(
+      (r) => r.state === 'WI' && r.office_type_id === 'school-board',
+    );
+    expect(wiSchools.length).toBeGreaterThanOrEqual(350);
+    const legalWiSizes = new Set([3, 5, 7, 9, 11]);
+    expect(wiSchools.every((r) => legalWiSizes.has(r.seats))).toBe(true);
 
     // Minnesota: 181 verified 7-seat school boards with replaces_default; 12 special-election 6-seat
     // boards stay at default 6, and anomalous 8-seat / Minneapolis split boards stay untouched.
@@ -3278,6 +3498,147 @@ describe('verified board sizes', () => {
       ['ct-haddam-bof', 7, 7],
       ['ct-andover-selectmen', 4, 4],
     ]);
+  });
+
+  it('loads verified West Virginia council sizes without overwriting existing entries or guessing New Cumberland', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const wv = verifiedBoardSizesForState(file, 'WV');
+    // Existing verified WV rows stay intact (Harpers Ferry 5, Huntington 11, Fairmont 8).
+    expect(wv.sizes.get('census:176982|city-council')?.seats).toBe(5);
+    expect(wv.sizes.get('census:176966|city-council')?.seats).toBe(11);
+    expect(wv.sizes.get('census:136398|city-council')?.seats).toBe(8);
+    // Newly verified WV towns from wv-municipal-councils.yaml load cleanly.
+    expect(wv.sizes.get('census:202808|city-council')?.seats).toBe(8); // Belington
+    expect(wv.sizes.get('census:136378|city-council')?.seats).toBe(5); // Philippi
+    expect(wv.sizes.get('census:184056|city-council')?.seats).toBe(12); // St. Albans
+    // New Cumberland has unverified council size/wards and must remain absent.
+    expect(wv.sizes.has('census:136386|city-council')).toBe(false);
+    expect(wv.sizes.size).toBeGreaterThanOrEqual(155);
+  });
+
+  it('graduates Massachusetts elected town boards by template_key for Freetown, Bedford, Milton, and Natick', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ma = verifiedBoardSizesForState(file, 'MA');
+    // Verify Freetown, Bedford, Milton, and Natick board sizes load under charter_or_official_record.
+    expect(
+      ma.sizesByTemplateKey?.get('census:166479|township-officer|town-planning-board')?.seats,
+    ).toBe(5);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166479|township-officer|town-water-sewer-commission')
+        ?.seats,
+    ).toBe(3);
+    expect(
+      ma.sizesByTemplateKey?.get('census:183905|township-officer|town-library-trustees')?.seats,
+    ).toBe(7);
+    expect(
+      ma.sizesByTemplateKey?.get('census:183905|township-officer|town-board-of-health')?.seats,
+    ).toBe(5);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166540|township-officer|town-library-trustees')?.seats,
+    ).toBe(9);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166540|township-officer|town-cemetery-commission')?.seats,
+    ).toBe(5);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166540|township-officer|town-constables')?.seats,
+    ).toBe(4);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166526|township-officer|town-parks-recreation')?.seats,
+    ).toBe(5);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166526|township-officer|town-constables')?.seats,
+    ).toBe(6);
+
+    // Apply verified sizes to Milton's 7 elected town boards (32 modeled seats total).
+    const miltonSpecs = [
+      ['ma-milton-assessors', 'town-board-of-assessors', 'Milton town Board of Assessors', 3],
+      ['ma-milton-health', 'town-board-of-health', 'Milton town Board of Health', 3],
+      ['ma-milton-cemetery', 'town-cemetery-commission', 'Milton town Cemetery Commission', 5],
+      ['ma-milton-constables', 'town-constables', 'Milton town Constables', 4],
+      ['ma-milton-library', 'town-library-trustees', 'Milton town Library Trustees', 9],
+      [
+        'ma-milton-parks',
+        'town-parks-recreation',
+        'Milton town Parks and Recreation Commission',
+        3,
+      ],
+      ['ma-milton-planning', 'town-planning-board', 'Milton town Planning Board', 5],
+    ] as const;
+
+    const out = applyVerifiedBoardSizes({
+      data: ma,
+      checkedAt: '2026-12-28T12:00:00.000Z',
+      offices: miltonSpecs.map(([slug, , title]) =>
+        sampleOffice({
+          source_key: slug,
+          slug,
+          jurisdiction_key: 'census:166540',
+          office_type_id: 'township-officer',
+          title,
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+      ),
+      officeRefs: miltonSpecs.map(([slug, templateKey]) =>
+        sampleRef({
+          slug,
+          template_key: templateKey,
+          jurisdiction_key: 'census:166540',
+          office_type_id: 'township-officer',
+          seats: 1,
+          seat_count_known: false,
+        }),
+      ),
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(7);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual(
+      miltonSpecs.map(([slug, , , seats]) => [slug, seats, seats]),
+    );
+    expect(out.offices.reduce((sum, o) => sum + o.seats, 0)).toBe(32);
+  });
+
+  it('clears seats_up_next and stagger when replaces_default expands a staggered Vermont selectboard from 3 to 5 seats', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const vtData = verifiedBoardSizesForState(file, 'VT');
+    const starksboro = sampleOffice({
+      slug: 'vt-starksboro-town-selectboard',
+      jurisdiction_key: 'census:114407',
+      office_type_id: 'township-board',
+      seats: 3,
+      body_size: 3,
+      seats_up_next: 1,
+      placeholder: false,
+    });
+    const starksboroRef = sampleRef({
+      slug: 'vt-starksboro-town-selectboard',
+      jurisdiction_key: 'census:114407',
+      office_type_id: 'township-board',
+      seats: 3,
+      body_size: 3,
+      stagger: [
+        { group: 'A', seats: 1, every: 3, first: 2024 },
+        { group: 'B', seats: 1, every: 3, first: 2025 },
+        { group: 'C', seats: 1, every: 3, first: 2026 },
+      ],
+    });
+    const out = applyVerifiedBoardSizes({
+      data: vtData,
+      checkedAt: '2026-12-28T00:00:00.000Z',
+      today: '2026-12-28',
+      offices: [starksboro],
+      officeRefs: [starksboroRef],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(1);
+    expect(out.offices[0]?.seats).toBe(5);
+    expect(out.offices[0]?.body_size).toBe(5);
+    expect(out.offices[0]?.seats_up_next).toBeNull();
+    expect(out.officeRefs[0]?.stagger).toEqual([]);
   });
 
   it('loads verified PA 5-supervisor townships, 69 verified First Class Townships without duplicating Mt. Lebanon/Penn Hills, and non-7 boroughs while excluding unverified Grade-B First Class Townships', async () => {

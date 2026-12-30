@@ -9,7 +9,6 @@ import { actionItems, buildRecordActions, recordActionsParams } from './record-a
 import type { RecordActionsReadyData } from './record-actions.types';
 import { personDetail } from './record-fixture-builders';
 import { toPagedStatus } from './record-issue.build';
-import { reportIdleSignedIn } from './report-flow-states';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
@@ -26,8 +25,6 @@ const GOVERNOR_DETAIL: PersonDetail = personDetail({ person: GOVERNOR });
 const BIND: Omit<RecordActionsReadyData, 'person'> = {
   items: { items: [FIRST], status: 'ready', onEndReached: noop, onRetryMore: noop },
   issueId: null,
-  report: reportIdleSignedIn,
-  onOpenLink: noop,
 };
 
 function readyPerson(

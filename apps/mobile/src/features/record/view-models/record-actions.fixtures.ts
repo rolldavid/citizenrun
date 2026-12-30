@@ -6,7 +6,6 @@ import type { Paged } from '@/lib/view-models/common.types';
 import { GOVERNOR, executiveRow } from './depth-fixture-builders';
 import type { RecordActionsReadyData, RecordActionsViewModel } from './record-actions.types';
 import { TOPIC_A } from './record-fixture-builders';
-import { reportIdleSignedIn } from './report-flow-states';
 
 // SCR-c-slug-record-actions' states: the executive actions of Morgan Fixture, the invented governor
 // of ZZ, newest first as E-REC-12 sends them.
@@ -66,8 +65,6 @@ const READY: RecordActionsReadyData = {
   },
   items: paged(ROWS, 'ready'),
   issueId: null,
-  report: reportIdleSignedIn,
-  onOpenLink: noop,
 };
 
 function ready(over: Partial<RecordActionsReadyData> = {}): RecordActionsViewModel {

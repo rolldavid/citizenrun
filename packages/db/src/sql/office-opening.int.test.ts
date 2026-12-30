@@ -2,8 +2,8 @@ import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import { getTestDb } from '../testing/index.ts';
-import { insertOffice } from '../testing/factories/index.ts';
-import { refreshOfficeOpeningOrder } from './office-opening.ts';
+import { insertOffice, setOfficeIssues } from '../testing/factories/index.ts';
+import { COMPLETE_BUCKET, issueBucket, refreshOfficeOpeningOrder } from './office-opening.ts';
 
 // The stored opening order (L-opening-order): first the offices with a pay and a near deadline, then
 // those with one of the two, then the others, each group by Opportunity and all of them mixed.
@@ -176,5 +176,80 @@ describe('refreshOfficeOpeningOrder', () => {
     }
     await office(0, 0.95, { officeTypeId: 'sheriff', ...act });
     expect(await order('local')).toEqual(wanted);
+  });
+});
+
+async function bucket(name: string): Promise<string[]> {
+  await refreshOfficeOpeningOrder(db, TODAY);
+  const rows = await db.execute<{ id: string }>(
+    sql`select office_id as id from office_bucket_order where bucket = ${name} order by place`,
+    'objects',
+  );
+  return rows.map((row) => row.id);
+}
+
+describe('the buckets Explore begins with', () => {
+  const act = { payAnnualCents: 100, nextFilingDeadline: NEAR };
+
+  it('hold the offices of each issue: the groups of the opening order, then Opportunity on that issue', async () => {
+    const [weak, strong, shown, both] = [
+      await office(0, 0.6),
+      await office(1, 0.5),
+      await office(2, 0.1, act),
+      await office(3, 0.4),
+    ];
+    await setOfficeIssues(db, weak, [{ issueId: 'schools', relevance: 1 }]);
+    await setOfficeIssues(db, strong, [{ issueId: 'schools', relevance: 3 }]);
+    await setOfficeIssues(db, shown, [{ issueId: 'schools', relevance: 1 }]);
+    await setOfficeIssues(db, both, [
+      { issueId: 'schools', relevance: 2 },
+      { issueId: 'transit', relevance: 3 },
+    ]);
+    await office(4, 0.9);
+    // Too few for an opening order, and yet a bucket.
+    expect(await order()).toEqual([]);
+    expect(await bucket(issueBucket('schools'))).toEqual([shown, strong, both, weak]);
+    expect(await bucket(issueBucket('transit'))).toEqual([both]);
+    expect(await bucket(issueBucket('climate'))).toEqual([]);
+  });
+
+  it('hold the complete records before the partial ones, and no other', async () => {
+    const partial = await office(0, 0.9, { completeness: 'partial', ...act });
+    await office(1, 0.8, { completeness: 'minimal' });
+    await office(2, 0.7);
+    const complete = await office(3, 0.2, { completeness: 'complete' });
+    const first = await office(4, 0.1, { completeness: 'complete', ...act });
+    expect(await bucket(COMPLETE_BUCKET)).toEqual([first, complete, partial]);
+  });
+
+  it('are mixed, and have no judge among their first twelve while another office is left', async () => {
+    for (let index = 0; index < 5; index += 1) {
+      const alike = await office(0, 0.9 - index * 0.01, { officeTypeId: ALL_TYPES[index] ?? '' });
+      await setOfficeIssues(db, alike, [{ issueId: 'schools', relevance: 3 }]);
+    }
+    const judge = await office(40, 0.95, { officeTypeId: 'trial-judge' });
+    await setOfficeIssues(db, judge, [{ issueId: 'schools', relevance: 3 }]);
+    for (const id of await plain(1, 14, 0.4)) {
+      await setOfficeIssues(db, id, [{ issueId: 'schools', relevance: 3 }]);
+    }
+    const ids = await bucket(issueBucket('schools'));
+    expect(ids).toHaveLength(20);
+    expect(ids.indexOf(judge)).toBe(12);
+    const rows = await db.execute<{ id: string; state: string }>(
+      sql`select id, state::text as state from offices`,
+      'objects',
+    );
+    const stateOf = new Map(rows.map((row) => [row.id, row.state]));
+    const first = ids.slice(0, 12).map((id) => stateOf.get(id));
+    expect(first.filter((state) => state === states[0])).toHaveLength(2);
+  });
+
+  it('are left as they are when nothing changed, and lose what is no longer in them', async () => {
+    const kept = await office(0, 0.9, { completeness: 'complete' });
+    const gone = await office(1, 0.8, { completeness: 'complete' });
+    expect(await bucket(COMPLETE_BUCKET)).toEqual([kept, gone]);
+    expect(await refreshOfficeOpeningOrder(db, TODAY)).toBe(0);
+    await db.execute(sql`update offices set retired_at = now() where id = ${gone}::uuid`);
+    expect(await bucket(COMPLETE_BUCKET)).toEqual([kept]);
   });
 });

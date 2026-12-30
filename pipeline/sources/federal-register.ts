@@ -5,8 +5,16 @@
 import { IsoDateSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { RunContext } from '../lib/runner.ts';
+import type { WhiteHouseAction } from './whitehouse-feed.ts';
 
 export const SOURCE_ID = 'federal-register-eo';
+
+/**
+ * Maximum calendar-day difference between a White House feed posting/signing date and a Federal
+ * Register `signing_date` when joining an unnumbered White House entry with its official printed
+ * Federal Register document (accommodates 1-day post-date lag plus weekend/holiday skew).
+ */
+export const WHITEHOUSE_JOIN_MAX_DAYS = 3;
 
 const HOST = 'www.federalregister.gov';
 const DOCUMENTS_URL = `https://${HOST}/api/v1/documents.json`;
@@ -294,4 +302,179 @@ export async function readExecutiveOrders(
     (a, b) => Number(a.orderNumber) - Number(b.orderNumber),
   );
   return { status: 'ok', orders, skipped, pages };
+}
+
+// --- Presidential documents & White House feed join ---
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export type PresidentialDocumentType = 'executive_order' | 'memorandum' | 'proclamation';
+
+export type PresidentialDocument = {
+  readonly documentNumber: string;
+  readonly orderNumber: string | null;
+  readonly documentType: string;
+  readonly title: string;
+  readonly signingDate: string;
+  readonly publicationDate: string | null;
+  readonly presidentName: string | null;
+  readonly htmlUrl: string;
+  readonly rawTextUrl: string | null;
+  readonly citation: string | null;
+};
+
+/** Builds a Federal Register query URL for one or more presidential document types (e.g. memoranda, orders). */
+export function presidentialDocumentsUrl(
+  window: OrdersWindow,
+  types: readonly PresidentialDocumentType[] = ['executive_order', 'memorandum'],
+  perPage: number = PER_PAGE,
+): string {
+  const parts = [
+    param('conditions[type][]', 'PRESDOCU'),
+    ...types.map((type) => param('conditions[presidential_document_type][]', type)),
+    'signedSince' in window
+      ? param('conditions[signing_date][gte]', window.signedSince)
+      : param('conditions[publication_date][gte]', window.publishedSince),
+    ...FEDERAL_REGISTER_FIELDS.map((field) => param('fields[]', field)),
+    param('per_page', String(perPage)),
+    param('order', 'oldest'),
+  ];
+  return `${DOCUMENTS_URL}?${parts.join('&')}`;
+}
+
+/**
+ * Parses a Federal Register presidential documents page keyed by `document_number` (handling both
+ * numbered executive orders and unnumbered memoranda/proclamations).
+ */
+export function parsePresidentialDocumentsPage(body: string): {
+  readonly documents: readonly PresidentialDocument[];
+  readonly nextPageUrl: string | null;
+  readonly count: number | null;
+} {
+  let json: unknown;
+  try {
+    json = JSON.parse(body) as unknown;
+  } catch {
+    throw new FederalRegisterParseError('not JSON');
+  }
+  const page = PageSchema.safeParse(json);
+  if (!page.success || page.data.results === undefined) {
+    throw new FederalRegisterParseError('not a documents page');
+  }
+  const documents: PresidentialDocument[] = [];
+  for (const raw of page.data.results) {
+    const row = RowSchema.safeParse(raw);
+    if (!row.success) continue;
+    const r = row.data;
+    const documentNumber = trimmed(r.document_number);
+    const signingDate = isoDate(r.signing_date);
+    const documentType = trimmed(r.subtype);
+    const title = trimmed(r.title);
+    const htmlUrl = httpsUrl(r.html_url, HOST);
+    if (
+      documentNumber === null ||
+      signingDate === null ||
+      documentType === null ||
+      title === null ||
+      htmlUrl === null
+    ) {
+      continue;
+    }
+    const rawOrder =
+      typeof r.executive_order_number === 'number'
+        ? String(r.executive_order_number)
+        : trimmed(r.executive_order_number);
+    const orderNumber = rawOrder !== null && /^\d+$/u.test(rawOrder) ? rawOrder : null;
+    documents.push({
+      documentNumber,
+      orderNumber,
+      documentType,
+      title,
+      signingDate,
+      publicationDate: isoDate(r.publication_date),
+      presidentName: trimmed(r.president?.name),
+      htmlUrl,
+      rawTextUrl: httpsUrl(r.raw_text_url, HOST),
+      citation: trimmed(r.citation),
+    });
+  }
+  return {
+    documents,
+    nextPageUrl: nextPage(page.data.next_page_url),
+    count: page.data.count ?? null,
+  };
+}
+
+/**
+ * Normalizes a presidential document title for case-insensitive matching between White House feed
+ * entries (which may be ALL CAPS or use smart punctuation) and Federal Register entries.
+ */
+export function normalizePresidentialTitle(title: string): string {
+  return title
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/gu, "'")
+    .replace(/[\u201c\u201d]/gu, '"')
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+function absCalendarDays(a: string, b: string): number {
+  const aMs = Date.parse(`${a}T00:00:00.000Z`);
+  const bMs = Date.parse(`${b}T00:00:00.000Z`);
+  if (!Number.isFinite(aMs) || !Number.isFinite(bMs)) return Number.POSITIVE_INFINITY;
+  return Math.abs(Math.round((aMs - bMs) / DAY_MS));
+}
+
+export type JoinableFederalRegisterDocument = {
+  readonly title: string;
+  readonly signingDate: string;
+};
+
+/**
+ * True when a White House feed entry matches an official Federal Register document:
+ * case-insensitive normalized title match and signing/posting date within `maxLagDays` (default 3
+ * days, accounting for the 1-day post-date lag on whitehouse.gov).
+ */
+export function matchesWhiteHouseAndFederalRegister(
+  action: Pick<WhiteHouseAction, 'title' | 'signingDate' | 'publishedDate'>,
+  frDoc: JoinableFederalRegisterDocument,
+  maxLagDays: number = WHITEHOUSE_JOIN_MAX_DAYS,
+): boolean {
+  const whTitle = normalizePresidentialTitle(action.title);
+  const frTitle = normalizePresidentialTitle(frDoc.title);
+  if (whTitle === '' || whTitle !== frTitle) return false;
+  return (
+    absCalendarDays(action.signingDate, frDoc.signingDate) <= maxLagDays ||
+    absCalendarDays(action.publishedDate, frDoc.signingDate) <= maxLagDays
+  );
+}
+
+/**
+ * Joins White House feed actions against official Federal Register documents.
+ * Returns matched pairs (where the Federal Register record supersedes the pending White House
+ * entry) and unmatched pending White House actions awaiting Federal Register publication.
+ */
+export function joinWhiteHouseWithFederalRegister<T extends JoinableFederalRegisterDocument>(
+  actions: readonly WhiteHouseAction[],
+  frDocuments: readonly T[],
+  maxLagDays: number = WHITEHOUSE_JOIN_MAX_DAYS,
+): {
+  readonly matched: readonly { readonly action: WhiteHouseAction; readonly official: T }[];
+  readonly pending: readonly WhiteHouseAction[];
+} {
+  const matched: { readonly action: WhiteHouseAction; readonly official: T }[] = [];
+  const pending: WhiteHouseAction[] = [];
+
+  for (const action of actions) {
+    const official = frDocuments.find((doc) =>
+      matchesWhiteHouseAndFederalRegister(action, doc, maxLagDays),
+    );
+    if (official !== undefined) {
+      matched.push({ action, official });
+    } else {
+      pending.push(action);
+    }
+  }
+  return { matched, pending };
 }

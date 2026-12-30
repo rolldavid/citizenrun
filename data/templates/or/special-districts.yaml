@@ -112,7 +112,7 @@ special_districts:
         - 98 - SEWERAGE AND WATER SUPPLY
         - 99 - OTHER MULTI-FUNCTION DISTRICTS
       name_patterns:
-        - ^(?!.*\b(control|improvement|irrigation|peoples?|utilit(y|ies)|sanitary|authority|commission|board|services|ditch|reservoir)\b).*\bwater\b.*\bdistrict\b
+        - ^(?!.*\b(control|improvement|irrigation|peoples?|utilit(y|ies)|sanitary|authority|commission|board|services|ditch|reservoir|rockwood)\b).*\bwater\b.*\bdistrict\b
     offices:
       - key: domestic-water-supply-district-commissioners
         office_type: water-district-board
@@ -1108,10 +1108,14 @@ special_districts:
         - 91 - WATER SUPPLY UTILITY
       name_patterns:
         - \bpeople'?s'? utilit(y|ies) district\b
+        - ^rockwood water district$
     offices:
       - key: peoples-utility-district-directors
         office_type: public-power-board
-        applies_to: null
+        applies_to:
+          name_pattern: ^(?!Rockwood Water District$).*$
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Board of Directors'
         seats:
           arrangement: at_large
@@ -1122,6 +1126,87 @@ special_districts:
             citation: ORS 261.405(1)
           district_count: null
           label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors261.html
+          quote: (1) The management of a people’s utility district shall be vested in a board of five directors.
+          citation: ORS 261.405(1)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors261.html
+          quote: Thereafter, at each general election, a number of directors corresponding to the number whose terms of office expire shall be elected for the term of four years.
+          citation: ORS 261.420
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors261.html
+          quote: The terms of directors shall commence on the first Monday in January next following their election.
+          citation: ORS 261.420
+        schedule: or_district_general_even
+        track_set: or_district_pud
+        partisan:
+          value: false
+          source_url: https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf
+          quote: Municipal Judge, Board Member, Director of a District, all Special District offices
+          citation: Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices
+        powers:
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors261.html
+            quote: (1) The board shall supervise and regulate every utility owned, operated or owned and operated by the district, including the fixing and adjusting of rates, rentals, charges and classifications, contracts, practices and schedules, for or in connection with any service, product or commodity owned or controlled by the district.
+            citation: ORS 261.465(1)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors261.html
+            quote: (9) To levy and collect, or cause to be levied and collected, subject to constitutional limitations, taxes for the purpose of carrying on the operations and paying the obligations of the district as provided in this chapter.
+            citation: ORS 261.305(9)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors261.html
+            quote: (3) The board of directors of any utility district may negotiate, sign and maintain collective bargaining agreements concerning employment, rates of pay and working conditions with the representatives of its employees.
+            citation: ORS 261.345(3)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: an elector residing in the subdivision the director represents, and in the district for the two years before the election
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors261.html
+            quote: (3) Directors shall be electors, shall reside in the subdivision from which they are respectively nominated and elected and shall have resided in the district continuously for two years immediately preceding the date of their election as directors.
+            citation: ORS 261.405(3)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors261.html
+          quote: Of the board of directors elected at the next general election following creation of the district, three shall hold office for four years, and two shall hold office for two years, and until their successors are elected and qualified, the length of the respective terms to be determined by lot.
+          citation: ORS 261.420
+      - key: rockwood-water-pud-directors
+        office_type: public-power-board
+        applies_to:
+          name_pattern: ^Rockwood Water District$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors261.html
+            quote: (1) The management of a people’s utility district shall be vested in a board of five directors.
+            citation: ORS 261.405(1)
+          label_pattern: Subdivision {n}
         body_size:
           value: 5
           source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors261.html
@@ -1476,7 +1561,6 @@ special_districts:
         - census:154746
         - census:154806
         - census:154807
-        - census:155003
         - census:155039
         - census:187160
         - census:191294
@@ -1583,3 +1667,113 @@ special_districts:
         - census:214804
         - census:214908
     offices: []
+  - key: metropolitan-service-district
+    enabling_statute:
+      value: ORS chapter 268 and Metro Charter (Portland metropolitan service district)
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors268.html
+      quote: A district shall constitute a municipal corporation of this state, and a public body, corporate and politic, exercising public power.
+      citation: ORS 268.300(1)
+    elected:
+      value: true
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors249.html
+      quote: (7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268
+      citation: ORS 249.002(7); Metro Charter
+    classifier:
+      function_names:
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:155003
+    offices:
+      - key: metro-council-president
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Council President'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.oregonmetro.gov/about-metro/metro-council
+            quote: Metro Council President
+            citation: Metro Charter (Council President elected region-wide)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.oregonmetro.gov/about-metro/metro-council
+          quote: Metro Council President
+          citation: Metro Charter (Council President elected region-wide)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oregonmetro.gov/about-metro/metro-council
+          quote: Metro Council
+          citation: Metro Charter (four-year term)
+        term_limit_terms: null
+        schedule: or_county_cycle
+        track_set: or_county_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors249.html
+          quote: (7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268
+          citation: ORS 249.002(7)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.oregonmetro.gov/about-metro/metro-council
+      - key: metro-councilor
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Councilor, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.oregonmetro.gov/about-metro/metro-council
+            quote: Metro Councilor
+            citation: Metro Charter (six council districts, Districts 1 through 6)
+          label_pattern: District {n}
+        body_size:
+          value: 6
+          source_url: https://www.oregonmetro.gov/about-metro/metro-council
+          quote: Metro Councilor
+          citation: Metro Charter (six council districts)
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 3
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: https://www.oregonmetro.gov/about-metro/metro-council
+          quote: Metro Council
+          citation: Metro Charter (four-year term)
+        term_limit_terms: null
+        schedule: or_county_cycle
+        track_set: or_county_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors249.html
+          quote: (7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268
+          citation: ORS 249.002(7)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.oregonmetro.gov/about-metro/metro-council

@@ -3239,6 +3239,437 @@ export function parseIlQuadCitiesPages(
   return { rows: ctx.rows, unreadLines: withoutContact(ctx.unreadLines) };
 }
 
+// --- 23. Marshall County Township Elected Officers PDF & Iroquois County Highway Commissioners PDF ---
+
+const MARSHALL_TOWNSHIPS: ReadonlyMap<string, string> = new Map([
+  ['bell plain', 'Bell Plain'],
+  ['bennington', 'Bennington'],
+  ['evans', 'Evans'],
+  ['henry', 'Henry'],
+  ['hopewell', 'Hopewell'],
+  ['lacon', 'Lacon'],
+  ['la prairie', 'La Prairie'],
+  ['laprairie', 'La Prairie'],
+  ['richland', 'Richland'],
+  ['roberts', 'Roberts'],
+  ['saratoga', 'Saratoga'],
+  ['steuben', 'Steuben'],
+  ['whitefield', 'Whitefield'],
+]);
+
+const IROQUOIS_TOWNSHIPS: ReadonlyMap<string, string> = new Map([
+  ['artesia', 'Artesia'],
+  ['ash grove', 'Ash Grove'],
+  ['ashkum', 'Ashkum'],
+  ['beaver', 'Beaver'],
+  ['beaverville', 'Beaverville'],
+  ['belmont', 'Belmont'],
+  ['chebanse', 'Chebanse'],
+  ['concord', 'Concord'],
+  ['crescent', 'Crescent'],
+  ['danforth', 'Danforth'],
+  ['douglas', 'Douglas'],
+  ['fountain creek', 'Fountain Creek'],
+  ['iroquois', 'Iroquois'],
+  ['loda', 'Loda'],
+  ['lovejoy', 'Lovejoy'],
+  ['martinton', 'Martinton'],
+  ['middleport', 'Middleport'],
+  ['milford', 'Milford'],
+  ['milks grove', 'Milks Grove'],
+  ['onarga', 'Onarga'],
+  ['papineau', 'Papineau'],
+  ['pigeon grove', 'Pigeon Grove'],
+  ['prairie green', 'Prairie Green'],
+  ['ridgeland', 'Ridgeland'],
+  ['sheldon', 'Sheldon'],
+  ['stockland', 'Stockland'],
+]);
+
+function joinMarshallItems(items: readonly PdfItem[]): string {
+  const sorted = [...items].sort((a, b) => a.x - b.x);
+  let out = '';
+  let prevEnd: number | null = null;
+  for (const item of sorted) {
+    const piece = item.str;
+    if (piece === '') continue;
+    // Estimate previous end x (~4.6pt per char in 9-10pt Helvetica/Times) so split-glyph runs
+    // such as "La Prairi" + "e" or "Matt" + "hew" glue back together without an inner space.
+    const approxWidth = Math.max(piece.length * 4.5, 4);
+    if (out === '') {
+      out = piece;
+    } else if (prevEnd !== null && item.x - prevEnd < 2.2) {
+      out += piece;
+    } else if (out.endsWith(' ') || piece.startsWith(' ')) {
+      out += piece;
+    } else {
+      out += ` ${piece}`;
+    }
+    prevEnd = item.x + approxWidth;
+  }
+  return words(out);
+}
+
+function matchMarshallTownshipPrefix(raw: string): {
+  readonly township: string;
+  readonly rest: string;
+} | null {
+  const compact = words(raw);
+  const folded = compact.toLowerCase();
+  for (const [key, canonical] of MARSHALL_TOWNSHIPS) {
+    if (folded === key) return { township: canonical, rest: '' };
+    if (folded.startsWith(`${key} `) || folded.startsWith(`${key}-`)) {
+      return { township: canonical, rest: words(compact.slice(key.length)) };
+    }
+  }
+  // Handle kerning splits inside township names (e.g. "R OBERTS", "Whitefi eld", "La Prairi e").
+  const spaceless = folded.replace(/\s+/gu, '');
+  for (const [key, canonical] of MARSHALL_TOWNSHIPS) {
+    const keyNoSpace = key.replace(/\s+/gu, '');
+    if (spaceless === keyNoSpace) return { township: canonical, rest: '' };
+    if (spaceless.startsWith(keyNoSpace)) {
+      // Find prefix end in original string by consuming non-space chars matching keyNoSpace.
+      let matched = 0;
+      let idx = 0;
+      while (idx < compact.length && matched < keyNoSpace.length) {
+        if (!/\s/u.test(compact[idx] ?? '')) matched += 1;
+        idx += 1;
+      }
+      return { township: canonical, rest: words(compact.slice(idx)) };
+    }
+  }
+  return null;
+}
+
+function cleanMarshallName(raw: string): HolderName | null {
+  // Cut immediately at any party tag or double-space gap (addresses sometimes sit on the same run
+  // right after `(Rep)` / `(Dem)` / `(Ind)`).
+  const beforeParty = raw
+    .replace(/\(\s*(?:Re\s*p|De\s*m|In\s*d)\s*\).*$/iu, '')
+    .replace(/\s{3,}.*$/u, '');
+  // Strip appointment markers and dates (e.g. "Appt 6/17/2025", "Appt 12/2026", "5/12/2025 Appt",
+  // "- Appt", trailing "App").
+  const stripped = words(
+    beforeParty
+      .replace(
+        /^\s*(?:\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*)?[-–—]?\s*Appt?\.?\s*(?:\d{1,2}\/(?:\d{1,2}\/)?\d{2,4})?\s*/iu,
+        '',
+      )
+      .replace(/\bAppt?\.?\s*(?:\d{1,2}\/(?:\d{1,2}\/)?\d{2,4})?\s*$/iu, '')
+      .replace(/\s+App\.?$/iu, ''),
+  );
+  return parsePersonName(stripped);
+}
+
+/**
+ * Discovers the newest Illinois county directory edition URL from a landing page HTML document.
+ * Ranks matching links by latest year in URL/text, then WordPress `/YYYY/MM/` upload path, then
+ * trailing numeric revision suffix (e.g. `-4.pdf` vs `-5.pdf`).
+ */
+export function discoverIlEditionUrl(
+  html: string,
+  baseUrl: string,
+  entry: CountyLocalDirectoryEntry,
+): string | null {
+  if (entry.edition_link.pick === 'direct') {
+    return entry.edition_link.direct_url;
+  }
+  const hrefRe =
+    entry.edition_link.href_pattern !== null
+      ? new RegExp(entry.edition_link.href_pattern, 'iu')
+      : null;
+  const textRe =
+    entry.edition_link.text_pattern !== null
+      ? new RegExp(entry.edition_link.text_pattern, 'iu')
+      : null;
+  const $ = load(html);
+  const candidates: {
+    readonly url: string;
+    readonly uploadYm: string;
+    readonly maxYear: number;
+    readonly revision: number;
+  }[] = [];
+  const seen = new Set<string>();
+
+  $('a[href]').each((_idx, el) => {
+    const rawHref = $(el).attr('href')?.trim();
+    if (!rawHref || rawHref.startsWith('#') || /^javascript:/iu.test(rawHref)) return;
+    let resolved: string;
+    try {
+      resolved = new URL(rawHref, baseUrl).toString();
+    } catch {
+      return;
+    }
+    if (seen.has(resolved)) return;
+    const linkText = words($(el).text());
+    if (hrefRe !== null && !hrefRe.test(resolved)) return;
+    if (textRe !== null && !textRe.test(linkText)) return;
+    seen.add(resolved);
+
+    const ymMatch = /\/uploads\/(20\d{2})\/(0[1-9]|1[0-2])\//u.exec(resolved);
+    const uploadYm = ymMatch?.[1] && ymMatch[2] ? `${ymMatch[1]}-${ymMatch[2]}` : '';
+    const years = [...`${resolved} ${linkText}`.matchAll(/\b(20[2-3]\d)\b/gu)].map((m) =>
+      Number(m[1]),
+    );
+    const maxYear = years.length > 0 ? Math.max(...years) : 0;
+    const revMatch = /-(\d{1,3})\.pdf(?:$|\?)/iu.exec(resolved);
+    const revision = revMatch?.[1] ? Number(revMatch[1]) : 0;
+    candidates.push({ url: resolved, uploadYm, maxYear, revision });
+  });
+
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => {
+    if (a.uploadYm !== b.uploadYm) return b.uploadYm.localeCompare(a.uploadYm);
+    if (a.maxYear !== b.maxYear) return b.maxYear - a.maxYear;
+    if (a.revision !== b.revision) return b.revision - a.revision;
+    return b.url.localeCompare(a.url);
+  });
+  return candidates[0]?.url ?? null;
+}
+
+/**
+ * Parses the Marshall County Clerk "Township Elected Officers" PDF covering 12 townships
+ * (Supervisors, Clerks, Highway Commissioners, Trustees, and Assessors).
+ * Strictly ignores all items at `x >= 280` (where home addresses and phone numbers sit) so no
+ * personal contact data ever enters rows or quotes.
+ */
+export function parseIlMarshallTownshipsPages(
+  pages: readonly (readonly PdfLine[])[],
+  entry: CountyLocalDirectoryEntry,
+  sourceUrl: string,
+  readOn: string,
+): { readonly rows: readonly DirectoryRow[]; readonly unreadLines: readonly string[] } {
+  const ctx: EmitContext = {
+    entry,
+    sourceUrl,
+    readOn,
+    editionDate: entry.edition_date ?? '2026-12',
+    rows: [],
+    unreadLines: [],
+    seen: new Set(),
+    heldTurnoverRows: 0,
+    expiredTermRows: 0,
+  };
+
+  type MarshallSection = 'none' | 'supervisor' | 'clerk' | 'highway' | 'trustee' | 'assessor';
+  let section: MarshallSection = 'none';
+  let currentTrusteeTownship: string | null = null;
+  let termEnd = resolveBareYearTermEndIso(2029, 'IL', 'township') ?? '2029-05-21';
+
+  for (const page of pages) {
+    for (const line of page) {
+      // Check full line text only for section headings and header expiration year (never store contact lines).
+      const headerCompact = joinMarshallItems(line).replace(/\s+/gu, ' ');
+      const headerNoSpace = headerCompact.replace(/\s+/gu, '').toUpperCase();
+
+      const expMatch = /EXPIRES(20[2-3]\d)/u.exec(headerNoSpace);
+      if (expMatch?.[1] !== undefined) {
+        const resolved = resolveBareYearTermEndIso(Number(expMatch[1]), 'IL', 'township');
+        if (resolved !== null) termEnd = resolved;
+        continue;
+      }
+      if (headerNoSpace.includes('TOWNSHIPSUPERVISORS')) {
+        section = 'supervisor';
+        currentTrusteeTownship = null;
+        continue;
+      }
+      if (headerNoSpace.includes('TOWNSHIPCLERKS')) {
+        section = 'clerk';
+        currentTrusteeTownship = null;
+        continue;
+      }
+      if (headerNoSpace.includes('HIGHWAYCOMMISSIONERS')) {
+        section = 'highway';
+        currentTrusteeTownship = null;
+        continue;
+      }
+      if (headerNoSpace.includes('TOWNSHIPTRUSTEES')) {
+        section = 'trustee';
+        currentTrusteeTownship = null;
+        continue;
+      }
+      if (headerNoSpace.includes('TOWNSHIPASSESSORS')) {
+        section = 'assessor';
+        currentTrusteeTownship = null;
+        continue;
+      }
+      if (
+        section === 'none' ||
+        /^\(Any\s+questions\b/iu.test(headerCompact) ||
+        /^\d{1,2}$/u.test(headerCompact)
+      ) {
+        continue;
+      }
+
+      // Strictly discard everything from x >= 280 (home addresses & phone numbers).
+      const safeItems = line.filter((it) => it.x < 280);
+      if (safeItems.length === 0) continue;
+
+      if (section === 'trustee') {
+        const leftText = joinMarshallItems(safeItems.filter((it) => it.x < 140));
+        const nameBand = joinMarshallItems(safeItems.filter((it) => it.x >= 135));
+        const twpMatch = leftText !== '' ? matchMarshallTownshipPrefix(leftText) : null;
+        if (twpMatch !== null && nameBand === '') {
+          currentTrusteeTownship = twpMatch.township;
+          continue;
+        }
+        if (currentTrusteeTownship === null) continue;
+        // Handle appointment dates in the left margin (e.g. "5/12/2025 Appt Jane Doe (Rep)")
+        // as well as normal trustee rows where the name begins around x=144.
+        const rawCandidate =
+          nameBand !== '' && !/^(?:Appt?\.?|\d{1,2}\/\d{1,2})/iu.test(nameBand)
+            ? nameBand
+            : joinMarshallItems(safeItems);
+        const holder = cleanMarshallName(rawCandidate);
+        if (holder !== null) {
+          emitIlRow(ctx, {
+            unitName: currentTrusteeTownship,
+            unitKind: 'township',
+            officeTitle: 'Trustee',
+            bodyName: 'Township Board',
+            holder,
+            termEnd,
+          });
+        }
+        continue;
+      }
+
+      // Single-seat per township sections: supervisor, clerk, highway, assessor.
+      const fullLeft = joinMarshallItems(safeItems);
+      const twpMatch = matchMarshallTownshipPrefix(fullLeft);
+      if (twpMatch === null) continue;
+
+      const holder = cleanMarshallName(twpMatch.rest);
+      if (holder === null) continue;
+
+      const officeMeta =
+        section === 'supervisor'
+          ? { officeTitle: 'Supervisor', bodyName: 'Township Board' }
+          : section === 'clerk'
+            ? { officeTitle: 'Clerk', bodyName: null }
+            : section === 'highway'
+              ? { officeTitle: 'Highway Commissioner', bodyName: null }
+              : { officeTitle: 'Assessor', bodyName: null };
+
+      emitIlRow(ctx, {
+        unitName: twpMatch.township,
+        unitKind: 'township',
+        officeTitle: officeMeta.officeTitle,
+        bodyName: officeMeta.bodyName,
+        holder,
+        termEnd,
+      });
+    }
+  }
+
+  const capped = enforceIlTownshipSeatCaps(ctx.rows);
+  return { rows: capped.rows, unreadLines: withoutContact(ctx.unreadLines) };
+}
+
+/**
+ * Parses the Iroquois County Highway Department three-column Township Highway Commissioners PDF
+ * (Effective May 2025). Reads each three-column block by pairing each column's township heading
+ * directly with the commissioner name on the line underneath it (never line-by-line across
+ * columns) and ignores county highway staff entries ("Iroquois County - Co. Cells") plus all
+ * addresses and phone numbers.
+ */
+export function parseIlIroquoisHighwayItems(
+  pages: readonly (readonly PdfItem[])[],
+  entry: CountyLocalDirectoryEntry,
+  sourceUrl: string,
+  readOn: string,
+): readonly DirectoryRow[] {
+  const ctx: EmitContext = {
+    entry,
+    sourceUrl,
+    readOn,
+    editionDate: entry.edition_date ?? '2025-05',
+    rows: [],
+    unreadLines: [],
+    seen: new Set(),
+    heldTurnoverRows: 0,
+    expiredTermRows: 0,
+  };
+  const termEnd = resolveBareYearTermEndIso(2029, 'IL', 'township') ?? '2029-05-21';
+
+  const splitColumns = (raw: string): string[] =>
+    raw
+      .trim()
+      .split(/\s{2,}/u)
+      .map((part) => words(part))
+      .filter((part) => part !== '');
+
+  const parseHeadingRow = (cols: readonly string[]): readonly (string | null)[] | null => {
+    if (cols.length < 2 || cols.length > 3) return null;
+    const mapped: (string | null)[] = [];
+    let matchedTownships = 0;
+    for (const col of cols) {
+      const canonical = IROQUOIS_TOWNSHIPS.get(col.toLowerCase());
+      if (canonical !== undefined) {
+        mapped.push(canonical);
+        matchedTownships += 1;
+      } else if (/iroquois\s+county/iu.test(col)) {
+        // Third column on the final row lists county highway cell numbers, not a township.
+        mapped.push(null);
+      } else {
+        return null;
+      }
+    }
+    return matchedTownships >= 2 ? mapped : null;
+  };
+
+  for (const rawPage of pages) {
+    // Keep exact y order without merging adjacent lines that sit within 2-3pt of each other.
+    // Group only items whose y differs by <= 0.6pt (same physical PDF text line).
+    const sorted = [...rawPage]
+      .filter((it) => it.str.trim() !== '')
+      .sort((a, b) => b.y - a.y || a.x - b.x);
+    const lines: string[] = [];
+    let lastY: number | null = null;
+    for (const item of sorted) {
+      if (lastY !== null && Math.abs(lastY - item.y) <= 0.6 && lines.length > 0) {
+        // Preserve multi-space column separation when concatenating same-y fragments.
+        lines[lines.length - 1] = `${lines[lines.length - 1] ?? ''}   ${item.str}`;
+      } else {
+        lines.push(item.str);
+        lastY = item.y;
+      }
+    }
+
+    let pendingHeadings: readonly (string | null)[] | null = null;
+    for (const rawLine of lines) {
+      const cols = splitColumns(rawLine);
+      const headings = parseHeadingRow(cols);
+      if (headings !== null) {
+        pendingHeadings = headings;
+        continue;
+      }
+      if (pendingHeadings === null) continue;
+
+      // Immediately pair each township column with the corresponding name column on the next line.
+      for (let i = 0; i < pendingHeadings.length; i += 1) {
+        const township = pendingHeadings[i];
+        const rawName = cols[i];
+        if (!township || !rawName) continue;
+        const holder = parsePersonName(rawName);
+        if (holder !== null) {
+          emitIlRow(ctx, {
+            unitName: township,
+            unitKind: 'township',
+            officeTitle: 'Highway Commissioner',
+            bodyName: null,
+            holder,
+            termEnd,
+          });
+        }
+      }
+      pendingHeadings = null;
+    }
+  }
+
+  return enforceIlTownshipSeatCaps(ctx.rows).rows;
+}
+
 // --- Networked dispatcher for `shape: il_county_book` ---
 
 const HIGHWAY_PDF_IDS: ReadonlySet<string> = new Set([
@@ -3309,13 +3740,27 @@ export async function readIlCountyBook(
     return finalizeDirectoryRead(entry.directory, entry.landing_url, allRows, docs, []);
   }
 
-  const fetched = await streamTransient(
-    ctx,
-    entry.edition_link.direct_url,
-    'IL',
-    entry.max_bytes ?? undefined,
-  );
+  let targetUrl = entry.edition_link.direct_url;
+  let documents = 0;
+
+  if (entry.edition_link.pick === 'newest_year') {
+    const landing = await streamTransient(ctx, entry.landing_url, 'IL');
+    if (landing.kind !== 'ok') return readFailure(entry.directory, landing);
+    documents += 1;
+    const discovered = discoverIlEditionUrl(
+      landing.bytes.toString('utf8'),
+      landing.finalUrl,
+      entry,
+    );
+    if (discovered === null) {
+      return { kind: 'not_found', directory: entry.directory, url: entry.landing_url };
+    }
+    targetUrl = discovered;
+  }
+
+  const fetched = await streamTransient(ctx, targetUrl, 'IL', entry.max_bytes ?? undefined);
   if (fetched.kind !== 'ok') return readFailure(entry.directory, fetched);
+  documents += 1;
 
   if (entry.format === 'pdf') {
     if (!isPdfBytes(fetched.bytes)) {
@@ -3328,14 +3773,19 @@ export async function readIlCountyBook(
         entry.directory,
         fetched.finalUrl,
         parsed.rows,
-        1,
+        documents,
         parsed.unreadLines,
       );
+    }
+    if (entry.directory === 'il-iroquois-highway-commissioners') {
+      const itemPages = await pdfItems(fetched.bytes);
+      const rows = parseIlIroquoisHighwayItems(itemPages, entry, fetched.finalUrl, readOn);
+      return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, documents, []);
     }
     const pages = await pdfPageLines(fetched.bytes);
     if (HIGHWAY_PDF_IDS.has(entry.directory)) {
       const rows = parseIlHighwayCommissionersPdf(pages, entry, fetched.finalUrl, readOn);
-      return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, 1, []);
+      return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, documents, []);
     }
     let parsed: { readonly rows: readonly DirectoryRow[]; readonly unreadLines: readonly string[] };
     switch (entry.directory) {
@@ -3363,6 +3813,9 @@ export async function readIlCountyBook(
       case 'il-montgomery-local-directory':
         parsed = parseIlMontgomeryPages(pages, entry, fetched.finalUrl, readOn);
         break;
+      case 'il-marshall-townships-directory':
+        parsed = parseIlMarshallTownshipsPages(pages, entry, fetched.finalUrl, readOn);
+        break;
       case 'il-quad-cities-regional-directory':
         parsed = parseIlQuadCitiesPages(pages, entry, fetched.finalUrl, readOn);
         break;
@@ -3373,7 +3826,7 @@ export async function readIlCountyBook(
       entry.directory,
       fetched.finalUrl,
       parsed.rows,
-      1,
+      documents,
       parsed.unreadLines,
     );
   }

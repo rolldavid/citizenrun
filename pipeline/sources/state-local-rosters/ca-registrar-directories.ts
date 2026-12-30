@@ -46,6 +46,7 @@ import {
   type DirectoryRow,
   type DirectoryUnitKind,
   type HolderName,
+  isTermEndBeyondReaderFloor,
 } from './types.ts';
 
 const VACANT_RE =
@@ -523,7 +524,7 @@ export function parseSanBernardinoInLieuPdf(
       const seatSplit = extractSeatLabel(cleanedOffice);
       const endYear = electionYear + termYears;
       const termEnd = resolveBareYearTermEndIso(endYear, 'CA', resolved.unitKind);
-      if (termEnd === null || termEnd <= opts.readOn) continue;
+      if (termEnd === null || isTermEndBeyondReaderFloor(termEnd, opts.readOn)) continue;
 
       const row = makeCaRow({
         directory: opts.directory,
@@ -784,7 +785,7 @@ export function parseSacramentoOfficialsPage(
       if (nextElection === null || nextElection.iso <= opts.readOn) return;
 
       const termEnd = resolveBareYearTermEndIso(nextElection.year, 'CA', unitKind);
-      if (termEnd === null || termEnd <= opts.readOn) return;
+      if (termEnd === null || isTermEndBeyondReaderFloor(termEnd, opts.readOn)) return;
 
       const seatSplit = extractSeatLabel(rawPos);
       const officeTitle = seatSplit.stripped || rawPos;
@@ -1102,7 +1103,7 @@ export function parseSantaCruzBoardPage(
     if (!nextMatch?.[1]) return;
     const nextYear = Number(nextMatch[1]);
     const termEnd = resolveBareYearTermEndIso(nextYear, 'CA', opts.kind);
-    if (termEnd === null || termEnd <= opts.readOn) return;
+    if (termEnd === null || isTermEndBeyondReaderFloor(termEnd, opts.readOn)) return;
 
     const seat =
       seatCol !== null ? normalizeSantaCruzSeat(cells[seatCol] ?? '', seatHeaderLabel) : null;
@@ -1254,7 +1255,8 @@ export function parseSonomaSpecialDistrictRoster(
 
       // Require a printed future term expiration on the March 2026 roster so zero Dec 2026 terms leak
       const parsedTerm = parseSonomaTermEnd(termCol);
-      if (parsedTerm === null || parsedTerm.termEnd <= opts.readOn) continue;
+      if (parsedTerm === null || isTermEndBeyondReaderFloor(parsedTerm.termEnd, opts.readOn))
+        continue;
 
       let rawName = nameCol;
       let role: string | null = null;

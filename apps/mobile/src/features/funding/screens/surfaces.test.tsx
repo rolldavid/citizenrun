@@ -4,7 +4,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadOnDemandPages } from '@/conventions/testing/render-registry';
 import { SCREEN_FIXTURES } from '@/features/dev';
 import { loadExploreMapParts } from '@/features/explore';
-import { loadOfficeFundingPointer } from '@/features/office';
 import { loadPersonFunding, loadPersonRecord } from '@/features/profile';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
@@ -35,8 +34,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 // Funding, the Record, committees, measures and the method pages stay on their own screens: nothing
 // of them reaches a card, a row, the map's sheet or a notification, and no other screen draws a part
-// of them, but for the person's page (its Record and Funding sections or their entry rows) and the
-// office page (its pointer lines).
+// of them, but for the person's page (its Record and Funding sections or their entry rows).
 
 /** True when two sets of names are the same set. */
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
@@ -103,6 +101,7 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
     'leading',
     'title',
     'lines',
+    'roomFor',
     'href',
     'unavailableText',
     'testID',
@@ -115,7 +114,6 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
     'status',
     'emptyText',
     'retry',
-    'caution',
     'onSwipePlace',
     'onHoverOffice',
     'onCoveredHeightChange',
@@ -214,17 +212,12 @@ function idsOf(screen: string, fixture: string): string[] {
     quiet.mockRestore();
   }
   const ids = drawnIds();
-  // A person's page may open on a section; under the posts no part of one is drawn.
-  const posts = page.queryByTestId('person.tab-posts');
-  if (posts !== null) fireEvent.click(posts);
-  const first = drawnIds();
+  // A person's page may open on one section, never on two.
+  const open = new Set(ids.flatMap((id) => /^(?:funding|record)\./u.exec(id)?.[0] ?? []));
+  expect(open.size, `${screen} ${fixture}`).toBeLessThanOrEqual(1);
   for (const id of SECTION_TABS) {
     const tab = page.queryByTestId(id);
     if (tab !== null) {
-      expect(
-        first.filter((drawnId) => RECORD_ID.test(drawnId)),
-        `${screen} ${fixture}`,
-      ).toEqual([]);
       fireEvent.click(tab);
       ids.push(...drawnIds());
     }
@@ -237,11 +230,9 @@ beforeAll(async () => {
   // first screen asks for them, so no load is still running when the file ends.
   await loadGestureParts();
   await loadExploreMapParts();
-  // The person page's Funding and Record blocks and the office page's funding lines load on demand
-  // too.
+  // The person page's Funding and Record blocks load on demand too.
   await loadPersonFunding();
   await loadPersonRecord();
-  await loadOfficeFundingPointer();
   // What draws a loaded post, person, office and account loads on demand as well.
   await loadOnDemandPages();
 });
@@ -274,10 +265,9 @@ describe('nothing leaks to other surfaces', () => {
   for (const [screen, entry] of OTHER_SCREENS) {
     it(`${screen} draws no part of the records screens`, { timeout: 60_000 }, () => {
       setViewport(...COMPACT);
-      /** The fixtures that draw the section, the entry row and a pointer line. */
+      /** The fixtures that draw the section and the entry row. */
       const withSection: string[] = [];
       const withEntry: string[] = [];
-      const withPointer: string[] = [];
       for (const fixture of entry.fixtures) {
         const ids = idsOf(screen, fixture);
         cleanup();
@@ -298,22 +288,15 @@ describe('nothing leaks to other surfaces', () => {
           expect(ids, name).not.toContain('person.funding-entry');
           expect(ids, name).not.toContain('person.record-entry');
         }
-        // The record pointer stands on the office page only.
-        if (screen !== 'office-slug') {
-          expect(ids, name).not.toContain('office.record-pointer');
-        }
         if (ids.includes('funding.section')) withSection.push(fixture);
         if (ids.includes('person.funding-entry')) withEntry.push(fixture);
-        if (ids.includes('office.funding-pointer')) withPointer.push(fixture);
       }
-      // The person's page and the office's page draw their parts where their fixtures say, and
-      // no other screen draws one.
+      // The person's page draws its parts where its fixtures say, and no other screen draws one.
       expect(withSection).toEqual(
         screen === 'c-slug'
           ? [
               'personFundingInline',
               'personFundingDonate',
-              'personFundingNotCovered',
               'personSectionsInline',
               'personTrackRecord',
               'personTrackRecordState',
@@ -323,22 +306,6 @@ describe('nothing leaks to other surfaces', () => {
       );
       expect(withEntry).toEqual(
         screen === 'c-slug' ? ['personFundingEntry', 'personSectionsEntry'] : [],
-      );
-      expect(withPointer).toEqual(
-        screen === 'office-slug'
-          ? [
-              'officeFundingPointers',
-              'officeRecordPointer',
-              'officeRecordPointerNoIssues',
-              'officeTrackRecords',
-              'officeRaceOutside',
-              'officeRaceOutsideMany',
-              'officeRaceOutsideNotKnown',
-              'officeRaceMoney',
-              'officeRaceMoneyMixed',
-              'officeRaceMoneyNotKnown',
-            ]
-          : [],
       );
     });
   }

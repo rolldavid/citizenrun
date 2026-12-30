@@ -3,7 +3,9 @@ export const profile = {
     subtitleTermRan: '{{subtitle}} (term ran to {{date}})',
     subtitleLastKnown: '{{subtitle}} (last known holder)',
     subtitleGovernmentEnded: 'Held {{office}} until {{date}}, when this government ended',
-    subtitleTermEnded: '{{subtitle}} (term ended, successor not confirmed)',
+    // Under the seat still held, until the term that was won begins.
+    subtitleElected: 'Elected to {{office}}',
+    subtitleTermEnded: '{{subtitle}} (term ended)',
     photoCredit: 'Photo: {{credit}}, {{license}}',
     photoCreditNoLicense: 'Photo: {{credit}}',
     avatarAlt: 'Profile photo of @{{handle}}',

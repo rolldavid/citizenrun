@@ -8,15 +8,9 @@ import { useBlockFlow, useReportFlow } from '@/features/safety';
 import type { ContactTarget } from '@/lib/contact-target';
 import { useOfficeNow } from '@/lib/filing-clock';
 import { getI18n } from '@/lib/i18n';
-import {
-  navigateTo,
-  openExploreOnOffice,
-  publicPageUrl,
-  signInHref,
-  useFeedOriginReporter,
-} from '@/lib/navigation';
+import { openExploreOnOffice, publicPageUrl, useFeedOriginReporter } from '@/lib/navigation';
 import { askForAccount } from '@/lib/pending-action';
-import { useAssumedPresence, useSessionPresence } from '@/lib/session-state';
+import { useSessionPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
 import { openShare } from '@/lib/shares-open';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
@@ -24,13 +18,9 @@ import { useViewerPresence } from '@/lib/viewer';
 import type { ItemMenu } from '@/lib/view-models/common.types';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { runStateFor } from '@/lib/view-models/run-state';
-import type { WinPartKey } from '@/lib/view-models/win.types';
 import { links } from '@/platform/links';
 
 import { officeSignUpSubject } from '../components/office-page-loader';
-import { useOfficePostPages } from '../data/office-posts';
-import { useFieldReport } from '../data/use-field-report';
-import { useIssues } from '../data/use-issues';
 import { officePlaceholderFromPage } from '../data/office-page-data';
 import { useOffice } from '../data/use-office';
 import { useOfficeCandidatePages } from '../data/use-office-candidate-pages';
@@ -44,7 +34,7 @@ import { useRunOffice } from '../data/use-run-office';
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
 import { officeActionEvent, officeAt } from './office-answer';
-import type { OfficeAnswer, OfficeAnsweredData, OfficeReadyData } from './office.types';
+import type { OfficeAnswer, OfficeAnsweredData } from './office.types';
 
 /** The page's own menu: Share alone; a declaration is reported from its row. */
 function pageMenu(onShare: () => void): ItemMenu {
@@ -64,10 +54,7 @@ const NO_RUNNERS: readonly PublicDeclarationView[] = [];
 /** What the viewer chose on this office's page; it starts over when the slug changes. */
 type Choice = {
   slug: string;
-  issueId: string | null;
   showAll: boolean;
-  openPart: WinPartKey | null;
-  openPerson: string | null;
 };
 
 /** SCR-office-slug. */
@@ -92,26 +79,15 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
 
   const [choice, setChoice] = useState<Choice>({
     slug,
-    issueId: null,
     showAll: false,
-    openPart: null,
-    openPerson: null,
   });
   const ownChoice = choice.slug === slug;
-  const issueId = ownChoice ? choice.issueId : null;
   const showAll = ownChoice && choice.showAll;
-  const openPart = ownChoice ? choice.openPart : null;
-  const openPerson = ownChoice ? choice.openPerson : null;
-  const choose = (next: Partial<Omit<Choice, 'slug'>>): void => {
-    setChoice({ slug, issueId, showAll, openPart, openPerson, ...next });
-  };
 
-  const office = useOffice(slug, issueId, placeholder);
+  const office = useOffice(slug, null, placeholder);
   const userContentPending = office.isPlaceholderData && office.data === placeholder;
-  const issues = useIssues();
   // 'absent' and 'unknown' (before the session is read) both count as signed out here.
   const signedIn = useSessionPresence() === 'present';
-  const reportWaits = useAssumedPresence() === 'unknown';
   const toggles = useOfficeToggles();
   const { run } = useRunOffice();
   const officeId = office.data?.id ?? null;
@@ -124,11 +100,9 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
     total: userContentPending ? 0 : (office.data?.declaredRunnersCount ?? 0),
   });
   const pastHolders = useOfficePastHolders(office.data ?? null);
-  const report = useFieldReport(officeId);
   const online = useIsOnline();
   const mapStyle = useMapStyle(office.data?.outline != null && online);
 
-  const postPages = useOfficePostPages(officeId);
   const { vm: shareMenu, open: openShareMenu } = useShareMenu();
   // The feed item this page was opened from, if any: actions on the office report to it.
   const feed = useFeedOriginReporter(`/office/${slug}`);
@@ -139,25 +113,6 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
     reportFeed('repost');
   }, [reportFeed]);
   const repostFlow = useRepostFlow({ onDone: onShared });
-
-  // Block 16: a cell needs a finished first media item. The block is not drawn while the first page
-  // loads, when it fails or when it holds nothing, and the page never waits for it.
-  const postCells = useMemo(
-    () =>
-      postPages.posts
-        .filter((post) => post.media.length > 0)
-        .map((post) => ({ post, href: `/p/${post.id}` })),
-    [postPages.posts],
-  );
-  const posts: OfficeReadyData['posts'] =
-    postPages.status === 'loading' || postCells.length === 0
-      ? null
-      : {
-          items: postCells,
-          status: postPages.status,
-          onEndReached: postPages.onEndReached,
-          onRetryMore: postPages.onRetryMore,
-        };
 
   // An open page changes at the closing minute and at each midnight there: what filing says, and Run.
   // It waits for no focus and no new answer.
@@ -237,30 +192,12 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
       if (showAll) {
         candidates.refetch();
       } else {
-        choose({ showAll: true });
+        setChoice({ slug, showAll: true });
       }
-    },
-    onSelectIssue: (id: string) => {
-      choose({ issueId: id });
-    },
-    // One part and one row open at a time; pressing the open one closes it.
-    onTogglePart: (key: WinPartKey) => {
-      choose({ openPart: openPart === key ? null : key });
-    },
-    onTogglePerson: (personId: string) => {
-      choose({ openPerson: openPerson === personId ? null : personId });
-    },
-    // A report needs an account: a visitor signs in and comes back to this page.
-    onSignInToReport: () => {
-      navigateTo(signInHref(`/office/${slug}`));
-    },
-    onOpenSource: (url: string) => {
-      void links.openExternal(url);
     },
     onOpenContact: (target: ContactTarget) => links.openContact(target),
     onRefresh: () => {
       void office.refetch();
-      void postPages.source.refetch();
       if (showAll) {
         candidates.refetch();
       }
@@ -270,9 +207,9 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
   };
 
   const view = viewStateOf<OfficeAnsweredData | null>(
-    [querySource(office), querySource(issues)],
+    [querySource(office)],
     () => {
-      if (detail === undefined || issues.data === undefined) {
+      if (detail === undefined) {
         return null;
       }
       // The office's image with its page link (D-541); the menu reports the share to the feed item.
@@ -316,19 +253,14 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
           office: detail,
           now,
           meta: mapStyle.data,
-          issues: issues.data,
           signedIn,
-          reportWaits,
           allCandidates: candidates.items,
-          fieldReport: report,
-          open: { part: openPart, person: openPerson },
           publicPage,
           userContentPending,
           declaredRunners,
           pastHolders,
           callbacks,
         },
-        posts,
         share,
         shareMenu,
         menu: pageMenu(share),

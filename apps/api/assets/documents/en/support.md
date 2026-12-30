@@ -23,6 +23,6 @@ You get a request number when you send the form. We use the contact details you 
 
 Officials, candidates and political committees can also ask for a correction to the money figures or the voting record shown on this site, when the site shows them: a money row, a "none" line in Funding, a committee's topic, group or platform status, a vote, a tag, a count or a quote.
 
-Choose the kind that matches, give the item's own link on this site (from "Report a problem" or the share menu), and give a link to the official page or filing that shows the right information.
+Choose the kind that matches, give the item's own link on this site (the share menu copies it), and give a link to the official page or filing that shows the right information.
 
 These requests are decided within 5 business days, or within 2 business days in the 60 days before an election. While a sourced request is open, the item it names is held from view.

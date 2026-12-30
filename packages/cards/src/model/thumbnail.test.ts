@@ -127,7 +127,7 @@ describe('buildOfficeThumb', () => {
       place: 'Fixture Wren County, ZZ',
       open: null,
       figure: { before: null, value: '$52,900', after: 'a year' },
-      missing: null,
+      fact: null,
     });
   });
 
@@ -167,32 +167,31 @@ describe('buildOfficeThumb', () => {
     expect(thumbOf(dataWith({ nextVote: vote })).date?.text).not.toContain('Votes');
   });
 
-  it('an open seat says which of the three it is, and nothing where it is not known to be', () => {
+  it('an open seat is said only where a source states it, never where it is only likely', () => {
     const openOf = (openSeat: OfficeSummary['openSeat']): string | null =>
       thumbOf(dataWith({ openSeat })).open;
-    expect(openOf('vacant')).toBe('Open: seat is vacant');
-    expect(openOf('term_limited')).toBe('Likely open: term limit');
-    expect(openOf('not_running')).toBe('Likely open: not on the list');
+    expect(openOf('vacant')).toBe('Open seat');
+    expect(openOf('term_limited')).toBeNull();
+    expect(openOf('not_running')).toBeNull();
     expect(openOf(null)).toBeNull();
-    for (const openSeat of ['vacant', 'term_limited', 'not_running'] as const) {
-      expect(thumbFitProblems(thumbOf(dataWith({ openSeat }))), openSeat).toEqual([]);
-    }
+    expect(thumbFitProblems(thumbOf(dataWith({ openSeat: 'vacant' })))).toEqual([]);
   });
 
   describe('the value of the order the grid is in', () => {
     const footOf = (
       sort: OfficeSort,
       overrides: Partial<OfficeSummary>,
-    ): Pick<OfficeThumbModel, 'figure' | 'missing'> => {
+    ): Pick<OfficeThumbModel, 'figure' | 'fact'> => {
       const model = buildOfficeThumb(dataWith(overrides), t, ctx, sort);
       expect(thumbFitProblems(model), sort).toEqual([]);
-      return { figure: model.figure, missing: model.missing };
+      return { figure: model.figure, fact: model.fact };
     };
     const figure = (before: string | null, value: string, after: string | null) => ({
       figure: { before, value, after },
-      missing: null,
+      fact: null,
     });
-    const missing = (words: string) => ({ figure: null, missing: words });
+    // What the order goes by is not known: the strongest figure that is stands in its place.
+    const payAYear = figure(null, '$52,900', 'a year');
 
     it('pay over a term, with "about" where a proof is weak', () => {
       const term = { payAnnualCents: 5290000, termPayCents: 21160000 };
@@ -202,7 +201,7 @@ describe('buildOfficeThumb', () => {
           figure('about', '$211,600', 'a term'),
         );
       }
-      expect(footOf('pay_term', { termPayCents: null })).toEqual(missing('Term pay not known yet'));
+      expect(footOf('pay_term', { termPayCents: null })).toEqual(payAYear);
       expect(footOf('pay_term', { termPayCents: 0 })).toEqual(figure(null, 'Unpaid', null));
     });
 
@@ -214,7 +213,7 @@ describe('buildOfficeThumb', () => {
       expect(hourly(2543)).toEqual(figure('about', '$25', 'an hour'));
       expect(hourly(2550)).toEqual(figure('about', '$26', 'an hour'));
       expect(hourly(40)).toEqual(figure('about', '$0.40', 'an hour'));
-      expect(hourly(null)).toEqual(missing('Hourly pay not known yet'));
+      expect(hourly(null)).toEqual(payAYear);
     });
 
     it('an unpaid office is unpaid in every order by pay, its term and hours known or not', () => {
@@ -235,14 +234,15 @@ describe('buildOfficeThumb', () => {
       }
     });
 
-    it('an answer from before the fields were sent says they are not known', () => {
+    it('an answer from before the fields were sent shows the pay a year', () => {
       const older = dataWith({});
       const office: Partial<OfficeSummary> = { ...older.office };
       delete office.termPayCents;
       delete office.effectiveHourlyCents;
       const data = { ...older, office: office as OfficeSummary };
-      expect(buildOfficeThumb(data, t, ctx, 'pay_term').missing).toBe('Term pay not known yet');
-      expect(buildOfficeThumb(data, t, ctx, 'pay_hourly').missing).toBe('Hourly pay not known yet');
+      for (const sort of ['pay_term', 'pay_hourly'] as const) {
+        expect(buildOfficeThumb(data, t, ctx, sort)).toMatchObject(payAYear);
+      }
     });
 
     it('pay a year keeps the office’s own figure, else the most the law allows', () => {
@@ -251,10 +251,11 @@ describe('buildOfficeThumb', () => {
       expect(footOf('pay', { ...none, paySort: { cents: 240000, basis: 'up_to' } })).toEqual(
         figure('up to', '$2,400', 'a year'),
       );
-      // Not the votes to win, which would pass for what the list goes by.
+      // The votes to win say what they are, so they pass for no pay.
       expect(footOf('pay', { ...none, paySort: { cents: null, basis: null } })).toEqual(
-        missing('Pay not known yet'),
+        footOf('opportunity', none),
       );
+      expect(footOf('pay', none).figure?.after).toBe('votes to win');
     });
 
     it('a score is named and out of 100', () => {
@@ -262,16 +263,25 @@ describe('buildOfficeThumb', () => {
       expect(footOf('overall', scores)).toEqual(figure('Overall', '62', 'of 100'));
       expect(footOf('impact', scores)).toEqual(figure('Impact', '40', 'of 100'));
       expect(footOf('ease', scores)).toEqual(figure('Ease', '71', 'of 100'));
-      expect(footOf('overall', { ...scores, overall: null })).toEqual(missing('Not scored yet'));
+      expect(footOf('overall', { ...scores, overall: null })).toEqual(payAYear);
       // Zero is a score.
       expect(footOf('impact', { ...scores, impact: 0 })).toEqual(figure('Impact', '0', 'of 100'));
       // With no issue on file it is none: nothing says what the office decides.
       for (const sort of ['overall', 'impact'] as const) {
-        expect(footOf(sort, { ...scores, overall: 0, impact: 0, issues: [] })).toEqual(
-          missing('Not scored yet'),
-        );
+        expect(footOf(sort, { ...scores, overall: 0, impact: 0, issues: [] })).toEqual(payAYear);
       }
       expect(footOf('ease', { ...scores, issues: [] })).toEqual(figure('Ease', '71', 'of 100'));
+    });
+
+    it('with no figure known says the next vote, unless the pill says it, and else nothing', () => {
+      const bare = { ...NO_PAY, votesToWin: null, fieldMeta: {} };
+      const nextVote = { electionDate: '2027-04-06', kind: 'general', expected: false } as const;
+      expect(footOf('pay', { ...bare, nextVote })).toEqual({ figure: null, fact: 'Votes Apr 6' });
+      expect(footOf('pay', { ...bare, nextVote: null })).toEqual({ figure: null, fact: null });
+      const model = buildOfficeThumb(dataWith({ ...bare, nextVote }), t, ctx, 'pay', 'vote');
+      expect(model).toMatchObject({ date: { text: 'Votes Apr 6' }, figure: null, fact: null });
+      // Beside a figure no other fact is said.
+      expect(footOf('pay', { nextVote })).toEqual(payAYear);
     });
 
     it('a score by one issue is not what the list goes by, so it is not shown as it', () => {
@@ -516,7 +526,7 @@ describe('buildOfficeThumb', () => {
     for (const data of cases) {
       const { figure } = thumbOf(data);
       const { big } = buildRunAgainstModel(data, t, ctx, NO_PHOTO_OPTIONS);
-      if (figure === null || big.kind !== 'figure') {
+      if (figure === null || big?.kind !== 'figure') {
         throw new Error('Both canvases have a figure.');
       }
       expect(figure.before, data.office.id).toBe(big.aboutWord);
@@ -613,7 +623,7 @@ describe('buildOfficeThumb', () => {
         true,
       );
     }
-    expect(Object.keys(cards.thumb)).toHaveLength(37);
+    expect(Object.keys(cards.thumb)).toHaveLength(29);
   });
 });
 

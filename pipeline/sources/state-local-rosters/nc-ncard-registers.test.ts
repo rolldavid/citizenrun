@@ -1,9 +1,13 @@
+import { BResultSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   NC_NCARD_PAGES_API_1,
   NC_NCARD_PAGES_API_2,
   NC_NCARD_REGISTERS,
+  firstMondayOfDecember,
+  ncCertifiedCommissionerWinnersByCounty,
+  ncCommissionerTermStart,
   ncNcardRegisterTitle,
   normalizeNcCountyName,
   parseNcNcardPages,
@@ -39,6 +43,16 @@ function mockContext(
 }
 
 describe('North Carolina NCARD registers adapter', () => {
+  it('requests the modified field in both WordPress REST API URLs and computes December term starts', () => {
+    expect(NC_NCARD_PAGES_API_1).toContain('_fields=slug,title,link,content,modified');
+    expect(NC_NCARD_PAGES_API_2).toContain('_fields=slug,title,link,content,modified');
+    expect(firstMondayOfDecember(2024)).toBe('2024-12-02');
+    expect(firstMondayOfDecember(2026)).toBe('2026-12-07');
+    expect(ncCommissionerTermStart('2026-12-22')).toBe('2026-12-07');
+    expect(ncCommissionerTermStart('2026-12-06')).toBe('2024-12-02');
+    expect(ncCommissionerTermStart('2027-02-01')).toBe('2026-12-07');
+  });
+
   it('normalizes county titles and maps canonical Register of Deeds titles', () => {
     expect(normalizeNcCountyName('Alamance County')).toBe('Alamance County');
     expect(normalizeNcCountyName('McDowell')).toBe('McDowell County');
@@ -48,12 +62,13 @@ describe('North Carolina NCARD registers adapter', () => {
     expect(ncNcardRegisterTitle('Alamance County', 'Sheriff')).toBeNull();
   });
 
-  it('parses Register of Deeds, validated office URLs, and County Commissioners', () => {
+  it('parses Register of Deeds, validated office URLs, and County Commissioners from fresh pages', () => {
     const pages = [
       {
         slug: 'alamance-county',
         link: 'https://www.ncard.us/find-your-register-of-deeds/alamance-county/',
         title: { rendered: 'Alamance County' },
+        modified: '2026-12-08T10:15:00',
         content: {
           rendered: `
             <h2>Honorable Alex Mercer</h2>
@@ -100,6 +115,137 @@ describe('North Carolina NCARD registers adapter', () => {
     ]);
   });
 
+  it('keeps old-page commissioners only when they won in 2024 or 2026 and excludes block-vote counties', () => {
+    const pages = [
+      {
+        slug: 'cabarrus-county',
+        link: 'https://www.ncard.us/find-your-register-of-deeds/cabarrus-county/',
+        title: { rendered: 'Cabarrus County' },
+        modified: '2026-09-22T09:00:00',
+        content: {
+          rendered: `
+            <h2>Morgan Reyes</h2>
+            <aside class="info-right">
+              <strong>County Commissioners</strong><br />
+              <span class="name">Chair</span> Avery Chen<br />
+              <span class="name">Commissioner</span> Devon Patel<br />
+              <span class="name">Commissioner</span> Parker Shaw<br />
+            </aside>
+          `,
+        },
+      },
+      {
+        slug: 'beaufort-county',
+        link: 'https://www.ncard.us/find-your-register-of-deeds/beaufort-county/',
+        title: { rendered: 'Beaufort County' },
+        modified: '2026-12-10T09:00:00',
+        content: {
+          rendered: `
+            <h2>Riley Stone</h2>
+            <aside class="info-right">
+              <strong>County Commissioners</strong><br />
+              <span class="name">Commissioner</span> Quinn Adams<br />
+            </aside>
+          `,
+        },
+      },
+      {
+        slug: 'perquimans-county',
+        link: 'https://www.ncard.us/find-your-register-of-deeds/perquimans-county/',
+        title: { rendered: 'Perquimans County' },
+        modified: '2026-12-09T09:00:00',
+        content: {
+          rendered: `
+            <h2>Skyler Ward</h2>
+            <aside class="info-right">
+              <strong>County Commissioners</strong><br />
+              <span class="name">Commissioner</span> Drew Ortiz<br />
+            </aside>
+          `,
+        },
+      },
+      {
+        slug: 'tyrrell-county',
+        link: 'https://www.ncard.us/find-your-register-of-deeds/tyrrell-county/',
+        title: { rendered: 'Tyrrell County' },
+        modified: '2026-12-08T09:00:00',
+        content: {
+          rendered: `
+            <h2>Jamie Cole</h2>
+            <aside class="info-right">
+              <strong>County Commissioners</strong><br />
+              <span class="name">Commissioner</span> Taylor Lane<br />
+            </aside>
+          `,
+        },
+      },
+    ];
+
+    const winnersByCounty = ncCertifiedCommissionerWinnersByCounty(
+      [
+        BResultSchema.parse({
+          office_key: 'nc-cabarrus-county-board-of-commissioners',
+          election_key: null,
+          election_date: '2024-11-05',
+          kind: 'general',
+          party: null,
+          turnout_class: 'presidential_general',
+          source_key: 'nc-cabarrus-county-board-of-commissioners|2024-11-05|general|',
+          source_url: 'https://dl.ncsbe.gov/example-2024.txt',
+          checked_at: '2024-12-01T00:00:00.000Z',
+          certified: true,
+          candidates: [
+            { name: 'Avery Chen', party: 'republican', votes: 12000, winner: true },
+            { name: 'Parker Shaw', party: 'democratic', votes: 9000, winner: false },
+          ],
+          total_votes: 21000,
+          winner_votes: 12000,
+          margin_votes: 3000,
+          contested: true,
+        }),
+        BResultSchema.parse({
+          office_key: 'nc-cabarrus-county-board-of-commissioners',
+          election_key: null,
+          election_date: '2026-11-03',
+          kind: 'general',
+          party: null,
+          turnout_class: 'midterm_general',
+          source_key: 'nc-cabarrus-county-board-of-commissioners|2026-11-03|general|',
+          source_url: 'https://dl.ncsbe.gov/example-2026.txt',
+          checked_at: '2026-12-01T00:00:00.000Z',
+          certified: true,
+          candidates: [{ name: 'Devon Patel', party: 'democratic', votes: 14000, winner: true }],
+          total_votes: 14000,
+          winner_votes: 14000,
+          margin_votes: null,
+          contested: false,
+        }),
+      ],
+      '2026-12-22',
+    );
+
+    const parsed = parseNcNcardPages(pages, '2026-12-22', 1, {
+      certifiedCommissionerWinnersByCounty: winnersByCounty,
+    });
+    expect(parsed).not.toBeNull();
+    const rows = (parsed?.rows ?? []).map((r) => [r.unit.name, r.officeTitle, r.holder?.full]);
+    // Cabarrus (stale page): keeps 2024 winner Avery Chen and 2026 winner Devon Patel, drops loser Parker Shaw.
+    expect(rows).toContainEqual(['Cabarrus County', 'Board of Commissioners', 'Avery Chen']);
+    expect(rows).toContainEqual(['Cabarrus County', 'Board of Commissioners', 'Devon Patel']);
+    expect(rows).not.toContainEqual(['Cabarrus County', 'Board of Commissioners', 'Parker Shaw']);
+    // Beaufort, Perquimans, Tyrrell: Register of Deeds kept, block-vote commissioners excluded.
+    expect(rows).toContainEqual(['Beaufort County', 'Register of Deeds', 'Riley Stone']);
+    expect(rows).toContainEqual(['Perquimans County', 'Register of Deeds', 'Skyler Ward']);
+    expect(rows).toContainEqual(['Tyrrell County', 'Register of Deeds', 'Jamie Cole']);
+    expect(
+      (parsed?.rows ?? []).filter(
+        (r) =>
+          r.officeTitle === 'Board of Commissioners' &&
+          ['Beaufort County', 'Perquimans County', 'Tyrrell County'].includes(r.unit.name),
+      ),
+    ).toEqual([]);
+  });
+
   it('reads both WordPress REST pages via fetcher and reports refused on 403', async () => {
     const refused = await readNcNcardRegisters(
       mockContext({ [NC_NCARD_PAGES_API_1]: { status: 403, body: '' } }),
@@ -120,6 +266,7 @@ describe('North Carolina NCARD registers adapter', () => {
           slug: `county${a.toLowerCase()}${b.toLowerCase()}-county`,
           link: `https://www.ncard.us/find-your-register-of-deeds/county${a.toLowerCase()}${b.toLowerCase()}-county/`,
           title: { rendered: `County${a}${b} County` },
+          modified: '2026-12-08T10:00:00',
           content: { rendered: '<h2>Morgan Reyes</h2>' },
         };
       });

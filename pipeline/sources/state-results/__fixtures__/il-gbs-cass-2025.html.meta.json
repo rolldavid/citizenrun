@@ -1,0 +1,10 @@
+{
+  "url": "https://cass.results.gbsvote.com/results/cass/legacy/original/7035_april-1-2025-consolidated-election-official-results.html",
+  "fetchedAt": "2026-12-27T12:34:00.000Z",
+  "sha256": "722464e72a75d11ab0ea7211532137c67a9c70cc48f2e0404f6710358cea0850",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "f3c45dcd536658b3802c841b28f4b360cfedf9522a3e61c78309dc3142193722",
+  "transformations": [
+    "stripped embedded base64 font CSS and truncated to 5 representative race-results blocks"
+  ]
+}

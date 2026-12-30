@@ -40,6 +40,7 @@ import {
   type DirectoryRow,
   type DirectoryUnitKind,
   type HolderName,
+  isTermEndBeyondReaderFloor,
 } from './types.ts';
 
 export type FlParseContext = {
@@ -254,20 +255,7 @@ export function parseFlTermEnd(raw: string | null | undefined): string | null {
  * so any bare year `<= readYear` once `readOn >= YYYY-11-15` is treated as expired.
  */
 export function isFlTermExpired(termEnd: string | null, readOn: string): boolean {
-  if (termEnd === null) return false;
-  if (/^\d{4}-\d{2}-\d{2}$/u.test(termEnd)) {
-    return termEnd < readOn;
-  }
-  if (/^\d{4}-\d{2}$/u.test(termEnd)) {
-    return termEnd < readOn.slice(0, 7);
-  }
-  if (/^\d{4}$/u.test(termEnd)) {
-    const year = Number(termEnd);
-    const readYear = Number(readOn.slice(0, 4));
-    if (year < readYear) return true;
-    if (year === readYear && readOn.slice(5) >= '11-15') return true;
-  }
-  return false;
+  return isTermEndBeyondReaderFloor(termEnd, readOn);
 }
 
 function makeFlRow(opts: {

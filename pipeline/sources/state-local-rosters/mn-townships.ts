@@ -130,7 +130,13 @@ function stevens(pages: readonly Line[]) {
       if (row.length === 1 && /^[A-Z][A-Z .'-]*$/.test(name)) {
         town = name;
       } else if (town && (name || cell(row, 167))) {
-        entries.push({ town, title: cell(row, 167), name, years: cell(row, 361) });
+        const rawTitle = cell(row, 167);
+        const title = /^Chairman\s*\/\s*Sup(?:ervisor)?\s+[A-E1-5]$/iu.test(rawTitle)
+          ? 'Chairman'
+          : /^Supervisor\s+[A-E1-5]$/iu.test(rawTitle)
+            ? 'Supervisor'
+            : rawTitle;
+        entries.push({ town, title, name, years: cell(row, 361) });
       }
     }
   }
@@ -396,6 +402,10 @@ function registerEntries(entries: readonly Entry[], s: Source, day: string): Dir
     group.push(entry);
     groups.set(key, group);
   }
+  const chairTitle =
+    s.county === 'Morrison' || s.county === 'Polk' || s.county === 'Becker'
+      ? 'Chairperson'
+      : 'Chairman';
   const rows: DirectoryRow[] = [];
   for (const group of groups.values()) {
     // Parse each line independently so an unknown/non-board title, empty cell, expired term, or
@@ -419,7 +429,10 @@ function registerEntries(entries: readonly Entry[], s: Source, day: string): Dir
     }
 
     if (s.county !== 'Mower') {
-      rows.push(...acceptMnOfficeBucket(boardCandidates, 3));
+      const chairCount = boardCandidates.filter((r) => r.officeTitle === chairTitle).length;
+      if (chairCount <= 1) {
+        rows.push(...acceptMnOfficeBucket(boardCandidates, 3));
+      }
     }
     rows.push(...acceptMnOfficeBucket(clerkCandidates, 1));
     rows.push(...acceptMnOfficeBucket(treasurerCandidates, 1));

@@ -114,13 +114,13 @@ describe('Ohio batch 23 county all-offices directory adapters', () => {
     ]);
   });
 
-  it('parses Seneca active terms and excludes expired 2025 terms', () => {
+  it('parses Seneca active terms and excludes terms ended more than one year ago', () => {
     const page1 = [
       [item(20, 520, 'Elected Officials of Cedar Township')],
       [
         item(20, 505, 'Expired Trustee'),
         item(227, 505, '100 Main St'),
-        item(675, 505, '12/31/2025'),
+        item(675, 505, '12/31/2024'),
       ],
       [item(20, 490, 'Quinn Foster'), item(227, 490, '200 Elm St'), item(675, 490, '12/31/2027')],
       [

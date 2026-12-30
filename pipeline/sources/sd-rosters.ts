@@ -705,13 +705,35 @@ export function parseSpdpidEntryDate(raw: string): string | null {
 }
 
 /**
- * The five-digit county GEOID of a Comptroller county code. The code is the county's place in the
- * alphabetical list of Texas's 254 counties, and Texas county FIPS codes are the odd numbers given
- * in that order, so code n is FIPS 2n − 1. Null for 0 or a code out of range.
+ * Texas Comptroller county codes 154..162 where the Comptroller's alphabetical sort places
+ * Madison..Maverick ahead of McCulloch..McMullen, whereas Census county FIPS codes place the
+ * three `Mc` counties first (48307, 48309, 48311) ahead of Madison..Maverick (48313..48323).
+ */
+const TEXAS_COMPTROLLER_MC_GEOIDS: Readonly<Record<number, string>> = Object.freeze({
+  154: '48313', // Madison
+  155: '48315', // Marion
+  156: '48317', // Martin
+  157: '48319', // Mason
+  158: '48321', // Matagorda
+  159: '48323', // Maverick
+  160: '48307', // McCulloch
+  161: '48309', // McLennan
+  162: '48311', // McMullen
+});
+
+/**
+ * The five-digit county GEOID of a Comptroller county code. Outside codes 154..162 (where the
+ * Comptroller lists Madison..Maverick before McCulloch..McMullen), the code is the county's place
+ * in the alphabetical list of Texas's 254 counties and Texas county FIPS codes are the odd numbers
+ * given in that order, so code n is FIPS 2n − 1. Null for 0 or a code out of range.
  */
 export function texasCountyGeoid(code: number | null): string | null {
   if (code === null || !Number.isInteger(code) || code < 1 || code > 254) {
     return null;
+  }
+  const override = TEXAS_COMPTROLLER_MC_GEOIDS[code];
+  if (override !== undefined) {
+    return override;
   }
   return `48${String(code * 2 - 1).padStart(3, '0')}`;
 }
@@ -1614,6 +1636,21 @@ export const TX_DISTRICT_NAME_ALIASES: readonly TxDistrictNameAlias[] = Object.f
     unitKey: 'census:247126',
   },
   {
+    stateName: 'Waller-Harris Emergency Services Distict #200',
+    countyGeoid: '48201',
+    unitKey: 'census:247126',
+  },
+  {
+    stateName: 'Utopia Vanderpool Emergency SErvices DEistrict #1',
+    countyGeoid: '48463',
+    unitKey: 'census:247009',
+  },
+  {
+    stateName: 'Utopia Vanderpool Emergency SErvices DEistrict #1',
+    countyGeoid: '48019',
+    unitKey: 'census:247009',
+  },
+  {
     stateName: 'Texana Groundwater Conservation District',
     countyGeoid: '48239',
     unitKey: 'census:215957',
@@ -1794,6 +1831,102 @@ export const TX_DISTRICT_NAME_ALIASES: readonly TxDistrictNameAlias[] = Object.f
     stateName: 'Fort Bend Municipal Utility District No. 257',
     countyGeoid: '48157',
     unitKey: 'census:253158',
+  },
+  // Verified Texas state-number, renamed-board, and same-board deduplication pairs
+  {
+    stateName: 'NORTHLAKE WCID 1 OF DENTON COUNTY',
+    countyGeoid: '48121',
+    unitKey: 'census:253214',
+  },
+  {
+    stateName: 'REDBIRD RANCH WCID 2',
+    countyGeoid: '48325',
+    unitKey: 'census:250910',
+  },
+  {
+    stateName: 'REDBIRD RANCH WCID 3',
+    countyGeoid: '48325',
+    unitKey: 'census:250911',
+  },
+  {
+    stateName: 'CLOVERCREEK MUD',
+    countyGeoid: '48339',
+    unitKey: 'census:140489',
+  },
+  {
+    stateName: 'HARRIS-WALLER COUNTIES MUD 7',
+    countyGeoid: '48201',
+    unitKey: 'census:252211',
+  },
+  {
+    stateName: 'MONTGOMERY-GRIMES COUNTIES MUD 146B',
+    countyGeoid: '48339',
+    unitKey: 'census:252243',
+  },
+  {
+    stateName: 'TUSCOLA-TAYLOR COUNTY WCID 1',
+    countyGeoid: '48441',
+    unitKey: 'census:158302',
+  },
+  {
+    stateName: 'DENTON COUNTY MUD 12',
+    countyGeoid: '48121',
+    unitKey: 'census:250880',
+  },
+  {
+    stateName: 'COLTON MUD 2',
+    countyGeoid: '48339',
+    unitKey: 'census:252224',
+  },
+  {
+    stateName: 'CENTURY FARMS MUD OF COLLIN COUNTY',
+    countyGeoid: '48085',
+    unitKey: 'census:253131',
+  },
+  {
+    stateName: 'DENTON COUNTY FWSD 4-A',
+    countyGeoid: '48121',
+    unitKey: 'census:200916',
+  },
+  {
+    stateName: 'HARRIS COUNTY FWSD 1-B',
+    countyGeoid: '48201',
+    unitKey: 'census:135463',
+  },
+  {
+    stateName: 'BAMMEL UD',
+    countyGeoid: '48201',
+    unitKey: 'census:157817',
+  },
+  {
+    stateName: 'CEDAR BAYOU PARK UTLITY DISTRICT',
+    countyGeoid: '48201',
+    unitKey: 'census:157820',
+  },
+  {
+    stateName: 'RIVER PLACE LIMITED DISTRICT',
+    countyGeoid: '48453',
+    unitKey: 'census:135729',
+  },
+  {
+    stateName: 'REAGAN COUNTY WSD',
+    countyGeoid: '48383',
+    unitKey: 'census:158222',
+  },
+  {
+    stateName: 'ATHENS MWA',
+    countyGeoid: '48213',
+    unitKey: 'census:157888',
+  },
+  {
+    stateName: 'WISE COUNTY WSD',
+    countyGeoid: '48497',
+    unitKey: 'census:135767',
+  },
+  {
+    stateName: 'LAKEHAVEN MUD OF COLLIN COUNTY',
+    countyGeoid: '48085',
+    unitKey: 'census:248089',
   },
 ]);
 
@@ -2192,6 +2325,23 @@ function sdSeatKey(label: string): string {
  * label equals the director's stated seat. A director of a report older than the year before
  * today's, or whose stated term has ended or not begun, is not current and is not linked.
  */
+/**
+ * Texas special districts where a November 3, 2026 election turned over seats taking their oath
+ * on a later verified date while the Texas Comptroller SPDPID filing predates that election.
+ * Before the oath date, pre-election SPDPID rows carry the oath date as their term-end ceiling;
+ * on and after the oath date, stale pre-election SPDPID filings are held until a post-oath
+ * filing or own district site replaces them.
+ */
+export const TX_SD_OATH_HOLDS: ReadonlyMap<
+  string,
+  { readonly electionDate: string; readonly oathDate: string }
+> = new Map([
+  [
+    'census:247108', // Orange County ESD #2: 3 seats voted Nov 3, 2026; oath Jan 12, 2027
+    { electionDate: '2026-11-03', oathDate: '2027-01-12' },
+  ],
+]);
+
 export function linkSdHolders(input: {
   readonly districts: readonly SdDistrict[];
   readonly holders: readonly SdHolderRow[];
@@ -2276,6 +2426,21 @@ export function linkSdHolders(input: {
       miss(stale);
       continue;
     }
+    const oathHold = TX_SD_OATH_HOLDS.get(unitKey);
+    let effectiveHolder = holder;
+    if (
+      oathHold !== undefined &&
+      holder.source === 'tx-spdpid' &&
+      (holder.as_of === undefined || holder.as_of < oathHold.electionDate)
+    ) {
+      if (input.today >= oathHold.oathDate) {
+        miss('stale_report');
+        continue;
+      }
+      if (holder.term_end === null) {
+        effectiveHolder = { ...holder, term_end: oathHold.oathDate };
+      }
+    }
     const offices = officesOf.get(unitKey) ?? [];
     const [first] = offices;
     if (first === undefined) {
@@ -2316,12 +2481,22 @@ export function linkSdHolders(input: {
       } else if (!isTxPlaceholderFilingFresh(asOf, input.today)) {
         miss('stale_report', match.slug);
       } else {
-        links.push({ holder, unitKey, officeSlug: match.slug, seatLabel: holder.seat });
+        links.push({
+          holder: effectiveHolder,
+          unitKey,
+          officeSlug: match.slug,
+          seatLabel: holder.seat,
+        });
         bump(counts, 'holders_linked');
         bump(counts, 'holders_linked_placeholder');
       }
     } else {
-      links.push({ holder, unitKey, officeSlug: match.slug, seatLabel: holder.seat });
+      links.push({
+        holder: effectiveHolder,
+        unitKey,
+        officeSlug: match.slug,
+        seatLabel: holder.seat,
+      });
       bump(counts, 'holders_linked');
     }
   }
@@ -2425,4 +2600,88 @@ export async function loadDolaDistricts(
     await newestFile(ctx, DOLA_DATASET, DOLA_BASE_URL, DOLA_FILES.counties),
   );
   return dolaDistricts({ governments, counties });
+}
+
+export type CoDolaLgBasicRow = {
+  readonly lgId: string;
+  readonly name: string;
+  readonly prevName?: string | null;
+  readonly status?: string | null;
+  readonly districtType?: string | null;
+  readonly countyGeoid?: string | null;
+};
+
+/**
+ * Joins Colorado DOLA `lgbasic.csv` rows to existing Colorado units by `LG_ID` (from `co_dola:<id>`
+ * keys), current name, and `PREV_NAME` before surfacing genuinely missing numbered sister districts
+ * (such as Legacy Metropolitan Districts 5, 6, 8, 9, 10, and 11). Never drops an inactive district
+ * because Colorado law keeps its elections under C.R.S. 32-1-104(4).
+ */
+export function joinColoradoDolaByLgId(
+  rows: readonly CoDolaLgBasicRow[],
+  existingUnits: readonly SdUnit[],
+): {
+  readonly matched: readonly { readonly row: CoDolaLgBasicRow; readonly unitKey: string }[];
+  readonly missing: readonly CoDolaLgBasicRow[];
+} {
+  const byLgId = new Map<string, SdUnit>();
+  const byName = new Map<string, SdUnit[]>();
+  for (const unit of existingUnits) {
+    if (unit.key.startsWith('co_dola:')) {
+      byLgId.set(unit.key.slice('co_dola:'.length), unit);
+    }
+    const nk = districtNameKey(unit.name);
+    if (nk !== '') {
+      byName.set(nk, [...(byName.get(nk) ?? []), unit]);
+    }
+  }
+
+  const matched: { readonly row: CoDolaLgBasicRow; readonly unitKey: string }[] = [];
+  const missing: CoDolaLgBasicRow[] = [];
+  const seenLgIds = new Set<string>();
+
+  for (const row of rows) {
+    const lgId = row.lgId.trim();
+    if (lgId === '' || seenLgIds.has(lgId)) continue;
+    seenLgIds.add(lgId);
+
+    const direct = byLgId.get(lgId);
+    if (direct !== undefined) {
+      matched.push({ row, unitKey: direct.key });
+      continue;
+    }
+
+    const nameCandidates = [
+      ...(byName.get(districtNameKey(row.name)) ?? []),
+      ...(row.prevName ? (byName.get(districtNameKey(row.prevName)) ?? []) : []),
+    ];
+    const compatible =
+      row.countyGeoid !== undefined && row.countyGeoid !== null
+        ? nameCandidates.filter((u) => u.countyGeoid === null || u.countyGeoid === row.countyGeoid)
+        : nameCandidates;
+    const uniqueMatches = [...new Map(compatible.map((u) => [u.key, u])).values()];
+    if (uniqueMatches.length === 1 && uniqueMatches[0] !== undefined) {
+      matched.push({ row, unitKey: uniqueMatches[0].key });
+    } else if (uniqueMatches.length === 0) {
+      missing.push(row);
+    }
+  }
+
+  return { matched, missing };
+}
+
+const COMMUNITY_AUTHORITY_HEADING_RE = /\bcommunity\s+authority\b/iu;
+
+/**
+ * Truncates shared Colorado metropolitan-district family board text before any
+ * `Community Authority` heading so member names belonging to a separate authority board are never
+ * mixed into numbered sister district boards (e.g. Legacy Metropolitan Districts 1-12).
+ */
+export function stopBeforeCommunityAuthorityHeading(lines: readonly string[]): readonly string[] {
+  const out: string[] = [];
+  for (const line of lines) {
+    if (COMMUNITY_AUTHORITY_HEADING_RE.test(line)) break;
+    out.push(line);
+  }
+  return out;
 }

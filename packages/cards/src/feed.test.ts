@@ -52,7 +52,7 @@ import {
 import type { PageModel } from './model/page-model.ts';
 import { altText as runAgainstAltText, buildRunAgainstModel } from './model/run-against.ts';
 import type { RunAgainstData, RunAgainstModel } from './model/run-against.ts';
-import { layoutBigNumber } from './regions/big-number.tsx';
+import { lowerTop } from './regions/big-number.tsx';
 import { layoutOfficeTop } from './regions/office-top.tsx';
 import { stickerPlacement } from './regions/sticker.tsx';
 import { COLORS, t } from './regions/testing/support.ts';
@@ -645,9 +645,7 @@ describe('sticker rules', () => {
     });
     expect(fourLines.top.sticker).not.toBeNull();
     expect(fourLines.top.holder).not.toBeNull();
-    expect(
-      layoutOfficeTop(fourLines.top, layoutBigNumber(fourLines.big).capTop).title.lines,
-    ).toHaveLength(4);
+    expect(layoutOfficeTop(fourLines.top, lowerTop(fourLines)).title.lines).toHaveLength(4);
     expect(stickerPlacement(fourLines)).toBeNull();
 
     // A status of 19 characters in capitals; one of 15 is placed.

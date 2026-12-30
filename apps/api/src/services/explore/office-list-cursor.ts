@@ -8,6 +8,8 @@ import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
  * The cursor of the office list (L-office-list step 5, L-cursor): the sort, the last row's key (a
  * number, a `YYYY-MM-DD` date or null), its id, and its placeholder flag (false on the ranked path).
  * `w`, only on a list that began with the opening order: the last row's place there, or `past` after it.
+ * `b`, only on Explore with no issue filter: how many of its first offices were read, or `past` after
+ * them, and the keyed digest they were made with. It holds no like.
  */
 export const OfficeListCursorSchema = z.object({
   v: z.literal(1),
@@ -16,6 +18,12 @@ export const OfficeListCursorSchema = z.object({
   id: z.uuid(),
   p: z.boolean(),
   w: z.union([z.int().positive(), z.literal('past')]).optional(),
+  b: z
+    .object({
+      n: z.union([z.int().positive().max(1_000), z.literal('past')]),
+      r: z.string().regex(/^[0-9a-f]{16}$/),
+    })
+    .optional(),
 });
 
 export type OfficeListCursor = z.infer<typeof OfficeListCursorSchema>;
@@ -56,7 +64,7 @@ export function checkOfficeListCursor(
   cursor: OfficeListCursor,
   sort: OfficeSort,
 ): OfficeListCursor {
-  const opened = cursor.w === undefined || sort === 'opportunity';
+  const opened = (cursor.w === undefined && cursor.b === undefined) || sort === 'opportunity';
   if (cursor.s !== sort || !keyFitsSort(cursor.k, sort) || !opened) {
     throw new ApiError('invalid_cursor');
   }

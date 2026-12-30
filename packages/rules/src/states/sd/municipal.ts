@@ -252,6 +252,24 @@ const FOUR_MONTHS_CIRCULATION = cite(
 );
 const FOUR_MONTHS = 4;
 
+// Even-numbered years: SDCL 9-13-37 overrides the four-month rule for municipal elections held
+// with the June primary or November general election.
+const EVEN_YEAR_CIRCULATION = cite(
+  'SDCL 9-13-37',
+  statuteUrl('9-13-37'),
+  'Any other provision of this chapter notwithstanding, in an even-numbered year, a nominating petition may not be circulated before January first for a June election or before June first for a November election.',
+  SL_2025_40_FROM,
+);
+
+const THIRD_CLASS_POPULATION_MAX = 500;
+const THIRD_CLASS_SIGNATURE_COUNT = 3;
+const THIRD_CLASS_SIGNATURES = cite(
+  'SDCL 9-13-9; SDCL 9-2-1',
+  statuteUrl('9-13-9'),
+  'In municipalities of the third class, the nominating petition must be signed by not less than three registered voters of the municipality.',
+  '2000-07-01',
+);
+
 // From 1 July 2026 (SL 2026, ch 35).
 const THIRD_TUESDAY_FILING = cite(
   'SDCL 9-13-7',
@@ -326,11 +344,25 @@ function papersBefore2026(date: IsoDate): Papers | null {
   return null;
 }
 
+/** Petition circulation opening date from 2026 onward: Jan 1 / June 1 in even years (SDCL 9-13-37), four months prior in odd years (SDCL 9-13-9). */
+function petitionOpensFor(date: IsoDate): Computed<IsoDate> {
+  const year = yearOf(date);
+  if (year % 2 === 0) {
+    if (date === juneElectionDate(year)) {
+      return computed(`${String(year)}-01-01`, EVEN_YEAR_CIRCULATION);
+    }
+    if (date === novemberElectionDay(year)) {
+      return computed(`${String(year)}-06-01`, EVEN_YEAR_CIRCULATION);
+    }
+  }
+  return computed(monthsBefore(date, FOUR_MONTHS), FOUR_MONTHS_CIRCULATION);
+}
+
 /** From 1 January to 30 June 2026: the Tuesday seventy days before any election day. */
 function papersSeventyDays(date: IsoDate): Papers {
   const closesOn = daysBefore(date, SEVENTY_DAYS);
   return {
-    petitionOpens: computed(monthsBefore(date, FOUR_MONTHS), FOUR_MONTHS_CIRCULATION),
+    petitionOpens: petitionOpensFor(date),
     closesOn: computed(closesOn, SEVENTY_DAYS_FILING),
     closesTime: computed(FIVE_PM, SEVENTY_DAYS_FILING),
     withdrawal: computed(closesOn, WITHDRAWAL_OLD),
@@ -350,7 +382,7 @@ function papersThirdTuesday(date: IsoDate): Papers | null {
     return null;
   }
   return {
-    petitionOpens: computed(monthsBefore(date, FOUR_MONTHS), FOUR_MONTHS_CIRCULATION),
+    petitionOpens: petitionOpensFor(date),
     closesOn: computed(closesOn, THIRD_TUESDAY_FILING),
     closesTime: computed(FIVE_PM, THIRD_TUESDAY_FILING),
     withdrawal: computed(firstWeekdayAfter(closesOn, THURSDAY), THURSDAY_WITHDRAWAL),
@@ -373,14 +405,26 @@ function isSiouxFalls(office: OfficeRef, date: IsoDate): boolean {
   return office.templateKey.startsWith(SIOUX_FALLS_KEY) && date >= SIOUX_FALLS_SIGNATURES.validFrom;
 }
 
-/** Sioux Falls's charter counts; every other municipality's depend on its class and voter roll. */
+/**
+ * Sioux Falls's charter counts; third-class municipalities (population <= 500 under SDCL 9-2-1)
+ * require at least three registered voters (SDCL 9-13-9); first- and second-class municipalities
+ * depend on voter roll counts so none is returned here.
+ */
 function signatures(office: OfficeRef, date: IsoDate): Computed<SignatureRule> | null {
-  if (!isSiouxFalls(office, date)) {
-    return null;
+  if (isSiouxFalls(office, date)) {
+    const count =
+      office.templateKey === SIOUX_FALLS_DISTRICT_KEY ? SIOUX_FALLS_DISTRICT : SIOUX_FALLS_CITYWIDE;
+    return computed({ kind: 'fixed', count }, SIOUX_FALLS_SIGNATURES);
   }
-  const count =
-    office.templateKey === SIOUX_FALLS_DISTRICT_KEY ? SIOUX_FALLS_DISTRICT : SIOUX_FALLS_CITYWIDE;
-  return computed({ kind: 'fixed', count }, SIOUX_FALLS_SIGNATURES);
+  if (
+    office.jurisdictionKind === 'city' &&
+    office.population !== null &&
+    office.population >= 0 &&
+    office.population <= THIRD_CLASS_POPULATION_MAX
+  ) {
+    return computed({ kind: 'fixed', count: THIRD_CLASS_SIGNATURE_COUNT }, THIRD_CLASS_SIGNATURES);
+  }
+  return null;
 }
 
 function whereToFile(office: OfficeRef, date: IsoDate, papers: Papers): Computed<string> {
@@ -396,6 +440,14 @@ const MUNICIPAL_ELECTION_CHOICE = cite(
   SL_2025_40_FROM,
 );
 
+/** SDCL 9-13-1.3: a municipal governing body may adopt an ordinance to hold regular elections only in even-numbered years. */
+export const SD_EVEN_YEAR_ORDINANCE_CITATION = cite(
+  'SDCL 9-13-1.3',
+  statuteUrl('9-13-1.3'),
+  'The governing body of a municipality may, by ordinance, require that regular municipal elections be held only in even-numbered years.',
+  SL_2025_40_FROM,
+);
+
 export type MunicipalElectionOption = {
   readonly season: 'june' | 'november';
   readonly electionDate: IsoDate;
@@ -405,16 +457,29 @@ export type MunicipalElectionOption = {
   readonly closesTime: Computed<LocalTime> | null;
   readonly withdrawalDeadline: Computed<IsoDate>;
   readonly choiceDeadlineNote: string;
+  readonly evenYearOptOutCitation: Citation | null;
   readonly unopposedNoElection: true;
+};
+
+export type MunicipalElectionOptionsInput = {
+  /**
+   * True when the municipality adopted an even-year-only election ordinance under SDCL 9-13-1.3,
+   * in which case odd-year regular elections (such as 2027) are not held and expiring terms run a
+   * year longer.
+   */
+  readonly evenYearsOnly?: boolean;
 };
 
 /**
  * The two statutory annual municipal election options for `year` (SDCL 9-13-1) for ordinary
- * municipalities whose choice is not yet fixed. Excludes Sioux Falls (which has its own schedule).
+ * municipalities whose choice is not yet fixed. Excludes Sioux Falls (which has its own schedule),
+ * and returns no options in odd-numbered years when the municipality has adopted an even-year-only
+ * ordinance under SDCL 9-13-1.3.
  */
 export function municipalElectionOptions(
   office: OfficeRef,
   year: number,
+  options: MunicipalElectionOptionsInput = {},
 ): readonly MunicipalElectionOption[] {
   if (
     office.schedule !== SD_MUNI_MUNICIPAL ||
@@ -422,6 +487,10 @@ export function municipalElectionOptions(
     !Number.isInteger(year) ||
     year < 2026
   ) {
+    return [];
+  }
+  const isOddYear = year % 2 === 1;
+  if (isOddYear && options.evenYearsOnly === true) {
     return [];
   }
   const candidates: readonly (readonly ['june' | 'november', IsoDate])[] = [
@@ -442,7 +511,10 @@ export function municipalElectionOptions(
       closesOn: papers.closesOn,
       closesTime: papers.closesTime,
       withdrawalDeadline: papers.withdrawal,
-      choiceDeadlineNote: 'Municipality chooses June or November by January 14.',
+      choiceDeadlineNote: isOddYear
+        ? 'Check first for an even-year-only ordinance (SDCL 9-13-1.3); otherwise the municipality chooses June or November by January 14.'
+        : 'Municipality chooses June or November by January 14.',
+      evenYearOptOutCitation: isOddYear ? SD_EVEN_YEAR_ORDINANCE_CITATION : null,
       unopposedNoElection: true,
     });
   }

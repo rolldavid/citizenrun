@@ -216,6 +216,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - The New York Times, 2024 Presidential Precinct Map (Ohio precinct labels and boundaries): https://int.nyt.com/
 - Montana State Library, Administrative Boundaries Framework (Voting Precincts): https://services.arcgis.com/
 - Sedgwick County GIS (Election Precincts): https://services7.arcgis.com/
+- Broward County Supervisor of Elections and Broward County GIS, 2024 Voter Precincts: https://bcgishub.broward.org/
+- Kentucky Department for Local Government / Kentucky Association of Counties: https://kaco.org/
+- Oregon Secretary of State: https://data.oregon.gov/
 - U.S. Department of the Interior, Bureau of Indian Affairs: https://services1.arcgis.com/
 
 ## Sources
@@ -370,6 +373,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [The New York Times, 2024 Presidential Precinct Map (Ohio precinct labels and boundaries)](https://int.nyt.com/)
 - [Montana State Library, Administrative Boundaries Framework (Voting Precincts)](https://services.arcgis.com/)
 - [Sedgwick County GIS (Election Precincts)](https://services7.arcgis.com/)
+- [Broward County Supervisor of Elections and Broward County GIS, 2024 Voter Precincts](https://bcgishub.broward.org/)
+- [Kentucky Department for Local Government / Kentucky Association of Counties](https://kaco.org/)
+- [Oregon Secretary of State](https://data.oregon.gov/)
 - [U.S. Department of the Interior, Bureau of Indian Affairs](https://services1.arcgis.com/)
 
 ## Government websites
@@ -467,6 +473,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries](https://gisdata.in.gov/)
 - [National Center for Education Statistics, Integrated Postsecondary Education Data System](https://nces.ed.gov/)
 - [Wyoming Department of Audit Public Funds Division](https://audit.wyo.gov/)
+- [Oregon Secretary of State](https://data.oregon.gov/)
 
 ## Maps
 

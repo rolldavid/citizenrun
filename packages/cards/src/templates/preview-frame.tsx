@@ -18,7 +18,7 @@ import { RunAgainstBody } from './run-against.tsx';
 // CARD-preview-frame (D-274, PC7A-29): the 1200 by 630 link preview. A 4:5 card with round
 // corners at the left holds the office's canvas, the empty chair, a post's image or the brand's
 // ground; at the right stand the mark and the wordmark, the title, a quiet line, the deal or the
-// caption, the link in its pill and the caution line.
+// caption, and the link in its pill.
 // It draws in the colors it is given; its caller always gives the light theme's.
 
 export type PreviewFrameCanvasProps = {
@@ -218,18 +218,6 @@ export function PreviewFrameCanvas(props: PreviewFrameCanvasProps): JSX.Element 
       >
         {model.link.text}
       </CanvasText>
-      {model.caution.map((line) => (
-        <CanvasText
-          key={`caution-${String(line.baseline)}`}
-          x={x}
-          y={line.baseline}
-          face="regular"
-          size={sizes.caution}
-          fill={colors.textSecondary}
-        >
-          {line.text}
-        </CanvasText>
-      ))}
     </Svg>
   );
 }

@@ -134,6 +134,7 @@ export {
   PLACE_SET_MAX,
   placeOfficeCounts,
   SET_PATH_MAX,
+  windowTracksSql,
 } from './sql/civic.ts';
 export type {
   DeclaredRunnerRow,
@@ -170,7 +171,8 @@ export { officeZoneSql, stateZoneSql } from './sql/office-zone.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
 export { holdsNowSql, termNotRunSql } from './sql/holds-now.ts';
 export { periodLinkWithdrawnSql } from './sql/withdrawn-links.ts';
-export { listedNotificationSql, listedTypeSql } from './sql/listed-notifications.ts';
+export { OLDER_APP, listedNotificationSql, listedTypeSql } from './sql/listed-notifications.ts';
+export type { NoticeReader } from './sql/listed-notifications.ts';
 export {
   alertMoneyKey,
   alertMoneyRefOf,
@@ -226,7 +228,15 @@ export {
   type PowerScoreRow,
   type SearchRerankFact,
 } from './sql/search.ts';
-export { LICENCE_WORDS, refreshOfficeOpeningOrder } from './sql/office-opening.ts';
+export {
+  COMPLETE_BUCKET,
+  issueBucket,
+  LICENCE_WORDS,
+  pageRepeats,
+  refreshOfficeOpeningOrder,
+} from './sql/office-opening.ts';
+export { bucketOffices, openingHead, poolOffices } from './sql/explore-window.ts';
+export type { PoolOffice, PoolScope, WindowOffice } from './sql/explore-window.ts';
 export { dropRetiredNextVotes, writeNextVotes } from './sql/next-votes.ts';
 export type { NextVoteDay } from './sql/next-votes.ts';
 export { namedPlaces, type OfficeOfBody } from './sql/search-places.ts';

@@ -1,16 +1,22 @@
 import { Readable } from 'node:stream';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   CO_CML_MEMBERSHIP_URL,
   CO_CML_MUNICIPAL,
   findCmlDirectoryPdfUrl,
   parseCmlDirectoryPages,
+  parseCmlElectionSchedule,
   readCoCmlMunicipal,
 } from './co-cml-municipal.ts';
 import type { PdfItem } from './va.ts';
+
+const FIXTURES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '__fixtures__');
 
 function lineItem(str: string, y: number, x = 40): PdfItem {
   return { str, x, y, width: str.length * 5 };
@@ -213,5 +219,40 @@ describe('Colorado Municipal League directory reader', () => {
     const keys: string[] = [];
     for await (const entry of bucket.list('')) keys.push(entry.key);
     expect(keys).toEqual([]);
+  });
+
+  it('parses two-column election schedules including accented names and towns ending in co', () => {
+    const schedule = parseCmlElectionSchedule([
+      'Aguilar ...... April ...... even ...... 1st Tues.   Dinosaur ...... April ...... even ...... 1st Tues.',
+      'Keystone ...... April ...... even ...... 1st Tues.   Rico ...... November ...... each ...... 1st Tues. in odd,',
+      'Cañon City ...... November ...... odd ...... 1st Tues. after 1st. Mon.   Yuma ...... April ...... even ...... 1st Tues.',
+    ]);
+    expect(schedule.get('aguilar')).toEqual({ month: 4, date: null, years: 'even' });
+    expect(schedule.get('dinosaur')).toEqual({ month: 4, date: null, years: 'even' });
+    expect(schedule.get('rico')).toEqual({ month: 11, date: null, years: 'each' });
+    expect(schedule.get('canon')).toEqual({ month: 11, date: null, years: 'odd' });
+    expect(schedule.get('yuma')).toEqual({ month: 4, date: null, years: 'even' });
+  });
+
+  it('parses the saved PII-redacted live CML directory excerpt, extracts the heading edition date, and holds November 2026 towns', async () => {
+    const sample = await readSavedSample(
+      path.join(FIXTURES_DIR, 'co-cml-municipal', 'directory-sample.json'),
+    );
+    const pages = JSON.parse(new TextDecoder().decode(sample.bytes)) as PdfItem[][];
+    const parsed = parseCmlDirectoryPages(pages, {
+      sourceUrl: sample.meta.url,
+      readOn: '2026-12-27',
+    });
+
+    const towns = new Set(parsed.rows.map((r) => r.unit.name));
+    expect(towns).toEqual(new Set(['Aguilar', 'Arriba', 'Eaton', 'Yuma']));
+    expect(new Set(parsed.rows.map((r) => r.asOf))).toEqual(new Set(['2026-05-07']));
+    expect(parsed.rows.length).toBeGreaterThanOrEqual(25);
+    expect(parsed.unread.some((u) => u.includes('Buena Vista') && u.includes('2026-11-03'))).toBe(
+      true,
+    );
+    expect(parsed.unread.some((u) => u.includes('Rico') && u.includes('2026-11-03'))).toBe(true);
+    const serialized = JSON.stringify(parsed.rows);
+    expect(serialized).not.toMatch(/@|\(\d{3}\)|\d{3}-\d{3}-\d{4}/);
   });
 });

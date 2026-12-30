@@ -1,0 +1,11 @@
+{
+  "url": "https://electionresults.kanecountyil.gov/2025-04-01/Contests/",
+  "fetchedAt": "2026-12-27T13:55:02.000Z",
+  "sha256": "a63fca9ec9196dd831107159482b02a4fd9cc29e80389a00e7c3b41830f97c6b",
+  "contentType": "text/html",
+  "originalSha256": "0e26e7e21253ec8c8bc998c9867491dd122f215a8f27e3d6343b34a4e93b1f00",
+  "transformations": [
+    "cut to 6 of 270 contest blocks keeping h1, timestamp, and results tables",
+    "normalized CRLF to LF line endings; no personal contact fields present"
+  ]
+}

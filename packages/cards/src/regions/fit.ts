@@ -4,11 +4,10 @@ import { HERO_INNER_WIDTH, overflowsBigSlot } from '../model/figures.ts';
 import type { FactModel, KickerModel, OfficeTopModel } from '../model/region-models.ts';
 import type { RunAgainstModel } from '../model/run-against.ts';
 import { layoutBigNumber } from './big-number.tsx';
-import { FACT_COLUMNS, layoutFact } from './facts.tsx';
+import { factColumns, layoutFact } from './facts.tsx';
 import { capitals, layoutKicker } from './kicker.tsx';
 import type { Ground, KickerLayout } from './kicker.tsx';
 import { STICKER_MAX_WIDTH, stickerWidth } from './office-top.tsx';
-import { layoutSources } from './sources.tsx';
 
 // The fit checks of the regions: one sentence per line of catalog text that leaves its slot. A
 // title, a place or a holder line cut when it is drawn is data, and is no problem here.
@@ -57,6 +56,9 @@ function stickerProblems(model: OfficeTopModel): string[] {
 
 function bigProblems(model: RunAgainstModel): string[] {
   const { big } = model;
+  if (big === null) {
+    return [];
+  }
   const layout = layoutBigNumber(big);
   const problems: string[] = [];
   if (big.kind === 'figure' && overflowsBigSlot(big.value, big.aboutWord)) {
@@ -80,7 +82,7 @@ function bigProblems(model: RunAgainstModel): string[] {
 /** One sentence per estimate word over its budget, each word once. */
 function aboutWordProblems(model: RunAgainstModel): string[] {
   const words = [
-    model.big.kind === 'figure' ? model.big.aboutWord : null,
+    model.big?.kind === 'figure' ? model.big.aboutWord : null,
     ...model.facts.map((fact) => (fact.kind === 'figure' ? fact.aboutWord : null)),
   ].filter((word): word is string => word !== null);
   return [...new Set(words)]
@@ -122,26 +124,13 @@ function factProblems(fact: FactModel, column: { x: number; width: number }): st
   return problems;
 }
 
-function sourceProblems(model: RunAgainstModel): string[] {
-  return layoutSources(model.sources).flatMap((line) => {
-    if (lengthOf(line.text) > BUDGET.source) {
-      return [`source line "${line.text}" is over ${String(BUDGET.source)} characters`];
-    }
-    return line.width > CANVAS.measure
-      ? [`source line "${line.text}" does not fit the measure`]
-      : [];
-  });
-}
-
 /** One sentence per fit problem of the run-against canvas; [] when every line keeps to its slot. */
 export function runAgainstFitProblems(model: RunAgainstModel): string[] {
   return [
     ...officeTopFitProblems(model.top),
     ...bigProblems(model),
     ...aboutWordProblems(model),
-    ...factProblems(model.facts[0], FACT_COLUMNS[0]),
-    ...factProblems(model.facts[1], FACT_COLUMNS[1]),
-    ...sourceProblems(model),
+    ...factColumns(model.facts).flatMap(({ fact, column }) => factProblems(fact, column)),
   ];
 }
 

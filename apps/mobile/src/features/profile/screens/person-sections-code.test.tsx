@@ -56,7 +56,14 @@ const PERSON_ID =
 
 /** A link of the campaign: what stands under the section. */
 const SUPPORT: PersonReadyData['support'] = {
-  site: null,
+  site: {
+    url: 'https://campaign.example.test/',
+    host: 'campaign.example.test',
+    sourceKind: 'campaign_site',
+    sourceUrl: 'https://campaign.example.test/',
+    checkedAt: '2026-11-09T12:00:00.000Z',
+    reachable: true,
+  },
   donate: {
     url: 'https://campaign.example.test/give',
     host: 'campaign.example.test',

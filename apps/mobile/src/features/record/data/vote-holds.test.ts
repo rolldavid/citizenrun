@@ -12,7 +12,6 @@ import { votedOnTopic, votedWithNoTopic } from '../view-models/vote-fixture-buil
 import { holdRecordVotes } from './vote-holds';
 
 const HELD_VOTE = { targetType: 'member_vote', targetKey: 'fixture-vote-key' } as const;
-const HELD_LABEL = { targetType: 'measure_label', targetKey: 'fixture-measure-key' } as const;
 
 let client: QueryClient;
 
@@ -41,32 +40,11 @@ async function settle(): Promise<void> {
 }
 
 describe('holdRecordVotes', () => {
-  it('reads again a confirmed hold person summary that no view shows', async () => {
-    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const summary = await cachedSummary('person-a');
-
-    holdRecordVotes(client, 'person-a', [HELD_VOTE], 'report');
-    await settle();
-
-    expect(summary.reads()).toBe(2);
-    expect(client.getQueryState(getGetPersonRecordQueryKey('person-a'))?.isInvalidated).toBe(false);
-  });
-
-  it('reads again the reporting person summary after a confirmed measure hold', async () => {
-    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const summary = await cachedSummary('person-a');
-
-    holdRecordVotes(client, 'person-a', [HELD_LABEL], 'report');
-    await settle();
-
-    expect(summary.reads()).toBe(2);
-  });
-
   it('leaves another person summary that no view shows for its next read', async () => {
     client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const other = await cachedSummary('person-b');
 
-    holdRecordVotes(client, 'person-a', [HELD_VOTE], 'report');
+    holdRecordVotes(client, 'person-a', [HELD_VOTE]);
     await settle();
 
     expect(other.reads()).toBe(1);
@@ -76,7 +54,7 @@ describe('holdRecordVotes', () => {
     client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const summary = await cachedSummary('person-a');
 
-    holdRecordVotes(client, 'person-a', [HELD_VOTE], 'read');
+    holdRecordVotes(client, 'person-a', [HELD_VOTE]);
     await settle();
 
     expect(summary.reads()).toBe(1);
@@ -96,15 +74,10 @@ describe('holdRecordVotes', () => {
       pageParams: [undefined],
     });
 
-    holdRecordVotes(
-      client,
-      'person-a',
-      [
-        { targetType: 'measure_label', targetKey: topic.measure.key },
-        ...plain.reportTargets.filter((target) => target.targetType === 'member_vote'),
-      ],
-      'report',
-    );
+    holdRecordVotes(client, 'person-a', [
+      { targetType: 'measure_label', targetKey: topic.measure.key },
+      ...plain.reportTargets.filter((target) => target.targetType === 'member_vote'),
+    ]);
 
     const held = client.getQueryData<InfiniteData<PersonVoteRowPage>>(key)?.pages[0]?.items;
     expect(held?.[0]).toMatchObject({ topic: null, label: null, option: 'yes', underReview: true });

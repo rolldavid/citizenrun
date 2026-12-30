@@ -182,6 +182,6 @@ describe('the record catalogs in a second language', () => {
     expect(instance.language).toBe('es');
     expect(instance.t('funding:ui.section.title')).toBe('Funding');
     expect(instance.t('method:title')).toBe('How we count');
-    expect(instance.t('record:ui.report.title')).toBe('Report a problem');
+    expect(instance.t('record:ui.section.title')).toBe('Record');
   });
 });

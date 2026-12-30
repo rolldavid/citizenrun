@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 
 import { useNow } from '@/lib/now';
 import type { FundingT, PresentCtx } from '@/ui/present/present-funding';
-import type { ReportSheetT } from '@/ui/present/present-report-sheet';
 
 const FUNDING_NAMESPACES = ['funding', 'record', 'common', 'errors', 'profile'] as const;
 
@@ -14,8 +13,6 @@ export type FundingWords = {
   t: TFunction;
   /** For the funding presenters. */
   funding: FundingT;
-  /** For the report control and the report sheet. */
-  report: ReportSheetT;
   ctx: PresentCtx;
 };
 
@@ -29,7 +26,6 @@ export function useFundingWords(): FundingWords {
       // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
       t: t as unknown as TFunction,
       funding: t as unknown as FundingT,
-      report: t as unknown as ReportSheetT,
       ctx: { locale, now },
     }),
     [t, locale, now],

@@ -3,9 +3,11 @@
 // download of a re-fetched one, and a source that serves several states stores each state's
 // exports apart; the parsed tallies of a date's exports under pipeline-state/results/<ST>/, each
 // with whether the export itself states it is certified (A1).
+import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { Hex64Schema, IsoDateSchema, IsoInstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
+import { exceedsSkippedItemLimit } from '../../crawl/change.ts';
 import { BucketKeyError, bucketKeys } from '../../lib/bucket.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
@@ -25,6 +27,8 @@ export const EXPORT_MAX_BYTES = 200_000_000;
 
 /** Maximum accepted contest name length; longer incoming contest names are held individually. */
 export const CONTEST_NAME_MAX = 500;
+/** Maximum accepted candidate name length; longer names usually indicate merged columns and are held whole. */
+export const CANDIDATE_NAME_MAX = 300;
 
 /** `<same key>.json` beside each stored export. */
 export const ExportSidecarSchema = z.strictObject({
@@ -585,23 +589,62 @@ export async function readDateTallies(
         source.parseStored === undefined
           ? await source.parse(raw, stored.date)
           : await source.parseStored(stored, raw);
-      const oversized = parsedTallies.filter(
-        (tally) => tally.contestName.length > CONTEST_NAME_MAX,
-      );
-      const tallies =
-        oversized.length === 0
-          ? parsedTallies
-          : parsedTallies.filter((tally) => tally.contestName.length <= CONTEST_NAME_MAX);
-      if (oversized.length > 0) {
+      const tallies: ContestTally[] = [];
+      const oversizedContestNames: ContestTally[] = [];
+      const skippedContests: { readonly hash: string; readonly reason: string }[] = [];
+      for (const tally of parsedTallies) {
+        if (tally.contestName.length > CONTEST_NAME_MAX) {
+          oversizedContestNames.push(tally);
+        }
+        const validated = ContestTallySchema.safeParse(tally);
+        if (!validated.success) {
+          const hash = createHash('sha256')
+            .update(JSON.stringify(tally), 'utf8')
+            .digest('hex')
+            .slice(0, 16);
+          const issue = validated.error.issues[0];
+          const path = issue?.path.join('.') ?? 'contest';
+          const reason = `${path}:${issue?.code ?? 'invalid'}`;
+          skippedContests.push({ hash, reason });
+          ctx.log.warn('results_export.contest_skipped', {
+            state: source.state,
+            source: source.id,
+            date: stored.date,
+            file: stored.objectKey,
+            item_hash: hash,
+            reason,
+          });
+          continue;
+        }
+        tallies.push(validated.data);
+      }
+      if (oversizedContestNames.length > 0) {
         ctx.log.warn('results_export.contest_name_too_long', {
           state: source.state,
           source: source.id,
           date: stored.date,
           file: stored.objectKey,
-          held: oversized.length,
+          held: oversizedContestNames.length,
           max_length: CONTEST_NAME_MAX,
-          longest: Math.max(...oversized.map((tally) => tally.contestName.length)),
+          longest: Math.max(...oversizedContestNames.map((tally) => tally.contestName.length)),
         });
+      }
+      if (skippedContests.length > 0) {
+        ctx.log.warn('results_export.contests_skipped_summary', {
+          state: source.state,
+          source: source.id,
+          date: stored.date,
+          file: stored.objectKey,
+          skipped: skippedContests.length,
+          total: parsedTallies.length,
+          item_hashes: skippedContests.slice(0, 20).map((item) => item.hash),
+        });
+        if (exceedsSkippedItemLimit(skippedContests.length, parsedTallies.length)) {
+          throw new ResultsFormatError(
+            source.id,
+            `skipped ${String(skippedContests.length)} of ${String(parsedTallies.length)} contests (>2% limit)`,
+          );
+        }
       }
       let certifiedStated = await statesCertified(source, stored, raw);
       if (

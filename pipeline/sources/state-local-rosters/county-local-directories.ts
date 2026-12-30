@@ -57,6 +57,11 @@ import { readMnCountyTownPages } from './mn-county-town-pages.ts';
 import { readMoLocalDirectory } from './mo-local-directories.ts';
 import { readOhCountyDirectory } from './oh-county-directories.ts';
 import { readPlainsCountyDirectory } from './plains-county-directories.ts';
+import { WI_COUNTY_BOARD_IDS } from './wi-county-boards.ts';
+import {
+  hasCustomPaNjCountyParser,
+  readCustomPaNjCountyDirectory,
+} from './pa-nj-county-directories.ts';
 import {
   directoryRow,
   holderName,
@@ -84,6 +89,7 @@ export const SOURCE_IDS = [
   'ca-san-mateo-special-district-directory',
   'ca-stanislaus-local-directory',
   'ca-yolo-local-directory',
+  'ca-yolo-special-districts',
   'wi-ashland-local-directory',
   'wi-bayfield-local-directory',
   'wi-brown-local-directory',
@@ -263,6 +269,8 @@ export const SOURCE_IDS = [
   'il-brown-township-assessors',
   'il-crawford-township-assessors',
   'il-franklin-township-assessors',
+  'il-marshall-townships-directory',
+  'il-iroquois-highway-commissioners',
   'il-quad-cities-regional-directory',
   'mn-anoka-local-directory',
   'mn-brown-local-directory',
@@ -330,6 +338,8 @@ export const SOURCE_IDS = [
   'mi-muskegon-local-directory',
   'mi-wayne-school-boards',
   'mi-maresa-school-boards',
+  'mi-charemisd-school-boards',
+  ...WI_COUNTY_BOARD_IDS,
   'nd-williams-townships-directory',
   'nd-williams-cities-directory',
   'nd-divide-townships-directory',
@@ -567,11 +577,29 @@ export const SOURCE_IDS = [
   'id-cassia-local-directory',
   'id-idaho-county-local-directory',
   'id-power-county-local-directory',
-  'nj-union-local-directory',
+  'pa-lycoming-constables',
+  'pa-adams-constables',
+  'pa-cumberland-local-directory',
+  'pa-erie-local-directory',
+  'pa-beaver-local-directory',
+  'pa-centre-local-directory',
+  'pa-pike-local-directory',
+  'pa-lebanon-local-directory',
+  'pa-juniata-local-directory',
+  'pa-snyder-local-directory',
+  'pa-armstrong-local-directory',
+  'pa-wyoming-tax-collectors',
+  'pa-venango-tax-collectors',
+  'pa-monroe-local-directory',
+  'nj-ocean-school-directory',
   'nj-ocean-local-directory',
   'nj-cape-may-local-directory',
-  'nj-gloucester-local-directory',
   'nj-bergen-local-directory',
+  'nj-gloucester-local-directory',
+  'nj-hunterdon-local-directory',
+  'nj-hunterdon-school-directory',
+  'nj-union-local-directory',
+  'nj-cumberland-local-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -831,9 +859,19 @@ export function parseCountyTermEnd(
     return isoFull[0];
   }
 
-  const slashMdy = /\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(20\d{2})\b/u.exec(text);
+  const slashMdy = /\b(0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])[/-](20\d{2})\b/u.exec(text);
   if (slashMdy?.[1] !== undefined && slashMdy[2] !== undefined && slashMdy[3] !== undefined) {
     const iso = `${slashMdy[3]}-${slashMdy[1].padStart(2, '0')}-${slashMdy[2].padStart(2, '0')}`;
+    if (normalizeTermEndIso(iso) !== null) return iso;
+  }
+
+  const slashMdyShort = /\b(0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])[/-]([2-3]\d)\b/u.exec(text);
+  if (
+    slashMdyShort?.[1] !== undefined &&
+    slashMdyShort[2] !== undefined &&
+    slashMdyShort[3] !== undefined
+  ) {
+    const iso = `20${slashMdyShort[3]}-${slashMdyShort[1].padStart(2, '0')}-${slashMdyShort[2].padStart(2, '0')}`;
     if (normalizeTermEndIso(iso) !== null) return iso;
   }
 
@@ -845,6 +883,26 @@ export function parseCountyTermEnd(
   const slashMyShort = /(?:^|[\s.(])(0?[1-9]|1[0-2])\/([1-3]\d)(?:$|[\s.)])/u.exec(text);
   if (slashMyShort?.[1] !== undefined && slashMyShort[2] !== undefined) {
     return `20${slashMyShort[2]}-${slashMyShort[1].padStart(2, '0')}`;
+  }
+
+  const electedTermLen =
+    /\b(two|three|four|five|six|2|3|4|5|6)\s+years?\s*\/\s*(?:[A-Za-z]+\.?\s+)?(20\d{2})\b/iu.exec(
+      text,
+    );
+  if (electedTermLen?.[1] !== undefined && electedTermLen[2] !== undefined) {
+    const lenMap: Readonly<Record<string, number>> = {
+      two: 2,
+      three: 3,
+      four: 4,
+      five: 5,
+      six: 6,
+    };
+    const key = electedTermLen[1].toLowerCase();
+    const len = lenMap[key] ?? Number(key);
+    const elected = Number(electedTermLen[2]);
+    if (Number.isInteger(len) && Number.isInteger(elected)) {
+      return `${String(elected + len)}-12-31`;
+    }
   }
 
   const namedFull =
@@ -1243,13 +1301,13 @@ const NON_PUBLIC_SCHOOL_RE =
   /\b(?:private|christian|catholic|lutheran|parochial|baptist|adventist|episcopal|academy|charter\s+school|montessori|preschool|pre-k)\b/iu;
 
 const SCHOOL_DISTRICT_RE =
-  /\b(?:unified\s+school\s+district|union\s+elementary\s+school\s+district|union\s+school\s+district|elementary\s+school\s+district|high\s+school\s+district|joint\s+unified\s+school\s+district|intermediate\s+school\s+district|regional\s+educational\s+service\s+(?:district|agency)|school\s+district(?:\s+no\.?\s*\d+)?|area\s+public\s+schools|area\s+community\s+schools|public\s+schools|community\s+schools|area\s+schools|consolidated\s+schools|township\s+schools|community\s+college(?:\s+district)?|board\s+of\s+education|isd|resd|resa|usd|jusd|uhsd)\b/iu;
+  /\b(?:unified\s+school\s+district|union\s+elementary\s+school\s+district|union\s+school\s+district|elementary\s+school\s+district|high\s+school\s+district|joint\s+unified\s+school\s+district|intermediate\s+school\s+district|regional\s+educational\s+service\s+(?:district|agency)|school\s+district(?:\s+no\.?\s*\d+)?|area\s+public\s+schools|area\s+community\s+schools|public\s+schools|community\s+schools|area\s+schools|consolidated\s+schools|township\s+schools|community\s+college(?:\s+district)?|board\s+of\s+education|isd|resd|resa|usd|jusd|uhsd)\b|\belementary$/iu;
 
 const SPECIAL_DISTRICT_RE =
-  /\b(?:water\s+(?:control\s+|conservation\s+)?district|water\s+agency|fresh\s+water\s+supply\s+district|irrigation\s+district|fire\s+protection\s+district|rural\s+fire\s+(?:protection\s+)?district|fire\s+district|emergency\s+services\s+district|hospital\s+district|medical\s+district|healthcare\s+district|health\s+care\s+district|health\s+district|sanitary\s+district|sewer\s+district|cemetery\s+district|recreation\s+(?:and|&)\s+park\s+district|park\s+(?:and|&)\s+recreation\s+district|recreation\s+district|reclamation\s+district|levee\s+(?:improvement\s+)?district|dike\s+(?:and|&)\s+drainage(?:\s+improvement)?\s+district|diking\s+(?:and|&)\s+drainage(?:\s+improvement)?\s+district|drainage\s+(?:and|&)\s+irrigation(?:\s+improvement)?\s+district|consolidated\s+diking\s+district|dike\s+(?:improvement\s+)?district|diking\s+(?:improvement\s+)?district|drainage\s+(?:improvement\s+)?district|sub-?flood\s+control\s+zone|flood\s+control\s+district|watershed(?:\s+district)?|port\s+of\b|port\s+district|harbor\s+district|community\s+services\s+district|public\s+utility\s+district|municipal\s+utility\s+district|utility\s+district|transit\s+district|library\s+district|valley\s+of\s+the\s+tetons\s+library|radio\s*(?:and|&)\s*data\s+district|mosquito\s+(?:abatement|and\s+vector)\s+district|vector\s+control\s+district|resource\s+conservation\s+district|conservation\s+district|soil\s+(?:and|&)\s+water|mud\b|pud\b|csd\b|fpd\b|rpd\b|rcd\b|esd\b|fwsd\b|lid\b)\b/iu;
+  /\b(?:water\s+(?:control\s+|conservation\s+)?district|water\s+agency|fresh\s+water\s+supply\s+district|irrigation\s+district|fire\s+protection\s+district|rural\s+fire\s+(?:protection\s+)?district|fire\s+district|emergency\s+services\s+district|hospital\s+district|medical\s+district|healthcare\s+district|health\s+care\s+district|health\s+district|sanitary\s+district|sewer\s+district|cemetery\s+district|regional\s+park\s+district|recreation\s+(?:and|&)\s+park\s+district|park\s+(?:and|&)\s+recreation\s+district|recreation\s+district|reclamation\s+district|levee\s+(?:improvement\s+)?district|dike\s+(?:and|&)\s+drainage(?:\s+improvement)?\s+district|diking\s+(?:and|&)\s+drainage(?:\s+improvement)?\s+district|drainage\s+(?:and|&)\s+irrigation(?:\s+improvement)?\s+district|consolidated\s+diking\s+district|dike\s+(?:improvement\s+)?district|diking\s+(?:improvement\s+)?district|drainage\s+(?:improvement\s+)?district|sub-?flood\s+control\s+zone|flood\s+control\s+district|watershed(?:\s+district)?|port\s+of\b|port\s+district|harbor\s+district|community\s+services\s+district|services\s+district|public\s+utility\s+district|municipal\s+utility\s+district|utility\s+district|transit\s+district|library\s+district|valley\s+of\s+the\s+tetons\s+library|radio\s*(?:and|&)\s*data\s+district|mosquito\s+(?:abatement|and\s+vector)\s+district|vector\s+control\s+district|resource\s+conservation\s+district|conservation\s+district|soil\s+(?:and|&)\s+water|mud\b|pud\b|csd\b|fpd\b|rpd\b|rcd\b|esd\b|fwsd\b|lid\b)\b/iu;
 
 const STREET_ADDRESS_HEADING_RE =
-  /^(?:\d{1,5}\s+[A-Za-z]|p\.?o\.?\s*box\b)|\b(?:st(?:reet)?|rd|road|ave(?:nue)?|blvd|boulevard|dr(?:ive)?|ln|lane|way|ct|court|pl|place|cir|circle|hwy|highway|pkwy|parkway|trl|trail|suite|ste\.?)\b.*\b\d{5}\b|\b\d{1,5}\s+[A-Za-z][A-Za-z.\s]+(?:st(?:reet)?|rd|road|ave(?:nue)?|blvd|boulevard|dr(?:ive)?|ln|lane|way|ct|court|pkwy|parkway)\b/iu;
+  /^(?:\d{1,5}\s+[A-Za-z]|p\.?o\.?\s*box\b)|\b(?:st(?:reet)?|rd|road|ave(?:nue)?|blvd|boulevard|dr(?:ive)?|ln|lane|way|ct|court|pl|place|cir|circle|hwy|highway|pkwy|parkway|trl|trail|suite|ste\.?)\b.*\b\d{5}\b|\b\d{1,5}\s+[A-Za-z][A-Za-z.\s]+\s+(?:st(?:reet)?|rd|road|ave(?:nue)?|blvd|boulevard|dr(?:ive)?|ln|lane|way|ct|court|pkwy|parkway)\b/iu;
 
 export type ClassifiedUnit =
   | { readonly kind: 'unit'; readonly name: string; readonly unitKind: DirectoryUnitKind }
@@ -1271,6 +1329,9 @@ function matchesSkipWord(line: string, skipWords: readonly string[]): boolean {
  * Explicit municipal forms (`City of Waterford`, `Borough of Ohioville`, `Township of Brighton`)
  * are matched BEFORE special-district keywords so names like `Waterford` never misclassify as water districts.
  */
+const HEADING_SUBDIVISION_SUFFIX_RE =
+  /,\s*((?:trustee\s+)?area\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}[a-z]?|[ivx]{1,4}|[a-z])|division\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}[a-z]?|[ivx]{1,4}|[a-z])|district\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}[a-z]?|[ivx]{1,4}|[a-z])|ward\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}[a-z]?|[ivx]{1,4}|[a-z])|zone\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}[a-z]?|[ivx]{1,4}|[a-z]))\s*$/iu;
+
 export function classifyUnitHeading(
   raw: string,
   skipWords: readonly string[] = [],
@@ -1280,6 +1341,7 @@ export function classifyUnitHeading(
       /\s*\((?:landowner|pop\.?|population|est\.?|town\s+hall|village\s+hall|city\s+hall)[^)]*\)\s*/giu,
       ' ',
     )
+    .replace(HEADING_SUBDIVISION_SUFFIX_RE, '')
     .replace(/\s+board\s+of\s+(?:commissioner\s*s|directors?|trustees?)\s*$/iu, '')
     .replace(/\s+governing\s+board\s*$/iu, '')
     .replace(/[:\-–—•*]+$/u, '')
@@ -1314,10 +1376,11 @@ export function classifyUnitHeading(
     /^(?:general\s+law|home\s+rule|charter|fourth\s+class|fifth\s+class|incorporated|unincorporated|local|municipal)$/iu;
 
   // 2. Explicit municipal prefixes (`City of Waterford`, `Charter Township of Bloomfield`, `Town of Paradise`, `Borough of Ohioville`).
-  const prefix =
-    /^(?:charter\s+)?(city|town|village|borough|township)\s+of\s+([A-Za-z][A-Za-z .'-]{1,60})$/iu.exec(
-      text,
-    );
+  const prefix = !SPECIAL_DISTRICT_RE.test(text)
+    ? /^(?:charter\s+)?(city|town|village|borough|township)\s+of\s+([A-Za-z][A-Za-z .'-]{1,60})$/iu.exec(
+        text,
+      )
+    : null;
   if (prefix?.[1] !== undefined && prefix[2] !== undefined) {
     const kindWord = prefix[1].toLowerCase() as
       'city' | 'town' | 'village' | 'borough' | 'township';
@@ -1327,10 +1390,11 @@ export function classifyUnitHeading(
   }
 
   // 3. Explicit municipal suffixes (`Brighton Township`, `Waterford City`, `Ohioville Borough`, `Newark Valley Town Offices`).
-  const suffix =
-    /^([A-Za-z][A-Za-z .'-]{1,60}?)\s+(charter\s+township|township|twp\.?|borough|village|city|town)(?:\s+(?:council|offices?|government|hall|board))?$/iu.exec(
-      text,
-    );
+  const suffix = !SPECIAL_DISTRICT_RE.test(text)
+    ? /^([A-Za-z][A-Za-z .'-]{1,60}?)\s+(charter\s+township|township|twp\.?|borough|village|city|town)(?:\s+(?:council|offices?|government|hall|board))?$/iu.exec(
+        text,
+      )
+    : null;
   if (suffix?.[1] !== undefined && suffix[2] !== undefined) {
     const rawName = suffix[1].trim();
     if (
@@ -1382,10 +1446,12 @@ export type ClassifiedOffice =
     };
 
 const APPOINTED_OR_CLOSING_HEADING_RE =
-  /\b(?:appointed|appt\.?|contracted|planning\s+commission|planning\s+board|zoning(?:\s+hearing)?\s+board|municipal\s+authority|water\s+authority|sewer\s+authority|(?<!highway\s+)superintendent(?!\s+of\s+highways)|general\s+manager|city\s+manager|town\s+manager|village\s+manager|borough\s+manager|township\s+manager|finance\s+director|solicitor|attorney|counsel|engineer|building\s+inspector|code\s+enforcement|police\s+chief|fire\s+chief|secretary|executive\s+director|administrator|deputy\s+(?:clerk|treasurer|supervisor|town\s+clerk|village\s+clerk|highway|tax\s+collector|receiver|auditor|assessor|justice|superintendent)|acting\s+(?:town\s+|village\s+)?justice|associate\s+justice|supreme\s+court|court\s+of\s+appeal|appeals?\s+justice|superior\s+court|county\s+judge|family\s+court|surrogate|court\s+clerk|health\s+officer|dog\s+warden|historian|registrar|advisory\s+(?:council|board|committee)|municipal\s+advisory|\bmac\b|central\s+committee|precinct\s+committee)\b/iu;
+  /\b(?:appointed|appt\.?|contracted|deputy\s+constable|assistant\s+constable|constable\s+review\s+board|wage[- ]tax\s+collector|planning\s+commission|planning\s+board|zoning(?:\s+hearing)?\s+board|municipal\s+authority|water\s+authority|sewer\s+authority|(?<!highway\s+)superintendent(?!\s+of\s+highways)|general\s+manager|city\s+manager|town\s+manager|village\s+manager|borough\s+manager|township\s+manager|finance\s+director|solicitor|attorney|counsel|engineer|building\s+inspector|code\s+enforcement|construction\s+(?:code\s+)?official|chief\s+financial\s+officer|cfo|police\s+chief|fire\s+chief|secretary|executive\s+director|administrator|deputy\s+(?:clerk|treasurer|supervisor|town\s+clerk|village\s+clerk|highway|tax\s+collector|receiver|auditor|assessor|justice|superintendent)|acting\s+(?:town\s+|village\s+)?justice|associate\s+justice|supreme\s+court|court\s+of\s+appeal|appeals?\s+justice|superior\s+court|county\s+judge|family\s+court|surrogate|court\s+clerk|health\s+officer|dog\s+warden|historian|registrar|sewage\s+enforcement|emergency\s+management|local\s+ema|advisory\s+(?:council|board|committee)|municipal\s+advisory|\bmac\b|central\s+committee|precinct\s+committee)\b/iu;
 
+// Match only real seat/subdivision identifiers (digits, Roman numerals, or single letters),
+// never bare office words such as `District Director` or `Area Member`.
 const SEAT_LABEL_RE =
-  /\b((?:trustee\s+)?area\s+[A-Za-z0-9-]+|district\s+(?:no\.?\s*)?[A-Za-z0-9-]+|division\s+[A-Za-z0-9-]+|ward\s+[A-Za-z0-9-]+|zone\s+[A-Za-z0-9-]+|position\s+(?:no\.?\s*)?[A-Za-z0-9-]+|place\s+[A-Za-z0-9-]+|seat\s+[A-Za-z0-9-]+|region\s+[A-Za-z0-9-]+|pct\.?\s*\d+|precinct\s+(?:no\.?\s*)?\d+|at[- ]large|no\.?\s*\d+|#\d+)\b/iu;
+  /\b((?:trustee\s+)?area\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}(?:st|nd|rd|th)?[a-z]?|(?:xii|xi|ix|iv|v?i{1,3}|x)|[a-z])|district\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}(?:st|nd|rd|th)?[a-z]?|(?:xii|xi|ix|iv|v?i{1,3}|x)|[a-z])|division\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}(?:st|nd|rd|th)?[a-z]?|(?:xii|xi|ix|iv|v?i{1,3}|x)|[a-z])|ward\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}(?:st|nd|rd|th)?[a-z]?|(?:xii|xi|ix|iv|v?i{1,3}|x)|[a-z])|zone\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}(?:st|nd|rd|th)?[a-z]?|(?:xii|xi|ix|iv|v?i{1,3}|x)|[a-z])|position\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}[a-z]?|[a-z])|place\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}[a-z]?|[a-z])|seat\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}[a-z]?|[a-z])|region\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}[a-z]?|[a-z])|pct\.?\s*\d+|precinct\s+(?:no\.?\s*)?\d+|at[- ]large|no\.?\s*\d+|#\d+)(?=$|[\s,.)\]])/iu;
 
 function extractSeatLabel(text: string): string | null {
   const m = SEAT_LABEL_RE.exec(text);
@@ -1751,6 +1817,30 @@ export function classifyOfficeHeading(
       seat,
       role: null,
     };
+  }
+  if (
+    /\b(?:township\s+)?committee(?:\s+members?)?\b|\bcommittee(?:man|woman|person)\b/iu.test(text)
+  ) {
+    return {
+      kind: 'elected',
+      officeTitle: 'Township Committee Member',
+      bodyName: 'Township Committee',
+      seat,
+      role: null,
+    };
+  }
+
+  if (/\b(?:(?:borough|township|city|ward|high)\s+)?constables?\b/iu.test(text)) {
+    const role = /\bhigh\s+constable\b/iu.test(text) ? 'High Constable' : null;
+    return { kind: 'elected', officeTitle: 'Constable', bodyName: null, seat, role };
+  }
+
+  if (/^(?:city\s+|borough\s+|township\s+)?controller$/iu.test(text)) {
+    return { kind: 'elected', officeTitle: 'Controller', bodyName: null, seat, role: null };
+  }
+
+  if (/\btown\s+justice\b/iu.test(text)) {
+    return { kind: 'elected', officeTitle: 'Town Justice', bodyName: null, seat, role: null };
   }
 
   // Check seat-only sub-headings inside an already-known board unit (e.g. `Trustee Area 5`, `Place 1 At-Large`).
@@ -2990,6 +3080,8 @@ export function parseCountyLocalDirectory(
   let heldTurnoverRows = 0;
 
   let currentUnit: { readonly name: string; readonly kind: DirectoryUnitKind } | null = null;
+  let headingDefaultSeat: string | null = null;
+  let sectionKindHint: DirectoryUnitKind | null = null;
   let currentOffice: {
     readonly officeTitle: string;
     readonly bodyName: string | null;
@@ -3048,33 +3140,85 @@ export function parseCountyLocalDirectory(
     readonly unit: { readonly name: string; readonly kind: DirectoryUnitKind };
     readonly office: ClassifiedOffice;
   } | null => {
-    const dashMatch = /^([A-Za-z][A-Za-z .'-]{1,70}?)\s+[-–—]\s+(.+)$/u.exec(rawCell);
-    if (!dashMatch?.[1] || !dashMatch[2]) return null;
-    const left = words(dashMatch[1]);
-    const right = words(dashMatch[2]);
-    if (left === '' || right === '') return null;
+    const cleaned = words(rawCell);
+    if (cleaned === '') return null;
 
-    const explicitUnit = classifyUnitHeading(left, entry.skip_words);
-    if (explicitUnit?.kind === 'unit') {
-      const office = classifyOfficeHeading(
-        right,
-        explicitUnit.unitKind,
-        entry.skip_words,
-        entry.state,
-      );
-      if (office !== null) {
-        return { unit: { name: explicitUnit.name, kind: explicitUnit.unitKind }, office };
+    // 1. Delimited `<Unit> - <Office>` form (e.g. `Town of Wilna - Councilperson`).
+    const dashMatch = /^([A-Za-z][A-Za-z .'-]{1,70}?)\s+[-–—]\s+(.+)$/u.exec(cleaned);
+    if (dashMatch?.[1] && dashMatch[2]) {
+      const left = words(dashMatch[1]);
+      const right = words(dashMatch[2]);
+      if (left !== '' && right !== '') {
+        const explicitUnit = classifyUnitHeading(left, entry.skip_words);
+        if (explicitUnit?.kind === 'unit') {
+          const office = classifyOfficeHeading(
+            right,
+            explicitUnit.unitKind,
+            entry.skip_words,
+            entry.state,
+          );
+          if (office !== null) {
+            return { unit: { name: explicitUnit.name, kind: explicitUnit.unitKind }, office };
+          }
+          return null;
+        }
+        // Bare place name inside the office cell (e.g. `Wilna - Councilperson`): resolve ONLY when it
+        // unambiguously matches a single expected Census place in `entry.expected_kinds`.
+        const onlyMatch = resolveBareCensusUnit(left);
+        if (onlyMatch !== null) {
+          const office = classifyOfficeHeading(
+            right,
+            onlyMatch.kind,
+            entry.skip_words,
+            entry.state,
+          );
+          if (office !== null) {
+            return { unit: onlyMatch, office };
+          }
+        }
       }
-      return null;
     }
 
-    // Bare place name inside the office cell (e.g. `Wilna - Councilperson`): resolve ONLY when it
-    // unambiguously matches a single expected Census place in `entry.expected_kinds`.
-    const onlyMatch = resolveBareCensusUnit(left);
-    if (onlyMatch === null) return null;
-    const office = classifyOfficeHeading(right, onlyMatch.kind, entry.skip_words, entry.state);
-    if (office === null) return null;
-    return { unit: onlyMatch, office };
+    // 2. Embedded `<City of X> <City Council Member...>` form (e.g. Yolo County All Elected Officials table).
+    const cityPrefixOffice =
+      /^(city|town|village|borough)\s+of\s+([A-Za-z][A-Za-z .'-]{1,50}?)\s+((?:city|town|village|borough)\s+council(?:\s+member)?|council\s*member|mayor|alder(?:person|man|woman)|clerk|treasurer)\b(.*)$/iu.exec(
+        cleaned,
+      );
+    if (cityPrefixOffice?.[1] && cityPrefixOffice[2] && cityPrefixOffice[3]) {
+      const unitKind = cityPrefixOffice[1].toLowerCase() as 'city' | 'town' | 'village' | 'borough';
+      const unitName = normalizeCase(cityPrefixOffice[2]);
+      const officeText = words(`${cityPrefixOffice[3]}${cityPrefixOffice[4] ?? ''}`);
+      const office = classifyOfficeHeading(officeText, unitKind, entry.skip_words, entry.state);
+      if (office !== null) {
+        return { unit: { name: unitName, kind: unitKind }, office };
+      }
+    }
+
+    // 3. Embedded `<District/School Name>[, <Seat>] <Office Title>` form
+    //    (e.g. `Davis Joint Unified School District, Trustee Area 1 Governing Board Member`,
+    //     `Cacheville Community Services District Director`, `North Delta Water Agency, Division 4 Director`).
+    const districtOffice =
+      /^(.+?\b(?:unified\s+school\s+district|union\s+elementary\s+school\s+district|union\s+school\s+district|elementary\s+school\s+district|high\s+school\s+district|joint\s+unified\s+school\s+district|community\s+college\s+district|school\s+district|board\s+of\s+education|community\s+services\s+district|fire\s+protection\s+district|water\s+(?:control\s+|conservation\s+)?district|water\s+agency|irrigation\s+district|drainage\s+district|sanitary\s+district|recreation\s+(?:and|&)\s+park\s+district|hospital\s+district|healthcare\s+district|cemetery\s+district|reclamation\s+district|municipal\s+utility\s+district|public\s+utility\s+district|transit\s+district|library\s+district|district))(?:\s*,\s*|\s+)(.+)$/iu.exec(
+        cleaned,
+      );
+    if (districtOffice?.[1] && districtOffice[2]) {
+      const unitText = words(districtOffice[1]);
+      const officeText = words(districtOffice[2]);
+      const explicitUnit = classifyUnitHeading(unitText, entry.skip_words);
+      if (explicitUnit?.kind === 'unit') {
+        const office = classifyOfficeHeading(
+          officeText,
+          explicitUnit.unitKind,
+          entry.skip_words,
+          entry.state,
+        );
+        if (office !== null) {
+          return { unit: { name: explicitUnit.name, kind: explicitUnit.unitKind }, office };
+        }
+      }
+    }
+
+    return null;
   };
 
   const emitHolder = (
@@ -3119,6 +3263,13 @@ export function parseCountyLocalDirectory(
     const termEnd = explicitTermEnd ?? fields.termEnd ?? pendingTermEnd;
     const party = explicitParty ?? fields.party;
     if (fields.selection === 'appointed') return;
+    if (
+      /\b(?:deputy|never\s+sworn|not\s+sworn|declined|did\s+not\s+(?:qualify|respond)|resigned|deceased|no\s+winner|vacancy|vacant)\b/iu.test(
+        rawHolderText,
+      )
+    ) {
+      return;
+    }
 
     if (termEnd !== null) {
       const keepTerm =
@@ -3316,6 +3467,14 @@ export function parseCountyLocalDirectory(
     // Tabular shape (`table` / `voter_report`) with pipe or tab-separated columns.
     if ((entry.shape === 'table' || entry.shape === 'voter_report') && /\t|\|/u.test(line)) {
       const cells = line.split(/\t|\|/u).map((c) => words(c));
+      // Standard tall-table header row (`Office | Name | Term | Website` or `Township | Office | Name | ...`): skip.
+      if (
+        cells.some((c) => /^(?:office|title|position|role)$/iu.test(c)) &&
+        cells.some((c) => /^(?:name|official|officer|incumbent|member)$/iu.test(c))
+      ) {
+        matrixColumns = null;
+        continue;
+      }
       // Detect wide matrix table header (`Township | Chair | Supervisor | Supervisor | Clerk | Treasurer`).
       if (
         entry.shape === 'table' &&
@@ -3332,14 +3491,6 @@ export function parseCountyLocalDirectory(
         const electedColCount = parsedCols.filter((c) => c?.kind === 'elected').length;
         if (electedColCount >= 2) {
           matrixColumns = parsedCols;
-          continue;
-        }
-        // Standard tall-table header row (`Township | Office | Name | Address | Phone | Email`): skip.
-        if (
-          cells.some((c) => /^(?:office|title|position|role)$/iu.test(c)) &&
-          cells.some((c) => /^(?:name|official|officer|incumbent|member)$/iu.test(c))
-        ) {
-          matrixColumns = null;
           continue;
         }
       }
@@ -3399,10 +3550,14 @@ export function parseCountyLocalDirectory(
           continue;
         }
         if (firstOffice?.kind === 'elected') {
-          currentOffice = firstOffice;
+          const officeWithSeat =
+            firstOffice.seat === null && headingDefaultSeat !== null
+              ? { ...firstOffice, seat: headingDefaultSeat }
+              : firstOffice;
+          currentOffice = officeWithSeat;
           const holderCell = cells[1] ?? '';
           const { termEnd, party } = extractExtraTableFields(cells.slice(2), currentUnit.kind);
-          emitHolder(currentUnit, firstOffice, holderCell, termEnd, party);
+          emitHolder(currentUnit, officeWithSeat, holderCell, termEnd, party);
           continue;
         }
       }
@@ -3475,6 +3630,55 @@ export function parseCountyLocalDirectory(
       }
     }
 
+    // Track broad section headings (e.g. `City Offices`, `Special Districts`, `School Districts`)
+    // so bare city headings such as `Alameda` or `Berkeley` under `City Offices` open city units.
+    if (/^(?:city|municipal)\s+offices?$/iu.test(line)) {
+      sectionKindHint = 'city';
+      currentUnit = null;
+      headingDefaultSeat = null;
+      currentOffice = null;
+      pendingTermEnd = null;
+      continue;
+    }
+    if (/^special\s+districts?(?:\s+offices?)?$/iu.test(line)) {
+      sectionKindHint = 'special_district';
+      currentUnit = null;
+      headingDefaultSeat = null;
+      currentOffice = null;
+      pendingTermEnd = null;
+      continue;
+    }
+    if (/^(?:school\s+districts?|education(?:\s+offices?)?|schools?)$/iu.test(line)) {
+      sectionKindHint = 'school_district';
+      currentUnit = null;
+      headingDefaultSeat = null;
+      currentOffice = null;
+      pendingTermEnd = null;
+      continue;
+    }
+
+    // Under a `City Offices` section heading, preserve full bare city names (including names
+    // ending in `City` such as `Union City`) before generic municipal suffix stripping.
+    if (
+      sectionKindHint === 'city' &&
+      allowedKinds.has('city') &&
+      !line.includes('|') &&
+      !line.includes('\t') &&
+      !SKIP_SECTION_RE.test(line) &&
+      !SCHOOL_DISTRICT_RE.test(line) &&
+      !SPECIAL_DISTRICT_RE.test(line) &&
+      !/^(?:charter\s+)?(?:city|town|village|borough|township)\s+of\b/iu.test(line) &&
+      /^[A-Z][A-Za-z .'-]{1,45}$/u.test(line) &&
+      !/^(?:office|name|term|website|title|position|district|city\s+offices?)$/iu.test(line) &&
+      classifyOfficeHeading(line, 'city', entry.skip_words, entry.state) === null
+    ) {
+      currentUnit = { name: normalizeCase(line), kind: 'city' };
+      headingDefaultSeat = null;
+      currentOffice = null;
+      pendingTermEnd = null;
+      continue;
+    }
+
     // Check unit heading first.
     const unitHeading = classifyUnitHeading(line, entry.skip_words);
     if (unitHeading !== null) {
@@ -3484,11 +3688,15 @@ export function parseCountyLocalDirectory(
         // close only the active office so subsequent elected offices in the same town still parse.
         if (currentUnit === null || SKIP_SECTION_RE.test(line)) {
           currentUnit = null;
+          headingDefaultSeat = null;
+          sectionKindHint = null;
         }
         currentOffice = null;
         pendingTermEnd = null;
       } else {
         currentUnit = { name: unitHeading.name, kind: unitHeading.unitKind };
+        const subMatch = HEADING_SUBDIVISION_SUFFIX_RE.exec(line);
+        headingDefaultSeat = subMatch?.[1] !== undefined ? words(subMatch[1]) : null;
         currentOffice = null;
         pendingTermEnd = null;
       }
@@ -4202,10 +4410,7 @@ export function extractHtmlLines(html: string): string[] {
       }
       return;
     }
-    if (
-      tag === 'div' &&
-      $(el).children('h1, h2, h3, h4, h5, h6, p, li, tr, table, div').length > 0
-    ) {
+    if (tag === 'div' && $(el).find('h1, h2, h3, h4, h5, h6, p, li, tr, table, div').length > 0) {
       return;
     }
     if (tag === 'li' && $(el).children('ul, ol, table').length > 0) {
@@ -4333,8 +4538,9 @@ function formatPdfRowText(row: PdfLine, tabular: boolean): string {
       }
     }
     prevX = it.x;
-    prevHasWidth = it.width > 0;
-    prevEnd = it.x + Math.max(it.width, 0);
+    const width = it.width;
+    prevHasWidth = width > 0;
+    prevEnd = it.x + Math.max(width, 0);
   }
   if (current !== '') cells.push(current);
   return cells.length >= 2 ? cells.join(' | ') : (cells[0] ?? '');
@@ -4373,9 +4579,10 @@ export function extractPdfTextLines(
 
     for (const row of page) {
       const sorted = [...row].sort((a, b) => a.x - b.x);
-      const crossesGutter = sorted.some(
-        (it) => it.width > 0 && it.x < cutX && it.x + it.width > cutX,
-      );
+      const crossesGutter = sorted.some((it) => {
+        const w = it.width;
+        return w > 0 && it.x < cutX && it.x + w > cutX;
+      });
       if (crossesGutter) {
         const full = words(sorted.map((it) => it.str).join(' '));
         if (full !== '') {
@@ -6006,6 +6213,214 @@ export const HELD_COUNTY_LOCAL_DIRECTORIES: ReadonlySet<string> = new Set([
  * personal contact details are never persisted, running all shared guards, and optionally merging
  * body-by-body against `previousRows`.
  */
+/**
+ * Parses the Yolo County ACE Special Districts page (`https://ace.yolocounty.gov/297/Special-Districts`),
+ * which publishes each district's name in a tabbed accordion heading above a table of sitting
+ * board members and dated vacancies (`Vacant MM/DD/YYYY`), each with its term range and next election.
+ */
+export function parseYoloSpecialDistrictsHtml(
+  html: string,
+  entry: Pick<CountyLocalDirectoryEntry, 'directory' | 'state' | 'county' | 'skip_words'>,
+  opts: { readonly sourceUrl: string; readonly readOn: string },
+): { readonly rows: readonly DirectoryRow[]; readonly unreadLines: readonly string[] } {
+  const $ = load(html);
+  $('script, style, noscript, nav, footer, header').remove();
+
+  const rows: DirectoryRow[] = [];
+  const unreadLines: string[] = [];
+  let currentDistrict: string | null = null;
+  let currentOfficeTitle = 'Director';
+
+  const parseTermRange = (
+    raw: string,
+  ): { readonly termStart: string | null; readonly termEnd: string | null } => {
+    const cleaned = words(raw);
+    const parts = cleaned.split(/\s+\bto\b\s+/iu);
+    if (parts.length === 2) {
+      const start = parseCountyTermEnd(parts[0], {
+        state: entry.state,
+        unitKind: 'special_district',
+      });
+      const end = parseCountyTermEnd(parts[1], {
+        state: entry.state,
+        unitKind: 'special_district',
+      });
+      return { termStart: start, termEnd: end };
+    }
+    return {
+      termStart: null,
+      termEnd: parseCountyTermEnd(cleaned, {
+        state: entry.state,
+        unitKind: 'special_district',
+      }),
+    };
+  };
+
+  const parseNextElection = (
+    raw: string,
+  ): { readonly electionMonth: number | null; readonly electionYears: readonly number[] } => {
+    const iso = parseCountyTermEnd(raw, { state: entry.state, unitKind: 'special_district' });
+    if (iso === null) return { electionMonth: null, electionYears: [] };
+    const year = Number(iso.slice(0, 4));
+    const month = iso.length >= 7 ? Number(iso.slice(5, 7)) : null;
+    return {
+      electionMonth: month !== null && month >= 1 && month <= 12 ? month : null,
+      electionYears: Number.isInteger(year) && year >= 2020 ? [year] : [],
+    };
+  };
+
+  const parseVacancyDate = (raw: string): string | null => {
+    const m = /^vacant\b\s*(.*)$/iu.exec(words(raw));
+    if (m === null) return null;
+    const rest = words(m[1] ?? '');
+    if (rest === '') return null;
+    return parseCountyTermEnd(rest, { state: entry.state, unitKind: 'special_district' });
+  };
+
+  $('ol.cpTabs, ul.cpTabs, h2, table').each((_idx, el) => {
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'ol' || tag === 'ul') {
+      const heading = words($(el).text());
+      if (heading !== '' && heading.length <= 140) {
+        const classified = classifyUnitHeading(heading, entry.skip_words);
+        if (classified?.kind === 'unit' && classified.unitKind === 'special_district') {
+          currentDistrict = classified.name;
+          currentOfficeTitle = 'Director';
+        }
+      }
+      return;
+    }
+
+    if (tag === 'h2') {
+      const text = words($(el).text());
+      if (/^commissioner$/iu.test(text)) {
+        currentOfficeTitle = 'Commissioner';
+      } else if (/^director$/iu.test(text)) {
+        currentOfficeTitle = 'Director';
+      } else {
+        const classified = classifyUnitHeading(text, entry.skip_words);
+        if (classified?.kind === 'unit' && classified.unitKind === 'special_district') {
+          currentDistrict = classified.name;
+          currentOfficeTitle = 'Director';
+        }
+      }
+      return;
+    }
+
+    if (tag !== 'table' || currentDistrict === null) return;
+    const trs = $(el).find('tr').toArray();
+    if (trs.length < 2) return;
+
+    const headerCells = $(trs[0])
+      .children('th, td')
+      .toArray()
+      .map((c) => words($(c).text()).toLowerCase());
+    const officialIdx = headerCells.findIndex((h) => /\bofficial\b|\bname\b/u.test(h));
+    if (officialIdx < 0) return;
+    const divisionIdx = headerCells.findIndex((h) =>
+      /\bdivision\b|\bdistrict\b|\barea\b|\bseat\b/u.test(h),
+    );
+    const termIdx = headerCells.findIndex((h) => /\bterm\b/u.test(h));
+    const nextElectionIdx = headerCells.findIndex((h) => /\bnext\s+election\b/u.test(h));
+
+    for (const tr of trs.slice(1)) {
+      const cells = $(tr)
+        .children('th, td')
+        .toArray()
+        .map((c) => words($(c).text()));
+      const officialRaw = cells[officialIdx] ?? '';
+      if (officialRaw === '') continue;
+
+      const seatRaw = divisionIdx >= 0 ? (cells[divisionIdx] ?? '') : '';
+      const seat = seatRaw !== '' ? seatRaw : null;
+      const termRaw = termIdx >= 0 ? (cells[termIdx] ?? '') : '';
+      const nextElectionRaw = nextElectionIdx >= 0 ? (cells[nextElectionIdx] ?? '') : '';
+      const { termStart, termEnd } = parseTermRange(termRaw);
+      const { electionMonth, electionYears } = parseNextElection(nextElectionRaw);
+
+      const isVacant = /^vacant\b/iu.test(officialRaw);
+      // Drop rows whose stated term is past the 1-year reader floor.
+      if (isTermEndBeyondReaderFloor(termEnd, opts.readOn)) {
+        continue;
+      }
+
+      if (isVacant) {
+        const vacantDate = parseVacancyDate(officialRaw);
+        const quoteParts = [
+          currentDistrict,
+          currentOfficeTitle,
+          seat,
+          officialRaw,
+          termRaw !== '' ? `Term: ${termRaw}` : null,
+          nextElectionRaw !== '' ? `Next Election: ${nextElectionRaw}` : null,
+        ].filter((p): p is string => p !== null && p !== '');
+        const built = directoryRow({
+          directory: entry.directory,
+          unit: {
+            state: entry.state,
+            name: currentDistrict,
+            kind: 'special_district',
+            county: entry.county,
+          },
+          officeTitle: currentOfficeTitle,
+          bodyName: 'Board of Directors',
+          seat,
+          holder: null,
+          termStart,
+          termEnd,
+          selection: 'elected',
+          electionMonth,
+          electionYears,
+          sourceUrl: opts.sourceUrl,
+          quote: words(quoteParts.join(' | ')),
+          readOn: opts.readOn,
+          asOf: vacantDate,
+        });
+        if (!rowCarriesContact(built)) rows.push(built);
+        continue;
+      }
+
+      const holder = cleanHolder(officialRaw) ?? holderName(normalizeCase(officialRaw));
+      if (holder === null) {
+        unreadLines.push(`${currentDistrict} | ${officialRaw}`);
+        continue;
+      }
+      const quoteParts = [
+        currentDistrict,
+        currentOfficeTitle,
+        seat,
+        holder.full,
+        termRaw !== '' ? `Term: ${termRaw}` : null,
+        nextElectionRaw !== '' ? `Next Election: ${nextElectionRaw}` : null,
+      ].filter((p): p is string => p !== null && p !== '');
+      const built = directoryRow({
+        directory: entry.directory,
+        unit: {
+          state: entry.state,
+          name: currentDistrict,
+          kind: 'special_district',
+          county: entry.county,
+        },
+        officeTitle: currentOfficeTitle,
+        bodyName: 'Board of Directors',
+        seat,
+        holder,
+        termStart,
+        termEnd,
+        selection: 'elected',
+        electionMonth,
+        electionYears,
+        sourceUrl: opts.sourceUrl,
+        quote: words(quoteParts.join(' | ')),
+        readOn: opts.readOn,
+      });
+      if (!rowCarriesContact(built)) rows.push(built);
+    }
+  });
+
+  return { rows, unreadLines: withoutContact(unreadLines) };
+}
+
 export async function readCountyLocalDirectory(
   ctx: RunContext,
   entry: CountyLocalDirectoryEntry,
@@ -6106,9 +6521,46 @@ export async function readCountyLocalDirectory(
     targetUrl = discovered.url;
   }
 
+  if (hasCustomPaNjCountyParser(entry.directory)) {
+    const customRead = await readCustomPaNjCountyDirectory(ctx, entry, targetUrl, documents);
+    if (
+      customRead.kind === 'ok' &&
+      options.previousRows !== undefined &&
+      options.previousRows.length > 0
+    ) {
+      const merged = compareCountyDirectoryEditions(options.previousRows, customRead.rows).merged;
+      return finalizeDirectoryRead(
+        entry.directory,
+        targetUrl,
+        merged,
+        customRead.counts.documents,
+        customRead.unreadLines,
+      );
+    }
+    return customRead;
+  }
+
   const fetched = await streamTransient(ctx, targetUrl, entry.state, entry.max_bytes ?? undefined);
   if (fetched.kind !== 'ok') return readFailure(entry.directory, fetched);
   documents += 1;
+
+  if (entry.directory === 'ca-yolo-special-districts') {
+    const parsedYolo = parseYoloSpecialDistrictsHtml(fetched.bytes.toString('utf8'), entry, {
+      sourceUrl: fetched.finalUrl,
+      readOn,
+    });
+    const finalRows =
+      options.previousRows !== undefined && options.previousRows.length > 0
+        ? compareCountyDirectoryEditions(options.previousRows, parsedYolo.rows).merged
+        : parsedYolo.rows;
+    return finalizeDirectoryRead(
+      entry.directory,
+      fetched.finalUrl,
+      finalRows,
+      documents,
+      parsedYolo.unreadLines,
+    );
+  }
 
   if (entry.format === 'pdf' && entry.shape === 'waseca_directory') {
     if (!isPdfBytes(fetched.bytes)) {

@@ -52,6 +52,21 @@ export const IN_MAP = {
   counties: 92,
 } as const;
 
+/** Broward County, Florida official 2024 GIS voter precincts (`A001`..`Z001`, 358 precincts). */
+const FL_BROWARD_PRECINCT_ID = /^[A-Z]\d{3}$/u;
+
+export const FL_BROWARD_MAP = {
+  state: 'FL',
+  stateFips: '12',
+  county: '12011',
+  prefix: 'precinct:FL:12011:',
+  dataset: 'fl-broward-precincts',
+  edition: '2026-08-14',
+  mapYear: 2024,
+  count: 358,
+  counties: ['12011'],
+} as const;
+
 /** Idaho has 44 counties with odd 3-digit county FIPS codes `001` through `087`. */
 export const ID_MAP = {
   state: 'ID',
@@ -136,6 +151,13 @@ export function indianaPrecinct(key: string): ParsedStatePrecinctKey | null {
   return { state: 'IN', county, code };
 }
 
+/** Validates a Broward County, Florida precinct key `precinct:FL:12011:<Letter><3 digits>`. */
+export function floridaBrowardPrecinct(key: string): ParsedStatePrecinctKey | null {
+  const match = /^precinct:FL:(12011):([A-Z]\d{3})$/u.exec(key);
+  if (!match?.[1] || !match[2] || !FL_BROWARD_PRECINCT_ID.test(match[2])) return null;
+  return { state: 'FL', county: match[1], code: match[2] };
+}
+
 /** Validates an Idaho 2024 precinct key `precinct:ID:16<county3>:<safeCode>`. */
 export function idahoPrecinct(key: string): ParsedStatePrecinctKey | null {
   const match = /^precinct:ID:(16(\d{3})):([A-Za-z0-9][A-Za-z0-9._-]{0,63})$/u.exec(key);
@@ -210,6 +232,9 @@ export function statePrecinctKey(state: string, countyGeoid: string, code: strin
   if (state === 'IN') {
     return indianaPrecinct(key) !== null ? key : null;
   }
+  if (state === 'FL' && countyGeoid === FL_BROWARD_MAP.county) {
+    return floridaBrowardPrecinct(key) !== null ? key : null;
+  }
   if (state === 'ID') {
     return idahoPrecinct(key) !== null ? key : null;
   }
@@ -259,6 +284,9 @@ export function parseStatePrecinctKey(key: string): ParsedStatePrecinctKey | nul
   }
   if (state === 'IN') {
     return indianaPrecinct(key);
+  }
+  if (state === 'FL' && county === FL_BROWARD_MAP.county) {
+    return floridaBrowardPrecinct(key);
   }
   if (state === 'ID') {
     return idahoPrecinct(key);

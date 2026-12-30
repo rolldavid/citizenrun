@@ -275,8 +275,8 @@ describe('KS school and education rules', () => {
       rules.certificationDate({
         office: board(),
         contest: { date: '2025-11-04', kind: 'general', party: null },
-      }),
-    ).toBeNull();
+      })?.value,
+    ).toBe('2025-11-17');
   });
 
   it('no closing hour without a source', () => {

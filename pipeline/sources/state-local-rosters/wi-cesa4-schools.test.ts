@@ -117,13 +117,25 @@ describe('Wisconsin CESA 4 school directory and CMS4Schools board parsers', () =
       ['Casey Fixture', 'Treasurer', '2029'],
     ]);
 
-    // On April 26, 2027, the 2027 seat drops while 2028/2029 terms continue.
+    // Within the one-year reader floor (2027-04-26), the 2027 seat stays for Stage 9b turnover
+    // adjudication; strictly beyond one year (2028-04-27), the 2027 seat drops.
     const onTurnover = parseWiCms4SchoolsBoardHtml(html, {
       directory: 'wi-hustisford-school-board',
       districtName: 'Hustisford School District',
       sourceUrl: 'https://www.hustisford.k12.wi.us/district/board-meetings.cfm',
       readOn: '2027-04-26',
     });
-    expect(onTurnover.rows.map((r) => r.holder?.full)).toEqual(['Avery Sample', 'Casey Fixture']);
+    expect(onTurnover.rows.map((r) => r.holder?.full)).toEqual([
+      'Avery Sample',
+      'Jordan Example',
+      'Casey Fixture',
+    ]);
+    const pastFloor = parseWiCms4SchoolsBoardHtml(html, {
+      directory: 'wi-hustisford-school-board',
+      districtName: 'Hustisford School District',
+      sourceUrl: 'https://www.hustisford.k12.wi.us/district/board-meetings.cfm',
+      readOn: '2028-04-27',
+    });
+    expect(pastFloor.rows.map((r) => r.holder?.full)).toEqual(['Avery Sample', 'Casey Fixture']);
   });
 });

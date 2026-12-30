@@ -11,6 +11,7 @@ import { record } from './en/record.ts';
  * argument, each written as `<namespace>:<key>` with the reason. The catalog check counts them as
  * used.
  */
+const CANDIDACY_STATUS = 'a status of a candidacy, read by the admin app';
 const ISSUE_SHORT = 'built from ISSUE_IDS';
 const STATE_NAME = 'built from STATE_CODES (lower-case code)';
 const EMAIL_STATUS = 'built from Me.emailStatus';
@@ -67,8 +68,14 @@ const AWAITING_READER: readonly string[] = [
 
 export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   ...AWAITING_READER.map((key) => ({ key, reason: 'no reader yet; added ahead of its screen' })),
+  { key: 'common:candidacy.committeeRegistered', reason: CANDIDACY_STATUS },
   { key: 'profile:person.runningLine', reason: PERSON_LINE },
   { key: 'profile:person.runningLinePlain', reason: PERSON_LINE },
+  { key: 'profile:person.runningAgain', reason: PERSON_LINE },
+  { key: 'profile:person.electedLine', reason: PERSON_LINE },
+  { key: 'profile:person.electedAgain', reason: PERSON_LINE },
+  { key: 'profile:person.ranLine', reason: PERSON_LINE },
+  { key: 'profile:person.ranLinePlain', reason: PERSON_LINE },
   { key: 'profile:person.officeLine', reason: PERSON_LINE },
   { key: 'profile:person.officeLinePlain', reason: PERSON_LINE },
   { key: 'common:issueShort.rentHousing', reason: ISSUE_SHORT },
@@ -189,21 +196,16 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   ...family('record', 'labelValue', record.labelValue, NESTED_PHRASE),
   ...family('funding', 'ui.designation', funding.ui.designation, ENUMERATED),
   ...family('funding', 'ui.orgType', funding.ui.orgType, ENUMERATED),
-  ...family('funding', 'ui.connectedSource', funding.ui.connectedSource, ENUMERATED),
   ...family('funding', 'ui.channel', funding.ui.channel, ENUMERATED),
-  ...family('funding', 'ui.status', funding.ui.status, ENUMERATED),
-  ...family('funding', 'ui.spendStatus', funding.ui.spendStatus, ENUMERATED),
   ...family('record', 'ui.reason', record.ui.reason, ENUMERATED),
-  ...family('record', 'ui.option', record.ui.option, ENUMERATED),
-  ...family('record', 'ui.optionWorkedOut', record.ui.optionWorkedOut, ENUMERATED),
-  ...family('record', 'ui.notCounted', record.ui.notCounted, ENUMERATED),
-  ...family('record', 'ui.label', record.ui.label, ENUMERATED),
-  ...family('record', 'ui.textBasis', record.ui.textBasis, ENUMERATED),
   ...family('record', 'ui.kind', record.ui.kind, ENUMERATED),
   ...family('record', 'ui.yesRelation', record.ui.yesRelation, ENUMERATED),
   ...family('record', 'ui.countedAs', record.ui.countedAs, ENUMERATED),
   ...family('record', 'ui.bodyCoverage', record.ui.bodyCoverage, ENUMERATED),
   ...family('record', 'ui.stage', record.ui.stage, ENUMERATED),
+  ...family('record', 'ui.option', record.ui.option, ENUMERATED),
+  ...family('record', 'ui.optionWorkedOut', record.ui.optionWorkedOut, ENUMERATED),
+  ...family('record', 'ui.notCounted', record.ui.notCounted, ENUMERATED),
   ...family('desks', 'name', desks.name, ENUMERATED),
   ...family('method', 'channel', method.channel, ENUMERATED),
   ...family('method', 'channelSource', method.channelSource, ENUMERATED),

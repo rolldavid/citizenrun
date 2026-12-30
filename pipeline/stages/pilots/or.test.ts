@@ -168,7 +168,7 @@ describe('Oregon, the merged template', () => {
       expect(entry.wikidata_position, entry.key).toBeNull();
     }
     // D-321's order: fire, then the water kinds, then health and soil and water.
-    expect(template.special_districts).toHaveLength(28);
+    expect(template.special_districts).toHaveLength(29);
     expect(template.special_districts.slice(0, 2).map((b) => b.key)).toEqual([
       'rural-fire-protection-district',
       'domestic-water-supply-district',
@@ -233,7 +233,35 @@ describe('Oregon, the merged template', () => {
     const multnomah = 'tiger:county:41051';
     expect(rows(capture('counties'), MULTNOMAH)).toEqual([
       ['Multnomah County Auditor', 'county-row-other', 1, false, multnomah],
-      ['Multnomah County Board of Commissioners', 'county-commission', 1, true, multnomah],
+      ['Multnomah County Board of Commissioners, Chair', 'county-commission', 1, false, multnomah],
+      [
+        'Multnomah County Commissioner, District 1',
+        'county-commission',
+        1,
+        false,
+        `parent_fallback:${MULTNOMAH}:district-1`,
+      ],
+      [
+        'Multnomah County Commissioner, District 2',
+        'county-commission',
+        1,
+        false,
+        `parent_fallback:${MULTNOMAH}:district-2`,
+      ],
+      [
+        'Multnomah County Commissioner, District 3',
+        'county-commission',
+        1,
+        false,
+        `parent_fallback:${MULTNOMAH}:district-3`,
+      ],
+      [
+        'Multnomah County Commissioner, District 4',
+        'county-commission',
+        1,
+        false,
+        `parent_fallback:${MULTNOMAH}:district-4`,
+      ],
       ['Multnomah County District Attorney', 'district-attorney', 1, false, multnomah],
       ['Multnomah County Sheriff', 'sheriff', 1, false, multnomah],
     ]);
@@ -463,9 +491,9 @@ describe('Oregon, the merged template', () => {
         ],
       ],
     ]);
-    // Charter placeholder has no election; school district placeholder carries the May district schedule.
+    // Multnomah charter board uses the charter schedule (no modeled cycle yet); school district placeholder carries the May district schedule.
     expect(
-      elections(capture('counties'), MULTNOMAH, 'Multnomah County Board of Commissioners'),
+      elections(capture('counties'), MULTNOMAH, 'Multnomah County Board of Commissioners, Chair'),
     ).toEqual([]);
     expect(
       elections(capture('schools'), PORTLAND_SCHOOLS, 'Portland School District 1J')[0],

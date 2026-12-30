@@ -1558,8 +1558,8 @@ government_types:
       - key: 'county-assessor'
         office_type: 'county-assessor'
         applies_to:
-          name_pattern: null
-          population_min: 3501
+          name_pattern: '^(?!(Arthur|Banner|Blaine|Garden|Grant|Hayes|Hooker|Keya Paha|Kimball|Logan|Loup|McPherson|Sioux|Thomas|Wheeler) County$).* County$'
+          population_min: null
           population_max: null
         title: '{jurisdiction} Assessor'
         seats:
@@ -1567,8 +1567,8 @@ government_types:
           count:
             value: 1
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-519'
-            quote: 'at the statewide general election in 1990 and each four years thereafter, a county assessor shall be elected in each county having a population of more than three thousand five hundred inhabitants and more than one thousand two hundred tax returns.'
-            citation: 'Neb. Rev. Stat. 32-519(1)'
+            quote: 'at the statewide general election in 1990 and each four years thereafter, a county assessor shall be elected in each county having a population of more than three thousand five hundred inhabitants and more than one thousand two hundred tax returns. The county board of any county shall order the submission of the question of electing a county assessor in the county to the registered voters of the county at the next statewide general election upon presentation of a petition'
+            citation: 'Neb. Rev. Stat. 32-519(1)-(2)'
           district_count: null
           label_pattern: null
         body_size:
@@ -1627,8 +1627,8 @@ government_types:
       - key: 'register-of-deeds'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: null
-          population_min: 20001
+          name_pattern: '^(Adams|Buffalo|Cass|Custer|Dakota|Dawson|Dodge|Gage|Hall|Lancaster|Lincoln|Madison|Otoe|Platte|Sarpy|Saunders|Scotts Bluff|Washington) County$'
+          population_min: null
           population_max: 400000
         title: '{jurisdiction} Register of Deeds'
         seats:
@@ -1775,8 +1775,8 @@ government_types:
       - key: 'clerk-of-the-district-court'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: null
-          population_min: 7000
+          name_pattern: '^(?!(Arthur|Banner|Blaine|Boone|Boyd|Brown|Chase|Deuel|Dundy|Franklin|Frontier|Garden|Garfield|Gosper|Grant|Greeley|Harlan|Hayes|Hitchcock|Hooker|Howard|Johnson|Keya Paha|Kimball|Logan|Loup|McPherson|Morrill|Nance|Pawnee|Perkins|Polk|Rock|Sherman|Sioux|Stanton|Thomas|Valley|Webster|Wheeler) County$).* County$'
+          population_min: null
           population_max: null
         title: '{jurisdiction} Clerk of the District Court'
         seats:
@@ -1784,8 +1784,8 @@ government_types:
           count:
             value: 1
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-524'
-            quote: 'In counties having a population of seven thousand inhabitants or more, there shall be elected one clerk of the district court at the statewide general election in 1962 and every four years thereafter; and'
-            citation: 'Neb. Rev. Stat. 32-524(1)(a)'
+            quote: 'In counties having a population of seven thousand inhabitants or more, there shall be elected one clerk of the district court at the statewide general election in 1962 and every four years thereafter; and in counties having a population of less than seven thousand inhabitants, there shall be elected one clerk of the district court at the first statewide general election following a determination by the county board and the district judge for the county that such officer should be elected and each four years thereafter.'
+            citation: 'Neb. Rev. Stat. 32-524(1)'
           district_count: null
           label_pattern: null
         body_size:
@@ -1972,8 +1972,8 @@ government_types:
       - key: 'public-defender'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: null
-          population_min: 100001
+          name_pattern: '^(Buffalo|Dakota|Douglas|Holt|Kearney|Lancaster|Madison|Otoe|Sarpy) County$'
+          population_min: null
           population_max: null
         title: '{jurisdiction} Public Defender'
         seats:
@@ -2030,6 +2030,69 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3401'
             quote: 'The public defender shall be a lawyer licensed to practice law in this state.'
             citation: 'Neb. Rev. Stat. 23-3401(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-weed-board'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Dawson|Fillmore|Hall|Holt|Thayer) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Weed Control Authority Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=2-953.01'
+            quote: 'The county weed district board shall consist of five members, three of whom shall be from rural areas and two of whom shall be from cities, villages, or townships.'
+            citation: 'Neb. Rev. Stat. 2-953.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=2-953.01'
+          quote: 'The county weed district board shall consist of five members, three of whom shall be from rural areas and two of whom shall be from cities, villages, or townships.'
+          citation: 'Neb. Rev. Stat. 2-953.01'
+        stagger:
+          - group: 'A'
+            seats: 2
+            every: 4
+            first: 1994
+          - group: 'B'
+            seats: 3
+            every: 4
+            first: 1996
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-531'
+          quote: 'After the initial appointments, the term of each member shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-531'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
+        schedule: 'ne_county_nonpartisan'
+        track_set: 'ne_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-531'
+          quote: 'The members shall be elected on the nonpartisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-531'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
         job_restrictions: []
         district: null
         wikidata_position: null

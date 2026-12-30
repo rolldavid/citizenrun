@@ -2,16 +2,13 @@ import type { MeasureDetail } from '@citizenrun/shared';
 import { useCallback } from 'react';
 
 import { querySource, readApiFailure, useIsOnline, viewStateOf } from '@/lib/view-models/query';
-import { links } from '@/platform/links';
 
 import { useMeasureQuery } from '../data/measure';
 import { useRecordLinkShare } from '../data/share';
 
-import { RECORD_METHOD_HREF } from './constants';
 import { isMeasureSlug, measurePath } from './measure.build';
 import type { MeasureViewModel } from './measure.types';
 import type { ItemFocus } from './shared.types';
-import { useRecordReportFlow } from './use-record-report-flow';
 
 /** True when a request was answered 400 (a slug the API refused) or 404 (no such measure). */
 function answeredNoMeasure(error: unknown): boolean {
@@ -34,16 +31,11 @@ export function useMeasureViewModel(input: { slug: string; focus: ItemFocus }): 
   const onRefresh = useCallback(() => {
     if (valid) void refetch();
   }, [valid, refetch]);
-  // After a report that placed a hold: the measure, read again, so its label reads Under review.
-  const report = useRecordReportFlow({ refetch: onRefresh });
   const identifier = query.data?.identifier ?? null;
   const { onShare } = share;
   const onSharePage = useCallback(() => {
     if (identifier !== null) onShare(measurePath(slug), identifier);
   }, [identifier, onShare, slug]);
-  const onOpenLink = useCallback((url: string) => {
-    void links.openExternal(url);
-  }, []);
 
   if (!valid) {
     return { status: 'notFound' };
@@ -67,13 +59,10 @@ export function useMeasureViewModel(input: { slug: string; focus: ItemFocus }): 
     data: {
       measure: view.data,
       focus,
-      report,
       share: identifier === null ? null : onSharePage,
       shareMenu: share.menu,
       // The public-page chrome comes from the nudges feature, which does not exist yet.
       publicPage: null,
-      onOpenLink,
-      methodHref: RECORD_METHOD_HREF,
       onRefresh,
     },
     refreshing: view.refreshing,

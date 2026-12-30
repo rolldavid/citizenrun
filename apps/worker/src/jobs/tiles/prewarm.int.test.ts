@@ -258,8 +258,11 @@ describe('J-tiles.prewarm', () => {
         sql`select id from offices where retired_at is null and state <> 'US' order by id limit 1`,
         'objects',
       );
-      await insertOfficeholder(db, { officeId, notRunning: true, since: '2024-12-01' });
-      // They came in the term the vote of 2023 filled.
+      // The seat fell empty in the term the vote of 2023 filled.
+      await db.execute(
+        sql`update offices set vacant_seats_up_next = 1 where id = ${officeId}::uuid`,
+      );
+      await insertOfficeholder(db, { officeId, until: '2024-12-01' });
       await insertElection(db, { officeId, kind: 'general', electionDate: '2023-11-07' });
       await insertNextVote(db, { officeId, voteOn: '2027-11-02' });
       const job = createTilesPrewarmJob({ zooms: [8] });

@@ -22,7 +22,7 @@ We collect only what the service needs to work:
 - **Sign-in methods and sessions.** Which sign-in methods your account uses. Session tokens are kept only as hashes, never in readable form. On Android phones that support it, also the public half of a key that signs you in again on a new phone.
 - **Age record.** How your age was checked and when, and, when your device's app store gave an age signal, the result and where it came from. We never ask for your birth date and never store the raw age signal.
 - **Agreements.** Which versions of these documents you agreed to and when.
-- **Issue picks.** The issues you choose during sign-up, used to rank your feed.
+- **Issue picks.** The issues you choose in sign-up, in Explore or in settings. They help choose which offices come first.
 - **Districts and location precision.** The districts you live in and how precisely you set your location. If you let the app use your device's location, it is used once to find your districts and then discarded. If you type an address, the text is sent to Geoapify for suggestions and to the US Census Geocoder to find your districts, with no identifier attached, and it is not stored.
 - **Your activity.** Follows, bookmarks, accounts you block and the offices you say you are running for ("Running"); posts, comments, likes, reposts and reports you file; and offers to help a candidate.
 - **Claims of a candidate page.** If you ask to claim a candidate's page: what you send as evidence, the campaign website and the address you write from. If the claim is approved, the photo and the replies you add to that page.
@@ -56,7 +56,7 @@ We use data to run the service: to show you the offices and people on your ballo
 
 - Campaign finance filings name individual donors. Our data jobs read the filings to add up totals, and sort contributions by the employer and occupation each donor reported. We never show or list an individual donor's name, and we show no amount or count for fewer than five individuals.
 - Some pages show a short summary of a person's record on an issue. An AI model wrote it from the votes, bills and statements it cites, and it is marked as written by AI.
-- If a vote, an amount or a label is wrong, anyone signed in can use Report a problem. Officials, candidates and political committees can ask for a correction or a removal on the [Support](/support) page.
+- If a vote, an amount or a label is wrong, officials, candidates and political committees can ask for a correction or a removal on the [Support](/support) page.
 
 ## Who receives data
 

@@ -73,7 +73,7 @@ describe('buildPreviewElement', () => {
     const root = rootOf(shareInput('light'));
     expect(root.type).toBe(Svg);
     expect(root.props).toMatchObject({ width: 1080, height: 1350, viewBox: '0 0 1080 1350' });
-    expect(textOf(shareInput('light'))).toContain(t('cards:caution.shared'));
+    expect(textOf(shareInput('light')).join(' ')).not.toMatch(/election office|source/iu);
   });
 
   it('the theme picks the colors', () => {
@@ -161,9 +161,9 @@ describe('buildPreviewElement', () => {
     expect(groundOf({ ...shareInput('dark'), format: 'preview' })).toEqual(
       groundOf({ ...shareInput('light'), format: 'preview' }),
     );
-    // An office's preview and a candidate's carry the office's caution line; a user's does not.
-    expect(textOf({ ...shareInput('light'), format: 'preview' })).toContain(
-      t('cards:caution.shared'),
+    // No preview tells its reader to check what it says.
+    expect(textOf({ ...shareInput('light'), format: 'preview' }).join(' ')).not.toMatch(
+      /election office|source/iu,
     );
     expect(
       textOf({

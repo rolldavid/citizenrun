@@ -1306,7 +1306,9 @@ export function createCiveraArchiveSource(archive: CiveraArchiveConfig): StateRe
       status: 'export',
       resolver: 'inventory',
       certifiedLabel: null,
-      ...(archive.state === 'CA' ? { backfillListedDates: true } : {}),
+      // Spread archive backfill calls to 1 past date per run so ElectionStats hosts do not 429.
+      backfillListedDates: true,
+      backfillLimit: 1,
       parserVersion: 1,
 
       async listDates(ctx: RunContext): Promise<readonly string[] | null> {

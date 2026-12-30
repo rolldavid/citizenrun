@@ -20,6 +20,7 @@ function election(
     filingOpens: null,
     filingDeadline,
     filingDeadlineTime,
+    lastDay: filingDeadline,
     proof: null,
   };
 }

@@ -30,7 +30,7 @@ const NOTE = String.raw`(?: \([^()]*\))*`;
 const ORDINAL = String.raw`(?<ordinal>first|second|third|fourth|fifth|sixth|seventh|eighth)`;
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 function named(m: RegExpExecArray, group: string): string {

@@ -15,6 +15,7 @@ import {
   failureOf,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   words,
 } from './types.ts';
@@ -510,18 +511,29 @@ export function ohioBoeRows(
 
     if (people.length < group.length) answer(office, Infinity);
 
-    // In office today: a printed end that has not passed, and a start that has come.
+    // Retain rows whose printed start has arrived and whose end is within the one-year reader
+    // floor so stage 9 decides past-term holds when no successor has taken office yet.
     let sitting = people.filter((block) => {
       const current =
         block.termEnd !== null &&
-        block.termEnd >= opts.today &&
+        !isTermEndBeyondReaderFloor(block.termEnd, opts.today) &&
         (block.termBegin === null || block.termBegin <= opts.today);
       if (!current) counts.invalid += 1;
       return current;
     });
-    // On a change of office the old term ends the day the new one starts: the new holder has it.
+    // On a change of office where both the outgoing and incoming terms appear together, prefer
+    // the newly commenced holder so the old term does not trip the over-seat guard.
     if (head.totalSeats !== null && sitting.length > head.totalSeats) {
-      sitting = sitting.filter((block) => block.termEnd !== opts.today);
+      sitting = sitting.filter(
+        (block) =>
+          !sitting.some(
+            (other) =>
+              other !== block &&
+              other.termBegin !== null &&
+              block.termEnd !== null &&
+              other.termBegin >= block.termEnd,
+          ),
+      );
     }
 
     const rows: ParsedOhioBoeRow[] = [];

@@ -793,23 +793,22 @@ special_districts:
       citation: Neb. Rev. Stat. 32-512; 70-803
     classifier:
       function_names:
+        - 64 - IRRIGATION
         - 92 - ELECTRIC POWER UTILITY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
       name_patterns: []
       unit_keys:
         - census:108592
         - census:108598
         - census:108659
-        - census:130392
         - census:130428
         - census:130443
         - census:130479
-        - census:130484
         - census:130548
         - census:130602
         - census:139112
         - census:151462
         - census:151478
-        - census:151508
         - census:151730
         - census:151760
         - census:151859
@@ -818,27 +817,44 @@ special_districts:
         - census:151888
         - census:152007
         - census:152024
-        - census:152078
+        - census:152053
+        - census:152054
         - census:190844
         - census:192754
         - census:202133
-        - census:206813
         - census:206821
         - census:206823
         - census:212931
     offices:
-      - key: public-power-or-irrigation-district-board
+      - key: public-power-at-large-5
         office_type: public-power-board
-        applies_to: null
-        title: '{jurisdiction} Board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:139112
+        title: '{jurisdiction} Board of Directors, At Large'
         seats:
           arrangement: at_large
-          count: null
+          count:
+            value: 5
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Imperial Public Power District — At Large
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 5
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Imperial Public Power District — At Large
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
         stagger: []
-        term_years: null
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
         term_start:
           value:
@@ -852,7 +868,11 @@ special_districts:
           citation: 'Neb. Const. art. XVII, sec. 5'
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
         powers: []
         pay: null
         pay_range: null
@@ -862,7 +882,1289 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
-        seat_count_known: false
+      - key: public-power-at-large-6
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:130602
+            - census:202133
+            - census:212931
+        title: '{jurisdiction} Board of Directors, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: At Large (Vote for up to TWO; Two Elected)
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: At Large (Vote for up to TWO; Two Elected)
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-at-large-7
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:108592
+        title: '{jurisdiction} Board of Directors, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Custer Public Power District — At Large
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Custer Public Power District — At Large
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-at-large-8
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:192754
+        title: '{jurisdiction} Board of Directors, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 8
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Loup Valleys Rural Public Power District — At Large
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 8
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Loup Valleys Rural Public Power District — At Large
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-subdivisions-11
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:151884
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 11
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Nebraska Public Power District — Subdivision 1 through Subdivision 11
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: 'Subdivision {n}'
+        body_size:
+          value: 11
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Nebraska Public Power District — Subdivision 1 through Subdivision 11
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-subdivisions-10
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:151885
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 10
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Cornhusker Public Power District — Subdivision 1 through Subdivision 10
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: 'Subdivision {n}'
+        body_size:
+          value: 10
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Cornhusker Public Power District — Subdivision 1 through Subdivision 10
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-subdivisions-9
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:151888
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Loup River Public Power District — Subdivision 1 through Subdivision 9
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: 'Subdivision {n}'
+        body_size:
+          value: 9
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Loup River Public Power District — Subdivision 1 through Subdivision 9
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-subdivisions-8
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:108598
+            - census:130443
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Subdivision 1 through Subdivision 8
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: 'Subdivision {n}'
+        body_size:
+          value: 8
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Subdivision 1 through Subdivision 8
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-subdivisions-7
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:151859
+            - census:152007
+            - census:190844
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Subdivision 1 through Subdivision 7
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: 'Subdivision {n}'
+        body_size:
+          value: 7
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Subdivision 1 through Subdivision 7
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-subdivisions-6
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:130548
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director McCook Public Power District — Subdivision 1 through Subdivision 6
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: 'Subdivision {n}'
+        body_size:
+          value: 6
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director McCook Public Power District — Subdivision 1 through Subdivision 6
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-subdivisions-5
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:152053
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Middle Loup Public Power and Irrigation District — Subdivision 1 through Subdivision 5
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: 'Subdivision {n}'
+        body_size:
+          value: 5
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Middle Loup Public Power and Irrigation District — Subdivision 1 through Subdivision 5
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-districts-7
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:151462
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Butler Public Power District — District 1 through District 7
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Butler Public Power District — District 1 through District 7
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-subdistricts-5
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:152054
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director North Loup River Public Power and Irrigation District — Subdistrict 1 through Subdistrict 5
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: 'Subdistrict {n}'
+        body_size:
+          value: 5
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director North Loup River Public Power and Irrigation District — Subdistrict 1 through Subdistrict 5
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-southern-subdivisions
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:151730
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Southern Public Power District — Subdivision 1 through Subdivision 7
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: 'Subdivision {n}'
+          per_district: 2
+        body_size:
+          value: 14
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Southern Public Power District — Subdivision 1 through Subdivision 7
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-subdivisions-3-three-per
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:151478
+            - census:206821
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Subdivision 1, Subdivision 2, and Subdivision 3
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: 'Subdivision {n}'
+          per_district: 3
+        body_size:
+          value: 9
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Subdivision 1, Subdivision 2, and Subdivision 3
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-subdivisions-2-three-per
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:130428
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 2
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Cuming County Public Power District — Subdivision 1 and Subdivision 2
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: 'Subdivision {n}'
+          per_district: 3
+        body_size:
+          value: 6
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Cuming County Public Power District — Subdivision 1 and Subdivision 2
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-howard-greeley
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:151760
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Howard Greeley Rural Public Power District — Subdivision 1 through Subdivision 6
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: null
+          district_labels:
+            - 'Subdivision 1'
+            - 'Subdivision 2'
+            - 'Subdivision 3'
+            - { label: 'Subdivision 4', seats: 3 }
+            - 'Subdivision 5'
+            - 'Subdivision 6'
+        body_size:
+          value: 8
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Howard Greeley Rural Public Power District — Subdivision 1 through Subdivision 6
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-subdivisions-3-232
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:152024
+            - census:206823
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Subdivision 1, Subdivision 2, and Subdivision 3
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: null
+          district_labels:
+            - { label: 'Subdivision 1', seats: 2 }
+            - { label: 'Subdivision 2', seats: 3 }
+            - { label: 'Subdivision 3', seats: 2 }
+        body_size:
+          value: 7
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Subdivision 1, Subdivision 2, and Subdivision 3
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-twin-valleys
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:130479
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Twin Valleys Public Power District — Subdivision 1, Subdivision 2, Subdivision 3
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: null
+          district_labels:
+            - { label: 'Subdivision 1', seats: 3 }
+            - { label: 'Subdivision 2', seats: 2 }
+            - { label: 'Subdivision 3', seats: 2 }
+        body_size:
+          value: 7
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Twin Valleys Public Power District — Subdivision 1, Subdivision 2, Subdivision 3
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-southwest
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:108659
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Southwest Public Power District — Subdistrict 1, Subdistrict 2, Subdistrict 3
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: null
+          district_labels:
+            - { label: 'Subdistrict 1', seats: 3 }
+            - { label: 'Subdistrict 2', seats: 3 }
+            - { label: 'Subdistrict 3', seats: 2 }
+        body_size:
+          value: 8
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Southwest Public Power District — Subdistrict 1, Subdistrict 2, Subdistrict 3
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: public-power-or-irrigation-district-named
+    enabling_statute:
+      value: Neb. Rev. Stat. 32-512; 70-803 (public power or irrigation district, named subdivisions)
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+      quote:
+        their successors shall be nominated and elected on the nonpartisan ballot ... The term of each elected director
+        shall be not more than six years
+      citation: Neb. Rev. Stat. 32-512; 70-803
+    elected:
+      value: true
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+      quote:
+        their successors shall be nominated and elected on the nonpartisan ballot ... The term of each elected director
+        shall be not more than six years
+      citation: Neb. Rev. Stat. 32-512; 70-803
+    classifier:
+      function_names:
+        - 92 - ELECTRIC POWER UTILITY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:130392
+        - census:130484
+        - census:139105
+        - census:151508
+        - census:152078
+        - census:206813
+    offices:
+      - key: public-power-perennial-at-large
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:152078
+        title: '{jurisdiction} Board of Directors, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Perennial Public Power District — At Large
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Perennial Public Power District — At Large, Subdivision 1, Subdivision 2
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-perennial-subdivisions
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:152078
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 2
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Perennial Public Power District — Subdivision 1 and Subdivision 2
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: 'Subdivision {n}'
+          per_district: 2
+        body_size:
+          value: 6
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Perennial Public Power District — At Large, Subdivision 1, Subdivision 2
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-central-nebraska
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:139105
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Central Nebraska Public Power and Irrigation District — Dawson, Gosper, Kearney, Keith, Lincoln, and Phelps Subdivisions
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: null
+          district_labels:
+            - 'Dawson Subdivision'
+            - { label: 'Gosper Subdivision', seats: 3 }
+            - { label: 'Kearney Subdivision', seats: 3 }
+            - 'Keith Subdivision'
+            - 'Lincoln Subdivision'
+            - { label: 'Phelps Subdivision', seats: 3 }
+        body_size:
+          value: 12
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Central Nebraska Public Power and Irrigation District — Dawson, Gosper, Kearney, Keith, Lincoln, and Phelps Subdivisions
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-dawson
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:206813
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Dawson Public Power District — Buffalo, Dawson, and Lincoln Subdivisions
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: null
+          district_labels:
+            - { label: 'Buffalo Subdivision', seats: 4 }
+            - { label: 'Dawson Subdivision', seats: 4 }
+            - { label: 'Lincoln Subdivision', seats: 3 }
+        body_size:
+          value: 11
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Dawson Public Power District — Buffalo, Dawson, and Lincoln Subdivisions
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-kbr
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:130392
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director KBR Rural Public Power District — Brown, Cherry, Keya Paha, and Rock Subdivisions
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: null
+          district_labels:
+            - { label: 'Brown Subdivision', seats: 2 }
+            - 'Cherry Subdivision'
+            - { label: 'Keya Paha Subdivision', seats: 3 }
+            - { label: 'Rock Subdivision', seats: 3 }
+        body_size:
+          value: 9
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director KBR Rural Public Power District — Brown, Cherry, Keya Paha, and Rock Subdivisions
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-norris
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:130484
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Norris Public Power District — Subdivisions 1 through 6 and Central, East, and West Subdivisions
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: null
+          district_labels:
+            - 'Subdivision 1'
+            - 'Subdivision 2'
+            - 'Subdivision 3'
+            - 'Subdivision 4'
+            - 'Subdivision 5'
+            - 'Subdivision 6'
+            - 'Central Subdivision'
+            - 'East Subdivision'
+            - 'West Subdivision'
+        body_size:
+          value: 9
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Norris Public Power District — Subdivisions 1 through 6 and Central, East, and West Subdivisions
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: public-power-wheat-belt
+        office_type: public-power-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:151508
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 2
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Wheat Belt Public Power District — North Subdivision and South Subdivision
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+          label_pattern: null
+          district_labels:
+            - { label: 'North Subdivision', seats: 3 }
+            - { label: 'South Subdivision', seats: 4 }
+        body_size:
+          value: 7
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Wheat Belt Public Power District — North Subdivision and South Subdivision
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=70-615
+          quote: Six years, unless otherwise stated.
+          citation: Neb. Rev. Stat. 70-615
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: natural-resources-district
     enabling_statute:
       value: Neb. Rev. Stat. 32-513; 2-3213 (natural resources district)
@@ -909,13 +2211,42 @@ special_districts:
         - census:212932
         - census:213111
     offices:
-      - key: natural-resources-district-board
+      - key: nrd-at-large
         office_type: soil-water-conservation-board
-        applies_to: null
-        title: '{jurisdiction} Board'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:108582
+            - census:108681
+            - census:130418
+            - census:130430
+            - census:130593
+            - census:139165
+            - census:151427
+            - census:151442
+            - census:151498
+            - census:151698
+            - census:151735
+            - census:151756
+            - census:152047
+            - census:152057
+            - census:152085
+            - census:186463
+            - census:206812
+            - census:206816
+            - census:206817
+            - census:212932
+            - census:213111
+        title: '{jurisdiction} Board of Directors, At Large'
         seats:
           arrangement: at_large
-          count: null
+          count:
+            value: 1
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Natural Resources Districts — At Large
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
           district_count: null
           label_pattern: null
         body_size: null
@@ -940,7 +2271,13 @@ special_districts:
           citation: 'Neb. Const. art. XVII, sec. 5'
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
         powers: []
         pay: null
         pay_range: null
@@ -950,7 +2287,636 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
-        seat_count_known: false
+      - key: nrd-subdistricts-10-two-per
+        office_type: soil-water-conservation-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:108681
+            - census:151735
+            - census:152057
+            - census:213111
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 10
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Natural Resources Districts — Subdistrict 1 through Subdistrict 10
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+          label_pattern: 'Subdistrict {n}'
+          per_district: 2
+        body_size:
+          value: 21
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Natural Resources Districts — Subdistrict 1 through Subdistrict 10 and At Large
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nrd-subdistricts-9-two-per
+        office_type: soil-water-conservation-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:206812
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Lower Platte North Natural Resources District — Subdistrict 1 through Subdistrict 9
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+          label_pattern: 'Subdistrict {n}'
+          per_district: 2
+        body_size:
+          value: 19
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Lower Platte North Natural Resources District — Subdistrict 1 through Subdistrict 9 and At Large
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nrd-subdistricts-8-two-per
+        office_type: soil-water-conservation-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:151442
+            - census:152085
+            - census:212932
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Natural Resources Districts — Subdistrict 1 through Subdistrict 8
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+          label_pattern: 'Subdistrict {n}'
+          per_district: 2
+        body_size:
+          value: 17
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Natural Resources Districts — Subdistrict 1 through Subdistrict 8 and At Large
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nrd-subdistricts-7-two-per
+        office_type: soil-water-conservation-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:139165
+            - census:151756
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Natural Resources Districts — Subdistrict 1 through Subdistrict 7
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+          label_pattern: 'Subdistrict {n}'
+          per_district: 2
+        body_size:
+          value: 15
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Natural Resources Districts — Subdistrict 1 through Subdistrict 7 and At Large
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nrd-subdistricts-6-two-per
+        office_type: soil-water-conservation-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:186463
+            - census:206816
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Natural Resources Districts — Subdistrict 1 through Subdistrict 6
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+          label_pattern: 'Subdistrict {n}'
+          per_district: 2
+        body_size:
+          value: 13
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Natural Resources Districts — Subdistrict 1 through Subdistrict 6 and At Large
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nrd-subdistricts-5-two-per
+        office_type: soil-water-conservation-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:108582
+            - census:130430
+            - census:151427
+            - census:151698
+            - census:152047
+            - census:206817
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Natural Resources Districts — Subdistrict 1 through Subdistrict 5
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+          label_pattern: 'Subdistrict {n}'
+          per_district: 2
+        body_size:
+          value: 11
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Natural Resources Districts — Subdistrict 1 through Subdistrict 5 and At Large
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nrd-subdistricts-4-two-per
+        office_type: soil-water-conservation-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:130593
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director North Platte Natural Resources District — Subdistrict 1 through Subdistrict 4
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+          label_pattern: 'Subdistrict {n}'
+          per_district: 2
+        body_size:
+          value: 9
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director North Platte Natural Resources District — Subdistrict 1 through Subdistrict 4 and At Large
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nrd-subdistricts-11-single
+        office_type: soil-water-conservation-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:151677
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 11
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Papio-Missouri River Natural Resources District — Subdistrict 1 through Subdistrict 11
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+          label_pattern: 'Subdistrict {n}'
+        body_size:
+          value: 11
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Papio-Missouri River Natural Resources District — Subdistrict 1 through Subdistrict 11
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nrd-subdistricts-10-single
+        office_type: soil-water-conservation-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:151498
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 10
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Upper Republican Natural Resources District — Subdistrict 1 through Subdistrict 10
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+          label_pattern: 'Subdistrict {n}'
+        body_size:
+          value: 11
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Upper Republican Natural Resources District — Subdistrict 1 through Subdistrict 10 and At Large
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nrd-subdistricts-7-single
+        office_type: soil-water-conservation-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:151510
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director South Platte Natural Resources District — Subdistrict 1 through Subdistrict 7
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+          label_pattern: 'Subdistrict {n}'
+        body_size:
+          value: 7
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director South Platte Natural Resources District — Subdistrict 1 through Subdistrict 7
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nrd-subdistricts-6-single
+        office_type: soil-water-conservation-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:130418
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Director Middle Niobrara Natural Resources District — Subdistrict 1 through Subdistrict 6
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+          label_pattern: 'Subdistrict {n}'
+        body_size:
+          value: 7
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Director Middle Niobrara Natural Resources District — Subdistrict 1 through Subdistrict 6 and At Large
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2024, 2026); Neb. Rev. Stat. 2-3214
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513; 2-3213
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: reclamation-district
+    enabling_statute:
+      value: Neb. Rev. Stat. 32-516 (reclamation district board of directors)
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-516
+      quote: the directors of a reclamation district shall be elected on the nonpartisan ballot for terms of six years
+      citation: Neb. Rev. Stat. 32-516
+    elected:
+      value: true
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-516
+      quote: the directors of a reclamation district shall be elected on the nonpartisan ballot for terms of six years
+      citation: Neb. Rev. Stat. 32-516
+    classifier:
+      function_names:
+        - 86 - RECLAMATION
+      name_patterns: []
+      unit_keys:
+        - census:139160
+        - census:151765
+    offices:
+      - key: reclamation-district-subdivisions
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+            quote: Reclamation Districts — Subdivision 1, Subdivision 2, Subdivision 3
+            citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026); Neb. Rev. Stat. 32-516
+          label_pattern: 'Subdivision {n}'
+          per_district: 3
+        body_size:
+          value: 9
+          source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/2026/2026_General_Canvass_Book.pdf
+          quote: Reclamation Districts — Subdivision 1, Subdivision 2, Subdivision 3
+          citation: Nebraska Board of State Canvassers General Election Canvass Books (2022, 2024, 2026); Neb. Rev. Stat. 32-516
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-516
+          quote: the directors of a reclamation district shall be elected on the nonpartisan ballot for terms of six years
+          citation: Neb. Rev. Stat. 32-516
+        term_limit_terms: null
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-516
+          quote: the directors of a reclamation district shall be elected on the nonpartisan ballot for terms of six years
+          citation: Neb. Rev. Stat. 32-516
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: dike-levee-or-drainage-district
     enabling_statute:
       value: Neb. Rev. Stat. 31-301 and after (dike, levee or drainage district)
@@ -974,12 +2940,80 @@ special_districts:
         - 99 - OTHER MULTI-FUNCTION DISTRICTS
       name_patterns: []
       unit_keys:
-        - census:139105
         - census:151849
         - census:151854
-        - census:152053
-        - census:152054
         - census:190849
         - census:202135
         - census:218306
     offices: []
+  - key: regional-metropolitan-transit-authority
+    enabling_statute:
+      value: Neb. Rev. Stat. 18-808 and 32-551 (regional metropolitan transit authority)
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-808
+      quote: the election commissioner or county clerk shall divide the territory of the regional metropolitan transit authority into seven numbered districts for the purpose of electing members to the board
+      citation: Neb. Rev. Stat. 18-808
+    elected:
+      value: true
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+      quote: Candidates for the board of directors of a regional metropolitan transit authority shall be nominated at the statewide primary election and elected at the statewide general election on the nonpartisan ballot.
+      citation: Neb. Rev. Stat. 32-551
+    classifier:
+      function_names:
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+      name_patterns:
+        - '^omaha metropolitan transit authority$'
+      unit_keys:
+        - census:151676
+    offices:
+      - key: omaha-transit-authority-directors
+        office_type: transit-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-808
+            quote: the election commissioner or county clerk shall divide the territory of the regional metropolitan transit authority into seven numbered districts for the purpose of electing members to the board
+            citation: Neb. Rev. Stat. 18-808
+          label_pattern: District {n}
+        body_size:
+          value: 7
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-808
+          quote: the election commissioner or county clerk shall divide the territory of the regional metropolitan transit authority into seven numbered districts for the purpose of electing members to the board
+          citation: Neb. Rev. Stat. 18-808
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+          quote: Members elected in all subsequent elections shall serve four-year terms and until their successors are elected and qualified.
+          citation: Neb. Rev. Stat. 32-551
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+          quote: Members shall take office on the first Thursday after the first Tuesday in January following their election.
+          citation: Neb. Rev. Stat. 32-551
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+          quote: Candidates for the board of directors of a regional metropolitan transit authority shall be nominated at the statewide primary election and elected at the statewide general election on the nonpartisan ballot.
+          citation: Neb. Rev. Stat. 32-551
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

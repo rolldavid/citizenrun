@@ -53,6 +53,8 @@ export type ContestTally = {
   readonly certifiedWinners?: readonly string[] | undefined;
   /** True when winners must be withheld (e.g. unresolved RCV multi-round, recount tie, or unverified city runoff). */
   readonly holdWinner?: boolean | undefined;
+  /** True when the official canvass prints no ballot candidate for the contest (write-in or empty filing only). */
+  readonly noBallotCandidate?: boolean | undefined;
   /** State unit code (e.g. 5-digit MCD/place code or 4-digit school/SWCD code) kept separate from `districtText`. */
   readonly unitCode?: string | null | undefined;
 };
@@ -75,6 +77,7 @@ export type ResultsSourceId =
   | 'la-results'
   | 'va-results'
   | 'mn-sos-results'
+  | 'ne-canvass-book'
   | 'ne-sos-results'
   | 'co-sos-results'
   | 'county-archive-official'
@@ -114,6 +117,7 @@ export type ResultsSourceId =
   | 'id-results'
   | 'il-county-results'
   | 'il-electionstats-results'
+  | 'il-liberty-txt'
   | 'il-platinum-results'
   | 'il-regional-enr'
   | 'il-sbe-results'
@@ -123,6 +127,8 @@ export type ResultsSourceId =
   | 'md-sbe-results-dem'
   | 'md-sbe-results-rep'
   | 'md-sbe-results-np'
+  | 'mi-county-pdfs'
+  | 'mi-marquette-archive'
   | 'mi-sos-results'
   | 'mo-sos-results'
   | 'ms-sos-results'
@@ -147,6 +153,7 @@ export type ResultsSourceId =
   | 'ut-ltgov-results'
   | 'vt-sos-open-results'
   | 'vt-sos-results'
+  | 'il-kane-results'
   | 'wi-county-canvass'
   | 'wi-dane-results'
   | 'wv-sos-results'
@@ -200,8 +207,16 @@ export interface StateResultsSource {
   readonly allowOfficeSizeFallback?: boolean | ((tally: ContestTally) => boolean);
   /** True for newly registered sources that should backfill listed past dates a few per run. */
   readonly backfillListedDates?: boolean;
+  /** Optional per-run cap on backfilled past dates (e.g. 1 for rate-limited archive hosts). */
+  readonly backfillLimit?: number;
   /** For a known set of independent files, resume partial dates even after the due window. */
   expectedExportUrls?: ((date: string) => readonly string[]) | undefined;
+  /**
+   * For multi-site county sources whose stored URLs carry a dynamic version suffix (such as Clarity
+   * ENR `<site_url><version>/...`), returns the expected site URL prefixes on `date` so partial
+   * dates resume automatically whenever new county sites are added.
+   */
+  expectedSitePrefixes?: ((date: string) => Promise<readonly string[]>) | undefined;
   /** One stored export's tallies when the file it was stored as decides how it is read (its county's adapter). */
   parseStored?(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]>;
   /** True when the stored export itself states its results are certified or official (amendment A1). */

@@ -9,13 +9,6 @@ export const office = {
       partyMeeting: 'Filled at a meeting',
       closed: 'Filing closed',
     },
-    nextStep: 'Next step',
-    allSteps_one: 'See the step',
-    allSteps_other: 'See all {{count}} steps',
-    due: 'Due {{date}}',
-    form: 'Official form',
-    afterFiling: 'Reports due after filing',
-    afterFilingNone: 'No reports are due after filing for this office.',
   },
   meter: {
     easeName: 'Ease',
@@ -34,7 +27,6 @@ export const office = {
       low: 'Low on {{issue}}',
       none: 'Does not touch your issues',
     },
-    sourcesLink: 'Sources',
   },
   card: {
     cost: {
@@ -68,7 +60,6 @@ export const office = {
       payAtLeastMeeting: '{{place}} · pay by law at least {{amount}} per meeting',
       payAtLeastDay: '{{place}} · pay by law at least {{amount}} per day of service',
       unpaid: '{{place}} · unpaid',
-      payUnknown: '{{place}} · pay not known yet',
     },
   },
   lastResult: {
@@ -106,79 +97,29 @@ export const office = {
     noneListedUnofficial: 'No other candidate was listed in {{year}}, unofficial.',
   },
   holder: {
-    since: 'Holder since {{year}}',
+    since: 'In office since {{year}}',
     seatSince: '{{seat}} · {{since}}',
     term: '{{holder}} · term ends {{date}}',
-    sinceUntil: 'Holder since {{since}} · term ends {{end}}',
+    sinceUntil: 'In office since {{since}} · term ends {{end}}',
     until: 'Term ends {{end}}',
     termRan: '{{holder}} · term ran to {{date}}',
-    sinceRan: 'Holder since {{since}} · term ran to {{end}}',
+    sinceRan: 'In office since {{since}} · term ran to {{end}}',
     ran: 'Term ran to {{end}}',
     // A term whose last day has passed and cannot be stated: nobody past it is said to hold the office now.
     took: 'Took office {{since}}',
     lastKnown: 'Last known holder',
     tookRan: 'Took office {{since}} · term ran to {{end}}',
-    notKnown_one: '{{count}} holder not known yet',
-    notKnown_other: '{{count}} holders not known yet',
-    // Of an office one person holds.
-    notKnownOne: 'Holder not known yet',
+    notKnown_one: '{{count}} more holder not listed',
+    notKnown_other: '{{count}} more holders not listed',
     // Known not to be in the next race for the seat: the limit, the holder's word, or the list of who filed.
     termLimited: 'Term limit reached: cannot run for the next term',
-    // Counted here from the terms served: a count, never a verdict.
-    termCounted: 'By our count, has served as many terms in a row as the law allows',
-    termCount_one: 'In the seat since {{since}}: about {{count}} term of {{term}}.',
-    termCount_other: 'In the seat since {{since}}: about {{count}} terms of {{term}} each.',
-    termCountSeats: 'Our count may include terms in an earlier seat.',
-    limitLaw: 'The law',
-    limitLawCited: 'The law: {{citation}}',
     notRunning: 'Is not running again',
     notFiled: 'Not on the list of candidates for the next vote',
-    // Votes and money that are not known, said once under the holders. Plain where it is so of all.
-    bothNotKnown: 'Recorded votes and campaign money not known yet',
-    bothNotKnownOf_one: 'Recorded votes and campaign money of {{count}} holder not known yet',
-    bothNotKnownOf_other: 'Recorded votes and campaign money of {{count}} holders not known yet',
-    eitherNotKnownOf_one: 'Recorded votes or campaign money of {{count}} holder not known yet',
-    eitherNotKnownOf_other: 'Recorded votes or campaign money of {{count}} holders not known yet',
-    votesNotKnown: 'Recorded votes not known yet',
-    votesNotKnownOf_one: 'Recorded votes of {{count}} holder not known yet',
-    votesNotKnownOf_other: 'Recorded votes of {{count}} holders not known yet',
-    // Some of the votes are on file, not all of them.
-    votesNotComplete: 'Recorded votes not complete',
-    votesNotCompleteOf_one: 'Recorded votes of {{count}} holder not complete',
-    votesNotCompleteOf_other: 'Recorded votes of {{count}} holders not complete',
-    gaps: '{{notKnown}} · {{notComplete}}',
-    moneyNotKnown: 'Campaign money not known yet',
-    moneyNotKnownOf_one: 'Campaign money of {{count}} holder not known yet',
-    moneyNotKnownOf_other: 'Campaign money of {{count}} holders not known yet',
-    seatsNotKnown: 'How many people hold this office is not known yet.',
-    // Of an office whose government ended: nobody holds it now, and nothing more is looked for.
-    seatsNotKnownEnded: 'How many people held this office is not known.',
-    sinceDate: 'In office since {{date}}',
-    // One source behind several rows of the list, said once under them.
-    names: 'Names: {{source}}',
-    namesSome: '{{count}} of {{total}} names: {{source}}',
-    // After "List of October 2025, checked today.", which says by itself what it is a list of.
-    namesSomeListed: '{{source}} {{count}} of {{total}} names.',
-    results: 'Names from the election result. {{day}}.',
-    resultsSome: '{{count}} of {{total}} names from the election result. {{day}}.',
-    terms: 'Terms: {{source}}',
-    termsSome: '{{count}} of {{total}} terms: {{source}}',
-    parties: 'Parties: {{source}}',
-    // Under one row, where what the holder does inside the body was not confirmed for long.
-    role: 'Role: {{source}}',
-    partiesSome: '{{count}} of {{total}} parties: {{source}}',
-    people_one: '{{count}} person',
-    people_other: '{{count}} people',
     retentionNext: 'Faces a retention vote on {{date}}.',
     current: 'Current holder',
     endedUntil: 'Held the seat until {{end}}',
     endedFrom: 'Held the seat from {{since}} until {{end}}',
     endedSeat: '{{seat}} · until {{end}}',
-    entrenched: 'May be entrenched: nobody has run against the holder in years.',
-    entrenchedNoneListed:
-      'May be entrenched: nobody else has been listed against the holder in years.',
-    cash: 'Campaign cash',
-    cashAsOf: '{{amount}} on {{date}}',
   },
   // Why a seat has no name, in place of "Holder not known yet". A date is a day, a month or a year.
   unnamed: {
@@ -190,25 +131,18 @@ export const office = {
     all_one: 'Seat',
     all_other: 'All {{count}} seats',
     vacant: 'Vacant',
-    vacantOn: 'Vacant as of {{date}}',
     vacantSince: 'Vacant since {{date}}',
-    vacantSinceOn: 'Vacant since {{since}}, as of {{date}}',
+    // The month a source says it of, where none says since when.
+    vacantIn: 'Vacant in {{month}}',
     // A write-in may hold the seat, and may have had to file: only what the ballot printed is known.
     noneOnBallot: 'No name was printed on the ballot',
-    noneOnBallotOn: 'No name was printed on the ballot, as of {{date}}',
+    // Nobody is named for it, and no reason is on file.
+    notListed: 'Holder not listed',
     // Seats of a board without a name of their own: some names, and fewer than there are seats.
     fewOnBallot: 'The ballot had fewer names than seats',
-    fewOnBallotOn: 'The ballot had fewer names than seats, as of {{date}}',
     moved: 'The last holder moved to another office',
-    movedOn: 'The last holder moved to another office, as of {{date}}',
     movedTo: 'The last holder moved to another office: {{office}}',
-    movedToOn: 'The last holder moved to another office: {{office}}, as of {{date}}',
-    listEmpty: 'The official list names no one',
-    listEmptyOn: 'The official list of {{date}} names no one',
-    notNamed: 'The election result does not name the winner',
-    notNamedOn: 'The result of {{date}} does not name the winner',
     tie: 'The election ended in a tie',
-    tieOn: 'The election ended in a tie, as of {{date}}',
     heldBy: 'Comes with another office',
     heldByOffice: 'Comes with another office: {{office}}',
     notElected: 'Not elected by voters',
@@ -216,43 +150,36 @@ export const office = {
     otherUnit: 'Another government does this job',
     state: 'The state does this job',
     landowners: 'Chosen by landowners, not by all voters',
-    asOf: 'As of {{date}}',
-    seatAsOf: '{{seat}}, as of {{date}}',
   },
   // A certified winner who does not hold the office yet (D-1134).
   incoming: {
     termBegins: 'Elected, term begins on {{date}}',
-    notKnown: 'Elected, start of term not known yet',
+    notKnown: 'Elected',
     // The first day has passed and nobody has confirmed that the winner took the seat.
-    began: 'Elected for the term that began on {{date}}, not yet confirmed in office',
+    began: 'Elected for the term that began on {{date}}',
     result: 'Election result',
   },
   // The people of the last ballot, until a result replaces them.
   lastBallot: {
     onBallot: 'On the ballot',
     filed: 'Filed to run',
-    line: 'The vote was on {{date}}. The results are not known yet.',
+    line: 'The vote was on {{date}}. The results are not in yet.',
     // Where a file already says how one of them did.
-    lineNoCount: 'The vote was on {{date}}. The vote count is not known yet.',
+    lineNoCount: 'The vote was on {{date}}. The vote count is not in yet.',
     more_one: 'And {{number}} more person',
     more_other: 'And {{number}} more people',
   },
   candidate: {
-    filedOn: 'Filed {{date}} · created from public filings',
+    filedOn: 'Filed {{date}}',
     committee: 'Registered a campaign committee',
-    fromFilings: 'Created from public filings',
-    moreFor: 'More actions for {{name}}',
   },
   documentTitle: 'Office',
   notFound: {
     title: "We can't find that office.",
   },
-  issues: {
-    all: 'Show all {{count}} issues',
-    fewer: 'Show fewer issues',
-  },
   section: {
-    deal: 'What you could change',
+    about: 'About this office',
+    more: 'More about this office',
     win: 'What it takes to win',
     electoral: 'How it is won',
     where: 'Where it is',
@@ -266,11 +193,8 @@ export const office = {
     holders: 'Who holds it',
     holdersLast: 'Who held it last',
     board: 'Board control',
-    filing: 'Filing',
-    effort: 'How hard, how much',
-    sources: 'Sources',
     running: 'Who is running',
-    posts: 'Posts',
+    votes: 'Coming votes',
   },
   results: {
     caption: 'Past results',
@@ -282,20 +206,11 @@ export const office = {
     turnout: 'Turnout',
     turnoutRegistered: '{{rateBp, percent}} of registered voters',
     turnoutAdults: '{{rateBp, percent}} of adults',
-    // Said once under the results, for those of these years.
-    turnoutNotKnown: 'Turnout is not known yet for {{years}}.',
-    turnoutNotKnownMany: 'Turnout is not known yet for {{number}} of these {{total}} results.',
     // Two official counts of the registered voters differ: no exact share is said.
-    turnoutAbout:
-      'About {{rateBp, share}} of registered voters. Sources differ on how many there are.',
-    turnoutUnder:
-      'Under {{rateBp, share}} of registered voters. Sources differ on how many there are.',
-    turnoutBetween:
-      'Between {{low, share}} and {{high, share}} of registered voters. Sources differ on how many there are.',
-    turnoutUpTo:
-      'Up to {{high, share}} of registered voters. Sources differ on how many there are.',
-    registeredVoters: '{{number}} registered voters',
-    asOf: 'As of {{date}}',
+    turnoutAbout: 'About {{rateBp, share}} of registered voters.',
+    turnoutUnder: 'Under {{rateBp, share}} of registered voters.',
+    turnoutBetween: 'Between {{low, share}} and {{high, share}} of registered voters.',
+    turnoutUpTo: 'Up to {{high, share}} of registered voters.',
     winnerParty: '{{name}}, {{party}}',
     retentionVote: 'Yes or no vote',
     retained: 'Kept: {{yes}} yes, {{no}} no',
@@ -307,8 +222,6 @@ export const office = {
     yearGeneralRunoff: '{{year}} runoff',
     yearSpecial: '{{year}} special election',
     yearRetention: '{{year}} retention',
-    // A result with its seat, where a line names it by its year.
-    yearSeat: '{{year}} ({{seat}})',
     // Which seat of a board a result is of, where the board filled more than one that day.
     seat: {
       ward: 'Ward {{label}}',
@@ -334,11 +247,7 @@ export const office = {
     personVotes_other: '{{number}} votes',
     share: '{{shareBp, percent}}',
     otherVotes: 'Other votes',
-    listShort_one: 'This list is {{number}} vote short of the total, so no shares are shown.',
-    listShort_other: 'This list is {{number}} votes short of the total, so no shares are shown.',
-    othersNotKnown: 'The votes of everyone else who ran are not known yet.',
-    allNotKnown: 'The votes of everyone who ran are not known yet.',
-    listOver: 'These votes add up to more than the total, so no shares are shown.',
+    othersRan: 'Other people ran too.',
     // A race that the law decides without a vote.
     noVote: {
       votes: 'No vote held',
@@ -346,15 +255,11 @@ export const office = {
       full: 'As many people filed as there are seats. The law declares the winners without a vote.',
       fewer:
         'Fewer people filed than there are seats. The law declares them the winners without a vote.',
-      law: 'The law that says so',
-      paper: 'The paper that names the winner',
-      paperMany: 'The paper that names the winners',
     },
   },
   lean: {
     primaryDecides: 'The primary decides this one.',
     a11y: 'How the district votes: {{lean}}.',
-    a11yApproximate: 'How the district votes: {{lean}}, approximate.',
     a11yUnknown: 'How the district votes is not known yet.',
     moreDemocratic: 'More Democratic',
     moreRepublican: 'More Republican',
@@ -363,68 +268,30 @@ export const office = {
     ended: 'This government ended on {{date}}. No one can run for this office.',
     successor: 'Its successor is {{place}}.',
     successorOffice: 'See {{office}}',
-    source: 'Source: {{domain}}',
     retired: 'This office is no longer listed.',
-    placeholder: 'We know this office exists, but not its details yet.',
-    clerk: 'Ask the clerk',
-    noElection: "We don't know the next election date yet. We are still looking for it.",
-    closed: 'Filing has closed for the next election.',
     partySeat: 'Only {{party}} voters in {{precinct}} elect this seat.',
   },
   field: {
-    title: 'Office title',
-    seats: 'Seats',
-    bodySize: 'Board size',
-    seatsUpNext: 'Seats up next',
     termYears: 'Term',
     termLimitTerms: 'Term limit',
-    partisan: 'Partisan or nonpartisan',
     payAnnualCents: 'Pay a year',
-    payKind: 'Kind of pay',
     payAmountCents: 'Pay',
-    payPeriod: 'Pay period',
     payChangeNote: 'Pay changes',
     benefits: 'Benefits',
     hoursPerWeek: 'Hours',
-    fullTime: 'Full-time',
-    meetingTimes: 'Meeting times',
     filingFeeCents: 'Filing fee',
-    signaturesRequired: 'Signatures',
-    whereToFile: 'Where to file',
-    eligibility: 'Who can run',
-    electionDate: 'Election day',
-    filingOpens: 'Filing opens',
     filingDeadline: 'Filing deadline',
-    petitionDue: 'Petitions due',
     fitsDayJob: 'Fits around a job',
     termPayCents: 'Pay over one term',
     effectiveHourlyCents: 'Pay per hour',
-    budget: 'Budget',
-    partySelection: 'How the seat is filled',
-    electorateCount: 'Members who vote',
     payMaxCents: 'Can rise to',
     payMinCents: 'Least the law allows',
-    party: 'Party',
-    holder: 'Holder',
-    electoral: 'Electoral votes to win',
-    power: 'What it controls',
-    endedOn: 'The day it ended',
-    successor: 'Its successor',
-    noDate: 'When the election is held',
   },
   filing: {
     noFee: 'No fee',
-    steps: 'See the filing steps',
-    stepsTitle: 'How to file',
-    noTracks: 'The filing steps are not known yet.',
-    // Under the first sentence of a longer text, on a tile that opens it whole.
-    readRest: 'Read the rest',
-    runHint: 'Tap Run for a step-by-step plan with these dates.',
   },
   // The days on which voters decide on the office. A day worked out from past elections is expected.
   vote: {
-    next: 'Next vote',
-    coming: 'Coming votes',
     where: 'Where to vote',
     kind: {
       primary: 'Primary',
@@ -439,19 +306,13 @@ export const office = {
     dayExpected: 'Expected {{date}}',
     line: '{{kind}}, {{date}}',
     lineExpected: '{{kind}}, expected {{date}}',
-    // Under a day: what is voted on, then the caption of the day ("From the 2023 result.").
-    marked: '{{kind}}. {{mark}}',
   },
   partySelection: {
     caucus: 'Filled at a party caucus, not by filing.',
     partyMeeting: 'Filled at a party meeting, not by filing.',
-    primaryBallot: 'Chosen on the primary ballot.',
   },
   sources: {
     title: 'Sources',
-    view_one: 'View source',
-    view_other: 'View all {{count}} sources',
-    checkedNotKnown: 'The day this was checked is not known yet',
   },
   share: {
     toFollowers: 'Share with your followers',
@@ -463,24 +324,14 @@ export const office = {
     fewer: 'Show fewer',
   },
   running: {
-    // Nothing on file proves that nobody did.
-    none: 'Who has filed is not known yet.',
     showAll: 'Show all {{count}}',
     says: "Says they're running",
-    declared: "Says they're running, not verified",
+    // Nobody is on file while a person can file or a vote is coming. It never says that nobody filed.
+    notListed: 'Candidates not listed yet',
     menu: 'Options for @{{handle}}',
-  },
-  posts: {
-    more: 'Show more',
-  },
-  person: {
-    open: 'Positions and ways to help',
-    positions: 'On your issues',
-    allPositions: 'See all positions',
   },
   // The official pages of the governing body: the place is named, never the person who holds the office.
   links: {
-    title: 'Official pages',
     bodyPage: 'Official page',
     contactState: 'Contact the state',
     contactCounty: 'Contact the county',
@@ -499,7 +350,6 @@ export const office = {
   // The official contact points: each says whose it is, so a general line is never read as the holder's own.
   contact: {
     title: 'Contact this office',
-    notKnown: 'How to reach this office is not known yet.',
     hours: '{{desk}}, hours',
     page: '{{desk}}, contact page',
     meetings: '{{desk}}, meetings',
@@ -511,8 +361,6 @@ export const office = {
     open: 'Open',
     openName: 'Open {{page}}, {{site}}',
     noApp: 'No app on this device can open this. You can copy it from the page.',
-    old: 'May be out of date.',
-    allFrom: 'All from {{source}}',
     showAll: 'Show all {{count}} contacts',
     showFewer: 'Show fewer contacts',
     ownerOffice: 'This office',
@@ -570,16 +418,8 @@ export const office = {
       borough: 'Borough clerk',
       other: "Clerk's office",
     },
-    source: '{{office}}, see the source',
   },
   effort: {
-    campaignTime: 'Campaign time',
-    hours_one: '{{count, number}} hour',
-    hours_other: '{{count, number}} hours',
-    estimatedCost: 'Estimated cost',
-    assumptionsLead: 'This estimate assumes:',
-    showEstimate: 'How we estimate time and cost',
-    hideEstimate: 'Hide estimate details',
     conversationsPerVote: '{{value}} conversations for each vote needed',
     conversationsPerHour: '{{value}} conversations an hour',
     paperworkHours: '{{value}} hours of filing and paperwork',
@@ -589,15 +429,6 @@ export const office = {
     filingFeeUnknown: 'Filing fee not known yet',
     notarization: 'Notarization: {{amount}}',
     requiredAds: 'Required ads or notices: {{amount}}',
-  },
-  win: {
-    label: {
-      lastResult: 'Last time',
-      votesToWin: 'To win',
-      money: 'Money',
-      record: 'On your issues',
-      ballot: 'To get on the ballot',
-    },
   },
   winPath: {
     result: {
@@ -645,49 +476,12 @@ export const office = {
       turnoutRegistered: '{{rate, percent}} of registered voters cast a ballot in this race.',
       turnoutAdults:
         'Votes in this race equalled {{rate, percent}} of adults living in the district.',
-      conflict: 'Two official sources disagree on this result. Both are shown below.',
     },
     votes: {
-      about: 'About {{votes}} votes should win it next time ({{low}} to {{high}}).',
-      aboutOnly: 'About {{votes}} votes should win it next time.',
-      results: 'About {{votes}} votes should win it next time, based on the last result.',
-      easeHigh: 'Ease {{ease}} of 100 (high confidence).',
-      easeMedium: 'Ease {{ease}} of 100 (medium confidence).',
-      easeLow: 'Ease {{ease}} of 100 (low confidence).',
+      about: 'About {{votes}} votes should win it next time.',
       primaryDecides: 'The primary decides this one.',
       openVacant: 'The seat is vacant.',
-      openTermLimited:
-        'By our count, the incumbent has served as many terms in a row as the law allows.',
       openNotRunning: 'The incumbent is not on the list of candidates for the next vote.',
-    },
-    money: {
-      raised: '{{name}} raised {{amount}} for the {{cycle}} race.',
-      cycle: '{{from}}-{{to}}',
-      smallDonors: '{{amount}} came from donors who gave $200 or less.',
-      individuals: '{{amount}} came from individuals who gave more than $200.',
-      committees: '{{amount}} came from committees ({{kinds}}).',
-      party: '{{amount}} came from party committees.',
-      own: '{{name}} put in {{amount}} of their own money ({{loans}} as loans).',
-      ownNoLoans: '{{name}} put in {{amount}} of their own money.',
-      outsideFor: 'Outside groups reported spending {{amount}} to support {{name}}.',
-      outsideAgainst: 'Outside groups reported spending {{amount}} to oppose {{name}}.',
-      outsideNamed: 'Outside groups reported spending {{amount}} on ads that name {{name}}.',
-      cash: '{{name}} had {{amount}} on hand on {{date}}.',
-      benchmark:
-        'Winners of this office usually raise about {{amount}} (median of {{count, number}} winners, {{cycles}}).',
-      benchmarkSpent: 'They usually spend about {{amount}} (median of {{count, number}} winners).',
-      benchmarkFew:
-        "Too few winners' reports to say what winning usually costs ({{count, number}} found).",
-      industries:
-        'Largest sources by industry or group: {{list}} ({{classified, percent}} of itemised money classified).',
-      industryItem: '{{name}} {{share, percent}}',
-    },
-    kind: {
-      smallDonors: 'donors who gave $200 or less',
-      individuals: 'individuals who gave more than $200',
-      committees: 'committees',
-      party: 'party committees',
-      own: 'their own money',
     },
     option: {
       yes: 'yes',
@@ -703,43 +497,7 @@ export const office = {
       listed_other: '{{name}} has {{count, number}} recorded votes on {{topic}}.',
       vote: 'Voted {{option}} on {{identifier}}, "{{title}}", on {{date}}.',
       sponsored: 'Sponsored {{identifier}}, "{{title}}", on {{date}}.',
-      ownWords: 'Has said: "{{quote}}" ({{source}}, {{date}}).',
-    },
-    ballot: {
-      deadline: 'File by {{date}}.',
-      deadlineTime: 'File by {{time}} on {{date}}.',
-      fee: 'The filing fee is {{amount}}.',
-      feeNone: 'There is no filing fee.',
-      signatures_one: 'You need {{count, number}} signature.',
-      signatures_other: 'You need {{count, number}} signatures.',
-      conflict: 'Two sources give different deadlines. Check both.',
-      runPlan: 'Every step, form and deadline is in the run plan.',
-      obligation: 'After filing: {{obligation}}, due {{date}}.',
-      obligationNoDate: 'After filing: {{obligation}}.',
-      support: '{{name}} publishes campaign links: {{links}}.',
-      linkCampaign: 'campaign site',
-      linkDonate: 'donations',
-      linkVolunteer: 'volunteering',
-    },
-    headline: {
-      raisedOfUsual:
-        '{{name}} raised {{amount}} for the {{cycle}} race, the largest share from {{kind}}; winners here usually raise about {{median}}.',
-      raised: '{{name}} raised {{amount}} for the {{cycle}} race, the largest share from {{kind}}.',
-      record_one:
-        'On {{topic}}, {{name}} has {{count, number}} recorded vote, most recently {{option}} on {{identifier}}.',
-      record_other:
-        'On {{topic}}, {{name}} has {{count, number}} recorded votes, most recently {{option}} on {{identifier}}.',
-      recordSponsored_one:
-        'On {{topic}}, {{name}} has {{count, number}} recorded vote and sponsored {{identifier}}.',
-      recordSponsored_other:
-        'On {{topic}}, {{name}} has {{count, number}} recorded votes and sponsored {{identifier}}.',
-    },
-    notKnown: {
-      result: 'Last result not known yet.',
-      votes: 'Votes to win not known yet.',
-      money: 'Money not known yet.',
-      record: 'Record not known yet.',
-      ballot: 'Filing details not known yet.',
+      ownWords: 'Has said: "{{quote}}" ({{date}}).',
     },
     line: {
       separator: ' · ',
@@ -755,17 +513,7 @@ export const office = {
       turnout: '{{rate, percent}} turnout',
       votes: '{{votes}} votes to win',
       votesAbout: 'About {{votes}} votes to win',
-      raised: '{{name}} raised {{amount}}',
-      raisedOfUsual: '{{name}} raised {{amount}} (winners: about {{median}})',
-      recordVote: 'Voted {{option}} on {{identifier}} ({{topic}})',
-      recordSponsored: 'Sponsored {{identifier}} ({{topic}})',
-      recordCount_one: '{{count, number}} vote on {{topic}}',
-      recordCount_other: '{{count, number}} votes on {{topic}}',
       fileBy: 'File by {{date}}',
-      fee: '{{amount}} fee',
-      feeNone: 'No filing fee',
-      signatures_one: '{{count, number}} signature',
-      signatures_other: '{{count, number}} signatures',
     },
   },
   publicPage: {

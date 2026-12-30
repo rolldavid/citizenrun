@@ -22,6 +22,8 @@ import type {
   PayKind,
   PayMaxPeriod,
   PayPeriod,
+  WindowConflicts,
+  WindowTrack,
 } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
 import { createFlagReader } from '../flags.ts';
@@ -83,6 +85,21 @@ export function activePeople(p: PeopleTable): SQL {
     and not ${personTakenDown(sql`${p.id}`)})`;
 }
 
+/**
+ * The dates of the filing tracks of the election on row `e`, by which a dispute is told to be about
+ * the main day or not; null where its sources agree, which reads no track.
+ */
+export function windowTracksSql(e: string): SQL {
+  const row = sql.raw(e);
+  // index: filing_tracks_track_key
+  return sql`case when ${row}.deadline_conflict is not null then (
+    select jsonb_agg(jsonb_build_object('track', wt.track, 'opensOn', wt.opens_on,
+                                        'closesOn', wt.closes_on,
+                                        'closesTime', to_char(wt.closes_time, 'HH24:MI'),
+                                        'petitionDue', wt.petition_due) order by wt.track)
+    from filing_tracks wt where wt.election_id = ${row}.id) end`;
+}
+
 // ---------------------------------------------------------------------------------------------------
 // L-office-summary
 
@@ -96,6 +113,10 @@ export type OfficeElectionCandidateRow = {
   filing_deadline: string | null;
   /** 'HH:MM'. */
   filing_deadline_time: string | null;
+  /** What the election's sources disagree on, as stored. */
+  deadline_conflict: WindowConflicts;
+  /** The dates of the election's tracks (windowTracksSql); null where its sources agree. */
+  window_tracks: WindowTrack[] | null;
   /** The headline track's stored proof, or null when the election has no deadline or no such track. */
   proof: unknown;
   /** The headline track's opens_on; null with no headline track. */
@@ -590,12 +611,14 @@ export async function officeSummaryRows(
   // election after its last day is one of its own.
   const governmentEndedOn = governmentEndedOnSql('j', officeToday);
   const stands = sql`(${governmentEndedOn}) is null`;
-  // The Pago Pago date keeps every deadline still open somewhere; the exact test is
-  // pickNextElection's, in the jurisdiction's zone. A runoff or a retention is never fileable
+  // The Pago Pago date keeps every deadline still open somewhere, and a day its sources differ on may
+  // be a later one; the exact test is pickNextElection's, in the jurisdiction's zone. A runoff or a retention is never fileable
   // (L-target-election rule 1).
   const stillOpen = sql`e.kind not in ('primary_runoff', 'general_runoff', 'retention')
       and ${electionStandsSql('e', 'j')}
-      and (e.filing_deadline >= ${today} or (e.filing_deadline is null and e.election_date > ${today}))`;
+      and (e.filing_deadline >= ${today}
+           or ((e.filing_deadline is null or e.deadline_conflict is not null)
+               and e.election_date > ${today}))`;
   // L-office-summary step 4: the viewer's open declaration gives running and declarationId.
   // index: declarations_one_open
   const viewerDeclaration =
@@ -766,6 +789,8 @@ export async function officeSummaryRows(
                    'filing_opens', c.filing_opens,
                    'filing_deadline', c.filing_deadline,
                    'filing_deadline_time', to_char(c.filing_deadline_time, 'HH24:MI'),
+                   'deadline_conflict', c.deadline_conflict,
+                   'window_tracks', ${windowTracksSql('c')},
                    'proof', hp.proof,
                    'headline_opens_on', hp.opens_on,
                    'headline_opening_not_set', hp.opening_not_set,
@@ -774,20 +799,20 @@ export async function officeSummaryRows(
                    'headline_where_to_file', hp.where_to_file)) as candidates
           from (
             select e.id, e.election_date, e.kind, e.party, e.filing_opens, e.filing_deadline,
-                   e.filing_deadline_time
+                   e.filing_deadline_time, e.deadline_conflict
             from elections e
             where o.next_election_id is not null and e.id = o.next_election_id
               and ${electionStandsSql('e', 'j')}
             union all
             select e.id, e.election_date, e.kind, e.party, e.filing_opens, e.filing_deadline,
-                   e.filing_deadline_time
+                   e.filing_deadline_time, e.deadline_conflict
             from elections e
             where o.next_election_id is null and e.office_id = o.id and e.retired_at is null
               and ${stillOpen}
               and coalesce(e.filing_deadline, e.election_date) <= ${today} + 1
             union all
             (select e.id, e.election_date, e.kind, e.party, e.filing_opens, e.filing_deadline,
-                    e.filing_deadline_time
+                    e.filing_deadline_time, e.deadline_conflict
              from elections e
              where o.next_election_id is null and e.office_id = o.id and e.retired_at is null
                and ${stillOpen}
@@ -1085,7 +1110,7 @@ export type OfficeListFilters = {
   minImpact?: number | null;
   /** `ease` at least this; absent is no filter. */
   minEase?: number | null;
-  /** Only offices whose seat is known to be open at this moment (openSeatSql); absent is no filter. */
+  /** Only offices whose seat a source says is open at this moment (openOfficeIdsSql); absent is no filter. */
   openAt?: Date | null;
   /** Only offices whose next vote is within `days` days of `now`, on their own day; absent is no filter. */
   voteWithin?: { now: Date; days: number } | null;
@@ -1096,6 +1121,8 @@ export type OfficeListFilters = {
   excludeDistrictIds?: readonly string[] | null;
   /** Leave out the offices of these states (L-explore-mix's nation phase); absent is no filter. */
   excludeStates?: readonly string[] | null;
+  /** Leave out these offices, which came before the list (L-explore-window); absent is no filter. */
+  excludeOfficeIds?: readonly string[] | null;
 };
 
 /**
@@ -1502,6 +1529,10 @@ export function officeListFilterSql(
   if (excludeStates !== null && excludeStates.length > 0) {
     parts.push(sql`o.state <> all(${sql.param(excludeStates)}::char(2)[])`);
   }
+  const excludeOfficeIds = filters.excludeOfficeIds ?? null;
+  if (excludeOfficeIds !== null && excludeOfficeIds.length > 0) {
+    parts.push(sql`o.id <> all(${sql.param(excludeOfficeIds)}::uuid[])`);
+  }
   return parts;
 }
 
@@ -1794,7 +1825,7 @@ function openingRowsSql({ level }: OpeningOf): SQL {
  * deadline that has passed, so one before `today` has passed since: the office then has its place by
  * Opportunity among the offices after the order, until the next run (D-1170).
  */
-function stillOpensSql(today: string): SQL {
+export function stillOpensSql(today: string): SQL {
   return sql`(o.next_filing_deadline is null or o.next_filing_deadline >= ${today}::date)`;
 }
 
@@ -1804,7 +1835,13 @@ function stillOpensSql(today: string): SQL {
  */
 export async function officeOpeningPage(
   db: Db | Tx,
-  input: OpeningOf & { place: number; limit: number; todayPagoPago: string },
+  input: OpeningOf & {
+    place: number;
+    limit: number;
+    todayPagoPago: string;
+    /** Offices that came before the order (L-explore-window). */
+    excludeOfficeIds?: readonly string[] | null;
+  },
 ): Promise<(OfficeListRow & { place: number })[]> {
   // index: office_opening_order_pkey, office_level_order_pkey, offices_pkey, jurisdictions_pkey
   const rows = await db.execute<OfficeListDbRow & { place: number }>(
@@ -1815,6 +1852,7 @@ export async function officeOpeningPage(
         join jurisdictions j on j.id = o.jurisdiction_id
         where w.place > ${input.place}::int and o.retired_at is null and not o.placeholder
           and ${stillOpensSql(input.todayPagoPago)}
+          and o.id <> all(${sql.param([...(input.excludeOfficeIds ?? [])])}::uuid[])
         order by w.place
         limit ${input.limit}`,
     'objects',
@@ -2013,6 +2051,7 @@ function walkSql(
           excludeDistrictsOf: filters.excludeDistrictsOf ?? null,
           excludeDistrictIds: filters.excludeDistrictIds ?? null,
           excludeStates: filters.excludeStates ?? null,
+          excludeOfficeIds: filters.excludeOfficeIds ?? null,
         },
         input.todayPagoPago,
         sql`null`,

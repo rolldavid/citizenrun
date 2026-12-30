@@ -260,6 +260,8 @@ describe('navigation paths for active government sites', () => {
       'https://www.ci.greenfield.wi.us/699/My-Elected-Officials',
       'https://norwalkwi.gov/village-officials-directories/',
       'https://townofashippun.org/elected-official-list/',
+      'https://www.cornwallpubliclibrary.org/about-us/library-board/',
+      'https://longbeachlibrary.org/library-board-of-trustees/',
     ])
       expect(directoryPath(ok), ok).toBe(true);
 
@@ -297,6 +299,8 @@ describe('navigation paths for active government sites', () => {
       'https://www.lwv.org/elected-officials',
       'https://example.weebly.com/board-of-trustees',
       'https://example.wixsite.com/town/select-board',
+      site + 'library/staff',
+      site + 'library/minutes',
     ])
       expect(directoryPath(s), s).toBe(false);
   });
@@ -306,6 +310,12 @@ describe('navigation paths for active government sites', () => {
     expect(index.size).toBeGreaterThanOrEqual(2320);
     expect(index.get('NY:census:253332')?.[4]).toBe(
       'https://albionjointfdny.gov/board-of-fire-commissioners/',
+    );
+    expect(index.get('NY:census:221110')?.[4]).toBe(
+      'https://www.albanypubliclibrary.org/about/board-of-trustees/',
+    );
+    expect(index.get('NY:census:153153')?.[4]).toBe(
+      'https://www.cornwallpubliclibrary.org/about-us/library-board/',
     );
     expect(index.get('NY:census:181459')?.[4]).toBe('https://www.albanyschools.org/boe');
     expect(index.get('IL:census:207883')?.[4]).toBe(

@@ -173,10 +173,10 @@ describe('Oregon special districts', () => {
     const { template } = await fragmentTemplateForTest(FRAGMENT);
     const entries = template.special_districts.flatMap((b) => b.offices);
     expect([...new Set(entries.map((o) => o.schedule))].sort()).toEqual(
-      [...orSpecialDistrictsPart.schedules].sort(),
+      [...orSpecialDistrictsPart.schedules, 'or_county_cycle'].sort(),
     );
     expect([...new Set(entries.map((o) => o.track_set))].sort()).toEqual(
-      [...orSpecialDistrictsPart.trackSets].sort(),
+      [...orSpecialDistrictsPart.trackSets, 'or_county_nonpartisan'].sort(),
     );
   });
 
@@ -284,7 +284,10 @@ describe('Oregon special districts', () => {
       [
         'peoples-utility-district',
         true,
-        [['public-power-board', 5, 4, 'or_district_general_even', 'or_district_pud']],
+        [
+          ['public-power-board', 5, 4, 'or_district_general_even', 'or_district_pud'],
+          ['public-power-board', null, 4, 'or_district_general_even', 'or_district_pud'],
+        ],
       ],
       [
         'transportation-district',
@@ -307,10 +310,19 @@ describe('Oregon special districts', () => {
       ['intergovernmental-body', false, []],
       ['district-improvement-company', false, []],
       ['joint-dispatch-agency', false, []],
+      [
+        'metropolitan-service-district',
+        true,
+        [
+          ['special-district-other', 1, 4, 'or_county_cycle', 'or_county_nonpartisan'],
+          ['special-district-other', null, 4, 'or_county_cycle', 'or_county_nonpartisan'],
+        ],
+      ],
     ]);
     // Fixed-size boards are elected in parts with no split stated per district; unsized boards
     // mark seat_count_known: false. None carries stagger groups.
     for (const block of template.special_districts) {
+      if (block.key === 'metropolitan-service-district') continue;
       for (const office of block.offices) {
         if (office.placeholder === true) continue;
         expect(office.stagger, office.key).toEqual([]);
@@ -337,19 +349,20 @@ describe('Oregon special districts', () => {
       'cemetery-maintenance-district active': 65,
       'county-service-district active': 3,
       'district-improvement-company active': 14,
-      'domestic-water-supply-district active': 109,
+      'domestic-water-supply-district active': 108,
       'drainage-district active': 36,
       'health-district active': 30,
       'housing-authority active': 18,
-      'intergovernmental-body active': 49,
+      'intergovernmental-body active': 48,
       'irrigation-district active': 57,
       'joint-dispatch-agency active': 4,
       'joint-water-and-sanitary-authority active': 6,
       'library-district active': 26,
       'mass-transit-district active': 3,
+      'metropolitan-service-district active': 1,
       'none active': 11,
       'park-and-recreation-district active': 54,
-      'peoples-utility-district active': 11,
+      'peoples-utility-district active': 12,
       'port active': 22,
       'port-of-portland active': 1,
       'road-assessment-district active': 4,

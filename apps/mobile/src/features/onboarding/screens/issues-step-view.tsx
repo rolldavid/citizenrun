@@ -62,8 +62,8 @@ const HELPER: ViewStyle = { marginTop: space.x2 };
 const CONTROL: ViewStyle = { marginTop: space.x6 };
 
 /**
- * The issue picker under an app bar, as the settings screen draws it: pick 3 to 10 issues and star
- * up to 3. The picks are the screen's own until the
+ * The issue picker under an app bar, as the settings screen draws it: pick issues within the limits of
+ * the view-model and star up to 3. The picks are the screen's own until the
  * footer's button hands them over, in the list's order.
  */
 export function IssuesStepView({
@@ -84,6 +84,7 @@ export function IssuesStepView({
   useFocusOnMount(headingRef);
   const { selection, limitHit, onToggle, onToggleStar, onLimit, picks } = useIssueSelection(
     vm.status === 'ready' ? vm.data : null,
+    frame !== undefined,
   );
 
   const countLine = t('onboarding:issues.count', {

@@ -154,9 +154,7 @@ describe('DeadlineLine', () => {
     for (const theme of ['light', 'dark'] as const) {
       const line = draw(STATES.cardUnknown, { theme });
       // The words say it, at full contrast: never grey, never a dash, never a blank.
-      expect(line.textContent).toBe(
-        'Filing deadline not known yet. Confirm with your election office.',
-      );
+      expect(line.textContent).toBe('Filing closes: date unavailable.');
       expect(line.style.color).toBe(written(color[theme].text));
       expect(line.style.color).not.toBe(written(color[theme].textSecondary));
       expect(line.style.opacity).toBe('');

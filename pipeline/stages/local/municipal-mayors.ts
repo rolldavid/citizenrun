@@ -1,7 +1,6 @@
 import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import { weeklyRotation } from '../../sources/state-local-rosters/weekly.ts';
-import { iowaDirectories } from '../../sources/state-local-rosters/ia.ts';
 import {
   isIaLeague,
   leagueCouncilFact,
@@ -53,11 +52,7 @@ type Input = {
   >;
 };
 type Position = { unit: string; slug: string };
-const covered = new Set<string>(
-  iowaDirectories.filter((s) => s.kind === 'city').map((s) => s.fips),
-);
-// Require independent city, county, place and mayor evidence in the active
-// edition. Keep every county with its own election directory out of the batch.
+// Require independent city, county, place and mayor evidence in the active edition.
 export function municipalMayorTargets(input: Input, state: State) {
   const units = new Map(
     input.units.filter((u) => u.state === state && u.census_active).map((u) => [u.source_key, u]),
@@ -98,7 +93,6 @@ export function municipalMayorTargets(input: Input, state: State) {
       !code ||
       !/^\d{5}$/.test(code) ||
       !code.startsWith(state === 'SC' ? '45' : '19') ||
-      (state === 'IA' && covered.has(code)) ||
       !(city.name.endsWith(' city') || (state === 'SC' && city.name.endsWith(' town'))) ||
       !/^tiger:place:\d{7}$/.test(district) ||
       !district.startsWith('tiger:place:' + code.slice(0, 2)) ||
@@ -175,7 +169,6 @@ export function municipalCouncilTargets(input: Input, state: State): CouncilTarg
       !code ||
       !/^\d{5}$/.test(code) ||
       !code.startsWith(state === 'SC' ? '45' : '19') ||
-      (state === 'IA' && covered.has(code)) ||
       !(city.name.endsWith(' city') || (state === 'SC' && city.name.endsWith(' town'))) ||
       !/^tiger:place:\d{7}$/.test(district) ||
       !district.startsWith('tiger:place:' + code.slice(0, 2)) ||

@@ -273,7 +273,7 @@ describe('Indiana municipal family', () => {
     expect(rows(INDIANAPOLIS).filter((r) => r[3])).toEqual([]);
     const GENERAL_2026 = primaryAndGeneral('2026-05-05', '2026-11-03');
     for (const [key, title, place, termYears, expectedDates] of [
-      [FORT_WAYNE, 'Fort Wayne city Common Council', 'tiger:place:1825000', null, MUNICIPAL_2027],
+      [FORT_WAYNE, 'Fort Wayne city Common Council', 'tiger:place:1825000', 4, MUNICIPAL_2027],
       [HUNTERTOWN, 'Huntertown town Council', 'tiger:place:1835266', 4, GENERAL_2026],
     ] as const) {
       const council = office(key, title);
@@ -285,9 +285,7 @@ describe('Indiana municipal family', () => {
       expect(council.term_years, title).toBe(termYears);
       expect(council.pay_annual_cents, title).toBeNull();
       expect(council.seats_up_next, title).toBeNull();
-      expect(Object.keys(council.field_meta).sort(), title).toEqual(
-        termYears === null ? ['partisan'] : ['partisan', 'term_years'],
-      );
+      expect(Object.keys(council.field_meta).sort(), title).toEqual(['partisan', 'term_years']);
       expect(council.district_key, title).toBe(place);
       expect(
         run.expand.officePowers.filter((p) => p.office_key === council.slug).length,

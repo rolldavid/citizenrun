@@ -54,7 +54,8 @@ export type RosterTurnoverDecision =
         | 'dated_after_term_end'
         | 'observed_after_term_end'
         | 'confirmed_by_result'
-        | 'refreshed_list';
+        | 'refreshed_list'
+        | 'new_since_baseline';
     }
   | { readonly status: 'held'; readonly termEndedOn: string }
   | { readonly status: 'expired' };
@@ -433,6 +434,8 @@ export function evaluateRosterTurnover(input: {
   readonly confirmedByResult?: boolean;
   readonly contradictedByResult?: boolean;
   readonly listRefreshedAfterTermEnd?: boolean;
+  /** True when the holder's name is new since the pre-turnover baseline list (not ended by calendar alone). */
+  readonly isNewSinceBaseline?: boolean;
   readonly holdDays?: number;
 }): RosterTurnoverDecision {
   const {
@@ -444,6 +447,7 @@ export function evaluateRosterTurnover(input: {
     confirmedByResult = false,
     contradictedByResult = false,
     listRefreshedAfterTermEnd = false,
+    isNewSinceBaseline = false,
     holdDays = LOCAL_TERM_END_HOLD_DAYS,
   } = input;
   if (termEnd === null) return { status: 'current', reason: 'in_term' };
@@ -456,6 +460,9 @@ export function evaluateRosterTurnover(input: {
   }
   if (confirmedByResult) {
     return { status: 'current', reason: 'confirmed_by_result' };
+  }
+  if (isNewSinceBaseline && !contradictedByResult) {
+    return { status: 'current', reason: 'new_since_baseline' };
   }
   if (asOf === null && !contradictedByResult) {
     const observed = firstSeenOn ?? readOn;

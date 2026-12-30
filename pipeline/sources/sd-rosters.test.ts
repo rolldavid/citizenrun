@@ -12,6 +12,7 @@ import {
   dolaDistricts,
   hasDistrictKindConflict,
   holderName,
+  joinColoradoDolaByLgId,
   linkSdHolders,
   parseSpdpidEntryDate,
   readDolaCounties,
@@ -26,6 +27,7 @@ import {
   sdSiteCandidates,
   siteUrl,
   spdpidRoster,
+  stopBeforeCommunityAuthorityHeading,
   termDate,
   texasCountyGeoid,
 } from './sd-rosters.ts';
@@ -324,13 +326,29 @@ describe('district names', () => {
     ]);
   });
 
-  it('turns a Comptroller county code into the county GEOID (FIPS 2n − 1)', () => {
+  it('turns a Comptroller county code into the county GEOID, including the nine Ma/Mc counties', () => {
     expect(texasCountyGeoid(1)).toBe('48001');
     expect(texasCountyGeoid(127)).toBe('48253');
+    expect(texasCountyGeoid(153)).toBe('48305');
+    expect(texasCountyGeoid(154)).toBe('48313'); // Madison
+    expect(texasCountyGeoid(155)).toBe('48315'); // Marion
+    expect(texasCountyGeoid(156)).toBe('48317'); // Martin
+    expect(texasCountyGeoid(157)).toBe('48319'); // Mason
+    expect(texasCountyGeoid(158)).toBe('48321'); // Matagorda
+    expect(texasCountyGeoid(159)).toBe('48323'); // Maverick
+    expect(texasCountyGeoid(160)).toBe('48307'); // McCulloch
+    expect(texasCountyGeoid(161)).toBe('48309'); // McLennan
+    expect(texasCountyGeoid(162)).toBe('48311'); // McMullen
+    expect(texasCountyGeoid(163)).toBe('48325'); // Medina
     expect(texasCountyGeoid(254)).toBe('48507');
     expect(texasCountyGeoid(0)).toBeNull();
     expect(texasCountyGeoid(255)).toBeNull();
     expect(texasCountyGeoid(null)).toBeNull();
+
+    // All 254 Comptroller county codes map bijectively to the 254 odd Texas county FIPS codes.
+    const all = Array.from({ length: 254 }, (_, i) => texasCountyGeoid(i + 1));
+    expect(new Set(all).size).toBe(254);
+    expect(all.every((geoid) => geoid !== null && /^48\d{3}$/u.test(geoid))).toBe(true);
   });
 });
 
@@ -1579,5 +1597,145 @@ describe('Texas alias pairs, county-suffix pass, kind guard, multi-source select
     expect(resolveTxDistrictTermEnd('2027-05')).toBeNull(); // Odd year not uniform general-law water cycle
     expect(resolveTxDistrictTermEnd('2028-03')).toBeNull(); // Non-May/Nov month
     expect(resolveTxDistrictTermEnd('2028-05-06')).toBe('2028-05-06');
+  });
+
+  it('includes the 10 verified Texas state-number/renamed aliases and joins Colorado Legacy 5,6,8,9,10,11 by LG_ID', () => {
+    const names = new Set(TX_DISTRICT_NAME_ALIASES.map((a) => a.stateName));
+    for (const expected of [
+      'NORTHLAKE WCID 1 OF DENTON COUNTY',
+      'REDBIRD RANCH WCID 2',
+      'REDBIRD RANCH WCID 3',
+      'CLOVERCREEK MUD',
+      'HARRIS-WALLER COUNTIES MUD 7',
+      'MONTGOMERY-GRIMES COUNTIES MUD 146B',
+      'TUSCOLA-TAYLOR COUNTY WCID 1',
+      'DENTON COUNTY MUD 12',
+      'COLTON MUD 2',
+      'CENTURY FARMS MUD OF COLLIN COUNTY',
+    ]) {
+      expect(names.has(expected), expected).toBe(true);
+    }
+
+    const existingCo: SdUnit[] = [
+      { key: 'census:220001', name: 'Legacy Metropolitan District No. 1', countyGeoid: '08059' },
+      { key: 'census:220007', name: 'Legacy Metropolitan District No. 7', countyGeoid: '08059' },
+      { key: 'co_dola:68141', name: 'Legacy Metropolitan District No. 5', countyGeoid: '08059' },
+    ];
+    const joined = joinColoradoDolaByLgId(
+      [
+        { lgId: '68141', name: 'Legacy Metropolitan District No. 5', countyGeoid: '08059' },
+        { lgId: '68142', name: 'Legacy Metropolitan District No. 6', countyGeoid: '08059' },
+        { lgId: '68143', name: 'Legacy Metropolitan District No. 7', countyGeoid: '08059' },
+        { lgId: '68144', name: 'Legacy Metropolitan District No. 8', countyGeoid: '08059' },
+      ],
+      existingCo,
+    );
+    expect(joined.matched.map((m) => [m.row.lgId, m.unitKey])).toEqual([
+      ['68141', 'co_dola:68141'],
+      ['68143', 'census:220007'],
+    ]);
+    expect(joined.missing.map((m) => m.lgId)).toEqual(['68142', '68144']);
+
+    const boardLines = stopBeforeCommunityAuthorityHeading([
+      'Board of Directors',
+      'Jordan Alvarez — President',
+      'Morgan Reid — Treasurer',
+      'Legacy Community Authority',
+      'Separate Authority Member — Chair',
+    ]);
+    expect(boardLines).toEqual([
+      'Board of Directors',
+      'Jordan Alvarez — President',
+      'Morgan Reid — Treasurer',
+    ]);
+  });
+
+  it('maps misspelled Utopia-Vanderpool ESD 1 and dual-county Waller-Harris ESD 200 aliases and holds Orange County ESD 2 across its oath date', () => {
+    const aliasMatch = (countyGeoid: string, stateName: string) =>
+      TX_DISTRICT_NAME_ALIASES.find(
+        (a) =>
+          a.countyGeoid === countyGeoid &&
+          districtNameKey(a.stateName) === districtNameKey(stateName),
+      )?.unitKey;
+    expect(aliasMatch('48463', 'Utopia Vanderpool Emergency SErvices DEistrict #1')).toBe(
+      'census:247009',
+    );
+    expect(aliasMatch('48019', 'Utopia Vanderpool Emergency SErvices DEistrict #1')).toBe(
+      'census:247009',
+    );
+    expect(aliasMatch('48201', 'Waller-Harris Emergency Services Distict #200')).toBe(
+      'census:247126',
+    );
+
+    const orangeUnit: SdUnit = {
+      key: 'census:247108',
+      name: 'Orange County Emergency Services District 2',
+      countyGeoid: '48361',
+    };
+    const orangeOffice: SdOffice = {
+      slug: 'tx-orange-county-esd-2-commissioner',
+      jurisdictionKey: orangeUnit.key,
+      officeTypeId: 'fire-district-board',
+      countyGeoid: '48361',
+      inventory: 'modeled',
+      label: null,
+    };
+    const orangeDistrict: SdDistrict = {
+      source: 'tx-spdpid',
+      state: 'TX',
+      district_id: '247108',
+      name: 'Orange County Emergency Services District #2',
+      kind: 'Emergency Services District',
+      county_geoids: ['48361'],
+      website: null,
+      website_quote: null,
+      report_year: 2026,
+      source_url: 'https://assets.comptroller.texas.gov/open-data-files/spdpid-entity.csv',
+    };
+    const preElectionHolder = holder({
+      district_id: '247108',
+      district_name: orangeDistrict.name,
+      full_name: 'Jordan Vale',
+      as_of: '2026-03-10',
+      report_year: 2026,
+    });
+
+    const beforeOath = linkSdHolders({
+      districts: [orangeDistrict],
+      holders: [preElectionHolder],
+      units: [orangeUnit],
+      offices: [orangeOffice],
+      today: '2026-12-29',
+    });
+    expect(beforeOath.links).toHaveLength(1);
+    expect(beforeOath.links[0]?.holder.term_end).toBe('2027-01-12');
+
+    const onOathDay = linkSdHolders({
+      districts: [orangeDistrict],
+      holders: [preElectionHolder],
+      units: [orangeUnit],
+      offices: [orangeOffice],
+      today: '2027-01-12',
+    });
+    expect(onOathDay.links).toHaveLength(0);
+    expect(onOathDay.unmatched.some((u) => u.reason === 'stale_report')).toBe(true);
+
+    const afterPostOathFiling = linkSdHolders({
+      districts: [orangeDistrict],
+      holders: [
+        holder({
+          district_id: '247108',
+          district_name: orangeDistrict.name,
+          full_name: 'Avery Brooks',
+          as_of: '2027-01-20',
+          report_year: 2027,
+        }),
+      ],
+      units: [orangeUnit],
+      offices: [orangeOffice],
+      today: '2027-01-21',
+    });
+    expect(afterPostOathFiling.links).toHaveLength(1);
+    expect(afterPostOathFiling.links[0]?.holder.full_name).toBe('Avery Brooks');
   });
 });

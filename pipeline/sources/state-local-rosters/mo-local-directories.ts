@@ -40,6 +40,7 @@ import {
   type DirectoryRow,
   type DirectoryUnitKind,
   type HolderName,
+  isTermEndBeyondReaderFloor,
 } from './types.ts';
 
 /** Next Missouri general municipal election date (1st Tuesday after 1st Monday in April, RSMo 115.121). */
@@ -118,7 +119,7 @@ function makeMoRow(opts: {
   readonly readOn: string;
   readonly sourceUrl: string;
 }): DirectoryRow | null {
-  if (opts.termEnd !== null && opts.termEnd !== undefined && opts.termEnd <= opts.readOn) {
+  if (isTermEndBeyondReaderFloor(opts.termEnd ?? null, opts.readOn)) {
     return null;
   }
   const unitLabel =
@@ -1448,7 +1449,7 @@ export function parseMoJacksonSchoolsPdfPages(
       if (!/^\d{2}$/u.test(endCol) || nameCol === '') continue;
       const endYear = `20${endCol}`;
       const termEnd = moAprilIso(endYear);
-      if (termEnd <= readOn) continue;
+      if (isTermEndBeyondReaderFloor(termEnd, readOn)) continue;
 
       const termStart = /^\d{2}$/u.test(electedCol) ? `20${electedCol}-04` : null;
       const holder = cleanMoPerson(nameCol);
@@ -1528,7 +1529,7 @@ export function parseMoPolkSpecialRoadPdfPages(
       const endYear = /April\s+(20\d{2})/iu.exec(termCol)?.[1];
       if (!endYear) continue;
       const termEnd = moAprilIso(endYear);
-      if (termEnd <= readOn) continue;
+      if (isTermEndBeyondReaderFloor(termEnd, readOn)) continue;
 
       const holder = cleanMoPerson(nameCol);
       if (holder === null) continue;

@@ -103,6 +103,8 @@ export const RATE_LIMIT_POLICIES = {
   ],
   'me.read': [{ subject: 'user', action: 'me_read', limit: 120, window: '1m', store: 'db' }], // E-ME-01, E-ME-05, E-ME-18
   'me.write': [{ subject: 'user', action: 'me_write', limit: 30, window: '1m', store: 'db' }], // E-ME-02, E-ME-09, E-ME-10, E-ME-11, E-ME-12, E-ME-16
+  // A person who goes through every issue and changes their mind writes one heart after another.
+  'me.issues': [{ subject: 'user', action: 'me_issues', limit: 90, window: '1m', store: 'db' }],
   'me.delete': [{ subject: 'user', action: 'me_delete', limit: 5, window: '1h', store: 'db' }], // E-ME-03
   'me.export': [{ subject: 'user', action: 'me_export', limit: 10, window: '1h', store: 'db' }], // E-ME-04, E-ME-06
   'me.handleCheck': [

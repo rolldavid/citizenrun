@@ -370,13 +370,15 @@ describe('tallyToResult', () => {
       ['Third', 230],
     ]);
 
-    // TX, GA, LA, MS cities and Collierville TN hold the leader when under 50%.
+    // TX, GA, LA, MS cities, Collierville TN, and Idaho runoff-ordinance cities (Idaho Falls, Pocatello) hold the leader when under 50%.
     for (const [slug, officeTypeId] of [
       ['tx-el-paso-city-representative-district-6', 'city-council'],
       ['ga-atlanta-city-mayor', 'mayor'],
       ['la-baton-rouge-city-council-district-1', 'city-council'],
       ['ms-jackson-city-mayor', 'mayor'],
       ['tn-collierville-town-alderman-position-1', 'city-council'],
+      ['id-idaho-falls-city-mayor', 'mayor'],
+      ['id-pocatello-city-mayor', 'mayor'],
     ] as const) {
       expect(isCityMajorityRunoffOffice(slug, officeTypeId), slug).toBe(true);
       const held = row(
@@ -563,6 +565,67 @@ describe('tallyToResult', () => {
       ['Alice', true],
       ['Bob', false],
     ]);
+
+    // Two candidates for one seat in a Minnesota nonpartisan primary both advance and are contested.
+    const twoForOne = row(
+      build(
+        tally([
+          ['Alex Rivera', 4200],
+          ['Jordan Kim', 3900],
+        ]),
+        1,
+        {
+          officeSlug: 'mn-duluth-city-mayor',
+          electionDate: '2023-08-08',
+          kind: 'primary',
+          party: null,
+        },
+      ),
+    );
+    expect(twoForOne.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Alex Rivera', true],
+      ['Jordan Kim', true],
+    ]);
+    expect(twoForOne.contested).toBe(true);
+    expect(twoForOne.margin_votes).toBeNull();
+
+    // One candidate for one seat in a Minnesota nonpartisan primary is not contested.
+    const oneForOne = row(
+      build(tally([['Alex Rivera', 4200]]), 1, {
+        officeSlug: 'mn-duluth-city-mayor',
+        electionDate: '2023-08-08',
+        kind: 'primary',
+        party: null,
+      }),
+    );
+    expect(oneForOne.candidates?.map((c) => [c.name, c.winner])).toEqual([['Alex Rivera', true]]);
+    expect(oneForOne.contested).toBe(false);
+    expect(oneForOne.margin_votes).toBeNull();
+
+    // Three candidates for two seats in a Minnesota nonpartisan primary all advance and are contested.
+    const threeForTwo = row(
+      build(
+        tally([
+          ['Alex Rivera', 500],
+          ['Jordan Kim', 450],
+          ['Casey Patel', 400],
+        ]),
+        2,
+        {
+          officeSlug: 'mn-duluth-city-council-at-large',
+          electionDate: '2023-08-08',
+          kind: 'primary',
+          party: null,
+        },
+      ),
+    );
+    expect(threeForTwo.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Alex Rivera', true],
+      ['Jordan Kim', true],
+      ['Casey Patel', true],
+    ]);
+    expect(threeForTwo.contested).toBe(true);
+    expect(threeForTwo.margin_votes).toBeNull();
   });
 
   it('more than 200 listed candidates are skipped', () => {
@@ -984,7 +1047,8 @@ describe('resolveContestMagnitude', () => {
       }),
     ).toBe(2);
 
-    // Stand-in 1-seat count (`seatCountKnown: false` or placeholder) is not treated as a known 1.
+    // Stand-in 1-seat count (`seatCountKnown: false` or placeholder) is not treated as a known 1,
+    // and never clamps an explicit multi-seat vote-for magnitude from an official results export.
     expect(
       resolveContestMagnitude({
         tally: { contestName: 'City Council', magnitude: null },
@@ -993,6 +1057,14 @@ describe('resolveContestMagnitude', () => {
         seatCountKnown: false,
       }),
     ).toBeNull();
+    expect(
+      resolveContestMagnitude({
+        tally: { contestName: 'Park Board Member', magnitude: 3 },
+        seatsUpNext: null,
+        officeSeats: 1,
+        seatCountKnown: false,
+      }),
+    ).toBe(3);
     expect(
       resolveContestMagnitude({
         tally: { contestName: 'City Council', magnitude: null },

@@ -606,8 +606,8 @@
   office_type: county-commission
   unit_name: Currituck County
   source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
-  verified_on: '2026-12-25'
-  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected countywide through 2026; voters approved a November 3, 2026 referendum switching to district elections starting in 2028 (districts 1, 2, 4 in 2028; remaining in 2030).
 - state: NC
   unit_geoid: '37055'
   office_type: county-commission
@@ -755,3 +755,619 @@
   source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
   verified_on: '2026-12-27'
   note: Nominating areas A-D require area residency, but all qualified voters of the entire school district elect every board member (14 Del. C. § 1070(5)).
+- state: AL
+  jurisdiction_key: census:100010
+  office_type: county-commission
+  unit_name: Jackson County
+  source_url: https://www.sos.alabama.gov/alabama-votes/voter/election-data
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: AL
+  jurisdiction_key: census:122486
+  office_type: county-commission
+  unit_name: Cherokee County
+  source_url: https://www.sos.alabama.gov/alabama-votes/voter/election-data
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: AL
+  jurisdiction_key: census:160519
+  office_type: county-commission
+  unit_name: Covington County
+  source_url: https://www.sos.alabama.gov/alabama-votes/voter/election-data
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: AL
+  jurisdiction_key: census:160535
+  office_type: county-commission
+  unit_name: Morgan County
+  source_url: https://www.sos.alabama.gov/alabama-votes/voter/election-data
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: AL
+  jurisdiction_key: census:177887
+  office_type: school-board
+  unit_name: Bullock County School District
+  source_url: https://www.sos.alabama.gov/alabama-votes/voter/election-data
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: AL
+  jurisdiction_key: census:177897
+  office_type: school-board
+  unit_name: Covington County School District
+  source_url: https://www.sos.alabama.gov/alabama-votes/voter/election-data
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: AL
+  jurisdiction_key: census:184282
+  office_type: county-commission
+  unit_name: St. Clair County
+  source_url: https://www.sos.alabama.gov/alabama-votes/voter/election-data
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: AL
+  jurisdiction_key: census:193049
+  office_type: county-commission
+  unit_name: Franklin County
+  source_url: https://www.sos.alabama.gov/alabama-votes/voter/election-data
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: AL
+  jurisdiction_key: census:209954
+  office_type: school-board
+  unit_name: Lamar County School District
+  source_url: https://www.sos.alabama.gov/alabama-votes/voter/election-data
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:102349
+  office_type: school-board
+  unit_name: Murray County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:116106
+  office_type: school-board
+  unit_name: Fannin County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:116118
+  office_type: school-board
+  unit_name: Paulding County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:116119
+  office_type: school-board
+  unit_name: Pickens County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:116126
+  office_type: school-board
+  unit_name: Union County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:116127
+  office_type: school-board
+  unit_name: Walker County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:161747
+  office_type: county-commission
+  unit_name: Echols County
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:178634
+  office_type: school-board
+  unit_name: Baker County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:178643
+  office_type: school-board
+  unit_name: Dade County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:178649
+  office_type: school-board
+  unit_name: Floyd County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:178654
+  office_type: school-board
+  unit_name: Gordon County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:178657
+  office_type: school-board
+  unit_name: Hall County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:178689
+  office_type: school-board
+  unit_name: White County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:188186
+  office_type: school-board
+  unit_name: Chattooga County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:188187
+  office_type: school-board
+  unit_name: Dawson County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:193151
+  office_type: county-commission
+  unit_name: Berrien County
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:201583
+  office_type: school-board
+  unit_name: Franklin County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:203056
+  office_type: school-board
+  unit_name: Whitfield County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:210154
+  office_type: school-board
+  unit_name: Banks County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:210169
+  office_type: school-board
+  unit_name: Oconee County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:213157
+  office_type: school-board
+  unit_name: Stephens County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: GA
+  jurisdiction_key: census:213259
+  office_type: school-board
+  unit_name: Habersham County School District
+  source_url: https://results.sos.ga.gov/
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: MD
+  jurisdiction_key: census:105976
+  office_type: county-commission
+  unit_name: Calvert County
+  source_url: https://elections.maryland.gov/elections/archive/2022/election_data/index.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: MD
+  jurisdiction_key: census:183762
+  office_type: county-commission
+  unit_name: Garrett County
+  source_url: https://elections.maryland.gov/elections/archive/2022/election_data/index.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: MD
+  jurisdiction_key: census:185797
+  office_type: county-commission
+  unit_name: "Queen Anne's County"
+  source_url: https://elections.maryland.gov/elections/archive/2022/election_data/index.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: MD
+  jurisdiction_key: census:208243
+  office_type: county-commission
+  unit_name: "St. Mary's County"
+  source_url: https://elections.maryland.gov/elections/archive/2022/election_data/index.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:109976
+  office_type: school-board
+  unit_name: Bertie County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:109983
+  office_type: school-board
+  unit_name: Cherokee County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:109995
+  office_type: county-commission
+  unit_name: Gates County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:110006
+  office_type: school-board
+  unit_name: McDowell County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:110022
+  office_type: school-board
+  unit_name: Elkin City Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:110040
+  office_type: city-council
+  unit_name: Northwest city
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:117962
+  office_type: school-board
+  unit_name: Chatham County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:117968
+  office_type: school-board
+  unit_name: Haywood County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:117975
+  office_type: school-board
+  unit_name: Rutherford County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:131714
+  office_type: city-council
+  unit_name: Lake Waccamaw town
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:131733
+  office_type: city-council
+  unit_name: Angier town
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:139458
+  office_type: city-council
+  unit_name: Trinity city
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:160446
+  office_type: school-board
+  unit_name: Dare County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:171088
+  office_type: county-commission
+  unit_name: Camden County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:171140
+  office_type: city-council
+  unit_name: Southport city
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:171148
+  office_type: city-council
+  unit_name: Navassa town
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:171197
+  office_type: city-council
+  unit_name: Cherryville city
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:171200
+  office_type: city-council
+  unit_name: Stanley town
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:171216
+  office_type: city-council
+  unit_name: Flat Rock village
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:171261
+  office_type: city-council
+  unit_name: Ayden town
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:171271
+  office_type: city-council
+  unit_name: Randleman city
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:186756
+  office_type: school-board
+  unit_name: Jackson County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:186786
+  office_type: city-council
+  unit_name: Bessemer City city
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:188458
+  office_type: school-board
+  unit_name: Mount Airy City Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:189297
+  office_type: school-board
+  unit_name: Stanly County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:191042
+  office_type: city-council
+  unit_name: Lewiston Woodville town
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:194741
+  office_type: city-council
+  unit_name: Valdese town
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:202290
+  office_type: school-board
+  unit_name: Hyde County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:202292
+  office_type: school-board
+  unit_name: Macon County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:203523
+  office_type: school-board
+  unit_name: Columbus County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:203527
+  office_type: school-board
+  unit_name: Surry County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:203529
+  office_type: school-board
+  unit_name: Washington County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:207460
+  office_type: school-board
+  unit_name: Carteret County Schools
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district school board seats elected by voters across the entire school district in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:208969
+  office_type: city-council
+  unit_name: Fletcher town
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:208992
+  office_type: city-council
+  unit_name: Badin town
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:211405
+  office_type: county-commission
+  unit_name: Surry County
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats elected by voters countywide in official general election precinct returns.
+- state: NC
+  jurisdiction_key: census:215229
+  office_type: city-council
+  unit_name: Mills River town
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip
+  verified_on: '2026-12-29'
+  note: Residency-ward or district council seats elected by voters across the entire municipality in official general election precinct returns.
+- state: WA
+  jurisdiction_key: census:114607
+  office_type: county-commission
+  unit_name: Jefferson County
+  source_url: https://results.vote.wa.gov/results/20241105/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:114608
+  office_type: county-commission
+  unit_name: Mason County
+  source_url: https://results.vote.wa.gov/results/20241105/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:114610
+  office_type: county-commission
+  unit_name: Walla Walla County
+  source_url: https://results.vote.wa.gov/results/20241105/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:136095
+  office_type: county-commission
+  unit_name: Grant County
+  source_url: https://results.vote.wa.gov/results/20241105/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:136096
+  office_type: county-commission
+  unit_name: Lincoln County
+  source_url: https://results.vote.wa.gov/results/20241105/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:176792
+  office_type: county-commission
+  unit_name: Asotin County
+  source_url: https://results.vote.wa.gov/results/20221108/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:176794
+  office_type: county-commission
+  unit_name: Cowlitz County
+  source_url: https://results.vote.wa.gov/results/20221108/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:176798
+  office_type: county-commission
+  unit_name: Kitsap County
+  source_url: https://results.vote.wa.gov/results/20221108/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:176799
+  office_type: county-commission
+  unit_name: Lewis County
+  source_url: https://results.vote.wa.gov/results/20241105/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:176800
+  office_type: county-commission
+  unit_name: Okanogan County
+  source_url: https://results.vote.wa.gov/results/20221108/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:176801
+  office_type: county-commission
+  unit_name: Pacific County
+  source_url: https://results.vote.wa.gov/results/20221108/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:176805
+  office_type: county-commission
+  unit_name: Thurston County
+  source_url: https://results.vote.wa.gov/results/20241105/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:183782
+  office_type: county-commission
+  unit_name: Benton County
+  source_url: https://results.vote.wa.gov/results/20241105/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:187880
+  office_type: county-commission
+  unit_name: Skagit County
+  source_url: https://results.vote.wa.gov/results/20221108/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:194179
+  office_type: county-commission
+  unit_name: Adams County
+  source_url: https://results.vote.wa.gov/results/20241105/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.
+- state: WA
+  jurisdiction_key: census:209714
+  office_type: county-commission
+  unit_name: Chelan County
+  source_url: https://results.vote.wa.gov/results/20221108/export.html
+  verified_on: '2026-12-29'
+  note: Residency-district commissioner seats; primary is nominated by district, while November general election is voted countywide in official precinct returns.

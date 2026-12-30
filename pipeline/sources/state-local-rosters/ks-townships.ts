@@ -9,6 +9,7 @@ import {
   directoryRow,
   failureOf,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   rowCarriesContact,
   words,
@@ -60,7 +61,7 @@ const roles = ['Clerk', 'Treasurer', 'Trustee'];
 export const KS_CLERK_TERM_END = '2027-01-10';
 export const KS_CLERK_NEXT_TERM_START = '2027-01-11';
 export const KS_TRUSTEE_TERM_END = '2028-12-31';
-const KS_CLERK_NEXT_TERM_END = '2031-01-12';
+export const KS_CLERK_NEXT_TERM_END = '2031-01-12';
 
 export type KsPeriodOptions = {
   readonly termEnd?: string | null;
@@ -330,7 +331,7 @@ function douglasOthers(s: Source, html: string, day: string): DirectoryRow[] {
     const name = words($(block).children('h3.card-title').text());
     const holder = holderName(name);
     const end = /Term Expires:\s*(20\d\d)/.exec(words($(block).text()))?.[1] ?? null;
-    if (end !== null && end < day.slice(0, 4)) continue;
+    if (isTermEndBeyondReaderFloor(end, day)) continue;
     const school = /^Public School Board/.test(title);
     const county = /^County (?:Commission|Officials)$/.test(tab);
     const city = /^(?:Baldwin City|Eudora|Lawrence|Lecompton)$/.test(tab) && !school;
@@ -477,13 +478,15 @@ export function parseKsTownships(
     if (names.has(null) || names.size !== officers.length) continue;
     rows.push(...officers);
   }
-  if (s.county === 'Douglas' && typeof data === 'string') rows.push(...douglasOthers(s, data, day));
+  const others =
+    s.county === 'Douglas' && typeof data === 'string' ? douglasOthers(s, data, day) : [];
+  rows.push(...others);
   if (!rows.length) return bad;
   return {
     kind: 'ok',
     directory,
     rows,
-    counts: countsOf(rows, 1, 0, entries.length - rows.length),
+    counts: countsOf(rows, 1, 0, Math.max(0, entries.length + others.length - rows.length)),
     refused: [],
     failed: [],
     unreadLines: [],

@@ -1,5 +1,4 @@
 import type { RecordTopic, RecordVoteRow } from '@citizenrun/shared';
-import type { RenderedLine } from '@citizenrun/shared/record';
 
 import type { Href, Paged } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
@@ -27,20 +26,10 @@ export type RecordIssueReadyData = {
   group: 'votes' | 'larger';
   onSelectGroup: (group: 'votes' | 'larger') => void;
   votes: Paged<RecordVoteRow>; // the selected group's pages
-  footers: readonly RenderedLine[]; // PersonRecord.footers: the fixed footers the list ends with
   measureHref: (slug: string) => Href; // '/measures/<slug>'
   section: Pick<
     RecordSectionData,
-    | 'personName'
-    | 'fundingHref'
-    | 'topicListHref'
-    | 'quoteHistory'
-    | 'reply'
-    | 'report'
-    | 'share'
-    | 'onOpenLink'
-    | 'methodHref'
-    | 'coverageHref'
+    'personName' | 'fundingHref' | 'quoteHistory' | 'reply' | 'share'
   >;
   shareMenu: ShareMenuViewModel; // the share menu `section.share` opens: open, or closed
   focus: ItemFocus;

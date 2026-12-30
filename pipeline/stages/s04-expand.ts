@@ -93,10 +93,11 @@ import { waSaoEndedUnits } from './expand/wa-sao-inactive.ts';
 import { texasWaterAssignments, txWaterReactivatedUnits } from './expand/tx-water.ts';
 import { fallbackDistricts } from './expand/districts.ts';
 import { buildElections } from './expand/elections.ts';
-import { buildSpecialElections } from './expand/special-elections.ts';
+import { applySeatsUpNext, buildSpecialElections } from './expand/special-elections.ts';
 import {
   CYCLE_MERGE_COUNTS,
   PAGE_CYCLE_COUNTS,
+  applyPageCycleTermLengths,
   mergeCycles,
   pageCycles,
   readLocalCycleChecks,
@@ -775,6 +776,7 @@ async function applyDerivedCycles(
   readonly output: ExpandOutput;
   readonly counts: Readonly<Record<(typeof DERIVED_CYCLE_COUNTS)[number], number>>;
   readonly sourceCounts: Readonly<Record<string, number>>;
+  readonly contestsBySlug: ReadonlyMap<string, readonly WindowContest[]>;
   readonly yearsUnknown: number | null;
   readonly heldCycles: ReadonlyMap<string, readonly HeldCycle[]>;
 }> {
@@ -875,17 +877,30 @@ async function applyDerivedCycles(
     page_cycle_elections: 0,
   };
   const withConflicts = [...output.conflicts, ...merged.conflicts];
+  const pageTerms = applyPageCycleTermLengths({
+    offices: output.offices,
+    officeRefs: output.officeRefs,
+    pages: pages.cycles,
+    merged: cycles,
+    checkedAt: ctx.now.toISOString(),
+  });
   const withCycle = (ref: OfficeRefRow): OfficeRefRow => ({
     ...ref,
     derived_cycle: cycles.get(ref.slug) ?? ref.derived_cycle ?? null,
   });
-  const officeRefs = output.officeRefs.map(withCycle);
+  const officeRefs = pageTerms.officeRefs.map(withCycle);
   counts.derived_cycle_offices = cycles.size;
-  if (cycles.size === 0 && heldCycles.size === 0 && frame.rebuildElections !== true) {
+  if (
+    cycles.size === 0 &&
+    heldCycles.size === 0 &&
+    pageTerms.overridden === 0 &&
+    frame.rebuildElections !== true
+  ) {
     return {
-      output: { ...output, officeRefs, conflicts: withConflicts },
+      output: { ...output, offices: pageTerms.offices, officeRefs, conflicts: withConflicts },
       counts,
       sourceCounts,
+      contestsBySlug: new Map(),
       yearsUnknown: null,
       heldCycles,
     };
@@ -903,7 +918,7 @@ async function applyDerivedCycles(
     heldCycles,
   });
   const offices = recomputeSeatsUpNext(
-    output.offices,
+    pageTerms.offices,
     built.contestsBySlug,
     frame.recomputeSeatsUpSlugs ?? new Set<string>(),
     ctx.today,
@@ -921,6 +936,7 @@ async function applyDerivedCycles(
     },
     counts,
     sourceCounts,
+    contestsBySlug: built.contestsBySlug,
     yearsUnknown: built.yearsUnknown,
     heldCycles,
   };
@@ -1369,6 +1385,12 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         specials.elections.length === 0
           ? derived.output.elections
           : bySourceKey([...derived.output.elections, ...specials.elections]);
+      const officesWithSeatsUp = applySeatsUpNext({
+        offices: derived.output.offices,
+        contestsBySlug: derived.contestsBySlug,
+        specialContestsBySlug: specials.contestsBySlug,
+        today: ctx.today,
+      });
       if (specials.matched > 0 || specials.unmatched > 0) {
         ctx.log.info('expand.special_elections', {
           state,
@@ -1389,7 +1411,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       });
       const final = {
         ...derived.output,
-        offices: withNoDateReasons(derived.output.offices, {
+        offices: withNoDateReasons(officesWithSeatsUp, {
           state,
           rules,
           refs: derived.output.officeRefs,

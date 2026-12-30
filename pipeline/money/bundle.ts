@@ -105,7 +105,8 @@ import type {
   TopicOutput,
 } from './bundle-rows.ts';
 import {
-  readStateInputs,
+  STATE_FILES,
+  readStateInputsWithIncomplete,
   stateDonorDecisions,
   stateInputHashes,
   stateReportPaths,
@@ -148,7 +149,7 @@ import type { TopicQueueFile } from './topics.ts';
 import { CATEGORIES_STAGE, donorCategoryRows } from './categories/build.ts';
 import { StatusCacheSchema } from './types.ts';
 import { MANUAL_FORM_LIMIT, recoverFilingForms } from './filing-form-recovery.ts';
-import type { BMoneyPersonCycle, FilingFact, RawCheckLine } from './types.ts';
+import type { BMoneyFiling, BMoneyPersonCycle, FilingFact, RawCheckLine } from './types.ts';
 import { personCyclesByKey, refreshWinBenchmark } from './win-benchmarks.ts';
 import { BMoneyWinBenchmarkSchema } from '@citizenrun/shared/kinds';
 
@@ -548,12 +549,122 @@ function encodeAll(
   return out;
 }
 
-function filingsCited(rows: MoneyRows, facts: readonly FilingFact[], checkedAt: string) {
-  return moneyFilingsFrom(
-    facts,
-    citedFileNumbers({ receipts: rows.money_receipts, filers: rows.money_filers }),
-    checkedAt,
-  );
+function filingsCited(
+  rows: MoneyRows,
+  facts: readonly FilingFact[],
+  checkedAt: string,
+  fallbackFilings: readonly BMoneyFiling[] = [],
+): BMoneyFiling[] {
+  const cited = citedFileNumbers({ receipts: rows.money_receipts, filers: rows.money_filers });
+  const fromFacts = moneyFilingsFrom(facts, cited, checkedAt);
+  if (fallbackFilings.length === 0) return fromFacts;
+  const seen = new Set(fromFacts.map((row) => row.source_key));
+  const merged = [...fromFacts];
+  for (const row of fallbackFilings) {
+    if (cited.has(Number(row.source_key)) && !seen.has(row.source_key)) {
+      merged.push(row);
+      seen.add(row.source_key);
+    }
+  }
+  merged.sort((a, b) => (a.source_key < b.source_key ? -1 : a.source_key > b.source_key ? 1 : 0));
+  return merged;
+}
+
+/**
+ * Validates every row of one state scope's core tables (`STATE_FILES`) against the exact bundle
+ * row schemas before `prepare()` runs so a malformed state row never crashes the national run.
+ * Auxiliary tables (`money_category_breakdowns`, `money_spending_lines`, `money_spending_payees`)
+ * are validated by their dedicated gates (`money_gate_16`, `money_gate_18`) and by
+ * `schemaCheckEncodedTables` before holdback. Returns failing `file:source_key` markers only.
+ */
+export function validateStateInputSchema(state: StateInput): string[] {
+  const failing: string[] = [];
+  for (const file of STATE_FILES) {
+    const schema = MONEY_KIND_ROW_SCHEMAS[file];
+    for (const row of state.rows[file]) {
+      const parsed = schema.safeParse(row);
+      if (!parsed.success) {
+        if (
+          file === 'money_scopes' &&
+          parsed.error.issues.every((issue) => issue.message === 'money_scopes_state_topics_check')
+        ) {
+          continue;
+        }
+        const key = (row as { source_key?: unknown } | null | undefined)?.source_key;
+        failing.push(`${file}:${typeof key === 'string' && key !== '' ? key : '(no key)'}`);
+      }
+    }
+  }
+  return failing;
+}
+
+/**
+ * Final pre-holdback schema verification over every table `encodeAll` will write, using the exact
+ * `MONEY_KIND_ROW_SCHEMAS`. Guarantees no bad row can pass evaluation and later throw in `encodeAll`.
+ */
+function schemaCheckEncodedTables(
+  rows: MoneyRows,
+  lobbying: readonly unknown[] | null,
+  categories: CategoryRows | null,
+  benchmarks: readonly unknown[] | null,
+  spending: SpendingFiles | null,
+): GateResult {
+  const failing: string[] = [];
+  let checked = 0;
+  const checkList = (name: MoneyKindFileName, list: readonly unknown[]): void => {
+    const schema = MONEY_KIND_ROW_SCHEMAS[name];
+    for (const row of list) {
+      checked += 1;
+      if (!schema.safeParse(row).success) {
+        const key =
+          name === 'donor_categories'
+            ? (row as { code?: unknown } | null | undefined)?.code
+            : (row as { source_key?: unknown } | null | undefined)?.source_key;
+        failing.push(`${name}:${typeof key === 'string' && key !== '' ? key : '(no key)'}`);
+      }
+    }
+  };
+  for (const name of MONEY_KIND_FILES) {
+    if (name === 'money_reports' || name === 'money_seat_cycles') {
+      continue;
+    }
+    if (name === 'money_spending_lines' || name === 'money_spending_payees') {
+      if (spending !== null) {
+        checkList(name, name === 'money_spending_lines' ? spending.lines : spending.payees);
+      }
+      continue;
+    }
+    if (name === 'money_win_benchmarks') {
+      if (benchmarks !== null) checkList(name, benchmarks);
+      continue;
+    }
+    if (name === 'donor_categories' || name === 'money_category_breakdowns') {
+      if (categories !== null) {
+        checkList(
+          name,
+          name === 'donor_categories'
+            ? categories.donor_categories
+            : categories.money_category_breakdowns,
+        );
+      }
+      continue;
+    }
+    const list = name === LOBBYING_FILE ? lobbying : rows[name];
+    if (list !== null) {
+      checkList(name, list);
+    }
+  }
+  if (failing.length === 0) {
+    return { name: 'schema_valid', passed: true, detail: `checked ${String(checked)} rows` };
+  }
+  const unique = [...new Set(failing)];
+  return {
+    name: 'schema_valid',
+    passed: false,
+    detail: clipDetail(
+      `${String(unique.length)} failing of ${String(checked)}: ${unique.slice(0, 20).join(', ')}`,
+    ),
+  };
 }
 
 function benchmarkWinnerCount(rows: readonly unknown[] | null): number {
@@ -655,13 +766,14 @@ async function prepare(
   resolvePartyOf: (
     personKeys: ReadonlySet<string>,
   ) => Promise<(personKey: string) => string | null>,
+  fallbackFilings: readonly BMoneyFiling[] = [],
 ): Promise<Prepared> {
   const now = ctx.now.toISOString();
   const build: MoneyRows = {
     ...funding.rows,
     entity_topic_links: topics.links,
     issue_money_lists: topics.lists,
-    money_filings: filingsCited(funding.rows, funding.facts, now),
+    money_filings: filingsCited(funding.rows, funding.facts, now, fallbackFilings),
   };
   const loop = await runDisputeLoop(
     ctx,
@@ -701,7 +813,7 @@ async function prepare(
     // Rows left out by an override or accepted-directory filter change the comparisons (gate 13).
     rows.money_comparisons = recomputeComparisons(rows, holders, now);
   }
-  rows.money_filings = filingsCited(rows, funding.facts, now);
+  rows.money_filings = filingsCited(rows, funding.facts, now, fallbackFilings);
 
   // Rule P: the topic overrides, the recounted lists and their published aggregates.
   const topicApplied = applyTopicOverrides(build.entity_topic_links, loop.overrides);
@@ -888,8 +1000,12 @@ export async function runMoneyBundle(
   if (fundingMeta === null) {
     return refused(ctx, `input:${FUNDING_STAGE}`, 'no complete output');
   }
-  // The state scopes: each state's newest complete output built from its reviewed table.
-  const states = await readStateInputs(ctx, stateRoot);
+  // The state scopes: each state's newest complete output built from its reviewed table,
+  // plus any scope whose output was incomplete so its last complete slice can be carried forward.
+  const { states, incomplete: incompleteStates } = await readStateInputsWithIncomplete(
+    ctx,
+    stateRoot,
+  );
   const lobbyingMetas = await readLobbyingMetas(ctx);
   // The last good categories output: a build that failed kept it (08 PIPE-runner).
   const categoriesMeta = await readStageMeta(ctx.bucket, CATEGORIES_STAGE, MONEY_SCOPE);
@@ -1049,14 +1165,36 @@ export async function runMoneyBundle(
     return (personKey) => cachedParties.get(personKey) ?? null;
   };
 
+  type FederalSource = {
+    readonly rows: MoneyRows;
+    readonly topics: TopicOutput;
+    readonly winBenchmarks: readonly Record<string, unknown>[] | null;
+    readonly spendingLines: readonly Record<string, unknown>[] | null;
+    readonly spendingPayees: readonly Record<string, unknown>[] | null;
+    readonly categories: CategoriesOutput | null;
+    readonly fallbackFilings: readonly BMoneyFiling[];
+    readonly datasets: KindManifest['datasets'] | null;
+  };
+  const liveFederal: FederalSource = {
+    rows: federalWithSplit,
+    topics,
+    winBenchmarks: funding.winBenchmarks,
+    spendingLines: funding.spendingLines,
+    spendingPayees: funding.spendingPayees,
+    categories,
+    fallbackFilings: [],
+    datasets: null,
+  };
+
   const evaluateScopes = async (
     candidateStates: readonly StateInput[],
+    federalSource: FederalSource = liveFederal,
   ): Promise<ScopeEvaluation> => {
-    const built = withStateRows(federalWithSplit, candidateStates);
+    const built = withStateRows(federalSource.rows, candidateStates);
     const prepared = await prepare(
       ctx,
       { rows: built, facts: recovered.rows },
-      topics,
+      federalSource.topics,
       previous,
       raw.lines,
       files,
@@ -1068,12 +1206,13 @@ export async function runMoneyBundle(
       accepted?.people ?? null,
       accepted?.federalHolders !== null && accepted?.federalHolders !== undefined,
       resolvePartyOf,
+      federalSource.fallbackFilings,
     );
     const preAcceptedBenchmarks =
       accepted === null
         ? null
-        : benchmarksOf(funding.winBenchmarks, prepared.postOverridePersonCycles);
-    const benchmarks = benchmarksOf(funding.winBenchmarks, prepared.rows.money_person_cycles);
+        : benchmarksOf(federalSource.winBenchmarks, prepared.postOverridePersonCycles);
+    const benchmarks = benchmarksOf(federalSource.winBenchmarks, prepared.rows.money_person_cycles);
     const benchmarkWinnersDropped =
       accepted === null
         ? 0
@@ -1082,7 +1221,7 @@ export async function runMoneyBundle(
             benchmarkWinnerCount(preAcceptedBenchmarks) - benchmarkWinnerCount(benchmarks),
           );
     const listed = spendingFiles(
-      { lines: funding.spendingLines, payees: funding.spendingPayees },
+      { lines: federalSource.spendingLines, payees: federalSource.spendingPayees },
       candidateStates,
       previous?.manifest.files.some((file) => file.name === 'money_spending_lines') ?? false,
     );
@@ -1128,7 +1267,7 @@ export async function runMoneyBundle(
       };
     }
     const category = await categoryChecks(ctx, categoryResources, {
-      output: categories,
+      output: federalSource.categories,
       states: candidateStates,
       previous,
       built,
@@ -1136,6 +1275,43 @@ export async function runMoneyBundle(
       acceptedPeople: accepted?.people ?? null,
     });
     const checks = [...prepared.checks, ...category.checks, ...benchmarkChecks, ...spendingChecks];
+    const gateFailed = checks.filter(blocking);
+    if (gateFailed.length > 0) {
+      return {
+        built,
+        prepared,
+        benchmarks,
+        benchmarkWinnersDropped,
+        spending,
+        spendingLinesDropped,
+        spendingPayeesDropped,
+        category,
+        checks,
+        failed: gateFailed,
+      };
+    }
+    const schemaCheck = schemaCheckEncodedTables(
+      prepared.rows,
+      lobbyingListed ? prepared.lobbying : null,
+      category.rows,
+      benchmarks,
+      spending,
+    );
+    if (!schemaCheck.passed) {
+      const withSchema = [...checks, schemaCheck];
+      return {
+        built,
+        prepared,
+        benchmarks,
+        benchmarkWinnersDropped,
+        spending,
+        spendingLinesDropped,
+        spendingPayeesDropped,
+        category,
+        checks: withSchema,
+        failed: [schemaCheck],
+      };
+    }
     return {
       built,
       prepared,
@@ -1146,12 +1322,26 @@ export async function runMoneyBundle(
       spendingPayeesDropped,
       category,
       checks,
-      failed: checks.filter(blocking),
+      failed: [],
     };
   };
 
-  let activeStates: readonly StateInput[] = states;
-  let evaluation = await evaluateScopes(activeStates);
+  // Validate each state scope's row schemas before `prepare()` so a malformed state row can never
+  // crash the national evaluation or slip past holdback into `encodeAll`.
+  const schemaValidStates: StateInput[] = [];
+  const preHeldBack: { state: StateInput; gates: string[]; carriedFrom: string | null }[] = [];
+  for (const state of states) {
+    const schemaErrors = validateStateInputSchema(state);
+    if (schemaErrors.length > 0) {
+      preHeldBack.push({ state, gates: ['state_schema_valid'], carriedFrom: null });
+    } else {
+      schemaValidStates.push(state);
+    }
+  }
+
+  let activeStates: readonly StateInput[] = schemaValidStates;
+  let activeFederal: FederalSource = liveFederal;
+  let evaluation = await evaluateScopes(activeStates, activeFederal);
 
   // 8. The reports and the topic queues, before the gates decide, so a refused bundle or a
   // held-back state scope still leaves them for inspection.
@@ -1170,47 +1360,119 @@ export async function runMoneyBundle(
     files: reports + stateReports + categoryReports,
   });
 
-  // Per-scope holdback: if one or more state scopes fail a gate while the federal scope passes,
-  // hold back only the failing state scopes, carry forward their last-good rows from the previous
-  // published bundle when available, and publish federal with the remaining clean scopes.
+  // Per-scope holdback:
+  // 1) If one or more state scopes fail schema validation or a gate while federal passes, hold back
+  //    only the failing states and carry forward their previous slice when available.
+  // 2) If a state output was incomplete (`state_output_incomplete`), carry forward its previous
+  //    complete slice when available so its tables do not vanish from the app.
+  // 3) If the federal slice fails while state scopes exist and a previous published bundle holds
+  //    last-accepted federal rows, fall back federal to those last accepted rows so healthy states
+  //    still publish; without a previous bundle or state scopes, refuse cleanly.
   const holdbackChecks: GateResult[] = [];
-  if (evaluation.failed.length > 0 && states.length > 0) {
-    const federalOnly = await evaluateScopes([]);
-    if (federalOnly.failed.length === 0) {
-      const keptStates: StateInput[] = [];
-      const heldBack: { state: StateInput; gates: string[]; carriedFrom: string | null }[] = [];
-      for (const state of states) {
-        const single = await evaluateScopes([state]);
-        if (single.failed.length === 0) {
-          keptStates.push(state);
-        } else {
-          heldBack.push({
-            state,
-            gates: single.failed.map((check) => check.name),
-            carriedFrom: null,
-          });
+  const previousScopesSet = new Set(previous?.manifest.scopes ?? []);
+  const eligibleIncomplete =
+    previous === null
+      ? []
+      : incompleteStates.filter(
+          (scope) => previousScopesSet.has(scope) && !states.some((state) => state.state === scope),
+        );
+  const needsIsolation =
+    evaluation.failed.length > 0 || preHeldBack.length > 0 || eligibleIncomplete.length > 0;
+  if (needsIsolation && (states.length > 0 || eligibleIncomplete.length > 0)) {
+    let federalEval = evaluation.failed.length === 0 ? null : await evaluateScopes([], liveFederal);
+    let federalSource: FederalSource = liveFederal;
+    let federalHeldBack: { gates: string[]; carriedFrom: string } | null = null;
+
+    if (federalEval !== null && federalEval.failed.length > 0) {
+      if (previous !== null && states.length > 0) {
+        const carriedFederal = await extractPreviousFederalInputs(ctx, previous);
+        if (carriedFederal !== null) {
+          const carriedEval = await evaluateScopes([], carriedFederal);
+          if (carriedEval.failed.length === 0) {
+            federalHeldBack = {
+              gates: federalEval.failed.map((check) => check.name),
+              carriedFrom: previous.version,
+            };
+            federalSource = carriedFederal;
+            federalEval = carriedEval;
+          }
         }
       }
-      if (heldBack.length > 0) {
-        if (previous !== null) {
-          const previousStates = await extractPreviousStateInputs(
-            ctx,
-            previous,
-            heldBack.map((item) => item.state),
-          );
-          for (const item of heldBack) {
-            const carried = previousStates.get(item.state.state);
-            if (carried === undefined) continue;
-            const singleCarried = await evaluateScopes([carried]);
-            if (singleCarried.failed.length === 0) {
-              keptStates.push(carried);
-              item.carriedFrom = previous.version;
-            }
+    }
+
+    const federalHealthy = federalEval === null || federalEval.failed.length === 0;
+    if (federalHealthy) {
+      const keptStates: StateInput[] = [];
+      const heldBack: { state: StateInput; gates: string[]; carriedFrom: string | null }[] = [
+        ...preHeldBack,
+      ];
+      if (evaluation.failed.length > 0 || federalHeldBack !== null) {
+        for (const state of schemaValidStates) {
+          const single = await evaluateScopes([state], federalSource);
+          if (single.failed.length === 0) {
+            keptStates.push(state);
+          } else {
+            heldBack.push({
+              state,
+              gates: single.failed.map((check) => check.name),
+              carriedFrom: null,
+            });
           }
-          keptStates.sort((a, b) => (a.state < b.state ? -1 : a.state > b.state ? 1 : 0));
         }
-        const narrowed = keptStates.length === 0 ? federalOnly : await evaluateScopes(keptStates);
+      } else {
+        keptStates.push(...schemaValidStates);
+      }
+
+      const incompleteCarried: { scope: string; carriedFrom: string }[] = [];
+      if (previous !== null && (heldBack.length > 0 || eligibleIncomplete.length > 0)) {
+        const previousStates = await extractPreviousStateInputs(
+          ctx,
+          previous,
+          heldBack.map((item) => item.state),
+          eligibleIncomplete,
+        );
+        for (const item of heldBack) {
+          const carried = previousStates.get(item.state.state);
+          if (carried === undefined) continue;
+          if (validateStateInputSchema(carried).length > 0) continue;
+          const singleCarried = await evaluateScopes([carried], federalSource);
+          if (singleCarried.failed.length === 0) {
+            keptStates.push(carried);
+            item.carriedFrom = previous.version;
+          }
+        }
+        for (const scope of eligibleIncomplete) {
+          const carried = previousStates.get(scope);
+          if (carried === undefined) continue;
+          if (validateStateInputSchema(carried).length > 0) continue;
+          const singleCarried = await evaluateScopes([carried], federalSource);
+          if (singleCarried.failed.length === 0) {
+            keptStates.push(carried);
+            incompleteCarried.push({ scope, carriedFrom: previous.version });
+          }
+        }
+        keptStates.sort((a, b) => (a.state < b.state ? -1 : a.state > b.state ? 1 : 0));
+      }
+
+      if (heldBack.length > 0 || incompleteCarried.length > 0 || federalHeldBack !== null) {
+        const narrowed =
+          keptStates.length === 0 && federalEval !== null
+            ? federalEval
+            : await evaluateScopes(keptStates, federalSource);
         if (narrowed.failed.length === 0) {
+          if (federalHeldBack !== null) {
+            ctx.log.warn('money.federal_scope_held_back', {
+              gates: federalHeldBack.gates,
+              carriedFrom: federalHeldBack.carriedFrom,
+            });
+            holdbackChecks.push({
+              name: 'federal_scope_held_back',
+              passed: true,
+              detail: clipDetail(
+                `federal (${federalHeldBack.gates.join(', ')}; kept ${federalHeldBack.carriedFrom})`,
+              ),
+            });
+          }
           for (const item of heldBack) {
             ctx.log.warn('money.state_scope_held_back', {
               state: item.state.state,
@@ -1218,20 +1480,32 @@ export async function runMoneyBundle(
               ...(item.carriedFrom !== null ? { carriedFrom: item.carriedFrom } : {}),
             });
           }
-          holdbackChecks.push({
-            name: 'state_scope_held_back',
-            passed: true,
-            detail: clipDetail(
-              heldBack
-                .map((item) =>
-                  item.carriedFrom !== null
-                    ? `${item.state.state} (${item.gates.join(', ')}; kept ${item.carriedFrom})`
-                    : `${item.state.state} (${item.gates.join(', ')})`,
-                )
-                .join('; '),
+          for (const item of incompleteCarried) {
+            ctx.log.warn('money.state_scope_held_back', {
+              state: item.scope,
+              gates: ['state_output_incomplete'],
+              carriedFrom: item.carriedFrom,
+            });
+          }
+          const stateDetails = [
+            ...heldBack.map((item) =>
+              item.carriedFrom !== null
+                ? `${item.state.state} (${item.gates.join(', ')}; kept ${item.carriedFrom})`
+                : `${item.state.state} (${item.gates.join(', ')})`,
             ),
-          });
+            ...incompleteCarried.map(
+              (item) => `${item.scope} (state_output_incomplete; kept ${item.carriedFrom})`,
+            ),
+          ];
+          if (stateDetails.length > 0) {
+            holdbackChecks.push({
+              name: 'state_scope_held_back',
+              passed: true,
+              detail: clipDetail(stateDetails.join('; ')),
+            });
+          }
           activeStates = keptStates;
+          activeFederal = federalSource;
           evaluation = narrowed;
         }
       }
@@ -1302,9 +1576,19 @@ export async function runMoneyBundle(
       benchmarks,
       spending,
     );
-    const datasets = {
-      ...(await moneyDatasets(ctx, fundingMeta, raw.meta, funding.facts, prepared.rows, lobbying)),
-    };
+    const datasets =
+      activeFederal.datasets !== null
+        ? { ...activeFederal.datasets }
+        : {
+            ...(await moneyDatasets(
+              ctx,
+              fundingMeta,
+              raw.meta,
+              funding.facts,
+              prepared.rows,
+              lobbying,
+            )),
+          };
     // Every carried state dataset used, with its edition and download date.
     for (const state of activeStates) {
       Object.assign(datasets, state.meta.datasets);
@@ -1433,19 +1717,169 @@ export async function runMoneyBundle(
 }
 
 /**
+ * Extracts the federal slice from the previous published money bundle so a failing federal build
+ * can fall back to its last accepted rows while healthy state scopes continue publishing.
+ */
+async function extractPreviousFederalInputs(
+  ctx: RunContext,
+  previous: PreviousBundle,
+): Promise<{
+  readonly rows: MoneyRows;
+  readonly topics: TopicOutput;
+  readonly winBenchmarks: readonly Record<string, unknown>[] | null;
+  readonly spendingLines: readonly Record<string, unknown>[] | null;
+  readonly spendingPayees: readonly Record<string, unknown>[] | null;
+  readonly categories: CategoriesOutput | null;
+  readonly fallbackFilings: readonly BMoneyFiling[];
+  readonly datasets: KindManifest['datasets'];
+} | null> {
+  const hasFile = (name: MoneyKindFileName): boolean =>
+    previous.manifest.files.some((file) => file.name === name);
+  const [
+    prevEntityGroups,
+    prevEntityNames,
+    prevScopes,
+    prevFilers,
+    prevFilings,
+    prevLinks,
+    prevPersonCycles,
+    prevComparisons,
+    prevTopicLists,
+    prevWinBenchmarks,
+    prevSpendingLines,
+    prevSpendingPayees,
+    prevDonorCategories,
+    prevBreakdowns,
+  ] = await Promise.all([
+    readPreviousLooseFile(ctx, previous.manifest, 'entity_groups'),
+    readPreviousLooseFile(ctx, previous.manifest, 'donor_entity_names'),
+    readPreviousLooseFile(ctx, previous.manifest, 'money_scopes'),
+    readPreviousLooseFile(ctx, previous.manifest, 'money_filers'),
+    readPreviousLooseFile(ctx, previous.manifest, 'money_filings'),
+    readPreviousLooseFile(ctx, previous.manifest, 'finance_filer_links'),
+    readPreviousLooseFile(ctx, previous.manifest, 'money_person_cycles'),
+    readPreviousLooseFile(ctx, previous.manifest, 'money_comparisons'),
+    readPreviousLooseFile(ctx, previous.manifest, 'issue_money_lists'),
+    hasFile('money_win_benchmarks')
+      ? readPreviousLooseFile(ctx, previous.manifest, 'money_win_benchmarks')
+      : Promise.resolve(null),
+    hasFile('money_spending_lines')
+      ? readPreviousLooseFile(ctx, previous.manifest, 'money_spending_lines')
+      : Promise.resolve(null),
+    hasFile('money_spending_payees')
+      ? readPreviousLooseFile(ctx, previous.manifest, 'money_spending_payees')
+      : Promise.resolve(null),
+    hasFile('donor_categories')
+      ? readPreviousLooseFile(ctx, previous.manifest, 'donor_categories')
+      : Promise.resolve(null),
+    hasFile('money_category_breakdowns')
+      ? readPreviousLooseFile(ctx, previous.manifest, 'money_category_breakdowns')
+      : Promise.resolve(null),
+  ]);
+  const federalScopes = prevScopes.filter((row) => row['scope'] === 'federal');
+  if (federalScopes.length !== 1) return null;
+  const federalEntities = previous.rows.donor_entities.filter((row) => row.scope === 'federal');
+  const federalEntityKeys = new Set(federalEntities.map((row) => row.source_key));
+  const federalEntityNames = prevEntityNames.filter(
+    (row) => typeof row['entity_key'] === 'string' && federalEntityKeys.has(row['entity_key']),
+  );
+  const federalLinks = prevLinks.filter((row) => row['scope'] === 'federal');
+  const federalReceipts = previous.rows.money_receipts.filter((row) => row.scope === 'federal');
+  const federalCycles = prevPersonCycles.filter((row) => row['scope'] === 'federal');
+  const federalSpendingLines =
+    prevSpendingLines === null
+      ? null
+      : prevSpendingLines.filter((row) => row['scope'] === 'federal');
+  const federalLineKeys = new Set(
+    (federalSpendingLines ?? [])
+      .map((row) => row['source_key'])
+      .filter((key): key is string => typeof key === 'string'),
+  );
+  const federalSpendingPayees =
+    prevSpendingPayees === null
+      ? null
+      : prevSpendingPayees.filter(
+          (row) =>
+            typeof row['line_source_key'] === 'string' &&
+            federalLineKeys.has(row['line_source_key']),
+        );
+  const federalCategories: CategoriesOutput | null =
+    prevDonorCategories === null || prevBreakdowns === null
+      ? null
+      : {
+          meta: {
+            stage: CATEGORIES_STAGE,
+            state: MONEY_SCOPE,
+            run_id: previous.version,
+            started_at: previous.created_at,
+            finished_at: previous.created_at,
+            git_sha: previous.manifest.git_sha,
+            files: [],
+            checks: [],
+            datasets: {},
+          },
+          categories: prevDonorCategories,
+          breakdowns: prevBreakdowns.filter((row) => row['scope'] === 'federal'),
+          split: null,
+          giftFigures: null,
+          reports: [],
+        };
+  const rows: MoneyRows = {
+    entity_groups: prevEntityGroups as unknown as MoneyRows['entity_groups'],
+    donor_entities: federalEntities,
+    donor_entity_names: federalEntityNames as unknown as MoneyRows['donor_entity_names'],
+    entity_links: previous.rows.entity_links,
+    money_scopes: federalScopes as unknown as MoneyRows['money_scopes'],
+    money_filers: prevFilers as unknown as MoneyRows['money_filers'],
+    money_filings: prevFilings as unknown as MoneyRows['money_filings'],
+    finance_filer_links: federalLinks as unknown as MoneyRows['finance_filer_links'],
+    money_receipts: federalReceipts,
+    money_person_cycles: federalCycles as unknown as MoneyRows['money_person_cycles'],
+    money_comparisons: prevComparisons as unknown as MoneyRows['money_comparisons'],
+    entity_topic_links: previous.rows.entity_topic_links,
+    issue_money_lists: prevTopicLists as unknown as MoneyRows['issue_money_lists'],
+    label_changes: [],
+    override_resolutions: [],
+    record_report_resolutions: [],
+  };
+  return {
+    rows,
+    topics: {
+      links: previous.rows.entity_topic_links,
+      lists: prevTopicLists as unknown as TopicOutput['lists'],
+      queues: [],
+    },
+    winBenchmarks: prevWinBenchmarks,
+    spendingLines: federalSpendingLines,
+    spendingPayees: federalSpendingPayees,
+    categories: federalCategories,
+    fallbackFilings: prevFilings as unknown as BMoneyFiling[],
+    datasets: previous.manifest.datasets,
+  };
+}
+
+/**
  * Extracts last-good per-state rows from the previous published money bundle for any held-back
- * state scope that was present in that bundle, so a failing state keeps its last-good rows instead
- * of being deleted by the loader.
+ * or incomplete state scope that was present in that bundle, so a failing state keeps its
+ * last-good rows instead of being deleted by the loader.
  */
 async function extractPreviousStateInputs(
   ctx: RunContext,
   previous: PreviousBundle,
   heldStates: readonly StateInput[],
+  incompleteScopes: readonly string[] = [],
 ): Promise<Map<string, StateInput>> {
   const out = new Map<string, StateInput>();
   const previousScopes = new Set(previous.manifest.scopes);
-  const eligible = heldStates.filter((state) => previousScopes.has(state.state));
-  if (eligible.length === 0) {
+  const byScope = new Map<string, StateInput>();
+  for (const state of heldStates) {
+    if (previousScopes.has(state.state)) byScope.set(state.state, state);
+  }
+  const wantedScopes = new Set<string>(byScope.keys());
+  for (const scope of incompleteScopes) {
+    if (previousScopes.has(scope)) wantedScopes.add(scope);
+  }
+  if (wantedScopes.size === 0) {
     return out;
   }
   const [
@@ -1465,8 +1899,7 @@ async function extractPreviousStateInputs(
     readPreviousLooseFile(ctx, previous.manifest, 'money_spending_lines'),
     readPreviousLooseFile(ctx, previous.manifest, 'money_spending_payees'),
   ]);
-  for (const state of eligible) {
-    const scope = state.state;
+  for (const scope of wantedScopes) {
     const scopeRows = prevScopes.filter((row) => row['scope'] === scope);
     if (scopeRows.length !== 1) continue;
     const entities = previous.rows.donor_entities.filter((row) => row.scope === scope);
@@ -1487,10 +1920,13 @@ async function extractPreviousStateInputs(
     const spendingPayees = prevSpendingPayees.filter(
       (row) => typeof row['line_source_key'] === 'string' && lineKeys.has(row['line_source_key']),
     );
+    const existing = byScope.get(scope);
     const datasets: StageMeta['datasets'] = {};
-    for (const [key, fallback] of Object.entries(state.meta.datasets)) {
-      const prev = previous.manifest.datasets[key];
-      datasets[key] = prev === undefined ? fallback : { ...prev };
+    if (existing !== undefined) {
+      for (const [key, fallback] of Object.entries(existing.meta.datasets)) {
+        const prev = previous.manifest.datasets[key];
+        datasets[key] = prev === undefined ? fallback : { ...prev };
+      }
     }
     const rows: StateRows = {
       donor_entities: entities,
@@ -1500,11 +1936,34 @@ async function extractPreviousStateInputs(
       money_person_cycles: personCycles as unknown as StateRows['money_person_cycles'],
       money_scopes: scopeRows as unknown as StateRows['money_scopes'],
     };
+    const meta: StageMeta =
+      existing !== undefined
+        ? { ...existing.meta, datasets }
+        : {
+            stage: 's07-money-state',
+            state: scope,
+            run_id: previous.version,
+            started_at: previous.created_at,
+            finished_at: previous.created_at,
+            git_sha: previous.manifest.git_sha,
+            files: [],
+            checks: [],
+            datasets,
+          };
     out.set(scope, {
-      ...state,
-      meta: { ...state.meta, datasets },
+      state: scope,
+      meta,
+      table: existing?.table ?? {
+        state: scope,
+        reviewedOn: null,
+        donors: [],
+        sha256: '0'.repeat(64),
+      },
       rows,
       breakdowns,
+      queue: existing?.queue ?? new Uint8Array(),
+      report: existing?.report ?? new Uint8Array(),
+      agreement: existing?.agreement ?? null,
       spendingLines,
       spendingPayees,
     });

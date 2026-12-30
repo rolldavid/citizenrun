@@ -133,6 +133,8 @@ import {
   placeDirectoryRows,
   refreshLocalCharters,
   rosterPageHoldings,
+  preferOnBoardOverCtRegister,
+  rosterPersonKey,
   runHostPool,
   mergeRosterHolders,
   withRequestBudget,
@@ -5780,7 +5782,8 @@ describe('live cloud drop and matching leak fixes', () => {
       (o) => o.office_key === orPlaceholderOffice.slug,
     );
     expect(bentonHolders).toHaveLength(2);
-    expect(bentonHolders.every((o) => o.field_meta['person']?.confidence === 'high')).toBe(true);
+    // or-oda-swcd is skipped when or-oda-swcd-directors already returned rows from the same agency.
+    expect(bentonHolders.every((o) => o.field_meta['person']?.confidence === 'medium')).toBe(true);
     expect(
       orMerged.officeholders
         .filter((o) => o.office_key === orModeledOffice.slug)
@@ -11991,5 +11994,1096 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
       derived: [],
     });
     expect(merged.officeholders).toHaveLength(6);
+  });
+
+  it('excludes only a uniquely identified mayor or village president from an overfull roster page when the unit has an own mayor office, and holds all trap cases', () => {
+    const councilSlug = 'tx-amarillo-fixture-city-council';
+    const mayorSlug = 'tx-amarillo-fixture-mayor';
+    const councilRef = cityRef(councilSlug, 'city-council', 4);
+    const mayorRef = cityRef(mayorSlug, 'mayor', 1);
+    const refsWithMayor = new Map([
+      [councilSlug, councilRef],
+      [mayorSlug, mayorRef],
+    ]);
+    const refsWithoutMayor = new Map([[councilSlug, councilRef]]);
+    const url = 'https://fixture-city.example.gov/council';
+    const rowOf = (
+      officeKey: string,
+      name: string,
+      quote: string,
+      opts?: { checkedAt?: string; rowUrl?: string; seatLabel?: string },
+    ) => ({
+      name,
+      office_key: officeKey,
+      checked_at: opts?.checkedAt ?? '2026-12-26T12:00:00.000Z',
+      unit_sha256: 'a'.repeat(64),
+      quote,
+      url: opts?.rowUrl ?? url,
+      evidence_kind: 'page' as const,
+      ...(opts?.seatLabel === undefined ? {} : { seat_label: opts.seatLabel }),
+    });
+    const fourMembers = [
+      rowOf(councilSlug, 'Avery Quill', 'Council Member Avery Quill'),
+      rowOf(councilSlug, 'Blake Marrow', 'Council Member Blake Marrow'),
+      rowOf(councilSlug, 'Casey Birch', 'Council Member Casey Birch'),
+      rowOf(councilSlug, 'Dana Elm', 'Council Member Dana Elm'),
+    ];
+
+    // 1) Amarillo / Lake Placid / Huxley / Edgar: Mayor or Village President + full council fills.
+    for (const prefix of ['Mayor', 'Village President', 'Borough President', 'Burgess']) {
+      const out = rosterPageHoldings(
+        [rowOf(councilSlug, 'Emery Pine', `${prefix} Emery Pine`), ...fourMembers],
+        refsWithMayor,
+      );
+      expect(out.holdings.map((h) => h.name).sort(), prefix).toEqual([
+        'Avery Quill',
+        'Blake Marrow',
+        'Casey Birch',
+        'Dana Elm',
+      ]);
+      expect(out.overfullHolds, prefix).toEqual([]);
+    }
+
+    // 2) Known holder on own mayor office read same day or later excludes even when "(4 Year Term)"
+    // sits between title and name, whereas an older mayor read holds the board.
+    const withOwnMayorSameDay = rosterPageHoldings(
+      [
+        rowOf(mayorSlug, 'Emery Pine', 'Mayor Emery Pine', {
+          checkedAt: '2026-12-26T12:00:00.000Z',
+        }),
+        rowOf(councilSlug, 'Emery Pine', 'Mayor (4 Year Term) Emery Pine', {
+          checkedAt: '2026-12-26T12:00:00.000Z',
+        }),
+        ...fourMembers,
+      ],
+      refsWithMayor,
+    );
+    expect(
+      withOwnMayorSameDay.holdings
+        .filter((h) => h.officeKey === councilSlug)
+        .map((h) => h.name)
+        .sort(),
+    ).toEqual(['Avery Quill', 'Blake Marrow', 'Casey Birch', 'Dana Elm']);
+    expect(withOwnMayorSameDay.overfullHolds).toEqual([]);
+
+    const withOlderMayorRead = rosterPageHoldings(
+      [
+        rowOf(mayorSlug, 'Emery Pine', 'Mayor Emery Pine', {
+          checkedAt: '2026-11-01T12:00:00.000Z',
+        }),
+        rowOf(councilSlug, 'Emery Pine', 'Emery Pine', {
+          checkedAt: '2026-12-26T12:00:00.000Z',
+        }),
+        ...fourMembers,
+      ],
+      refsWithMayor,
+    );
+    expect(withOlderMayorRead.holdings.filter((h) => h.officeKey === councilSlug)).toEqual([]);
+    expect(withOlderMayorRead.overfullHolds).toHaveLength(1);
+
+    // 3) Trap: five plain members -> held.
+    expect(
+      rosterPageHoldings(
+        [rowOf(councilSlug, 'Emery Pine', 'Council Member Emery Pine'), ...fourMembers],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 4) Trap: Mayor Pro Tem, Deputy Mayor, Council President -> held.
+    for (const badTitle of [
+      'Mayor Pro Tem Emery Pine',
+      'Deputy Mayor Emery Pine',
+      'Council President Emery Pine',
+      'Former Mayor Emery Pine',
+      'Mayor Emery Pine (2018-2022)',
+      'Mayor Emery Pine, former mayor',
+      'Mayor-Elect Emery Pine',
+      'Assistant to the Mayor Emery Pine',
+      'Council Member Emery Pine (appointed by Mayor Jordan Vale)',
+      'Mayor Jordan Vale and Council Member Emery Pine',
+    ]) {
+      const trapped = rosterPageHoldings(
+        [rowOf(councilSlug, 'Emery Pine', badTitle), ...fourMembers],
+        refsWithMayor,
+      );
+      expect(trapped.holdings, badTitle).toEqual([]);
+      expect(trapped.overfullHolds, badTitle).toHaveLength(1);
+    }
+
+    // 5) Trap: two people called Mayor -> held.
+    expect(
+      rosterPageHoldings(
+        [
+          rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'),
+          rowOf(councilSlug, 'Finley Oak', 'Mayor Finley Oak'),
+          ...fourMembers.slice(0, 3),
+        ],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 6) Trap: clerk in the list while one member is missing -> held.
+    expect(
+      rosterPageHoldings(
+        [
+          rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'),
+          rowOf(councilSlug, 'Glenn Cedar', 'City Clerk Glenn Cedar'),
+          ...fourMembers.slice(0, 3),
+        ],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 7) Trap: Sulphur Springs (unit without own mayor office, or mayor in Place 5) -> held.
+    expect(
+      rosterPageHoldings(
+        [rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'), ...fourMembers],
+        refsWithoutMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+    expect(
+      rosterPageHoldings(
+        [
+          rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine, Place 5', { seatLabel: 'Place 5' }),
+          ...fourMembers,
+        ],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 8) Trap: two too many (Mayor + one extra) -> held.
+    expect(
+      rosterPageHoldings(
+        [
+          rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'),
+          rowOf(councilSlug, 'Finley Oak', 'Council Member Finley Oak'),
+          ...fourMembers,
+        ],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 9) Trap: page lists exactly seats with mayor -> untouched; second page adds old member -> held.
+    const exactFit = rosterPageHoldings(
+      [rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'), ...fourMembers.slice(0, 3)],
+      refsWithMayor,
+    );
+    expect(exactFit.holdings).toHaveLength(4);
+    expect(exactFit.overfullHolds).toEqual([]);
+
+    const twoPagesWithExactMayor = rosterPageHoldings(
+      [
+        rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine', { rowUrl: `${url}/current` }),
+        ...fourMembers.slice(0, 3).map((r) => ({ ...r, url: `${url}/current` })),
+        rowOf(councilSlug, 'Finley Oak', 'Council Member Finley Oak', {
+          rowUrl: `${url}/archive`,
+        }),
+      ],
+      refsWithMayor,
+    );
+    expect(twoPagesWithExactMayor.holdings).toEqual([]);
+    expect(twoPagesWithExactMayor.overfullHolds).toHaveLength(1);
+  });
+
+  it('keeps all members on multi-seat At Large and multi-seat ward labels and counts multiple labeled vacancies per ward', () => {
+    const atLargeOffice = 'va-fixture-board-at-large';
+    const mk = (
+      officeKey: string,
+      full: string,
+      opts?: {
+        seatLabel?: string | null;
+        carried?: boolean;
+        directory?: string;
+        since?: string | null;
+        checkedAt?: string;
+      },
+    ): RosterHolding => {
+      const [first = full, last = 'Fixture'] = full.split(' ');
+      const checkedAt = opts?.checkedAt ?? '2026-12-26T12:00:00.000Z';
+      return {
+        kind: 'directory',
+        directory: opts?.directory ?? 'va-fixture-roster',
+        officeKey,
+        name: full,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel: opts?.seatLabel ?? null,
+        since: opts?.since ?? null,
+        sinceProof:
+          opts?.since == null
+            ? null
+            : {
+                source_url: 'https://fixture.example.gov/roster',
+                quote: `${full} since ${opts.since}`,
+                confidence: 'medium',
+                checked_at: checkedAt,
+              },
+        termEnd: null,
+        termEndProof: null,
+        website: null,
+        ...(opts?.carried === true ? { carried: true as const } : {}),
+        proof: {
+          source_url: 'https://fixture.example.gov/roster',
+          quote: full,
+          confidence: 'medium',
+          checked_at: checkedAt,
+        },
+      };
+    };
+
+    // Board of 5 labelled "At Large": 1 new member + 4 carried keeps all 5 (not 1 of 5).
+    const atLargeMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[atLargeOffice, 5]]),
+      holdings: [
+        mk(atLargeOffice, 'Avery One', { seatLabel: 'At Large', directory: 'list-new' }),
+        mk(atLargeOffice, 'Bailey Two', {
+          seatLabel: 'At Large',
+          carried: true,
+          directory: 'list-old',
+        }),
+        mk(atLargeOffice, 'Casey Three', {
+          seatLabel: 'At Large',
+          carried: true,
+          directory: 'list-old',
+        }),
+        mk(atLargeOffice, 'Devon Four', {
+          seatLabel: 'At Large',
+          carried: true,
+          directory: 'list-old',
+        }),
+        mk(atLargeOffice, 'Ellis Five', {
+          seatLabel: 'At Large',
+          carried: true,
+          directory: 'list-old',
+        }),
+      ],
+      derived: [],
+    });
+    expect(atLargeMerged.officeholders).toHaveLength(5);
+
+    // Two-seat ward ("Ward 1", seats: 2): keeps both members, and with 1 vacancy keeps its 1
+    // member from a gap-fill-only list (va-election-winners); with 2 vacancies in Ward 1 keeps 0.
+    const wardOffice = 'va-fixture-council-ward-1';
+    const wardBoth = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[wardOffice, 2]]),
+      holdings: [
+        mk(wardOffice, 'Avery One', { seatLabel: 'Ward 1', directory: 'va-current' }),
+        mk(wardOffice, 'Bailey Two', { seatLabel: 'Ward 1', directory: 'va-election-winners' }),
+      ],
+      derived: [],
+    });
+    expect(wardBoth.officeholders).toHaveLength(2);
+
+    const makeVacancy = (officeKey: string, seatLabel: string) =>
+      VacancyRowSchema.parse({
+        office_key: officeKey,
+        seat_label: seatLabel,
+        start: '2026-12-01',
+        end: null,
+        source_url: 'https://fixture.example.gov/vacancies',
+        checked_at: '2026-12-26T12:00:00.000Z',
+      });
+
+    const wardOneEmpty = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[wardOffice, 2]]),
+      vacancies: [makeVacancy(wardOffice, 'Ward 1')],
+      holdings: [
+        mk(wardOffice, 'Avery One', { seatLabel: 'Ward 1', directory: 'va-election-winners' }),
+        mk(wardOffice, 'Bailey Two', { seatLabel: 'Ward 1', directory: 'va-election-winners' }),
+      ],
+      derived: [],
+    });
+    expect(wardOneEmpty.officeholders).toHaveLength(1);
+
+    const wardTwoEmpty = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[wardOffice, 2]]),
+      vacancies: [makeVacancy(wardOffice, 'Ward 1'), makeVacancy(wardOffice, 'Ward 1')],
+      holdings: [
+        mk(wardOffice, 'Avery One', { seatLabel: 'Ward 1', directory: 'va-election-winners' }),
+      ],
+      derived: [],
+    });
+    expect(wardTwoEmpty.officeholders).toHaveLength(0);
+
+    // Single-seat numbered slots still supersede the old holder of that exact single seat.
+    const slottedOffice = 'va-fixture-board-slotted';
+    const slottedMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[slottedOffice, 3]]),
+      holdings: [
+        mk(slottedOffice, 'Avery New', {
+          seatLabel: 'Seat 1',
+          since: '2026-07-01',
+          directory: 'list-b',
+        }),
+        mk(slottedOffice, 'Avery Old', {
+          seatLabel: 'Seat 1',
+          since: '2023-01-01',
+          directory: 'list-a',
+        }),
+        mk(slottedOffice, 'Bailey Two', {
+          seatLabel: 'Seat 2',
+          since: '2023-01-01',
+          directory: 'list-a',
+        }),
+        mk(slottedOffice, 'Casey Three', {
+          seatLabel: 'Seat 3',
+          since: '2023-01-01',
+          directory: 'list-a',
+        }),
+      ],
+      derived: [],
+    });
+    expect(slottedMerged.people.map((p) => p.name).sort()).toEqual([
+      'Avery New',
+      'Bailey Two',
+      'Casey Three',
+    ]);
+  });
+
+  it('keeps father and son (Jr.) as two holders within one list without changing keys of stored single people', () => {
+    const officeKey = 'me-north-berwick-select-board';
+    const ref = cityRef(officeKey, 'township-board', 5);
+    const url = 'https://fixture-northberwick.example.gov/board';
+
+    // Page side: father and son on the same page stay two distinct holdings.
+    const pageOut = rosterPageHoldings(
+      [
+        {
+          name: 'Arthur Lane',
+          office_key: officeKey,
+          checked_at: '2026-12-26T12:00:00.000Z',
+          unit_sha256: 'c'.repeat(64),
+          quote: 'Arthur Lane, Selectman',
+          url,
+          evidence_kind: 'page',
+        },
+        {
+          name: 'Arthur Lane Jr.',
+          office_key: officeKey,
+          checked_at: '2026-12-26T12:00:00.000Z',
+          unit_sha256: 'c'.repeat(64),
+          quote: 'Arthur Lane Jr., Selectman',
+          url,
+          evidence_kind: 'page',
+        },
+      ],
+      new Map([[officeKey, ref]]),
+    );
+    expect(pageOut.holdings.map((h) => h.name).sort()).toEqual(['Arthur Lane', 'Arthur Lane Jr.']);
+
+    // Merge side: same list keeps both, preserving father's plain person key and adding suffix to son.
+    const mergedSameList = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[officeKey, 5]]),
+      holdings: pageOut.holdings,
+      derived: [],
+    });
+    expect(mergedSameList.officeholders).toHaveLength(2);
+    expect(
+      mergedSameList.people
+        .map((p) => [p.name, p.source_key] as const)
+        .sort(([a], [b]) => a.localeCompare(b)),
+    ).toEqual([
+      ['Arthur Lane', `roster:${officeKey}:arthur lane`],
+      ['Arthur Lane Jr.', `roster:${officeKey}:arthur lane|jr`],
+    ]);
+
+    // Two DIFFERENT lists that differ only in suffix still collapse to one holder and preserve the plain key.
+    const fatherHolding = pageOut.holdings[0];
+    const sonHolding = pageOut.holdings[1];
+    if (fatherHolding === undefined || sonHolding === undefined) {
+      throw new Error('expected two holdings');
+    }
+    const mergedTwoLists = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[officeKey, 5]]),
+      holdings: [
+        {
+          ...fatherHolding,
+          proof: {
+            ...fatherHolding.proof,
+            source_url: 'https://site-a.example.gov/board',
+          },
+        },
+        {
+          ...sonHolding,
+          proof: {
+            ...sonHolding.proof,
+            source_url: 'https://site-b.example.gov/board',
+          },
+        },
+      ],
+      derived: [],
+    });
+    expect(mergedTwoLists.officeholders).toHaveLength(1);
+    expect(mergedTwoLists.people.map((p) => p.source_key)).toEqual([
+      `roster:${officeKey}:arthur lane`,
+    ]);
+
+    // A single Jr. alone on a board keeps the exact existing plain person key (no key churn).
+    const singleJr = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[officeKey, 5]]),
+      holdings: [sonHolding],
+      derived: [],
+    });
+    expect(singleJr.people.map((p) => p.source_key)).toEqual([`roster:${officeKey}:arthur lane`]);
+  });
+
+  it('treats sc-ec-winners as fallback-only so a board page keeps an appointed replacement over a departed 2024 winner', () => {
+    const officeKey = 'sc-example-school-board-7';
+    const makeHolding = (
+      kind: 'body_page' | 'directory',
+      first: string,
+      last: string,
+      checkedAt: string,
+      directory?: string,
+    ): RosterHolding => ({
+      kind,
+      ...(directory !== undefined ? { directory } : {}),
+      officeKey,
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      sinceProof: null,
+      termEnd: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url:
+          kind === 'body_page'
+            ? 'https://example.sc.gov/school-board'
+            : 'https://vrems.scvotes.sc.gov/Candidate/CandidateSearch/',
+        quote: `${first} ${last}`,
+        confidence: 'medium',
+        checked_at: checkedAt,
+      },
+    });
+
+    const boardPage = [
+      ['Avery', 'One'],
+      ['Bailey', 'Two'],
+      ['Casey', 'Three'],
+      ['Devon', 'Four'],
+      ['Ellis', 'Five'],
+      ['Finley', 'Six'],
+      ['Gray', 'Appointed'],
+    ].map(([first, last]) =>
+      makeHolding('body_page', first ?? '', last ?? '', '2026-12-27T12:00:00.000Z'),
+    );
+    const scWinners = [
+      ['Avery', 'One'],
+      ['Bailey', 'Two'],
+      ['Casey', 'Three'],
+      ['Devon', 'Four'],
+      ['Ellis', 'Five'],
+      ['Finley', 'Six'],
+      ['Harper', 'Departed'],
+    ].map(([first, last]) =>
+      makeHolding(
+        'directory',
+        first ?? '',
+        last ?? '',
+        '2026-12-27T12:00:00.000Z',
+        'sc-ec-winners',
+      ),
+    );
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...boardPage, ...scWinners],
+      seats: new Map([[officeKey, 7]]),
+      derived: [],
+    });
+    const peopleByKey = new Map(merged.people.map((p) => [p.source_key, p.name]));
+    const seatedNames = merged.officeholders
+      .filter((h) => h.office_key === officeKey && h.until === null)
+      .map((h) => peopleByKey.get(h.person_key))
+      .sort();
+    expect(seatedNames).toEqual([
+      'Avery One',
+      'Bailey Two',
+      'Casey Three',
+      'Devon Four',
+      'Ellis Five',
+      'Finley Six',
+      'Gray Appointed',
+    ]);
+
+    // When the board has no own page, sc-ec-winners still fills all 7 seats.
+    const emptyMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: scWinners,
+      seats: new Map([[officeKey, 7]]),
+      derived: [],
+    });
+    expect(emptyMerged.officeholders.filter((h) => h.until === null)).toHaveLength(7);
+  });
+
+  it('seats offset-numbered subdivision districts (Greenville Areas 17-28) onto a 12-seat single-office board', () => {
+    const unit = rowJurisdiction('census:210917', {
+      state: 'SC',
+      kind: 'school_district',
+      name: 'Greenville County School District',
+    });
+    const boardRec = rowOffice('sc-greenville-school-board', {
+      jurisdiction_key: unit.source_key,
+      district_key: 'county_approx:census:210917',
+      office_type_id: 'school-board',
+      title: 'Greenville County School District Board of Trustees',
+      seats: 12,
+      body_size: 12,
+      placeholder: false,
+      seat_count_known: true,
+    });
+    const rows = Array.from({ length: 12 }, (_, idx) => {
+      const area = 17 + idx;
+      const converted = directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'sc-ec-winners',
+          unit: {
+            state: 'SC',
+            name: 'Greenville County School District',
+            kind: 'school_district',
+            county: 'Greenville County',
+          },
+          officeTitle: 'School Board Trustee',
+          bodyName: 'School Board',
+          seat: `Area ${String(area)}`,
+          holder: {
+            full: `Jordan Trustee${String(area)}`,
+            first: 'Jordan',
+            middle: null,
+            last: `Trustee${String(area)}`,
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://vrems.scvotes.sc.gov/Candidate/CandidateSearch/',
+          quote: `School Board, ${String(area)} Greenville County … Jordan Trustee${String(area)}`,
+          readOn: '2026-12-27',
+        }),
+      );
+      if (converted === null) throw new Error('expected valid directory holder');
+      return converted;
+    });
+
+    const placed = placeDirectoryRows({
+      units: [unit],
+      offices: [bodyOfficeOf(boardRec)],
+      records: new Map([[boardRec.slug, boardRec]]),
+      rows,
+      checkedAt: '2026-12-27T12:00:00.000Z',
+      today: '2026-12-27',
+    });
+
+    expect(placed.listed).toEqual([]);
+    expect(placed.holdings).toHaveLength(12);
+    expect(placed.holdings.map((h) => h.seatLabel)).toEqual(
+      Array.from({ length: 12 }, (_, idx) => `Area ${String(17 + idx)}`),
+    );
+  });
+
+  it('treats wi-type-a-spring-notices as fallback-only so partial spring notices never cut a full board', () => {
+    const officeKey = 'wi-fixture-school-board';
+    const makeHolding = (
+      kind: 'body_page' | 'directory',
+      first: string,
+      last: string,
+      checkedAt: string,
+      directory?: string,
+    ): RosterHolding => ({
+      kind,
+      ...(directory === undefined ? {} : { directory }),
+      officeKey,
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      sinceProof: null,
+      termEnd: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url:
+          kind === 'body_page'
+            ? 'https://example.gov/wi/board'
+            : 'https://example.gov/wi/type-a-notice',
+        quote: `${first} ${last}`,
+        confidence: 'medium',
+        checked_at: checkedAt,
+      },
+    });
+    const fullBoard = [
+      ['Alex', 'One'],
+      ['Blake', 'Two'],
+      ['Casey', 'Three'],
+      ['Devon', 'Four'],
+      ['Ellis', 'Five'],
+      ['Finley', 'Six'],
+      ['Rob', 'Seven'],
+    ].map(([first, last]) =>
+      makeHolding('body_page', first ?? '', last ?? '', '2026-12-20T05:00:00.000Z'),
+    );
+    const springNotice = [
+      ['Alex', 'One'],
+      ['Blake', 'Two'],
+      ['Robert', 'Seven'],
+    ].map(([first, last]) =>
+      makeHolding(
+        'directory',
+        first ?? '',
+        last ?? '',
+        '2026-12-28T05:00:00.000Z',
+        'wi-type-a-spring-notices',
+      ),
+    );
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...fullBoard, ...springNotice],
+      seats: new Map([[officeKey, 7]]),
+      derived: [],
+    });
+    expect(merged.officeholders).toHaveLength(7);
+  });
+});
+
+describe('mergeRosterHolders person key joining for normalized WA PDC names', () => {
+  const waOffice = 'wa-fixtureville-city-council-position-2';
+  const oldKey = rosterPersonKey(waOffice, 'alderman e');
+  const newKey = rosterPersonKey(waOffice, 'dorothy alderman');
+  const keyChange = {
+    personId: 'P-501',
+    oldName: 'ALDERMAN DOROTHY E',
+    newName: 'Dorothy E Alderman',
+    oldNameKey: 'alderman e',
+    newNameKey: 'dorothy alderman',
+  };
+  const waProof = {
+    source_url: 'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#500001',
+    quote: 'F-1 #500001 | City Council Member | Fixtureville | Position 2 | Dorothy E Alderman',
+    confidence: 'medium' as const,
+    checked_at: '2026-12-27T03:00:00.000Z',
+  };
+  const normalizedHolding = {
+    kind: 'directory' as const,
+    directory: WA_PDC_OFFICIALS.key,
+    officeKey: waOffice,
+    name: 'Dorothy E Alderman',
+    first: 'Dorothy',
+    middle: 'E',
+    last: 'Alderman',
+    suffix: null,
+    seatLabel: 'Position 2',
+    since: '2024-01-01',
+    termEnd: '2027-12-31',
+    proof: waProof,
+    sinceProof: waProof,
+    termEndProof: waProof,
+    website: null,
+  };
+
+  it('reuses the existing person key and slug from previousPeople so renamed officials keep their page', () => {
+    const priorPerson = BPersonSchema.parse({
+      source_key: oldKey,
+      slug: 'alderman-dorothy-e-wa-fixtureville',
+      name: 'ALDERMAN DOROTHY E',
+      first_name: 'ALDERMAN',
+      middle_name: 'DOROTHY',
+      last_name: 'E',
+      suffix: null,
+      party: null,
+      photo: null,
+      website: null,
+      roster_only: false,
+      origin: { created_by: 'bundle', key: oldKey, datasets: ['crawl'] },
+    });
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [normalizedHolding],
+      seats: new Map([[waOffice, 1]]),
+      derived: [],
+      personKeyChanges: [keyChange],
+      previousPeople: [priorPerson],
+    });
+
+    expect(merged.counts['roster_person_key_joined']).toBe(1);
+    expect(merged.people).toHaveLength(1);
+    expect(merged.people[0]).toMatchObject({
+      source_key: oldKey,
+      slug: 'alderman-dorothy-e-wa-fixtureville',
+      name: 'Dorothy E Alderman',
+      first_name: 'Dorothy',
+      middle_name: 'E',
+      last_name: 'Alderman',
+    });
+    expect(merged.officeholders).toHaveLength(1);
+    expect(merged.officeholders[0]?.person_key).toBe(oldKey);
+    expect(merged.people.some((p) => p.source_key === newKey)).toBe(false);
+  });
+
+  it('confirms an existing current officeholder by oldPersonKey, updates their display name to First-Last, and corroborates with a second source', () => {
+    const existingPerson = BPersonSchema.parse({
+      source_key: oldKey,
+      slug: 'alderman-dorothy-e-wa-fixtureville',
+      name: 'ALDERMAN DOROTHY E',
+      first_name: 'ALDERMAN',
+      middle_name: 'DOROTHY',
+      last_name: 'E',
+      suffix: null,
+      party: null,
+      photo: null,
+      website: null,
+      roster_only: false,
+      origin: { created_by: 'bundle', key: oldKey, datasets: ['crawl'] },
+    });
+    const existingHolder = BOfficeholderSchema.parse({
+      source_key: `${waOffice}|${oldKey}|2024-01-01`,
+      office_key: waOffice,
+      person_key: oldKey,
+      seat_label: 'Position 2',
+      since: '2024-01-01',
+      until: null,
+      term_end: null,
+      seat_up_next: null,
+      term_limited: null,
+      not_running: null,
+      cash_on_hand_cents: null,
+      cash_as_of: null,
+      cash_source_url: null,
+      field_meta: {
+        person: {
+          source_url: 'https://data.wa.gov/d/ehbc-shxw',
+          quote: 'ALDERMAN DOROTHY E',
+          confidence: 'medium',
+          checked_at: '2026-12-20T03:00:00.000Z',
+        },
+      },
+    });
+    const cityPageHolding = {
+      kind: 'body_page' as const,
+      officeKey: waOffice,
+      name: 'Dorothy E Alderman',
+      first: 'Dorothy',
+      middle: 'E',
+      last: 'Alderman',
+      suffix: null,
+      seatLabel: 'Position 2',
+      since: null,
+      termEnd: null,
+      proof: {
+        source_url: 'https://fixtureville.wa.gov/council',
+        quote: 'Position 2 — Dorothy E Alderman',
+        confidence: 'medium' as const,
+        checked_at: '2026-12-27T04:00:00.000Z',
+      },
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+    };
+
+    const merged = mergeRosterHolders({
+      people: [existingPerson],
+      officeholders: [existingHolder],
+      holdings: [normalizedHolding, cityPageHolding],
+      seats: new Map([[waOffice, 1]]),
+      derived: [],
+      personKeyChanges: [keyChange],
+    });
+
+    expect(merged.counts['roster_person_key_joined']).toBe(1);
+    expect(merged.counts['roster_confirmed']).toBe(2);
+    expect(merged.counts['roster_over_seats']).toBe(0);
+    expect(merged.people).toHaveLength(1);
+    expect(merged.people[0]).toMatchObject({
+      source_key: oldKey,
+      slug: 'alderman-dorothy-e-wa-fixtureville',
+      name: 'Dorothy E Alderman',
+      first_name: 'Dorothy',
+      last_name: 'Alderman',
+    });
+    expect(merged.officeholders).toHaveLength(1);
+    expect(merged.officeholders[0]?.person_key).toBe(oldKey);
+    expect(merged.officeholders[0]?.field_meta['person']?.confidence).toBe('high');
+  });
+
+  it('reuses oldPersonKey when present in the frozen people slug registry even without previousPeople', () => {
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [normalizedHolding],
+      seats: new Map([[waOffice, 1]]),
+      derived: [],
+      personKeyChanges: [keyChange],
+      registeredPersonKeys: new Set([oldKey]),
+    });
+
+    expect(merged.counts['roster_person_key_joined']).toBe(1);
+    expect(merged.people).toHaveLength(1);
+    expect(merged.people[0]?.source_key).toBe(oldKey);
+    expect(merged.people[0]?.name).toBe('Dorothy E Alderman');
+  });
+
+  it('persists person_key_changes in StoredDirectoriesSchema', () => {
+    const parsed = StoredDirectoriesSchema.parse({
+      rows: [],
+      outcomes: { [WA_PDC_OFFICIALS.key]: 'ok' },
+      person_key_changes: {
+        [WA_PDC_OFFICIALS.key]: [
+          {
+            person_id: keyChange.personId,
+            old_name: keyChange.oldName,
+            new_name: keyChange.newName,
+            old_name_key: keyChange.oldNameKey,
+            new_name_key: keyChange.newNameKey,
+          },
+        ],
+      },
+    });
+    expect(parsed.person_key_changes?.[WA_PDC_OFFICIALS.key]).toHaveLength(1);
+  });
+
+  it('places Ohio CCAO and Oregon Blue Book multi-seat county boards alongside single-seat row officers', () => {
+    const ohUnit = rowJurisdiction('county:39049', {
+      state: 'OH',
+      kind: 'county',
+      name: 'Franklin County',
+    });
+    const ohCommission = rowOffice('oh-franklin-county-commission', {
+      jurisdiction_key: ohUnit.source_key,
+      office_type_id: 'county-commission',
+      title: 'County commissioner, Franklin County',
+      seats: 3,
+      placeholder: false,
+    });
+    const ohAuditor = rowOffice('oh-franklin-county-auditor', {
+      jurisdiction_key: ohUnit.source_key,
+      office_type_id: 'county-auditor',
+      title: 'Franklin County Auditor',
+      seats: 1,
+      placeholder: false,
+    });
+    const orUnit = rowJurisdiction('county:41051', {
+      state: 'OR',
+      kind: 'county',
+      name: 'Multnomah County',
+    });
+    const orCommission = rowOffice('or-multnomah-county-commission', {
+      jurisdiction_key: orUnit.source_key,
+      office_type_id: 'county-commission',
+      title: 'County commissioner, Multnomah County',
+      seats: 4,
+      placeholder: false,
+    });
+    const orSheriff = rowOffice('or-multnomah-county-sheriff', {
+      jurisdiction_key: orUnit.source_key,
+      office_type_id: 'county-sheriff',
+      title: 'Multnomah County Sheriff',
+      seats: 1,
+      placeholder: false,
+    });
+
+    const mk = (
+      directory: string,
+      state: string,
+      unitName: string,
+      officeTitle: string,
+      first: string,
+      last: string,
+    ) =>
+      directoryHolderOf(
+        makeDirectoryRow({
+          directory,
+          unit: { state, kind: 'county', name: unitName, county: null },
+          officeTitle,
+          bodyName: null,
+          seat: null,
+          holder: {
+            full: `${first} ${last}`,
+            first,
+            middle: null,
+            last,
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://example.gov/county-roster',
+          quote: `${unitName} | ${officeTitle} | ${first} ${last}`,
+          readOn: '2026-12-29',
+        }),
+      );
+
+    const rowsInput = [
+      mk('oh-ccao-county-officials', 'OH', 'Franklin County', 'Commissioner', 'Avery', 'One'),
+      mk('oh-ccao-county-officials', 'OH', 'Franklin County', 'Commissioner', 'Bailey', 'Two'),
+      mk('oh-ccao-county-officials', 'OH', 'Franklin County', 'Commissioner', 'Casey', 'Three'),
+      mk('oh-ccao-county-officials', 'OH', 'Franklin County', 'Auditor', 'Devon', 'Four'),
+      mk(
+        'or-sos-bluebook-counties',
+        'OR',
+        'Multnomah County',
+        'County Commissioner',
+        'Ellis',
+        'Five',
+      ),
+      mk(
+        'or-sos-bluebook-counties',
+        'OR',
+        'Multnomah County',
+        'County Commissioner',
+        'Finley',
+        'Six',
+      ),
+      mk('or-sos-bluebook-counties', 'OR', 'Multnomah County', 'Sheriff', 'Harper', 'Seven'),
+    ].filter((r): r is NonNullable<typeof r> => r !== null);
+
+    const placed = placeDirectoryRows({
+      rows: rowsInput,
+      units: [ohUnit, orUnit],
+      offices: [ohCommission, ohAuditor, orCommission, orSheriff].map(bodyOfficeOf),
+      records: new Map([ohCommission, ohAuditor, orCommission, orSheriff].map((o) => [o.slug, o])),
+      checkedAt: '2026-12-29T12:00:00.000Z',
+      today: '2026-12-29',
+    });
+
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      [ohCommission.slug, 'Avery One'],
+      [ohCommission.slug, 'Bailey Two'],
+      [ohCommission.slug, 'Casey Three'],
+      [ohAuditor.slug, 'Devon Four'],
+      [orCommission.slug, 'Ellis Five'],
+      [orCommission.slug, 'Finley Six'],
+      [orSheriff.slug, 'Harper Seven'],
+    ]);
+  });
+
+  it('drops a single TX TEA Board Assistant Secretary row only when the board has seats + 1 rows', () => {
+    const officeKey = 'tx-fixture-isd-board';
+    const mk = (first: string, last: string, role?: string): RosterHolding => ({
+      kind: 'directory',
+      directory: 'tx-tea-school-boards',
+      officeKey,
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      sinceProof: null,
+      termEnd: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url: 'https://tealprod.tea.state.tx.us/AskTED',
+        quote: `${first} ${last} | ${role ?? 'Board Member'}`,
+        confidence: 'medium',
+        checked_at: '2026-12-29T06:00:00.000Z',
+      },
+      ...(role === undefined ? {} : { role }),
+    });
+
+    const sevenTrustees = [
+      mk('Avery', 'One', 'Board President'),
+      mk('Bailey', 'Two', 'Board Vice President'),
+      mk('Casey', 'Three', 'Board Secretary'),
+      mk('Devon', 'Four', 'Board Member'),
+      mk('Ellis', 'Five', 'Board Member'),
+      mk('Finley', 'Six', 'Board Member'),
+      mk('Harper', 'Seven', 'Board Member'),
+    ];
+    const assistant = mk('Jordan', 'Staff', 'Board Assistant Secretary');
+
+    const overByOne = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...sevenTrustees, assistant],
+      seats: new Map([[officeKey, 7]]),
+      derived: [],
+    });
+    expect(overByOne.counts['roster_over_seats_held_offices'] ?? 0).toBe(0);
+    expect(overByOne.officeholders).toHaveLength(7);
+    const placedPersonKeys = new Set(overByOne.officeholders.map((o) => o.person_key));
+    expect(
+      overByOne.people.some((p) => placedPersonKeys.has(p.source_key) && p.name === 'Jordan Staff'),
+    ).toBe(false);
+
+    // Within modeled seat count: keep the Board Assistant Secretary row.
+    const withinSeats = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...sevenTrustees.slice(0, 6), assistant],
+      seats: new Map([[officeKey, 7]]),
+      derived: [],
+    });
+    expect(withinSeats.officeholders).toHaveLength(7);
+    const withinKeys = new Set(withinSeats.officeholders.map((o) => o.person_key));
+    expect(
+      withinSeats.people.some((p) => withinKeys.has(p.source_key) && p.name === 'Jordan Staff'),
+    ).toBe(true);
+  });
+
+  it('lets Connecticut OnBoardGOV win over CT State Register on shared offices while retaining Register-only offices', () => {
+    const mk = (officeKey: string, directory: string, name: string): RosterHolding => {
+      const [first = name, last = name] = name.split(' ');
+      return {
+        kind: 'directory',
+        directory,
+        officeKey,
+        name,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel: null,
+        since: null,
+        sinceProof: null,
+        termEnd: null,
+        termEndProof: null,
+        website: null,
+        proof: {
+          source_url: 'https://example.gov/ct',
+          quote: `${officeKey} | ${name}`,
+          confidence: 'medium',
+          checked_at: '2026-12-29T06:00:00.000Z',
+        },
+      };
+    };
+
+    const filtered = preferOnBoardOverCtRegister([
+      mk('ct-waterford-selectmen', 'ct-sots-register', 'Older Register'),
+      mk('ct-waterford-selectmen', 'onboardgov', 'Portal Member'),
+      mk('ct-waterford-clerk', 'ct-sots-register', 'Register Clerk'),
+    ]);
+    expect(filtered.map((h) => [h.officeKey, h.directory, h.name])).toEqual([
+      ['ct-waterford-selectmen', 'onboardgov', 'Portal Member'],
+      ['ct-waterford-clerk', 'ct-sots-register', 'Register Clerk'],
+    ]);
   });
 });

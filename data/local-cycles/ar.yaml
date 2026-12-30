@@ -1,0 +1,161 @@
+# Verified municipal and local election cycles for AR.
+- state: AR
+  unit_key: census:122842
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: In the general election in the year 1960, and every four (4) years thereafter, cities of the first class that have a population of fifty thousand (50,000) persons or more
+  read_on: 2026-12-27
+- state: AR
+  unit_key: census:122870
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: In the general election in the year 1960, and every four (4) years thereafter, cities of the first class that have a population of fifty thousand (50,000) persons or more
+  read_on: 2026-12-27
+- state: AR
+  unit_key: census:161076
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: In the general election in the year 1960, and every four (4) years thereafter, cities of the first class that have a population of fifty thousand (50,000) persons or more
+  read_on: 2026-12-27
+- state: AR
+  unit_key: census:161064
+  office_type_id: mayor
+  seat_label: null
+  first: 2026
+  every: 4
+  source_url: https://content.govdelivery.com/accounts/ARFORTSMITH/bulletins/415bb6b
+  quote: Each position is for a four-year term beginning January 1, 2027.
+  read_on: 2026-12-27
+- state: AR
+  unit_key: census:122861
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: In the general election in the year 1960, and every four (4) years thereafter, cities of the first class that have a population of fifty thousand (50,000) persons or more
+  read_on: 2026-12-27
+- state: AR
+  unit_key: census:203955
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: In the general election in the year 1960, and every four (4) years thereafter, cities of the first class that have a population of fifty thousand (50,000) persons or more
+  read_on: 2026-12-27
+- state: AR
+  unit_key: census:183737
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: In the general election in the year 1960, and every four (4) years thereafter, cities of the first class that have a population of fifty thousand (50,000) persons or more
+  read_on: 2026-12-27
+- state: AR
+  unit_key: census:161078
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: In the general election in the year 1960, and every four (4) years thereafter, cities of the first class that have a population of fifty thousand (50,000) persons or more
+  read_on: 2026-12-27
+- state: AR
+  unit_key: census:161076
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 4
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: In the general election in the year 1960, and every four (4) years thereafter, cities of the first class that have a population of fifty thousand (50,000) persons or more
+  read_on: 2026-12-28
+- state: AR
+  unit_key: census:161064
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 4
+  source_url: https://content.govdelivery.com/accounts/ARFORTSMITH/bulletins/415bb6b
+  quote: Each position is for a four-year term beginning January 1, 2027.
+  read_on: 2026-12-28
+- state: AR
+  unit_key: census:161078
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 4
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: In the general election in the year 1960, and every four (4) years thereafter, cities of the first class that have a population of fifty thousand (50,000) persons or more
+  read_on: 2026-12-28
+- state: AR
+  unit_key: census:122861
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 6
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: In the general election in the year 1960, and every four (4) years thereafter, cities of the first class that have a population of fifty thousand (50,000) persons or more
+  read_on: 2026-12-28
+- state: AR
+  unit_key: census:183737
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 4
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: In the general election in the year 1960, and every four (4) years thereafter, cities of the first class that have a population of fifty thousand (50,000) persons or more
+  read_on: 2026-12-28
+- state: AR
+  unit_key: census:122870
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 4
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: In the general election in the year 1960, and every four (4) years thereafter, cities of the first class that have a population of fifty thousand (50,000) persons or more
+  read_on: 2026-12-28
+- state: AR
+  unit_key: census:203955
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 4
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: In the general election in the year 1960, and every four (4) years thereafter, cities of the first class that have a population of fifty thousand (50,000) persons or more
+  read_on: 2026-12-28
+- state: AR
+  unit_key: census:122842
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 4
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: In the general election in the year 1960, and every four (4) years thereafter, cities of the first class that have a population of fifty thousand (50,000) persons or more
+  read_on: 2026-12-28

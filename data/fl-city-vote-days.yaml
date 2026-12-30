@@ -1,0 +1,1500 @@
+# Verified Florida municipal election dates from the Florida Division of Elections
+# Local Election Calendar (https://dos.elections.myflorida.com/calendar/).
+# Records both the most recent 2026 election date (last_vote_date) and verified
+# upcoming 2027 election dates (next_vote_date). Runoff-only cities are held until
+# the primary or first municipal election date is confirmed.
+schema_version: 1
+source_url: https://dos.elections.myflorida.com/calendar/
+verified_on: 2026-12-27
+cities:
+  - unit_key: 'census:124224'
+    name: 'Alachua city'
+    county: 'Alachua County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161597'
+    name: 'Altha town'
+    county: 'Calhoun County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124262'
+    name: 'Anna Maria city'
+    county: 'Manatee County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161623'
+    name: 'Apalachicola city'
+    county: 'Franklin County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207679'
+    name: 'Apopka city'
+    county: 'Orange County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161615'
+    name: 'Arcadia city'
+    county: 'DeSoto County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161571'
+    name: 'Archer city'
+    county: 'Alachua County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124280'
+    name: 'Auburndale city'
+    county: 'Polk County'
+    last_vote_date: null
+    next_vote_date: 2027-11-02
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124245'
+    name: 'Aventura city'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161603'
+    name: 'Bal Harbour village'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-17
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:102001'
+    name: 'Bartow city'
+    county: 'Polk County'
+    last_vote_date: 2026-04-07
+    next_vote_date: 2027-11-02
+    possible_runoff_date: 2027-12-07
+    held_runoff_only: false
+  - unit_key: 'census:124240'
+    name: 'Bay Harbor Islands town'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:219547'
+    name: 'Belle Glade city'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161663'
+    name: 'Belle Isle city'
+    county: 'Orange County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: 2027-04-13
+    held_runoff_only: true
+  - unit_key: 'census:161687'
+    name: 'Belleair Beach city'
+    county: 'Pinellas County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:211991'
+    name: 'Belleair Bluffs city'
+    county: 'Pinellas County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207683'
+    name: 'Belleair town'
+    county: 'Pinellas County'
+    last_vote_date: null
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:189809'
+    name: 'Beverly Beach town'
+    county: 'Flagler County'
+    last_vote_date: null
+    next_vote_date: 2027-03-02
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207659'
+    name: 'Biscayne Park village'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101931'
+    name: 'Blountstown city'
+    county: 'Calhoun County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124272'
+    name: 'Boca Raton city'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:189812'
+    name: 'Bonita Springs city'
+    county: 'Lee County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161669'
+    name: 'Boynton Beach city'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161655'
+    name: 'Bradenton Beach city'
+    county: 'Manatee County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:194764'
+    name: 'Bradenton city'
+    county: 'Manatee County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207653'
+    name: 'Callaway city'
+    county: 'Bay County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207669'
+    name: 'Campbellton town'
+    county: 'Jackson County'
+    last_vote_date: 2026-09-08
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161583'
+    name: 'Cape Canaveral city'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161649'
+    name: 'Cape Coral city'
+    county: 'Lee County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101967'
+    name: 'Cedar Key city'
+    county: 'Levy County'
+    last_vote_date: 2026-04-07
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207663'
+    name: 'Chattahoochee city'
+    county: 'Gadsden County'
+    last_vote_date: 2026-04-28
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161652'
+    name: 'Chiefland city'
+    county: 'Levy County'
+    last_vote_date: 2026-04-07
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124268'
+    name: 'Cinco Bayou town'
+    county: 'Okaloosa County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207684'
+    name: 'Clearwater city'
+    county: 'Pinellas County'
+    last_vote_date: 2026-08-18
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207654'
+    name: 'Cocoa Beach city'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101922'
+    name: 'Cocoa city'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161596'
+    name: 'Coconut Creek city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:194771'
+    name: 'Coral Gables city'
+    county: 'Miami-Dade County'
+    last_vote_date: null
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161595'
+    name: 'Coral Springs city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124253'
+    name: 'Cottondale town'
+    county: 'Jackson County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161616'
+    name: 'Cross City town'
+    county: 'Dixie County'
+    last_vote_date: 2026-09-15
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161598'
+    name: 'Crystal River city'
+    county: 'Citrus County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:217915'
+    name: 'Cutler Bay town'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:201555'
+    name: 'Dade City city'
+    county: 'Pasco County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:194752'
+    name: 'Dania Beach city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161697'
+    name: 'Davenport city'
+    county: 'Polk County'
+    last_vote_date: 2026-04-07
+    next_vote_date: 2027-04-06
+    possible_runoff_date: 2027-05-04
+    held_runoff_only: false
+  - unit_key: 'census:161594'
+    name: 'Davie town'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161584'
+    name: 'Deerfield Beach city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:212222'
+    name: 'Delray Beach city'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:214784'
+    name: 'Doral city'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161698'
+    name: 'Dundee town'
+    county: 'Polk County'
+    last_vote_date: 2026-04-07
+    next_vote_date: 2027-04-06
+    possible_runoff_date: 2027-05-04
+    held_runoff_only: false
+  - unit_key: 'census:204189'
+    name: 'Dunedin city'
+    county: 'Pinellas County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161699'
+    name: 'Eagle Lake city'
+    county: 'Polk County'
+    last_vote_date: 2026-04-07
+    next_vote_date: 2027-04-06
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:184754'
+    name: 'Eatonville town'
+    county: 'Orange County'
+    last_vote_date: 2026-03-07
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:204185'
+    name: 'Edgewood city'
+    county: 'Orange County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124241'
+    name: 'El Portal village'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161601'
+    name: 'Everglades city'
+    county: 'Collier County'
+    last_vote_date: null
+    next_vote_date: 2027-11-23
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161628'
+    name: 'Fanning Springs city'
+    county: 'Gilchrist County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161622'
+    name: 'Flagler Beach city'
+    county: 'Flagler County'
+    last_vote_date: null
+    next_vote_date: 2027-03-02
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101935'
+    name: 'Florida City city'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-01-27
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161585'
+    name: 'Fort Lauderdale city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124281'
+    name: 'Fort Meade city'
+    county: 'Polk County'
+    last_vote_date: null
+    next_vote_date: 2027-11-02
+    possible_runoff_date: 2027-11-30
+    held_runoff_only: false
+  - unit_key: 'census:212220'
+    name: 'Fort Myers Beach town'
+    county: 'Lee County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101966'
+    name: 'Fort Myers city'
+    county: 'Lee County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:194772'
+    name: 'Fort Pierce city'
+    county: 'St. Lucie County'
+    last_vote_date: 2026-01-13
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161661'
+    name: 'Fort Walton Beach city'
+    county: 'Okaloosa County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101933'
+    name: 'Fort White town'
+    county: 'Columbia County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:204191'
+    name: 'Freeport city'
+    county: 'Walton County'
+    last_vote_date: 2026-07-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:102002'
+    name: 'Frostproof city'
+    county: 'Polk County'
+    last_vote_date: 2026-04-07
+    next_vote_date: 2027-04-06
+    possible_runoff_date: 2027-04-27
+    held_runoff_only: false
+  - unit_key: 'census:161572'
+    name: 'Gainesville city'
+    county: 'Alachua County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161637'
+    name: 'Graceville city'
+    county: 'Jackson County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207670'
+    name: 'Grand Ridge town'
+    county: 'Jackson County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:219726'
+    name: 'Grant-Valkaria town'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101983'
+    name: 'Greenacres city'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124248'
+    name: 'Greensboro town'
+    county: 'Gadsden County'
+    last_vote_date: 2026-04-28
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161625'
+    name: 'Gretna city'
+    county: 'Gadsden County'
+    last_vote_date: 2026-04-28
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161671'
+    name: 'Gulf Stream town'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:194754'
+    name: 'Gulfport city'
+    county: 'Pinellas County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:194765'
+    name: 'Haines City city'
+    county: 'Polk County'
+    last_vote_date: 2026-04-07
+    next_vote_date: 2027-04-06
+    possible_runoff_date: 2027-05-04
+    held_runoff_only: false
+  - unit_key: 'census:184736'
+    name: 'Hallandale Beach city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124229'
+    name: 'Hampton city'
+    county: 'Bradford County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101951'
+    name: 'Havana town'
+    county: 'Gadsden County'
+    last_vote_date: 2026-04-28
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161573'
+    name: 'Hawthorne city'
+    county: 'Alachua County'
+    last_vote_date: 2026-06-09
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124225'
+    name: 'High Springs city'
+    county: 'Alachua County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161700'
+    name: 'Highland Park village'
+    county: 'Polk County'
+    last_vote_date: 2026-04-07
+    next_vote_date: 2027-04-06
+    possible_runoff_date: 2027-04-15
+    held_runoff_only: false
+  - unit_key: 'census:124282'
+    name: 'Hillcrest Heights town'
+    county: 'Polk County'
+    last_vote_date: 2026-04-07
+    next_vote_date: 2027-11-02
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161586'
+    name: 'Hollywood city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207672'
+    name: 'Holmes Beach city'
+    county: 'Manatee County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:184762'
+    name: 'Hypoluxo town'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161581'
+    name: 'Indialantic town'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161582'
+    name: 'Indian Harbour Beach city'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161689'
+    name: 'Indian Rocks Beach city'
+    county: 'Pinellas County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207685'
+    name: 'Indian Shores town'
+    county: 'Pinellas County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161653'
+    name: 'Inglis town'
+    county: 'Levy County'
+    last_vote_date: 2026-04-07
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161705'
+    name: 'Interlachen town'
+    county: 'Putnam County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207657'
+    name: 'Inverness city'
+    county: 'Citrus County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101942'
+    name: 'Jacksonville city'
+    county: 'Duval County'
+    last_vote_date: null
+    next_vote_date: 2027-03-09
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161684'
+    name: 'Juno Beach town'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207680'
+    name: 'Jupiter Inlet Colony town'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161612'
+    name: 'Key Biscayne village'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161660'
+    name: 'Key Colony Beach city'
+    county: 'Monroe County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161659'
+    name: 'Key West city'
+    county: 'Monroe County'
+    last_vote_date: 2026-08-18
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:204176'
+    name: 'Keystone Heights city'
+    county: 'Clay County'
+    last_vote_date: null
+    next_vote_date: 2027-04-13
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:193150'
+    name: 'Lake Alfred city'
+    county: 'Polk County'
+    last_vote_date: 2026-04-07
+    next_vote_date: 2027-04-06
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161602'
+    name: 'Lake City city'
+    county: 'Columbia County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161701'
+    name: 'Lake Hamilton town'
+    county: 'Polk County'
+    last_vote_date: 2026-04-07
+    next_vote_date: 2027-04-06
+    possible_runoff_date: 2027-05-04
+    held_runoff_only: false
+  - unit_key: 'census:161674'
+    name: 'Lake Park town'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:193147'
+    name: 'Lake Placid town'
+    county: 'Highlands County'
+    last_vote_date: 2026-04-07
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:189817'
+    name: 'Lake Wales city'
+    county: 'Polk County'
+    last_vote_date: 2026-04-07
+    next_vote_date: 2027-04-06
+    possible_runoff_date: 2027-05-04
+    held_runoff_only: false
+  - unit_key: 'census:161675'
+    name: 'Lake Worth Beach city'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:184767'
+    name: 'Lakeland city'
+    county: 'Polk County'
+    last_vote_date: null
+    next_vote_date: 2027-11-02
+    possible_runoff_date: 2027-11-30
+    held_runoff_only: false
+  - unit_key: 'census:124278'
+    name: 'Largo city'
+    county: 'Pinellas County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:212959'
+    name: 'Lauderdale Lakes city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161587'
+    name: 'Lauderdale-by-the-Sea town'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:193144'
+    name: 'Lauderhill city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161577'
+    name: 'Lawtey city'
+    county: 'Bradford County'
+    last_vote_date: 2026-12-08
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101973'
+    name: 'Layton city'
+    county: 'Monroe County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:219828'
+    name: 'Loxahatchee Groves town'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161690'
+    name: 'Madeira Beach city'
+    county: 'Pinellas County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101969'
+    name: 'Madison city'
+    county: 'Madison County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124270'
+    name: 'Maitland city'
+    county: 'Orange County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: 2027-04-13
+    held_runoff_only: true
+  - unit_key: 'census:124233'
+    name: 'Malabar town'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101961'
+    name: 'Malone town'
+    county: 'Jackson County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161592'
+    name: 'Margate city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:189811'
+    name: 'Marianna city'
+    county: 'Jackson County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124269'
+    name: 'Mary Esther city'
+    county: 'Okaloosa County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207661'
+    name: 'Medley town'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124230'
+    name: 'Melbourne Beach town'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161579'
+    name: 'Melbourne city'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124228'
+    name: 'Mexico Beach city'
+    county: 'Bay County'
+    last_vote_date: 2026-04-21
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:214783'
+    name: 'Miami Gardens city'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-08-18
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:213245'
+    name: 'Miami Lakes town'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:194757'
+    name: 'Miami city'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-08-18
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161702'
+    name: 'Mulberry city'
+    county: 'Polk County'
+    last_vote_date: 2026-04-07
+    next_vote_date: 2027-04-06
+    possible_runoff_date: 2027-05-04
+    held_runoff_only: false
+  - unit_key: 'census:207658'
+    name: 'Naples city'
+    county: 'Collier County'
+    last_vote_date: 2026-02-03
+    next_vote_date: 2027-02-02
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:204188'
+    name: 'New Port Richey city'
+    county: 'Pasco County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161574'
+    name: 'Newberry city'
+    county: 'Alachua County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124238'
+    name: 'North Lauderdale city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161607'
+    name: 'North Miami Beach city'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:189808'
+    name: 'North Miami city'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124275'
+    name: 'North Palm Beach village'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-24
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:189806'
+    name: 'Oakland Park city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:137737'
+    name: 'Oakland town'
+    county: 'Orange County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161664'
+    name: 'Ocoee city'
+    county: 'Orange County'
+    last_vote_date: null
+    next_vote_date: null
+    possible_runoff_date: 2027-04-13
+    held_runoff_only: true
+  - unit_key: 'census:189816'
+    name: 'Oldsmar city'
+    county: 'Pinellas County'
+    last_vote_date: 2026-08-18
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161608'
+    name: 'Opa-locka city'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161600'
+    name: 'Orange Park town'
+    county: 'Clay County'
+    last_vote_date: null
+    next_vote_date: 2027-04-13
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161665'
+    name: 'Orlando city'
+    county: 'Orange County'
+    last_vote_date: null
+    next_vote_date: 2027-11-02
+    possible_runoff_date: 2027-12-07
+    held_runoff_only: false
+  - unit_key: 'census:207671'
+    name: 'Otter Creek town'
+    county: 'Levy County'
+    last_vote_date: 2026-04-07
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:184735'
+    name: 'Palm Bay city'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124276'
+    name: 'Palm Beach Gardens city'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161678'
+    name: 'Palm Beach Shores town'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:194911'
+    name: 'Palm Beach town'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101923'
+    name: 'Palm Shores town'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:214785'
+    name: 'Palmetto Bay village'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161656'
+    name: 'Palmetto city'
+    county: 'Manatee County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:137734'
+    name: 'Panama City Beach city'
+    county: 'Bay County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101930'
+    name: 'Parkland city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:102017'
+    name: 'Paxton town'
+    county: 'Walton County'
+    last_vote_date: 2026-08-18
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161590'
+    name: 'Pembroke Park town'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161593'
+    name: 'Pembroke Pines city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161613'
+    name: 'Pinecrest village'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:194759'
+    name: 'Plant City city'
+    county: 'Hillsborough County'
+    last_vote_date: 2026-04-07
+    next_vote_date: 2027-03-30
+    possible_runoff_date: 2027-05-18
+    held_runoff_only: false
+  - unit_key: 'census:212221'
+    name: 'Plantation city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161703'
+    name: 'Polk City town'
+    county: 'Polk County'
+    last_vote_date: 2026-04-07
+    next_vote_date: 2027-04-06
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161588'
+    name: 'Pompano Beach city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207682'
+    name: 'Port Richey city'
+    county: 'Pasco County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:189807'
+    name: 'Punta Gorda city'
+    county: 'Charlotte County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:204179'
+    name: 'Quincy city'
+    county: 'Gadsden County'
+    last_vote_date: 2026-04-28
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:184765'
+    name: 'Redington Shores town'
+    county: 'Pinellas County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207655'
+    name: 'Rockledge city'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:194760'
+    name: 'Royal Palm Beach village'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:204190'
+    name: 'Safety Harbor city'
+    county: 'Pinellas County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101996'
+    name: 'San Antonio city'
+    county: 'Pasco County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207656'
+    name: 'Satellite Beach city'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124251'
+    name: 'Sebring city'
+    county: 'Highlands County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161696'
+    name: 'Seminole city'
+    county: 'Pinellas County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161638'
+    name: 'Sneads town'
+    county: 'Jackson County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161609'
+    name: 'South Miami city'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161685'
+    name: 'South Palm Beach town'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:194909'
+    name: 'Southwest Ranches town'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124227'
+    name: 'Springfield city'
+    county: 'Bay County'
+    last_vote_date: 2026-04-21
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161686'
+    name: 'St. Leo town'
+    county: 'Pasco County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161694'
+    name: 'St. Pete Beach city'
+    county: 'Pinellas County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161693'
+    name: 'St. Petersburg city'
+    county: 'Pinellas County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161578'
+    name: 'Starke city'
+    county: 'Bradford County'
+    last_vote_date: 2026-08-18
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161614'
+    name: 'Sunny Isles Beach city'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:193145'
+    name: 'Sunrise city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161610'
+    name: 'Surfside town'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-08-18
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161650'
+    name: 'Tallahassee city'
+    county: 'Leon County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124239'
+    name: 'Tamarac city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161633'
+    name: 'Tampa city'
+    county: 'Hillsborough County'
+    last_vote_date: null
+    next_vote_date: 2027-03-02
+    possible_runoff_date: 2027-04-27
+    held_runoff_only: false
+  - unit_key: 'census:194762'
+    name: 'Tarpon Springs city'
+    county: 'Pinellas County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161580'
+    name: 'Titusville city'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124279'
+    name: 'Treasure Island city'
+    county: 'Pinellas County'
+    last_vote_date: null
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:193149'
+    name: 'Valparaiso city'
+    county: 'Okaloosa County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:101940'
+    name: 'Virginia Gardens village'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:207652'
+    name: 'Waldo city'
+    county: 'Alachua County'
+    last_vote_date: 2026-12-01
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161706'
+    name: 'Welaka town'
+    county: 'Putnam County'
+    last_vote_date: 2026-03-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161680'
+    name: 'Wellington village'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124232'
+    name: 'West Melbourne city'
+    county: 'Brevard County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161611'
+    name: 'West Miami city'
+    county: 'Miami-Dade County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161679'
+    name: 'West Palm Beach city'
+    county: 'Palm Beach County'
+    last_vote_date: 2026-03-10
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:215760'
+    name: 'West Park city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124235'
+    name: 'Weston city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124259'
+    name: 'Williston city'
+    county: 'Levy County'
+    last_vote_date: 2026-04-07
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161589'
+    name: 'Wilton Manors city'
+    county: 'Broward County'
+    last_vote_date: 2026-11-03
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:204184'
+    name: 'Windermere town'
+    county: 'Orange County'
+    last_vote_date: 2026-03-10
+    next_vote_date: 2027-03-09
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:161666'
+    name: 'Winter Garden city'
+    county: 'Orange County'
+    last_vote_date: null
+    next_vote_date: 2027-03-09
+    possible_runoff_date: 2027-04-13
+    held_runoff_only: false
+  - unit_key: 'census:124283'
+    name: 'Winter Haven city'
+    county: 'Polk County'
+    last_vote_date: null
+    next_vote_date: 2027-11-02
+    possible_runoff_date: 2027-11-30
+    held_runoff_only: false
+  - unit_key: 'census:101979'
+    name: 'Winter Park city'
+    county: 'Orange County'
+    last_vote_date: 2026-03-10
+    next_vote_date: 2027-03-09
+    possible_runoff_date: 2027-04-13
+    held_runoff_only: false
+  - unit_key: 'census:101968'
+    name: 'Yankeetown town'
+    county: 'Levy County'
+    last_vote_date: 2026-04-07
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false
+  - unit_key: 'census:124277'
+    name: 'Zephyrhills city'
+    county: 'Pasco County'
+    last_vote_date: 2026-04-14
+    next_vote_date: null
+    possible_runoff_date: null
+    held_runoff_only: false

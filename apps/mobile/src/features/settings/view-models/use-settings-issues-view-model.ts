@@ -4,10 +4,11 @@ import { useIssuesEditor } from '@/features/onboarding';
 
 import type { SettingsIssuesViewModel } from './settings-issues.types';
 
-/** SCR-settings-issues: the issues step's editor; 'saved' until the next save (E-ME-09). */
+/** SCR-settings-issues: the issues step's editor; any number of likes, 'saved' until the next save. */
 export function useSettingsIssuesViewModel(): SettingsIssuesViewModel {
   const [saved, setSaved] = useState(false);
   const editor = useIssuesEditor({
+    place: 'settings',
     onSaved: () => {
       setSaved(true);
     },

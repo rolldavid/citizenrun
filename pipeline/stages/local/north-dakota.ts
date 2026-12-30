@@ -129,16 +129,31 @@ export function ndSeats(input: {
   for (const [target, rows] of groups) {
     const names = new Set(rows.map((r) => nameKey(r.first, r.last)));
     if (names.size !== rows.length || names.has(null)) continue;
-    const titles = rows
-      .map((r) => r.office_title)
-      .sort()
-      .join('|');
-    if (titles !== 'Clerk' && titles !== 'Treasurer') {
+    const single = rows.every((r) => r.office_title === 'Clerk' || r.office_title === 'Treasurer');
+    if (single) {
+      if (rows.length !== 1) continue;
+    } else {
+      const chairCount = rows.filter((r) => r.office_title === 'Chairman').length;
+      const supervisorCount = rows.filter((r) => r.office_title === 'Supervisor').length;
+      const titles = rows
+        .map((r) => r.office_title)
+        .sort()
+        .join('|');
       if (rows[0]?.directory === ndTownships[0].key) {
-        const chairCount = rows.filter((r) => r.office_title === 'Chairman').length;
-        const supCount = rows.filter((r) => r.office_title === 'Supervisor').length;
-        if (rows.length !== 3 || chairCount > 1 || chairCount + supCount !== 3) continue;
-      } else if (titles !== 'Chairman') continue;
+        if (
+          rows.length < 1 ||
+          rows.length > 3 ||
+          chairCount > 1 ||
+          chairCount + supervisorCount !== rows.length
+        )
+          continue;
+      } else if (
+        titles !== 'Chairman' &&
+        titles !== 'Chairman|Supervisor' &&
+        titles !== 'Supervisor|Supervisor' &&
+        titles !== 'Chairman|Supervisor|Supervisor'
+      )
+        continue;
     }
     for (const row of rows) out.set(row, target);
   }

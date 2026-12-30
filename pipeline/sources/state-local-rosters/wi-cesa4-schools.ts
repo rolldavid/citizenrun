@@ -25,6 +25,7 @@ import {
 import {
   directoryRow,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   rowCarriesContact,
   withoutContact,
@@ -310,7 +311,7 @@ export function parseWiCms4SchoolsBoardHtml(
 
     const termMatch = /\b(20\d{2})\b/u.exec(rawTerm) ?? /\b(20\d{2})\b/u.exec(rawRole);
     const termEnd = termMatch?.[1] ?? null;
-    if (termEnd !== null && `${termEnd}-04-26` <= options.readOn) return;
+    if (termEnd !== null && isTermEndBeyondReaderFloor(`${termEnd}-04-26`, options.readOn)) return;
     if (termEnd === null && options.readOn >= WI_SCHOOL_TURNOVER_HOLD_ON) return;
 
     const holder = cleanSchoolMemberName(rawName);

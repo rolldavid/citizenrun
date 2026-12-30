@@ -344,6 +344,7 @@ const PILOT_EXPECT: Readonly<
     statewideOfficeTypes: [
       'attorney-general',
       'governor',
+      'school-board',
       'secretary-of-state',
       'state-appellate-judge',
       'state-education-board',
@@ -367,6 +368,7 @@ const PILOT_EXPECT: Readonly<
       'ne_state_executive',
       'ne_running_mate',
       'ne_public_service_commission',
+      'ne_school_board',
     ],
   },
   MN: {
@@ -637,7 +639,7 @@ const PILOT_EXPECT: Readonly<
     pensionBoard: false,
     // The state canvass is held within 27 days after the election or sooner (MCA 13-15-502), with
     // no fixed day (judicial races use the 14-day county canvass under MCA 13-15-401(1)).
-    certificationNotFixed: ['mt_executive', 'mt_psc', 'mt_school_partisan', 'mt_federal'],
+    certificationNotFixed: ['mt_executive', 'mt_psc', 'mt_federal'],
   },
   CO: {
     name: 'Colorado',

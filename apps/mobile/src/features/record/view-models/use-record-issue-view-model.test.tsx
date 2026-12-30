@@ -10,6 +10,8 @@ import {
   getGetPersonRecordQueryKey,
   getListPersonRecordVotesInfiniteQueryKey,
 } from '@citizenrun/shared/api';
+import type { ReportTarget } from '@citizenrun/shared/api';
+import type { QueryClient } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,6 +21,8 @@ import type { ApiStub, RecordedRequest, StubReply, StubRoute } from '@/test/api-
 import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
 
+import { holdRecordQuote } from '../data/quotes';
+import { holdRecordVotes } from '../data/vote-holds';
 import { usePersonRecordVotesPages } from '../data/votes';
 
 import {
@@ -57,11 +61,6 @@ const VOTES_PATH = `/v1/people/${ID}/record/climate/votes`;
 const QUOTES_PATH = `/v1/people/${ID}/quotes`;
 const LEE_RECORD_PATH = `/v1/people/${LEE.id}/record`;
 const LEE_VOTES_PATH = `${LEE_RECORD_PATH}/climate/votes`;
-const REPORTS_PATH = '/v1/record-reports';
-const OFFICIAL = 'https://legislature.example.org/votes/301';
-const FORM = { reason: 'wrong_value', sourceUrl: OFFICIAL, note: null } as const;
-const HELD = json(201, { id: 'r1', held: true, dueAt: '2026-11-23T17:00:00.000Z' });
-
 const PERSON: PersonDetail = personDetail();
 
 const CURRENT_QUOTE = quote({ topic: CLIMATE });
@@ -154,8 +153,24 @@ function delayResponse(matches: (url: URL, method: string) => boolean): () => vo
   return release;
 }
 
-function delayReport(): () => void {
-  return delayResponse((_, method) => method === 'POST');
+/** What the app does when an answer shows that these items are held. */
+function hold(client: QueryClient, target: ReportTarget, personId = ID): void {
+  act(() => {
+    if (target.targetType === 'person_quote') {
+      holdRecordQuote(client, personId, target.targetKey);
+    } else {
+      holdRecordVotes(client, personId, [target]);
+    }
+  });
+}
+
+function voteTargetOf(
+  row: RecordVoteRow | undefined,
+  type: 'member_vote' | 'measure_label',
+): ReportTarget {
+  const target = row?.reportTargets.find((item) => item.targetType === type);
+  if (target === undefined) throw new Error('missing vote target');
+  return target;
 }
 
 function render(
@@ -203,25 +218,6 @@ async function renderReady(input: Parameters<typeof render>[0] = {}) {
     expect(readyOf(hook.result.current).votes.items.length).toBeGreaterThan(0);
   });
   return hook;
-}
-
-async function pendingVoteReport(type: 'member_vote' | 'measure_label') {
-  const hook = await renderReady();
-  const current = () => readyOf(hook.result.current);
-  const row = current().votes.items[0];
-  const target = row?.reportTargets.find((item) => item.targetType === type);
-  if (!row || !target) throw new Error('missing vote report target');
-  const confirm = delayReport();
-  act(() => {
-    current().section.report.onOpen({ ...target, subject: row.measure.identifier });
-  });
-  act(() => {
-    current().section.report.onSubmit(FORM);
-  });
-  await waitFor(() => {
-    expect(stub.requests.at(-1)?.body).toEqual({ ...FORM, ...target });
-  });
-  return { hook, current, confirm };
 }
 
 beforeEach(() => {
@@ -627,21 +623,17 @@ describe('useRecordIssueViewModel', () => {
     });
     answer({
       quotes: { items: [CURRENT_QUOTE, earlier], nextCursor: null },
-      more: [{ method: 'POST', path: REPORTS_PATH, reply: HELD }],
     });
     const hook = await renderReady();
     const current = () => readyOf(hook.result.current);
     const release = delayResponse((url) => url.pathname === QUOTES_PATH);
     act(() => {
       current().section.quoteHistory.onOpen(CLIMATE.issueId);
-      current().section.report.onOpen({ ...CURRENT_QUOTE.reportTarget, subject: CLIMATE.name });
     });
     await waitFor(() => {
       expect(gets(QUOTES_PATH)).toHaveLength(1);
     });
-    act(() => {
-      current().section.report.onSubmit({ ...FORM, reason: 'not_theirs' });
-    });
+    hold(hook.client, CURRENT_QUOTE.reportTarget);
     const held = {
       ...CURRENT_QUOTE,
       quote: '',
@@ -649,7 +641,6 @@ describe('useRecordIssueViewModel', () => {
       underReview: true,
     };
     await waitFor(() => {
-      expect(current().section.report.status).toBe('sent');
       expect(current().topic.ownWords).toEqual(held);
     });
     release();
@@ -666,7 +657,7 @@ describe('useRecordIssueViewModel', () => {
     });
   });
 
-  it('keeps a quote held through a cached history refresh after the reporter changes people', async () => {
+  it('keeps a quote held through a cached history refresh after another view changes people', async () => {
     setSessionPresence('present');
     const held = quote({ topic: CLIMATE, quote: '', underReview: true });
     const other = quote({ topic: CLIMATE, person: LEE, quote: 'Another statement.' });
@@ -679,7 +670,6 @@ describe('useRecordIssueViewModel', () => {
           path: `/v1/people/${LEE.id}/quotes`,
           reply: json(200, { items: [other], nextCursor: null }),
         },
-        { method: 'POST', path: REPORTS_PATH, reply: HELD },
       ],
     });
     const reader = await renderReady();
@@ -692,16 +682,6 @@ describe('useRecordIssueViewModel', () => {
     });
     const reporter = await renderReady();
     const current = () => readyOf(reporter.result.current);
-    const confirm = delayReport();
-    act(() => {
-      current().section.report.onOpen({ ...CURRENT_QUOTE.reportTarget, subject: CLIMATE.name });
-    });
-    act(() => {
-      current().section.report.onSubmit({ ...FORM, reason: 'not_theirs' });
-    });
-    await waitFor(() => {
-      expect(stub.requests.at(-1)?.method).toBe('POST');
-    });
     const release = delayResponse((url) => url.pathname === QUOTES_PATH);
     act(() => {
       history().onClose();
@@ -723,7 +703,7 @@ describe('useRecordIssueViewModel', () => {
     await waitFor(() => {
       expect(current().section.quoteHistory.quotes.items).toEqual([other]);
     });
-    confirm();
+    hold(reader.client, CURRENT_QUOTE.reportTarget);
     await waitFor(() => {
       expect(history().quotes.items).toEqual([held]);
       expect(readyOf(reader.result.current).topic.ownWords).toEqual(held);
@@ -734,157 +714,7 @@ describe('useRecordIssueViewModel', () => {
     });
     expect(history().quotes.items).toEqual([held]);
     expect(current().section.quoteHistory.quotes.items).toEqual([other]);
-    expect(current().section.report.target).toBeNull();
   });
-
-  it('a held report refetches the record and the votes', async () => {
-    setSessionPresence('present');
-    answer({
-      votes: json(200, { items: rows(300, 3), nextCursor: null }),
-      more: [
-        {
-          method: 'POST',
-          path: REPORTS_PATH,
-          reply: json(201, { id: 'r1', held: true, dueAt: '2026-11-23T17:00:00.000Z' }),
-        },
-      ],
-    });
-    const hook = await renderReady();
-    await settle();
-    expect(gets(RECORD_PATH)).toHaveLength(1);
-    expect(gets(VOTES_PATH)).toHaveLength(1);
-    const row = readyOf(hook.result.current).votes.items[0];
-    const voteTarget = row?.reportTargets[0];
-    if (voteTarget === undefined) throw new Error('the row has a vote target');
-    act(() => {
-      readyOf(hook.result.current).section.report.onOpen({ ...voteTarget, subject: 'ZZ 300' });
-    });
-    act(() => {
-      readyOf(hook.result.current).section.report.onSubmit({
-        reason: 'wrong_value',
-        sourceUrl: OFFICIAL,
-        note: null,
-      });
-    });
-    await waitFor(() => {
-      expect(readyOf(hook.result.current).section.report.status).toBe('sent');
-    });
-    await settle();
-    expect(gets(RECORD_PATH)).toHaveLength(2);
-    expect(gets(VOTES_PATH)).toHaveLength(2);
-    // The larger group was never enabled, so it was not asked for.
-    expect(gets(VOTES_PATH).every((request) => request.query.group === 'votes')).toBe(true);
-  });
-
-  it.each([
-    { cached: true, sending: false },
-    { cached: false, sending: false },
-    { cached: true, sending: true },
-    { cached: false, sending: true },
-  ])(
-    'keeps vote reports with their person (cached=$cached, sending=$sending)',
-    async ({ cached, sending }) => {
-      setSessionPresence('present');
-      const otherRecord = `/v1/people/${LEE.id}/record`;
-      const otherVotes = `${otherRecord}/climate/votes`;
-      const first = voteRow({ topic: CLIMATE });
-      const second = voteRow({ topic: CLIMATE, person: LEE });
-      const leeRecord = record({
-        person: LEE,
-        bodies: [body({ body: SENATE })],
-        topics: [topic({ topic: CLIMATE, person: LEE, listedCount: 1 })],
-      });
-      const target = first.reportTargets[0];
-      if (!target) throw new Error('missing vote target');
-      answer({
-        votes: json(200, { items: [first], nextCursor: null }),
-        more: [
-          {
-            method: 'GET',
-            path: `/v1/people/${LEE.slug}`,
-            reply: json(200, personDetail({ person: LEE })),
-          },
-          { method: 'GET', path: otherRecord, reply: json(200, leeRecord) },
-          {
-            method: 'GET',
-            path: otherVotes,
-            reply: json(200, { items: [second], nextCursor: null }),
-          },
-          { method: 'POST', path: REPORTS_PATH, reply: HELD },
-        ],
-      });
-      const hook = renderHookWithClient(
-        (slug: string) =>
-          useRecordIssueViewModel({
-            slug,
-            issueId: 'climate',
-            body: null,
-            group: null,
-            focus: null,
-          }),
-        { initialProps: cached ? LEE.slug : DANA.slug },
-      );
-      const current = () => readyOf(hook.result.current);
-      if (cached) {
-        await waitFor(() => {
-          expect(current().votes.items).toEqual([second]);
-        });
-        hook.rerender(DANA.slug);
-      }
-      await waitFor(() => {
-        expect(current().votes.items).toEqual([first]);
-      });
-      act(() => {
-        current().section.report.onOpen({ ...target, subject: first.measure.identifier });
-      });
-      const draft = current().section.report;
-      expect(draft.target?.targetKey).toBe(target.targetKey);
-      const release = delayReport();
-      if (sending) {
-        act(() => {
-          draft.onSubmit(FORM);
-        });
-        await waitFor(() => {
-          expect(stub.requests.at(-1)?.method).toBe('POST');
-        });
-      }
-      hook.rerender(LEE.slug);
-      await waitFor(() => {
-        expect(current().votes.items).toEqual([second]);
-        expect(hook.client.isFetching()).toBe(0);
-      });
-      expect(current().section.report.target).toBeNull();
-      act(() => {
-        draft.onSubmit(FORM);
-        current().section.report.onSubmit(FORM);
-        release();
-      });
-      await waitFor(() => {
-        expect(hook.client.isMutating()).toBe(0);
-      });
-      await settle();
-      expect(
-        stub.requests.filter(({ method }) => method === 'POST').map(({ body }) => body),
-      ).toEqual(sending ? [{ ...FORM, ...target }] : []);
-      expect(gets(otherRecord)).toHaveLength(cached ? 2 : 1);
-      expect(gets(otherVotes)).toHaveLength(cached ? 2 : 1);
-      // A confirmed hold reads the reported person's summary again while the reader is online,
-      // though no view shows it now, so its counts never keep the held row.
-      expect(gets(RECORD_PATH)).toHaveLength(sending ? 2 : 1);
-      expect(gets(VOTES_PATH)).toHaveLength(1);
-      expect(current().section.report).toMatchObject({
-        target: null,
-        status: 'idle',
-        result: null,
-      });
-      expect(current().votes.items).toEqual([second]);
-      queryClientFake.setOnline(false);
-      hook.rerender(DANA.slug);
-      expect(current().votes.items[0]).toMatchObject(
-        sending ? { underReview: true, option: null, label: null } : first,
-      );
-    },
-  );
 
   it.each(['cached', 'pending', 'refreshing'])(
     'protects a %s vote when another member receives a measure hold, then accepts a reviewed page',
@@ -1058,7 +888,7 @@ describe('useRecordIssueViewModel', () => {
   );
 
   it.each(['member_vote', 'measure_label'] as const)(
-    'recounts a summary refreshed before a %s hold when the reporter has moved on',
+    'recounts a summary refreshed before a %s hold when the view has moved on',
     async (targetType) => {
       setSessionPresence('present');
       const first = voteRow({ topic: CLIMATE });
@@ -1077,7 +907,6 @@ describe('useRecordIssueViewModel', () => {
           reply: json(200, { items: [first, ...others], nextCursor: null }),
         },
         ...leeRoutes(json(200, { items: rows(500, 1), nextCursor: null })),
-        { method: 'POST', path: REPORTS_PATH, reply: HELD },
       ]);
       const hook = await renderReady();
       const current = () => readyOf(hook.result.current);
@@ -1102,18 +931,7 @@ describe('useRecordIssueViewModel', () => {
         expect(counts()).toMatchObject({ mCounted: 4, heldCount: 0 });
       });
       const before = gets(RECORD_PATH).length;
-      const target = first.reportTargets.find((item) => item.targetType === targetType);
-      if (!target) throw new Error('missing vote report target');
-      const confirm = delayReport();
-      act(() => {
-        current().section.report.onOpen({ ...target, subject: first.measure.identifier });
-      });
-      act(() => {
-        current().section.report.onSubmit(FORM);
-      });
-      await waitFor(() => {
-        expect(stub.requests.at(-1)?.method).toBe('POST');
-      });
+      const target = voteTargetOf(first, targetType);
       // The reader's refresh reaches the server before the hold and answers after it.
       const answered = delayResponse(
         (url) => url.pathname === RECORD_PATH && gets(RECORD_PATH).length === before + 1,
@@ -1131,10 +949,7 @@ describe('useRecordIssueViewModel', () => {
         expect(current().person.id).toBe(LEE.id);
         expect(current().votes.items).toHaveLength(1);
       });
-      confirm();
-      await waitFor(() => {
-        expect(hook.client.isMutating()).toBe(0);
-      });
+      hold(hook.client, target);
       answered();
       await refresh;
       await waitFor(() => {
@@ -1357,7 +1172,7 @@ describe('useRecordIssueViewModel', () => {
     },
   );
 
-  it('redacts a pending unfiltered first page when the roster shrinks during a vote report', async () => {
+  it('redacts a pending unfiltered first page when the roster shrinks', async () => {
     setSessionPresence('present');
     const disputed = voteRow({ topic: CLIMATE, sourceQuote: 'Minutes naming the member' });
     const other = voteRow({ topic: CLIMATE, n: 102 });
@@ -1365,9 +1180,10 @@ describe('useRecordIssueViewModel', () => {
       record: climateRecord([body({ body: SENATE }), body({ body: HOUSE })]),
       votes: ({ query }) =>
         json(200, { items: [query.bodyKey === HOUSE.key ? other : disputed], nextCursor: null }),
-      more: [{ method: 'POST', path: REPORTS_PATH, reply: HELD }],
     });
-    const { hook, current, confirm } = await pendingVoteReport('member_vote');
+    const hook = await renderReady();
+    const current = () => readyOf(hook.result.current);
+    const target = voteTargetOf(current().votes.items[0], 'member_vote');
     act(() => {
       current().onSelectBody(HOUSE.key);
     });
@@ -1391,10 +1207,7 @@ describe('useRecordIssueViewModel', () => {
       expect(current().votes.items).toEqual([]);
       expect(gets(VOTES_PATH).at(-1)?.query).toEqual({ group: 'votes', limit: '20' });
     });
-    confirm();
-    await waitFor(() => {
-      expect(gets(VOTES_PATH).at(-1)?.query.bodyKey).toBe(SENATE.key);
-    });
+    hold(hook.client, target);
     release();
     await waitFor(() => {
       expect(hook.client.isFetching()).toBe(0);
@@ -1427,7 +1240,6 @@ describe('useRecordIssueViewModel', () => {
       answer({
         votes: json(200, { items: [first], nextCursor: null }),
         more: [
-          { method: 'POST', path: REPORTS_PATH, reply: HELD },
           {
             method: 'GET',
             path: `/v1/people/${LEE.slug}`,
@@ -1441,17 +1253,16 @@ describe('useRecordIssueViewModel', () => {
           },
         ],
       });
-      const { hook, current, confirm } = await pendingVoteReport('measure_label');
+      const hook = await renderReady();
+      const current = () => readyOf(hook.result.current);
+      const target = voteTargetOf(current().votes.items[0], 'measure_label');
       const release = delayResponse((url) => state === 'pending' && url.pathname === otherVotes);
       hook.rerender({ slug: LEE.slug, issueId: transit.issueId });
       await waitFor(() => {
         expect(gets(otherVotes)).toHaveLength(1);
         expect(current().votes.items).toEqual(state === 'pending' ? [] : [second, other]);
       });
-      confirm();
-      await waitFor(() => {
-        expect(hook.client.isMutating()).toBe(0);
-      });
+      hold(hook.client, target);
       release();
       const held = { underReview: true, label: null, counted: null, sourceQuote: null };
       await waitFor(() => {
@@ -1469,13 +1280,12 @@ describe('useRecordIssueViewModel', () => {
   );
 
   it.each(['member_vote', 'measure_label'] as const)(
-    'redacts a confirmed second-page %s in its original office before a failed refresh',
+    'redacts a held second-page %s in its original office before a failed refresh',
     async (targetType) => {
       setSessionPresence('present');
       const other = voteRow({ n: 402, body: HOUSE, topic: CLIMATE });
       const disputed = voteRow({ n: 320, topic: CLIMATE, sourceQuote: 'A fixture vote' });
-      const target = disputed.reportTargets.find((item) => item.targetType === targetType);
-      if (!target) throw new Error('missing vote target');
+      const target = voteTargetOf(disputed, targetType);
       let failed = false;
       answer({
         record: climateRecord([body({ body: SENATE }), body({ body: HOUSE })]),
@@ -1487,7 +1297,6 @@ describe('useRecordIssueViewModel', () => {
             ? json(200, PAGE_ONE)
             : json(200, { items: [disputed], nextCursor: null });
         },
-        more: [{ method: 'POST', path: REPORTS_PATH, reply: HELD }],
       });
       const hook = await renderReady();
       const current = () => readyOf(hook.result.current);
@@ -1512,27 +1321,16 @@ describe('useRecordIssueViewModel', () => {
       await waitFor(() => {
         expect(current().votes.items.at(-1)).toEqual(disputed);
       });
-      const release = delayReport();
-      act(() => {
-        current().section.report.onOpen({ ...target, subject: disputed.measure.identifier });
-      });
-      act(() => {
-        current().section.report.onSubmit(FORM);
-      });
-      await waitFor(() => {
-        expect(stub.requests.at(-1)?.body).toEqual({ ...FORM, ...target });
-      });
       expect(current().votes.items.at(-1)).toEqual(disputed);
       expect(hook.client.getQueryData(unscoped)).toEqual(snapshot(disputed));
       act(() => {
-        current().section.report.onClose();
         current().onSelectBody(HOUSE.key);
       });
       await waitFor(() => {
         expect(current().votes.items).toEqual([other]);
       });
       failed = true;
-      release();
+      hold(hook.client, target);
       await waitFor(() => {
         expect(gets(RECORD_PATH)).toHaveLength(2);
         expect(hook.client.isFetching()).toBe(0);
@@ -1542,7 +1340,6 @@ describe('useRecordIssueViewModel', () => {
         SENATE.key,
         SENATE.key,
         HOUSE.key,
-        SENATE.key,
       ]);
       act(() => {
         current().onSelectBody(SENATE.key);
@@ -1589,11 +1386,8 @@ describe('useRecordIssueViewModel', () => {
       { bodyKey: 'zz-senate', name: 'Fixture Senate', stage: 'directed', asOf: '2026-11-01' },
     ]);
     expect(data.bodyKey).toBeNull();
-    expect(data.footers).toEqual(climateRecord().footers);
     expect(data.measureHref('zz-2025-zz-101-0a1b2c3d')).toBe('/measures/zz-2025-zz-101-0a1b2c3d');
     expect(data.section.reply).toBeNull();
-    expect(data.section.methodHref).toBe('/how-we-count#record');
-    expect(data.section.coverageHref).toBe('/how-we-count#coverage');
     expect(data.section.fundingHref({ cycle: 2026, committees: ['fec:C00000001'] })).toBe(
       '/c/dana-fixture/funding?cycle=2026&committees=fec%3AC00000001',
     );

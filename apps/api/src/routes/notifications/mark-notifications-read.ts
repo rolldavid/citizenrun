@@ -11,6 +11,7 @@ import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { markNotificationsRead } from '../../services/notifications/mark-read.ts';
+import { noticeReaderOf } from '../../services/notifications/reader.ts';
 import { signedInOf } from '../me/get-me.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
@@ -65,14 +66,21 @@ export function markNotificationsReadHandler(
 ): Handler<RouterEnv, string, MarkNotificationsReadInput> {
   return async (c) => {
     const body = c.req.valid('json');
-    const { userId } = signedInOf(c);
+    const { userId, client } = signedInOf(c);
     const now = deps.clock.now();
     // The schema's refinement leaves exactly one of the two keys.
     const marks = body.upTo !== undefined ? { upTo: body.upTo } : { ids: body.ids ?? [] };
     return respond(
       c,
       MarkNotificationsReadResponseSchema,
-      await markNotificationsRead(deps.db, userId, marks, now, await flagsOf(deps).readAhead()),
+      await markNotificationsRead(
+        deps.db,
+        userId,
+        marks,
+        now,
+        await flagsOf(deps).readAhead(),
+        noticeReaderOf(deps, client),
+      ),
     );
   };
 }

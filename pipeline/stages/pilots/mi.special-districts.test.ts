@@ -146,6 +146,8 @@ describe('Michigan special districts', () => {
     expect(fragment.template.special_districts.map((b) => [b.key, b.elected.value])).toEqual([
       ['hospital-authority', false],
       ['conservation-district', true],
+      ['appointed-district-library', false],
+      ['elected-district-library', true],
       ['cooperative-library', false],
       ['port-authority', false],
     ]);

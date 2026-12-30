@@ -1222,6 +1222,33 @@ describe('NC sanitary districts, Wake districts, and quadrennial county boards',
       });
       expect(ncRules.contests({ office: raleighA, year: 2027 })).toEqual([]);
       expect(generalYears(raleighA, 2026, 2034)).toEqual([2026, 2030, 2034]);
+
+      // municipal-mayor entries wait for a verified derived cycle instead of falling back to odd years.
+      const unscheduledMayor = office({
+        templateKey: 'municipal-mayor',
+        officeTypeId: 'mayor',
+        jurisdictionKind: 'city',
+        schedule: 'nc_municipal',
+        trackSet: 'nc_municipal',
+        termYears: null,
+        derivedCycle: null,
+      });
+      expect(ncRules.contests({ office: unscheduledMayor, year: 2027 })).toEqual([]);
+
+      const quadEvenMayor = office({
+        templateKey: 'municipal-mayor',
+        officeTypeId: 'mayor',
+        jurisdictionKind: 'city',
+        schedule: 'nc_municipal',
+        trackSet: 'nc_municipal',
+        termYears: 4,
+        derivedCycle: { first: 2026, every: 4, citation },
+      });
+      expect(ncRules.contests({ office: quadEvenMayor, year: 2027 })).toEqual([]);
+      expect(ncRules.contests({ office: quadEvenMayor, year: 2028 })).toEqual([]);
+      expect(ncRules.contests({ office: quadEvenMayor, year: 2030 }).map((c) => c.date)).toEqual([
+        '2030-11-05',
+      ]);
     });
   });
 });

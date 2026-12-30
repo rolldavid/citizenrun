@@ -1909,6 +1909,44 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
     }
   }
 
+  // ID-based Congress cross-references (shared with past governors) so a current or former member
+  // of Congress who serves as mayor keeps one canonical `bioguide:` person record.
+  const congressByQid = new Map<string, { personKey: string; member?: PastCongressMember }>();
+  const congressByBioguide = new Map<string, { personKey: string; member?: PastCongressMember }>();
+  for (const src of input.knownSources) {
+    if (src.person_key.startsWith('bioguide:')) {
+      congressByBioguide.set(src.person_key.slice('bioguide:'.length), {
+        personKey: src.person_key,
+      });
+      if (src.wikidata_qid !== null) {
+        congressByQid.set(src.wikidata_qid, { personKey: src.person_key });
+      }
+    }
+  }
+  for (const person of people.values()) {
+    if (person.source_key.startsWith('bioguide:')) {
+      congressByBioguide.set(person.source_key.slice('bioguide:'.length), {
+        personKey: person.source_key,
+      });
+    }
+  }
+  for (const member of input.history?.currentMembers ?? []) {
+    const key = `bioguide:${member.bioguide}`;
+    if (member.wikidata !== undefined && people.has(key) && !congressByQid.has(member.wikidata)) {
+      congressByQid.set(member.wikidata, { personKey: key });
+    }
+  }
+  for (const member of input.history?.pastMembers ?? []) {
+    const key = `bioguide:${member.bioguide}`;
+    if (!congressByBioguide.has(member.bioguide)) {
+      congressByBioguide.set(member.bioguide, { personKey: key, member });
+    }
+    if (member.ids.wikidata !== undefined && !congressByQid.has(member.ids.wikidata)) {
+      congressByQid.set(member.ids.wikidata, { personKey: key, member });
+    }
+  }
+  const municipalPersonKeys = new Map<string, string>();
+
   // Open States municipal mayors (`data/<st>/municipalities/*.yml`), matched unambiguously by
   // normalized city name to stage 4 mayor offices.
   counts.municipal_mayors = 0;
@@ -2065,14 +2103,30 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
         continue;
       }
       for (const item of items) {
-        const personRow = municipalityPerson(item.person, input.parties);
-        if (!people.has(personRow.source_key)) {
-          people.set(personRow.source_key, personRow);
+        const muniQid = item.person.wikidataQid ?? input.statewideWikidata?.get(item.person.id);
+        const congressMatch =
+          (item.person.bioguideId !== undefined
+            ? congressByBioguide.get(item.person.bioguideId)
+            : undefined) ?? (muniQid !== undefined ? congressByQid.get(muniQid) : undefined);
+        let personKey: string | null = null;
+        if (congressMatch !== undefined) {
+          if (people.has(congressMatch.personKey)) {
+            personKey = congressMatch.personKey;
+          } else if (congressMatch.member !== undefined) {
+            const congressPerson = personFromCongress(congressMatch.member, input.parties);
+            people.set(congressPerson.source_key, congressPerson);
+            personKey = congressPerson.source_key;
+          }
         }
-        addCandidateTitles(
-          personRow.source_key,
-          titlesOf([...item.person.links, ...item.person.sources]),
-        );
+        if (personKey === null) {
+          const personRow = municipalityPerson(item.person, input.parties);
+          if (!people.has(personRow.source_key)) {
+            people.set(personRow.source_key, personRow);
+          }
+          personKey = personRow.source_key;
+        }
+        municipalPersonKeys.set(item.person.id, personKey);
+        addCandidateTitles(personKey, titlesOf([...item.person.links, ...item.person.sources]));
         const reviewed =
           input.state === 'NY'
             ? termsForMayor(
@@ -2085,7 +2139,7 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
               )
             : null;
         const dates = holderDates(
-          `${ref.slug}|${personRow.source_key}|`,
+          `${ref.slug}|${personKey}|`,
           {
             since: item.startDate,
             termEnd: item.endDate,
@@ -2110,7 +2164,7 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
                   checked_at: input.now.toISOString(),
                 },
               };
-        const row = officeholder(ref, personRow.source_key, dates, termEnded);
+        const row = officeholder(ref, personKey, dates, termEnded);
         if (!officeholders.has(row.source_key)) {
           officeholders.set(row.source_key, row);
           if (item.heldTermEndedOn !== null) {
@@ -2129,8 +2183,8 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
             parties: input.parties,
           });
           if (evidence !== null) {
-            const prior = partyEvidence.get(personRow.source_key) ?? [];
-            partyEvidence.set(personRow.source_key, [...prior, evidence]);
+            const prior = partyEvidence.get(personKey) ?? [];
+            partyEvidence.set(personKey, [...prior, evidence]);
           }
           counts.municipal_mayors += 1;
         }
@@ -2218,7 +2272,8 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
   }
   for (const muni of input.municipalities ?? []) {
     if (muni.otherNames.length > 0) {
-      extraNames.set(`openstates:${muni.id}`, [...muni.otherNames]);
+      const key = municipalPersonKeys.get(muni.id) ?? `openstates:${muni.id}`;
+      extraNames.set(key, [...(extraNames.get(key) ?? []), ...muni.otherNames]);
     }
   }
   for (const person of people.values()) {

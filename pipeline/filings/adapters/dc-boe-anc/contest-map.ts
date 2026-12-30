@@ -14,7 +14,7 @@ import type { ContestRule } from '../wa-sos/contest-map.ts';
 const CITY_KEY = 'census:124214';
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 /** The single member district id an office's title ends with, lower-cased; null for any other office. */

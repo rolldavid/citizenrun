@@ -309,7 +309,7 @@ export const RUN_AGAINST_FIXTURES: Readonly<
     officeTypeId: 'soil-water-conservation-board',
   }),
   // No holder and an open seat: the open-seat lines take the holder's place.
-  openSeatNoHolder: dataFor({ ...NO_HOLDER_OFFICE, openSeat: 'term_limited' }),
+  openSeatNoHolder: dataFor({ ...NO_HOLDER_OFFICE, openSeat: 'vacant' }),
   // Filing closes in years: the fact is the date, with its month and year as the figure.
   farDeadline: dataFor({
     ...FIXTURE_OFFICE,
@@ -443,7 +443,7 @@ export const FEED_RUN_AGAINST_FIXTURES: Readonly<
       ...PAY_UNKNOWN,
       payKind: 'none',
       hoursPerWeek: 10,
-      openSeat: 'not_running',
+      openSeat: 'vacant',
       filingDeadline: closingOn(FIXTURE_FIVE_DAYS),
       fieldMeta: FIELD_META_NO_PAY,
     }),

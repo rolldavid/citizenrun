@@ -6,14 +6,17 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   DEFAULT_TX_TCEQ_WATER_MAX_DISTRICTS,
   TX_TCEQ_WATER_REPORTS,
+  isTxWaterReportDateAccepted,
   mergeTxTceqWaterRows,
   parseTxTceqWaterReportHtml,
   readTxTceqWaterReport,
   readTxTceqWaterReports,
+  resolveTxWaterDistrictAlias,
   selectTxTceqWaterBatch,
   tceqDistrictNumberOfRow,
   tceqDistrictReportUrl,
 } from './tx-tceq-water-reports.ts';
+import type { TxWaterDistrictAlias } from '../../lib/data-files-added-units.ts';
 import type { DirectoryRow } from './types.ts';
 import { rowCarriesContact } from './types.ts';
 
@@ -478,7 +481,7 @@ describe('Texas TCEQ IWUD per-district water reports reader', () => {
         <tr><td>VP</td><td>MORGAN REID, Vice President</td><td>Way Chosen:</td><td>Elected</td></tr>
         <tr><td>SEC</td><td>CASEY LANE, Secretary</td><td>Way Chosen:</td><td>Elected</td></tr>
         <tr><td>DIR</td><td>AVERY BROOKS, Director</td><td>Way Chosen:</td><td>Elected</td></tr>
-        <tr><td>DIR</td><td>ENDED PERSON, Director</td><td>Term Expires:</td><td>05/02/2026</td><td>Way Chosen:</td><td>Elected</td></tr>
+        <tr><td>DIR</td><td>ENDED PERSON, Director</td><td>Term Expires:</td><td>05/02/2025</td><td>Way Chosen:</td><td>Elected</td></tr>
       </table>
     `;
     const parsed = parseTxTceqWaterReportHtml(fullBoardHtml, {
@@ -496,8 +499,9 @@ describe('Texas TCEQ IWUD per-district water reports reader', () => {
       ['Morgan Reid', null],
     ]);
 
-    // Stale report guard: newest term is May 2026 -> refuse full-board fill!
-    const staleMay2026Html = fullBoardHtml.replace('05/06/2028', '05/02/2026');
+    // Stale report guard: newest term is May 2026 -> refuse full-board fill (undated members stay
+    // excluded), while a >1-year-old dated term is dropped by the reader floor.
+    const staleMay2026Html = fullBoardHtml.replace('05/06/2028', '05/02/2025');
     const staleParsed = parseTxTceqWaterReportHtml(staleMay2026Html, {
       districtNumber: '60102',
       sourceUrl: tceqDistrictReportUrl('60102'),
@@ -625,5 +629,88 @@ describe('Texas TCEQ IWUD per-district water reports reader', () => {
       openDistricts: new Set(['10002']),
     });
     expect(batch.map((t) => t.districtNumber)).toEqual(['10001', '10002', '10004', '10003']);
+  });
+
+  it('enforces the unified report date rule: accepts dated reports with running terms and refuses undated or expired reports', () => {
+    expect(
+      isTxWaterReportDateAccepted({
+        reportDate: '2026-12-20',
+        termEnd: '2028-05-06',
+        readOn: READ_ON,
+      }),
+    ).toBe(true);
+    // Refuses reports without a date or without a running term.
+    expect(
+      isTxWaterReportDateAccepted({
+        reportDate: null,
+        termEnd: null,
+        readOn: READ_ON,
+      }),
+    ).toBe(false);
+    // Refuses a report whose newest term is past the 1-year reader floor.
+    expect(
+      isTxWaterReportDateAccepted({
+        reportDate: '2025-05-02',
+        termEnd: '2025-05-02',
+        readOn: READ_ON,
+      }),
+    ).toBe(false);
+    // Passes a recent past-term report (within 1 year of READ_ON) so stage 9 decides holds.
+    expect(
+      isTxWaterReportDateAccepted({
+        reportDate: '2026-11-03',
+        termEnd: '2026-11-03',
+        readOn: READ_ON,
+      }),
+    ).toBe(true);
+  });
+
+  it('resolves verified Texas state-number and renamed-board aliases without merging distinct boards', () => {
+    const aliases: TxWaterDistrictAlias[] = [
+      {
+        state_district_number: '5662150',
+        state_register_name: 'COLTON MUD 2',
+        census_unit_key: 'census:252224',
+        census_name: 'Magnolia Woods Mud 2',
+        county_geoid: '48339',
+        match_kind: 'renamed',
+        notes: null,
+      },
+      {
+        state_district_number: '5090075',
+        state_register_name: 'JOHNSON COUNTY MUD 2',
+        census_unit_key: null,
+        census_name: null,
+        county_geoid: '48251',
+        match_kind: 'distinct_board',
+        notes: null,
+      },
+    ];
+    expect(resolveTxWaterDistrictAlias('5662150', aliases)?.census_unit_key).toBe('census:252224');
+    expect(resolveTxWaterDistrictAlias('5090075', aliases)).toBeNull();
+
+    const renamedHtml = `
+      <table>
+        <tr><td>Report Date:</td><td>12/20/2026</td></tr>
+        <tr><td>District Name:</td><td>COLTON MUD 2</td></tr>
+        <tr><td>Primary County:</td><td>MONTGOMERY</td></tr>
+        <tr><td>Activity Status:</td><td>Active</td></tr>
+        <tr><td>Number of Directors:</td><td>5</td></tr>
+      </table>
+      <h3>Officials and Consultants:</h3>
+      <table>
+        <tr><td>PRES</td><td>JORDAN ALVAREZ, President</td><td>Term Expires:</td><td>05/06/2028</td><td>Way Chosen:</td><td>Elected</td></tr>
+      </table>
+    `;
+    const parsed = parseTxTceqWaterReportHtml(renamedHtml, {
+      districtNumber: '5662150',
+      sourceUrl: tceqDistrictReportUrl('5662150'),
+      readOn: READ_ON,
+      districtAliases: aliases,
+    });
+    expect(parsed?.canonicalUnitKey).toBe('census:252224');
+    expect(parsed?.districtName).toBe('Magnolia Woods Mud 2');
+    expect(parsed?.reportDate).toBe('2026-12-20');
+    expect(parsed?.rows).toHaveLength(1);
   });
 });

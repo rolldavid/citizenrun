@@ -70,13 +70,16 @@ import { resolveOffice as resolveVt } from './contest-maps/vt.ts';
 import { resolveOffice as resolveWi } from './contest-maps/wi.ts';
 import { resolveOffice as resolveWv } from './contest-maps/wv.ts';
 import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
+import { resolveAkCounty } from './ak-county-results.ts';
 import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
+import { resolveNeCounty } from './ne-county-results.ts';
 import { resolveNycRecap } from './nyc.ts';
 import { resolveOhCounty } from './oh-county-results.ts';
 import { resolveOhCountyCanvass } from './oh-county-canvass.ts';
 import { resolveOrCounty } from './or-county.ts';
 import { resolvePaTownship } from './pa-township.ts';
+import { resolveWyCounty } from './wy-county-results.ts';
 import { resolveSouthernContest } from './southern-contest.ts';
 import { districtPrimary } from './district-primary.ts';
 import { resolveVaGeneral } from './contest-maps/va.ts';
@@ -613,6 +616,12 @@ export function kindFromDate(state: ResultsState, electionDate: string): Electio
     if (electionDate === novDay) return 'general';
     return null;
   }
+  if (state === 'IN') {
+    // IC 3-10-6-5: municipal general elections on the first Tuesday after the first Monday in
+    // November of odd-numbered years (even-year November is already handled above).
+    if (electionDate === novDay) return 'general';
+    return null;
+  }
   if (state === 'IL') {
     // 10 ILCS 5/2A-1.1(b): odd-year consolidated election on the first Tuesday in April.
     if (!even && electionDate === nthWeekdayOfMonth(year, 4, 2, 1)) return 'general';
@@ -676,6 +685,9 @@ export function kindFromSource(
 ): ElectionKind | null {
   if (state === 'NC') {
     if (NC_RUNOFF.test(tally.contestName)) return 'primary_runoff';
+    if (tally.partyText === null && isShortTermContestTitle(tally.contestName, electionDate)) {
+      return 'special';
+    }
     return tally.partyText === null ? 'general' : 'primary';
   }
   // Minnesota August special primaries carry the label 'Special Primary' even when the contest
@@ -686,6 +698,11 @@ export function kindFromSource(
     ((tally.electionLabel !== null && /\bspecial\s+primary\b/iu.test(tally.electionLabel)) ||
       /\bspecial\s+primary\b/iu.test(tally.contestName))
   ) {
+    return 'primary';
+  }
+  // North Dakota nonpartisan and partisan county, judicial, statewide, legislative, and Garrison
+  // Diversion contests in June are primary nominations (even for unexpired terms decided in November).
+  if (state === 'ND' && tally.electionLabel === 'Primary') {
     return 'primary';
   }
   // 1. Contest title: an unexpired/partial/short term or explicit special election title beats the ballot date.
@@ -913,31 +930,75 @@ function officeOf(
             }
           }
         }
-        // Illinois county-scoped local sources (ElectionStats CSV, county canvass PDFs, Platinum)
-        // can also resolve local municipal, township, school, and special-district contests
-        // through the Illinois contest map when the matched office is non-statewide and its unit
-        // includes the reporting county. Multi-county districts are then held until every listed
-        // county reports.
+        // Illinois county-scoped local sources (Clarity county ENR, Kane County pages,
+        // ElectionStats CSV, county canvass PDFs, Platinum) can also resolve local municipal,
+        // township, school, and special-district contests through the Illinois contest map when
+        // the matched office is non-statewide and its unit includes the reporting county.
+        // Multi-county districts are then held until every listed county reports.
         if (
           state === 'IL' &&
           county !== null &&
-          (source.id === 'il-county-results' ||
+          (source.id === 'clarity-enr' ||
+            source.id === 'il-kane-results' ||
+            source.id === 'il-county-results' ||
             source.id === 'il-electionstats-results' ||
             source.id === 'il-platinum-results')
         ) {
-          // First resolve with the reporting county for namesake disambiguation (e.g., Washington
-          // Township). If null, retry without county narrowing so a unique multi-county district
-          // reported from a non-primary county (e.g., St. Clair reporting Collinsville CUSD 10)
-          // still matches, then strictly verify county membership against `inventory.units`.
+          // Narrow jurisdictions to units whose county membership includes the reporting county
+          // (keeping `state:IL` for rules that inspect state context) so namesake cities,
+          // townships, and districts in other counties never cause ambiguity or cross-county bleed.
+          const inCountyKeys = new Set<string>(['state:IL']);
+          for (const unit of inventory.units) {
+            if (
+              unit.active &&
+              (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
+            ) {
+              inCountyKeys.add(unit.key);
+            }
+          }
+          const countyParse: ParseContext = {
+            ...parse,
+            jurisdictions: parse.jurisdictions.filter((j) => inCountyKeys.has(j.key)),
+          };
           const placed =
-            resolveIl(contestRow(state, tally, electionDate, sourceUrl), parse) ??
+            resolveIl(contestRow(state, tally, electionDate, sourceUrl), countyParse) ??
             resolveIl(
+              contestRow(state, { ...tally, jurisdictionText: null }, electionDate, sourceUrl),
+              countyParse,
+            );
+          if (placed !== null) {
+            const office = parse.offices.find((o) => o.slug === placed && !o.placeholder);
+            if (office !== undefined && office.jurisdictionKey !== 'state:IL') {
+              const unit = inventory.units.find(
+                (u) => u.key === office.jurisdictionKey && u.active,
+              );
+              if (
+                unit !== undefined &&
+                (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
+              ) {
+                return office.slug;
+              }
+            }
+          }
+        }
+        // Michigan county-scoped canvass PDFs and Marquette's election archive resolve local
+        // school, municipal, township, and county contests via `contest-maps/mi.ts` with strict
+        // reporting-county membership verification so cross-county bleed is impossible. Multi-county
+        // school districts are held by `aggregateMultiCountyContests` until every listed county reports.
+        if (
+          state === 'MI' &&
+          county !== null &&
+          (source.id === 'mi-county-pdfs' || source.id === 'mi-marquette-archive')
+        ) {
+          const placed =
+            resolveMi(contestRow(state, tally, electionDate, sourceUrl), parse) ??
+            resolveMi(
               contestRow(state, { ...tally, jurisdictionText: null }, electionDate, sourceUrl),
               parse,
             );
           if (placed !== null) {
             const office = parse.offices.find((o) => o.slug === placed && !o.placeholder);
-            if (office !== undefined && office.jurisdictionKey !== 'state:IL') {
+            if (office !== undefined && office.jurisdictionKey !== 'state:MI') {
               const unit = inventory.units.find(
                 (u) => u.key === office.jurisdictionKey && u.active,
               );
@@ -1314,7 +1375,16 @@ function resolveResultContestUnchecked(
   source?: ResultContestSource,
   inventory: InventoryResolveContext | null = null,
 ): ResolvedResultContest | null {
-  if (!tally.candidates.some((candidate) => !candidate.writeIn || candidate.isWinner === true)) {
+  const allowsNeNoBallotCandidate =
+    state === 'NE' &&
+    (source?.id === 'ne-county-results' || source?.id === 'ne-sos-results') &&
+    (tally.noBallotCandidate === true ||
+      tally.writeInTotal > 0 ||
+      tally.candidates.some((candidate) => candidate.writeIn && candidate.votes > 0));
+  if (
+    !allowsNeNoBallotCandidate &&
+    !tally.candidates.some((candidate) => !candidate.writeIn || candidate.isWinner === true)
+  ) {
     return null;
   }
   if (source?.id === 'mt-county-results' && state === 'MT') {
@@ -1414,12 +1484,36 @@ function resolveResultContestUnchecked(
     return resolveOrCounty(tally, electionDate, sourceUrl, parse, source, inventory);
   if (
     officeSlug === null &&
+    state === 'AK' &&
+    source?.id === 'ak-county-results' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveAkCounty(tally, electionDate, parse, source, inventory);
+  if (
+    officeSlug === null &&
+    state === 'NE' &&
+    source?.id === 'ne-county-results' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveNeCounty(tally, electionDate, sourceUrl, parse, source, inventory);
+  if (
+    officeSlug === null &&
     state === 'OH' &&
     source?.id === 'oh-county-results' &&
     source.severalPerDate === true &&
     inventory
   )
     return resolveOhCounty(tally, electionDate, sourceUrl, parse, source, inventory);
+  if (
+    officeSlug === null &&
+    state === 'WY' &&
+    source?.id === 'wy-county-results' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveWyCounty(tally, electionDate, parse, source, inventory);
   if (
     officeSlug === null &&
     state === 'OH' &&
@@ -1474,6 +1568,9 @@ function resolveResultContestUnchecked(
     state === 'GA' &&
     (/^(?:special\b)/iu.test(tally.contestName.trim()) ||
       /\((?:s|se)\)\s*$/iu.test(tally.contestName.trim()));
+  // North Dakota nonpartisan county, judicial, statewide, and Garrison Diversion contests in June
+  // are primary nominations even when the contest fills an unexpired term in November.
+  const isNdPrimaryContest = state === 'ND' && tally.electionLabel === 'Primary';
   // Keep a vacancy/unexpired/short-term contest distinct from the regular general on the same
   // ballot date so neither collides on the general result key or inherits a full-term election key.
   if (
@@ -1481,7 +1578,8 @@ function resolveResultContestUnchecked(
       !isPrimaryElectionLabel(tally.electionLabel)) ||
       isGaSpecialContest) &&
     party === null &&
-    !isMnSpecialPrimary
+    !isMnSpecialPrimary &&
+    !isNdPrimaryContest
   ) {
     const specialElections = elections.filter(
       (election) => election.kind === 'special' && election.party === null,

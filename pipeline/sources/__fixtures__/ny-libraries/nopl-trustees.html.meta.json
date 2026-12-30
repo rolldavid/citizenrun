@@ -1,0 +1,11 @@
+{
+  "url": "https://www.nopl.org/about-nopl/meet-the-board/",
+  "fetchedAt": "2026-12-27T12:55:21.174Z",
+  "sha256": "9ebc7cc5fd02b6afcc8706c4f7b4628c889b4542f4f9f51bae0b0ac543f0b606",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "f03dcc394313b7d6cde37ff76d0c58925967b5594223b6e777137dc3bf39dae6",
+  "transformations": [
+    "Kept the twelve-position district Board of Trustees statement, officer list, and trustee roster.",
+    "Removed alert banner, calendar tables, navigation, scripts, styles, images, and email addresses."
+  ]
+}

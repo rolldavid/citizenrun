@@ -17,7 +17,14 @@ export function deriveHoldersWithOpenSeats(
   input: HoldersInput,
   laterVotes: readonly LaterVoteRow[],
 ): HoldersOutput {
-  const first = deriveHolders(input);
+  const laterVoteOffices = new Set(
+    laterVotes.flatMap((row) => (row.election_date !== null ? [row.office_key] : [])),
+  );
+  const first = deriveHolders(
+    laterVoteOffices.size > 0 && input.laterVoteOffices === undefined
+      ? { ...input, laterVoteOffices }
+      : input,
+  );
   const named = new Set(first.officeholders.map((row) => row.office_key));
   const sittingByOffice = new Map<string, BOfficeholder[]>();
   for (const row of input.holders) {

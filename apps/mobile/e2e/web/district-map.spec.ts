@@ -32,6 +32,12 @@ async function selected(page: Page, expected: string): Promise<void> {
     'Whole map',
   );
 }
+/** The map of an office stands beside the page in a wide window, and one press away elsewhere. */
+async function showMiniMap(page: Page): Promise<void> {
+  if ((page.viewportSize()?.width ?? 0) < 1024) {
+    await page.getByTestId(office.detail.id('where')).click();
+  }
+}
 async function cleared(page: Page): Promise<void> {
   await expect(page.getByTestId(explore.mapSheet)).toHaveCount(0);
   await expect(page.getByTestId(explore.mapCleared)).toHaveText('Showing the whole map.');
@@ -50,6 +56,7 @@ test.describe('District maps', () => {
     const path = `/office/${officeSlug}`;
     await page.goto(path);
     const card = page.getByTestId(office.miniMap);
+    await showMiniMap(page);
     await expect(card).toHaveAccessibleName(/ on the map$/);
     // The live map waits until the card comes near the view.
     await card.scrollIntoViewIfNeeded();
@@ -84,9 +91,12 @@ test.describe('District maps', () => {
     const { districtHolder } = seedFacts();
     await page.goto(`/c/${districtHolder.person}`);
     const card = page.getByTestId(person.miniMap);
-    // Beside the page in a wide window, whichever tab is open; among the filings elsewhere.
-    if ((page.viewportSize()?.width ?? 0) < 1024) {
-      await page.getByTestId(person.tab.id('filings')).click();
+    // Beside the page in a wide window, whichever tab is open; among the filings elsewhere, which
+    // have a tab only on a page with more than one section.
+    await expect(page.getByTestId(person.screen)).toBeVisible();
+    const filings = page.getByTestId(person.tab.id('filings'));
+    if ((page.viewportSize()?.width ?? 0) < 1024 && (await filings.count()) > 0) {
+      await filings.click();
     }
     await expect(card).toHaveAccessibleName(/ on the map$/);
     await card.click();
@@ -116,6 +126,7 @@ test('sign in returns a visitor to the district', async ({ page, context }, test
   await context.setExtraHTTPHeaders({ 'x-real-ip': `198.51.100.${String(100 + number)}` });
   const officeSlug = seedFacts().officeWithDeadline;
   await page.goto(`/office/${officeSlug}`);
+  await showMiniMap(page);
   await page.getByTestId(office.miniMap).click();
   // D-1088: a visitor sees the district; no account is asked for.
   await selected(page, officeSlug);

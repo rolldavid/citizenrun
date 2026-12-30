@@ -858,7 +858,8 @@ describe('the record wording (TEST-record-wording)', () => {
         expect(catalogs.get('method')?.has(`channelSource.${channel}`), channel).toBe(true);
       }
       expect(funding?.has('ui.topicRows')).toBe(true);
-      expect(funding?.has('ui.topicLine.unchecked')).toBe(true);
+      // What could not be checked is not said to the reader.
+      expect(funding?.has('ui.topicLine.unchecked')).toBe(false);
       expect(funding?.has('ui.basis.reviewed')).toBe(true);
     },
   );

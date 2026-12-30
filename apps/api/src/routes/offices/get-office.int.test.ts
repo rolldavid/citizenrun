@@ -497,6 +497,12 @@ describe('GET /v1/offices/:idOrSlug', () => {
         },
       },
     ]);
+    // The office in short says no day that the two do not share, and hides no more than it.
+    expect(detail.filingDeadline).toBeNull();
+    expect(detail.fieldMeta.filingDeadline ?? null).toBeNull();
+    expect(detail.filingOpens).toBe(day(-5));
+    expect(detail.nextElection?.id).toBe(election.id);
+    expect(detail.filingStatus).toBe('open');
   });
 
   it('board control', async () => {

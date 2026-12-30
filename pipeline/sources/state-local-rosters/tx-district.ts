@@ -51,10 +51,6 @@ export class TxCanvassFormatError extends Error {
   }
 }
 
-// The county pages and OCA use different given names here. Leave these
-// seats open until independently verified.
-const review = new Set(['48', '67', '96', '236', '366', '401', '471']);
-
 export function txDistrictOrdinal(id: string): string {
   const suffix = /1[123]$/u.test(id)
     ? 'th'
@@ -72,11 +68,94 @@ export function txDistrictSeatLabel(id: string): string {
   return `${txDistrictOrdinal(id)} District Court`;
 }
 
-export function txDistrictId(seat: string) {
-  const m = /^([1-9]\d{0,2})(st|nd|rd|th) District Court$/u.exec(seat);
+export function txDistrictId(seat: string, county?: string): string | null {
+  const trimmed = words(seat);
+  if (/^1-?A\s+District\s+Court$/iu.test(trimmed)) return '1-a';
+  if (/^(?:2nd|Second)\s+25th\s+District\s+Court$/iu.test(trimmed)) return 'second-25';
+
+  const crim = /^Criminal\s+District\s+Court(?:\s+No\.?\s*([1-7]))?$/iu.exec(trimmed);
+  if (crim) {
+    const countyNorm = county ? words(county).toLowerCase() : '';
+    const num = crim[1] ? Number(crim[1]) : null;
+    if (countyNorm === 'dallas') {
+      if (num === null || num === 1) return 'criminal-of-dallas-county';
+      if (num >= 2 && num <= 7) return `dallas-county-criminal-no-${String(num)}`;
+      return null;
+    }
+    if (countyNorm === 'tarrant') {
+      if (num !== null && num >= 1 && num <= 4) return `tarrant-county-criminal-no-${String(num)}`;
+      return null;
+    }
+    if (countyNorm === 'el paso') {
+      if (num === null || num === 1) return 'el-paso-county-criminal-no-1';
+      return null;
+    }
+    if (countyNorm === 'jefferson') {
+      if (num === null || num === 1) return 'criminal-of-jefferson-county';
+      return null;
+    }
+    return null;
+  }
+
+  const m = /^([1-9]\d{0,2})(st|nd|rd|th) District Court$/u.exec(trimmed);
   const id = m?.[1];
-  if (!id || review.has(id)) return null;
+  if (!id) return null;
   return txDistrictOrdinal(id) === id + (m[2] ?? '') ? id : null;
+}
+
+/** Expected template office title and optional multi-county district key for a Texas district court id. */
+export function txDistrictOfficeSpec(
+  id: string,
+  seat: string,
+): { readonly title: string; readonly districtKey: string | null } {
+  if (id === '1-a') {
+    return {
+      title: 'District Judge, Judicial District 1-A',
+      districtKey: 'county_union:TX:judicial-district-1-a',
+    };
+  }
+  if (id === 'second-25') {
+    return {
+      title: 'District Judge, Second 25th Judicial District',
+      districtKey: 'county_union:TX:judicial-district-25',
+    };
+  }
+  if (id === 'criminal-of-dallas-county') {
+    return {
+      title: 'District Judge, Criminal Judicial District of Dallas County',
+      districtKey: 'county_union:TX:dallas-county',
+    };
+  }
+  const dallasCrim = /^dallas-county-criminal-no-([2-7])$/u.exec(id);
+  if (dallasCrim?.[1]) {
+    return {
+      title: `District Judge, Dallas County Criminal Judicial District No. ${dallasCrim[1]}`,
+      districtKey: 'county_union:TX:dallas-county',
+    };
+  }
+  if (id === 'el-paso-county-criminal-no-1') {
+    return {
+      title: 'District Judge, El Paso County Criminal Judicial District No. 1',
+      districtKey: 'county_union:TX:el-paso-county',
+    };
+  }
+  const tarrantCrim = /^tarrant-county-criminal-no-([1-4])$/u.exec(id);
+  if (tarrantCrim?.[1]) {
+    return {
+      title: `District Judge, Tarrant County Criminal Judicial District No. ${tarrantCrim[1]}`,
+      districtKey: 'county_union:TX:tarrant-county',
+    };
+  }
+  if (id === 'criminal-of-jefferson-county') {
+    return {
+      title: 'District Judge, Criminal Judicial District of Jefferson County',
+      districtKey: 'county_union:TX:jefferson-county',
+    };
+  }
+  return {
+    title: 'District Judge, ' + seat.replace(' District Court', ' Judicial District'),
+    districtKey: 'county_union:TX:judicial-district-' + id,
+  };
 }
 
 export function txDistrictQuote(seat: string, county: string, name: string) {
@@ -220,7 +299,7 @@ export function txLiveDistrictJudges(html: string): {
   for (const fields of source) {
     const [type, seat, county, value, title] = fields;
     if (type !== 'District' || title !== 'Judge' || !seat) continue;
-    const id = txDistrictId(seat);
+    const id = txDistrictId(seat, county);
     if (!id) continue;
     if (county && value && isTxVacantName(value)) {
       const existing = courts.get(id);
@@ -654,6 +733,20 @@ function extractNovElectionDate(text: string): string | null {
 function parseDistrictCanvassHeading(line: string): string | null {
   const cleaned = words(line);
   if (/\b(?:criminal|appeals|supreme|attorney|clerk|county)\b/iu.test(cleaned)) return null;
+  if (
+    /^(?:(?:state\s+)?district\s+judge|judge)\s*,?\s*(?:judicial\s+district\s+1-?A|1-?A\s+judicial\s+district)(?:\s*(?:[-–—(].*)?)?$/iu.test(
+      cleaned,
+    )
+  ) {
+    return '1-a';
+  }
+  if (
+    /^(?:(?:state\s+)?district\s+judge|judge)\s*,?\s*(?:2nd|second)\s+25th\s+judicial\s+district(?:\s*(?:[-–—(].*)?)?$/iu.test(
+      cleaned,
+    )
+  ) {
+    return 'second-25';
+  }
   const match =
     /^(?:(?:state\s+)?district\s+judge|judge)\s*,?\s*([1-9]\d{0,2})(st|nd|rd|th)\s+judicial\s+district(?:\s*(?:[-–—(].*)?)?$/iu.exec(
       cleaned,
@@ -837,7 +930,7 @@ export function reconcileTexasDistrictJudges(
 
   const prevByCourt = new Map<string, DirectoryRow>();
   for (const row of input.previous ?? []) {
-    const id = row.seat ? txDistrictId(row.seat) : null;
+    const id = row.seat ? txDistrictId(row.seat, row.unit.name) : null;
     if (id !== null && !prevByCourt.has(id)) {
       prevByCourt.set(id, row);
     }
@@ -856,7 +949,14 @@ export function reconcileTexasDistrictJudges(
   let replacedFromCanvass = 0;
   let preservedPrevious = 0;
 
-  for (const id of [...allIds].sort((a, b) => Number(a) - Number(b))) {
+  const compareIds = (a: string, b: string): number => {
+    const na = /^\d+$/u.test(a) ? Number(a) : Number.POSITIVE_INFINITY;
+    const nb = /^\d+$/u.test(b) ? Number(b) : Number.POSITIVE_INFINITY;
+    if (na !== nb) return na - nb;
+    return a < b ? -1 : a > b ? 1 : 0;
+  };
+
+  for (const id of [...allIds].sort(compareIds)) {
     const live = parsed.courts.get(id);
     const prev = prevByCourt.get(id);
     const prevSurname = prev?.holder ? txSurnameKey(prev.holder.full) : null;
@@ -1217,8 +1317,11 @@ async function loadDistrictCanvass(
     if (refs && results) {
       const districtBySlug = new Map<string, string>();
       for (const ref of refs) {
-        const m = /^district-judge-([1-9]\d{0,2})$/u.exec(ref.template_key ?? '');
-        if (m?.[1] && !review.has(m[1])) {
+        const m =
+          /^district-judge-([1-9]\d{0,2}|1-a|second-25|criminal-of-(?:dallas|jefferson)-county|(?:dallas|tarrant|el-paso)-county-criminal-no-[1-7])$/u.exec(
+            ref.template_key ?? '',
+          );
+        if (m?.[1]) {
           districtBySlug.set(ref.slug, m[1]);
         }
       }

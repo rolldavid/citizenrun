@@ -35,7 +35,6 @@ export type FundingPick = {
   money: PersonMoney;
   /** E-FND-02's first page for the campaign group, 25 rows. */
   campaignPage: readonly MoneyRow[];
-  receiptRow: PickedRow;
   committeeRow: PickedRow;
   reportRow: PickedRow;
   refusedRow: PickedRow;
@@ -51,7 +50,6 @@ const MIN_CAMPAIGN_ROWS = PAGE_ROWS + 1;
 /** The least amount of the row an upheld correction changes: $2,000. */
 const CORRECT_MIN_CENTS = 200_000;
 const DOCQUERY_HOST = 'docquery.fec.gov';
-const FEC_HOSTS: ReadonlySet<string> = new Set([DOCQUERY_HOST, 'www.fec.gov']);
 
 const REPO_ROOT = resolve(import.meta.dirname, '../../../../..');
 const RESET_SCRIPT = 'scripts/e2e-funding-reset.ts';
@@ -93,9 +91,9 @@ export function moneyRowId(group: PickedRow['group'], index: number): string {
   return `funding.group-${group}-row-${String(index)}`;
 }
 
-/** The id of a money row's receipt, which opens its detail. */
-export function receiptId(group: PickedRow['group'], index: number): string {
-  return `${moneyRowId(group, index)}-receipt`;
+/** The id of a money row's link to its committee's page. */
+export function committeeLinkId(group: PickedRow['group'], index: number): string {
+  return `${moneyRowId(group, index)}-committee`;
 }
 
 function hostOf(url: string): string | null {
@@ -223,7 +221,7 @@ function committeeInShortList(
   groups: readonly MoneyGroup[],
   name: 'earmarked' | 'others',
 ): PickedRow | null {
-  const rows = groupOf(groups, name)?.rows ?? [];
+  const rows = (groupOf(groups, name)?.rows ?? []).filter((each) => !each.underReview);
   const index = rows.findIndex((row) => row.committee.hasPage && row.committee.fecId !== null);
   const row = rows[index];
   return row === undefined ? null : { group: name, index, inShowAll: false, row };
@@ -260,8 +258,7 @@ async function pickFrom(
   const usable = shortList.filter(({ row }) => eligible(row, excluded));
   const [first, second] = usable;
   const third = usable.slice(2).find(({ row }) => (row.amountCents ?? 0) >= CORRECT_MIN_CENTS);
-  const receipt = shortList.find(({ row }) => !row.underReview && hasLinkOn(row, FEC_HOSTS));
-  if (first === undefined || second === undefined || third === undefined || receipt === undefined) {
+  if (first === undefined || second === undefined || third === undefined) {
     return null;
   }
 
@@ -277,26 +274,19 @@ async function pickFrom(
   if (page.items.length !== PAGE_ROWS) {
     return null;
   }
-  const inPage = page.items.findIndex(
-    (row) => row.committee.hasPage && row.committee.fecId !== null,
-  );
-  const pageRow = page.items[inPage];
+  // The place a row has on the page, which draws no held one.
+  const drawn = page.items.filter((row) => !row.underReview);
+  const inPage = drawn.findIndex((row) => row.committee.hasPage && row.committee.fecId !== null);
+  const pageRow = drawn[inPage];
   const committeeRow: PickedRow | null =
     pageRow === undefined
       ? (committeeInShortList(period.groups, 'earmarked') ??
         committeeInShortList(period.groups, 'others'))
       : { group: 'campaign', index: inPage, inShowAll: true, row: pageRow };
-  const receiptRow = picked(receipt.index);
   const reportRow = picked(first.index);
   const refusedRow = picked(second.index);
   const correctRow = picked(third.index);
-  if (
-    committeeRow === null ||
-    receiptRow === null ||
-    reportRow === null ||
-    refusedRow === null ||
-    correctRow === null
-  ) {
+  if (committeeRow === null || reportRow === null || refusedRow === null || correctRow === null) {
     return null;
   }
   return {
@@ -304,7 +294,6 @@ async function pickFrom(
     cycle,
     money,
     campaignPage: page.items,
-    receiptRow,
     committeeRow,
     reportRow,
     refusedRow,
@@ -315,9 +304,8 @@ async function pickFrom(
 /**
  * The journey's person: the first of `fundingPeople`, in order, whose default period's campaign
  * group has "Show all" over at least 26 rows, three distinct eligible short-list rows (the report
- * row, the refused row and a row of at least $2,000 for a correction), a short-list row with an FEC
- * receipt, a full first page of "Show all", and a row with a committee page. Every request is a
- * logged-out read, paced at FUNDING_REQUEST_SPACING_MS.
+ * row, the refused row and a row of at least $2,000 for a correction), a full first page of "Show
+ * all", and a row with a committee page. Every request is a logged-out read, paced at FUNDING_REQUEST_SPACING_MS.
  */
 export async function pickFundingPerson(
   anon: APIRequestContext,

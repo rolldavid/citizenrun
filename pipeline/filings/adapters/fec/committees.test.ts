@@ -230,4 +230,84 @@ describe('the principal committees', () => {
     expect(await updateFecCommittees(ctx, 2026)).toEqual({ status: 'failed', reason: 'challenge' });
     expect(await bucket.getBytes(OUTPUT)).toBeNull();
   });
+
+  it('preserves all 6,149 stored principal links when an early new-cycle linkage file is empty', () => {
+    const stored: FecCommittee[] = Array.from({ length: 6149 }, (_, i) => ({
+      committee_id: `C${String(10_000_000 + i)}`,
+      candidate_id: `H8ZZ${String(10_000 + i)}`,
+      designation: 'P' as const,
+      committee_type: 'H',
+      first_seen_at: '2026-12-01T09:29:00.000Z',
+    }));
+    const emptyNew = mergeCommittees(stored, [], new Map(), '2027-01-02T09:29:00.000Z');
+    expect(emptyNew.added).toBe(0);
+    expect(emptyNew.committees).toHaveLength(6149);
+    expect(emptyNew.committees[0]?.first_seen_at).toBe('2026-12-01T09:29:00.000Z');
+
+    // Keeping only a subset of active candidates drops links for unkept candidates unless newly linked.
+    const keep = new Set(stored.slice(0, 100).map((row) => row.candidate_id));
+    const pruned = mergeCommittees(stored, [], new Map(), '2027-01-02T09:29:00.000Z', {
+      keepCandidates: keep,
+    });
+    expect(pruned.committees).toHaveLength(100);
+  });
+
+  it('updateFecCommittees keeps stored links when switching from 2026 to an empty early 2028 file', async () => {
+    const ccl26 = await fixture('ccl26-excerpt.txt');
+    const cm26 = await fixture('cm26-excerpt.txt');
+    const CCL28 = 'https://www.fec.gov/files/bulk-downloads/2028/ccl28.zip';
+    const CM28 = 'https://www.fec.gov/files/bulk-downloads/2028/cm28.zip';
+    const bucket = createMemoryBucket();
+
+    // Day 1: 2028 files not posted yet, reads 2026 files with 14 principal committee links.
+    const day1 = dayOn(
+      bucket,
+      (url) =>
+        url === CCL26
+          ? {
+              kind: 'body',
+              contentType: 'application/zip',
+              body: storedZip([{ name: 'ccl.txt', data: ccl26 }]),
+            }
+          : url === CM26
+            ? {
+                kind: 'body',
+                contentType: 'application/zip',
+                body: storedZip([{ name: 'cm.txt', data: cm26 }]),
+              }
+            : undefined,
+      '2026-12-28T09:29:00.000Z',
+    );
+    expect(await updateFecCommittees(day1.ctx, 2028)).toEqual({
+      status: 'written',
+      committees: 14,
+      added: 14,
+    });
+
+    // Day 2: 2028 files appear completely empty; all 14 stored links remain intact.
+    const day2 = dayOn(
+      bucket,
+      (url) =>
+        url === CCL28
+          ? {
+              kind: 'body',
+              contentType: 'application/zip',
+              body: storedZip([{ name: 'ccl.txt', data: Buffer.from('') }]),
+            }
+          : url === CM28
+            ? {
+                kind: 'body',
+                contentType: 'application/zip',
+                body: storedZip([{ name: 'cm.txt', data: Buffer.from('') }]),
+              }
+            : undefined,
+      '2027-01-03T09:29:00.000Z',
+    );
+    expect(await updateFecCommittees(day2.ctx, 2028)).toEqual({
+      status: 'written',
+      committees: 14,
+      added: 0,
+    });
+    expect(await output(bucket)).toHaveLength(14);
+  });
 });

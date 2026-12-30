@@ -12,7 +12,7 @@ import type { Href, Paged } from '@/lib/view-models/common.types';
 import type { ShareMenuViewModel } from '../data/share';
 
 import type { RecentVotes } from './record-votes.types';
-import type { ItemFocus, ReceiptShare, RecordReportFlow, SectionState } from './shared.types';
+import type { ItemFocus, ReceiptShare, SectionState } from './shared.types';
 
 export type ReplyEditorState = {
   issueId: string | null; // not null: the editor is open for this topic
@@ -46,7 +46,6 @@ export type RecordSectionData = {
   votes: RecentVotes; // the newest of all the person's votes (GET /v1/people/:id/record/votes)
   personName: string; // for topicLineToRendered
   fundingHref: (input: { cycle: number; committees: readonly string[] }) => Href; // '/c/<slug>/funding?cycle=<cycle>&committees=<keys>'
-  topicListHref: (issueId: string) => Href; // '/how-we-count#topic-<issueId>'
   quoteHistory: {
     issueId: string | null;
     quotes: Paged<PersonQuote>;
@@ -55,12 +54,8 @@ export type RecordSectionData = {
   }; // E-REC-08
   reply: ReplyEditorState | null; // not null only for the person's claimed owner while a reply may be written
   focus: ItemFocus; // null inline on the person's page
-  report: RecordReportFlow;
   share: ReceiptShare;
   shareMenu: ShareMenuViewModel; // the share menu `share` opens: open, or closed
-  onOpenLink: (url: string) => void;
-  methodHref: Href; // '/how-we-count#record'
-  coverageHref: Href; // '/how-we-count#coverage'
 };
 
 /** null: PersonDetail.record is null, or E-REC-01 answered 404. */

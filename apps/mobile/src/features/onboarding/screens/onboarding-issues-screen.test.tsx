@@ -76,7 +76,8 @@ const SHORT_NAMES = [
   'Foreign wars',
 ];
 
-const PRIVACY = 'Your issues are stored privately to rank your feed and are never shown publicly.';
+const PRIVACY =
+  'Your issues are private. They help choose which offices come first and are never shown publicly.';
 
 /** Renders the screen from one view-model, in place of whatever was drawn before. */
 function draw(vm: OnboardingIssuesViewModel): HTMLElement {
@@ -446,7 +447,7 @@ describe('OnboardingIssuesScreenView', () => {
       stale: true,
       data: { ...fixtures.issuesFive.data, onContinue },
     });
-    expect(within(root).getByText('No connection. This may be out of date.')).toBeTruthy();
+    expect(within(root).getByText('No connection.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Needs a connection' })).toBe(continueButton());
     expect(isDisabled(continueButton())).toBe(true);
     fireEvent.click(continueButton());

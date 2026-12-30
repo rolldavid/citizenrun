@@ -6,7 +6,7 @@ import {
 } from '../__fixtures__/office.fixtures.ts';
 import { CANVAS, PHOTO_BOX } from '../canvas.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
-import { layoutBigNumber } from './big-number.tsx';
+import { lowerTop } from './big-number.tsx';
 import { layoutKicker } from './kicker.tsx';
 import { layoutOfficeTop, OfficeTopRegion } from './office-top.tsx';
 import type { StickerPlacement } from './office-top.tsx';
@@ -18,7 +18,7 @@ beforeAll(() => {
 });
 
 const known = modelOf(RUN_AGAINST_FIXTURES.known);
-const knownCapTop = layoutBigNumber(known.big).capTop;
+const knownCapTop = lowerTop(known);
 
 describe('the office top', () => {
   it('the known top', () => {
@@ -124,33 +124,10 @@ describe('the office top', () => {
     expect(linesOf(drawn).map((line) => line.text)).not.toContain('Carol Wynn');
   });
 
-  it('two lines that read as one sentence are drawn together or not at all', () => {
-    const ended = {
-      ...known.top,
-      holder: {
-        line1: 'Term ended',
-        line2: 'successor not confirmed',
-        together: true as const,
-      },
-    };
-    expect(layoutOfficeTop(ended, 590).holder).toEqual({ line1: null, line2: null });
-    // A sticker stands in the first line's place: the second would mean nothing under it.
-    expect(layoutOfficeTop(ended, Infinity, { x: 66, y: 478, text: 'UNCONTESTED' }).holder).toEqual(
-      {
-        line1: null,
-        line2: null,
-      },
-    );
-    expect(layoutOfficeTop(ended, Infinity).holder).toEqual({
-      line1: { text: 'Term ended', baseline: 512 },
-      line2: { text: 'successor not confirmed', baseline: 560 },
-    });
-  });
-
   it('four lines drop the holder', () => {
     const model = modelOf(RUN_AGAINST_FIXTURES.longTitle);
     expect(model.top.holder).not.toBeNull();
-    const layout = layoutOfficeTop(model.top, layoutBigNumber(model.big).capTop);
+    const layout = layoutOfficeTop(model.top, lowerTop(model));
     expect(layout.title.size).toBe(50);
     expect(layout.title.lines).toHaveLength(4);
     expect(layout.title.cut).toBe(false);
@@ -264,7 +241,7 @@ describe('the office top', () => {
   it('no sticker, no change', () => {
     for (const [name, data] of Object.entries(RUN_AGAINST_FIXTURES)) {
       const model = modelOf(data);
-      const capTop = layoutBigNumber(model.big).capTop;
+      const capTop = lowerTop(model);
       expect(layoutOfficeTop(model.top, capTop, null), name).toEqual(
         layoutOfficeTop(model.top, capTop),
       );

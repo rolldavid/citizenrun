@@ -15,29 +15,24 @@ import {
   ClarityElectionsSchema,
   carriesCertifiedLabel,
   clarityCountyFromUrl,
-  clarityElectionsJsonUrl,
+  dedupeClarityCountyChildren,
+  fetchParticipatingCountyExports,
   clarityExportState,
   clarityLabelFromFoundOn,
-  claritySettingsUrl,
   claritySource,
-  countyChildFileName,
   currentVersionUrl,
-  dedupeClarityCountyChildren,
   detailXmlUrl,
   electionSettingsUrl,
   enhancedVotingAnswerSite,
   enhancedVotingScope,
   enhancedVotingSource,
-  fetchParticipatingCountyExports,
   isClarityHost,
   isClaritySite,
   loadClarityElections,
   parseClarityDetailXml,
-  parseClarityElectionsJson,
   parseClaritySummaryJson,
   parseParticipatingCounties,
   participatingCountyDetailXmlUrl,
-  participatingCountySiteUrl,
   participatingCountySummaryJsonUrl,
   stripLeadingChoiceParty,
   summaryJsonUrl,
@@ -1307,6 +1302,9 @@ describe('a results source that serves several states', () => {
   it('lists the eight verified official NY Enhanced Voting counties and enables backfillListedDates', async () => {
     const nySource = enhancedVotingSource('NY');
     expect(nySource.backfillListedDates).toBe(true);
+    const clarityIa = claritySource('IA', 'county');
+    expect(clarityIa.backfillListedDates).toBe(true);
+    expect(clarityIa.backfillLimit).toBe(1);
     const list = await loadClarityElections();
     const ny2026 = new Set(
       list
@@ -1461,65 +1459,126 @@ describe('a results source that serves several states', () => {
     ]);
   });
 
-  it('derives county child URLs, settings URLs, and parses elections.json cleanly', () => {
-    const stateSite = 'https://www.enr-scvotes.org/SC/115412/';
-    const county = {
-      county: 'Abbeville',
-      rawCounty: 'Abbeville',
-      electionId: '115413',
-      version: '313486',
-      updatedAt: '11/14/2022 02:34:36 PM',
-    };
-    expect(participatingCountySiteUrl(stateSite, county)).toBe(
-      'https://www.enr-scvotes.org/SC/Abbeville/115413/',
-    );
+  it('supports Illinois WRC/Winnebago Clarity paths, prefer_summary, backfillListedDates, empty-version skipping, and live IL fixtures', async () => {
+    const winnebagoSite = 'https://results.enr.clarityelections.com/WRC/Winnebago/123547/';
+    const dupage2023Site = 'https://www.dupageresults.gov/IL/DuPage/117398/';
+    const dupage2025Site = 'https://www.dupageresults.gov/IL/DuPage/123485/';
+    expect(isClaritySite(winnebagoSite)).toBe(true);
+    expect(isClaritySite('https://results.enr.clarityelections.com/WRC/Other/123547/')).toBe(false);
     expect(
-      claritySettingsUrl(
-        'https://www.enr-scvotes.org/SC/Abbeville/115413/313486/json/en/summary.json',
+      clarityCountyFromUrl(
+        'https://results.enr.clarityelections.com/WRC/Winnebago/123547/357594/reports/detailxml.zip',
       ),
-    ).toBe('https://www.enr-scvotes.org/SC/Abbeville/115413/313486/json/en/electionsettings.json');
+    ).toBe('Winnebago');
     expect(
-      claritySettingsUrl('https://www.enr-scvotes.org/SC/115412/313728/reports/detailxml.zip'),
-    ).toBe('https://www.enr-scvotes.org/SC/115412/313728/json/en/electionsettings.json');
-    expect(claritySettingsUrl('https://example.invalid/other.zip')).toBeNull();
-    expect(countyChildFileName(county)).toBe('county-abbeville-115413-summary.json');
-    expect(clarityElectionsJsonUrl('CO')).toBe(
-      'https://results.enr.clarityelections.com/CO/elections.json',
-    );
+      clarityExportState(
+        'https://results.enr.clarityelections.com/WRC/Winnebago/123547/357594/reports/detailxml.zip',
+      ),
+    ).toBe('IL');
 
-    const parsed = parseClarityElectionsJson(
-      Buffer.from(
-        JSON.stringify([
-          { EID: '122598', ED: '11/5/2024', EN: '2024 General Election' },
-          { EID: '115903', ED: '11/08/2022', EN: '2022 General Election' },
-          { EID: 'bad', ED: '11/08/2022', EN: 'Ignored' },
-        ]),
-      ),
-      'CO',
-      'https://results.enr.clarityelections.com/CO/elections.json',
-      '2026-12-01',
-    );
-    expect(parsed.map((e) => [e.election_date, e.site_url, e.kind])).toEqual([
-      [
-        '2024-11-05',
-        'https://results.enr.clarityelections.com/CO/122598/',
-        '2024 General Election',
-      ],
-      [
-        '2022-11-08',
-        'https://results.enr.clarityelections.com/CO/115903/',
-        '2022 General Election',
-      ],
+    const entries: readonly ClarityElection[] = [
+      {
+        state: 'IL',
+        county_fips: '17043',
+        election_date: '2023-04-04',
+        kind: '2023 Consolidated Election',
+        prefer_summary: true,
+        site_url: dupage2023Site,
+        found_on: 'https://www.dupageresults.gov/IL/DuPage/elections.json',
+        found_on_read: '2026-12-27',
+      },
+      {
+        state: 'IL',
+        county_fips: '17201',
+        election_date: '2023-04-04',
+        kind: 'Consolidated Election April 2023',
+        site_url: winnebagoSite,
+        found_on: 'https://results.enr.clarityelections.com/WRC/Winnebago/elections.json',
+        found_on_read: '2026-12-27',
+      },
+    ];
+    expect(ClarityElectionsSchema.safeParse(entries).success).toBe(true);
+
+    const ilFixtures = join(import.meta.dirname, '__fixtures__');
+    const dupage2025Zip = bytes(join(ilFixtures, 'il-dupage-2025-04-01-detailxml-cut.zip'));
+    const dupage2023Sum = bytes(join(ilFixtures, 'il-dupage-2023-04-04-summary-cut.json'));
+    const mchenry2025Zip = bytes(join(ilFixtures, 'il-mchenry-2025-04-01-detailxml-cut.zip'));
+    const winnebago2025Zip = bytes(join(ilFixtures, 'il-winnebago-2025-04-01-detailxml-cut.zip'));
+
+    const ilSource = claritySource('IL', 'county', () => Promise.resolve(entries));
+    expect(ilSource.backfillListedDates).toBe(true);
+    expect(await ilSource.expectedSitePrefixes?.('2023-04-04')).toEqual([
+      dupage2023Site,
+      winnebagoSite,
     ]);
-    // Empty bodies (such as SC/WV elections.json) return an empty array without throwing.
+
+    // Empty `current_ver.txt` from Winnebago must be skipped as unread without blocking DuPage's prefer_summary fetch.
+    const bucket = createMemoryBucket();
+    const requests: FetchRequest[] = [];
+    const mixedFetcher: Fetcher = {
+      async fetch(req) {
+        requests.push(req);
+        const body = req.url.startsWith(winnebagoSite) ? '' : '317563\r\n';
+        const key = `cache/raw/${String(requests.length)}.txt`;
+        const written = await bucket.putBytes(key, Buffer.from(body, 'utf8'), 'text/plain');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'text/plain',
+          etag: null,
+          lastModified: null,
+          sha256: written.sha256,
+          bytes: written.bytes,
+          cacheKey: key,
+        };
+      },
+      async download(req, key) {
+        requests.push(req);
+        const written = await bucket.putBytes(key, dupage2023Sum, 'application/json');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'application/json',
+          etag: '"dupage-2023"',
+          lastModified: null,
+          sha256: written.sha256,
+          bytes: written.bytes,
+          cacheKey: key,
+        };
+      },
+      stream: () => Promise.reject(new Error('unused')),
+    };
+    const ctx = runOf(bucket, mixedFetcher);
+    const stored = await ilSource.fetchDate(ctx, '2023-04-04', null);
+    expect(stored?.url).toBe(summaryJsonUrl(dupage2023Site, '317563'));
+    if (stored === null) throw new Error('expected stored DuPage 2023 export');
+    const parsed2023 = await ilSource.parseStored?.(stored, dupage2023Sum);
+    expect(parsed2023?.length).toBeGreaterThanOrEqual(5);
+    expect(parsed2023?.[0]?.jurisdictionText).toBe('DuPage');
     expect(
-      parseClarityElectionsJson(
-        Buffer.from(''),
-        'WV',
-        'https://results.enr.clarityelections.com/WV/elections.json',
-        '2026-12-01',
-      ),
-    ).toEqual([]);
+      parsed2023?.find((t) => t.contestName === 'Village Of Addison Village Trustee')?.magnitude,
+    ).toBe(3);
+
+    // Real 2025 Illinois Clarity fixtures parse cleanly with county jurisdictions and Vote For counts.
+    const dupage2025Tallies = await ilSource.parse(dupage2025Zip, '2025-04-01');
+    expect(
+      dupage2025Tallies.find((t) => t.contestName === 'Village of Addison Village Trustee')
+        ?.magnitude,
+    ).toBe(3);
+    expect(dupage2025Tallies[0]?.jurisdictionText).toBe('DuPage');
+    expect(clarityCountyFromUrl(detailXmlUrl(dupage2025Site, '357747'))).toBe('DuPage');
+
+    const mchenryTallies = await ilSource.parse(mchenry2025Zip, '2025-04-01');
+    expect(mchenryTallies[0]?.jurisdictionText).toBe('McHenry');
+    expect(mchenryTallies.some((t) => t.magnitude === 3 || t.magnitude === 4)).toBe(true);
+
+    const winnebagoTallies = await ilSource.parse(winnebago2025Zip, '2025-04-01');
+    expect(winnebagoTallies[0]?.jurisdictionText).toBe('Winnebago');
+    expect(
+      winnebagoTallies.some((t) => t.contestName === 'ALDERPERSON CITY OF LOVES PARK WARD ONE'),
+    ).toBe(true);
   });
 
   it('fetches participating county children with each child’s own version and dedupes duplicates against statewide tallies', async () => {

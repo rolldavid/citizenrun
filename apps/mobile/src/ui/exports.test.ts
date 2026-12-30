@@ -48,9 +48,7 @@ const COMPONENTS = [
   'SourcesSheet',
   'PhotoCredit',
   'BigNumber',
-  'DealLine',
   'Meter',
-  'MeterInputs',
   'DeadlineRing',
   'DeadlineBlock',
   'DeadlineLine',
@@ -67,7 +65,7 @@ const HELPERS = ['toDisplayValue', 'closingLineText', 'closingRowText'] as const
 
 describe('@/ui', () => {
   it('the civic components are in @/ui', () => {
-    expect(COMPONENTS).toHaveLength(23);
+    expect(COMPONENTS).toHaveLength(21);
     expect(new Set<string>(COMPONENTS).size).toBe(COMPONENTS.length);
     const exported: Readonly<Record<string, unknown>> = ui;
     for (const name of [...COMPONENTS, ...HELPERS]) {

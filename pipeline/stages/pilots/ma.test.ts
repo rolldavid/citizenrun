@@ -258,6 +258,7 @@ describe('Massachusetts, the merged template', () => {
     const nantucket = 'tiger:cousub:2501943790';
     expect(rows(municipal, NANTUCKET)).toEqual([
       ['Nantucket town Moderator', 'township-officer', 1, false, nantucket],
+      ['Nantucket town Planning Board', 'township-officer', 1, false, nantucket],
       ['Nantucket town Select Board', 'township-board', 1, true, nantucket],
       ['Nantucket town Town Clerk', 'township-officer', 1, false, nantucket],
       ['Nantucket town Town Treasurer', 'township-officer', 1, false, nantucket],

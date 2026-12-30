@@ -15,7 +15,10 @@
 //   25 remaining 6th/7th-class counties plus Montour and Potter.
 // - 8th-class five-office combined row office (4 counties): Cameron, Forest, Fulton, Sullivan.
 // - Philadelphia (1st class): Philadelphia Register of Wills.
-// Home-rule counties with appointed court-record directors (Allegheny, Delaware, Erie, Lackawanna,
+// - Lackawanna County (home-rule charter): elected Clerk of Judicial Records (combining
+//   Prothonotary and Clerk of Courts) and elected Register of Wills, verified from the certified
+//   November 4, 2025 general election summary.
+// Home-rule counties with appointed court-record directors (Allegheny, Delaware, Erie,
 // Lehigh, Luzerne, Northampton) are excluded. Reads only county and officer name (`<strong>`);
 // addresses, phones, and faxes are discarded at parse.
 import { nameKey } from '@citizenrun/shared';
@@ -98,6 +101,9 @@ const SEPARATE_PROTHONOTARY_CLERK_COUNTIES: ReadonlySet<string> = new Set([
 /** Mercer County elects a standalone Prothonotary and a dual Clerk of Courts / Register of Wills. */
 const MERCER_DUAL_CLERK_REGISTER_COUNTY = 'Mercer County';
 
+/** Lackawanna County elects a combined Clerk of Judicial Records under its Home Rule Charter. */
+const LACKAWANNA_CLERK_OF_JUDICIAL_RECORDS_COUNTY = 'Lackawanna County';
+
 /** 31 PA counties electing a combined Prothonotary and Clerk of Courts. */
 const COMBINED_PROTHONOTARY_CLERK_COUNTIES: ReadonlySet<string> = new Set([
   'Armstrong County',
@@ -133,7 +139,7 @@ const COMBINED_PROTHONOTARY_CLERK_COUNTIES: ReadonlySet<string> = new Set([
   'Wyoming County',
 ]);
 
-/** 27 PA counties electing Register of Wills and Clerk of Orphans' Court apart from Recorder of Deeds. */
+/** 28 PA counties electing Register of Wills and Clerk of Orphans' Court apart from Recorder of Deeds. */
 const SEPARATE_REGISTER_OF_WILLS_COUNTIES: ReadonlySet<string> = new Set([
   'Adams County',
   'Beaver County',
@@ -149,6 +155,7 @@ const SEPARATE_REGISTER_OF_WILLS_COUNTIES: ReadonlySet<string> = new Set([
   'Dauphin County',
   'Fayette County',
   'Franklin County',
+  'Lackawanna County',
   'Lancaster County',
   'Lawrence County',
   'Lebanon County',
@@ -207,6 +214,7 @@ const ALLOWED_ROLES: ReadonlySet<string> = new Set([
   'Prothonotary',
   'Clerk of Courts',
   'Prothonotary and Clerk of Courts',
+  'Clerk of Judicial Records',
   "Clerk of Courts, Register of Wills and Clerk of Orphans' Court",
   "Register of Wills and Clerk of Orphans' Court",
   "Register of Wills, Recorder of Deeds and Clerk of Orphans' Court",
@@ -376,6 +384,29 @@ export function buildPaPacourtsClerkRows(
   } else if (mercerClerk && mercerReg) {
     unread.push(
       `${MERCER_DUAL_CLERK_REGISTER_COUNTY} | Clerk of Courts, Register of Wills and Clerk of Orphans' Court | disagree:${mercerClerk.name}/${mercerReg.name}`,
+    );
+  }
+
+  // Lackawanna County elects a combined Clerk of Judicial Records (Prothonotary + Clerk of Courts).
+  const lackawannaProto = protoMap.get(LACKAWANNA_CLERK_OF_JUDICIAL_RECORDS_COUNTY);
+  const lackawannaClerk = clerkMap.get(LACKAWANNA_CLERK_OF_JUDICIAL_RECORDS_COUNTY);
+  if (lackawannaProto && (!lackawannaClerk || sameOfficerName(lackawannaProto, lackawannaClerk))) {
+    emit(
+      LACKAWANNA_CLERK_OF_JUDICIAL_RECORDS_COUNTY,
+      'county',
+      'Clerk of Judicial Records',
+      lackawannaProto,
+    );
+  } else if (!lackawannaProto && lackawannaClerk) {
+    emit(
+      LACKAWANNA_CLERK_OF_JUDICIAL_RECORDS_COUNTY,
+      'county',
+      'Clerk of Judicial Records',
+      lackawannaClerk,
+    );
+  } else if (lackawannaProto && lackawannaClerk) {
+    unread.push(
+      `${LACKAWANNA_CLERK_OF_JUDICIAL_RECORDS_COUNTY} | Clerk of Judicial Records | disagree:${lackawannaProto.name}/${lackawannaClerk.name}`,
     );
   }
 

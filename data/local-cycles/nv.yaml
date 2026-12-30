@@ -1,0 +1,11 @@
+# Verified municipal and local election cycles for NV.
+- state: NV
+  unit_key: census:169988
+  office_type_id: trial-judge
+  seat_label: null
+  first: 2024
+  every: 2
+  election_date: 2028-06-13
+  source_url: https://www.lasvegasnevada.gov/Government/Elections
+  quote: Municipal Judge, Department 1 (to fill the unexpired term ending 2028)
+  read_on: 2026-12-27

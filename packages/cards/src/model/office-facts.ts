@@ -27,7 +27,8 @@ import {
 import type { BigNumberModel, FactModel } from './region-models.ts';
 
 // The three numbers of an office canvas (CARD-run-against): pay, votes to win and days to file.
-// The first that is known takes the big slot and the other two are the facts, in that order.
+// The first that is known takes the big slot and the others that are known are the facts, in that
+// order. A number nobody knows has no tile, and nothing says that it is missing (D-1175).
 
 /** A fact figure is compact from this many up; a money fact from this many dollars. */
 const FACT_COMPACT_FROM = 10_000;
@@ -294,17 +295,12 @@ function payMinimumPeriod(min: PayMinimum, t: TFunction): string {
 }
 
 /**
- * Pay as the first fact, where it is not known: the unknown phrase, or the least the law allows
- * under a label that says so. The amount is whole, since a rounded one could claim more (D-1111).
+ * The least the law allows, as the first fact, where the pay is not known: under a label that says
+ * so, and whole, since a rounded amount could claim more (D-1111). Null where no law is on file.
  */
-function payUnknownFact(min: PayMinimum | null, t: TFunction, ctx: CardContext): FactModel {
+function payLeastFact(min: PayMinimum | null, t: TFunction, ctx: CardContext): FactModel | null {
   return min === null
-    ? {
-        kind: 'phrase',
-        phrase: t('common:notKnownYet'),
-        label: t('cards:fact.pay'),
-        dateLine: null,
-      }
+    ? null
     : {
         kind: 'figure',
         value: moneyText(min.cents, ctx),
@@ -335,10 +331,10 @@ function aboutWordWhen(about: boolean, t: TFunction): string | null {
 }
 
 /**
- * Votes to win as a fact: the count, or the unknown phrase over the same label. An office won by
- * electoral votes states them in their place.
+ * Votes to win as a fact, or null where they are not known. An office won by electoral votes states
+ * them in their place.
  */
-function votesFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactModel {
+function votesFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactModel | null {
   const electoral = electoralVotesIn('fact', office, t);
   if (electoral !== null) {
     return {
@@ -350,15 +346,14 @@ function votesFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactM
       dateLine: null,
     };
   }
-  const label = t('cards:fact.votesToWin');
   if (office.votesToWin === null) {
-    return { kind: 'phrase', phrase: t('common:notKnownYet'), label, dateLine: null };
+    return null;
   }
   return {
     kind: 'figure',
     value: factCountText(office.votesToWin, t, ctx),
     aboutWord: aboutWordWhen(office.votesEstimated === true, t),
-    label,
+    label: t('cards:fact.votesToWin'),
     flag: false,
     dateLine: null,
   };
@@ -449,8 +444,26 @@ export function daysToFileFact(office: OfficeSummary, t: TFunction, ctx: CardCon
   }
 }
 
+/** The same, or null where neither the days nor the next election are known. */
+function knownDaysFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactModel | null {
+  const { kind } = filingCount(office, ctx);
+  return kind === 'noElection' || kind === 'unknown' ? null : daysToFileFact(office, t, ctx);
+}
+
+/** What stands under the top zone: the figure tile, and the facts under it, none to two. */
+export type OfficeFigures = {
+  big: BigNumberModel | null;
+  facts: readonly FactModel[];
+  /** Whether the day of the next election stands in the big slot: nothing of the three is known. */
+  electionLeads: boolean;
+};
+
+function known(...facts: (FactModel | null)[]): readonly FactModel[] {
+  return facts.filter((fact): fact is FactModel => fact !== null);
+}
+
 /** The figure tile and the facts of an office whose government ended. */
-function endedFigures(t: TFunction): { big: BigNumberModel; facts: [FactModel, FactModel] } {
+function endedFigures(t: TFunction): OfficeFigures {
   return {
     big: { kind: 'unknown', phrase: t('cards:ended.phrase'), caption: t('cards:ended.caption') },
     facts: [
@@ -467,28 +480,43 @@ function endedFigures(t: TFunction): { big: BigNumberModel; facts: [FactModel, F
         dateLine: null,
       },
     ],
+    electionLeads: false,
   };
 }
 
+/** The day of the next election in the big slot; null for an office with none on file. */
+function electionFigure(
+  office: OfficeSummary,
+  t: TFunction,
+  ctx: CardContext,
+): BigNumberModel | null {
+  return office.nextElection === null
+    ? null
+    : {
+        kind: 'unknown',
+        phrase: formatDate(office.nextElection.electionDate, ctx.locale, 'medium'),
+        caption: t('cards:fact.nextElection'),
+      };
+}
+
 /**
- * The big number and the two facts of an office. Unknown is said once: when pay is not known the
- * next known number takes the big slot under a caption that names only itself, and pay is the
- * first fact, as unknown or as the least the law allows. With nothing known the big slot says so
- * for pay, and the least the law allows, where it is on file, is still the first fact. The office
- * of a government that ended pays nothing, wins no votes and closes on no day, so it has none of
- * the three (D-1111).
+ * The big number and the facts of an office, each of them known. When pay is not known the next known
+ * number takes the big slot, and the least the law allows is the first fact. With none of the three
+ * known the day of the next election leads, and with no election either there is no figure tile. The
+ * office of a government that ended pays nothing, wins no votes and closes on no day, so it has none
+ * of the three (D-1111).
  */
 export function officeFigures(
   office: OfficeSummary,
   t: TFunction,
   ctx: CardContext,
-): { big: BigNumberModel; facts: [FactModel, FactModel] } {
+): OfficeFigures {
   if (sentOrNull(office.endedOn) !== null) {
     return endedFigures(t);
   }
   const pay = officePay(office);
   const votes = votesFact(office, t, ctx);
-  const days = daysToFileFact(office, t, ctx);
+  const days = knownDaysFact(office, t, ctx);
   if (pay !== null) {
     const { cents } = pay;
     return {
@@ -498,7 +526,8 @@ export function officeFigures(
         aboutWordWhen(pay.about, t),
         payCaption(pay, office, t, ctx),
       ),
-      facts: [votes, days],
+      facts: known(votes, days),
+      electionLeads: false,
     };
   }
   // A pay known only as its maximum stands in the pay's place after "up to" (D-317).
@@ -511,12 +540,13 @@ export function officeFigures(
         upToWord(t),
         payCaption({ ...max, about: false }, office, t, ctx),
       ),
-      facts: [votes, days],
+      facts: known(votes, days),
+      electionLeads: false,
     };
   }
   // The least the law allows never takes the slot of a number that is known (D-1111).
   const min = payMinimum(office);
-  const payUnknown = payUnknownFact(min, t, ctx);
+  const least = payLeastFact(min, t, ctx);
   const electoral = electoralVotesIn('big', office, t);
   if (electoral !== null) {
     return {
@@ -526,7 +556,8 @@ export function officeFigures(
         null,
         electoralVotesWords(t),
       ),
-      facts: [payUnknown, days],
+      facts: known(least, days),
+      electionLeads: false,
     };
   }
   const votesToWin = office.votesToWin;
@@ -538,7 +569,8 @@ export function officeFigures(
         aboutWordWhen(office.votesEstimated === true, t),
         t('cards:run.captionVotes'),
       ),
-      facts: [payUnknown, days],
+      facts: known(least, days),
+      electionLeads: false,
     };
   }
   const filing = filingCount(office, ctx);
@@ -554,16 +586,10 @@ export function officeFigures(
           date: formatDate(filing.date, ctx.locale, 'weekdayShort'),
         }),
       ),
-      facts: [payUnknown, votes],
+      facts: known(least),
+      electionLeads: false,
     };
   }
-  return {
-    big: {
-      kind: 'unknown',
-      phrase: t('common:notKnownYet'),
-      caption: t('cards:run.captionPayOnly'),
-    },
-    // The votes are not known here either: a legal minimum says more than a second unknown.
-    facts: [min === null ? votes : payUnknown, days],
-  };
+  const election = electionFigure(office, t, ctx);
+  return { big: election, facts: known(least, days), electionLeads: election !== null };
 }

@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { Disclosure } from '@/ui/components/disclosure';
-import { Link } from '@/ui/components/link';
 import { MoneyGroupHeading } from '@/ui/components/money-group-heading';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Table } from '@/ui/components/table';
@@ -23,10 +22,6 @@ export type MoneySourcesProps = MoneySourcesView &
 const BLOCK: ViewStyle = { gap: space.x3 };
 // A name may run to several lines: it keeps room over and under it inside its row.
 const NAME: ViewStyle = { paddingVertical: space.x2 };
-// A link in a line of its own keeps a target's height.
-const TARGET: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
-const METHOD = { role: 'caption', tone: 'secondary' } as const;
-const RECEIPT = { role: 'meta', tone: 'secondary' } as const;
 /** The room the share column keeps: a figure of one decimal place and its sign, at any text size. */
 const SHARE_WIDTH = size.target * 2 + space.x4;
 
@@ -34,8 +29,7 @@ const SHARE_WIDTH = size.target * 2 + space.x4;
  * C-MoneySources: where a period's money comes from. The heading, the sent lines as sentences, then
  * the industries and interest groups as a table of two columns, the name and its share, in the
  * order they were sent: fixed-width figures at the right, every second row on the ground of the
- * page. Under it the line that says how the groups were made, with the way to the published rule,
- * and the filing the figures were read from. A table and nothing else: no bar, no chart and no
+ * page. A table and nothing else: no bar, no chart and no
  * color for a group, and every row is drawn the same. No share is added or compared here, and no
  * individual is named. The committees that gave stand behind a control, as a block of their own.
  */
@@ -44,9 +38,6 @@ export function MoneySources({
   lines,
   columns,
   groups,
-  basis,
-  method,
-  receipt,
   committees = null,
   choice = null,
   section = false,
@@ -90,34 +81,6 @@ export function MoneySources({
           }))}
           testID={`${testID}-table`}
         />
-      )}
-      <View>
-        {method.text === null ? null : (
-          <Text role="caption" tone="secondary" selectable={true}>
-            {method.text}
-          </Text>
-        )}
-        <Link href={method.href} row={TARGET} line={METHOD} testID={`${testID}-method`}>
-          {method.label}
-        </Link>
-        {receipt === null ? null : (
-          <Link
-            external={true}
-            href={receipt.url}
-            row={TARGET}
-            line={RECEIPT}
-            testID={`${testID}-receipt`}
-          >
-            {receipt.text}
-          </Link>
-        )}
-      </View>
-      {basis === null ? null : (
-        <Disclosure labels={basis.labels} icon="info" testID={`${testID}-basis`}>
-          <Text role="body" selectable={true}>
-            {basis.text}
-          </Text>
-        </Disclosure>
       )}
       {committees === null ? null : (
         <Disclosure labels={committees.labels} icon="layers" testID={`${testID}-committees`}>

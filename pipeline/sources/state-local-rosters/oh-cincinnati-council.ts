@@ -13,6 +13,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isExplicitVacancyText,
   readFailure,
   withoutContact,
   words,
@@ -104,6 +105,7 @@ export function parseCincinnatiCouncilPages(
   const seenNames = new Set<string>();
   let nextIsMayor = false;
   let mayorCount = 0;
+  let seatsSeen = 0;
 
   for (const line of lines) {
     if (/^MAYOR$/iu.test(line)) {
@@ -122,6 +124,47 @@ export function parseCincinnatiCouncilPages(
       role = words(roleMatch[2] ?? '');
     }
 
+    if (isExplicitVacancyText(rawName)) {
+      seatsSeen += 1;
+      if (nextIsMayor) {
+        mayorCount += 1;
+        nextIsMayor = false;
+        rows.push(
+          directoryRow({
+            directory: OH_CINCINNATI_COUNCIL.key,
+            unit: { state: 'OH', name: 'Cincinnati', kind: 'city', county: null },
+            officeTitle: 'Mayor',
+            bodyName: null,
+            seat: null,
+            holder: null,
+            vacant: true,
+            selection: 'elected',
+            sourceUrl: source.sourceUrl,
+            quote: `Mayor | ${line}`,
+            readOn: source.readOn,
+          }),
+        );
+      } else {
+        rows.push(
+          directoryRow({
+            directory: OH_CINCINNATI_COUNCIL.key,
+            unit: { state: 'OH', name: 'Cincinnati', kind: 'city', county: null },
+            officeTitle: 'City Council Member',
+            bodyName: 'City Council',
+            seat: 'At-Large',
+            holder: null,
+            vacant: true,
+            role,
+            selection: 'elected',
+            sourceUrl: source.sourceUrl,
+            quote: `City Council | ${line}`,
+            readOn: source.readOn,
+          }),
+        );
+      }
+      continue;
+    }
+
     if (rawName === '' || BLOCKED_NAME_RE.test(rawName)) {
       unread.push(line);
       nextIsMayor = false;
@@ -137,6 +180,7 @@ export function parseCincinnatiCouncilPages(
     const nameKeyLower = holder.full.toLowerCase();
     if (seenNames.has(nameKeyLower)) continue;
     seenNames.add(nameKeyLower);
+    seatsSeen += 1;
 
     if (nextIsMayor) {
       mayorCount += 1;
@@ -175,7 +219,7 @@ export function parseCincinnatiCouncilPages(
   }
 
   if (mayorCount !== 1) return null;
-  if (expectedCount !== null && rows.length !== expectedCount) return null;
+  if (expectedCount !== null && seatsSeen !== expectedCount) return null;
   rows.sort((a, b) =>
     byteOrder(
       `${a.officeTitle ?? ''}|${a.holder?.full ?? ''}`.toLowerCase(),

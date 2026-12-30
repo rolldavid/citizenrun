@@ -23,7 +23,7 @@ const STATE_KEY = 'state:LA';
 const STATE_FIPS = '22';
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 function named(m: RegExpExecArray, group: string): string {

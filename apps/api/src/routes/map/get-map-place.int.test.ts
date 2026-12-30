@@ -139,7 +139,7 @@ describe('GET /v1/map/places/{districtId}', () => {
     });
   });
 
-  it('counts the seats known to be open, the same as the list of the place', async () => {
+  it('counts the seats a source says are vacant, the same as the list of the place', async () => {
     await workOverlaps();
     const { db } = testApp.deps;
     await db.execute(
@@ -162,13 +162,13 @@ describe('GET /v1/map/places/{districtId}', () => {
       termEnd: '2028-12-31',
     });
     const place = await placeOf(ids.county, { openSeat: 'true' });
-    expect(place.total).toBe(2);
+    // The sheriff's term limit makes that seat likely open, which is not asked for.
+    expect(place.total).toBe(1);
     // Federal, state, county, local and special.
-    expect(countsOf(place)).toEqual([0, 0, 1, 1, 0]);
+    expect(countsOf(place)).toEqual([0, 0, 0, 1, 0]);
     const listed = await listOf({ place: ids.county, openSeat: 'true' });
-    expect(listed.items.map((item) => [item.officeTypeId, item.openSeat]).sort()).toEqual([
+    expect(listed.items.map((item) => [item.officeTypeId, item.openSeat])).toEqual([
       ['city-council', 'vacant'],
-      ['sheriff', 'term_limited'],
     ]);
     expect((await placeOf(ids.county, { openSeat: 'false' })).total).toBe(7);
   });

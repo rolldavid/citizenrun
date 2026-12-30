@@ -4,6 +4,7 @@ import {
   insertDeclaration,
   insertDistrict,
   insertElection,
+  insertFilingTrack,
   insertFollow,
   insertJurisdiction,
   insertOffice,
@@ -300,6 +301,38 @@ describe('deadlineCards', () => {
         state: null,
       },
     });
+  });
+
+  it('a closing day two sources give differently makes no deadline card', async () => {
+    const home = await placeIn();
+    const viewerId = await viewerWith([home]);
+    const closes = plusDays(TODAY, 10);
+    const sure = await officeWithWindow(home, { closes });
+    const disputed = await officeWithWindow(home, { closes });
+    // As most elections have it: the write-in track closes on the same day.
+    for (const track of ['nonpartisan', 'write_in'] as const) {
+      await insertFilingTrack(db, {
+        electionId: disputed.electionId,
+        track,
+        opensOn: null,
+        closesOn: closes,
+        closesTime: null,
+        petitionDue: null,
+      });
+    }
+    const dispute = (track: string) =>
+      db.execute(
+        sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
+                'track', ${track}::text, 'field', 'closes_on',
+                'computed', jsonb_build_object('value', ${closes}::text, 'rule_citation', 'Fixture Code 1-2'),
+                'scraped', jsonb_build_object('value', ${plusDays(closes, 2)}::text)))
+            where id = ${disputed.electionId}::uuid`,
+      );
+    await dispute('write_in');
+    expect(await cardsFor(viewerId)).toHaveLength(2);
+    await dispute('nonpartisan');
+    const cards = await cardsFor(viewerId);
+    expect(cards.map((card) => card.officeId)).toEqual([sure.officeId]);
   });
 
   it('retired and placeholder offices are never deadline cards', async () => {

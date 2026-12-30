@@ -5,6 +5,8 @@ import {
   KS_SEDGWICK_MAP,
   MT_MAP,
   completeStatePrecinctMap,
+  FL_BROWARD_MAP,
+  floridaBrowardPrecinct,
   encodePrecinctCode,
   idahoPrecinct,
   indianaPrecinct,
@@ -103,6 +105,34 @@ describe('precinct-keys (shared state precinct key scheme)', () => {
     }
     expect(statePrecinctKey('IN', '18097', '1817900010')).toBeNull();
     expect(statePrecinctKey('IN', '26001', '1800100010')).toBeNull();
+  });
+
+  it('builds and validates Broward County Florida precinct keys and rejects malformed Broward codes', () => {
+    expect(FL_BROWARD_MAP).toMatchObject({
+      state: 'FL',
+      stateFips: '12',
+      county: '12011',
+      dataset: 'fl-broward-precincts',
+      count: 358,
+      counties: ['12011'],
+    });
+    for (const code of ['A001', 'A003', 'X018', 'Z001']) {
+      const key = statePrecinctKey('FL', '12011', code);
+      expect(key).toBe(`precinct:FL:12011:${code}`);
+      expect(floridaBrowardPrecinct(key ?? '')).toEqual({ state: 'FL', county: '12011', code });
+      expect(parseStatePrecinctKey(key ?? '')).toEqual({ state: 'FL', county: '12011', code });
+    }
+    for (const bad of [
+      'precinct:FL:12011:a003',
+      'precinct:FL:12011:998',
+      'precinct:FL:12011:AA03',
+      'precinct:FL:12086:A003',
+      'tiger:vtd:12011000001',
+    ]) {
+      expect(floridaBrowardPrecinct(bad)).toBeNull();
+    }
+    expect(statePrecinctKey('FL', '12011', '998')).toBeNull();
+    expect(parseStatePrecinctKey('precinct:FL:12011:998')).toBeNull();
   });
 
   it('supports Idaho, Ohio, and Florida on the same precinct:<ST>:<COUNTY>:<CODE> scheme', () => {

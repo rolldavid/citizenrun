@@ -71,6 +71,74 @@ export class PdfUnreadable extends Error {
   }
 }
 
+const PDF_READER_ERROR_NAMES: ReadonlySet<string> = new Set([
+  'FormatError',
+  'InvalidPDFException',
+  'PasswordException',
+  'MissingPDFException',
+  'UnknownErrorException',
+  'UnexpectedResponseException',
+  'AbortException',
+  'PdfUnreadable',
+]);
+
+/** True when an error or late rejection originates inside the PDF parser (`pdfjs` / `unpdf`). */
+export function isPdfReaderError(reason: unknown): boolean {
+  if (reason === null || typeof reason !== 'object') return false;
+  const err = reason as { name?: unknown; message?: unknown; stack?: unknown };
+  const name = typeof err.name === 'string' ? err.name : '';
+  if (PDF_READER_ERROR_NAMES.has(name)) return true;
+  const stack = typeof err.stack === 'string' ? err.stack : '';
+  if (/(?:pdfjs|unpdf|pdf\.mjs|pdf\.worker)/iu.test(stack)) return true;
+  const message = typeof err.message === 'string' ? err.message : '';
+  return /^FormatError:|Illegal character:\s*\d+/u.test(message);
+}
+
+let lateGuardInstalled = false;
+let lateErrorCount = 0;
+
+function onLatePdfRejection(reason: unknown): void {
+  if (!isPdfReaderError(reason)) return;
+  lateErrorCount += 1;
+}
+
+/**
+ * Installs a process-wide guard that absorbs late unhandled rejections emitted by pdf.js internal
+ * streams after a malformed PDF fails, while leaving all non-PDF rejections untouched.
+ */
+export function installPdfLateErrorGuard(): void {
+  if (lateGuardInstalled) return;
+  lateGuardInstalled = true;
+  process.prependListener('unhandledRejection', onLatePdfRejection);
+}
+
+/** Count of late PDF reader rejections caught by the guard in this process. */
+export function pdfLateErrorCount(): number {
+  return lateErrorCount;
+}
+
+/** Resets the late PDF error counter (for tests). */
+export function resetPdfLateErrorCount(): void {
+  lateErrorCount = 0;
+}
+
+/**
+ * Runs a PDF extraction callback under the late-error guard, draining one turn on failure so any
+ * immediate sibling pdf.js rejections settle safely and mapping any PDF error to `PdfUnreadable`.
+ */
+export async function withPdfLateErrorGuard<T>(fn: () => Promise<T>): Promise<T> {
+  installPdfLateErrorGuard();
+  try {
+    return await fn();
+  } catch (error) {
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve);
+    });
+    if (error instanceof PdfUnreadable) throw error;
+    throw new PdfUnreadable();
+  }
+}
+
 /** True when a single page holds at least TEXT_LAYER_CHARS_PER_PAGE trimmed characters. */
 export function pageHasTextLayer(pageText: string): boolean {
   return pageText.trim().length >= TEXT_LAYER_CHARS_PER_PAGE;
@@ -141,23 +209,30 @@ function buildPdfResult(pageTexts: readonly string[], totalPages: number): PdfTe
 
 /** The text of each page joined with a form feed, the page count and per-page text layer status. */
 export async function extractPdfText(bytes: Uint8Array, url?: string): Promise<PdfText> {
-  let result: { totalPages: number; text: string[] };
-  try {
+  const result = await withPdfLateErrorGuard(async () => {
     // The reader may take over the buffer it is given, so it gets a copy; verbosity 0 keeps the
     // reader's own warnings off the console.
     const pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 });
-    const act = url ? actLayout(url) : undefined;
-    if (act) {
-      const { items, totalPages } = await extractTextItems(pdf);
-      const text = actPages(act, items);
-      if (!text) throw new PdfUnreadable();
-      result = { totalPages, text };
-    } else {
-      result = await extractText(pdf, { mergePages: false });
+    try {
+      const act = url ? actLayout(url) : undefined;
+      if (act) {
+        const { items, totalPages } = await extractTextItems(pdf);
+        const text = actPages(act, items);
+        if (!text) throw new PdfUnreadable();
+        return { totalPages, text };
+      }
+      return await extractText(pdf, { mergePages: false });
+    } finally {
+      const destroyable = pdf as { destroy?: () => Promise<unknown> };
+      if (typeof destroyable.destroy === 'function') {
+        try {
+          await destroyable.destroy();
+        } catch {
+          // Ignore teardown errors from an already-failed PDF document.
+        }
+      }
     }
-  } catch {
-    throw new PdfUnreadable();
-  }
+  });
   return buildPdfResult(result.text, result.totalPages);
 }
 
@@ -170,11 +245,8 @@ export async function extractPdfLines(
   bytes: Uint8Array,
   opts: { readonly joinGapPts?: number } = {},
 ): Promise<PdfText> {
-  let result: { readonly pages: number; readonly pageTexts: readonly string[] };
-  try {
-    result = await pdfItemPages(bytes, { joinGapPts: opts.joinGapPts ?? PDF_COLUMN_GAP_PTS });
-  } catch {
-    throw new PdfUnreadable();
-  }
+  const result = await withPdfLateErrorGuard(() =>
+    pdfItemPages(bytes, { joinGapPts: opts.joinGapPts ?? PDF_COLUMN_GAP_PTS }),
+  );
   return buildPdfResult(result.pageTexts, result.pages);
 }

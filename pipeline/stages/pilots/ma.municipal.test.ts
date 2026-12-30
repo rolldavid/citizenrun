@@ -119,10 +119,12 @@ describe('Massachusetts municipal family', () => {
 
   it('each saved unit expands to its offices', () => {
     // Nantucket: the town clerk, treasurer and tree warden c. 41, § 1 elects (one each), the
-    // moderator of c. 39, § 14, and the select board's placeholder office ("Three or more
-    // selectmen": no general-law count).
+    // moderator of c. 39, § 14, the select board's placeholder office ("Three or more
+    // selectmen": no general-law count), and its elected planning board (unsized until board-size
+    // rules apply its verified five-seat count).
     expect(rows(NANTUCKET_TOWN)).toEqual([
       ['Nantucket town Moderator', 'township-officer', 1, null, false],
+      ['Nantucket town Planning Board', 'township-officer', 1, null, false],
       ['Nantucket town Select Board', 'township-board', 1, null, true],
       ['Nantucket town Town Clerk', 'township-officer', 1, null, false],
       ['Nantucket town Town Treasurer', 'township-officer', 1, null, false],
@@ -266,6 +268,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'cambridge-council': OTHER_COUNCIL,
   'lowell-council-at-large': OTHER_COUNCIL,
   'lowell-council-district': OTHER_COUNCIL,
+  'somerville-council-at-large': OTHER_COUNCIL,
+  'somerville-council-ward': OTHER_COUNCIL,
   'city-council': [
     ['zoning-land-use', 2],
     ['property-tax-levy', 2],
@@ -504,6 +508,7 @@ describe('Massachusetts statute pass, municipal', () => {
         .sort(),
     ).toEqual([
       ['Nantucket town Moderator', 1, false],
+      ['Nantucket town Planning Board', 1, false],
       ['Nantucket town Town Clerk', 1, false],
       ['Nantucket town Town Treasurer', 1, false],
       ['Nantucket town Tree Warden', 1, false],
@@ -524,6 +529,20 @@ describe('Massachusetts statute pass, municipal', () => {
     expect(entry('worcester-council-district').body_size?.value).toBe(11);
   });
 
+  it('models Natick elected Planning Board Associate Member for a five-year term and elected town boards for Freetown, Bedford, and Milton', () => {
+    const natickAssoc = entry('natick-planning-board-associate');
+    expect(natickAssoc.applies_to?.unit_keys).toEqual(['census:166526']);
+    expect(natickAssoc.seats.count?.value).toBe(1);
+    expect(natickAssoc.term_years?.value).toBe(5);
+
+    expect(entry('town-planning-board').applies_to?.unit_keys).toContain('census:166479'); // Freetown
+    expect(entry('town-planning-board').applies_to?.unit_keys).toContain('census:183905'); // Bedford
+    expect(entry('town-planning-board').applies_to?.unit_keys).toContain('census:166540'); // Milton
+    expect(entry('town-water-sewer-commission').applies_to?.unit_keys).toContain('census:166479');
+    expect(entry('town-cemetery-commission').applies_to?.unit_keys).toContain('census:166540');
+    expect(entry('town-library-trustees').applies_to?.unit_keys).toContain('census:183905');
+  });
+
   it('models Springfield Mayor with four-year term and excludes Natick appointed Town Clerk', () => {
     const springfieldMayor = entry('springfield-mayor');
     expect([
@@ -536,5 +555,48 @@ describe('Massachusetts statute pass, municipal', () => {
     // Natick Home Rule Charter § 6-5 (Amendment 48, March 2023) makes the Town Clerk appointed by
     // the Town Administrator rather than elected (superseding § 3-1).
     expect(entry('town-clerk').applies_to?.exclude_unit_keys).toContain('census:166526');
+  });
+
+  it('prevents duplicate town boards with reordered title words and keeps Natick and Chelmsford select boards intact', () => {
+    const townGroup = fragment.template.government_types.find((g) => g.key === 'town');
+    expect(townGroup).toBeDefined();
+
+    // Every town office key must be unique, and no single town may carry two offices whose
+    // significant title words match in any order (preventing silent duplicates such as
+    // `Park Commission` vs `Parks and Recreation` or `Trust Funds` vs `Commissioners of Trust Funds`).
+    const stopWords = new Set(['and', 'of', 'the', 'town', 'board', 'commission', 'commissioners']);
+    const stem = (word: string) =>
+      word.length > 4 && word.endsWith('s') ? word.slice(0, -1) : word;
+    const wordSignature = (title: string): string =>
+      title
+        .replace(/\{[^}]+\}/gu, ' ')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gu, ' ')
+        .trim()
+        .split(/\s+/u)
+        .filter((w) => w !== '' && !stopWords.has(w))
+        .map(stem)
+        .sort()
+        .join('|');
+
+    const keys = new Set<string>();
+    const seenByUnitAndSig = new Map<string, string>();
+    for (const office of townGroup?.offices ?? []) {
+      expect(keys.has(office.key), `duplicate template key ${office.key}`).toBe(false);
+      keys.add(office.key);
+      // Precinct town-meeting offices must never share township-board with Select Boards.
+      expect(office.key).not.toMatch(/^(?:natick|chelmsford)-town-meeting-precinct-/u);
+      const sig = wordSignature(office.title);
+      if (sig === '') continue;
+      for (const unitKey of office.applies_to?.unit_keys ?? []) {
+        const pair = `${unitKey}|${sig}`;
+        const prev = seenByUnitAndSig.get(pair);
+        expect(
+          prev,
+          `unit ${unitKey} has duplicate board titles (${prev ?? ''} vs ${office.key}: ${office.title})`,
+        ).toBeUndefined();
+        seenByUnitAndSig.set(pair, office.key);
+      }
+    }
   });
 });

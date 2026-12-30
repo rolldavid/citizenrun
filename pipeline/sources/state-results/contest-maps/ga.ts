@@ -33,10 +33,20 @@ const SPECIAL_TAIL =
   /(?:\s*(?:-|\u2013|\u2014|\()?\s*(?:unexpired term|special(?: election)?|runoff|to fill (?:a )?vacancy|to succeed [a-z .'-]+)\)?|\s*\(s\))+$/u;
 const SPECIAL_PREFIX = /^special(?:\s+election)?(?:\s*[-:]\s*|\s+)/u;
 
+const BILINGUAL_TAIL = /\s*\/\s*para\s+juez.*$/iu;
+const SEAT_TAG_TAIL = /\s*\([^)]*\)\s*$/u;
+
 function cleanHeading(raw: string): string {
-  return normaliseOfficeText(raw)
+  const withoutSpanish = raw.replace(BILINGUAL_TAIL, '').trim();
+  const withoutSeatTag = /\bsuperior\s+court\b/iu.test(withoutSpanish)
+    ? withoutSpanish.replace(SEAT_TAG_TAIL, '').trim()
+    : withoutSpanish;
+  return normaliseOfficeText(withoutSeatTag)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
     .replace(/\bcommision(er|ers)?\b/gu, 'commission$1')
+    .replace(/\bcircut\b/gu, 'circuit')
+    .replace(/\bchattachoochee\b/gu, 'chattahoochee')
+    .replace(/\bogechee\b/gu, 'ogeechee')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
@@ -50,7 +60,7 @@ function cleanHeading(raw: string): string {
 }
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 function pickOne(
@@ -213,11 +223,19 @@ function gaSchoolDistrict(
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
+const GA_CIRCUIT_ALIASES: Readonly<Record<string, string>> = Object.freeze({
+  'stone mountain': 'dekalb',
+  chattachoochee: 'chattahoochee',
+  ogechee: 'ogeechee',
+});
+
 function circuitSlug(raw: string): string {
-  return normaliseOfficeText(raw)
+  const cleaned = normaliseOfficeText(raw)
     .replace(/ judicial circuit$/u, '')
     .replace(/ circuit$/u, '')
+    .replace(/ judicial$/u, '')
     .trim();
+  return GA_CIRCUIT_ALIASES[cleaned] ?? cleaned;
 }
 
 function seatMatches(office: ContestOffice, unitKey: string, label: string, num: number): boolean {
@@ -375,11 +393,11 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
   {
     id: 'superior-court-judge',
     test: rx(
-      String.raw`(?:judge of the )?superior court(?: judge)? (?<circuit>[a-z .-]+?)(?: judicial)? circuit`,
+      String.raw`(?:judge(?: of the)? )?superior court(?: judge)? (?<circuit>[a-z .-]+?)(?:(?: judicial)? circuit)?`,
     ),
     resolve: (m, row, parse) => {
       const name = circuitSlug(m.groups?.['circuit'] ?? '');
-      if (name === '') return null;
+      if (name === '' || /\bclerk\b/u.test(name)) return null;
       const wanted = `judge of the superior court, ${name} judicial circuit`;
       return pickOne(
         parse.offices.filter(

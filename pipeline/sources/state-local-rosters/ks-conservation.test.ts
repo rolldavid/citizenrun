@@ -18,7 +18,10 @@ import {
   ksConservationRowsDigest,
   parseKsConservation,
   parseKsConservationLines,
+  parseKsConservationNotice,
+  parseKsConservationNoticeSearchHtml,
   projectKsConservation,
+  resolveKsConservationTermEnd,
   savedKsConservation,
 } from './ks-conservation.ts';
 import type { PdfItem } from './va.ts';
@@ -261,5 +264,87 @@ describe('Kansas Conservation Districts hand-saved projection', () => {
     expect(live1.source_sha256).toBe(ksConservationRowsDigest(live1.rows));
     expect(live2.source_sha256).toBe(live1.source_sha256);
     expect(JSON.stringify(live1)).not.toMatch(/Oakridge|Pat Admin|100 Main Street|785-555-0142/);
+  });
+
+  it('parses K.S.A. 2-1907 annual meeting notices, filters false 1907/watershed hits, and guards state-list recency', () => {
+    const searchHtml = `
+      <input type='hidden' name='pubid0' value='32310'>
+      <input type='hidden' name='pubdate0' value='2026-02-28'>
+      <input type='hidden' name='filename0' value='32310-2026-02-28_1001.pdf'>
+      <input type='hidden' name='link0' value='https://kansaspublicnotices.com/KSLegals/2026/32310-2026-02-28_1001.pdf'>
+      <div class='row'><div class='col-12'><div class='row'><div class='col-8'><b>Times</b><small>02/28/2026</small><br />El Dorado, KS <b>County:</b> Butler</div></div><div class='row'><div class='col-12' id='synopsis0'><span class='excerpt'>conducted for 34 years and in 1907 moved into Augusta</span></div></div></div></div>
+      <input type='hidden' name='pubid1' value='32576'>
+      <input type='hidden' name='pubdate1' value='2026-02-18'>
+      <input type='hidden' name='filename1' value='32576-2026-02-18_10011.txt'>
+      <input type='hidden' name='link1' value='https://kansaspublicnotices.com/KSLegals/2026/32576-2026-02-18_10011.txt'>
+      <div class='row'><div class='col-12'><div class='row'><div class='col-8'><b>Ottawa Herald</b><small>02/18/2026</small><br />Ottawa, KS <b>County:</b> Franklin</div></div><div class='row'><div class='col-12' id='synopsis1'><span class='excerpt'>Franklin County Conservation District, notice is hereby given that pursuant to K.S.A. 2-1907, an annual meeting will be held.</span></div></div></div></div>
+      <input type='hidden' name='pubid2' value='31111'>
+      <input type='hidden' name='pubdate2' value='2026-02-15'>
+      <input type='hidden' name='filename2' value='31111-2026-02-15_1001.pdf'>
+      <input type='hidden' name='link2' value='https://kansaspublicnotices.com/KSLegals/2026/31111-2026-02-15_1001.pdf'>
+      <div class='row'><div class='col-12'><div class='row'><div class='col-8'><b>Gazette</b><small>02/15/2026</small><br />Topeka, KS <b>County:</b> Shawnee</div></div><div class='row'><div class='col-12' id='synopsis2'><span class='excerpt'>Cross Creek Watershed Joint District annual meeting under K.S.A. 24-1211</span></div></div></div></div>
+    `;
+    const hits = parseKsConservationNoticeSearchHtml(searchHtml);
+    expect(hits).toHaveLength(1);
+    expect(hits[0]?.url).toBe(
+      'https://kansaspublicnotices.com/KSLegals/2026/32576-2026-02-18_10011.txt',
+    );
+
+    const noticeText = [
+      'Legal Notice of Annual Meeting of the Franklin County Conservation District',
+      'To all qualified electors residing within the boundaries of the Franklin County Conservation District, notice is hereby given that pursuant to K.S.A. 2-1907, as amended on the 26th day of February 2026, at 6:30 PM an annual meeting of the Franklin County Conservation District will be held.',
+      'The supervisors shall conduct an election by secret ballot of qualified electors there present, of two supervisors to serve for a term of three years from the date of said meeting.',
+      'The terms of Cecil Rockhold and Stephen Curtis are expiring.',
+      'All in the county of Franklin in the State of Kansas.',
+    ].join('\n');
+
+    const parsed = parseKsConservationNotice({
+      text: noticeText,
+      sourceUrl: 'https://kansaspublicnotices.com/KSLegals/2026/32576-2026-02-18_10011.txt',
+      paperCounty: 'Douglas',
+    });
+    expect(parsed).toMatchObject({
+      district: 'Franklin County Conservation District',
+      noticeCounty: 'Franklin',
+      paperCounty: 'Douglas',
+      crossCountyPaper: true,
+      paperDate: '2026-02-18',
+      meetingDate: '2026-02-26',
+      meetingYear: 2026,
+      meetingTime: '6:30 PM',
+      seatsUp: 2,
+      expiringNames: ['Cecil Rockhold', 'Stephen Curtis'],
+    });
+
+    expect(parsed).not.toBeNull();
+    if (parsed === null) return;
+
+    // State directory captured AFTER the meeting -> supervisor holds renewed 3-year term to 2029-02-26.
+    expect(
+      resolveKsConservationTermEnd({
+        district: 'Franklin County Conservation District',
+        supervisorName: 'Cecil Rockhold',
+        reportCapturedAt: '2026-12-20T14:00:00.000Z',
+        notices: [parsed],
+      })?.termEnd,
+    ).toBe('2029-02-26');
+
+    // State directory captured BEFORE or ON the meeting -> no Y+3 term end assigned.
+    expect(
+      resolveKsConservationTermEnd({
+        district: 'Franklin County Conservation District',
+        supervisorName: 'Cecil Rockhold',
+        reportCapturedAt: '2026-02-26T14:00:00.000Z',
+        notices: [parsed],
+      }),
+    ).toBeNull();
+
+    // Watershed joint district notice is rejected even if it mentions annual meeting.
+    expect(
+      parseKsConservationNotice({
+        text: 'Annual meeting of the Cross Creek Watershed Joint District under K.S.A. 24-1211.',
+        sourceUrl: 'https://kansaspublicnotices.com/KSLegals/2026/31111-2026-02-15_1001.pdf',
+      }),
+    ).toBeNull();
   });
 });

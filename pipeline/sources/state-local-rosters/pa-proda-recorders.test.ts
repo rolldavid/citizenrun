@@ -103,6 +103,9 @@ describe('pa-proda-recorders', () => {
     expect(paProdaRecorderTitle('Somerset County', 'Recorder of Deeds')).toBe(
       'Somerset County Recorder of Deeds',
     );
+    expect(paProdaRecorderTitle('Lackawanna County', 'Recorder of Deeds')).toBe(
+      'Lackawanna County Recorder of Deeds',
+    );
     expect(
       paProdaRecorderTitle(
         'Potter County',

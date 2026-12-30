@@ -425,6 +425,21 @@ describe('NE school and education rules', () => {
     expect(tracks(lincoln, PRIMARY_2026)).toEqual([]);
   });
 
+  it('educational service unit districts alternate odd and even years (32-515)', () => {
+    const esuBase = {
+      ...fixtureOffice('NE', ESU_BOARD_MEMBER, 'hand'),
+      schedule: NE_SCHOOL_ESU,
+      trackSet: NE_SCHOOL_GENERAL_FILING,
+    };
+    expect(
+      generalYears({ ...esuBase, districtKey: 'ward:census:117450:district-1' }, 2022, 2032),
+    ).toEqual([2022, 2026, 2030]);
+    expect(
+      generalYears({ ...esuBase, districtKey: 'ward:census:117450:district-2' }, 2022, 2032),
+    ).toEqual([2024, 2028, 2032]);
+    expect(generalYears(esuBase, 2022, 2028)).toEqual([2022, 2024, 2026, 2028]);
+  });
+
   it('the state canvass certifies regents and State Board members on the fourth Monday', () => {
     // 3 November 2026 is a Tuesday; the fourth Monday after it is 30 November 2026.
     const general: ContestRef = { date: '2026-11-03', kind: 'general', party: null };

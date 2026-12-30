@@ -29,6 +29,13 @@ export type { TextSegment } from './policy/links.ts';
 export { isAbout } from './text/about.ts';
 export { deadlineFlag, deadlineLabel } from './text/deadline-label.ts';
 export { dealLine } from './text/deal-line.ts';
+export {
+  electionWindow,
+  headlineDispute,
+  standingWindow,
+  sureWindow,
+  trackDispute,
+} from './text/disputed-window.ts';
 export { districtTitle } from './text/district-title.ts';
 export { filledAt } from './text/filled-at.ts';
 export { issuesOnFile } from './text/issues-on-file.ts';
@@ -45,8 +52,8 @@ export { formatPartDay, saysWhyUnnamed, unnamedSeatLines } from './text/unnamed-
 export { lastDayOf } from './freshness/part-day.ts';
 export { formatUsPhone, usPhoneHref } from './text/us-phone.ts';
 export type { DealInput } from './text/deal-line.ts';
+export type { WindowConflicts, WindowDispute, WindowTrack } from './text/disputed-window.ts';
 export type { UnnamedSeatLine } from './text/unnamed-seats.ts';
-export type { NoDateText } from './text/no-date.ts';
 export type { PayMinimum, PayMinimumInput } from './text/pay-minimum.ts';
 // The win path's sentences are drawn only by the pages that show them. Import
 // @citizenrun/shared/win-path there.
@@ -59,6 +66,7 @@ export type { OfficeDetailPublic, PersonDetailPublic, PublicPageData } from './s
 export * from './schemas/common.ts';
 export * from './schemas/auth.ts';
 export * from './schemas/me.ts';
+export type { ChangeIssuesBody, IssuePicks, SetIssuesBody } from './schemas/me-issues.ts';
 export * from './schemas/reference.ts';
 export * from './schemas/safety.ts';
 export * from './schemas/uploads.ts';
@@ -67,6 +75,7 @@ export * from './office/index.ts';
 // The Explore grid's items moved beside the post shape they embed; the app reads them as types.
 export type {
   ExploreItem,
+  ExplorePhase,
   ExploreItemPage,
   LandingHighlights,
   LandingStripItem,

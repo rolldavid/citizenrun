@@ -84,6 +84,27 @@ describe('runPendingAction', () => {
     expect(pendingActionResult()).toBeNull();
   });
 
+  it('likes the one issue that was pressed, by name, and nothing else', async () => {
+    const action: PendingAction = { kind: 'like_issue', issueId: 'schools' };
+    stub.use([
+      {
+        method: 'PATCH',
+        path: '/v1/me/issues',
+        reply: json(200, { issues: [{ issueId: 'schools', starred: false }] }),
+      },
+    ]);
+    await press(action, '/explore');
+    await runPendingAction(ME, client);
+    expect(stub.requests.map(({ method, path, body }) => ({ method, path, body }))).toEqual([
+      {
+        method: 'PATCH',
+        path: '/v1/me/issues',
+        body: { changes: [{ issueId: 'schools', liked: true }] },
+      },
+    ]);
+    expect(pendingActionResult()).toMatchObject({ action, status: 'done' });
+  });
+
   describe('a Run', () => {
     const slug = OFFICE.slug;
     const page = `/office/${slug}`;

@@ -27,7 +27,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['model', 'template', 'open', 'noQuotes', 'textScale'] as const;
+const STATE_NAMES = ['closed', 'open', 'marked', 'noQuotes', 'textScale'] as const;
 
 const ALL: Readonly<Record<StateName, PositionSummaryProps>> = STATES;
 
@@ -54,20 +54,6 @@ function expectRole(words: HTMLElement, role: TypeRole, scale: number, name: str
   const style = typography[role].style;
   expect(words.style.fontFamily, name).toContain(String(style.fontFamily));
   expect(parseFloat(words.style.fontSize), name).toBeCloseTo((style.fontSize ?? 0) * scale);
-}
-
-/** The summary's frame with every word taken out: what is drawn, and how, whoever wrote it. */
-function frameOf(summary: HTMLElement): string {
-  const copy = summary.cloneNode(true) as HTMLElement;
-  copy.removeAttribute('data-testid');
-  for (const part of copy.querySelectorAll('[data-testid]')) {
-    part.removeAttribute('data-testid');
-  }
-  const walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
-  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-    node.textContent = '';
-  }
-  return copy.outerHTML;
 }
 
 /** The summary with its quotes held open or closed in state, as a page holds them. */
@@ -99,24 +85,10 @@ describe('PositionSummary', () => {
           const text = within(summary).getByText(props.text);
           expectRole(text, 'body', scale, name);
           expect(text.style.color, name).toBe(written(color[theme].text));
-          const basis = within(summary).getByText(props.basis);
-          expectRole(basis, 'caption', scale, name);
-          expect(basis.style.color, name).toBe(written(color[theme].textSecondary));
-          const provenance = within(summary).getByText(props.provenance);
-          expectRole(provenance, 'meta', scale, name);
-          expect(provenance.style.color, name).toBe(written(color[theme].textSecondary));
-          // In that order, 8 apart, with nothing tinted and nothing ruled.
+          // Its parts stand 8 apart, with nothing tinted and nothing ruled.
           expect(summary.style.rowGap, name).toBe(`${String(space.x2)}px`);
           expect(summary.style.backgroundColor, name).toBe('');
           expect(summary.style.borderWidth, name).toBe('');
-          expect(
-            text.compareDocumentPosition(basis) & Node.DOCUMENT_POSITION_FOLLOWING,
-            name,
-          ).toBeTruthy();
-          expect(
-            basis.compareDocumentPosition(provenance) & Node.DOCUMENT_POSITION_FOLLOWING,
-            name,
-          ).toBeTruthy();
         }
       }
     }
@@ -133,68 +105,54 @@ describe('PositionSummary', () => {
       // Inside a card, where a quote's block of the page's ground reads as a block.
       expect(GROUND[state], state).toBe('surface');
     }
-    expect(STATES.model.provenance).toBe(
-      'Summarized by an AI model from the record. Medium confidence.',
-    );
-    expect(STATES.template.provenance).toBe('Written from the record by a fixed rule.');
-    expect(STATES.model.open).toBe(false);
+    expect(STATES.closed.open).toBe(false);
     expect(STATES.open.open).toBe(true);
     expect(STATES.open.quotes).toHaveLength(2);
     expect(STATES.noQuotes.quotes).toEqual([]);
     expect(PREVIEW).toEqual({});
   });
 
-  it('same frame for both methods', () => {
-    for (const theme of ['light', 'dark'] as const) {
-      const model = draw(STATES.model, { theme });
-      const modelFrame = frameOf(model);
-      const modelWords = model.textContent;
-      const template = draw(STATES.template, { theme });
-      // The same elements in the same styles: who wrote the summary changes no box and no role.
-      expect(frameOf(template), theme).toBe(modelFrame);
-      // And the same words, but for the one line that says who wrote it.
-      expect(template.textContent.replace(STATES.template.provenance, ''), theme).toBe(
-        modelWords.replace(STATES.model.provenance, ''),
-      );
-      expect(template.textContent, theme).not.toBe(modelWords);
-    }
-    // The provenance of either is in the same role and the same grey.
-    const model = within(draw(STATES.model)).getByText(STATES.model.provenance);
-    const style = model.getAttribute('style');
-    const template = within(draw(STATES.template)).getByText(STATES.template.provenance);
-    expect(template.getAttribute('style')).toBe(style);
+  it('says in one quiet line that a model wrote it, and nothing where none did', () => {
+    const mark = within(draw(STATES.marked)).getByText('Written by AI');
+    expectRole(mark, 'meta', 1, 'marked');
+    expect(mark.style.color).toBe(written(color.light.textSecondary));
+    expect(within(draw(STATES.closed)).queryByText('Written by AI')).toBeNull();
   });
 
   it('quotes open', () => {
     cleanup();
-    const props = STATES.model;
+    const props = STATES.closed;
     renderWithProviders(<Held props={props} />);
     const summary = screen.getByTestId(props.testID);
     const button = screen.getByTestId(`${props.testID}-quotes`);
     expect(button.getAttribute('role')).toBe('button');
-    expect(button.getAttribute('aria-label')).toBe('What it is based on');
+    expect(button.getAttribute('aria-label')).toBe('In their own words');
     expect(within(summary).queryByText(/Rents here/)).toBeNull();
 
     fireEvent.click(button);
-    // Each quote in quotation marks, then what it is and its date, then its page's host as a link.
+    // Each quote in quotation marks, then its day where one is known, then the way to the whole of it.
     props.quotes.forEach((quote, index) => {
       const words = within(summary).getByText(`“${quote.text}”`);
-      expectRole(words, 'body', 1, quote.host);
+      expectRole(words, 'body', 1, quote.url);
       const block = words.parentElement;
       if (block === null) {
         throw new Error('a quote stands in a block');
       }
       expect(block.style.backgroundColor).toBe(written(color.light.bg));
       expect(block.style.borderRadius).toBe(`${String(radius.control)}px`);
-      const meta = within(block).getByText(quote.meta);
-      expectRole(meta, 'meta', 1, quote.host);
-      expect(meta.style.color).toBe(written(color.light.textSecondary));
+      if (quote.date !== null) {
+        const day = within(block).getByText(quote.date);
+        expectRole(day, 'meta', 1, quote.url);
+        expect(day.style.color).toBe(written(color.light.textSecondary));
+      }
       const link = screen.getByTestId(`${props.testID}-quote-${String(index + 1)}`);
       expect(block.contains(link)).toBe(true);
       expect(link.getAttribute('href')).toBe(quote.url);
       expect(link.getAttribute('target')).toBe('_blank');
-      expect(link.getAttribute('aria-label')).toBe(`${quote.host}, opens in your browser`);
-      expect(link.textContent).toBe(quote.host);
+      expect(link.getAttribute('aria-label')).toBe(
+        'Read the whole statement, opens in your browser',
+      );
+      expect(link.textContent).toBe('Read the whole statement');
       // 24 high, and 44 to press: up to the words over it, and the rest from the block's own edge.
       const reach = link.firstElementChild as HTMLElement;
       expect([reach.style.top, reach.style.bottom]).toEqual(['-4px', '-16px']);
@@ -221,17 +179,14 @@ describe('PositionSummary', () => {
     }
   });
 
-  it('nothing quoted draws no button, and an empty basis no line', () => {
+  it('nothing quoted draws no button, and nothing of how the sentence was made', () => {
     const summary = draw(STATES.noQuotes);
     expect(within(summary).queryAllByRole('button')).toHaveLength(0);
     expect(screen.queryByTestId(`${STATES.noQuotes.testID}-quotes`)).toBeNull();
     // Open with nothing to show stays empty.
     const open = draw({ ...STATES.noQuotes, open: true });
     expect(within(open).queryAllByRole('link')).toHaveLength(0);
-    const bare = draw({ ...STATES.noQuotes, basis: '' });
-    expect(bare.textContent).toBe(
-      `${STATES.noQuotes.issue.name}${STATES.noQuotes.text}${STATES.noQuotes.provenance}`,
-    );
+    expect(open.textContent).toBe(`${STATES.noQuotes.issue.name}${STATES.noQuotes.text}`);
   });
 
   it('130% at 360 keeps every line whole', () => {
@@ -241,8 +196,6 @@ describe('PositionSummary', () => {
     for (const words of [
       props.issue.name,
       props.text,
-      props.basis,
-      props.provenance,
       ...props.quotes.map((quote) => quote.text),
     ]) {
       expect(summary.textContent).toContain(words);

@@ -972,7 +972,7 @@ describe('SignInScreenView', () => {
       ...fixtures.signInOffline,
       email: { ...fixtures.signInOffline.email, onSubmit },
     });
-    expect(within(root).getByText('No connection. This may be out of date.')).toBeTruthy();
+    expect(within(root).getByText('No connection.')).toBeTruthy();
     const proceed = (): HTMLElement => button('auth.email-continue');
     expect(isDisabled(proceed())).toBe(true);
     expect(proceed().textContent).toBe('Needs a connection');

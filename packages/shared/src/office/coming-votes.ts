@@ -2,8 +2,12 @@ import { assertNever } from '../errors.ts';
 import { formatDate } from '../i18n/format/date.ts';
 import type { DateStyle } from '../i18n/format/date.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
-import type { ElectionView } from '../schemas/civic.ts';
-import { daysUntil } from '../time/days-until.ts';
+import type { ElectionView, OfficeDetail } from '../schemas/civic.ts';
+import { filledAt } from '../text/filled-at.ts';
+import { sentOrNull } from '../text/sent-or-null.ts';
+import { daysUntil, localDateTimeIn } from '../time/days-until.ts';
+import { officeFilingStanding } from '../time/filing-standing.ts';
+import type { OfficeFiling } from '../time/filing-standing.ts';
 
 type VoteFacts = Pick<
   ElectionView,
@@ -59,6 +63,56 @@ export function comingVotesOf<E extends VoteFacts>(
   // The sort is stable: of two races on one day, the first as they are given.
   return [...votes.values()].sort((a, b) =>
     order(a) === order(b) ? 0 : order(a) < order(b) ? -1 : 1,
+  );
+}
+
+/**
+ * Whether people can be expected among the candidates of an office: while somebody can file, or a
+ * vote between people is coming. Only then does a page say that no candidate is listed yet. Not
+ * while the last ballot stands and only its runoff is to come: its people are on that ballot.
+ */
+export function candidatesExpected(
+  office: Pick<
+    OfficeDetail,
+    'filingStatus' | 'upcomingElections' | 'retiredAt' | 'jurisdiction' | 'lastBallot'
+  > & { endedOn?: string | null },
+  now: Date,
+): boolean {
+  const endedOn = office.endedOn ?? null;
+  if (office.retiredAt !== null || endedOn !== null) {
+    return false;
+  }
+  const today = localDateTimeIn(office.jurisdiction.timezone, now).date;
+  const hasBallot = sentOrNull(office.lastBallot) !== null;
+  return (
+    office.filingStatus === 'open' ||
+    comingVotesOf(office.upcomingElections, today).some(
+      ({ election: { kind } }) => kind !== 'retention' && !(hasBallot && isRunoff(kind)),
+    )
+  );
+}
+
+/**
+ * Whether people file for the next vote of an office and the day it closes is not on file: the page
+ * says so under the vote, as every row and card does. Nobody files for a runoff or a retention vote,
+ * nor for a seat that a party fills.
+ */
+export function closingDayNotKnown(
+  office: OfficeFiling &
+    Pick<OfficeDetail, 'nextElection' | 'partySelection' | 'retiredAt'> & {
+      endedOn?: string | null;
+    },
+  now: Date,
+): boolean {
+  const kind = office.nextElection?.kind ?? null;
+  return (
+    kind !== null &&
+    kind !== 'retention' &&
+    !isRunoff(kind) &&
+    office.retiredAt === null &&
+    sentOrNull(office.endedOn) === null &&
+    filledAt(office) === null &&
+    officeFilingStanding(office, now).state === 'unknown'
   );
 }
 

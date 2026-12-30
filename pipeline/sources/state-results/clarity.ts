@@ -93,14 +93,39 @@ export const ClarityElectionSchema = z.strictObject({
   election_date: IsoDateSchema,
   /** The election as the page it was found on names it; null when it names none, absent on older entries. */
   kind: z.string().min(1).max(160).nullable().optional(),
+  /**
+   * True when the site's `detail.xml` strips jurisdiction names into duplicate generic headings
+   * while `json/en/summary.json` carries full unit-qualified titles (e.g. DuPage County April 2023).
+   */
+  prefer_summary: z.boolean().optional(),
   site_url: SafeUrlSchema,
   found_on: SafeUrlSchema,
   found_on_read: IsoDateSchema,
 });
 export type ClarityElection = z.infer<typeof ClarityElectionSchema>;
 
-/** `/<ST>/<election id>/` for a statewide site, `/<ST>/<County>/<election id>/` for a county site. */
-const SITE_PATH = /^\/([A-Z]{2})\/(?:([A-Za-z](?:[A-Za-z0-9_.'-]|%27){0,60})\/)?(\d{1,9})\/$/u;
+/**
+ * Verified Clarity multi-jurisdiction path aliases where a county's official Clarity URL uses a
+ * combined-authority prefix rather than the two-letter state code (Winnebago-Rockford Combined).
+ */
+const CLARITY_PATH_ALIAS_STATE: Readonly<Record<string, StateCode>> = {
+  'WRC/Winnebago': 'IL',
+};
+
+/** `/<ST>/<election id>/` for a statewide site, `/<ST>/<County>/<election id>/` (or `/WRC/Winnebago/<id>/`) for a county site. */
+const SITE_PATH = /^\/([A-Z]{2,3})\/(?:([A-Za-z][A-Za-z0-9_.'%-]{0,60})\/)?(\d{1,9})\/$/u;
+
+function clarityPathState(
+  prefix: string | undefined,
+  county: string | undefined,
+): StateCode | null {
+  if (prefix === undefined) return null;
+  if (prefix.length === 2) {
+    return stateOfCode(prefix);
+  }
+  if (county === undefined) return null;
+  return CLARITY_PATH_ALIAS_STATE[`${prefix}/${county}`] ?? null;
+}
 
 function sitePath(siteUrl: string): RegExpExecArray | null {
   let url: URL;
@@ -117,7 +142,9 @@ function sitePath(siteUrl: string): RegExpExecArray | null {
   ) {
     return null;
   }
-  return SITE_PATH.exec(url.pathname);
+  const match = SITE_PATH.exec(url.pathname);
+  if (match === null) return null;
+  return clarityPathState(match[1], match[2]) === null ? null : match;
 }
 
 /** True when the entry's site is a Clarity site (on Clarity's host or a valid county/state Clarity host). */
@@ -137,11 +164,17 @@ export function clarityCountyFromUrl(url: string): string | null {
     return null;
   }
   if (!isClarityHost(parsed.hostname)) return null;
-  const match = /^\/[A-Z]{2}\/([A-Za-z](?:[A-Za-z0-9_.'-]|%27){0,60})\/\d{1,9}(?:\/|$)/u.exec(
+  const match = /^\/([A-Z]{2,3})\/([A-Za-z][A-Za-z0-9_.'%-]{0,60})\/\d{1,9}(?:\/|$)/u.exec(
     parsed.pathname,
   );
-  if (match === null) return null;
-  const county = (match[1] ?? '').replaceAll('%27', "'").replaceAll('_', ' ').trim();
+  if (match === null || clarityPathState(match[1], match[2]) === null) return null;
+  let segment = match[2] ?? '';
+  try {
+    segment = decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
+  const county = segment.replaceAll('_', ' ').trim();
   return county === '' ? null : county;
 }
 
@@ -157,7 +190,7 @@ const COUNTY_CODE_RULE = 'a county site has a county code and a statewide site n
 function siteProblem(entry: ClarityElection): { field: string; message: string } | null {
   if (isClaritySite(entry.site_url)) {
     const path = sitePath(entry.site_url);
-    if (path === null || path[1] !== entry.state) {
+    if (path === null || clarityPathState(path[1], path[2]) !== entry.state) {
       return { field: 'site_url', message: 'not a Clarity election site of the state' };
     }
     return (path[2] === undefined) !== (entry.county_fips === null)
@@ -895,7 +928,7 @@ function stateOfCode(code: string | undefined): StateCode | null {
 
 /** `/<ST>/<County>/<election id>/<version>/(reports/detailxml.zip|json/.../summary.json|json/sum.json)`: a county site's stored export. */
 const COUNTY_EXPORT_PATH =
-  /^\/([A-Z]{2})\/[A-Za-z](?:[A-Za-z0-9_.'-]|%27){0,60}\/\d{1,9}\/\d{1,12}\/(?:reports\/detailxml\.zip|json\/(?:en\/summary|sum)\.json)$/u;
+  /^\/([A-Z]{2,3})\/([A-Za-z][A-Za-z0-9_.'%-]{0,60})\/\d{1,9}\/\d{1,12}\/(?:reports\/detailxml\.zip|json\/(?:en\/summary|sum)\.json)$/u;
 
 /** The state a stored county export's URL names (its site's path); null for any other URL. */
 export function clarityExportState(url: string): StateCode | null {
@@ -906,7 +939,8 @@ export function clarityExportState(url: string): StateCode | null {
     return null;
   }
   if (!isClarityHost(parsed.hostname)) return null;
-  return stateOfCode(COUNTY_EXPORT_PATH.exec(parsed.pathname)?.[1]);
+  const match = COUNTY_EXPORT_PATH.exec(parsed.pathname);
+  return match === null ? null : clarityPathState(match[1], match[2]);
 }
 
 /**
@@ -986,12 +1020,26 @@ export function claritySource(
     certifiedLabel,
     // A county source or statewide source with county children stores multiple exports per date.
     severalPerDate: scope === 'county' || withChildren,
+    // Backfill listed past Clarity elections conservatively (1 date per run) to avoid rate limits.
+    backfillListedDates: true,
+    backfillLimit: 1,
     // 2: a county site's party code ending a primary contest's name is the contest's party.
     // 3: a primary contest naming no party takes its candidates' one party code.
     // 4: preserve county on summary JSON, skip empty contest names, and parse -1 voteFor from titles.
     // 5: extract leading/trailing party prefixes and parenthesized single-letter party markers.
-    // 6: preserve participating county names on child summary.json exports beneath statewide sites.
+    // 6: support combined-authority county paths, prefer summary JSON where detail XML omits unit names,
+    //    preserve participating county names on child exports, and treat empty Clarity responses as unread.
     parserVersion: 6,
+
+    ...(scope === 'county'
+      ? {
+          async expectedSitePrefixes(date: string): Promise<readonly string[]> {
+            return (await listed())
+              .filter((entry) => entry.election_date === date)
+              .map((entry) => entry.site_url);
+          },
+        }
+      : {}),
 
     async listDates(ctx: RunContext): Promise<readonly string[] | null> {
       return [...new Set((await listed(ctx)).map((entry) => entry.election_date))].sort();
@@ -1006,14 +1054,30 @@ export function claritySource(
       for (const entry of (await listed(ctx)).filter((e) => e.election_date === date)) {
         const page = await fetchPage(ctx, source, currentVersionUrl(entry.site_url));
         if (page === null) continue;
-        const version = parseCurrentVersion(id, decodeText(page.bytes));
+        const versionText = decodeText(page.bytes).trim();
+        if (versionText === '') {
+          // Clarity periodically serves empty 200 answers to cloud runners: count an empty answer
+          // as unread rather than aborting other county sites on the same date.
+          ctx.log.warn('results_export.empty_response', {
+            state,
+            source: id,
+            date,
+            county_fips: entry.county_fips,
+          });
+          continue;
+        }
+        const version = parseCurrentVersion(id, versionText);
+        const sitePrevious = previous?.url.startsWith(entry.site_url) ? previous : null;
         let stored: StoredExport | null = null;
-        if (CLARITY_SUMMARY_JSON_PREFERRED_SITES.has(entry.site_url)) {
+        if (
+          entry.prefer_summary === true ||
+          CLARITY_SUMMARY_JSON_PREFERRED_SITES.has(entry.site_url)
+        ) {
           stored = await downloadExport(ctx, source, {
             date,
             url: summaryJsonUrl(entry.site_url, version),
             fileName: siteFileName(entry, 'summary'),
-            previous,
+            previous: sitePrevious,
           });
         } else {
           const xmlUrl = detailXmlUrl(entry.site_url, version);
@@ -1021,17 +1085,17 @@ export function claritySource(
             date,
             url: xmlUrl,
             fileName: siteFileName(entry, 'detailxml'),
-            previous,
+            previous: sitePrevious,
           });
           // Some newer statewide and county Clarity sites omit `reports/detailxml.zip` (404) and
           // publish `json/en/summary.json` instead. Only fall back when we do not already hold
           // this XML URL.
-          if (stored === null && previous?.url !== xmlUrl) {
+          if (stored === null && sitePrevious?.url !== xmlUrl) {
             stored = await downloadExport(ctx, source, {
               date,
               url: summaryJsonUrl(entry.site_url, version),
               fileName: siteFileName(entry, 'summary'),
-              previous,
+              previous: sitePrevious,
             });
           }
         }
@@ -1195,6 +1259,12 @@ export function enhancedVotingSource(
     // 3: treat aggregate write-in labels such as "Scattering" with isQualifiedWriteIn as writeInTotal.
     parserVersion: 3,
 
+    async expectedSitePrefixes(date: string): Promise<readonly string[]> {
+      return (await listed())
+        .filter(({ entry }) => entry.election_date === date)
+        .map(({ site }) => dataApiUrl(site));
+    },
+
     async listDates(): Promise<readonly string[] | null> {
       return [...new Set((await listed()).map(({ entry }) => entry.election_date))].sort();
     },
@@ -1207,11 +1277,12 @@ export function enhancedVotingSource(
       let first: StoredExport | null = null;
       const onDate = (await listed()).filter(({ entry }) => entry.election_date === date);
       for (const { entry, site } of onDate) {
+        const url = dataApiUrl(site);
         const stored = await downloadExport(ctx, source, {
           date,
-          url: dataApiUrl(site),
+          url,
           fileName: enhancedVotingFileName(entry.county_fips, site),
-          previous,
+          previous: previous?.url === url ? previous : null,
         });
         first ??= stored;
       }

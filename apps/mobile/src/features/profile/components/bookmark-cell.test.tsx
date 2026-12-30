@@ -69,7 +69,7 @@ describe('bookmarkCell', () => {
     // Fixture Township Clerk: no election and no deadline.
     const cell = bookmarkCell(entryOf(2), t, ctx, colors);
     expect(cell.row.title).toBe('Fixture Township Clerk');
-    expect(cell.row.lines[1]).toBe('Filing deadline not known yet');
+    expect(cell.row.lines).toHaveLength(1);
   });
 
   it('keeps the cell of an office it has seen', () => {
