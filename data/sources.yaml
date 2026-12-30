@@ -83330,3 +83330,43 @@
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
+
+- id: sd-pay-notices
+  kind: dataset
+  name: 'South Dakota Statutory Annual Salary Notices (SDCL 6-1-10)'
+  publisher: 'South Dakota News Media Association / Local Government Auditors'
+  url: https://sdpublicnotices.com/
+  terms_url: https://sdpublicnotices.com/robots.txt
+  terms_read_on: 2026-12-30
+  basis: 'Statutory annual salary publications required by SDCL 6-1-10 in county, municipal, and school board first-meeting minutes; robots.txt allows / and reader parses search grid preview rows only.'
+  licence_spdx: null
+  attribution: 'South Dakota News Media Association Public Notices (SDCL 6-1-10)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: SD
+  hosts: [sdpublicnotices.com]
+  fetch_class: adapter
+  notes: 'Searches sdpublicnotices.com during January 1 to March 15 for SDCL 6-1-10 and salaries notices, reading search list preview rows only, extracting elected-office pay rates while stripping all employee names and staff rows and rejecting biweekly, hourly, or raise-only figures.'
+  cadence: weekly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+  credit: false
+
+- id: wi-pay-notices
+  kind: dataset
+  name: 'Wisconsin Statutory County and City Salary Resolutions (Wis. Stat. 59.22)'
+  publisher: 'Wisconsin Newspaper Association / County Boards'
+  url: https://wna.eclipping.org/
+  terms_url: https://wna.eclipping.org/
+  terms_read_on: 2026-12-30
+  basis: 'Statutory county and municipal elected-official compensation resolutions published under Wis. Stat. 59.22(1) and 62.09(6) on the Wisconsin Newspaper Association public notice search.'
+  licence_spdx: null
+  attribution: 'Wisconsin Newspaper Association Public Notices'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: WI
+  hosts: [wna.eclipping.org]
+  fetch_class: adapter
+  notes: 'Searches wna.eclipping.org during January 15 to May 15 for adopted county and municipal elected-officer salary resolutions, keeping resolution numbers and multi-year adopted rates while excluding committee proposals, failed amendments, staff rows, and person names.'
+  cadence: weekly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+  credit: false

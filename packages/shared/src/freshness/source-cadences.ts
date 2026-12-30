@@ -1958,6 +1958,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://wisdems.org/our-party/more/congressional-districts/',
     'https://wisdems.org/our-party/officers-staff-2/',
     'https://wisgop.org/the-wisconsin-gop-team/',
+    'https://wna.eclipping.org/',
     'https://woodward.okcounties.org/',
     'https://worcesterdems.org/committee-members/',
     'https://wrighttownshipottawami.gov/boards-committees/',

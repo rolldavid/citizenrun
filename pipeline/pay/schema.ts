@@ -2,8 +2,12 @@
 // statute pay file entry with the grounding of each cited part. Neither names a person (D-084).
 import { InstantSchema, RefIdSchema, SafeUrlSchema, text } from '@citizenrun/shared';
 import { z } from 'zod';
+import { PayStageSchema } from './authority-rules.ts';
 import { SERVICE_PARTS } from './service-schedule.ts';
 import { StatutePayEntrySchema, type StatutePayEntry } from './data-files.ts';
+
+export { PayStageSchema };
+export type { PayStage } from './authority-rules.ts';
 
 /** The pay of one register, year, unit and mapped office (PIPE-pay step 4). */
 export const PayRegisterRowSchema = z.strictObject({
@@ -23,6 +27,8 @@ export const PayRegisterRowSchema = z.strictObject({
     .refine((rate) => rate.period !== 'day' || (rate.kind === 'stipend' && rate.amount_cents > 0))
     .nullable(),
   benefits: z.strictObject({ health: z.boolean(), retirement: z.boolean() }).nullable(),
+  /** Decision stage (`proposed`, `decided`, `paid`); `proposed` rows are never displayed as pay. */
+  pay_stage: PayStageSchema.optional(),
   source_url: SafeUrlSchema,
   quote: text(2000),
   checked_at: InstantSchema,

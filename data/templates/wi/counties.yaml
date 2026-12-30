@@ -237,6 +237,10 @@ government_types:
             citation: 'Wis. Stat. 59.17(5)'
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/22'
+          quote: 'The board shall, before the earliest time for filing nomination papers for any elective office to be voted on in the county, other than supervisors and circuit judges, which officer is paid in whole or part from the county treasury, establish the total annual compensation for services to be paid to the officer exclusive of reimbursements for expenses out-of-pocket provided for in sub. (3).'
+          citation: 'Wis. Stat. § 59.22(1)(a)1.'
         pay_range: null
         benefits: null
         eligibility:
@@ -304,6 +308,10 @@ government_types:
             citation: 'Wis. Stat. § 59.255(2)(a)'
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/22'
+          quote: 'The board shall, before the earliest time for filing nomination papers for any elective office to be voted on in the county, other than supervisors and circuit judges, which officer is paid in whole or part from the county treasury, establish the total annual compensation for services to be paid to the officer exclusive of reimbursements for expenses out-of-pocket provided for in sub. (3).'
+          citation: 'Wis. Stat. § 59.22(1)(a)1.'
         pay_range: null
         benefits: null
         eligibility:
@@ -368,6 +376,10 @@ government_types:
             citation: 'Wis. Stat. 59.27(1)'
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/22'
+          quote: 'The board shall, before the earliest time for filing nomination papers for any elective office to be voted on in the county, other than supervisors and circuit judges, which officer is paid in whole or part from the county treasury, establish the total annual compensation for services to be paid to the officer exclusive of reimbursements for expenses out-of-pocket provided for in sub. (3).'
+          citation: 'Wis. Stat. § 59.22(1)(a)1.'
         pay_range: null
         benefits: null
         eligibility:
@@ -427,6 +439,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/22'
+          quote: 'The board shall, before the earliest time for filing nomination papers for any elective office to be voted on in the county, other than supervisors and circuit judges, which officer is paid in whole or part from the county treasury, establish the total annual compensation for services to be paid to the officer exclusive of reimbursements for expenses out-of-pocket provided for in sub. (3).'
+          citation: 'Wis. Stat. § 59.22(1)(a)1.'
         pay_range: null
         benefits: null
         eligibility:
@@ -493,6 +509,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/22'
+          quote: 'The board shall, before the earliest time for filing nomination papers for any elective office to be voted on in the county, other than supervisors and circuit judges, which officer is paid in whole or part from the county treasury, establish the total annual compensation for services to be paid to the officer exclusive of reimbursements for expenses out-of-pocket provided for in sub. (3).'
+          citation: 'Wis. Stat. § 59.22(1)(a)1.'
         pay_range: null
         benefits: null
         eligibility:
@@ -555,6 +575,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/22'
+          quote: 'The board shall, before the earliest time for filing nomination papers for any elective office to be voted on in the county, other than supervisors and circuit judges, which officer is paid in whole or part from the county treasury, establish the total annual compensation for services to be paid to the officer exclusive of reimbursements for expenses out-of-pocket provided for in sub. (3).'
+          citation: 'Wis. Stat. § 59.22(1)(a)1.'
         pay_range: null
         benefits: null
         eligibility:
@@ -624,6 +648,10 @@ government_types:
             citation: 'Wis. Stat. 7.60(2)'
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/22'
+          quote: 'The board shall, before the earliest time for filing nomination papers for any elective office to be voted on in the county, other than supervisors and circuit judges, which officer is paid in whole or part from the county treasury, establish the total annual compensation for services to be paid to the officer exclusive of reimbursements for expenses out-of-pocket provided for in sub. (3).'
+          citation: 'Wis. Stat. § 59.22(1)(a)1.'
         pay_range: null
         benefits: null
         eligibility:
@@ -688,6 +716,10 @@ government_types:
             citation: 'Wis. Stat. 59.25(3)(s)'
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/22'
+          quote: 'The board shall, before the earliest time for filing nomination papers for any elective office to be voted on in the county, other than supervisors and circuit judges, which officer is paid in whole or part from the county treasury, establish the total annual compensation for services to be paid to the officer exclusive of reimbursements for expenses out-of-pocket provided for in sub. (3).'
+          citation: 'Wis. Stat. § 59.22(1)(a)1.'
         pay_range: null
         benefits: null
         eligibility:
@@ -747,6 +779,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/22'
+          quote: 'The board shall, before the earliest time for filing nomination papers for any elective office to be voted on in the county, other than supervisors and circuit judges, which officer is paid in whole or part from the county treasury, establish the total annual compensation for services to be paid to the officer exclusive of reimbursements for expenses out-of-pocket provided for in sub. (3).'
+          citation: 'Wis. Stat. § 59.22(1)(a)1.'
         pay_range: null
         benefits: null
         eligibility:
@@ -809,6 +845,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/59/iv/22'
+          quote: 'The board shall, before the earliest time for filing nomination papers for any elective office to be voted on in the county, other than supervisors and circuit judges, which officer is paid in whole or part from the county treasury, establish the total annual compensation for services to be paid to the officer exclusive of reimbursements for expenses out-of-pocket provided for in sub. (3).'
+          citation: 'Wis. Stat. § 59.22(1)(a)1.'
         pay_range: null
         benefits: null
         eligibility:
