@@ -19549,6 +19549,393 @@
       "url": "https://scsd2.com/district-board-of-trustees",
       "host": "scsd2.com",
       "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:178509",
+      "name": "Alamosa School District RE-11J",
+      "bucket": "school_board",
+      "url": "https://www.alamosaschools.org/apps/pages/index.jsp?uREC_ID=539742&type=d&termREC_ID=&pREC_ID=SPOT-13144&hideMenu=0",
+      "host": "www.alamosaschools.org",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:101655",
+      "name": "Bennett School District 29-J",
+      "bucket": "school_board",
+      "url": "https://www.bsd29j.com/apps/pages/index.jsp?uREC_ID=1300858&type=d&pREC_ID=1506319",
+      "host": "www.bsd29j.com",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:101663",
+      "name": "Big Sandy School District 100J",
+      "bucket": "school_board",
+      "url": "https://bigsandy100j.com/board-of-education/",
+      "host": "bigsandy100j.com",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:211515",
+      "name": "Campo School District RE-6",
+      "bucket": "school_board",
+      "url": "https://www.campok12.org/school-board",
+      "host": "www.campok12.org",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:116030",
+      "name": "Canon City School District RE-1",
+      "bucket": "school_board",
+      "url": "https://www.canoncityschools.org/board-of-education/index",
+      "host": "www.canoncityschools.org",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:178519",
+      "name": "Cheyenne County School District RE-5",
+      "bucket": "school_board",
+      "url": "https://www.cheyennesd.net/apps/pages/index.jsp?uREC_ID=2707520&type=d&pREC_ID=2292273",
+      "host": "www.cheyennesd.net",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:211517",
+      "name": "Cripple Creek-Victor School District RE-1",
+      "bucket": "school_board",
+      "url": "https://ccvschools.com/cc-v-school-board-directory/",
+      "host": "ccvschools.com",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:101674",
+      "name": "De Beque School District 49-JT",
+      "bucket": "school_board",
+      "url": "https://www.dbschools.org/en-US/school-board-28517d02",
+      "host": "www.dbschools.org",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:204160",
+      "name": "Deer Trail School District 26J",
+      "bucket": "school_board",
+      "url": "https://www.dt26j.com/apps/pages/index.jsp?uREC_ID=579582&type=d&termREC_ID=&pREC_ID=1115366&hideMenu=0",
+      "host": "www.dt26j.com",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:101671",
+      "name": "Genoa-Hugo School District C-113",
+      "bucket": "school_board",
+      "url": "https://genoahugo.org/en-US/school-board-bc7547eb",
+      "host": "genoahugo.org",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:201534",
+      "name": "Haxtun School District RE-2J",
+      "bucket": "school_board",
+      "url": "https://www.haxtunk12.org/apps/pages/index.jsp?uREC_ID=577031&type=d&termREC_ID=&pREC_ID=1111875",
+      "host": "www.haxtunk12.org",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:184652",
+      "name": "Hoehne Reorganized School District 3",
+      "bucket": "school_board",
+      "url": "https://www.hoehnesd.org/36766_1",
+      "host": "www.hoehnesd.org",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:178530",
+      "name": "Kiowa School District C-2",
+      "bucket": "school_board",
+      "url": "https://www.kiowaschool.org/apps/pages/index.jsp?uREC_ID=575671&type=d&termREC_ID=&pREC_ID=1109558&hideMenu=0",
+      "host": "www.kiowaschool.org",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:116020",
+      "name": "Kit Carson School District R-1",
+      "bucket": "school_board",
+      "url": "https://www.kcsdr1.org/apps/pages/index.jsp?uREC_ID=612964&type=d&termREC_ID=&pREC_ID=1170852&hideMenu=0",
+      "host": "www.kcsdr1.org",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:201533",
+      "name": "Mancos School District RE-6",
+      "bucket": "school_board",
+      "url": "https://www.mancosre6.edu/board-of-education/board-members",
+      "host": "www.mancosre6.edu",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:178569",
+      "name": "Monte Vista School District C-8",
+      "bucket": "school_board",
+      "url": "https://pirates.monte.k12.co.us/schoolboard",
+      "host": "pirates.monte.k12.co.us",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:210129",
+      "name": "Montezuma-Cortez School District RE-1",
+      "bucket": "school_board",
+      "url": "https://www.cortez.k12.co.us/our-district/board-of-education/index",
+      "host": "www.cortez.k12.co.us",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:210126",
+      "name": "Roaring Fork School District RE-1",
+      "bucket": "school_board",
+      "url": "https://www.rfschools.com/en-US/board-of-education-af2dc6c7",
+      "host": "www.rfschools.com",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:184650",
+      "name": "Sangre de Cristo School District RE-22J",
+      "bucket": "school_board",
+      "url": "https://www.sangreschools.org/District",
+      "host": "www.sangreschools.org",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:201529",
+      "name": "Sheridan School District 2",
+      "bucket": "school_board",
+      "url": "https://www.ssd2.org/apps/pages/index.jsp?uREC_ID=4449105&type=d&pREC_ID=2733486",
+      "host": "www.ssd2.org",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:212725",
+      "name": "Weld County School District No. RE-2",
+      "bucket": "school_board",
+      "url": "https://www.eaton.k12.co.us/apps/pages/index.jsp?uREC_ID=4456383&type=d&pREC_ID=2718433",
+      "host": "www.eaton.k12.co.us",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:210135",
+      "name": "Weld County School District RE-3J",
+      "bucket": "school_board",
+      "url": "https://www.re3j.com/board-home",
+      "host": "www.re3j.com",
+      "isPdf": false
+    },
+    {
+      "state": "CO",
+      "unitKey": "census:116056",
+      "name": "Weld County School District RE-8",
+      "bucket": "school_board",
+      "url": "https://www.weld8.org/apps/pages/index.jsp?uREC_ID=4472576&type=d&pREC_ID=2749862",
+      "host": "www.weld8.org",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:111812",
+      "name": "Adrian School District 61",
+      "bucket": "school_board",
+      "url": "https://www.adriansd.org/district/school-board",
+      "host": "www.adriansd.org",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:118418",
+      "name": "Amity School District 4J",
+      "bucket": "school_board",
+      "url": "https://www.amity.k12.or.us/board",
+      "host": "www.amity.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:118380",
+      "name": "Ashwood School District 8",
+      "bucket": "school_board",
+      "url": "https://ashwood.k12.or.us/board/",
+      "host": "ashwood.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:188515",
+      "name": "Astoria School District 1",
+      "bucket": "school_board",
+      "url": "https://www.astoria.k12.or.us/19893_2",
+      "host": "www.astoria.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:182462",
+      "name": "Athena-Weston School District 29J",
+      "bucket": "school_board",
+      "url": "https://www.athwest.k12.or.us/408916_2",
+      "host": "www.athwest.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:111793",
+      "name": "Bandon School District 54",
+      "bucket": "school_board",
+      "url": "https://bandon.k12.or.us/school-board/",
+      "host": "bandon.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:118413",
+      "name": "Banks School District 13",
+      "bucket": "school_board",
+      "url": "https://www.banks.k12.or.us/school-board-staff-directory/",
+      "host": "www.banks.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:111809",
+      "name": "Bethel School District 52",
+      "bucket": "school_board",
+      "url": "https://www.bethel.k12.or.us/school-board",
+      "host": "www.bethel.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:182404",
+      "name": "Black Butte School District 41",
+      "bucket": "school_board",
+      "url": "https://www.blackbutte.k12.or.us/board/",
+      "host": "www.blackbutte.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:182376",
+      "name": "Brookings-Harbor School District 17",
+      "bucket": "school_board",
+      "url": "https://www.brookings.k12.or.us/apps/staff/departmental.jsp?show=CLU",
+      "host": "www.brookings.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:187176",
+      "name": "Burnt River School District 30J",
+      "bucket": "school_board",
+      "url": "https://www.burntriver.k12.or.us/meeting-materials",
+      "host": "www.burntriver.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:182435",
+      "name": "Cascade School District 5",
+      "bucket": "school_board",
+      "url": "https://www.cascade.k12.or.us/205234_2",
+      "host": "www.cascade.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:111819",
+      "name": "Central School District 13J",
+      "bucket": "school_board",
+      "url": "https://www.central.k12.or.us/school-board-home",
+      "host": "www.central.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:139746",
+      "name": "Clatskanie School District 6J",
+      "bucket": "school_board",
+      "url": "https://www.csd.k12.or.us/boardmembers",
+      "host": "www.csd.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:118401",
+      "name": "Corbett School District 39",
+      "bucket": "school_board",
+      "url": "https://corbett.k12.or.us/school-board/",
+      "host": "corbett.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:187179",
+      "name": "Culver School District 4",
+      "bucket": "school_board",
+      "url": "https://www.culver.k12.or.us/school-board/",
+      "host": "www.culver.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:188517",
+      "name": "Dayville School District 16J",
+      "bucket": "school_board",
+      "url": "https://www.dayvilleschools.com/school-board",
+      "host": "www.dayvilleschools.com",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:182412",
+      "name": "Eugene School District 4J",
+      "bucket": "school_board",
+      "url": "https://www.4j.lane.edu/schoolboard",
+      "host": "www.4j.lane.edu",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:202463",
+      "name": "Fern Ridge School District 28J",
+      "bucket": "school_board",
+      "url": "https://www.fernridge.k12.or.us/school-board",
+      "host": "www.fernridge.k12.or.us",
+      "isPdf": false
+    },
+    {
+      "state": "OR",
+      "unitKey": "census:182383",
+      "name": "Glide School District 12",
+      "bucket": "school_board",
+      "url": "https://www.glide.k12.or.us/Board/Board-Members/index.html",
+      "host": "www.glide.k12.or.us",
+      "isPdf": false
     }
   ]
 }

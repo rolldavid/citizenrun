@@ -1949,12 +1949,22 @@ function parseNumericRow(
   const counts = trailing.filter((t) => t.kind === 'int').map((t) => t.value);
   if (counts.length === 0) return null;
 
+  const firstCount = counts[0] ?? 0;
+  const lastCount = counts.at(-1) ?? 0;
+  const sumAfterFirst = counts.length >= 3 ? counts.slice(1).reduce((a, b) => a + b, 0) : -1;
+  const sumBeforeLast = counts.length >= 3 ? counts.slice(0, -1).reduce((a, b) => a + b, 0) : -1;
+  // Guard against misreading the last channel column (e.g., Provisional) as the row total when
+  // the first column mathematically equals the sum of all remaining columns (Wayne County layout).
+  const firstAddsUp =
+    counts.length >= 3 && firstCount === sumAfterFirst && lastCount !== sumBeforeLast;
+  const lastAddsUp =
+    counts.length >= 3 && lastCount === sumBeforeLast && firstCount !== sumAfterFirst;
+
   const rowSum =
     counts.length >= 3 &&
     trailing.at(-1)?.kind === 'pct' &&
     trailing.filter((t) => t.kind === 'pct').length === 1;
-  const lastCount = counts.at(-1) ?? 0;
-  const rowAddsUp = rowSum && counts.slice(0, -1).reduce((a, b) => a + b, 0) === lastCount;
+  const rowAddsUp = rowSum && (lastAddsUp || firstAddsUp);
 
   const label = tokens
     .slice(0, idx + 1)
@@ -1965,39 +1975,32 @@ function parseNumericRow(
 
   let totalVote: number;
   if (counts.length === 1) {
-    totalVote = counts[0] ?? 0;
+    totalVote = firstCount;
+  } else if (firstAddsUp) {
+    totalVote = firstCount;
+  } else if (lastAddsUp) {
+    totalVote = lastCount;
   } else if (totalPos === 'first') {
-    totalVote = counts[0] ?? 0;
+    totalVote = firstCount;
   } else if (totalPos === 'last') {
-    totalVote = counts.at(-1) ?? 0;
+    totalVote = lastCount;
   } else {
-    // Auto-detect based on percentage position or additive column check.
+    // Auto-detect based on percentage position or vendor default.
     const firstIsFollowedByPct =
       trailing[0]?.kind === 'int' && trailing[1]?.kind === 'pct' && counts.length >= 2;
     const lastIsFollowedByPct =
       trailing.at(-1)?.kind === 'pct' && trailing.at(-2)?.kind === 'int' && !firstIsFollowedByPct;
     if (firstIsFollowedByPct) {
-      totalVote = counts[0] ?? 0;
+      totalVote = firstCount;
     } else if (lastIsFollowedByPct) {
-      totalVote = counts.at(-1) ?? 0;
+      totalVote = lastCount;
+    } else if (vendor === 'dominion' || vendor === 'hart') {
+      totalVote = lastCount;
     } else {
-      const first = counts[0] ?? 0;
-      const last = counts.at(-1) ?? 0;
-      const sumAfterFirst = counts.slice(1).reduce((a, b) => a + b, 0);
-      const sumBeforeLast = counts.slice(0, -1).reduce((a, b) => a + b, 0);
-      if (counts.length >= 3 && first === sumAfterFirst && last !== sumBeforeLast) {
-        totalVote = first;
-      } else if (counts.length >= 3 && last === sumBeforeLast && first !== sumAfterFirst) {
-        totalVote = last;
-      } else if (vendor === 'dominion' || vendor === 'hart') {
-        totalVote = last;
-      } else {
-        totalVote = first;
-      }
+      totalVote = firstCount;
     }
   }
 
-  if (rowAddsUp) totalVote = lastCount;
   return { label, counts, totalVote, rowAddsUp };
 }
 
@@ -3929,6 +3932,7 @@ export function parseCountyCanvassLines(
   let skippedBallotQuestions = 0;
   const hasSovcHeader = /\bStatement\s+of\s+Votes\s+Cast\b/iu.test(lines.slice(0, 60).join('\n'));
   let sawCandidateColumnHeader = false;
+  let sawSummaryColumnHeader = false;
   let sawPrecinctMatrixHeader = false;
 
   let pendingHeading: string[] = [];
@@ -3992,11 +3996,8 @@ export function parseCountyCanvassLines(
     const sumAfterFirst = numeric.counts.slice(1).reduce((a, b) => a + b, 0);
     const sumBeforeLast = numeric.counts.slice(0, -1).reduce((a, b) => a + b, 0);
     const verified =
-      (totalColPos === 'first' && first === sumAfterFirst) ||
-      (totalColPos === 'last' && last === sumBeforeLast) ||
-      (totalColPos === 'auto' &&
-        ((numeric.totalVote === first && first === sumAfterFirst) ||
-          (numeric.totalVote === last && last === sumBeforeLast)));
+      (numeric.totalVote === first && first === sumAfterFirst) ||
+      (numeric.totalVote === last && last === sumBeforeLast);
     if (!verified) {
       target.modeMismatchRows += 1;
     }
@@ -4289,7 +4290,7 @@ export function parseCountyCanvassLines(
       totalColPos === 'first'
         ? first === sumAfterFirst
         : totalColPos === 'last'
-          ? last === sumBeforeLast
+          ? last === sumBeforeLast || first === sumAfterFirst
           : last === sumBeforeLast || first === sumAfterFirst;
     if (!matches) {
       target.rowSumMismatches += 1;
@@ -4354,6 +4355,7 @@ export function parseCountyCanvassLines(
     }
     if (COLUMN_HEADER_RE.test(line)) {
       if (CANDIDATE_COLUMN_HEADER_RE.test(line)) sawCandidateColumnHeader = true;
+      sawSummaryColumnHeader = true;
       const detected = detectTotalColumnPosition(line);
       if (detected !== null) totalColPos = detected;
       continue;
@@ -4699,9 +4701,18 @@ export function parseCountyCanvassLines(
   closeContest();
 
   const mergedContests = mergePrecinctContests(sourceId, jurisdictionText, contests, withheld);
+  const hasSummaryColumnHeader = sawCandidateColumnHeader || sawSummaryColumnHeader;
+  const hasVerifiedOrPartySummaryContests =
+    mergedContests.length > 0 &&
+    mergedContests.some(
+      (record) =>
+        record.verification === 'verified' ||
+        record.tally.candidates.some((candidate) => candidate.partyText !== null),
+    );
   const isPrecinctMatrixSovc =
-    (hasSovcHeader && (!sawCandidateColumnHeader || sawPrecinctMatrixHeader)) ||
-    (sawPrecinctMatrixHeader && !sawCandidateColumnHeader && vendor === 'unknown');
+    (hasSovcHeader && sawPrecinctMatrixHeader && !hasSummaryColumnHeader) ||
+    (hasSovcHeader && !hasSummaryColumnHeader && !hasVerifiedOrPartySummaryContests) ||
+    (sawPrecinctMatrixHeader && !hasSummaryColumnHeader && vendor === 'unknown');
   const repeatedWinners = repeatedFileWinners(
     mergedContests.map((record) => ({
       contestKey: record.tally.contestName,
