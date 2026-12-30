@@ -2341,7 +2341,7 @@ describe('the migrations', () => {
     const flags = await rows<{ key: string; enabled: boolean }>(
       sql`select key, enabled from app_flags order by key`,
     );
-    expect(flags).toHaveLength(21);
+    expect(flags).toHaveLength(22);
     expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
       signups_open: true,
       room_joins_open: false,
@@ -2359,6 +2359,7 @@ describe('the migrations', () => {
       outside_media_seen: false,
       funding_on: false,
       protected_chats: false,
+      protected_files: false,
       records_on: false,
       topic_lines_on: false,
       disclosures_on: false,
@@ -2824,6 +2825,7 @@ describe('the social and moderation tables', () => {
       { key: 'funding_on', enabled: false, message: null, updated_by: null },
       { key: 'lobbying_on', enabled: false, message: null, updated_by: null },
       { key: 'protected_chats', enabled: false, message: null, updated_by: null },
+      { key: 'protected_files', enabled: false, message: null, updated_by: null },
       { key: 'records_on', enabled: false, message: null, updated_by: null },
       { key: 'room_files_open', enabled: false, message: null, updated_by: null },
       { key: 'room_joins_open', enabled: false, message: null, updated_by: null },

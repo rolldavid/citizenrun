@@ -176,6 +176,7 @@ describe('createFlagReader', () => {
       'room_files_open',
       'activity_reader_on',
       'protected_chats',
+      'protected_files',
     ];
     for (const key of KILL_SWITCH_KEYS) {
       expect(await flags.isOn(key)).toBe(!offAtLaunch.includes(key));

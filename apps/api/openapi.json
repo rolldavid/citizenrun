@@ -7795,6 +7795,9 @@
           "protectedChats": {
             "$ref": "#/components/schemas/FlagState"
           },
+          "protectedFiles": {
+            "$ref": "#/components/schemas/FlagState"
+          },
           "protectedOnly": {
             "$ref": "#/components/schemas/FlagState"
           }
@@ -7807,6 +7810,7 @@
           "dmsOpen",
           "sharesOpen",
           "protectedChats",
+          "protectedFiles",
           "protectedOnly"
         ]
       },
@@ -20363,6 +20367,109 @@
           "queues"
         ],
         "additionalProperties": false
+      },
+      "ProtectedFileBody": {
+        "type": "object",
+        "properties": {
+          "chat": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "sealedBytes": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 262208000
+          }
+        },
+        "required": [
+          "chat",
+          "sealedBytes"
+        ],
+        "additionalProperties": false
+      },
+      "ProtectedFileLinks": {
+        "type": "object",
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "expiresAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "file",
+                "url",
+                "expiresAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "links"
+        ]
+      },
+      "ProtectedFileLinksBody": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 40
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "additionalProperties": false
+      },
+      "ProtectedFileTicket": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "upload": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "url",
+              "fields"
+            ]
+          }
+        },
+        "required": [
+          "file",
+          "upload"
+        ]
       },
       "ProtectedIdentities": {
         "type": "object",
@@ -33082,6 +33189,292 @@
         }
       }
     },
+    "/v1/chat-files": {
+      "post": {
+        "operationId": "createChatFile",
+        "tags": [
+          "protected-chats"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "protected.files"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "upgrade_required",
+          "rate_limited",
+          "protected_paused",
+          "origin_rejected",
+          "account_suspended",
+          "payload_too_large",
+          "device_not_active",
+          "not_found",
+          "request_text_only",
+          "request_not_accepted",
+          "awaiting_reply",
+          "uploads_paused",
+          "daily_limit_reached"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProtectedFileBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The file, and the form that uploads it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProtectedFileTicket"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "One of: invalid_request, client_header_required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "One of: unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, uploads_paused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "One of: not_found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "One of: request_not_accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "One of: payload_too_large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "One of: request_text_only, awaiting_reply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "One of: upgrade_required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "One of: rate_limited, daily_limit_reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "One of: protected_paused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat-files/links": {
+      "post": {
+        "operationId": "linkChatFiles",
+        "tags": [
+          "protected-chats"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "protected.read"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "upgrade_required",
+          "rate_limited",
+          "protected_paused",
+          "origin_rejected",
+          "account_suspended",
+          "payload_too_large",
+          "device_not_active"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProtectedFileLinksBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The links. A file that is not there or not for this person is left out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProtectedFileLinks"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "One of: invalid_request, client_header_required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "One of: unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "One of: payload_too_large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "One of: upgrade_required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "One of: rate_limited.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "One of: protected_paused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/chat-identities": {
       "post": {
         "operationId": "readChatIdentities",
@@ -34463,6 +34856,8 @@
           "tree_missing",
           "id_out_of_window",
           "upload_invalid",
+          "request_text_only",
+          "uploads_paused",
           "daily_limit_reached",
           "later"
         ],
@@ -34526,7 +34921,7 @@
             }
           },
           "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, device_not_in_chat, room_restricted, messages_not_allowed.",
+            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, device_not_in_chat, room_restricted, messages_not_allowed, uploads_paused.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34566,7 +34961,7 @@
             }
           },
           "422": {
-            "description": "One of: awaiting_reply, id_out_of_window, upload_invalid.",
+            "description": "One of: awaiting_reply, id_out_of_window, upload_invalid, request_text_only.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35074,6 +35469,8 @@
           "awaiting_reply",
           "id_out_of_window",
           "upload_invalid",
+          "request_text_only",
+          "uploads_paused",
           "daily_limit_reached"
         ],
         "security": [
@@ -35136,7 +35533,7 @@
             }
           },
           "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, device_not_in_chat, room_restricted, messages_not_allowed.",
+            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, device_not_in_chat, room_restricted, messages_not_allowed, uploads_paused.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35176,7 +35573,7 @@
             }
           },
           "422": {
-            "description": "One of: awaiting_reply, id_out_of_window, upload_invalid.",
+            "description": "One of: awaiting_reply, id_out_of_window, upload_invalid, request_text_only.",
             "content": {
               "application/json": {
                 "schema": {
@@ -49287,7 +49684,9 @@
           "cannot_message_self",
           "daily_limit_reached",
           "id_out_of_window",
-          "upload_invalid"
+          "upload_invalid",
+          "request_text_only",
+          "uploads_paused"
         ],
         "security": [
           {
@@ -49339,7 +49738,7 @@
             }
           },
           "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, device_not_in_chat, room_restricted, messages_not_allowed.",
+            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, device_not_in_chat, room_restricted, messages_not_allowed, uploads_paused.",
             "content": {
               "application/json": {
                 "schema": {
@@ -49379,7 +49778,7 @@
             }
           },
           "422": {
-            "description": "One of: awaiting_reply, cannot_message_self, id_out_of_window, upload_invalid.",
+            "description": "One of: awaiting_reply, cannot_message_self, id_out_of_window, upload_invalid, request_text_only.",
             "content": {
               "application/json": {
                 "schema": {

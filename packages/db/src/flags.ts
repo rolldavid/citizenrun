@@ -27,6 +27,7 @@ export const APP_FLAG_KEYS = [
   'room_files_open',
   'activity_reader_on',
   'protected_chats',
+  'protected_files',
 ] as const;
 export type AppFlagKey = (typeof APP_FLAG_KEYS)[number];
 
@@ -51,6 +52,7 @@ export const KILL_SWITCH_KEYS = [
   'room_files_open',
   'activity_reader_on',
   'protected_chats',
+  'protected_files',
 ] as const;
 export type KillSwitchKey = (typeof KILL_SWITCH_KEYS)[number];
 
@@ -63,6 +65,7 @@ export const CLIENT_FLAG_KEYS = [
   'dms_open',
   'shares_open',
   'protected_chats',
+  'protected_files',
 ] as const;
 export type ClientFlagKey = (typeof CLIENT_FLAG_KEYS)[number];
 

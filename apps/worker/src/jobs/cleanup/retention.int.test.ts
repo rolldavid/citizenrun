@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import {
   attachReportContext,
   adminActions,
@@ -11,6 +11,7 @@ import {
   chatDeviceProofs,
   chatDevices,
   chatEnvelopes,
+  chatSealedFiles,
   chatInvitations,
   chatTreePieces,
   closedSessions,
@@ -104,7 +105,7 @@ import {
 import { CopyObjectCommand, S3ServiceException } from '@aws-sdk/client-s3';
 import type { S3Client, ServiceInputTypes, ServiceOutputTypes } from '@aws-sdk/client-s3';
 import { BUNDLE_SCHEMA_VERSION, BundleManifestSchema, newId } from '@citizenrun/shared';
-import { exportAttemptKey, exportKey } from '@citizenrun/shared/storage';
+import { exportAttemptKey, exportKey, sealedFileKey } from '@citizenrun/shared/storage';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -392,7 +393,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   chat_cursors: { rules: ['N44'] },
   chat_people: { none: 'goes with its chat, or with the account' },
   chat_tree_pieces: { rules: ['N44'] },
-  chat_sealed_files: { none: 'empty: nothing makes a sealed file yet' },
+  chat_sealed_files: { rules: ['H14'] },
 };
 
 /** An open discussion of an office no other row names. */
@@ -3714,6 +3715,65 @@ describe('J-cleanup.retention', () => {
     expect(left).toEqual([{ chat: chat.id, place: 4 }]);
     expect(await db.$count(chatDeviceProofs, eq(chatDeviceProofs.accountId, ann.id))).toBe(1);
     expect(ruleRows()['H14']).toBe(3 + 3 + 1);
+  });
+
+  it('H14 the encrypted files that were taken back, never sent, or are out of reach', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const db = getTestDb();
+    const [ann, ben] = [await insertUser(db), await insertUser(db)];
+    const between = await insertConversation(db, { users: [ann.id, ben.id] });
+    const chat = await insertChatQueue(db, {
+      of: { conversationId: between.id },
+      devices: [],
+      texts: 0,
+      now,
+    });
+    const file = async (
+      state: 'uploading' | 'ready' | 'used' | 'gone',
+      ageMs: number,
+      of: { account?: string; chat?: string } = {},
+    ): Promise<string> => {
+      const key = sealedFileKey(randomUUID());
+      await putObject(key);
+      await db.insert(chatSealedFiles).values({
+        id: randomUUID(),
+        state,
+        objectKey: key,
+        sealedBytes: 20,
+        accountId: of.account ?? null,
+        queueId: of.chat ?? null,
+        createdAt: shift(now, -ageMs),
+      });
+      return key;
+    };
+    const kept = [
+      await file('uploading', DAY_MS - 1, { account: ann.id }),
+      await file('ready', DAY_MS - 1, { account: ann.id }),
+      await file('used', 60 * DAY_MS - 1, { chat: chat.id }),
+      // Taken back a moment ago: its upload may still be on the way.
+      await file('gone', HOUR_MS - 1, { chat: chat.id }),
+    ];
+    const dropped = [
+      await file('uploading', DAY_MS + 1, { account: ann.id }),
+      await file('ready', DAY_MS + 1, { account: ann.id }),
+      // The account is gone, or the chat.
+      await file('ready', 2 * HOUR_MS),
+      await file('used', 2 * HOUR_MS),
+      await file('used', 60 * DAY_MS + 1, { chat: chat.id }),
+      await file('gone', HOUR_MS + 1, { chat: chat.id }),
+    ];
+
+    await runScope('hourly', clock);
+
+    const left = await db.select({ key: chatSealedFiles.objectKey }).from(chatSealedFiles);
+    expect(left.map(({ key }) => key).sort()).toEqual([...kept].sort());
+    for (const key of kept) {
+      expect(await objectExists(key), key).toBe(true);
+    }
+    for (const key of dropped) {
+      expect(await objectExists(key), key).toBe(false);
+    }
   });
 
   it(RULE_CASES.N44, async () => {

@@ -2009,10 +2009,54 @@ const H13: RetentionRule = {
 const PROTECTED_CHATS_BATCH = 100;
 /** Rows of protected chats taken away in one statement. */
 const PROTECTED_ROWS_BATCH = 1_000;
+/** An encrypted file that no text took, and one that a text took: as long as a text waits. */
+const SEALED_UNUSED_KEEP_MS = 24 * HOUR_MS;
+const SEALED_USED_KEEP_MS = 60 * DAY_MS;
+/** No upload can still be on its way to the object of a file this old. */
+const SEALED_SETTLED_MS = HOUR_MS;
+
+/** The encrypted files nobody needs any more: first marked, then their objects, then their rows. */
+async function dropSealedFiles(ctx: JobContext, now: Date): Promise<number> {
+  await runBatches(
+    () =>
+      changed(
+        ctx,
+        // index: chat_sealed_files_age. Without its chat or its account a file is out of reach at once.
+        sql`update chat_sealed_files set state = 'gone', account_id = null where id in (
+              select id from chat_sealed_files
+              where state <> 'gone' and (
+                (state = 'used' and (queue_id is null or created_at < ${before(now, SEALED_USED_KEEP_MS)}))
+                or (state <> 'used' and (account_id is null
+                                         or created_at < ${before(now, SEALED_UNUSED_KEEP_MS)})))
+              limit ${PROTECTED_ROWS_BATCH} for update skip locked)`,
+      ),
+    ctx,
+  );
+  return runBatches(async () => {
+    // index: chat_sealed_files_gone
+    const rows = await ctx.db.execute<{ id: string; key: string }>(
+      sql`select id, object_key as key from chat_sealed_files
+          where state = 'gone' and created_at < ${before(now, SEALED_SETTLED_MS)}
+          order by id limit ${DELETE_BATCH_MAX}`,
+      'objects',
+    );
+    if (rows.length === 0) {
+      return 0;
+    }
+    await deleteMediaObjects(
+      ctx.storage.media,
+      rows.map(({ key }) => key),
+      'restricted',
+      mediaOptions(ctx, now),
+    );
+    return changed(ctx, sql`delete from chat_sealed_files where id in ${rows.map(({ id }) => id)}`);
+  }, ctx);
+}
 
 // T-chat_envelopes: what every device of the people in a protected chat has fetched, and what nobody
 // fetched for sixty days. T-chat_device_proofs, T-chat_pairings, T-chat_key_packages, T-chat_invitations:
-// what has run out; T-chat_queues: a request that nobody answered for thirty days.
+// what has run out; T-chat_queues: a request that nobody answered for thirty days. T-chat_sealed_files:
+// what was taken back, what no text took in a day, and what one took sixty days ago.
 const H14: RetentionRule = {
   id: 'H14',
   scope: 'hourly',
@@ -2023,6 +2067,7 @@ const H14: RetentionRule = {
     'chat_key_packages',
     'chat_invitations',
     'chat_queues',
+    'chat_sealed_files',
   ],
   run: async (ctx, now) => {
     let after: string | null = null;
@@ -2045,7 +2090,7 @@ const H14: RetentionRule = {
       );
       return Object.values(rows).reduce((sum, count) => sum + count, 0);
     }, ctx);
-    return ended + dropped;
+    return ended + dropped + (await dropSealedFiles(ctx, now));
   },
 };
 

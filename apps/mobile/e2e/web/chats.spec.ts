@@ -157,6 +157,7 @@ const ME: Json = {
     dmsOpen: open,
     sharesOpen: open,
     protectedChats: { enabled: false, message: null },
+    protectedFiles: { enabled: false, message: null },
     protectedOnly: { enabled: false, message: null },
   },
   personalize: true,

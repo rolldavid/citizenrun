@@ -53,6 +53,8 @@ const startProtectedChatRoute = protectedRoute({
     'daily_limit_reached',
     'id_out_of_window',
     'upload_invalid',
+    'request_text_only',
+    'uploads_paused',
   ],
 });
 
@@ -216,6 +218,8 @@ const sendChatTextRoute = protectedRoute({
     'awaiting_reply',
     'id_out_of_window',
     'upload_invalid',
+    'request_text_only',
+    'uploads_paused',
     'daily_limit_reached',
   ],
 });
@@ -471,6 +475,8 @@ const startChatPeriodRoute = protectedRoute({
     'tree_missing',
     'id_out_of_window',
     'upload_invalid',
+    'request_text_only',
+    'uploads_paused',
     'daily_limit_reached',
     'later',
   ],

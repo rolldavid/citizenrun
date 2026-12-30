@@ -70,11 +70,12 @@ const DEADLOCK_ATTEMPTS = 2;
  * bytes come in, for what an account may write in a day. They are counted before and by themselves: what
  * is refused has cost the database as much, and nobody waits for the counter while a write goes on. A
  * session without a device is refused before that, so it uses up nothing of what the devices may write.
+ * `before`: what has to be done outside of the transaction once they are counted.
  */
 export async function writeProtected<T>(
   deps: Deps,
   run: (tx: Tx, now: Date) => Promise<T>,
-  written?: Written,
+  written?: Written & { before?: () => Promise<void> },
 ): Promise<T> {
   const now = deps.clock.now();
   if (written !== undefined) {
@@ -82,6 +83,7 @@ export async function writeProtected<T>(
       await deviceIdOf(deps.db, written.viewer);
     }
     await countWritten(deps.db, written, now);
+    await written.before?.();
   }
   for (let attempt = 1; ; attempt += 1) {
     try {
