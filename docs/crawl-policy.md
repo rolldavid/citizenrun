@@ -4,7 +4,7 @@ This page is for people who run websites that CitizenRun reads, and for anyone w
 
 ## What CitizenRun collects and why
 
-CitizenRun is an open-source, non-commercial app that helps people find the elected offices on their ballot and learn what it takes to run for one. To do that it collects public records about elected offices: who holds them, when they are up for election, filing deadlines and requirements, and candidate lists. It collects them from government websites and from public datasets.
+CitizenRun is a non-commercial app that helps people find the elected offices on their ballot and learn what it takes to run for one. To do that it collects public records about elected offices: who holds them, when they are up for election, filing deadlines and requirements, and candidate lists. It collects them from government websites and from public datasets.
 
 ## How to recognise our crawler
 
@@ -25,7 +25,7 @@ CitizenRunBot/<version> (+https://github.com/rolldavid/citizenrun/blob/main/docs
 - If a challenge page answers in place of robots.txt, we stop, as we do for any challenge page (see "When a site refuses us").
 - Every rule below still applies to every request: the pace, the daily limit, public pages only, and stopping when a site blocks us.
 
-If you want us to read less of your site, or to stop, open an issue at the address under "How to reach us".
+If you want us to read less of your site, or to stop, tell us in one of the ways under "How to reach us".
 
 ### Public APIs that issued us a key
 
@@ -57,7 +57,7 @@ The APIs:
 
 ## Pages read in a browser
 
-Some public pages show their content only after a browser has run the page's own scripts, or give a list only through a form or an export button. We read these pages with a standard headless browser that sends the same user agent as every other request and keeps the same pace, daily limit and stopping rules. It loads no images, fonts or media. It never solves, waits out or disguises itself past a challenge page, and never signs in. If you do not want us to read your site this way, tell us at the address under "How to reach us".
+Some public pages show their content only after a browser has run the page's own scripts, or give a list only through a form or an export button. We read these pages with a standard headless browser that sends the same user agent as every other request and keeps the same pace, daily limit and stopping rules. It loads no images, fonts or media. It never solves, waits out or disguises itself past a challenge page, and never signs in. If you do not want us to read your site this way, tell us in one of the ways under "How to reach us".
 
 ## Public pages only
 
@@ -83,4 +83,9 @@ We do not use:
 
 ## How to reach us
 
-To ask a question, report a problem, or ask us to read less of your site or to stop, open an issue at <https://github.com/rolldavid/citizenrun/issues>.
+To ask a question, report a problem, or ask us to read less of your site or to stop, use either of these:
+
+- The form on the Support page of CitizenRun's website, at `/support`. It needs no account. Choose "Correct something else", name your site and say what you would like us to do.
+- An issue at <https://github.com/rolldavid/citizenrun/issues>.
+
+This page is also on CitizenRun's website, at `/crawl-policy.txt`.
