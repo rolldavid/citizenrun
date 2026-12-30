@@ -1,4 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { heldDiscoveryCandidatesForState } from '../crawl/bodies-discover.ts';
+import {
+  filterPaidSearchByHeldAddresses,
+  heldDiscoverySweepTargets,
+  loadHeldDiscoverySweepTargets,
+} from '../ops/collection/weekly-sweep.ts';
 import {
   countyPapersForState,
   hasUnreadHeldAddress,
@@ -78,5 +84,30 @@ describe('held discovery registries', () => {
 
     const withUntagged = vacancyRssFeedsForState('CA', index, true);
     expect(withUntagged.length).toBeGreaterThan(caFeeds.length);
+  });
+
+  it('actively feeds bodies-discover candidates and weekly-sweep targets from all five held registries', async () => {
+    const index = await loadHeldDiscoveries();
+
+    // bodies-discover caller: consumes heldBoards, councilMinutes (with meetings role), and otherLanes
+    const wiCandidates = heldDiscoveryCandidatesForState('WI', index);
+    expect(
+      wiCandidates.get('census:177137')?.some((c) => c.pages?.some((p) => p.role === 'meetings')),
+    ).toBe(true);
+
+    // weekly-sweep caller: consumes held boards, council minutes, county papers, other lanes, and RSS feeds
+    const sweepNoRss = heldDiscoverySweepTargets({ index });
+    const sweepWithRss = await loadHeldDiscoverySweepTargets({ includeRssFeeds: true });
+    expect(sweepNoRss.length).toBeGreaterThan(2000);
+    expect(sweepWithRss.length).toBeGreaterThan(sweepNoRss.length);
+
+    // Pre-search gate actively blocks unread held keys and allows read/unheld keys
+    const gate = filterPaidSearchByHeldAddresses(
+      ['ca-brisbane-city-council-member', 'census:111616', 'census:999999'],
+      new Set(['https://brisbaneca.civicclerk.com/']),
+      index,
+    );
+    expect(gate.allowed).toEqual(['ca-brisbane-city-council-member', 'census:999999']);
+    expect(gate.held).toEqual(['census:111616']);
   });
 });

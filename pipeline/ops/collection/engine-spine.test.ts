@@ -23,6 +23,8 @@ import {
   evaluateFieldChangeGuards as gapLedgerEvaluateFieldChangeGuards,
   planDailyEngineDispatch as gapLedgerPlanDailyEngineDispatch,
 } from './gap-ledger.ts';
+import { planWeeklySweepEngineDispatch } from './weekly-sweep.ts';
+import { buildDailyPlan } from '../daily-plan.ts';
 import type { SiteHealthSnapshot } from './site-health.ts';
 
 function makeRoute(
@@ -497,5 +499,54 @@ describe('planDailyEngineDispatch', () => {
     expect(ledger.deferredTurnoverOffices).toBe(1);
     expect(ledger.rows[0]?.nextAction).toBe('deferred_turnover');
     expect(ledger.rows[0]?.deferredUntil).toBe('2027-05-25');
+  });
+
+  it('wires planDailyEngineDispatch into weekly-sweep and daily-plan callers', async () => {
+    const watch = makeWatch({
+      office_key: 'oh:census-390001:city-council',
+      office_slug: 'oh-sample-city-council',
+      state: 'OH',
+      unit_key: 'census:390001',
+      office_kind: 'municipal_board',
+      field_routes: [
+        makeRoute('holder_name', {
+          primary_route: {
+            source_id: 'oh-city-site',
+            publisher: 'Sample City',
+            url: 'https://sample-city.example.gov/council',
+            health: 'healthy',
+            consecutive_failures: 3,
+            last_checked_at: '2026-08-14T00:00:00.000Z',
+            last_succeeded_at: '2026-08-10T00:00:00.000Z',
+            cadence_days: 7,
+          },
+          fallback_route: {
+            source_id: 'oh-auditor-hinkle',
+            publisher: 'Ohio Auditor of State',
+            url: 'https://ohioauditor.gov/financialreporting/hinkle.html',
+            health: 'healthy',
+            consecutive_failures: 0,
+            last_checked_at: '2026-08-01T00:00:00.000Z',
+            last_succeeded_at: '2026-08-01T00:00:00.000Z',
+            cadence_days: 30,
+          },
+        }),
+      ],
+    });
+
+    const sweepPlan = planWeeklySweepEngineDispatch({
+      watches: [watch],
+      today: '2026-08-15',
+    });
+    expect(sweepPlan.summary.promoted_fallbacks).toBe(1);
+    expect(sweepPlan.promoted_fallbacks[0]?.fallback_source_id).toBe('oh-auditor-hinkle');
+
+    const dailyPlan = await buildDailyPlan({
+      maxWorkItems: 5,
+      engineWatches: [watch],
+      today: '2026-08-15',
+    });
+    expect(dailyPlan.engineDispatch?.summary.promoted_fallbacks).toBe(1);
+    expect(dailyPlan.engineDispatch?.dispatches[0]?.action).toBe('promote_fallback_and_refresh');
   });
 });

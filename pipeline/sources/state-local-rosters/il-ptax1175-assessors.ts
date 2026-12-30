@@ -13,20 +13,55 @@
 import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanHolder,
+  finalizeDirectoryRead,
   isPdfBytes,
   normalizeCase,
   pdfPageLines,
   streamTransient,
   type PdfLine,
 } from './batch23-shared.ts';
-import type { IlAssessorParsedRecord } from './il-county-assessors.ts';
+import {
+  joinMultiTownshipDistrictName,
+  type IlAssessorParsedRecord,
+} from './il-county-assessors.ts';
 import { splitExplicitMultiTownships } from './il-township-single-office.ts';
-import { holderName, words, type HolderName } from './types.ts';
+import {
+  directoryRow,
+  holderName,
+  readFailure,
+  rowCarriesContact,
+  words,
+  type DirectoryRead,
+  type DirectoryRow,
+  type DirectorySource,
+  type HolderName,
+} from './types.ts';
 
 export const SOURCE_IDS = ['il-dor-ptax1175-assessors'] as const;
 
 export const IL_PTAX1175_URL =
   'https://tax.illinois.gov/content/dam/soi/en/web/tax/autopublish/AES/ptax1175twp.pdf';
+
+export const IL_PTAX1175_ASSESSORS: DirectorySource = {
+  key: SOURCE_IDS[0],
+  state: 'IL',
+  name: 'Illinois Department of Revenue PTAX-1175 Certified Township Assessors',
+  publisher: 'Illinois Department of Revenue',
+  url: IL_PTAX1175_URL,
+  hosts: ['tax.illinois.gov'],
+  form: 'pdf',
+  cadence: 'on_publication',
+  terms: {
+    decision: 'allow',
+    url: null,
+    sentence:
+      'Official Illinois Department of Revenue PTAX-1175 list of certified township and multi-township assessor candidates; contact data is not collected, selection is left null, and termEnd is left null without explicit term proof.',
+    readOn: '2026-12-29',
+  },
+  fields: ['officeTitle', 'bodyName', 'holder'],
+  notes:
+    'Annual January/February refresh; never stamps selection: elected or an unproven 2029 termEnd because PTAX-1175 reports educational qualification certificates rather than sitting office terms.',
+};
 
 /** Minimum entries expected in a full annual Illinois DOR PTAX-1175 PDF. */
 export const PTAX1175_MIN_FULL_PDF_ENTRIES = 500;
@@ -328,6 +363,57 @@ export function corroborateAssessorWithPtax1175(
 }
 
 /**
+ * Converts parsed PTAX-1175 entries into directory rows for the Illinois reader index.
+ *
+ * CRITICAL GUARDS:
+ * - `selection` is ALWAYS `null` (PTAX-1175 does not prove elected vs contracted).
+ * - `termStart` and `termEnd` are ALWAYS `null` — PTAX-1175 prints certificate educational
+ *   qualification dates, NEVER office term end dates; never stamp `2029` without source proof.
+ */
+export function ptax1175EntriesToDirectoryRows(
+  entries: readonly Ptax1175CertifiedEntry[],
+  sourceUrl: string,
+  readOn: string,
+): readonly DirectoryRow[] {
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+
+  for (const entry of entries) {
+    const sharedDistrictName = joinMultiTownshipDistrictName(entry.memberTownships);
+    const quote = words(
+      `Illinois DOR PTAX-1175 | ${entry.county} County | ${entry.assessmentDistrict} | ${entry.candidate.full}${
+        entry.certificateExpires !== null ? ` | Certified through ${entry.certificateExpires}` : ''
+      }`,
+    );
+
+    for (const twp of entry.memberTownships) {
+      const dedupeKey = `${entry.county.toLowerCase()}|${twp.toLowerCase()}|${entry.candidate.full.toLowerCase()}`;
+      if (seen.has(dedupeKey)) continue;
+
+      const row = directoryRow({
+        directory: IL_PTAX1175_ASSESSORS.key,
+        unit: { state: 'IL', name: twp, kind: 'township', county: entry.county },
+        officeTitle: 'Assessor',
+        bodyName: sharedDistrictName,
+        holder: entry.candidate,
+        selection: null,
+        termStart: null,
+        termEnd: null,
+        asOf: null,
+        sourceUrl,
+        quote,
+        readOn,
+      });
+      if (rowCarriesContact(row)) continue;
+      seen.add(dedupeKey);
+      rows.push(row);
+    }
+  }
+
+  return rows;
+}
+
+/**
  * Fetches and parses the annual Illinois DOR PTAX-1175 certified township assessor PDF
  * transiently in memory for second-proof corroboration.
  */
@@ -338,4 +424,30 @@ export async function fetchPtax1175Certificates(
   if (fetched.kind !== 'ok' || !isPdfBytes(fetched.bytes)) return null;
   const pages = await pdfPageLines(fetched.bytes);
   return parsePtax1175Pages(pages, { minEntries: PTAX1175_MIN_FULL_PDF_ENTRIES });
+}
+
+/**
+ * Stage 9 directory reader for the annual Illinois DOR PTAX-1175 certified township assessor PDF.
+ * Emits contact-free township assessor rows with `selection: null` and `termEnd: null` (never
+ * stamping an unproven `2029` term end).
+ */
+export async function readIlPtax1175Assessors(
+  ctx: RunContext,
+  options: ParsePtax1175Options = {},
+): Promise<DirectoryRead> {
+  const fetched = await streamTransient(ctx, IL_PTAX1175_URL, 'IL');
+  if (fetched.kind !== 'ok') return readFailure(IL_PTAX1175_ASSESSORS.key, fetched);
+  if (!isPdfBytes(fetched.bytes)) {
+    return { kind: 'format', directory: IL_PTAX1175_ASSESSORS.key, url: fetched.finalUrl };
+  }
+  const pages = await pdfPageLines(fetched.bytes);
+  const minEntries = options.minEntries ?? PTAX1175_MIN_FULL_PDF_ENTRIES;
+  let entries: readonly Ptax1175CertifiedEntry[];
+  try {
+    entries = parsePtax1175Pages(pages, { minEntries });
+  } catch {
+    return { kind: 'format', directory: IL_PTAX1175_ASSESSORS.key, url: fetched.finalUrl };
+  }
+  const rows = ptax1175EntriesToDirectoryRows(entries, fetched.finalUrl, ctx.today);
+  return finalizeDirectoryRead(IL_PTAX1175_ASSESSORS.key, fetched.finalUrl, rows, 1);
 }

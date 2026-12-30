@@ -43,6 +43,7 @@ import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import { officialSiteTableCandidatesForState } from '../lib/official-site-tables.ts';
+import { loadHeldDiscoveriesSync, type HeldDiscoveriesIndex } from '../lib/held-discoveries.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult, StateCode } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
@@ -74,6 +75,7 @@ import {
   GoverningBodyRowSchema,
   REGISTRY_PAGES_MAX,
   forbiddenPlatformOf,
+  forbiddenPlatformOfUrl,
   loadCrawlRegistries,
   loadGoverningBodies,
   personalMatch,
@@ -2692,6 +2694,63 @@ export function mergeExtraCandidates(
   return merged;
 }
 
+/**
+ * Returns discovery `SiteCandidate` entries for `state` derived from the address-only held
+ * discovery registries under `data/discovered/` (held board addresses, council minutes URLs,
+ * and census-keyed other-lane URLs), filtering out non-HTTPS and forbidden platform URLs.
+ */
+export function heldDiscoveryCandidatesForState(
+  state: string,
+  index: HeldDiscoveriesIndex = loadHeldDiscoveriesSync(),
+): ReadonlyMap<string, readonly SiteCandidate[]> {
+  const upper = state.trim().toUpperCase();
+  const byUnit = new Map<string, SiteCandidate[]>();
+  const addCandidate = (unitKey: string, url: string, pages?: readonly CandidatePage[]) => {
+    if (!url.startsWith('https://') || forbiddenPlatformOfUrl(url) !== null) return;
+    let list = byUnit.get(unitKey);
+    if (list === undefined) {
+      list = [];
+      byUnit.set(unitKey, list);
+    }
+    const existingIdx = list.findIndex((c) => c.url === url);
+    if (existingIdx >= 0) {
+      const existing = list[existingIdx];
+      if (existing !== undefined && pages !== undefined && pages.length > 0) {
+        const merged = [...(existing.pages ?? [])];
+        for (const page of pages) {
+          if (!merged.some((p) => p.url === page.url && p.role === page.role)) {
+            merged.push(page);
+          }
+        }
+        list[existingIdx] = { ...existing, pages: merged };
+      }
+      return;
+    }
+    list.push({
+      url,
+      found_via: 'site_table',
+      ...(pages !== undefined && pages.length > 0 ? { pages } : {}),
+    });
+  };
+
+  for (const entry of index.heldBoards.entries) {
+    if (entry.state === upper && entry.unit_key !== undefined) {
+      addCandidate(entry.unit_key, entry.url);
+    }
+  }
+  for (const entry of index.councilMinutes.entries) {
+    if (entry.state === upper) {
+      addCandidate(entry.unit_key, entry.url, [{ url: entry.url, role: 'meetings' }]);
+    }
+  }
+  for (const entry of index.otherLanes.entries) {
+    if (entry.state === upper && /^census:\d{6}$/u.test(entry.unit_key)) {
+      addCandidate(entry.unit_key, entry.url);
+    }
+  }
+  return byUnit;
+}
+
 export type BodiesStageOptions = {
   readonly registers?: () => Promise<BodiesRegisters>;
   /**
@@ -2708,6 +2767,11 @@ export type BodiesStageOptions = {
    * so stage 9 refreshes never overwrite them). Defaults to `data/official-site-tables.json`.
    */
   readonly officialSiteTables?: (state: string) => ReadonlyMap<string, readonly SiteCandidate[]>;
+  /**
+   * Held address-only discovery candidates by state (`data/discovered/*.json`). Defaults to
+   * `heldDiscoveryCandidatesForState`.
+   */
+  readonly heldDiscoveries?: (state: string) => ReadonlyMap<string, readonly SiteCandidate[]>;
   readonly budgetMinutes?: number | null;
   readonly unitsInFlight?: number;
   readonly refreshDays?: number;
@@ -2746,7 +2810,13 @@ export function bodiesDiscoverStage(options: BodiesStageOptions = {}): StageModu
       const fromSiteTables = (options.officialSiteTables ?? officialSiteTableCandidatesForState)(
         state,
       );
-      const extra = mergeExtraCandidates(fromExtra, fromSiteTables);
+      const fromHeldDiscoveries = (options.heldDiscoveries ?? heldDiscoveryCandidatesForState)(
+        state,
+      );
+      const extra = mergeExtraCandidates(
+        mergeExtraCandidates(fromExtra, fromSiteTables),
+        fromHeldDiscoveries,
+      );
       const directory = await storedUnitDomains(ctx);
       const registered = directory
         ? unitDomains(state, jurisdictions, directory.rows)

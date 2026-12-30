@@ -1691,8 +1691,19 @@ import type {
   BodyOffice,
   BodyWinnerKey,
   RecentOfficeTermStart,
+  SameNameCountyGuardContext,
   StoredBodyPage,
 } from './local/bodies.ts';
+import {
+  buildSameNameCountyIndex,
+  type SameNameCountyUnit,
+} from './local/same-name-county-guard.ts';
+import {
+  countyPapersForState,
+  loadHeldDiscoveriesSync,
+  vacancyRssFeedsForState,
+} from '../lib/held-discoveries.ts';
+import { forbiddenPlatformOfUrl } from '../crawl/registry-schema.ts';
 import {
   LOCAL_HOLDER_COUNTS,
   VacancyRowSchema,
@@ -11586,6 +11597,53 @@ async function runRosters(
     federalSites++;
   }
   if (federalSites > 0) add('fire_', { candidate_sites: federalSites });
+  // Feed address-only held discovery registries (held boards, council minutes, other-lane URLs,
+  // county local-vote papers, and free newspaper RSS feeds) into stage 9 site candidates and logs.
+  try {
+    const held = loadHeldDiscoveriesSync();
+    const knownUnitKeys = new Set(units.map((u) => u.source_key));
+    let heldCandidateSites = 0;
+    const pushHeldCandidate = (unitKey: string, url: string) => {
+      if (!knownUnitKeys.has(unitKey)) return;
+      if (!url.startsWith('https://') || forbiddenPlatformOfUrl(url) !== null) return;
+      const existing = candidates[unitKey] ?? [];
+      if (existing.some((c) => c.url === url) || existing.length >= 8) return;
+      candidates[unitKey] = [...existing, { url, found_via: 'state_directory' }];
+      heldCandidateSites += 1;
+    };
+    for (const entry of held.heldBoards.entries) {
+      if (entry.state === state && entry.unit_key !== undefined) {
+        pushHeldCandidate(entry.unit_key, entry.url);
+      }
+    }
+    for (const entry of held.councilMinutes.entries) {
+      if (entry.state === state) {
+        pushHeldCandidate(entry.unit_key, entry.url);
+      }
+    }
+    for (const entry of held.otherLanes.entries) {
+      if (entry.state === state && /^census:\d{6}$/u.test(entry.unit_key)) {
+        pushHeldCandidate(entry.unit_key, entry.url);
+      }
+    }
+    const stateCountyPapers = countyPapersForState(state, held);
+    const stateRssFeeds = vacancyRssFeedsForState(state, held);
+    if (
+      heldCandidateSites > 0 ||
+      stateCountyPapers.countyPapers.length > 0 ||
+      stateCountyPapers.multiBoardDirectories.length > 0 ||
+      stateRssFeeds.length > 0
+    ) {
+      add('held_', {
+        candidate_sites: heldCandidateSites,
+        county_papers: stateCountyPapers.countyPapers.length,
+        multi_board_directories: stateCountyPapers.multiBoardDirectories.length,
+        vacancy_rss_feeds: stateRssFeeds.length,
+      });
+    }
+  } catch {
+    // Optional held-discovery registries cannot break stage 9 when absent in isolated fixtures.
+  }
   if (!dryRun && Object.keys(candidates).length > 0) {
     try {
       await writeRosterState(
@@ -11690,6 +11748,7 @@ async function runRosters(
       results: stateResults,
       today: ctx.today,
     });
+    const sameNameCounty = buildStageSameNameCountyGuard(state, units, input.refs);
     const read = bodyFacts({
       bodies: bodies.bodies.filter((b) => !txStateManagedUnits.has(b.unit_key)),
       offices: bodyOffices,
@@ -11701,6 +11760,7 @@ async function runRosters(
       ...(input.previousHolderNames !== undefined
         ? { existingHolderKeysByOffice: input.previousHolderNames }
         : {}),
+      ...(sameNameCounty !== undefined ? { sameNameCounty } : {}),
     });
     add('body_', read.counts);
     appendAll(facts, read.facts);
@@ -14135,6 +14195,92 @@ export function makeS09Local(deps: S09LocalDeps): StageModule {
     run(ctx, state, opts) {
       return runState(ctx, deps, state, opts);
     },
+  };
+}
+
+/**
+ * Builds the state's `SameNameCountyGuardContext` for `bodyFacts` from stage 1 jurisdictions and
+ * office refs so body pages for same-name municipalities/townships in different counties must
+ * prove the target county (by text mention or validated unit website host) before members pass.
+ */
+export function buildStageSameNameCountyGuard(
+  state: string,
+  units: readonly BJurisdiction[],
+  refs: readonly OfficeRefRow[],
+): SameNameCountyGuardContext | undefined {
+  const unitByKey = new Map(units.map((u) => [u.source_key, u]));
+  const countyNameByKey = new Map<string, string>();
+  const countyNameByGeoid = new Map<string, string>();
+  const unitCountyGeoids = new Map<string, Set<string>>();
+
+  for (const unit of units) {
+    if (unit.kind === 'county') {
+      countyNameByKey.set(unit.source_key, unit.name);
+    }
+  }
+  for (const ref of refs) {
+    if (ref.county_geoid === null) continue;
+    const unit = unitByKey.get(ref.jurisdiction_key);
+    if (unit === undefined) continue;
+    if (unit.kind === 'county') {
+      countyNameByGeoid.set(ref.county_geoid, unit.name);
+    } else {
+      let geoids = unitCountyGeoids.get(ref.jurisdiction_key);
+      if (geoids === undefined) {
+        geoids = new Set();
+        unitCountyGeoids.set(ref.jurisdiction_key, geoids);
+      }
+      geoids.add(ref.county_geoid);
+    }
+  }
+
+  const guardUnits: SameNameCountyUnit[] = [];
+  const unitCounty = new Map<string, string>();
+  const provenHostsByUnit = new Map<string, Set<string>>();
+
+  for (const unit of units) {
+    if (unit.kind === 'county') continue;
+    let county: string | undefined;
+    if (unit.parent_key !== null) {
+      county = countyNameByKey.get(unit.parent_key);
+    }
+    if (county === undefined) {
+      const geoids = unitCountyGeoids.get(unit.source_key);
+      if (geoids !== undefined && geoids.size === 1) {
+        const [onlyGeoid] = geoids;
+        if (onlyGeoid !== undefined) county = countyNameByGeoid.get(onlyGeoid);
+      }
+    }
+    if (county === undefined) continue;
+    unitCounty.set(unit.source_key, county);
+    guardUnits.push({
+      state,
+      name: unit.name,
+      county,
+      kind: unit.kind,
+      unitKey: unit.source_key,
+    });
+    if (unit.website !== null && unit.website.trim() !== '') {
+      let hosts = provenHostsByUnit.get(unit.source_key);
+      if (hosts === undefined) {
+        hosts = new Set<string>();
+        provenHostsByUnit.set(unit.source_key, hosts);
+      }
+      hosts.add(unit.website);
+    }
+  }
+
+  if (unitCounty.size === 0) return undefined;
+  const stateCounties = new Set<string>([
+    ...countyNameByKey.values(),
+    ...countyNameByGeoid.values(),
+  ]);
+  return {
+    state,
+    index: buildSameNameCountyIndex(guardUnits),
+    unitCounty,
+    ...(provenHostsByUnit.size > 0 ? { provenHostsByUnit } : {}),
+    ...(stateCounties.size > 0 ? { stateCounties } : {}),
   };
 }
 

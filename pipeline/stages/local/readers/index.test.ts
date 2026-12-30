@@ -586,6 +586,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'il-macoupin-clerk-feed',
     'il-county-boards',
     'il-comptroller-afr',
+    'il-dor-ptax1175-assessors',
     ...countyLocalDirectoryReaders('IL').map(([key]) => key),
   ],
   IN: [

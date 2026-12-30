@@ -13086,4 +13086,146 @@ describe('mergeRosterHolders person key joining for normalized WA PDC names', ()
       ['ct-waterford-clerk', 'ct-sots-register', 'Register Clerk'],
     ]);
   });
+
+  it('wires the same-name different-county guard into bodyFacts and rejects wrong-county collisions at the stage level', async () => {
+    const runCollisionScenario = async (pageHtml: string) => {
+      const { bucket, ctx } = await setup(DAY_1);
+      const butlerCountyKey = 'county:42019';
+      const lancasterCountyKey = 'county:42071';
+      const clayButlerKey = 'census:420191';
+      const clayLancasterKey = 'census:420711';
+      const clayButlerSlug = 'pa-clay-township-butler-supervisors';
+      const clayLancasterSlug = 'pa-clay-township-lancaster-supervisors';
+
+      await writeStageOutput(bucket, 's01-base', STATE, {
+        jurisdictions: [
+          rowJurisdiction(butlerCountyKey, {
+            kind: 'county',
+            name: 'Butler County',
+            state: STATE,
+          }),
+          rowJurisdiction(lancasterCountyKey, {
+            kind: 'county',
+            name: 'Lancaster County',
+            state: STATE,
+          }),
+          rowJurisdiction(clayButlerKey, {
+            kind: 'township',
+            name: 'Clay Township',
+            state: STATE,
+            parent_key: butlerCountyKey,
+            website: null,
+          }),
+          rowJurisdiction(clayLancasterKey, {
+            kind: 'township',
+            name: 'Clay Township',
+            state: STATE,
+            parent_key: lancasterCountyKey,
+            website: null,
+          }),
+        ],
+      });
+      await writeStageOutput(bucket, 's04-expand', STATE, {
+        [OFFICE_REFS_FILE]: [
+          officeRef(clayButlerSlug, {
+            identity: `${clayButlerKey}|township-board|at-large`,
+            office_type_id: 'township-board',
+            jurisdiction_key: clayButlerKey,
+            jurisdiction_kind: 'township',
+            county_geoid: '42019',
+            seats: 3,
+            body_size: 3,
+          }),
+          officeRef(clayLancasterSlug, {
+            identity: `${clayLancasterKey}|township-board|at-large`,
+            office_type_id: 'township-board',
+            jurisdiction_key: clayLancasterKey,
+            jurisdiction_kind: 'township',
+            county_geoid: '42071',
+            seats: 3,
+            body_size: 3,
+          }),
+        ],
+        offices: [
+          rowOffice(clayButlerSlug, {
+            jurisdiction_key: clayButlerKey,
+            office_type_id: 'township-board',
+            title: 'Clay Township Board of Supervisors',
+            seats: 3,
+          }),
+          rowOffice(clayLancasterSlug, {
+            jurisdiction_key: clayLancasterKey,
+            office_type_id: 'township-board',
+            title: 'Clay Township Board of Supervisors',
+            seats: 3,
+          }),
+        ],
+      });
+
+      const membersUrl = 'https://claytownship.example.org/supervisors';
+      const checkedAt = '2026-11-25T06:10:04.027Z';
+      const clayBody: GoverningBodyRow = {
+        unit_key: clayButlerKey,
+        office_type_ids: ['township-board'],
+        name: 'Clay Township',
+        site: 'https://claytownship.example.org/',
+        platform: 'other',
+        pages: [{ url: membersUrl, role: 'members', page_kind: 'roster' }],
+        found_via: 'site_table',
+        read_on: '2026-11-20',
+        terms: { url: null, read_on: '2026-11-20', decision: 'no_terms_found' },
+      };
+
+      const module = makeS09Local({
+        loadDiscovery: () => Promise.resolve(discovery([])),
+        budget: LOCAL_REQUEST_BUDGET,
+        rosters: {
+          ...rosterDeps({ count: 0 }),
+          directories: () => Promise.resolve([]),
+          bodies: () =>
+            Promise.resolve({
+              bodies: [clayBody],
+              pages: new Map([[membersUrl, { url: membersUrl, html: pageHtml, checkedAt }]]),
+            }),
+        },
+      });
+      const result = await runStage(module, ctx, [STATE], { dryRun: false });
+      expect(result.exitCode).toBe(0);
+      const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+      const meta = await readStageMeta(bucket, 's09-local', STATE);
+      const rostersCheck = meta?.checks.find((c) => c.name === 'rosters');
+      return { holders, rostersDetail: rostersCheck?.detail ?? '' };
+    };
+
+    const rosterTable = `
+      <table>
+        <thead><tr><th>Name</th><th>Title</th></tr></thead>
+        <tbody>
+          <tr><td>Arthur Lane</td><td>Supervisor</td></tr>
+          <tr><td>Clara Benton</td><td>Supervisor</td></tr>
+          <tr><td>David Harper</td><td>Supervisor</td></tr>
+        </tbody>
+      </table>`;
+
+    // Wrong-county collision (Lancaster County text on Butler County's Clay Township unit) MUST be rejected.
+    const wrongCounty = await runCollisionScenario(
+      `<main><h1>Clay Township Board of Supervisors</h1><p>Serving Lancaster County, PA.</p>${rosterTable}</main>`,
+    );
+    expect(wrongCounty.holders).toHaveLength(0);
+    expect(wrongCounty.rostersDetail).toContain('body_same_name_county_rejected=1');
+
+    // Unproven page mentioning neither county MUST also be rejected for an ambiguous multi-county name.
+    const unproven = await runCollisionScenario(
+      `<main><h1>Clay Township Board of Supervisors</h1>${rosterTable}</main>`,
+    );
+    expect(unproven.holders).toHaveLength(0);
+    expect(unproven.rostersDetail).toContain('body_same_name_county_rejected=1');
+
+    // Page explicitly naming Butler County MUST be accepted and populate all 3 supervisors.
+    const rightCounty = await runCollisionScenario(
+      `<main><h1>Clay Township Board of Supervisors</h1><p>Located in Butler County, PA.</p>${rosterTable}</main>`,
+    );
+    expect(rightCounty.holders).toHaveLength(3);
+    expect(rightCounty.rostersDetail).not.toContain('body_same_name_county_rejected=');
+  });
 });

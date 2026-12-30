@@ -1,12 +1,35 @@
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
+import type { RunContext } from '../../lib/runner.ts';
 import type { PdfLine } from './batch23-shared.ts';
 import type { IlAssessorParsedRecord } from './il-county-assessors.ts';
 import {
+  IL_PTAX1175_ASSESSORS,
+  IL_PTAX1175_URL,
   PTAX1175_MIN_FULL_PDF_ENTRIES,
   corroborateAssessorWithPtax1175,
   parsePtax1175Pages,
+  ptax1175EntriesToDirectoryRows,
+  readIlPtax1175Assessors,
 } from './il-ptax1175-assessors.ts';
 import { holderName } from './types.ts';
+
+function mockStreamCtx(body: string, url = IL_PTAX1175_URL): RunContext {
+  const bytes = Buffer.from(body, 'utf8');
+  return {
+    today: '2026-12-30',
+    now: new Date('2026-12-30T12:00:00Z'),
+    fetcher: {
+      stream: async (
+        _req: unknown,
+        consume: (stream: AsyncIterable<Uint8Array>) => Promise<unknown>,
+      ) => {
+        await consume(Readable.from([bytes]));
+        return { kind: 'streamed', status: 200, finalUrl: url, aborted: false };
+      },
+    },
+  } as unknown as RunContext;
+}
 
 function pdfLine(y: number, cols: readonly [number, string][]): PdfLine {
   return cols.map(([x, str]) => ({ str, x, y, width: str.length * 5 }));
@@ -209,5 +232,48 @@ describe('Illinois DOR PTAX-1175 second-proof assessor corroboration', () => {
     expect(() => parsePtax1175Pages([], { minEntries: PTAX1175_MIN_FULL_PDF_ENTRIES })).toThrow(
       /extracted 0 entries/u,
     );
+  });
+
+  it('emits directory rows with termEnd null (never unproven 2029) and selection null', () => {
+    const entries = parsePtax1175Pages(pages);
+    const rows = ptax1175EntriesToDirectoryRows(entries, IL_PTAX1175_URL, '2026-12-30');
+
+    // 1 (Paris) + 3 (Brouilletts Creek/Edgar/Prairie) + 3 * 7 (Brown multi-township) + 1 (Northville) = 26 rows
+    expect(rows).toHaveLength(26);
+    expect(rows.every((row) => row.directory === IL_PTAX1175_ASSESSORS.key)).toBe(true);
+    expect(rows.every((row) => row.officeTitle === 'Assessor')).toBe(true);
+    // CRITICAL: PTAX-1175 never proves elected status or a 2029 office term end.
+    expect(rows.every((row) => row.selection === null)).toBe(true);
+    expect(rows.every((row) => row.termStart === null)).toBe(true);
+    expect(rows.every((row) => row.termEnd === null)).toBe(true);
+    expect(rows.some((row) => row.termEnd === '2029')).toBe(false);
+    expect(rows.some((row) => row.quote.includes('2029'))).toBe(false);
+
+    const parisRow = rows.find((row) => row.unit.name === 'Paris');
+    expect(parisRow).toMatchObject({
+      unit: { state: 'IL', name: 'Paris', kind: 'township', county: 'Edgar' },
+      bodyName: null,
+      selection: null,
+      termEnd: null,
+    });
+    expect(parisRow?.holder?.full).toBe('Avery Sample');
+
+    const sharedRow = rows.find((row) => row.unit.name === 'Brouilletts Creek');
+    expect(sharedRow).toMatchObject({
+      unit: { state: 'IL', name: 'Brouilletts Creek', kind: 'township', county: 'Edgar' },
+      bodyName: 'Multi-Township Assessment District (Brouilletts Creek, Edgar, Prairie)',
+      selection: null,
+      termEnd: null,
+    });
+  });
+
+  it('readIlPtax1175Assessors returns format when the upstream response is not a PDF', async () => {
+    const ctx = mockStreamCtx('<html><body>Temporarily unavailable</body></html>');
+    const result = await readIlPtax1175Assessors(ctx);
+    expect(result).toEqual({
+      kind: 'format',
+      directory: IL_PTAX1175_ASSESSORS.key,
+      url: IL_PTAX1175_URL,
+    });
   });
 });
