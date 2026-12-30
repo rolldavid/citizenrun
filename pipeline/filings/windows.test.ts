@@ -9,14 +9,19 @@ import type { StageId } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { filingsRunContext, memoryBucket, writeStageOutput } from '../testing/filings.ts';
 import {
+  EXCLUDED_FILING_OFFICES,
+  FilingOfficeEntrySchema,
   detectParallelTrackOverlaps,
   dueThisRun,
+  evaluateFilingOfficeAlarms,
   evaluateFilingWindows,
   findSeasonCalendarGaps,
   findUncoveredOpenFilingIssuers,
   inspectWindowsFromTracks,
   isOpen,
   isSeasonWatchDue,
+  loadFilingOffices,
+  officesWithoutAddressReport,
   openParallelTracks,
   openParallelTracksByState,
   openWindowStateClock,
@@ -26,9 +31,9 @@ import {
   windowsFromSeasonFilings,
   windowsFromTracks,
 } from './windows.ts';
-import { evaluateTurnoverFreshness, statutoryHoldoverPolicy } from '../stages/shared/turnover.ts';
-import type { FilingWindow, OpenWindows } from './windows.ts';
+import type { FilingOfficeEntry, FilingWindow, OpenWindows } from './windows.ts';
 import { loadTimezoneRegister } from '../lib/timezones.ts';
+import { evaluateTurnoverFreshness, statutoryHoldoverPolicy } from '../stages/shared/turnover.ts';
 
 // Fixture tracks of two states and one county: WA (Pacific) and NC (Eastern) each have a statewide
 // window from 2027-01-13 to 2027-02-12; NC's county `census:999001` has its own window from
@@ -952,6 +957,156 @@ describe('Indiana January 6 filing window regression', () => {
         electionDate: '2027-05-04',
         reason: 'uncovered_open_filing_window',
       },
+    ]);
+  });
+});
+
+function sampleOfficeEntry(overrides: Partial<FilingOfficeEntry> = {}): FilingOfficeEntry {
+  return FilingOfficeEntrySchema.parse({
+    id: 'zz-sample-county',
+    state: 'ZZ',
+    name: 'Sample County Election Office',
+    jurisdiction_key: 'county:99001',
+    level: 'county',
+    contests_covered: ['county', 'municipal'],
+    watch_url: 'https://www.zz-county.example.test/elections',
+    first_signal_route: null,
+    proof_route: 'https://www.zz-county.example.test/candidates',
+    backup_route: null,
+    link_watch_mode: 'parent_page_opaque',
+    last_checked_on: '2027-01-10',
+    last_new_candidate_on: null,
+    seats_estimated: 120,
+    proven: true,
+    ...overrides,
+  });
+}
+
+describe('filing-office watch registry and alarms', () => {
+  it('loads data/filings/filing-offices.yaml cleanly and excludes all 8 dead or unrelated offices', async () => {
+    const entries = await loadFilingOffices();
+    expect(entries.length).toBeGreaterThanOrEqual(400);
+    for (const excluded of EXCLUDED_FILING_OFFICES) {
+      const match = entries.find(
+        (e) =>
+          e.state === excluded.state &&
+          (e.name.toLowerCase().includes(excluded.keyword) ||
+            (e.watch_url ?? '').toLowerCase().includes(excluded.keyword.replaceAll(' ', ''))),
+      );
+      expect(match, `${excluded.state}:${excluded.keyword}`).toBeUndefined();
+    }
+    // Schema actively refuses adding any excluded office back.
+    expect(
+      FilingOfficeEntrySchema.safeParse({
+        ...sampleOfficeEntry(),
+        id: 'tx-hale-county',
+        state: 'TX',
+        name: 'Hale County',
+        watch_url: 'https://www.halecounty.example.test/',
+      }).success,
+    ).toBe(false);
+    expect(
+      FilingOfficeEntrySchema.safeParse({
+        ...sampleOfficeEntry(),
+        id: 'ak-homer',
+        state: 'AK',
+        name: 'Homer City Clerk',
+        watch_url: 'https://www.homer.example.test/',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('triggers all three filing-office alarms and never asserts no candidates without an explicit office statement', () => {
+    const noAddressOffice = sampleOfficeEntry({
+      id: 'zz-no-address',
+      name: 'Unaddressed County Office',
+      watch_url: null,
+      proof_route: null,
+      seats_estimated: 400,
+    });
+    const closedZeroUnverified = sampleOfficeEntry({
+      id: 'zz-closed-zero-unverified',
+      name: 'Silent County Office',
+      seats_estimated: 250,
+    });
+    const closedZeroExplicit = sampleOfficeEntry({
+      id: 'zz-closed-zero-explicit',
+      name: 'Explicit Empty County Office',
+      seats_estimated: 180,
+    });
+    const stalledOffice = sampleOfficeEntry({
+      id: 'zz-stalled-open',
+      name: 'Stalled County Office',
+      last_new_candidate_on: '2027-01-10',
+      seats_estimated: 300,
+    });
+    const healthyOffice = sampleOfficeEntry({
+      id: 'zz-healthy-open',
+      name: 'Active County Office',
+      last_new_candidate_on: '2027-01-13',
+      seats_estimated: 150,
+    });
+
+    const evaluated = evaluateFilingOfficeAlarms(
+      [
+        {
+          office: noAddressOffice,
+          window: window({ state: 'ZZ', opensOn: '2027-01-10', closesOn: '2027-01-25' }),
+          candidateCount: 0,
+        },
+        {
+          office: closedZeroUnverified,
+          window: window({ state: 'ZZ', opensOn: '2027-01-01', closesOn: '2027-01-13' }),
+          candidateCount: 0,
+          explicitNoCandidates: false,
+        },
+        {
+          office: closedZeroExplicit,
+          window: window({ state: 'ZZ', opensOn: '2027-01-01', closesOn: '2027-01-13' }),
+          candidateCount: 0,
+          explicitNoCandidates: true,
+        },
+        {
+          office: stalledOffice,
+          window: window({ state: 'ZZ', opensOn: '2027-01-05', closesOn: '2027-01-25' }),
+          candidateCount: 4,
+        },
+        {
+          office: healthyOffice,
+          window: window({ state: 'ZZ', opensOn: '2027-01-05', closesOn: '2027-01-25' }),
+          candidateCount: 6,
+        },
+      ],
+      '2027-01-15',
+    );
+
+    expect(evaluated.alarms.map((a) => [a.officeId, a.kind, a.claimNoCandidates])).toEqual([
+      ['zz-no-address', 'open_window_no_address', false],
+      ['zz-stalled-open', 'list_stalled_during_window', false],
+      ['zz-closed-zero-unverified', 'zero_names_after_close', false],
+    ]);
+    expect(evaluated.confirmedNoCandidateOfficeIds).toEqual(['zz-closed-zero-explicit']);
+
+    // Daily unaddressed-office report sorts by seats descending, then closing date ascending.
+    const report = officesWithoutAddressReport(
+      [
+        sampleOfficeEntry({
+          id: 'zz-small',
+          watch_url: null,
+          proof_route: null,
+          seats_estimated: 50,
+        }),
+        noAddressOffice,
+        sampleOfficeEntry({ id: 'zz-addressed', seats_estimated: 900 }),
+      ],
+      new Map([
+        ['zz-small', window({ closesOn: '2027-01-12' })],
+        ['zz-no-address', window({ closesOn: '2027-01-25' })],
+      ]),
+    );
+    expect(report.map((r) => [r.officeId, r.seatsEstimated, r.status])).toEqual([
+      ['zz-no-address', 400, 'nobody_looks'],
+      ['zz-small', 50, 'nobody_looks'],
     ]);
   });
 });

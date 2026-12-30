@@ -265,4 +265,49 @@ describe('loadTableAdapterConfigs', () => {
     await writeFile(join(folder, 'nc-other.yaml'), county);
     await expect(loadTableAdapterConfigs(dir)).rejects.toThrow(DataFileError);
   });
+
+  it('accepts pdf (tabular and free-list) and free_list formats while enforcing presence_status and fixed election', () => {
+    const tabularPdf = raw('zz-fixture-county.yaml');
+    tabularPdf['format'] = 'pdf';
+    expect(problems(tabularPdf)).toEqual([]);
+
+    const freeListConfig = {
+      source: 'zz-fixture-free-list',
+      state: 'ZZ',
+      jurisdiction_key: 'census:999001',
+      url: 'https://www.zz-county.example.test/candidates.pdf',
+      format: 'pdf',
+      free_list: true,
+      conditional: true,
+      name_format: 'first_last',
+      presence_status: 'filed',
+      contest_rules: [
+        {
+          id: 'mayor',
+          office_text: '^mayor\\b',
+          office_key: 'mayor',
+          case: { office_text: 'Mayor', office_key: 'mayor' },
+        },
+      ],
+      election: { from: 'fixed', date: '2027-04-06', kind: 'general' },
+    };
+    expect(problems(freeListConfig)).toEqual([]);
+
+    const pureFreeList = { ...freeListConfig, format: 'free_list', free_list: false };
+    expect(problems(pureFreeList)).toEqual([]);
+
+    // Free-list format requires fixed election and non-null presence_status.
+    expect(
+      problems({
+        ...pureFreeList,
+        presence_status: null,
+      }),
+    ).toContain('presence_status');
+    expect(
+      problems({
+        ...pureFreeList,
+        election: { from: 'column', kind: 'general' },
+      }),
+    ).toContain('election');
+  });
 });

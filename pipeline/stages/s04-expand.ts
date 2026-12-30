@@ -61,6 +61,7 @@ import type { StateTemplate } from '../templates/schema.ts';
 import { InventoryRowSchema } from './contests/inventory.ts';
 import {
   applyVerifiedBoardSizes,
+  computeDistrictLineCoverage,
   loadVerifiedBoardSizes,
   verifiedBoardSizesForState,
 } from './expand/board-sizes.ts';
@@ -446,6 +447,7 @@ async function applyInventory(
     readonly pay: PayInputs;
     readonly now: Date;
     readonly verifiedBoardSizes: StateVerifiedBoardSizes;
+    readonly wholeUnitVoters?: ReadonlySet<string>;
   },
 ): Promise<{
   readonly output: ExpandOutput;
@@ -584,6 +586,7 @@ async function applyInventory(
     ),
     verifiedBoardSizes: frame.verifiedBoardSizes,
     electedMayorUnits,
+    ...(frame.wholeUnitVoters !== undefined ? { wholeUnitVoters: frame.wholeUnitVoters } : {}),
     assignSlugs: assignInventorySlugs,
   });
 
@@ -1214,6 +1217,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           pay,
           now: ctx.now,
           verifiedBoardSizes,
+          ...(wholeUnitVoters.size > 0 ? { wholeUnitVoters } : {}),
         });
         return { output, inventory, slugTransfers };
       };
@@ -1295,6 +1299,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         electedMayorUnits,
         confirmedElectedOffices,
         template,
+        ...(wholeUnitVoters.size > 0 ? { wholeUnitVoters } : {}),
       });
       if (boardSized.skippedInvalid > 0) {
         ctx.log.warn('expand.board_size_invalid_office', {
@@ -1303,7 +1308,10 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         });
       }
       const afterBoardSizes: ExpandOutput =
-        boardSized.sized === 0 && boardSized.planned === 0 && boardSized.removed === 0
+        boardSized.sized === 0 &&
+        boardSized.planned === 0 &&
+        boardSized.removed === 0 &&
+        boardSized.arrangementWired === 0
           ? chartered.output
           : {
               ...chartered.output,
@@ -1499,6 +1507,25 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       ctx.log.info('expand.inventory', { state, ...inventory.counts });
       ctx.log.info('expand.charters', { state, ...chartered.counts });
       ctx.log.info('expand.derived_cycle', { state, ...derived.counts });
+      const districtQualityByKey = new Map<string, BDistrict['geometry_quality']>(
+        [...districts, ...final.districts].map((d) => [d.source_key, d.geometry_quality]),
+      );
+      const districtLineCoverage = computeDistrictLineCoverage({
+        state,
+        offices: final.offices,
+        officeRefs: final.officeRefs,
+        districtQualityByKey,
+        ...(wholeUnitVoters.size > 0 ? { wholeUnitVoters } : {}),
+      });
+      ctx.log.info('expand.district_line_coverage', {
+        state,
+        totalSeats: districtLineCoverage.totalSeats,
+        seatsWithLine: districtLineCoverage.seatsWithLine,
+        provenAtLarge: districtLineCoverage.provenAtLarge,
+        byDistrictWithoutLine: districtLineCoverage.byDistrictWithoutLine,
+        arrangementUnknown: districtLineCoverage.arrangementUnknown,
+        boundarySearchBoards: districtLineCoverage.boundarySearchBoards.length,
+      });
       const sourceCounts: Record<string, number> = {
         ...derived.sourceCounts,
         election_years_unknown: counts['election_years_unknown'] ?? 0,
