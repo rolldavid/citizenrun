@@ -704,6 +704,28 @@ describe('GitHub makes a scheduled run some minutes after its time', () => {
     ]);
   });
 
+  it('says of a workflow that is on for a late run that it is not done with it', async () => {
+    const results = workflow('pipeline-results.yml', [
+      timer('7 * * * *', { catchUp: 'none' }),
+      timer('37 * * * *'),
+    ]);
+    const engine = new Engine([results], '2026-12-01T05:30');
+    engine.github.minutes = () => 2;
+    engine.github.late = () => 14;
+    await engine.set(true);
+    await engine.until('2026-12-01T06:55');
+    await engine.set(false);
+    await engine.look();
+    expect(engine.off()).toEqual([]);
+    expect(await engine.report()).toMatchObject({
+      state: 'off',
+      finishing: [{ name: 'results', every: null }],
+    });
+    await engine.until('2026-12-01T08:00');
+    expect(engine.off()).toEqual([results.file]);
+    expect((await engine.report()).finishing).toEqual([]);
+  });
+
   it('leaves a waiting run alone when it may belong to either of two timers', async () => {
     const money = workflow('pipeline-money.yml', [
       timer('41 12 2 1,4,7,10 *'),

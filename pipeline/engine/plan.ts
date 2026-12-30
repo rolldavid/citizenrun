@@ -919,10 +919,12 @@ function finishingFiles(state: ValveState, world: World): readonly string[] {
     .filter((run) => !forgotten(run, world.now))
     .map((run) => run.file)
     .filter((file) => covered.has(file));
-  const collecting = [...neededStill(state, world)].filter(
-    (file) => world.states.get(file) === 'active',
+  // On for what it collects, or because a run that was due may still be made.
+  const own = new Set(state.turned_off.map(({ file }) => file));
+  const keptOn = [...covered].filter(
+    (file) => world.states.get(file) === 'active' && !own.has(file),
   );
-  return [...new Set([...running, ...collecting])].sort();
+  return [...new Set([...running, ...keptOn])].sort();
 }
 
 /** The report the admin shows. `world` holds what GitHub said before this look's own changes. */
