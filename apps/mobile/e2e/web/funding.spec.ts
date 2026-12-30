@@ -11,7 +11,7 @@ import {
 } from '@citizenrun/shared';
 import type { MoneyRow } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
-import type { APIRequestContext, APIResponse, Page, Response } from '@playwright/test';
+import type { APIRequestContext, APIResponse, Locator, Page, Response } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
@@ -118,6 +118,31 @@ async function sectionReady(page: Page): Promise<void> {
   await expect(page.getByTestId(moneyRowId('campaign', 0))).toBeVisible();
 }
 
+/**
+ * Opens every row of a group of the person's money on the sheet, and gives its list. A group the page
+ * holds whole has no such row: its own card is the list.
+ */
+async function openGroup(page: Page, group: PickedRow['group']): Promise<Locator> {
+  const sheet = page.getByTestId(funding.sheet);
+  const onCard = group === 'campaign' || group === 'earmarked';
+  const opener = page.getByTestId(
+    onCard ? funding.all.id(group) : group === 'others' ? funding.who : funding.detail.id(group),
+  );
+  if (onCard && (await opener.count()) === 0) {
+    return page.getByTestId(funding.group.id(group));
+  }
+  await opener.click();
+  const list = sheet.getByTestId(funding.group.id(group));
+  await expect(list).toBeVisible();
+  return list;
+}
+
+/** Closes the sheet over the money. */
+async function closeSheet(page: Page): Promise<void> {
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId(funding.sheet)).toBeHidden();
+}
+
 /** Sends a report of a picked row as the page's account; the app itself has no control for it. */
 async function sendReport(page: Page, picked: PickedRow, link: string): Promise<APIResponse> {
   const { targetType, targetKey } = picked.row.reportTarget;
@@ -200,11 +225,11 @@ function registerJourney(): void {
         await shot(page, 'funding-rows');
       });
 
-      await test.step('3: "Show all" lists 25 rows in the published order', async () => {
+      await test.step('3: "See all" lists 25 rows in the published order', async () => {
         const answered = page.waitForResponse(
           answers('GET', pathOf('listPersonMoneyRows', pick.person.id)),
         );
-        await page.getByTestId(funding.showAll.id('campaign')).click();
+        const list = await openGroup(page, 'campaign');
         const response = await answered;
         expect(response.status(), 'E-FND-02 answers').toBe(200);
         const { items } = MoneyRowPageSchema.parse(await response.json());
@@ -212,14 +237,15 @@ function registerJourney(): void {
         // A row that is held is not drawn, and the next one has its place.
         const drawn = items.filter((item) => !item.underReview);
         for (const [n, item] of drawn.entries()) {
-          await expect(page.getByTestId(moneyRowId('campaign', n))).toContainText(
+          await expect(list.getByTestId(moneyRowId('campaign', n))).toContainText(
             item.committee.name,
           );
         }
-        await expect(page.getByTestId(moneyRowId('campaign', drawn.length))).toHaveCount(0);
-        await expect(page.getByTestId(funding.showMore.id('campaign'))).toBeVisible();
+        await expect(list.getByTestId(moneyRowId('campaign', drawn.length))).toHaveCount(0);
+        await expect(list.getByTestId(funding.showMore.id('campaign'))).toBeVisible();
         await expectNoA11yViolations(page);
         await shot(page, 'funding-show-all');
+        await closeSheet(page);
       });
 
       await test.step('4: the committee page is indexed and links no person', async () => {
@@ -228,7 +254,15 @@ function registerJourney(): void {
         if (fecId === null) {
           throw new Error('The picked committee row has no FEC id');
         }
-        await page.getByTestId(committeeLinkId(committeeRow.group, committeeRow.index)).click();
+        const list = await openGroup(page, committeeRow.group);
+        const link = list.getByTestId(committeeLinkId(committeeRow.group, committeeRow.index));
+        if (await page.getByTestId(funding.sheet).isVisible()) {
+          await link.click();
+        } else {
+          // The page holds the whole group: the committee's own sheet has the way to its page.
+          await list.getByTestId(moneyRowId(committeeRow.group, committeeRow.index)).click();
+          await page.getByTestId(funding.sheetCommittee).click();
+        }
         await expect
           .poll(() => new URL(page.url()).pathname, { message: 'the committee page opens' })
           .toBe(`/committees/${fecId}`);
@@ -328,9 +362,8 @@ function registerJourney(): void {
         expect(created.held, 'the row is held at once').toBe(true);
         await userPage.reload();
         await expect(userPage.getByTestId(funding.section).first()).toBeVisible();
-        await expect(userPage.getByTestId(funding.group.id(reportRow.group))).not.toContainText(
-          reportRow.row.committee.name,
-        );
+        const list = await openGroup(userPage, reportRow.group);
+        await expect(list).not.toContainText(reportRow.row.committee.name);
         await expectNoA11yViolations(userPage);
         await shot(userPage, 'funding-held');
       });
@@ -343,7 +376,7 @@ function registerJourney(): void {
         expect(refused.error.code).toBe('source_not_official');
         await userPage.reload();
         // The row before it is held and left the list, so its place is another one.
-        const group = userPage.getByTestId(funding.group.id(refusedRow.group));
+        const group = await openGroup(userPage, refusedRow.group);
         const cents = refusedRow.row.amountCents;
         if (cents === null) {
           throw new Error('The refused row has no amount');

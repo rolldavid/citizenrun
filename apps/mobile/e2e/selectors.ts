@@ -471,7 +471,6 @@ export const SELECTORS = {
     supporterMessage: 'profile.supporter-message',
   },
   person: {
-    trackRecord: 'person.track-record',
     miniMap: 'person.mini-map',
     miniMapPart: derived(
       'person.mini-map',
@@ -701,6 +700,13 @@ export const SELECTORS = {
     showAll: derived('funding.show-all', (group: string) => `funding.show-all-${group}`),
     showMore: derived('funding.show-more', (group: string) => `funding.show-more-${group}`),
     showFewer: derived('funding.show-fewer', (group: string) => `funding.show-fewer-${group}`),
+    // On a person's page: a group's row that opens all of it, by the group's name, the row that opens
+    // who spent it, the rows of the details, the one sheet they open, and its link to a committee.
+    all: derived('funding.calm-all', (group: string) => `funding.calm-all-${group}`),
+    who: 'funding.calm-who',
+    detail: derived('funding.calm-detail', (group: string) => `funding.calm-detail-${group}`),
+    sheet: 'funding.calm-sheet',
+    sheetCommittee: 'funding.calm-committee',
     topicRows: derived('funding.topic-rows', (group: string) => `funding.topic-rows-${group}`),
     footer: 'funding.footer',
     // The campaign's own spending as filed, the state lobbying reports and where the money comes from.
