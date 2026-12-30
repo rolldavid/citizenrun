@@ -5,8 +5,9 @@ import { checkRateLimitPolicy } from '../../middleware/rate-limit.ts';
 import type { Viewer } from '../../middleware/session.ts';
 
 /**
- * Counts one read of these chats. Requests that wait for this person have a number of their own, so that
- * no number of strangers uses up what the chats have. One read that names both is one of the chats.
+ * Counts one read of these chats. It is one of the chats only when it names one that this person has said
+ * yes to, began or is a member of. Everything else has a number of its own: a request that waits, one
+ * that was declined, and one that has gone since. So nothing a stranger does uses up what the chats have.
  */
 export async function countRead(
   deps: Deps,
@@ -14,18 +15,17 @@ export async function countRead(
   chats: readonly string[],
 ): Promise<void> {
   const { userId, sessionId } = viewer;
-  const v = sql`${userId}::uuid`;
   // index: chat_queues_pkey, conversations_pkey
-  const [row] = await deps.db.execute<{ waiting: number }>(
-    sql`select count(*)::int as waiting from chat_queues q
-        join conversations c on c.id = q.conversation_id
-        where q.id = any(${sql.param([...chats])}::uuid[]) and ${v} in (c.user_a, c.user_b)
-          and c.status = 'request' and c.requested_by <> ${v}`,
+  const [row] = await deps.db.execute<{ named: boolean }>(
+    sql`select exists (
+          select 1 from chat_queues q left join conversations c on c.id = q.conversation_id
+          where q.id = any(${sql.param([...chats])}::uuid[])
+            and (c.id is null or c.status = 'active' or c.requested_by = ${userId}::uuid)
+        ) as named`,
     'objects',
   );
-  const isOfRequests = chats.length > 0 && row?.waiting === new Set(chats).size;
   const counted = await checkRateLimitPolicy(deps, {
-    policy: isOfRequests ? 'protected.requests' : 'protected.read',
+    policy: row?.named === true ? 'protected.read' : 'protected.requests',
     userId,
     sessionId,
     addrHash: null,

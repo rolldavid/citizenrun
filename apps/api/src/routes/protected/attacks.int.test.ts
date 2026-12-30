@@ -443,6 +443,82 @@ describe('a request that nobody has answered', () => {
     await refused(await ada.get('/chat-queues'), 'rate_limited');
     await ben.took(await ben.get('/chat-queues'));
   });
+
+  it('takes no read from the chats, whatever a stranger makes of it', async () => {
+    const { ann: ben, ben: ada, chat } = await chattingOf(testApp);
+    const { db, clock } = testApp.deps;
+    // Both numbers as they stand, by what they are for, over the session that reads.
+    const counted = async () => {
+      const rows = await db.select().from(rateLimits);
+      const of = (action: string) =>
+        rows
+          .filter(({ key }) => key.startsWith(`u:${ada.account}:${action}_`))
+          .reduce((sum, { count }) => sum + count, 0);
+      return { chats: of('pcr'), requests: of('pcq') };
+    };
+    /** What the app does when it hears of these: one read together, and two for each alone. */
+    const reads = async (chats: string[]) => {
+      const before = await counted();
+      await ada.post('/chat-queues/envelopes', {
+        queues: chats.map((one) => ({ chat: one, after: 0 })),
+      });
+      for (const one of chats) {
+        await ada.get(`/chat-queues/${one}/people`);
+        await ada.get(`/chat-queues/${one}/invitation?place=1`);
+      }
+      const after = await counted();
+      clock.advance(60_000);
+      return {
+        chats: after.chats - before.chats,
+        requests: after.requests - before.requests,
+      };
+    };
+    const ofRequests = (many: number) => ({ chats: 0, requests: 1 + 2 * many });
+
+    // Many at once.
+    const many = [await asks(ada), await asks(ada), await asks(ada)];
+    const [first, second, third] = many;
+    if (first === undefined || second === undefined || third === undefined) {
+      throw new Error('There are three.');
+    }
+    expect(await reads(many.map((one) => one.chat))).toEqual(ofRequests(3));
+    // A second start and more texts into the one that is there.
+    await first.eve.post('/protected-chats', first.eve.chatWith(ada).chat);
+    await first.eve.post(`/chat-queues/${first.chat}/texts`, first.eve.text().body);
+    await first.eve.post(`/chat-queues/${first.chat}/changes`, changeOf(2));
+    await first.eve.post(`/chat-queues/${first.chat}/cleared`, { place: 1 });
+    expect(await reads([first.chat])).toEqual(ofRequests(1));
+    // Who asked blocks, and somebody else closes their account.
+    await insertBlock(db, { blockerId: first.eve.account, blockedId: ada.account });
+    expect(await reads([first.chat])).toEqual(ofRequests(1));
+    await getTestDb().execute(
+      sql`update users set status = 'deleting' where id = ${second.eve.account}::uuid`,
+    );
+    expect(await reads([second.chat])).toEqual(ofRequests(1));
+    // Declined, and asked again.
+    await ada.took(await ada.post(`/conversations/${third.conversationId}/decline`));
+    await third.eve.post(`/chat-queues/${third.chat}/texts`, third.eve.text().body);
+    expect(await reads([third.chat])).toEqual(ofRequests(1));
+    // Ended while the app still knows it, alone and with others that wait.
+    await getTestDb().execute(
+      sql`delete from conversations where id = ${third.conversationId}::uuid`,
+    );
+    expect(await reads([third.chat])).toEqual(ofRequests(1));
+    expect(await reads([third.chat, second.chat])).toEqual(ofRequests(2));
+
+    await getTestDb().execute(
+      sql`update users set status = 'active' where id = ${second.eve.account}::uuid`,
+    );
+    // Only the person's own yes makes a chat of it, and then its reads are those of a chat.
+    await ada.took(await ada.post(`/conversations/${second.conversationId}/accept`));
+    expect(await reads([second.chat])).toEqual({ chats: 3, requests: 0 });
+    // Beside a chat that is read anyway a request costs nothing more.
+    await ben.took(await ben.post(`/chat-queues/${chat}/texts`, ben.text().body));
+    const before = await counted();
+    const both = [chat, first.chat].map((one) => ({ chat: one, after: 0 }));
+    await ada.post('/chat-queues/envelopes', { queues: both });
+    expect((await counted()).chats - before.chats).toBe(1);
+  });
 });
 
 describe('a session of the account that has no device', () => {
