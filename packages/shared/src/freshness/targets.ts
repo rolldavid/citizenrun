@@ -73,11 +73,21 @@ export type FreshnessTable =
   | 'jurisdictions'
   | 'districts'
   | 'results'
-  | 'people';
+  | 'people'
+  | 'candidates'
+  | 'filings'
+  | 'money'
+  | 'disclosures'
+  | 'votes'
+  | 'meetings';
 
 const OFFICIAL_PAGES: FreshnessFamily = 'official_pages';
 const HOLDERS: FreshnessFamily = 'holders';
 const MONEY: FreshnessFamily = 'money';
+const REGISTRATIONS: FreshnessFamily = 'registrations';
+const VOTES_CONGRESS: FreshnessFamily = 'votes_congress';
+const VOTES_STATE: FreshnessFamily = 'votes_state';
+const VOTES_LOCAL: FreshnessFamily = 'votes_local';
 const REFERENCE: FreshnessFamily = 'reference';
 
 /** Every column of each table with the family its value belongs to; a column not listed is `reference`. */
@@ -168,6 +178,53 @@ const FAMILY_BY_COLUMN: Readonly<
   },
   people: {
     party: HOLDERS,
+  },
+  candidates: {
+    name: REGISTRATIONS,
+    party: REGISTRATIONS,
+    status: REGISTRATIONS,
+    ballot_status: REGISTRATIONS,
+    filed_on: REGISTRATIONS,
+    qualified_on: REGISTRATIONS,
+    withdrawn_on: REGISTRATIONS,
+  },
+  filings: {
+    status: REGISTRATIONS,
+    filed_on: REGISTRATIONS,
+    received_on: REGISTRATIONS,
+    office_key: REGISTRATIONS,
+    track: REGISTRATIONS,
+  },
+  money: {
+    total_raised_cents: MONEY,
+    total_spent_cents: MONEY,
+    cash_on_hand_cents: MONEY,
+    as_of: MONEY,
+    report_period: MONEY,
+    amendment: MONEY,
+  },
+  disclosures: {
+    filed_on: OFFICIAL_PAGES,
+    period_end: OFFICIAL_PAGES,
+    amended_on: OFFICIAL_PAGES,
+    status: OFFICIAL_PAGES,
+    recusals: OFFICIAL_PAGES,
+  },
+  votes: {
+    vote_date: VOTES_STATE,
+    motion: VOTES_STATE,
+    chamber: VOTES_STATE,
+    result: VOTES_STATE,
+    roll_call_id: VOTES_STATE,
+    congress_roll_call: VOTES_CONGRESS,
+    local_roll_call: VOTES_LOCAL,
+  },
+  meetings: {
+    meeting_date: OFFICIAL_PAGES,
+    agenda_url: OFFICIAL_PAGES,
+    minutes_url: OFFICIAL_PAGES,
+    cancelled: OFFICIAL_PAGES,
+    action_date: OFFICIAL_PAGES,
   },
 });
 

@@ -496,10 +496,19 @@ async function runEntry(
         return [fromFetchResult(source, state, page)];
       }
       const html = await ctx.bucket.getBytes(page.cacheKey);
-      const link =
-        html === null
-          ? null
-          : chooseListLink(decodeHtml(html, page.contentType), page.finalUrl, recipe.link_pattern);
+      let link: string | null;
+      try {
+        link =
+          html === null
+            ? null
+            : chooseListLink(
+                decodeHtml(html, page.contentType),
+                page.finalUrl,
+                recipe.link_pattern,
+              );
+      } catch {
+        return [{ ...base, result: 'error', reason: 'parser_error' }];
+      }
       if (link === null) {
         // The page loaded but links no list now (a list published only in its filing season):
         // an outcome, not a failure, like a refused or challenged entry.
@@ -568,6 +577,8 @@ export async function runSnapshots(
   opts: {
     includeBlocked: boolean;
     states: readonly string[] | 'all';
+    /** Optional allowlist of source IDs for split per-source / per-shard acquisition. */
+    sources?: readonly string[];
     browser: () => Promise<BrowserSession>;
     collect?: ArchiverCollect;
   },
@@ -601,13 +612,17 @@ export async function runSnapshots(
 async function snapshotEntries(
   ctx: RunContext,
   entries: readonly SnapshotSource[],
-  opts: { includeBlocked: boolean; states: readonly string[] | 'all' },
+  opts: { includeBlocked: boolean; states: readonly string[] | 'all'; sources?: readonly string[] },
   browser: () => Promise<BrowserSession>,
   collect: () => Promise<CollectHooks>,
 ): Promise<SnapshotOutcome[]> {
   const outcomes: SnapshotOutcome[] = [];
+  const sourceFilter = opts.sources === undefined ? null : new Set(opts.sources);
   for (const entry of entries) {
     if (opts.states !== 'all' && !opts.states.includes(entry.state)) {
+      continue;
+    }
+    if (sourceFilter !== null && !sourceFilter.has(entry.source)) {
       continue;
     }
     if (!isDue(entry, ctx.today)) {
@@ -616,14 +631,20 @@ async function snapshotEntries(
     let results: readonly SnapshotOutcome[];
     try {
       results = await runEntry(ctx, entry, opts.includeBlocked, browser, collect);
-    } catch {
+    } catch (error) {
       // One entry's failure never stops the others; its message is not logged (it can hold a URL).
+      const name = error instanceof Error ? error.name : '';
+      const reason = /parse|syntax|format|decode/i.test(name)
+        ? 'parser_error'
+        : error instanceof NeedsBrowserError
+          ? 'needs_browser'
+          : 'exception';
       results = [
         {
           source: entry.source,
           state: entry.state,
           result: 'error',
-          reason: 'exception',
+          reason,
           bytes: null,
         },
       ];
