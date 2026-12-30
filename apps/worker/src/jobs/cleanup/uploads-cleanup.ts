@@ -235,7 +235,7 @@ type UploadState = {
   pending: boolean;
   discarded: boolean;
   settled: boolean;
-  listed: boolean;
+  no_copy: boolean;
   post_status: string | null;
   held: boolean;
   early_post: string | null;
@@ -256,7 +256,8 @@ async function cleanUpload(
     sql`select u.key, u.kind, u.object_deleted_at is null as pending,
           u.discarded_at is not null as discarded,
           u.created_at <= ${settledFrom}::timestamptz as settled,
-          exists (select 1 from media_hash_blocklist b where b.sha256 = u.sha256) as listed,
+          u.purpose = 'chat' or exists (
+            select 1 from media_hash_blocklist b where b.sha256 = u.sha256) as no_copy,
           (select p.status from post_media m join posts p on p.id = m.post_id
            where m.upload_id = u.id limit 1) as post_status,
           exists (select 1 from legal_holds h
@@ -334,7 +335,8 @@ async function cleanUpload(
 
 // A file thrown away before its post: the original and every early file, on each run. The original
 // counts as deleted only once no send of it can still arrive; until then a later run, or the sweep
-// of unused uploads, deletes again. A block-listed one leaves no trash copy (D-491).
+// of unused uploads, deletes again. A block-listed one (D-491) and one meant for a chat leave no
+// trash copy.
 async function cleanDiscarded(
   ctx: JobContext,
   uploadId: string,
@@ -349,7 +351,7 @@ async function cleanDiscarded(
     ctx,
     null,
     [upload.key, ...earlyKeys],
-    upload.listed ? 'restricted' : 'cleanup',
+    upload.no_copy ? 'restricted' : 'cleanup',
   );
   if (upload.settled) {
     await ctx.db

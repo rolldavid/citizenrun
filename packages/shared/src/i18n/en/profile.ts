@@ -12,10 +12,8 @@ export const profile = {
   },
   tabs: {
     label: 'Your profile',
-    posts: 'Posts',
     running: 'Running',
     bookmarks: 'Bookmarks',
-    sections: 'Sections of this profile',
   },
   running: {
     private: 'Only you can see this',
@@ -29,19 +27,10 @@ export const profile = {
     emptyTitle: 'Nothing saved yet.',
     emptyBody: 'Bookmark an office and it stays here with its filing date.',
   },
-  posts: {
-    emptyTitle: 'No posts yet.',
-    emptyBody: 'Share a photo or a video from where you live.',
-    create: 'Create a post',
-  },
   stats: {
-    posts_one: '{{count, number}} post',
-    posts_other: '{{count, number}} posts',
     followers_one: '{{count, number}} follower',
     followers_other: '{{count, number}} followers',
     following: '{{count, number}} following',
-    postsWord_one: 'post',
-    postsWord_other: 'posts',
     followersWord_one: 'follower',
     followersWord_other: 'followers',
     followingWord: 'following',
@@ -64,7 +53,6 @@ export const profile = {
     filed: 'Filed',
     blocked: 'You blocked this account.',
     unblock: 'Unblock',
-    noPosts: 'No posts yet.',
     notFound: 'This account is not available.',
     runningName: 'Running for {{office}}. {{status}}',
   },
@@ -246,7 +234,7 @@ export const profile = {
     personLastKnown: '{{name}} is the last known holder of the office of {{office}}, {{place}}.',
     personOther: '{{name}} on {{appName}}.',
     userTitle: '{{displayName}} (@{{handle}}) | {{appName}}',
-    userDescription: 'See posts by @{{handle}} on {{appName}}.',
+    userDescription: 'See the profile of @{{handle}} on {{appName}}.',
     photoAlt: 'Photo of {{name}}',
   },
 } as const;

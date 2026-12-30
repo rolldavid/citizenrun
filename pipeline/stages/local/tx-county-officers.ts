@@ -510,9 +510,22 @@ function statutoryProofFor(
   };
 }
 
+function normalizePartialTermDate(raw: string, edge: 'start' | 'end'): string {
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(trimmed)) return trimmed;
+  if (/^\d{4}-\d{2}$/u.test(trimmed)) {
+    return edge === 'start' ? `${trimmed}-01` : `${trimmed}-28`;
+  }
+  if (/^\d{4}$/u.test(trimmed)) {
+    return edge === 'start' ? `${trimmed}-01-01` : `${trimmed}-12-31`;
+  }
+  return trimmed;
+}
+
 function priorDayIso(iso: string): string {
-  const ms = Date.parse(`${iso}T00:00:00.000Z`);
-  if (Number.isNaN(ms)) return iso;
+  const normalized = normalizePartialTermDate(iso, 'end');
+  const ms = Date.parse(`${normalized}T00:00:00.000Z`);
+  if (Number.isNaN(ms)) return normalized;
   return new Date(ms - 86_400_000).toISOString().slice(0, 10);
 }
 
@@ -553,7 +566,10 @@ export function applyTxStatutoryTermDates<T extends ResolvableHolding>(
   if (wonBallot) {
     electionYear = Number(ballot.electionDate.slice(0, 4));
   } else if (hasTypedStart) {
-    electionYear = txCountyOfficerTermBounds(role, holding.since).electionYear;
+    electionYear = txCountyOfficerTermBounds(
+      role,
+      normalizePartialTermDate(holding.since, 'start'),
+    ).electionYear;
   } else if (hasTypedEnd) {
     electionYear = txCountyOfficerTermBounds(role, priorDayIso(holding.termEnd)).electionYear;
   } else {
@@ -833,6 +849,12 @@ export function resolveTexasCountySheriffHoldings<T extends ResolvableHolding>(
       isCertifiedWinner: boolean;
       latestVerifiedSince: string | null;
       hasCountyPostElectionSince: boolean;
+      latestSosCheckedDate: string | null;
+      latestSatCheckedDate: string | null;
+      latestCountyCheckedDate: string | null;
+      hasFreshSos: boolean;
+      hasFreshSat: boolean;
+      hasFreshCounty: boolean;
     };
 
     const groups: PersonGroup[] = [];
@@ -852,20 +874,58 @@ export function resolveTexasCountySheriffHoldings<T extends ResolvableHolding>(
           isCertifiedWinner: false,
           latestVerifiedSince: null,
           hasCountyPostElectionSince: false,
+          latestSosCheckedDate: null,
+          latestSatCheckedDate: null,
+          latestCountyCheckedDate: null,
+          hasFreshSos: false,
+          hasFreshSat: false,
+          hasFreshCounty: false,
         };
         groups.push(group);
       }
       for (const k of keys) group.keys.add(k);
       group.holdings.push(holding);
-      if (holding.carried !== true) group.hasFresh = true;
+      const isFresh = holding.carried !== true;
+      if (isFresh) group.hasFresh = true;
 
       const isSos =
         holding.kind === 'directory' && holding.directory === TX_SOS_COUNTY_OFFICERS.key;
       const isSat = holding.kind === 'directory' && holding.directory === TX_SAT_SHERIFFS.key;
       const isCounty = !isSos && !isSat;
-      if (isSos) group.fromSos = true;
-      if (isSat) group.fromSat = true;
-      if (isCounty) group.fromCounty = true;
+      const checkedDate =
+        holding.proof?.checked_at !== undefined && holding.proof.checked_at.length >= 10
+          ? holding.proof.checked_at.slice(0, 10)
+          : null;
+      if (isSos) {
+        group.fromSos = true;
+        if (isFresh) group.hasFreshSos = true;
+        if (
+          checkedDate !== null &&
+          (group.latestSosCheckedDate === null || checkedDate > group.latestSosCheckedDate)
+        ) {
+          group.latestSosCheckedDate = checkedDate;
+        }
+      }
+      if (isSat) {
+        group.fromSat = true;
+        if (isFresh) group.hasFreshSat = true;
+        if (
+          checkedDate !== null &&
+          (group.latestSatCheckedDate === null || checkedDate > group.latestSatCheckedDate)
+        ) {
+          group.latestSatCheckedDate = checkedDate;
+        }
+      }
+      if (isCounty) {
+        group.fromCounty = true;
+        if (isFresh) group.hasFreshCounty = true;
+        if (
+          checkedDate !== null &&
+          (group.latestCountyCheckedDate === null || checkedDate > group.latestCountyCheckedDate)
+        ) {
+          group.latestCountyCheckedDate = checkedDate;
+        }
+      }
 
       if (ballot !== undefined) {
         if (keys.some((k) => ballot.candidateKeys.has(k))) group.onBallot = true;
@@ -894,6 +954,21 @@ export function resolveTexasCountySheriffHoldings<T extends ResolvableHolding>(
     if (groups.length <= 1) continue;
 
     let winner: PersonGroup | null = null;
+    let holdForSingleNewerStateSource = false;
+
+    const isStateReadNewerThanCounty = (
+      stateDate: string | null,
+      stateFresh: boolean,
+      countyGroup: PersonGroup,
+    ): boolean => {
+      if (!stateFresh) return false;
+      if (!countyGroup.hasFreshCounty) return true;
+      return (
+        stateDate !== null &&
+        countyGroup.latestCountyCheckedDate !== null &&
+        stateDate > countyGroup.latestCountyCheckedDate
+      );
+    };
 
     // 1. County page with a verified post-election start date strictly newer than every competitor.
     const postElectionAppointees = groups.filter((g) => g.hasCountyPostElectionSince);
@@ -913,8 +988,46 @@ export function resolveTexasCountySheriffHoldings<T extends ResolvableHolding>(
       }
     }
 
-    // 2. Certified general election winner.
+    // 1b. Two independent Texas state lists (`tx-sos-sheriffs-treasurers` and `tx-sat-sheriffs`)
+    // read after an older county page beat the older county page (e.g. a post-election appointee
+    // confirmed by both state lists while the county page still lists the 2024 winner). When only
+    // one state source is newer than the county page, hold the seat as disputed rather than letting
+    // the older county page win on the 2024 ballot rule.
     if (winner === null) {
+      const countyGroups = groups.filter((g) => g.fromCounty);
+      if (countyGroups.length > 0) {
+        const dualNewerState = groups.filter(
+          (g) =>
+            g.fromSos &&
+            g.fromSat &&
+            countyGroups.every(
+              (c) =>
+                c === g ||
+                (isStateReadNewerThanCounty(g.latestSosCheckedDate, g.hasFreshSos, c) &&
+                  isStateReadNewerThanCounty(g.latestSatCheckedDate, g.hasFreshSat, c)),
+            ),
+        );
+        if (dualNewerState.length === 1) {
+          winner = dualNewerState[0] ?? null;
+        } else {
+          const singleNewerState = groups.some(
+            (g) =>
+              !g.fromCounty &&
+              countyGroups.some(
+                (c) =>
+                  isStateReadNewerThanCounty(g.latestSosCheckedDate, g.hasFreshSos, c) ||
+                  isStateReadNewerThanCounty(g.latestSatCheckedDate, g.hasFreshSat, c),
+              ),
+          );
+          if (singleNewerState) {
+            holdForSingleNewerStateSource = true;
+          }
+        }
+      }
+    }
+
+    // 2. Certified general election winner.
+    if (winner === null && !holdForSingleNewerStateSource) {
       const certified = groups.filter((g) => g.isCertifiedWinner);
       if (certified.length === 1 && postElectionAppointees.length === 0) {
         winner = certified[0] ?? null;
@@ -922,14 +1035,14 @@ export function resolveTexasCountySheriffHoldings<T extends ResolvableHolding>(
     }
 
     // 3. County page + last election's ballot list (two independent proofs).
-    if (winner === null) {
+    if (winner === null && !holdForSingleNewerStateSource) {
       const countyBallotWinners = groups.filter((g) => g.fromCounty && g.onBallot);
       if (countyBallotWinners.length === 1) {
         const candidate = countyBallotWinners[0];
-        const rivalHasDualStateBallotProof = groups.some(
-          (other) => other !== candidate && other.fromSos && other.fromSat && other.onBallot,
+        const rivalHasDualStateProof = groups.some(
+          (other) => other !== candidate && other.fromSos && other.fromSat,
         );
-        if (candidate !== undefined && !rivalHasDualStateBallotProof) {
+        if (candidate !== undefined && !rivalHasDualStateProof) {
           winner = candidate;
         }
       }

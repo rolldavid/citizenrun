@@ -11,6 +11,19 @@ export type ReportSheetContent = Omit<
   'onClose' | 'onReasonChange' | 'onDetailChange' | 'onSubmit'
 >;
 
+/** What is reported with the messages around it. */
+const COPIES_MESSAGES: ReadonlySet<ReportTarget['type']> = new Set<ReportTarget['type']>([
+  'message',
+  'conversation',
+  'room_message',
+  'room',
+]);
+
+/** Who reports a discussion from outside learns nothing of it, nor what became of it. */
+function isDiscussion(type: ReportTarget['type'] | undefined): boolean {
+  return type === 'office_discussion' || type === 'person_discussion';
+}
+
 function titleOf(type: ReportTarget['type'], t: TFunction): string {
   switch (type) {
     case 'post':
@@ -20,9 +33,14 @@ function titleOf(type: ReportTarget['type'], t: TFunction): string {
     case 'user':
       return t('safety:report.title.user');
     case 'message':
+    case 'room_message':
       return t('safety:report.title.message');
     case 'conversation':
+    case 'room':
       return t('safety:report.title.conversation');
+    case 'office_discussion':
+    case 'person_discussion':
+      return t('safety:report.title.discussion');
     case 'person':
       return t('safety:report.title.person');
     case 'declaration':
@@ -119,8 +137,7 @@ export function presentReportSheet(
     title: flow.target === null ? '' : titleOf(flow.target.type, t),
     // A message is reported with the messages around it, and the sheet says so.
     note:
-      flow.target !== null &&
-      (flow.target.type === 'message' || flow.target.type === 'conversation')
+      flow.target !== null && COPIES_MESSAGES.has(flow.target.type)
         ? t('safety:report.messagesNote')
         : null,
     reasons: REPORT_REASONS.map((value) => {
@@ -139,7 +156,9 @@ export function presentReportSheet(
       flow.status === 'sent'
         ? {
             title: t('safety:report.sentTitle'),
-            body: t('safety:report.sentBody'),
+            body: isDiscussion(flow.target?.type)
+              ? t('safety:report.sentQuiet')
+              : t('safety:report.sentBody'),
             doneLabel: t('common:done'),
           }
         : null,

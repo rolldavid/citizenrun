@@ -225,6 +225,8 @@ export interface MapModule {
    *  phones, where it means only that nothing is showing: their library reports no failed tile, and on
    *  Android a map that is paused or off the window answers an empty list. */
   readonly knowsEmptyViews: boolean;
-  /** Web: loads MapLibre GL JS, its worker and its stylesheet ahead of a map opening. Phones: resolves at once. */
+  /** Web: loads MapLibre GL JS, its worker and its stylesheet ahead of a map opening; in a window too narrow to
+   *  hold a map beside a list only once the page is quiet, and only where the browser says that the connection is
+   *  fast. Phones: resolves at once. */
   preload(): Promise<void>;
 }

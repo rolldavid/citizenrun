@@ -21,6 +21,9 @@ export const liveKeys: {
   conversation(id: string): QueryKey;
   messages(id: string): readonly QueryKey[];
   notifications(): readonly QueryKey[];
+  /** Every list of the inbox. */
+  chats(): QueryKey;
+  chatsUnread(): QueryKey;
 } = {
   // E-MSG-12
   unreadCounts: () => getGetUnreadMessageCountsQueryKey(),
@@ -34,4 +37,7 @@ export const liveKeys: {
   messages: (id) => [getListMessagesQueryKey(id), getListMessagesInfiniteQueryKey(id)],
   // E-NOTIF-01
   notifications: () => [getListNotificationsQueryKey(), getListNotificationsInfiniteQueryKey()],
+  // Written out until the generated client holds the inbox.
+  chats: () => ['/v1/chats'],
+  chatsUnread: () => ['/v1/chats/unread'],
 };

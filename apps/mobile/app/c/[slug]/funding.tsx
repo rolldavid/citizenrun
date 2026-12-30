@@ -3,6 +3,8 @@ import type { JSX } from 'react';
 
 import type { PersonFundingParams } from '@/features/funding/components/person-funding-alone';
 import { useFundingAlone } from '@/features/funding/components/person-funding-alone-loader';
+// Its own module: the feature's index carries what the menu reads as well.
+import { discussSlot } from '@/features/messages/components/discuss-entry';
 import { SectionAlone } from '@/features/profile/components/section-alone';
 import { PersonScreen } from '@/features/profile/screens/person-screen';
 
@@ -27,6 +29,6 @@ export default function PersonFundingRoute() {
   return Object.values(params).some((each) => each !== undefined) ? (
     alone
   ) : (
-    <PersonScreen slug={slug} address={{ section: 'funding', alone }} />
+    <PersonScreen slug={slug} address={{ section: 'funding', alone }} discuss={discussSlot} />
   );
 }

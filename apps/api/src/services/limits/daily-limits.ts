@@ -1,13 +1,14 @@
-import { comments, follows, helpOffers, likes, posts, reports } from '@citizenrun/db';
+import { comments, follows, helpOffers, likes, posts, reports, roomMembers } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
-import { LIMITS, isNewAccount, uuidFloor } from '@citizenrun/shared';
+import { DISCUSS_JOINS_PER_DAY, LIMITS, isNewAccount, uuidFloor } from '@citizenrun/shared';
 import { and, eq, gt, gte, sql } from 'drizzle-orm';
 
 // L-social-limits: the daily product limits counted from the real tables over the 24 hours
 // before `now` (D-240, D-472). The numbers are LIMITS' (D-475).
 
 /** The kinds of row a daily limit counts. */
-export type DailyLimitKind = 'follows' | 'posts' | 'comments' | 'likes' | 'reports' | 'helpOffers'; // L-social-limits
+export type DailyLimitKind =
+  'follows' | 'posts' | 'comments' | 'likes' | 'reports' | 'helpOffers' | 'discussJoins'; // L-social-limits
 
 /** Whether one more row may be added, or the seconds until the oldest counted row leaves the window. */
 export type DailyLimitResult = { ok: true } | { ok: false; retryAfterSeconds: number };
@@ -30,6 +31,8 @@ const LIMIT_OF: Record<DailyLimitKind, (isNew: boolean) => number> = {
   likes: () => LIMITS.likesPerDay,
   reports: () => LIMITS.reportsPerDay,
   helpOffers: () => LIMITS.helpOffersPerDay,
+  discussJoins: (isNew) =>
+    isNew ? DISCUSS_JOINS_PER_DAY.newAccount : DISCUSS_JOINS_PER_DAY.established,
 };
 
 async function countFollows(tx: Db | Tx, userId: string, window: Window): Promise<Counted> {
@@ -104,6 +107,24 @@ async function countHelpOffers(tx: Db | Tx, userId: string, window: Window): Pro
   return { n: row?.n ?? 0, oldest: row?.oldest ?? null };
 }
 
+async function countDiscussJoins(tx: Db | Tx, userId: string, window: Window): Promise<Counted> {
+  // index: room_members_user, room_members_ended
+  const [row] = await tx
+    .select({
+      n: sql<number>`count(*)::int`,
+      oldest: sql<Date | null>`min(${roomMembers.joinedAt})`.mapWith(roomMembers.joinedAt),
+    })
+    .from(roomMembers)
+    .where(
+      and(
+        eq(roomMembers.userId, userId),
+        eq(roomMembers.entry, 'discuss'),
+        gt(roomMembers.joinedAt, window.since),
+      ),
+    );
+  return { n: row?.n ?? 0, oldest: row?.oldest ?? null };
+}
+
 const COUNT_OF: Record<
   DailyLimitKind,
   (tx: Db | Tx, userId: string, window: Window) => Promise<Counted>
@@ -118,7 +139,18 @@ const COUNT_OF: Record<
   reports: countReports,
   // A re-offer that clears a withdrawal adds no row, so it is not counted again (PC3C-27).
   helpOffers: countHelpOffers,
+  // A chat that a follow brought counts as that follow and not here.
+  discussJoins: countDiscussJoins,
 };
+
+/**
+ * Holds the person's row to the end of the transaction, so that what they ask for at the same moment is
+ * counted one after another. Taken before the row of a room, of its seats or of a conversation.
+ */
+export async function countInTurn(tx: Tx, userId: string): Promise<void> {
+  // index: users_pkey
+  await tx.execute<never>(sql`select 1 from users where id = ${userId}::uuid for no key update`);
+}
 
 /** Whether the viewer may add one more row of `kind` in the 24 hours before `now`. */
 export async function checkDailyLimit(

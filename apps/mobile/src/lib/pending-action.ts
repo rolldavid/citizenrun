@@ -14,40 +14,32 @@ import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
 export type { PendingAction, PendingActionRecord } from '@/platform/storage';
 
-/** A press that needs an account; `post` opens Create afterwards and leaves nothing to finish. */
-export type AccountAction = PendingAction | { kind: 'post' };
-
 const KEY = 'action.pending';
 const EXPLORE: Href = '/explore';
 
 /** The page of the item the action is about. */
-export function pageOfAction(action: AccountAction): Href {
+export function pageOfAction(action: PendingAction): Href {
   switch (action.kind) {
     case 'run':
     case 'follow_office':
     case 'bookmark_office':
+    case 'discuss_office':
       return `/office/${action.slug}`;
     case 'follow_person':
+    case 'discuss_person':
       return `/c/${action.slug}`;
     case 'follow_user':
     case 'message':
     case 'help':
       return `/u/${action.handle}`;
-    case 'like_post':
-    case 'comment':
-      return `/p/${action.postId}`;
     case 'like_issue':
       return EXPLORE;
-    case 'post':
-      return '/create';
   }
 }
 
-/** Where the person returns after sign-in: a comment, a message and a post open their own page. */
-export function returnPathOf(action: AccountAction, from: PendingActionRecord['from']): Href {
-  const opensItsPage =
-    action.kind === 'comment' || action.kind === 'message' || action.kind === 'post';
-  return from === 'explore' && !opensItsPage ? EXPLORE : pageOfAction(action);
+/** Where the person returns after sign-in: a message opens the page of its person. */
+export function returnPathOf(action: PendingAction, from: PendingActionRecord['from']): Href {
+  return from === 'explore' && action.kind !== 'message' ? EXPLORE : pageOfAction(action);
 }
 
 /** Explore, or its map on the office its address names. */
@@ -67,7 +59,7 @@ export type ReturnOptions = { from?: PendingActionRecord['from']; office?: strin
  * With none, the press is kept and sign-in opens.
  */
 export function askForAccount(
-  action: AccountAction,
+  action: PendingAction,
   options: ReturnOptions & { subject?: SignUpSubject | null } = {},
 ): void {
   const { subject, ...back } = options;
@@ -79,13 +71,9 @@ export function askForAccount(
 }
 
 /** Keeps the press and opens sign-in. A later press replaces an earlier one. */
-export function keepForSignIn(action: AccountAction, options: ReturnOptions = {}): void {
+export function keepForSignIn(action: PendingAction, options: ReturnOptions = {}): void {
   const from = options.from ?? 'page';
-  if (action.kind === 'post') {
-    dropPendingAction();
-  } else {
-    storage.set(KEY, { action, from, savedAt: new Date().toISOString() });
-  }
+  storage.set(KEY, { action, from, savedAt: new Date().toISOString() });
   const back = returnPathOf(action, from);
   navigateTo(signInHref(back === EXPLORE ? explorePathOf(options.office ?? null) : back));
 }
@@ -176,42 +164,8 @@ export function usePendingActionResult(): PendingActionResult | null {
   return useSyncExternalStore(subscribeResult, pendingActionResult, pendingActionResult);
 }
 
-// The post whose composer takes the focus once, after a visitor's press on Comment. Memory only.
-let commentFocusPostId: string | null = null;
-const commentFocusListeners = new Set<() => void>();
-
-export function requestCommentFocus(postId: string): void {
-  commentFocusPostId = postId;
-  for (const listener of [...commentFocusListeners]) {
-    listener();
-  }
-}
-
-function subscribeCommentFocus(listener: () => void): () => void {
-  commentFocusListeners.add(listener);
-  return () => {
-    commentFocusListeners.delete(listener);
-  };
-}
-
-/** Whether this post's composer is asked to take the focus: the page may stand open before it is. */
-export function useCommentFocusAsked(postId: string): boolean {
-  const asked = (): boolean => commentFocusPostId === postId;
-  return useSyncExternalStore(subscribeCommentFocus, asked, asked);
-}
-
-/** True once when the kept request names this post, which clears it; false otherwise. */
-export function takeCommentFocus(postId: string): boolean {
-  if (commentFocusPostId !== postId) {
-    return false;
-  }
-  commentFocusPostId = null;
-  return true;
-}
-
 /** Restores every module default. Called by tests. */
 export function resetPendingAction(): void {
   setPendingActionResult(null);
-  commentFocusPostId = null;
   atSignIn = false;
 }

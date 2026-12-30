@@ -11,6 +11,9 @@ describe('the auth fixtures', () => {
     expect(Object.keys(signInFixtures).sort()).toEqual(
       [
         'signInMethods',
+        'signInForCampaigns',
+        'signInForDiscussion',
+        'signInForDiscuss',
         'signInMethodsEmailOnly',
         'signInMethodsBusy',
         'signInMethodsNotice',

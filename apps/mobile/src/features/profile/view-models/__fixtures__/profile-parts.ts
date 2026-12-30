@@ -1,30 +1,12 @@
-import type {
-  FollowListItem,
-  Me,
-  OfficeSummary,
-  PersonSummary,
-  PostView,
-  UserProfile,
-  UserSummary,
-} from '@citizenrun/shared';
+import type { FollowListItem, Me, OfficeSummary, PersonSummary, UserProfile, UserSummary } from '@citizenrun/shared';
 
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
-import {
-  FIXTURE_AMES_ID,
-  FIXTURE_CRUZ_PERSON_ID,
-  FIXTURE_DIAZ_ID,
-  fixturePhotoMedia,
-  fixturePost,
-  fixtureUser,
-  fixtureVideoMedia,
-} from '@/lib/view-models/__fixtures__/social';
+import { FIXTURE_AMES_ID, FIXTURE_CRUZ_PERSON_ID, FIXTURE_DIAZ_ID, fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import type { OfficeActions, OfficeEntry, Paged } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import { bookmarkEntry } from '../own-profile.build';
-import { postCells } from '../user-profile.build';
-import type { PostCell } from '../user-profile.types';
 
 // Parts the profile screens' fixtures share. Every account, person and office here is invented:
 // test_ handles with Fixture names, offices titled Fixture in the state ZZ.
@@ -46,30 +28,6 @@ export function profileFixtureId(n: number): string {
 
 export function pagedOf<T>(items: readonly T[], status: Paged<T>['status'] = 'end'): Paged<T> {
   return { items, status, onEndReached: noop, onRetryMore: noop };
-}
-
-/**
- * `count` posts by `author`, newest first, each with one photo cycling through the test patterns;
- * with `video`, the fourth is the test clip.
- */
-export function gridCells(
-  author: UserSummary,
-  count: number,
-  options: { video?: boolean; idBase?: number } = {},
-): PostCell[] {
-  const posts: PostView[] = Array.from({ length: count }, (_, index) => {
-    const media =
-      options.video === true && index === 3 ? fixtureVideoMedia() : fixturePhotoMedia(index);
-    return fixturePost({
-      id: profileFixtureId((options.idBase ?? 100) + index),
-      author,
-      caption: null,
-      media: [media],
-      mediaCount: 1,
-      createdAt: fixtureInstant(-index, '15:20'),
-    });
-  });
-  return postCells(posts);
 }
 
 /** The user summary of the signed-in viewer `me`, as the API sends it about them. */

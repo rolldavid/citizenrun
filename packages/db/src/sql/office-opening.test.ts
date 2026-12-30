@@ -48,6 +48,58 @@ describe('openingOrder', () => {
     expect(order[12]).toMatchObject({ officeTypeId: 'type-0' });
   });
 
+  /** Offices of one state and one type stand at one rank, as the scores put them. */
+  function country(states: number, types: number, count: number): OpeningOffice[] {
+    const kinds = Array.from({ length: states * types }, (_unused, index) => ({
+      state: `S${String(index % states)}`,
+      officeTypeId: `type-${String(Math.floor(index / states))}`,
+      // Spread over the ranks without chance: 7919 is prime to every size used here.
+      rank: (index * 7919) % (states * types),
+    })).sort((a, b) => a.rank - b.rank);
+    return kinds.flatMap(({ state, officeTypeId }) =>
+      Array.from({ length: count }, (_unused, n) => ({
+        id: `${state}-${officeTypeId}-${String(n)}`,
+        state,
+        officeTypeId,
+        licensed: false,
+      })),
+    );
+  }
+
+  /** The places whose office has the state and the type of one of the three before it. */
+  function alike(order: readonly OpeningOffice[]): number[] {
+    return order.flatMap((row, at) =>
+      order
+        .slice(Math.max(0, at - 3), at)
+        .some(({ state, officeTypeId }) => state === row.state && officeTypeId === row.officeTypeId)
+        ? [at]
+        : [],
+    );
+  }
+
+  it('puts no two of one state and one type within three places while another fits', () => {
+    const all = country(50, 12, 10);
+    // In the order of the scores they stand side by side.
+    expect(alike(all.slice(0, 48)).length).toBeGreaterThan(30);
+    for (const whenNoneFits of ['end', 'least'] as const) {
+      const order = openingOrder(all, whenNoneFits);
+      expect(alike(order.slice(0, 48))).toEqual([]);
+      for (let from = 0; from + PAGE <= order.length; from += 1) {
+        const page = order.slice(from, from + PAGE);
+        expect(most(page, (row) => row.state)).toBeLessThanOrEqual(2);
+        expect(most(page, (row) => row.officeTypeId)).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+
+  it('fills the list from two states, and from one state with one type', () => {
+    const two = openingOrder(country(2, 12, 30), 'least');
+    expect(two).toHaveLength(OPENING_PLACES);
+    expect(alike(two.slice(0, 48))).toEqual([]);
+    const one = openingOrder(country(1, 1, 60), 'least');
+    expect(one.map((row) => row.id)).toEqual(country(1, 1, 60).map((row) => row.id));
+  });
+
   it('says nothing when the offices are too few or too alike for one page', () => {
     expect(openingOrder([])).toEqual([]);
     expect(openingOrder(offices(3, 20, 10))).toEqual([]);

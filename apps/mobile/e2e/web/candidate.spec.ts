@@ -25,8 +25,8 @@ const USER = seedUser('seed_user_16');
 const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 /** The seeded stack's facts (TC-33), written at each start of the stack. */
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
-/** A thread's route: `/messages/<conversation id>`. */
-const THREAD_URL = /\/messages\/([0-9a-f-]{36})$/;
+/** A thread's route: `/chats/dm/<conversation id>`. */
+const THREAD_URL = /\/chats\/dm\/([0-9a-f-]{36})$/;
 
 type CandidateFacts = { claimedPerson: string | null; unclaimedPerson: string | null };
 

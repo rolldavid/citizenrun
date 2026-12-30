@@ -2,6 +2,7 @@ import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetNavigationState } from '@/lib/navigation';
+import { clearRetiredPage, useRetiredPage } from '@/lib/retired-page';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { keepLinkOpener, resetStartLink, routeSystemLink } from '@/lib/start-link';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
@@ -13,8 +14,6 @@ import { resetRouterMock, routerCalls, setNavigatorReady, setRoute } from '@/tes
 
 import { resetSystemState, setBoot, setMinorEnded } from '../data/system-state';
 
-import { isCreateDialogOpen, resetCreateDialog } from './create-dialog-store';
-import { useGuardState } from './guard-state';
 import { useNavigationGuard } from './use-navigation-guard';
 
 // The window size jsdom starts with, restored after each test.
@@ -39,7 +38,6 @@ afterEach(() => {
   resetStartLink();
   resetSessionPresence();
   resetSystemState();
-  resetCreateDialog();
   setViewport(DEFAULT_VIEWPORT.width, DEFAULT_VIEWPORT.height);
   constants.extra.variant = 'development';
 });
@@ -77,7 +75,7 @@ describe('useNavigationGuard', () => {
       setNavigatorReady(true);
     });
     await waitFor(() => {
-      expect(routerCalls).toEqual([{ op: 'replace', path: '/welcome' }]);
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
     });
   });
 
@@ -97,30 +95,30 @@ describe('useNavigationGuard', () => {
     act(() => {
       setBoot('ready');
     });
-    // The welcome screen takes Home's place first: a replace after the link would take the link's page.
+    // Explore takes the start's place first: a replace after the link would take the link's page.
     await waitFor(() => {
-      expect(routerCalls).toEqual([{ op: 'replace', path: '/welcome' }]);
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
     });
     await waitFor(() => {
-      expect(opened).toEqual(['fixture-scheme://messages after 1']);
+      expect(opened).toEqual(['/chats after 1']);
     });
     act(() => {
-      setRoute('/messages');
+      setRoute('/chats');
     });
     await waitFor(() => {
-      expect(routerCalls.at(-1)).toEqual({ op: 'replace', path: '/sign-in?next=%2Fmessages' });
+      expect(routerCalls.at(-1)).toEqual({ op: 'replace', path: '/sign-in?next=%2Fchats' });
     });
     expect(opened).toHaveLength(1);
   });
 
-  it('sends a visitor with no session from / to the welcome screen', async () => {
+  it('sends a visitor with no session from / to Explore', async () => {
     setBoot('ready');
     setSessionPresence('absent');
     renderHookWithClient(() => {
       useNavigationGuard();
     });
     await waitFor(() => {
-      expect(routerCalls).toEqual([{ op: 'replace', path: '/welcome' }]);
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
     });
   });
 
@@ -131,7 +129,7 @@ describe('useNavigationGuard', () => {
       useNavigationGuard();
     });
     await waitFor(() => {
-      expect(routerCalls).toEqual([{ op: 'replace', path: '/onboarding/handle' }]);
+      expect(routerCalls.at(-1)).toEqual({ op: 'replace', path: '/onboarding/handle' });
     });
   });
 
@@ -147,9 +145,9 @@ describe('useNavigationGuard', () => {
     });
   });
 
-  // The landing page's sign-up button pushes the sign-in screen over the visitor's Home, so a
-  // replace at the end of onboarding would leave a second Home in the stack under the new one.
-  it('ends sign-up by dismissing back to Home, not by stacking a second Home', async () => {
+  // Sign-in opens over Explore, so a replace at the end of onboarding would leave a second Explore,
+  // and a second map, in the stack under the new one.
+  it('ends sign-up by dismissing back to Explore, not by stacking a second one', async () => {
     setBoot('ready');
     signedIn(fixtureMe({ onboardingStep: 'done' }));
     setRoute('/onboarding/location');
@@ -157,7 +155,7 @@ describe('useNavigationGuard', () => {
       useNavigationGuard();
     });
     await waitFor(() => {
-      expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/' }]);
+      expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/explore' }]);
     });
   });
 
@@ -186,7 +184,7 @@ describe('useNavigationGuard', () => {
     await settle();
     rerender();
     await settle();
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/welcome' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
   });
 
   it('waits while a session may exist and Me has not loaded', async () => {
@@ -226,83 +224,56 @@ describe('useNavigationGuard', () => {
     expect(routerCalls).toEqual([]);
   });
 
-  it('opens the create dialog on Home for /create on a wide screen', async () => {
-    setViewport(1440, 900);
+  it('leads the old page for a post to Explore at every size, for anyone, and has it said once', async () => {
+    for (const [width, height] of [
+      [400, 800],
+      [1440, 900],
+    ] as const) {
+      for (const who of ['present', 'absent'] as const) {
+        routerCalls.length = 0;
+        setViewport(width, height);
+        setBoot('ready');
+        if (who === 'present') signedIn();
+        else setSessionPresence('absent');
+        setRoute('/create');
+        const { result, unmount } = renderHookWithClient(() => {
+          useNavigationGuard();
+          return useRetiredPage();
+        });
+        await waitFor(() => {
+          expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
+        });
+        expect(result.current, `${String(width)} ${who}`).toBe(true);
+        act(clearRetiredPage);
+        unmount();
+      }
+    }
+  });
+
+  it('keeps what an old address carried', async () => {
     setBoot('ready');
     signedIn();
-    setRoute('/create');
-    renderHookWithClient(() => {
-      useNavigationGuard();
-    });
-    await waitFor(() => {
-      expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
-    });
-    expect(isCreateDialogOpen()).toBe(true);
+    for (const [path, params, target] of [
+      ['/messages', { share: '1' }, '/chats?share=1'],
+      ['/messages/c1', { id: 'c1' }, '/chats/dm/c1'],
+      ['/profile', { list: 'following' }, '/campaigns'],
+      ['/', { next: '/office/x' }, '/office/x'],
+    ] as const) {
+      routerCalls.length = 0;
+      setRoute(path, params);
+      const { result, unmount } = renderHookWithClient(() => {
+        useNavigationGuard();
+        return useRetiredPage();
+      });
+      await waitFor(() => {
+        expect(routerCalls, path).toEqual([{ op: 'replace', path: target }]);
+      });
+      expect(result.current, path).toBe(false);
+      unmount();
+    }
   });
 
-  it('leaves /create to the create screen on a phone', async () => {
-    setViewport(400, 800);
-    setBoot('ready');
-    signedIn();
-    setRoute('/create');
-    renderHookWithClient(() => {
-      useNavigationGuard();
-    });
-    await waitFor(() => {
-      expect(stub.requests).toHaveLength(1);
-    });
-    await settle();
-    expect(routerCalls).toEqual([]);
-    expect(isCreateDialogOpen()).toBe(false);
-  });
-
-  it('turning a phone on its side keeps the create screen, and the next visit opens the dialog', async () => {
-    setViewport(400, 800);
-    setBoot('ready');
-    signedIn();
-    setRoute('/create');
-    const { result } = renderHookWithClient(() => {
-      useNavigationGuard();
-      return useGuardState();
-    });
-    await waitFor(() => {
-      expect(result.current.input.session.kind).toBe('ready');
-    });
-    act(() => {
-      setViewport(800, 400);
-    });
-    await waitFor(() => {
-      expect(result.current.input.breakpoint).toBe('medium');
-    });
-    expect(routerCalls).toEqual([]);
-    expect(isCreateDialogOpen()).toBe(false);
-
-    act(() => {
-      setRoute('/explore');
-    });
-    act(() => {
-      setRoute('/create');
-    });
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
-    expect(isCreateDialogOpen()).toBe(true);
-  });
-
-  it('opens no dialog for a redirect to / from another path', async () => {
-    constants.extra.variant = 'production';
-    setViewport(1440, 900);
-    setBoot('ready');
-    setSessionPresence('absent');
-    setRoute('/dev/gallery');
-    renderHookWithClient(() => {
-      useNavigationGuard();
-    });
-    await waitFor(() => {
-      expect(routerCalls[0]).toEqual({ op: 'replace', path: '/' });
-    });
-    expect(isCreateDialogOpen()).toBe(false);
-  });
-
-  it('sends a development route to / in a production build', async () => {
+  it('sends a development route to Explore in a production build', async () => {
     constants.extra.variant = 'production';
     setBoot('ready');
     setSessionPresence('absent');
@@ -311,9 +282,8 @@ describe('useNavigationGuard', () => {
       useNavigationGuard();
     });
     await waitFor(() => {
-      expect(routerCalls[0]).toEqual({ op: 'replace', path: '/' });
+      expect(routerCalls[0]).toEqual({ op: 'replace', path: '/explore' });
     });
-    // From `/` the visitor goes on to the welcome screen, by the guard's next row.
-    expect(routerCalls.filter((call) => call.path === '/')).toHaveLength(1);
+    expect(routerCalls).toHaveLength(1);
   });
 });

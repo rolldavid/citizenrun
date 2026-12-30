@@ -35,7 +35,7 @@ import { shot } from './helpers/shot.ts';
 // a district's offices by click, hover, keyboard, mouse and touch, and the `/` key, as seed user 01
 // in all four projects. The map draws over the fixture base map.
 
-const { explore, office, person, post } = SELECTORS;
+const { explore, office, person } = SELECTORS;
 
 const JOURNEY_TIMEOUT_MS = 180_000;
 /** The seed user every step is signed in as, and the one client address it sends (TC-26). */
@@ -284,26 +284,6 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     ).toEqual([]);
     await expectNoA11yViolations(page);
     await shot(page, 'explore-grid');
-
-    // A post cell opens the post: a page on a phone, a dialog over Explore on a wide window.
-    const cell = page.getByTestId(explore.gridList).locator('a[href^="/p/"]').first();
-    await expect(cell).toBeVisible();
-    // The press scrolls the cell into view first; the grid is measured where it is pressed.
-    await cell.scrollIntoViewIfNeeded();
-    const before = await cell.boundingBox();
-    await cell.click();
-    await expect(page).toHaveURL(/\/p\/[^/]+$/);
-    const opened = desktop ? page.getByTestId(post.dialog) : page;
-    await expect(opened.getByTestId(post.actions)).toBeVisible();
-    await expectNoA11yViolations(page);
-    await page.goBack();
-    await expect(page).toHaveURL(/\/explore$/);
-    await expect(cell).toBeVisible();
-    // The page lays the screen out again once it is shown; the grid then stands where it was.
-    await expect
-      .poll(() => cell.boundingBox(), { message: 'the grid is where it was' })
-      .toEqual(before);
-    await expectNoA11yViolations(page);
 
     // Candidates who filed stand among the offices; the count comes from the API.
     if (seedFacts().claimedPerson === null) {

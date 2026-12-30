@@ -556,4 +556,47 @@ describe('Massachusetts statute pass, municipal', () => {
     // the Town Administrator rather than elected (superseding § 3-1).
     expect(entry('town-clerk').applies_to?.exclude_unit_keys).toContain('census:166526');
   });
+
+  it('prevents duplicate town boards with reordered title words and keeps Natick and Chelmsford select boards intact', () => {
+    const townGroup = fragment.template.government_types.find((g) => g.key === 'town');
+    expect(townGroup).toBeDefined();
+
+    // Every town office key must be unique, and no single town may carry two offices whose
+    // significant title words match in any order (preventing silent duplicates such as
+    // `Park Commission` vs `Parks and Recreation` or `Trust Funds` vs `Commissioners of Trust Funds`).
+    const stopWords = new Set(['and', 'of', 'the', 'town', 'board', 'commission', 'commissioners']);
+    const stem = (word: string) =>
+      word.length > 4 && word.endsWith('s') ? word.slice(0, -1) : word;
+    const wordSignature = (title: string): string =>
+      title
+        .replace(/\{[^}]+\}/gu, ' ')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gu, ' ')
+        .trim()
+        .split(/\s+/u)
+        .filter((w) => w !== '' && !stopWords.has(w))
+        .map(stem)
+        .sort()
+        .join('|');
+
+    const keys = new Set<string>();
+    const seenByUnitAndSig = new Map<string, string>();
+    for (const office of townGroup?.offices ?? []) {
+      expect(keys.has(office.key), `duplicate template key ${office.key}`).toBe(false);
+      keys.add(office.key);
+      // Precinct town-meeting offices must never share township-board with Select Boards.
+      expect(office.key).not.toMatch(/^(?:natick|chelmsford)-town-meeting-precinct-/u);
+      const sig = wordSignature(office.title);
+      if (sig === '') continue;
+      for (const unitKey of office.applies_to?.unit_keys ?? []) {
+        const pair = `${unitKey}|${sig}`;
+        const prev = seenByUnitAndSig.get(pair);
+        expect(
+          prev,
+          `unit ${unitKey} has duplicate board titles (${prev ?? ''} vs ${office.key}: ${office.title})`,
+        ).toBeUndefined();
+        seenByUnitAndSig.set(pair, office.key);
+      }
+    }
+  });
 });

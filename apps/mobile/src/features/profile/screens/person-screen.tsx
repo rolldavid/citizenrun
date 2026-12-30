@@ -12,13 +12,19 @@ import { opensOnPage } from '@/features/profile/view-models/person-parts';
 import type { PersonSection } from '@/features/profile/view-models/person-parts';
 import type { PersonViewModel } from '@/features/profile/view-models/person.types';
 import { usePersonViewModel } from '@/features/profile/view-models/use-person-view-model';
+import type { DiscussSlot } from '@/lib/discuss-slot';
 import { goBack } from '@/lib/navigation';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import { space } from '@/ui/tokens';
 
-export type PersonScreenProps = { slug: string; address?: PersonAddress | null };
+export type PersonScreenProps = {
+  slug: string;
+  address?: PersonAddress | null;
+  /** The way into the person's discussion; null draws nothing and keeps no room. */
+  discuss?: DiscussSlot | null;
+};
 
 const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
 
@@ -60,13 +66,15 @@ export type PersonAddress = {
 export function PersonScreenView({
   vm,
   section = null,
+  discuss = null,
 }: {
   vm: PersonViewModel;
   section?: PersonSection | null;
+  discuss?: DiscussSlot | null;
 }): JSX.Element {
   return (
     <ScreenVisit>
-      <PersonStates vm={vm} section={section} />
+      <PersonStates vm={vm} section={section} discuss={discuss} />
     </ScreenVisit>
   );
 }
@@ -74,9 +82,11 @@ export function PersonScreenView({
 function PersonStates({
   vm,
   section,
+  discuss,
 }: {
   vm: PersonViewModel;
   section: PersonSection | null;
+  discuss: DiscussSlot | null;
 }): JSX.Element {
   const t = usePersonT();
   // What draws a loaded person arrives on demand, asked for while the person is on the way.
@@ -144,7 +154,13 @@ function PersonStates({
       if (page.parts !== null) {
         // Another person's page starts with every part closed.
         return (
-          <page.parts.PersonPage key={vm.data.person.id} vm={vm} onBack={leave} section={section} />
+          <page.parts.PersonPage
+            key={vm.data.person.id}
+            vm={vm}
+            onBack={leave}
+            section={section}
+            discuss={discuss}
+          />
         );
       }
       // The person has answered before the code that draws the page: the loading blocks stay
@@ -177,7 +193,11 @@ function PersonStates({
  * SCR-c-slug at `/c/<slug>`, and at the addresses of its votes and its money, which open their part
  * and move the page to it. A page whose person has no such part on it draws the section alone.
  */
-export function PersonScreen({ slug, address = null }: PersonScreenProps): JSX.Element {
+export function PersonScreen({
+  slug,
+  address = null,
+  discuss = null,
+}: PersonScreenProps): JSX.Element {
   const t = usePersonT();
   const vm = usePersonViewModel(slug);
   const { parts } = usePersonPage();
@@ -194,7 +214,7 @@ export function PersonScreen({ slug, address = null }: PersonScreenProps): JSX.E
           {t('common:documentTitle', { title: t('profile:person.documentTitle') })}
         </head.Title>
       )}
-      <PersonScreenView vm={vm} section={address?.section ?? null} />
+      <PersonScreenView vm={vm} section={address?.section ?? null} discuss={discuss} />
     </>
   );
 }

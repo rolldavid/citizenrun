@@ -5,11 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WARM_UP_APPLICATION } from '../../lib/warm-read.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { landingSource } from '../../web/public-pages/landing.ts';
+import { exploreFirstSource } from '../../web/public-pages/explore-first.ts';
 import { landingOfficeIds } from './landing.ts';
 import { startLandingWarmUp, waitAtMost } from './warm-landing.ts';
 
-// The landing page's offices and strip, read once by each API process at its start.
+// Explore's first page, read once by each API process at its start.
 
 let app: TestApp;
 let officeId: string;
@@ -64,20 +64,27 @@ async function withOfficesLocked(during: () => Promise<void>): Promise<void> {
 }
 
 describe('startLandingWarmUp', () => {
-  it('fills what the landing page answers from, over a connection of its own', async () => {
+  it("fills what Explore's first page is written from, over a connection of its own", async () => {
     const execute = vi.spyOn(app.deps.db, 'execute');
     await startLandingWarmUp(app.deps).done;
     expect(execute).not.toHaveBeenCalled();
     expect(logged()).toEqual([{ outcome: 'done', timed: true }]);
     await expect.poll(() => connections()).toBe(0);
-    // The database is busy from here on: the ids and the offices are there already.
+    // The database is busy from here on: the page is there already.
     execute.mockRejectedValue(Object.assign(new Error('no answer'), { code: '57014' }));
-    expect((await landingOfficeIds(app.deps, app.deps.clock.now())).value).toEqual([officeId]);
+    const { page } = await exploreFirstSource(app.deps, app.deps.env).get(app.deps.clock.now());
+    expect(page?.items.length).toBeGreaterThan(0);
+    // No page shows the offices of GET /v1/landing: they were not read.
+    expect(await landingOfficeIds(app.deps, app.deps.clock.now())).toMatchObject({ known: false });
+  });
+
+  it('GET /v1/landing reads its offices when it is asked, and keeps them', async () => {
+    await startLandingWarmUp(app.deps).done;
     expect(await landingIds()).toEqual([officeId]);
-    // So is the sample that the server writes into the page itself.
-    const source = landingSource(app.deps, app.deps.env);
-    const sample = await source.get(app.deps.clock.now());
-    expect(sample.offices.map((office) => office.id)).toEqual([officeId]);
+    vi.spyOn(app.deps.db, 'execute').mockRejectedValue(
+      Object.assign(new Error('no answer'), { code: '57014' }),
+    );
+    expect(await landingIds()).toEqual([officeId]);
   });
 
   it('a read past its limit keeps nothing, and the next visit reads for itself', async () => {

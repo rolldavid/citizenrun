@@ -26,7 +26,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-const TABS = ['Home', 'Explore', 'Post', 'Activity', 'Profile'];
+const TABS = ['Explore', 'Campaigns', 'Chats', 'Activity', 'Profile'];
 
 /** The bar where the tab navigator draws it: inside the root layout, with that layout's values. */
 function draw(vm: RootViewModel): void {
@@ -55,7 +55,7 @@ describe('RootTabBar', () => {
     for (const name of TABS) {
       expect(screen.getByRole('link', { name })).toBeTruthy();
     }
-    const home = screen.getByRole('link', { name: 'Home' });
+    const home = screen.getByRole('link', { name: 'Explore' });
     expect(home.getAttribute('aria-current')).toBe('page');
     expect(tabs().filter((tab) => tab.getAttribute('aria-current') !== null)).toEqual([home]);
 
@@ -64,7 +64,7 @@ describe('RootTabBar', () => {
     expect(onReselect).not.toHaveBeenCalled();
 
     fireEvent.click(home);
-    expect(onReselect.mock.calls).toEqual([['home']]);
+    expect(onReselect.mock.calls).toEqual([['explore']]);
     expect(onNavigate).toHaveBeenCalledTimes(1);
   });
 
@@ -75,19 +75,19 @@ describe('RootTabBar', () => {
       shell: {
         ...fixtures.rootSignedIn.shell,
         active: 'profile',
-        unread: { messages: 0, activity: 2 },
+        unread: { chats: 0, activity: 2 },
       },
     });
     expect(screen.getByTestId('shell.tab-profile').getAttribute('aria-current')).toBe('page');
-    expect(screen.getByTestId('shell.tab-home').getAttribute('aria-current')).toBeNull();
+    expect(screen.getByTestId('shell.tab-explore').getAttribute('aria-current')).toBeNull();
     expect(screen.getByTestId('shell.tab-activity').getAttribute('aria-label')).toContain('2');
 
-    // A pushed route with no tab under it: Home stands as the active item.
+    // A page that belongs to no destination: none is the current one.
     draw({
       ...fixtures.rootSignedIn,
       shell: { ...fixtures.rootSignedIn.shell, active: null },
     });
-    expect(screen.getByTestId('shell.tab-home').getAttribute('aria-current')).toBe('page');
+    expect(tabs().filter((tab) => tab.getAttribute('aria-current') !== null)).toEqual([]);
   });
 
   it('no tab bar on the rail shells', () => {
@@ -98,7 +98,7 @@ describe('RootTabBar', () => {
       setViewport(width, height);
       draw(fixtures.rootSignedIn);
       expect(tabs()).toEqual([]);
-      expect(screen.queryByTestId('shell.tab-home')).toBeNull();
+      expect(screen.queryByTestId('shell.tab-explore')).toBeNull();
       // The rail is the one navigation there.
       expect(screen.getAllByRole('navigation')).toHaveLength(1);
       expect(screen.getByTestId('shell.rail')).toBeTruthy();

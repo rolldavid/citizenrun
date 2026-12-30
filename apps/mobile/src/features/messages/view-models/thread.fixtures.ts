@@ -28,6 +28,7 @@ import {
 
 import type { LocalSendState } from '../data/use-send-message';
 
+import { AGENDA, WALK, fixtureAccess, fixtureChosen } from './__fixtures__/attachments';
 import { userEntryFor } from './inbox.build';
 import { composerState, seenMessageIdFor, threadMessages } from './thread.build';
 import type { ThreadBinders } from './thread.build';
@@ -175,6 +176,7 @@ function message(
     removed: false,
     body: null,
     photo: null,
+    attachment: null,
     shared: null,
     createdAt: at,
     ...fields,
@@ -207,16 +209,20 @@ function entries(
   });
 }
 
+const ACCESS = fixtureAccess({ links: { [`${WALK.id}:poster`]: PLACEHOLDER_URI } });
+
 const OPEN_COMPOSER: ThreadReady['composer'] = {
   mode: 'open',
   closedReason: null,
-  canAttachPhoto: true,
+  canAttach: true,
   linksAllowed: true,
-  draft: '',
+  readDraft: () => '',
   attachment: null,
+  dragging: false,
   sharing: null,
   onDraftChange: noop,
-  onPickPhoto: noop,
+  onAttach: noop,
+  onRetryAttachment: noop,
   onRemoveAttachment: noop,
   onSend: noop,
   onAccept: noop,
@@ -228,7 +234,7 @@ const OPEN_COMPOSER: ThreadReady['composer'] = {
 const CLOSED_COMPOSER: ThreadReady['composer'] = {
   ...OPEN_COMPOSER,
   mode: 'closed',
-  canAttachPhoto: false,
+  canAttach: false,
 };
 
 function data(
@@ -242,6 +248,7 @@ function data(
     other: userEntryFor(other),
     startMode: null,
     messages: { items: entries(confirmed), status: 'end', onEndReached: noop, onRetryMore: noop },
+    attachments: ACCESS,
     seenMessageId: seenMessageIdFor(thread, confirmed),
     composer: OPEN_COMPOSER,
     muted: thread?.muted ?? false,
@@ -367,7 +374,7 @@ function localText(
       conversationId: ACTIVE_ID,
       recipientId: DANA.id,
       input: { id: messageIdAt(at, serial), body },
-      local: { photo: null, sharing: null },
+      local: { attachment: null, sharing: null },
     },
     ...state,
   };
@@ -380,7 +387,7 @@ export const threadActive: ThreadViewModel = ready(ACTIVE_DATA);
 export const threadNew: ThreadViewModel = ready(
   data(null, CAROL, [], {
     startMode: 'request',
-    composer: { ...OPEN_COMPOSER, canAttachPhoto: false, linksAllowed: false },
+    composer: { ...OPEN_COMPOSER, canAttach: false, linksAllowed: false },
     seenMessageId: null,
   }),
 );
@@ -419,7 +426,7 @@ const INCOMING = conversation(INCOMING_ID, SAM, {
 
 export const threadRequestIncoming: ThreadViewModel = ready(
   data(INCOMING, SAM, INCOMING_MESSAGES, {
-    composer: { ...OPEN_COMPOSER, mode: 'request', canAttachPhoto: false, linksAllowed: false },
+    composer: { ...OPEN_COMPOSER, mode: 'request', canAttach: false, linksAllowed: false },
   }),
 );
 
@@ -442,7 +449,7 @@ const OUTGOING = conversation(OUTGOING_ID, CAROL, {
 
 export const threadRequestOutgoing: ThreadViewModel = ready(
   data(OUTGOING, CAROL, OUTGOING_MESSAGES, {
-    composer: { ...OPEN_COMPOSER, canAttachPhoto: false, linksAllowed: false },
+    composer: { ...OPEN_COMPOSER, canAttach: false, linksAllowed: false },
   }),
 );
 
@@ -554,6 +561,22 @@ export const threadRemoved: ThreadViewModel = ready(
   ]),
 );
 
+/** A video and files between two people, one of them on its way to the check. */
+export const threadFiles: ThreadViewModel = ready(
+  data(PHOTO_THREAD, DANA, [
+    PHOTO_OPENING,
+    message(PHOTO_ID, '2026-11-16T17:03:00.000Z', 48, DANA, {
+      body: 'The way to the hall.',
+      attachment: WALK,
+    }),
+    message(PHOTO_ID, '2026-11-16T17:05:00.000Z', 49, DANA, { attachment: AGENDA }),
+    message(PHOTO_ID, '2026-11-16T17:06:00.000Z', 50, JO, {
+      status: 'processing',
+      attachment: { ...AGENDA, state: 'processing' },
+    }),
+  ]),
+);
+
 const COLLAPSED_MESSAGES: readonly MessageView[] = [
   message(INCOMING_ID, '2026-11-16T15:22:00.000Z', 13, SAM, {
     body: 'A fixture message the filter held back.',
@@ -561,7 +584,7 @@ const COLLAPSED_MESSAGES: readonly MessageView[] = [
   }),
 ];
 const COLLAPSED_DATA = data(INCOMING, SAM, COLLAPSED_MESSAGES, {
-  composer: { ...OPEN_COMPOSER, mode: 'request', canAttachPhoto: false, linksAllowed: false },
+  composer: { ...OPEN_COMPOSER, mode: 'request', canAttach: false, linksAllowed: false },
 });
 
 export const threadCollapsed: ThreadViewModel = ready(COLLAPSED_DATA);
@@ -634,26 +657,77 @@ export const threadSharing: ThreadViewModel = ready({
   composer: { ...OPEN_COMPOSER, sharing: { type: 'office', office: WARD_3 } },
 });
 
+/** A photo in the bar, as large as a phone's photo is once it is made ready. */
+const PICKED = fixtureChosen({ previewUri: PLACEHOLDER_URI });
+
 export const threadAttachment: ThreadViewModel = ready({
   ...ACTIVE_DATA,
-  composer: { ...OPEN_COMPOSER, attachment: { previewUri: PLACEHOLDER_URI, status: 'ready' } },
+  composer: { ...OPEN_COMPOSER, attachment: PICKED },
+});
+
+// A photo with words: the arrow sends both.
+export const threadAttachmentWords: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  composer: { ...OPEN_COMPOSER, readDraft: () => 'The sign-up sheet.', attachment: PICKED },
 });
 
 export const threadAttachmentUploading: ThreadViewModel = ready({
   ...ACTIVE_DATA,
   composer: {
     ...OPEN_COMPOSER,
-    attachment: { previewUri: PLACEHOLDER_URI, status: 'uploading' },
+    attachment: { ...PICKED, status: 'uploading', progress: 0.4 },
   },
 });
 
 export const threadAttachmentFailed: ThreadViewModel = ready({
   ...ACTIVE_DATA,
-  composer: { ...OPEN_COMPOSER, attachment: { previewUri: PLACEHOLDER_URI, status: 'failed' } },
-  toast: { seq: 1, kind: 'upload', copy: 'failed' },
+  composer: { ...OPEN_COMPOSER, attachment: { ...PICKED, status: 'failed' } },
+  toast: { seq: 1, kind: 'attachment', notice: 'onlyOne' },
+});
+
+// Words that wait to be sent: the arrow is there.
+export const threadDraft: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  composer: { ...OPEN_COMPOSER, readDraft: () => 'I can share the agenda.' },
+});
+
+// More lines than the field grows to: the rest scrolls inside it.
+export const threadLongDraft: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  composer: {
+    ...OPEN_COMPOSER,
+    readDraft: () =>
+      [
+        'Mill Road, tomorrow:',
+        '5:30 pm at the door',
+        '6:00 pm sign-up closes',
+        '6:15 pm the board sits',
+        '7:00 pm public comment',
+        '3 minutes each',
+        'Bring photos of the water.',
+      ].join('\n'),
+  },
 });
 
 const LINKS_ID = fixtureId(305);
+
+/** A long history, so the thread scrolls in every window. */
+const MANY_LINES = ['Is the sign-up sheet at the door?', 'Yes, from 5:30 pm.', 'I will be there.'];
+export const threadMany: ThreadViewModel = ready(
+  data(
+    ACTIVE,
+    DANA,
+    Array.from({ length: 60 }, (_, at) =>
+      texted(
+        ACTIVE_ID,
+        new Date(Date.parse('2026-11-16T14:00:00.000Z') + at * 60_000).toISOString(),
+        400 + at,
+        at % 3 === 1 ? DANA : JO,
+        `${String(at + 1)}. ${MANY_LINES[at % MANY_LINES.length] ?? ''}`,
+      ),
+    ),
+  ),
+);
 
 export const threadLinks: ThreadViewModel = ready(
   data(conversation(LINKS_ID, DANA), DANA, [

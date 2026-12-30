@@ -167,7 +167,7 @@ describe('Kentucky, the merged template', () => {
     expect(
       template.government_types.map((g) => [g.key, g.kind, g.elected.value, g.offices.length]),
     ).toEqual([
-      ['county', 'county', true, 20],
+      ['county', 'county', true, 27],
       ['municipality', 'city', true, 25],
       ['school-district', 'school_district', true, 7],
     ]);
@@ -285,7 +285,13 @@ describe('Kentucky, the merged template', () => {
           ['Adair County Coroner', 'county-row-other', 1, false, adair],
           ['Adair County Jailer', 'county-row-other', 1, false, adair],
           ['Adair County Judge/Executive', 'county-executive', 1, false, adair],
-          ['Adair County Magistrate', 'county-commission', 1, true, adair],
+          ...Array.from({ length: 7 }, (_, i): Row => [
+            `Adair County Magistrate, District ${String(i + 1)}`,
+            'county-commission',
+            1,
+            false,
+            `parent_fallback:${ADAIR}:district-${String(i + 1)}`,
+          ]),
           ['Adair County Property Valuation Administrator', 'county-assessor', 1, false, adair],
           ['Adair County Sheriff', 'sheriff', 1, false, adair],
           ['Adair County Surveyor', 'county-row-other', 1, false, adair],
@@ -521,7 +527,7 @@ describe('Kentucky, the merged template', () => {
       ),
     ).toEqual([]);
     // County officers and the fiscal court in 2026, the four-year county cycle.
-    for (const office of ['Clerk', 'Sheriff', 'Judge/Executive', 'Magistrate']) {
+    for (const office of ['Clerk', 'Sheriff', 'Judge/Executive', 'Magistrate, District 1']) {
       const title = `Warren County ${office}`;
       expect(elections(capture('counties'), WARREN, title), title).toEqual(PARTISAN_2026);
     }
@@ -677,8 +683,21 @@ describe('Kentucky statute pass, merged', () => {
     expect(sheriff[1]?.[2]).toBe(
       'The sheriff of each county and his deputies shall patrol all public roads in his county, and direct, regulate and control the traffic on such roads so as to maintain a maximum degree of safety.',
     );
-    // The magistrates' list is on the placeholder entry, which expands no power row.
-    expect(powersOf('counties', ADAIR, 'Adair County Magistrate')).toEqual([]);
+    // Magistrates carry the same fiscal-court powers as county commissioners.
+    expect(
+      powersOf('counties', ADAIR, 'Adair County Magistrate, District 1').map((r) => [
+        r[0],
+        r[1],
+        r[3],
+      ]),
+    ).toEqual([
+      ['local-transport-funding', 2, `${KRS}23687`],
+      ['police-jail-budget', 2, `${KRS}23687`],
+      ['property-tax-levy', 2, `${KRS}24061`],
+      ['public-employee-bargaining', 3, `${KRS}43614`],
+      ['public-health-programs', 2, `${KRS}58142`],
+      ['zoning-land-use', 2, `${KRS}58142`],
+    ]);
   });
 
   it("municipal: a general-form city's mayor vetoes ordinances and appoints the city's employees", () => {

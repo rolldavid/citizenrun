@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { APPLE_APP_LINK_COMPONENTS, routeClassOf } from '@citizenrun/shared';
+import { APPLE_APP_LINK_COMPONENTS, movedPath, routeClassOf } from '@citizenrun/shared';
 import type { AppleLinkComponent } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { repoRoot } from './lib/repo-root.ts';
@@ -63,6 +63,15 @@ function componentMatches(component: AppleLinkComponent, path: string): boolean 
   return new RegExp(`^${source}$`).test(path);
 }
 
+/** Whether a route file's URL shape is the one of a path: `:x` any one part of it. */
+function routeMatches(shape: string, path: string): boolean {
+  const [parts, given] = [shape.split('/'), path.split('/')];
+  return (
+    parts.length === given.length &&
+    parts.every((part, index) => part.startsWith(':') || part === given[index])
+  );
+}
+
 /** Apple's rule: the first matching component decides; an exclude is false, no match is false. */
 function appleMatches(path: string): boolean {
   const first = APPLE_APP_LINK_COMPONENTS.find((component) => componentMatches(component, path));
@@ -89,7 +98,10 @@ describe('the app links', () => {
     expect(includes.length).toBeGreaterThan(0);
     for (const component of includes) {
       const met = urls.filter(({ url }) => componentMatches(component, url) && appleMatches(url));
-      expect(met.length, component['/']).toBeGreaterThan(0);
+      // An old address that installed apps open leads to the page it has now.
+      const moved = movedPath(component['/'].replace('*', 'x'));
+      const now = urls.filter(({ url }) => routeMatches(url, moved ?? ''));
+      expect(met.length + now.length, component['/']).toBeGreaterThan(0);
     }
     // `/office/*` is met by the office page's route file.
     const office = APPLE_APP_LINK_COMPONENTS.find((component) => component['/'] === '/office/*');

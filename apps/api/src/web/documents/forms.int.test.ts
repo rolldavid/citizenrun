@@ -16,6 +16,7 @@ import {
   insertPostMedia,
   insertRateCounter,
   insertUser,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import { BRAND, brandVariant, createI18n, newId } from '@citizenrun/shared';
 import { signToken, verifyToken } from '@citizenrun/shared/crypto';
@@ -30,6 +31,7 @@ import {
 } from '../../services/funding/testing/worked-examples.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { duringChange } from '../../testing/held-writes.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import { LEGAL_PAGES, loadLegalDocuments } from './load.ts';
 
@@ -609,7 +611,7 @@ describe('the public forms', () => {
     expect(await dailyCount(testApp)).toBe(1);
   });
 
-  it('the public form hides a live post at once', async () => {
+  itWithFeedOpen('the public form hides a live post at once', async () => {
     const testApp = await createTestApp();
     const post = await insertPost(testApp.deps.db, { status: 'live' });
     const media = await insertPostMedia(testApp.deps.db, { postId: post.id, withObject: true });
@@ -651,6 +653,26 @@ describe('the public forms', () => {
     expect(row).toMatchObject({ targetType: 'post_media', targetId: media.id });
     expect(row?.hiddenAt).not.toBeNull();
     expect(await postStatus(testApp, post.id)).toBe('held');
+  });
+
+  it('a request about a post that is deleted meanwhile names it by its link alone', async () => {
+    const testApp = await createTestApp();
+    const post = await insertPost(testApp.deps.db, { status: 'live' });
+    const media = await insertPostMedia(testApp.deps.db, { postId: post.id });
+    for (const url of [`${ORIGIN}/m/${media.objectKey}`, `${ORIGIN}/p/${post.id}`]) {
+      const response = await duringChange(
+        (tx) => tx.delete(posts).where(eq(posts.id, post.id)),
+        () => submitImage(testApp, { url }),
+      );
+      expect(response.status).toBe(200);
+    }
+    const rows = await requests(testApp);
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(row).toMatchObject({ targetType: null, targetId: null, status: 'open' });
+      expect(row.hiddenAt).toBeNull();
+      expect(row.targetUrl).toContain(ORIGIN);
+    }
   });
 
   it('an avatar is held at once', async () => {

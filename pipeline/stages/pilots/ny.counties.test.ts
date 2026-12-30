@@ -359,7 +359,7 @@ describe('New York counties fragment', () => {
       .filter((t) => t.kind === 'county' || t.key === 'city')
       .flatMap((t) => t.offices)
       .filter((o) => o.schedule.startsWith('ny_county_'));
-    expect(offices).toHaveLength(18);
+    expect(offices).toHaveLength(19);
     expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual(
       [NY_COUNTY_CONSTITUTIONAL, NY_COUNTY_EVEN_YEAR, NY_COUNTY_NYC].sort(),
     );
@@ -396,6 +396,7 @@ describe('New York counties fragment', () => {
       ['county-treasurer-2', 'county-treasurer', NY_COUNTY_EVEN_YEAR],
       ['county-executive', 'county-executive', NY_COUNTY_EVEN_YEAR],
       ['county-comptroller', 'county-row-other', NY_COUNTY_EVEN_YEAR],
+      ['erie-county-legislature', 'county-commission', NY_COUNTY_EVEN_YEAR],
       ['county-legislature', 'county-commission', NY_COUNTY_EVEN_YEAR],
     ]);
     for (const key of ['sheriff', 'county-clerk', 'district-attorney']) {
@@ -425,7 +426,7 @@ describe('New York counties fragment', () => {
         expected.push(`${name} Comptroller`);
       }
       if (!SUPERVISORS.has(short)) {
-        expected.push(`${name} Legislature`);
+        expected.push(short === 'Erie' ? 'Erie County Legislator, {label}' : `${name} Legislature`);
       }
       expect(titlesFor(name), name).toEqual(expected.sort());
     }
@@ -435,13 +436,23 @@ describe('New York counties fragment', () => {
 
   it('each saved unit expands to its offices', () => {
     const erie = 'tiger:county:36029';
-    expect(familyOffices(ERIE)).toEqual([
-      ['Erie County Clerk', 'county-clerk', 1, erie, false],
-      ['Erie County District Attorney', 'district-attorney', 1, erie, false],
-      ['Erie County Executive', 'county-executive', 1, erie, false],
-      ['Erie County Legislature', 'county-commission', 1, erie, true],
-      ['Erie County Sheriff', 'sheriff', 1, erie, false],
-    ]);
+    expect(familyOffices(ERIE)).toEqual(
+      (
+        [
+          ['Erie County Clerk', 'county-clerk', 1, erie, false],
+          ['Erie County District Attorney', 'district-attorney', 1, erie, false],
+          ['Erie County Executive', 'county-executive', 1, erie, false],
+          ...Array.from({ length: 11 }, (_, i) => [
+            `Erie County Legislator, District ${String(i + 1)}`,
+            'county-commission',
+            1,
+            `parent_fallback:${ERIE}:district-${String(i + 1)}`,
+            false,
+          ]),
+          ['Erie County Sheriff', 'sheriff', 1, erie, false],
+        ] as [string, string, number, string, boolean][]
+      ).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)),
+    );
     // Hamilton is governed by its board of supervisors, the town supervisors: no legislature here.
     const hamilton = 'tiger:county:36041';
     expect(familyOffices(HAMILTON)).toEqual([
@@ -461,10 +472,10 @@ describe('New York counties fragment', () => {
   });
 
   it('a body each unit sets gets its placeholder office', () => {
-    // Each county's local law sets its legislature's size and districts; the fragment gives none,
-    // so Erie takes the placeholder entry's office: one seat, every act-on field null, no
-    // election, and no step 3 placeholder beside it (its fixed officers apply).
-    const legislature = officeTitled(ERIE, 'Erie County Legislature');
+    // Counties whose local law has not yet been modeled take the placeholder entry's office:
+    // Nassau gets one placeholder seat, every act-on field null, no election, and no step 3
+    // placeholder beside it (its fixed officers apply). Erie expands its 11 statutory districts.
+    const legislature = officeTitled(NASSAU, 'Nassau County Legislature');
     expect([legislature.placeholder, legislature.seats, legislature.term_years]).toEqual([
       true,
       1,
@@ -473,10 +484,11 @@ describe('New York counties fragment', () => {
     expect([legislature.seats_up_next, legislature.pay_annual_cents]).toEqual([null, null]);
     expect(electionsOf(run, legislature.slug)).toEqual([]);
     expect(
-      officesOf(run, ERIE)
+      officesOf(run, NASSAU)
         .filter((o) => o.placeholder)
         .map((o) => o.title),
-    ).toEqual(['Erie County Legislature']);
+    ).toEqual(['Nassau County Legislature']);
+    expect(officesOf(run, ERIE).filter((o) => o.placeholder)).toEqual([]);
     expect(officesOf(run, HAMILTON).filter((o) => o.placeholder)).toEqual([]);
   });
 
@@ -740,9 +752,9 @@ describe('New York statute pass, county', () => {
     expect(legislature.powers[6]?.quote).toBe(
       'Commissioners of election shall be appointed by the county legislative body, or in the city of New York, by the city council.',
     );
-    const erieLegislature = mergedOffice(ERIE, 'Erie County Legislature');
-    expect(erieLegislature.placeholder).toBe(true);
-    expect(powersOf(erieLegislature.slug)).toEqual([]);
+    const nassauLegislature = mergedOffice(NASSAU, 'Nassau County Legislature');
+    expect(nassauLegislature.placeholder).toBe(true);
+    expect(powersOf(nassauLegislature.slug)).toEqual([]);
     const written = [
       ...legislature.powers,
       ...CASES.flatMap(([, , key]) => entry('county', key).powers),

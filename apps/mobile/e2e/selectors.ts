@@ -77,47 +77,14 @@ export const SELECTORS = {
     revealApproximate: 'onboarding.reveal-approximate',
     revealContinue: 'onboarding.reveal-continue',
   },
-  feed: {
-    home: 'feed.home',
-    list: 'feed.list',
-    // Each office card's action row. The row derives each part's id from its own: Follow and
-    // Bookmark, and the Run control, which Home does not draw yet.
-    item: 'feed.item',
-    itemFollow: derived<'follow'>('feed.item', () => 'feed.item-follow'),
-    itemBookmark: derived<'bookmark'>('feed.item', () => 'feed.item-bookmark'),
-    itemRun: derived<'run'>('feed.item', () => 'feed.item-run'),
-    itemMedia: 'feed.item-media',
-    itemMenu: 'feed.item-menu',
-    itemHide: 'feed.item-hide',
-    itemWhy: 'feed.item-why',
-    itemLike: 'feed.item-like',
-    canvas: 'feed.canvas-live',
-    why: 'feed.why-sheet',
-    toast: 'feed.toast',
-    rightColumn: 'feed.right-column',
-    asideDeadlines: 'feed.aside-deadlines-live',
-    asidePeople: 'feed.aside-people',
-    upload: 'feed.upload',
-    uploadRetry: 'feed.upload-retry',
-    uploadDiscard: 'feed.upload-discard',
-    // A post the viewer made in this session, under the app bar.
-    ownPost: 'feed.own-post',
-    // The line over a repost or an office share, and a single reposter's note under the header.
-    repostHeader: 'feed.repost-header',
-    itemNote: derived<'note'>('feed.item', () => 'feed.item-note'),
-    // The share menu's Repost item.
-    itemRepost: 'feed.item-repost',
-    // Home's Messages button in the compact app bar.
-    messagesButton: 'feed.messages-button',
-    // The box of an office card, which grows into its office page (MO-card-to-page).
-    itemHero: 'feed.item-hero',
-  },
   // The window that shares an office, a person, a vote, a period's money or a result.
   share: {
     sheet: 'share.sheet',
     card: 'share.card',
-    main: 'share.main',
-    see: 'share.see',
+    close: 'share.close',
+    message: 'share.message',
+    copy: 'share.copy',
+    seatLine: 'share.seat-line',
   },
   votes: {
     list: 'votes.list',
@@ -125,78 +92,6 @@ export const SELECTORS = {
     rowShare: derived('votes.row', (n: string) => `votes.row-${n}-share`),
     detail: 'votes.detail',
     detailShare: derived<'share'>('votes.detail', () => 'votes.detail-share'),
-  },
-  post: {
-    // Create: the first stage, on a phone and in the dialog alike.
-    fileInput: 'post.file-input',
-    starter: derived('post.starter', (n) => `post.starter-${n}`),
-    capture: 'post.capture',
-    createDialog: 'post.create-dialog',
-    pausedBanner: 'post.paused-banner',
-    // The studio, in each of its stages.
-    studio: 'post.studio',
-    // The stage of the slides: the slide in view, its texts, the field one is typed in, the strip.
-    canvas: 'post.canvas',
-    canvasBox: derived('post.canvas', (n) => `post.canvas-box-${n}`),
-    canvasTyping: derived<'typing'>('post.canvas', () => 'post.canvas-typing'),
-    addText: 'post.add-text',
-    addSticker: 'post.add-sticker',
-    stickers: 'post.stickers',
-    stickerName: 'post.sticker-name',
-    stickerBack: 'post.sticker-back',
-    cropConfirm: 'post.crop-confirm',
-    strip: 'post.strip',
-    stripRatio: derived<'ratio'>('post.strip', () => 'post.strip-ratio'),
-    stripRemove: derived<'remove'>('post.strip', () => 'post.strip-remove'),
-    // The details stage.
-    captionField: 'post.caption-field',
-    tagRow: 'post.tag-row',
-    tagSheet: 'post.tag-sheet',
-    // The tag sheet's grabber, which draws it down on a phone.
-    tagSheetPart: derived<'grabber'>('post.tag-sheet', () => 'post.tag-sheet-grabber'),
-    // The tag picker in the sheet: its search field, a result row by kind, a chosen tag by its id.
-    tagOffice: 'post.tag-office',
-    tagOfficeSearch: derived<'search'>('post.tag-office', () => 'post.tag-office-search'),
-    tagOfficeResult: derived(
-      'post.tag-office',
-      (kind: 'office' | 'person' | 'user') => `post.tag-office-${kind}`,
-    ),
-    tagOfficeChosen: derived('post.tag-office', (id: string) => `post.tag-office-chosen-${id}`),
-    submit: 'post.submit',
-    back: 'post.back',
-    discard: 'post.discard',
-    keep: 'post.keep',
-    // The post page, and its dialog form at expanded.
-    card: 'post.card',
-    // The author's line of the card, which opens their profile.
-    cardHeader: derived<'header'>('post.card', () => 'post.card-header'),
-    // The whole content of the post page.
-    content: 'post.content',
-    // The author row of the post page's side pane at expanded; its line under the name holds the age.
-    author: 'post.author',
-    media: 'post.media',
-    // The media box a grid's photo grows into (MO-grid-to-post).
-    mediaHero: 'post.media-hero',
-    processing: 'post.processing',
-    actions: 'post.actions',
-    like: 'post.like',
-    menu: 'post.menu',
-    menuButton: 'post.menu-button',
-    commentRow: 'post.comment-row',
-    // The composer under the comments, and its parts.
-    commentField: derived<'field'>('post.comment', () => 'post.comment-field'),
-    commentSend: derived<'send'>('post.comment', () => 'post.comment-send'),
-    signIn: 'post.sign-in',
-    deleteConfirm: 'post.delete-confirm',
-    dialog: 'post.dialog',
-    // The post page's Repost control and its count, and the repost dialog with its parts.
-    repostButton: 'post.repost-button',
-    repostCount: 'post.repost-count',
-    repostDialog: 'post.repost-dialog',
-    repostNote: 'post.repost-note',
-    repostError: 'post.repost-error',
-    repostCancel: 'post.repost-cancel',
-    repostConfirm: 'post.repost-confirm',
   },
   office: {
     screen: 'office.screen',
@@ -388,6 +283,8 @@ export const SELECTORS = {
     list: 'activity.list',
     // Each notification row.
     row: 'activity.row',
+    // Beside the newest day while something is unread.
+    markAllRead: 'activity.mark-all-read',
     pushEnable: 'activity.push-enable',
     pushSettings: 'activity.push-settings',
     emptyExplore: 'activity.empty-explore',
@@ -398,24 +295,44 @@ export const SELECTORS = {
     claimAction: 'activity.claim-action',
   },
   messages: {
-    // The list of conversations of the inbox, and of Requests.
+    // The list of chats of the inbox, and of requests; the quiet row that leads to them.
     inbox: 'messages.inbox',
     requestsList: 'messages.requests',
-    requestsTab: 'messages.requests-tab',
+    requestsRow: 'messages.requests-row',
+    filterAll: 'messages.filter-all',
+    filterDm: 'messages.filter-dm',
+    filterGroup: 'messages.filter-group',
+    filterDiscussion: 'messages.filter-discussion',
     newMessage: 'messages.new',
-    // Each conversation row.
+    // Each chat, and each request.
     row: 'messages.row',
-    // The recipient picker's field, and each account in it.
+    // New chat: a person, a group, or a discussion; then its steps.
+    newDirect: 'messages.new-direct',
+    newGroup: 'messages.new-group',
+    newDiscussion: 'messages.new-discussion',
+    newNext: 'messages.new-next',
+    newCreate: 'messages.new-create',
+    chosenPerson: 'messages.chosen',
+    groupName: 'messages.group-name',
+    // The picker's field, and each account in it.
     pickerSearch: 'messages.picker-search',
     pickerRow: 'messages.picker-row',
     // The thread: its list of messages, each bubble, and "Seen" under the last one read.
     thread: 'messages.thread',
     bubble: 'messages.bubble',
     seen: 'messages.seen',
-    // The composer's field, its send button and its photo button.
+    // The message bar: its foot, its field, the arrow that is there with something to send, the
+    // photo button and the emojis.
+    bar: 'messages.composer-row',
     composer: 'messages.composer',
     send: 'messages.send',
     attach: 'messages.attach',
+    // What stands over the bar until it is sent, and a file in a message.
+    attachment: 'messages.attachment',
+    file: 'messages.file',
+    emoji: 'messages.emoji',
+    emojiPanel: 'messages.emoji-panel',
+    emojiItem: 'messages.emoji-item',
     // The line that stands in the composer's place while a reply is awaited.
     waitError: 'messages.wait-error',
     // The line under the app bar of a help thread while the candidate has no approved claim.
@@ -425,12 +342,41 @@ export const SELECTORS = {
     requestDecline: 'messages.request-decline',
     // The button that opens the conversation's menu.
     menu: 'messages.menu',
+    // In a room: the line over what is new, the way to the newest message, the way in for somebody
+    // outside, and the question before one leaves.
+    newLine: 'messages.new-line',
+    toNewest: 'messages.to-newest',
+    join: 'messages.join',
+    outsideSentence: 'messages.outside-sentence',
+    reportDiscussion: 'messages.report-discussion',
+    // The line over the chats while groups and discussions let nobody in.
+    roomsSoon: 'messages.rooms-soon',
+    leaveDialog: 'messages.leave-dialog',
+    leaveStay: 'messages.leave-stay',
+    leaveConfirm: 'messages.leave-confirm',
+    // The invitations in Requests, with their two answers.
+    invitation: 'messages.invitation',
+    invitationAccept: 'messages.invitation-accept',
+    invitationDecline: 'messages.invitation-decline',
+    // The sheet of a group: its members, what can be done about one, and the question before it.
+    group: 'messages.group',
+    groupBody: 'messages.group-body',
+    groupRename: 'messages.group-rename',
+    groupSave: 'messages.group-save',
+    member: 'messages.member',
+    memberRemove: 'messages.member-remove',
+    groupStay: 'messages.group-stay',
+    groupConfirm: 'messages.group-confirm',
     // The unread count on the Messages entry point: Home's app bar, or the rail.
     unreadBadge: 'messages.unread-badge',
     // The list pane beside the thread on a wide window.
     listPane: 'messages.list-pane',
     // The button of the pane beside the list while no conversation is open.
     paneNew: 'messages.pane-new',
+    paneCampaigns: 'messages.pane-campaigns',
+    // The ways on from an empty list.
+    emptyNew: 'messages.empty-new',
+    emptyExplore: 'messages.empty-explore',
   },
   profile: {
     screen: 'profile.screen',
@@ -443,24 +389,21 @@ export const SELECTORS = {
     // The whole content of another user's page.
     content: 'profile.content',
     edit: 'profile.edit',
-    // One tab of C-Tabs per value: Posts, Running and Bookmarks.
-    tab: derived('profile.tab', (tab: 'posts' | 'running' | 'bookmarks') => 'profile.tab-' + tab),
+    // One tab of C-Tabs per value: Running and Bookmarks.
+    tab: derived('profile.tab', (tab: 'running' | 'bookmarks') => 'profile.tab-' + tab),
     runningList: 'profile.running-list',
     runningRow: 'profile.running-row',
     bookmarkGrid: 'profile.bookmark-grid',
     bookmarkRow: 'profile.bookmark-row',
     emptyExplore: 'profile.empty-explore',
     retry: 'profile.retry',
-    // Another user's profile, and the viewer's own posts.
+    // Another user's profile.
     menu: 'profile.menu',
     follow: 'profile.follow',
     followers: 'profile.followers',
     following: 'profile.following',
     followList: 'profile.follow-list',
     unblock: 'profile.unblock',
-    // The grid of posts, and each cell by its post's id.
-    postGrid: 'profile.post-grid',
-    postCell: derived('profile.post-grid', (postId: string) => `profile.post-grid-${postId}`),
     // "Message" on another user's profile.
     messageButton: 'profile.message-button',
     // The viewer's own profile once they own a person: the way to the public page.
@@ -610,9 +553,9 @@ export const SELECTORS = {
     notifyHolders: 'settings.notify-holders',
     notifyDeadlineReminder: 'settings.notify-deadline-reminder',
     notifyDeadlineChanged: 'settings.notify-deadline-changed',
-    notifySocial: 'settings.notify-social',
+    notifyFollowers: 'settings.notify-followers',
     notifyMessages: 'settings.notify-messages',
-    notifyTagsHelp: 'settings.notify-tags-help',
+    notifyHelp: 'settings.notify-help',
     notifyAccount: 'settings.notify-account',
     notifyEmailDeadlineReminder: 'settings.notify-email-deadline-reminder',
     notifyEmailDeadlineChanged: 'settings.notify-email-deadline-changed',
@@ -630,7 +573,6 @@ export const SELECTORS = {
     rowCalendar: 'settings.row-calendar',
     rowBlocked: 'settings.row-blocked',
     blockedUnblock: 'settings.blocked-unblock',
-    privacyTags: 'settings.privacy-tags',
     logoutAll: 'settings.logout-all',
     logoutAllDialog: 'settings.logout-all-dialog',
     logoutAllCancel: 'settings.logout-all-cancel',
@@ -646,13 +588,24 @@ export const SELECTORS = {
     // An item of the tab bar on a phone, and of the rail on a wider window.
     tab: derived('shell.tab', (item: string) => `shell.tab-${item}`),
     rail: derived('shell.rail', (item: string) => `shell.rail-${item}`),
+    // A visitor's "Sign in": in the bar at the top of a phone, and in the rail of a wide window.
+    visitorLogIn: 'shell.visitor-log-in',
+    railLogIn: 'shell.rail-log-in',
     // The person's own button at the rail's foot, which opens the menu with Log out.
     account: 'shell.account',
-    // "Open Create": the tab bar's Post item on a phone, the rail's on a wider window.
-    createOpenPhone: derived<'post'>('shell.tab', () => 'shell.tab-post'),
-    createOpenDesktop: derived<'post'>('shell.rail', () => 'shell.rail-post'),
+  },
+  campaigns: {
+    screen: 'campaigns.screen',
+    search: 'campaigns.search',
+    list: 'campaigns.list',
+    row: 'campaigns.row',
+    view: 'campaigns.view',
+    emptyExplore: 'campaigns.empty-explore',
   },
   system: {
+    // The one page of every post's address.
+    postGone: 'system.post-gone',
+    postGoneExplore: 'system.post-gone-explore',
     adultsOnly: 'system.adults-only',
     adultsOnlyClose: 'system.adults-only-close',
     stateUnavailable: 'system.state-unavailable',
@@ -886,14 +839,6 @@ export const SELECTORS = {
   transition: {
     overlay: 'transition.overlay',
   },
-  // The landing page a visitor with no session sees on the web.
-  landing: {
-    logIn: 'landing.log-in',
-    explore: 'landing.explore',
-    zip: 'landing.zip',
-    card: 'landing.card',
-    footer: 'landing.footer',
-  },
   // The prompt that asks a visitor for an account over the page they are on.
   signUp: {
     prompt: 'signup.prompt',
@@ -902,28 +847,19 @@ export const SELECTORS = {
       (part: 'apple' | 'google' | 'email' | 'log-in' | 'close') => `signup.prompt-${part}`,
     ),
   },
-  // The footer of the public pages, for a visitor with no session.
-  public: {
-    footer: 'public.footer',
-    signUp: 'public.sign-up',
-    openInApp: 'public.open-in-app',
-    qr: 'public.qr',
-  },
   // The announcement bar above every web page.
   appbar: {
     close: 'appbar.close',
     getApp: 'appbar.get-app',
     qr: 'appbar.qr',
   },
-  // The prompts to get the app: each inline nudge by its own id, the card of Home's right column,
-  // and an inline nudge's close button. An id keeps its own spelling.
+  // The prompts to get the app: each inline nudge by its own id, and an
+  // inline nudge's close button. An id keeps its own spelling.
   nudge: {
     afterRun: 'nudge.after_run',
     afterFollowOffice: 'nudge.after_follow_office',
     messagesInbox: 'nudge.messages_inbox',
-    afterPost: 'nudge.after_post',
     activityEmpty: 'nudge.activity_empty',
-    rightRail: 'nudge.right_rail',
     dismiss: 'nudge.dismiss',
   },
   // The list of active shortcuts that `?` opens.

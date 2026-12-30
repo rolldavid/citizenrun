@@ -5,18 +5,29 @@ import {
   earlyMedia,
   earlyMediaKeys,
   emailCodes,
+  endOwnRoomMessages,
   feedEvents,
   feedFeatures,
   follows,
+  handOnOneGroup,
   isHeldIdentity,
   isHeldIdentitySql,
+  isInAnyRoom,
   postTags,
   posts,
   rateLimits,
+  readConversationAttachmentKeys,
+  refuseWaitingInConversations,
+  releaseMemberships,
   reservedHandles,
+  roomInvitations,
+  roomJoinIntents,
+  selectOwnRoomMessages,
   suggestions,
+  unmadeLegalHoldTargets,
   uploads,
   users,
+  withdrawKeptRoomMessages,
 } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { BRAND, HANDLE_HOLD_DAYS, createI18n } from '@citizenrun/shared';
@@ -28,13 +39,14 @@ import {
   incomingUserPrefix,
   postPrefix,
 } from '@citizenrun/shared/storage';
-import { and, asc, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, lt, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { listKeys } from '../../lib/bucket-ops.ts';
 import { renderEmail, toEmailMessage } from '../../lib/email/render.ts';
 import type { EmailContacts, NotificationsT } from '../../lib/email/render.ts';
 import { MEDIA_DELETE_BATCH, deleteMediaObjects } from '../../lib/media-delete.ts';
+import { markOriginalsDeleted } from '../../lib/media/originals.ts';
 import { writeReplayEntry } from '../../lib/replay.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError, RetryableJobError, errorClassOf } from '../types.ts';
@@ -214,7 +226,8 @@ async function reportHoldOf(
   userId: string,
   requestedAt: Date | null,
 ): Promise<ReportHold | null> {
-  return holdSecondsLeft(requestedAt, ctx.now()) === 0 ? null : findReportHold(ctx.db, userId);
+  const now = ctx.now();
+  return holdSecondsLeft(requestedAt, now) === 0 ? null : findReportHold(ctx.db, userId, now);
 }
 
 // True when an earlier run already deleted all but the reported content of this account.
@@ -227,28 +240,26 @@ async function alreadyEmptied(ctx: JobContext, userId: string): Promise<boolean>
   return row?.emptied === true;
 }
 
-// True while J-legal.hold has a queued or running job on anything this deletion removes, the user's
-// or another person's: its snapshot reads the account and the text and its copies read the objects,
-// so nothing is deleted under it.
-async function legalHoldRunning(ctx: JobContext, userId: string): Promise<boolean> {
-  // The queue holds a few of these jobs, and with none the items are not read.
-  const [row] = await ctx.db.execute<{ running: boolean }>(
-    sql`select exists (
-          select 1 from pgboss.job j
-          where j.name = 'legal.hold' and j.state in ('created', 'retry', 'active')
-            and (j.data ->> 'targetId')::uuid in ${removedItems(userId)}) as running`,
+// True while a legal hold on anything this deletion removes, the user's or another person's, is asked
+// for and not made: its snapshot reads the account and the text and its copies read the objects, so
+// nothing is deleted under it.
+async function legalHoldUnmade(ctx: JobContext, userId: string): Promise<boolean> {
+  // With none unmade the items are not read.
+  const [row] = await ctx.db.execute<{ unmade: boolean }>(
+    sql`with asked as materialized (${unmadeLegalHoldTargets()})
+        select exists (select 1 from asked where asked.id::uuid in ${removedItems(userId)}) as unmade`,
     'objects',
   );
-  return row?.running === true;
+  return row?.unmade === true;
 }
 
-// Step 0's wait: true, with the next look queued, while a legal hold is being made. The wait ends
-// with the hold's job, which is retried twice and then fails for good.
+// Step 0's wait: true, with the next look queued, while a legal hold is asked for and not made. After a
+// failure for good an admin asks for the hold again; J-reports.sla reports the account meanwhile.
 async function waitsForLegalHold(
   ctx: JobContext,
   payload: JobPayload<'account.delete'>,
 ): Promise<boolean> {
-  if (!(await legalHoldRunning(ctx, payload.userId))) {
+  if (!(await legalHoldUnmade(ctx, payload.userId))) {
     return false;
   }
   await ctx.db.transaction((tx) => enqueueNextRun(ctx, tx, payload, LEGAL_HOLD_WAIT_SECONDS));
@@ -628,8 +639,9 @@ async function deleteObjects(
   return objects;
 }
 
-// Step 6: every photo of every conversation the user is in, the other member's included, since
-// the conversation goes for both; then the originals still stored for those photos, which reach
+// Step 6: every photo, video and file of every conversation the user is in, the other member's
+// included, since the conversation goes for both; what a job is still looking at is refused first,
+// so that it leaves nothing behind. Then the originals still stored for those photos, which reach
 // the other member's unfinished or blocked photo under their own `incoming/` prefix that no
 // retention rule finds once the messages cascade. The conversation ids
 // are read before any bucket call and before step 9's cascade; the uploads are marked in a short
@@ -652,7 +664,14 @@ async function deleteConversationObjects(
   if (conversationIds.length === 0) {
     return 0;
   }
-  let objects = 0;
+  await ctx.db.transaction((tx) =>
+    refuseWaitingInConversations(tx, { conversationIds, keep: hold?.messageIds ?? [] }),
+  );
+  const carried = await readConversationAttachmentKeys(ctx.db, conversationIds);
+  let objects = await deleteAccountKeys(
+    ctx,
+    carried.filter((key) => !kept.has(key)),
+  );
   for (const conversationId of conversationIds) {
     objects += await deleteAccountPrefix(ctx, conversationMediaPrefix(conversationId), (key) =>
       kept.has(key),
@@ -677,14 +696,77 @@ async function deleteConversationObjects(
     ctx,
     originals.map((row) => row.key),
   );
-  const ids = originals.map((row) => row.id);
-  await ctx.db.transaction(async (tx) => {
-    await tx
-      .update(uploads)
-      .set({ objectDeletedAt: ctx.now() })
-      .where(and(inArray(uploads.id, ids), isNull(uploads.objectDeletedAt)));
-  });
+  await markOriginalsDeleted(
+    ctx.db,
+    originals.map((row) => row.id),
+    ctx.now(),
+  );
   return objects;
+}
+
+/** Memberships given back, or messages ended, in one transaction. */
+const ROOM_BATCH = 500;
+
+// The user's rooms: what still waits to be joined first, then the memberships in batches, each of
+// which frees its seat with its row, so a cascade never leaves a room counting somebody who is gone.
+// An account that is going comes into no room, so a second run finds nothing.
+async function leaveRooms(ctx: JobContext, userId: string): Promise<number> {
+  // index: room_join_intents_pkey
+  await ctx.db.delete(roomJoinIntents).where(eq(roomJoinIntents.userId, userId));
+  // index: room_invitations_inviter, room_invitations_invitee_all
+  await ctx.db
+    .delete(roomInvitations)
+    .where(or(eq(roomInvitations.inviterId, userId), eq(roomInvitations.inviteeId, userId)));
+  let left = 0;
+  do {
+    // Before the memberships go: a group goes on under somebody else, or is closed with nobody left.
+    // Again as long as one is handed to them meanwhile.
+    while (await ctx.db.transaction((tx) => handOnOneGroup(tx, userId, ctx.now()))) {
+      await checkpoint(ctx);
+    }
+    left += await ctx.db.transaction((tx) => releaseMemberships(tx, userId, ROOM_BATCH));
+    await checkpoint(ctx);
+  } while (await isInAnyRoom(ctx.db, userId));
+  return left;
+}
+
+// What the user wrote in rooms, one room and at most ROOM_BATCH messages at a time: the objects of the
+// attachments, then the texts. An empty place without an author stays of each. A reported message
+// keeps its content and its author for the review, and nobody in the room reads it any more.
+async function endRoomMessages(
+  ctx: JobContext,
+  userId: string,
+  hold: ReportHold | null,
+): Promise<{ messages: number; objects: number }> {
+  const keep = hold?.roomMessageIds ?? [];
+  let messages = 0;
+  let objects = 0;
+  for (;;) {
+    const next = await selectOwnRoomMessages(ctx.db, { userId, keep, limit: ROOM_BATCH });
+    if (next === null) {
+      break;
+    }
+    objects += await deleteAccountKeys(
+      ctx,
+      next.messages.flatMap((message) => message.objectKeys),
+    );
+    await markOriginalsDeleted(
+      ctx.db,
+      next.messages.flatMap((message) => message.uploadIds),
+      ctx.now(),
+    );
+    messages += await ctx.db.transaction((tx) =>
+      endOwnRoomMessages(tx, {
+        userId,
+        roomId: next.roomId,
+        messageIds: next.messages.map((message) => message.id),
+        now: ctx.now(),
+      }),
+    );
+    await checkpoint(ctx);
+  }
+  await withdrawKeptRoomMessages(ctx.db, { messageIds: keep, now: ctx.now() });
+  return { messages, objects };
 }
 
 // Step 7: holds the handle for HANDLE_HOLD_DAYS by its keyed hash.
@@ -788,6 +870,7 @@ async function finishWithHold(
     heldComments: hold.commentIds.length,
     heldDeclarations: hold.declarationIds.length,
     heldMessages: hold.messageIds.length,
+    heldRoomMessages: hold.roomMessageIds.length,
     heldProfiles: hold.profile === 'full' ? 1 : 0,
     heldIdentities: hold.identity ? 1 : 0,
   });
@@ -838,6 +921,8 @@ export const accountDelete: JobDefinition<'account.delete'> = {
     const rows = await deleteUnreferencedRows(ctx, userId, user.email, hold);
     await checkpoint(ctx);
 
+    const roomsLeft = await leaveRooms(ctx, userId);
+    const written = await endRoomMessages(ctx, userId, hold);
     const profile = await clearClaimedProfile(ctx, userId);
     await checkpoint(ctx);
 
@@ -878,6 +963,9 @@ export const accountDelete: JobDefinition<'account.delete'> = {
       sharedCardsCleared: rows.sharedCardsCleared,
       personMergesCleared: rows.personMergesCleared,
       claimedProfileCleared: profile === null ? 0 : 1,
+      roomsLeft,
+      roomMessagesEnded: written.messages,
+      roomObjectsDeleted: written.objects,
       objects,
       conversationObjectsDeleted,
       personObjectsDeleted,

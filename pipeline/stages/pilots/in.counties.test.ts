@@ -128,11 +128,15 @@ function rowOffices(prefix: string): Row[] {
   ];
 }
 
-/** A county whose board and council sizes no source read gives: the two placeholder entries. */
+/** A county whose commissioner size no source read gives: the commissioner placeholder plus the statutory 7-member council (3 at large, 4 districts). */
 function placeholderBodies(county: string): Row[] {
   return [
     [`${county} Board of Commissioners`, 'county-executive', 1, true],
-    [`${county} Council`, 'county-commission', 1, true],
+    [`${county} Council, At Large`, 'county-commission', 3, false],
+    [`${county} Council, District 1`, 'county-commission', 1, false],
+    [`${county} Council, District 2`, 'county-commission', 1, false],
+    [`${county} Council, District 3`, 'county-commission', 1, false],
+    [`${county} Council, District 4`, 'county-commission', 1, false],
   ];
 }
 
@@ -187,7 +191,10 @@ describe('Indiana counties fragment', () => {
       'board-of-commissioners',
       'harrison-county-council-at-large',
       'harrison-county-council',
+      'county-council-at-large',
       'county-council',
+      'lake-county-council',
+      'st-joseph-county-council',
       'auditor',
       'recorder',
       'treasurer',
@@ -266,7 +273,6 @@ describe('Indiana counties fragment', () => {
       .filter((o) => o.placeholder === true);
     expect(entries.map((o) => [o.key, o.office_type])).toEqual([
       ['board-of-commissioners', 'county-executive'],
-      ['county-council', 'county-commission'],
     ]);
     for (const entry of entries) {
       expect(entry.applies_to).toBeNull();
@@ -369,20 +375,18 @@ describe('Indiana counties fragment', () => {
       [DEARBORN_COUNTY, 'Dearborn County'],
       [OHIO_COUNTY, 'Ohio County'],
     ] as const) {
-      for (const title of [`${county} Board of Commissioners`, `${county} Council`]) {
-        const office = officeByTitle(key, title);
-        expect(office).toMatchObject({
-          placeholder: true,
-          seats: 1,
-          body_size: null,
-          term_years: null,
-          pay_annual_cents: null,
-          where_to_file: null,
-        });
-        expect(run.expand.officePowers.filter((p) => p.office_key === office.slug)).toEqual([]);
-        // Commissioners and councils are elected in part at every even-year general election.
-        expect(electionsOf(run, office.slug).length).toBeGreaterThan(0);
-      }
+      const office = officeByTitle(key, `${county} Board of Commissioners`);
+      expect(office).toMatchObject({
+        placeholder: true,
+        seats: 1,
+        body_size: null,
+        term_years: null,
+        pay_annual_cents: null,
+        where_to_file: null,
+      });
+      expect(run.expand.officePowers.filter((p) => p.office_key === office.slug)).toEqual([]);
+      // Commissioners are elected in part at every even-year general election.
+      expect(electionsOf(run, office.slug).length).toBeGreaterThan(0);
     }
     // Harrison takes its own entries, not the placeholders.
     expect(officesOf(run, HARRISON_COUNTY).filter((o) => o.placeholder)).toEqual([]);
@@ -589,9 +593,8 @@ describe('Indiana statute pass, county', () => {
       'public-fund-investment',
     ]);
     expect(entries.get('county-council')?.powers.map((p) => p.power)).toEqual([
-      'property-tax-levy',
-      'police-jail-budget',
       'public-employee-bargaining',
+      'police-jail-budget',
     ]);
 
     // The expansion writes each entry's powers with the template's quote and source.

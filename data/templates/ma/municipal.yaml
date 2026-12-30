@@ -2124,6 +2124,7 @@ government_types:
             - census:193475
             - census:193476
             - census:193477
+            - census:193479
             - census:193481
             - census:201898
             - census:201900
@@ -2134,9 +2135,11 @@ government_types:
             - census:204631
             - census:208257
             - census:208258
+            - census:208260
             - census:208262
             - census:208263
             - census:208265
+            - census:208266
             - census:208267
             - census:208268
             - census:208271
@@ -2358,6 +2361,7 @@ government_types:
             - census:208259
             - census:208260
             - census:208265
+            - census:208266
             - census:208267
             - census:208268
             - census:208270
@@ -2567,6 +2571,7 @@ government_types:
             - census:166578
             - census:183893
             - census:183896
+            - census:183897
             - census:183898
             - census:183899
             - census:183900
@@ -2754,6 +2759,7 @@ government_types:
             - census:166575
             - census:166576
             - census:183893
+            - census:183897
             - census:183899
             - census:183906
             - census:183914
@@ -3033,6 +3039,7 @@ government_types:
             - census:190441
             - census:190442
             - census:193468
+            - census:201898
             - census:204627
             - census:208258
             - census:208268
@@ -3104,6 +3111,7 @@ government_types:
             - census:166487
             - census:166496
             - census:166501
+            - census:166507
             - census:166508
             - census:166511
             - census:166516
@@ -3196,6 +3204,7 @@ government_types:
             - census:128155
             - census:128158
             - census:166485
+            - census:166507
             - census:166522
             - census:166528
             - census:166532
@@ -3419,6 +3428,7 @@ government_types:
           population_max: null
           unit_keys:
             - census:106166
+            - census:128118
             - census:166478
             - census:166527
             - census:166531
@@ -3483,26 +3493,37 @@ government_types:
           unit_keys:
             - census:106098
             - census:128124
+            - census:128127
+            - census:128138
             - census:128141
             - census:128143
             - census:128147
             - census:128158
+            - census:166457
             - census:166478
+            - census:166486
+            - census:166501
             - census:166511
+            - census:166513
             - census:166517
             - census:166523
             - census:166524
             - census:166525
             - census:166531
+            - census:166536
+            - census:166558
             - census:166572
             - census:166576
+            - census:183898
             - census:183902
             - census:183908
             - census:183917
+            - census:193480
             - census:193481
             - census:204627
             - census:204629
             - census:208268
+            - census:208271
         title: '{jurisdiction} Commissioners of Trust Funds'
         seats:
           arrangement: at_large
@@ -3628,8 +3649,11 @@ government_types:
           population_min: null
           population_max: null
           unit_keys:
+            - census:106107
             - census:106180
             - census:128118
+            - census:128119
+            - census:128134
             - census:128135
             - census:128146
             - census:128156
@@ -3638,13 +3662,20 @@ government_types:
             - census:166475
             - census:166500
             - census:166510
+            - census:166516
             - census:166532
+            - census:166537
             - census:166552
+            - census:166554
+            - census:166555
             - census:166558
             - census:166565
             - census:166570
+            - census:166573
+            - census:183904
             - census:193468
             - census:208273
+            - census:212881
         title: '{jurisdiction} Tax Collector'
         seats:
           arrangement: at_large

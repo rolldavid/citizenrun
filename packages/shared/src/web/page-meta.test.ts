@@ -9,7 +9,7 @@ import {
   committeePageMeta,
   cutAtSentenceEnd,
   cutAtWord,
-  landingPageMeta,
+  explorePageMeta,
   measurePageMeta,
   methodPageMeta,
   notFoundPageMeta,
@@ -508,7 +508,7 @@ describe('the public page heads', () => {
     const user = { id: USER_ID, handle: 'test_user', name: null, bio: 'A bio that is never used.' };
     const meta = userPageMeta(user, ctx());
     expect(meta.title).toBe('test_user (@test_user) | Fixture App');
-    expect(meta.description).toBe('See posts by @test_user on Fixture App.');
+    expect(meta.description).toBe('See the profile of @test_user on Fixture App.');
     expect(meta.robots).toBe('noindex');
     expect(meta.ogType).toBe('profile');
     expect(meta.canonicalUrl).toBe('https://app.example.test/u/test_user');
@@ -551,15 +551,15 @@ describe('the public page heads', () => {
     );
   });
 
-  it('landing meta', () => {
-    const meta = landingPageMeta(
+  it('explore meta: the words of the site, and one address whatever the query', () => {
+    const meta = explorePageMeta(
       ctx({ image: { hash: HASH, alt: 'See the offices you could run for.' } }),
     );
     expect(meta.title).toBe('Fixture App: find an office you could run for');
     expect(meta.description).toBe(
       'See the elected offices you could run for: what each pays, the votes it takes to win and when filing closes.',
     );
-    expect(meta.canonicalUrl).toBe('https://app.example.test/');
+    expect(meta.canonicalUrl).toBe('https://app.example.test/explore');
     expect(meta.image).toEqual({
       url: `https://app.example.test/og/default/site.png?v=${HASH}`,
       width: 1200,

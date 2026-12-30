@@ -16,7 +16,7 @@ const SECOND = Array.from({ length: 32 }, (_, index) =>
 
 describe('the app-link values', () => {
   it("the component list is the contract's", () => {
-    expect(APPLE_APP_LINK_COMPONENTS).toHaveLength(36);
+    expect(APPLE_APP_LINK_COMPONENTS).toHaveLength(39);
     const excluded = APPLE_APP_LINK_COMPONENTS.slice(0, 21);
     const included = APPLE_APP_LINK_COMPONENTS.slice(21);
     expect(excluded.every((component) => component.exclude === true)).toBe(true);
@@ -24,9 +24,9 @@ describe('the app-link values', () => {
     expect(APPLE_APP_LINK_COMPONENTS[0]).toEqual({ '/': '/v1/*', exclude: true });
     expect(APPLE_APP_LINK_COMPONENTS[20]).toEqual({ '/': '/r/*', exclude: true });
     expect(APPLE_APP_LINK_COMPONENTS[21]).toEqual({ '/': '/' });
-    expect(APPLE_APP_LINK_COMPONENTS[31]).toEqual({ '/': '/activity' });
+    expect(APPLE_APP_LINK_COMPONENTS[34]).toEqual({ '/': '/activity' });
     // The record and measure pages follow the app paths (D-978).
-    expect(included.slice(11).map((component) => component['/'])).toEqual([
+    expect(included.slice(14).map((component) => component['/'])).toEqual([
       '/committees/*',
       '/measures/*',
       '/how-we-count',

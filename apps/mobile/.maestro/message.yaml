@@ -26,10 +26,10 @@ onFlowComplete:
       EMAIL: seed_user_02@example.test
 - extendedWaitUntil:
     visible:
-      id: 'feed.list'
+      id: 'explore.grid'
     timeout: 30000
 - tapOn:
-    id: 'feed.messages-button'
+    id: 'shell.tab-chats'
 - extendedWaitUntil:
     visible:
       id: 'messages.inbox'
@@ -88,6 +88,11 @@ onFlowComplete:
       - tapOn:
           text: 'Add|Done'
           optional: true
+# The arrow is there once the photo is uploaded, also without words.
+- extendedWaitUntil:
+    visible:
+      id: 'messages.send'
+    timeout: 20000
 - tapOn:
     id: 'messages.send'
 - extendedWaitUntil:

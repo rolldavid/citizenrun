@@ -15,6 +15,24 @@ describe('rewriteSystemPath', () => {
     }
   });
 
+  it('an old address opens where its page is now, from every kind of link', () => {
+    for (const [link, target] of [
+      ['/', '/explore'],
+      ['fixture-scheme://', '/explore'],
+      ['fixture-scheme:///', '/explore'],
+      ['https://example.test/', '/explore'],
+      ['/messages', '/chats'],
+      ['/messages/requests', '/chats/requests'],
+      ['https://example.test/messages/5d2c9b1e', '/chats/dm/5d2c9b1e'],
+      ['fixture-scheme://messages/5d2c9b1e', '/chats/dm/5d2c9b1e'],
+      ['fixture-scheme://messages?share=1', '/chats?share=1'],
+      ['/profile?list=following', '/campaigns'],
+      ['https://example.test/?next=%2Foffice%2Fx', '/office/x'],
+    ] as const) {
+      expect(rewriteSystemPath(link), link).toBe(target);
+    }
+  });
+
   it('other paths are unchanged', () => {
     for (const path of [
       '/settings',

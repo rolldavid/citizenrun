@@ -30,8 +30,6 @@ const READY = [
   ownProfileFixtures.ownProfileAvatarPending,
   ownProfileFixtures.ownProfileAllUnknown,
   ownProfileFixtures.ownProfileLongText,
-  ownProfileFixtures.ownProfilePosts,
-  ownProfileFixtures.ownProfilePostsEmpty,
   ownProfileFixtures.ownProfileBioHeld,
   ownProfileFixtures.ownProfileFollowers,
 ];
@@ -53,8 +51,6 @@ describe('the own profile fixtures', () => {
         'ownProfileAvatarPending',
         'ownProfileAllUnknown',
         'ownProfileLongText',
-        'ownProfilePosts',
-        'ownProfilePostsEmpty',
         'ownProfileBioHeld',
         'ownProfileFollowers',
         'ownProfileClaimed',
@@ -71,14 +67,11 @@ describe('the own profile fixtures', () => {
       expectTypeOf(fixture).toExtend<OwnProfileViewModel>();
       expect(fixture.status).toBe('ready');
       const data = dataOf(fixture);
-      expect(data.tabs).toEqual(['posts', 'running', 'bookmarks']);
       expect(data.running.status).toBe('end');
       expect(data.bookmarks.status).toBe('end');
-      // The counts come from the viewer's own public profile, and the grid is read only on its tab.
+      // The counts come from the viewer's own public profile.
       expect(data.profile?.isSelf).toBe(true);
       expect(data.profile?.handle).toBe(data.me.handle);
-      expect(data.posts === null).toBe(data.tab !== 'posts');
-      expect(data.createHref).toBe('/create');
     }
     expect(ownProfileFixtures.ownProfileLoading.status).toBe('loading');
     expect(ownProfileFixtures.ownProfileError).toMatchObject({
@@ -156,22 +149,7 @@ describe('the own profile fixtures', () => {
     }
   });
 
-  it('the posts, held bio and followers states', () => {
-    const posts = dataOf(ownProfileFixtures.ownProfilePosts);
-    expect(posts.tab).toBe('posts');
-    expect(posts.posts?.items).toHaveLength(12);
-    for (const cell of posts.posts?.items ?? []) {
-      expect(cell.post.media.length).toBeGreaterThan(0);
-      expect(cell.post.author.handle).toBe('test_fixture');
-      expect(cell.href).toBe(`/p/${cell.post.id}`);
-    }
-    expect(new Set(posts.posts?.items.map((cell) => cell.post.id)).size).toBe(12);
-
-    const empty = dataOf(ownProfileFixtures.ownProfilePostsEmpty);
-    expect(empty.tab).toBe('posts');
-    expect(empty.posts?.items).toEqual([]);
-    expect(empty.profile?.counts.posts).toBe(0);
-
+  it('the held bio and followers states', () => {
     expect(dataOf(ownProfileFixtures.ownProfileBioHeld).me.bioHeld).toBe(true);
 
     const followers = dataOf(ownProfileFixtures.ownProfileFollowers).followList;

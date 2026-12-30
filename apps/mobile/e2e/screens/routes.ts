@@ -365,45 +365,6 @@ async function nudgeActivityEmpty(page: Page): Promise<void> {
   await expect(nudge(page, 'activity_empty')).toBeVisible();
 }
 
-/** From this width on Home has its right column. */
-const RIGHT_COLUMN_FROM_PX = 1148;
-
-/**
- * Home with the bar closed and no further page of its feed: the feed goes on as it is scrolled, so
- * a capture of its parts would never reach an end. The requests for more are left unanswered.
- */
-async function openHome(page: Page): Promise<void> {
-  await page.route(
-    (url) => url.pathname === '/v1/feed' && url.searchParams.has('cursor'),
-    () => undefined,
-  );
-  await closeAppBar(page);
-}
-
-/** Home with the bar closed: on a wide window the get-app card ends the right column. */
-async function homeGetAppCard(page: Page): Promise<void> {
-  await openHome(page);
-  if ((page.viewportSize()?.width ?? 0) >= RIGHT_COLUMN_FROM_PX) {
-    await expect(
-      page.getByTestId('feed.right-column').getByTestId('nudge.right_rail'),
-    ).toBeVisible();
-  }
-}
-
-/** Home with the keyboard focus on its first item. */
-async function homeKeyboardFocus(page: Page): Promise<void> {
-  await openHome(page);
-  await page.keyboard.press('j');
-  await expect(page.locator('[data-testid="feed.list-cell"]:focus')).toBeVisible();
-}
-
-/** The list of Home's live keys, opened from a focused item. */
-async function homeShortcutsDialog(page: Page): Promise<void> {
-  await homeKeyboardFocus(page);
-  await page.keyboard.press('?');
-  await layerAtRest(page.getByTestId('shortcuts.dialog'));
-}
-
 /** Explore's live map at the county level, with the county under its centre pressed and its sheet open. */
 async function exploreMapCountySelected(page: Page): Promise<void> {
   await exploreMapReady(page);
@@ -428,44 +389,6 @@ async function exploreMapCountySelected(page: Page): Promise<void> {
   await sheet.waitFor();
 }
 
-/** How many times the seeded feed is scrolled to find a new-filing card, and how far each time. */
-const NEW_FILING_TRIES = 40;
-const NEW_FILING_WHEEL_PX = 900;
-const NEW_FILING_WAIT_MS = 400;
-
-/**
- * Scrolls the seeded Home feed until a new-filing card is drawn, and brings the first one into
- * view. The card's box is a link named by the filing's alt text ("<name> filed for <office>, ..."),
- * a phrase no other card of the feed holds. The feed draws only what is near the screen, so it is
- * scrolled a little at a time.
- */
-async function scrollToNewFilingCard(page: Page): Promise<void> {
-  const card = page.getByRole('link', { name: / filed for / });
-  // The wheel scrolls what is under the pointer: the feed, in the middle of the window.
-  const size = page.viewportSize();
-  if (size !== null) {
-    await page.mouse.move(size.width / 2, size.height / 2);
-  }
-  for (let i = 0; i < NEW_FILING_TRIES; i += 1) {
-    if ((await card.count()) > 0) {
-      await card.first().scrollIntoViewIfNeeded();
-      return;
-    }
-    await page.mouse.wheel(0, NEW_FILING_WHEEL_PX);
-    await page.waitForTimeout(NEW_FILING_WAIT_MS);
-  }
-  throw new Error('no new-filing card in the seeded feed');
-}
-
-/** The post page's address: the seeded post, which a stack without it has no page for. */
-function seededPostPath(): string {
-  const { postOfSeed02 } = readSeedFacts();
-  if (postOfSeed02 === undefined) {
-    throw new Error('The seed facts name no post');
-  }
-  return `/p/${postOfSeed02}`;
-}
-
 /**
  * A public page as its server wrote it: the app's script is withheld, so the summary it would take
  * over stays on screen. The entry's own path stands in for the page's real one, which is read from
@@ -474,7 +397,7 @@ function seededPostPath(): string {
  */
 function heroEntry(
   id: string,
-  kind: 'office' | 'candidate' | 'user' | 'post',
+  kind: 'office' | 'candidate' | 'user',
   realPath: () => string,
 ): ScreenEntry {
   const stand = `/__hero/${kind}`;
@@ -987,44 +910,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-deadline-card',
-    path: '/dev/gallery?only=deadline-card',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-filing-card',
-    path: '/dev/gallery?only=filing-card',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-spotlight-carousel',
-    path: '/dev/gallery?only=spotlight-carousel',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-prompt-card',
-    path: '/dev/gallery?only=prompt-card',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-post-card',
-    path: '/dev/gallery?only=post-card',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-repost-header',
     path: '/dev/gallery?only=repost-header',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-suggested-follows',
-    path: '/dev/gallery?only=suggested-follows',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1035,32 +922,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-feed-end',
-    path: '/dev/gallery?only=feed-end',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-media-carousel',
-    path: '/dev/gallery?only=media-carousel',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-video-player',
     path: '/dev/gallery?only=video-player',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-post-state-block',
-    path: '/dev/gallery?only=post-state-block',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-upload-progress',
-    path: '/dev/gallery?only=upload-progress',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1107,12 +970,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-comment-row',
-    path: '/dev/gallery?only=comment-row',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-avatar-stack',
     path: '/dev/gallery?only=avatar-stack',
     auth: 'none',
@@ -1125,8 +982,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-conversation-row',
-    path: '/dev/gallery?only=conversation-row',
+    id: 'dev-gallery-section-chat-row',
+    path: '/dev/gallery?only=chat-row',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1151,12 +1008,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-report-sheet',
     path: '/dev/gallery?only=report-sheet',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-tag-picker',
-    path: '/dev/gallery?only=tag-picker',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1245,12 +1096,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-deadline-ledger',
-    path: '/dev/gallery?only=deadline-ledger',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-banner',
     path: '/dev/gallery?only=banner',
     auth: 'none',
@@ -1277,12 +1122,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-hero',
     path: '/dev/gallery?only=hero',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-featured-card',
-    path: '/dev/gallery?only=featured-card',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2057,44 +1896,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-deadline-card-x130',
-    path: '/dev/gallery?only=deadline-card&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-filing-card-x130',
-    path: '/dev/gallery?only=filing-card&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-spotlight-carousel-x130',
-    path: '/dev/gallery?only=spotlight-carousel&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-prompt-card-x130',
-    path: '/dev/gallery?only=prompt-card&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-post-card-x130',
-    path: '/dev/gallery?only=post-card&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-repost-header-x130',
     path: '/dev/gallery?only=repost-header&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-suggested-follows-x130',
-    path: '/dev/gallery?only=suggested-follows&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2105,32 +1908,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-feed-end-x130',
-    path: '/dev/gallery?only=feed-end&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-media-carousel-x130',
-    path: '/dev/gallery?only=media-carousel&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-video-player-x130',
     path: '/dev/gallery?only=video-player&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-post-state-block-x130',
-    path: '/dev/gallery?only=post-state-block&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-upload-progress-x130',
-    path: '/dev/gallery?only=upload-progress&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2177,12 +1956,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-comment-row-x130',
-    path: '/dev/gallery?only=comment-row&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-avatar-stack-x130',
     path: '/dev/gallery?only=avatar-stack&textScale=1.3',
     auth: 'none',
@@ -2195,8 +1968,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-conversation-row-x130',
-    path: '/dev/gallery?only=conversation-row&textScale=1.3',
+    id: 'dev-gallery-section-chat-row-x130',
+    path: '/dev/gallery?only=chat-row&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2221,12 +1994,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-report-sheet-x130',
     path: '/dev/gallery?only=report-sheet&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-tag-picker-x130',
-    path: '/dev/gallery?only=tag-picker&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2315,12 +2082,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-deadline-ledger-x130',
-    path: '/dev/gallery?only=deadline-ledger&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-banner-x130',
     path: '/dev/gallery?only=banner&textScale=1.3',
     auth: 'none',
@@ -2347,12 +2108,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-hero-x130',
     path: '/dev/gallery?only=hero&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-featured-card-x130',
-    path: '/dev/gallery?only=featured-card&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -3481,203 +3236,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/system-agreements/agreementsError',
     auth: 'none',
     prepare: agreementsSheetAtRest,
-  },
-  // Home: the feed, each of its states and each kind of item first. The fixture route has no tab
-  // navigator, so no tab bar is drawn.
-  {
-    id: 'home-home-loading',
-    path: '/dev/screens/home/homeLoading',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-feed',
-    path: '/dev/screens/home/homeFeed',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-feed-store',
-    path: '/dev/screens/home/homeFeedStore',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-no-location',
-    path: '/dev/screens/home/homeNoLocation',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-no-follows',
-    path: '/dev/screens/home/homeNoFollows',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-confirm-districts',
-    path: '/dev/screens/home/homeConfirmDistricts',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-end',
-    path: '/dev/screens/home/homeEnd',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-loading-more',
-    path: '/dev/screens/home/homeLoadingMore',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-more-failed',
-    path: '/dev/screens/home/homeMoreFailed',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-offline',
-    path: '/dev/screens/home/homeOffline',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-offline-empty',
-    path: '/dev/screens/home/homeOfflineEmpty',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-error',
-    path: '/dev/screens/home/homeError',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-post-states',
-    path: '/dev/screens/home/homePostStates',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-all-unknown',
-    path: '/dev/screens/home/homeAllUnknown',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-long-text',
-    path: '/dev/screens/home/homeLongText',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-why-open',
-    path: '/dev/screens/home/homeWhyOpen',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-menu-open',
-    path: '/dev/screens/home/homeMenuOpen',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-expanded-aside',
-    path: '/dev/screens/home/homeExpandedAside',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-expanded-aside-loading',
-    path: '/dev/screens/home/homeExpandedAsideLoading',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-item-video',
-    path: '/dev/screens/home/homeItemVideo',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-item-repost',
-    path: '/dev/screens/home/homeItemRepost',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-item-office-share',
-    path: '/dev/screens/home/homeItemOfficeShare',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-item-run-against',
-    path: '/dev/screens/home/homeItemRunAgainst',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-item-sleeper-win',
-    path: '/dev/screens/home/homeItemSleeperWin',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-item-results',
-    path: '/dev/screens/home/homeItemResults',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-item-deadline',
-    path: '/dev/screens/home/homeItemDeadline',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-item-new-filing',
-    path: '/dev/screens/home/homeItemNewFiling',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-new-filing-menu',
-    path: '/dev/screens/home/homeNewFilingMenu',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-new-filing-report',
-    path: '/dev/screens/home/homeNewFilingReport',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-item-issue-spotlight',
-    path: '/dev/screens/home/homeItemIssueSpotlight',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-item-paid-offices',
-    path: '/dev/screens/home/homeItemPaidOffices',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-item-nationwide-story',
-    path: '/dev/screens/home/homeItemNationwideStory',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-item-suggestions',
-    path: '/dev/screens/home/homeItemSuggestions',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-suggestions-person',
-    path: '/dev/screens/home/homeSuggestionsPerson',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-new-posts',
-    path: '/dev/screens/home/homeNewPosts',
-    auth: 'none',
-    prepare: async (page) => {
-      await page.getByTestId('feed.list').hover();
-      await page.mouse.wheel(0, 1200);
-      await page.getByTestId('feed.new-posts').waitFor();
-    },
-  },
-  {
-    id: 'home-home-delete-confirm',
-    path: '/dev/screens/home/homeDeleteConfirm',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-prompt-locating',
-    path: '/dev/screens/home/homePromptLocating',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-toast-hidden',
-    path: '/dev/screens/home/homeToastHidden',
-    auth: 'none',
   },
   // The office page, in the app's shell with no item lit. A sheet is captured once it is where it
   // rests; the field-report states are captured with the report sheet open.
@@ -6679,6 +6237,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'explore-explore-grid-store',
+    path: '/dev/screens/explore/exploreGridStore',
+    auth: 'none',
+  },
+  {
     id: 'explore-explore-map-store',
     path: '/dev/screens/explore/exploreMapStore',
     auth: 'none',
@@ -6929,9 +6492,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'user',
     prepare: exploreMapCountySelected,
   },
-  // The live Home feed on the running stack, at its first new-filing card. Its day counts depend on
-  // today.
-  { id: 'home-new-filing-live', path: '/', auth: 'user', prepare: scrollToNewFilingCard },
   // An unknown pair renders the not-found content.
   { id: 'dev-screens-unknown-pair', path: '/dev/screens/none/none', auth: 'none' },
   // The design review's 130% text size.
@@ -7007,11 +6567,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/sign-in-reauth/reauthLongText?textScale=1.3',
     auth: 'none',
     prepare: reauthCodeAtRest,
-  },
-  {
-    id: 'home-home-long-text-x130',
-    path: '/dev/screens/home/homeLongText?textScale=1.3',
-    auth: 'none',
   },
   {
     id: 'settings-settings-default-x130',
@@ -7220,11 +6775,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'landing-landing-long-text-x130',
-    path: '/dev/screens/landing/landingLongText?textScale=1.3',
-    auth: 'none',
-  },
-  {
     id: 'nudges-nudge-after-run-x130',
     path: '/dev/screens/nudges/nudgeAfterRun?textScale=1.3',
     auth: 'none',
@@ -7260,16 +6810,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'create-create-long-text-x130',
-    path: '/dev/screens/create/createLongText?textScale=1.3',
-    auth: 'none',
-  },
-  {
-    id: 'p-id-post-long-text-x130',
-    path: '/dev/screens/p-id/postLongText?textScale=1.3',
-    auth: 'none',
-  },
-  {
     id: 'messages-inbox-long-text-x130',
     path: '/dev/screens/messages/inboxLongText?textScale=1.3',
     auth: 'none',
@@ -7277,6 +6817,21 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-requests-requests-long-text-x130',
     path: '/dev/screens/messages-requests/requestsLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-long-text-x130',
+    path: '/dev/screens/messages-room/roomLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-chosen-x130',
+    path: '/dev/screens/messages-new/newChatChosen?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'messages-group-x130',
+    path: '/dev/screens/messages-group/group?textScale=1.3',
     auth: 'none',
   },
   {
@@ -7289,319 +6844,30 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-split/inboxExpanded?textScale=1.3',
     auth: 'none',
   },
-  // The social screens.
-  // SCR-create: how a post begins, its slides, the details, and every refusal before upload.
-  { id: 'create-create-start', path: '/dev/screens/create/createStart', auth: 'none' },
-  { id: 'create-create-start-dialog', path: '/dev/screens/create/createStartDialog', auth: 'none' },
-  {
-    id: 'create-create-start-dragging',
-    path: '/dev/screens/create/createStartDragging',
-    auth: 'none',
-  },
-  { id: 'create-create-picking', path: '/dev/screens/create/createPicking', auth: 'none' },
-  { id: 'create-create-text-new', path: '/dev/screens/create/createTextNew', auth: 'none' },
-  { id: 'create-create-text-idle', path: '/dev/screens/create/createTextIdle', auth: 'none' },
-  {
-    id: 'create-create-text-selected',
-    path: '/dev/screens/create/createTextSelected',
-    auth: 'none',
-  },
-  { id: 'create-create-text-typing', path: '/dev/screens/create/createTextTyping', auth: 'none' },
-  { id: 'create-create-text-snapped', path: '/dev/screens/create/createTextSnapped', auth: 'none' },
-  { id: 'create-create-turning', path: '/dev/screens/create/createTurning', auth: 'none' },
-  { id: 'create-create-bin', path: '/dev/screens/create/createBin', auth: 'none' },
-  { id: 'create-create-stickers', path: '/dev/screens/create/createStickers', auth: 'none' },
-  {
-    id: 'create-create-sticker-selected',
-    path: '/dev/screens/create/createStickerSelected',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-sticker-tray',
-    path: '/dev/screens/create/createStickerTray',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-text-position',
-    path: '/dev/screens/create/createTextPosition',
-    auth: 'none',
-  },
-  { id: 'create-create-text-long', path: '/dev/screens/create/createTextLong', auth: 'none' },
-  { id: 'create-create-text-edge', path: '/dev/screens/create/createTextEdge', auth: 'none' },
-  { id: 'create-create-text-full', path: '/dev/screens/create/createTextFull', auth: 'none' },
-  { id: 'create-create-box-limit', path: '/dev/screens/create/createBoxLimit', auth: 'none' },
-  {
-    id: 'create-create-empty-slide-notice',
-    path: '/dev/screens/create/createEmptySlideNotice',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-text-removed-toast',
-    path: '/dev/screens/create/createTextRemovedToast',
-    auth: 'none',
-  },
-  { id: 'create-create-photo-one', path: '/dev/screens/create/createPhotoOne', auth: 'none' },
-  { id: 'create-create-photo-many', path: '/dev/screens/create/createPhotoMany', auth: 'none' },
-  {
-    id: 'create-create-strip-dragging',
-    path: '/dev/screens/create/createStripDragging',
-    auth: 'none',
-  },
-  { id: 'create-create-strip-full', path: '/dev/screens/create/createStripFull', auth: 'none' },
-  { id: 'create-create-photo-text', path: '/dev/screens/create/createPhotoText', auth: 'none' },
-  { id: 'create-create-square', path: '/dev/screens/create/createSquare', auth: 'none' },
-  { id: 'create-create-preparing', path: '/dev/screens/create/createPreparing', auth: 'none' },
-  { id: 'create-create-details', path: '/dev/screens/create/createDetails', auth: 'none' },
-  {
-    id: 'create-create-details-video',
-    path: '/dev/screens/create/createDetailsVideo',
-    auth: 'none',
-  },
-  { id: 'create-create-details-tags', path: '/dev/screens/create/createDetailsTags', auth: 'none' },
-  { id: 'create-create-tag-picker', path: '/dev/screens/create/createTagPicker', auth: 'none' },
-  {
-    id: 'create-create-tag-picker-people',
-    path: '/dev/screens/create/createTagPickerPeople',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-tag-picker-person-chosen',
-    path: '/dev/screens/create/createTagPickerPersonChosen',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-tag-picker-loading',
-    path: '/dev/screens/create/createTagPickerLoading',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-tag-picker-empty',
-    path: '/dev/screens/create/createTagPickerEmpty',
-    auth: 'none',
-  },
-  { id: 'create-create-tag-limit', path: '/dev/screens/create/createTagLimit', auth: 'none' },
-  { id: 'create-create-all-unknown', path: '/dev/screens/create/createAllUnknown', auth: 'none' },
-  { id: 'create-create-long-text', path: '/dev/screens/create/createLongText', auth: 'none' },
-  {
-    id: 'create-create-details-long-caption',
-    path: '/dev/screens/create/createDetailsLongCaption',
-    auth: 'none',
-  },
-  { id: 'create-create-paused', path: '/dev/screens/create/createPaused', auth: 'none' },
-  {
-    id: 'create-create-web-video-paused',
-    path: '/dev/screens/create/createWebVideoPaused',
-    auth: 'none',
-  },
-  { id: 'create-create-upload-busy', path: '/dev/screens/create/createUploadBusy', auth: 'none' },
-  { id: 'create-create-discard', path: '/dev/screens/create/createDiscard', auth: 'none' },
-  {
-    id: 'create-create-dialog-details',
-    path: '/dev/screens/create/createDialogDetails',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-failed-too-many-photos',
-    path: '/dev/screens/create/createFailedTooManyPhotos',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-failed-photos-or-video',
-    path: '/dev/screens/create/createFailedPhotosOrVideo',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-failed-photos-blocked',
-    path: '/dev/screens/create/createFailedPhotosBlocked',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-failed-camera-denied',
-    path: '/dev/screens/create/createFailedCameraDenied',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-failed-camera-blocked',
-    path: '/dev/screens/create/createFailedCameraBlocked',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-failed-camera-failed',
-    path: '/dev/screens/create/createFailedCameraFailed',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-failed-unsupported-format',
-    path: '/dev/screens/create/createFailedUnsupportedFormat',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-failed-photo-too-large',
-    path: '/dev/screens/create/createFailedPhotoTooLarge',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-failed-video-too-long',
-    path: '/dev/screens/create/createFailedVideoTooLong',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-failed-prepare-failed',
-    path: '/dev/screens/create/createFailedPrepareFailed',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-failed-links-not-allowed',
-    path: '/dev/screens/create/createFailedLinksNotAllowed',
-    auth: 'none',
-  },
-  {
-    id: 'create-create-failed-account-suspended',
-    path: '/dev/screens/create/createFailedAccountSuspended',
-    auth: 'none',
-  },
-  // Home's upload row and the viewer's new posts.
-  { id: 'home-upload-preparing', path: '/dev/screens/home/uploadPreparing', auth: 'none' },
-  { id: 'home-upload-progress', path: '/dev/screens/home/uploadProgress', auth: 'none' },
-  { id: 'home-upload-finishing', path: '/dev/screens/home/uploadFinishing', auth: 'none' },
-  { id: 'home-upload-failed', path: '/dev/screens/home/uploadFailed', auth: 'none' },
-  { id: 'home-upload-refused', path: '/dev/screens/home/uploadRefused', auth: 'none' },
-  { id: 'home-post-processing', path: '/dev/screens/home/postProcessing', auth: 'none' },
-  { id: 'home-post-held', path: '/dev/screens/home/postHeld', auth: 'none' },
-  { id: 'home-post-failed', path: '/dev/screens/home/postFailed', auth: 'none' },
-  {
-    id: 'home-home-messages-unread',
-    path: '/dev/screens/home/homeMessagesUnread',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-messages-unread-capped',
-    path: '/dev/screens/home/homeMessagesUnreadCapped',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-reposted-by-viewer',
-    path: '/dev/screens/home/homeRepostedByViewer',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-repost-dialog',
-    path: '/dev/screens/home/homeRepostDialog',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-repost-dialog-sending',
-    path: '/dev/screens/home/homeRepostDialogSending',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-repost-dialog-error',
-    path: '/dev/screens/home/homeRepostDialogError',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-office-share-dialog',
-    path: '/dev/screens/home/homeOfficeShareDialog',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-share-menu-post',
-    path: '/dev/screens/home/homeShareMenuPost',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-share-menu-office',
-    path: '/dev/screens/home/homeShareMenuOffice',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-feed-office-suggestion',
-    path: '/dev/screens/home/homeFeedOfficeSuggestion',
-    auth: 'none',
-  },
-  {
-    id: 'home-home-expanded-aside-office',
-    path: '/dev/screens/home/homeExpandedAsideOffice',
-    auth: 'none',
-  },
-  // SCR-p-id: the post page, its dialog form and its overlays.
-  { id: 'p-id-post-loading', path: '/dev/screens/p-id/postLoading', auth: 'none' },
-  { id: 'p-id-post-photo', path: '/dev/screens/p-id/postPhoto', auth: 'none' },
-  { id: 'p-id-post-carousel', path: '/dev/screens/p-id/postCarousel', auth: 'none' },
-  { id: 'p-id-post-video', path: '/dev/screens/p-id/postVideo', auth: 'none' },
-  { id: 'p-id-post-square', path: '/dev/screens/p-id/postSquare', auth: 'none' },
-  { id: 'p-id-post-processing', path: '/dev/screens/p-id/postProcessing', auth: 'none' },
-  { id: 'p-id-post-held', path: '/dev/screens/p-id/postHeld', auth: 'none' },
-  { id: 'p-id-post-removed', path: '/dev/screens/p-id/postRemoved', auth: 'none' },
-  { id: 'p-id-post-failed', path: '/dev/screens/p-id/postFailed', auth: 'none' },
-  { id: 'p-id-post-no-comments', path: '/dev/screens/p-id/postNoComments', auth: 'none' },
-  { id: 'p-id-post-comments', path: '/dev/screens/p-id/postComments', auth: 'none' },
-  { id: 'p-id-post-replies', path: '/dev/screens/p-id/postReplies', auth: 'none' },
-  { id: 'p-id-post-comment-pending', path: '/dev/screens/p-id/postCommentPending', auth: 'none' },
-  { id: 'p-id-post-comment-held', path: '/dev/screens/p-id/postCommentHeld', auth: 'none' },
-  { id: 'p-id-post-composer-error', path: '/dev/screens/p-id/postComposerError', auth: 'none' },
-  { id: 'p-id-post-replying', path: '/dev/screens/p-id/postReplying', auth: 'none' },
-  { id: 'p-id-post-signed-out', path: '/dev/screens/p-id/postSignedOut', auth: 'none' },
-  { id: 'p-id-post-dialog', path: '/dev/screens/p-id/postDialog', auth: 'none' },
-  { id: 'p-id-post-not-found', path: '/dev/screens/p-id/postNotFound', auth: 'none' },
-  { id: 'p-id-post-error', path: '/dev/screens/p-id/postError', auth: 'none' },
-  { id: 'p-id-post-offline', path: '/dev/screens/p-id/postOffline', auth: 'none' },
-  { id: 'p-id-post-stale', path: '/dev/screens/p-id/postStale', auth: 'none' },
-  { id: 'p-id-post-report-sheet', path: '/dev/screens/p-id/postReportSheet', auth: 'none' },
-  { id: 'p-id-post-report-sent', path: '/dev/screens/p-id/postReportSent', auth: 'none' },
-  { id: 'p-id-post-block-dialog', path: '/dev/screens/p-id/postBlockDialog', auth: 'none' },
-  { id: 'p-id-post-delete-confirm', path: '/dev/screens/p-id/postDeleteConfirm', auth: 'none' },
-  { id: 'p-id-post-share-menu', path: '/dev/screens/p-id/postShareMenu', auth: 'none' },
-  {
-    id: 'p-id-post-repost-dialog',
-    path: '/dev/screens/p-id/postRepostDialog',
-    auth: 'none',
-  },
-  {
-    id: 'p-id-post-reposted',
-    path: '/dev/screens/p-id/postReposted',
-    auth: 'none',
-  },
-  {
-    id: 'p-id-post-repost-error',
-    path: '/dev/screens/p-id/postRepostError',
-    auth: 'none',
-  },
-  { id: 'p-id-post-long-caption', path: '/dev/screens/p-id/postLongCaption', auth: 'none' },
-  { id: 'p-id-post-long-text', path: '/dev/screens/p-id/postLongText', auth: 'none' },
   // Every state of the share window over a plain page, and what was shared where it is read.
   { id: 'dev-share-office', path: '/dev/screens/dev-share/shareOffice', auth: 'none' },
   { id: 'dev-share-person', path: '/dev/screens/dev-share/sharePerson', auth: 'none' },
   { id: 'dev-share-vote', path: '/dev/screens/dev-share/shareVote', auth: 'none' },
   { id: 'dev-share-money', path: '/dev/screens/dev-share/shareMoney', auth: 'none' },
-  { id: 'dev-share-with-words', path: '/dev/screens/dev-share/shareWithWords', auth: 'none' },
-  { id: 'dev-share-sending', path: '/dev/screens/dev-share/shareSending', auth: 'none' },
-  { id: 'dev-share-earlier', path: '/dev/screens/dev-share/shareEarlier', auth: 'none' },
-  { id: 'dev-share-replaces', path: '/dev/screens/dev-share/shareReplaces', auth: 'none' },
-  { id: 'dev-share-other-words', path: '/dev/screens/dev-share/shareOtherWords', auth: 'none' },
-  { id: 'dev-share-long-words', path: '/dev/screens/dev-share/shareLongWords', auth: 'none' },
   { id: 'dev-share-under-review', path: '/dev/screens/dev-share/shareUnderReview', auth: 'none' },
-  { id: 'dev-share-not-shareable', path: '/dev/screens/dev-share/shareNotShareable', auth: 'none' },
   { id: 'dev-share-not-found', path: '/dev/screens/dev-share/shareNotFound', auth: 'none' },
-  { id: 'dev-share-paused', path: '/dev/screens/dev-share/sharePaused', auth: 'none' },
-  { id: 'dev-share-offline', path: '/dev/screens/dev-share/shareOffline', auth: 'none' },
-  { id: 'dev-share-unknown', path: '/dev/screens/dev-share/shareUnknown', auth: 'none' },
-  { id: 'dev-share-failed', path: '/dev/screens/dev-share/shareFailed', auth: 'none' },
   { id: 'dev-share-loading', path: '/dev/screens/dev-share/shareLoading', auth: 'none' },
   { id: 'dev-share-card-failed', path: '/dev/screens/dev-share/shareCardFailed', auth: 'none' },
-  { id: 'dev-share-visitor', path: '/dev/screens/dev-share/shareVisitor', auth: 'none' },
-  { id: 'dev-share-account', path: '/dev/screens/dev-share/shareAccount', auth: 'none' },
   { id: 'dev-share-closed', path: '/dev/screens/dev-share/shareClosed', auth: 'none' },
   { id: 'dev-share-phone-app', path: '/dev/screens/dev-share/sharePhoneApp', auth: 'none' },
+  { id: 'dev-share-no-card', path: '/dev/screens/dev-share/shareNoCard', auth: 'none' },
   {
-    id: 'dev-share-replaces-x130',
-    path: '/dev/screens/dev-share/shareReplaces?textScale=1.3',
+    id: 'dev-share-vote-x130',
+    path: '/dev/screens/dev-share/shareVote?textScale=1.3',
     auth: 'none',
   },
-  { id: 'home-home-shares', path: '/dev/screens/home/homeShares', auth: 'none' },
-  { id: 'p-id-post-shared', path: '/dev/screens/p-id/postShared', auth: 'none' },
-  { id: 'p-id-post-shared-held', path: '/dev/screens/p-id/postSharedHeld', auth: 'none' },
-  { id: 'u-handle-user-shares', path: '/dev/screens/u-handle/userShares', auth: 'none' },
+  // The one page of every post's address.
+  { id: 'p-id-post-gone-default', path: '/dev/screens/p-id/postGoneDefault', auth: 'none' },
+  {
+    id: 'p-id-post-gone-default-x130',
+    path: '/dev/screens/p-id/postGoneDefault?textScale=1.3',
+    auth: 'none',
+  },
   { id: 'messages-id-thread-shares', path: '/dev/screens/messages-id/threadShares', auth: 'none' },
   // The report sheet, the block dialog and the share menu, one state of a flow in each.
   { id: 'dev-safety-report-closed', path: '/dev/screens/dev-safety/reportClosed', auth: 'none' },
@@ -7668,7 +6934,6 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'u-handle-user-own', path: '/dev/screens/u-handle/userOwn', auth: 'none' },
   { id: 'u-handle-user-blocked', path: '/dev/screens/u-handle/userBlocked', auth: 'none' },
-  { id: 'u-handle-user-no-posts', path: '/dev/screens/u-handle/userNoPosts', auth: 'none' },
   { id: 'u-handle-user-not-found', path: '/dev/screens/u-handle/userNotFound', auth: 'none' },
   { id: 'u-handle-user-followers', path: '/dev/screens/u-handle/userFollowers', auth: 'none' },
   {
@@ -7719,12 +6984,6 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'u-handle-user-stale', path: '/dev/screens/u-handle/userStale', auth: 'none' },
   { id: 'u-handle-user-long-text', path: '/dev/screens/u-handle/userLongText', auth: 'none' },
   // The viewer's own profile with posts.
-  { id: 'profile-own-profile-posts', path: '/dev/screens/profile/ownProfilePosts', auth: 'none' },
-  {
-    id: 'profile-own-profile-posts-empty',
-    path: '/dev/screens/profile/ownProfilePostsEmpty',
-    auth: 'none',
-  },
   {
     id: 'profile-own-profile-bio-held',
     path: '/dev/screens/profile/ownProfileBioHeld',
@@ -7782,16 +7041,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   // Who can tag me.
-  {
-    id: 'settings-privacy-privacy-tags',
-    path: '/dev/screens/settings-privacy/privacyTags',
-    auth: 'none',
-  },
-  {
-    id: 'settings-privacy-privacy-tags-saving',
-    path: '/dev/screens/settings-privacy/privacyTagsSaving',
-    auth: 'none',
-  },
   {
     id: 'settings-privacy-privacy-save-failed',
     path: '/dev/screens/settings-privacy/privacySaveFailed',
@@ -8067,6 +7316,21 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'sign-in-sign-in-for-campaigns',
+    path: '/dev/screens/sign-in/signInForCampaigns',
+    auth: 'none',
+  },
+  {
+    id: 'sign-in-sign-in-for-discussion',
+    path: '/dev/screens/sign-in/signInForDiscussion',
+    auth: 'none',
+  },
+  {
+    id: 'sign-in-sign-in-for-discuss',
+    path: '/dev/screens/sign-in/signInForDiscuss',
+    auth: 'none',
+  },
+  {
     id: 'sign-in-sign-in-methods-no-apple',
     path: '/dev/screens/sign-in/signInMethodsNoApple',
     auth: 'none',
@@ -8165,11 +7429,8 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/activity/activityOfficeNews',
     auth: 'none',
   },
-  {
-    id: 'activity-activity-reposts',
-    path: '/dev/screens/activity/activityReposts',
-    auth: 'none',
-  },
+  { id: 'activity-activity-chats', path: '/dev/screens/activity/activityChats', auth: 'none' },
+  { id: 'activity-activity-races', path: '/dev/screens/activity/activityRaces', auth: 'none' },
   {
     id: 'activity-activity-candidates',
     path: '/dev/screens/activity/activityCandidates',
@@ -8178,11 +7439,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'activity-activity-claim-sent',
     path: '/dev/screens/activity/activityClaimSent',
-    auth: 'none',
-  },
-  {
-    id: 'office-slug-office-share-dialog',
-    path: '/dev/screens/office-slug/officeShareDialog',
     auth: 'none',
   },
   {
@@ -8424,21 +7680,40 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'messages-inbox-loading', path: '/dev/screens/messages/inboxLoading', auth: 'none' },
   { id: 'messages-inbox-ready', path: '/dev/screens/messages/inboxReady', auth: 'none' },
   { id: 'messages-inbox-empty', path: '/dev/screens/messages/inboxEmpty', auth: 'none' },
+  { id: 'messages-inbox-dms', path: '/dev/screens/messages/inboxDms', auth: 'none' },
+  {
+    id: 'messages-inbox-groups-empty',
+    path: '/dev/screens/messages/inboxGroupsEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-discussions-empty',
+    path: '/dev/screens/messages/inboxDiscussionsEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-filter-loading',
+    path: '/dev/screens/messages/inboxFilterLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-filter-failed',
+    path: '/dev/screens/messages/inboxFilterFailed',
+    auth: 'none',
+  },
+  { id: 'messages-inbox-added', path: '/dev/screens/messages/inboxAdded', auth: 'none' },
   { id: 'messages-inbox-paused', path: '/dev/screens/messages/inboxPaused', auth: 'none' },
-  { id: 'messages-inbox-picker', path: '/dev/screens/messages/inboxPicker', auth: 'none' },
+  { id: 'messages-inbox-soon', path: '/dev/screens/messages/inboxSoon', auth: 'none' },
+  { id: 'messages-inbox-soon-empty', path: '/dev/screens/messages/inboxSoonEmpty', auth: 'none' },
+  { id: 'messages-inbox-soon-groups', path: '/dev/screens/messages/inboxSoonGroups', auth: 'none' },
   {
-    id: 'messages-inbox-picker-sharing',
-    path: '/dev/screens/messages/inboxPickerSharing',
+    id: 'messages-inbox-soon-discussions',
+    path: '/dev/screens/messages/inboxSoonDiscussions',
     auth: 'none',
   },
   {
-    id: 'messages-inbox-picker-loading',
-    path: '/dev/screens/messages/inboxPickerLoading',
-    auth: 'none',
-  },
-  {
-    id: 'messages-inbox-picker-empty',
-    path: '/dev/screens/messages/inboxPickerEmpty',
+    id: 'messages-inbox-joins-paused',
+    path: '/dev/screens/messages/inboxJoinsPaused',
     auth: 'none',
   },
   { id: 'messages-inbox-long-names', path: '/dev/screens/messages/inboxLongNames', auth: 'none' },
@@ -8459,6 +7734,26 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-requests-requests-ready',
     path: '/dev/screens/messages-requests/requestsReady',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-invited',
+    path: '/dev/screens/messages-requests/requestsInvited',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-invited-only',
+    path: '/dev/screens/messages-requests/requestsInvitedOnly',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-invited-loading',
+    path: '/dev/screens/messages-requests/requestsInvitedLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-invited-failed',
+    path: '/dev/screens/messages-requests/requestsInvitedFailed',
     auth: 'none',
   },
   {
@@ -8547,6 +7842,7 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'messages-id-thread-photo', path: '/dev/screens/messages-id/threadPhoto', auth: 'none' },
+  { id: 'messages-id-thread-files', path: '/dev/screens/messages-id/threadFiles', auth: 'none' },
   {
     id: 'messages-id-thread-removed',
     path: '/dev/screens/messages-id/threadRemoved',
@@ -8583,6 +7879,26 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-id-thread-attachment-words',
+    path: '/dev/screens/messages-id/threadAttachmentWords',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-draft',
+    path: '/dev/screens/messages-id/threadDraft',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-long-draft',
+    path: '/dev/screens/messages-id/threadLongDraft',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-many',
+    path: '/dev/screens/messages-id/threadMany',
+    auth: 'none',
+  },
+  {
     id: 'messages-id-thread-attachment-uploading',
     path: '/dev/screens/messages-id/threadAttachmentUploading',
     auth: 'none',
@@ -8609,6 +7925,286 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-id/threadLongText',
     auth: 'none',
   },
+  {
+    id: 'messages-room-discussion',
+    path: '/dev/screens/messages-room/roomDiscussion',
+    auth: 'none',
+  },
+  { id: 'messages-room-many', path: '/dev/screens/messages-room/roomMany', auth: 'none' },
+  {
+    id: 'messages-room-messages',
+    path: '/dev/screens/messages-room/roomMessages',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-new',
+    path: '/dev/screens/messages-room/roomNew',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-empty',
+    path: '/dev/screens/messages-room/roomEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-group',
+    path: '/dev/screens/messages-room/roomGroup',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-group-files',
+    path: '/dev/screens/messages-room/roomGroupFiles',
+    auth: 'none',
+  },
+  { id: 'messages-room-file', path: '/dev/screens/messages-room/roomFile', auth: 'none' },
+  { id: 'messages-room-video', path: '/dev/screens/messages-room/roomVideo', auth: 'none' },
+  { id: 'messages-room-preparing', path: '/dev/screens/messages-room/roomPreparing', auth: 'none' },
+  {
+    id: 'messages-room-photos-only',
+    path: '/dev/screens/messages-room/roomPhotosOnly',
+    auth: 'none',
+  },
+  { id: 'messages-room-uploading', path: '/dev/screens/messages-room/roomUploading', auth: 'none' },
+  { id: 'messages-room-waiting', path: '/dev/screens/messages-room/roomWaiting', auth: 'none' },
+  { id: 'messages-room-stopped', path: '/dev/screens/messages-room/roomStopped', auth: 'none' },
+  {
+    id: 'messages-room-not-uploaded',
+    path: '/dev/screens/messages-room/roomNotUploaded',
+    auth: 'none',
+  },
+  { id: 'messages-room-refused', path: '/dev/screens/messages-room/roomRefused', auth: 'none' },
+  { id: 'messages-room-blocked', path: '/dev/screens/messages-room/roomBlocked', auth: 'none' },
+  {
+    id: 'messages-room-muted',
+    path: '/dev/screens/messages-room/roomMuted',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-replying',
+    path: '/dev/screens/messages-room/roomReplying',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-older-loading',
+    path: '/dev/screens/messages-room/roomOlderLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-older-failed',
+    path: '/dev/screens/messages-room/roomOlderFailed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-newer-failed',
+    path: '/dev/screens/messages-room/roomNewerFailed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-slow',
+    path: '/dev/screens/messages-room/roomSlow',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-paused',
+    path: '/dev/screens/messages-room/roomPaused',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-read-only',
+    path: '/dev/screens/messages-room/roomReadOnly',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-archived',
+    path: '/dev/screens/messages-room/roomArchived',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-restricted',
+    path: '/dev/screens/messages-room/roomRestricted',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-suspended',
+    path: '/dev/screens/messages-room/roomSuspended',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-moved',
+    path: '/dev/screens/messages-room/roomMoved',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-long-text',
+    path: '/dev/screens/messages-room/roomLongText',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-outside',
+    path: '/dev/screens/messages-room/roomOutside',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-left',
+    path: '/dev/screens/messages-room/roomLeft',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-just-left',
+    path: '/dev/screens/messages-room/roomJustLeft',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-pending',
+    path: '/dev/screens/messages-room/roomPending',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-full',
+    path: '/dev/screens/messages-room/roomFull',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-chat-limit',
+    path: '/dev/screens/messages-room/roomChatLimit',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-joins-paused',
+    path: '/dev/screens/messages-room/roomJoinsPaused',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-closed',
+    path: '/dev/screens/messages-room/roomClosed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-unavailable',
+    path: '/dev/screens/messages-room/roomUnavailable',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-stale',
+    path: '/dev/screens/messages-room/roomStale',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-loading',
+    path: '/dev/screens/messages-room/roomLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-offline',
+    path: '/dev/screens/messages-room/roomOffline',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-error',
+    path: '/dev/screens/messages-room/roomError',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-not-found',
+    path: '/dev/screens/messages-room/roomNotFound',
+    auth: 'none',
+  },
+  { id: 'messages-new-new-chat', path: '/dev/screens/messages-new/newChat', auth: 'none' },
+  {
+    id: 'messages-new-new-chat-paused',
+    path: '/dev/screens/messages-new/newChatPaused',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-alone',
+    path: '/dev/screens/messages-new/newChatAlone',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-nothing',
+    path: '/dev/screens/messages-new/newChatNothing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-direct',
+    path: '/dev/screens/messages-new/newChatDirect',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-found',
+    path: '/dev/screens/messages-new/newChatFound',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-searching',
+    path: '/dev/screens/messages-new/newChatSearching',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-nobody',
+    path: '/dev/screens/messages-new/newChatNobody',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-sharing',
+    path: '/dev/screens/messages-new/newChatSharing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-people',
+    path: '/dev/screens/messages-new/newChatPeople',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-chosen',
+    path: '/dev/screens/messages-new/newChatChosen',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-refused',
+    path: '/dev/screens/messages-new/newChatRefused',
+    auth: 'none',
+  },
+  { id: 'messages-new-new-chat-full', path: '/dev/screens/messages-new/newChatFull', auth: 'none' },
+  { id: 'messages-new-new-chat-name', path: '/dev/screens/messages-new/newChatName', auth: 'none' },
+  {
+    id: 'messages-new-new-chat-name-refused',
+    path: '/dev/screens/messages-new/newChatNameRefused',
+    auth: 'none',
+  },
+  {
+    id: 'messages-new-new-chat-creating',
+    path: '/dev/screens/messages-new/newChatCreating',
+    auth: 'none',
+  },
+  { id: 'messages-group', path: '/dev/screens/messages-group/group', auth: 'none' },
+  {
+    id: 'messages-group-as-member',
+    path: '/dev/screens/messages-group/groupAsMember',
+    auth: 'none',
+  },
+  { id: 'messages-group-loading', path: '/dev/screens/messages-group/groupLoading', auth: 'none' },
+  { id: 'messages-group-failed', path: '/dev/screens/messages-group/groupFailed', auth: 'none' },
+  { id: 'messages-group-person', path: '/dev/screens/messages-group/groupPerson', auth: 'none' },
+  { id: 'messages-group-admin', path: '/dev/screens/messages-group/groupAdmin', auth: 'none' },
+  { id: 'messages-group-remove', path: '/dev/screens/messages-group/groupRemove', auth: 'none' },
+  {
+    id: 'messages-group-new-owner',
+    path: '/dev/screens/messages-group/groupNewOwner',
+    auth: 'none',
+  },
+  {
+    id: 'messages-group-hand-over',
+    path: '/dev/screens/messages-group/groupHandOver',
+    auth: 'none',
+  },
+  {
+    id: 'messages-group-successor',
+    path: '/dev/screens/messages-group/groupSuccessor',
+    auth: 'none',
+  },
+  { id: 'messages-group-invite', path: '/dev/screens/messages-group/groupInvite', auth: 'none' },
+  { id: 'messages-group-rename', path: '/dev/screens/messages-group/groupRename', auth: 'none' },
   {
     id: 'messages-id-thread-not-found',
     path: '/dev/screens/messages-id/threadNotFound',
@@ -8664,56 +8260,6 @@ export const SCREENS: ScreenEntry[] = [
     () => `/c/${readSeedFacts().claimedPerson ?? 'null'}`,
   ),
   heroEntry('public-hero-user', 'user', () => '/u/seed_user_02'),
-  heroEntry('public-hero-post', 'post', seededPostPath),
-  // The landing page a visitor with no session sees on the web.
-  { id: 'landing-landing-sample', path: '/dev/screens/landing/landingSample', auth: 'none' },
-  { id: 'landing-landing-no-sample', path: '/dev/screens/landing/landingNoSample', auth: 'none' },
-  {
-    id: 'landing-landing-loading',
-    path: '/dev/screens/landing/landingLoading',
-    auth: 'none',
-  },
-  {
-    id: 'landing-landing-thin',
-    path: '/dev/screens/landing/landingThin',
-    auth: 'none',
-  },
-  {
-    id: 'landing-landing-signed-in',
-    path: '/dev/screens/landing/landingSignedIn',
-    auth: 'none',
-  },
-  {
-    id: 'landing-landing-zip-invalid',
-    path: '/dev/screens/landing/landingZipInvalid',
-    auth: 'none',
-  },
-  {
-    id: 'landing-landing-zip-looking',
-    path: '/dev/screens/landing/landingZipLooking',
-    auth: 'none',
-  },
-  {
-    id: 'landing-landing-zip-failed',
-    path: '/dev/screens/landing/landingZipFailed',
-    auth: 'none',
-  },
-  { id: 'landing-landing-next', path: '/dev/screens/landing/landingNext', auth: 'none' },
-  {
-    id: 'landing-landing-all-unknown',
-    path: '/dev/screens/landing/landingAllUnknown',
-    auth: 'none',
-  },
-  {
-    id: 'landing-landing-long-text',
-    path: '/dev/screens/landing/landingLongText',
-    auth: 'none',
-  },
-  {
-    id: 'landing-landing-fonts-pending',
-    path: '/dev/screens/landing/landingFontsPending',
-    auth: 'none',
-  },
   // The get-the-app pieces, each alone.
   { id: 'nudges-nudge-after-run', path: '/dev/screens/nudges/nudgeAfterRun', auth: 'none' },
   {
@@ -8726,7 +8272,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/nudges/nudgeMessagesInbox',
     auth: 'none',
   },
-  { id: 'nudges-nudge-after-post', path: '/dev/screens/nudges/nudgeAfterPost', auth: 'none' },
   {
     id: 'nudges-nudge-activity-empty',
     path: '/dev/screens/nudges/nudgeActivityEmpty',
@@ -8746,11 +8291,79 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/nudges/getAppBarReservedSlot',
     auth: 'none',
   },
-  // The landing page live from the seeded sample, with the announcement bar and the footer.
-  { id: 'landing-live', path: '/', auth: 'none' },
+  {
+    id: 'campaigns-campaigns-ready',
+    path: '/dev/screens/campaigns/campaignsReady',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-store',
+    path: '/dev/screens/campaigns/campaignsStore',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-all-kinds',
+    path: '/dev/screens/campaigns/campaignsAllKinds',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-people',
+    path: '/dev/screens/campaigns/campaignsPeople',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-nothing-followed',
+    path: '/dev/screens/campaigns/campaignsNothingFollowed',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-no-match',
+    path: '/dev/screens/campaigns/campaignsNoMatch',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-empty-filter',
+    path: '/dev/screens/campaigns/campaignsEmptyFilter',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-unavailable',
+    path: '/dev/screens/campaigns/campaignsUnavailable',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-more-failed',
+    path: '/dev/screens/campaigns/campaignsMoreFailed',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-stale',
+    path: '/dev/screens/campaigns/campaignsStale',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-loading',
+    path: '/dev/screens/campaigns/campaignsLoading',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-error',
+    path: '/dev/screens/campaigns/campaignsError',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-offline',
+    path: '/dev/screens/campaigns/campaignsOffline',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-all-kinds-x130',
+    path: '/dev/screens/campaigns/campaignsAllKinds?textScale=1.3',
+    auth: 'none',
+  },
   // The announcement bar above the signed-in shell.
-  { id: 'app-bar-home-live', path: '/', auth: 'user' },
-  // The nudges in their slots, the get-app card and Home's keys, on the live pages. They change what
+  { id: 'app-bar-explore-live', path: '/explore', auth: 'user' },
+  // The nudges in their slots, on the live pages. They change what
   // the signed-in account follows and runs for, so they stay after every other entry.
   {
     id: 'nudge-slot-after-follow-office',
@@ -8759,9 +8372,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: nudgeAfterFollowOffice,
   },
   { id: 'nudge-slot-after-run', path: '/', auth: 'user', prepare: nudgeAfterRun },
-  { id: 'nudge-slot-messages-inbox', path: '/messages', auth: 'user', prepare: nudgeMessagesInbox },
+  { id: 'nudge-slot-messages-inbox', path: '/chats', auth: 'user', prepare: nudgeMessagesInbox },
   { id: 'nudge-slot-activity-empty', path: '/activity', auth: 'user', prepare: nudgeActivityEmpty },
-  { id: 'home-get-app-card', path: '/', auth: 'user', prepare: homeGetAppCard },
-  { id: 'home-keyboard-focus', path: '/', auth: 'user', prepare: homeKeyboardFocus },
-  { id: 'home-shortcuts-dialog', path: '/', auth: 'user', prepare: homeShortcutsDialog },
 ];

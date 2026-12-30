@@ -1,7 +1,9 @@
 import { routeClassOf } from '@citizenrun/shared';
 import type { NudgeId } from '@citizenrun/shared';
 
+import { CHATS_PATH } from '@/lib/chat-paths';
 import { safeInternalPath } from '@/lib/navigation';
+import { hasAsked, noteAsked } from '@/lib/one-question';
 import { getViewerPresence } from '@/lib/viewer';
 import { links } from '@/platform/links';
 import { storage } from '@/platform/storage';
@@ -16,7 +18,7 @@ import { readStored } from './storage-read';
 import { notifyVisit, visit } from './visit-state';
 import type { AfterNudgeId } from './visit-state';
 
-const AFTER_IDS: ReadonlySet<string> = new Set(['after_run', 'after_follow_office', 'after_post']);
+const AFTER_IDS: ReadonlySet<string> = new Set(['after_run', 'after_follow_office']);
 
 function isAfterId(id: InlineNudgeId): id is AfterNudgeId {
   return AFTER_IDS.has(id);
@@ -24,7 +26,7 @@ function isAfterId(id: InlineNudgeId): id is AfterNudgeId {
 
 /** The path the button of a nudge with a fixed screen opens. */
 const FIXED_PATHS: Readonly<Record<Exclude<InlineNudgeId, AfterNudgeId>, string>> = {
-  messages_inbox: '/messages',
+  messages_inbox: CHATS_PATH,
   activity_empty: '/activity',
 };
 
@@ -59,6 +61,14 @@ function dismissedOrUnknown(id: InlineNudgeId): boolean {
   return !read.hydrated || read.value !== null;
 }
 
+/**
+ * Whether the id is the visit's one question. The run plan's is not: it is a part of the plan of
+ * somebody who has just decided to run, whatever was asked before.
+ */
+function isQuestion(id: InlineNudgeId): boolean {
+  return id !== 'after_run';
+}
+
 /** Whether this slot instance may display the id on this pathname now (rules 1 to 4 and 6). */
 export function canDisplayNudge(
   id: InlineNudgeId,
@@ -78,7 +88,7 @@ export function canDisplayNudge(
   if (isAfterId(id) && !state.pending.has(id) && !ownsId) {
     return false;
   }
-  if (state.shown.has(id) && !ownsId) {
+  if (((isQuestion(id) && hasAsked()) || state.shown.has(id)) && !ownsId) {
     return false;
   }
   const displayed = state.displayedOnPath.get(pathname);
@@ -109,7 +119,7 @@ export function claimNudge(id: InlineNudgeId, pathname: string, holder: symbol):
   }
   // Rule 2: an id another slot instance has shown this visit is not displayed again.
   const owner = state.holders.get(id);
-  if (owner !== undefined && owner !== holder) {
+  if (owner !== undefined ? owner !== holder : isQuestion(id) && hasAsked()) {
     return null;
   }
   // A new holder records nudge_shown; the same holder again (a remount) records nothing.
@@ -119,6 +129,9 @@ export function claimNudge(id: InlineNudgeId, pathname: string, holder: symbol):
     queueNudgeEvent('nudge_shown', id);
   }
   state.displayedOnPath.set(pathname, id);
+  if (isQuestion(id)) {
+    noteAsked();
+  }
   const path = takeButtonPath(id);
   notifyVisit();
   return path;
@@ -154,13 +167,9 @@ export function dismissNudge(id: InlineNudgeId, pathname: string, holder: symbol
   notifyVisit();
 }
 
-/** Rule 4: the card shows once the bar is closed, except while Home shows its inline nudge. */
+/** Rule 4: the card shows once the bar is closed. */
 export function isGetAppCardVisible(): boolean {
-  return (
-    links.appOffered &&
-    !isAppBarShowing() &&
-    ![...visit().displayedOnPath.values()].includes('after_post')
-  );
+  return links.appOffered && !isAppBarShowing();
 }
 
 /** The card's nudge_shown, once per visit. */

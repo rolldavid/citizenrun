@@ -1,4 +1,4 @@
-import { follows } from '@citizenrun/db';
+import { follows, roomJoinIntents, roomMembers } from '@citizenrun/db';
 import {
   insertBlock,
   insertFollow,
@@ -12,10 +12,12 @@ import {
   ErrorEnvelopeSchema,
   FollowUserResponseSchema,
   LIMITS,
+  NotifyEventSchema,
 } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { and, eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { turn } from '../../services/rooms/testing/world.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -382,4 +384,47 @@ describe('POST /v1/users/:id/follow', () => {
       followerCount: 3,
     });
   });
+
+  it('a follow of the owner of a candidate page adds no discussion', async () => {
+    const { db } = testApp.deps;
+    const viewer = await member();
+    const owner = await member();
+    await insertPerson(db, { claimedBy: owner.id });
+    const answer = await follow(owner.id, { auth: viewer.auth });
+    expect(await answer.json()).toEqual({ following: true, followerCount: 1 });
+    expect(await db.select().from(roomMembers)).toEqual([]);
+    expect(await db.select().from(roomJoinIntents)).toEqual([]);
+    expect((await queuedJobs(db, 'notify.event')).map(({ data }) => data)).toEqual([
+      { event: 'follow', followerId: viewer.id, targetType: 'user', targetId: owner.id },
+    ]);
+  });
+
+  it.each(['the account first', 'the page first'])(
+    'who follows the owner and the page is in the discussion once, by the page: %s',
+    async (order) => {
+      const { db } = testApp.deps;
+      await turn(testApp, 'room_joins_open', true);
+      const viewer = await member();
+      const owner = await member();
+      const person = await insertPerson(db, { claimedBy: owner.id });
+      const paths = [`/v1/users/${owner.id}/follow`, `/v1/people/${person.id}/follow`];
+      for (const path of order === 'the page first' ? paths.reverse() : paths) {
+        expect((await testApp.request.post(path, { auth: viewer.auth })).status).toBe(200);
+      }
+      expect(await db.select().from(roomMembers)).toMatchObject([
+        { userId: viewer.id, status: 'active', entry: 'follow', viaSubjectId: person.id, epoch: 1 },
+      ]);
+      const events = (await queuedJobs(db, 'notify.event')).map(({ data }) =>
+        NotifyEventSchema.parse(data),
+      );
+      expect(events.filter(({ event }) => event === 'discussion_added')).toHaveLength(1);
+
+      // Both follows end with an unfollow of the account, and the chat stays.
+      const ended = await testApp.request.delete(`/v1/users/${owner.id}/follow`, {
+        auth: viewer.auth,
+      });
+      expect(await ended.json()).toEqual({ following: false, followerCount: 0 });
+      expect(await db.select().from(roomMembers)).toMatchObject([{ status: 'active' }]);
+    },
+  );
 });

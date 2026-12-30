@@ -3,7 +3,10 @@ import { useEffect, useRef } from 'react';
 import type { PermissionState } from '@/platform/shared';
 import type {
   CropRect,
+  FileDropOptions,
+  PickFileOutcome,
   PickOutcome,
+  PickedFile,
   PickedPhoto,
   PickedVideo,
   PrepareOutcome,
@@ -21,11 +24,13 @@ type UploadOp =
   | 'capture'
   | 'getCameraPermission'
   | 'requestCameraPermission'
-  | 'prepareVideo';
+  | 'prepareVideo'
+  | 'pickVideo'
+  | 'pickFile';
 
 /** Never bytes, URIs, URLs, fields or keys: `kind` and `size` are null where a call has neither. */
 export type UploadFakeCall =
-  | { op: UploadOp; kind: 'photo' | 'video' | null; size: number | null }
+  | { op: UploadOp; kind: 'photo' | 'video' | 'file' | null; size: number | null }
   | { op: 'useFileDrop'; enabled: boolean };
 
 type UploadCapabilities = {
@@ -52,6 +57,8 @@ type VideoRejection = Extract<PrepareOutcome, { kind: 'rejected' }>['reason'];
 const calls: UploadFakeCall[] = [];
 const picks: PickOutcome[] = [];
 const postPicks: PickOutcome[] = [];
+const videoPicks: PickOutcome[] = [];
+const filePicks: PickFileOutcome[] = [];
 const captures: PickOutcome[] = [];
 const sends: SendOutcome[] = [];
 const state: {
@@ -62,7 +69,7 @@ const state: {
   cameraPermission: PermissionState;
   cameraRequest: PermissionState;
   dragging: boolean;
-  drop: { enabled: boolean; onDrop: (outcome: PickOutcome) => void } | null;
+  drop: FileDropOptions | null;
 } = {
   prepare: null,
   videoRejection: null,
@@ -110,7 +117,12 @@ function preparedVideoFrom(item: PickedVideo): PrepareOutcome {
   };
 }
 
-function useFileDrop(opts: { enabled: boolean; onDrop: (outcome: PickOutcome) => void }): {
+function kindOf(contentType: string): 'photo' | 'video' | 'file' {
+  if (contentType.startsWith('image/')) return 'photo';
+  return contentType.startsWith('video/') ? 'video' : 'file';
+}
+
+function useFileDrop(opts: FileDropOptions): {
   dragging: boolean;
 } {
   const { enabled } = opts;
@@ -149,7 +161,7 @@ export const upload: UploadModule = {
     return Promise.resolve(outcome);
   },
   send: (file, ticket, { onProgress, signal }) => {
-    calls.push({ op: 'send', kind: file.kind, size: file.size });
+    calls.push({ op: 'send', kind: kindOf(file.contentType), size: file.size });
     if (signal.aborted) {
       return Promise.resolve({ kind: 'cancelled' });
     }
@@ -173,6 +185,14 @@ export const upload: UploadModule = {
   pickPostMedia: () => {
     calls.push({ op: 'pickPostMedia', kind: null, size: null });
     return Promise.resolve(postPicks.shift() ?? { kind: 'cancelled' });
+  },
+  pickVideo: () => {
+    calls.push({ op: 'pickVideo', kind: null, size: null });
+    return Promise.resolve(videoPicks.shift() ?? { kind: 'cancelled' });
+  },
+  pickFile: () => {
+    calls.push({ op: 'pickFile', kind: null, size: null });
+    return Promise.resolve(filePicks.shift() ?? { kind: 'cancelled' });
   },
   capture: (mode) => {
     calls.push({ op: 'capture', kind: mode, size: null });
@@ -217,6 +237,14 @@ export const uploadFake = {
   scriptPickPostMedia: (outcome: PickOutcome): void => {
     postPicks.push(outcome);
   },
+  /** Queues the answer of the next pickVideo; an empty queue answers cancelled. */
+  scriptPickVideo: (outcome: PickOutcome): void => {
+    videoPicks.push(outcome);
+  },
+  /** Queues the answer of the next pickFile; an empty queue answers cancelled. */
+  scriptPickFile: (outcome: PickFileOutcome): void => {
+    filePicks.push(outcome);
+  },
   /** Queues the answer of the next capture; an empty queue answers cancelled. */
   scriptCapture: (outcome: PickOutcome): void => {
     captures.push(outcome);
@@ -227,6 +255,19 @@ export const uploadFake = {
       state.drop.onDrop(outcome);
     }
   },
+  /** Calls the latest onFile of a mounted useFileDrop while it is enabled. */
+  emitFile: (file: PickedFile): void => {
+    if (state.drop?.enabled === true) state.drop.onFile?.(file);
+  },
+  /** What the mounted useFileDrop was asked for; null while none is mounted. */
+  drop: (): { enabled: boolean; pastes: boolean; guards: boolean } | null =>
+    state.drop === null
+      ? null
+      : {
+          enabled: state.drop.enabled,
+          pastes: state.drop.pastes === true,
+          guards: state.drop.guards === true,
+        },
   /** What useFileDrop answers for `dragging` (default false). */
   setDragging: (dragging: boolean): void => {
     state.dragging = dragging;
@@ -261,6 +302,8 @@ export const uploadFake = {
     calls.length = 0;
     picks.length = 0;
     postPicks.length = 0;
+    videoPicks.length = 0;
+    filePicks.length = 0;
     captures.length = 0;
     sends.length = 0;
     state.prepare = null;

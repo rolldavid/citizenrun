@@ -39,9 +39,10 @@ export function finishedText(
       return name === null
         ? t('common:ui.finished.helpPlain')
         : t('common:ui.finished.help', { name });
-    case 'like_post':
-    case 'comment':
+    // The page itself shows what came of these: a chat is open, or says how to come back into it.
     case 'message':
+    case 'discuss_office':
+    case 'discuss_person':
       return null;
     default:
       return assertNever(kind);
@@ -59,6 +60,11 @@ export function unfinishedText(
     return code === 'forbidden'
       ? t('common:ui.finished.messageRefused')
       : t('common:ui.finished.messageFailed');
+  }
+  if (kind === 'discuss_office' || kind === 'discuss_person') {
+    if (code === 'forbidden') return t('common:ui.finished.discussClosed');
+    if (code === 'group_full') return t('auth:waiting.discussFull');
+    if (code === 'room_paused') return t('auth:waiting.discussPaused');
   }
   if (code === 'not_found') {
     return t('common:ui.finished.gone');

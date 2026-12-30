@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { adoptMe, readMeFromCache, renewRestoreKey } from '@/features/system';
 import { getSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { VIEWER_LISTS } from '@/lib/viewer-lists';
 import { session } from '@/platform/session';
 
 /** What every successful sign-in does (SCR-sign-in rule 7; PM-session-tokens). Nothing navigates. */
@@ -29,6 +30,9 @@ export async function startSession(
   if (wasUnknown) {
     // The app never learned who was here, so what it had loaded may be theirs.
     void client.resetQueries();
+  } else if (before === null) {
+    // A visitor's list is in another order, and its cursors are refused to a member.
+    for (const filters of VIEWER_LISTS) void client.resetQueries(filters);
   }
   adoptMe(client, info.me);
   setSessionPresence('present');

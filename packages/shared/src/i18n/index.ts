@@ -18,6 +18,7 @@ import { calendar } from './en/calendar.ts';
 import { run } from './en/run.ts';
 import { forms } from './en/forms.ts';
 import { activity } from './en/activity.ts';
+import { campaigns } from './en/campaigns.ts';
 import { post } from './en/post.ts';
 import { safety } from './en/safety.ts';
 import { messages } from './en/messages.ts';
@@ -26,9 +27,11 @@ import { record } from './en/record.ts';
 import { funding } from './en/funding.ts';
 import { method } from './en/method.ts';
 import { common as serverCommon } from './en/server/common.ts';
+import { messages as serverMessages } from './en/server/messages.ts';
 import { notifications as serverNotifications } from './en/server/notifications.ts';
 import { office as serverOffice } from './en/server/office.ts';
 import { profile as serverProfile } from './en/server/profile.ts';
+import { messages as threadWords } from './message-catalogs.ts';
 import * as onDemand from './share-catalogs.ts';
 import { common as calendarCommon } from './device-calendar-catalog.ts';
 import { office as officePage } from './office-page-catalog.ts';
@@ -60,9 +63,10 @@ export const RESOURCES = {
     run,
     forms,
     activity,
+    campaigns,
     post,
     safety,
-    messages,
+    messages: joinWords(joinWords(messages, serverMessages), threadWords),
     nudges,
     // English only: these three fall back to English in every other locale (fallbackLng).
     record,
@@ -91,6 +95,7 @@ export const NAMESPACES = [
   'run',
   'forms',
   'activity',
+  'campaigns',
   'post',
   'safety',
   'messages',
@@ -145,5 +150,10 @@ export function loadCalendarWords(): Promise<void> {
 
 /** The words of the office page's parts are here from the start too; the app's entry loads them. */
 export function loadOfficePageWords(): Promise<void> {
+  return Promise.resolve();
+}
+
+/** The words of an open thread are here from the start too; the app's entry loads them. */
+export function loadMessageCatalogs(): Promise<void> {
   return Promise.resolve();
 }

@@ -63,6 +63,11 @@ const STATE_NAMES = [
   'primaryPressed',
   'primaryFocus',
   'primaryDisabled',
+  'tint',
+  'tintHover',
+  'tintPressed',
+  'tintFocus',
+  'tintDisabled',
   'glass',
   'glassHover',
   'glassPressed',
@@ -180,7 +185,7 @@ describe('IconButton', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the twenty-four states', () => {
+  it('the fixtures hold the twenty-nine states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     const interactions = {
       Hover: { hovered: true },
@@ -188,7 +193,7 @@ describe('IconButton', () => {
       Focus: { focused: true },
     };
     const expected: Record<string, InteractionPreviewState> = {};
-    for (const variant of ['plain', 'framed', 'primary', 'glass'] as const) {
+    for (const variant of ['plain', 'framed', 'primary', 'tint', 'glass'] as const) {
       for (const [suffix, preview] of Object.entries(interactions)) {
         expected[`${variant}${suffix}`] = preview;
       }
@@ -261,7 +266,7 @@ describe('IconButton', () => {
 
   it('disabled takes no press, and draws its icon in disabledText', () => {
     const onPress = vi.fn();
-    for (const variant of ['plain', 'framed', 'primary'] as const) {
+    for (const variant of ['plain', 'framed', 'primary', 'tint'] as const) {
       const { target, path } = draw({ variant, onPress, disabled: true });
       fireEvent.click(target);
       expect(target.getAttribute('aria-disabled'), variant).toBe('true');
@@ -368,6 +373,16 @@ describe('IconButton', () => {
     expect(plain.square.style.backgroundColor).toBe('');
   });
 
+  it('tint is a flat soft blue disc with its own icon color, and no shadow', () => {
+    const { square, path } = drawState('tint');
+    expect(square.style.backgroundColor).toBe(written('#E6EBFF'));
+    expect(path.getAttribute('stroke')).toBe('#2747F5');
+    expect(square.style.boxShadow).toBe('');
+    const dark = drawState('tint', { theme: 'dark' });
+    expect(dark.square.style.backgroundColor).toBe(written('#1E2757'));
+    expect(dark.path.getAttribute('stroke')).toBe('#9CACFF');
+  });
+
   it('primary is the brand disc on the brand shadow with an onBrand icon', () => {
     const { square, path, target } = drawState('primary');
     expect(square.style.backgroundColor).toBe(written('#2747F5'));
@@ -424,7 +439,13 @@ describe('IconButton', () => {
   });
 
   it('focus draws the ring round the drawing', () => {
-    for (const state of ['plainFocus', 'framedFocus', 'primaryFocus', 'glassFocus'] as const) {
+    for (const state of [
+      'plainFocus',
+      'framedFocus',
+      'primaryFocus',
+      'tintFocus',
+      'glassFocus',
+    ] as const) {
       const { target } = drawState(state);
       expect(target.style.outlineStyle, state).toBe('solid');
       expect(target.style.outlineWidth, state).toBe('3px');

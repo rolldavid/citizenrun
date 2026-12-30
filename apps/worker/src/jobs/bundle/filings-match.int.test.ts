@@ -41,7 +41,7 @@ import { CUT_LIST_READ, FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { withCivicLock } from '../../lib/civic-lock.ts';
-import { peekQueue, runJob } from '../../testing/job.ts';
+import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
 import type { RunJobOverrides, RunJobResult } from '../../testing/job.ts';
 import { notifyEvent } from '../notify/event.ts';
 import { filingsMatch } from './filings-match.ts';
@@ -461,6 +461,7 @@ describe('J-filings.match', () => {
       clock: clock(),
     });
     expect(event.outcome, String(event.error)).toBe('completed');
+    await runQueued({ queues: ['notify.walk'], clock: clock() }); // the followers, a page at a time
     const written = await db.execute<{ user_id: string; type: string }>(
       sql`select user_id, type from notifications order by type`,
       'objects',
@@ -1193,6 +1194,7 @@ describe('J-filings.match', () => {
         clock: clock(),
       });
       expect(ran.outcome, String(ran.error)).toBe('completed');
+      await runQueued({ queues: ['notify.walk'], clock: clock() });
       return count(
         sql`select count(*)::int as n from notifications where user_id = ${fan.id}::uuid`,
       );

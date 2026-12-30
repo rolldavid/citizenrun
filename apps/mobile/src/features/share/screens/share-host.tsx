@@ -1,6 +1,6 @@
 import { loadShareCatalogs } from '@citizenrun/shared';
 import { usePathname } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -12,20 +12,17 @@ import {
   openShare,
   setSharesOpen,
   setShareWindowHere,
-  shareWaits,
   useSharesOffered,
   useShareWindow,
 } from '@/lib/shares-open';
 import { showToast } from '@/ui/components/toast';
 
 // Loaded when a page with a share icon is quiet, or on the press if that comes first, so the window,
-// its words, the drawings of its cards and what it remembers stay off every route's first load. It is
+// its words and the drawings of its cards stay off every route's first load. It is
 // drawn once all of them are here, so it never shows a key for a word.
 const windowCode = onDemand(async () => {
   const { loadShareWindow } = await import('./share-window-loader');
   const [parts] = await Promise.all([loadShareWindow(), loadShareCatalogs()]);
-  // Before the window is drawn: it may be open on a press already, and it reads its words once.
-  parts.readBackWords();
   return parts;
 });
 
@@ -36,22 +33,12 @@ const windowCode = onDemand(async () => {
 export function ShareHost(): JSX.Element | null {
   const { t } = useTranslation(['common', 'errors']);
   const { opening, open } = useShareWindow();
-  // A share the visit's store kept through a reload is opened again by the code of the window.
-  // Where it does not arrive nothing is said: nobody pressed, and the next press asks again.
-  const [resumes, setResumes] = useState(false);
-  useEffect(() => {
-    if (!shareWaits()) return;
-    windowCode.load().then(
-      () => {
-        setResumes(true);
-      },
-      () => undefined,
-    );
-  }, []);
-  const { parts, failed, retry } = windowCode.useParts(open || resumes);
+  const { parts, failed, retry } = windowCode.useParts(open);
   windowCode.useAhead(useSharesOffered());
   const visitor = useSessionPresence() === 'absent';
-  const sharesOpen = useMe().me?.flags.sharesOpen.enabled ?? (visitor ? false : null);
+  // Anybody with an account may open the window; a visitor's pages keep the device's own ways.
+  const { me } = useMe();
+  const sharesOpen = visitor ? false : me === null ? null : true;
   useEffect(() => {
     setSharesOpen(sharesOpen);
   }, [sharesOpen]);
@@ -90,5 +77,6 @@ export function ShareHost(): JSX.Element | null {
     });
   }, [failed, open, opening, retry, t]);
 
-  return parts === null ? null : <parts.ShareWindowPlace opening={opening} open={open} />;
+  if (parts === null || opening === null) return null;
+  return <parts.ShareWindow key={opening.seq} opening={opening} open={open} />;
 }

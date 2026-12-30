@@ -8,6 +8,7 @@ import {
   insertRateCounter,
   insertUser,
   insertUserAffinity,
+  itWithFeedOpen,
   makePost,
 } from '@citizenrun/db/testing';
 import {
@@ -193,7 +194,7 @@ describe('POST /v1/feed/hide', () => {
     expect(await hiddenKeys(v.id)).toStrictEqual([body.itemKey]);
   });
 
-  it(
+  itWithFeedOpen(
     'a hidden post key never appears again',
     async () => {
       const v = await member();

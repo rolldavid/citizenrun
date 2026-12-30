@@ -3,7 +3,7 @@ import { Keyboard, LayoutAnimation } from 'react-native';
 import type { KeyboardEvent, KeyboardMetrics, LayoutChangeEvent } from 'react-native';
 
 /** Moves what the next commit lays out along with the keyboard, where the system says how it moves. */
-function moveWithKeyboard({ duration, easing }: KeyboardEvent): void {
+export function moveWithKeyboard({ duration, easing }: KeyboardEvent): void {
   if (duration > 0) {
     LayoutAnimation.configureNext({
       duration,
@@ -22,7 +22,7 @@ type PageView = {
   removeEventListener: (type: 'resize' | 'scroll', listener: () => void) => void;
 };
 
-function pageView(): { view: PageView; page: () => number } | null {
+export function pageView(): { view: PageView; page: () => number } | null {
   const host: unknown = globalThis;
   if (typeof host !== 'object' || host === null) return null;
   if (!('visualViewport' in host) || !('innerHeight' in host)) return null;
@@ -88,6 +88,41 @@ function onPageKeyboard(hear: (up: boolean) => void): (() => void) | undefined {
   return () => {
     view.removeEventListener('resize', measure);
   };
+}
+
+/**
+ * Whether an on-screen keyboard is up, the phone's or a browser's. A browser says nothing of its
+ * keyboard: it is what stands between the page and the part of it in view. A window that is made
+ * smaller changes both alike, and a page somebody has zoomed into shows less for another reason. An
+ * iPhone says when its keyboard begins to leave, and from then on it is no longer up.
+ */
+export function useKeyboardOpen(): boolean {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const subscriptions = [
+      Keyboard.addListener('keyboardDidShow', () => {
+        setOpen(true);
+      }),
+      Keyboard.addListener('keyboardWillHide', () => {
+        setOpen(false);
+      }),
+      Keyboard.addListener('keyboardDidHide', () => {
+        setOpen(false);
+      }),
+    ];
+    const found = pageView();
+    const measure = (): void => {
+      if (found === null) return;
+      setOpen(found.view.scale <= 1 && found.page() - found.view.height > LEAST_KEYBOARD);
+    };
+    measure();
+    found?.view.addEventListener('resize', measure);
+    return () => {
+      for (const subscription of subscriptions) subscription.remove();
+      found?.view.removeEventListener('resize', measure);
+    };
+  }, []);
+  return open;
 }
 
 /**

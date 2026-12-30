@@ -14,12 +14,16 @@ import {
   resetDb,
   setOfficeIssues,
   setUserDistricts,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { runJob } from '../../testing/job.ts';
 import { suggestionsBuildJob } from './suggestions-build.ts';
+
+// The job rests without the feed; ../notify/feed-closed.int.test.ts holds that.
+withFeedOpen();
 
 // TEST-suggestions, office cases: `similar_office` rows of J-suggestions.build, seeded only by the
 // viewer's own office bookmarks and office follows (INV-47).

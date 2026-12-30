@@ -33,7 +33,7 @@ export async function countUnreadNotifications(
   now: Date,
   reader: NoticeReader = OLDER_APP,
 ): Promise<number> {
-  const listed = listedNotificationSql(userId);
+  const listed = listedNotificationSql(userId, reader);
   const own = sql`n.user_id = ${userId}::uuid and n.read_at is null`;
   // index: notifications_unread, elections_pkey
   const rows = await db.execute<{ n: number; reminders: string[] }>(

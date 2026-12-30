@@ -266,6 +266,13 @@ describe('usePersonViewModel', () => {
       menu.onReport?.();
     });
     expect(readyOf(hook.result.current).report.target).toEqual({ type: 'person', id: CAROL.id });
+    act(() => {
+      menu.onReportDiscussion?.();
+    });
+    expect(readyOf(hook.result.current).report.target).toEqual({
+      type: 'person_discussion',
+      id: CAROL.id,
+    });
   });
 
   it('a visitor can only share', async () => {
@@ -274,6 +281,7 @@ describe('usePersonViewModel', () => {
     const { menu } = readyOf(hook.result.current);
     expect(menu.onShare).not.toBeNull();
     expect(menu.onReport).toBeNull();
+    expect(menu.onReportDiscussion).toBeNull();
   });
 
   it('a person cannot be blocked', async () => {
@@ -342,7 +350,7 @@ describe('usePersonViewModel', () => {
       type: 'person',
       person: { id: CAROL.id, slug: CAROL.slug },
     });
-    expect(routerCalls.at(-1)).toMatchObject({ path: '/messages?share=1' });
+    expect(routerCalls.at(-1)).toMatchObject({ path: '/chats?share=1' });
   });
 
   it('a visitor is offered no Send in a message', async () => {

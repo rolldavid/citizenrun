@@ -65,7 +65,7 @@ const FIRST: LocalSend = {
   conversationId: null,
   recipientId: OTHER.id,
   input: { id: MESSAGE_ID, body: 'fixture hello' },
-  local: { photo: null, sharing: null },
+  local: { attachment: null, sharing: null },
 };
 
 let stub: ApiStub;

@@ -398,7 +398,11 @@ describe('useSignInViewModel', () => {
   });
 
   it('a person who may not have an account finishes nothing they pressed before', async () => {
-    askForAccount({ kind: 'like_post', postId: '01890000-0000-7000-8000-000000000001' });
+    askForAccount({
+      kind: 'follow_office',
+      officeId: '01890000-0000-7000-8000-000000000001',
+      slug: 'wren-county-clerk',
+    });
     answers({ verify: newPerson() });
     ageAssuranceFake.scriptSignal({ kind: 'minor', tier: 'confirmed', under13: false });
     const hook = render();
@@ -656,12 +660,38 @@ describe('useSignInViewModel', () => {
     expect(requests('/v1/auth/email/start')).toEqual([]);
   });
 
+  it('says why a private place needs an account, and leads on to Explore without one', () => {
+    const hook = render('/campaigns');
+    expect(hook.result.current.reason).toBe('campaigns');
+    expect(hook.result.current.canLeave).toBe(true);
+    act(() => {
+      hook.result.current.onBack();
+    });
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
+    expect(requests('/v1/')).toEqual([]);
+  });
+
+  it('knows the press on Discuss that led here', () => {
+    storageFake.seed({
+      'action.pending': {
+        action: {
+          kind: 'discuss_office',
+          officeId: '0195a7e0-0000-7000-8000-000000000001',
+          slug: 'one',
+        },
+        from: 'page',
+        savedAt: new Date().toISOString(),
+      },
+    });
+    expect(render('/office/one').result.current.reason).toBe('discuss');
+  });
+
   it('leaves the first screen the way the person came, and only where there is a way', () => {
-    const alone = render('/settings');
+    const alone = render('/office/one');
     expect(alone.result.current.canLeave).toBe(false);
     alone.unmount();
     setCanGoBack(true);
-    const hook = render('/settings');
+    const hook = render('/office/one');
     expect(hook.result.current.canLeave).toBe(true);
     act(() => {
       hook.result.current.onBack();

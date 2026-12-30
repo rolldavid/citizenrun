@@ -1,4 +1,4 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, START_PATH } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -12,7 +12,6 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
 import { HeaderLoading } from '../components/header-loading';
-import { PostGridLoading } from '../components/post-grid-loading';
 import { errorSentence } from '../components/use-person-t';
 import { useTakeOver } from '../components/use-take-over';
 import { useUserT } from '../components/use-user-t';
@@ -32,11 +31,10 @@ const AT = '@';
 // What stands under the app bar starts a step below it.
 const TOP: ViewStyle = { paddingTop: space.x4 };
 const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
-const LOADING_GRID: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x6 };
 
-/** Back from an account's page: where the viewer came from, or Home on a direct load. */
+/** Back from an account's page: where the viewer came from, or the app's start on a direct load. */
 function leave(): void {
-  goBack('/');
+  goBack(START_PATH);
 }
 
 /** The bar of a state that shows no account: the way back, and nothing else. */
@@ -51,7 +49,7 @@ function StateFrame({ children }: { children: ReactNode }): JSX.Element {
   );
 }
 
-/** The page while it loads: blocks in the shape of the header, then of the first posts. */
+/** The page while it loads: blocks in the shape of the header. */
 function UserLoading(): JSX.Element {
   // From medium up the loaded page has no bar, so nothing moves when it arrives.
   const compact = useBreakpoint().breakpoint === 'compact';
@@ -59,9 +57,6 @@ function UserLoading(): JSX.Element {
     <Screen width="profile" appBar={compact ? PLAIN_BAR : null} testID={USER_TEST_IDS.screen}>
       <View style={TOP}>
         <HeaderLoading avatar="profile" />
-      </View>
-      <View style={LOADING_GRID}>
-        <PostGridLoading quiet={true} testID={USER_TEST_IDS.postGrid} />
       </View>
     </Screen>
   );

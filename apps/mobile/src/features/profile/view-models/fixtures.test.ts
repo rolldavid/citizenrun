@@ -27,7 +27,6 @@ describe("a user's profile fixtures", () => {
         'userRunning',
         'userOwn',
         'userBlocked',
-        'userNoPosts',
         'userNotFound',
         'userFollowers',
         'userFollowersCapped',
@@ -50,7 +49,6 @@ describe("a user's profile fixtures", () => {
         'userStale',
         'userAllUnknown',
         'userLongText',
-        'userShares',
         'userHelp',
         'userHelpOffered',
         'userHelpError',
@@ -69,12 +67,6 @@ describe("a user's profile fixtures", () => {
     });
     expect(data.profile.bio).toHaveLength(140);
     expect(data.profile.bio).toContain('https://example.test');
-    const kinds = data.posts.items.map((cell) => cell.post.media[0]?.kind);
-    expect(kinds.filter((kind) => kind === 'image')).toHaveLength(9);
-    expect(kinds.filter((kind) => kind === 'video')).toHaveLength(1);
-    for (const cell of data.posts.items) {
-      expect(cell.href).toBe(`/p/${cell.post.id}`);
-    }
     expect(data.menu.onReport).not.toBeNull();
     expect(data.menu.onBlock).not.toBeNull();
     expect(data.editHref).toBeNull();
@@ -100,7 +92,6 @@ describe("a user's profile fixtures", () => {
     expect(own.menu.onBlock).toBeNull();
 
     expect(userData(userFixtures.userBlocked).blockedByViewer).toBe(true);
-    expect(userData(userFixtures.userNoPosts).posts).toMatchObject({ items: [], status: 'end' });
     expect(userFixtures.userNotFound).toMatchObject({ status: 'error', code: 'not_found' });
     expect(userFixtures.userError).toMatchObject({ status: 'error', code: 'unavailable' });
     expect(userFixtures.userOffline.status).toBe('offline');
@@ -204,7 +195,7 @@ describe("a user's profile fixtures", () => {
   it('Message: only where the account may be messaged', () => {
     const can = userData(userFixtures.userCanMessage);
     expect(can.profile.canMessage).toBe(true);
-    expect(can.messageHref).toBe(`/messages/to-${can.profile.id}`);
+    expect(can.messageHref).toBe(`/chats/dm/to-${can.profile.id}`);
     expect(userData(userFixtures.userShareMenu)).toMatchObject({
       profile: { canMessage: true },
       messageHref: can.messageHref,
@@ -329,7 +320,7 @@ describe("a person's page fixtures", () => {
 
   it('the Message slot is set only in personMessage and where a claimed owner may be messaged', () => {
     const message = personData(personFixtures.personMessage);
-    expect(message.messageHref).toMatch(/^\/messages\/to-[0-9a-f-]{36}$/);
+    expect(message.messageHref).toMatch(/^\/chats\/dm\/to-[0-9a-f-]{36}$/);
     expect(message.person).toEqual(personData(personFixtures.personOfficeholder).person);
     const toOwner = [
       'personClaimed',
@@ -344,7 +335,7 @@ describe("a person's page fixtures", () => {
         // A claimed profile's owner, never the viewer's own profile.
         expect(vm.data.person.viewer.isOwner, name).toBe(false);
         expect(vm.data.messageHref, name).toBe(
-          `/messages/to-${vm.data.person.claimedBy?.id ?? ''}`,
+          `/chats/dm/to-${vm.data.person.claimedBy?.id ?? ''}`,
         );
       } else {
         expect(vm.data.messageHref, name).toBeNull();

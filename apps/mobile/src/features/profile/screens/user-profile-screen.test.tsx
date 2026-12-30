@@ -1,6 +1,6 @@
 import { userPageMeta } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { createElement, useImperativeHandle } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -135,7 +135,6 @@ function expectNamedControls(fixture: string): void {
 const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 const SCREEN = 'profile.user-screen';
-const GRID = 'profile.post-grid';
 const LIST = 'profile.follow-list';
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9_.-]+$/;
 
@@ -168,58 +167,6 @@ function listOf(vm: ReadyUser): FollowListViewModel {
     throw new Error('the fixture holds no list');
   }
   return list;
-}
-
-function readsLayout(element: Element): boolean {
-  return typeof Reflect.get(element, '__reactLayoutHandler') === 'function';
-}
-
-/**
- * Tells an element its size, as the first layout does. jsdom lays nothing out, so the handler the
- * page keeps on the element is called directly:
- * https://github.com/necolas/react-native-web/blob/0.21.2/packages/react-native-web/src/modules/useElementLayout/index.js
- */
-function tell(element: Element, width: number): void {
-  const handler: unknown = Reflect.get(element, '__reactLayoutHandler');
-  if (typeof handler !== 'function') {
-    throw new Error('the element does not read its layout');
-  }
-  Reflect.apply(handler, element, [
-    { nativeEvent: { layout: { x: 0, y: 0, width, height: width } } },
-  ]);
-}
-
-/**
- * The grid of posts, laid out at this width with the box round it, as a page lays both out
- * together: the grid draws nothing until it knows how wide it is.
- */
-function gridAt(width: number): HTMLElement {
-  const part = screen.getAllByTestId(GRID).find(readsLayout);
-  if (part === undefined) {
-    throw new Error('the grid does not read its layout');
-  }
-  const box = part.parentElement;
-  act(() => {
-    if (box !== null && readsLayout(box)) tell(box, width);
-    tell(part, width);
-  });
-  return screen.getByTestId(GRID);
-}
-
-/** The posts the grid draws: one link a cell. */
-function cellsOf(grid: HTMLElement): HTMLElement[] {
-  return [...grid.querySelectorAll<HTMLElement>('[data-cell] [role="link"]')];
-}
-
-/** How many cells of the grid stand in one row of it, from the width its first cell is given. */
-function columnsOf(grid: HTMLElement, width: number): number {
-  const cell = [...grid.querySelectorAll<HTMLElement>('[data-cell] *')].find((part) =>
-    part.style.width.endsWith('px'),
-  );
-  if (cell === undefined) {
-    throw new Error('no cell of the grid is given a width');
-  }
-  return Math.round(width / Number.parseFloat(cell.style.width));
 }
 
 /** What a screen reader calls an element: its label, or the words in it. */
@@ -266,7 +213,7 @@ beforeAll(async () => {
 
 describe('UserProfileScreenView', () => {
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(32);
+    expect(Object.keys(FIXTURES)).toHaveLength(30);
   });
 
   // One case a theme and a width, so each stays short on a slow machine.
@@ -281,9 +228,6 @@ describe('UserProfileScreenView', () => {
       const warnings = vi.spyOn(console, 'warn');
       for (const [name, vm] of Object.entries(FIXTURES)) {
         const root = draw(vm, viewport, { theme });
-        if (vm.status === 'ready' && !vm.data.blockedByViewer) {
-          gridAt(viewport[0]);
-        }
         expect(document.body.textContent, name).not.toContain('{{');
         expect(document.body.textContent, name).not.toMatch(/\b(profile|common|errors|safety):/);
         // One main heading at most: the name, or the sentence of a full-screen state.
@@ -347,8 +291,8 @@ describe('UserProfileScreenView', () => {
     expect(link.textContent).toBe('example.test');
     expect(link.getAttribute('href')).toBe('https://example.test/bell');
     const stats = screen.getByTestId('profile.header-stats');
-    expect(stats.textContent).toBe('18 posts1,204 followers87 following');
-    // The two counts that open a list are buttons; the posts are text.
+    expect(stats.textContent).toBe('1,204 followers87 following');
+    // Each opens its list.
     expect(within(stats).getAllByRole('button').map(nameOf)).toEqual([
       '1,204 followers',
       '87 following',
@@ -401,8 +345,8 @@ describe('UserProfileScreenView', () => {
       expect(box.style.borderRadius).toBe(follow.style.borderRadius);
     }
     // A conversation the two already have is where the link leads.
-    draw(withData(fixtures.userCanMessage, { messageHref: '/messages/c1' }));
-    expect(screen.getByTestId('profile.message-button').getAttribute('href')).toBe('/messages/c1');
+    draw(withData(fixtures.userCanMessage, { messageHref: '/chats/dm/c1' }));
+    expect(screen.getByTestId('profile.message-button').getAttribute('href')).toBe('/chats/dm/c1');
   });
 
   it('userDefault, userOwn, userBlocked and userSignedOut show no Message', () => {
@@ -429,8 +373,8 @@ describe('UserProfileScreenView', () => {
     const base = fixtures.userDefault.data.profile;
     draw(withData(fixtures.userDefault, { profile: { ...base, canMessage: true } }));
     expect(screen.queryByTestId('profile.message-button')).toBeNull();
-    draw(withData(fixtures.userDefault, { messageHref: '/messages/c1' }));
-    expect(screen.getByTestId('profile.message-button').getAttribute('href')).toBe('/messages/c1');
+    draw(withData(fixtures.userDefault, { messageHref: '/chats/dm/c1' }));
+    expect(screen.getByTestId('profile.message-button').getAttribute('href')).toBe('/chats/dm/c1');
   });
 
   it('the Message button follows Follow in the actions', () => {
@@ -475,7 +419,7 @@ describe('UserProfileScreenView', () => {
   it('a visitor reads the counts and is offered no follow', () => {
     draw(fixtures.userSignedOut);
     const stats = screen.getByTestId('profile.header-stats');
-    expect(stats.textContent).toBe('18 posts1,204 followers87 following');
+    expect(stats.textContent).toBe('1,204 followers87 following');
     expect(within(stats).queryAllByRole('button')).toHaveLength(0);
     expect(within(stats).queryAllByRole('link')).toHaveLength(0);
     expect(screen.queryByTestId('profile.follow')).toBeNull();
@@ -516,19 +460,18 @@ describe('UserProfileScreenView', () => {
     expect(screen.queryByTestId('safety.share-menu')).toBeNull();
   });
 
-  it('the blocked state hides counts and grid and offers Unblock', () => {
+  it('the blocked state hides counts and runs and offers Unblock', () => {
     const onUnblock = vi.fn<() => void>();
     draw(withData(fixtures.userBlocked, { onUnblock }));
     const header = screen.getByTestId('profile.header');
     // Who it is, and the one sentence.
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Bell Fixture');
     expect(within(header).getByText('You blocked this account.')).toBeTruthy();
-    // Nothing the account wrote, no count, no run and no post.
+    // Nothing the account wrote, no count and no run.
     expect(header.textContent).not.toContain('Notes on the county board');
     expect(screen.queryByTestId('profile.header-link')).toBeNull();
     expect(screen.queryByTestId('profile.header-stats')).toBeNull();
-    expect(header.textContent).not.toMatch(/followers?|following|posts?/i);
-    expect(screen.queryByTestId(GRID)).toBeNull();
+    expect(header.textContent).not.toMatch(/followers?|following/i);
     expect(screen.queryByText('Running for')).toBeNull();
     expect(screen.queryByTestId('profile.follow')).toBeNull();
     // One action in the header; the menu is the bar's.
@@ -653,136 +596,42 @@ describe('UserProfileScreenView', () => {
     ).toContain(`${LIST}-grabber`);
   });
 
-  it('the Running tab shows only what the view-model holds', () => {
-    draw(fixtures.userRunning);
-    gridAt(COMPACT[0]);
-    // The posts come first, and the offices stand behind their own tab.
-    expect(screen.getAllByRole('tab').map(nameOf)).toEqual(['Posts', 'Running']);
-    expect(nameOf(screen.getByRole('tablist'))).toBe('Sections of this profile');
-    expect(cellsOf(screen.getByTestId(GRID)).length).toBeGreaterThan(0);
-    expect(screen.queryAllByTestId('profile.user-running-row')).toHaveLength(0);
-    fireEvent.click(screen.getByTestId('profile.tab-running'));
-    expect(nameOf(screen.getByRole('tabpanel'))).toBe('Running');
-    expect(screen.queryByTestId(GRID)).toBeNull();
-    const rows = screen.getAllByTestId('profile.user-running-row');
-    expect(rows).toHaveLength(2);
-    expect(rows.map((row) => row.getAttribute('href'))).toEqual(
-      fixtures.userRunning.data.running.map((item) => item.officeHref),
-    );
-    expect(rows[0]?.textContent).toContain('Fixture School Board Member');
-    expect(rows[0]?.textContent).toContain('Not verified · ');
-    expect(rows[0]?.textContent).not.toContain('Filed · ');
-    expect(rows[1]?.textContent).toContain('Fixture City Council Member');
-    expect(rows[1]?.textContent).toContain('Filed · ');
-    expect(rows[1]?.textContent).not.toContain('Not verified');
-    // The header and the tabs stay over them.
-    expect(before(screen.getByTestId('profile.header'), screen.getByRole('tablist'))).toBe(true);
-    expect(before(screen.getByRole('tablist'), rows[0] as HTMLElement)).toBe(true);
-    // An account with no public run has its posts alone: no tab, no chip, no empty section.
-    draw(fixtures.userDefault);
-    gridAt(COMPACT[0]);
-    expect(screen.queryByRole('tablist')).toBeNull();
-    expect(screen.queryByTestId('profile.running-chip')).toBeNull();
-    // Issues and places are never shown on another account's page.
-    expect(screen.getByTestId(SCREEN).textContent).not.toMatch(/issues?|district|location/i);
-  });
-
-  it('the first office an account runs for is a chip in its header', () => {
-    const [first] = fixtures.userRunning.data.running;
-    if (first === undefined) throw new Error('the fixture runs for something');
+  it('the offices an account runs for stand under its header', () => {
     for (const viewport of [NARROW, COMPACT, MEDIUM, EXPANDED]) {
       draw(fixtures.userRunning, viewport);
-      const chip = screen.getByTestId('profile.running-chip');
-      expect(screen.getByTestId('profile.header').contains(chip)).toBe(true);
-      expect(chip.getAttribute('href')).toBe(first.officeHref);
-      // Said by the person and not found in a filing: the chip says so in its name and its tag.
-      expect(nameOf(chip)).toBe('Running for Fixture School Board Member. Not verified');
-      expect(within(chip).getByText('Not verified')).toBeTruthy();
-      // The words on it, read in a row, are the words of its name.
-      expect(chip.textContent).toBe('Running for Fixture School Board Member Not verified');
-    }
-    // On a phone with large text the tag gives the title its room; the name still says it.
-    draw(fixtures.userRunning, COMPACT, { textScale: 1.3 });
-    const large = screen.getByTestId('profile.running-chip');
-    expect(within(large).queryByText('Not verified')).toBeNull();
-    expect(nameOf(large)).toContain('Not verified');
-  });
-
-  it('keeps one bar over the page on a phone, and the tabs work with the arrow keys', () => {
-    draw(fixtures.userRunning);
-    gridAt(COMPACT[0]);
-    const posts = screen.getByTestId('profile.tab-posts');
-    act(() => {
-      posts.focus();
-    });
-    fireEvent.keyDown(posts, { key: 'ArrowRight' });
-    expect(screen.getByTestId('profile.tab-running').getAttribute('aria-selected')).toBe('true');
-    expect(document.activeElement).toBe(screen.getByTestId('profile.tab-running'));
-  });
-
-  it('the grid has three columns at every width', () => {
-    for (const viewport of [NARROW, COMPACT, MEDIUM, EXPANDED]) {
-      draw(fixtures.userDefault, viewport);
-      const grid = gridAt(viewport[0]);
-      expect(columnsOf(grid, viewport[0]), String(viewport[0])).toBe(3);
-      const cells = cellsOf(grid);
-      expect(cells, String(viewport[0])).toHaveLength(fixtures.userDefault.data.posts.items.length);
-      for (const cell of cells) {
-        expect(cell.getAttribute('href')).toMatch(/^\/p\/[0-9a-f-]+$/);
-        expect(cell.getAttribute('data-testid')).toMatch(/^profile\.post-grid-/);
-      }
-      // The header is drawn once: the grid carries it as its first item.
+      const rows = screen.getAllByTestId('profile.user-running-row');
+      expect(rows).toHaveLength(2);
+      expect(rows.map((row) => row.getAttribute('href'))).toEqual(
+        fixtures.userRunning.data.running.map((item) => item.officeHref),
+      );
+      expect(rows[0]?.textContent).toContain('Fixture School Board Member');
+      expect(rows[0]?.textContent).toContain('Not verified · ');
+      expect(rows[0]?.textContent).not.toContain('Filed · ');
+      expect(rows[1]?.textContent).toContain('Fixture City Council Member');
+      expect(rows[1]?.textContent).toContain('Filed · ');
+      expect(rows[1]?.textContent).not.toContain('Not verified');
+      // One heading over them, under the header, and nothing to choose between.
+      const heading = screen.getByRole('heading', { level: 2, name: 'Running for' });
+      expect(before(screen.getByTestId('profile.header'), heading)).toBe(true);
+      expect(before(heading, rows[0] as HTMLElement)).toBe(true);
+      expect(screen.queryByRole('tablist')).toBeNull();
       expect(screen.getAllByTestId('profile.header')).toHaveLength(1);
+      // Each office is named once: the rows say it, and the header does not say it again.
+      expect(screen.queryByTestId('profile.running-chip')).toBeNull();
     }
-  });
-
-  it('the grid waits in the shape of nine cells at every width', () => {
-    for (const viewport of [NARROW, COMPACT, EXPANDED]) {
-      // The whole page is loading: the header's first block says so, and the cells say nothing.
-      draw(fixtures.userLoading, viewport);
-      act(() => {
-        tell(screen.getByTestId(GRID), viewport[0]);
-      });
-      expect(screen.getAllByRole('progressbar'), String(viewport[0])).toHaveLength(1);
-      const quiet = within(screen.getByTestId(GRID)).getAllByRole('progressbar', { hidden: true });
-      expect(quiet, String(viewport[0])).toHaveLength(9);
-      // Three to a row: each as wide as a third of the grid, less the gaps between them.
-      const widths = quiet.map((block) => Number.parseFloat(block.style.width));
-      expect(new Set(widths).size).toBe(1);
-      expect((widths[0] ?? 0) * 3).toBeLessThanOrEqual(viewport[0]);
-      expect((widths[0] ?? 0) * 4).toBeGreaterThan(viewport[0]);
-
-      // The posts alone are loading: the header stays, and one cell says that more is coming.
-      const posts = { ...fixtures.userDefault.data.posts, items: [], status: 'loading' as const };
-      draw(withData(fixtures.userDefault, { posts }), viewport);
-      act(() => {
-        tell(screen.getByTestId(GRID), viewport[0]);
-      });
-      expect(screen.getAllByTestId('profile.header')).toHaveLength(1);
-      const grid = screen.getByTestId(GRID);
-      expect(within(grid).getAllByRole('progressbar', { hidden: true })).toHaveLength(9);
-      expect(within(grid).getAllByRole('progressbar')).toHaveLength(1);
-      expect(cellsOf(grid)).toHaveLength(0);
-    }
-  });
-
-  it('an account with no posts says so under its header', () => {
-    draw(fixtures.userNoPosts);
-    const grid = gridAt(COMPACT[0]);
-    expect(screen.getByRole('heading', { name: 'No posts yet.' })).toBeTruthy();
-    expect(cellsOf(grid)).toHaveLength(0);
-    expect(screen.getByTestId('profile.header-stats').textContent).toBe(
-      '0 posts1,204 followers87 following',
-    );
-    // Nothing is offered to a reader of someone else's empty page.
-    expect(screen.queryByText('Create a post')).toBeNull();
+    // An account with no public run is its header alone: no empty section, and no word of posts.
+    draw(fixtures.userDefault);
+    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
+    expect(screen.queryAllByTestId('profile.user-running-row')).toHaveLength(0);
+    expect(screen.getByTestId(SCREEN).textContent).not.toMatch(/\bposts?\b/i);
+    // Issues and places are never shown on another account's page.
+    expect(screen.getByTestId(SCREEN).textContent).not.toMatch(/issues?|district|location/i);
   });
 
   it('long text wraps, and only a long name is cut', () => {
     const { profile } = fixtures.userLongText.data;
     for (const scale of [1, 1.3]) {
       draw(fixtures.userLongText, NARROW, { textScale: scale });
-      gridAt(NARROW[0]);
       const heading = screen.getByRole('heading', { level: 1 });
       expect(heading.textContent, String(scale)).toBe(profile.name);
       // Two lines of it, and all of it with larger text.
@@ -796,7 +645,7 @@ describe('UserProfileScreenView', () => {
   });
 
   it('generic states', () => {
-    // Loading: blocks in the shape of the header and of the grid, and no word of an account.
+    // Loading: blocks in the shape of the header, and no word of an account.
     draw(fixtures.userLoading);
     expect(screen.queryByRole('heading')).toBeNull();
     expect(screen.queryByTestId('profile.header')).toBeNull();
@@ -887,7 +736,6 @@ describe("the account's page of a visitor with no session on the web", () => {
   it('every fixture renders: the logged-out page is among them', () => {
     expect(Object.keys(FIXTURES)).toContain('userLoggedOut');
     const root = draw(fixtures.userLoggedOut);
-    gridAt(COMPACT[0]);
     expect(root.textContent).not.toContain('{{');
   });
 
@@ -902,15 +750,11 @@ describe("the account's page of a visitor with no session on the web", () => {
 
   it('the whole content carries data-nosnippet', () => {
     draw(fixtures.userLoggedOut);
-    const grid = gridAt(COMPACT[0]);
     const content = screen.getByTestId('profile.content');
     expect(content.getAttribute('data-nosnippet')).toBe('');
-    expect(content.contains(grid)).toBe(true);
-    expect(cellsOf(grid).length).toBeGreaterThan(0);
     expect(content.contains(screen.getByTestId('profile.header'))).toBe(true);
     // The offices an account runs for are its own words too.
     draw(fixtures.userRunning);
-    fireEvent.click(screen.getByTestId('profile.tab-running'));
     const rows = screen.getAllByTestId('profile.user-running-row');
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
@@ -926,7 +770,7 @@ describe("the account's page of a visitor with no session on the web", () => {
   it('counts are text when the lists are closed', () => {
     draw(fixtures.userLoggedOut);
     const stats = screen.getByTestId('profile.header-stats');
-    expect(stats.textContent).toBe('18 posts1,204 followers87 following');
+    expect(stats.textContent).toBe('1,204 followers87 following');
     expect(within(stats).queryAllByRole('button')).toHaveLength(0);
     expect(within(stats).queryAllByRole('link')).toHaveLength(0);
     for (const id of ['profile.followers', 'profile.following']) {
@@ -1000,9 +844,9 @@ describe("I'll help on an account's page", () => {
     const notice = screen.getByTestId('person.help-notice');
     expect(notice.getAttribute('role')).toBe('alert');
     expect(notice.textContent).toContain("This person isn't taking offers of help right now.");
-    // Under the header, over the tabs.
+    // Under the header, over the offices.
     expect(before(screen.getByTestId('profile.header'), notice)).toBe(true);
-    expect(before(notice, screen.getByRole('tablist'))).toBe(true);
+    expect(before(notice, screen.getByTestId('profile.user-running-row'))).toBe(true);
   });
 
   it("shows no I'll help without the object", () => {

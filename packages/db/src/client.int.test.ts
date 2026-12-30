@@ -2,7 +2,13 @@ import { createServer } from 'node:net';
 import type { AddressInfo, Socket } from 'node:net';
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import { DatabaseUnavailableError, createPool, waitForDatabase } from './client.ts';
+import {
+  DatabaseUnavailableError,
+  createDb,
+  createPool,
+  shareOfDb,
+  waitForDatabase,
+} from './client.ts';
 import { getTestDatabaseUrl, getTestDb } from './testing/index.ts';
 import { HARNESS_STATEMENT_TIMEOUT_MS } from './testing/settings.ts';
 
@@ -18,6 +24,35 @@ describe('client', () => {
       await expect(waitForDatabase(pool, { timeoutMs: 5_000 })).resolves.toBeUndefined();
       const result = await pool.query<{ one: number }>('select 1 as one');
       expect(result.rows).toEqual([{ one: 1 }]);
+    } finally {
+      await pool.end();
+    }
+  });
+
+  it('a share of a database leaves connections for everybody else, and gives back what it took', async () => {
+    const pool = createPool(getTestDatabaseUrl(), { max: 4 });
+    const db = createDb(pool);
+    const share = shareOfDb(db, 2);
+    try {
+      let most = 0;
+      const asked = Array.from({ length: 10 }, (_, n) =>
+        n % 2 === 0
+          ? share.execute(sql`select pg_sleep(0.05)`)
+          : share.transaction((tx) => tx.execute(sql`select pg_sleep(0.05)`)),
+      );
+      const watch = setInterval(() => {
+        most = Math.max(most, pool.totalCount - pool.idleCount);
+      }, 5);
+      await Promise.all(asked);
+      clearInterval(watch);
+      expect(most).toBe(2);
+      // What fails gives its connection back as well.
+      for (let n = 0; n < 3; n += 1) {
+        await expect(share.execute(sql`select 1 / 0`)).rejects.toThrow();
+        await expect(share.transaction((tx) => tx.execute(sql`select 1 / 0`))).rejects.toThrow();
+      }
+      await share.execute(sql`select 1`);
+      expect(pool.idleCount).toBe(pool.totalCount);
     } finally {
       await pool.end();
     }

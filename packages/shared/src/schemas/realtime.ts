@@ -3,8 +3,9 @@ import { UNREAD_NOTIFICATIONS_CAP } from '../constants/unread.ts';
 import { UNREAD_COUNT_CAP } from '../messages/constants.ts';
 import { WS_PING_ID_MAX } from '../realtime/constants.ts';
 
-// The socket frames and the NOTIFY payload (L-ws-protocol, L-emit-event). They carry ids and counts
-// only. Frames are not strict: a client ignores keys a newer server adds.
+// The socket frames every page of the app reads (L-ws-protocol). They carry ids and counts only. Frames
+// are not strict: a client ignores keys a newer server adds. Those of rooms are in realtime-rooms.ts and
+// the NOTIFY payload in os-events.ts, so that a page outside the chats carries neither.
 
 export const WS_EVENT_TYPES = [
   'message',
@@ -17,18 +18,6 @@ export const WS_EVENT_TYPES = [
 /** The socket event family. */
 export const WsEventTypeSchema = z.enum(WS_EVENT_TYPES);
 export type WsEventType = z.infer<typeof WsEventTypeSchema>;
-
-export const OS_EVENT_TYPES = [
-  'message',
-  'read',
-  'request',
-  'notification',
-  'unread',
-  'session_ended',
-] as const;
-/** The event family of the NOTIFY payload. */
-export const OsEventTypeSchema = z.enum(OS_EVENT_TYPES);
-export type OsEventType = z.infer<typeof OsEventTypeSchema>;
 
 export const WS_CONTROL_FRAME_TYPES = ['ping', 'pong'] as const;
 /** The control frames of the socket. */
@@ -84,7 +73,7 @@ export const WsPongSchema = z
 
 export type WsPong = z.infer<typeof WsPongSchema>;
 
-/** Every frame the server sends. */
+/** Every frame the server sends to an app that has not asked for the notices of rooms. */
 export const WsServerFrameSchema = z
   .discriminatedUnion('type', [
     WsMessageEventSchema,
@@ -99,28 +88,9 @@ export const WsServerFrameSchema = z
 
 export type WsServerFrame = z.infer<typeof WsServerFrameSchema>;
 
-/** The only client-to-server frame. */
+/** Keeps a socket open. */
 export const WsPingSchema = z
   .object({ type: z.literal(WsControlFrameTypeSchema.enum.ping), id: pingId })
   .meta({ id: 'WsPing' });
 
 export type WsPing = z.infer<typeof WsPingSchema>;
-
-const os = OsEventTypeSchema.enum;
-
-/**
- * The NOTIFY payload on `os_events` (D-234); never sent to a client. Each variant declares its keys in
- * the order u, t, c, m, s, which is the order on the wire.
- */
-export const OsEventSchema = z
-  .discriminatedUnion('t', [
-    z.object({ u: z.uuid(), t: z.literal(os.message), c: z.uuid(), m: z.uuid() }),
-    z.object({ u: z.uuid(), t: z.literal(os.read), c: z.uuid(), m: z.uuid() }),
-    z.object({ u: z.uuid(), t: z.literal(os.request), c: z.uuid() }),
-    z.object({ u: z.uuid(), t: z.literal(os.notification) }),
-    z.object({ u: z.uuid(), t: z.literal(os.unread) }),
-    z.object({ u: z.uuid(), t: z.literal(os.session_ended), s: z.uuid().optional() }),
-  ])
-  .meta({ id: 'OsEvent' });
-
-export type OsEvent = z.infer<typeof OsEventSchema>;

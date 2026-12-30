@@ -29,7 +29,9 @@ const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 const SEARCH_ROW: ViewStyle = { ...ROW, gap: space.x2, paddingVertical: space.x2 };
 const FIELD: ViewStyle = { flex: 1 };
 const CHIP_ROW: ViewStyle = { flexDirection: 'row', gap: space.x2 };
-const CHIPS_FILL: ViewStyle = { ...CHIP_ROW, flex: 1, minWidth: 0, overflow: 'hidden' };
+// The heading of the topics on a phone, with their button at its end.
+const TOPICS_HEAD: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const TOPICS_WORD: ViewStyle = { width: CHIP_WIDTH };
 const CHIPS_OVER_MAP: ViewStyle = { ...CHIP_ROW, paddingBottom: space.x3 };
 // As high as the results' own line, with its words at the middle.
 const BAR: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
@@ -101,12 +103,14 @@ export function ExploreLoading(): JSX.Element {
       <Screen width="split" appBar={appBar} scroll={false} testID={EXPLORE_TEST_IDS.screen}>
         <View style={FILL}>
           <View style={[CONTROL_ROW, { paddingHorizontal: layout.gutter }]}>
-            <Skeleton shape="block" width={size.explore.fieldMax} height={size.input} />
-            <View style={CHIPS_FILL}>
-              <Chips />
+            <View style={FIELD}>
+              <Skeleton shape="block" height={size.input} />
             </View>
             <Skeleton shape="block" width={size.explore.fieldMin} height={size.button} />
             <Skeleton shape="block" width={CHIP_WIDTH} height={size.button} />
+          </View>
+          <View style={[CHIP_ROW, { paddingHorizontal: layout.gutter, paddingBottom: space.x4 }]}>
+            <Chips />
           </View>
           <View style={PANES}>
             <View
@@ -138,6 +142,13 @@ export function ExploreLoading(): JSX.Element {
         <Skeleton shape="block" width={size.button} height={size.button} />
         <Skeleton shape="block" width={size.button} height={size.button} />
       </View>
+      {compact ? (
+        <View style={TOPICS_HEAD}>
+          <View style={TOPICS_WORD}>
+            <Skeleton shape="line" />
+          </View>
+        </View>
+      ) : null}
       <View style={compact ? CHIP_ROW : CHIPS_OVER_MAP}>
         <Chips />
       </View>

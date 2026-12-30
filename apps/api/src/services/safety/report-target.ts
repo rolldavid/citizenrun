@@ -3,6 +3,8 @@ import {
   candidacies,
   comments,
   declarations,
+  feedOpen,
+  ownPost,
   people,
   postMedia,
   posts,
@@ -60,6 +62,10 @@ async function resolvePost(
   reporterId: string,
   targetId: string,
 ): Promise<ResolvedTarget> {
+  // Without the feed nobody is shown a post of somebody else, so there is none to report.
+  if (!feedOpen()) {
+    return notFound();
+  }
   // index: posts primary key; post_media_position_key
   const [row] = await db
     .select({
@@ -90,7 +96,16 @@ async function resolveComment(
     .select({ id: c.id, authorId: c.authorId })
     .from(c)
     .innerJoin(cu, eq(cu.id, c.authorId))
-    .where(and(eq(c.id, targetId), visibleComment(reporterId, c, cu)));
+    .where(
+      and(
+        eq(c.id, targetId),
+        visibleComment(reporterId, c, cu),
+        // Without the feed a comment is shown to the author of its post alone.
+        feedOpen()
+          ? undefined
+          : sql`exists (select 1 from ${posts} ${p} where ${p.id} = ${c.postId} and ${ownPost(reporterId, p)})`,
+      ),
+    );
   if (row === undefined) {
     return notFound();
   }
@@ -165,8 +180,11 @@ async function resolveCandidacy(db: Db | Tx, targetId: string): Promise<Resolved
   return { type: 'candidacy', id: row.id };
 }
 
-/** The target types of the public items; message and conversation reports follow L-report-context. */
-export type PublicReportTargetType = Exclude<ReportInput['targetType'], 'message' | 'conversation'>;
+/** The target types of the public items; reports on messages and rooms follow L-report-context. */
+export type PublicReportTargetType = Exclude<
+  ReportInput['targetType'],
+  'message' | 'conversation' | 'room_message' | 'room'
+>;
 
 /** Resolves a report target the reporter may see; throws 404 not_found or 422 cannot_report_self. */
 export function resolveReportTarget(
@@ -175,7 +193,7 @@ export function resolveReportTarget(
   input: { targetType: PublicReportTargetType; targetId: string },
 ): Promise<ResolvedTarget> {
   const { targetType, targetId } = input;
-  // ReportInputSchema accepts only the types handled here and the two message types; any other
+  // ReportInputSchema accepts only the types handled here and those of messages and rooms; any other
   // type is 400 there.
   switch (targetType) {
     case 'post':

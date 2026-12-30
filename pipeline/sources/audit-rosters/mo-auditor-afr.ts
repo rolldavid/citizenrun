@@ -13,6 +13,7 @@
 // result, filing, or board record pass the Type 19 elected guard; appointed and unverified
 // counties are skipped so no appointed seat is ever opened or seated.
 import { load } from 'cheerio';
+import type { AddedUnitEntry } from '../../lib/data-files-added-units.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   countsOf,
@@ -795,4 +796,112 @@ export async function readMoAuditorAfrs(
     failed,
     unreadLines: [],
   };
+}
+
+/** Verified cap on newly opened Missouri road, sewer, and ambulance districts missing from Census. */
+export const MO_MISSING_DISTRICTS_CAP = 31;
+
+const MO_LANDOWNER_OR_APPOINTED_EXCLUDE_RE =
+  /\b(?:levee|drainage|metropolitan\s+(?:st\.?\s*louis\s+)?(?:swrd|sewer)|industrial|country\s+club)\b/iu;
+
+const MO_MISSING_ELIGIBLE_SUBTYPES: ReadonlySet<MoSpecialDistrictSubtype> = new Set([
+  'road',
+  'sewer',
+  'ambulance',
+]);
+
+function normalizeMoDistrictKey(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/\bsrd\b/gu, 'special road district')
+    .replace(/\bswrd\b/gu, 'sewer district')
+    .replace(/\breorg\.?\b/gu, 'reorganized')
+    .replace(/\b(?:no\.?|#)\s*/gu, '')
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+function normalizeMoDistrictCore(name: string): string {
+  return normalizeMoDistrictKey(name)
+    .replace(
+      /\b(?:special\s+road\s+district|road\s+district|reorganized\s+common\s+sewer\s+district|common\s+sewer\s+district|public\s+sewer\s+district|sewer\s+district|ambulance\s+district|county)\b/gu,
+      '',
+    )
+    .replace(/\s+/gu, '');
+}
+
+function moSlugOf(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, '-')
+    .replace(/^-+|-+$/gu, '')
+    .slice(0, 72);
+}
+
+/**
+ * Two-pass discovery of Missouri voter-elected road, sewer, and ambulance districts from Auditor
+ * AFR index rows that are missing from existing Missouri Census units. Strictly excludes levee and
+ * drainage districts (which may be chosen by landowners) as well as appointed metropolitan,
+ * industrial, or private-club sewer boards.
+ */
+export function findMissingMoAuditorDistricts(
+  entries: readonly MoAuditorAfrEntry[],
+  existingUnitNames: readonly string[],
+  cap: number = MO_MISSING_DISTRICTS_CAP,
+): readonly AddedUnitEntry[] {
+  const existingExact = new Set(
+    existingUnitNames.map(normalizeMoDistrictKey).filter((k) => k !== ''),
+  );
+  const existingCore = new Set(
+    existingUnitNames.map(normalizeMoDistrictCore).filter((k) => k.length >= 4),
+  );
+
+  const missing: AddedUnitEntry[] = [];
+  const seenSlugs = new Set<string>();
+
+  for (const entry of entries) {
+    if (entry.unitKind !== 'special_district') continue;
+    if (
+      entry.districtSubtype === null ||
+      !MO_MISSING_ELIGIBLE_SUBTYPES.has(entry.districtSubtype)
+    ) {
+      continue;
+    }
+    const combined = `${entry.entityName} ${entry.rawEntityType ?? ''}`;
+    if (MO_LANDOWNER_OR_APPOINTED_EXCLUDE_RE.test(combined)) continue;
+
+    // Pass 1: normalized full district name match.
+    const exact = normalizeMoDistrictKey(entry.entityName);
+    if (exact === '' || existingExact.has(exact)) continue;
+
+    // Pass 2: stripped core name match.
+    const core = normalizeMoDistrictCore(entry.entityName);
+    if (core.length >= 4 && existingCore.has(core)) continue;
+
+    const regId = entry.polysubKey ? moSlugOf(entry.polysubKey) : moSlugOf(entry.entityName);
+    if (regId === '' || seenSlugs.has(regId)) continue;
+    seenSlugs.add(regId);
+
+    const boardSize =
+      entry.districtSubtype === 'road' ? 3 : entry.districtSubtype === 'ambulance' ? 6 : 5;
+
+    missing.push({
+      key: `mo_afr:${regId}`,
+      state: 'MO',
+      state_register_id: regId,
+      name: entry.entityName,
+      kind: 'special_district',
+      district_type: entry.rawEntityType ?? entry.districtSubtype,
+      county_geoid: null,
+      county_name: entry.county,
+      board_size: boardSize,
+      selection: 'elected',
+      status_basis: 'state_register_active',
+      source_url: MO_AUDITOR_JSON_SEARCH_URL,
+      statute: 'RSMo ch. 190 / ch. 233 / ch. 249',
+    });
+    if (missing.length >= cap) break;
+  }
+
+  return missing;
 }

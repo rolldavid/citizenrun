@@ -7,15 +7,16 @@ import {
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
-  FIXTURE_BLURHASH,
   captureLogs,
   captureOsEvents,
+  FIXTURE_BLURHASH,
   getTestDatabaseUrl,
   idAt,
   insertBlock,
   insertConversation,
   insertMessage,
   insertUser,
+  itWithFeedOpen,
   makeNotification,
   uploadWithPolicy,
 } from '@citizenrun/db/testing';
@@ -31,7 +32,7 @@ import {
   UploadTicketSchema,
   WS_CLOSE,
 } from '@citizenrun/shared';
-import type { ErrorCode, WsServerFrame } from '@citizenrun/shared';
+import type { ErrorCode, WsAnyServerFrame } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import sharp from 'sharp';
@@ -62,7 +63,7 @@ const EVENT_KEYS: ReadonlySet<string> = new Set(['u', 't', 'c', 'm', 's']);
 const UPGRADES_PER_MINUTE = 30;
 
 type Person = { id: string; auth: TestAuth };
-type Discrete = Extract<WsServerFrame, { type: 'message' | 'read' | 'request' }>;
+type Discrete = Extract<WsAnyServerFrame, { type: 'message' | 'read' | 'request' }>;
 
 let opened: TestWsClient[] = [];
 
@@ -145,13 +146,13 @@ async function device(pair: ReplicaPair, person: Person): Promise<TestAuth> {
   return signIn(db(pair), { id: person.id }, 'bearer');
 }
 
-function discrete(frames: readonly WsServerFrame[]): WsServerFrame[] {
+function discrete(frames: readonly WsAnyServerFrame[]): WsAnyServerFrame[] {
   return frames.filter(
     (frame) => frame.type === 'message' || frame.type === 'read' || frame.type === 'request',
   );
 }
 
-function same(expected: Discrete): (frame: WsServerFrame) => boolean {
+function same(expected: Discrete): (frame: WsAnyServerFrame) => boolean {
   return (frame) => JSON.stringify(frame) === JSON.stringify(expected);
 }
 
@@ -599,10 +600,14 @@ describe('event rows across replicas', () => {
         expect(await unreadCountOf(pair.a, auth)).toEqual(counts);
       }
       await capture.flush();
-      // Exactly one `unread` event for each of the pair, and no other event.
-      expect(capture.events).toHaveLength(2);
+      // Exactly one `unread` event for each of the pair, one `rooms_reset` for B, who blocks, and no
+      // other event.
+      expect(capture.events).toHaveLength(3);
       expect(capture.forUser(w.A.id)).toEqual([{ u: w.A.id, t: 'unread' }]);
-      expect(capture.forUser(w.B.id)).toEqual([{ u: w.B.id, t: 'unread' }]);
+      expect(capture.forUser(w.B.id)).toEqual([
+        { u: w.B.id, t: 'unread' },
+        { u: w.B.id, t: 'rooms_reset' },
+      ]);
       // Only once every frame has arrived and every barrier passed does the next step start, so
       // the hub's coalescing window of this step has closed.
       const barriers = new Map<string, string>();
@@ -613,6 +618,8 @@ describe('event rows across replicas', () => {
         const before = await client.untilBarrier(barriers.get(who.id) ?? '');
         expect(discrete(before)).toEqual([]);
         expect(before.filter((frame) => frame.type === 'unread')).toHaveLength(1);
+        // These apps have not asked for the notices of rooms.
+        expect(before.some((frame) => frame.type === 'rooms_reset')).toBe(false);
       }
       expect(await w.C1.untilBarrier(barriers.get(w.C.id) ?? '')).toEqual([]);
       if (step === 'block') {
@@ -642,7 +649,7 @@ describe('event rows across replicas', () => {
     }
   });
 
-  it('E-13 notification rows inserted', async () => {
+  itWithFeedOpen('E-13 notification rows inserted', async () => {
     const w = await trio(pair);
     const capture = await startCapture();
     await db(pair).transaction(async (tx) => {

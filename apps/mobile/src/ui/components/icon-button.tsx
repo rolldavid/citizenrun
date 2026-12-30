@@ -26,10 +26,11 @@ export type IconButtonProps = {
   selected?: boolean;
   /**
    * Default 'plain': no fill and no edge. 'framed': a raised surface disc with a soft edge.
-   * 'primary': the brand disc on the brand shadow. 'glass': a heroGlass disc with an onHero icon, on
-   * a gradient surface only. 'media': the disc of a control that stands on a photo.
+   * 'primary': the brand disc on the brand shadow. 'tint': a flat tintBlue disc with an onTintBlue
+   * icon. 'glass': a heroGlass disc with an onHero icon, on a gradient surface only. 'media': the
+   * disc of a control that stands on a photo.
    */
-  variant?: 'plain' | 'framed' | 'primary' | 'glass' | 'media';
+  variant?: 'plain' | 'framed' | 'primary' | 'tint' | 'glass' | 'media';
   /** 'danger': the icon of an action that removes something. 'brand': a quiet icon in the color of a link. */
   tone?: 'danger' | 'brand';
   /** The full target around a standard icon (default), or the small drawing around a medium icon. */
@@ -75,6 +76,7 @@ const TONE: Readonly<Record<NonNullable<IconButtonProps['variant']>, ResolvedTon
   plain: 'primary',
   framed: 'primary',
   primary: 'onBrand',
+  tint: 'onTintBlue',
   glass: 'onHero',
   media: 'onMedia',
 };
@@ -137,7 +139,11 @@ export function IconButton({
     );
   const tone: ResolvedTone = disabled ? 'disabled' : (toneName ?? TONE[variant]);
   const lift =
-    disabled || variant === 'plain' || variant === 'glass' || variant === 'media'
+    disabled ||
+    variant === 'plain' ||
+    variant === 'tint' ||
+    variant === 'glass' ||
+    variant === 'media'
       ? null
       : elevationStyle(theme.name, variant === 'primary' ? 'brand' : 'raised');
 
@@ -164,6 +170,12 @@ export function IconButton({
           : hovered
             ? theme.color.hoverBg
             : theme.color.surface;
+      case 'tint':
+        return pressed || swapsFill
+          ? theme.color.pressedBg
+          : hovered
+            ? theme.color.hoverBg
+            : theme.color.tintBlue;
       case 'glass':
         return theme.color.heroGlass;
       case 'media':

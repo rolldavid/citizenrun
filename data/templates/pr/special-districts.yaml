@@ -1,0 +1,4 @@
+# No locally elected special-district boards are modeled in Puerto Rico.
+schema_version: 1
+state: 'PR'
+special_districts: []

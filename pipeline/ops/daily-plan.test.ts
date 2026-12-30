@@ -381,8 +381,8 @@ dates: []
   it('audits the real local repository state deterministically with zero network', async () => {
     const plan = await buildDailyPlan({ maxWorkItems: 50 });
 
-    expect(plan.filingBasics.statesScanned).toBe(51);
-    expect(plan.templates.statesScanned).toBe(51);
+    expect(plan.filingBasics.statesScanned).toBe(52);
+    expect(plan.templates.statesScanned).toBe(52);
     expect(plan.fundingDonors.registeredAdapters).toBeGreaterThanOrEqual(20);
     expect(plan.ownerSaves.total).toBeGreaterThan(0);
     expect(plan.stateResults.totalStates).toBe(51);

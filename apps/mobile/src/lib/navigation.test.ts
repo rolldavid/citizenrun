@@ -8,6 +8,7 @@ import { storageFake } from '@/test/platform/storage';
 
 import {
   activeItemFor,
+  asksForFollowing,
   clearRememberedNext,
   closeRunPlanSheet,
   dismissTo,
@@ -19,6 +20,7 @@ import {
   navigateTo,
   navTargetFor,
   nextPathOf,
+  openDestination,
   openExploreOnOffice,
   peekRememberedNext,
   rememberNext,
@@ -32,7 +34,6 @@ import {
   searchParamOf,
   shellModeFor,
   signInHref,
-  asksForFollowing,
   clearExploreOfficeParam,
   clearProfileListParam,
   exploreMapHref,
@@ -43,7 +44,8 @@ import {
   trackCurrentPath,
   visitorMayStay,
 } from './navigation';
-import type { GuardInput, GuardResult, GuardSession, NavItemId } from './navigation';
+import type { GuardInput, GuardResult, GuardSession } from './navigation';
+import { NAV_ITEMS } from './nav-items';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({
@@ -62,9 +64,7 @@ const BASE: GuardInput = {
   rememberedNext: null,
   session: { kind: 'none' },
   upgradeBlocked: false,
-  landingPageSupported: false,
   revealShowing: false,
-  breakpoint: 'compact',
   devRoutesAllowed: true,
 };
 
@@ -128,11 +128,11 @@ describe('resolveGuard', () => {
     expect(guard({ path: '/dev/gallery', session: ready('photo') })).toEqual(STAY);
   });
 
-  it('sends a development route to / in a production build', () => {
+  it('sends a development route to the first page in a production build', () => {
     expect(
       guard({ path: '/dev/gallery', devRoutesAllowed: false, session: ready('done') }),
-    ).toEqual(to('/'));
-    expect(guard({ path: '/dev/gallery', devRoutesAllowed: false })).toEqual(to('/'));
+    ).toEqual(to('/explore'));
+    expect(guard({ path: '/dev/gallery', devRoutesAllowed: false })).toEqual(to('/explore'));
   });
 
   it('shows the update screen first', () => {
@@ -142,55 +142,72 @@ describe('resolveGuard', () => {
     });
   });
 
-  it('sends a visitor with no session from / to the welcome screen where there is no landing page', () => {
-    expect(guard({ path: '/' })).toEqual(to('/welcome'));
-    expect(guard({ path: '/', next: '/settings/export' })).toEqual(
-      to('/welcome?next=%2Fsettings%2Fexport'),
+  it('/ leads everyone to Explore, also before it is known who is here', () => {
+    for (const session of [{ kind: 'none' }, { kind: 'pending' }, ready('done')] as const) {
+      expect(guard({ path: '/', session }), session.kind).toEqual(to('/explore'));
+    }
+  });
+
+  it('explore opens for everyone', () => {
+    for (const session of [{ kind: 'none' }, { kind: 'pending' }, ready('done')] as const) {
+      expect(guard({ path: '/explore', session }), session.kind).toEqual(STAY);
+    }
+  });
+
+  it('an old start address leads to the page it names', () => {
+    expect(guard({ path: '/', next: '/office/mayor' })).toEqual(to('/office/mayor'));
+    expect(guard({ path: '/', next: '/settings/export', session: ready('done') })).toEqual(
+      to('/settings/export'),
     );
   });
 
-  it('keeps a visitor with no session on / where a landing page exists', () => {
-    expect(guard({ path: '/', landingPageSupported: true })).toEqual(STAY);
+  it('an old start address asks a visitor to sign in for a private page, in one step', () => {
+    expect(guard({ path: '/', next: '/settings/export' })).toEqual(
+      to('/sign-in?next=%2Fsettings%2Fexport'),
+    );
   });
 
-  it('row 3: a phone sends a visitor at / to welcome', () => {
-    expect(guard({ path: '/', landingPageSupported: false })).toEqual(to('/welcome'));
+  it('leads old chat addresses on, and a visitor to sign in for the new one', () => {
+    expect(guard({ path: '/messages', session: ready('done') })).toEqual(to('/chats'));
+    expect(guard({ path: '/messages/requests', session: ready('done') })).toEqual(
+      to('/chats/requests'),
+    );
+    expect(guard({ path: '/messages/abc', session: ready('done') })).toEqual(to('/chats/dm/abc'));
+    expect(guard({ path: '/messages/abc' })).toEqual(to('/sign-in?next=%2Fchats%2Fdm%2Fabc'));
   });
 
-  it('row 4: the web keeps a visitor on the landing page', () => {
-    expect(guard({ path: '/', landingPageSupported: true })).toEqual(STAY);
+  it('keeps the share a chat was opened for', () => {
+    expect(guard({ path: '/messages', query: '?share=1', session: ready('done') })).toEqual(
+      to('/chats?share=1'),
+    );
   });
 
-  it('row 4: public pages stay either way', () => {
-    for (const landingPageSupported of [false, true]) {
-      expect(
-        guard({ path: '/office/wren-county-clerk', landingPageSupported }),
-        String(landingPageSupported),
-      ).toEqual(STAY);
+  it('the page to make a post leads everyone to Explore', () => {
+    for (const session of [{ kind: 'none' }, { kind: 'pending' }, ready('done')] as const) {
+      expect(guard({ path: '/create', session }), session.kind).toEqual(to('/explore'));
     }
   });
 
-  it('explore opens for a visitor on every platform', () => {
-    for (const landingPageSupported of [false, true]) {
-      expect(guard({ path: '/explore', landingPageSupported })).toEqual(STAY);
-    }
+  it('the list of follows leads to Campaigns', () => {
+    const list = { path: '/profile', query: '?list=following' };
+    expect(guard({ ...list, session: ready('done') })).toEqual(to('/campaigns'));
+    expect(guard(list)).toEqual(to('/sign-in?next=%2Fcampaigns'));
+    expect(guard({ path: '/profile', session: ready('done') })).toEqual(STAY);
   });
 
-  it('row 6 is unchanged', () => {
-    for (const landingPageSupported of [false, true]) {
-      expect(
-        guard({ path: '/activity', landingPageSupported }),
-        String(landingPageSupported),
-      ).toEqual(to('/sign-in?next=%2Factivity'));
-    }
+  it('a moved page waits behind onboarding and the update screen', () => {
+    expect(guard({ path: '/messages', session: ready('handle') })).toEqual(
+      to('/onboarding/handle'),
+    );
+    expect(guard({ path: '/', upgradeBlocked: true })).toEqual({
+      kind: 'system',
+      screen: 'update',
+    });
   });
 
-  it('a session at / stays', () => {
-    for (const landingPageSupported of [false, true]) {
-      expect(
-        guard({ path: '/', session: ready('done'), landingPageSupported }),
-        String(landingPageSupported),
-      ).toEqual(STAY);
+  it('sends a visitor from every private place to sign in, with the way back', () => {
+    for (const path of ['/activity', '/campaigns', '/chats', '/chats/requests', '/chats/dm/abc']) {
+      expect(guard({ path }), path).toEqual(to(`/sign-in?next=${encodeURIComponent(path)}`));
     }
   });
 
@@ -233,11 +250,11 @@ describe('resolveGuard', () => {
     );
   });
 
-  it('falls back to the remembered next, then to /', () => {
+  it('falls back to the remembered next, then to Explore', () => {
     const base = { path: '/onboarding/location', session: ready('done') };
     expect(guard({ ...base, rememberedNext: '/settings' })).toEqual(to('/settings'));
-    expect(guard(base)).toEqual(to('/'));
-    expect(guard({ ...base, next: '/sign-in' })).toEqual(to('/'));
+    expect(guard(base)).toEqual(to('/explore'));
+    expect(guard({ ...base, next: '/sign-in' })).toEqual(to('/explore'));
   });
 
   it('does not move a person off onboarding while the reveal shows', () => {
@@ -249,13 +266,6 @@ describe('resolveGuard', () => {
   it('an admin path is not found in the public app', () => {
     expect(guard({ path: '/admin', session: ready('done', 'admin') })).toEqual(STAY);
     expect(guard({ path: '/admin/reports', session: ready('done', 'user') })).toEqual(STAY);
-  });
-
-  it('sends /create to / at medium and expanded only', () => {
-    const base = { path: '/create', session: ready('done') };
-    expect(guard({ ...base, breakpoint: 'medium' })).toEqual(to('/'));
-    expect(guard({ ...base, breakpoint: 'expanded' })).toEqual(to('/'));
-    expect(guard({ ...base, breakpoint: 'compact' })).toEqual(STAY);
   });
 
   it('stays otherwise', () => {
@@ -274,30 +284,28 @@ describe('the shell', () => {
   });
 
   it('marks the active item and remembers the tab under a pushed route', () => {
-    expect(activeItemFor('/')).toBe('home');
+    expect(activeItemFor('/campaigns')).toBe('campaigns');
     expect(activeItemFor('/settings/export')).toBe('profile');
-    rememberTabItem('home');
-    expect(activeItemFor('/office/x')).toBe('home');
+    rememberTabItem('campaigns');
+    expect(activeItemFor('/office/x')).toBe('campaigns');
+    expect(activeItemFor('/chats/discussion/x')).toBe('chats');
     resetNavigationState();
     expect(activeItemFor('/office/x')).toBeNull();
   });
 
   it("leads the shell's items to their routes", () => {
-    const targets: Record<NavItemId, string> = {
-      home: '/',
-      explore: '/explore',
-      post: '/create',
-      activity: '/activity',
-      messages: '/messages',
-      profile: '/profile',
-    };
-    for (const [item, target] of Object.entries(targets) as [NavItemId, string][]) {
-      expect(navTargetFor(item, true), item).toBe(target);
-      expect(tabRootFor(item), item).toBe(target);
-      expect(navTargetFor(item, false), item).toBe(
-        item === 'home' || item === 'explore'
-          ? target
-          : `/sign-in?next=${encodeURIComponent(target)}`,
+    expect(NAV_ITEMS.map(({ id }) => id)).toEqual([
+      'explore',
+      'campaigns',
+      'chats',
+      'activity',
+      'profile',
+    ]);
+    for (const { id, path } of NAV_ITEMS) {
+      expect(navTargetFor(id, true), id).toBe(path);
+      expect(tabRootFor(id), id).toBe(path);
+      expect(navTargetFor(id, false), id).toBe(
+        id === 'explore' ? path : `/sign-in?next=${encodeURIComponent(path)}`,
       );
     }
     expect(navTargetFor('profile', false)).toBe('/sign-in?next=%2Fprofile');
@@ -391,8 +399,49 @@ describe('the router calls', () => {
     navigateTo('//evil.example');
     replaceWith('/settings');
     expect(routerCalls).toEqual([
-      { op: 'push', path: '/' },
+      { op: 'push', path: '/explore' },
       { op: 'replace', path: '/settings' },
+    ]);
+  });
+
+  it('never passes through an old address', () => {
+    markNavigationReady();
+    replaceWith('/');
+    navigateTo('/messages/abc');
+    dismissTo('/profile?list=following');
+    goBack('/');
+    expect(routerCalls).toEqual([
+      { op: 'replace', path: '/explore' },
+      { op: 'push', path: '/chats/dm/abc' },
+      { op: 'dismissTo', path: '/campaigns' },
+      { op: 'replace', path: '/explore' },
+    ]);
+  });
+
+  it('a destination opens in the tabs that stand, never in a second set of them', () => {
+    markNavigationReady();
+    trackCurrentPath('/explore');
+    openDestination('campaigns');
+    trackCurrentPath('/office/x');
+    openDestination('explore');
+    trackCurrentPath('/chats/dm/abc');
+    openDestination('campaigns');
+    expect(routerCalls).toEqual([
+      { op: 'push', path: '/campaigns' },
+      { op: 'dismissTo', path: '/explore' },
+      { op: 'dismissTo', path: '/campaigns' },
+    ]);
+  });
+
+  it('Chats opens over the destination, and in the place of a page over it', () => {
+    markNavigationReady();
+    trackCurrentPath('/campaigns');
+    openDestination('chats');
+    trackCurrentPath('/office/x');
+    openDestination('chats');
+    expect(routerCalls).toEqual([
+      { op: 'push', path: '/chats' },
+      { op: 'dismissTo', path: '/chats' },
     ]);
   });
 

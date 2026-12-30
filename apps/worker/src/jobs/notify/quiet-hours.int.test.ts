@@ -1,9 +1,12 @@
-import { notifications } from '@citizenrun/db';
+import { newFilingRow, notifications } from '@citizenrun/db';
 import {
   getTestDb,
+  insertCandidacy,
+  insertElection,
   insertJurisdiction,
   insertNotification,
   insertOffice,
+  insertPerson,
   insertPushToken,
   insertUser,
 } from '@citizenrun/db/testing';
@@ -12,7 +15,7 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { FakePush } from '../../testing/fakes/push.ts';
-import { peekQueue, runJob } from '../../testing/job.ts';
+import { peekPriorities, peekQueue, runJob } from '../../testing/job.ts';
 import { notifyPush } from './push.ts';
 
 // TEST-quiet-hours with J-notify.push: a deferral is a re-sent job with `startAfter`.
@@ -103,6 +106,45 @@ describe('quiet hours in J-notify.push', () => {
     );
     expect(deferred).toHaveLength(2);
     expect((await pushedAt(reminder.id))?.toISOString()).toBe(NIGHT);
+  });
+
+  it('a reminder keeps its place before the rest of the morning, whether some devices were awake or none', async () => {
+    const { losAngeles, reminder } = await threeDevices();
+    const job = { kind: 'notification', notificationId: reminder.id } as const;
+    await runJob(notifyPush, { ...job, sessionIds: null }, { clock: new FakeClock(NIGHT) });
+    expect(await peekPriorities('notify.push')).toEqual([1, 1]);
+    const quiet = { ...job, sessionIds: [losAngeles.sessionId] };
+    await runJob(notifyPush, quiet, { clock: new FakeClock(NIGHT) });
+    expect(await peekPriorities('notify.push')).toEqual([1, 1, 1]);
+  });
+
+  it('the news of an office keeps its place behind it', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    await insertPushToken(db, { userId: user.id, timezone: 'America/New_York' });
+    const jurisdiction = await insertJurisdiction(db, { state: 'ZZ' });
+    const office = await insertOffice(db, { jurisdictionId: jurisdiction.id });
+    const person = await insertPerson(db, { name: 'Fixture Filer' });
+    const election = await insertElection(db, { officeId: office.id });
+    const candidacy = await insertCandidacy(db, { personId: person.id, electionId: election.id });
+    const { target, groupKey } = newFilingRow({
+      officeId: office.id,
+      personId: person.id,
+      candidacyId: candidacy.id,
+    });
+    await insertNotification(db, {
+      userId: user.id,
+      type: 'new_filing',
+      createdAt: new Date(NIGHT),
+      target,
+      groupKey,
+    });
+    await runJob(
+      notifyPush,
+      { kind: 'group', userId: user.id, type: 'new_filing', sessionIds: null },
+      { clock: new FakeClock(NIGHT) },
+    );
+    expect(await peekPriorities('notify.push')).toEqual([-1]);
   });
 
   it('the morning job sends to the quiet devices', async () => {

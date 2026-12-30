@@ -390,7 +390,7 @@ export const personShareMenu: PersonViewModel = ready({
 // The Message slot of the actions, which a claimed profile fills; no live page reaches it yet.
 export const personMessage: PersonViewModel = ready({
   ...personReadyData,
-  messageHref: `/messages/to-${FIXTURE_AMES_ID}`,
+  messageHref: `/chats/dm/to-${FIXTURE_AMES_ID}`,
 });
 
 const seatMap: DistrictMapModel = {
@@ -805,7 +805,7 @@ const claimedData: PersonReadyData = {
   onToggleFollow: noop,
   help: { offered: false, sending: false, errorCode: null, onToggle: noop },
   soliciting: true,
-  messageHref: `/messages/to-${DANA_USER_ID}`,
+  messageHref: `/chats/dm/to-${DANA_USER_ID}`,
 };
 
 const OWNER_BASE: PersonOwner = {

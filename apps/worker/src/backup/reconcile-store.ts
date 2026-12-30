@@ -2,9 +2,12 @@ import { CopyObjectCommand } from '@aws-sdk/client-s3';
 import {
   comments,
   earlyMedia,
+  eraseComment,
+  erasePost,
   postMedia,
   posts,
   recordSystemAdminAction,
+  removeMessage,
   sessions,
   users,
 } from '@citizenrun/db';
@@ -20,6 +23,7 @@ import { OUTBOUND_TIMEOUT_MS } from '../lib/outbound-fetch.ts';
 import type { ModerationReplayEntry } from '../lib/replay.ts';
 import type { Bucket } from '../lib/storage.ts';
 import { isUnderThirteen } from '../lib/under-thirteen.ts';
+import { applyRoomEntry } from './reconcile-rooms.ts';
 import { NIL_ADMIN_ID } from './reconcile-run.ts';
 import type {
   DeletionOutcome,
@@ -54,7 +58,7 @@ function singletonKeyOf(userId: string): string {
   return `reconcile-delete:${userId}`;
 }
 
-function audit(tx: Tx, type: 'user' | 'post' | 'comment', id: string): Promise<string> {
+function audit(tx: Tx, type: ModerationReplayEntry['targetType'], id: string): Promise<string> {
   return recordSystemAdminAction(tx, {
     adminId: NIL_ADMIN_ID,
     action: 'restore.reconcile',
@@ -98,8 +102,9 @@ export function createReconcileStore(deps: {
   db: Db;
   boss: PgBoss;
   enqueue: Enqueue;
+  now?: () => Date;
 }): ReconcileStore {
-  const { db, boss, enqueue } = deps;
+  const { db, boss, enqueue, now = () => new Date() } = deps;
 
   // Runs `work` in one transaction; without `apply` the transaction is rolled back.
   async function inTransaction<T>(apply: boolean, work: (tx: Tx) => Promise<T>): Promise<T> {
@@ -277,6 +282,56 @@ export function createReconcileStore(deps: {
       await audit(tx, 'comment', commentId);
     }
     return 'applied' as const;
+  }
+
+  async function postDeleted(tx: Tx, postId: string, apply: boolean): Promise<ModerationOutcome> {
+    const [row] = await tx
+      .select({ id: posts.id, status: posts.status, repostOf: posts.repostOf })
+      .from(posts)
+      .where(eq(posts.id, postId))
+      .for('update');
+    if (row === undefined) {
+      return 'target_missing';
+    }
+    if (apply) {
+      await erasePost(tx, row, enqueue);
+      await audit(tx, 'post', postId);
+    }
+    return 'applied';
+  }
+
+  async function commentDeleted(
+    tx: Tx,
+    commentId: string,
+    apply: boolean,
+  ): Promise<ModerationOutcome> {
+    const [row] = await tx
+      .select({ id: comments.id, postId: comments.postId })
+      .from(comments)
+      .where(eq(comments.id, commentId))
+      .for('update');
+    if (row === undefined) {
+      return 'target_missing';
+    }
+    if (apply) {
+      await eraseComment(tx, row);
+      await audit(tx, 'comment', commentId);
+    }
+    return 'applied';
+  }
+
+  // A direct message a legal hold took: nobody is told again.
+  async function messageRemoved(tx: Tx, messageId: string, at: Date): Promise<ModerationOutcome> {
+    if ((await removeMessage(tx, messageId, at)).changed) {
+      await audit(tx, 'message', messageId);
+      return 'applied';
+    }
+    // index: messages_pkey
+    const there = await tx.execute(
+      sql`select 1 from messages where id = ${messageId}::uuid`,
+      'objects',
+    );
+    return there.length === 0 ? 'target_missing' : 'unchanged';
   }
 
   async function userSuspended(
@@ -463,6 +518,10 @@ export function createReconcileStore(deps: {
             return entry.targetId === null
               ? 'target_missing'
               : postRestored(tx, entry.targetId, apply);
+          case 'post_deleted':
+            return entry.targetId === null
+              ? 'target_missing'
+              : postDeleted(tx, entry.targetId, apply);
           case 'comment_removed':
             return entry.targetId === null
               ? 'target_missing'
@@ -471,10 +530,30 @@ export function createReconcileStore(deps: {
             return entry.targetId === null
               ? 'target_missing'
               : commentRestored(tx, entry.targetId, apply);
+          case 'comment_deleted':
+            return entry.targetId === null
+              ? 'target_missing'
+              : commentDeleted(tx, entry.targetId, apply);
+          case 'message_removed':
+            return entry.targetId === null
+              ? 'target_missing'
+              : messageRemoved(tx, entry.targetId, at);
           case 'user_suspended':
             return userId === null ? 'target_missing' : userSuspended(tx, userId, at, entry, apply);
           case 'user_restored':
             return userId === null ? 'target_missing' : userRestored(tx, userId, apply);
+          case 'room_message_removed':
+          case 'room_message_restored':
+          case 'room_sanctioned':
+          case 'room_sanction_lifted':
+          case 'room_state_set': {
+            const outcome = await applyRoomEntry(tx, entry, userId, now());
+            const id = entry.targetId ?? userId;
+            if (outcome === 'applied' && id !== null) {
+              await audit(tx, entry.targetType, id);
+            }
+            return outcome;
+          }
         }
       });
     },

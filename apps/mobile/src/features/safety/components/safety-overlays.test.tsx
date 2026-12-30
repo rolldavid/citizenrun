@@ -255,7 +255,7 @@ describe('SafetyOverlays', () => {
     const dialog = screen.getByRole('alertdialog', { name: 'Block @test_bell?' });
     expect(dialog.getAttribute('data-testid')).toBe(DIALOG);
     expect(dialog.textContent).toContain(
-      "You will not see each other's posts, comments, profiles or messages. They are not told.",
+      "You will not see each other's profiles or messages. They are not told.",
     );
     expect(dialog.textContent).not.toMatch(/are you sure/iu);
     const buttons = within(dialog).getAllByRole('button');

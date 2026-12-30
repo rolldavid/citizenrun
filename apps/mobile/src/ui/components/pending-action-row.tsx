@@ -35,20 +35,24 @@ export function PendingActionRow({
 }: PendingActionRowProps): JSX.Element {
   const { t } = useTranslation('common');
   const raised = useElevation('raised');
-  const next = t('ui.pending.next');
-  const words = pendingWords(t, action, subject?.title ?? null);
+  const isDiscuss = action === 'discuss_office' || action === 'discuss_person';
+  const next = isDiscuss ? t('ui.pending.discussion') : t('ui.pending.next');
+  // A chat is asked for by the heading of the page: the row says whose it is.
+  const words =
+    isDiscuss && subject !== null ? subject.title : pendingWords(t, action, subject?.title ?? null);
+  const place = isDiscuss ? (subject?.detail ?? null) : null;
   return (
     <View
       style={[CARD, raised]}
       accessible={true}
       role="group"
-      aria-label={`${next}. ${words}`}
+      aria-label={[next, words, place].filter((part) => part !== null).join('. ')}
       testID={testID}
     >
       <SubjectRow
         ground="surface"
         mark={subject === null ? null : <SubjectMark subject={subject} size="md" />}
-        end={<Icon name="check" size="medium" tone="brand" />}
+        end={isDiscuss ? null : <Icon name="check" size="medium" tone="brand" />}
       >
         <Text role="meta" tone="secondary">
           {next}
@@ -56,6 +60,11 @@ export function PendingActionRow({
         <Text role="label" numberOfLines={2}>
           {words}
         </Text>
+        {place === null ? null : (
+          <Text role="meta" tone="secondary" numberOfLines={2}>
+            {place}
+          </Text>
+        )}
       </SubjectRow>
     </View>
   );

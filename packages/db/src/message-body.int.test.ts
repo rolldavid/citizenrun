@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import { ReportContextSchema, newId } from '@citizenrun/shared';
 import type { MessageMediaJson } from '@citizenrun/shared';
+import { chatAttachmentKeys } from '@citizenrun/shared/storage';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
@@ -26,6 +28,8 @@ import {
   selectThreadPage,
   trimHeldConversations,
 } from './message-body.ts';
+import type { ExportMessage } from './message-body.ts';
+import { insertAttachment } from './room-body.ts';
 import { users } from './schema/accounts.ts';
 import { reports } from './schema/moderation.ts';
 import {
@@ -163,6 +167,45 @@ async function messagesIn(c: ConversationFixture, count: number): Promise<string
     ids.push(m.id);
   }
   return ids;
+}
+
+/** A message of `userA` that carries a file, as it stands once shown. */
+async function withFile(
+  c: { id: string; userA: string },
+  name: string,
+  deletedAt: Date | null = null,
+): Promise<{ id: string; key: string }> {
+  const message = await insertMessage(db(), {
+    conversationId: c.id,
+    senderId: c.userA,
+    body: null,
+    deletedAt,
+    createdAt: ago(30 * DAY_MS),
+  });
+  const upload = await insertUpload(db(), {
+    userId: c.userA,
+    purpose: 'chat',
+    kind: 'file',
+    contentType: 'application/pdf',
+  });
+  const keys = chatAttachmentKeys(randomUUID(), 'file');
+  await db().execute(
+    sql`update messages set media_key = ${keys.object} where id = ${message.id}::uuid`,
+  );
+  await tx((t) =>
+    insertAttachment(t, {
+      id: newId(),
+      message: { messageId: message.id },
+      uploadId: upload.id,
+      kind: 'file',
+      keys,
+      name,
+      contentType: 'application/pdf',
+      sizeBytes: 10,
+      now: clock.now(),
+    }),
+  );
+  return { id: message.id, key: keys.object };
 }
 
 describe('L-message-body: inserts and the last_* move', () => {
@@ -867,7 +910,8 @@ describe('L-message-body: report context', () => {
 
 // The pages of an export's messages, as the conversations they are of.
 async function exportedConversations(userId: string) {
-  const out: { conversationId: string; otherHandle: string | null; messages: object[] }[] = [];
+  type Message = Omit<ExportMessage, 'conversationId' | 'otherHandle'>;
+  const out: { conversationId: string; otherHandle: string | null; messages: Message[] }[] = [];
   await selectExportMessages(db(), userId, (page) => {
     for (const { conversationId, otherHandle, ...message } of page) {
       const last = out.at(-1);
@@ -941,6 +985,7 @@ describe('L-message-body: export and retention', () => {
             fromUser: false,
             body: text.body,
             hasPhoto: false,
+            attachment: null,
             sharedType: null,
             sharedId: null,
             createdAt: text.createdAt.toISOString(),
@@ -950,6 +995,7 @@ describe('L-message-body: export and retention', () => {
             fromUser: true,
             body: null,
             hasPhoto: true,
+            attachment: null,
             sharedType: null,
             sharedId: null,
             createdAt: photo.createdAt.toISOString(),
@@ -959,6 +1005,7 @@ describe('L-message-body: export and retention', () => {
             fromUser: true,
             body: null,
             hasPhoto: true,
+            attachment: null,
             sharedType: null,
             sharedId: null,
             createdAt: ownBlocked.createdAt.toISOString(),
@@ -971,6 +1018,21 @@ describe('L-message-body: export and retention', () => {
     // A conversation goes for both when either account is being deleted, whatever a report keeps.
     await db().update(users).set({ status: 'deleting' }).where(eq(users.id, friend.id));
     expect(await exportedConversations(owner.id)).toEqual([]);
+  });
+
+  it('selectExportMessages names a file only to the person who sent it', async () => {
+    const c = await conversation();
+    await withFile(c, 'Fixture list.pdf');
+    const files = async (userId: string) =>
+      (await exportedConversations(userId)).flatMap((one) =>
+        one.messages.map(({ hasPhoto, attachment }) => ({ hasPhoto, attachment })),
+      );
+    expect(await files(c.userA)).toEqual([
+      { hasPhoto: false, attachment: { kind: 'file', name: 'Fixture list.pdf' } },
+    ]);
+    expect(await files(c.userB)).toEqual([
+      { hasPhoto: false, attachment: { kind: 'file', name: null } },
+    ]);
   });
 
   it('selectReportedMessages names the reported message and the captured photos', async () => {
@@ -1090,6 +1152,23 @@ describe('L-message-body: export and retention', () => {
     expect([row?.body, row?.media_key, row?.media]).toEqual([null, null, null]);
     expect((await stored(kept.id))?.body).toBe(kept.body);
     expect(await tx((t) => clearRemovedMessageContent(t, []))).toBe(0);
+  });
+
+  it('a removed message with a file gives up its object, and then its name', async () => {
+    const c = await conversation();
+    const kept = await withFile(c, 'Fixture kept.pdf');
+    const removed = await withFile(c, 'Fixture gone.pdf', ago(20 * DAY_MS));
+    const due = await selectPurgeableRemovedMessages(db(), {
+      removedBefore: ago(14 * DAY_MS),
+      limit: 100,
+    });
+    expect(due).toEqual([{ id: removed.id, objectKeys: [removed.key] }]);
+    await tx((t) => clearRemovedMessageContent(t, [removed.id, kept.id]));
+    const left = await db().execute<{ message_id: string; name: string }>(
+      sql`select message_id, name from chat_attachments`,
+      'objects',
+    );
+    expect([...left]).toEqual([{ message_id: kept.id, name: 'Fixture kept.pdf' }]);
   });
 
   it('clearBlockedMessageMedia touches blocked rows only', async () => {

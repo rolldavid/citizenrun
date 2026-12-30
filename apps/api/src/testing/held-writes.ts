@@ -24,17 +24,20 @@ async function untilWaiting(waiters: number): Promise<void> {
 
 /**
  * Sends the request of `send` after `change` has run in a transaction that commits only once the
- * request waits on a row it changed: the request began before the change and finishes after it.
+ * request waits on a row it changed: the request began before the change and finishes after it. `then` runs
+ * in the transaction while the request waits.
  */
 export async function duringChange<T>(
   change: (tx: Tx) => Promise<unknown>,
   send: () => Promise<T>,
+  then: (tx: Tx) => Promise<unknown> = () => Promise.resolve(),
 ): Promise<T> {
   const sent: Promise<T>[] = [];
   await getTestDb().transaction(async (tx) => {
     await change(tx);
     sent.push(send());
     await untilWaiting(1);
+    await then(tx);
   });
   const [answer] = await Promise.all(sent);
   if (answer === undefined) {

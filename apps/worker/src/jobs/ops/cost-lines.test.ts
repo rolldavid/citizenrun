@@ -8,6 +8,8 @@ import {
   STORAGE_THRESHOLD_CENTS,
   UPLOAD_GROWTH_MONTHLY_MAX_BYTES,
   aiWorkerCostLine,
+  chatAccountStorageCostLine,
+  chatStorageCostLine,
   emailDayCostLine,
   emailDayLine,
   emailMonthCostLine,
@@ -171,7 +173,7 @@ describe('the upload, email and sign-in cost lines', () => {
     });
   });
 
-  it('the job reads the nine lines in order', () => {
+  it('the job reads the eleven lines in order', () => {
     expect(COST_LINES).toEqual([
       storageLine,
       uploadGrowthCostLine,
@@ -182,6 +184,8 @@ describe('the upload, email and sign-in cost lines', () => {
       geocodingDayCostLine,
       tileBuildsCostLine,
       aiWorkerCostLine,
+      chatStorageCostLine,
+      chatAccountStorageCostLine,
     ]);
     expect(COST_LINES.map((line) => line.line)).toEqual([
       'storage',
@@ -193,6 +197,8 @@ describe('the upload, email and sign-in cost lines', () => {
       'geocoding_day',
       'tile_builds',
       'ai_worker',
+      'chat_storage',
+      'chat_account_storage',
     ]);
   });
 });

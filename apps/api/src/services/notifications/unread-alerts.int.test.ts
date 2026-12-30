@@ -63,9 +63,9 @@ async function voteAlerts(db: Db): Promise<Alerts> {
   return { visible, held };
 }
 
-type Row = { type: 'like' | 'new_vote'; target: Target | null };
+type Row = { type: 'follow' | 'new_vote'; target: Target | null };
 
-const LIKE: Row = { type: 'like', target: null };
+const FOLLOW: Row = { type: 'follow', target: null };
 
 function alert(target: Target): Row {
   return { type: 'new_vote', target };
@@ -135,7 +135,7 @@ describe('the unread count behind hidden alerts', () => {
       ...times(1500, alert(held)),
       alert(visible),
       ...times(1500, alert(held)),
-      ...times(3, LIKE),
+      ...times(3, FOLLOW),
     ]);
     expect(await counted(user.id)).toBe(6);
   });
@@ -145,7 +145,7 @@ describe('the unread count behind hidden alerts', () => {
     const { visible, held } = await voteAlerts(db);
     const user = await insertUser(db);
     await write(db, user.id, [
-      ...times(UNREAD_NOTIFICATIONS_CAP - 1, LIKE),
+      ...times(UNREAD_NOTIFICATIONS_CAP - 1, FOLLOW),
       ...times(2, alert(held)),
     ]);
     expect(await counted(user.id)).toBe(UNREAD_NOTIFICATIONS_CAP - 1);
@@ -159,7 +159,7 @@ describe('the unread count behind hidden alerts', () => {
     const { db } = recorded;
     const { visible } = await voteAlerts(db);
     const user = await insertUser(db);
-    await write(db, user.id, [...times(UNREAD_NOTIFICATIONS_CAP + 5, LIKE), alert(visible)]);
+    await write(db, user.id, [...times(UNREAD_NOTIFICATIONS_CAP + 5, FOLLOW), alert(visible)]);
     expect(await counted(user.id)).toBe(UNREAD_NOTIFICATIONS_CAP);
     expect(recorded.statements()).toHaveLength(1);
   });
@@ -188,7 +188,7 @@ describe('the unread count behind hidden alerts', () => {
     const { db } = recorded;
     const { held } = await voteAlerts(db);
     const user = await insertUser(db);
-    const ids = await write(db, user.id, [...times(6000, LIKE), ...times(2500, alert(held))]);
+    const ids = await write(db, user.id, [...times(6000, FOLLOW), ...times(2500, alert(held))]);
     await db
       .update(notifications)
       .set({ readAt: NOW })
@@ -211,7 +211,7 @@ describe('the unread count behind hidden alerts', () => {
     const { db } = recorded;
     const { visible } = await voteAlerts(db);
     const user = await insertUser(db);
-    await write(db, user.id, [LIKE, ...times(2500, alert(visible))]);
+    await write(db, user.id, [FOLLOW, ...times(2500, alert(visible))]);
     expect(await counted(user.id, OFF)).toBe(1);
     expect(recorded.statements()).toHaveLength(1);
   });
@@ -295,7 +295,7 @@ describe('the readers of the unread count', () => {
     const user = await insertUser(db);
     const auth = await signIn(db, user, 'bearer');
     await write(db, user.id, [
-      LIKE,
+      FOLLOW,
       ...times(UNREAD_NOTIFICATIONS_CAP, alert(held)),
       alert(visible),
     ]);

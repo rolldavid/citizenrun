@@ -12,6 +12,7 @@ import {
   MO_ELECTED_E911_COUNTIES,
   classifyMoDistrictType,
   classifyMoE911Governance,
+  findMissingMoAuditorDistricts,
   moAuditorReportUrl,
   moE911LastElectionDate,
   parseMoAuditorReportFilesJson,
@@ -429,5 +430,83 @@ describe('Missouri State Auditor LocalGov AFR adapter', () => {
     const serialized = JSON.stringify(res.rows);
     expect(serialized).not.toContain('clara@home.net');
     expect(serialized).not.toContain('417-555');
+  });
+
+  it('finds missing MO road, sewer, and ambulance districts via two-pass matching while excluding levee/drainage and appointed sewer boards', () => {
+    const entries = [
+      {
+        entityName: 'Pine Creek SRD Sample County',
+        rawEntityType: 'Special Road Districts (08)',
+        polysubKey: 'mo-road-1',
+        unitKind: 'special_district' as const,
+        districtSubtype: 'road' as const,
+        county: 'Sample County',
+        fiscalYear: 2026,
+        fyEndDate: '2026-06-30',
+        filedDate: '2026-10-01',
+        reportFormat: null,
+        reportUrl: null,
+      },
+      {
+        entityName: 'Existing Valley Sewer District',
+        rawEntityType: 'Sewer Districts (13)',
+        polysubKey: 'mo-sewer-existing',
+        unitKind: 'special_district' as const,
+        districtSubtype: 'sewer' as const,
+        county: 'Sample County',
+        fiscalYear: 2026,
+        fyEndDate: '2026-06-30',
+        filedDate: '2026-10-01',
+        reportFormat: null,
+        reportUrl: null,
+      },
+      {
+        entityName: 'Oak Ridge Ambulance District',
+        rawEntityType: 'Ambulance Districts (01)',
+        polysubKey: 'mo-amb-1',
+        unitKind: 'special_district' as const,
+        districtSubtype: 'ambulance' as const,
+        county: 'Sample County',
+        fiscalYear: 2026,
+        fyEndDate: '2026-06-30',
+        filedDate: '2026-10-01',
+        reportFormat: null,
+        reportUrl: null,
+      },
+      {
+        entityName: 'River Bottom Levee District',
+        rawEntityType: 'Drainage and Levee Districts (07)',
+        polysubKey: 'mo-levee-1',
+        unitKind: 'special_district' as const,
+        districtSubtype: 'other_special_district' as const,
+        county: 'Sample County',
+        fiscalYear: 2026,
+        fyEndDate: '2026-06-30',
+        filedDate: '2026-10-01',
+        reportFormat: null,
+        reportUrl: null,
+      },
+      {
+        entityName: 'Metropolitan SwrD St. Louis',
+        rawEntityType: 'Sewer Districts (13)',
+        polysubKey: 'mo-msd-1',
+        unitKind: 'special_district' as const,
+        districtSubtype: 'sewer' as const,
+        county: null,
+        fiscalYear: 2026,
+        fyEndDate: '2026-06-30',
+        filedDate: '2026-10-01',
+        reportFormat: null,
+        reportUrl: null,
+      },
+    ];
+
+    const missing = findMissingMoAuditorDistricts(entries, [
+      'Existing Valley Common Sewer District',
+    ]);
+    expect(missing.map((m) => [m.name, m.board_size])).toEqual([
+      ['Pine Creek SRD Sample County', 3],
+      ['Oak Ridge Ambulance District', 6],
+    ]);
   });
 });

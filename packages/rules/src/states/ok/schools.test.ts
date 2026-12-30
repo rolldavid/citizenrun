@@ -183,8 +183,8 @@ describe('OK school and education rules', () => {
       rules.certificationDate({
         office: board(),
         contest: { date: '2026-04-07', kind: 'general', party: null },
-      }),
-    ).toBeNull();
+      })?.value,
+    ).toBe('2026-04-10');
   });
 
   it('no closing hour without a source', () => {

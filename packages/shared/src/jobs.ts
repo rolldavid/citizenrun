@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { TrackSchema } from './bundle/common.ts';
+import { CandidacyNewsSchema } from './notifications/candidacy-news.ts';
 import { SuspendedReasonSchema } from './schemas/me.ts';
 
 // Every queue name and payload schema, so the API enqueues exactly what the worker consumes. A
@@ -72,6 +73,16 @@ export const JOB_NAMES = [
   'record-notices.send',
   // D-1087
   'places.overlaps',
+  // The rooms
+  'rooms.sweep-joins',
+  'rooms.reconcile',
+  'rooms.refresh-author',
+  'rooms.fill',
+  // Activity
+  'activity.read',
+  'notify.walk',
+  // The files of the chats
+  'media.process.file',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -140,6 +151,13 @@ export const JOB_POLICIES = {
   'records.load': 'singleton',
   'record-notices.send': 'singleton',
   'places.overlaps': 'stately',
+  'rooms.sweep-joins': 'stately',
+  'rooms.reconcile': 'stately',
+  'activity.read': 'stately',
+  'notify.walk': 'standard',
+  'rooms.refresh-author': 'standard',
+  'rooms.fill': 'stately',
+  'media.process.file': 'standard',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -165,6 +183,7 @@ export const OpsAlertKindSchema = z.enum([
   'legal_hold_expiring',
   'visitor_reading_high',
   'reads_degraded',
+  'sweep_stopped',
   'moderation_digest',
   'stuck_items',
   'data_digest',
@@ -175,10 +194,20 @@ export type OpsAlertKind = z.infer<typeof OpsAlertKindSchema>;
 export const ReplayKindSchema = z.enum([
   'post_removed',
   'post_restored',
+  // Deleted for good at its author's request; nothing restores it.
+  'post_deleted',
   'comment_removed',
   'comment_restored',
+  'comment_deleted',
+  // A direct message, by a legal hold; nothing restores it.
+  'message_removed',
   'user_suspended',
   'user_restored',
+  'room_message_removed',
+  'room_message_restored',
+  'room_sanctioned',
+  'room_sanction_lifted',
+  'room_state_set',
 ]);
 
 // The vocabularies of the notification jobs. Each is a standalone schema until its queue name joins
@@ -197,6 +226,9 @@ export const AccountNoticeKindSchema = z.enum([
   'profile_reset',
   'links_approved',
   'links_rejected',
+  // The platform took the person out of a room, or lets them only read in it.
+  'chat_removed',
+  'chat_read_only',
 ]);
 export type AccountNoticeKind = z.infer<typeof AccountNoticeKindSchema>;
 
@@ -228,10 +260,12 @@ export const GroupedPushTypeSchema = z.enum([
   'public_declaration',
   'new_filing',
   'new_registration',
+  'candidacy_changed',
   'new_vote',
   'new_money',
   'result_certified',
   'holder_changed',
+  'room_reply',
 ]);
 export type GroupedPushType = z.infer<typeof GroupedPushTypeSchema>;
 
@@ -289,6 +323,111 @@ const MoneyScope = z.string().regex(/^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/);
 // then (D-1115).
 const WaitingSinceMs = z.number().int().positive().optional();
 
+const NewCandidacyEvent = z
+  .object({
+    event: z.literal('new_candidacy'),
+    candidacyId: Id,
+    bundleId: Id.nullable(),
+    waitingSinceMs: WaitingSinceMs,
+  })
+  .strict();
+// A candidacy that is only committee_registered (D-945).
+const NewRegistrationEvent = z
+  .object({
+    event: z.literal('new_registration'),
+    candidacyId: Id,
+    bundleId: Id.nullable(),
+    waitingSinceMs: WaitingSinceMs,
+  })
+  .strict();
+// A list changed what is known of a candidacy (D-1180): the news, and how often it has come to it.
+const CandidacyChangedEvent = z
+  .object({
+    event: z.literal('candidacy_changed'),
+    candidacyId: Id,
+    news: CandidacyNewsSchema,
+    step: z.number().int().positive(),
+    bundleId: Id,
+    waitingSinceMs: WaitingSinceMs,
+  })
+  .strict();
+
+// The roll calls a records load inserted for one body, read from the bundle's stats (D-945).
+const NewVotesEvent = z
+  .object({
+    event: z.literal('new_votes'),
+    bundleId: Id,
+    bodyKey: RecordBodyKey,
+    waitingSinceMs: WaitingSinceMs,
+  })
+  .strict();
+// The people whose covered cycle total a money load changed in one scope (D-948).
+const NewMoneyEvent = z
+  .object({
+    event: z.literal('new_money'),
+    bundleId: Id,
+    scope: MoneyScope,
+    waitingSinceMs: WaitingSinceMs,
+  })
+  .strict();
+// The certified results and the new holders of a full load, read from its records.
+const OfficeNewsEvent = z
+  .object({ event: z.literal('office_news'), bundleId: Id, waitingSinceMs: WaitingSinceMs })
+  .strict();
+
+/** The news a load of the records, the money or a full one brings. */
+export const LoadNewsEventSchema = z.discriminatedUnion('event', [
+  NewVotesEvent,
+  NewMoneyEvent,
+  OfficeNewsEvent,
+]);
+export type LoadNewsEvent = z.infer<typeof LoadNewsEventSchema>;
+
+/**
+ * Where the telling of a load's news goes on: whose followers, in the order they are told, and the
+ * follower accounts made since `accountsSinceMs`. It names no follower.
+ */
+export const LoadNewsPlaceSchema = z
+  .object({
+    part: z.enum(['office', 'person', 'result_certified', 'holder_changed']),
+    targetId: Id.nullable(),
+    personId: Id.nullable(),
+    accountsSinceMs: z.number().int().nonnegative(),
+  })
+  .strict();
+export type LoadNewsPlace = z.infer<typeof LoadNewsPlaceSchema>;
+
+/** The rest of the followers the news of a load goes to. */
+export const LoadNewsWalkSchema = z
+  .object({ load: LoadNewsEventSchema, from: LoadNewsPlaceSchema })
+  .strict();
+
+/** The events all followers of an office and of a person hear of, one page of them at a time. */
+export const FollowedEventSchema = z.discriminatedUnion('event', [
+  NewCandidacyEvent,
+  NewRegistrationEvent,
+  CandidacyChangedEvent,
+]);
+export type FollowedEvent = z.infer<typeof FollowedEventSchema>;
+
+/**
+ * One page of the followers a notice goes to: those of `targetId` who followed before `before`, in
+ * microseconds since 1970, the newest first. It names no follower. `walkId` tells two walks of the
+ * same news apart.
+ */
+const CandidacyWalkSchema = z
+  .object({
+    walkId: Id,
+    about: FollowedEventSchema,
+    targetType: z.enum(['office', 'person']),
+    targetId: Id,
+    before: z.number().int().positive().nullable(),
+  })
+  .strict();
+
+export const NotifyWalkSchema = z.union([CandidacyWalkSchema, LoadNewsWalkSchema]);
+export type NotifyWalk = z.infer<typeof NotifyWalkSchema>;
+
 /** The events a `notify.event` job turns into notifications (D-432). */
 export const NotifyEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('like'), postId: Id, actorId: Id }).strict(),
@@ -304,23 +443,8 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
     .strict(),
   z.object({ event: z.literal('post_live'), postId: Id }).strict(),
   z.object({ event: z.literal('help_offer'), userId: Id, candidateUserId: Id }).strict(),
-  z
-    .object({
-      event: z.literal('new_candidacy'),
-      candidacyId: Id,
-      bundleId: Id.nullable(),
-      waitingSinceMs: WaitingSinceMs,
-    })
-    .strict(),
-  // A candidacy that is only committee_registered (D-945).
-  z
-    .object({
-      event: z.literal('new_registration'),
-      candidacyId: Id,
-      bundleId: Id.nullable(),
-      waitingSinceMs: WaitingSinceMs,
-    })
-    .strict(),
+  NewCandidacyEvent,
+  NewRegistrationEvent,
   z.object({ event: z.literal('public_declaration'), declarationId: Id }).strict(),
   z
     .object({
@@ -341,7 +465,7 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       event: z.literal('account_notice'),
       userId: Id,
       kind: AccountNoticeKindSchema,
-      subjectType: z.enum(['user', 'post', 'comment', 'declaration', 'export', 'person']),
+      subjectType: z.enum(['user', 'post', 'comment', 'declaration', 'export', 'person', 'room']),
       subjectId: Id,
     })
     .strict(),
@@ -369,24 +493,8 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
         (alert.subjectType === 'record_report'),
       { message: 'a record report alert names a record report' },
     ),
-  // The roll calls a records load inserted for one body, read from the bundle's stats (D-945).
-  z
-    .object({
-      event: z.literal('new_votes'),
-      bundleId: Id,
-      bodyKey: RecordBodyKey,
-      waitingSinceMs: WaitingSinceMs,
-    })
-    .strict(),
-  // The people whose covered cycle total a money load changed in one scope (D-948).
-  z
-    .object({
-      event: z.literal('new_money'),
-      bundleId: Id,
-      scope: MoneyScope,
-      waitingSinceMs: WaitingSinceMs,
-    })
-    .strict(),
+  NewVotesEvent,
+  NewMoneyEvent,
   // A bundle gives the government of a declared office its first last day (D-1111).
   z
     .object({
@@ -397,10 +505,16 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       waitingSinceMs: WaitingSinceMs,
     })
     .strict(),
-  // The certified results and the new holders of a full load, read from its records.
-  z
-    .object({ event: z.literal('office_news'), bundleId: Id, waitingSinceMs: WaitingSinceMs })
-    .strict(),
+  OfficeNewsEvent,
+  CandidacyChangedEvent,
+  // The chats, by ids only. Membership, block and message are looked at again before anything is told.
+  // A direct conversation became active, with its first message or by the accepted request.
+  z.object({ event: z.literal('chat_started'), conversationId: Id, userId: Id }).strict(),
+  // A follow brought the discussion of its record.
+  z.object({ event: z.literal('discussion_added'), userId: Id, roomId: Id }).strict(),
+  z.object({ event: z.literal('group_invited'), invitationId: Id }).strict(),
+  z.object({ event: z.literal('room_reply'), messageId: Id }).strict(),
+  z.object({ event: z.literal('group_active'), roomId: Id }).strict(),
 ]);
 export type NotifyEvent = z.infer<typeof NotifyEventSchema>;
 
@@ -422,6 +536,15 @@ export const NotifyPushSchema = z.discriminatedUnion('kind', [
   z
     .object({ kind: z.literal('message'), messageId: Id, recipientId: Id, sessionIds: SessionIds })
     .strict(),
+  // Something new in a group: it has no row in Activity.
+  z
+    .object({
+      kind: z.literal('group_active'),
+      roomId: Id,
+      recipientId: Id,
+      sessionIds: SessionIds,
+    })
+    .strict(),
 ]);
 export type NotifyPush = z.infer<typeof NotifyPushSchema>;
 
@@ -432,10 +555,23 @@ export type NotifyPush = z.infer<typeof NotifyPushSchema>;
 export const ModeratedTextKindSchema = z.enum(['caption', 'comment', 'bio']);
 export type ModeratedTextKind = z.infer<typeof ModeratedTextKindSchema>;
 
+/**
+ * The photo, video or file of a chat message. `heldBy`: the word list its words are on; once it is ready the message then waits for a look
+ * at its text instead of being shown.
+ */
+const ChatMediaSchema = z
+  .object({
+    target: z.literal('chat'),
+    attachmentId: Id,
+    heldBy: z.enum(['slurs', 'threats']).nullable(),
+  })
+  .strict();
+
 export const MediaProcessVideoPayloadSchema = z.discriminatedUnion('target', [
   z.object({ target: z.literal('post_media'), mediaId: Id }).strict(),
   // A file that has arrived and whose post does not exist yet.
   z.object({ target: z.literal('upload'), uploadId: Id }).strict(),
+  ChatMediaSchema,
 ]);
 
 export const ModerateTextPayloadSchema = z
@@ -462,13 +598,21 @@ export const LegalHoldPayloadSchema = z
   .object({
     holdId: Id,
     reason: z.enum(['ncmec_report', 'preservation_request']),
-    targetType: z.enum(['post', 'post_media', 'comment', 'message', 'user']),
+    targetType: z.enum(['post', 'post_media', 'comment', 'message', 'user', 'room_message']),
     targetId: Id,
     adminId: Id.nullable(),
   })
   .strict();
 
 export const LegalDestroyPayloadSchema = z.object({ holdId: Id, adminId: Id }).strict();
+
+/** The places of the store J-cleanup.retention W1 reads. */
+export const SWEEP_PLACES = ['chats', 'incoming'] as const;
+export type SweepPlace = (typeof SWEEP_PLACES)[number];
+export const SweepAllowanceSchema = z
+  .object({ place: z.enum(SWEEP_PLACES), objects: z.int().min(1).max(10_000_000) })
+  .strict();
+export type SweepAllowance = z.infer<typeof SweepAllowanceSchema>;
 
 export const ReportsSlaPayloadSchema = z.object({ scope: z.enum(['hourly', 'digest']) }).strict();
 
@@ -477,7 +621,7 @@ export const AiLedgerSyncPayloadSchema = Empty;
 export const ReplayLogPayloadSchema = z
   .object({
     kind: ReplayKindSchema,
-    // The post, comment or user id.
+    // The post, comment, message, room message, room or user id; a sanction names the user.
     targetId: Id,
     // The admin_actions row written with the change; null for an automatic change.
     adminActionId: Id.nullable(),
@@ -497,6 +641,7 @@ const MediaTargetSchema = z.discriminatedUnion('target', [
   z.object({ target: z.literal('person_photo'), personId: Id, uploadId: Id }).strict(),
   // A file that has arrived and whose post does not exist yet.
   z.object({ target: z.literal('upload'), uploadId: Id }).strict(),
+  ChatMediaSchema,
 ]);
 
 export const JOB_PAYLOADS = {
@@ -519,7 +664,11 @@ export const JOB_PAYLOADS = {
   // skipDeferral: D-492.
   'account.delete': z.object({ userId: Id, skipDeferral: z.boolean().default(false) }).strict(),
   'account.export': z.object({ exportId: Id }).strict(),
-  'cleanup.retention': z.object({ scope: z.enum(['hourly', 'nightly']) }).strict(),
+  'cleanup.retention': z.union([
+    z.object({ scope: z.enum(['hourly', 'nightly', 'weekly']) }).strict(),
+    // An admin lets the weekly sweep of one place past its brake, up to this many objects.
+    z.object({ scope: z.literal('weekly'), allow: SweepAllowanceSchema }).strict(),
+  ]),
   'uploads.cleanup': z.discriminatedUnion('scope', [
     z.object({ scope: z.literal('post'), postId: Id, uploadIds: z.array(Id).max(10) }).strict(),
     z.object({ scope: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
@@ -624,6 +773,14 @@ export const JOB_PAYLOADS = {
         .nullable(), // body_go_live only
     })
     .strict(),
+  'rooms.sweep-joins': Empty,
+  'rooms.reconcile': Empty,
+  'activity.read': Empty,
+  'notify.walk': NotifyWalkSchema,
+  /** An account whose messages the others see no more, or see again. */
+  'rooms.refresh-author': z.object({ userId: Id }).strict(),
+  'rooms.fill': Empty,
+  'media.process.file': ChatMediaSchema,
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

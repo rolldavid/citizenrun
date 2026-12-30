@@ -6,6 +6,7 @@ import type { LiveThread } from './live-thread';
 import { COMPANION_MS, pageReads } from './page-reads-holder';
 import { liveKeys } from './query-keys';
 import { readAgain, readAllAgain } from './read-again';
+import { refreshChats } from './refresh';
 
 // L-realtime-dispatch: each frame's cache action, and the resync procedure. What a frame reads of
 // messages and of Activity is in page-events.ts; before that has loaded it is every loaded page.
@@ -29,6 +30,7 @@ export function createDispatcher(queryClient: QueryClient, liveThread: LiveThrea
   const resync = (): void => {
     readAgain(queryClient, liveKeys.unreadCounts());
     readAgain(queryClient, liveKeys.me());
+    refreshChats(queryClient);
     const parts = pageReads();
     if (parts !== null) {
       parts.onResync(queryClient, liveThread.get());
@@ -44,6 +46,7 @@ export function createDispatcher(queryClient: QueryClient, liveThread: LiveThrea
       case 'message':
       case 'request':
         messageAt = Date.now();
+        refreshChats(queryClient);
         if (parts === null) readAllOf(frame.conversationId);
         else {
           const messageId = frame.type === 'message' ? frame.messageId : null;
@@ -67,6 +70,8 @@ export function createDispatcher(queryClient: QueryClient, liveThread: LiveThrea
         // A block and an account that goes send it alone; one follows each message.
         if (parts !== null) parts.onUnread(queryClient, liveThread.get());
         else if (Date.now() - messageAt >= COMPANION_MS) readAllOf(liveThread.get());
+        // One follows each message, whose own frame has read the inbox.
+        if (Date.now() - messageAt >= COMPANION_MS) refreshChats(queryClient);
         messageAt = -Infinity;
         queryClient.setQueryData<UnreadMessageCounts>(liveKeys.unreadCounts(), {
           messages: frame.messages,

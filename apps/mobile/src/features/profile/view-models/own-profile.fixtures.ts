@@ -7,15 +7,9 @@ import type { OfficeActions, OfficeEntry, Paged } from '@/lib/view-models/common
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import { buildFollowerEntries } from './follow-list.build';
-import { OWN_PROFILE_TABS, bookmarkEntry, runningEntry, supportersFor } from './own-profile.build';
+import { bookmarkEntry, runningEntry, supportersFor } from './own-profile.build';
 import type { OwnProfileTab, OwnProfileViewModel, RunningEntry } from './own-profile.types';
-import {
-  FOLLOWER_USERS,
-  gridCells,
-  ownProfileOf,
-  pagedOf,
-  summaryOf,
-} from './__fixtures__/profile-parts';
+import { FOLLOWER_USERS, ownProfileOf, pagedOf } from './__fixtures__/profile-parts';
 
 // Invented values for the own profile: offices titled Fixture in the state ZZ and an invented
 // viewer. Every date is relative to the day the module loads in the fixtures' zone, so a deadline
@@ -183,7 +177,7 @@ const RUNNING: readonly RunningEntry[] = [
   FILED_DECLARATION,
 ].map(runningEntry);
 
-/** The counts of the viewer's public profile in every fixture but the empty grid's. */
+/** The counts of the viewer's public profile in every fixture. */
 const COUNTS = { posts: 12, followers: 48, following: 31 };
 
 function readyData(overrides: Partial<ReadyData> & { tab: OwnProfileTab }): ReadyData {
@@ -191,8 +185,6 @@ function readyData(overrides: Partial<ReadyData> & { tab: OwnProfileTab }): Read
   return {
     me,
     profile: ownProfileOf(me, COUNTS),
-    tabs: OWN_PROFILE_TABS,
-    posts: null,
     running: paged(RUNNING),
     supporters: null,
     claimed: null,
@@ -201,7 +193,6 @@ function readyData(overrides: Partial<ReadyData> & { tab: OwnProfileTab }): Read
     editHref: '/settings/profile',
     settingsHref: '/settings',
     exploreHref: '/explore',
-    createHref: '/create',
     onTabChange: noop,
     onOpenFollowers: noop,
     onOpenFollowing: noop,
@@ -334,19 +325,6 @@ export const ownProfileLongText = ready(
         ),
       ].map(runningEntry),
     ),
-  }),
-) satisfies OwnProfileViewModel;
-
-export const ownProfilePosts = ready(
-  readyData({ tab: 'posts', posts: pagedOf(gridCells(summaryOf(VIEWER), 12, { idBase: 200 })) }),
-) satisfies OwnProfileViewModel;
-
-export const ownProfilePostsEmpty = ready(
-  readyData({
-    tab: 'posts',
-    profile: ownProfileOf(VIEWER, { ...COUNTS, posts: 0 }),
-    posts: pagedOf([]),
-    running: paged([]),
   }),
 ) satisfies OwnProfileViewModel;
 

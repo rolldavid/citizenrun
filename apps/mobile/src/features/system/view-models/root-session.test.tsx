@@ -166,7 +166,7 @@ it('starts every kept screen new once a person has logged out, and for the next 
   expect(kept().value).toBe('');
 });
 
-it('goes Home and nowhere else, though the router takes a moment to leave the page', async () => {
+it('goes to Explore and nowhere else, though the router takes a moment to leave the page', async () => {
   act(() => {
     setRoute('/settings');
   });
@@ -178,10 +178,10 @@ it('goes Home and nowhere else, though the router takes a moment to leave the pa
     asked.push(path);
   });
   await act(logout);
-  expect(asked).toEqual(['/']);
+  expect(asked).toEqual(['/explore']);
   router.mockRestore();
   act(() => {
-    setRoute('/');
+    setRoute('/explore');
   });
   // From here on a page that needs an account asks for one again.
   act(() => {

@@ -48,9 +48,36 @@ const BY_TARGET: readonly (readonly [ReportFlow, string])[] = [
     },
     'Report this filing match',
   ],
+  [
+    {
+      ...fixtures.reportChoosingDeclaration,
+      target: { type: 'room_message', id: '01890000-0000-7000-8000-000000000162' },
+    },
+    'Report this message',
+  ],
+  [
+    {
+      ...fixtures.reportChoosingDeclaration,
+      target: { type: 'room', id: '01890000-0000-7000-8000-000000000163' },
+    },
+    'Report this conversation',
+  ],
 ];
 
 describe('presentReportSheet', () => {
+  it('says of a discussion that it is looked at, and promises no word of what became of it', () => {
+    for (const type of ['office_discussion', 'person_discussion'] as const) {
+      const target = { type, id: '01890000-0000-7000-8000-000000000001' };
+      const sheet = presentReportSheet({ ...fixtures.reportChoosingPost, target }, t, NOTHING);
+      expect(sheet.title).toBe('Report this discussion');
+      // Nobody outside is told whether anything was written there.
+      expect(sheet.note).toBeNull();
+      expect(presentReportSheet({ ...fixtures.reportSent, target }, t, NOTHING).sent?.body).toBe(
+        'We review reports within 24 hours.',
+      );
+    }
+  });
+
   it('fourteen reasons in the API order for every target', () => {
     for (const [flow, title] of BY_TARGET) {
       const sheet = presentReportSheet(flow, t, NOTHING);
@@ -92,6 +119,24 @@ describe('presentReportSheet', () => {
     const closed = presentReportSheet(fixtures.reportClosed, t, NOTHING);
     expect(closed.open).toBe(false);
     expect(closed.title).toBe('');
+  });
+
+  it('says that the messages around it go along, for a message or a chat alone', () => {
+    const noteOf = (type: NonNullable<ReportFlow['target']>['type']) =>
+      presentReportSheet(
+        {
+          ...fixtures.reportChoosingDeclaration,
+          target: { type, id: '01890000-0000-7000-8000-000000000164' },
+        },
+        t,
+        NOTHING,
+      ).note;
+    for (const type of ['message', 'conversation', 'room_message', 'room'] as const) {
+      expect(noteOf(type), type).toBe(t('safety:report.messagesNote'));
+    }
+    for (const type of ['post', 'user', 'person'] as const) {
+      expect(noteOf(type), type).toBeNull();
+    }
   });
 
   it('the form shows what was chosen and typed, and nothing is chosen for the person', () => {

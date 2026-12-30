@@ -9,18 +9,17 @@ import { failureCode, readApiFailure } from '@/lib/view-models/query';
 export type CachePlace = {
   filters: QueryFilters;
   patch: (data: unknown) => unknown;
-  field?: string;
-  // Paginated places reapply pending changes as each read lands, including the initial read.
-  replayOnRead?: boolean;
-  confirm?: (query: Query, data: unknown, response: unknown) => unknown;
 };
 export type OptimisticToggleOptions<V> = {
   mutationFn: (vars: V) => Promise<unknown>;
   action: (vars: V) => OptimisticAction;
+  /**
+   * What the press sets, with the id of the thing it sets it on. Presses that set the same settle in
+   * their order, on and off alike; two offices of one cached list never settle for each other.
+   */
+  field: (vars: V) => string;
   places: (vars: V) => readonly CachePlace[];
   invalidate: (vars: V) => readonly QueryFilters[];
-  /** False when the caller shows the refusal itself: a failure restores every place with no toast and no haptic. */
-  errorToast?: boolean;
   /**
    * Runs once the server has answered with success, before the places settle. It is the mutation's own
    * option, so it still runs when the component that pressed has unmounted.
@@ -31,8 +30,7 @@ export type OptimisticToggleOptions<V> = {
 type Change = {
   before: unknown;
   after: unknown;
-  place: CachePlace;
-  outcome?: { ok: false } | { ok: true; response: unknown };
+  outcome?: { ok: boolean };
 };
 
 // Each entity field settles independently. A newer success supersedes older requests,
@@ -41,30 +39,12 @@ const pending = new WeakMap<Query, Map<string, Change[]>>();
 type Snapshot = { query: Query; field: string; change: Change }[];
 
 /** A local edit is not a successful fetch. Keep the error, cursor and timestamps intact. */
-export function writeCachePatch(query: Query, value: unknown): void {
+function writeCachePatch(query: Query, value: unknown): void {
   const { data, dataUpdateCount } = query.state;
   const next = replaceEqualDeep(data, value);
   if (next !== data && next !== undefined) {
     query.setState({ data: next, dataUpdateCount: dataUpdateCount + 1 });
   }
-}
-
-/** Rebase each rollback on the incoming data, in press order within each field. */
-export function replayOptimisticChanges(
-  query: Query,
-  incoming: unknown,
-  merge: (previous: unknown, received: unknown) => unknown,
-): unknown {
-  let data = incoming;
-  for (const changes of pending.get(query)?.values() ?? []) {
-    for (const change of changes) {
-      if (!change.place.replayOnRead) continue;
-      change.before = merge(change.before, data);
-      if (change.outcome?.ok !== false) data = change.place.patch(data);
-      change.after = merge(change.after, data);
-    }
-  }
-  return data;
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -85,7 +65,7 @@ function undo(before: unknown, after: unknown, current: unknown): unknown {
       return undo(before[i], after[i], item);
     });
   }
-  if (current.id !== after.id || current.snapshotId !== after.snapshotId) return current;
+  if (current.id !== after.id) return current;
   const next = { ...current };
   for (const key of Object.keys(after)) {
     if (before[key] !== after[key] && key in current) {
@@ -112,7 +92,6 @@ function settle(
       const last = changes.at(-1);
       if (!last?.outcome) break;
       if (last.outcome.ok) {
-        data = last.place.confirm?.(query, data, last.outcome.response) ?? data;
         changes.length = 0;
       } else {
         data = undo(last.before, last.after, data);
@@ -130,8 +109,6 @@ function settle(
 /** The one helper for optimistic toggles: patch at once, put back on failure, re-read when settled. */
 export function useOptimisticToggle<V>(options: OptimisticToggleOptions<V>): {
   toggle: (vars: V) => void;
-  /** The same toggle, answering the response, or rejecting with the request's error after the places are restored. */
-  toggleAsync: (vars: V) => Promise<unknown>;
   pending: boolean;
 } {
   const client = useQueryClient();
@@ -143,17 +120,17 @@ export function useOptimisticToggle<V>(options: OptimisticToggleOptions<V>): {
     mutationFn: options.mutationFn,
     onMutate: (vars) => {
       const places = options.places(vars);
-      const field = places.find((place) => place.field)?.field ?? options.action(vars);
+      const field = options.field(vars);
       const snapshot: Snapshot = [];
       for (const place of places) {
         for (const query of client.getQueryCache().findAll(place.filters)) {
-          const change: Change = { before: undefined, after: undefined, place };
+          const change: Change = { before: undefined, after: undefined };
           const apply = () => {
             change.before = query.state.data;
             writeCachePatch(query, place.patch(change.before));
             change.after = query.state.data;
           };
-          if (query.state.data === undefined && !place.replayOnRead) {
+          if (query.state.data === undefined) {
             // The first read may already contain the entity selected in the aside.
             // Apply in press order when it arrives, unless the write already failed.
             const read = query.promise;
@@ -168,14 +145,10 @@ export function useOptimisticToggle<V>(options: OptimisticToggleOptions<V>): {
                   return;
                 }
                 apply();
-                if (change.outcome?.ok && place.confirm) {
-                  const confirmed = place.confirm(query, change.after, change.outcome.response);
-                  writeCachePatch(query, confirmed);
-                }
               },
               () => undefined,
             );
-          } else if (query.state.data !== undefined) {
+          } else {
             // Cancellation reverts synchronously. Patch before a cancelled cursor resumes.
             void query.cancel({ revert: true });
             apply();
@@ -193,35 +166,32 @@ export function useOptimisticToggle<V>(options: OptimisticToggleOptions<V>): {
     onSuccess: (response, vars) => {
       options.onSuccess?.(response, vars);
     },
-    onSettled: (response, error, vars, snapshot) => {
+    onSettled: (_response, error, vars, snapshot) => {
       // Clearing the client also removes pending mutations. Ignore their later
       // notifications and invalidations, even if a new account uses the same keys.
       const mutations = client.getMutationCache().getAll();
       if (snapshot && !mutations.some((m) => m.state.context === snapshot)) return;
       if (error === null) {
-        settle(client, snapshot ?? [], { ok: true, response });
+        settle(client, snapshot ?? [], { ok: true });
       } else {
         settle(client, snapshot ?? [], { ok: false });
-        if (options.errorToast !== false) {
-          reportOptimisticFailure({
-            action: options.action(vars),
-            code: failureCode(readApiFailure(error)),
-          });
-        }
+        reportOptimisticFailure({
+          action: options.action(vars),
+          code: failureCode(readApiFailure(error)),
+        });
       }
       for (const filters of options.invalidate(vars)) {
         void client.invalidateQueries(filters);
       }
     },
   });
-  // The mutation's own functions keep their identity, so these do too.
-  const { mutate, mutateAsync } = mutation;
+  // The mutation's own function keeps its identity, so this does too.
+  const { mutate } = mutation;
   const toggle = useCallback(
     (vars: V) => {
       mutate(vars);
     },
     [mutate],
   );
-  const toggleAsync = useCallback((vars: V) => mutateAsync(vars), [mutateAsync]);
-  return { toggle, toggleAsync, pending: mutation.isPending };
+  return { toggle, pending: mutation.isPending };
 }
