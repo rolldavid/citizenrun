@@ -28,6 +28,7 @@ export const APP_FLAG_KEYS = [
   'activity_reader_on',
   'protected_chats',
   'protected_files',
+  'protected_key_log',
 ] as const;
 export type AppFlagKey = (typeof APP_FLAG_KEYS)[number];
 
@@ -53,6 +54,7 @@ export const KILL_SWITCH_KEYS = [
   'activity_reader_on',
   'protected_chats',
   'protected_files',
+  'protected_key_log',
 ] as const;
 export type KillSwitchKey = (typeof KILL_SWITCH_KEYS)[number];
 

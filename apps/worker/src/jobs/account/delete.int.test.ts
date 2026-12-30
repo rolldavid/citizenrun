@@ -186,6 +186,8 @@ const COVERED: readonly string[] = [
   'chat_people',
   'chat_invitations',
   'chat_welcomes',
+  // Stays only until the key log has given the name up.
+  'chat_log_names',
   // Names nobody once it was sent.
   'chat_sealed_files',
 ];

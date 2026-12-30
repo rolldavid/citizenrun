@@ -609,6 +609,7 @@ const EXPECTED_OBJECTS = {
     'chat_identities',
     'chat_invitations',
     'chat_key_packages',
+    'chat_log_names',
     'chat_pairings',
     'chat_people',
     'chat_queues',
@@ -941,6 +942,8 @@ const EXPECTED_OBJECTS = {
     'chat_key_packages_next',
     'chat_key_packages_last',
     'chat_key_packages_expires',
+    'chat_log_names_wanted',
+    'chat_log_names_refused',
     'chat_pairings_account',
     'chat_pairings_session',
     'chat_pairings_expires',
@@ -1210,6 +1213,9 @@ const EXPECTED_OBJECTS = {
     'chat_identities_state_check',
     'chat_identities_number_check',
     'chat_invitations_tree_check',
+    'chat_log_names_kind_check',
+    'chat_log_names_wanted_check',
+    'chat_log_names_refused_check',
     'chat_key_packages_claimed_check',
     'chat_pairings_used_check',
     'chat_queues_kind_check',
@@ -1404,6 +1410,7 @@ const EXPECTED_OBJECTS = {
     'chat_device_proofs_pkey',
     'chat_devices_pkey',
     'chat_key_packages_pkey',
+    'chat_log_names_pkey',
     'chat_pairings_pkey',
     'chat_queues_pkey',
     'chat_sealed_files_pkey',
@@ -1416,6 +1423,10 @@ const EXPECTED_OBJECTS = {
     'os_unaccent',
     'os_name_key',
     'refuse_readable_message',
+    'chat_log_is_there',
+    'chat_log_want',
+    'chat_log_identity',
+    'chat_log_handle',
   ],
 } as const;
 
@@ -2341,7 +2352,7 @@ describe('the migrations', () => {
     const flags = await rows<{ key: string; enabled: boolean }>(
       sql`select key, enabled from app_flags order by key`,
     );
-    expect(flags).toHaveLength(22);
+    expect(flags).toHaveLength(23);
     expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
       signups_open: true,
       room_joins_open: false,
@@ -2360,6 +2371,7 @@ describe('the migrations', () => {
       funding_on: false,
       protected_chats: false,
       protected_files: false,
+      protected_key_log: false,
       records_on: false,
       topic_lines_on: false,
       disclosures_on: false,
@@ -2826,6 +2838,7 @@ describe('the social and moderation tables', () => {
       { key: 'lobbying_on', enabled: false, message: null, updated_by: null },
       { key: 'protected_chats', enabled: false, message: null, updated_by: null },
       { key: 'protected_files', enabled: false, message: null, updated_by: null },
+      { key: 'protected_key_log', enabled: false, message: null, updated_by: null },
       { key: 'records_on', enabled: false, message: null, updated_by: null },
       { key: 'room_files_open', enabled: false, message: null, updated_by: null },
       { key: 'room_joins_open', enabled: false, message: null, updated_by: null },

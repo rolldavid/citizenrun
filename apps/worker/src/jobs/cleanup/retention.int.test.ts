@@ -390,6 +390,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   chat_envelopes: { rules: ['H14'] },
   chat_invitations: { rules: ['H14'] },
   chat_welcomes: { none: 'follows its invitation' },
+  chat_log_names: { none: 'goes when the key log has given the name up' },
   chat_cursors: { rules: ['N44'] },
   chat_people: { none: 'goes with its chat, or with the account' },
   chat_tree_pieces: { rules: ['N44'] },
