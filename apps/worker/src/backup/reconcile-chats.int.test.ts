@@ -362,10 +362,12 @@ describe('the chats after a restore', () => {
       expect(mark?.place).toBeGreaterThanOrEqual(started);
       const [queue] = await db.select().from(chatQueues).where(eq(chatQueues.id, id));
       expect(queue?.headPlace).toBe(mark?.place);
+      // The next period gets a number that no device can have taken before the restore.
+      expect(queue?.nextPeriod).toBeGreaterThan((queue?.period ?? 0) + 1_000);
     }
 
     const written = await db.select({ target: adminActions.target }).from(adminActions);
-    expect(written).toEqual([{ target: { type: 'chats', id: 'all' } }]);
+    expect(written).toEqual([{ target: { type: 'chats', id: since.toISOString() } }]);
     const after = await snapshot();
     expect((await reconcile()).chats).toBeNull();
     expect(await snapshot()).toEqual(after);
@@ -387,10 +389,11 @@ describe('the chats after a restore', () => {
     expect((await placesOf(id)).at(-1)?.place).toBeGreaterThan(first);
   });
 
-  it('are marked by a restore to a moment after an earlier one was repaired', async () => {
+  it('are marked by a restore to a backup that holds the repair of an earlier one', async () => {
     const { id } = await chat();
     await reconcile();
-    since = new Date(Date.now() + 1000);
+    // Ten minutes before that backup, so from before the repair.
+    since = ago(9);
     expect((await reconcile()).chats?.marked).toBe(1);
     expect((await placesOf(id)).filter(({ place }) => place > 4)).toHaveLength(2);
   });

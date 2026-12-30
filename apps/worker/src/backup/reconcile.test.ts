@@ -307,7 +307,7 @@ describe('runReconcile', () => {
     ).toEqual(['replay/deletions/', 'replay/moderation/', 'replay/sessions/', 'replay/devices/']);
   });
 
-  it('ends sessions again, a while from before the restore point too', async () => {
+  it('ends sessions again, and reads no day from before the restore point', async () => {
     const world = emptyWorld();
     const ended = (sign: string, when: string): SessionReplayEntry => ({
       v: 1,
@@ -316,10 +316,10 @@ describe('runReconcile', () => {
       isClosed: true,
       at: when,
     });
-    const [early, late] = [ended('a', at(-9 * MINUTE_MS)), ended('b', at(HOUR_MS))];
+    const [early, late] = [ended('a', at(0)), ended('b', at(HOUR_MS))];
     world.replay.set('replay/sessions/2027-03-10/late.json', late);
     world.replay.set('replay/sessions/2027-03-09/early.json', early);
-    world.replay.set('replay/sessions/2027-03-09/before.json', ended('c', at(-11 * MINUTE_MS)));
+    world.replay.set('replay/sessions/2027-03-09/before.json', ended('c', at(-MINUTE_MS)));
     world.replay.set('replay/sessions/2027-03-08/old.json', ended('d', at(-DAY_MS)));
     world.replay.set('replay/sessions/2027-03-10/wrong.json', { v: 1, kind: 'session_ended' });
     const { lines, named, run } = harness(world);
@@ -358,8 +358,8 @@ describe('runReconcile', () => {
     const put = (name: string, value: unknown) => world.replay.set(`replay/devices/${name}`, value);
     put('2027-03-09/1.json', entry(USER_A, 3, at(MINUTE_MS)));
     put('2027-03-09/2.json', entry(USER_A, 2, at(MINUTE_MS)));
-    put('2027-03-09/3.json', entry(USER_B, 1, at(-9 * MINUTE_MS)));
-    put('2027-03-09/4.json', entry(USER_B, 9, at(-11 * MINUTE_MS)));
+    put('2027-03-09/3.json', entry(USER_B, 1, at(0)));
+    put('2027-03-09/4.json', entry(USER_B, 9, at(-MINUTE_MS)));
     put('2027-03-09/5.json', entry(USER_A, 4, at(MINUTE_MS), 'another'));
     const { calls, lines, named, run } = harness(world);
 
@@ -373,7 +373,7 @@ describe('runReconcile', () => {
       at: new Date(when),
     });
     expect(named('replayDeviceLists').map((call) => call.args)).toEqual([
-      [[given(USER_B, 1, at(-9 * MINUTE_MS))], true],
+      [[given(USER_B, 1, at(0))], true],
       [[given(USER_A, 2, at(MINUTE_MS)), given(USER_A, 3, at(MINUTE_MS))], true],
     ]);
     expect(report.deviceLists).toEqual({ ...noLists(), entries: 3, applied: 3 });

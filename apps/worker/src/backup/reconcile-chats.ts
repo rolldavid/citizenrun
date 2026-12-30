@@ -61,13 +61,17 @@ export async function replayLists(
   }
 }
 
-/** Null: it was done since the restore. The row that says so is written with it, so a backup has none. */
+/**
+ * Null: it was done for this restore point before. The row that says so names the point. A backup taken
+ * after the repair of an earlier restore holds that one's row, and it is another point.
+ */
 export async function settleChats(tx: Tx, since: Date, now: Date): Promise<SettledChats | null> {
+  const id = since.toISOString();
   // index: admin_actions_target
   const [done] = await tx.execute<{ one: number }>(
     sql`select 1 as one from admin_actions
-        where target ->> 'type' = 'chats' and target ->> 'id' = 'all'
-          and action = 'restore.reconcile' and created_at > ${since.toISOString()}::timestamptz
+        where target ->> 'type' = 'chats' and target ->> 'id' = ${id}
+          and action = 'restore.reconcile'
         limit 1`,
     'objects',
   );
@@ -89,7 +93,7 @@ export async function settleChats(tx: Tx, since: Date, now: Date): Promise<Settl
   await recordSystemAdminAction(tx, {
     adminId: NIL_ADMIN_ID,
     action: 'restore.reconcile',
-    target: { type: 'chats', id: 'all' },
+    target: { type: 'chats', id },
   });
   return { ...emptied, marked };
 }

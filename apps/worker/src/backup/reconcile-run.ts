@@ -38,12 +38,6 @@ export const MEDIA_CHECK_CONCURRENCY = 16;
 
 /** Replay objects read at once, where there may be many. */
 const REPLAY_READ_CONCURRENCY = 16;
-/**
- * What was under way when the backup was taken has a time from before it and is not in it. Entries that
- * may be replayed any number of times are taken from this much earlier.
- */
-const UNDER_WAY_MS = 10 * 60 * 1000;
-
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SINCE_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 const SCRATCH_URL_PATTERN = /^postgres(ql)?:\/\/\S+$/;
@@ -164,7 +158,7 @@ export interface ReconcileStore {
   replayDeviceLists(entries: readonly LostEntry[], apply: boolean): Promise<ReplayedLists>;
   /**
    * Empties what may be used once, and marks every chat (D-1200), in one transaction and once: null when
-   * it was done since `since`.
+   * it was done for this `since` before.
    */
   settleChats(since: Date, apply: boolean): Promise<SettledChats | null>;
   /** post_media rows of posts with status live or held, in id order after `after`. */
@@ -593,15 +587,15 @@ async function checkMedia(
   deps.log.info('reconcile.step', { step: 4, ...counts, earlyLeft });
 }
 
-/** The entries of a prefix that is replayed from a while before the restore point. */
-function readFromEarlier<E extends { at: string }>(
+/** The entries of a prefix that may hold many: a folder of an earlier day is not read at all. */
+function readRecent<E extends { at: string }>(
   deps: ReconcileDeps,
   options: ReconcileOptions,
   prefix: ReplayListPrefix,
   parse: (value: unknown) => E | null,
 ): Promise<{ kept: Kept<E>[]; invalid: number }> {
-  const from = new Date(options.since.getTime() - UNDER_WAY_MS);
-  return readEntries(deps.objects, prefix, parse, from, from.toISOString().slice(0, 10));
+  const { since } = options;
+  return readEntries(deps.objects, prefix, parse, since, since.toISOString().slice(0, 10));
 }
 
 // Step 5 (D-1200): the sessions that ended since the backup end again. Nobody else is signed out.
@@ -610,7 +604,7 @@ async function endSessionsAgain(
   options: ReconcileOptions,
   report: ReconcileReport,
 ): Promise<void> {
-  const { kept, invalid } = await readFromEarlier(deps, options, 'replay/sessions/', parseSession);
+  const { kept, invalid } = await readRecent(deps, options, 'replay/sessions/', parseSession);
   const counts = report.sessions;
   counts.entries = kept.length;
   report.invalidEntries += invalid;
@@ -651,7 +645,7 @@ async function replayLists(
   report: ReconcileReport,
 ): Promise<void> {
   const parse = openedWith(deps.keys);
-  const { kept, invalid } = await readFromEarlier(deps, options, 'replay/devices/', parse);
+  const { kept, invalid } = await readRecent(deps, options, 'replay/devices/', parse);
   const counts = report.deviceLists;
   counts.entries = kept.length;
   report.invalidEntries += invalid;

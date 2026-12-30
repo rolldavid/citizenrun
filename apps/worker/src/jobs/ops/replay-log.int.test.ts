@@ -1,17 +1,25 @@
-import { adminActions, chatDeviceLists, chatIdentities } from '@citizenrun/db';
+import {
+  adminActions,
+  chatDeviceLists,
+  chatIdentities,
+  endSessions,
+  sessions,
+} from '@citizenrun/db';
+import type { Enqueue } from '@citizenrun/db';
 import {
   getTestBucket,
   getTestDb,
   getTestObject,
   insertAdminAction,
   insertPost,
+  insertSessionRow,
   insertUser,
   listTestKeys,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
-import { keyedHash, openBytes } from '@citizenrun/shared/crypto';
+import { keyedHash, openBytes, randomToken, sha256Hex } from '@citizenrun/shared/crypto';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -200,6 +208,38 @@ describe('J-replay.log', () => {
       const at = NOW.toISOString();
       expect(entry).toEqual({ v: 1, kind: 'session_ended', tokenHash, isClosed, at });
       expect(result.logs.some((line) => line.raw.includes(tokenHash))).toBe(false);
+    }
+  });
+
+  it('an ended session gives away neither its token nor whose it was', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const { id: sessionId } = await insertSessionRow(db, { userId: user.id });
+    const token = randomToken();
+    const tokenHash = sha256Hex(token);
+    await db.update(sessions).set({ tokenHash }).where(eq(sessions.id, sessionId));
+    const payloads: unknown[] = [];
+    const enqueue: Enqueue = (_name, payload) => {
+      payloads.push(payload);
+      return Promise.resolve(null);
+    };
+    await db.transaction((tx) => endSessions(tx, { userId: user.id }, { isClosed: true, enqueue }));
+    const [payload] = payloads as JobPayload<'replay.log'>[];
+    if (payload === undefined) throw new Error('Nothing was queued.');
+    const jobId = newId();
+    const job = { id: jobId, createdOn: NOW };
+    const result = await runJob(replayLogJob, payload, { clock: new FakeClock(NOW), job });
+    const key = `replay/sessions/2027-03-05/${jobId}.json`;
+    const { text, entry } = await readEntry(key);
+    // Five fields and no sixth. The hash is that of the table, of 32 random bytes nobody can guess.
+    const at = NOW.toISOString();
+    expect(entry).toEqual({ v: 1, kind: 'session_ended', tokenHash, isClosed: true, at });
+    const written = [text, key, ...result.logs.map(({ raw }) => raw)].join();
+    const { id, email, handle } = user;
+    const userHash = keyedHash(result.ctx.keys, { kind: 'user', userId: id });
+    for (const secret of [token, id, email, handle, sessionId, userHash]) {
+      expect(secret).toBeTruthy();
+      expect(written).not.toContain(secret);
     }
   });
 
