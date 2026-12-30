@@ -333,6 +333,16 @@ export const RATE_LIMIT_POLICIES = {
   'rooms.join': [{ subject: 'user', action: 'roomj', limit: 30, window: '1m', store: 'db' }],
   'rooms.send': [{ subject: 'user', action: 'rooms', limit: 30, window: '1m', store: 'db' }],
   'rooms.write': [{ subject: 'user', action: 'roomw', limit: 120, window: '1m', store: 'db' }],
+  // Protected chats. A person with two devices online reads twice for each text.
+  'protected.read': [{ subject: 'user', action: 'pcr', limit: 240, window: '1m', store: 'db' }],
+  'protected.send': [{ subject: 'user', action: 'pcs', limit: 60, window: '1m', store: 'db' }],
+  'protected.write': [{ subject: 'user', action: 'pcw', limit: 240, window: '1m', store: 'db' }],
+  'protected.devices': [{ subject: 'user', action: 'pcd', limit: 30, window: '1m', store: 'db' }],
+  // Each answer uses up packages of the devices it names: forty bring in the largest group.
+  'protected.packages': [
+    { subject: 'user', action: 'pcp', limit: 40, window: '1m', store: 'db' },
+    { subject: 'user', action: 'pcp_day', limit: 500, window: '1d', store: 'db' },
+  ],
   'chats.read': [{ subject: 'user', action: 'chatr', limit: 120, window: '1m', store: 'db' }],
   'chats.links': [{ subject: 'user', action: 'chatl', limit: 120, window: '1m', store: 'db' }],
   // As many as the list: the app reads the two together at each message.

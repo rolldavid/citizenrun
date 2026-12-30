@@ -5,6 +5,7 @@ import type { CHATS_CLIENT_MIN, Clock, Logger, Mailer } from '@citizenrun/shared
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import type { BucketHandle } from '@citizenrun/shared/storage';
+import type { SignatureChecks } from '@citizenrun/messaging/server/protected';
 import { createRemoteJWKSet, customFetch } from 'jose';
 import type { JWTVerifyGetKey } from 'jose';
 import type { ApiEnv } from './env.ts';
@@ -20,6 +21,7 @@ import { createMediaBucket } from './lib/storage.ts';
 import type { Hub } from './realtime/hub.ts';
 import { createModelCache } from './services/feed/model-cache.ts';
 import type { ModelCache } from './services/feed/model-cache.ts';
+import { signatureChecks } from './services/protected/checks.ts';
 import { createSearchRerankCache } from './services/search/rerank-cache.ts';
 import type { SearchRerankCache } from './services/search/rerank-cache.ts';
 import { prepareLegalDocuments } from './web/documents/load.ts';
@@ -43,6 +45,8 @@ export type Deps = {
   keyRing: KeyRing;
   outbound: OutboundFetch;
   identityKeys: IdentityKeys;
+  /** The check of the signatures that the devices of protected chats make. */
+  signatureChecks: SignatureChecks;
   /** The three legal pages, rendered before the server listens (L-legal-docs). */
   documents: LegalDocumentPages;
   /** The active feed ranker models (L-model-cache); server.ts starts and stops its polling. */
@@ -183,6 +187,7 @@ export async function createDeps(
     keyRing: loadKeyRing(env.APP_SECRET, env.APP_SECRET_PREVIOUS ?? null),
     outbound,
     identityKeys: createIdentityKeys(outbound),
+    signatureChecks,
     documents,
     modelCache: createModelCache({ db, log: logger, clock: systemClock }),
     searchRerankCache: createSearchRerankCache({ db, log: logger, clock: systemClock }),

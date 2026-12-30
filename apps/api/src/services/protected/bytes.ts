@@ -1,0 +1,79 @@
+import { storePieces } from '@citizenrun/messaging/server/protected';
+import type {
+  ChangeIn,
+  InvitationIn,
+  StartIn,
+  TextIn,
+} from '@citizenrun/messaging/server/protected';
+import type { Tx } from '@citizenrun/db';
+import { ApiError } from '@citizenrun/shared';
+import type { Deps } from '../../deps.ts';
+import { protectedOf } from './host.ts';
+import { refused } from './refusals.ts';
+import type { ProtectedChangeBody, ProtectedStartBody, ProtectedTextBody } from './wire.ts';
+
+// Between the words of the wire and the bytes of the store.
+
+export const bytesOf = (text: string): Buffer => Buffer.from(text, 'base64url');
+export const textOf = (bytes: Uint8Array): string => Buffer.from(bytes).toString('base64url');
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** An id from a path; what is none is 404 like an id that nobody has. */
+export function idOf(text: string): string {
+  if (!UUID_PATTERN.test(text)) {
+    throw new ApiError('not_found');
+  }
+  return text.toLowerCase();
+}
+
+export function textIn(body: ProtectedTextBody): TextIn {
+  return { ...body, envelope: bytesOf(body.envelope) };
+}
+
+/**
+ * The invitation of a change or a start, with the pieces of its tree stored. It comes before anything of
+ * the chat is held, as pieces are held first everywhere.
+ */
+async function invitationIn(
+  tx: Tx,
+  deps: Deps,
+  body: ProtectedChangeBody['invitation'],
+  now: Date,
+): Promise<InvitationIn | null> {
+  if (body === null) {
+    return null;
+  }
+  const pieces = protectedOf(deps).namePieces(body.pieces.map(bytesOf));
+  if (pieces === null) {
+    throw refused('too_large', now);
+  }
+  // A tree of two people's devices is small: every piece stands in its row.
+  await storePieces(tx, { pieces: pieces.map((piece) => ({ ...piece, objectKey: null })), now });
+  return {
+    welcome: bytesOf(body.welcome),
+    roster: bytesOf(body.roster),
+    tree: body.tree,
+    devices: body.devices.map((one) => ({ ...one, secrets: bytesOf(one.secrets) })),
+  };
+}
+
+export async function changeIn(
+  tx: Tx,
+  deps: Deps,
+  body: ProtectedChangeBody,
+  now: Date,
+): Promise<ChangeIn> {
+  const invitation = await invitationIn(tx, deps, body.invitation, now);
+  return { ...body, change: bytesOf(body.change), invitation };
+}
+
+export async function startIn(
+  tx: Tx,
+  deps: Deps,
+  body: ProtectedStartBody,
+  now: Date,
+): Promise<StartIn> {
+  const invitation = await invitationIn(tx, deps, body.invitation, now);
+  return { ...body, invitation, text: body.text === null ? null : textIn(body.text) };
+}

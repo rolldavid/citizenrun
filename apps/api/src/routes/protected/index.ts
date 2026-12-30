@@ -1,0 +1,17 @@
+import type { OpenAPIHono } from '@hono/zod-openapi';
+import type { Deps } from '../../deps.ts';
+import { registerRoute } from '../../router.ts';
+import type { ApiEnv as RouterEnv, RouteContext } from '../../router.ts';
+import { chatsRoutes } from './chats.ts';
+import { devicesRoutes } from './devices.ts';
+
+/** Attaches the routes of protected chats to the `/v1` router. */
+export function registerProtectedRoutes(
+  router: OpenAPIHono<RouterEnv>,
+  deps: Deps,
+  ctx: RouteContext,
+): void {
+  for (const [route, handler] of [...devicesRoutes, ...chatsRoutes]) {
+    registerRoute(router, route, handler(deps), ctx);
+  }
+}

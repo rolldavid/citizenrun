@@ -63,6 +63,7 @@ export function createUnitDeps(
     keyRing: loadKeyRing(env.APP_SECRET, env.APP_SECRET_PREVIOUS ?? null),
     outbound: createFakeOutbound().fetch,
     identityKeys: new FakeIdentityProviders(clock).keys,
+    signatureChecks: noService(),
     documents: noService(),
     modelCache: noService(),
     searchRerankCache: noService(),
