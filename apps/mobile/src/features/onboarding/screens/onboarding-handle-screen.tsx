@@ -104,7 +104,6 @@ export function OnboardingHandleScreenView({ vm }: { vm: OnboardingHandleViewMod
       step={3}
       onBack={vm.onBack}
       title={t('onboarding:handle.title')}
-      body={t('onboarding:handle.body')}
       offline={vm.offline}
       notice={noticeOf()}
       controlTakesFocus={true}

@@ -48,7 +48,6 @@ export const settings = {
   },
   issues: {
     title: 'Your issues',
-    body: 'Like as many as you want, or none. Star up to three to rank them first.',
     saved: 'Issues saved.',
   },
   account: {

@@ -46,7 +46,7 @@ export function frameRules(): string[] {
         `.os-frame__rail .os-frame__lockup{padding:0 ${px(space.x3)}}.os-frame__rail .os-frame__name{display:block;height:${px(size.wordmarkCap.rail)}}` +
         '.os-frame__places{align-items:stretch}.os-frame__word{display:inline}.os-frame__enter{display:none}' +
         `.os-frame__place{width:auto;justify-content:flex-start;gap:${px(space.x3)};padding:0 ${px(space.x3)}}.os-frame__place--here{font:${cssFont('bodyStrong')}}` +
-        `.os-frame__card{display:grid;gap:${px(gap)};padding:${px(space.rowPadding)};border-radius:${px(radius.row)};font:${cssFont('label')};${raised}}.os-frame__card a{${wide}}#os-hero .os-frame__card .os-frame__sign-up{border-radius:${px(radius.control)}}`,
+        `.os-frame__card{display:grid;gap:${px(gap)};padding:${px(space.rowPadding)};border-radius:${px(radius.row)};${raised}}.os-frame__card a{${wide}}#os-hero .os-frame__card .os-frame__sign-up{border-radius:${px(radius.control)}}`,
     ),
   ];
 }

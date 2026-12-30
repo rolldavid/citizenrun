@@ -46,8 +46,7 @@ vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
 
 const FIXTURES: Readonly<Record<string, OnboardingHandleViewModel>> = fixtures;
 
-const HELPER =
-  '3 to 20 characters: letters, numbers, periods and underscores. You can change it once every 30 days.';
+const HELPER = 'You can change it once every 30 days.';
 
 const STATUS_LINES: Readonly<Record<string, string>> = {
   handleFree: 'test_fixture is free.',
@@ -288,6 +287,9 @@ describe('OnboardingHandleScreenView', () => {
   it('the helper is always shown', () => {
     expect(within(draw(fixtures.handleEmpty)).getByText(HELPER)).toBeTruthy();
     expect(within(draw(fixtures.handleTaken)).getByText(HELPER)).toBeTruthy();
+    // The rules of a handle are said by the one that is broken, and nothing explains what one is.
+    const root = draw(fixtures.handleEmpty);
+    expect(root.textContent).not.toMatch(/3 to 20 characters|find and tag you/);
   });
 
   it('back calls the view-model', () => {

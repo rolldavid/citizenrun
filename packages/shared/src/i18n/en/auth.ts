@@ -3,23 +3,18 @@ export const auth = {
   hero: {
     start: {
       title: 'See who represents you.',
-      line: 'Find the offices around you and follow the ones you\u00a0care\u00a0about.',
     },
     photo: {
       title: 'Put a face to your name.',
-      line: 'Your photo stands on your profile and beside your\u00a0messages.',
     },
     handle: {
       title: 'The name people will look for you by.',
-      line: 'Your handle is on your profile, and people find you\u00a0by\u00a0it.',
     },
     issues: {
       title: 'Start with what matters to you.',
-      line: 'They help choose which offices come\u00a0first.',
     },
     location: {
       title: 'Your address sits in many districts.',
-      line: 'City, county, school and state districts can all\u00a0cover\u00a0it.',
     },
     offices: {
       schoolBoard: 'School board',
@@ -29,11 +24,9 @@ export const auth = {
   },
   methods: {
     title: 'Sign up or sign in',
-    body: 'New here or coming back, start here.',
     chatTitle: 'Sign in to chat',
     reason: {
-      campaigns:
-        'Sign in to see your campaigns. Only you can see the offices and people you follow.',
+      campaigns: 'Sign in to see your campaigns.',
       chats: 'Sign in to see your chats.',
       activity: 'Sign in to see your activity.',
       profile: 'Sign in to see your profile.',
@@ -71,8 +64,8 @@ export const auth = {
     resendIn_other: 'Send a new code in {{count}} seconds',
     resendLimited: 'Too many codes. Try again in {{minutes}} minutes.',
     changeEmail: 'Use a different email',
-    sentTo: 'We sent a 6-digit code to {{email}}. It works for 10 minutes.',
-    sentToStep: 'We sent a code to {{email}}. It works for 10 minutes.',
+    sentTo: 'We sent a 6-digit code to {{email}}.',
+    sentToStep: 'We sent a code to {{email}}.',
     noEmail: {
       appleOrGoogle:
         'No email after a few minutes? Check your spam folder, go back and use Apple or Google, or\u00a0try\u00a0again\u00a0tomorrow.',
@@ -109,7 +102,6 @@ export const auth = {
   },
   reauth: {
     title: 'Sign in again to continue',
-    body: 'This keeps your account safe.',
     sendCode: 'Email me a code',
   },
   waiting: {

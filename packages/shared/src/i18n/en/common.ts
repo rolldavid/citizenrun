@@ -480,7 +480,6 @@ export const common = {
     },
     visitor: {
       start: '{{appName}}, the start page',
-      prompt: 'Follow races, save offices, start a run plan.',
       signUp: 'Sign up',
       logIn: 'Sign in',
     },
@@ -494,16 +493,11 @@ export const common = {
       saveIssue: 'Sign in to save this issue',
       message: 'Create an account to message {{name}}',
       help: 'Create an account to help {{name}}',
-      runBody: 'It takes under a minute. We bring you back here to confirm your run.',
-      followBody: 'It takes under a minute. We bring you back here and follow for you.',
       // Following an office or a person while discussions can be joined.
-      followChatBody:
-        'It takes under a minute. We follow for you and add the discussion to your chats.',
-      saveBody: 'It takes under a minute. We bring you back here and save it for you.',
+      followChatBody: 'We also add the discussion to your chats.',
       discussBody:
         'Anyone signed in can join. Other members will see your name when you send a message.',
-      messageBody: 'It takes under a minute. Then you can write your message.',
-      helpBody: 'It takes under a minute. Then we tell them that you want to help.',
+      helpBody: 'We tell them that you want to help.',
       haveAccount: 'Have an account?',
     },
     pending: {

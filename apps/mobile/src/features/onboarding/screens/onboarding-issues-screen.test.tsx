@@ -76,6 +76,7 @@ const SHORT_NAMES = [
   'Foreign wars',
 ];
 
+const STARS = 'Star up to three to rank them first.';
 const PRIVACY =
   'Your issues are private. They help choose which offices come first and are never shown publicly.';
 
@@ -173,9 +174,8 @@ describe('OnboardingIssuesScreenView', () => {
         name,
       ).toEqual(['What do you care about?']);
       expect(screen.getByRole('progressbar', { name: 'Step 4 of 5' })).toBeTruthy();
-      expect(
-        within(root).getByText('Pick 3 to 10. Star up to three to rank them first.'),
-      ).toBeTruthy();
+      expect(within(root).getByText(STARS), name).toBeTruthy();
+      expect(root.textContent, name).not.toMatch(/Pick 3 to 10|You can change these later/);
     }
   });
 
@@ -473,11 +473,7 @@ describe('OnboardingIssuesScreenView', () => {
 describe('IssuesStepView', () => {
   const READY: IssuesStepVm = fixtures.issuesFive;
 
-  function drawStep(
-    vm: IssuesStepVm,
-    heading: string | null,
-    showChangeLater: boolean,
-  ): HTMLElement {
+  function drawStep(vm: IssuesStepVm, heading: string | null): HTMLElement {
     cleanup();
     renderWithProviders(
       <IssuesStepView
@@ -485,9 +481,7 @@ describe('IssuesStepView', () => {
         appBar={{ variant: 'screen', title: 'Fixture title', onBack: null }}
         heading={heading}
         groupLabel="Fixture group"
-        helper="Fixture helper"
         primaryLabel="Fixture save"
-        showChangeLater={showChangeLater}
         testIDs={{ screen: 'probe.issues', primary: 'probe.issues-save', grid: 'probe.issue' }}
       />,
     );
@@ -496,22 +490,20 @@ describe('IssuesStepView', () => {
 
   it('under another screen a load that failed stands alone, without the line that says what to pick', () => {
     for (const vm of [fixtures.issuesError, fixtures.issuesOffline]) {
-      const alone = drawStep(vm, null, false);
-      expect(within(alone).queryByText('Fixture helper'), vm.status).toBeNull();
+      const alone = drawStep(vm, null);
+      expect(within(alone).queryByText(STARS), vm.status).toBeNull();
       expect(screen.getByTestId('probe.issues-retry'), vm.status).toBeTruthy();
       // The step keeps its heading and the line under it.
-      const step = drawStep(vm, 'Fixture heading', false);
-      expect(within(step).getByText('Fixture helper'), vm.status).toBeTruthy();
+      const step = drawStep(vm, 'Fixture heading');
+      expect(within(step).getByText(STARS), vm.status).toBeTruthy();
     }
     // The line stands over the skeleton and over the grid.
-    expect(
-      within(drawStep(fixtures.issuesLoading, null, false)).getByText('Fixture helper'),
-    ).toBeTruthy();
-    expect(within(drawStep(READY, null, false)).getByText('Fixture helper')).toBeTruthy();
+    expect(within(drawStep(fixtures.issuesLoading, null)).getByText(STARS)).toBeTruthy();
+    expect(within(drawStep(READY, null)).getByText(STARS)).toBeTruthy();
   });
 
   it('draws under another screen with its own names and ids', () => {
-    const root = drawStep(READY, null, false);
+    const root = drawStep(READY, null);
     // The app bar's title is the one heading.
     expect(screen.getAllByRole('heading', { level: 1 }).map((title) => title.textContent)).toEqual([
       'Fixture title',
@@ -519,22 +511,20 @@ describe('IssuesStepView', () => {
     expect(screen.getByRole('group', { name: 'Fixture group' })).toBe(
       screen.getByTestId('probe.issue'),
     );
-    expect(within(root).getByText('Fixture helper')).toBeTruthy();
+    expect(within(root).getByText(STARS)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Fixture save' })).toBe(
       screen.getByTestId('probe.issues-save'),
     );
     expect(isChecked(screen.getByTestId('probe.issue-rent-housing'))).toBe(true);
     expect(screen.getByTestId('probe.issue-rent-housing-star')).toBeTruthy();
     expect(within(root).getByText('5 picked, 2 starred')).toBeTruthy();
-    expect(within(root).queryByText('You can change these later.')).toBeNull();
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
 
   it('counts the picks, and says a limit in the place of the count', () => {
-    const root = drawStep(fixtures.issuesTen, null, true);
+    const root = drawStep(fixtures.issuesTen, null);
     const line = within(root).getByText('10 picked, 2 starred');
     expect(line.closest('[aria-live="polite"]')).not.toBeNull();
-    expect(within(root).getByText('You can change these later.')).toBeTruthy();
     fireEvent.click(screen.getByTestId('probe.issue-schools'));
     expect(within(root).getByText('10 is the most')).toBeTruthy();
     expect(within(root).queryByText('10 picked, 2 starred')).toBeNull();
@@ -554,7 +544,7 @@ describe('IssuesStepView', () => {
       ...READY,
       data: { ...READY.data, submit: { status: 'saved', errorCode: null } },
     };
-    drawStep(saved, 'Fixture heading', true);
+    drawStep(saved, 'Fixture heading');
     const save = screen.getByTestId('probe.issues-save');
     expect(save.getAttribute('aria-busy')).not.toBe('true');
     expect(isDisabled(save)).toBe(false);

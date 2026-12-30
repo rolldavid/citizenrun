@@ -704,8 +704,6 @@ function landingHeroRules(): string[] {
 export const signInMeasures = {
   centered:
     2 * typeRoles.displayHero.lineHeight +
-    space.x3 +
-    2 * typeRoles.body.lineHeight +
     space.x8 +
     ((size.feedColumn - 2 * space.x3) / 3) * (5 / 4),
   leastTop: 2 * space.x12,
@@ -754,9 +752,7 @@ function signInHeroRules(): string[] {
     `.os-sign-in__name{display:flex;align-items:center;gap:${px(space.x2)}}`,
     `.os-sign-in__name svg{height:${px(Math.round(size.wordmarkCap.appBar * 1.5))};width:auto}.os-sign-in__name svg+svg{height:${px(size.wordmarkCap.appBar)}}`,
     `.os-sign-in__spare{flex:1 0 ${px(space.x6)}}`,
-    `.os-sign-in__words{display:grid;gap:${px(space.x2)}}`,
     `.os-sign-in__claim{${cssRole('display')}}`,
-    `.os-sign-in__line{max-width:${px(size.feedColumn)};color:var(--on-hero-secondary)}`,
     '.os-sign-in__side{flex:none;padding:0 var(--side)}',
     `.os-sign-in__form{width:100%;max-width:${px(size.authButtonMax)};margin:0 auto;padding-bottom:${px(space.x4)}}`,
     `.os-sign-in__head{display:none;align-items:center;min-height:${px(size.target)};margin-bottom:${px(headUnder)}}`,
@@ -770,6 +766,7 @@ function signInHeroRules(): string[] {
     `.os-sign-in__kept{height:${px(2 * space.rowPadding + size.avatar.sm)};margin-bottom:${px(space.x6)};border-radius:${px(radius.row)};background:var(--surface);box-shadow:var(--elevation-raised)}`,
     `.os-sign-in__kept--long{height:${px(2 * space.rowPadding + 2 * typeRoles.meta.lineHeight + typeRoles.label.lineHeight)}}`,
     `.os-sign-in__form h1{${cssRole('title')}}`,
+    '.os-sign-in__body[hidden]{display:none}',
     `.os-sign-in__body{margin-top:${px(space.x2)};color:var(--text-secondary)}`,
     `.os-sign-in__label{margin:${px(space.x4)} 0 ${px(space.x2)};${cssRole('label')}}`,
     `.os-sign-in__field{display:flex;min-height:${px(size.input)};padding:${px(space.x1)} ${px(space.x4)};border:${px(rule.control)} solid var(--rule);border-radius:${px(radius.control)};background:var(--surface);cursor:text}`,
@@ -795,7 +792,7 @@ function signInHeroRules(): string[] {
         `#os-hero .os-sign-in__hero{display:block;flex:none;align-self:flex-start;width:calc${half};min-height:calc(100vh - var(--bar) - ${px(2 * edge)});margin:${px(edge)} 0 ${px(edge)} ${px(edge)};padding:0 ${px(side)} ${px(foot)}}` +
         `.os-sign-in__column{display:block;position:relative;width:min(${px(size.feedColumn)},50vw - ${px(edge + 2 * side)});margin:0 auto;${top(edge)}}` +
         `.os-sign-in__name{position:absolute;top:${px(foot)};left:0}.os-sign-in__name svg{height:${px(size.wordmarkCap.rail * 1.5)}}.os-sign-in__name svg+svg{height:${px(size.wordmarkCap.rail)}}` +
-        `.os-sign-in__spare{display:none}.os-sign-in__words{gap:${px(space.x3)}}` +
+        '.os-sign-in__spare{display:none}' +
         '.os-sign-in__side{display:block;flex:1 1 0;min-width:0}.os-sign-in__head{display:flex}' +
         `#os-hero .os-sign-in__form{width:min(${px(size.authButtonMax)},50vw - ${px(2 * gutter.regular)});padding-bottom:${px(space.x8)};${top(size.target + headUnder)}}`,
     ),

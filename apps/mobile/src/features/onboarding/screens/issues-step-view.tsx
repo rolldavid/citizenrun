@@ -39,10 +39,7 @@ export type IssuesStepViewProps = {
   heading: string | null;
   /** The grid's accessible name: the text of the screen's heading. */
   groupLabel: string;
-  helper: string;
   primaryLabel: string;
-  /** Whether the footer says the picks can be changed later. */
-  showChangeLater: boolean;
   testIDs: { screen: string; primary: string; grid: string };
   /**
    * Draws the step in a frame of the caller's in place of its own screen: what it shows, the foot
@@ -71,9 +68,7 @@ export function IssuesStepView({
   appBar,
   heading,
   groupLabel,
-  helper,
   primaryLabel,
-  showChangeLater,
   testIDs,
   frame,
 }: IssuesStepViewProps): JSX.Element {
@@ -91,8 +86,6 @@ export function IssuesStepView({
     picked: selection.picked.length,
     starred: selection.starred.length,
   });
-  const info = (line: string): NonNullable<StickyFooterProps['info']> =>
-    showChangeLater ? { line, helper: t('onboarding:issues.changeLater') } : { line };
 
   const readyPrimary = (data: IssuesStepData, stale: boolean): StickyFooterProps['primary'] => {
     if (stale) {
@@ -121,7 +114,7 @@ export function IssuesStepView({
         return {
           notice: null,
           footer: {
-            info: info(countLine),
+            info: { line: countLine },
             primary: { label: t('common:ui.loading'), disabled: true, testID: testIDs.primary },
           },
         };
@@ -131,7 +124,7 @@ export function IssuesStepView({
         return {
           notice: errorCode === null ? null : { text: errorText(errorCode, t) },
           footer: {
-            info: info(limitHit === null ? countLine : issueLimitText(limitHit, t)),
+            info: { line: limitHit === null ? countLine : issueLimitText(limitHit, t) },
             ...(primary === undefined ? {} : { primary }),
           },
         };
@@ -210,12 +203,12 @@ export function IssuesStepView({
         </Text>
       )}
       {/* Under another screen's title a load that failed stands alone, as that screen's other
-          states do: the line that says how many to pick is left out. The step keeps its heading
+          states do: the line about the stars is left out. The step keeps its heading
           and its line. */}
       {failed && heading === null ? null : (
         <View style={heading === null ? null : HELPER}>
           <Text role="body" tone="secondary">
-            {helper}
+            {t('onboarding:issues.body')}
           </Text>
         </View>
       )}
