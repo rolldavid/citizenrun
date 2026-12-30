@@ -828,7 +828,11 @@ export function settleDeadlineNotices(input: NoticeSettleInput): NoticeSettleRes
         if (remaining.length === 0) s.conflicts.delete(entry.original.election_key);
         else s.conflicts.set(entry.original.election_key, remaining);
       }
-      const originalHasDate = entry.original.opens_on !== null || entry.original.closes_on !== null;
+      const originalHasDate =
+        entry.original.opens_on !== null ||
+        entry.original.closes_on !== null ||
+        entry.original.petition_opens !== null ||
+        entry.original.petition_due !== null;
       const originalParsed = originalHasDate ? BFilingTrackSchema.safeParse(entry.original) : null;
       if (
         originalParsed !== null &&
