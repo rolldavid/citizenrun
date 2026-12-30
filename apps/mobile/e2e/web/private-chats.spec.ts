@@ -801,6 +801,18 @@ async function lostWhileAsked(browser: Browser): Promise<void> {
     await expect(b.page.getByText(t('sealed:line.restarted'))).toBeVisible();
     await expect(bubble(b.page, WHILE_AWAY)).toHaveCount(0);
   });
+
+  await stepBeyond(
+    NO_REPAIR,
+    'who wrote the lost text learns of it, and sends it again',
+    async () => {
+      await expect(a.page.getByText(t('sealed:sending.maybeUnread'))).toHaveCount(1);
+      await a.page.getByRole('button', { name: t('sealed:sending.again') }).click();
+      await expect(bubble(b.page, WHILE_AWAY)).toBeVisible({ timeout: OPENED_MS });
+      await expect(a.page.getByText(t('sealed:sending.maybeUnread'))).toHaveCount(0);
+      await expect(bubble(a.page, WHILE_AWAY)).toHaveCount(1);
+    },
+  );
   for (const { context } of [a, b]) await context.close();
 }
 
