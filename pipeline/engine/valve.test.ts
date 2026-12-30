@@ -320,6 +320,11 @@ describe('turning the engine off and on', () => {
       ]);
       expect(most).toBe(1);
       expect(engine.github.replaced).toBe(0);
+      // For a day it only waits: a free place could still come.
+      const turn = engine.caughtUp().find((run) => run.file === second.file)?.endedAt;
+      const joined = Math.min(...rarely.map((run) => run.createdAt.getTime()));
+      expect(joined - (turn?.getTime() ?? 0)).toBeGreaterThan(24 * 60 * MINUTE_MS);
+      expect(joined - (turn?.getTime() ?? 0)).toBeLessThan(26 * 60 * MINUTE_MS);
       expect((await engine.report()).catch_up.failed).toEqual([]);
     });
 
