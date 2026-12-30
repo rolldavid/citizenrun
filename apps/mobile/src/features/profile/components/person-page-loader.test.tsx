@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 import { personSectionFixtures } from '@/features/funding/fixtures';
-import { TrackRecordBlock } from '@/features/track-record';
+import { PersonScreenView } from '@/features/profile/screens/person-screen-view';
 import { renderWithProviders } from '@/test/render';
 
 import { loadPersonPage } from './person-page-loader';
@@ -18,19 +18,11 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-it('the page comes with the words of the two figures over its tabs', async () => {
-  const vm = personSectionFixtures.personTrackRecord;
-  if (vm.status !== 'ready') throw new Error('the personTrackRecord fixture is ready');
+it('the page comes with the words of its top and of its rows', async () => {
   await loadPersonPage();
-  renderWithProviders(
-    <TrackRecordBlock
-      row={vm.data.person}
-      name="Carol Wynn"
-      ctx={{ locale: 'en', now: new Date('2026-11-06T12:00:00.000Z') }}
-      form="card"
-      testID="figures"
-    />,
-  );
+  renderWithProviders(<PersonScreenView vm={personSectionFixtures.personTrackRecord} />);
   // On the first drawing, with nothing awaited after it.
-  expect(screen.getByTestId('figures').textContent).not.toBe('');
+  expect(screen.getByTestId('person.hero').textContent).toContain('In office since 2019');
+  expect(screen.getByTestId('person.part-money').textContent).toContain('$4.1M raised, 2025-26');
+  expect(screen.getByTestId('person.screen').textContent).not.toMatch(/\b[a-z]+:[a-z]+\./u);
 });

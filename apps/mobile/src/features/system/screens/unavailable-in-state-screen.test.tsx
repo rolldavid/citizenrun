@@ -134,7 +134,7 @@ describe('UnavailableInStateScreenView', () => {
     ]);
     expect(navigation.navigateTo).not.toHaveBeenCalled();
     fireEvent.click(browse);
-    expect(navigation.navigateTo.mock.calls).toEqual([['/']]);
+    expect(navigation.navigateTo.mock.calls).toEqual([['/explore']]);
 
     navigation.navigateTo.mockClear();
     const signedIn = draw(fixtures.stateUnavailableGeneric);
@@ -148,7 +148,7 @@ describe('UnavailableInStateScreenView', () => {
     expect(navigation.navigateTo.mock.calls).toEqual([['/settings/delete-account']]);
     navigation.navigateTo.mockClear();
     fireEvent.click(screen.getByTestId('system.state-unavailable-browse'));
-    expect(navigation.navigateTo.mock.calls).toEqual([['/']]);
+    expect(navigation.navigateTo.mock.calls).toEqual([['/explore']]);
 
     // Signed in with nowhere to delete from, or a path with no session: no Delete either way.
     draw({ ...fixtures.stateUnavailableGeneric, deleteHref: null });

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  leaveForHome,
+  leaveForStart,
   markNavigationReady,
   peekRememberedNext,
   rememberNext,
@@ -69,7 +69,7 @@ describe('handleUnauthorized', () => {
   it('a 401 after a log-out ends nothing more, and opens no sign-in for the page it leaves', async () => {
     trackCurrentPath('/settings');
     setSessionPresence('absent');
-    leaveForHome();
+    leaveForStart();
     await handleUnauthorized();
     expect(endLocalCalls()).toEqual([]);
     expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/' }]);

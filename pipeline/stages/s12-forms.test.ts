@@ -117,4 +117,79 @@ describe('stage 12 forms digest change fallback', () => {
       }),
     ]);
   });
+
+  it('preserves library input order for held distribution forms when no shard planner overrides order', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('unexpected fetch')),
+      download: () => Promise.reject(new Error('unused')),
+      stream: () => Promise.reject(new Error('unused')),
+    };
+    const ctx = fixtureContext({
+      bucket,
+      fetcher,
+      now: new Date('2026-12-26T10:00:00.000Z'),
+      runId: 'zz-forms-order',
+      log: captureLogger().log,
+    });
+    const entries: FormEntry[] = [
+      {
+        id: 'zz-old',
+        kind: 'declaration',
+        title: 'Old Form',
+        office_types: ['city-council'],
+        jurisdiction_key: null,
+        ballot_line: null,
+        source_url: 'https://elections.fixture.example/forms/old.pdf',
+        field_map: null,
+        distribution: 'past-edition',
+      },
+      {
+        id: 'zz-transaction',
+        kind: 'declaration',
+        title: 'Online Only Form',
+        office_types: ['city-council'],
+        jurisdiction_key: null,
+        ballot_line: null,
+        source_url: 'https://elections.fixture.example/forms/online.pdf',
+        field_map: null,
+        distribution: 'online-only',
+      },
+      {
+        id: 'zz-request',
+        kind: 'declaration',
+        title: 'Request Form',
+        office_types: ['city-council'],
+        jurisdiction_key: null,
+        ballot_line: null,
+        source_url: 'https://elections.fixture.example/forms/request.pdf',
+        field_map: null,
+        distribution: 'issued-on-request',
+      },
+    ];
+    const module = makeS12Forms({
+      states: () => Promise.resolve(['ZZ']),
+      library: () => () => Promise.resolve({ entries, maps: new Map() }),
+      refusals: () => Promise.resolve(() => null),
+    });
+
+    const result = await runStage(module, ctx, ['ZZ'], { dryRun: false });
+    expect(result.exitCode).toBe(0);
+
+    const held = [];
+    for await (const r of readStageRows(
+      bucket,
+      's12-forms',
+      'ZZ',
+      FORM_CHECKS_FILE,
+      FormAccessSchema,
+    )) {
+      held.push([r.route, r.held]);
+    }
+    expect(held).toEqual([
+      ['past-edition', true],
+      ['online-only', true],
+      ['issued-on-request', true],
+    ]);
+  });
 });

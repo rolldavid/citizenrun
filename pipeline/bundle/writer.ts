@@ -129,6 +129,18 @@ import {
 } from './double-people.ts';
 import type { DoublePeople } from './double-people.ts';
 import {
+  checkGenerationCompatibility,
+  freezeCutoffManifest,
+  writeCutoffManifest,
+} from './cutoff-manifest.ts';
+import type { StateCutoffInput } from './cutoff-manifest.ts';
+import {
+  emptyEditionGuardState,
+  evaluateEditionPromotion,
+  readEditionGuardState,
+  writeEditionGuardState,
+} from './late-arrival.ts';
+import {
   acceptedFullVersion,
   applyAdditiveFallbacks,
   applyStateFallbacks,
@@ -1697,6 +1709,32 @@ export async function runBundle(
       }
       return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
     }
+    const targetDatasets = unionDatasets(
+      inputs.states.map((s) => s.base.meta),
+      new Set(['tiger']),
+    );
+    const targetVintage = targetDatasets['tiger']?.edition ?? null;
+    const generationCheck = checkGenerationCompatibility({
+      target: {
+        schemaVersion: BUNDLE_SCHEMA_VERSION,
+        schemaRevision: deps.writerRevision,
+        districtMapVintage: targetVintage,
+      },
+      reused: {
+        schemaVersion: loaded.edition.manifest.schema_version,
+        schemaRevision: loaded.edition.manifest.schema_revision,
+        districtMapVintage: loaded.edition.manifest.tiger_vintage,
+      },
+      reusedStates: [...failedSet],
+    });
+    if (!generationCheck.compatible) {
+      ctx.log.error('bundle.generation_incompatible', {
+        failedStates: [...failedSet].sort(byteOrder),
+        acceptedVersion: acceptedVer,
+        reasons: generationCheck.reasons,
+      });
+      return stop('checks_failed', [...flattenStateFailures(), ...generationCheck.reasons]);
+    }
     const accepted = soundAcceptedRows(
       loaded.edition.rows,
       fallbackScopes,
@@ -2669,6 +2707,90 @@ export async function runBundle(
   const previousFull =
     artifactDir === null || fullManifest === null ? null : await currentManifest(ctx, 'full');
 
+  // Freeze the immutable cutoff manifest and check the monotonic edition guard BEFORE moving the
+  // full pointer so an older full edition can never overwrite a later narrowly scoped update.
+  let frozenCutoffManifest: ReturnType<typeof freezeCutoffManifest> | null = null;
+  let nextGuardState: ReturnType<typeof emptyEditionGuardState> | null = null;
+  if (opts.kind === 'full' && fullManifest !== null) {
+    const previousValidRevision = acceptedFullVersion(acceptedLoads);
+    const expectedStates = [
+      ...new Set([...templateStates, ...inputs.states.map((s) => s.state)]),
+    ].sort(byteOrder);
+    const cutoffStateInputs: StateCutoffInput[] = inputs.states.map((stateInput) => {
+      const reused = fallenBackStates.has(stateInput.state);
+      return {
+        state: stateInput.state,
+        stageMetas: {
+          's01-base': stateInput.base.meta,
+          's02-known': stateInput.known.meta,
+          's02-coops': stateInput.coops.meta,
+          's03-templates': stateInput.templates.meta,
+          's04-expand': stateInput.expand.meta,
+          's05-deadlines': stateInput.deadlines.meta,
+          's09-people': stateInput.people.meta,
+          ...(stateInput.results ? { 's07-results': stateInput.results.meta } : {}),
+          ...(stateInput.money ? { 's07-money': stateInput.money.meta } : {}),
+          ...(stateInput.lean ? { 's11-lean': stateInput.lean.meta } : {}),
+          ...(stateInput.registration ? { 's07-registration': stateInput.registration.meta } : {}),
+        },
+        completeness: reused ? 'reused' : 'complete',
+        reuseAgeDays: reused ? (policy.streaks.get(stateInput.state) ?? 1) : 0,
+        previousValidRevision,
+        reason: reused
+          ? (stateFailures.get(stateInput.state) ?? ['fallback_reused']).join(',')
+          : 'fresh',
+      };
+    });
+    const cutoffTiger = unionDatasets(
+      inputs.states.map((s) => s.base.meta),
+      new Set(['tiger']),
+    )['tiger']?.edition;
+    frozenCutoffManifest = freezeCutoffManifest({
+      editionVersion: fullVersion,
+      day: ctx.today,
+      cutoffAt: ctx.now,
+      schemaVersion: BUNDLE_SCHEMA_VERSION,
+      schemaRevision: deps.writerRevision,
+      geometryVersion,
+      districtMapVintage: cutoffTiger ?? null,
+      scope: { kind: 'full' },
+      expectedStates,
+      stateInputs: cutoffStateInputs,
+      previousValidRevision,
+    });
+    if (!opts.dryRun) {
+      const currentGuard =
+        (await readEditionGuardState(ctx.bucket)) ?? emptyEditionGuardState(ctx.now);
+      const includedDigests = new Map<string, string>();
+      for (const [st, entry] of Object.entries(frozenCutoffManifest.states)) {
+        for (const [stageId, dig] of Object.entries(entry.stage_digests)) {
+          includedDigests.set(`${st}|${stageId}`, dig.sha256);
+        }
+      }
+      const guardDecision = evaluateEditionPromotion(
+        currentGuard,
+        {
+          kind: 'full',
+          version: fullVersion,
+          cutoffAt: frozenCutoffManifest.cutoff_at,
+          publishedAt: ctx.now.toISOString(),
+          cutoffManifestDigest: frozenCutoffManifest.manifest_digest,
+          includedDigests,
+        },
+        ctx.now,
+      );
+      if (!guardDecision.allowed) {
+        ctx.log.error('bundle.monotonic_guard_refused', {
+          version: fullVersion,
+          reason: guardDecision.reason,
+          conflictingVersions: guardDecision.conflictingVersions,
+        });
+        return stop('checks_failed', [guardDecision.reason, ...guardDecision.conflictingVersions]);
+      }
+      nextGuardState = guardDecision.nextState;
+    }
+  }
+
   // 10. Pointers last: geometry first, then full.
   enter('pointers');
   if (!opts.dryRun) {
@@ -2680,6 +2802,12 @@ export async function runBundle(
       );
     }
     if (opts.kind === 'full') {
+      if (frozenCutoffManifest !== null) {
+        await writeCutoffManifest(ctx.bucket, frozenCutoffManifest);
+      }
+      if (nextGuardState !== null) {
+        await writeEditionGuardState(ctx.bucket, nextGuardState);
+      }
       const fullPointer = pointer('full', fullVersion);
       await ctx.bucket.putJson(bucketKeys.pointer('full'), fullPointer, BundlePointerSchema);
       // After the pointer, each carried source with this version, so an hourly filings run that

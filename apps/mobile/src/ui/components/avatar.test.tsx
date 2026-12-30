@@ -9,7 +9,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as Motion from '@/ui/motion';
 
-import { gradient } from '@/ui/tokens';
+import { color, gradient, radius } from '@/ui/tokens';
 
 import { AVATAR_PHOTO_FIXTURE } from './__fixtures__/avatar-photo';
 import { Avatar, avatarInitials } from './avatar';
@@ -108,6 +108,8 @@ const STATE_NAMES = [
   'photoLg',
   'photoXl',
   'photoMissing',
+  'tinted',
+  'tintedOpen',
 ] as const;
 
 /** The states that carry a photo. */
@@ -239,7 +241,7 @@ describe('Avatar', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the nineteen states', () => {
+  it('the fixtures hold the twenty-one states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const size of ['xs', 'sm', 'md', 'lg', 'xl'] as const) {
       expect(STATES[size]).toEqual({ size, image: null, name: 'Carol Wynn', handle: 'carol_wynn' });
@@ -269,7 +271,7 @@ describe('Avatar', () => {
     // A photo that never arrives: an address no server answers.
     expect(STATES.photoMissing.image.url).toMatch(/^https:\/\/example\.test\//);
     expect(PREVIEW).toEqual({});
-    expect(GROUND).toEqual({});
+    expect(GROUND).toEqual({ tintedOpen: 'tintBlue' });
   });
 
   it('has a label and a role', () => {
@@ -387,6 +389,22 @@ describe('Avatar', () => {
         written(gradient[theme].avatar.stops[0]?.[0] ?? ''),
       );
       expect(gradient[theme].avatar.stops.map(([stop]) => stop)).toEqual(['#2747F5', '#7A3FF2']);
+    }
+  });
+
+  it('where many stand together the initials lie flat on the blue tint, and on the surface over it', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const [state, ground] of [
+        ['tinted', 'tintBlue'],
+        ['tintedOpen', 'surface'],
+      ] as const) {
+        const disc = draw(STATES[state], { theme });
+        expect(disc.style.backgroundColor, state).toBe(written(color[theme][ground]));
+        expect(disc.style.borderRadius).toBe(`${String(radius.full)}px`);
+        // No gradient under them.
+        expect(disc.childElementCount).toBe(1);
+        expect(disc.querySelector<HTMLElement>('*')?.textContent).toBe('CW');
+      }
     }
   });
 

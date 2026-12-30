@@ -1,4 +1,4 @@
-import type { NudgeId, ShareType } from '@citizenrun/shared';
+import type { NudgeId } from '@citizenrun/shared';
 
 import type { Unsubscribe } from '../shared';
 export type { Unsubscribe } from '../shared';
@@ -18,8 +18,9 @@ export type DraftText = {
 export type PendingAction =
   | { kind: 'run' | 'follow_office' | 'bookmark_office'; officeId: string; slug: string }
   | { kind: 'follow_person'; personId: string; slug: string }
+  | { kind: 'discuss_office'; officeId: string; slug: string }
+  | { kind: 'discuss_person'; personId: string; slug: string }
   | { kind: 'follow_user' | 'message' | 'help'; userId: string; handle: string }
-  | { kind: 'like_post' | 'comment'; postId: string }
   | { kind: 'like_issue'; issueId: string };
 
 export type PendingActionRecord = {
@@ -27,15 +28,6 @@ export type PendingActionRecord = {
   from: 'page' | 'explore'; // where the press was made, which is where the person returns
   savedAt: string; // ISO 8601 UTC instant of the press
   person?: string; // the id of who signed in after it, from when it begins to be done
-};
-
-/** What a visitor was sharing as they went to sign in: the thing, the page that names it and their words. */
-export type WaitingShare = {
-  type: ShareType;
-  key: string;
-  path: string | null; // the page of the app a link leads to
-  note: string; // at most the note limit; cut to that on write
-  savedAt: string; // ISO 8601 UTC instant of the press
 };
 
 /** The session a browser is in, as its tabs tell each other. */
@@ -58,9 +50,9 @@ export type StorageEntries = {
   'emoji.recent': readonly string[]; // user data; the emojis chosen last, the newest first
   'explore.topicsUsed': true; // user data; a topic was chosen or liked, so the hint is not shown again
   'action.pending': PendingActionRecord; // visit scope; user data (D-1088)
-  'share.waiting': WaitingShare; // visit scope; user data
   [key: `draft:message:${string}`]: DraftText; // PM-storage; user data; the suffix is a conversation id
   'appBar.closedAt': string; // ISO instant
+  'chats.addedSeen': string; // user data; the newest filling of Chats from follows that was told, an ISO instant
   'session.epoch': SessionEpoch; // web; what the other tabs hear a change of the session by
   'session.ending': EndingSession; // web; until the server has said that the session is over
 } & {

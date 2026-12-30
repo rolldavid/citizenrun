@@ -8,14 +8,15 @@ import type { SQL } from 'drizzle-orm';
  * the other member's messages. removed-items.test.ts fails when the schema gains a cascade that is
  * not followed here.
  *
- * One item is no cascade: the other member of a conversation, while the original of a photo they
- * sent there is stored. A hold on that member copies it, and the deletion removes it.
+ * Two items are no cascade: the other member of a conversation, while the original of a photo they
+ * sent there is stored, since a hold on that member copies it and the deletion removes it; and the
+ * user's messages in rooms, with the rooms, since the deletion clears their text.
  */
 export function removedItems(userId: string): SQL {
   const user = sql`${userId}::uuid`;
   // index: posts_author, posts_repost_of, comments_author, comments_post, comments_parent,
   // post_media_position_key, conversations_user_a, conversations_user_b, messages_thread,
-  // messages_sender, uploads_pkey
+  // messages_sender, uploads_pkey, room_messages_sender
   return sql`(
     with recursive gone_posts as (
       select id from posts where author_id = ${user}
@@ -38,6 +39,8 @@ export function removedItems(userId: string): SQL {
     union all select pm.id from post_media pm join gone_posts g on pm.post_id = g.id
     union all select id from gone_comments
     union all select id from gone_messages
+    union all select id from room_messages where sender_id = ${user}
+    union all select room_id from room_messages where sender_id = ${user}
     union all select up.user_id from gone_messages g join uploads up on up.id = g.upload_id
       where up.object_deleted_at is null)`;
 }

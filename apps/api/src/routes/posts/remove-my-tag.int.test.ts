@@ -6,6 +6,7 @@ import {
   insertPostTag,
   insertRateCounter,
   insertUser,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, PostViewSchema } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
@@ -152,7 +153,7 @@ describe('DELETE /v1/posts/:id/tags/me', () => {
     expect(await tagsOf(post.id)).toHaveLength(1);
   });
 
-  it('repeat is safe', async () => {
+  itWithFeedOpen('repeat is safe', async () => {
     const { userId, auth } = await member();
     const post = await taggedPost(userId);
     for (let call = 0; call < 3; call += 1) {
@@ -169,7 +170,7 @@ describe('DELETE /v1/posts/:id/tags/me', () => {
     expect(await tagsOf(held.id)).toHaveLength(1);
   });
 
-  it('a tagged user removes their tag and the post leaves their tag list', async () => {
+  itWithFeedOpen('a tagged user removes their tag and the post leaves their tag list', async () => {
     const { userId, auth } = await member();
     const post = await taggedPost(userId);
     const before = PostViewSchema.parse(
@@ -216,7 +217,7 @@ describe('DELETE /v1/posts/:id/tags/me', () => {
     );
   });
 
-  it('a repeat is 204', async () => {
+  itWithFeedOpen('a repeat is 204', async () => {
     const { userId, auth } = await member();
     const post = await taggedPost(userId);
     await expectGone(await untag(post.id, { auth }));

@@ -3252,6 +3252,30 @@
     },
     {
       "finder": "line",
+      "day": "2026-12-30",
+      "target": "packages/shared/src/legal/versions.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "The day the current terms, content policy and privacy policy took effect. It names a version; nothing stops on it."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-19",
+      "target": "pipeline/records/session-calendar.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Third Tuesday of January 2027: the Alaska Legislature convenes (AS 24.05.090)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-20",
+      "target": "pipeline/records/session-calendar.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Third Wednesday of January 2027: the Hawaii Legislature convenes (Haw. Const. art. III, sec. 10)."
+    },
+    {
+      "finder": "line",
       "day": "2027-01-13",
       "target": "pipeline/sources/state-local-rosters/tx-esd-gcd-rosters.ts",
       "state": "TX",

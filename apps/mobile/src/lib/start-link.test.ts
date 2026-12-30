@@ -28,6 +28,7 @@ afterEach(() => {
 
 describe('a link opened while the app starts', () => {
   it('is kept from the router, and opens once the app is ready', () => {
+    // The app's own address is its start, where the guard leads on.
     expect(routeSystemLink(ROOT, true)).toBe(ROOT);
     keepLinkOpener(listener);
     // The router calls its listener for a path only, and has no screen to show one on yet.

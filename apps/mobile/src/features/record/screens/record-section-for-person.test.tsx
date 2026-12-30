@@ -51,14 +51,12 @@ async function draw(votes: StubReply, answer: StubRoute['reply'] = json(200, REC
     { method: 'GET', path: `${root}/documents`, reply: apiError(404, 'not_found') },
     { method: 'GET', path: `${root}/record/votes`, reply: votes },
   ]);
-  const onAnswered = vi.fn();
   renderWithProviders(
     <WithTestClient>
-      <RecordSectionForPerson person={PERSON} onAnswered={onAnswered} />
+      <RecordSectionForPerson person={PERSON} />
     </WithTestClient>,
   );
   await pass(100);
-  return onAnswered;
 }
 
 async function pass(ms: number): Promise<void> {
@@ -81,40 +79,34 @@ afterEach(() => {
 
 describe('RecordSectionForPerson', () => {
   it('comes with its newest votes', async () => {
-    const onAnswered = await draw(json(200, { items: SENATOR_VOTES, nextCursor: null }));
+    await draw(json(200, { items: SENATOR_VOTES, nextCursor: null }));
     expect(screen.queryByTestId(LOADING)).toBeNull();
     expect(screen.getByTestId(FOOT)).toBeTruthy();
-    expect(onAnswered).toHaveBeenLastCalledWith(true);
   });
 
   it('holds back what stands under the votes, and not for good where they never come', async () => {
-    const onAnswered = await draw({ kind: 'hang' });
+    await draw({ kind: 'hang' });
     expect(screen.getByTestId(LOADING)).toBeTruthy();
     expect(screen.queryByTestId(FOOT)).toBeNull();
     await pass(4_000);
     expect(screen.queryByTestId(FOOT)).toBeNull();
-    expect(onAnswered).not.toHaveBeenCalled();
     await pass(2_000);
     // The votes are still on their way; the rest of the page no longer waits for them.
     expect(screen.getByTestId(LOADING)).toBeTruthy();
     expect(screen.getByTestId(FOOT)).toBeTruthy();
-    expect(onAnswered).toHaveBeenLastCalledWith(true);
   });
 
   it('offers another try where the record never comes, and waits for it once more', async () => {
     let asked = 0;
     const votes = json(200, { items: SENATOR_VOTES, nextCursor: null });
-    const onAnswered = await draw(votes, (_request, before) => {
+    await draw(votes, (_request, before) => {
       asked = before + 1;
       return asked < 3 ? { kind: 'hang' } : json(200, RECORD);
     });
     await pass(4_000);
     expect(screen.queryByTestId(RETRY)).toBeNull();
-    expect(onAnswered).not.toHaveBeenCalled();
     await pass(1_000);
     expect(screen.getByTestId(RETRY).textContent).toBe('Try again');
-    // What stands under the section waits no longer, and the section is only late.
-    expect(onAnswered.mock.calls).toEqual([[true]]);
     const said = screen.getByTestId('record.section-said');
     expect(said.textContent).toContain("This isn't available right now.");
 
@@ -132,13 +124,11 @@ describe('RecordSectionForPerson', () => {
     expect(asked).toBe(3);
     expect(screen.queryByTestId(RETRY)).toBeNull();
     expect(screen.getByTestId(FOOT)).toBeTruthy();
-    expect(onAnswered).toHaveBeenLastCalledWith(true);
   });
 
-  it('says that a record which failed did not come', async () => {
-    const onAnswered = await draw({ kind: 'hang' }, apiError(500, 'internal'));
+  it('offers another try where the record failed', async () => {
+    await draw({ kind: 'hang' }, apiError(500, 'internal'));
     expect(screen.getByTestId(RETRY)).toBeTruthy();
-    expect(onAnswered.mock.calls).toEqual([[false]]);
   });
 
   it('shows a record that comes after the wait', async () => {

@@ -1,10 +1,9 @@
 import { expect, test } from '@playwright/test';
-import type { APIRequestContext, Page, Response, TestInfo } from '@playwright/test';
+import type { Page, Response, TestInfo } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoCspViolations, watchCsp } from './helpers/csp.ts';
 import { mapLocator, waitForMapReady } from './helpers/map.ts';
-import { postOfSeed02 } from './helpers/posts.ts';
 import { readSeedFacts } from './helpers/seed-facts.ts';
 import { seedUser, signedInState } from './helpers/session.ts';
 
@@ -13,8 +12,7 @@ import { seedUser, signedInState } from './helpers/session.ts';
 // console, in all four projects. Logged out unless a case names a user. No case closes the
 // announcement bar: it is part of every page loaded here.
 
-const { auth, explore, feed, landing, messages, office, profile, settings, activity, post } =
-  SELECTORS;
+const { activity, auth, campaigns, explore, messages, office, profile, settings } = SELECTORS;
 
 const CASE_TIMEOUT_MS = 120_000;
 /** The address a visitor with no session sends (TC-26). */
@@ -48,17 +46,15 @@ const FIRST_CHUNK = /<script[^>]*\ssrc="(\/_expo\/static\/js\/web\/[^"]+)"/;
 
 /** A page: its name, its path, and the marker drawn once it is ready. */
 type PublicPage = { name: string; path: string; ready: string };
-/** A signed-in screen; a marker that is hidden by design is only waited for in the page. */
-type Screen = PublicPage & { hiddenMarker?: true };
 
 /**
- * The landing page and the four public pages. While the sample holds no candidacy the person's
+ * Explore, where a visitor starts, and the four public pages. While the sample holds no candidacy the person's
  * page is left out and the test says so in an annotation.
  */
-async function publicPages(request: APIRequestContext, testInfo: TestInfo): Promise<PublicPage[]> {
+function publicPages(testInfo: TestInfo): PublicPage[] {
   const facts = readSeedFacts();
   const pages: PublicPage[] = [
-    { name: 'landing page', path: '/', ready: landing.logIn },
+    { name: 'Explore', path: '/explore', ready: explore.screen },
     {
       name: 'office page',
       path: `/office/${facts.officeWithDeadline}`,
@@ -78,8 +74,8 @@ async function publicPages(request: APIRequestContext, testInfo: TestInfo): Prom
     { name: 'user page', path: `/u/${POSTER}`, ready: SELECTORS.profile.content },
     {
       name: 'post page',
-      path: `/p/${await postOfSeed02(request)}`,
-      ready: SELECTORS.public.footer,
+      path: '/p/018f0000-0000-7000-8000-000000000001',
+      ready: SELECTORS.system.postGone,
     },
   );
   return pages;
@@ -126,7 +122,7 @@ test.describe('logged out', () => {
   }, testInfo) => {
     test.setTimeout(CASE_TIMEOUT_MS);
     await watchCsp(page);
-    for (const target of await publicPages(page.request, testInfo)) {
+    for (const target of publicPages(testInfo)) {
       await loadClean(page, target);
     }
   });
@@ -241,10 +237,10 @@ test.describe('logged out', () => {
     expect(openapi.headers()['content-security-policy']).toBe(
       "default-src 'none'; frame-ancestors 'none'",
     );
-    const landingPage = await request.get('/');
-    expect(landingPage.status()).toBe(200);
-    const chunk = FIRST_CHUNK.exec(await landingPage.text())?.[1];
-    expect(chunk, 'the landing page loads a script chunk').toBeDefined();
+    const startPage = await request.get('/explore');
+    expect(startPage.status()).toBe(200);
+    const chunk = FIRST_CHUNK.exec(await startPage.text())?.[1];
+    expect(chunk, 'the first page loads a script chunk').toBeDefined();
     const script = await request.get(chunk ?? '/');
     expect(script.status()).toBe(200);
     expect(script.headers()['content-security-policy']).toBeUndefined();
@@ -261,7 +257,7 @@ test.describe('logged out', () => {
       }
     });
     await watchCsp(page);
-    for (const target of await publicPages(page.request, testInfo)) {
+    for (const target of publicPages(testInfo)) {
       await page.goto(target.path);
       await settled(page, target.ready);
     }
@@ -294,29 +290,23 @@ test.describe('signed in', () => {
     test.setTimeout(CASE_TIMEOUT_MS);
     await watchCsp(page);
     const facts = readSeedFacts();
-    const screens: Screen[] = [
-      { name: 'home', path: '/', ready: feed.home },
+    const screens: PublicPage[] = [
+      { name: 'the start', path: '/', ready: explore.screen },
+      { name: 'campaigns', path: '/campaigns', ready: campaigns.screen },
       { name: 'office page', path: `/office/${facts.officeWithDeadline}`, ready: office.screen },
-      { name: 'messages', path: '/messages', ready: messages.inbox },
+      { name: 'chats', path: '/chats', ready: messages.inbox },
       { name: 'activity', path: '/activity', ready: activity.screen },
-      // The file input is hidden by design; the composer's chunk loads after the first paint.
-      { name: 'create', path: '/create', ready: post.fileInput, hiddenMarker: true },
       { name: 'settings', path: '/settings', ready: settings.rowProfile },
       { name: 'profile', path: '/profile', ready: profile.screen },
     ];
     for (const screen of screens) {
       const response = answerOf(await page.goto(screen.path), screen.name);
       expectEnforced(response, screen.name);
-      if (screen.hiddenMarker === true) {
-        await expect(page.getByTestId(screen.ready).first()).toBeAttached();
-        await page.waitForLoadState('networkidle');
-      } else {
-        await settled(page, screen.ready);
-      }
+      await settled(page, screen.ready);
       await expectNoCspViolations(page, screen.name);
     }
     await page.goto('/');
-    await settled(page, feed.home);
+    await settled(page, explore.screen);
     await page.keyboard.press('?');
     await expect(page.getByTestId(SELECTORS.shortcuts.dialog)).toBeVisible();
     await expectNoCspViolations(page, 'the shortcut list');

@@ -90,6 +90,12 @@ export const videoFake = {
   emitError: (itemId: string): void => {
     surfaces.get(itemId)?.onError?.('video.playback_failed');
   },
+  /** Calls the mounted surface's onEnd for this item. */
+  emitEnd: (itemId: string): void => {
+    surfaces.get(itemId)?.onEnd?.();
+  },
+  /** What the mounted surface of this item plays. */
+  sourceOf: (itemId: string) => surfaces.get(itemId)?.source ?? null,
   /** Calls the mounted surface's onAutoplayBlocked for this item. */
   emitAutoplayBlocked: (itemId: string): void => {
     surfaces.get(itemId)?.onAutoplayBlocked?.();

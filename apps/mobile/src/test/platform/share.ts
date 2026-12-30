@@ -1,4 +1,5 @@
 import type {
+  IssuedFile,
   PreparedShare,
   ShareModule,
   ShareOutcome,
@@ -38,6 +39,13 @@ const state: {
   outcomes: Record<ScriptedOp, ShareOutcome>;
   prepared: number;
   nextPrepare: PrepareScript | null;
+  /** The words put on the clipboard. */
+  copied: string[];
+  /** Whether the clipboard takes them. */
+  copies: boolean;
+  /** The files handed to the person. */
+  saved: IssuedFile[];
+  saves: boolean;
   /** Office prepares waiting for resolvePending, oldest first. */
   pending: ((hasImage: boolean) => void)[];
 } = {
@@ -45,6 +53,10 @@ const state: {
   outcomes: { ...DEFAULT_OUTCOMES },
   prepared: 0,
   nextPrepare: null,
+  copied: [],
+  copies: true,
+  saved: [],
+  saves: true,
   pending: [],
 };
 
@@ -88,7 +100,15 @@ export const share: ShareModule = {
   shareImage: (prepared) => act('shareImage', prepared),
   shareLink: (prepared) => act('shareLink', prepared),
   copyLink: (prepared) => act('copyLink', prepared),
+  copyText: (text) => {
+    state.copied.push(text);
+    return Promise.resolve(state.copies);
+  },
   downloadImage: (prepared) => act('downloadImage', prepared),
+  saveFile: (file) => {
+    state.saved.push(file);
+    return Promise.resolve(state.saves ? 'saved' : 'failed');
+  },
   release: (prepared) => {
     record('release', prepared.request);
   },
@@ -96,6 +116,16 @@ export const share: ShareModule = {
 
 export const shareFake = {
   calls: calls as readonly ShareFakeCall[],
+  copied: (): readonly string[] => state.copied,
+  /** Whether the next words reach the clipboard. */
+  scriptCopy: (copies: boolean): void => {
+    state.copies = copies;
+  },
+  saved: (): readonly IssuedFile[] => state.saved,
+  /** Whether the next files reach the person. */
+  scriptSave: (saves: boolean): void => {
+    state.saves = saves;
+  },
   scriptOutcome: (op: ScriptedOp, outcome: ShareOutcome): void => {
     state.outcomes[op] = outcome;
   },
@@ -116,6 +146,10 @@ export const shareFake = {
     state.outcomes = { ...DEFAULT_OUTCOMES };
     state.prepared = 0;
     state.nextPrepare = null;
+    state.copied = [];
+    state.copies = true;
+    state.saved = [];
+    state.saves = true;
     state.pending = [];
   },
 };

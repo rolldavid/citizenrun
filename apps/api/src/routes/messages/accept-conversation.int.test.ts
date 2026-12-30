@@ -430,6 +430,10 @@ describe('accepting a request', () => {
     await expectView(await accept(id, recipient.auth));
     await capture.flush();
     expect(capture.events).toEqual([]);
+    // Who asked is told once that the conversation is there.
+    expect((await queuedJobs(testApp.deps.db, 'notify.event')).map((job) => job.data)).toEqual([
+      { event: 'chat_started', conversationId: id, userId: requester.id },
+    ]);
     expect((await memberRow(id, recipient.id))?.muted).toBe(false);
   });
 });

@@ -6,6 +6,7 @@ import {
   insertRateCounter,
   insertRepost,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
@@ -26,6 +27,9 @@ import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 vi.mock('../../services/moderation/keyword-lists/index.ts', async () => {
   const fixtures = await import('../../services/moderation/__fixtures__/keyword-lists.fixtures.ts');

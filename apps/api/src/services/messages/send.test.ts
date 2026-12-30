@@ -76,24 +76,29 @@ describe('planFromExisting', () => {
   it('planFromExisting maps each effect', () => {
     expect(planFromExisting('append_active', VIEWER, OTHER)).toEqual({
       resulting: 'active',
+      created: false,
       stateChange: null,
     });
     expect(planFromExisting('append_request', VIEWER, OTHER)).toEqual({
       resulting: 'request',
+      created: false,
       stateChange: null,
     });
     // The recipient declined: their history is cleared.
     expect(planFromExisting('reset_to_request', VIEWER, OTHER)).toEqual({
       resulting: 'request',
+      created: false,
       stateChange: { status: 'request', requestedBy: VIEWER, clearMemberId: OTHER },
     });
     // The viewer declined: the viewer's history is cleared.
     expect(planFromExisting('restart_active', VIEWER, OTHER)).toEqual({
       resulting: 'active',
+      created: false,
       stateChange: { status: 'active', requestedBy: VIEWER, clearMemberId: VIEWER },
     });
     expect(planFromExisting('restart_request', VIEWER, OTHER)).toEqual({
       resulting: 'request',
+      created: false,
       stateChange: { status: 'request', requestedBy: VIEWER, clearMemberId: VIEWER },
     });
   });
@@ -108,6 +113,7 @@ describe('normaliseMessageInput', () => {
       id,
       body: 'Café',
       uploadKey: null,
+      attachment: null,
       shared: null,
     });
     const shared: MessageInput['shared'] = { type: 'office', id: OTHER };
@@ -115,6 +121,7 @@ describe('normaliseMessageInput', () => {
       id,
       body: null,
       uploadKey: null,
+      attachment: null,
       shared: { type: 'office', id: OTHER },
     });
     const uploadKey = `incoming/${VIEWER}/${OTHER}.jpg`;
@@ -122,6 +129,15 @@ describe('normaliseMessageInput', () => {
       id,
       body: null,
       uploadKey,
+      attachment: null,
+      shared: null,
+    });
+    const file = { attachmentUploadId: OTHER, fileName: 'Notes.pdf' };
+    expect(normaliseMessageInput({ id, ...file })).toEqual({
+      id,
+      body: null,
+      uploadKey: null,
+      attachment: { uploadId: OTHER, fileName: 'Notes.pdf' },
       shared: null,
     });
   });

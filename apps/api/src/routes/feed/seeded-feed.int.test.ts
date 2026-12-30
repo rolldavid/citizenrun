@@ -1,7 +1,5 @@
 import { createEnqueue } from '@citizenrun/db';
 import {
-  SEED_STEPS,
-  SEED_USER_IDS,
   createTestBoss,
   ensureSeedQueues,
   getTestBucket,
@@ -9,6 +7,9 @@ import {
   resetStorage,
   restorePowersAfterEach,
   runSeed,
+  SEED_STEPS,
+  SEED_USER_IDS,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   FEED_CONSTANTS,
@@ -23,6 +24,9 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // TEST-seed-runner `has content where screens need it`, the feed part: the seed runner run
 // on the test database as packages/db/src/seed/index.int.test.ts runs it, then the feed of two

@@ -301,6 +301,30 @@ describe('noticeWanted', () => {
       expect(noticeWanted({ [type]: { push: false } }, type), type).toBe(true);
     }
   });
+
+  it('news of a candidacy follows the switch of filings, for the notice and for its push', () => {
+    const off = { new_filing: { push: false } };
+    expect(noticeWanted({}, 'candidacy_changed')).toBe(true);
+    expect(noticeWanted(off, 'candidacy_changed')).toBe(false);
+    expect(resolveNotificationSetting({}, 'candidacy_changed', 'push')).toBe(true);
+    expect(resolveNotificationSetting(off, 'candidacy_changed', 'push')).toBe(false);
+    expect(resolveNotificationSetting({}, 'candidacy_changed', 'email')).toBe(false);
+    // It has no switch of its own, so the settings an app reads stay a list of the same length.
+    expect(Object.keys(NOTIFICATION_SETTING_DEFAULTS)).not.toContain('candidacy_changed');
+  });
+
+  it('a push about a chat follows the switch of messages, and its row is written either way', () => {
+    const off = { message: { push: false } };
+    for (const type of ['group_invited', 'room_reply', 'group_active'] as const) {
+      expect(resolveNotificationSetting({}, type, 'push'), type).toBe(true);
+      expect(resolveNotificationSetting(off, type, 'push'), type).toBe(false);
+      expect(resolveNotificationSetting({}, type, 'email'), type).toBe(false);
+      expect(Object.keys(NOTIFICATION_SETTING_DEFAULTS)).not.toContain(type);
+    }
+    for (const type of ['new_chat', 'group_invited', 'discussion_added', 'room_reply']) {
+      expect(noticeWanted(off, type), type).toBe(true);
+    }
+  });
 });
 
 describe('applyNotificationSettingsUpdate', () => {

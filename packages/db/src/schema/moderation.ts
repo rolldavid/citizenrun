@@ -81,7 +81,7 @@ export const reports = pgTable(
       'reports_target_type_check',
       sql`${table.targetType} in (
     'post', 'comment', 'user', 'message', 'person',
-    'conversation', 'declaration', 'candidacy')`,
+    'conversation', 'declaration', 'candidacy', 'room_message', 'room')`,
     ),
     check(
       'reports_reason_check',
@@ -133,7 +133,7 @@ export const moderationFlags = pgTable(
     check(
       'moderation_flags_target_type_check',
       sql`${table.targetType} in (
-    'post', 'post_media', 'comment', 'user', 'person')`,
+    'post', 'post_media', 'comment', 'user', 'person', 'room_message', 'room')`,
     ),
     check(
       'moderation_flags_field_check',
@@ -194,7 +194,7 @@ export const legalHolds = pgTable(
     check(
       'legal_holds_target_type_check',
       sql`${table.targetType} in (
-    'post', 'post_media', 'comment', 'message', 'user')`,
+    'post', 'post_media', 'comment', 'message', 'user', 'room_message', 'room')`,
     ),
     index('legal_holds_user')
       .on(table.userId)

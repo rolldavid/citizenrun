@@ -1,10 +1,12 @@
 import {
   authIdentities,
   bannedIdentities,
+  isLateBan,
   legalHolds,
   lockIdentityHashes,
   notifyCounterparts,
   plainIdentity,
+  recordLateBan,
   users,
 } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
@@ -13,7 +15,6 @@ import type { SuspendedReason } from '@citizenrun/shared';
 import { keyedHash, keyedHashCandidates } from '@citizenrun/shared/crypto';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { isLateBan, recordLateBan } from '../../lib/late-ban.ts';
 import { PermanentJobError } from '../types.ts';
 
 // Step 7 of J-account.delete (R-134): what keeps a suspended or legally held identity from signing
@@ -57,11 +58,11 @@ async function identitiesOf(tx: Tx, userId: string): Promise<Identity[]> {
 
 type Ban = { reason: SuspendedReason; requestedAt: Date | null };
 
-// Why the account's identity is banned; null when it is not. A suspension carries its reason, one
-// without is recorded as `other`; one that is itself a late ban bans nothing. A legal hold suspends
-// an active account for `legal`; it leaves a `deleting` one to this job (D-407), so the hold itself
-// bans here. The row is locked, so a suspension being written is waited for and one after this
-// finds no account.
+// Why the account's identity is banned; null when it is not. A legal hold comes first and bans for
+// good: it leaves the suspension of a `deleting` account to this job (D-407), and that can be one for
+// age, whose ban ends. Without a hold a suspension carries its reason, one without is recorded as
+// `other`; one that is itself a late ban bans nothing. The row is locked, so a suspension being written
+// is waited for and one after this finds no account.
 async function banOf(tx: Tx, userId: string): Promise<Ban | null> {
   // index: users_pkey
   const [user] = await tx.execute<{
@@ -77,19 +78,21 @@ async function banOf(tx: Tx, userId: string): Promise<Ban | null> {
     return null;
   }
   const requestedAt = user.requested_at === null ? null : new Date(user.requested_at);
-  if (user.suspended_at !== null) {
-    const reason = SuspendedReasonSchema.parse(user.suspended_reason ?? 'other');
-    if (!(await isLateBan(tx, { userId, reason, at: new Date(user.suspended_at) }))) {
-      return { reason, requestedAt };
-    }
-  }
   // index: legal_holds_user
   const [hold] = await tx
     .select({ id: legalHolds.id })
     .from(legalHolds)
     .where(and(eq(legalHolds.userId, userId), eq(legalHolds.status, 'active')))
     .limit(1);
-  return hold === undefined ? null : { reason: 'legal', requestedAt };
+  if (hold !== undefined) {
+    return { reason: 'legal', requestedAt };
+  }
+  if (user.suspended_at === null) {
+    return null;
+  }
+  const reason = SuspendedReasonSchema.parse(user.suspended_reason ?? 'other');
+  const late = await isLateBan(tx, { userId, reason, at: new Date(user.suspended_at) });
+  return late ? null : { reason, requestedAt };
 }
 
 // The identities a ban named before, under any key of the ring.
@@ -158,7 +161,7 @@ async function suspendNewer(
     .set({ status: 'suspended', suspendedAt: at, suspendedReason: reason })
     .where(eq(users.id, userId));
   const adminActionId = await recordLateBan(tx, { userId, reason, at });
-  await notifyCounterparts(tx, userId);
+  await notifyCounterparts(tx, userId, ctx.enqueue);
   await ctx.enqueue(
     'replay.log',
     { kind: 'user_suspended', targetId: userId, adminActionId, reason },
@@ -188,6 +191,7 @@ export async function banIdentities(ctx: JobContext, tx: Tx, userId: string): Pr
   // One banned before this was refused since then, so no newer account was made with it but one
   // this step has already dealt with, which an admin may have restored.
   const known = await bannedBefore(ctx, tx, identities);
+  // One for age, which ends, gives way to one for good, and never the other way.
   const inserted = await tx
     .insert(bannedIdentities)
     .values(
@@ -197,7 +201,11 @@ export async function banIdentities(ctx: JobContext, tx: Tx, userId: string): Pr
         reason: ban.reason,
       })),
     )
-    .onConflictDoNothing({ target: bannedIdentities.identityHash })
+    .onConflictDoUpdate({
+      target: bannedIdentities.identityHash,
+      set: { reason: ban.reason },
+      setWhere: sql`${bannedIdentities.reason} = 'under_18' and excluded.reason <> 'under_18'`,
+    })
     .returning({ identityHash: bannedIdentities.identityHash });
   const fresh = identities.filter((identity) => !known.has(identity));
   const newer =

@@ -448,7 +448,7 @@ describe('the reads of an open thread', () => {
         conversationId: ID,
         recipientId: null,
         input: { id: own.id, body: 'fixture' },
-        local: { photo: null, sharing: null },
+        local: { attachment: null, sharing: null },
       });
     });
     await advance(0);

@@ -9,18 +9,22 @@ import {
   TARGET_SCHEMAS,
   accountNoticeRow,
   adminAlertRow,
+  candidacyChangedRow,
   claimDecisionRow,
   claimPromptRow,
   commentRow,
   deadlineChangedRow,
   deadlineReminderRow,
+  discussionAddedRow,
   followRow,
   governmentEndsRow,
+  groupInvitedRow,
   helpOfferRow,
   holderChangedRow,
   likeRow,
   repostRow,
   resultCertifiedRow,
+  newChatRow,
   newFilingRow,
   newMoneyRow,
   newRegistrationRow,
@@ -28,6 +32,7 @@ import {
   publicDeclarationRow,
   replyRow,
   reportOutcomeRow,
+  roomReplyRow,
   tagRow,
   targetSchemaFor,
 } from './storage.ts';
@@ -211,6 +216,8 @@ describe('notification storage builders', () => {
       'profile_reset',
       'links_approved',
       'links_rejected',
+      'chat_removed',
+      'chat_read_only',
     ] as const) {
       const row = accountNoticeRow({
         recipientId: RECIPIENT,
@@ -596,16 +603,20 @@ describe('social notification builders', () => {
       [
         'account_notice',
         'admin_alert',
+        'candidacy_changed',
         'claim_decision',
         'claim_prompt',
         'comment',
         'deadline_changed',
         'deadline_reminder',
+        'discussion_added',
         'follow',
         'government_ends',
+        'group_invited',
         'help_offer',
         'holder_changed',
         'like',
+        'new_chat',
         'new_filing',
         'new_money',
         'new_registration',
@@ -615,6 +626,7 @@ describe('social notification builders', () => {
         'report_outcome',
         'repost',
         'result_certified',
+        'room_reply',
         'tag',
       ].sort(),
     );
@@ -633,7 +645,7 @@ describe('social notification builders', () => {
     expect(() => newRegistrationRow({ ...ids, personId: 'p' })).toThrow();
   });
 
-  it('a new vote is grouped by office and date and kept once per office and bundle', () => {
+  it('a new vote is grouped by office, holder and date and kept once per office, holder and bundle', () => {
     const input = {
       officeId: OFFICE,
       personId: DECLARER,
@@ -656,8 +668,8 @@ describe('social notification builders', () => {
         issue_ids: ['housing'],
         headline_roll_call_id: SUBJECT,
       },
-      groupKey: `new_vote:${OFFICE}:2027-03-02`,
-      dedupeKey: `new_vote:${OFFICE}:${BUNDLE}`,
+      groupKey: `new_vote:${OFFICE}:${DECLARER}:2027-03-02`,
+      dedupeKey: `new_vote:${OFFICE}:${DECLARER}:${BUNDLE}`,
       pinned: false,
     });
     expect(targetSchemaFor('new_vote').safeParse(row.target).success).toBe(true);
@@ -802,5 +814,105 @@ describe('candidate notification builders', () => {
     expect(() =>
       claimDecisionRow({ claimId: 'c', personId: SUBJECT, decision: 'approved' }),
     ).toThrow();
+  });
+});
+
+describe('the row of a known candidacy', () => {
+  const input = {
+    candidacyId: FORM,
+    contestId: FORM,
+    officeId: OFFICE,
+    personId: SUBJECT,
+    news: 'withdrawn',
+    step: 1,
+  } as const;
+
+  it('is named by the news and its step, never by a load', () => {
+    expect(candidacyChangedRow(input)).toEqual({
+      type: 'candidacy_changed',
+      actorId: null,
+      target: {
+        type: 'candidacy',
+        id: FORM,
+        office_id: OFFICE,
+        person_id: SUBJECT,
+        news: 'withdrawn',
+        step: 1,
+      },
+      groupKey: null,
+      dedupeKey: `candidacy:${FORM}:withdrawn:1`,
+      pinned: false,
+    });
+    expect(candidacyChangedRow({ ...input, step: 2 }).dedupeKey).toBe(
+      `candidacy:${FORM}:withdrawn:2`,
+    );
+  });
+
+  it('is one for both party lines of a person', () => {
+    const second = candidacyChangedRow({ ...input, candidacyId: ELECTION });
+    expect(second.dedupeKey).toBe(candidacyChangedRow(input).dedupeKey);
+  });
+
+  it('refuses a step that is none', () => {
+    expect(() => candidacyChangedRow({ ...input, step: 0 })).toThrow();
+  });
+});
+
+describe('the rows about chats', () => {
+  const CHAT = '018f0000-0000-7000-8000-000000000011';
+  const MESSAGE = '018f0000-0000-7000-8000-000000000012';
+
+  it('a new chat is told once for each conversation', () => {
+    expect(newChatRow({ conversationId: CHAT, otherId: SUBJECT })).toEqual({
+      type: 'new_chat',
+      actorId: SUBJECT,
+      target: { type: 'conversation', id: CHAT },
+      groupKey: null,
+      dedupeKey: `new_chat:${CHAT}`,
+      pinned: false,
+    });
+  });
+
+  it('the invitations of one inviter are told once a day', () => {
+    expect(
+      groupInvitedRow({
+        invitationId: MESSAGE,
+        roomId: CHAT,
+        inviterId: SUBJECT,
+        day: '2027-03-05',
+      }),
+    ).toEqual({
+      type: 'group_invited',
+      actorId: SUBJECT,
+      target: { type: 'invitation', id: MESSAGE, room_id: CHAT },
+      groupKey: null,
+      dedupeKey: `group_invited:${SUBJECT}:2027-03-05`,
+      pinned: false,
+    });
+  });
+
+  it('the discussions of a day are one row, which names none of them', () => {
+    expect(discussionAddedRow({ day: '2027-03-05' })).toEqual({
+      type: 'discussion_added',
+      actorId: null,
+      target: { type: 'discussions', day: '2027-03-05' },
+      groupKey: null,
+      dedupeKey: 'discussion_added:2027-03-05',
+      pinned: false,
+    });
+    expect(() => discussionAddedRow({ day: '2027-3-5' })).toThrow();
+  });
+
+  it('the answers in one room are a group, each told once', () => {
+    expect(
+      roomReplyRow({ messageId: MESSAGE, roomId: CHAT, position: 7, senderId: SUBJECT }),
+    ).toEqual({
+      type: 'room_reply',
+      actorId: SUBJECT,
+      target: { type: 'room_message', id: MESSAGE, room_id: CHAT, position: 7 },
+      groupKey: `room_reply:${CHAT}`,
+      dedupeKey: `room_reply:${MESSAGE}`,
+      pinned: false,
+    });
   });
 });

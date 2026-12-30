@@ -19,7 +19,7 @@ onFlowComplete:
       EMAIL: ${HELPER_EMAIL}
 - extendedWaitUntil:
     visible:
-      id: 'feed.list'
+      id: 'explore.grid'
     timeout: 30000
 - openLink: ${APP_SCHEME}://c/${claimedPerson}
 # The iOS simulator asks before it opens a link in the app.

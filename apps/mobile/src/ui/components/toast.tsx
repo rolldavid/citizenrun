@@ -373,24 +373,14 @@ function useOptimisticFailureToast(): void {
           return t('ui.optimistic.bookmark');
         case 'unbookmark':
           return t('ui.optimistic.unbookmark');
-        case 'like':
-          return t('ui.optimistic.like');
-        case 'unlike':
-          return t('ui.optimistic.unlike');
         case 'logOut':
           return t('errors:generic');
         case 'logOutUnconfirmed':
           return t('ui.optimistic.logOutUnconfirmed');
         case 'run':
           return t('ui.optimistic.run');
-        case 'repost':
-          return t('ui.optimistic.repost');
-        case 'unrepost':
-          return t('ui.optimistic.unrepost');
         case 'metricsRefresh':
           return t('common:ui.optimistic.metricsRefresh');
-        case 'discardPost':
-          return t('ui.optimistic.discardPost');
         default:
           return assertNever(action);
       }

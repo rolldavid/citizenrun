@@ -378,8 +378,11 @@ function RowGrid({ testID, first, second, third, share = null }: RowGridProps): 
   );
 }
 
-/** The office page's bar: the tab bar's ground under a soft hairline, clear of the bottom inset. */
-function StickyFrame({ testID, children, sideRoom = 0 }: FrameProps): JSX.Element {
+/**
+ * The bar of actions under an office's page and a person's: the tab bar's ground under a soft
+ * hairline, clear of the bottom inset.
+ */
+export function BarGround({ testID, children, sideRoom = 0 }: FrameProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
   // The one layout that reads an inset: the bar fills the bottom one with its own ground.
@@ -480,7 +483,7 @@ function OfficeActions({
       );
     case 'sticky':
       return (
-        <StickyFrame testID={testID} sideRoom={sideRoom}>
+        <BarGround testID={testID} sideRoom={sideRoom}>
           {/* Run takes the free width; Follow keeps its own. */}
           <View style={SLOT}>{runControl}</View>
           {follow === null ? null : <View style={SLOT_NATURAL}>{follow}</View>}
@@ -490,7 +493,7 @@ function OfficeActions({
             </View>
           )}
           {bookmark}
-        </StickyFrame>
+        </BarGround>
       );
     case 'stacked':
       return (

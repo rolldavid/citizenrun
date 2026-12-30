@@ -36,8 +36,10 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, RecordedRequest, StubReply, StubRoute } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
 import { storageFake } from '@/test/platform/storage';
+import type { PickOutcome } from '@/platform/upload';
 import { uploadFake } from '@/test/platform/upload';
 import { renderHookWithClient } from '@/test/render-hook';
+import { setScreenFocused as setInFront } from '@/test/router';
 import { resetRouterMock, routerCalls, setScreenFocused } from '@/test/router-mock';
 
 import type { ThreadViewModel } from './thread.types';
@@ -230,6 +232,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   resetRouterMock();
   queryClientFake.setOnline(true);
+  setInFront(true);
   liveThread.set(null);
 });
 
@@ -279,9 +282,8 @@ describe('useThreadViewModel', () => {
     expect(ok.composer).toMatchObject({
       mode: 'open',
       closedReason: null,
-      canAttachPhoto: true,
+      canAttach: true,
       linksAllowed: true,
-      draft: '',
       attachment: null,
       sharing: null,
       answering: null,
@@ -302,7 +304,7 @@ describe('useThreadViewModel', () => {
     answer({ lookup: json(200, { conversation: thread(), startMode: null }) });
     const hook = await render(`to-${OTHER_ID}`);
     expect(hook.result.current.status).toBe('loading');
-    expect(routerCalls).toEqual([{ op: 'replace', path: `/messages/${ID}` }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: `/chats/dm/${ID}` }]);
   });
 
   it('a direct load of to-<id> with no remembered user is not found', async () => {
@@ -370,12 +372,12 @@ describe('useThreadViewModel', () => {
     expect(storageFake.calls).toEqual([]);
   });
 
-  it('draft read once and written after 500 ms', async () => {
+  it('draft read for each bar as it is drawn, and written after 500 ms', async () => {
     const key = `draft:message:${ID}` as const;
     storageFake.seed({ [key]: { text: 'fixture draft', savedAt: new Date().toISOString() } });
     answer();
     const hook = await render();
-    expect(data(hook.result.current).composer.draft).toBe('fixture draft');
+    expect(data(hook.result.current).composer.readDraft()).toBe('fixture draft');
     storageFake.reset();
 
     await run(() => {
@@ -390,8 +392,8 @@ describe('useThreadViewModel', () => {
     await advance(1);
     expect(storageFake.calls).toEqual([{ op: 'set', key }]);
     expect(storage.get(key)?.text).toBe('fi');
-    // Read once: the composer's draft does not follow the writes.
-    expect(data(hook.result.current).composer.draft).toBe('fixture draft');
+    // A bar that is drawn anew begins with what is typed now.
+    expect(data(hook.result.current).composer.readDraft()).toBe('fi');
 
     await run(() => {
       data(hook.result.current).composer.onDraftChange('');
@@ -410,7 +412,7 @@ describe('useThreadViewModel', () => {
     storageFake.reset();
     rememberRecipient(OTHER);
     const pair = await render(`to-${OTHER_ID}`);
-    expect(data(pair.result.current).composer.draft).toBe('');
+    expect(data(pair.result.current).composer.readDraft()).toBe('');
     await run(() => {
       data(pair.result.current).composer.onDraftChange('not kept');
     });
@@ -421,7 +423,7 @@ describe('useThreadViewModel', () => {
 
   it('send builds the input', async () => {
     answer();
-    uploadFake.scriptPickPostMedia({
+    uploadFake.scriptPick({
       kind: 'picked',
       truncated: false,
       items: [
@@ -437,11 +439,13 @@ describe('useThreadViewModel', () => {
     });
     const hook = await render();
     await run(() => {
-      data(hook.result.current).composer.onPickPhoto();
+      data(hook.result.current).composer.onAttach('photo');
     });
-    expect(data(hook.result.current).composer.attachment).toEqual({
+    expect(data(hook.result.current).composer.attachment).toMatchObject({
+      kind: 'photo',
       previewUri: 'blob:fixture',
       status: 'ready',
+      size: 2_000,
     });
     await run(() => {
       data(hook.result.current).composer.onSend('  hello  ');
@@ -483,7 +487,7 @@ describe('useThreadViewModel', () => {
 
     // A photo still uploading holds the send back.
     answer({ upload: { kind: 'hang' } });
-    uploadFake.scriptPickPostMedia({
+    uploadFake.scriptPick({
       kind: 'picked',
       truncated: false,
       items: [
@@ -499,13 +503,118 @@ describe('useThreadViewModel', () => {
     });
     const uploading = await render();
     await run(() => {
-      data(uploading.result.current).composer.onPickPhoto();
+      data(uploading.result.current).composer.onAttach('photo');
     });
     expect(data(uploading.result.current).composer.attachment?.status).toBe('uploading');
     await run(() => {
       data(uploading.result.current).composer.onSend('wait');
     });
     expect(requestsTo('POST', MESSAGES_PATH)).toHaveLength(2);
+  });
+
+  describe('a photo dropped on the page or pasted into it', () => {
+    const DROPPED: PickOutcome = {
+      kind: 'picked',
+      truncated: false,
+      items: [
+        {
+          kind: 'photo',
+          previewUri: 'blob:fixture-dropped',
+          width: 1200,
+          height: 900,
+          mimeType: 'image/jpeg',
+          fileSize: 2_000,
+        },
+      ],
+    };
+
+    it('is taken where the thread takes photos', async () => {
+      answer();
+      const hook = await render();
+      expect(uploadFake.drop()).toEqual({ enabled: true, pastes: true, guards: true });
+      await run(() => {
+        uploadFake.emitDrop(DROPPED);
+      });
+      expect(data(hook.result.current).composer.attachment).toMatchObject({
+        previewUri: 'blob:fixture-dropped',
+        status: 'ready',
+      });
+    });
+
+    it('goes nowhere in a request, a closed thread and while photos are off', async () => {
+      const uploadsOff = fixtureMe();
+      const cases: [Partial<ConversationView>, Me][] = [
+        [{ state: 'request_outgoing', requestMessagesLeft: 2 }, fixtureMe()],
+        [{ state: 'request_incoming' }, fixtureMe()],
+        [{ canSend: false }, fixtureMe()],
+        [
+          {},
+          {
+            ...uploadsOff,
+            flags: { ...uploadsOff.flags, uploadsOpen: { enabled: false, message: null } },
+          },
+        ],
+      ];
+      for (const [fields, me] of cases) {
+        answer({ conversation: json(200, thread(fields)) });
+        const hook = await render(ID, me);
+        const said = JSON.stringify(fields);
+        // Nothing is taken, and a file dropped there does not carry the page away.
+        expect(uploadFake.drop(), said).toEqual({ enabled: false, pastes: true, guards: true });
+        await run(() => {
+          uploadFake.emitDrop(DROPPED);
+          data(hook.result.current).composer.onAttach('photo');
+        });
+        expect(data(hook.result.current).composer.attachment, said).toBeNull();
+        expect(requestsTo('POST', '/v1/uploads'), said).toHaveLength(0);
+        hook.unmount();
+        queryClient.get().clear();
+      }
+    });
+
+    it('is not for a thread another screen covers', async () => {
+      answer();
+      const hook = await render();
+      act(() => {
+        setInFront(false);
+      });
+      expect(uploadFake.drop()).toEqual({ enabled: false, pastes: true, guards: false });
+      hook.unmount();
+    });
+  });
+
+  it('a file goes by its upload and its name, once, and stands in the thread at once', async () => {
+    answer({ send: { kind: 'hang' } });
+    uploadFake.scriptPickFile({
+      kind: 'picked',
+      item: {
+        kind: 'file',
+        previewUri: 'blob:fixture-file',
+        name: 'Agenda.pdf',
+        mimeType: 'application/pdf',
+        fileSize: 184_000,
+      },
+    });
+    const hook = await render();
+    await run(() => {
+      data(hook.result.current).composer.onAttach('file');
+    });
+    await run(() => {
+      data(hook.result.current).composer.onSend('');
+      data(hook.result.current).composer.onSend('');
+    });
+    const sent = requestsTo('POST', MESSAGES_PATH);
+    expect(sent).toHaveLength(1);
+    const { id } = sent[0]?.body as { id: string };
+    expect(sent[0]?.body).toEqual({
+      id,
+      attachmentUploadId: TICKET.uploadId,
+      fileName: 'Agenda.pdf',
+    });
+    expect(data(hook.result.current).messages.items.at(-1)).toMatchObject({
+      local: 'pending',
+      message: { attachment: { kind: 'file', name: 'Agenda.pdf', sizeBytes: 184_000 } },
+    });
   });
 
   it('a pending send is drawn after the confirmed messages', async () => {
@@ -804,7 +913,7 @@ describe('useThreadViewModel', () => {
     await run(() => {
       data(declined.result.current).composer.onDecline();
     });
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages/requests' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats/requests' }]);
   });
 
   it('block closes the thread', async () => {
@@ -816,7 +925,7 @@ describe('useThreadViewModel', () => {
     await run(() => {
       data(hook.result.current).block.onConfirm();
     });
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
     await flush();
     expect(routerCalls).toHaveLength(1);
     hook.unmount();
@@ -895,7 +1004,7 @@ describe('the lookup a new pair reads', () => {
     const hook = await render(`to-${OTHER_ID.toUpperCase()}`);
     const ok = data(hook.result.current);
     expect(ok.startMode).toBe('request');
-    expect(ok.composer).toMatchObject({ mode: 'open', canAttachPhoto: false, linksAllowed: false });
+    expect(ok.composer).toMatchObject({ mode: 'open', canAttach: false, linksAllowed: false });
     expect(liveThread.get()).toBeNull();
   });
 });

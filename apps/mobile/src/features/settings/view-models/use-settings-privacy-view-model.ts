@@ -2,17 +2,11 @@ import type { ErrorCode, Me } from '@citizenrun/shared';
 import { useEffect, useRef, useState } from 'react';
 
 import { useMe, writeMeToCache } from '@/features/system';
-import { restartFeed } from '@/lib/feed-restart';
 import { failureCode, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { Outcome } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
 
-import {
-  updateAcceptsHelp,
-  updateDmPolicy,
-  updatePersonalize,
-  updateTagPolicy,
-} from '../data/profile-requests';
+import { updateAcceptsHelp, updateDmPolicy, updatePersonalize } from '../data/profile-requests';
 import { useOwnUserProfile } from '../data/use-own-user-profile';
 
 import { showAcceptsHelpFor } from './settings-privacy.build';
@@ -53,8 +47,6 @@ export function useSettingsPrivacyViewModel(): SettingsPrivacyViewModel {
       busy.current = false;
       if (outcome.ok) {
         writeMeToCache(queryClient.get(), outcome.value);
-        // The order on the screen was made with the old choice (INV-20).
-        if (control === 'personalize') restartFeed(queryClient.get());
       }
       if (!mounted.current) return;
       setSaving(null);
@@ -62,13 +54,8 @@ export function useSettingsPrivacyViewModel(): SettingsPrivacyViewModel {
     });
   };
 
-  const onSetTagPolicy = (p: Me['tagPolicy']): void => {
-    // Offline is also the stale state: nothing is written
-    if (!online || busy.current || me === null || p === me.tagPolicy) return;
-    save('tagPolicy', () => updateTagPolicy(p));
-  };
-
   const onSetPersonalize = (on: boolean): void => {
+    // Offline is also the stale state: nothing is written
     if (!online || busy.current || me === null || on === me.personalize) return;
     save('personalize', () => updatePersonalize(on));
   };
@@ -92,7 +79,6 @@ export function useSettingsPrivacyViewModel(): SettingsPrivacyViewModel {
             me,
             saving,
             errorCode,
-            onSetTagPolicy,
             onSetPersonalize,
             onSetDmPolicy,
             onSetAcceptsHelp,

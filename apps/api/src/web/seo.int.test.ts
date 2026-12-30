@@ -17,6 +17,8 @@ const PRODUCTION_DISALLOWS = [
   'Disallow: /v1/',
   'Disallow: /admin',
   'Disallow: /settings',
+  'Disallow: /campaigns',
+  'Disallow: /chats',
   'Disallow: /messages',
   'Disallow: /dev/',
   'Disallow: /r/',
@@ -43,7 +45,7 @@ function deployedApp(appEnv: 'staging' | 'production'): Promise<TestApp> {
 // One response of each route class: the shell, robots, health, a /v1 document and a static file.
 async function routeClassResponses(testApp: TestApp): Promise<Map<string, Response>> {
   const responses = new Map<string, Response>();
-  for (const path of ['/', '/robots.txt', '/healthz', '/v1/openapi.json', STATIC_FILE]) {
+  for (const path of ['/explore', '/robots.txt', '/healthz', '/v1/openapi.json', STATIC_FILE]) {
     const url = new URL(path, testApp.deps.env.PUBLIC_URL).toString();
     const response = await testApp.app.request(url, { headers: { 'x-real-ip': '203.0.113.30' } });
     responses.set(path, response);
@@ -56,7 +58,7 @@ async function robots(testApp: TestApp, ip = '203.0.113.31'): Promise<TestRespon
 }
 
 describe('robots and indexing', () => {
-  it('production serves the ten Disallow lines', async () => {
+  it('production serves the twelve Disallow lines', async () => {
     const testApp = await deployedApp('production');
     const response = await robots(testApp);
     expect(response.status).toBe(200);
@@ -64,7 +66,7 @@ describe('robots and indexing', () => {
     expect(response.headers.get('cache-control')).toBe('public, max-age=3600');
     const text = await response.text();
     expect(text).toBe(productionRobots(testApp.deps.env.PUBLIC_URL));
-    expect(text.split('\n').filter((line) => line.startsWith('Disallow: '))).toHaveLength(10);
+    expect(text.split('\n').filter((line) => line.startsWith('Disallow: '))).toHaveLength(12);
     expect(text).not.toContain('Disallow: /\n');
     expect(response.headers.get('x-robots-tag')).toBeNull();
     for (const [path, each] of await routeClassResponses(testApp)) {
@@ -137,8 +139,8 @@ describe('the robots sitemap line', () => {
     const testApp = await deployedApp('production');
     const text = await (await robots(testApp, '203.0.113.35')).text();
     const lines = text.split('\n');
-    expect(lines.slice(0, 11)).toEqual(PRODUCTION_DISALLOWS.split('\n').slice(0, 11));
-    expect(lines.slice(11)).toEqual([
+    expect(lines.slice(0, 13)).toEqual(PRODUCTION_DISALLOWS.split('\n').slice(0, 13));
+    expect(lines.slice(13)).toEqual([
       '',
       `Sitemap: ${testApp.deps.env.PUBLIC_URL}/sitemap.xml`,
       '',

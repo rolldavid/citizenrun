@@ -134,22 +134,6 @@ export const ListMyBlocksQuerySchema = z
 
 export type ListMyBlocksQuery = z.infer<typeof ListMyBlocksQuerySchema>;
 
-const FollowerCount = z.number().int().min(0);
-
-/** The answer of E-USR-05; `followerCount` counts as the profile's `counts.followers` does. */
-export const FollowUserResponseSchema = z
-  .object({ following: z.literal(true), followerCount: FollowerCount })
-  .meta({ id: 'FollowUserResponse' });
-
-export type FollowUserResponse = z.infer<typeof FollowUserResponseSchema>;
-
-/** The answer of E-USR-06. */
-export const UnfollowUserResponseSchema = z
-  .object({ following: z.literal(false), followerCount: FollowerCount })
-  .meta({ id: 'UnfollowUserResponse' });
-
-export type UnfollowUserResponse = z.infer<typeof UnfollowUserResponseSchema>;
-
 /** The answer of E-USR-07. */
 export const BlockUserResponseSchema = z
   .object({ blocked: z.literal(true) })

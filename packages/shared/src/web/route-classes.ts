@@ -25,7 +25,7 @@ export const ROUTE_CLASSES: readonly RouteClassRow[] = [
       '/corrections',
     ],
   },
-  // `/explore` is open to a visitor and is not indexed (D-1088).
+  // `/explore` is the first page, for everyone (D-1175); `/` leads to it.
   {
     routeClass: 'public',
     patterns: ['/', '/explore', '/office/:slug', '/c/:slug', '/u/:handle', '/p/:id'],
@@ -44,6 +44,12 @@ export const ROUTE_CLASSES: readonly RouteClassRow[] = [
     routeClass: 'session',
     patterns: [
       '/create',
+      '/campaigns',
+      '/chats',
+      '/chats/requests',
+      '/chats/dm/:id',
+      '/chats/group/:id',
+      '/chats/discussion/:id',
       '/activity',
       '/profile',
       '/messages',

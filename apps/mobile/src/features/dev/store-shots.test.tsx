@@ -30,11 +30,11 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 /** The id each shot's screen carries on its outermost element. */
 const ROOT_IDS: Readonly<Record<StoreShotId, string>> = {
-  home: 'feed.screen',
+  home: 'explore.screen',
   office: 'office.screen',
   exploreMap: 'explore.screen',
   runPlan: 'run.sheet',
-  issues: 'onboarding.issues',
+  campaigns: 'campaigns.screen',
   thread: 'messages.thread-screen',
 };
 

@@ -7,12 +7,14 @@ import {
   ProfileRunningEntrySchema,
   UserProfileSchema,
 } from './user-profile.ts';
+import * as follow from './follow-user.ts';
 import * as users from './users.ts';
 import * as profile from './user-profile.ts';
 import * as createPost from './create-post.ts';
 import * as posts from './posts.ts';
 import * as comments from './comments.ts';
 import * as safety from './safety.ts';
+import { ExportFileSocialSectionsSchema } from './export-file.ts';
 import * as me from './me.ts';
 import {
   FIXTURE_IDS,
@@ -146,8 +148,8 @@ describe('UserProfile', () => {
       BlockUserParams: users.BlockUserParamsSchema,
       UnblockUserParams: users.UnblockUserParamsSchema,
       ListMyBlocksQuery: users.ListMyBlocksQuerySchema,
-      FollowUserResponse: users.FollowUserResponseSchema,
-      UnfollowUserResponse: users.UnfollowUserResponseSchema,
+      FollowUserResponse: follow.FollowUserResponseSchema,
+      UnfollowUserResponse: follow.UnfollowUserResponseSchema,
       BlockUserResponse: users.BlockUserResponseSchema,
       UnblockUserResponse: users.UnblockUserResponseSchema,
       ProfileRunningEntry: profile.ProfileRunningEntrySchema,
@@ -186,6 +188,6 @@ describe('UserProfile', () => {
     }
     // The pieces that are spread into other shapes carry no component id of their own.
     expect(z.globalRegistry.get(me.MeSocialFieldsSchema)?.id).toBeUndefined();
-    expect(z.globalRegistry.get(me.ExportFileSocialSectionsSchema)?.id).toBeUndefined();
+    expect(z.globalRegistry.get(ExportFileSocialSectionsSchema)?.id).toBeUndefined();
   });
 });

@@ -4,7 +4,7 @@ import type { ViewStyle } from 'react-native';
 
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 import { useTheme } from '@/ui/theme';
-import { radius, size, space } from '@/ui/tokens';
+import { radius, space } from '@/ui/tokens';
 
 import { Avatar } from './avatar';
 import { OfficeTile } from './office-tile';
@@ -20,33 +20,14 @@ const ROW: ViewStyle = {
   borderRadius: radius.row,
 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
-const THUMBNAIL: ViewStyle = { overflow: 'hidden', borderRadius: radius.tile };
-// As large as the avatar that stands in the same place.
-const THUMBNAIL_SIDE = {
-  md: { width: size.avatar.sm, height: size.avatar.sm },
-  lg: { width: size.avatar.md, height: size.avatar.md },
-} as const;
-
-/** The office's tile, the person's avatar or the post's picture. It stands beside its name, so it says nothing itself. */
+/** The office's tile or the person's avatar. It stands beside its name, so it says nothing itself. */
 export function SubjectMark({
   subject,
   size: step,
 }: {
   subject: SignUpSubject;
   size: 'md' | 'lg';
-}): JSX.Element | null {
-  if (subject.kind === 'post') {
-    return subject.thumbnail === null ? null : (
-      <View
-        style={[THUMBNAIL, THUMBNAIL_SIDE[step]]}
-        aria-hidden={true}
-        accessibilityElementsHidden={true}
-        importantForAccessibility="no-hide-descendants"
-      >
-        {subject.thumbnail}
-      </View>
-    );
-  }
+}): JSX.Element {
   return subject.kind === 'office' ? (
     <OfficeTile illustration={subject.illustration} size={step} />
   ) : (
@@ -82,7 +63,7 @@ export function SubjectRow({
   );
 }
 
-/** The office, the person or the post as the first thing in the sign-up prompt. */
+/** The office or the person as the first thing in the sign-up prompt. */
 export function SubjectCard({ subject }: { subject: SignUpSubject }): JSX.Element {
   return (
     <SubjectRow mark={<SubjectMark subject={subject} size="lg" />} ground="bg">

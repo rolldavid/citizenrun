@@ -4,6 +4,7 @@ import type { RegisterPushTokenBody } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
+import { clientVersionText } from '../../middleware/client-version.ts';
 import { registerPushToken } from '../../services/me/push-tokens.ts';
 import { signedInOf } from './get-me.ts';
 
@@ -58,7 +59,11 @@ export function registerPushTokenHandler(
     await registerPushToken(
       deps.db,
       { userId: signedIn.userId, sessionId: signedIn.sessionId, platform },
-      { token: body.token, timezone: body.timezone },
+      {
+        token: body.token,
+        timezone: body.timezone,
+        clientVersion: clientVersionText(c.req.header('X-OS-Client')),
+      },
       deps.clock.now(),
     );
     return c.body(null, 204);

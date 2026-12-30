@@ -13,6 +13,7 @@ import {
   insertUpload,
   insertUser,
   listTestKeys,
+  noJobs,
   putTestObject,
   resetStorage,
   sha256Hex,
@@ -131,7 +132,7 @@ describe('J-uploads.cleanup', () => {
     const clock = new FakeClock();
     const { a, b } = await twoAvatars(clock);
     await setAvatarColumns(a.user.id, { avatarKey: a.keys.small, avatarPendingKey: b.keys.small });
-    await getTestDb().transaction((tx) => markAccountDeleting(tx, a.user.id));
+    await getTestDb().transaction((tx) => markAccountDeleting(tx, a.user.id, noJobs));
 
     const result = await runJob(uploadsCleanup, payloadOf(b), { clock });
 
@@ -672,6 +673,22 @@ describe('J-uploads.cleanup and the media trash', () => {
     await expectDeleted(fixture, clock);
     expect(await listTestKeys('media', 'trash/')).toEqual([]);
     expect(reasons()).toEqual(['restricted']);
+  });
+
+  it('a file thrown away in a chat before it was sent leaves nothing in the trash', async () => {
+    const clock = new FakeClock();
+    const file = async (purpose: 'chat' | 'post'): Promise<string> => {
+      const upload = await insertUpload(getTestDb(), { purpose, discardedAt: clock.now() });
+      await putTestObject('media', upload.key, new Uint8Array([1, 2, 3]), 'image/jpeg');
+      const payload = { scope: 'upload', uploadId: upload.id } as const;
+      expect((await runJob(uploadsCleanup, payload, { clock })).outcome).toBe('completed');
+      expect(await getTestObject('media', upload.key)).toBeNull();
+      return upload.key;
+    };
+    await file('chat');
+    expect(await listTestKeys('media', '')).toEqual([]);
+    const posted = await file('post');
+    expect(await listTestKeys('media', '')).toEqual([trashed(posted, clock)]);
   });
 
   it('a replaced avatar moves to the trash', async () => {

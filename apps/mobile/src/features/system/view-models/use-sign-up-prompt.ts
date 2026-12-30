@@ -83,7 +83,7 @@ function goToSignIn(request: SignUpRequest, method: SignUpMethod | null): void {
  * opens as for a visitor, and the press is done at once if an account answers after all. Null until the
  * first press.
  */
-export function useSignUpPrompt(onPost: () => void): SignUpPromptModel | null {
+export function useSignUpPrompt(): SignUpPromptModel | null {
   const request = useSignUpRequest();
   const presence = useAssumedPresence();
   const path = usePathname();
@@ -110,13 +110,9 @@ export function useSignUpPrompt(onPost: () => void): SignUpPromptModel | null {
   useEffect(() => {
     if (request === null || presence !== 'present') return;
     stopAsking();
-    if (request.action.kind === 'post') {
-      onPost();
-      return;
-    }
     const client = queryClient.get();
     void runActionNow(request.action, request.back, readMeFromCache(client), client);
-  }, [request, presence, onPost]);
+  }, [request, presence]);
 
   // Gone at once with its page, not faded out over the next one: a window that still stands takes the
   // focus back from the field of that page.

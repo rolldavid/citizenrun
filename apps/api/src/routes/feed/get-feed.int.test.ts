@@ -22,6 +22,7 @@ import {
   setOfficeIssues,
   setUserDistricts,
   setUserIssues,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   CONFIRM_DISTRICTS_ITEM_KEY,
@@ -53,6 +54,9 @@ import { signIn } from '../../testing/auth.ts';
 import { FIXTURE_FEED_SCORES, loadSampleForFeed } from '../../testing/feed-sample.ts';
 import { locationBody } from '../../testing/location.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // E-FEED-01 (TEST-feed-build, TEST-api-FEED, CTL-55). Snapshot ages are compared in deps.clock
 // time, so they are moved with clock.advance(); everything the SQL compares with now() is placed

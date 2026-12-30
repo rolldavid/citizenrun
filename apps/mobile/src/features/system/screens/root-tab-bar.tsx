@@ -6,6 +6,14 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 
 import { useRootNav } from './root-layout-screen';
 
+/** Whether the bar stands at the bottom of this window. While the keyboard is up it stands under it. */
+export function useHasTabBar(): boolean {
+  const { hasTabs } = useRootNav();
+  const { breakpoint } = useBreakpoint();
+  const covered = useFullScreen();
+  return breakpoint === 'compact' && hasTabs && !covered;
+}
+
 /**
  * The tab navigator's bar: C-TabBar with the root layout's values, on a phone only. From medium up
  * the rail is the navigation, and the two are never drawn together. A visitor has none: the shell's
@@ -13,17 +21,15 @@ import { useRootNav } from './root-layout-screen';
  */
 export function RootTabBar(): JSX.Element | null {
   const nav = useRootNav();
-  const { breakpoint } = useBreakpoint();
-  const covered = useFullScreen();
-  if (breakpoint !== 'compact' || !nav.hasTabs || covered) {
+  if (!useHasTabBar()) {
     return null;
   }
   return (
     <TabBar
-      active={nav.active ?? 'home'}
+      active={nav.active}
       onNavigate={nav.onNavigate}
       onReselect={nav.onReselect}
-      unreadActivity={nav.unreadActivity}
+      unread={nav.unread}
     />
   );
 }

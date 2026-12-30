@@ -1,5 +1,11 @@
 import { posts } from '@citizenrun/db';
-import { insertPost, insertRateCounter, insertRepost, insertUser } from '@citizenrun/db/testing';
+import {
+  insertPost,
+  insertRateCounter,
+  insertRepost,
+  insertUser,
+  itWithFeedOpen,
+} from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
   ErrorEnvelopeSchema,
@@ -101,7 +107,7 @@ async function reposted(ageMs: number = 30 * DAY_MS) {
 }
 
 describe('DELETE /v1/posts/:id/repost', () => {
-  it('ok', async () => {
+  itWithFeedOpen('ok', async () => {
     const { original, viewer } = await reposted();
     await expectUndone(await unrepost(original.id, { auth: viewer.auth }), 0);
     expect(await repostsBy(viewer.userId)).toHaveLength(0);
@@ -120,7 +126,7 @@ describe('DELETE /v1/posts/:id/repost', () => {
     await expectEnvelope(await unrepost(UNKNOWN_ID, { auth }), 'not_found');
   });
 
-  it('requires a session', async () => {
+  itWithFeedOpen('requires a session', async () => {
     const { original, viewer } = await reposted();
     await expectEnvelope(await unrepost(original.id), 'unauthenticated');
     const row = await insertUser(testApp.deps.db);
@@ -157,7 +163,7 @@ describe('DELETE /v1/posts/:id/repost', () => {
     expect(await repostsBy(userId)).toHaveLength(1);
   });
 
-  it('rate-limited', async () => {
+  itWithFeedOpen('rate-limited', async () => {
     const { original, viewer } = await reposted();
     const windowStart = new Date(Math.floor(now().getTime() / MINUTE_MS) * MINUTE_MS);
     await insertRateCounter(testApp.deps.db, {
@@ -169,7 +175,7 @@ describe('DELETE /v1/posts/:id/repost', () => {
     expect(await repostsBy(viewer.userId)).toHaveLength(1);
   });
 
-  it('repeat is safe', async () => {
+  itWithFeedOpen('repeat is safe', async () => {
     const { original, viewer } = await reposted();
     for (let call = 0; call < 3; call += 1) {
       await expectUndone(await unrepost(original.id, { auth: viewer.auth }), 0);
@@ -177,7 +183,7 @@ describe('DELETE /v1/posts/:id/repost', () => {
     expect(await counters(original.id)).toEqual({ plain: 0, ranked: 0 });
   });
 
-  it("undo removes the viewer's repost and lowers both counters", async () => {
+  itWithFeedOpen("undo removes the viewer's repost and lowers both counters", async () => {
     const { original, viewer } = await reposted();
     const other = await insertRepost(testApp.deps.db, { original });
     expect(await counters(original.id)).toEqual({ plain: 2, ranked: 2 });
@@ -187,7 +193,7 @@ describe('DELETE /v1/posts/:id/repost', () => {
     expect(await repostsBy(other.authorId)).toHaveLength(1);
   });
 
-  it('undo by the id of the repost works the same', async () => {
+  itWithFeedOpen('undo by the id of the repost works the same', async () => {
     const { original, viewer, repostId } = await reposted(3 * DAY_MS);
     expect(await counters(original.id)).toEqual({ plain: 1, ranked: 0 });
     await expectUndone(await unrepost(repostId, { auth: viewer.auth }), 0);
@@ -201,7 +207,7 @@ describe('DELETE /v1/posts/:id/repost', () => {
     expect(await repostsBy(viewer.userId)).toHaveLength(0);
   });
 
-  it('a repeat returns 200 with the current count', async () => {
+  itWithFeedOpen('a repeat returns 200 with the current count', async () => {
     const { original, viewer } = await reposted();
     await insertRepost(testApp.deps.db, { original });
     await expectUndone(await unrepost(original.id, { auth: viewer.auth }), 1);
@@ -209,7 +215,7 @@ describe('DELETE /v1/posts/:id/repost', () => {
     expect(await counters(original.id)).toEqual({ plain: 1, ranked: 1 });
   });
 
-  it("another user's repost is untouched", async () => {
+  itWithFeedOpen("another user's repost is untouched", async () => {
     const original = await insertPost(testApp.deps.db);
     const theirs = await insertRepost(testApp.deps.db, { original });
     const { userId, auth } = await member();
@@ -220,7 +226,7 @@ describe('DELETE /v1/posts/:id/repost', () => {
     expect(await counters(original.id)).toEqual({ plain: 1, ranked: 1 });
   });
 
-  it('undoing a processing repost moves no counter', async () => {
+  itWithFeedOpen('undoing a processing repost moves no counter', async () => {
     const original = await insertPost(testApp.deps.db);
     await insertRepost(testApp.deps.db, { original });
     const { userId, auth } = await member(2 * DAY_MS);

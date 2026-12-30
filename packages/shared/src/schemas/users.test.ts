@@ -1,17 +1,16 @@
 import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
+import { FollowUserResponseSchema, UnfollowUserResponseSchema } from './follow-user.ts';
 import {
   BlockUserResponseSchema,
   BlockedUserViewPageSchema,
   BlockedUserViewSchema,
-  FollowUserResponseSchema,
   GetUserParamsSchema,
   ListMyBlocksQuerySchema,
   ListUserFollowersQuerySchema,
   ListUserFollowingQuerySchema,
   ListUserPostsQuerySchema,
   UnblockUserResponseSchema,
-  UnfollowUserResponseSchema,
   UserSummarySchema,
 } from './users.ts';
 import { userSummaryFixture, userSummaryWithAvatarFixture } from './civic.fixtures.ts';

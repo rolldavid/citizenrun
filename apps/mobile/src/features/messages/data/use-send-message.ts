@@ -19,7 +19,8 @@ import { refreshConversation, refreshConversationLists } from '@/lib/realtime/re
 import { holdSession } from '@/lib/session-generation';
 import { storage } from '@/platform/storage';
 
-import { releaseLocalPhoto } from './use-message-photo';
+import type { LocalAttachment } from './chat-types';
+import { noteSent, releaseLocalFile } from './local-files';
 import type { MessagePage } from './use-thread';
 
 // L-optimistic-send. A sent message is drawn from its mutation (TanStack's "UI variables" style,
@@ -30,9 +31,9 @@ import type { MessagePage } from './use-thread';
 export type LocalSend = {
   conversationId: string | null; // E-MSG-05's conversation; null for a first message to a new pair (E-MSG-02)
   recipientId: string | null; // the other member: set for E-MSG-02, and for E-MSG-05 too (so a thread finds both)
-  input: MessageInput; // { id, body?, uploadKey?, shared? }; id from newId() once per tap
+  input: MessageInput; // id from newId() once per tap
   local: {
-    photo: { uri: string; width: number; height: number } | null; // the prepared photo, for the pending bubble
+    attachment: LocalAttachment | null; // what goes with it, for the pending bubble
     sharing: SharedItem | null; // the shared item, for the pending bubble
   };
 };
@@ -55,6 +56,10 @@ export function messageBody(input: MessageInput): SendMessageBody {
     id: input.id,
     ...(input.body === undefined ? {} : { body: input.body }),
     ...(input.uploadKey === undefined ? {} : { uploadKey: input.uploadKey }),
+    ...(input.attachmentUploadId === undefined
+      ? {}
+      : { attachmentUploadId: input.attachmentUploadId }),
+    ...(input.fileName === undefined ? {} : { fileName: input.fileName }),
     ...(input.shared === undefined ? {} : { shared: input.shared }),
   };
 }
@@ -160,9 +165,9 @@ function putMessage(client: QueryClient, conversationId: string, message: Messag
   });
 }
 
-/** Refetches every loaded page of the mounted conversation lists (E-MSG-01, both boxes). */
+/** Refetches the inbox and every loaded page of the mounted conversation lists (E-MSG-01, both boxes). */
 export function invalidateConversationLists(client: QueryClient): void {
-  for (const queryKey of liveKeys.conversationLists()) {
+  for (const queryKey of [...liveKeys.conversationLists(), liveKeys.chats()]) {
     void client.invalidateQueries({ queryKey, refetchType: 'active' });
   }
 }
@@ -215,8 +220,8 @@ export function useLocalSendMutation<T>(
       onSuccess(client, answer, variables);
     },
     onError: (error, variables) => {
-      // Its bubble went with the session, and the photo it held goes too.
-      if (error instanceof SessionOverError) releaseLocalPhoto(variables.input.id);
+      // Its bubble went with the session, and what it held goes too.
+      if (error instanceof SessionOverError) releaseLocalFile(variables.input.id);
     },
   });
 
@@ -246,7 +251,7 @@ export function useLocalSendMutation<T>(
       for (const mutation of failedSends(client, mutationKey, messageId)) {
         client.getMutationCache().remove(mutation);
       }
-      releaseLocalPhoto(messageId);
+      releaseLocalFile(messageId);
     },
     [client, mutationKey],
   );
@@ -313,6 +318,7 @@ export function useSendMessage(conversationId: string): {
     },
     (client, message, variables) => {
       const id = variables.conversationId ?? conversationId;
+      noteSent(message.id);
       insertConfirmedMessage(client, id, message);
       // Its requestMessagesLeft and canSend change, and its row in the lists. While the socket is
       // open the message's own event reads them.
@@ -321,7 +327,6 @@ export function useSendMessage(conversationId: string): {
         refreshConversationLists(client, id);
       }
       storage.remove(`draft:message:${id}`);
-      releaseLocalPhoto(message.id);
     },
   );
 }

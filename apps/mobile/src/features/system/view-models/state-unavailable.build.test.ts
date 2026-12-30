@@ -19,7 +19,7 @@ describe('stateUnavailableViewModel', () => {
     expect(view).toEqual({
       stateCode: 'VT',
       signedIn: false,
-      browseHref: '/',
+      browseHref: '/explore',
       deleteHref: null,
       onBack,
     });

@@ -3,7 +3,7 @@ import type { JSX } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { setSessionPresence } from '@/lib/session-state';
-import { shareWindow, showSharesOpen } from '@/lib/shares-open';
+import { hideShareWindow, shareWindow, showSharesOpen } from '@/lib/shares-open';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { askedCodeSettles, forgetLoadedCode } from '@/test/on-demand';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -14,7 +14,6 @@ import { sharedOffice } from '@/ui/present/shared-thing.fixtures';
 
 import { ShareButton } from '../components/share-button';
 import { SHARE_TEST_IDS } from '../components/share-test-ids';
-import { closeShare, resetShareStore } from '../view-models/share-store';
 
 import { ShareHost } from './share-host';
 
@@ -27,7 +26,7 @@ vi.mock('@/lib/on-demand', async (importOriginal) =>
 );
 vi.mock('@/features/system', () => ({
   useMe: () => ({
-    me: { onboardingStep: 'done', flags: { sharesOpen: { enabled: true } } },
+    me: { onboardingStep: 'done' },
   }),
 }));
 
@@ -70,7 +69,9 @@ beforeEach(() => {
   ]);
 });
 afterEach(() => {
-  act(resetShareStore);
+  act(() => {
+    hideShareWindow({ forget: true });
+  });
   showSharesOpen(null);
 });
 
@@ -129,7 +130,9 @@ it('a sheet that holds the control closes at once where the window is here alrea
   fireEvent.click(screen.getByTestId('one'));
   await arrive();
   expect(await screen.findByTestId(SHARE_TEST_IDS.sheet)).toBeTruthy();
-  act(closeShare);
+  act(() => {
+    hideShareWindow({ forget: false });
+  });
   expect(close.two).not.toHaveBeenCalled();
   fireEvent.click(screen.getByTestId('two'));
   expect(close.two).toHaveBeenCalledTimes(1);

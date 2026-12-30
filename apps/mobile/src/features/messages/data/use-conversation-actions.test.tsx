@@ -15,6 +15,9 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, StubMethod, StubReply } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
 
+import type { ChatThread } from './chat-types';
+import type { ChatsList } from './chats-list';
+import { chatsKeys } from './use-chats';
 import { useConversationActions } from './use-conversation-actions';
 
 const ID = '01890000-0000-7000-8000-000000005301';
@@ -54,6 +57,34 @@ function seed(): void {
   });
   client.setQueryData(getListConversationsInfiniteQueryKey(), { pages: [], pageParams: [] });
   client.setQueryData(getGetUnreadMessageCountsQueryKey(), COUNTS);
+}
+
+const ROW: ChatThread = {
+  kind: 'dm',
+  id: ID,
+  title: 'Fixture',
+  subtitle: null,
+  photo: null,
+  activityAt: '2026-11-16T11:00:00.000Z',
+  preview: null,
+  unread: true,
+  muted: false,
+  subject: null,
+};
+
+function seedInbox(): void {
+  queryClient.get().setQueryData<ChatsList>(chatsKeys.list('all'), {
+    threads: [ROW],
+    nextCursor: null,
+    asOf: '2026-11-16T12:00:00.000Z',
+    addedByFollowsAt: null,
+    joinsOpen: true,
+    refreshSeconds: 60,
+  });
+}
+
+function rows(): readonly ChatThread[] {
+  return queryClient.get().getQueryData<ChatsList>(chatsKeys.list('all'))?.threads ?? [];
 }
 
 function invalidated(queryKey: QueryKey): boolean | undefined {
@@ -143,6 +174,19 @@ describe('useConversationActions', () => {
     route('POST', `/v1/conversations/${ID}/decline`, apiError(409, 'not_a_request'));
     expect(await rejection(actions().decline())).toBeInstanceOf(ApiError);
     expect(cached(getGetConversationQueryKey(ID))).toEqual(THREAD);
+  });
+
+  it('the row of the inbox changes with the thread', async () => {
+    seedInbox();
+    route('POST', `/v1/conversations/${ID}/read`, { kind: 'empty', status: 204 });
+    await actions().markRead(MESSAGE);
+    expect(rows()).toEqual([{ ...ROW, unread: false }]);
+    route('PATCH', `/v1/conversations/${ID}`, json(200, { ...THREAD, muted: true }));
+    await actions().setMuted(true);
+    expect(rows()).toEqual([{ ...ROW, unread: false, muted: true }]);
+    route('DELETE', `/v1/conversations/${ID}`, { kind: 'empty', status: 204 });
+    await actions().deleteConversation();
+    expect(rows()).toEqual([]);
   });
 
   it('remove invalidates the thread', async () => {

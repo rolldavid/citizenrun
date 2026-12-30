@@ -114,6 +114,7 @@ async function windowGroups(
   cursorHead: string | null,
   take: number,
   switches: AlertSwitches,
+  reader: NoticeReader,
   /** The viewer's reminders that show nothing now; read where the window holds one that may. */
   reminders: () => Promise<readonly string[]>,
 ): Promise<GroupDescriptor[]> {
@@ -135,7 +136,7 @@ async function windowGroups(
           and n.id >= ${lo}::uuid and n.id < ${hi}::uuid
           and not (n.pinned and n.read_at is null)
           and n.id <> all(${sql.param(hidden)}::uuid[])
-          and ${listedNotificationSql(viewerId)}
+          and ${listedNotificationSql(viewerId, reader)}
         group by 1, 2
         ${cursorHead === null ? sql`` : sql`having ${head} < ${cursorHead}::uuid`}
         order by "headId" desc
@@ -161,6 +162,7 @@ async function nextWindow(
   viewerId: string,
   range: DayRange,
   cursorHead: string | null,
+  reader: NoticeReader,
 ): Promise<DayRange | null> {
   // index: notifications_user
   const rows = await db.execute<{ id: string }>(
@@ -169,7 +171,7 @@ async function nextWindow(
           and id >= ${uuidFloor(new Date(range.firstMs))}::uuid
           and id < ${uuidFloor(new Date(range.lastMs + DAY_MS))}::uuid
           ${cursorHead === null ? sql`` : sql`and id < ${cursorHead}::uuid`}
-          and ${listedTypeSql(sql`type`)} and not (pinned and read_at is null)
+          and ${listedTypeSql(sql`type`, reader)} and not (pinned and read_at is null)
         order by id desc
         limit ${WINDOW_ROWS}`,
     'objects',
@@ -212,7 +214,7 @@ export async function selectGroupPage(
   // No version 7 id is of a day before 1970.
   let left: DayRange = { firstMs: Math.max(lastMs - daysBack * DAY_MS, 0), lastMs };
   while (found.length <= limit && left.firstMs <= left.lastMs) {
-    const window = await nextWindow(db, viewerId, left, cursorHead);
+    const window = await nextWindow(db, viewerId, left, cursorHead, reader);
     if (window === null) {
       break;
     }
@@ -224,6 +226,7 @@ export async function selectGroupPage(
         cursorHead,
         limit + 1 - found.length,
         switches,
+        reader,
         reminders,
       )),
     );
@@ -236,12 +239,16 @@ export async function selectGroupPage(
  * The unread pinned rows, those of a changed deadline and of the end of a government first and then
  * the others, newest first within each, at most PINNED_MAX, each its own group.
  */
-export async function selectPinned(db: Db | Tx, viewerId: string): Promise<GroupDescriptor[]> {
+export async function selectPinned(
+  db: Db | Tx,
+  viewerId: string,
+  reader: NoticeReader = OLDER_APP,
+): Promise<GroupDescriptor[]> {
   // index: notifications_unread
   const rows = await db.execute<{ id: string }>(
     sql`select n.id from notifications n
         where n.user_id = ${viewerId}::uuid and n.pinned and n.read_at is null
-          and ${listedNotificationSql(viewerId)}
+          and ${listedNotificationSql(viewerId, reader)}
         order by (n.type in ('deadline_changed', 'government_ends')) desc, n.id desc
         limit ${PINNED_MAX}`,
     'objects',

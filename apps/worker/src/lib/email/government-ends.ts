@@ -27,15 +27,14 @@ function namedText(
       named.ended
         ? t('notifications:governmentEnds.ended', values)
         : t('notifications:governmentEnds.ends', values),
-      t('notifications:emailGovernmentEnds.source', { url: named.sourceUrl, ...PLAIN_TEXT }),
     ],
   };
 }
 
 /**
- * The email that tells a runner the government of the office has a last day (D-1111): the office,
- * the day, its source and the caution, with a button to the run plan. The generic form for a
- * private declaration names no office, day or source and links to the profile. The footer carries
+ * The email that tells a runner the government of the office has a last day (D-1111): the office
+ * and the day, with a button to the run plan. The generic form for a private declaration names no
+ * office and no day and links to the profile. The footer carries
  * the address, why, the unsubscribe link and the settings link.
  */
 export function governmentEndsParts(data: Data, t: NotificationsT): EmailParts {
@@ -53,7 +52,7 @@ export function governmentEndsParts(data: Data, t: NotificationsT): EmailParts {
       : `${data.publicUrl}/office/${encodeURIComponent(named.slug)}/run`;
   return {
     subject,
-    paragraphs: [...paragraphs, t('notifications:emailGovernmentEnds.caution', PLAIN_TEXT)],
+    paragraphs,
     footer: null,
     button: { label: t('notifications:emailGovernmentEnds.cta', PLAIN_TEXT), url: target },
     footerLines: optOutFooterLines(data, t('notifications:emailGovernmentEnds.why', PLAIN_TEXT), t),

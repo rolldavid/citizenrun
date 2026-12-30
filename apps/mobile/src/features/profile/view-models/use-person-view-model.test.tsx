@@ -22,6 +22,7 @@ import { openSharing, takeShared } from '@/test/shares';
 
 import { personClaimed, personOfficeholder, personUnclaimed } from './person.fixtures';
 import type { PersonReadyData, PersonViewModel } from './person.types';
+import { usePersonFirst } from './use-person-first';
 import { usePersonViewModel } from './use-person-view-model';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
@@ -97,7 +98,7 @@ function officeRequests() {
 }
 
 async function loaded(slug: string = SLUG) {
-  const hook = renderHookWithClient(() => usePersonViewModel(slug));
+  const hook = renderHookWithClient(() => usePersonViewModel(slug, usePersonFirst(slug)));
   await waitFor(() => {
     expect(hook.result.current.status).toBe('ready');
   });
@@ -107,7 +108,7 @@ async function loaded(slug: string = SLUG) {
 describe('usePersonViewModel', () => {
   it('loads and looks up the current office', async () => {
     stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
-    const hook = renderHookWithClient(() => usePersonViewModel(SLUG));
+    const hook = renderHookWithClient(() => usePersonViewModel(SLUG, usePersonFirst(SLUG)));
     expect(hook.result.current).toEqual({ status: 'loading' });
     await waitFor(() => {
       expect(hook.result.current.status).toBe('ready');
@@ -180,7 +181,7 @@ describe('usePersonViewModel', () => {
 
   it('not found', async () => {
     stub.use([personRoute(SLUG, apiError(404, 'not_found'))]);
-    const hook = renderHookWithClient(() => usePersonViewModel(SLUG));
+    const hook = renderHookWithClient(() => usePersonViewModel(SLUG, usePersonFirst(SLUG)));
     await waitFor(() => {
       expect(hook.result.current.status).toBe('error');
     });
@@ -256,34 +257,6 @@ describe('usePersonViewModel', () => {
     expect(stub.requests.some((request) => request.path.endsWith('/money'))).toBe(false);
   });
 
-  it('a signed-in viewer can report the profile', async () => {
-    writeMeToCache(queryClient.get(), fixtureMe());
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
-    const hook = await loaded();
-    const { menu } = readyOf(hook.result.current);
-    expect(menu.onShare).not.toBeNull();
-    act(() => {
-      menu.onReport?.();
-    });
-    expect(readyOf(hook.result.current).report.target).toEqual({ type: 'person', id: CAROL.id });
-  });
-
-  it('a visitor can only share', async () => {
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
-    const hook = await loaded();
-    const { menu } = readyOf(hook.result.current);
-    expect(menu.onShare).not.toBeNull();
-    expect(menu.onReport).toBeNull();
-  });
-
-  it('a person cannot be blocked', async () => {
-    writeMeToCache(queryClient.get(), fixtureMe());
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
-    const hook = await loaded();
-    expect(readyOf(hook.result.current).menu.onBlock).toBeNull();
-    expect(readyOf(hook.result.current).block.target).toBeNull();
-  });
-
   it("sharing prepares the person's link", async () => {
     stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
     const hook = await loaded();
@@ -342,7 +315,7 @@ describe('usePersonViewModel', () => {
       type: 'person',
       person: { id: CAROL.id, slug: CAROL.slug },
     });
-    expect(routerCalls.at(-1)).toMatchObject({ path: '/messages?share=1' });
+    expect(routerCalls.at(-1)).toMatchObject({ path: '/chats?share=1' });
   });
 
   it('a visitor is offered no Send in a message', async () => {
@@ -378,7 +351,7 @@ describe('usePersonViewModel on a public page', () => {
   it('renders ready from the page data before the API answers', async () => {
     page.answer = personPage(CAROL);
     stub.use([personRoute(SLUG, HANG), officeRoute(HANG)]);
-    const hook = renderHookWithClient(() => usePersonViewModel(SLUG));
+    const hook = renderHookWithClient(() => usePersonViewModel(SLUG, usePersonFirst(SLUG)));
     const first = hook.result.current;
     expect(first.status).toBe('ready');
     expect(first.status === 'ready' && first.refreshing).toBe(true);
@@ -393,7 +366,9 @@ describe('usePersonViewModel on a public page', () => {
     const dana = readyOf(personClaimed).person;
     page.answer = personPage(dana);
     stub.use([personRoute(dana.slug, HANG)]);
-    const hook = renderHookWithClient(() => usePersonViewModel(dana.slug));
+    const hook = renderHookWithClient(() =>
+      usePersonViewModel(dana.slug, usePersonFirst(dana.slug)),
+    );
     expect(hook.result.current).toEqual({ status: 'loading' });
     await waitFor(() => {
       expect(requests(`/v1/people/${dana.slug}`)).toHaveLength(1);
@@ -552,7 +527,7 @@ describe('usePersonViewModel on a public page', () => {
     setViewerPresence('signedIn');
     page.answer = personPage(CAROL);
     stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(HANG)]);
-    const hook = renderHookWithClient(() => usePersonViewModel(SLUG));
+    const hook = renderHookWithClient(() => usePersonViewModel(SLUG, usePersonFirst(SLUG)));
     expect(hook.result.current.status).toBe('ready');
     expect(heroRemovals()).toBe(1);
 
@@ -568,7 +543,7 @@ describe('usePersonViewModel on a public page', () => {
     setViewerPresence('signedOut');
     page.answer = personPage(CAROL);
     stub.use([personRoute(SLUG, HANG), officeRoute(HANG)]);
-    const hook = renderHookWithClient(() => usePersonViewModel(SLUG));
+    const hook = renderHookWithClient(() => usePersonViewModel(SLUG, usePersonFirst(SLUG)));
     expect(readyOf(hook.result.current).publicPage).not.toBeNull();
     expect(heroRemovals()).toBe(0);
   });

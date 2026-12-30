@@ -18,7 +18,7 @@ export type PersonActionsInput = {
   onEditLinks: () => void;
   /** The page is shown from the cache with no connection: what writes cannot be pressed. */
   stale: boolean;
-  /** Record or Funding is on the screen: nothing of the app's own asks the reader to act. */
+  /** Votes or money stand open: nothing of the app's own asks the reader to act. */
   besideMoney: boolean;
   /** Beside Follow; null draws nothing and keeps no room. */
   discuss: ReactElement | null;
@@ -26,10 +26,10 @@ export type PersonActionsInput = {
   support: PersonSupport | null;
 };
 
-/** The buttons of a person's header: the solid ones, then the ones that are words alone. */
-export type PersonActions = { actions: readonly ReactElement[]; quiet: readonly ReactElement[] };
+/** What a person's page offers: the main two, side by side, then the smaller ones on the page itself. */
+export type PersonActions = { main: readonly ReactElement[]; quiet: readonly ReactElement[] };
 
-const NONE: PersonActions = { actions: [], quiet: [] };
+const NONE: PersonActions = { main: [], quiet: [] };
 
 /** The owner's ways into editing, and into the discussion about them. */
 function ownerActions(
@@ -43,12 +43,13 @@ function ownerActions(
   }
   const offline = t('common:states.offlineAction');
   return {
-    actions: [
+    main: [
       <Button
         key="edit"
         variant="secondary"
         label={t('profile:own.edit')}
         href={owner.editHref}
+        fullWidth={true}
         testID={PERSON_TEST_IDS.editProfile}
       />,
       ...(discuss === null ? [] : [<Fragment key="discuss">{discuss}</Fragment>]),
@@ -78,11 +79,11 @@ function ownerActions(
 }
 
 /**
- * The buttons of a person's header, in order. A retired profile has none, and the owner gets the
- * ways into editing, then Discuss. Everyone else gets Follow, the solid one, then where the page holds
- * each: Discuss, "I'll help", Message, and the campaign's own Donate and Volunteer. Beside Record or
- * Funding the app's own Message is not drawn (D-948); "I'll help" never is, because those sections
- * then stand on screens of their own.
+ * What a person's page offers. A retired profile has nothing, and the owner gets the way into editing
+ * and Discuss. Everyone else gets Follow and Discuss side by side, each half as wide as what holds
+ * them; then as small ones, where the page has each: "I'll help", Message, and the campaign's own
+ * Donate and Volunteer. Beside open votes or money the app's own Message is not drawn (D-948); "I'll
+ * help" never is, because those sections then stand on screens of their own.
  */
 export function personActions(
   data: PersonReadyData,
@@ -96,15 +97,16 @@ export function personActions(
   if (owner !== null) {
     return ownerActions(data, t, input);
   }
-  const actions: ReactElement[] = [];
+  const main: ReactElement[] = [];
   const quiet: ReactElement[] = [];
   if (data.onToggleFollow !== null) {
-    actions.push(
+    main.push(
       <FollowButton
         key="follow"
         following={person.viewer.following}
         onToggle={data.onToggleFollow}
         emphasis="lead"
+        fullWidth={true}
         subject={person.name}
         itemKey={`person:${person.id}`}
         testID={PERSON_TEST_IDS.follow}
@@ -112,10 +114,10 @@ export function personActions(
     );
   }
   if (input.discuss !== null) {
-    actions.push(<Fragment key="discuss">{input.discuss}</Fragment>);
+    main.push(<Fragment key="discuss">{input.discuss}</Fragment>);
   }
   if (help !== null && !input.besideMoney) {
-    actions.push(<HelpButton key="help" help={help} stale={input.stale} t={t} />);
+    quiet.push(<HelpButton key="help" help={help} stale={input.stale} t={t} />);
   }
   const message = { href: data.messageHref, onAsk: data.onAskToMessage };
   if (hasMessage(message) && !input.besideMoney) {
@@ -166,5 +168,5 @@ export function personActions(
     PERSON_TEST_IDS.volunteerOpen,
     { link: PERSON_TEST_IDS.volunteer, domain: PERSON_TEST_IDS.volunteerDomain },
   );
-  return { actions, quiet };
+  return { main, quiet };
 }

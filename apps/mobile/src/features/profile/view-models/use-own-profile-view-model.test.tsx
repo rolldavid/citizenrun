@@ -4,7 +4,6 @@ import type {
   Me,
   OfficeSummary,
   Page,
-  PostView,
   UserProfile,
 } from '@citizenrun/shared';
 import {
@@ -24,11 +23,7 @@ import {
   fixtureOfficeSummary,
 } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
-import {
-  fixturePost,
-  fixtureUser,
-  fixtureUserProfile,
-} from '@/lib/view-models/__fixtures__/social';
+import { fixtureUser, fixtureUserProfile } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubReply } from '@/test/api-stub';
@@ -39,7 +34,6 @@ import { resetRouterMock, routerModule, setScreenFocused } from '@/test/router-m
 
 import { BOOKMARKS_PAGE_SIZE } from '../data/my-bookmarks';
 import { RUNNING_PAGE_SIZE } from '../data/my-declarations';
-import { USER_POSTS_PAGE_SIZE } from '../data/user-queries';
 
 import type { OwnProfileViewModel } from './own-profile.types';
 import { useOwnProfileViewModel } from './use-own-profile-view-model';
@@ -92,12 +86,6 @@ const OWN: UserProfile = fixtureUserProfile({
   counts: { posts: 1, followers: 5, following: 3 },
   isSelf: true,
 });
-const OWN_POST: PostView = fixturePost({
-  id: '01890000-0000-7000-8000-000000009301',
-  author: fixtureUser({ id: OWN.id, handle: 'test_fixture', name: 'Fixture Person' }),
-});
-const POSTS_PAGE: Page<PostView> = { items: [OWN_POST], nextCursor: null };
-
 let stub: ApiStub;
 
 function answer(
@@ -108,7 +96,6 @@ function answer(
     { method: 'GET', path: DECLARATIONS, reply: declarations },
     { method: 'GET', path: BOOKMARKS, reply: bookmarks },
     { method: 'GET', path: PROFILE, reply: json(200, OWN) },
-    { method: 'GET', path: POSTS, reply: json(200, POSTS_PAGE) },
   ]);
 }
 
@@ -184,10 +171,7 @@ describe('useOwnProfileViewModel', () => {
     const data = dataOf(hook.result.current);
     expect(data.me.handle).toBe('test_fixture');
     expect(data.tab).toBe('running');
-    expect(data.tabs).toEqual(['posts', 'running', 'bookmarks']);
     expect(data.profile).toEqual(OWN);
-    expect(data.posts).toBeNull();
-    expect(data.createHref).toBe('/create');
     expect(data.editHref).toBe('/settings/profile');
     expect(data.settingsHref).toBe('/settings');
     expect(data.exploreHref).toBe('/explore');
@@ -205,38 +189,22 @@ describe('useOwnProfileViewModel', () => {
     });
   });
 
-  it('the posts tab is the default without a declaration', async () => {
+  it('opens on the bookmarks without a declaration, and never asks for posts', async () => {
     answer(json(200, NO_RUNNING), json(200, BOOKMARK_PAGE));
     const hook = await mount();
     const data = dataOf(hook.result.current);
-    expect(data.tab).toBe('posts');
+    expect(data.tab).toBe('bookmarks');
     expect(data.running.status).toBe('end');
     expect(data.running.items).toEqual([]);
-    expect(requestsTo(POSTS).map((request) => request.query)).toEqual([
-      { limit: String(USER_POSTS_PAGE_SIZE) },
-    ]);
-    expect(data.posts).toMatchObject({
-      items: [{ post: OWN_POST, href: `/p/${OWN_POST.id}` }],
-      status: 'end',
-    });
-  });
-
-  it('Running stays the default with one', async () => {
-    answer(json(200, RUNNING_PAGE), json(200, BOOKMARK_PAGE));
-    const hook = await mount();
-    const data = dataOf(hook.result.current);
-    expect(data.tab).toBe('running');
-    expect(data.posts).toBeNull();
-    // The grid is not read while its tab is closed.
-    expect(requestsTo(POSTS)).toEqual([]);
-
     act(() => {
-      dataOf(hook.result.current).onTabChange('posts');
+      dataOf(hook.result.current).onTabChange('running');
     });
     await settle();
-    expect(dataOf(hook.result.current).tab).toBe('posts');
-    expect(requestsTo(POSTS)).toHaveLength(1);
-    expect(dataOf(hook.result.current).posts?.items).toHaveLength(1);
+    act(() => {
+      dataOf(hook.result.current).onRefresh();
+    });
+    await settle();
+    expect(requestsTo(POSTS)).toEqual([]);
   });
 
   it('counts come from the public profile', async () => {
@@ -255,7 +223,6 @@ describe('useOwnProfileViewModel', () => {
       { method: 'GET', path: DECLARATIONS, reply: json(200, NO_RUNNING) },
       { method: 'GET', path: BOOKMARKS, reply: json(200, BOOKMARK_PAGE) },
       { method: 'GET', path: PROFILE, reply: apiError(404, 'not_found') },
-      { method: 'GET', path: POSTS, reply: apiError(404, 'not_found') },
     ]);
     const hook = await mount(
       fixtureMe({
@@ -268,30 +235,23 @@ describe('useOwnProfileViewModel', () => {
       data: {
         settingsHref: '/settings',
         profile: null,
-        tabs: ['running', 'bookmarks'],
-        tab: 'running',
-        posts: null,
+        tab: 'bookmarks',
       },
     });
     act(() => {
-      dataOf(hook.result.current).onTabChange('bookmarks');
+      dataOf(hook.result.current).onTabChange('running');
     });
     expect(dataOf(hook.result.current).bookmarks.items[0]?.office).toEqual(SAVED);
     await focus(false);
     await focus(true);
-    expect(dataOf(hook.result.current).tab).toBe('bookmarks');
+    expect(dataOf(hook.result.current).tab).toBe('running');
     expect(stub.requests.filter(({ path }) => path.startsWith('/v1/users/'))).toEqual([]);
   });
 
-  it('hides cached posts and counts when suspension starts on the Posts tab', async () => {
+  it('hides the cached counts when suspension starts', async () => {
     answer(json(200, RUNNING_PAGE), json(200, BOOKMARK_PAGE));
     const hook = await mount();
-    act(() => {
-      dataOf(hook.result.current).onTabChange('posts');
-    });
-    await waitFor(() => {
-      expect(dataOf(hook.result.current).posts?.items).toHaveLength(1);
-    });
+    expect(dataOf(hook.result.current).profile).toEqual(OWN);
     act(() => {
       writeMeToCache(
         queryClient.get(),
@@ -305,7 +265,6 @@ describe('useOwnProfileViewModel', () => {
       expect(dataOf(hook.result.current)).toMatchObject({
         tab: 'running',
         profile: null,
-        posts: null,
         settingsHref: '/settings',
       });
     });
@@ -394,8 +353,6 @@ describe('useOwnProfileViewModel', () => {
     expect(requestsTo(DECLARATIONS)).toHaveLength(2);
     expect(requestsTo(BOOKMARKS)).toHaveLength(2);
     expect(requestsTo(PROFILE)).toHaveLength(2);
-    // The grid's tab is closed, so a refresh does not ask for it.
-    expect(requestsTo(POSTS)).toEqual([]);
     expect(dataOf(hook.result.current).tab).toBe('bookmarks');
   });
 

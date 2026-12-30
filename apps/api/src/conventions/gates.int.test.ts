@@ -1,5 +1,5 @@
 import { clientErrors, markAccountDeleting, rateLimits, sessions, users } from '@citizenrun/db';
-import { captureOsEvents, insertUser } from '@citizenrun/db/testing';
+import { captureOsEvents, insertUser, noJobs } from '@citizenrun/db/testing';
 import type { UserRow } from '@citizenrun/db';
 import { newId } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
@@ -448,7 +448,7 @@ describe('sessions and gates', () => {
       const deleting = await insertUser(db);
       await insertSession(db, { userId: deleting.id });
       await settle();
-      await db.transaction((tx) => markAccountDeleting(tx, deleting.id));
+      await db.transaction((tx) => markAccountDeleting(tx, deleting.id, noJobs));
       await capture.flush();
       expect(capture.events).toStrictEqual([{ u: deleting.id, t: 'session_ended' }]);
     } finally {

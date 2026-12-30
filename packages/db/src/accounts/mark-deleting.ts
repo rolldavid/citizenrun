@@ -1,5 +1,6 @@
 import { and, eq, ne, sql } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
+import type { Enqueue } from '../queue/enqueue.ts';
 import { emitEvent, notifyCounterparts } from '../realtime.ts';
 import { sessions, users } from '../schema/accounts.ts';
 
@@ -11,9 +12,13 @@ export type MarkDeletingResult = { marked: boolean; sessionsEnded: number };
  * enqueues account.delete in the same transaction (L-account-deletion). A user already deleting
  * keeps the first request time and `marked` is false. Sends `session_ended` for every session of
  * the user and `unread` to everyone who shares a conversation with them, on commit (E-12, E-16,
- * D-467).
+ * D-467), and has the rooms they wrote in read again.
  */
-export async function markAccountDeleting(tx: Tx, userId: string): Promise<MarkDeletingResult> {
+export async function markAccountDeleting(
+  tx: Tx,
+  userId: string,
+  enqueue: Enqueue,
+): Promise<MarkDeletingResult> {
   const marked = await tx
     .update(users)
     .set({ status: 'deleting', deletionRequestedAt: sql`now()` })
@@ -22,6 +27,6 @@ export async function markAccountDeleting(tx: Tx, userId: string): Promise<MarkD
   // Index sessions_user. ws_ticket challenges go with their sessions by the cascade.
   const ended = await tx.delete(sessions).where(eq(sessions.userId, userId));
   await emitEvent(tx, { u: userId, t: 'session_ended' });
-  await notifyCounterparts(tx, userId);
+  await notifyCounterparts(tx, userId, enqueue);
   return { marked: marked.length > 0, sessionsEnded: ended.rowCount ?? 0 };
 }

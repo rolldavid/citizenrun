@@ -55,6 +55,11 @@ describe('the public documents', () => {
     }
   });
 
+  it('the privacy text says that a file was looked at by its kind, not that it is safe', () => {
+    const text = DOCUMENTS.find(({ file }) => file === 'privacy.md')?.text;
+    expect(text).toContain('It does not tell whether a file is safe to open');
+  });
+
   it('no document names a person of the sample bundle', () => {
     const names = peopleNames();
     expect(names.length).toBeGreaterThan(0);

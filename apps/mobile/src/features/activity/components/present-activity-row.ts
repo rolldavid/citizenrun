@@ -23,8 +23,8 @@ import { createElement } from 'react';
 
 import type { FollowButtonProps } from '@/ui/components/follow-button';
 import type { NotificationRowProps } from '@/ui/components/notification-row';
-import { sourceDomain } from '@/ui/present/present-sources';
 
+import { roomNameOf } from '../view-models/activity.build';
 import type { ActivityRow } from '../view-models/activity.types';
 
 import type { ClaimActionButtonProps } from './claim-action-button';
@@ -52,6 +52,7 @@ type Leading = NotificationRowProps['leading'];
 type Sentence = Pick<NotificationRowProps, 'text' | 'accessibleText'>;
 type Parts = Sentence & { leading: Leading; note?: string | null };
 type Notice = Extract<NotificationView, { type: 'account_notice' }>;
+type CandidacyNews = Extract<NotificationView, { type: 'candidacy_changed' }>['news'];
 
 /** The closing a reminder names, in the office's own zone. */
 function closingWindow(
@@ -82,17 +83,12 @@ function plain(value: string): string {
 
 /**
  * One sentence from one key, said twice: once with its names marked, drawn with the names in the
- * strong face, and once with them plain, for the accessible name. Words quoted `under` it stand on
- * a line of their own after it, and follow it in the name.
+ * strong face, and once with them plain, for the accessible name.
  */
-function sentence(
-  say: (name: (value: string) => string) => string,
-  under: string | null = null,
-): Sentence {
-  const quoted = under === null || under === '' ? null : under;
+function sentence(say: (name: (value: string) => string) => string): Sentence {
   return {
-    text: createElement(RichSentence, { parts: splitMarked(say(markName)), under: quoted }),
-    accessibleText: quoted === null ? say(plain) : `${say(plain)} ${quoted}`,
+    text: createElement(RichSentence, { parts: splitMarked(say(markName)) }),
+    accessibleText: say(plain),
   };
 }
 
@@ -136,10 +132,35 @@ function noted(
     : { ...said, note, accessibleText: `${said.accessibleText} ${note}` };
 }
 
-/** "Source: clerk.house.gov"; null where the row has no official page to name. */
-function sourceNote(sourceUrl: string | null, t: TFunction): string | null {
-  const host = sourceDomain(sourceUrl);
-  return host === null ? null : t('notifications:rowSource', { host });
+/** "Election of Nov 3, 2026."; null where no day is on file. */
+function electionNote(date: string | null, t: TFunction, ctx: ActivityRowCtx): string | null {
+  return date === null
+    ? null
+    : t('notifications:rowElection', { date: formatDate(date, ctx.locale, 'medium') });
+}
+
+/** What a list now says of a candidate; null for news this build does not know. */
+function candidacyNews(
+  news: CandidacyNews,
+  values: { person: string; office: string },
+  t: TFunction,
+): string | null {
+  switch (news) {
+    case 'qualified':
+      return t('notifications:candidacyChanged.qualified', values);
+    case 'on_ballot':
+      return t('notifications:candidacyChanged.onBallot', values);
+    case 'advanced':
+      return t('notifications:candidacyChanged.advanced', values);
+    case 'withdrawn':
+      return t('notifications:candidacyChanged.withdrawn', values);
+    case 'disqualified':
+      return t('notifications:candidacyChanged.disqualified', values);
+    case 'again':
+      return t('notifications:candidacyChanged.again', values);
+    default:
+      return null;
+  }
 }
 
 /** A filing date as a sentence writes it: "Fri, Nov 27", with the year when it is not this year there. */
@@ -177,21 +198,37 @@ function noticeSentence(n: Notice, t: TFunction, ctx: ActivityRowCtx): Sentence 
         case 'user':
         case 'export':
         case 'person':
+        case 'room':
           return null;
         default:
           return null;
       }
-    case 'post_failed':
-      return sentence(() => t('notifications:accountNotice.postFailed'));
     case 'profile_reset':
       return sentence(() => t('notifications:accountNotice.profileReset'));
     case 'export_ready':
       return sentence(() => t('notifications:accountNotice.exportReady'));
+    case 'chat_removed':
+    case 'chat_read_only': {
+      const supportEmail = ctx.supportEmail ?? '';
+      if (n.notice === 'chat_removed') {
+        return sentence(() =>
+          supportEmail === ''
+            ? t('notifications:accountNotice.chatRemoved')
+            : t('notifications:accountNotice.chatRemovedAppeal', { supportEmail }),
+        );
+      }
+      return sentence(() =>
+        supportEmail === ''
+          ? t('notifications:accountNotice.chatReadOnly')
+          : t('notifications:accountNotice.chatReadOnlyAppeal', { supportEmail }),
+      );
+    }
     // The row carries no person, so the two links sentences name none.
     case 'links_approved':
       return sentence(() => t('activity:links.approved'));
     case 'links_rejected':
       return sentence(() => t('activity:links.rejected'));
+    case 'post_failed':
     default:
       // A notice this build does not know is not drawn.
       return null;
@@ -202,70 +239,6 @@ function noticeSentence(n: Notice, t: TFunction, ctx: ActivityRowCtx): Sentence 
 function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | null {
   const n = row.notification;
   switch (n.type) {
-    case 'like': {
-      const who = faces(n);
-      if (who === null) {
-        return null;
-      }
-      const { actor, others } = who;
-      return {
-        leading: who.leading,
-        ...(others === 0
-          ? sentence((name) => t('notifications:like.single', { actor: name(actor) }))
-          : sentence((name) =>
-              t('notifications:like.grouped', { actor: name(actor), count: others }),
-            )),
-      };
-    }
-    case 'comment': {
-      const who = faces(n);
-      if (who === null) {
-        return null;
-      }
-      const { actor, others } = who;
-      const { excerpt } = n.comment;
-      return {
-        leading: who.leading,
-        ...(others === 0
-          ? sentence((name) => t('notifications:comment.single', { actor: name(actor) }), excerpt)
-          : sentence(
-              (name) => t('notifications:comment.grouped', { actor: name(actor), count: others }),
-              excerpt,
-            )),
-      };
-    }
-    case 'reply': {
-      const who = faces(n);
-      if (who === null) {
-        return null;
-      }
-      const { actor, others } = who;
-      const { excerpt } = n.comment;
-      return {
-        leading: who.leading,
-        ...(others === 0
-          ? sentence((name) => t('notifications:reply.single', { actor: name(actor) }), excerpt)
-          : sentence(
-              (name) => t('notifications:reply.grouped', { actor: name(actor), count: others }),
-              excerpt,
-            )),
-      };
-    }
-    case 'repost': {
-      const who = faces(n);
-      if (who === null) {
-        return null;
-      }
-      const { actor, others } = who;
-      return {
-        leading: who.leading,
-        ...(others === 0
-          ? sentence((name) => t('notifications:repost.single', { actor: name(actor) }))
-          : sentence((name) =>
-              t('notifications:repost.grouped', { actor: name(actor), count: others }),
-            )),
-      };
-    }
     case 'follow': {
       const who = faces(n);
       if (who === null) {
@@ -278,21 +251,6 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
           ? sentence((name) => t('notifications:follow.single', { actor: name(actor) }))
           : sentence((name) =>
               t('notifications:follow.grouped', { actor: name(actor), count: others }),
-            )),
-      };
-    }
-    case 'tag': {
-      const who = faces(n);
-      if (who === null) {
-        return null;
-      }
-      const { actor, others } = who;
-      return {
-        leading: who.leading,
-        ...(others === 0
-          ? sentence((name) => t('notifications:tag.single', { actor: name(actor) }))
-          : sentence((name) =>
-              t('notifications:tag.grouped', { actor: name(actor), count: others }),
             )),
       };
     }
@@ -366,13 +324,10 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
       const ended = daysUntil(n.endsOn, n.timezone, ctx.now) <= 0;
       return {
         leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
-        ...noted(
-          sentence((name) =>
-            ended
-              ? t('notifications:governmentEnds.rowEnded', { office: name(title), date })
-              : t('notifications:governmentEnds.rowEnds', { office: name(title), date }),
-          ),
-          [sourceNote(n.sourceUrl, t)],
+        ...sentence((name) =>
+          ended
+            ? t('notifications:governmentEnds.rowEnded', { office: name(title), date })
+            : t('notifications:governmentEnds.rowEnds', { office: name(title), date }),
         ),
       };
     }
@@ -409,9 +364,15 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
     }
     case 'new_filing': {
       const { title } = n.office;
+      const person = n.person.name;
       return {
         leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
-        ...sentence((name) => t('notifications:newFiling.single', { office: name(title) })),
+        ...noted(
+          sentence((name) =>
+            t('notifications:newFiling.single', { person: name(person), office: name(title) }),
+          ),
+          [electionNote(n.electionDate, t, ctx)],
+        ),
       };
     }
     case 'claim_prompt': {
@@ -452,14 +413,102 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
           return null;
       }
     }
+    case 'candidacy_changed': {
+      const values = { person: n.person.name, office: n.office.title };
+      if (candidacyNews(n.news, values, t) === null) {
+        return null;
+      }
+      return {
+        leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+        ...noted(
+          sentence(
+            (name) =>
+              candidacyNews(
+                n.news,
+                { person: name(values.person), office: name(values.office) },
+                t,
+              ) ?? '',
+          ),
+          [electionNote(n.electionDate, t, ctx)],
+        ),
+      };
+    }
+    case 'new_chat': {
+      const who = faces(n);
+      if (who === null) {
+        return null;
+      }
+      const { actor } = who;
+      return {
+        leading: who.leading,
+        ...sentence((name) => t('notifications:newChat.single', { actor: name(actor) })),
+      };
+    }
+    case 'group_invited': {
+      const who = faces(n);
+      if (who === null) {
+        return null;
+      }
+      const { actor } = who;
+      return {
+        leading: who.leading,
+        ...sentence((name) =>
+          t('notifications:groupInvited.single', { actor: name(actor), group: name(n.groupName) }),
+        ),
+      };
+    }
+    case 'discussion_added': {
+      const leading: Leading = { kind: 'icon', icon: 'chats' };
+      const { discussionCount: count } = n;
+      if (count > 1) {
+        return {
+          leading,
+          ...sentence(() => t('notifications:discussionAdded.grouped', { count })),
+        };
+      }
+      const subject = roomNameOf(n.room);
+      return subject === null
+        ? null
+        : {
+            leading,
+            ...sentence((name) =>
+              t('notifications:discussionAdded.single', { subject: name(subject) }),
+            ),
+          };
+    }
+    case 'room_reply': {
+      const who = faces(n);
+      const room = roomNameOf(n.room);
+      if (who === null || room === null) {
+        return null;
+      }
+      const { actor, others } = who;
+      return {
+        leading: who.leading,
+        ...(others === 0
+          ? sentence((name) =>
+              t('notifications:roomReply.single', { actor: name(actor), room: name(room) }),
+            )
+          : sentence((name) =>
+              t('notifications:roomReply.grouped', {
+                actor: name(actor),
+                count: others,
+                room: name(room),
+              }),
+            )),
+      };
+    }
     case 'new_registration':
       return {
         leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
         ...noted(
           sentence((name) =>
-            t('notifications:newRegistration.row', { person: name(n.person.name) }),
+            t('notifications:newRegistration.single', {
+              person: name(n.person.name),
+              office: name(n.office.title),
+            }),
           ),
-          [alertOfficeNote(n.office.title, t)],
+          [electionNote(n.electionDate, t, ctx)],
         ),
       };
     case 'new_vote': {
@@ -472,10 +521,7 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
         leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
         ...noted(
           sentence((name) => newVoteSentence({ ...vote, person: name(n.person.name) }, t)),
-          [
-            newVoteNote({ office: n.office.title, voteDate, votes }, t, ctx.locale),
-            sourceNote(vote.itemUrl, t),
-          ],
+          [newVoteNote({ office: n.office.title, voteDate, votes }, t, ctx.locale)],
         ),
       };
     }
@@ -506,7 +552,6 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
             before === null || asOf === null ? null : moneyBeforeSentence(before, t, ctx.locale),
             alertOfficeNote(n.office.title, t),
             n.count > 1 ? t('notifications:newMoney.rowMore', { count: n.count - 1 }) : null,
-            sourceNote(n.sourceUrl, t),
           ],
         ),
       };
@@ -524,10 +569,10 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
                 t('notifications:resultCertified.row', { office: name(n.office.title) }),
               ),
               [
-                t('notifications:resultCertified.rowDay', {
-                  date: formatDate(n.electionDate, ctx.locale, 'medium'),
-                }),
-                sourceNote(n.sourceUrl, t),
+                n.person === null
+                  ? null
+                  : t('notifications:resultCertified.rowPerson', { person: n.person.name }),
+                electionNote(n.electionDate, t, ctx),
               ],
             )),
       };
@@ -554,11 +599,16 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
                   : t('notifications:holderChanged.rowSince', {
                       date: formatDate(since, ctx.locale, 'medium'),
                     }),
-                sourceNote(n.sourceUrl, t),
               ],
             )),
       };
     }
+    // The notices of the feed, which left the app (D-1175).
+    case 'like':
+    case 'comment':
+    case 'reply':
+    case 'repost':
+    case 'tag':
     default:
       // A kind this build does not know is not drawn.
       return null;
@@ -578,14 +628,6 @@ function followBackOf(row: ActivityRow): ActivityRowProps['followBack'] {
     subject: actor.name ?? AT + actor.handle,
     itemKey: `user:${actor.id}`,
   };
-}
-
-/** The picture of the post a row is about; null where the post has none, or the row is about none. */
-function thumbOf(n: NotificationView): NonNullable<ActivityRowProps['thumb']> | null {
-  if (!('post' in n) || n.post.thumb === null) {
-    return null;
-  }
-  return { key: n.post.thumb.key, url: n.post.thumb.url };
 }
 
 /** "This is me", where the row offers it: on a claim prompt whose profile can still be claimed. */
@@ -618,7 +660,6 @@ export function presentActivityRow(
     ageLabel: relativeAge(row.notification.createdAt, ctx.now, ctx.locale, t),
     unread: !row.notification.read,
     pinned: place === 'pinned',
-    thumb: thumbOf(row.notification),
     followBack: followBackOf(row),
     claim: claimOf(row),
     href: row.href,

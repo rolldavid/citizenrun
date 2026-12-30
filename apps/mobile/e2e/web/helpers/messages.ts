@@ -127,7 +127,11 @@ export async function unreadCounts(member: Member): Promise<UnreadMessageCounts>
  */
 export async function withLiveSocket(page: Page, navigate: () => Promise<unknown>): Promise<void> {
   const mePath = operationPath('getMe');
-  const countsPath = operationPath('getUnreadMessageCounts');
+  // The menu's count of unread chats, and the inbox's own of messages.
+  const countsPaths: readonly string[] = [
+    operationPath('getChatsUnread'),
+    operationPath('getUnreadMessageCounts'),
+  ];
   const seen = { socket: false, resync: false, counts: false };
   const out = new Set<Request>();
   const onSocket = (socket: WebSocket): void => {
@@ -137,7 +141,7 @@ export async function withLiveSocket(page: Page, navigate: () => Promise<unknown
   };
   const onRequest = (request: Request): void => {
     const { pathname } = new URL(request.url());
-    if (request.method() !== 'GET' || (pathname !== mePath && pathname !== countsPath)) {
+    if (request.method() !== 'GET' || (pathname !== mePath && !countsPaths.includes(pathname))) {
       return;
     }
     out.add(request);
@@ -147,7 +151,7 @@ export async function withLiveSocket(page: Page, navigate: () => Promise<unknown
   };
   const onResponse = (response: Response): void => {
     const asked = out.has(response.request()) && response.ok();
-    if (asked && new URL(response.url()).pathname === countsPath) {
+    if (asked && countsPaths.includes(new URL(response.url()).pathname)) {
       seen.counts = true;
     }
   };

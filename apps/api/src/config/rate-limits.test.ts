@@ -86,6 +86,9 @@ describe('rate-limit policies', () => {
       ],
       'me.read': [{ subject: 'user', action: 'me_read', limit: 120, window: '1m', store: 'db' }],
       'me.write': [{ subject: 'user', action: 'me_write', limit: 30, window: '1m', store: 'db' }],
+      campaigns_read: [
+        { subject: 'user', action: 'campaigns', limit: 120, window: '1m', store: 'db' },
+      ],
       'me.issues': [{ subject: 'user', action: 'me_issues', limit: 90, window: '1m', store: 'db' }],
       'me.delete': [{ subject: 'user', action: 'me_delete', limit: 5, window: '1h', store: 'db' }],
       'me.export': [{ subject: 'user', action: 'me_export', limit: 10, window: '1h', store: 'db' }],
@@ -278,6 +281,23 @@ describe('rate-limit policies', () => {
       'messages.write': [
         { subject: 'user', action: 'msgw', limit: 120, window: '1m', store: 'db' },
       ],
+      'rooms.read': [
+        { subject: 'user', action: 'roomr', limit: 480, window: '1m', store: 'memory' },
+        {
+          subject: 'ip',
+          action: 'room_door',
+          limit: 60,
+          window: '1m',
+          store: 'memory',
+          when: 'logged_out',
+        },
+      ],
+      'rooms.join': [{ subject: 'user', action: 'roomj', limit: 30, window: '1m', store: 'db' }],
+      'rooms.send': [{ subject: 'user', action: 'rooms', limit: 30, window: '1m', store: 'db' }],
+      'rooms.write': [{ subject: 'user', action: 'roomw', limit: 120, window: '1m', store: 'db' }],
+      'chats.read': [{ subject: 'user', action: 'chatr', limit: 120, window: '1m', store: 'db' }],
+      'chats.links': [{ subject: 'user', action: 'chatl', limit: 120, window: '1m', store: 'db' }],
+      'chats.unread': [{ subject: 'user', action: 'chatu', limit: 120, window: '1m', store: 'db' }],
       'ws.upgrade': [{ subject: 'user', action: 'ws', limit: 30, window: '1m', store: 'db' }],
       'v1.unmatched': [
         { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },
@@ -296,6 +316,10 @@ describe('rate-limit policies', () => {
     expect(
       Object.keys(RATE_LIMIT_POLICIES).filter((name) => name.startsWith('recordAdmin.')),
     ).toEqual([]);
+  });
+
+  it("a member's reading of a chat takes nothing from the day's allowance of public pages", () => {
+    expect(dailyReadsOf('rooms.read')).toBeNull();
   });
 
   it('the reply policy is 20 an hour per user', () => {
@@ -379,12 +403,12 @@ describe('rate-limit policies', () => {
     }
   });
 
-  it('a user rule always counts in rate_limits, and memory holds only address rules', () => {
+  it('a user rule counts in rate_limits, but for reading rooms alone (D-1181)', () => {
     for (const [name, rules] of Object.entries(RATE_LIMIT_POLICIES)) {
       for (const rule of rules) {
         expect(['db', 'memory'], name).toContain(rule.store);
         if (rule.subject === 'user') {
-          expect(rule.store, name).toBe('db');
+          expect(rule.store, name).toBe(name === 'rooms.read' ? 'memory' : 'db');
         }
       }
     }

@@ -30,7 +30,7 @@ export type LinksFakeCall =
   | { op: 'fontsReady'; faces: readonly PageFontFace[] }
   | { op: 'followAppTarget'; href: string }
   | { op: 'sendBeacon'; nudgeId: NudgeId; target: BeaconTarget | null }
-  | { op: 'removePublicHero' }
+  | { op: 'removePublicHero'; list?: string }
   | { op: 'keepAddress' }
   | { op: 'releaseAddress' }
   | { op: 'runViewTransition'; name: string | null }
@@ -47,7 +47,7 @@ const calls: LinksFakeCall[] = [];
 const keyListeners = new Set<KeyListener>();
 const historyStepListeners = new Set<HistoryStepListener>();
 const backHolds: (() => void)[] = [];
-const quietWork = new Set<() => void>();
+const quietWork = new Map<() => void, { onlyFast?: boolean } | undefined>();
 const reloaded = new Set<ReloadReason>();
 const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
@@ -164,8 +164,8 @@ export const links: Links = {
   },
   readPublicPageData: () => state.publicPageData,
   pageViewer: () => state.pageViewer,
-  removePublicHero: () => {
-    calls.push({ op: 'removePublicHero' });
+  removePublicHero: (list) => {
+    calls.push({ op: 'removePublicHero', ...(list === undefined ? {} : { list }) });
   },
   keepAddress: () => {
     calls.push({ op: 'keepAddress' });
@@ -205,8 +205,8 @@ export const links: Links = {
   },
   newestLink: () => state.newestLink,
   // Runs when the test says that the page is quiet.
-  whenQuiet: (work) => {
-    quietWork.add(work);
+  whenQuiet: (work, options) => {
+    quietWork.set(work, options);
     return () => {
       quietWork.delete(work);
     };
@@ -254,8 +254,11 @@ export const linksFake = {
     return onBack !== undefined;
   },
   /** The page has nothing to do: runs what waits for it, each once, and answers how many there were. */
-  beQuiet: (): number => {
-    const waiting = [...quietWork];
+  /** The page is quiet, on a connection that is fast or not: how much ran. */
+  beQuiet: (isFast = true): number => {
+    const waiting = [...quietWork]
+      .filter(([, options]) => isFast || options?.onlyFast !== true)
+      .map(([work]) => work);
     quietWork.clear();
     for (const work of waiting) {
       work();

@@ -5,7 +5,7 @@ import type { StateUnavailableViewModel } from './state-unavailable.types';
 export const stateUnavailableNamed = {
   stateCode: 'VT',
   signedIn: false,
-  browseHref: '/',
+  browseHref: '/explore',
   deleteHref: null,
   onBack: noop,
 } satisfies StateUnavailableViewModel;
@@ -13,7 +13,7 @@ export const stateUnavailableNamed = {
 export const stateUnavailableGeneric = {
   stateCode: null,
   signedIn: true,
-  browseHref: '/',
+  browseHref: '/explore',
   deleteHref: '/settings/delete-account',
   onBack: noop,
 } satisfies StateUnavailableViewModel;

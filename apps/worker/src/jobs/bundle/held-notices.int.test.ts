@@ -27,7 +27,7 @@ import type { BFiling, JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { peekQueue, runJob } from '../../testing/job.ts';
+import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
 import { cleanupRetention } from '../cleanup/retention.ts';
 import { notifyEvent } from '../notify/event.ts';
 import { filingsMatch } from './filings-match.ts';
@@ -266,6 +266,7 @@ async function runNotices(at: number): Promise<string[]> {
     const ran = await runJob(notifyEvent, job.data as JobPayload<'notify.event'>, { clock });
     expect(ran.outcome, String(ran.error)).toBe('completed');
   }
+  await runQueued({ queues: ['notify.walk'], clock }); // the followers, a page at a time
   const ofCrowd = new Set(crowd().map((row) => civicId('candidacies', row.filing_key)));
   return queued
     .map((job) => job.data as { event: string; candidacyId?: string })

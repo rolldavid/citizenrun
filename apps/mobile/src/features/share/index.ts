@@ -7,6 +7,6 @@ export { SeatLine, useSeatOffer } from './components/seat-line';
 export { endSeatLine, offerSeat } from './view-models/seat-line';
 export { ShareRow } from './components/share-row';
 export type { ShareRowProps } from './components/share-row';
-export { SharedThingBox, usePostSquares, useSharedWords } from './components/shared-thing';
+export { SharedThingBox, useSharedWords } from './components/shared-thing';
 export type { SharedWords } from './components/shared-thing';
 export type { ShareTarget } from './view-models/share-sheet.types';

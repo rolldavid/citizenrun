@@ -174,6 +174,30 @@ import { appendAll } from '../../lib/arrays.ts';
 export type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
 export { ResultsFetchError, ResultsFormatError } from './types.ts';
 export { isStateExportRow, mergeResultRows } from './merge.ts';
+export {
+  ParkedFailuresFileSchema,
+  ParkedParserFailureSchema,
+  clearParkedFailure,
+  evaluateParserParking,
+  parkParserFailure,
+  parkingSlotKey,
+  parserFailureKey,
+  readParkedFailures,
+  shouldCheckNewReleaseOnHost,
+  writeParkedFailures,
+} from './parser-parking.ts';
+export type {
+  ParkedFailuresFile,
+  ParkedParserFailure,
+  ParserParkingDecision,
+} from './parser-parking.ts';
+export { reconcileResultsRoutes } from './route-audit.ts';
+export type {
+  JurisdictionResultsRouteAudit,
+  ResultsRouteAuditSummary,
+  ResultsRouteDisposition,
+  TerritoryResultsRouteAudit,
+} from './route-audit.ts';
 
 export type { InventoryResolveContext } from './contest.ts';
 

@@ -39,6 +39,8 @@ export async function listNotifications(
       : null;
   const items = await hydrateGroups(db, viewerId, groups, ctx);
   const pinned =
-    cursor === null ? await hydrateGroups(db, viewerId, await selectPinned(db, viewerId), ctx) : [];
+    cursor === null
+      ? await hydrateGroups(db, viewerId, await selectPinned(db, viewerId, ctx.reader), ctx)
+      : [];
   return { items, nextCursor, pinned };
 }

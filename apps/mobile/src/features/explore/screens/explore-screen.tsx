@@ -20,6 +20,7 @@ import { useExploreReady } from '../components/explore-ready-loader';
 import { EXPLORE_TEST_IDS } from '../components/explore-test-ids';
 import { errorSentence, useExploreT } from '../components/use-explore-t';
 import { useSearchFieldFocus } from '../components/use-search-field-focus';
+import { useServerView } from '../components/use-server-view';
 import type { OfficeMapHandle } from '../map/office-map.types';
 import type { ExploreViewModel } from '../view-models/explore.types';
 import { useExploreViewModel } from '../view-models/use-explore-view-model';
@@ -80,6 +81,7 @@ export function ExploreScreenView({
   const screenFocused = useScreenFocused();
   // What draws a ready Explore arrives on demand: the loading blocks keep its place until then.
   const shown = drawnState(vm, useExploreReady());
+  useServerView(shown.status !== 'loading');
   // A request for the search field waits for the field, which comes with the ready screen.
   const fieldFocus = useSearchFieldFocus(
     shown.status === 'ready' ? shown.vm.data.search.focusSeq : 0,

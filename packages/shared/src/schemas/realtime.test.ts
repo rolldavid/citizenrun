@@ -1,17 +1,9 @@
 import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
-import {
-  OsEventSchema,
-  WsEventSchema,
-  WsPingSchema,
-  WsPongSchema,
-  WsServerFrameSchema,
-} from './realtime.ts';
+import { WsEventSchema, WsPingSchema, WsPongSchema, WsServerFrameSchema } from './realtime.ts';
 
-const U = '01890a5d-ac96-774b-bcce-b302099a8057';
 const C = '01890a5d-ac96-774b-bcce-b302099a8058';
 const M = '01890a5d-ac96-774b-bcce-b302099a8059';
-const S = '01890a5d-ac96-774b-bcce-b302099a805a';
 
 const serverFrames = [
   { type: 'message', conversationId: C, messageId: M },
@@ -41,6 +33,8 @@ describe('socket frames', () => {
       false,
     );
     expect(WsServerFrameSchema.safeParse({ type: 'ping', id: 1 }).success).toBe(false);
+    // The frames of rooms are read with the chats.
+    expect(WsServerFrameSchema.safeParse({ type: 'rooms_reset' }).success).toBe(false);
   });
 
   it('a notification count of 1,001 fails', () => {
@@ -80,59 +74,9 @@ describe('socket frames', () => {
       ['WsPong', WsPongSchema],
       ['WsServerFrame', WsServerFrameSchema],
       ['WsPing', WsPingSchema],
-      ['OsEvent', OsEventSchema],
     ];
     for (const [name, schema] of shapes) {
       expect(z.globalRegistry.get(schema)?.id, name).toBe(name);
-    }
-  });
-});
-
-describe('OsEvent', () => {
-  it('os events serialise in the fixed key order', () => {
-    expect(JSON.stringify(OsEventSchema.parse({ m: M, c: C, t: 'message', u: U }))).toBe(
-      '{"u":"01890a5d-ac96-774b-bcce-b302099a8057","t":"message","c":"01890a5d-ac96-774b-bcce-b302099a8058","m":"01890a5d-ac96-774b-bcce-b302099a8059"}',
-    );
-    expect(JSON.stringify(OsEventSchema.parse({ c: C, t: 'request', u: U }))).toBe(
-      '{"u":"01890a5d-ac96-774b-bcce-b302099a8057","t":"request","c":"01890a5d-ac96-774b-bcce-b302099a8058"}',
-    );
-  });
-
-  it('os events drop unknown keys', () => {
-    expect(
-      JSON.stringify(OsEventSchema.parse({ u: U, t: 'message', c: C, m: M, body: 'hello' })),
-    ).toBe(
-      '{"u":"01890a5d-ac96-774b-bcce-b302099a8057","t":"message","c":"01890a5d-ac96-774b-bcce-b302099a8058","m":"01890a5d-ac96-774b-bcce-b302099a8059"}',
-    );
-  });
-
-  it('session_ended takes an optional session', () => {
-    expect(JSON.stringify(OsEventSchema.parse({ s: S, t: 'session_ended', u: U }))).toBe(
-      '{"u":"01890a5d-ac96-774b-bcce-b302099a8057","t":"session_ended","s":"01890a5d-ac96-774b-bcce-b302099a805a"}',
-    );
-    expect(JSON.stringify(OsEventSchema.parse({ t: 'session_ended', u: U }))).toBe(
-      '{"u":"01890a5d-ac96-774b-bcce-b302099a8057","t":"session_ended"}',
-    );
-  });
-
-  it('an unknown event or a missing id fails', () => {
-    expect(OsEventSchema.safeParse({ u: U, t: 'resync' }).success).toBe(false);
-    expect(OsEventSchema.safeParse({ u: U, t: 'message', c: C }).success).toBe(false);
-    expect(OsEventSchema.safeParse({ u: 'x', t: 'unread' }).success).toBe(false);
-  });
-
-  it('the largest payload is under 160 bytes', () => {
-    const events = [
-      { u: U, t: 'message', c: C, m: M },
-      { u: U, t: 'read', c: C, m: M },
-      { u: U, t: 'request', c: C },
-      { u: U, t: 'notification' },
-      { u: U, t: 'unread' },
-      { u: U, t: 'session_ended', s: S },
-    ];
-    for (const event of events) {
-      const bytes = new TextEncoder().encode(JSON.stringify(OsEventSchema.parse(event))).length;
-      expect(bytes, event.t).toBeLessThan(160);
     }
   });
 });

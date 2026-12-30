@@ -9,15 +9,19 @@ import { OUTBOUND_HOSTS } from './outbound-fetch.ts';
 import {
   CAPTURE_PUSH_KEEP,
   EXPO_PUSH_HOST,
+  PUSHES_PER_SECOND,
   PUSH_CHUNK_SIZE,
   createCapturePushClient,
   createExpoPushClient,
   createPushClient,
 } from './push.ts';
-import type { PushMessage } from './push.ts';
+import type { PushClient, PushMessage } from './push.ts';
 
 // A visibly fake token, never a real one.
 const FIXTURE_ACCESS_TOKEN = 'fixture-expo-token-0001';
+
+/** This project as the push service names it, in these tests. */
+const OURS = '@fixture/ours';
 
 function token(n: number): string {
   return `ExponentPushToken[fixture-${String(n)}]`;
@@ -246,7 +250,10 @@ describe('the Expo push client', () => {
       () => new Promise<ExpoPushTicket[]>(() => undefined),
     );
     const error = await rejectionOf(
-      createExpoPushClient(expo, 20).send([message(1)], new AbortController().signal),
+      createExpoPushClient(expo, { timeoutMs: 20 }).send(
+        [message(1)],
+        new AbortController().signal,
+      ),
     );
     expect(error).toBeInstanceOf(RetryableJobError);
     expect((error as RetryableJobError).reason).toBe('timeout');
@@ -259,7 +266,7 @@ describe('the Expo push client', () => {
     );
     const controller = new AbortController();
     const pending = rejectionOf(
-      createExpoPushClient(expo, 60_000).send([message(1)], controller.signal),
+      createExpoPushClient(expo, { timeoutMs: 60_000 }).send([message(1)], controller.signal),
     );
     controller.abort();
     const error = await pending;
@@ -277,6 +284,289 @@ describe('the Expo push client', () => {
     );
     expect(error).toBeInstanceOf(RetryableJobError);
     expect((error as RetryableJobError).reason).toBe('push_ticket_mismatch');
+  });
+
+  describe('several jobs at once', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    // An answered service that notes when each request came and how many messages it held.
+    function recordingExpo() {
+      const requests: { at: number; count: number }[] = [];
+      const expo = fixtureExpo();
+      const started = Date.now();
+      vi.spyOn(expo, 'sendPushNotificationsAsync').mockImplementation((chunk) => {
+        requests.push({ at: Date.now() - started, count: chunk.length });
+        return Promise.resolve(okTickets(chunk));
+      });
+      return { expo, requests };
+    }
+
+    it('share a request, and each gets its own tickets', async () => {
+      const { expo, requests } = recordingExpo();
+      const client = createExpoPushClient(expo);
+      const { signal } = new AbortController();
+      const jobs = [[message(1)], [message(2), message(3)], [message(4)]];
+      const answers = await Promise.all(jobs.map((job) => client.send(job, signal)));
+      expect(requests.map(({ count }) => count)).toEqual([4]);
+      expect(answers).toEqual(
+        jobs.map((job) => job.map(({ to }) => ({ status: 'ok', ticketId: `ticket-${to}` }))),
+      );
+    });
+
+    it('never send more messages in a second than the limit, and never split those of one job', async () => {
+      vi.useFakeTimers();
+      const { expo, requests } = recordingExpo();
+      const client = createExpoPushClient(expo);
+      const { signal } = new AbortController();
+      const sending = Promise.all(
+        Array.from({ length: 400 }, () => client.send(messages(3), signal)),
+      );
+      await vi.runAllTimersAsync();
+      expect((await sending).every((tickets) => tickets.length === 3)).toBe(true);
+      expect(requests.reduce((sum, { count }) => sum + count, 0)).toBe(1200);
+      expect(Math.max(...requests.map(({ count }) => count))).toBe(99);
+      for (const { at } of requests) {
+        const inTheSecond = requests.filter((one) => one.at >= at && one.at < at + 1000);
+        const sent = inTheSecond.reduce((sum, { count }) => sum + count, 0);
+        expect(sent).toBeLessThanOrEqual(PUSHES_PER_SECOND + PUSH_CHUNK_SIZE);
+      }
+      // Two workers run while one takes over from the other; the service takes 600 a second.
+      expect(2 * (PUSHES_PER_SECOND + PUSH_CHUNK_SIZE)).toBeLessThanOrEqual(600);
+    });
+
+    // A service that refuses each request with one of `refused` in it, and notes the size of every request.
+    function refusingExpo(refused: readonly string[], fault: object = {}) {
+      const sizes: number[] = [];
+      const expo = fixtureExpo();
+      vi.spyOn(expo, 'sendPushNotificationsAsync').mockImplementation((chunk) => {
+        sizes.push(chunk.length);
+        return chunk.some(({ to }) => refused.includes(String(to)))
+          ? Promise.reject(Object.assign(new Error('fixture'), { statusCode: 400, ...fault }))
+          : Promise.resolve(okTickets(chunk));
+      });
+      return { client: createExpoPushClient(expo, { project: OURS }), sizes };
+    }
+
+    /** What each of `count` jobs of one message came to: its ticket, or why it failed. */
+    async function outcomes(client: PushClient, count: number): Promise<string[]> {
+      const { signal } = new AbortController();
+      const answers = await Promise.allSettled(
+        Array.from({ length: count }, (_, n) => client.send([message(n)], signal)),
+      );
+      return answers.map((answer) => {
+        if (answer.status === 'rejected') {
+          return answer.reason instanceof RetryableJobError ? answer.reason.reason : 'unknown';
+        }
+        const [ticket] = answer.value;
+        return ticket !== undefined && 'code' in ticket ? ticket.code : 'ok';
+      });
+    }
+
+    const foreign = [token(3), token(77)];
+    const mixed = (details: unknown) => ({ code: 'PUSH_TOO_MANY_EXPERIENCE_IDS', details });
+    const ours = Array.from({ length: 100 }, (_, n) => token(n)).filter(
+      (each) => !foreign.includes(each),
+    );
+
+    it('devices the service lists under another project are named, and the rest is sent once', async () => {
+      const { client, sizes } = refusingExpo(
+        foreign,
+        mixed({ [OURS]: ours, '@fixture/other': foreign.slice(0, 1), '@else/app': [token(77)] }),
+      );
+      const all = await outcomes(client, 100);
+      expect(all.flatMap((one, n) => (one === 'OtherProject' ? [n] : []))).toEqual([3, 77]);
+      expect(all.filter((one) => one === 'ok')).toHaveLength(98);
+      expect(sizes).toEqual([100, 98]);
+    });
+
+    it.each<[string, object]>([
+      ['has no list', mixed(undefined)],
+      ['lists tokens under no project', mixed([...ours, ...foreign])],
+      ['lists something else than tokens', mixed({ [OURS]: ours, '@fixture/other': 2 })],
+      ['does not list this project', mixed({ '@fixture/a': ours, '@fixture/other': foreign })],
+      [
+        'has another code',
+        { ...mixed({ [OURS]: ours, '@fixture/other': foreign }), code: 'OTHER' },
+      ],
+    ])('no device is named when the refusal %s', async (_, fault) => {
+      vi.useFakeTimers();
+      const { client } = refusingExpo(foreign, fault);
+      const sent = outcomes(client, 100);
+      await vi.advanceTimersByTimeAsync(10_000);
+      const all = await sent;
+      expect(all.flatMap((one, n) => (one === 'push_refused' ? [n] : []))).toEqual([3, 77]);
+      expect(all.filter((one) => one === 'ok')).toHaveLength(98);
+    });
+
+    it('no device is named while this project has no name', async () => {
+      const expo = fixtureExpo();
+      vi.spyOn(expo, 'sendPushNotificationsAsync').mockImplementation((chunk) =>
+        chunk.length > 1
+          ? Promise.reject(
+              Object.assign(new Error('fixture'), {
+                statusCode: 400,
+                ...mixed({ '@fixture/a': [token(0)], '@fixture/other': [token(1)] }),
+              }),
+            )
+          : Promise.resolve(okTickets(chunk)),
+      );
+      const client = createExpoPushClient(expo, { project: null });
+      expect(await outcomes(client, 2)).toEqual(['ok', 'ok']);
+    });
+
+    it.each([
+      [401, 'push_forbidden', 3],
+      [403, 'push_forbidden', 3],
+      [404, 'push_refused', null],
+    ] as const)(
+      'a fault %i after a half was taken fails the other jobs and names nobody',
+      async (statusCode, reason, requests) => {
+        vi.useFakeTimers();
+        const expo = fixtureExpo();
+        let asked = 0;
+        vi.spyOn(expo, 'sendPushNotificationsAsync').mockImplementation((chunk) => {
+          asked += 1;
+          return asked === 2
+            ? Promise.resolve(okTickets(chunk))
+            : Promise.reject(
+                Object.assign(new Error('fixture'), { statusCode: asked === 1 ? 400 : statusCode }),
+              );
+        });
+        const sent = outcomes(createExpoPushClient(expo, { project: OURS }), 100);
+        await vi.advanceTimersByTimeAsync(20_000);
+        const all = await sent;
+        expect(all.slice(0, 50).every((one) => one === 'ok')).toBe(true);
+        expect(all.slice(50).every((one) => one === reason)).toBe(true);
+        if (requests !== null) {
+          expect(asked).toBe(requests);
+        }
+      },
+    );
+
+    it('a job refused with no other beside it fails, since the fault can be ours', async () => {
+      const { client, sizes } = refusingExpo([token(1)]);
+      const { signal } = new AbortController();
+      expect(await rejectionOf(client.send([message(1)], signal))).toMatchObject({
+        reason: 'push_refused',
+      });
+      expect(sizes).toEqual([1]);
+    });
+
+    it('a refused request of a hundred is asked for again in halves, below the limit', async () => {
+      vi.useFakeTimers();
+      const { client, sizes } = refusingExpo([token(77)]);
+      const sent = outcomes(client, 100);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(300);
+      await vi.advanceTimersByTimeAsync(5000);
+      const all = await sent;
+      expect(all.filter((one) => one === 'ok')).toHaveLength(99);
+      expect(all[77]).toBe('push_refused');
+      expect(sizes.length).toBeLessThanOrEqual(15);
+    });
+
+    it('a job whose own device got nothing is tried again, also beside one of another project', async () => {
+      const expo = fixtureExpo();
+      const details = { [OURS]: [token(1)], '@fixture/other': [token(2)] };
+      vi.spyOn(expo, 'sendPushNotificationsAsync').mockImplementation((chunk) =>
+        Promise.reject(
+          Object.assign(
+            new Error('fixture'),
+            chunk.length === 2 ? { statusCode: 400, ...mixed(details) } : { statusCode: 503 },
+          ),
+        ),
+      );
+      const client = createExpoPushClient(expo, { project: OURS });
+      expect(
+        await rejectionOf(client.send([message(1), message(2)], new AbortController().signal)),
+      ).toMatchObject({ reason: 'push_unavailable' });
+    });
+
+    it("a refused device of a job leaves the job's other device its push", async () => {
+      const { client } = refusingExpo([token(2)]);
+      const tickets = await client.send([message(1), message(2)], new AbortController().signal);
+      expect(tickets).toEqual([
+        { status: 'ok', ticketId: `ticket-${token(1)}` },
+        { status: 'error', code: 'other' },
+      ]);
+    });
+
+    it('after the stop nothing more is asked for, and what was taken stays taken', async () => {
+      vi.useFakeTimers();
+      const stop = new AbortController();
+      const expo = fixtureExpo();
+      const sizes: number[] = [];
+      vi.spyOn(expo, 'sendPushNotificationsAsync').mockImplementation((chunk) => {
+        sizes.push(chunk.length);
+        if (sizes.length === 1) {
+          return Promise.reject(Object.assign(new Error('fixture'), { statusCode: 400 }));
+        }
+        // Once the first half is taken.
+        setTimeout(() => {
+          stop.abort();
+        }, 1);
+        return Promise.resolve(okTickets(chunk));
+      });
+      const client = createExpoPushClient(expo);
+      const answers = Promise.allSettled(
+        [1, 2, 3, 4].map((n) => client.send([message(n)], stop.signal)),
+      );
+      await vi.advanceTimersByTimeAsync(5000);
+      expect((await answers).map(({ status }) => status)).toEqual([
+        'fulfilled',
+        'fulfilled',
+        'rejected',
+        'rejected',
+      ]);
+      expect(sizes).toEqual([4, 2]);
+    });
+
+    it('two workers that begin at once stay below the limit of the service', async () => {
+      vi.useFakeTimers();
+      const { expo, requests } = recordingExpo();
+      const { signal } = new AbortController();
+      for (const client of [createExpoPushClient(expo), createExpoPushClient(expo)]) {
+        for (let n = 0; n < 500; n += 1) {
+          void client.send([message(n)], signal);
+        }
+      }
+      await vi.advanceTimersByTimeAsync(1000);
+      const inFirst = requests.reduce((sum, { count }) => sum + count, 0);
+      expect(inFirst).toBeLessThan(600);
+      expect(inFirst).toBeGreaterThan(200);
+      await vi.advanceTimersByTimeAsync(20_000);
+    });
+
+    it.each([429, 500, 401])(
+      'an answer %i is not asked for again message by message',
+      async (statusCode) => {
+        const expo = fixtureExpo();
+        const send = vi
+          .spyOn(expo, 'sendPushNotificationsAsync')
+          .mockRejectedValue(Object.assign(new Error('fixture'), { statusCode }));
+        const client = createExpoPushClient(expo);
+        const { signal } = new AbortController();
+        const answers = await Promise.allSettled(
+          [1, 2, 3].map((n) => client.send([message(n)], signal)),
+        );
+        expect(answers.map(({ status }) => status)).toEqual(['rejected', 'rejected', 'rejected']);
+        expect(send).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it('a job that was given up before its request is not sent', async () => {
+      const { expo, requests } = recordingExpo();
+      const client = createExpoPushClient(expo);
+      const gone = new AbortController();
+      const given = rejectionOf(client.send([message(1)], gone.signal));
+      const kept = client.send([message(2)], new AbortController().signal);
+      gone.abort();
+      expect(await given).toMatchObject({ reason: 'shutdown' });
+      expect(await kept).toHaveLength(1);
+      expect(requests.map(({ count }) => count)).toEqual([1]);
+    });
   });
 
   it('the push host is the allowed host', async () => {

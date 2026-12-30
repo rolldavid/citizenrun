@@ -1,8 +1,9 @@
-import { emitEvent } from '@citizenrun/db';
+import { emitEvent, settleNewChat } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, decideAction } from '@citizenrun/shared';
 import type { ConversationView } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { getConversation, loadConversationForViewer } from './read.ts';
@@ -98,6 +99,11 @@ export async function acceptConversation(
     // E-08: the requester's view becomes active; the conversation moves to the viewer's inbox.
     await emitEvent(tx, { u: row.requestedBy, t: 'request', c: row.id });
     await emitEvent(tx, { u: viewerId, t: 'unread' });
+    await enqueueOf(deps)(
+      'notify.event',
+      { event: 'chat_started', conversationId: row.id, userId: row.requestedBy },
+      { tx },
+    );
   });
   return getConversation(deps, viewer, conversationId);
 }
@@ -145,6 +151,7 @@ export async function markConversationRead(
           returning 1 as one`,
       'objects',
     );
+    await settleNewChat(tx, { userId: viewerId, conversationId: row.id });
     if (changed.length === 0) {
       return;
     }

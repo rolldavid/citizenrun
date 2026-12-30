@@ -19,6 +19,7 @@ import {
   insertUserAffinity,
   setUserDistricts,
   setUserIssues,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { FeedPageSchema, newId } from '@citizenrun/shared';
 import type { FeedPage } from '@citizenrun/shared';
@@ -29,6 +30,9 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // TEST-social-privacy-markers (TEST-privacy-markers `social routes`): a user U with the marker in
 // every private column of an account is reached through every social endpoint, logged out, as

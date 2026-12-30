@@ -1,20 +1,21 @@
 export const auth = {
-  welcome: {
-    body: 'See what each one pays, what it decides and how many votes it\u00a0takes\u00a0to\u00a0win.',
-  },
   // The words beside each step of sign-up on a wide window.
   hero: {
+    start: {
+      title: 'See who represents you.',
+      line: 'Find the offices around you and follow the ones you\u00a0care\u00a0about.',
+    },
     photo: {
-      title: 'Put a face to everything you post.',
-      line: 'Your photo stands beside your posts, comments and messages.',
+      title: 'Put a face to your name.',
+      line: 'Your photo stands on your profile and beside your\u00a0messages.',
     },
     handle: {
       title: 'The name people will look for you by.',
-      line: 'Your handle is on your profile, your posts and your comments.',
+      line: 'Your handle is on your profile, and people find you\u00a0by\u00a0it.',
     },
     issues: {
       title: 'Start with what matters to you.',
-      line: 'The offices that decide your issues rank higher in\u00a0your\u00a0feed.',
+      line: 'They help choose which offices come\u00a0first.',
     },
     location: {
       title: 'Your address sits in many districts.',
@@ -27,9 +28,21 @@ export const auth = {
     },
   },
   methods: {
-    title: 'Sign up or log in',
+    title: 'Sign up or sign in',
     body: 'New here or coming back, start here.',
-    documentTitle: 'Sign up or log in',
+    chatTitle: 'Sign in to chat',
+    reason: {
+      campaigns:
+        'Sign in to see your campaigns. Only you can see the offices and people you follow.',
+      chats: 'Sign in to see your chats.',
+      activity: 'Sign in to see your activity.',
+      profile: 'Sign in to see your profile.',
+      settings: 'Sign in to see your settings.',
+      discussion: 'Anyone signed in can join this discussion.',
+      discuss:
+        'Anyone signed in can join. Other members will see your name when you send a message.',
+    },
+    documentTitle: 'Sign up or sign in',
     or: 'or',
     email: 'Continue with email',
     apple: 'Continue with Apple',
@@ -102,5 +115,7 @@ export const auth = {
     tooOld:
       '“{{action}}” was over an hour ago, so it will not finish by itself. Press it again after you sign up.',
     failed: '“{{action}}” did not finish. {{reason}}',
+    discussFull: 'This discussion is full.',
+    discussPaused: 'Joining discussions is paused right now. Try again later.',
   },
 } as const;

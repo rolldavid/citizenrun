@@ -75,7 +75,7 @@ function draw(element: ReactElement, options: RenderWithProvidersOptions = {}): 
   renderWithProviders(element, options);
 }
 
-/** Renders C-AppShell around the placeholder, signed in on Home unless a prop says otherwise. */
+/** Renders C-AppShell around the placeholder, signed in on Explore unless a prop says otherwise. */
 function drawShell(
   props: Partial<AppShellProps> = {},
   options: RenderWithProvidersOptions = {},
@@ -165,8 +165,8 @@ describe('AppShell', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.signedIn).toMatchObject({
       mode: 'app',
-      active: 'home',
-      unread: { messages: 0, activity: 0 },
+      active: 'explore',
+      unread: { chats: 0, activity: 0 },
       viewer: ACCOUNT,
       topBar: null,
       banner: null,
@@ -174,7 +174,7 @@ describe('AppShell', () => {
     expect(STATES.signedOut).toMatchObject({ mode: 'app', active: 'explore', viewer: VISITOR });
     expect(STATES.signedInUnread).toMatchObject({
       viewer: ACCOUNT,
-      unread: { messages: 3, activity: 12 },
+      unread: { chats: 3, activity: 12 },
     });
     expect(STATES.noActive.active).toBeNull();
     expect(STATES.bare.mode).toBe('bare');
@@ -192,35 +192,35 @@ describe('AppShell', () => {
     setViewport(...MEDIUM);
     drawShell();
     const icons = screen.getByTestId('shell.rail');
-    expect(within(icons).queryByText('Home')).toBeNull();
-    expect(within(icons).getByRole('link', { name: 'Home' })).toBeDefined();
+    expect(within(icons).queryByText('Explore')).toBeNull();
+    expect(within(icons).getByRole('link', { name: 'Explore' })).toBeDefined();
     expect(icons.style.width).toBe(`${String(size.railIcon)}px`);
 
     setViewport(...EXPANDED);
     drawShell();
     const labeled = screen.getByTestId('shell.rail');
-    expect(within(labeled).getByText('Home')).toBeDefined();
+    expect(within(labeled).getByText('Explore')).toBeDefined();
     expect(labeled.style.width).toBe(`${String(size.rail)}px`);
   });
 
   it('draws the icon rail at medium and the labeled rail at expanded', () => {
-    const signedIn = { ...STATES.signedInUnread, unread: { messages: 0, activity: 0 } };
+    const signedIn = { ...STATES.signedInUnread, unread: { chats: 0, activity: 0 } };
     setViewport(...MEDIUM);
     drawShell(signedIn);
     const icons = screen.getByRole('navigation', { name: 'Main' });
     expect(within(icons).getAllByRole('link')).toHaveLength(6);
-    // Post and the account menu.
-    expect(within(icons).getAllByRole('button')).toHaveLength(2);
+    // The account menu alone.
+    expect(within(icons).getAllByRole('button')).toHaveLength(1);
     expect(railItems().every((item) => icons.contains(item))).toBe(true);
-    expect(railItems()).toHaveLength(7);
+    expect(railItems()).toHaveLength(6);
     // Icons alone: the item is named for a screen reader and shows no word.
-    expect(within(icons).queryByText('Home')).toBeNull();
+    expect(within(icons).queryByText('Explore')).toBeNull();
 
     setViewport(...EXPANDED);
     drawShell(signedIn);
     const labeled = screen.getByRole('navigation', { name: 'Main' });
-    expect(railItems()).toHaveLength(7);
-    expect(within(labeled).getByText('Home')).toBeDefined();
+    expect(railItems()).toHaveLength(6);
+    expect(within(labeled).getByText('Explore')).toBeDefined();
   });
 
   it('ends the rail in the settings and the person, in both forms', () => {
@@ -319,7 +319,7 @@ describe('AppShell', () => {
 
   it('marks the active item', () => {
     for (const [width, height] of [MEDIUM, EXPANDED]) {
-      for (const active of ['home', 'explore', 'messages'] as const) {
+      for (const active of ['explore', 'campaigns', 'chats'] as const) {
         setViewport(width, height);
         drawShell({ ...STATES.signedInUnread, active });
         const marked = railItems().filter((item) => item.getAttribute('aria-current') !== null);
@@ -459,9 +459,9 @@ describe('AppShell', () => {
     const onReselect = vi.fn();
     setViewport(...EXPANDED);
     drawShell({ onNavigate, onReselect });
-    fireEvent.click(screen.getByTestId('shell.rail-explore'));
+    fireEvent.click(screen.getByTestId('shell.rail-campaigns'));
     expect(onNavigate).toHaveBeenCalledTimes(1);
-    expect(onNavigate).toHaveBeenCalledWith('explore');
+    expect(onNavigate).toHaveBeenCalledWith('campaigns');
     expect(onReselect).not.toHaveBeenCalled();
     expect(hapticsFake.calls).toEqual([{ method: 'selection' }]);
   });
@@ -471,13 +471,13 @@ describe('AppShell', () => {
     const onReselect = vi.fn();
     const home = vi.fn();
     const explore = vi.fn();
-    const stopHome = subscribeReselect('home', home);
-    const stopExplore = subscribeReselect('explore', explore);
+    const stopHome = subscribeReselect('explore', home);
+    const stopExplore = subscribeReselect('campaigns', explore);
     setViewport(...EXPANDED);
-    drawShell({ active: 'home', onNavigate, onReselect });
-    fireEvent.click(screen.getByTestId('shell.rail-home'));
+    drawShell({ active: 'explore', onNavigate, onReselect });
+    fireEvent.click(screen.getByTestId('shell.rail-explore'));
     expect(onReselect).toHaveBeenCalledTimes(1);
-    expect(onReselect).toHaveBeenCalledWith('home');
+    expect(onReselect).toHaveBeenCalledWith('explore');
     expect(onNavigate).not.toHaveBeenCalled();
     expect(hapticsFake.calls).toEqual([]);
     expect(home).toHaveBeenCalledTimes(1);
@@ -497,8 +497,8 @@ describe('AppShell', () => {
       seen.push(value);
     };
     setViewport(...EXPANDED);
-    drawShell({ active: 'home', banner, children: <ShellProbe onRead={onRead} /> });
-    expect(seen.at(-1)).toEqual({ banner, mainProvided: true, active: 'home' });
+    drawShell({ active: 'explore', banner, children: <ShellProbe onRead={onRead} /> });
+    expect(seen.at(-1)).toEqual({ banner, mainProvided: true, active: 'explore' });
     expect(seen.at(-1)?.banner).toBe(banner);
     // The shell hands the banner on and does not draw it itself.
     expect(screen.queryByTestId('probe.banner')).toBeNull();
@@ -524,12 +524,12 @@ describe('AppShell', () => {
     draw(<MediumShell {...STATES.signedIn}>{content}</MediumShell>);
     const icons = screen.getByTestId('shell.rail');
     expect(icons.style.width).toBe(`${String(size.railIcon)}px`);
-    expect(within(icons).queryByText('Home')).toBeNull();
+    expect(within(icons).queryByText('Explore')).toBeNull();
 
     draw(<ExpandedShell {...STATES.signedIn}>{content}</ExpandedShell>);
     const labeled = screen.getByTestId('shell.rail');
     expect(labeled.style.width).toBe(`${String(size.rail)}px`);
-    expect(within(labeled).getByText('Home')).toBeDefined();
+    expect(within(labeled).getByText('Explore')).toBeDefined();
   });
 
   it('supplies the top bar height', () => {
@@ -660,11 +660,10 @@ describe('AppShell', () => {
     const names = focusables().map((element) => element.getAttribute('aria-label'));
     expect(names).toEqual([
       'Skip to content',
-      'Home',
       'Explore',
-      'Post',
+      'Campaigns',
+      'Chats, 3 unread',
       'Activity, 12 unread',
-      'Messages, 3 unread',
       'Profile',
       'Settings',
       'Carol Wynn @carol_wynn, account menu',
@@ -682,11 +681,10 @@ describe('AppShell', () => {
     const ids = focusables().map((element) => element.getAttribute('data-testid'));
     expect(ids).toEqual([
       'shell.skip-link',
-      'shell.rail-home',
       'shell.rail-explore',
-      'shell.rail-post',
+      'shell.rail-campaigns',
+      'shell.rail-chats',
       'shell.rail-activity',
-      'shell.rail-messages',
       'shell.rail-profile',
       'shell.rail-settings',
       'shell.account',
@@ -699,7 +697,7 @@ describe('AppShell', () => {
   it('respects reduced motion', () => {
     setViewport(...EXPANDED);
     drawShell({}, { reducedMotion: true });
-    const reduced = screen.getByTestId('shell.rail-explore');
+    const reduced = screen.getByTestId('shell.rail-campaigns');
     fireEvent.keyDown(reduced, { key: 'Enter' });
     for (const part of [reduced, ...reduced.querySelectorAll<HTMLElement>('*')]) {
       expect(AT_REST).toContain(part.style.transform);
@@ -708,13 +706,13 @@ describe('AppShell', () => {
 
     // The same press moves the item where motion is allowed, and the chrome itself never animates.
     drawShell();
-    const moving = screen.getByTestId('shell.rail-explore');
+    const moving = screen.getByTestId('shell.rail-campaigns');
     fireEvent.keyDown(moving, { key: 'Enter' });
     expect(
       [...moving.querySelectorAll<HTMLElement>('*')].map((part) => part.style.transform),
     ).toContain(MOVED);
     fireEvent.keyUp(moving, { key: 'Enter' });
-    expect(railItems()).toHaveLength(7);
+    expect(railItems()).toHaveLength(6);
     for (const part of screen.getByTestId('shell.rail').querySelectorAll<HTMLElement>('*')) {
       expect(part.style.animationName).toBe('');
     }

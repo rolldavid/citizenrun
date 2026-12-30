@@ -66,7 +66,7 @@ const SENTENCES: Readonly<Record<string, string>> = {
     'Photo access is off for this app. Allow it in Settings to choose photos.',
   photoFailedUnsupportedFormat:
     "This file type isn't supported. Choose a JPEG, PNG or WebP photo, or an MP4, MOV or WebM video.",
-  photoFailedPhotoTooLarge: 'This photo is too large to post.',
+  photoFailedPhotoTooLarge: 'This photo is too large.',
   photoFailedPrepareFailed: "We couldn't prepare this file. Try another one.",
   photoFailedUploadFailed: "The upload didn't finish.",
   photoFailedRateLimited: 'Too many tries in a short time. Wait a moment and try again.',

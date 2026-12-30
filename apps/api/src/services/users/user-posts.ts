@@ -1,4 +1,4 @@
-import { ownPost, posts, users, visiblePost } from '@citizenrun/db';
+import { feedOpen, ownPost, posts, users, visiblePost } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
 import type { ListUserPostsQuery, Page, PostView } from '@citizenrun/shared';
 import { and, desc, eq, isNotNull, lt, or } from 'drizzle-orm';
@@ -35,8 +35,13 @@ export async function listUserPosts(
   if (user === null) {
     throw new ApiError('not_found');
   }
+  // Without the feed a grid is its author's alone, who can still delete from it, shares included.
+  const feed = feedOpen();
+  if (!feed && viewerId !== user.id) {
+    return { items: [], nextCursor: null };
+  }
   // While sharing is closed the grid holds the posts alone, as before.
-  const sharesOpen = await flagsOf(deps).isOn('shares_open');
+  const sharesOpen = !feed || (await flagsOf(deps).isOn('shares_open'));
   // index: posts_author
   const rows = await deps.db
     .select({ id: p.id })

@@ -27,34 +27,27 @@ const NO_LISTS = {
 describe('presentUserHeader', () => {
   it('counts are whole sentences', () => {
     const header = presentUserHeader(BELL, t, NO_LISTS);
-    expect(header.stats.map((stat) => stat.id)).toEqual(['posts', 'followers', 'following']);
-    expect(header.stats.map((stat) => stat.text)).toEqual([
-      '18 posts',
-      '1,204 followers',
-      '87 following',
-    ]);
+    expect(header.stats.map((stat) => stat.id)).toEqual(['followers', 'following']);
+    expect(header.stats.map((stat) => stat.text)).toEqual(['1,204 followers', '87 following']);
     // The number and its word apart, for the two are drawn in two faces.
     expect(header.stats.map(({ count, word }) => [count, word])).toEqual([
-      ['18', 'posts'],
       ['1,204', 'followers'],
       ['87', 'following'],
     ]);
     // One of each reads as one.
     const one = presentUserHeader(counted({ posts: 1, followers: 1, following: 1 }), t, NO_LISTS);
-    expect(one.stats.map((stat) => stat.text)).toEqual(['1 post', '1 follower', '1 following']);
-    expect(one.stats.map((stat) => stat.word)).toEqual(['post', 'follower', 'following']);
+    expect(one.stats.map((stat) => stat.text)).toEqual(['1 follower', '1 following']);
+    expect(one.stats.map((stat) => stat.word)).toEqual(['follower', 'following']);
     // None is said as none, never left out.
     const none = presentUserHeader(counted({ posts: 0, followers: 0, following: 0 }), t, NO_LISTS);
-    expect(none.stats.map((stat) => stat.text)).toEqual(['0 posts', '0 followers', '0 following']);
+    expect(none.stats.map((stat) => stat.text)).toEqual(['0 followers', '0 following']);
   });
 
   it('the followers and the following open their lists', () => {
     const onOpenFollowers = vi.fn<() => void>();
     const onOpenFollowing = vi.fn<() => void>();
     const header = presentUserHeader(BELL, t, { ...NO_LISTS, onOpenFollowers, onOpenFollowing });
-    const [posts, followers, following] = header.stats;
-    // The posts are under the header already: their count leads nowhere.
-    expect(posts).toEqual({ id: 'posts', count: '18', word: 'posts', text: '18 posts' });
+    const [followers, following] = header.stats;
     expect(followers).toEqual({
       id: 'followers',
       count: '1,204',
@@ -79,7 +72,7 @@ describe('presentUserHeader', () => {
 
   it("a visitor's counts are not links", () => {
     const header = presentUserHeader(BELL, t, NO_LISTS);
-    expect(header.stats).toHaveLength(3);
+    expect(header.stats).toHaveLength(2);
     for (const stat of header.stats) {
       expect(Object.keys(stat).sort()).toEqual(['count', 'id', 'text', 'word']);
     }
