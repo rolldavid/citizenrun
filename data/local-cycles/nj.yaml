@@ -1,0 +1,61 @@
+# Verified statutory local election cycles for NJ (N.J.S.A. 40:45-1; N.J.S.A. 19:60-1.1).
+- state: NJ
+  unit_key: census:130899
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-11-02
+  status: held
+  citation: N.J.S.A. 40:45-1
+  source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+  quote: Except as hereinafter provided in section 40:45-2 of this title, all municipal or charter elections shall be held and all officers required to be elected in any municipality, except officers first elected in newly created municipalities, shall be voted for and elected on the first Tuesday after the first Monday in November in each year,
+  read_on: 2026-12-30
+- state: NJ
+  unit_key: census:109114
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-11-02
+  status: held
+  citation: N.J.S.A. 40:45-1
+  source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+  quote: Except as hereinafter provided in section 40:45-2 of this title, all municipal or charter elections shall be held and all officers required to be elected in any municipality, except officers first elected in newly created municipalities, shall be voted for and elected on the first Tuesday after the first Monday in November in each year,
+  read_on: 2026-12-30
+- state: NJ
+  unit_key: census:170144
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-11-02
+  status: held
+  citation: N.J.S.A. 40:45-1
+  source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+  quote: Except as hereinafter provided in section 40:45-2 of this title, all municipal or charter elections shall be held and all officers required to be elected in any municipality, except officers first elected in newly created municipalities, shall be voted for and elected on the first Tuesday after the first Monday in November in each year,
+  read_on: 2026-12-30
+- state: NJ
+  unit_key: census:181220
+  office_type_id: school-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-11-02
+  status: held
+  citation: N.J.S.A. 19:60-1.1
+  source_url: https://www.nj.gov/state/dos-statutes-elections-19-60-63.shtml
+  quote: The date of the annual school election may be moved to the day of the general election in November.
+  read_on: 2026-12-30
+- state: NJ
+  unit_key: census:181222
+  office_type_id: school-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-11-02
+  status: held
+  citation: N.J.S.A. 19:60-1.1
+  source_url: https://www.nj.gov/state/dos-statutes-elections-19-60-63.shtml
+  quote: The date of the annual school election may be moved to the day of the general election in November.
+  read_on: 2026-12-30
