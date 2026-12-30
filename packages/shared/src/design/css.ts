@@ -477,7 +477,7 @@ function exploreHeroRules(): string[] {
     '.os-explore__long,.os-explore__word{display:none}',
     `.os-explore__button{display:flex;flex:none;align-items:center;justify-content:center;gap:${px(gap)};min-width:${px(size.button)};height:${px(size.button)};${edged};border-radius:${px(radius.control)};font:${cssFont('bodyStrong')}}`,
     // The topics under their heading, in a line that runs out at the edge of a phone.
-    `.os-explore__issues{display:grid;flex:none;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:${px(space.x3)};padding:0 var(--side)}`,
+    `.os-explore__issues{display:grid;flex:none;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:${px(space.x4)};padding:0 var(--side)}`,
     `.os-explore__issues-name{${cssRole('label')}}`,
     `.os-explore__issues-all{display:flex;grid-area:1/2;align-items:center;min-height:${px(size.target)};color:var(--brand-text);font:${cssFont('bodyStrong')}}`,
     // Its chips' shadow and focus ring have their room inside what is cut.
@@ -491,14 +491,15 @@ function exploreHeroRules(): string[] {
     '.os-explore__panes{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column}',
     '.os-explore__map{display:none;flex:none;background:var(--well)}',
     '.os-explore__results{flex:1;min-height:0}',
-    `.os-explore__line{display:flex;align-items:center;gap:${px(space.x3)};min-height:${px(size.target)};padding:${px(space.x3)} var(--side) ${px(space.x2)}}`,
-    `.os-explore__title{flex:1;min-width:0;${cssRole('label')}}`,
-    `.os-explore__views{display:flex;gap:${px(space.pip)};padding:${px(inset)};border-radius:${px(radius.control)};background:var(--well)}`,
+    // An account's line, which only the app can write, and the heading only a screen reader reads.
+    `.os-explore__line{min-height:${px(size.target + space.x2)}}`,
+    `.os-explore__title{position:absolute;width:${px(rule.hairline)};height:${px(rule.hairline)};overflow:hidden}`,
+    `.os-explore__views{display:flex;grid-area:1/3;gap:${px(space.pip)};padding:${px(inset)};border-radius:${px(radius.control)};background:var(--well)}`,
     `.os-explore__view{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.segmented)};padding:0 ${px(space.x3)};border-radius:${px(radius.control - inset)};font:${cssFont('label')}}`,
     '#os-hero .os-explore__view[aria-pressed=true]{background:var(--selected-bg);color:var(--on-brand);box-shadow:var(--shadow-brand)}',
     // The field for a ZIP code, which only the app reads.
     // It is part of the list, which on a narrow phone reaches half a tile's gap over each edge.
-    `.os-explore__ask{display:grid;gap:${px(gap)};padding:0 calc(var(--side) - ${px(space.pip / 2)}) ${px(space.x3)}}`,
+    `.os-explore__ask{display:grid;gap:${px(gap)};padding:${px(space.x3)} calc(var(--side) - ${px(space.pip / 2)})}`,
     `.os-explore__where{display:flex;align-items:center;gap:${px(space.x3)}}`,
     `.os-explore__prompt{flex:1;min-width:0;${cssRole('label')}}`,
     `.os-explore__near{${small};gap:${px(gap)};padding:0 ${px(space.x3)};${edged}}`,
@@ -535,10 +536,10 @@ function exploreHeroRules(): string[] {
       breakpoints.medium,
       '.os-explore__tabs,.os-explore__short,.os-explore__views{display:none}.os-explore__long{display:inline}' +
         // The topics that fit whole: the line after the first begins under what is cut.
-        `.os-explore__issues-name{display:none}.os-explore__topics{grid-area:1/1;flex-wrap:wrap;align-content:flex-start;gap:${px(size.chip)} ${px(gap)};margin:${px(-space.x2)} ${px(-space.x2)} ${px(-space.x4)};padding:${px(space.x2)} ${px(space.x2)} ${px(space.x4)}}.os-explore__issues{padding-bottom:${px(space.x3)}}` +
+        `.os-explore__issues-name{display:none}.os-explore__topics{grid-area:1/1;flex-wrap:wrap;align-content:flex-start;gap:${px(size.chip)} ${px(gap)};margin:${px(-space.x2)} ${px(-space.x2)} ${px(-space.x4)};padding:${px(space.x2)} ${px(space.x2)} ${px(space.x4)}}.os-explore__issues{grid-template-columns:minmax(0,1fr) auto;column-gap:${px(space.x3)};padding-bottom:${px(space.x3)}}` +
         `.os-explore__map{display:block;height:min(${px(size.explore.mapHeight)},(100vh - var(--bar))*.4);margin:0 var(--side);border-radius:var(--radius-card)}` +
-        `.os-explore__results{padding-top:${px(space.x2)}}.os-explore__line{padding-top:0;padding-bottom:0}` +
-        `.os-explore__ask{display:flex;flex-wrap:wrap;align-items:center;gap:${px(gap)} ${px(space.x6)}}.os-explore__where{flex:1 1 auto}.os-explore__zip{flex:1 1 ${px(size.landing.people)};max-width:${px(size.landing.field)}}` +
+        `.os-explore__results{padding-top:${px(space.x2)}}.os-explore__line{min-height:${px(size.target)}}` +
+        `.os-explore__ask{display:flex;flex-wrap:wrap;align-items:center;padding-top:0;gap:${px(gap)} ${px(space.x6)}}.os-explore__where{flex:1 1 auto}.os-explore__zip{flex:1 1 ${px(size.landing.people)};max-width:${px(size.landing.field)}}` +
         `.os-explore__grid{grid-template-columns:repeat(auto-fill,minmax(${px(size.canvasMinCell)},1fr))}`,
     ),
     from(
@@ -546,7 +547,7 @@ function exploreHeroRules(): string[] {
       '.os-explore__word{display:inline}' +
         `.os-explore__issues{padding-bottom:${px(space.x4)}}` +
         `.os-explore__controls{gap:${px(space.x3)};padding-top:${px(space.x3)};padding-bottom:${px(space.x3)}}.os-explore__field{min-width:${px(size.explore.fieldMin)}}.os-explore__button{padding:0 ${px(space.x4)}}` +
-        `.os-explore__panes{flex-direction:row}.os-explore__results{order:0;flex:none;width:${px(two)};padding:0 ${px(space.x4)} 0 var(--side)}.os-explore__line,.os-explore__ask,.os-explore__grid{padding-left:0;padding-right:0}` +
+        `.os-explore__panes{flex-direction:row}.os-explore__results{order:0;flex:none;width:${px(two)};padding:0 ${px(space.x4)} 0 var(--side)}.os-explore__ask,.os-explore__grid{padding-left:0;padding-right:0}` +
         `.os-explore__map{order:1;flex:1;height:auto;margin:0;border-radius:${px(radius.card)} 0 0 0}.os-explore__grid{grid-template-columns:1fr 1fr}`,
     ),
     from(

@@ -684,9 +684,9 @@ test.describe('with no account', () => {
     await page.goto('/explore');
     const cells = page.getByTestId(explore.gridList).locator('a[href]');
     await expect(cells.first()).toBeVisible();
-    await expect(page.getByTestId(explore.resultsSentence)).toHaveText(
-      'Offices across the country',
-    );
+    // The heading says so to a screen reader alone, and no line stands for it.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Offices across the country');
+    await expect(page.getByTestId(explore.resultsLine)).toHaveCount(0);
 
     await test.step('each order the menu offers, one page of offices each', async () => {
       const furtherPages: string[] = [];

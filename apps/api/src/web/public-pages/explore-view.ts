@@ -274,19 +274,8 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
     button('button', 'sort', 'panel', order, sort) +
     button('button', 'filters', 'panel', filters, filter) +
     '</div>';
-  // Which topics a person with an account likes the app alone knows, and with it whether they still
-  // need the hint.
-  const issues =
-    '<div class="os-explore__issues">' +
-    `<p class="os-explore__issues-name">${words('explore:topics.label')}</p>` +
-    (topics === null
-      ? '<div class="os-explore__topics" aria-hidden="true"><i></i><i></i><i></i></div>'
-      : `<div class="os-explore__topics" role="group" aria-label="${words('explore:topics.label')}">${topics}</div>`) +
-    button('issues-all', 'topics', 'panel', null, words('explore:topics.open')) +
-    (visitor ? `<p class="os-explore__hint">${words('explore:topics.hint')}</p>` : '') +
-    '</div>';
-  const line =
-    `<div class="os-explore__line"><h1 class="os-explore__title">${words('explore:results.nation')}</h1>` +
+  // Shown on a phone alone, at the end of the topics' heading as in the app.
+  const views =
     `<div class="os-explore__views" role="group" aria-label="${words('explore:mode.label')}">` +
     button(
       'view',
@@ -304,7 +293,21 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
       `${serverIcon('map', SMALL)}${words('explore:mode.map')}`,
       ' aria-pressed="false"',
     ) +
-    '</div></div>';
+    '</div>';
+  // Which topics a person with an account likes the app alone knows, and with it whether they still
+  // need the hint.
+  const issues =
+    '<div class="os-explore__issues">' +
+    `<p class="os-explore__issues-name">${words('explore:topics.label')}</p>` +
+    (topics === null
+      ? '<div class="os-explore__topics" aria-hidden="true"><i></i><i></i><i></i></div>'
+      : `<div class="os-explore__topics" role="group" aria-label="${words('explore:topics.label')}">${topics}</div>`) +
+    button('issues-all', 'topics', 'panel', null, words('explore:topics.open')) +
+    views +
+    (visitor ? `<p class="os-explore__hint">${words('explore:topics.hint')}</p>` : '') +
+    '</div>';
+  // A visitor's list is the whole country's and has no line over it: only a screen reader reads its heading.
+  const title = `<h1 class="os-explore__title">${words('explore:results.nation')}</h1>`;
   const ask =
     '<div class="os-explore__ask">' +
     `<div class="os-explore__where"><p class="os-explore__prompt">${words('common:ui.zip.prompt')}</p>` +
@@ -329,7 +332,7 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
     `<div id="os-hero" class="os-explore">${EARLY_PRESS}${frameBar(viewer, START_PATH, ctx)}` +
     `<div class="os-explore__page">${frameRail(viewer, START_PATH, ctx)}` +
     `<div class="os-explore__main">${controls}${issues}<div class="os-explore__panes"><div class="os-explore__map"></div>` +
-    `<div class="os-explore__results">${visitor ? line + ask : '<div class="os-explore__line"></div>'}<ul class="os-explore__grid">${cells}</ul></div></div></div></div>` +
+    `<div class="os-explore__results">${visitor ? title + ask : '<div class="os-explore__line"></div>'}<ul class="os-explore__grid">${cells}</ul></div></div></div></div>` +
     (visitor
       ? ''
       : `<nav class="os-explore__tabs" aria-label="${words('common:ui.nav.main')}">${PLACES.map((one) => tab(one, t)).join('')}</nav>`) +

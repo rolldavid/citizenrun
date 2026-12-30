@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
@@ -26,6 +26,8 @@ const HEAD: ViewStyle = {
   gap: space.x3,
   minHeight: size.target,
 };
+// The panel's button, then what the screen puts at the end of the line.
+const HEAD_END: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x4 };
 const LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
 const TOPICS: ViewStyle = { flex: 1, minWidth: 0 };
 const UNDER: ViewStyle = { paddingTop: space.x2 };
@@ -89,6 +91,7 @@ export function ExploreTopics({
   floats = false,
   coveredEnd = 0,
   button,
+  end,
 }: {
   data: ExploreReadyData;
   /** The line alone, over the map of a phone. */
@@ -97,6 +100,8 @@ export function ExploreTopics({
   coveredEnd?: number;
   /** The panel's button where the caller draws it. */
   button?: { ref: React.RefObject<ViewInstance | null>; open: boolean; onClose: () => void };
+  /** What a phone has at the end of the heading's line. */
+  end?: ReactNode;
 }): JSX.Element {
   const { t } = useExploreT();
   const { breakpoint, gutter } = useBreakpoint();
@@ -208,7 +213,10 @@ export function ExploreTopics({
             <Text role="label" heading={2}>
               {t('explore:topics.label')}
             </Text>
-            {openButton}
+            <View style={HEAD_END}>
+              {openButton}
+              {end}
+            </View>
           </View>
         )}
         {data.issuesFailed ? null : <ScrollingTopics {...row} coveredEnd={coveredEnd} />}
