@@ -1,4 +1,3 @@
-import type { TFunction } from '@citizenrun/shared';
 
 import type { RecordSectionProps } from '@/ui/components/record-section';
 import {
@@ -106,8 +105,8 @@ export function topicNameIn({ record, reply }: RecordSectionData, issueId: strin
 }
 
 /** The line of a record with nothing in it, so an opened part is never blank. */
-export function nothingLine(t: TFunction | RecordSectionT): string {
-  return (t as TFunction)('record:ui.nothing');
+export function nothingLine(t: RecordSectionT): string {
+  return t('record:ui.nothing');
 }
 
 /** Whether a record without votes has anything to read but the sentence that says why there are none. */
@@ -116,7 +115,7 @@ export function recordHolds({ record, service, documents, votes }: RecordSection
     record.topics.length > 0 ||
     record.executive !== null ||
     documents !== null ||
-    (service !== null && service.bodies.length > 0) ||
+    (service !== null && service.committees.length + service.attendance.length > 0) ||
     (votes?.status === 'ready' && votes.rows.length > 0)
   );
 }

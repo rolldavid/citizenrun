@@ -3,7 +3,7 @@ import type { PersonDetail, TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { createElement, useState } from 'react';
 import type { JSX, ReactElement } from 'react';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { personSectionFixtures as sections } from '@/features/funding/fixtures';
 import { recordSectionFixtures } from '@/features/record/fixtures';
@@ -18,15 +18,11 @@ import type {
   PersonViewModel,
 } from '@/features/profile/view-models/person.types';
 import { getI18n } from '@/lib/i18n';
-import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
-import type { StubReply } from '@/test/api-stub';
 import { emptySections } from '@/test/empty-sections';
 import { headFake } from '@/test/platform/head';
-import { queryClient, queryClientFake } from '@/test/platform/query-client';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { openSharing } from '@/test/shares';
-import { WithTestClient } from '@/test/render-hook';
 import { NowOverrideContext } from '@/lib/now';
 import { personDepthOf } from '@/lib/view-models/depth';
 import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
@@ -186,27 +182,6 @@ beforeAll(async () => {
   await loadPersonPage();
 });
 
-/** The links of a campaign, which stand beside the tabs or under them. */
-const SUPPORT: PersonReadyData['support'] = {
-  site: {
-    url: 'https://campaign.example.test/',
-    host: 'campaign.example.test',
-    sourceKind: 'campaign_site',
-    sourceUrl: 'https://campaign.example.test/',
-    checkedAt: '2026-11-09T12:00:00.000Z',
-    reachable: true,
-  },
-  donate: {
-    url: 'https://campaign.example.test/give',
-    host: 'campaign.example.test',
-    sourceKind: 'campaign_site',
-    sourceUrl: 'https://campaign.example.test/',
-    checkedAt: '2026-11-09T12:00:00.000Z',
-    reachable: true,
-  },
-  volunteer: null,
-};
-
 describe('PersonScreenView', () => {
   /** Draws every fixture at one window size and checks what holds for each of them. */
   function drawsEveryFixture(viewport: readonly [number, number], theme: 'light' | 'dark'): void {
@@ -315,6 +290,20 @@ describe('PersonScreenView', () => {
       'Deputy Treasurer Fixture Wren County · Until 2018',
     ]);
     expect(screen.queryByTestId('person.timeline')).toBeNull();
+  });
+
+  it("another person's page starts with every part closed", () => {
+    setViewport(...COMPACT);
+    const { rerender } = renderWithProviders(<PersonScreenView vm={fixtures.personOfficeholder} />);
+    openParts('filings');
+    expect(seatRows()).toHaveLength(2);
+    const { person } = dataOf(fixtures.personOfficeholder);
+    const other = withData(fixtures.personOfficeholder, {
+      person: { ...person, id: '01890000-0000-7000-8000-000000000199', name: 'Ira Wynn' },
+    });
+    rerender(<PersonScreenView vm={other} />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Ira Wynn' })).toBeTruthy();
+    expect(partRows().map((row) => row.getAttribute('aria-expanded'))).toEqual(['false']);
   });
 
   it('someone little known has a whole page: no empty row, no count of nothing, no line that something is missing', () => {

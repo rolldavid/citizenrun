@@ -39,13 +39,13 @@ function show(model: FundingSectionModel, over: Partial<FundingSectionData> = {}
 
 /** How often `text` stands in the section. */
 function times(text: string): number {
-  return (screen.getByTestId('funding.section').textContent ?? '').split(text).length - 1;
+  return screen.getByTestId('funding.section').textContent.split(text).length - 1;
 }
 
 describe('the money behind its row on a person page', () => {
   it('says what was raised once, with no sentence of the reports in the open', () => {
     show(fixtures.fundingCampaignTotals);
-    const raised = screen.getByTestId('funding.raised-card').textContent ?? '';
+    const raised = screen.getByTestId('funding.raised-card').textContent;
     const amount = /\$[\d,]+/u.exec(raised)?.[0] ?? 'no amount';
     expect(times(amount)).toBe(1);
     expect(screen.queryByText(/net of refunds/u)).toBeNull();
@@ -67,7 +67,7 @@ describe('the money behind its row on a person page', () => {
   it("has the limit right under a committee's amount on its sheet, then the sentence", () => {
     show(fixtures.fundingReady);
     fireEvent.click(screen.getByTestId('funding.group-campaign-row-0'));
-    const said = screen.getByTestId(SHEET).textContent ?? '';
+    const said = screen.getByTestId(SHEET).textContent;
     const limit = said.search(/per election/u);
     expect(limit).toBeGreaterThan(-1);
     expect(limit).toBeLessThan(said.search(/ gave /u));
@@ -95,6 +95,21 @@ describe('the money behind its row on a person page', () => {
     expect(onSelectCycle).toHaveBeenCalledTimes(1);
   });
 
+  it('opens a campaign of another filing system where the page can show it', () => {
+    const onSelect = vi.fn();
+    show(fixtures.fundingHistory, {
+      scope: { value: 'federal', options: ['federal', 'WA'], onSelect },
+    });
+    fireEvent.click(screen.getByTestId('funding.calm-campaign-WA:2022'));
+    fireEvent.click(screen.getByTestId('funding.calm-show-period'));
+    expect(onSelect).toHaveBeenCalledWith('WA');
+    // Where the page has no such filings, the sheet has no way to them.
+    cleanup();
+    show(fixtures.fundingHistory);
+    fireEvent.click(screen.getByTestId('funding.calm-campaign-WA:2022'));
+    expect(screen.queryByTestId('funding.calm-show-period')).toBeNull();
+  });
+
   it('keeps how to read the figures behind one row', () => {
     show(fixtures.fundingReady);
     expect(times('It does not show why anyone voted as they did.')).toBe(1);
@@ -109,9 +124,9 @@ describe('the money behind its row on a person page', () => {
   });
 
   it.each(Object.entries(fixtures))('draws %s without a bare row', (_name, model) => {
-    show(model as FundingSectionModel);
+    show(model);
     for (const button of screen.queryAllByRole('button')) {
-      expect((button.getAttribute('aria-label') ?? button.textContent ?? '').trim()).not.toBe('');
+      expect((button.getAttribute('aria-label') ?? button.textContent).trim()).not.toBe('');
     }
     for (const heading of screen.queryAllByRole('heading')) {
       expect(heading.textContent).not.toBe('');

@@ -759,7 +759,7 @@ function campaignShown(
         }
       : null;
   }
-  return data.scope?.options.some((option) => option.value === scope) === true
+  return data.scope?.options.includes(scope) === true
     ? () => {
         close();
         data.scope?.onSelect(scope);

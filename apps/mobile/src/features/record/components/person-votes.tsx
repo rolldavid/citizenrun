@@ -427,7 +427,7 @@ export function PersonVotes({
       {nothing || props.coverage !== null ? (
         <RecordCoverage
           {...(props.coverage ?? {
-            text: nothingLine(t),
+            text: nothingLine(recordT),
             link: null,
             testID: RECORD_SECTION_TEST_IDS.coverage,
           })}

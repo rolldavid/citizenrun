@@ -143,7 +143,10 @@ function PersonStates({
       );
     case 'ready':
       if (page.parts !== null) {
-        return <page.parts.PersonPage vm={vm} onBack={leave} section={section} />;
+        // Another person's page starts with every part closed.
+        return (
+          <page.parts.PersonPage key={vm.data.person.id} vm={vm} onBack={leave} section={section} />
+        );
       }
       // The person has answered before the code that draws the page: the loading blocks stay
       // until it arrives. When it cannot be fetched, the screen says so and offers another try.
