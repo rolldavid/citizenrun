@@ -181,8 +181,8 @@ describe('runStateResults', () => {
     const bucket = await data();
     await storeFixtureAs(bucket, ELECTION, '2025-11-04');
     const fetcher = fakeFetcher(bucket, { listing: listingXml([ELECTION, '2025-11-05']) });
-    // 21:00 in Raleigh on the election date.
-    const { ctx, lines } = runOf(bucket, fetcher, '2025-11-05T02:00:00.000Z');
+    // 19:00 in Raleigh on the election date (before NC's 19:30 polls-close opt-in).
+    const { ctx, lines } = runOf(bucket, fetcher, '2025-11-05T00:00:00.000Z');
     const outcome = await runStateResults(ctx, 'NC', {
       parseContext: parseContext(),
       certificationByElectionKey: certificationMap(),
@@ -504,8 +504,10 @@ describe('runStateResults', () => {
       'az-sos-results',
       'ca-ceda-city-results',
       'ca-ceda-school-results',
+      'ca-county-files',
       'ca-county-results',
       'ca-sos-results',
+      'civera-archives',
       'clarity-enr',
       'co-sos-results',
       'county-archive-official',

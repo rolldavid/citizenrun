@@ -21,7 +21,7 @@ import {
   takeBack,
   takeInvitation,
 } from '../../services/protected/chats.ts';
-import { CHANGE_BODY_BYTES, openTo, protectedRoute } from './define.ts';
+import { CHANGE_BODY_BYTES, openTo, protectedRoute } from '../protected-route.ts';
 
 // Protected chats of two people and of the own devices. The server can read nothing of what they carry.
 
@@ -108,7 +108,7 @@ const readChatEnvelopesRoute = protectedRoute({
   path: '/chat-queues/envelopes',
   operationId: 'readChatEnvelopes',
   says: 'What waits, up to about 1 MB. With `more` there is more.',
-  rateLimit: 'protected.read',
+  rateLimit: 'protected.chatRead',
   body: wire.ProtectedFetchBodySchema,
   answer: wire.ProtectedEnvelopesSchema,
   errors: ['device_not_active'],
@@ -166,7 +166,7 @@ const listChatPeopleRoute = protectedRoute({
   path: '/chat-queues/{id}/people',
   operationId: 'listChatPeople',
   says: 'Who is in the chat; null when nothing moved since `known`.',
-  rateLimit: 'protected.read',
+  rateLimit: 'protected.chatRead',
   params: wire.ProtectedIdParamsSchema,
   query: wire.ProtectedPeopleQuerySchema,
   answer: wire.ProtectedPeopleSchema,
@@ -216,6 +216,7 @@ const sendChatTextRoute = protectedRoute({
     'awaiting_reply',
     'id_out_of_window',
     'upload_invalid',
+    'daily_limit_reached',
   ],
 });
 
@@ -355,6 +356,7 @@ const changeChatGroupRoute = protectedRoute({
     'tree_missing',
     'too_many_changes',
     'later',
+    'daily_limit_reached',
   ],
 });
 
@@ -382,7 +384,7 @@ const getChatInvitationRoute = protectedRoute({
   path: '/chat-queues/{id}/invitation',
   operationId: 'getChatInvitation',
   says: 'What this device needs to enter.',
-  rateLimit: 'protected.read',
+  rateLimit: 'protected.chatRead',
   params: wire.ProtectedIdParamsSchema,
   query: wire.ProtectedInvitationQuerySchema,
   answer: wire.ProtectedInvitationSchema,
@@ -469,6 +471,8 @@ const startChatPeriodRoute = protectedRoute({
     'tree_missing',
     'id_out_of_window',
     'upload_invalid',
+    'daily_limit_reached',
+    'later',
   ],
 });
 
@@ -499,7 +503,13 @@ const askChatRejoinRoute = protectedRoute({
   rateLimit: 'protected.write',
   params: wire.ProtectedIdParamsSchema,
   body: wire.ProtectedRejoinBodySchema,
-  errors: ['signature_invalid', 'device_not_active', 'device_not_in_chat', 'not_found'],
+  errors: [
+    'signature_invalid',
+    'device_not_active',
+    'device_not_in_chat',
+    'not_found',
+    'daily_limit_reached',
+  ],
 });
 
 const askChatRejoinHandler =

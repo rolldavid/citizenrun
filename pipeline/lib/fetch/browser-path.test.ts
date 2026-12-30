@@ -1115,4 +1115,87 @@ describe('FIFO concurrency serialization', () => {
 
     await path.close();
   });
+
+  it('stops waiting on a page once 20 page_closed refusals occur and moves on to the next page', async () => {
+    const clock = new TestClock('2026-12-26T00:00:00.000Z');
+    const made = await makeFetcher({
+      clock,
+      isCi: false,
+      hostDailyCap: 0,
+      hostRules: { forbiddenHosts: [FORBIDDEN], resultsHosts: [], keyedApis: [] },
+      handler: (_req, url) => robotsAnswer(url),
+    });
+    const { log } = captureLogger();
+    const manifest = createManifestWriter(made.bucket, 'run-page-closed-cap');
+    let loads = 0;
+    let closedCount = 0;
+    let activeGate: RouteGate | null = null;
+    const driver: PathDriver = {
+      newPage() {
+        loads += 1;
+        const id = loads;
+        let currentUrl = 'about:blank';
+        const closedPage = { isClosed: () => true };
+        return Promise.resolve({
+          goto: async (pageUrl: string) => {
+            currentUrl = pageUrl;
+            if (id === 1 && activeGate !== null) {
+              for (let i = 0; i < 25; i += 1) {
+                await activeGate.handle({
+                  request: () => ({
+                    url: () => `https://stuck.example.test/sub-${String(i)}.js`,
+                    method: () => 'GET',
+                    resourceType: () => 'script',
+                    isNavigationRequest: () => false,
+                    frame: () => ({ parentFrame: () => null, page: () => closedPage }),
+                  }),
+                  abort: () => Promise.resolve(),
+                  continue: () => Promise.resolve(),
+                });
+              }
+            }
+            return {
+              status: () => 200,
+              url: () => pageUrl,
+              headersArray: () => Promise.resolve([{ name: 'content-type', value: 'text/html' }]),
+              body: () => Promise.resolve(Buffer.from('<html>ok</html>')),
+            };
+          },
+          settle: () => Promise.resolve(),
+          content: () => Promise.resolve('<html>ok</html>'),
+          url: () => currentUrl,
+          navigateForFile: () => Promise.resolve({ kind: 'failed' }),
+          pressForDownload: () => Promise.reject(new Error('unused')),
+          fetchInPage: () => Promise.reject(new Error('unused')),
+          close: () => {
+            closedCount += 1;
+            return Promise.resolve();
+          },
+        });
+      },
+      formSession: () => Promise.reject(new Error('unused')),
+      close: () => Promise.resolve(),
+    };
+
+    const path = await openBrowserPath(made.fetcher, log, {
+      bucket: made.bucket,
+      manifest,
+      hostCap: 0,
+      runId: 'run-page-closed-cap',
+      clock,
+      driver: (_fetcher, gate) => {
+        activeGate = gate;
+        return Promise.resolve(driver);
+      },
+    });
+
+    const first = await path.render({ url: 'https://stuck.example.test/p1', class: 'crawl' });
+    expect(first).toEqual({ kind: 'error', status: null, reason: 'network' });
+    expect(closedCount).toBe(1);
+
+    const second = await path.render({ url: 'https://healthy.example.test/p2', class: 'crawl' });
+    expect(second.kind).toBe('ok');
+
+    await path.close();
+  });
 });

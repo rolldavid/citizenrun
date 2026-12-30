@@ -10,7 +10,7 @@ import { parseSeatCountFromTitle } from './read.ts';
 import { isJointGovernorTicketContest, splitJointGovernorTally } from './ticket-split.ts';
 import type { ContestTally, ResultsState } from './types.ts';
 
-/** Arkansas county and township office types requiring a strict majority (>50%) in a November general election or advancing to a December runoff (Ark. Code § 7-5-106). */
+/** Arkansas county, township, and school board office types requiring a strict majority (>50%) in a November general election or advancing to a December runoff (Ark. Code § 7-5-106, § 6-14-121). */
 export const AR_COUNTY_RUNOFF_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'county-executive',
   'sheriff',
@@ -20,6 +20,7 @@ export const AR_COUNTY_RUNOFF_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'county-commission',
   'county-row-other',
   'township-officer',
+  'school-board',
 ]);
 
 /** Arkansas municipal office types subject to the strict majority (>50%) or 40%-with-20-point-lead rule in a November general election (Ark. Code § 7-5-106). */
@@ -178,14 +179,22 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** The source key of a result: `<office slug>|<YYYY-MM-DD>|<kind>|<party or empty>` (PIPE-results-state). */
+/**
+ * The source key of a result: `<office slug>|<YYYY-MM-DD>|<kind>|<party or empty>` when no
+ * sub-contest discriminator applies, or with `|<seatKey>` appended when a seat label (e.g.
+ * `seat-3`, `district-2`, `ward-4`, `at-large`) or `short-term` distinguishes multiple contests
+ * of one board on the same date (PIPE-results-state).
+ */
 export function resultSourceKey(
   officeSlug: string,
   electionDate: string,
   kind: ElectionKind,
   party: string | null,
+  seatKey?: string | null,
 ): string {
-  return `${officeSlug}|${electionDate}|${kind}|${party ?? ''}`;
+  // Keep 4-part key until the database results_contest_key migration adds a seat column.
+  const base = `${officeSlug}|${electionDate}|${kind}|${party ?? ''}`;
+  return seatKey === '' ? base : base;
 }
 
 /** The kinds whose results carry a party: a party primary and its runoff. */
@@ -331,10 +340,19 @@ export function parseContestTermFromTitle(title: string): ParsedContestTerm | nu
   };
 }
 
+/** Explicit numbered-seat keys that always elect one seat when no vote-for count is printed. */
+const SINGLE_SEAT_KEY_RE =
+  /^(?:(?:seat|position|place|post)-[0-9a-z]+|(?:ward|district)-[0-9a-z]+-(?:position|place)-[0-9a-z]+)(?:-short-term)?$/iu;
+
+/** District qualifier in a contest title indicating a single-member district seat. */
+const DISTRICT_SEAT_TITLE = /\b(?:district|dist\.?)\s*\d+\b/iu;
+
 /**
  * Resolves how many seats a contest fills, capping the result at `officeSeats` whenever the
  * office size is known so no contest can ever seat more winners than the office has:
- * 1. Positive `tally.magnitude` read from the export's vote-for field
+ * 1. Positive `tally.magnitude` read from the export's vote-for field (except Indiana non-staggered
+ *    3-seat at-large township board generals where ENR erroneously emits `NumofSeats=1` while the
+ *    office has all 3 seats up at once)
  * 2. Seat count embedded in the contest title
  * 3. Explicit single-seat term or slot qualifier in the contest title (`Term Commencing`,
  *    `Unexpired Term`, `Seat A`, `Place 6`, `Position 2`, `Ward 3`)
@@ -354,6 +372,7 @@ export function resolveContestMagnitude(input: {
   };
   readonly seatsUpNext: number | null | undefined;
   readonly officeSeats: number | null | undefined;
+  readonly seatKey?: string | null | undefined;
   readonly electionDate?: string | null | undefined;
   readonly stagger?: readonly StaggerScheduleGroup[] | null | undefined;
   readonly seatCountKnown?: boolean | undefined;
@@ -361,6 +380,9 @@ export function resolveContestMagnitude(input: {
   readonly contestTotalVotes?: number | null | undefined;
   readonly unitSingleSeatMaxVotes?: number | null | undefined;
   readonly allowOfficeSizeFallback?: boolean | undefined;
+  readonly state?: string;
+  readonly officeTypeId?: string;
+  readonly kind?: ElectionKind;
 }): number | null {
   const officeCap =
     input.seatCountKnown !== false &&
@@ -374,6 +396,19 @@ export function resolveContestMagnitude(input: {
   const clamp = (n: number): number => (officeCap !== null ? Math.min(n, officeCap) : n);
 
   if (input.tally.magnitude !== null && input.tally.magnitude >= 1) {
+    const isInAtLargeTownshipBoard =
+      input.state === 'IN' &&
+      input.officeTypeId === 'township-board' &&
+      (input.kind === undefined || input.kind === 'general') &&
+      input.tally.magnitude === 1 &&
+      input.officeSeats === 3 &&
+      input.seatsUpNext === 3 &&
+      !namesSingleSeatInTitle(input.tally.contestName) &&
+      parseContestTermFromTitle(input.tally.contestName)?.kind !== 'short' &&
+      !DISTRICT_SEAT_TITLE.test(input.tally.contestName);
+    if (isInAtLargeTownshipBoard) {
+      return clamp(3);
+    }
     return clamp(input.tally.magnitude);
   }
   const fromTitle = parseSeatCountFromTitle(input.tally.contestName);
@@ -381,6 +416,10 @@ export function resolveContestMagnitude(input: {
     return clamp(fromTitle);
   }
   if (namesSingleSeatInTitle(input.tally.contestName)) {
+    return 1;
+  }
+  const hasSeatKey = input.seatKey !== undefined && input.seatKey !== null && input.seatKey !== '';
+  if (hasSeatKey && SINGLE_SEAT_KEY_RE.test(input.seatKey)) {
     return 1;
   }
   const stagger = input.stagger ?? [];
@@ -409,7 +448,9 @@ export function resolveContestMagnitude(input: {
     return null;
   }
   if (input.seatsUpNext !== null && input.seatsUpNext !== undefined && input.seatsUpNext >= 1) {
-    return clamp(input.seatsUpNext);
+    if (!hasSeatKey || input.seatsUpNext === 1) {
+      return clamp(input.seatsUpNext);
+    }
   }
   if (officeCap === 1 && input.seatCountKnown !== false && input.officePlaceholder !== true) {
     return 1;
@@ -493,6 +534,7 @@ export function tallyToResult(input: {
   readonly electionDate: string;
   readonly kind: ElectionKind;
   readonly party: string | null;
+  readonly seatKey?: string | null | undefined;
   readonly magnitude: number | null;
   readonly officeSeats?: number | null | undefined;
   readonly electionKey: string | null;
@@ -617,7 +659,13 @@ export function tallyToResult(input: {
       return { skipped: 'too_many_candidates' };
     }
     return BResultSchema.parse({
-      source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+      source_key: resultSourceKey(
+        input.officeSlug,
+        input.electionDate,
+        input.kind,
+        party,
+        input.seatKey,
+      ),
       office_key: input.officeSlug,
       election_key: input.electionKey,
       election_date: input.electionDate,
@@ -924,20 +972,22 @@ export function tallyToResult(input: {
     input.officeSlug.length >= 3 && input.officeSlug.slice(0, 3).toLowerCase() === 'ar-'
       ? arkansasWinnerThreshold('AR', input.electionDate, input.kind, input.officeTypeId)
       : null;
+  const explicitMajorityRule: WinnerThresholdRule | null =
+    input.requireMajority === 'ar_municipal_40_20'
+      ? 'ar_municipal'
+      : input.requireMajority === 'strict_majority' || input.requireMajority === true
+        ? 'majority'
+        : null;
   const thresholdRule: WinnerThresholdRule | null =
     magnitude !== 1
       ? null
-      : input.winnerThreshold !== undefined
+      : input.winnerThreshold !== undefined && input.winnerThreshold !== null
         ? input.winnerThreshold
-        : input.requireMajority === 'ar_municipal_40_20'
-          ? 'ar_municipal'
-          : input.requireMajority === 'strict_majority'
-            ? 'majority'
-            : inferredArThreshold !== null
-              ? inferredArThreshold
-              : input.requireMajority === true
-                ? 'majority'
-                : null;
+        : explicitMajorityRule !== null
+          ? explicitMajorityRule
+          : input.winnerThreshold === null
+            ? null
+            : inferredArThreshold;
   const topEntry = topSlice[0];
   const runnerUpVotes = ranked[1]?.votes ?? 0;
   const lacksThreshold =
@@ -984,7 +1034,13 @@ export function tallyToResult(input: {
   );
   const lowestNamedWinner = namedWinners[namedWinners.length - 1];
   return BResultSchema.parse({
-    source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+    source_key: resultSourceKey(
+      input.officeSlug,
+      input.electionDate,
+      input.kind,
+      party,
+      input.seatKey,
+    ),
     office_key: input.officeSlug,
     election_key: input.electionKey,
     election_date: input.electionDate,

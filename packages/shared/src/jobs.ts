@@ -180,13 +180,17 @@ export const OpsAlertKindSchema = z.enum([
   'model_rejected',
   'push_credentials',
   'cost_projection',
+  'results_dark_states',
   'legal_hold_expiring',
   'visitor_reading_high',
   'reads_degraded',
   'sweep_stopped',
+  'pipeline_job_alarm',
   'moderation_digest',
   'stuck_items',
   'data_digest',
+  'protected_chats_growing',
+  'protected_answer_left_out',
 ]);
 export type OpsAlertKind = z.infer<typeof OpsAlertKindSchema>;
 

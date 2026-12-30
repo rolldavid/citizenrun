@@ -42,13 +42,17 @@ type OpsAlertName =
   | 'filingsWithdrawalGate'
   | 'filingsMissing'
   | 'filingsIncomplete'
+  | 'resultsDarkStates'
   | 'modelRejected'
   | 'pushCredentials'
   | 'costProjection'
   | 'legalHoldExpiring'
   | 'sweepStopped'
+  | 'pipelineJobAlarm'
   | 'moderationDigest'
-  | 'stuckItems';
+  | 'stuckItems'
+  | 'protectedChatsGrowing'
+  | 'protectedAnswerLeftOut';
 type CostLineBody =
   | 'bodyStorage'
   | 'bodyUploadGrowth'
@@ -168,6 +172,11 @@ function subjectAndBody(
         subject: t('notifications:opsAlert.filingsIncomplete.subject', options),
         body: t('notifications:opsAlert.filingsIncomplete.body', options),
       };
+    case 'results_dark_states':
+      return {
+        subject: t('notifications:opsAlert.resultsDarkStates.subject', options),
+        body: t('notifications:opsAlert.resultsDarkStates.body', options),
+      };
     case 'model_rejected':
       return {
         subject: t('notifications:opsAlert.modelRejected.subject', options),
@@ -206,6 +215,11 @@ function subjectAndBody(
         subject: t('notifications:opsAlert.sweepStopped.subject', options),
         body: t('notifications:opsAlert.sweepStopped.body', options),
       };
+    case 'pipeline_job_alarm':
+      return {
+        subject: t('notifications:opsAlert.pipelineJobAlarm.subject', options),
+        body: t('notifications:opsAlert.pipelineJobAlarm.body', options),
+      };
     case 'moderation_digest':
       return {
         subject: t('notifications:opsAlert.moderationDigest.subject', options),
@@ -220,6 +234,16 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.dataDigest.subject', options),
         body: dataDigestBody(options.replace, t),
+      };
+    case 'protected_chats_growing':
+      return {
+        subject: t('notifications:opsAlert.protectedChatsGrowing.subject', options),
+        body: t('notifications:opsAlert.protectedChatsGrowing.body', options),
+      };
+    case 'protected_answer_left_out':
+      return {
+        subject: t('notifications:opsAlert.protectedAnswerLeftOut.subject', options),
+        body: t('notifications:opsAlert.protectedAnswerLeftOut.body', options),
       };
     default:
       return assertNever(kind);

@@ -566,7 +566,25 @@ function isKyRecapGeneralHeader(sampleText: string): boolean {
 }
 const RECAP_VOTE_FOR_LINE = /^(?:\(?\s*)?(?:vote\s+for|elect)\b/iu;
 const RECAP_CITY_CONTEST =
-  /\b(?:mayor|city\s+council|city\s+commission(?:er)?s?|city\s+alderman|councilmember|commissioner\s+[a-z]|board\s+of\s+commissioners?\s+(?:of\s+)?(?:the\s+)?city|council\s+member\s+(?:of\s+)?(?:the\s+)?city)\b/iu;
+  /\b(?:mayor|city\s+council|city\s+commission(?:er)?s?|city\s+alderman|councilmember|board\s+of\s+commissioners?\s+(?:of\s+)?(?:the\s+)?city|council\s+member\s+(?:of\s+)?(?:the\s+)?city)\b/iu;
+const RECAP_JEFFERSON_CITY_COMMISSIONER =
+  /^(?!county\b)[A-Z][A-Za-z.' -]{1,40}\s+commissioner\s+[A-Z][A-Za-z.' -]{1,40}$/iu;
+
+function isRecapCityContest(title: string): boolean {
+  if (/\bcounty\s+commissioner\b/iu.test(title)) return false;
+  return RECAP_CITY_CONTEST.test(title) || RECAP_JEFFERSON_CITY_COMMISSIONER.test(title);
+}
+
+const RECAP_PRECINCT_CODE_LINE =
+  /^(?:pct\.?\s+[A-Za-z0-9-]+(?:\s+.*)?|[A-Z]\d{2,4}\s*[-–—]\s*\S.*)$/u;
+
+function recapAccumulatorKey(cleanedTitle: string): string {
+  return cleanedTitle
+    .toLowerCase()
+    .replace(/\s*[-–—,:]+\s*/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
 const RECAP_CLOSE_CONTEST_LINE =
   /^(?:total\s+votes(?:\s+cast)?|contest\s+totals?|cast\s+votes|overvotes?|undervotes?)\b/iu;
 const RECAP_AGGREGATE_WRITEIN_LINE =
@@ -614,6 +632,81 @@ const RECAP_ANSWER_ROW = /^(?=.*\d)[^\p{L}]*\b(?:yes|no|for|against)\b(?!\.)[^\p
 const RECAP_COLUMN_WORD =
   /^(?:election|days?|d|ed|al|(?:un|no-?)?excused?|mail(?:-?in)?|early|voting|absentee|walk(?:-?in)?|in(?:-?person)?|person|provision(?:al)?|machine|paper|votes?|\d)$/iu;
 const RECAP_NAME_END = /^\p{L}[\p{L}.,'’" -]{0,59}(?:\s*\(\s*(?:W|Write-?In)\s*\))?$/iu;
+/** Line explicitly stating that no candidates filed for an open contest on a KY county recap sheet. */
+const RECAP_NO_CANDIDATE_LINE =
+  /^(?:no\s+candidates?(?:\s+(?:filed|on\s+ballot|qualified|listed))?|no\s+(?:filings|one\s+filed)|unfilled\s*[-–—]?\s*no\s+candidates?)$/iu;
+
+export type KyVacancyAnnotation = NonNullable<ContestTally['vacancyAnnotation']>;
+
+/**
+ * Returns the statutory appointing-authority annotation for a Kentucky contest with one or more
+ * no-candidate seats, without inventing a holder:
+ * - Constables and county surveyors: County Judge/Executive (KRS 63.220)
+ * - Magistrates / justices of the peace: Governor (KRS 63.220)
+ * - City mayors and city legislative body members: City legislative body within 30 days, or
+ *   Governor if a seat remains vacant more than 30 days (KRS 83A.040).
+ */
+export function kyNoCandidateAnnotation(
+  contestName: string,
+  vacantSeats: number,
+): KyVacancyAnnotation | null {
+  if (!Number.isInteger(vacantSeats) || vacantSeats <= 0) return null;
+  const title = cleanCell(contestName);
+  if (title === '') return null;
+  if (/\b(?:constable|surveyor)\b/iu.test(title)) {
+    return {
+      status: 'not_known_yet',
+      vacantSeats,
+      appointingAuthority: 'County Judge/Executive',
+      citation: 'KRS 63.220',
+      note: 'not known yet; appointed by the county judge/executive under KRS 63.220',
+    };
+  }
+  if (/\b(?:magistrate|justice\s+of\s+the\s+peace)\b/iu.test(title)) {
+    return {
+      status: 'not_known_yet',
+      vacantSeats,
+      appointingAuthority: 'Governor',
+      citation: 'KRS 63.220',
+      note: 'not known yet; appointed by the Governor under KRS 63.220',
+    };
+  }
+  if (RECAP_CITY_CONTEST.test(title)) {
+    return {
+      status: 'not_known_yet',
+      vacantSeats,
+      appointingAuthority: 'City Legislative Body (or Governor after 30 days)',
+      citation: 'KRS 83A.040',
+      note: 'not known yet; city legislative body fills within 30 days, or Governor appoints if vacant more than 30 days under KRS 83A.040',
+    };
+  }
+  return null;
+}
+
+/**
+ * Annotates Kentucky contest tallies whose candidate count is below the ballot seat count with
+ * their statutory appointing authority (`vacancyAnnotation`), holding empty contests without
+ * inventing holders.
+ */
+export function annotateKyNoCandidateSeats(
+  tallies: readonly ContestTally[],
+): readonly ContestTally[] {
+  return tallies.map((tally) => {
+    const seats = tally.magnitude ?? (tally.candidates.length === 0 ? 1 : null);
+    if (seats === null) return tally;
+    const namedCandidates = tally.candidates.filter((c) => !c.writeIn).length;
+    const vacantSeats = seats - namedCandidates;
+    if (vacantSeats <= 0) return tally;
+    const annotation = kyNoCandidateAnnotation(tally.contestName, vacantSeats);
+    if (annotation === null) return tally;
+    return {
+      ...tally,
+      ...(tally.candidates.length === 0 && tally.writeInTotal === 0 ? { holdWinner: true } : {}),
+      vacancyAnnotation: annotation,
+    };
+  });
+}
+
 /** The printed sum of a contest's votes; `Contest Totals` also counts the ballots without one. */
 const RECAP_VOTES_CAST = /^(?:total\s+votes(?:\s+cast)?|cast\s+votes)\b/iu;
 
@@ -1059,6 +1152,7 @@ function createKyRecapParser(
     !RECAP_GENERAL_MARKER.test(sampleText) && RECAP_SUMMARY_LAYOUT_MARKER.test(sampleText);
 
   const accumulators = new Map<string, ContestAccumulator>();
+  const canonicalByNormalizedKey = new Map<string, string>();
   const state: {
     currentContest: string | null;
     currentMagnitude: number | null;
@@ -1098,6 +1192,8 @@ function createKyRecapParser(
   };
   /** Candidates with a row that stands under no title, and its votes. */
   const untitled = new Map<string, number>();
+  /** Contests explicitly marked as having no candidates on the recap sheet, with seat count. */
+  const explicitNoCandidateContests = new Map<string, number>();
   /** Names with their end from the next line, by contest: true when that line was surely a name's end. */
   const joinedNames = new Map<string, Map<string, JoinedName>>();
   /** A line taken for a name's end that can also be the start of the next title. */
@@ -1131,7 +1227,9 @@ function createKyRecapParser(
   };
 
   const ensureContest = (rawTitle: string, magnitude: number | null): void => {
-    const cleaned = withoutPrecinct(cleanRecapContestTitle(rawTitle), accumulators);
+    const rawCleaned = withoutPrecinct(cleanRecapContestTitle(rawTitle), accumulators);
+    const normKey = recapAccumulatorKey(rawCleaned);
+    const cleaned = canonicalByNormalizedKey.get(normKey) ?? rawCleaned;
     // A race that goes on over the page break prints its heading again, and one sum for both parts.
     const goesOn =
       cleaned === state.currentContest &&
@@ -1145,7 +1243,7 @@ function createKyRecapParser(
       state.currentMagnitude = null;
       return;
     }
-    if (skipCities && RECAP_CITY_CONTEST.test(cleaned)) {
+    if (skipCities && isRecapCityContest(cleaned)) {
       state.currentContest = null;
       state.currentMagnitude = null;
       return;
@@ -1153,6 +1251,7 @@ function createKyRecapParser(
     state.currentContest = cleaned;
     state.currentMagnitude = magnitude;
     if (!accumulators.has(cleaned)) {
+      canonicalByNormalizedKey.set(normKey, cleaned);
       accumulators.set(
         cleaned,
         new ContestAccumulator(cleaned, {
@@ -1200,11 +1299,33 @@ function createKyRecapParser(
               added: ballot,
             });
           }
+          if (printed === 0 && ballot === 0 && state.writeInVotesInBlock === 0) {
+            const acc = accumulators.get(state.currentContest);
+            if (acc !== undefined && acc.candidates.size === 0 && acc.writeInTotal === 0) {
+              const mag = state.currentMagnitude ?? 1;
+              if (kyNoCandidateAnnotation(state.currentContest, mag) !== null) {
+                explicitNoCandidateContests.set(state.currentContest, mag);
+              }
+            }
+          }
         }
         state.currentContest = null;
         state.currentMagnitude = null;
         state.pendingHeadingLines = [];
         resetBlockWriteIns();
+        continue;
+      }
+
+      // Explicit "NO CANDIDATES FILED" line under a contest records a zero-candidate seat without
+      // inventing any candidate or holder.
+      if (RECAP_NO_CANDIDATE_LINE.test(line)) {
+        if (state.currentContest === null && state.pendingHeadingLines.length > 0) {
+          openPending('', null);
+        }
+        if (state.currentContest !== null) {
+          explicitNoCandidateContests.set(state.currentContest, state.currentMagnitude ?? 1);
+        }
+        state.pendingHeadingLines = [];
         continue;
       }
 
@@ -1291,7 +1412,8 @@ function createKyRecapParser(
         ) ||
         RECAP_SKIP_LINE.test(line) ||
         RECAP_DAY_AND_COUNTY.test(line) ||
-        RECAP_COUNTY_ONLY_LINE.test(line)
+        RECAP_COUNTY_ONLY_LINE.test(line) ||
+        RECAP_PRECINCT_CODE_LINE.test(line)
       ) {
         if (/ ballots cast$/u.test(line)) state.precinct = line;
         state.pendingHeadingLines = [];
@@ -1453,6 +1575,15 @@ function createKyRecapParser(
                 ...(where === null ? {} : { disagreement: where }),
               },
         );
+      } else if (explicitNoCandidateContests.has(title)) {
+        const mag = built.magnitude ?? explicitNoCandidateContests.get(title) ?? 1;
+        const vacancyAnnotation = kyNoCandidateAnnotation(built.contestName, mag);
+        tallies.push({
+          ...built,
+          magnitude: mag,
+          holdWinner: true,
+          ...(vacancyAnnotation !== null ? { vacancyAnnotation } : {}),
+        });
       }
     }
     return {
@@ -1997,7 +2128,7 @@ export function aggregateKyDateExports(
     const singleCountyCityTallies: ContestTally[] = [];
 
     for (const tally of item.tallies) {
-      if (!RECAP_CITY_CONTEST.test(tally.contestName)) {
+      if (!isRecapCityContest(tally.contestName)) {
         nonCityTallies.push(tally);
         continue;
       }
@@ -2402,6 +2533,86 @@ function countyFromStoredUrl(url: string): string | null {
   }
 }
 
+export type KySchoolBoardMember = {
+  readonly name: string;
+  readonly votes: number;
+  readonly writeIn: boolean;
+  readonly electionDate: string;
+  readonly unexpired: boolean;
+  /** Term start (`first Monday in January` after election). */
+  readonly termStart: string;
+  /** Term end (`day before successor takes office`; unexpired terms end with the old term!). */
+  readonly termEnd: string;
+};
+
+const KY_SCHOOL_UNEXPIRED_RE = /\b(?:unexpired|partial\s+term|to\s+fill\s+(?:a\s+)?vacancy)\b/iu;
+
+function firstMondayInJanuary(year: number): string {
+  const jan1 = new Date(Date.UTC(year, 0, 1));
+  const offset = (1 - jan1.getUTCDay() + 7) % 7;
+  return `${String(year)}-01-${String(1 + offset).padStart(2, '0')}`;
+}
+
+function dayBeforeIso(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y ?? 2000, (m ?? 1) - 1, (d ?? 1) - 1));
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
+ * Joins multi-year (e.g. 2024 and 2026) certified contests for a Kentucky at-large independent
+ * school board (KRS 160.160 / 160.200: 5 members, staggered 4-year terms starting on the first
+ * Monday in January). Preserves unexpired-term boundaries so an unexpired-term winner elected in
+ * 2026 ends with the prior 2024 cohort's term (`2028-12-31` / day before `2029-01-01`), never
+ * receiving a full 4-year term ending in 2031.
+ */
+export function joinKyAtLargeSchoolBoardTallies(
+  contests: readonly {
+    readonly electionDate: string;
+    readonly tally: ContestTally;
+  }[],
+  boardSeats = 5,
+): readonly KySchoolBoardMember[] {
+  const sorted = [...contests].sort((a, b) =>
+    a.electionDate > b.electionDate ? -1 : a.electionDate < b.electionDate ? 1 : 0,
+  );
+  const byName = new Map<string, KySchoolBoardMember>();
+  for (const { electionDate, tally } of sorted) {
+    const electionYear = Number(electionDate.slice(0, 4));
+    if (!Number.isInteger(electionYear)) continue;
+    const isUnexpired = KY_SCHOOL_UNEXPIRED_RE.test(tally.contestName);
+    const voteFor = tally.magnitude ?? (isUnexpired ? 1 : null);
+    if (voteFor === null || voteFor < 1) continue;
+    const ranked = [...tally.candidates]
+      .filter((c) => c.votes > 0 && !/^write-?ins?$/iu.test(c.name))
+      .sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
+    if (ranked.length === 0) continue;
+    if (ranked.length > voteFor && ranked[voteFor - 1]?.votes === ranked[voteFor]?.votes) {
+      continue;
+    }
+    const termStart = firstMondayInJanuary(electionYear + 1);
+    // Regular Kentucky school board terms run 4 years; an unexpired term fills the remaining
+    // 2 years of the preceding even-year cohort so it ends with the old term.
+    const endYear = isUnexpired ? electionYear + 3 : electionYear + 5;
+    const termEnd = dayBeforeIso(firstMondayInJanuary(endYear));
+    for (const winner of ranked.slice(0, voteFor)) {
+      const key = winner.name.toLowerCase().replace(/\s+/gu, ' ').trim();
+      if (byName.has(key)) continue;
+      if (byName.size >= boardSeats) break;
+      byName.set(key, {
+        name: winner.name,
+        votes: winner.votes,
+        writeIn: winner.writeIn,
+        electionDate,
+        unexpired: isUnexpired,
+        termStart,
+        termEnd,
+      });
+    }
+  }
+  return [...byName.values()];
+}
+
 export const SOURCE: StateResultsSource = {
   id: SOURCE_ID,
   state: 'KY',
@@ -2409,6 +2620,7 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   certifiedLabel: 'Official',
   severalPerDate: true,
+  backfillListedDates: true,
   parserVersion: 6,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {

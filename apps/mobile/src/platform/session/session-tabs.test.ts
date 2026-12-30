@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as StorageWebIndex from '@/platform/storage/index.web';
 import type { AppStorage } from '@/platform/storage';
+import type * as LinksFake from '@/test/platform/links';
 
 import type * as WebIndex from './index.web';
 import type { Session } from './types';
@@ -56,8 +57,14 @@ let local: FixtureArea;
 let page: EventTarget & { location: { reload: () => void } };
 const reload = vi.fn();
 
-async function openTab(person: Tab['person'] = null): Promise<Tab> {
+async function openTab(
+  person: Tab['person'] = null,
+  pageViewer: 'account' | 'visitor' | null = null,
+): Promise<Tab> {
   vi.resetModules();
+  // The copy of the fake that the session module reads.
+  const { linksFake } = await vi.importMock<typeof LinksFake>('@/platform/links');
+  linksFake.scriptPageViewer(pageViewer);
   vi.stubGlobal('sessionStorage', new FixtureArea());
   vi.doMock('@/platform/storage', () =>
     vi.importActual<typeof StorageWebIndex>('@/platform/storage/index.web'),
@@ -114,6 +121,21 @@ describe('the session of a browser over its tabs', () => {
     await end?.settle();
     expect(reloaded.api.isCookieless?.('/v1/me')).toBe(false);
     expect(await (await openTab()).session.hydrate()).toBe('unknown');
+  });
+
+  it('nobody is asked for where the page was written for a visitor and no sign-in is known', async () => {
+    const tab = await openTab(null, 'visitor');
+    expect(await tab.session.hydrate()).toBe('absent');
+
+    // The browser may show that page again after a sign-in: then the server is asked.
+    await signIn(tab, { id: A, signedInAt: A_SIGNED_IN });
+    expect(await (await openTab(null, 'visitor')).session.hydrate()).toBe('unknown');
+  });
+
+  it('the server is asked where the page names an account or says nothing', async () => {
+    for (const viewer of ['account', null] as const) {
+      expect(await (await openTab(null, viewer)).session.hydrate()).toBe('unknown');
+    }
   });
 
   it('a sign-in ends the tries for the session before it', async () => {

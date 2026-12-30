@@ -1,0 +1,42 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "ac770a53-c53f-4eb7-b084-ddcc3816ad30",
+  "prevIds": [
+    "fd6ea1e4-364c-447e-91fc-3927087a226e"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_devices"
+      ],
+      "writes": [
+        "s|ck|public.chat_devices.chat_devices_id_check",
+        "n|ck|public.chat_devices.chat_devices_id_check",
+        "e|ck|public.chat_devices.chat_devices_id_check",
+        "n|con|public.chat_devices.chat_devices_id_check"
+      ],
+      "reads": [
+        "n|tbl|public.chat_devices",
+        "n|sch|public",
+        "n|col|public.chat_devices.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_devices",
+        "name": "chat_devices_id_check",
+        "value": "\"id\"::text ~ '^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

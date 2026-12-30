@@ -581,6 +581,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       }
       // Enter presses the centre; Escape clears and is left to the page as well (no preventDefault).
       canvas.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab') latest.current.onTouched?.();
         // A zoom the caller makes itself is not made by the library as well, which listens further out.
         const step = zoomKeyFor(event);
         if (step !== null && latest.current.onZoomKey?.(step, event.repeat) === true) {
@@ -661,9 +662,13 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       let dragFrom: ScreenPoint | null = null;
       const pressed = (event: { originalEvent: unknown }): void => {
         downAt = pointerAt(event.originalEvent);
+        latest.current.onTouched?.();
       };
       map.on('mousedown', pressed);
       map.on('touchstart', pressed);
+      map.on('wheel', () => {
+        latest.current.onTouched?.();
+      });
       map.on('dragstart', (event) => {
         const at = pointerAt(event.originalEvent);
         dragFrom = at === null ? null : (downAt ?? at);

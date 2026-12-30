@@ -10,6 +10,13 @@ vi.mock('@/platform/session', () => import('./platform/session'));
 vi.mock('@/platform/map', () => import('./platform/map'));
 vi.mock('@/platform/upload', () => import('./platform/upload'));
 vi.mock('@/platform/push', () => import('./platform/push'));
+// The fake is a phone's push, so the root layout wires it as a phone does.
+vi.mock('@/platform/push/wiring', () => import('@/lib/push-wiring'));
+vi.mock(
+  '@/platform/links/side-navigation',
+  () => import('@/platform/links/side-navigation.native'),
+);
+vi.mock('@/platform/links/window-ready', () => import('@/platform/links/window-ready.native'));
 vi.mock('@/platform/share', () => import('./platform/share'));
 vi.mock('@/platform/location', () => import('./platform/location'));
 vi.mock('@/platform/haptics', () => import('./platform/haptics'));

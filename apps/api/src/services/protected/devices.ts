@@ -1,19 +1,22 @@
-import type { Db, Tx } from '@citizenrun/db';
+import type { Tx } from '@citizenrun/db';
 import {
   countPackages,
   holdDeviceOfSession,
   issueProofValue,
   readDeviceList,
+  hasRecoveryKey,
   readDevices,
   readPairing,
 } from '@citizenrun/messaging/server/protected';
 import type { ActiveDevice, StoredList } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { bytesOf, changeIn, idOf, textOf } from './bytes.ts';
 import { protectedOf } from './host.ts';
+import { countEntry } from './limits.ts';
+import type { Signed } from './limits.ts';
+import { deviceIdOf } from './own-device.ts';
 import { refused, refusedInChat, writeProtected } from './refusals.ts';
 import type {
   ProtectedDeviceList,
@@ -37,21 +40,6 @@ export async function requireDevice(tx: Tx, viewer: Viewer): Promise<ActiveDevic
     throw new ApiError('device_not_active');
   }
   return device;
-}
-
-/** The same for a read, which holds nothing. */
-export async function deviceIdOf(db: Db, viewer: Viewer): Promise<string> {
-  // index: chat_devices_session
-  const [row] = await db.execute<{ id: string }>(
-    sql`select id from chat_devices
-        where session_id = ${viewer.sessionId}::uuid and account_id = ${viewer.userId}::uuid
-          and status = 'active'`,
-    'objects',
-  );
-  if (row === undefined) {
-    throw new ApiError('device_not_active');
-  }
-  return row.id;
 }
 
 /** The proofs of the public log are null while there is none. */
@@ -79,6 +67,7 @@ export async function readOwnDevices(deps: Deps, viewer: Viewer): Promise<Protec
     })),
     packagesLeft:
       own === undefined ? 0 : await countPackages(deps.db, own.device, deps.clock.now()),
+    hasRecoveryKey: await hasRecoveryKey(deps.db, accountId),
   };
 }
 
@@ -110,14 +99,55 @@ export async function signInDevice(
   }
 }
 
+/**
+ * A write that hands in an entry of the own list. It counts for the device that signed it once the
+ * signature held, also when it is refused for something else after that; `isReset`: for the session.
+ */
+async function writeEntry<T>(
+  deps: Deps,
+  viewer: Viewer,
+  isReset: boolean,
+  run: (store: ReturnType<typeof protectedOf>, tx: Tx, now: Date) => Promise<T>,
+  written?: Parameters<typeof writeProtected>[2],
+): Promise<T> {
+  const heard: { entry: Signed | 'reset' | null } = { entry: null };
+  const store = protectedOf(deps, viewer.userId, ({ newest: { by, action } }) => {
+    const isRemoval = action === 'remove' || action === 'recovery_remove';
+    heard.entry = isReset ? 'reset' : { by, isRemoval };
+  });
+  try {
+    return await writeProtected(
+      deps,
+      async (tx, now) => {
+        const done = await run(store, tx, now);
+        if (heard.entry !== null) {
+          await countEntry(tx, viewer, heard.entry, now);
+        }
+        return done;
+      },
+      written,
+    );
+  } catch (error) {
+    if (heard.entry !== null) {
+      // The refusal took the count with it.
+      await countEntry(deps.db, viewer, heard.entry, deps.clock.now()).catch((over: unknown) => {
+        if (!(over instanceof ApiError)) {
+          throw over;
+        }
+      });
+    }
+    throw error;
+  }
+}
+
 export async function addEntry(
   deps: Deps,
   viewer: Viewer,
   body: { entry: string; expected: number },
 ): Promise<number> {
   const input = { ...personOf(viewer), entry: bytesOf(body.entry), expected: body.expected };
-  return writeProtected(deps, async (tx, now) => {
-    const added = await protectedOf(deps).addEntry(tx, { ...input, now });
+  return writeEntry(deps, viewer, false, async (store, tx, now) => {
+    const added = await store.addEntry(tx, { ...input, now });
     if (!added.ok) {
       throw refused(added.code, now);
     }
@@ -128,8 +158,8 @@ export async function addEntry(
 /** A new identity, for somebody who has no device left. It needs a recent sign-in. */
 export async function resetIdentity(deps: Deps, viewer: Viewer, entry: string): Promise<void> {
   const input = { ...personOf(viewer), entry: bytesOf(entry), signedInAt: viewer.authenticatedAt };
-  await writeProtected(deps, async (tx, now) => {
-    const done = await protectedOf(deps).resetIdentity(tx, { ...input, now });
+  await writeEntry(deps, viewer, true, async (store, tx, now) => {
+    const done = await store.resetIdentity(tx, { ...input, now });
     if (!done.ok) {
       throw refused(done.code, now);
     }
@@ -141,21 +171,25 @@ export async function givePackages(
   viewer: Viewer,
   packages: ProtectedPackagesBody['packages'],
 ): Promise<number> {
-  return writeProtected(deps, async (tx, now) => {
-    const stored = await protectedOf(deps).storePackages(tx, {
-      device: await requireDevice(tx, viewer),
-      packages: packages.map(({ package: bytes, lastResort, expiresAt }) => ({
-        package: bytesOf(bytes),
-        lastResort,
-        expiresAt: new Date(expiresAt * 1000),
-      })),
-      now,
-    });
-    if (!stored.ok) {
-      throw refused(stored.code, now);
-    }
-    return stored.left;
-  });
+  return writeProtected(
+    deps,
+    async (tx, now) => {
+      const stored = await protectedOf(deps).storePackages(tx, {
+        device: await requireDevice(tx, viewer),
+        packages: packages.map(({ package: bytes, lastResort, expiresAt }) => ({
+          package: bytesOf(bytes),
+          lastResort,
+          expiresAt: new Date(expiresAt * 1000),
+        })),
+        now,
+      });
+      if (!stored.ok) {
+        throw refused(stored.code, now);
+      }
+      return stored.left;
+    },
+    { viewer, body: packages },
+  );
 }
 
 export async function openPairing(
@@ -164,13 +198,17 @@ export async function openPairing(
   body: { request: string; offer: string },
 ): Promise<{ expiresAt: string }> {
   const input = { ...personOf(viewer), request: body.request, offer: bytesOf(body.offer) };
-  return writeProtected(deps, async (tx, now) => {
-    const opened = await protectedOf(deps).openPairing(tx, { ...input, now });
-    if (!opened.ok) {
-      throw refused(opened.code, now);
-    }
-    return { expiresAt: opened.expiresAt.toISOString() };
-  });
+  return writeProtected(
+    deps,
+    async (tx, now) => {
+      const opened = await protectedOf(deps).openPairing(tx, { ...input, now });
+      if (!opened.ok) {
+        throw refused(opened.code, now);
+      }
+      return { expiresAt: opened.expiresAt.toISOString() };
+    },
+    { viewer, body, of: 'session' },
+  );
 }
 
 export async function readOwnPairing(
@@ -198,36 +236,43 @@ export async function answerPairing(
   request: string,
   body: ProtectedPairingAnswerBody,
 ): Promise<{ place: number }> {
-  const store = protectedOf(deps, viewer.userId);
   const id = idOf(request);
-  return writeProtected(deps, async (tx, now) => {
-    const change = await changeIn(tx, deps, body.ownChange, now);
-    const alongside = async (own: { id: string; lists: number } | null): Promise<number> => {
-      const device = await requireDevice(tx, viewer);
-      if (own === null) {
-        throw new ApiError('not_found');
+  return writeEntry(
+    deps,
+    viewer,
+    false,
+    async (store, tx, now) => {
+      // Before anything is stored that it brings.
+      await deviceIdOf(tx, viewer);
+      const change = await changeIn(tx, deps, body.ownChange, now);
+      const alongside = async (own: { id: string; lists: number } | null): Promise<number> => {
+        const device = await requireDevice(tx, viewer);
+        if (own === null) {
+          throw new ApiError('not_found');
+        }
+        const { id: queueId, lists } = own;
+        const input = { queueId, device, change: { ...change, lists }, now };
+        const stored = await store.storeChange(tx, input);
+        if (!stored.ok) {
+          throw refusedInChat(stored.code, now);
+        }
+        return stored.place;
+      };
+      const done = await store.approvePairing(tx, {
+        ...personOf(viewer),
+        request: id,
+        entry: bytesOf(body.entry),
+        expected: body.expected,
+        answer: bytesOf(body.answer),
+        lists: change.lists,
+        alongside,
+        now,
+      });
+      if (!done.ok) {
+        throw refused(done.code, now);
       }
-      const { id: queueId, lists } = own;
-      const input = { queueId, device, change: { ...change, lists }, now };
-      const stored = await store.storeChange(tx, input);
-      if (!stored.ok) {
-        throw refusedInChat(stored.code, now);
-      }
-      return stored.place;
-    };
-    const done = await store.approvePairing(tx, {
-      ...personOf(viewer),
-      request: id,
-      entry: bytesOf(body.entry),
-      expected: body.expected,
-      answer: bytesOf(body.answer),
-      lists: change.lists,
-      alongside,
-      now,
-    });
-    if (!done.ok) {
-      throw refused(done.code, now);
-    }
-    return { place: done.place };
-  });
+      return { place: done.place };
+    },
+    { viewer, body },
+  );
 }

@@ -10,6 +10,7 @@ import {
   RETIRED_CREATE_PATH,
   routeClassOf,
   signInPath,
+  signInPlaceOf,
   START_PATH,
 } from '@citizenrun/shared';
 import { PAGE_READ_UNITS } from '../config/rate-limits.ts';
@@ -38,11 +39,18 @@ import type { PublicPageResult } from './inject.ts';
 import { classifyUserAgent } from './go-host.ts';
 import { pageContextOf, pageTranslator } from './public-pages/context.ts';
 import { exploreFirstSource } from './public-pages/explore-first.ts';
-import { exploreCells, exploreView, landingCard } from './public-pages/explore-view.ts';
+import { withLightOutlines } from './public-pages/explore-outlines.ts';
+import {
+  exploreCells,
+  exploreTopics,
+  exploreView,
+  landingCard,
+} from './public-pages/explore-view.ts';
 import { landingView } from './public-pages/landing-view.ts';
 import { officePage } from './public-pages/office.ts';
 import { personPage } from './public-pages/person.ts';
 import { postPage } from './public-pages/post.ts';
+import { signInHead, signInView } from './public-pages/sign-in-view.ts';
 import { userPage } from './public-pages/user.ts';
 import { resolveRecordPage } from './record-pages.ts';
 import { fillShell, fillShellParts, pageDataBlock, renderPageHead } from './shell.ts';
@@ -162,7 +170,7 @@ async function recordPageShell(
     return notFoundShell(c, assets, appName);
   }
   const html = fillShellParts(
-    assets.shell,
+    assets.shellAt(c.req.path),
     renderPageHead(result.meta, appName, origin),
     pageDataBlock(result.data),
   );
@@ -239,7 +247,7 @@ async function dailyLimitShell(
     return null;
   }
   c.set('errorCode', 'daily_limit_reached');
-  const html = shellFor(viewer, fillShell(assets.shell, { title: appName }));
+  const html = shellFor(viewer, fillShell(assets.shellAt(c.req.path), { title: appName }));
   return shellResponse(c, assets, html, 429, {
     'Cache-Control': 'no-store',
     'Retry-After': String(result.retryAfterSeconds),
@@ -278,7 +286,7 @@ function publicPageResponse(
         shellFor(
           viewer,
           fillShellParts(
-            assets.shell,
+            assets.shellAt(c.req.path),
             result.head,
             bodyFor(c, deps.env, result.body),
             result.heroImage,
@@ -305,10 +313,10 @@ async function exploreShell(
   const now = deps.clock.now();
   const source = exploreFirstSource(deps, deps.env);
   // The list is a visitor's: a person with a session does not wait for it.
-  const { page, image, readAt } =
+  const { page, issues, image, readAt } =
     viewer === null
       ? await source.get(now)
-      : { page: null, image: await source.image(now), readAt: now };
+      : { page: null, issues: null, image: await source.image(now), readAt: now };
   const ctx = pageContextOf(deps.env);
   const meta = explorePageMeta({
     t: ctx.t,
@@ -324,17 +332,27 @@ async function exploreShell(
         {
           viewer: viewer === null ? 'visitor' : 'account',
           cells: exploreCells(page?.items ?? null, ctx, readAt),
+          topics: issues === null ? null : exploreTopics(issues, ctx),
         },
         ctx,
       );
   const data =
-    page === null ? '' : renderDataBlock(buildPublicPageData({ route: 'explore', data: page }));
+    page === null || issues === null
+      ? ''
+      : renderDataBlock(
+          buildPublicPageData({ route: 'explore', data: withLightOutlines(page), issues }),
+        );
   const head = renderHeadTags(meta, ctx.appName, {
     preloadSrc: null,
     heroCss: opensPlace ? false : 'explore',
   });
   const body = bodyFor(c, deps.env, hero + data);
-  return shellResponse(c, assets, shellFor(viewer, fillShellParts(assets.shell, head, body)), 200);
+  return shellResponse(
+    c,
+    assets,
+    shellFor(viewer, fillShellParts(assets.shellAt(c.req.path, query), head, body)),
+    200,
+  );
 }
 
 /**
@@ -365,11 +383,32 @@ async function landingShell(
     data: { offices: first === null ? [] : [first], open },
   });
   const body = landingView({ open, card: landingCard(first, ctx, readAt) }, ctx);
-  const html = fillShellParts(
-    assets.shell,
-    head,
-    bodyFor(c, deps.env, body + renderDataBlock(data)),
+  // No place for the announcement bar: the app shows none over the landing.
+  const html = fillShellParts(assets.shellAt(LANDING_PATH), head, body + renderDataBlock(data));
+  return shellResponse(c, assets, shellFor(null, html), 200);
+}
+
+/**
+ * Sign-in and the welcome address, which draw one screen: a visitor gets its first stage at once, with
+ * the line of the private page they asked for. A person with a session gets the plain app, which leads
+ * them on.
+ */
+async function signInShell(
+  c: Context<RouterEnv>,
+  deps: Deps,
+  assets: WebAssets,
+  appName: string,
+): Promise<Response> {
+  const viewer = await viewerOf(c, deps);
+  const shell = assets.shellAt(c.req.path);
+  if (viewer !== null) {
+    return shellResponse(c, assets, shellFor(viewer, fillShell(shell, { title: appName })), 200);
+  }
+  const view = signInView(
+    { place: signInPlaceOf(c.req.query('next') ?? null), otherWays: assets.otherWaysIn },
+    pageContextOf(deps.env),
   );
+  const html = fillShellParts(shell, signInHead(appName), bodyFor(c, deps.env, view));
   return shellResponse(c, assets, shellFor(null, html), 200);
 }
 
@@ -393,6 +432,7 @@ function goOn(c: Context<RouterEnv>, location: string): Response {
  * name as its title. `/` is the landing for a visitor and answers 302 to `/explore` for a person with
  * a session (D-1184); every address whose page has another one now (`movedPath`, D-1175) answers 302 to it; the old page for a post is the plain app,
  * never indexed, since the app says there that posting has ended.
+ * `/sign-in` and `/welcome` have the form of their first stage for a visitor.
  * A `record_page` path gets its page. The four public pages (E-WEB-15 to E-WEB-18) are filled for
  * the cookie's viewer. The query string never reaches the `next` of a page asked for, and the shell
  * sets no cookie. Where the cookie was read, the shell says whether there is a viewer
@@ -456,7 +496,10 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
     if (routeClass === 'unknown' || (routeClass === 'dev' && !deps.env.devRoutes)) {
       return notFoundShell(c, assets, appName);
     }
-    const plain = fillShell(assets.shell, { title: appName });
+    if (routeClass === 'auth') {
+      return signInShell(c, deps, assets, appName);
+    }
+    const plain = fillShell(assets.shellAt(c.req.path), { title: appName });
     // A page that needs a session: the viewer was read above.
     return shellResponse(c, assets, needsViewer ? shellFor(viewer, plain) : plain, 200);
   };

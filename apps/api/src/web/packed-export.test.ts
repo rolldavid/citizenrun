@@ -46,7 +46,7 @@ async function problemOf(options?: { everyByte?: boolean }): Promise<string> {
 }
 
 describe('the packed copies of the export', () => {
-  it('are the bytes the start would have made itself', async () => {
+  it('hold the bytes of every file, and are never larger than those the start would make', async () => {
     await packExport(root, pack);
     const read = await readPackedExport(root, pack);
     if (!read.ok) {
@@ -60,8 +60,20 @@ describe('the packed copies of the export', () => {
       const bytes = readFileSync(join(root, path));
       expect(gunzipSync(copies.gzip).equals(bytes), path).toBe(true);
       expect(brotliDecompressSync(copies.br).equals(bytes), path).toBe(true);
-      expect(copies, path).toEqual(await compressBytes(bytes));
+      const atStart = await compressBytes(bytes);
+      expect(copies.gzip, path).toEqual(atStart.gzip);
+      expect(copies.br.byteLength, path).toBeLessThanOrEqual(atStart.br.byteLength);
     }
+  });
+
+  it('are smaller than those of a start where the file is code', async () => {
+    writeFileSync(join(root, CHUNK), readFileSync(join(import.meta.dirname, 'catch-all.ts')));
+    await packExport(root, pack);
+    const read = await readPackedExport(root, pack);
+    const atStart = await compressBytes(readFileSync(join(root, CHUNK)));
+    expect(read.ok ? read.copies.get(CHUNK)?.br.byteLength : null).toBeLessThan(
+      0.97 * atStart.br.byteLength,
+    );
   });
 
   it('list every file of the export', async () => {
@@ -167,10 +179,12 @@ describe('the image', () => {
 describe('hostedExportProblem', () => {
   const assets = (packProblem: 'pack_missing' | 'file_missing' | null) => ({
     shell: { parts: [], scriptHashes: [] } as never,
+    shellAt: undefined as never,
     csp: { header: '', value: '' } as never,
     root: '/none',
     compressed: new Map(),
     packProblem,
+    otherWaysIn: 0 as const,
   });
 
   it('a deployed service needs the whole export', () => {

@@ -97,6 +97,61 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
     name: 'Somerset city',
     parentKey: null,
   },
+  { key: 'census:210002', kind: 'county', name: 'Pike County', parentKey: null },
+  { key: 'census:210003', kind: 'county', name: 'Allen County', parentKey: null },
+  { key: 'census:210004', kind: 'county', name: 'Mercer County', parentKey: null },
+  { key: 'census:210005', kind: 'county', name: 'Harlan County', parentKey: null },
+  { key: 'census:210006', kind: 'county', name: 'Carter County', parentKey: null },
+  { key: 'census:210007', kind: 'county', name: 'Metcalfe County', parentKey: null },
+  { key: 'census:210008', kind: 'county', name: 'Ohio County', parentKey: null },
+  {
+    key: 'census:210201',
+    kind: 'school_district',
+    name: 'Allen County School District',
+    parentKey: null,
+  },
+  {
+    key: 'census:210202',
+    kind: 'school_district',
+    name: 'Mercer County School District',
+    parentKey: null,
+  },
+  {
+    key: 'census:210203',
+    kind: 'school_district',
+    name: 'Burgin Independent School District',
+    parentKey: null,
+  },
+  {
+    key: 'census:210204',
+    kind: 'school_district',
+    name: 'Harlan County School District',
+    parentKey: null,
+  },
+  {
+    key: 'census:210205',
+    kind: 'school_district',
+    name: 'Harlan Independent School District',
+    parentKey: null,
+  },
+  {
+    key: 'census:210206',
+    kind: 'school_district',
+    name: 'Carter County School District',
+    parentKey: null,
+  },
+  {
+    key: 'census:210207',
+    kind: 'school_district',
+    name: 'Metcalfe County School District',
+    parentKey: null,
+  },
+  {
+    key: 'census:210208',
+    kind: 'school_district',
+    name: 'Ohio County School District',
+    parentKey: null,
+  },
 ];
 
 const OFFICES: readonly ContestOffice[] = [
@@ -431,6 +486,121 @@ const OFFICES: readonly ContestOffice[] = [
     districtKey: 'parent_fallback:census:210408:ward-12',
     officeTypeId: 'city-council',
     seats: 1,
+    placeholder: false,
+  },
+  // Kenton County Justices of the Peace (county-row-other) alongside Kenton Commissioners
+  ...[1, 2, 3].map((d) => ({
+    slug: `ky-kenton-jp-${String(d)}`,
+    title: `Kenton County Justice of the Peace, District ${String(d)}`,
+    jurisdictionKey: 'census:210001',
+    districtKey: `parent_fallback:census:210001:district-${String(d)}`,
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  })),
+  // Jefferson County Judge/Executive, staggered Commissioners A/B/C, and Justices 1-3
+  {
+    slug: 'ky-jefferson-je',
+    title: 'Jefferson County Judge/Executive',
+    jurisdictionKey: 'census:210100',
+    districtKey: 'tiger:county:21111',
+    officeTypeId: 'county-executive',
+    seats: 1,
+    placeholder: false,
+  },
+  ...(['A', 'B', 'C'] as const).map((letter) => ({
+    slug: `ky-jefferson-comm-${letter.toLowerCase()}`,
+    title: `Jefferson County Commissioner, District ${letter}`,
+    jurisdictionKey: 'census:210100',
+    districtKey: `parent_fallback:census:210100:district-${letter.toLowerCase()}`,
+    officeTypeId: 'county-commission',
+    seats: 1,
+    placeholder: false,
+  })),
+  ...[1, 2, 3].map((d) => ({
+    slug: `ky-jefferson-jp-${String(d)}`,
+    title: `Jefferson County Justice of the Peace, District ${String(d)}`,
+    jurisdictionKey: 'census:210100',
+    districtKey: `parent_fallback:census:210100:district-${String(d)}`,
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  })),
+  // Fayette County Judge/Executive, Commissioners 1-3, and Justices 1-3
+  {
+    slug: 'ky-fayette-je',
+    title: 'Fayette County Judge/Executive',
+    jurisdictionKey: 'census:210101',
+    districtKey: 'tiger:county:21067',
+    officeTypeId: 'county-executive',
+    seats: 1,
+    placeholder: false,
+  },
+  ...[1, 2, 3].map((d) => ({
+    slug: `ky-fayette-comm-${String(d)}`,
+    title: `Fayette County Commissioner, District ${String(d)}`,
+    jurisdictionKey: 'census:210101',
+    districtKey: `parent_fallback:census:210101:district-${String(d)}`,
+    officeTypeId: 'county-commission',
+    seats: 1,
+    placeholder: false,
+  })),
+  ...[1, 2, 3].map((d) => ({
+    slug: `ky-fayette-jp-${String(d)}`,
+    title: `Fayette County Justice of the Peace, District ${String(d)}`,
+    jurisdictionKey: 'census:210101',
+    districtKey: `parent_fallback:census:210101:district-${String(d)}`,
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  })),
+  // Pike County 6 magistrates
+  ...[1, 2, 3, 4, 5, 6].map((d) => ({
+    slug: `ky-pike-mag-${String(d)}`,
+    title: `Pike County Magistrate, District ${String(d)}`,
+    jurisdictionKey: 'census:210002',
+    districtKey: `parent_fallback:census:210002:district-${String(d)}`,
+    officeTypeId: 'county-commission',
+    seats: 1,
+    placeholder: false,
+  })),
+  // Allen, Mercer (+ Burgin Independent), Harlan (+ Harlan Independent), Carter, Metcalfe, Ohio school boards
+  ...(
+    [
+      ['allen', 'Allen County School District', 'census:210201'],
+      ['mercer', 'Mercer County School District', 'census:210202'],
+      ['harlan', 'Harlan County School District', 'census:210204'],
+      ['carter', 'Carter County School District', 'census:210206'],
+      ['metcalfe', 'Metcalfe County School District', 'census:210207'],
+      ['ohio', 'Ohio County School District', 'census:210208'],
+    ] as const
+  ).flatMap(([slugPrefix, name, unitKey]) =>
+    [1, 2, 3, 4, 5].map((div) => ({
+      slug: `ky-${slugPrefix}-sb-${String(div)}`,
+      title: `${name} Board of Education Member, Division ${String(div)}`,
+      jurisdictionKey: unitKey,
+      districtKey: `parent_fallback:${unitKey}:division-${String(div)}`,
+      officeTypeId: 'school-board',
+      seats: 1,
+      placeholder: false,
+    })),
+  ),
+  {
+    slug: 'ky-burgin-ind-sb',
+    title: 'Burgin Independent School District Board of Education',
+    jurisdictionKey: 'census:210203',
+    districtKey: 'census:210203',
+    officeTypeId: 'school-board',
+    seats: 5,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-harlan-ind-sb',
+    title: 'Harlan Independent School District Board of Education',
+    jurisdictionKey: 'census:210205',
+    districtKey: 'census:210205',
+    officeTypeId: 'school-board',
+    seats: 5,
     placeholder: false,
   },
 ];
@@ -787,10 +957,254 @@ describe('KY results contest map', () => {
     ).toBeNull();
   });
 
+  it('resolves all 14 Kentucky cities whose names end in City or use Ft./Mt. abbreviations for both mayor and council', () => {
+    const fourteenSpecs = [
+      ['calvert-city', 'Calvert City city', 'Calvert City'],
+      ['cave-city', 'Cave City city', 'Cave City'],
+      ['central-city', 'Central City city', 'Central City'],
+      ['clay-city', 'Clay City city', 'Clay City'],
+      ['elkhorn-city', 'Elkhorn City city', 'Elkhorn City'],
+      ['junction-city', 'Junction City city', 'Junction City'],
+      ['park-city', 'Park City city', 'Park City'],
+      ['fort-mitchell', 'Fort Mitchell city', 'Ft. Mitchell'],
+      ['fort-thomas', 'Fort Thomas city', 'Ft. Thomas'],
+      ['fort-wright', 'Fort Wright city', 'Ft. Wright'],
+      ['mount-olivet', 'Mount Olivet city', 'Mt. Olivet'],
+      ['mount-sterling', 'Mount Sterling city', 'Mt. Sterling'],
+      ['mount-vernon', 'Mount Vernon city', 'Mt. Vernon'],
+      ['mount-washington', 'Mount Washington city', 'Mt. Washington'],
+    ] as const;
+
+    const jurisdictions: ContestJurisdiction[] = [
+      ...JURISDICTIONS,
+      ...fourteenSpecs.map(([, name], idx) => ({
+        key: `census:219${String(idx).padStart(3, '0')}`,
+        kind: 'city' as const,
+        name,
+        parentKey: null,
+      })),
+    ];
+    const offices: ContestOffice[] = [
+      ...OFFICES,
+      ...fourteenSpecs.flatMap(([slug, name], idx) => {
+        const jKey = `census:219${String(idx).padStart(3, '0')}`;
+        return [
+          {
+            slug: `ky-${slug}-mayor`,
+            title: `${name} Mayor`,
+            jurisdictionKey: jKey,
+            districtKey: jKey,
+            officeTypeId: 'mayor',
+            seats: 1,
+            placeholder: false,
+          },
+          {
+            slug: `ky-${slug}-council`,
+            title: `${name} City Legislative Body`,
+            jurisdictionKey: jKey,
+            districtKey: jKey,
+            officeTypeId: 'city-council',
+            seats: 6,
+            placeholder: false,
+          },
+        ];
+      }),
+    ];
+    const withFourteen: ParseContext = { ...PARSE, jurisdictions, offices };
+
+    for (const [slug, , ballotName] of fourteenSpecs) {
+      expect(resolveOffice(row(`Mayor, ${ballotName}`), withFourteen), `Mayor, ${ballotName}`).toBe(
+        `ky-${slug}-mayor`,
+      );
+      expect(resolveOffice(row(`${ballotName} Mayor`), withFourteen), `${ballotName} Mayor`).toBe(
+        `ky-${slug}-mayor`,
+      );
+      expect(
+        resolveOffice(row(`City Council, ${ballotName}`), withFourteen),
+        `City Council, ${ballotName}`,
+      ).toBe(`ky-${slug}-council`);
+      expect(
+        resolveOffice(row(`${ballotName} Council`), withFourteen),
+        `${ballotName} Council`,
+      ).toBe(`ky-${slug}-council`);
+      expect(
+        resolveOffice(row(`${ballotName} City Council`), withFourteen),
+        `${ballotName} City Council`,
+      ).toBe(`ky-${slug}-council`);
+    }
+  });
+
   it('rejects presidential, unnumbered constables, amendments, and wrong state', () => {
     expect(resolveOffice(row('President and Vice President'), PARSE)).toBeNull();
     expect(resolveOffice(row('Constable'), PARSE)).toBeNull();
     expect(resolveOffice(row('Constitutional Amendment 1'), PARSE)).toBeNull();
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'TN' })).toBeNull();
+  });
+
+  it('guards county-commission seats from Justice of the Peace contests and places JP, Jefferson/Fayette, and Pike seats', () => {
+    // Kenton has both Commissioner District 2 (county-commission) and Justice of the Peace District 2 (county-row-other).
+    expect(
+      resolveOffice(
+        row('Justice of the Peace, 2nd Magisterial District', { jurisdiction_text: 'Kenton' }),
+        PARSE,
+      ),
+    ).toBe('ky-kenton-jp-2');
+    expect(
+      resolveOffice(row('County Commissioner, District 2', { jurisdiction_text: 'Kenton' }), PARSE),
+    ).toBe('ky-kenton-comm-2');
+
+    // Even when a commission county has NO JP office in ParseContext, Justice of the Peace MUST
+    // NOT land on its County Commissioner seat.
+    const kentonCommOnly: ParseContext = {
+      ...PARSE,
+      offices: PARSE.offices.filter((o) => !o.slug.startsWith('ky-kenton-jp-')),
+    };
+    expect(
+      resolveOffice(
+        row('JUSTICE OF THE PEACE District 2', { jurisdiction_text: 'Kenton County' }),
+        kentonCommOnly,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('MAGISTRATE/JUSTICE OF THE PEACE 2nd Magisterial District', {
+          jurisdiction_text: 'Kenton County',
+        }),
+        kentonCommOnly,
+      ),
+    ).toBeNull();
+
+    // Jefferson County Judge/Executive, staggered Commissioners A/B/C, and Justices 1-3.
+    expect(
+      resolveOffice(row('COUNTY JUDGE/EXECUTIVE', { jurisdiction_text: 'Jefferson' }), PARSE),
+    ).toBe('ky-jefferson-je');
+    expect(
+      resolveOffice(row('COUNTY COMMISSIONER A', { jurisdiction_text: 'Jefferson' }), PARSE),
+    ).toBe('ky-jefferson-comm-a');
+    expect(
+      resolveOffice(
+        row('COUNTY COMMISSIONER DISTRICT B', {
+          jurisdiction_text: 'Jefferson',
+          election_date: '2024-11-05',
+        }),
+        PARSE,
+      ),
+    ).toBe('ky-jefferson-comm-b');
+    expect(
+      resolveOffice(
+        row('JUSTICE OF THE PEACE 3rd District', { jurisdiction_text: 'Jefferson' }),
+        PARSE,
+      ),
+    ).toBe('ky-jefferson-jp-3');
+
+    // Fayette County Judge/Executive, Commissioners 1-3, and Justices 1-3.
+    expect(
+      resolveOffice(row('COUNTY JUDGE/EXECUTIVE', { jurisdiction_text: 'Fayette' }), PARSE),
+    ).toBe('ky-fayette-je');
+    expect(
+      resolveOffice(row('COUNTY COMMISSIONER District 1', { jurisdiction_text: 'Fayette' }), PARSE),
+    ).toBe('ky-fayette-comm-1');
+    expect(
+      resolveOffice(
+        row('JUSTICE OF THE PEACE District 1', { jurisdiction_text: 'Fayette' }),
+        PARSE,
+      ),
+    ).toBe('ky-fayette-jp-1');
+
+    // Pike County 6 magistrates.
+    expect(
+      resolveOffice(
+        row('MAGISTRATE 6th Magisterial District', { jurisdiction_text: 'Pike' }),
+        PARSE,
+      ),
+    ).toBe('ky-pike-mag-6');
+    expect(
+      resolveOffice(
+        row('MAGISTRATE/JUSTICE OF THE PEACE District 1', { jurisdiction_text: 'Pike County' }),
+        PARSE,
+      ),
+    ).toBe('ky-pike-mag-1');
+  });
+
+  it('resolves printed Kentucky school board titles across Allen, Mercer, Harlan, Carter, Metcalfe, and Ohio counties', () => {
+    // Allen County (5 divisions)
+    expect(
+      resolveOffice(
+        row('MEMBER BOARD of EDUCATION 1st Educational District', { jurisdiction_text: 'Allen' }),
+        PARSE,
+      ),
+    ).toBe('ky-allen-sb-1');
+    expect(
+      resolveOffice(
+        row('MEMBER BOARD OF EDUCATION - 5TH EDUCATIONAL DISTRICT', { jurisdiction_text: 'Allen' }),
+        PARSE,
+      ),
+    ).toBe('ky-allen-sb-5');
+
+    // Mercer County (5 divisions) + Burgin Independent (at-large 5 seats)
+    expect(
+      resolveOffice(
+        row('MEMBER BOARD of EDUCATION 2nd Educational District', { jurisdiction_text: 'Mercer' }),
+        PARSE,
+      ),
+    ).toBe('ky-mercer-sb-2');
+    expect(
+      resolveOffice(
+        row('MEMBER BOARD OF EDUCATION BURGIN INDEPENDENT', { jurisdiction_text: 'Mercer' }),
+        PARSE,
+      ),
+    ).toBe('ky-burgin-ind-sb');
+
+    // Harlan County (5 divisions) vs Harlan Independent (at-large 5 seats — same base name!)
+    expect(
+      resolveOffice(
+        row('MEMBER BOARD of EDUCATION 3rd Educational District', { jurisdiction_text: 'Harlan' }),
+        PARSE,
+      ),
+    ).toBe('ky-harlan-sb-3');
+    expect(
+      resolveOffice(
+        row('MEMBER BOARD OF EDUCATION HARLAN INDEPENDENT', { jurisdiction_text: 'Harlan' }),
+        PARSE,
+      ),
+    ).toBe('ky-harlan-ind-sb');
+    expect(
+      resolveOffice(
+        row('MEMBER BOARD OF EDUCATION HARLAN INDEPENDENT (UNEXPIRED TERM)', {
+          jurisdiction_text: 'Harlan',
+        }),
+        PARSE,
+      ),
+    ).toBe('ky-harlan-ind-sb');
+
+    // Carter, Metcalfe, and Ohio Counties (5 divisions each)
+    expect(
+      resolveOffice(
+        row('MEMBER BOARD of EDUCATION 4th Educational District', { jurisdiction_text: 'Carter' }),
+        PARSE,
+      ),
+    ).toBe('ky-carter-sb-4');
+    expect(
+      resolveOffice(
+        row('MEMBER BOARD OF EDUCATION - METCALFE COUNTY - 2nd Educational District', {
+          jurisdiction_text: 'Metcalfe',
+        }),
+        PARSE,
+      ),
+    ).toBe('ky-metcalfe-sb-2');
+    expect(
+      resolveOffice(
+        row('MEMBER BOARD of EDUCATION Division 5', { jurisdiction_text: 'Ohio' }),
+        PARSE,
+      ),
+    ).toBe('ky-ohio-sb-5');
+    expect(
+      resolveOffice(
+        row('MEMBER BOARD OF EDUCATION 2nd Educational District (Unexpired 2 Year Term)', {
+          jurisdiction_text: 'Ohio',
+        }),
+        PARSE,
+      ),
+    ).toBe('ky-ohio-sb-2');
   });
 });

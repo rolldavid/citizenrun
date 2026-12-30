@@ -5,7 +5,7 @@ import type { Deps } from '../../deps.ts';
 import { respond } from '../../respond.ts';
 import type { ApiEnv as RouterEnv, ApiRoute } from '../../router.ts';
 import { reportPerson } from '../../services/protected/reports.ts';
-import { openTo, protectedRoute } from './define.ts';
+import { openTo, protectedRoute } from '../protected-route.ts';
 
 /** `POST /v1/protected-reports`: which account is reported, and nothing of what was written. */
 const reportProtectedRoute = protectedRoute({

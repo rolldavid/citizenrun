@@ -95,19 +95,24 @@ const PARTY_PREFIX =
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|nonpartisan|dem|rep|lib)(?: party)?|\s*\((?:democratic|republican|libertarian|dem|rep|lib|d|r|l|np)\))+$/u;
 const DIVISION_TAIL =
-  /(?:\s*(?:,|-|\u2013|\u2014|\()?\s*(?:family court|division \d+|div\.? \d+|unexpired term|special(?: election)?|to fill (?:a )?vacancy)\)?)+$/u;
+  /(?:\s*(?:,|-|\u2013|\u2014|\()?\s*(?:family court|division \d+|div\.? \d+|(?:\d+|two|four)[- ]year unexpired term|unexpired(?: (?:\d+|two|four)[- ]year)? term|special(?: election)?|to fill (?:a )?vacancy)\)?)+$/u;
+const SCHOOL_TAIL =
+  /(?:\s*(?:,|-|\u2013|\u2014|\()?\s*(?:(?:\d+|two|four)[- ]year unexpired term|unexpired(?: (?:\d+|two|four)[- ]year)? term|special(?: election)?|to fill (?:a )?vacancy)\)?)+$/u;
 
 function cleanHeading(raw: string): string {
-  return normaliseOfficeText(raw)
+  const base = normaliseOfficeText(raw)
     .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
     .replace(PARTY_PREFIX, '')
-    .replace(PARTY_TAIL, '')
-    .replace(DIVISION_TAIL, '')
+    .replace(PARTY_TAIL, '');
+  const isSchool = /\b(?:board of education|school board)\b/u.test(base);
+  return base
+    .replace(isSchool ? SCHOOL_TAIL : DIVISION_TAIL, '')
     .replace(PARTY_TAIL, '')
     .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, ' ')
+    .replace(/\s*(?:-|\u2013|\u2014)\s*$/gu, '')
     .trim();
 }
 
@@ -218,18 +223,25 @@ function kyCounty(
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
-function kyCity(
-  named: string,
+function canonKyCityName(value: string): string {
+  return normaliseOfficeText(value)
+    .replace(/^(?:the )?city of /u, '')
+    .replace(/^st\.?\s+/u, 'st ')
+    .replace(/^saint\s+/u, 'st ')
+    .replace(/^ft\.?\s+/u, 'fort ')
+    .replace(/^mt\.?\s+/u, 'mount ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function matchKyCityCandidate(
+  candidate: string,
   row: AllowedFilingRow,
   parse: ParseContext,
 ): ContestJurisdiction | null {
-  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
-  const norm = normaliseOfficeText(raw)
-    .replace(/^(?:the )?city of /u, '')
-    .replace(/ city$/u, '')
-    .trim();
-  if (norm === '') return null;
-  if (norm === 'louisville' || norm === 'louisville metro') {
+  const wanted = canonKyCityName(candidate);
+  if (wanted === '') return null;
+  if (wanted === 'louisville' || wanted === 'louisville metro') {
     const metro = parse.jurisdictions.filter(
       (unit) =>
         unit.kind === 'city' &&
@@ -237,7 +249,7 @@ function kyCity(
     );
     if (metro.length === 1) return metro[0] ?? null;
   }
-  if (norm === 'lexington' || norm === 'lexington-fayette') {
+  if (wanted === 'lexington' || wanted === 'lexington-fayette') {
     const lex = parse.jurisdictions.filter(
       (unit) =>
         unit.kind === 'city' &&
@@ -245,53 +257,114 @@ function kyCity(
     );
     if (lex.length === 1) return lex[0] ?? null;
   }
-  const saintAlt = norm.startsWith('saint ')
-    ? `st ${norm.slice('saint '.length)}`
-    : norm.startsWith('st. ')
-      ? `st ${norm.slice('st. '.length)}`
-      : norm.startsWith('st ')
-        ? `saint ${norm.slice('st '.length)}`
-        : null;
-  const canon = (value: string) =>
-    normaliseOfficeText(value)
-      .replace(/^st\.\s+/u, 'st ')
-      .replace(/^saint\s+/u, 'st ');
-  const wanted = canon(norm);
-  const names = new Set([norm, `${norm} city`, wanted, `${wanted} city`]);
-  if (saintAlt !== null) {
-    names.add(saintAlt);
-    names.add(`${saintAlt} city`);
-  }
+  const names = new Set([wanted, `${wanted} city`]);
   const found = parse.jurisdictions.filter(
-    (unit) => unit.kind === 'city' && names.has(canon(unit.name)),
+    (unit) => unit.kind === 'city' && names.has(canonKyCityName(unit.name)),
   );
-  return found.length === 1 ? (found[0] ?? null) : null;
+  if (found.length === 1) return found[0] ?? null;
+  if (found.length > 1 && row.jurisdiction_text !== null) {
+    const county = kyCounty('', row, parse);
+    if (county !== null) {
+      const inParent = found.filter((unit) => unit.parentKey === county.key);
+      if (inParent.length === 1) return inParent[0] ?? null;
+    }
+  }
+  return null;
+}
+
+function kyCity(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  const full = canonKyCityName(raw);
+  if (full === '') return null;
+  // Try the full city name first so cities whose proper name ends in "City" (Calvert City,
+  // Cave City, Central City, Clay City, Elkhorn City, Junction City, Park City) are preserved.
+  const exactFull = matchKyCityCandidate(full, row, parse);
+  if (exactFull !== null) return exactFull;
+  const short = full.replace(/ city$/u, '').trim();
+  if (short !== '' && short !== full) {
+    return matchKyCityCandidate(short, row, parse);
+  }
+  return null;
 }
 
 function kySchoolDistrict(
   named: string,
   row: AllowedFilingRow,
   parse: ParseContext,
+  preferCounty = false,
 ): ContestJurisdiction | null {
-  const clean = (raw: string) =>
+  const normName = (raw: string) =>
     normaliseOfficeText(raw)
-      .replace(/ (?:independent |county )?school(?:s| district)?$/u, '')
-      .replace(/ board of education$/u, '')
+      .replace(/\bsaint\b/gu, 'st')
+      .replace(/\bst\.\s*/gu, 'st ')
+      .replace(/-/gu, ' ')
+      .replace(/\s+/gu, ' ')
       .trim();
-  const wanted = clean(named !== '' ? named : (row.jurisdiction_text ?? ''));
-  if (wanted === '') return null;
-  const exact = parse.jurisdictions.filter(
-    (unit) => unit.kind === 'school_district' && clean(unit.name) === wanted,
-  );
-  if (exact.length === 1) return exact[0] ?? null;
-  const base = countyBase(wanted);
+  const stripSchoolTail = (raw: string) =>
+    normName(raw)
+      .replace(/ board of education$/u, '')
+      .replace(/ school(?:s| district)?$/u, '')
+      .replace(/ dist(?:rict)?$/u, '')
+      .trim();
+  const stripKind = (raw: string) =>
+    stripSchoolTail(raw)
+      .replace(/ (?:independent|ind\.?|county)$/u, '')
+      .trim();
+
+  const hasNamed = named.trim() !== '';
+  const rawTarget = hasNamed ? named : (row.jurisdiction_text ?? '');
+  const target = stripSchoolTail(rawTarget);
+  if (target === '') return null;
+
+  const wantsIndependent = /\b(?:independent|ind\.?)\b/u.test(target);
+  const wantsCounty = /\bcounty\b/u.test(target);
+  const base = stripKind(target);
   if (base === '') return null;
-  const countySchool = parse.jurisdictions.filter(
-    (unit) =>
-      unit.kind === 'school_district' &&
-      normaliseOfficeText(unit.name) === `${base} county school district`,
+
+  const schoolUnits = parse.jurisdictions.filter((unit) => unit.kind === 'school_district');
+
+  if (wantsIndependent) {
+    const ind = schoolUnits.filter((unit) => {
+      const n = normName(unit.name);
+      return /\bindependent\b/u.test(n) && stripKind(n) === base;
+    });
+    return ind.length === 1 ? (ind[0] ?? null) : null;
+  }
+
+  if (wantsCounty || !hasNamed || preferCounty) {
+    const countyMatch = schoolUnits.filter(
+      (unit) => normName(unit.name) === `${base} county school district`,
+    );
+    if (countyMatch.length === 1) return countyMatch[0] ?? null;
+    if (wantsCounty) return null;
+  }
+
+  const exact = schoolUnits.filter((unit) => stripKind(unit.name) === base);
+  if (exact.length === 1) return exact[0] ?? null;
+
+  const countyFallback = schoolUnits.filter(
+    (unit) => normName(unit.name) === `${base} county school district`,
   );
-  return countySchool.length === 1 ? (countySchool[0] ?? null) : null;
+  return countyFallback.length === 1 ? (countyFallback[0] ?? null) : null;
+}
+
+function seatMatchesLetter(office: ContestOffice, unitKey: string, letter: string): boolean {
+  const lower = letter.toLowerCase();
+  const slugLabel = `district-${lower}`;
+  if (
+    office.districtKey === `parent_fallback:${unitKey}:${slugLabel}` ||
+    office.districtKey.endsWith(`:${slugLabel}`) ||
+    office.slug.endsWith(`-${slugLabel}`) ||
+    office.slug.endsWith(`-${lower}`)
+  ) {
+    return true;
+  }
+  const normTitle = normaliseOfficeText(office.title);
+  return normTitle.endsWith(`, district ${lower}`) || normTitle.endsWith(` district ${lower}`);
 }
 
 function seatMatches(office: ContestOffice, unitKey: string, label: string, num: number): boolean {
@@ -605,20 +678,115 @@ export const KY_RESULTS_CONTEST_RULES: readonly KyResultsContestRule[] = [
     },
   },
   {
-    id: 'county-commission',
+    id: 'justice-of-the-peace',
     test: rx(
-      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?:county commissioner|commissioner|magistrate(?:\/justice of the peace)?|justice of the peace)(?: (?:district|dist) (?<n>\d{1,2}))?`,
+      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?justice of the peace(?: (?:(?<ord>\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth) (?:magisterial |justice(?:'s)? )?(?:district|dist)|(?:magisterial |justice(?:'s)? )?(?:district|dist) (?<n>\d{1,2}|first|second|third|fourth|fifth|sixth|seventh|eighth)))?`,
     ),
     resolve: (m, row, parse) => {
-      const county = kyCounty(m.groups?.['county'] ?? '', row, parse);
+      // Guard: Justice of the Peace contests resolve ONLY onto county-row-other JP seats and
+      // never onto county-commission (Commissioner) seats.
+      const named = m.groups?.['county'] ?? '';
+      const rawNum = m.groups?.['ord'] || m.groups?.['n'] || '';
+      const n = rawNum !== '' ? parseOrdOrNum(rawNum) : readNumber(m, row);
+      const base = countyBase(named) || countyBase(row.jurisdiction_text ?? '');
+      if (base === 'jefferson' || base === 'fayette') {
+        const metroSeats = parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.officeTypeId === 'county-row-other' &&
+            normaliseOfficeText(office.title).startsWith(`${base} county justice of the peace`),
+        );
+        if (n !== null) {
+          return pickOne(
+            metroSeats.filter((office) =>
+              seatMatches(office, office.jurisdictionKey, 'district', n),
+            ),
+            row,
+            parse,
+          );
+        }
+        return pickOne(metroSeats, row, parse);
+      }
+      const county = kyCounty(named, row, parse);
       if (county === null) return null;
+      const jpSeats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === county.key &&
+          office.officeTypeId === 'county-row-other' &&
+          /\bjustice of the peace\b/u.test(normaliseOfficeText(office.title)),
+      );
+      if (n !== null) {
+        return pickOne(
+          jpSeats.filter((office) => seatMatches(office, county.key, 'district', n)),
+          row,
+          parse,
+        );
+      }
+      return pickOne(jpSeats, row, parse);
+    },
+  },
+  {
+    id: 'county-commission',
+    test: rx(
+      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<kind>county commissioner|commissioner|magistrate(?:\/justice of the peace)?)(?: (?:(?<ord>\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth) (?:magisterial |commissioner )?(?:district|dist)|(?:magisterial |commissioner )?(?:district|dist) (?<n>\d{1,2}|first|second|third|fourth|fifth|sixth|seventh|eighth)|(?:district |dist )?(?<letter>[abc])))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const named = m.groups?.['county'] ?? '';
+      const kind = m.groups?.['kind'] ?? '';
+      const isMagistrate = kind.startsWith('magistrate');
+      const roleWord = isMagistrate ? 'magistrate' : 'commissioner';
+      const rawNum = m.groups?.['ord'] || m.groups?.['n'] || '';
+      const n = rawNum !== '' ? parseOrdOrNum(rawNum) : readNumber(m, row);
+      const letter = (m.groups?.['letter'] ?? '').toLowerCase();
+
+      const base = countyBase(named) || countyBase(row.jurisdiction_text ?? '');
+      if (!isMagistrate && (base === 'jefferson' || base === 'fayette')) {
+        const metroSeats = parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.officeTypeId === 'county-commission' &&
+            normaliseOfficeText(office.title).startsWith(`${base} county commissioner`),
+        );
+        if (letter !== '') {
+          return pickOne(
+            metroSeats.filter((office) =>
+              seatMatchesLetter(office, office.jurisdictionKey, letter),
+            ),
+            row,
+            parse,
+          );
+        }
+        if (n !== null) {
+          return pickOne(
+            metroSeats.filter((office) =>
+              seatMatches(office, office.jurisdictionKey, 'district', n),
+            ),
+            row,
+            parse,
+          );
+        }
+        return pickOne(metroSeats, row, parse);
+      }
+
+      const county = kyCounty(named, row, parse);
+      if (county === null) return null;
+      // Match magistrates strictly to Magistrate seats and commissioners strictly to Commissioner
+      // seats so Justice of the Peace / Magistrate contests never land on Commissioner seats.
       const seats = parse.offices.filter(
         (office) =>
           !office.placeholder &&
           office.jurisdictionKey === county.key &&
-          office.officeTypeId === 'county-commission',
+          office.officeTypeId === 'county-commission' &&
+          normaliseOfficeText(office.title).includes(roleWord),
       );
-      const n = readNumber(m, row);
+      if (letter !== '') {
+        return pickOne(
+          seats.filter((office) => seatMatchesLetter(office, county.key, letter)),
+          row,
+          parse,
+        );
+      }
       if (n !== null) {
         return pickOne(
           seats.filter((office) => seatMatches(office, county.key, 'district', n)),
@@ -747,10 +915,14 @@ export const KY_RESULTS_CONTEST_RULES: readonly KyResultsContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?:(?<school>[a-z .'-]+?) )?(?:board of education|school board)(?: member)?(?: (?:division|div|district|dist) (?<n>\d{1,2}))?`,
+      String.raw`(?:member (?:of (?:the )?)?)?(?:(?<school1>(?!(?:board of education|school board)\b)[a-z .'-]+?) )?(?:board of education|school board)(?: member)?(?: (?:of (?:the )?)?(?:(?<ord1>\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh) (?:educational |school )?(?:district|dist|division|div)|(?:educational |school )?(?:district|dist|division|div) (?<n1>\d{1,2}|first|second|third|fourth|fifth|sixth|seventh)|(?<school2>[a-z .'-]+?)(?: (?:(?<ord2>\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh) (?:educational |school )?(?:district|dist|division|div)|(?:educational |school )?(?:district|dist|division|div) (?<n2>\d{1,2}|first|second|third|fourth|fifth|sixth|seventh)))?))?`,
     ),
     resolve: (m, row, parse) => {
-      const school = kySchoolDistrict(m.groups?.['school'] ?? '', row, parse);
+      const rawNum =
+        m.groups?.['ord1'] || m.groups?.['n1'] || m.groups?.['ord2'] || m.groups?.['n2'] || '';
+      const n = rawNum !== '' ? parseOrdOrNum(rawNum) : readNumber(m, row);
+      const namedSchool = m.groups?.['school1'] || m.groups?.['school2'] || '';
+      const school = kySchoolDistrict(namedSchool, row, parse, n !== null);
       if (school === null) return null;
       const seats = parse.offices.filter(
         (office) =>
@@ -758,7 +930,6 @@ export const KY_RESULTS_CONTEST_RULES: readonly KyResultsContestRule[] = [
           office.jurisdictionKey === school.key &&
           office.officeTypeId === 'school-board',
       );
-      const n = readNumber(m, row);
       if (n !== null) {
         return pickOne(
           seats.filter((office) => seatMatches(office, school.key, 'division', n)),
@@ -795,11 +966,16 @@ export const KY_RESULTS_CONTEST_RULES: readonly KyResultsContestRule[] = [
   {
     id: 'city-council',
     test: rx(
-      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:(?:member of (?:the )?)?(?:(?:metro |urban county |city )?(?:council ?members?|council|commissioners?|alder(?:man|men)|legislative body)|board of commissioners?))(?: (?:of (?:the )?)?(?:city of )?(?<city2>[a-z .'-]+?))?(?: (?<atlarge>at[- ]large)| (?<kind>ward|district|dist) (?<n>\d{1,2}))?`,
+      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:(?:member of (?:the )?)?(?:(?<bodyPrefix>metro |urban county |city )?(?:council ?members?|council|commissioners?|alder(?:man|men)|legislative body)|board of commissioners?))(?: (?:of (?:the )?)?(?:city of )?(?<city2>[a-z .'-]+?))?(?: (?<atlarge>at[- ]large)| (?<kind>ward|district|dist) (?<n>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
+      const city1 = m.groups?.['city1'] ?? '';
+      const hasCityPrefix = (m.groups?.['bodyPrefix'] ?? '').trim() === 'city';
       const city =
-        (m.groups?.['city1'] ? kyCity(m.groups['city1'], row, parse) : null) ??
+        (city1 !== '' && hasCityPrefix
+          ? matchKyCityCandidate(`${city1} city`, row, parse)
+          : null) ??
+        (city1 !== '' ? kyCity(city1, row, parse) : null) ??
         (m.groups?.['city2'] ? kyCity(m.groups['city2'], row, parse) : null) ??
         kyCity('', row, parse);
       if (city === null) return null;

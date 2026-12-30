@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 export const signatureChecks: SignatureChecks = {
   hashOf: (bytes) => createHash('sha384').update(bytes).digest('hex'),
   checkList: built.checkList,
+  checkNext: built.checkNext,
   checkProof: built.checkProof,
   checkPackage: built.checkPackage,
 };

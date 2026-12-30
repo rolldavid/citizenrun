@@ -694,4 +694,124 @@ describe('Connecticut municipal election returns', () => {
       electionKey: null,
     });
   });
+
+  it('places 2025 one-seat CT town mayors, clerk/treasurer/collector title variants, and consolidated city single-seat officers', () => {
+    const berlinKey = 'census:193134';
+    const berlinDistrict = 'tiger:cousub:0911004300';
+    const milfordKey = 'census:161445';
+    const oneSeatCtx: ParseContext = {
+      ...ctx,
+      jurisdictions: [
+        unit,
+        { key: berlinKey, name: 'Berlin town', kind: 'township', parentKey: null },
+        { key: milfordKey, name: 'Milford city', kind: 'city', parentKey: null },
+      ],
+      districts: [area, { key: berlinDistrict, jurisdictionKey: berlinKey, name: 'Berlin town' }],
+      offices: [
+        seat,
+        {
+          slug: 'ct-fixture-town-clerk',
+          title: 'Town clerk, Fixture town',
+          jurisdictionKey: key,
+          districtKey,
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-fixture-treasurer',
+          title: 'Town treasurer, Fixture town',
+          jurisdictionKey: key,
+          districtKey,
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-fixture-collector',
+          title: 'Collector of taxes, Fixture town',
+          jurisdictionKey: key,
+          districtKey,
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-berlin-mayor',
+          title: 'Mayor, Berlin town',
+          jurisdictionKey: berlinKey,
+          districtKey: berlinDistrict,
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-milford-city-clerk',
+          title: 'City clerk, Milford city',
+          jurisdictionKey: milfordKey,
+          districtKey: 'tiger:place:0947500',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-milford-city-treasurer',
+          title: 'City treasurer, Milford city',
+          jurisdictionKey: milfordKey,
+          districtKey: 'tiger:place:0947500',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(
+      place(
+        { ...ballot, contestName: 'Mayor', jurisdictionText: 'Berlin', districtText: 'Berlin' },
+        oneSeatCtx,
+        '2025-11-04',
+      )?.officeSlug,
+    ).toBe('ct-berlin-mayor');
+    expect(
+      place({ ...ballot, contestName: 'First Selectwoman' }, oneSeatCtx, '2025-11-04')?.officeSlug,
+    ).toBe(seat.slug);
+    expect(
+      place({ ...ballot, contestName: 'Town Clerk' }, oneSeatCtx, '2025-11-04')?.officeSlug,
+    ).toBe('ct-fixture-town-clerk');
+    expect(
+      place({ ...ballot, contestName: 'Town Treasurer' }, oneSeatCtx, '2025-11-04')?.officeSlug,
+    ).toBe('ct-fixture-treasurer');
+    expect(
+      place({ ...ballot, contestName: 'Treasurer' }, oneSeatCtx, '2025-11-04')?.officeSlug,
+    ).toBe('ct-fixture-treasurer');
+    expect(
+      place({ ...ballot, contestName: 'Collector of Revenue' }, oneSeatCtx, '2025-11-04')
+        ?.officeSlug,
+    ).toBe('ct-fixture-collector');
+    expect(
+      place(
+        {
+          ...ballot,
+          contestName: 'City Clerk',
+          jurisdictionText: 'Milford',
+          districtText: 'Milford',
+        },
+        oneSeatCtx,
+        '2025-11-04',
+      )?.officeSlug,
+    ).toBe('ct-milford-city-clerk');
+    expect(
+      place(
+        {
+          ...ballot,
+          contestName: 'Treasurer',
+          jurisdictionText: 'Milford',
+          districtText: 'Milford',
+        },
+        oneSeatCtx,
+        '2025-11-04',
+      )?.officeSlug,
+    ).toBe('ct-milford-city-treasurer');
+  });
 });

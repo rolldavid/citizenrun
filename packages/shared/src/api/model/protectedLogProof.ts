@@ -15,5 +15,12 @@ export type ProtectedLogProof = {
    * @maximum 8640000000000
    */
   time: number;
+  /**
+   * @minLength 96
+   * @maxLength 96
+   * @pattern ^[0-9a-f]+$
+   */
+  signer: string;
+  signature: string;
   bytes: string;
 } | null;

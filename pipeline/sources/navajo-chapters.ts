@@ -11,8 +11,17 @@
 // - Personal-data guard: strips any contact details via `cleanRows`.
 import { parse as parseCsv } from 'csv-parse/sync';
 import { z } from 'zod';
-import { cleanRows, directoryRow, holderName, words } from './state-local-rosters/types.ts';
-import type { DirectoryRow, DirectoryUnit } from './state-local-rosters/types.ts';
+import type { RunContext } from '../lib/runner.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  fetchBody,
+  holderName,
+  readFailure,
+  words,
+} from './state-local-rosters/types.ts';
+import type { DirectoryRead, DirectoryRow, DirectoryUnit } from './state-local-rosters/types.ts';
 
 export const SOURCE_IDS = ['navajo-chapters'] as const;
 export const NAVAJO_CHAPTERS_KEY = 'navajo-chapters';
@@ -190,5 +199,51 @@ export function parseNavajoChaptersCsv(
     boardMemberCount,
     councilDelegateIncluded: includeDelegates,
     droppedContact: cleaned.droppedContact,
+  };
+}
+
+const MAX_NAVAJO_CSV_BYTES = 4_000_000;
+
+/**
+ * Fetches and parses the Navajo Nation 110 Chapters officials CSV (`gid=1`) as a `DirectoryRead`,
+ * enforcing the 100-chapter completeness gate and Jan 2027 council delegate cutoff.
+ */
+export async function readNavajoChapters(
+  ctx: RunContext,
+  opts: {
+    readonly url?: string;
+    readonly minChapters?: number;
+  } = {},
+): Promise<DirectoryRead> {
+  const url = opts.url ?? NAVAJO_CHAPTERS_CSV_URL;
+  const fetched = await fetchBody(ctx, url, {
+    class: 'adapter',
+    state: 'AZ',
+    maxBytes: MAX_NAVAJO_CSV_BYTES,
+  });
+  if (fetched.kind !== 'ok') return readFailure(NAVAJO_CHAPTERS_KEY, fetched);
+
+  const csvText = Buffer.from(fetched.bytes).toString('utf8');
+  const parsed = parseNavajoChaptersCsv(csvText, {
+    readOn: ctx.today,
+    sourceUrl: fetched.finalUrl,
+    ...(opts.minChapters !== undefined ? { minChapters: opts.minChapters } : {}),
+  });
+  if (parsed.kind !== 'ok') {
+    return {
+      kind: 'format',
+      directory: NAVAJO_CHAPTERS_KEY,
+      url: fetched.finalUrl,
+    };
+  }
+
+  return {
+    kind: 'ok',
+    directory: NAVAJO_CHAPTERS_KEY,
+    rows: parsed.rows,
+    counts: countsOf(parsed.rows, 1, parsed.droppedContact, 0),
+    refused: [],
+    failed: [],
+    unreadLines: [],
   };
 }

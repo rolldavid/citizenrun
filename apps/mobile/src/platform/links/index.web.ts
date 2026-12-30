@@ -603,6 +603,7 @@ export const links: Links = {
     const view = document.getElementById('os-hero');
     if (view !== null) removeView(view, list);
   },
+  hasPublicHero: () => document.getElementById('os-hero') !== null,
   keepAddress,
   sendBeacon: beacon,
   get viewTransitionsSupported() {

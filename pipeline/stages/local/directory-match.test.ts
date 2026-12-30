@@ -30,6 +30,8 @@ import {
   aliasLearnerSplit,
   canonicalRowOfficerFamily,
   classifyDirectoryRole,
+  ctOneSeatTrustRank,
+  shouldHoldCtRegisterOneSeatRow,
   directoryPlaceKey,
   effectiveDirectorySeat,
   isNumberedPrecinctBatch,
@@ -1279,12 +1281,15 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       rows: 4,
       holders: 3,
       placed: 3,
+      held: 0,
+      waitingForFirstDay: 0,
       canonicalRowPlaced: 3,
       unmatchedHolders: 0,
       matchRate: 1,
       partyPrinted: 0,
       partyKept: 0,
       dropReasons: { unit_unmatched: 1 },
+      lossesByReasonAndTitle: [{ reason: 'unit_unmatched', title: 'Sheriff', count: 1 }],
       topUnmatchedTitles: [],
       topUnmatchedUnits: [{ value: 'Nonexistent County', count: 1 }],
       topUnmatchedSeats: [],
@@ -1296,12 +1301,15 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       rows: 2,
       holders: 2,
       placed: 1,
+      held: 0,
+      waitingForFirstDay: 0,
       canonicalRowPlaced: 0,
       unmatchedHolders: 1,
       matchRate: 0.5,
       partyPrinted: 0,
       partyKept: 0,
       dropReasons: { seat_unknown: 1 },
+      lossesByReasonAndTitle: [{ reason: 'seat_unknown', title: 'School Director', count: 1 }],
       topUnmatchedTitles: [],
       topUnmatchedUnits: [],
       topUnmatchedSeats: [{ value: 'District 9', count: 1 }],
@@ -9076,5 +9084,100 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         expectedSlug,
       );
     }
+  });
+
+  it('enforces Connecticut single-seat order-of-trust hold rules and classifies RTM/Borough governing bodies', () => {
+    expect(ctOneSeatTrustRank('special_election')).toBeGreaterThan(
+      ctOneSeatTrustRank('ct_opm_ceos'),
+    );
+    expect(ctOneSeatTrustRank('ct_opm_ceos')).toBeGreaterThan(
+      ctOneSeatTrustRank('certified_result'),
+    );
+    expect(ctOneSeatTrustRank('certified_result')).toBeGreaterThan(
+      ctOneSeatTrustRank('ct_sots_register'),
+    );
+
+    // Blocks a 2023 winner who lost in Nov 2025 from being reinstated by the older State Register.
+    expect(
+      shouldHoldCtRegisterOneSeatRow({
+        candidate: { first: 'Robert', last: 'McGarry' },
+        candidateSource: 'ct_sots_register',
+        authoritative: {
+          first: 'Alice',
+          last: 'New',
+          source: 'certified_result',
+          asOf: '2025-11-04',
+        },
+        defeatedPriorWinners: [{ first: 'Robert', last: 'McGarry' }],
+      }),
+    ).toEqual({ hold: true, reason: 'defeated_prior_winner' });
+
+    // Blocks any different Register name when Nov 4, 2025 certified results name another winner.
+    expect(
+      shouldHoldCtRegisterOneSeatRow({
+        candidate: { first: 'Third', last: 'Person' },
+        candidateSource: 'ct_sots_register',
+        authoritative: {
+          first: 'Official',
+          last: 'Winner',
+          source: 'certified_result',
+          asOf: '2025-11-04',
+        },
+      }),
+    ).toEqual({ hold: true, reason: 'superseded_by_official_result' });
+
+    // Blocks an older certified result when a later OPM CEO listing or special election supersedes it.
+    expect(
+      shouldHoldCtRegisterOneSeatRow({
+        candidate: { first: 'Official', last: 'Winner' },
+        candidateSource: 'certified_result',
+        authoritative: {
+          first: 'Special',
+          last: 'Successor',
+          source: 'special_election',
+          asOf: '2026-04-07',
+        },
+      }),
+    ).toEqual({ hold: true, reason: 'superseded_by_higher_trust_source' });
+
+    // Permits Register row when it agrees with the official winner or has no conflicting higher-trust source.
+    expect(
+      shouldHoldCtRegisterOneSeatRow({
+        candidate: { first: 'Jeffrey', last: 'Maguire' },
+        candidateSource: 'ct_sots_register',
+        authoritative: {
+          first: 'Jeffrey',
+          last: 'Maguire',
+          source: 'certified_result',
+          asOf: '2025-11-04',
+        },
+      }),
+    ).toEqual({ hold: false });
+
+    // Recognizes CT Representative Town Meeting, Board of Representatives, Borough Burgesses, and Borough Clerk.
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Representative Town Meeting Member',
+          body_name: 'Representative Town Meeting',
+          role: null,
+        },
+        'township',
+      ),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Member', body_name: 'Board of Representatives', role: null },
+        'city',
+      ),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Burgess', body_name: 'Board of Burgesses', role: null },
+        'city',
+      ),
+    ).toBe('member');
+    expect(canonicalRowOfficerFamily('Borough Clerk')).toBe('county_clerk');
+    expect(canonicalRowOfficerFamily('Borough Treasurer')).toBe('treasurer');
   });
 });

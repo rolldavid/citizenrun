@@ -42,17 +42,21 @@ import { asEoResults } from './as-eo.ts';
 import { SOURCE as azSosResults } from './az.ts';
 import {
   arkansasWinnerThreshold,
+  parseContestTermFromTitle,
   resolveContestMagnitude,
   resultSourceKey,
   tallyToResult,
   tallyTotalVotes,
 } from './aggregate.ts';
 import type { StaggerScheduleGroup } from './aggregate.ts';
+import { CA_NONPARTISAN_COUNTY_OFFICE_TYPES } from './ca-county.ts';
+import { caCountyFilesSource } from './ca-county-files.ts';
 import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-ceda.ts';
 import { SOURCE as caSosResults } from './ca.ts';
+import { civeraArchivesSource } from './civera-archives.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
-import { isCountyScopedSource, resolveResultContest, siteCountyFips } from './contest.ts';
+import { isCountyScopedSource, resolveResultContests, siteCountyFips } from './contest.ts';
 import { COUNTY_ARCHIVE_STATES, countyArchiveOfficialSource } from './county-archive-loader.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { parseIdRetainMagistrateTitle } from './contest-maps/id.ts';
@@ -170,6 +174,30 @@ import { appendAll } from '../../lib/arrays.ts';
 export type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
 export { ResultsFetchError, ResultsFormatError } from './types.ts';
 export { isStateExportRow, mergeResultRows } from './merge.ts';
+export {
+  ParkedFailuresFileSchema,
+  ParkedParserFailureSchema,
+  clearParkedFailure,
+  evaluateParserParking,
+  parkParserFailure,
+  parkingSlotKey,
+  parserFailureKey,
+  readParkedFailures,
+  shouldCheckNewReleaseOnHost,
+  writeParkedFailures,
+} from './parser-parking.ts';
+export type {
+  ParkedFailuresFile,
+  ParkedParserFailure,
+  ParserParkingDecision,
+} from './parser-parking.ts';
+export { reconcileResultsRoutes } from './route-audit.ts';
+export type {
+  JurisdictionResultsRouteAudit,
+  ResultsRouteAuditSummary,
+  ResultsRouteDisposition,
+  TerritoryResultsRouteAudit,
+} from './route-audit.ts';
 
 export type { InventoryResolveContext } from './contest.ts';
 
@@ -200,6 +228,9 @@ export { COUNTY_ARCHIVE_STATES } from './county-archive-loader.ts';
 
 /** The states with county results adapters under data/results/table-adapters/ (`<st>-county-results`). */
 export const COUNTY_TABLE_STATES = ['CA'] as const satisfies readonly StateCode[];
+
+/** The states with public county ElectionStats / Civera archives (`civera-archives`). */
+export const CIVERA_ARCHIVE_STATES = ['CA'] as const satisfies readonly StateCode[];
 
 /** Each state's statewide sources: its official export or the reason none is read. */
 const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[]>>> = {
@@ -325,6 +356,8 @@ function sourcesOf(state: StateCode): readonly StateResultsSource[] {
     list.push({ ...countyTableSource(state), severalPerDate: true });
   if (listed(CLARITY_COUNTY_STATES, state)) list.push(claritySource(state, 'county'));
   if (listed(ENHANCED_VOTING_STATES, state)) list.push(enhancedVotingSource(state));
+  if (listed(CIVERA_ARCHIVE_STATES, state)) list.push(civeraArchivesSource(state));
+  if (state === 'CA') list.push(caCountyFilesSource());
   if (listed(COUNTY_ARCHIVE_STATES, state)) list.push(countyArchiveOfficialSource(state));
   return Object.freeze(list.map(registered));
 }
@@ -386,6 +419,8 @@ export type StateResultsOutcome = {
   readonly checks?: readonly Check[];
   /** One `results_export:<ST>:<YYYY>` check per year read, its counts as YearCounts JSON. */
   readonly yearChecks?: readonly Check[];
+  /** One `results_export:<ST>:<YYYY-MM-DD>` check per vote day read, its counts as YearCounts JSON. */
+  readonly voteDayChecks?: readonly Check[];
   readonly coverage: Coverage;
   /** Export rows withheld by the suspicious-winner guard in this run. */
   readonly refusedByGuard?: number;
@@ -397,6 +432,8 @@ export type StateResultsOutcome = {
 
 /** A source's election-night reading (data/sources.yaml `election_night_reads`, D-945): its poll-closing hour, or null. */
 let electionNightReads: Promise<ReadonlyMap<string, string>> | null = null;
+/** Primary host of each source from data/sources.yaml, for structured fetch diagnostics. */
+let sourcePrimaryHosts: Promise<ReadonlyMap<string, string>> | null = null;
 
 async function pollsCloseOf(source: StateResultsSource): Promise<string | null> {
   electionNightReads ??= loadSources().then(
@@ -410,6 +447,24 @@ async function pollsCloseOf(source: StateResultsSource): Promise<string | null> 
       ),
   );
   return (await electionNightReads).get(source.id) ?? null;
+}
+
+async function primaryHostOf(source: StateResultsSource): Promise<string | null> {
+  sourcePrimaryHosts ??= loadSources().then(
+    (entries) =>
+      new Map(
+        entries.flatMap((entry) => {
+          const host = entry.hosts?.[0];
+          if (host !== undefined && host !== '') return [[entry.id, host] as const];
+          try {
+            return [[entry.id, new URL(entry.url).hostname.toLowerCase()] as const];
+          } catch {
+            return [];
+          }
+        }),
+      ),
+  );
+  return (await sourcePrimaryHosts).get(source.id) ?? null;
 }
 
 /** A listing older than this is read again. */
@@ -651,6 +706,12 @@ function bumpYear(years: Map<string, YearTally>, date: string, field: keyof Year
   years.set(year, known);
 }
 
+function bumpVoteDay(voteDays: Map<string, YearTally>, date: string, field: keyof YearTally): void {
+  const known = voteDays.get(date) ?? { contests: 0, skipped: 0 };
+  known[field] += 1;
+  voteDays.set(date, known);
+}
+
 /**
  * Whether a result row is certified:
  * 1. When a statutory certification date is known (`certifiedOn`), require both `today > certifiedOn`
@@ -783,6 +844,7 @@ export function repeatedResults(date: string, rows: readonly { contest: Resolved
       date,
       r.kind,
       r.kind === 'primary' || r.kind === 'primary_runoff' ? r.party : null,
+      r.seatKey,
     );
   for (const { contest } of rows) {
     const k = key(contest);
@@ -822,6 +884,65 @@ function expectedCountiesByCityOf(
     }
   }
   return byCity.size === 0 ? undefined : byCity;
+}
+
+/**
+ * When multiple contests on the same office and election date share a key and print different
+ * term lengths (e.g. `(4 Year Term)` beside `(2 Year Term)`), marks the strictly shorter term(s)
+ * with `short-term` so the regular and short-term contests do not collide. A bare 2- or 3-year
+ * term standing alone is never marked short because many local boards use 2- or 3-year full terms.
+ */
+function disambiguateComparativeShortTerms(
+  date: string,
+  entries: {
+    item: ReadExport;
+    tally: ReadExport['tallies'][number];
+    contest: ResolvedResultContest;
+  }[],
+): void {
+  const byKey = new Map<string, typeof entries>();
+  for (const entry of entries) {
+    const party =
+      entry.contest.kind === 'primary' || entry.contest.kind === 'primary_runoff'
+        ? entry.contest.party
+        : null;
+    const k = resultSourceKey(
+      entry.contest.officeSlug,
+      date,
+      entry.contest.kind,
+      party,
+      entry.contest.seatKey,
+    );
+    const list = byKey.get(k) ?? [];
+    list.push(entry);
+    byKey.set(k, list);
+  }
+  for (const group of byKey.values()) {
+    if (group.length < 2) continue;
+    const parsed = group.map((entry) => ({
+      entry,
+      term: parseContestTermFromTitle(entry.tally.contestName),
+    }));
+    let maxYears = 0;
+    for (const { term } of parsed) {
+      if (term?.years !== null && term?.years !== undefined && term.years > maxYears) {
+        maxYears = term.years;
+      }
+    }
+    if (maxYears <= 0) continue;
+    for (const { entry, term } of parsed) {
+      if (term?.years !== null && term?.years !== undefined && term.years < maxYears) {
+        const prev = entry.contest.seatKey ?? null;
+        const nextSeatKey =
+          prev !== null && prev !== ''
+            ? prev.endsWith('short-term')
+              ? prev
+              : `${prev}-short-term`
+            : 'short-term';
+        entry.contest = { ...entry.contest, seatKey: nextSeatKey };
+      }
+    }
+  }
 }
 
 function isMnExportFile(stored: StoredExport, fileName: string): boolean {
@@ -890,6 +1011,7 @@ function rowsOfDate(input: {
   readonly inventory: InventoryResolveContext | null;
   readonly counts: Counts;
   readonly years: Map<string, YearTally>;
+  readonly voteDays: Map<string, YearTally>;
   readonly pendingMultiCounty?: PendingMultiCountyGroup<PendingCountySlice>[];
 }): { readonly rows: BResult[]; readonly contestTerms: ContestTermRow[] } {
   if (input.source.inventoryOnly) return { rows: [], contestTerms: [] };
@@ -917,6 +1039,7 @@ function rowsOfDate(input: {
     item: ReadExport;
     tally: ReadExport['tallies'][number];
     contest: ResolvedResultContest;
+    ballotContestKey: string | null;
   }[] = [];
   const seen = emptyDateOffices();
   seen.president = isPresidentialDate(date);
@@ -934,9 +1057,7 @@ function rowsOfDate(input: {
       });
     }
     for (const tally of expanded.tallies) {
-      counts.contests += 1;
-      bumpYear(input.years, date, 'contests');
-      const contest = resolveResultContest(
+      const contests = resolveResultContests(
         state,
         tally,
         date,
@@ -945,7 +1066,10 @@ function rowsOfDate(input: {
         input.source,
         input.inventory,
       );
-      if (contest === null) {
+      if (contests.length === 0) {
+        counts.contests += 1;
+        bumpYear(input.years, date, 'contests');
+        bumpVoteDay(input.voteDays, date, 'contests');
         if (!tally.candidates.length && !tally.writeInTotal) counts.unplaced.empty++;
         else if (tally.candidates.every((c) => c.writeIn)) counts.unplaced.writeInOnly++;
         else counts.unplaced.unresolved++;
@@ -962,8 +1086,15 @@ function rowsOfDate(input: {
         }
         continue;
       }
-      resolved.push({ stored: item.stored, item, tally, contest });
-      noteOffice(seen, input.offices.get(contest.officeSlug), state);
+      const ballotContestKey =
+        contests.length > 1 ? `${item.stored.objectKey}|${tally.contestName}` : null;
+      for (const contest of contests) {
+        counts.contests += 1;
+        bumpYear(input.years, date, 'contests');
+        bumpVoteDay(input.voteDays, date, 'contests');
+        resolved.push({ stored: item.stored, item, tally, contest, ballotContestKey });
+        noteOffice(seen, input.offices.get(contest.officeSlug), state);
+      }
     }
   }
   if (unplacedMnMayors.length > 0) {
@@ -975,6 +1106,7 @@ function rowsOfDate(input: {
       contests: unplacedMnMayors,
     });
   }
+  disambiguateComparativeShortTerms(date, resolved);
   const top = concurrentTopOffice(seen);
   const countyScoped = isCountyScopedSource(input.source);
   const unitCountyGeoids = new Map<string, readonly string[]>(
@@ -1049,7 +1181,7 @@ function rowsOfDate(input: {
   const builtWithFile: {
     readonly fileKey: string;
     readonly scopeKey: string;
-    readonly jointContestKey: string | null;
+    readonly contestKey: string;
     readonly row: BResult;
     readonly contestTerm: ContestTermRow | null;
   }[] = [];
@@ -1107,6 +1239,7 @@ function rowsOfDate(input: {
     contest: ResolvedResultContest,
     certified: boolean,
     sourceUrl: string,
+    ballotContestKey: string | null = null,
   ): void => {
     const office = input.offices.get(contest.officeSlug);
     const unitCounties =
@@ -1119,6 +1252,7 @@ function rowsOfDate(input: {
       tally,
       seatsUpNext: input.facts.seatsUpNext.get(contest.officeSlug),
       officeSeats: office?.seats,
+      seatKey: contest.seatKey,
       electionDate: date,
       stagger: input.facts.stagger.get(contest.officeSlug),
       seatCountKnown: input.facts.seatCountKnown.get(contest.officeSlug),
@@ -1129,6 +1263,9 @@ function rowsOfDate(input: {
           ? null
           : (unitSingleSeatMaxVotes.get(unitBenchmarkKey(office.jurisdictionKey, contest)) ?? null),
       allowOfficeSizeFallback: allowsOfficeSizeFallback(input.source, tally),
+      state,
+      ...(office?.officeTypeId === undefined ? {} : { officeTypeId: office.officeTypeId }),
+      kind: contest.kind,
     });
     let turnoutClass: TurnoutClass | null =
       contest.electionKey === null ? null : (input.facts.turnout.get(contest.electionKey) ?? null);
@@ -1156,7 +1293,13 @@ function rowsOfDate(input: {
         tally.retentionCandidate?.trim() ||
         (state === 'ID' ? (parseIdRetainMagistrateTitle(tally.contestName) ?? '') : '');
       if (yesNo.hasYes && yesNo.hasNo && (judgeName !== '' || contest.kind === 'retention')) {
-        const retentionKey = resultSourceKey(contest.officeSlug, date, 'retention', null);
+        const retentionKey = resultSourceKey(
+          contest.officeSlug,
+          date,
+          'retention',
+          null,
+          contest.seatKey,
+        );
         const retentionElectionKey =
           parse.elections.find((e) => e.key === retentionKey)?.key ??
           (contest.kind === 'retention' ? contest.electionKey : null);
@@ -1188,7 +1331,7 @@ function rowsOfDate(input: {
         builtWithFile.push({
           fileKey,
           scopeKey,
-          jointContestKey: tally.jointContestKey ?? null,
+          contestKey: ballotContestKey ?? tally.jointContestKey ?? row.office_key,
           row,
           contestTerm: null,
         });
@@ -1210,6 +1353,13 @@ function rowsOfDate(input: {
       })
         ? { ...tally, holdWinner: true }
         : tally;
+    const requireMajority =
+      state === 'CA' &&
+      contest.kind === 'primary' &&
+      contest.party === null &&
+      office !== undefined &&
+      office.jurisdictionKey !== 'state:CA' &&
+      CA_NONPARTISAN_COUNTY_OFFICE_TYPES.has(office.officeTypeId);
     const built = tallyToResult({
       tally: effectiveTally,
       officeSlug: contest.officeSlug,
@@ -1217,6 +1367,7 @@ function rowsOfDate(input: {
       electionDate: date,
       kind: contest.kind,
       party: contest.party,
+      seatKey: contest.seatKey,
       magnitude,
       officeSeats:
         input.facts.seatCountKnown.get(contest.officeSlug) === false ? null : office?.seats,
@@ -1226,6 +1377,7 @@ function rowsOfDate(input: {
       sourceUrl,
       checkedAt: ctx.now.toISOString(),
       winnerThreshold: arkansasWinnerThreshold(state, date, contest.kind, office?.officeTypeId),
+      requireMajority,
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;
@@ -1236,13 +1388,14 @@ function rowsOfDate(input: {
         counts.unmapped += 1;
       }
       bumpYear(input.years, date, 'skipped');
+      bumpVoteDay(input.voteDays, date, 'skipped');
       return;
     }
     const parsedTerm = parseContestTerm(tally.contestName, { electionDate: date });
     builtWithFile.push({
       fileKey,
       scopeKey,
-      jointContestKey: tally.jointContestKey ?? null,
+      contestKey: ballotContestKey ?? tally.jointContestKey ?? built.office_key,
       row: built,
       contestTerm: parsedTerm === null ? null : toContestTermRow(built.source_key, parsedTerm),
     });
@@ -1365,6 +1518,7 @@ function rowsOfDate(input: {
           counts.unmapped += 1;
         }
         bumpYear(input.years, date, 'skipped');
+        bumpVoteDay(input.voteDays, date, 'skipped');
         continue;
       }
       subRows.push(built);
@@ -1374,14 +1528,14 @@ function rowsOfDate(input: {
       builtWithFile.push({
         fileKey: first.item.stored.objectKey,
         scopeKey,
-        jointContestKey: null,
+        contestKey: merged.office_key,
         row: merged,
         contestTerm: null,
       });
     }
   }
 
-  for (const { item, tally, contest } of partition.ordinary) {
+  for (const { item, tally, contest, ballotContestKey } of partition.ordinary) {
     if (combinedBoardKeys.has(keyOfContest(contest))) {
       continue;
     }
@@ -1390,7 +1544,14 @@ function rowsOfDate(input: {
       counts.unmapped++;
       continue;
     }
-    emitRow(item.stored.objectKey, tally, contest, canCertifyItem(item, contest), item.stored.url);
+    emitRow(
+      item.stored.objectKey,
+      tally,
+      contest,
+      canCertifyItem(item, contest),
+      item.stored.url,
+      ballotContestKey,
+    );
   }
 
   // Shared winner guard per stored export file: refuse any winner with a digit, `#`, `precinct`,
@@ -1400,19 +1561,19 @@ function rowsOfDate(input: {
     {
       readonly row: BResult;
       readonly scopeKey: string;
-      readonly jointContestKey: string | null;
+      readonly contestKey: string;
       readonly winners: readonly string[];
       readonly contestTerm: ContestTermRow | null;
     }[]
   >();
-  for (const { fileKey, scopeKey, jointContestKey, row, contestTerm } of builtWithFile) {
+  for (const { fileKey, scopeKey, contestKey, row, contestTerm } of builtWithFile) {
     const winners = (row.candidates ?? []).filter((c) => c.winner).map((c) => c.name);
     let list = byFile.get(fileKey);
     if (list === undefined) {
       list = [];
       byFile.set(fileKey, list);
     }
-    list.push({ row, scopeKey, jointContestKey, winners, contestTerm });
+    list.push({ row, scopeKey, contestKey, winners, contestTerm });
   }
   const rows: BResult[] = [];
   const keptContestTerms: ContestTermRow[] = [];
@@ -1421,7 +1582,7 @@ function rowsOfDate(input: {
   for (const entries of byFile.values()) {
     const repeatedByScope = repeatedScopedWinners(
       entries.map((entry) => ({
-        contestKey: entry.jointContestKey ?? entry.row.office_key,
+        contestKey: entry.contestKey,
         scopeKey: entry.scopeKey,
         winners: entry.winners,
       })),
@@ -1506,6 +1667,7 @@ type SourceRun = {
   readonly dates: number;
   readonly counts: Counts;
   readonly years: ReadonlyMap<string, YearTally>;
+  readonly voteDays: ReadonlyMap<string, YearTally>;
   readonly pendingMultiCounty: readonly PendingMultiCountyGroup<PendingCountySlice>[];
 };
 
@@ -1573,6 +1735,7 @@ async function runSource(
     refusedByGuardKeys: new Set<string>(),
   };
   const years = new Map<string, YearTally>();
+  const voteDays = new Map<string, YearTally>();
   const pendingMultiCounty: PendingMultiCountyGroup<PendingCountySlice>[] = [];
   const done = (
     status: SourceRun['status'],
@@ -1605,6 +1768,7 @@ async function runSource(
       dates,
       counts,
       years,
+      voteDays,
       pendingMultiCounty,
     };
   };
@@ -1675,6 +1839,7 @@ async function runSource(
   // from the state's poll-closing hour (D-945).
   const nightDates = [...knownDates, ...stateDates];
   const pollsClose = await pollsCloseOf(source);
+  const primaryHost = await primaryHostOf(source);
   const night = isElectionNight({ electionDates: nightDates, now: ctx.now, zone });
   const readsTonight =
     pollsClose !== null &&
@@ -1784,6 +1949,17 @@ async function runSource(
         if (result !== null) {
           stored.set(date, result);
           fetched += 1;
+        } else if (
+          previous === null &&
+          !(source.id === 'nd-results' && ctx.env.PIPELINE_BROWSER !== true)
+        ) {
+          ctx.log.info('results_export.not_posted', {
+            state,
+            source: source.id,
+            election_date: date,
+            reason: 'not_posted',
+            host: primaryHost,
+          });
         }
       } catch (error) {
         if (error instanceof FetcherUnavailableError) {
@@ -1795,11 +1971,26 @@ async function runSource(
           continue;
         }
         if (!isRequestError(error)) throw error;
+        const reason = error instanceof ResultsFetchError ? error.reason : error.message;
+        const host = (error instanceof ResultsFetchError ? error.host : null) ?? primaryHost;
+        if (error instanceof ResultsFetchError && error.reason === 'needs_browser') {
+          ctx.log.warn('results_export.no_browser', {
+            state,
+            source: source.id,
+            election_date: date,
+            reason: 'no_browser',
+            host,
+          });
+          continue;
+        }
         failures += 1;
         ctx.log.warn('results_export.fetch_failed', {
           state,
           source: source.id,
+          election_date: date,
           error: error.name,
+          reason,
+          host,
         });
       }
     }
@@ -1852,6 +2043,7 @@ async function runSource(
       inventory: input.inventory ?? null,
       counts,
       years,
+      voteDays,
       pendingMultiCounty,
     });
     appendAll(all, dayResult.rows);
@@ -1959,6 +2151,51 @@ export function yearCounts(
     const tally = tallies.get(year) ?? { contests: 0, skipped: 0 };
     const row = kept.get(year) ?? { placed: 0, certified: 0, archived: 0 };
     out.set(year, {
+      contests: tally.contests,
+      placed: row.placed,
+      unplaced: Math.max(0, tally.contests - row.placed - tally.skipped),
+      skipped: tally.skipped,
+      certified: row.certified,
+      archived_uncertified: row.archived,
+    });
+  }
+  return out;
+}
+
+/**
+ * Each vote day's (`YYYY-MM-DD`) counts over the state's sources so an earlier election in the
+ * same calendar year (such as a spring election) never hides an empty November election.
+ */
+export function voteDayCounts(
+  runs: readonly {
+    readonly voteDays: ReadonlyMap<string, { contests: number; skipped: number }>;
+  }[],
+  rows: readonly BResult[],
+  today: string,
+): ReadonlyMap<string, YearCounts> {
+  const tallies = new Map<string, { contests: number; skipped: number }>();
+  for (const run of runs) {
+    for (const [date, tally] of run.voteDays) {
+      const known = tallies.get(date) ?? { contests: 0, skipped: 0 };
+      known.contests += tally.contests;
+      known.skipped += tally.skipped;
+      tallies.set(date, known);
+    }
+  }
+  const kept = new Map<string, { placed: number; certified: number; archived: number }>();
+  for (const row of rows) {
+    const date = row.election_date;
+    const known = kept.get(date) ?? { placed: 0, certified: 0, archived: 0 };
+    known.placed += 1;
+    if (row.certified) known.certified += 1;
+    else if (isArchivedDate(row.election_date, today)) known.archived += 1;
+    kept.set(date, known);
+  }
+  const out = new Map<string, YearCounts>();
+  for (const date of [...new Set([...tallies.keys(), ...kept.keys()])].sort()) {
+    const tally = tallies.get(date) ?? { contests: 0, skipped: 0 };
+    const row = kept.get(date) ?? { placed: 0, certified: 0, archived: 0 };
+    out.set(date, {
       contests: tally.contests,
       placed: row.placed,
       unplaced: Math.max(0, tally.contests - row.placed - tally.skipped),
@@ -2086,6 +2323,10 @@ export async function runStateResults(
   for (const [year, counts] of years) {
     ctx.log.info('results_export.year', { state, year, ...counts });
   }
+  const voteDays = voteDayCounts(runs, sorted, ctx.today);
+  for (const [election_date, counts] of voteDays) {
+    ctx.log.info('results_export.vote_day', { state, election_date, ...counts });
+  }
   const total = checkOf(`results_export:${state}`, runs);
   const refusedByGuard = runs.reduce((sum, run) => sum + run.counts.refusedByGuard, 0);
   const refusedByGuardKeys = [
@@ -2103,6 +2344,11 @@ export async function runStateResults(
     ),
     yearChecks: [...years].map(([year, counts]) => ({
       name: `results_export:${state}:${year}`,
+      passed: true,
+      detail: JSON.stringify(counts),
+    })),
+    voteDayChecks: [...voteDays].map(([electionDate, counts]) => ({
+      name: `results_export:${state}:${electionDate}`,
       passed: true,
       detail: JSON.stringify(counts),
     })),

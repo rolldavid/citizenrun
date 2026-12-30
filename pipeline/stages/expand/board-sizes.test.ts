@@ -5,13 +5,20 @@ import { BOfficeSchema } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { loadSources, sourceHosts } from '../../lib/data-files.ts';
+import { parseYaml } from '../../lib/yaml.ts';
+import type { TemplateOutput } from '../../templates/output.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
 import { mergeRosterHolders } from '../s09-local.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
+import { repoRoot } from '../shared/repo.ts';
 import {
   VerifiedBoardSizeRowSchema,
   applyVerifiedBoardSizes,
+  findBoardSizeSourceStateMismatches,
+  inferBoardSizeSourceState,
   loadVerifiedBoardSizes,
   mergeVerifiedBoardSizesFiles,
   verifiedBoardSizesForState,
@@ -163,17 +170,37 @@ describe('verified board sizes', () => {
       );
       expect(entry?.seats, unitKey).toBe(expectedSeats);
     }
-    // Single-election-only cities (e.g. Berkley, Ferndale, Royal Oak) must not be guessed by doubling.
-    for (const singleBallotKey of ['census:166758', 'census:204665', 'census:166767']) {
-      expect(
-        file.sizes.some(
-          (r) =>
-            r.state === 'MI' &&
-            r.unit_key === singleBallotKey &&
-            r.office_type_id === 'city-council',
-        ),
-        singleBallotKey,
-      ).toBe(false);
+    // Berkley, Ferndale, and Royal Oak are verified from the full sitting Oakland County directory
+    // roster (il-mi-wi-sc-county-book-sizes.yaml), never guessed by doubling a single ballot.
+    for (const [unitKey, expectedSeats] of [
+      ['census:166758', 6], // Berkley
+      ['census:204665', 4], // Ferndale
+      ['census:166767', 6], // Royal Oak
+    ] as const) {
+      const entry = file.sizes.find(
+        (r) => r.state === 'MI' && r.unit_key === unitKey && r.office_type_id === 'city-council',
+      );
+      expect(entry?.seats, unitKey).toBe(expectedSeats);
+      expect(file.sources[entry?.source ?? -1]?.url, unitKey).toContain(
+        '2026-oakland-county-directory',
+      );
+    }
+    // County handbook board sizes from data/board-size-rules/il-mi-wi-sc-county-book-sizes.yaml.
+    for (const [state, unitKey, officeTypeId, expectedSeats] of [
+      ['IL', 'census:102676', 'city-council', 6], // Mason town
+      ['MI', 'census:128508', 'township-board', 4], // Addison township
+      ['MI', 'census:128546', 'township-board', 4], // Owosso township
+      ['MI', 'census:201924', 'city-council', 7], // Owosso city
+      ['WI', 'census:209884', 'township-board', 5], // Jefferson town
+      ['WI', 'census:177269', 'city-council', 4], // Lac La Belle village
+      ['WI', 'census:177158', 'city-council', 5], // Fort Atkinson city
+      ['WI', 'census:202816', 'city-council', 8], // Jefferson city
+      ['WI', 'census:115093', 'city-council', 6], // Durand city
+    ] as const) {
+      const entry = file.sizes.find(
+        (r) => r.state === state && r.unit_key === unitKey && r.office_type_id === officeTypeId,
+      );
+      expect(entry?.seats, `${state}|${unitKey}`).toBe(expectedSeats);
     }
     // Vancouver, Olympia, and Washougal elect their mayors directly and must never be removed.
     for (const unitKey of ['census:176816', 'census:176884', 'census:187881']) {
@@ -3979,5 +4006,471 @@ describe('verified board sizes', () => {
     expect(merged.officeholders.filter((h) => h.office_key === laDemSlug)).toHaveLength(166);
     expect(merged.officeholders.filter((h) => h.office_key === ocDemSlug)).toHaveLength(54);
     expect(merged.officeholders.filter((h) => h.office_key === ocRepSlug)).toHaveLength(0);
+  });
+
+  it('supports source_url and seat_plan_source_url on board-size rows without shifting proof links across merges', async () => {
+    const baseRow = {
+      state: 'TX',
+      unit_key: 'census:999001',
+      office_type_id: 'city-council',
+      seats: 7,
+      basis: 'official_source' as const,
+    };
+    // Must provide exactly one of source or source_url.
+    expect(VerifiedBoardSizeRowSchema.safeParse(baseRow).success).toBe(false);
+    expect(
+      VerifiedBoardSizeRowSchema.safeParse({
+        ...baseRow,
+        source: 0,
+        source_url: 'https://www.tcole.texas.gov/document/example.xlsx',
+      }).success,
+    ).toBe(false);
+    expect(
+      VerifiedBoardSizeRowSchema.safeParse({
+        ...baseRow,
+        source_url: 'https://www.tcole.texas.gov/document/example.xlsx',
+      }).success,
+    ).toBe(true);
+
+    const dir = await mkdtemp(join(tmpdir(), 'board-size-source-url-'));
+    try {
+      await mkdir(join(dir, 'data', 'board-size-rules'), { recursive: true });
+      await writeFile(
+        join(dir, 'data', 'verified-board-sizes.yaml'),
+        [
+          'schema_version: 1',
+          'sources:',
+          '  - url: https://www.pasadenatx.gov/city-council',
+          '    quote: Pasadena elects eight council members.',
+          '  - url: https://www.tcole.texas.gov/document/constables.xlsx',
+          '    quote: Statewide constable precinct roster.',
+          'sizes:',
+          '  - state: TX',
+          '    unit_key: census:999001',
+          '    office_type_id: city-council',
+          '    seats: 8',
+          '    basis: official_source',
+          '    source: 0',
+          '  - state: TX',
+          '    unit_key: census:999002',
+          '    office_type_id: county-row-other',
+          '    seats: 4',
+          '    basis: official_source',
+          '    source_url: https://www.tcole.texas.gov/document/constables.xlsx',
+          'removals: []',
+          '',
+        ].join('\n'),
+        'utf8',
+      );
+      await writeFile(
+        join(dir, 'data', 'board-size-rules', 'branch-a.yaml'),
+        [
+          'schema_version: 1',
+          'sources: []',
+          'sizes:',
+          '  - state: PA',
+          '    unit_key: census:999003',
+          '    office_type_id: township-board',
+          '    seats: 9',
+          '    basis: official_source',
+          '    source_url: https://apps.dced.pa.gov/MunicipalOfficials/example',
+          '    quote: Nine commissioners by ward.',
+          '    seat_plan_source_url: https://www.alleghenycounty.pa.gov/elections/example',
+          '    seat_plan_quote: Staggered 4-year terms.',
+          '    groups:',
+          '      - seats: 5',
+          '        every: 4',
+          '        first: 2025',
+          '      - seats: 4',
+          '        every: 4',
+          '        first: 2027',
+          'removals: []',
+          '',
+        ].join('\n'),
+        'utf8',
+      );
+      const loaded = await loadVerifiedBoardSizes(dir);
+      const tx = verifiedBoardSizesForState(loaded, 'TX');
+      expect(tx.sizes.get('census:999002|county-row-other')).toMatchObject({
+        seats: 4,
+        sourceUrl: 'https://www.tcole.texas.gov/document/constables.xlsx',
+        quote: 'Statewide constable precinct roster.',
+      });
+      const pa = verifiedBoardSizesForState(loaded, 'PA');
+      expect(pa.sizes.get('census:999003|township-board')).toMatchObject({
+        seats: 9,
+        sourceUrl: 'https://apps.dced.pa.gov/MunicipalOfficials/example',
+        quote: 'Nine commissioners by ward.',
+        seatPlanSourceUrl: 'https://www.alleghenycounty.pa.gov/elections/example',
+        seatPlanQuote: 'Staggered 4-year terms.',
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('enforces that every board-size row state agrees with its proof source state (or cites a national source)', async () => {
+    const [file, sourcesList] = await Promise.all([loadVerifiedBoardSizes(), loadSources()]);
+    const hostStates = new Map<string, Set<string>>();
+    for (const src of sourcesList) {
+      const hosts = new Set<string>(src.hosts ?? []);
+      if (typeof src.url === 'string') {
+        try {
+          hosts.add(new URL(src.url).hostname);
+        } catch {
+          // ignore malformed URLs
+        }
+      }
+      if (src.state !== undefined) {
+        for (const host of hosts) {
+          const lower = host.toLowerCase();
+          const set = hostStates.get(lower) ?? new Set<string>();
+          set.add(src.state);
+          hostStates.set(lower, set);
+        }
+      }
+    }
+    const singleStateHostMap = new Map<string, string>();
+    for (const [host, states] of hostStates) {
+      const nonNational = [...states].filter((s) => s !== 'US');
+      if (nonNational.length === 1 && !states.has('US') && nonNational[0] !== undefined) {
+        singleStateHostMap.set(host, nonNational[0]);
+      }
+    }
+
+    expect(findBoardSizeSourceStateMismatches(file, singleStateHostMap)).toEqual([]);
+
+    // National/federal hosts are always allowed for any state.
+    expect(inferBoardSizeSourceState('https://www2.census.gov/example.zip')).toBe('US');
+    expect(inferBoardSizeSourceState('https://nces.ed.gov/ccd/example')).toBe('US');
+    expect(inferBoardSizeSourceState('https://ce.naco.org/?dset=Government%20Structure')).toBe(
+      'US',
+    );
+
+    // Cross-state domain mismatch (TX row citing CA state source) is caught.
+    const crossStateDomain = findBoardSizeSourceStateMismatches(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://elections.cdn.sos.ca.gov/example.pdf' }],
+        sizes: [
+          {
+            state: 'TX',
+            unit_key: 'census:999010',
+            office_type_id: 'county-row-other',
+            seats: 4,
+            basis: 'official_source',
+            source: 0,
+          },
+        ],
+        removals: [],
+      },
+      singleStateHostMap,
+    );
+    expect(crossStateDomain).toHaveLength(1);
+    expect(crossStateDomain[0]).toMatchObject({
+      kind: 'domain_state_mismatch',
+      state: 'TX',
+      sourceState: 'CA',
+    });
+
+    // Index-shift corruption where a TX row and a CA row both point to the same local city URL is caught.
+    const sharedLocalUrl = findBoardSizeSourceStateMismatches(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://www.cityofexample.org/council' }],
+        sizes: [
+          {
+            state: 'CA',
+            unit_key: 'census:999011',
+            office_type_id: 'city-council',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+          },
+          {
+            state: 'TX',
+            unit_key: 'census:999012',
+            office_type_id: 'county-row-other',
+            seats: 4,
+            basis: 'official_source',
+            source: 0,
+          },
+        ],
+        removals: [],
+      },
+      singleStateHostMap,
+    );
+    expect(sharedLocalUrl).toHaveLength(1);
+    expect(sharedLocalUrl[0]).toMatchObject({
+      kind: 'shared_non_national_url',
+      sourceState: 'CA,TX',
+    });
+  });
+
+  it('keeps an office unchanged and increments skippedInvalid instead of throwing when schema validation fails', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [{ url: 'https://example.gov/charter' }],
+        sizes: [
+          {
+            state: 'AL',
+            unit_key: 'census:010001',
+            office_type_id: 'city-council',
+            seats: 5,
+            basis: 'official_source',
+            source: 0,
+            grade: 'A',
+          },
+          {
+            state: 'AL',
+            unit_key: 'census:010002',
+            office_type_id: 'city-council',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+            grade: 'A',
+          },
+        ],
+        removals: [],
+      },
+      'AL',
+    );
+    const badOffice = {
+      ...sampleOffice({
+        source_key: 'al-bad-city-council',
+        slug: 'al-bad-city-council',
+        jurisdiction_key: 'census:010001',
+        office_type_id: 'city-council',
+        placeholder: true,
+      }),
+      // Invalid title forces BOfficeSchema.safeParse failure when attempting to graduate.
+      title: '',
+    };
+    const goodOffice = sampleOffice({
+      source_key: 'al-good-city-council',
+      slug: 'al-good-city-council',
+      jurisdiction_key: 'census:010002',
+      office_type_id: 'city-council',
+      placeholder: true,
+    });
+
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-25T00:00:00.000Z',
+      offices: [badOffice, goodOffice],
+      officeRefs: [
+        sampleRef({
+          slug: badOffice.slug,
+          jurisdiction_key: badOffice.jurisdiction_key,
+          office_type_id: 'city-council',
+        }),
+        sampleRef({
+          slug: goodOffice.slug,
+          jurisdiction_key: goodOffice.jurisdiction_key,
+          office_type_id: 'city-council',
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.skippedInvalid).toBe(1);
+    expect(out.sized).toBe(1);
+    expect(out.offices.find((o) => o.slug === badOffice.slug)).toEqual(badOffice);
+    expect(out.offices.find((o) => o.slug === goodOffice.slug)).toMatchObject({
+      placeholder: false,
+      seats: 7,
+      body_size: 7,
+    });
+  });
+
+  it('loads supplementary Indiana school/council and Kentucky city-council board sizes', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const inData = verifiedBoardSizesForState(file, 'IN');
+    const kyData = verifiedBoardSizesForState(file, 'KY');
+    expect(inData.sizes.get('census:116443|school-board')?.seats).toBe(5);
+    expect(inData.sizes.get('census:179299|school-board')?.seats).toBe(7);
+    expect(inData.sizes.get('census:163616|city-council')?.seats).toBe(5);
+    expect(kyData.sizes.get('census:105367|city-council')?.seats).toBe(12);
+    expect(kyData.sizes.get('census:127573|city-council')?.seats).toBe(9);
+  });
+
+  it('restores template term_years with citation when graduating a placeholder office, and lets an explicit size-row term_years win', async () => {
+    const utTemplate = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(join(repoRoot(), 'data', 'templates', 'ut')), 'ut'),
+    );
+    const schoolTypeIndex = utTemplate.government_types.findIndex(
+      (g) => g.kind === 'school_district',
+    );
+    const schoolEntryIndex = utTemplate.government_types[schoolTypeIndex]?.offices.findIndex(
+      (o) => o.key === 'local-board-of-education',
+    );
+    expect(schoolTypeIndex).toBeGreaterThanOrEqual(0);
+    expect(schoolEntryIndex).toBeGreaterThanOrEqual(0);
+    const termPath = `government_types.${String(schoolTypeIndex)}.offices.${String(schoolEntryIndex)}.term_years`;
+    const templateOut: TemplateOutput = {
+      schema_version: 1,
+      state: 'UT',
+      template: utTemplate,
+      grounded: {
+        [termPath]: {
+          grounded: true,
+          reason: 'grounded',
+          checked_at: '2026-12-20T00:00:00.000Z',
+          text_sha256: 'a'.repeat(64),
+        },
+      },
+      checked_at: '2026-12-20T00:00:00.000Z',
+    };
+
+    const file = await loadVerifiedBoardSizes();
+    const utData = verifiedBoardSizesForState(file, 'UT');
+    const utSchoolRows = [...utData.sizes.values()].filter(
+      (row) => row.officeTypeId === 'school-board',
+    );
+    expect(utSchoolRows.length).toBeGreaterThanOrEqual(37);
+
+    const offices = utSchoolRows.map((row, idx) =>
+      sampleOffice({
+        source_key: `ut-school-${String(idx)}`,
+        slug: `ut-school-${String(idx)}`,
+        jurisdiction_key: row.unitKey,
+        district_key: `tiger:unsd:4900${String(idx).padStart(3, '0')}`,
+        office_type_id: 'school-board',
+        title: `Utah School District ${String(idx)} Board of Education`,
+        placeholder: true,
+        seats: 1,
+        body_size: null,
+        term_years: null,
+        partisan: false,
+      }),
+    );
+    const refs = utSchoolRows.map((row, idx) =>
+      sampleRef({
+        slug: `ut-school-${String(idx)}`,
+        identity: `${row.unitKey}|local-board-of-education|tiger:unsd:4900${String(idx).padStart(3, '0')}`,
+        template_key: 'local-board-of-education',
+        office_type_id: 'school-board',
+        jurisdiction_key: row.unitKey,
+        jurisdiction_kind: 'school_district',
+        district_key: `tiger:unsd:4900${String(idx).padStart(3, '0')}`,
+        seats: 1,
+        body_size: null,
+        term_years: null,
+      }),
+    );
+
+    const out = applyVerifiedBoardSizes({
+      data: utData,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices,
+      officeRefs: refs,
+      officePowers: [],
+      template: templateOut,
+    });
+
+    expect(out.sized).toBe(utSchoolRows.length);
+    for (const office of out.offices) {
+      expect(office.placeholder, office.slug).toBe(false);
+      expect(office.term_years, office.slug).toBe(4);
+      expect(office.field_meta.term_years, office.slug).toMatchObject({
+        rule_citation: 'Utah Code 20A-14-203(2)(a)',
+        confidence: 'medium',
+        checked_at: '2026-12-20T00:00:00.000Z',
+      });
+    }
+    for (const ref of out.officeRefs) {
+      expect(ref.term_years, ref.slug).toBe(4);
+    }
+
+    // Explicit term_years on a size row overrides the template's cited term_years.
+    const overrideData = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [
+          {
+            url: 'https://example.gov/ut-district-charter',
+            quote: 'Five board members elected for two-year terms.',
+          },
+        ],
+        sizes: [
+          {
+            state: 'UT',
+            unit_key: 'census:114387',
+            office_type_id: 'school-board',
+            seats: 5,
+            basis: 'charter_or_official_record',
+            source: 0,
+            term_years: 2,
+          },
+        ],
+        removals: [],
+      },
+      'UT',
+    );
+    const overridden = applyVerifiedBoardSizes({
+      data: overrideData,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'ut-override-school',
+          slug: 'ut-override-school',
+          jurisdiction_key: 'census:114387',
+          office_type_id: 'school-board',
+          placeholder: true,
+          term_years: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'ut-override-school',
+          template_key: 'local-board-of-education',
+          jurisdiction_key: 'census:114387',
+          office_type_id: 'school-board',
+          term_years: null,
+        }),
+      ],
+      officePowers: [],
+      template: templateOut,
+    });
+    expect(overridden.offices[0]?.term_years).toBe(2);
+    expect(overridden.offices[0]?.field_meta.term_years).toEqual({
+      source_url: 'https://example.gov/ut-district-charter',
+      quote: 'Five board members elected for two-year terms.',
+      confidence: 'medium',
+      checked_at: '2026-12-26T00:00:00.000Z',
+    });
+    expect(overridden.officeRefs[0]?.term_years).toBe(2);
+
+    // Step-3 placeholder with no template_key stays term_years: null when the size row omits it.
+    const unlinked = applyVerifiedBoardSizes({
+      data: utData,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'ut-unlinked-school',
+          slug: 'ut-unlinked-school',
+          jurisdiction_key: 'census:114387',
+          office_type_id: 'school-board',
+          placeholder: true,
+          term_years: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'ut-unlinked-school',
+          template_key: null,
+          jurisdiction_key: 'census:114387',
+          office_type_id: 'school-board',
+          term_years: null,
+        }),
+      ],
+      officePowers: [],
+      template: templateOut,
+    });
+    expect(unlinked.sized).toBe(1);
+    expect(unlinked.offices[0]?.term_years).toBeNull();
+    expect(unlinked.offices[0]?.field_meta.term_years).toBeUndefined();
+    expect(unlinked.officeRefs[0]?.term_years).toBeNull();
   });
 });

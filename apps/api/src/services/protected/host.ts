@@ -18,6 +18,8 @@ import type { SQL } from 'drizzle-orm';
 import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { deleteSession } from '../auth/sessions.ts';
+import { sayableChecks } from './sayable.ts';
+import type { CheckedList } from './sayable.ts';
 
 // What the store of protected chats asks of this application. Nothing here logs.
 
@@ -30,11 +32,15 @@ const isOn = (key: 'protected_chats' | 'dms_open'): SQL =>
   // index: app_flags_pkey
   sql`exists (select 1 from app_flags where key = ${key} and enabled)`;
 
-/** One switch opens it all; the switch of private messages stops starting and sending too. */
+/**
+ * One switch opens it all; the switch of private messages stops starting and sending too, but not the
+ * change that takes a lost device out.
+ */
 function isOpen(part: Part): SQL {
   switch (part) {
     case 'protected_only':
     case 'protected_devices_open':
+    case 'protected_changes_open':
       return isOn('protected_chats');
     case 'protected_start_open':
     case 'protected_send_open':
@@ -58,9 +64,9 @@ async function wakePerson(deps: Deps, tx: Tx, userId: string): Promise<void> {
   );
 }
 
-function hostOf(deps: Deps, by: string | undefined): ProtectedHost {
+function hostOf(deps: Deps, by?: string, heard?: (list: CheckedList) => void): ProtectedHost {
   return {
-    checks: deps.signatureChecks,
+    checks: sayableChecks(deps.signatureChecks, heard),
     newId: () => randomUUID(),
     isOpen,
     emit: (tx, note) => {
@@ -129,8 +135,8 @@ function hostOf(deps: Deps, by: string | undefined): ProtectedHost {
 
 const made = new WeakMap<Deps, ReturnType<typeof make>>();
 
-function make(deps: Deps, by?: string) {
-  const host = hostOf(deps, by);
+function make(deps: Deps, by?: string, heard?: (list: CheckedList) => void) {
+  const host = hostOf(deps, by, heard);
   return {
     ...chatPoints(host),
     ...deviceLists(host),
@@ -144,11 +150,15 @@ function make(deps: Deps, by?: string) {
 
 /**
  * The writes of the store of protected chats, made once for these `deps`. `by`: who writes into a chat,
- * so that nothing is lit on their own devices.
+ * so that nothing is lit on their own devices. `heard` is told of each device list that held.
  */
-export function protectedOf(deps: Deps, by?: string): ReturnType<typeof make> {
-  if (by !== undefined) {
-    return make(deps, by);
+export function protectedOf(
+  deps: Deps,
+  by?: string,
+  heard?: (list: CheckedList) => void,
+): ReturnType<typeof make> {
+  if (by !== undefined || heard !== undefined) {
+    return make(deps, by, heard);
   }
   let store = made.get(deps);
   if (store === undefined) {

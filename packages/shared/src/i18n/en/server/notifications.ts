@@ -312,6 +312,11 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] {{source}} not read completely for {{days}} days',
       body: 'No read of the {{source}} list of {{state}} was complete in the last {{days}} days. Rows of the last one that could not be read or used: {{badRows}} (0 means that a part of the list was missing). Until a read is complete nobody who leaves the list is shown as withdrawn.',
     },
+    resultsDarkStates: {
+      subject:
+        '[{{appName}} {{env}}] Results missing or low: {{darkCount}} dark, {{halfDarkCount}} half-dark',
+      body: 'Results health check on {{date}} found {{darkCount}} dark states ({{darkStates}}) and {{halfDarkCount}} half-dark states ({{halfDarkStates}}); {{newCount}} new since the last alert.',
+    },
     modelRejected: {
       subject: '[{{appName}} {{env}}] Model {{name}} {{version}} rejected',
       body: 'The model failed registration: {{reason}}.',
@@ -367,6 +372,10 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] The weekly clean-up of files stopped itself',
       body: 'In {{place}}/ the weekly clean-up found {{found}} of {{objects}} files that nothing seems to need. More than {{threshold}} at once is unusual, so it deleted none. Check whether an older backup of the database was restored, or a job stopped deleting its files. If the files may go, an admin can let one run delete up to {{found}}; until then it deletes none here.',
     },
+    pipelineJobAlarm: {
+      subject: '[{{appName}} {{env}}] Pipeline job alarm: {{workflow}} ({{job}})',
+      body: 'Scheduled job {{job}} in {{workflow}} raised {{reason}} (last conclusion: {{conclusion}}; hours since last success: {{hoursSince}}). Check the workflow runs in GitHub Actions.',
+    },
     legalHoldExpiring: {
       subject: '[{{appName}} {{env}}] A legal hold reached its end date',
       body: 'Legal hold {{holdId}} reached its 365-day end date. Decide in the admin legal screen whether to destroy it.',
@@ -392,6 +401,14 @@ export const notifications = {
       more: '- and {{more}} more',
       none: 'Nothing new.',
       link: 'Everything is on the Data page: {{link}}',
+    },
+    protectedChatsGrowing: {
+      subject: '[{{appName}} {{env}}] The tables of protected chats grow fast',
+      body: 'The tables of protected chats gained {{gained}} MB since the last hourly check and now take {{total}} MB. Somebody may be using them as a store. What is in them cannot be read, so look at which accounts write the most: the counters named protected_kb in rate_limits.',
+    },
+    protectedAnswerLeftOut: {
+      subject: '[{{appName}} {{env}}] An answer of protected chats left something out',
+      body: 'An answer about protected chats could not say {{count}} stored rows and left them out ({{what}}). Nobody else is hurt, but a value got into the database that should have been refused. Look for protected.left_out in the logs of the API: it names the chat.',
     },
   },
 } as const;

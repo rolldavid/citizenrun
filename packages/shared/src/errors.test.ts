@@ -207,6 +207,7 @@ const ROOM_CODE_STATUSES: Record<string, number> = {
   period_over: 409,
   members_changed: 409,
   list_changed: 409,
+  list_full: 409,
   state_old: 409,
   tree_missing: 409,
   proof_invalid: 403,

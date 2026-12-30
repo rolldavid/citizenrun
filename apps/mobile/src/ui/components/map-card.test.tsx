@@ -168,13 +168,21 @@ describe('MapCard', () => {
     expect(screen.queryByTestId('gallery.map-card-map-ready-inset')).toBeNull();
   });
 
-  it('the credit stands under the card, outside its button, whether the map has drawn or not', () => {
+  it('the credit stands on the map, outside its button, and only once the map has drawn', () => {
     const credit = <span data-testid="probe.credit" />;
-    for (const state of ['still', 'mapLoading', 'mapReady'] as const) {
-      const card = draw({ ...STATES[state], credit });
-      // A credit holds links of its own.
-      expect(card.contains(screen.getByTestId('probe.credit')), state).toBe(false);
+    for (const state of ['still', 'mapLoading'] as const) {
+      draw({ ...STATES[state], credit });
+      expect(screen.queryByTestId('probe.credit'), state).toBeNull();
     }
+    const card = draw({ ...STATES.mapReady, credit });
+    // A credit holds links of its own.
+    const shown = screen.getByTestId('probe.credit');
+    expect(card.contains(shown)).toBe(false);
+    expect(shown.parentElement?.style.position).toBe('absolute');
+    expect(shown.parentElement?.style.height).toBe(`${String(size.mapCard)}px`);
+    // Nothing takes a room under the card.
+    draw({ ...STATES.mapReady });
+    expect(screen.getByTestId(STATES.mapReady.testID).parentElement?.children).toHaveLength(1);
   });
 
   it('keeps one height of picture whatever it shows, and a higher one on a wider window', () => {

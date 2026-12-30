@@ -6,6 +6,7 @@ import {
   contestsInWindow,
   electionWindow,
   nextElecting,
+  nextRegularContestAfter,
   nextScheduledContest,
   nextScheduledContests,
   officeContests,
@@ -524,6 +525,97 @@ describe('nextScheduledContests', () => {
       ['2030-06-11', 'primary', null, 1],
       ['2030-11-05', 'general', null, 1],
     ]);
+  });
+
+  it('respects per-group term_years on mixed-term staggered boards', () => {
+    const id = rulesFor('ID');
+    expect(id).not.toBeNull();
+    if (id === null) return;
+    const citedTerm = (value: number) => ({
+      value,
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-703/',
+      quote:
+        'at each biennial election thereafter, one member shall be elected for a term of two (2) years and one for a term of four (4) years',
+      citation: 'Idaho Code § 31-703',
+    });
+    const commission = ref({
+      slug: 'id-ada-county-board-of-county-commissioners',
+      template_key: 'county-commissioners',
+      office_type_id: 'county-commission',
+      schedule: 'id_county_commission',
+      track_set: 'id_county_partisan',
+      seats: 3,
+      body_size: 3,
+      term_years: null,
+      stagger: [
+        { group: 'A', seats: 1, every: 2, first: 2022, term_years: citedTerm(2) },
+        { group: 'B', seats: 1, every: 4, first: 2022, term_years: citedTerm(4) },
+        { group: 'C', seats: 1, every: 4, first: 2024, term_years: citedTerm(4) },
+      ],
+    });
+    const out = officeContests(commission, 'ID', id, '2026-12-07');
+    expect(out.yearsUnknown).toBe(false);
+    expect(
+      out.contests.filter((c) => c.kind === 'general').map((c) => [c.date, c.seatsUp]),
+    ).toEqual([
+      ['2026-11-03', 2],
+      ['2028-11-07', 2],
+    ]);
+  });
+});
+
+describe('nextRegularContestAfter', () => {
+  it('resolves the next variable-term state-senate general across MN, IL, NJ, DE, and HI', () => {
+    const senate = (
+      state: string,
+      schedule: string,
+      trackSet: string,
+      staggerGroup: string,
+      first: number,
+    ) =>
+      ref({
+        slug: `${state.toLowerCase()}-state-senator-district-1`,
+        template_key: null,
+        office_type_id: 'state-senate',
+        jurisdiction_key: `state:${state}`,
+        jurisdiction_kind: 'state',
+        county_geoid: null,
+        schedule,
+        track_set: trackSet,
+        stagger: [{ group: staggerGroup, seats: 1, every: 2, first }],
+        stagger_group: staggerGroup,
+        seats: 1,
+        body_size: null,
+        term_years: null,
+      });
+
+    const mn = rulesFor('MN');
+    const il = rulesFor('IL');
+    const nj = rulesFor('NJ');
+    const de = rulesFor('DE');
+    const hi = rulesFor('HI');
+    if (mn === null || il === null || nj === null || de === null || hi === null) {
+      throw new Error('MN, IL, NJ, DE, and HI rules modules must be registered');
+    }
+
+    const mnRef = senate('MN', 'mn_senate', 'mn_partisan', 'A', 2020);
+    expect(nextRegularContestAfter(mnRef, 'MN', mn, '2026-11-03')?.date).toBe('2030-11-05');
+    expect(nextRegularContestAfter(mnRef, 'MN', mn, '2030-11-05')?.date).toBe('2032-11-02');
+
+    const ilA = senate('IL', 'il_senate', 'il_established_party', 'A', 2022);
+    const ilB = senate('IL', 'il_senate', 'il_established_party', 'B', 2022);
+    expect(nextRegularContestAfter(ilA, 'IL', il, '2026-11-03')?.date).toBe('2030-11-05');
+    expect(nextRegularContestAfter(ilB, 'IL', il, '2026-11-03')?.date).toBe('2028-11-07');
+
+    const njRef = senate('NJ', 'nj_senate', 'nj_partisan', 'A', 2023);
+    expect(nextRegularContestAfter(njRef, 'NJ', nj, '2027-11-02')?.date).toBe('2031-11-04');
+    expect(nextRegularContestAfter(njRef, 'NJ', nj, '2031-11-04')?.date).toBe('2033-11-08');
+
+    const deA = senate('DE', 'de_senate', 'de_partisan', 'A', 2022);
+    expect(nextRegularContestAfter(deA, 'DE', de, '2026-11-03')?.date).toBe('2030-11-05');
+
+    const hiA = senate('HI', 'hi_senate', 'hi_partisan', 'A', 2022);
+    expect(nextRegularContestAfter(hiA, 'HI', hi, '2026-11-03')?.date).toBe('2030-11-05');
   });
 });
 

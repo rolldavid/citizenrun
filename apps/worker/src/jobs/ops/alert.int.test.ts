@@ -57,11 +57,26 @@ const SAMPLES = {
     badRows: 20,
     days: 9,
   },
+  results_dark_states: {
+    date: '2026-12-29',
+    darkCount: 2,
+    halfDarkCount: 1,
+    newCount: 1,
+    darkStates: 'AR, IN',
+    halfDarkStates: 'WI',
+  },
   model_rejected: { name: 'feed_engage', version: '20270104-aaaaaaa', reason: 'parity_failed' },
   push_credentials: {},
   cost_projection: { line: 'storage', value: 700_000_000_000, projected: 1050, threshold: 1000 },
   visitor_reading_high: { reading: 'list', value: 250_000, usual: 40_000, threshold: 200_000 },
   reads_degraded: { read: 'last_good', minutes: 15, threshold: 15 },
+  pipeline_job_alarm: {
+    workflow: 'pipeline-results.yml',
+    job: 'results (TX, weekly)',
+    reason: 'failed',
+    conclusion: 'failure',
+    hoursSince: 31,
+  },
   legal_hold_expiring: { holdId: '0190a3c4-0000-7000-8000-000000000001' },
   moderation_digest: {
     reports: 0,
@@ -91,6 +106,8 @@ const SAMPLES = {
     owner1: 'ZZ · Fixture item',
     link: 'https://admin.example.test/admin/data',
   },
+  protected_chats_growing: { gained: 620, total: 4100 },
+  protected_answer_left_out: { what: 'device', count: 1 },
 } as const satisfies Record<OpsAlertKind, Readonly<Record<string, string | number | null>>>;
 
 class RejectingMailer extends CaptureMailer {

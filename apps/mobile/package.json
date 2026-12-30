@@ -8,7 +8,7 @@
     "dev": "tsx ../../scripts/copy-web-fonts.ts && tsx ../../scripts/copy-protected-core.ts && expo start --port 8081",
     "ios": "expo run:ios",
     "android": "expo run:android",
-    "build:web": "tsx ../../scripts/copy-web-fonts.ts && tsx ../../scripts/copy-protected-core.ts && expo export --platform web --source-maps --output-dir dist && tsx ../../scripts/assert-web-export.ts",
+    "build:web": "tsx ../../scripts/copy-web-fonts.ts && tsx ../../scripts/copy-protected-core.ts && expo export --platform web --source-maps --output-dir dist && tsx ../../scripts/join-web-chunks.ts && tsx ../../scripts/assert-web-export.ts",
     "typecheck": "tsc -p tsconfig.native.json && tsc -p tsconfig.web.json && tsc -p tsconfig.node.json",
     "test": "vitest run && vitest run --config vitest.dom.config.ts",
     "e2e:web": "playwright test",
@@ -17,7 +17,7 @@
   "dependencies": {
     "@cantoo/pdf-lib": "2.11.1",
     "@citizenrun/cards": "workspace:*",
-    "@citizenrun/messaging": "file:../../vendor/citizenrun-messaging-0.2.0-preview.3.tgz",
+    "@citizenrun/messaging": "file:../../vendor/citizenrun-messaging-0.2.0-preview.5.tgz",
     "@citizenrun/shared": "workspace:*",
     "@expo/ui": "~58.2.0",
     "@formatjs/intl-pluralrules": "7.1.2",

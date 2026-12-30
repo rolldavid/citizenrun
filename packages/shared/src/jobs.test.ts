@@ -375,12 +375,33 @@ describe('the job list', () => {
     ).toBe(true);
   });
 
+  it('the pipeline job alarm alert kind', () => {
+    expect(
+      JOB_PAYLOADS['ops.alert'].safeParse({
+        kind: 'pipeline_job_alarm',
+        values: {
+          workflow: 'pipeline-results.yml',
+          job: 'results (TX, weekly)',
+          reason: 'failed',
+          conclusion: 'failure',
+          hoursSince: 31,
+        },
+      }).success,
+    ).toBe(true);
+  });
+
   it('the push credentials alert kind', () => {
     const kinds = OpsAlertKindSchema.options;
     const at = kinds.indexOf('push_credentials');
     expect(at).toBeGreaterThanOrEqual(0);
     expect(kinds[at + 1]).toBe('cost_projection');
-    expect(kinds.slice(-3)).toEqual(['moderation_digest', 'stuck_items', 'data_digest']);
+    expect(kinds.slice(-5)).toEqual([
+      'moderation_digest',
+      'stuck_items',
+      'data_digest',
+      'protected_chats_growing',
+      'protected_answer_left_out',
+    ]);
     expect(
       JOB_PAYLOADS['ops.alert'].safeParse({ kind: 'push_credentials', values: {} }).success,
     ).toBe(true);

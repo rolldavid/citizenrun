@@ -1,0 +1,13 @@
+# Versioned safety pause registry for scheduled workflows.
+# `.github/workflows/keepalive.yml` skips every workflow listed under `paused`
+# and only re-enables unpaused workflows that GitHub disabled for inactivity
+# (`disabled_inactivity`), never manually disabled workflows.
+#
+# Entry format:
+#   - workflow: pipeline-example.yml
+#     reason: Short explanation of the deliberate safety pause.
+#     paused_by: rolldavid
+#     paused_on: '2026-12-30'
+#     review_by: '2027-01-15'
+version: 1
+paused: []

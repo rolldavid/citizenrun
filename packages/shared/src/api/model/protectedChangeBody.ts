@@ -10,7 +10,10 @@ export interface ProtectedChangeBody {
    * @maximum 2147483647
    */
   period: number;
-  /** @minimum 0 */
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   */
   epoch: number;
   /**
    * @minLength 1

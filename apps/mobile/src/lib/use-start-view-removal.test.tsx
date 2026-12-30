@@ -37,6 +37,13 @@ describe('useStartViewRemoval', () => {
     expect(removals()).toBe(1);
   });
 
+  it.each(['/sign-in', '/welcome'])('takes it off when the app went on from %s', (path) => {
+    const hook = mount(path);
+    expect(removals()).toBe(0);
+    hook.rerender({ path: '/explore', covered: false });
+    expect(removals()).toBe(1);
+  });
+
   it('never touches the first view of another page', () => {
     const hook = mount('/office/county-clerk');
     hook.rerender({ path: '/office/county-clerk', covered: true });

@@ -1210,6 +1210,7 @@ describe('every page', () => {
       `/c/${person.slug}`,
       `/u/${author.handle ?? ''}`,
       `/p/${post.id}`,
+      '/sign-in',
     ];
     const deployed = (stores: Record<string, string>): Promise<TestApp> =>
       createTestApp({
@@ -1236,6 +1237,10 @@ describe('every page', () => {
       expect(await kept(apple, path), path).toEqual([true, false, true]);
       // The local stack, which has no domain, offers it to everyone.
       expect(await kept(testApp, path), path).toEqual([true, true, true]);
+    }
+    // The landing says it itself and starts at the top of the window: the app shows no bar over it.
+    for (const app of [none, apple, testApp]) {
+      expect(await kept(app, '/'), '/').toEqual([false, false, false]);
     }
   });
 

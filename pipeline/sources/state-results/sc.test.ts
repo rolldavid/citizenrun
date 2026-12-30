@@ -40,8 +40,8 @@ function contest(list: readonly ContestTally[], name: string): ContestTally {
 describe('sc-results parse', () => {
   it('parses the certified file', async () => {
     const list = await scResults.parse(bytes(ZIP), '2022-11-08');
-    expect(list).toHaveLength(15);
-    // Hand-checked against the fixture: each choice's totalVotes.
+    expect(list).toHaveLength(16);
+    // Hand-checked against the fixture: each choice's totalVotes (joint Governor/Lt. Gov ticket split).
     const governor = contest(list, 'Governor and Lieutenant Governor');
     expect(governor).toMatchObject({
       jurisdictionText: null,
@@ -50,9 +50,21 @@ describe('sc-results parse', () => {
       electionLabel: '2022 Statewide General Elections',
     });
     expect(governor.candidates.map((c) => [c.name, c.partyText, c.votes])).toEqual([
-      ['Bruce Reeves/Jessica Ethridge', 'LIB', 20826],
-      ['Henry McMaster/Pamela Evette', 'REP', 988501],
-      ['Joe Cunningham/Tally Parham Casey', 'DEM', 692691],
+      ['Bruce Reeves', 'LIB', 20826],
+      ['Henry McMaster', 'REP', 988501],
+      ['Joe Cunningham', 'DEM', 692691],
+    ]);
+    const ltGovernor = contest(list, 'Lieutenant Governor');
+    expect(ltGovernor).toMatchObject({
+      jurisdictionText: null,
+      magnitude: 1,
+      writeInTotal: 1174,
+      electionLabel: '2022 Statewide General Elections',
+    });
+    expect(ltGovernor.candidates.map((c) => [c.name, c.partyText, c.votes])).toEqual([
+      ['Jessica Ethridge', 'LIB', 20826],
+      ['Pamela Evette', 'REP', 988501],
+      ['Tally Parham Casey', 'DEM', 692691],
     ]);
     const council = contest(list, 'Town Council Ware Shoals');
     expect(council.magnitude).toBe(3);

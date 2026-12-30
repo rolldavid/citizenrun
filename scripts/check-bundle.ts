@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { z } from 'zod';
 import { writeFormatted } from './lib/format.ts';
+import { chunksHeldBy, JOINED_LIST, readJoinedList } from './lib/joined-files.ts';
+import type { JoinedPage } from './lib/joined-files.ts';
 import { repoRoot } from './lib/repo-root.ts';
 import { formatTable } from './lib/table.ts';
 
@@ -41,12 +43,23 @@ const LazySchema = z.union([
 ]);
 export type LazyEntry = z.infer<typeof LazySchema>;
 
+/**
+ * The second watch: everything a cold load of a first page downloads, late parts and all, by the name
+ * `coldLoadName` gives the page. `note` says at the numbers what they are. They are no budget and lift
+ * no limit above: each was set from a measured page, and only ever goes down.
+ */
+const ColdLoadSchema = z.strictObject({
+  note: z.string().min(1),
+  ceilings: z.record(z.string(), z.number().int().positive()),
+});
+
 /** The shape of `docs/perf/web-bundle.json` (D-164, D-448, D-822, D-711). */
 export const BundleConfigSchema = z.strictObject({
   limitBytes: z.number().int().positive(),
   routes: z.array(z.string().min(1)).min(1),
   lazy: z.array(LazySchema),
   settled: z.record(z.string(), SettledSchema).optional(),
+  coldLoad: ColdLoadSchema.optional(),
   baseline: z.record(z.string(), SizesSchema),
 });
 export type BundleConfig = z.infer<typeof BundleConfigSchema>;
@@ -89,7 +102,7 @@ export type RouteMeasure = {
 };
 
 const APP_DIR = 'apps/mobile/app/';
-const CHUNK_DIR = '_expo/static/js/web/';
+export const CHUNK_DIR = '_expo/static/js/web/';
 const ROUTE_EXTENSIONS = ['.tsx', '.ts', '.jsx', '.js'] as const;
 const SCRIPT_TAG = /<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi;
 
@@ -102,7 +115,7 @@ function routeFileCandidates(route: string): string[] {
  * The module paths that can hold a layout of the route: `apps/mobile/app/<folder>_layout` with each
  * extension, for the app root and for every folder on the route's path.
  */
-function layoutFileCandidates(route: string): string[] {
+export function layoutFileCandidates(route: string): string[] {
   const folders = route.split('/').slice(0, -1);
   const prefixes = ['', ...folders.map((_, index) => `${folders.slice(0, index + 1).join('/')}/`)];
   return prefixes.flatMap((prefix) =>
@@ -137,6 +150,32 @@ export function entryChunkNames(html: string): string[] {
   return names;
 }
 
+/** What an `import()` of one module loads. */
+export function chunksLoadedFor(
+  module: string,
+  chunks: readonly Chunk[],
+  entryNames: readonly string[],
+): { names: string[]; isResolved: boolean } {
+  const names = new Set<string>();
+  const holders = chunks.filter((chunk) => chunk.modules.includes(module));
+  let isResolved = true;
+  for (const holder of holders) {
+    names.add(holder.name);
+    const id = holder.moduleIds[module];
+    const lists = chunks.flatMap((chunk) => {
+      const list = id === undefined ? undefined : chunk.asyncLoads[String(id)];
+      return list === undefined ? [] : [list];
+    });
+    if (lists.length === 0 && !entryNames.includes(holder.name)) {
+      isResolved = false;
+    }
+    for (const name of lists.flat()) {
+      names.add(name);
+    }
+  }
+  return { names: [...names], isResolved };
+}
+
 /**
  * Sorts the chunks a route loads on first load into three groups (D-164, 01 section 6.6 step 2).
  * The route loads the entry chunks `index.html` names and, for the route file and the layout of
@@ -166,19 +205,12 @@ export function groupChunks(
   const loaded = new Set(entry.map((chunk) => chunk.name));
   const unresolved: string[] = [];
   for (const module of firstLoad) {
-    for (const holder of chunks.filter((chunk) => chunk.modules.includes(module))) {
-      loaded.add(holder.name);
-      const id = holder.moduleIds[module];
-      const lists = chunks.flatMap((chunk) => {
-        const list = id === undefined ? undefined : chunk.asyncLoads[String(id)];
-        return list === undefined ? [] : [list];
-      });
-      if (lists.length === 0 && !entryNames.includes(holder.name)) {
-        unresolved.push(module);
-      }
-      for (const name of lists.flat()) {
-        loaded.add(name);
-      }
+    const { names, isResolved } = chunksLoadedFor(module, chunks, entryNames);
+    if (!isResolved) {
+      unresolved.push(module);
+    }
+    for (const name of names) {
+      loaded.add(name);
     }
   }
   const known = new Set(chunks.map((chunk) => chunk.name));
@@ -429,6 +461,109 @@ export function measureBundle(distDir: string, root: string, config: BundleConfi
   });
 }
 
+/** Everything a cold load of one first page downloads, in gzipped bytes. */
+export type ColdLoad = {
+  name: string;
+  entry: number;
+  /** The page's joined file. */
+  joined: number;
+  /** The chunks the route loads that the file does not hold, and those the page asks for early. */
+  outside: number;
+  total: number;
+};
+
+/** The room a ceiling leaves over the page it was set from. */
+const COLD_LOAD_ROOM = 1.01;
+
+/** A first page in the table and in `coldLoad.ceilings`: its route, with the query it is opened by. */
+function coldLoadName({ route, query }: JoinedPage): string {
+  return query === undefined ? route : `${route}?${query.join('|')}`;
+}
+
+function fileName(path: string): string {
+  return path.slice(path.lastIndexOf('/') + 1);
+}
+
+/**
+ * Measures every page of the export's list of joined files. A chunk the joined file holds is not
+ * asked for again, so only the file counts. A file that reports no chunk cannot be weighed.
+ */
+export function measureColdLoads(distDir: string, root: string): ColdLoad[] {
+  const entryNames = entryChunkNames(readFileSync(join(distDir, 'index.html'), 'utf8'));
+  const chunks = readChunks(distDir, root);
+  const sum = (names: Iterable<string>): number =>
+    [...names].reduce((total, name) => total + gzippedSize(distDir, name), 0);
+  return (readJoinedList(distDir) ?? []).map((page) => {
+    const file = readFileSync(join(distDir, page.script));
+    const held = new Set(chunksHeldBy(file.toString('utf8')).map(fileName));
+    if (held.size === 0) {
+      throw new Error(`${page.script} does not say which chunks it holds`);
+    }
+    const { routeChunk, common } = groupChunks(page.route, chunks, entryNames, []);
+    const asked = new Set([
+      ...(routeChunk === null ? [] : [routeChunk]),
+      ...common,
+      ...(page.preload ?? []).map(fileName),
+    ]);
+    const entry = sum(entryNames);
+    const joined = gzipSync(file, { level: 9 }).length;
+    const outside = sum([...asked].filter((name) => !held.has(name)));
+    return { name: coldLoadName(page), entry, joined, outside, total: entry + joined + outside };
+  });
+}
+
+/** One line per page over its ceiling, page without one and ceiling without a page. */
+export function coldLoadProblems(
+  loads: readonly ColdLoad[],
+  ceilings: Readonly<Record<string, number>>,
+): string[] {
+  return [
+    ...loads.flatMap(({ name, total }) => {
+      const ceiling = ceilings[name];
+      if (ceiling === undefined) {
+        return [`cold load of ${name}: ${String(total)} gzipped bytes and no ceiling for it`];
+      }
+      return total > ceiling
+        ? [
+            `cold load of ${name}: ${String(total)} gzipped bytes, its ceiling is ${String(ceiling)}`,
+          ]
+        : [];
+    }),
+    ...Object.keys(ceilings)
+      .filter((name) => !loads.some((load) => load.name === name))
+      .sort()
+      .map((name) => `cold load of ${name}: the page is not measured, remove its ceiling`),
+  ];
+}
+
+/** The ceilings after `--update`: the measured page and one percent, and never more than before. */
+export function loweredCeilings(
+  loads: readonly ColdLoad[],
+  ceilings: Readonly<Record<string, number>>,
+): Record<string, number> {
+  return Object.fromEntries(
+    loads.map(({ name, total }) => [
+      name,
+      Math.min(ceilings[name] ?? Infinity, Math.floor(total * COLD_LOAD_ROOM)),
+    ]),
+  );
+}
+
+/** The table of the cold loads against their ceilings. */
+export function coldLoadTable(
+  loads: readonly ColdLoad[],
+  ceilings: Readonly<Record<string, number>>,
+): string {
+  return formatTable(
+    ['cold load', 'entry', 'joined', 'outside', 'total', 'ceiling'],
+    loads.map(({ name, entry, joined, outside, total }) => [
+      name,
+      ...[entry, joined, outside, total].map(String),
+      String(ceilings[name] ?? 'none'),
+    ]),
+  );
+}
+
 /** One line per settled miss the check applies, so the miss stays visible in every run. */
 export function settledNotes(measures: readonly RouteMeasure[], config: BundleConfig): string[] {
   const settled = config.settled ?? {};
@@ -582,9 +717,20 @@ export async function main(args: readonly string[]): Promise<number> {
     console.error('apps/mobile/dist/index.html does not exist; run pnpm build:web first');
     return 1;
   }
-  const config = parsed.data;
+  if (readJoinedList(distDir) === null) {
+    console.error(`apps/mobile/dist/${JOINED_LIST} does not exist; run pnpm build:web first`);
+    return 1;
+  }
+  let config = parsed.data;
   const measures = measureBundle(distDir, root, config);
+  const coldLoads = measureColdLoads(distDir, root);
+  if (args.includes('--update') && config.coldLoad !== undefined) {
+    const ceilings = loweredCeilings(coldLoads, config.coldLoad.ceilings);
+    config = { ...config, coldLoad: { ...config.coldLoad, ceilings } };
+  }
+  const ceilings = config.coldLoad?.ceilings ?? {};
   console.log(bundleTable(measures, config));
+  console.log(coldLoadTable(coldLoads, ceilings));
   if (args.includes('--update')) {
     await writeBaseline(configPath, config, measures);
     console.log('wrote the measured baseline to docs/perf/web-bundle.json');
@@ -592,7 +738,10 @@ export async function main(args: readonly string[]): Promise<number> {
   for (const note of settledNotes(measures, config)) {
     console.log(note);
   }
-  const problems = bundleProblems(measures, config.limitBytes, config.settled, config.lazy);
+  const problems = [
+    ...bundleProblems(measures, config.limitBytes, config.settled, config.lazy),
+    ...coldLoadProblems(coldLoads, ceilings),
+  ];
   for (const problem of problems) {
     console.error(problem);
   }

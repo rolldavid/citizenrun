@@ -26,10 +26,14 @@ import { countInTurn } from '../limits/daily-limits.ts';
 import { canStartConversation } from '../messages/lookup.ts';
 import { decideNewPair } from '../messages/start.ts';
 import { bytesOf, changeIn, idOf, startIn, textIn, textOf } from './bytes.ts';
-import { deviceIdOf, requireDevice } from './devices.ts';
+import { requireDevice } from './devices.ts';
+import { countInChat } from './limits.ts';
 import { protectedOf } from './host.ts';
+import { deviceIdOf } from './own-device.ts';
+import { countRead } from './reads.ts';
 import { refusedInChat, writeProtected } from './refusals.ts';
 import { refuseTurnedAway } from './reports.ts';
+import { sayable } from './sayable.ts';
 import type {
   ProtectedChangeBody,
   ProtectedChatBody,
@@ -76,22 +80,27 @@ function queueAnswer(queue: QueueOfDevice): ProtectedQueue {
   };
 }
 
+const QueueSchema = wire.ProtectedQueueSchema;
+const PeopleSchema = wire.ProtectedPeopleSchema.unwrap();
+
 /**
- * Of these chats those the API can say. One row that breaks the shape of the answer would otherwise take
- * every other chat of the page with it, on each try. It is named in the log, and nobody with it.
+ * Of these chats those the API can say. A device that asks to be let in again is left out by itself, so
+ * that nobody makes a chat go from the other one's list by asking.
  */
-function sayable<T extends { chat: string }>(
+async function sayableQueues(
   deps: Deps,
-  schema: z.ZodType<T>,
-  chats: readonly T[],
-): T[] {
-  return chats.filter((one) => {
-    const isSayable = schema.safeParse(one).success;
-    if (!isSayable) {
-      deps.logger.error('protected.chat_left_out', { chat: one.chat });
-    }
-    return isSayable;
-  });
+  queues: readonly ProtectedQueue[],
+): Promise<ProtectedQueue[]> {
+  const chats: ProtectedQueue[] = [];
+  for (const queue of queues) {
+    const { chat, rejoins } = queue;
+    const { element } = QueueSchema.shape.rejoins;
+    chats.push({
+      ...queue,
+      rejoins: await sayable(deps, 'device', element, rejoins, () => chat),
+    });
+  }
+  return sayable(deps, 'chat', QueueSchema, chats, ({ chat }) => chat);
 }
 
 export async function listQueues(
@@ -110,7 +119,7 @@ export async function listQueues(
     sees: visibleTo,
   });
   return {
-    queues: sayable(deps, wire.ProtectedQueueSchema, queues.map(queueAnswer)),
+    queues: await sayableQueues(deps, queues.map(queueAnswer)),
     nextCursor: next === null ? null : encodeCursor(PageCursorSchema, { after: next }),
   };
 }
@@ -204,24 +213,45 @@ export async function startChat(
   viewer: Viewer,
   body: ProtectedChatBody,
 ): Promise<ProtectedQueue> {
-  return writeProtected(deps, async (tx, now) => {
-    const device = await requireDevice(tx, viewer);
-    const of = await chatOf(tx, viewer, body, now);
-    const start = await startIn(tx, deps, body.start, now);
-    const { chat } = body;
-    const started = await protectedOf(deps, viewer.userId).startChat(tx, {
-      chat,
-      of,
-      device,
-      start,
-      now,
-    });
-    if (!started.ok && started.code !== 'exists') {
-      throw refusedInChat(started.code, now);
-    }
-    await noteTextTime(tx, started.queue.id);
-    return queueFor(tx, device, started.queue.id);
-  });
+  return writeProtected(
+    deps,
+    async (tx, now) => {
+      const device = await requireDevice(tx, viewer);
+      const of = await chatOf(tx, viewer, body, now);
+      const start = await startIn(tx, deps, body.start, now);
+      const { chat } = body;
+      const started = await protectedOf(deps, viewer.userId).startChat(tx, {
+        chat,
+        of,
+        device,
+        start,
+        now,
+      });
+      if (!started.ok && started.code !== 'exists') {
+        throw refusedInChat(started.code, now);
+      }
+      await noteTextTime(tx, started.queue.id);
+      return queueFor(tx, device, started.queue.id);
+    },
+    { viewer, body },
+  );
+}
+
+/** 404 for somebody who is not in the chat, before anything they bring is stored. */
+async function requireInChat(tx: Tx, viewer: Viewer, queueId: string): Promise<void> {
+  if ((await peopleAmong(tx, { queueId, people: [viewer.userId] })).length === 0) {
+    throw new ApiError('not_found');
+  }
+}
+
+/** Whether nobody can write in the chat before its group has followed the lists of devices. */
+async function isChangeDue(tx: Tx, queueId: string): Promise<boolean> {
+  // index: chat_queues_pkey
+  const [row] = await tx.execute<{ due: boolean }>(
+    sql`select change_due <> 'no' as due from chat_queues where id = ${queueId}::uuid`,
+    'objects',
+  );
+  return row?.due === true;
 }
 
 export async function startPeriod(
@@ -231,21 +261,28 @@ export async function startPeriod(
   body: ProtectedStartBody,
 ): Promise<ProtectedQueue> {
   const queueId = idOf(id);
-  return writeProtected(deps, async (tx, now) => {
-    const device = await requireDevice(tx, viewer);
-    const start = await startIn(tx, deps, body, now);
-    const started = await protectedOf(deps, viewer.userId).startPeriod(tx, {
-      queueId,
-      device,
-      start,
-      now,
-    });
-    if (!started.ok) {
-      throw refusedInChat(started.code, now);
-    }
-    await noteTextTime(tx, queueId);
-    return queueFor(tx, device, queueId);
-  });
+  return writeProtected(
+    deps,
+    async (tx, now) => {
+      const device = await requireDevice(tx, viewer);
+      await requireInChat(tx, viewer, queueId);
+      const start = await startIn(tx, deps, body, now);
+      const started = await protectedOf(deps, viewer.userId).startPeriod(tx, {
+        queueId,
+        device,
+        start,
+        now,
+      });
+      if (!started.ok) {
+        throw refusedInChat(started.code, now);
+      }
+      const of = { chat: queueId, userId: viewer.userId, what: 'period' } as const;
+      await countInChat(tx, deps.keyRing, of, now);
+      await noteTextTime(tx, queueId);
+      return queueFor(tx, device, queueId);
+    },
+    { viewer, body },
+  );
 }
 
 export async function sendText(
@@ -255,21 +292,25 @@ export async function sendText(
   body: ProtectedTextBody,
 ): Promise<{ place: number; createdAt: string }> {
   const queueId = idOf(id);
-  return writeProtected(deps, async (tx, now) => {
-    const device = await requireDevice(tx, viewer);
-    const text = textIn(body);
-    const stored = await protectedOf(deps, viewer.userId).storeText(tx, {
-      queueId,
-      device,
-      text,
-      now,
-    });
-    if (!stored.ok) {
-      throw refusedInChat(stored.code, now);
-    }
-    await noteTextTime(tx, queueId);
-    return { place: stored.place, createdAt: stored.createdAt.toISOString() };
-  });
+  return writeProtected(
+    deps,
+    async (tx, now) => {
+      const device = await requireDevice(tx, viewer);
+      const text = textIn(body);
+      const stored = await protectedOf(deps, viewer.userId).storeText(tx, {
+        queueId,
+        device,
+        text,
+        now,
+      });
+      if (!stored.ok) {
+        throw refusedInChat(stored.code, now);
+      }
+      await noteTextTime(tx, queueId);
+      return { place: stored.place, createdAt: stored.createdAt.toISOString() };
+    },
+    { viewer, body },
+  );
 }
 
 export async function sendChange(
@@ -279,20 +320,32 @@ export async function sendChange(
   body: ProtectedChangeBody,
 ): Promise<{ place: number }> {
   const queueId = idOf(id);
-  return writeProtected(deps, async (tx, now) => {
-    const device = await requireDevice(tx, viewer);
-    const change = await changeIn(tx, deps, body, now);
-    const stored = await protectedOf(deps, viewer.userId).storeChange(tx, {
-      queueId,
-      device,
-      change,
-      now,
-    });
-    if (!stored.ok) {
-      throw refusedInChat(stored.code, now);
-    }
-    return { place: stored.place };
-  });
+  return writeProtected(
+    deps,
+    async (tx, now) => {
+      const device = await requireDevice(tx, viewer);
+      await requireInChat(tx, viewer, queueId);
+      const wasDue = await isChangeDue(tx, queueId);
+      const change = await changeIn(tx, deps, body, now);
+      const stored = await protectedOf(deps, viewer.userId).storeChange(tx, {
+        queueId,
+        device,
+        change,
+        now,
+      });
+      if (!stored.ok) {
+        throw refusedInChat(stored.code, now);
+      }
+      // One that had to come, because a list of devices moved, is never refused for its number: there are
+      // no more of them than entries on the lists.
+      if (!wasDue || (await isChangeDue(tx, queueId))) {
+        const of = { chat: queueId, userId: viewer.userId, what: 'change' } as const;
+        await countInChat(tx, deps.keyRing, of, now);
+      }
+      return { place: stored.place };
+    },
+    { viewer, body },
+  );
 }
 
 /** Takes an own text away for whoever has not fetched it. The answer tells nothing. */
@@ -316,6 +369,11 @@ export async function readWaiting(
   viewer: Viewer,
   { queues }: ProtectedFetchBody,
 ): Promise<ProtectedEnvelopes> {
+  await countRead(
+    deps,
+    viewer,
+    queues.map(({ chat }) => chat),
+  );
   const deviceId = await deviceIdOf(deps.db, viewer);
   const waiting = await readEnvelopes(deps.db, { accountId: viewer.userId, deviceId, queues });
   const chats = waiting.queues.map((queue) => ({
@@ -327,7 +385,8 @@ export async function readWaiting(
     })),
   }));
   const { element } = wire.ProtectedEnvelopesSchema.shape.queues;
-  return { queues: sayable(deps, element, chats), more: waiting.more };
+  const queuesSaid = await sayable(deps, 'chat', element, chats, ({ chat }) => chat);
+  return { queues: queuesSaid, more: waiting.more };
 }
 
 /**
@@ -403,7 +462,7 @@ export async function clearChat(
 ): Promise<void> {
   await writeProtected(deps, async (tx, now) => {
     await requireDevice(tx, viewer);
-    const input = { queueId: idOf(id), accountId: viewer.userId, place };
+    const input = { queueId: idOf(id), accountId: viewer.userId, place, now };
     const cleared = await protectedOf(deps).clearChat(tx, input);
     if (!cleared.ok) {
       throw refusedInChat(cleared.code, now);
@@ -420,12 +479,28 @@ export async function readChatPeople(
   known: number | undefined,
 ): Promise<ProtectedPeople> {
   const queueId = idOf(id);
+  await countRead(deps, viewer, [queueId]);
   const deviceId = await deviceIdOf(deps.db, viewer);
   const input = { accountId: viewer.userId, deviceId, queueId, sees: visibleTo };
   if ((await readQueueOfDevice(deps.db, input)) === null) {
     throw new ApiError('not_found');
   }
-  return readPeople(deps.db, queueId, known ?? null);
+  const answer = await readPeople(deps.db, queueId, known ?? null);
+  if (answer === null) {
+    return null;
+  }
+  const { element } = PeopleSchema.shape.people;
+  const people: typeof answer.people = [];
+  for (const person of answer.people) {
+    const devicesOf = (ids: readonly string[]): Promise<string[]> =>
+      sayable(deps, 'device', element.shape.devices.element, ids, () => queueId);
+    people.push({
+      ...person,
+      devices: await devicesOf(person.devices),
+      absent: await devicesOf(person.absent),
+    });
+  }
+  return { ...answer, people: await sayable(deps, 'person', element, people, () => queueId) };
 }
 
 export async function readOwnInvitation(
@@ -435,6 +510,7 @@ export async function readOwnInvitation(
   place: number,
 ): Promise<ProtectedInvitation> {
   const queueId = idOf(id);
+  await countRead(deps, viewer, [queueId]);
   const deviceId = await deviceIdOf(deps.db, viewer);
   const input = { accountId: viewer.userId, deviceId, queueId, place };
   const found = await readInvitation(deps.db, input);
@@ -475,19 +551,23 @@ export async function askAgain(
   body: { package: string },
 ): Promise<void> {
   const queueId = idOf(id);
-  await writeProtected(deps, async (tx, now) => {
-    const device = await requireDevice(tx, viewer);
-    const input = { queueId, device, package: bytesOf(body.package) };
-    const asked = await protectedOf(deps, viewer.userId).askAgain(tx, input);
-    if (!asked.ok) {
-      const people = [viewer.userId];
-      // Of a chat of others nothing is told, and one that is not there answers the same.
-      if ((await peopleAmong(tx, { queueId, people })).length === 0) {
-        throw new ApiError('not_found');
+  await writeProtected(
+    deps,
+    async (tx, now) => {
+      const device = await requireDevice(tx, viewer);
+      const input = { queueId, device, package: bytesOf(body.package), now };
+      const asked = await protectedOf(deps, viewer.userId).askAgain(tx, input);
+      if (!asked.ok) {
+        const people = [viewer.userId];
+        // Of a chat of others nothing is told, and one that is not there answers the same.
+        if ((await peopleAmong(tx, { queueId, people })).length === 0) {
+          throw new ApiError('not_found');
+        }
+        throw refusedInChat(asked.code, now);
       }
-      throw refusedInChat(asked.code, now);
-    }
-  });
+    },
+    { viewer, body },
+  );
 }
 
 /** Whether a message is stored, for somebody in its chat, however old its id is. */

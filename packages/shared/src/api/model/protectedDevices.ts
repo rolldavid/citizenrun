@@ -18,4 +18,5 @@ export interface ProtectedDevices {
   devices: ProtectedDevicesDevicesItem[];
   /** @minimum 0 */
   packagesLeft: number;
+  hasRecoveryKey?: boolean;
 }

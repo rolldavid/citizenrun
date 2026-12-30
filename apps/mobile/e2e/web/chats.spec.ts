@@ -252,7 +252,22 @@ function roomPage(server: Server, query: URLSearchParams): Json {
   };
 }
 
+/**
+ * What a sign-in leaves in the browser. Without it a page that the server wrote for a visitor asks for
+ * nobody, and this person has no cookie the server could read.
+ */
+async function rememberSignIn(page: Page): Promise<void> {
+  const { authenticatedAt } = ME['session'] as { authenticatedAt: string };
+  await page.addInitScript(
+    ([name, value]) => {
+      if (localStorage.getItem(name) === null) localStorage.setItem(name, value);
+    },
+    ['s1:session.epoch', JSON.stringify({ id: '1-2-3-4', signedInAt: authenticatedAt })] as const,
+  );
+}
+
 async function serve(page: Page, room: Json = {}, count = HISTORY): Promise<Server> {
+  await rememberSignIn(page);
   const server: Server = {
     asked: [],
     room: {

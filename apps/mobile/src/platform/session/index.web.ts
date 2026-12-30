@@ -19,6 +19,7 @@ import {
 } from '@/lib/session-generation';
 import type { SessionPerson } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
+import { links } from '@/platform/links';
 import { dropTabKey, forgetPrivateChats } from '@/platform/private-core/kept-here';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
@@ -39,6 +40,14 @@ let leaving: SessionPerson | null = null;
 /** Whether the browser may still hold the cookie of a session this browser was logged out of. */
 function isEnding(): boolean {
   return storage.get(ENDING_KEY) !== null;
+}
+
+/**
+ * Whether the server read no session as it wrote this page, in a browser that knows of no sign-in. The
+ * page alone does not say it: the browser may show an older one again, from before a sign-in.
+ */
+function isNobodyHere(): boolean {
+  return links.pageViewer() === 'visitor' && storage.lastSignIn() === null;
 }
 
 /**
@@ -220,10 +229,11 @@ export const session: Session = {
     storage.onSessionChangedElsewhere(startOver);
   },
   // the cookie is invisible to JavaScript, so GET /v1/me decides, except while it is one logged out of
+  // and where nobody can be here
   hydrate: () => {
     const here = notedHere();
     for (const person of notedToGo()) takeAway(person, here === null);
-    return Promise.resolve(isEnding() ? 'absent' : 'unknown');
+    return Promise.resolve(isEnding() || isNobodyHere() ? 'absent' : 'unknown');
   },
   adopt,
   endLocal,

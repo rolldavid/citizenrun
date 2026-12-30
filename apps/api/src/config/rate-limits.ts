@@ -9,7 +9,8 @@ import {
 /** One rule of a rate-limit policy (L-rate-limit-memory, L-rate-limit-db). */
 export type RateLimitRule = {
   // 'user' rules apply only when a viewer exists; 'network' is the /48 of an IPv6 address
-  subject: 'user' | 'ip' | 'network';
+  // and 'session' counts each session of that viewer for itself
+  subject: 'user' | 'session' | 'ip' | 'network';
   action: string; // the action segment of the key, lower snake_case
   limit: number; // requests allowed per window
   window: '1m' | '1h' | '1d';
@@ -333,11 +334,26 @@ export const RATE_LIMIT_POLICIES = {
   'rooms.join': [{ subject: 'user', action: 'roomj', limit: 30, window: '1m', store: 'db' }],
   'rooms.send': [{ subject: 'user', action: 'rooms', limit: 30, window: '1m', store: 'db' }],
   'rooms.write': [{ subject: 'user', action: 'roomw', limit: 120, window: '1m', store: 'db' }],
-  // Protected chats. A person with two devices online reads twice for each text.
-  'protected.read': [{ subject: 'user', action: 'pcr', limit: 240, window: '1m', store: 'db' }],
+  // Protected chats. A person with two devices online reads twice for each text. For each session, so
+  // that one without a device takes nothing from the others.
+  'protected.read': [{ subject: 'session', action: 'pcr', limit: 240, window: '1m', store: 'db' }],
+  // Reads of requests that wait for this person, which strangers send.
+  'protected.requests': [
+    { subject: 'session', action: 'pcq', limit: 60, window: '1m', store: 'db' },
+  ],
+  // The routes that read one chat or some. The service counts them under one of the two above once it
+  // knows which; this one only ends a flood before that.
+  'protected.chatRead': [
+    { subject: 'session', action: 'pcc', limit: 1_200, window: '1m', store: 'db' },
+  ],
   'protected.send': [{ subject: 'user', action: 'pcs', limit: 60, window: '1m', store: 'db' }],
   'protected.write': [{ subject: 'user', action: 'pcw', limit: 240, window: '1m', store: 'db' }],
   'protected.devices': [{ subject: 'user', action: 'pcd', limit: 30, window: '1m', store: 'db' }],
+  // What changes the signed list of the own devices. For each session, so that whoever has another one
+  // cannot keep the owner from taking a device off. By the day the service counts what was signed.
+  'protected.entries': [
+    { subject: 'session', action: 'pce', limit: 10, window: '1m', store: 'db' },
+  ],
   // Each answer uses up packages of the devices it names: forty bring in the largest group.
   'protected.packages': [
     { subject: 'user', action: 'pcp', limit: 40, window: '1m', store: 'db' },

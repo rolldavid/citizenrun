@@ -95,6 +95,11 @@ describe('holdAppScripts', () => {
     );
   });
 
+  it('leaves the name of the joined file for the app to read', () => {
+    const mark = '<template data-os-joined="/_expo/static/js/first/office-4e5f.js"></template>';
+    expect(holdAppScripts(shell(`<script src="${ENTRY}" defer></script>${mark}`))).toContain(mark);
+  });
+
   it('leaves every other script and a shell without the app as they are', () => {
     for (const scripts of [
       '',

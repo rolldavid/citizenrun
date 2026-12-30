@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 
 import { links } from '@/platform/links';
+import { useWindowReady } from '@/platform/links/window-ready';
 
 /**
  * Removes the server's #os-hero in the layout effect of the first commit whose screen is 'ready', when the screen
@@ -15,7 +16,8 @@ export function usePublicHeroRemoval(input: {
 }): void {
   const { list } = input;
   const removed = useRef(false);
-  const due = input.tookPageData && !input.chromeShown && input.ready;
+  const isWindowReady = useWindowReady();
+  const due = input.tookPageData && !input.chromeShown && input.ready && isWindowReady;
   // A layout effect runs before the browser paints, in the same commit as the view's first 'ready'
   // render (PM-links-handoff); a plain effect or an animation frame would let the app paint under
   // the hero first.

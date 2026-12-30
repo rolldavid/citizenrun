@@ -14,6 +14,7 @@ import type { ContestRef, OfficeRef } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   CO_DISTRICT_REGULAR,
+  CO_DISTRICT_RESTRICTED,
   CO_DISTRICT_RTD,
   CO_DISTRICT_RTD_PETITION,
   CO_DISTRICT_SELF_NOMINATION,
@@ -45,6 +46,7 @@ describe('CO special-district rules', () => {
     expect(ids).toEqual([
       CO_DISTRICT_REGULAR,
       CO_DISTRICT_RTD,
+      CO_DISTRICT_RESTRICTED,
       CO_DISTRICT_SELF_NOMINATION,
       CO_DISTRICT_RTD_PETITION,
     ]);
@@ -114,9 +116,15 @@ describe('CO special-district rules', () => {
     ).toEqual([]);
   });
 
-  it('the transit district generates no contest and takes no write-ins', () => {
+  it('the transit district and restricted-electorate districts generate no Title 32 contest', () => {
+    const restricted: OfficeRef = {
+      ...BOARD,
+      schedule: CO_DISTRICT_RESTRICTED,
+      officeTypeId: 'soil-water-conservation-board',
+    };
     for (const year of [2024, 2026, 2027, 2028]) {
       expect(rules.contests({ office: RTD, year })).toEqual([]);
+      expect(rules.contests({ office: restricted, year })).toEqual([]);
     }
     const tracks = rules.filingTracks({ office: RTD, contest: RTD_2026 });
     expect(tracks.map((t) => t.track)).toEqual(['nonpartisan']);

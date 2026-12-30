@@ -105,14 +105,31 @@ import type {
   OverdueSourceAlert,
   ReceiptLike,
 } from './due-plan.ts';
-import { DAILY_HOUR_UTC, dueThisRun, openParallelTracksByState } from './windows.ts';
+import {
+  DAILY_HOUR_UTC,
+  dueThisRun,
+  openParallelTracksByState,
+  resolveAuthorityZone,
+} from './windows.ts';
 import type {
   FilingWindow,
   OpenWindows,
   OpenWindowsDeps,
   ParallelTrackOverlap,
   ParallelTrackWindow,
+  ZoneResolver,
 } from './windows.ts';
+import {
+  DEFAULT_READER_REVISION,
+  buildSourceScopeObligation,
+  readStoredBodyRecord,
+  reconcileScopeReceipts,
+  writeRunScopeReceipts,
+  writeStoredBodyRecord,
+} from './scope-receipts.ts';
+import type { ScopeReceipt } from './scope-receipts.ts';
+import { inventoryFromAdaptersAndSnapshots, tickSlotSeeder } from './slot-seeder.ts';
+import { loadTimezoneRegister } from '../lib/timezones.ts';
 import { appendAll } from '../lib/arrays.ts';
 
 export {
@@ -170,6 +187,8 @@ export type FilingsRunOptions = {
   readonly localOnly?: ReadonlySet<string>;
   /** Overdue eligible sources carried forward from an earlier incomplete daily check. */
   readonly overdue?: ReadonlySet<string>;
+  /** Reader revision tag bound into scope receipts so 304 responses reparse on revision bumps. */
+  readonly readerRevision?: string;
 };
 
 /** True when a source's `none` outcome is a refusal of a source left for local collection. */
@@ -801,8 +820,15 @@ type SourceRun = {
   outcome: SourceOutcome;
   files: FileEntry[];
   checks: Check[];
-  /** A `full` snapshot's fetch time and the source's `Last-Modified`, for the run record. */
-  fetched?: { fetchedAt: string; lastModified: string | null };
+  /** A `full` snapshot's fetch time, `Last-Modified`, raw hash, and completeness, for run and scope records. */
+  fetched?: {
+    fetchedAt: string;
+    lastModified: string | null;
+    rawSha256: string;
+    complete: boolean;
+  };
+  /** Prior stored raw body sha256 confirmed by a 304 `not_modified` response, if any. */
+  priorRawSha256?: string | null;
   /** A national source's files and checks by the state they were written to. */
   byState?: Map<string, FileEntry[]>;
   /** True for a `none` (`empty`) snapshot of a list the source answered with no one on it. */
@@ -959,7 +985,7 @@ async function runSource(
     await recordAttempt('not_modified');
     const outcome = outcomeOf('not_modified');
     log(outcome, { body: 'unchanged' });
-    return { outcome, files: [], checks: [] };
+    return { outcome, files: [], checks: [], priorRawSha256: previous?.sha256 ?? null };
   };
   let fetched: Extract<Fetched, { kind: 'body' }>;
   let original: BFiling[] | null = null;
@@ -975,7 +1001,52 @@ async function runSource(
     const unread = last !== null && last.parse_errors > 0;
     const rechecked =
       adapter.recheckPlacement === true && !national && adapter.class === 'single_file';
-    if (previous === null || opts.dryRun || opts.fromArchive || !(unread || rechecked)) {
+    const readerRevision = opts.readerRevision ?? DEFAULT_READER_REVISION;
+    let revisionReparseRequired = false;
+    if (previous !== null && !opts.dryRun && !opts.fromArchive) {
+      const priorStoredBody = await readStoredBodyRecord(ctx.bucket, source);
+      if (priorStoredBody !== null && priorStoredBody.bodySha256 === previous.sha256) {
+        const priorObligation = priorStoredBody.coverageManifest[0]?.obligation;
+        const obligationRecord =
+          priorObligation !== undefined
+            ? {
+                source,
+                obligation: { ...priorObligation, revision: readerRevision },
+                requiredReaderRevision: readerRevision,
+              }
+            : buildSourceScopeObligation({
+                state,
+                source,
+                jurisdictionKey: opts.jurisdictions?.get(source) ?? null,
+                expectedPublicationDay: ctx.today,
+                track: 'daily',
+                revision: readerRevision,
+              });
+        const check = reconcileScopeReceipts({
+          obligations: [obligationRecord],
+          receipts: [
+            {
+              receiptId: `${ctx.runId}:${source}:304`,
+              source,
+              attemptedAt: ctx.now.toISOString(),
+              outcome: 'not_modified',
+              readerRevision,
+              bodySha256: null,
+              priorBodySha256: previous.sha256,
+              coverageManifest: [],
+            },
+          ],
+          storedBodies: new Map([[priorStoredBody.bodySha256, priorStoredBody]]),
+        });
+        revisionReparseRequired = check.reparseRequired.length > 0;
+      }
+    }
+    if (
+      previous === null ||
+      opts.dryRun ||
+      opts.fromArchive ||
+      !(unread || rechecked || revisionReparseRequired)
+    ) {
       return notModified();
     }
     const storedBody = (at: string, body: Uint8Array): typeof fetched => ({
@@ -992,8 +1063,8 @@ async function runSource(
     });
     const body = await ctx.bucket.getBytes(previous.rawKey);
     const verified = body !== null && sha256(body) === previous.sha256 ? body : null;
-    if (unread && verified !== null) {
-      // The reader may know the rows now that it could not read before.
+    if ((unread || revisionReparseRequired) && verified !== null) {
+      // The reader may know the rows now (parse errors or bumped reader revision).
       reread = true;
       fetched = storedBody(ctx.now.toISOString(), verified);
     } else if (!rechecked) {
@@ -1152,6 +1223,8 @@ async function runSource(
   const snapshotInfo = {
     fetchedAt: fetched.snapshot.fetchedAt,
     lastModified: fetched.snapshot.lastModified,
+    rawSha256: fetched.snapshot.sha256,
+    complete,
   };
   return byState === undefined
     ? { outcome, files, checks, fetched: snapshotInfo }
@@ -1190,6 +1263,8 @@ export async function runFilingsDetailed(
   const contexts = new Map<string, ParseContext>();
   const outcomes: SourceOutcome[] = [];
   const records = new Map<string, RunSource[]>();
+  const scopeReceiptsByState = new Map<string, ScopeReceipt[]>();
+  const readerRevision = opts.readerRevision ?? DEFAULT_READER_REVISION;
   const jurisdictions = opts.jurisdictions ?? new Map<string, string>();
   const planned =
     opts.plan === undefined || opts.plan === null
@@ -1303,6 +1378,50 @@ export async function runFilingsDetailed(
             ? (sourceRec.fetched_at ?? priorSnap?.fetched_at ?? null)
             : (priorSnap?.fetched_at ?? null),
       });
+      const scopeObligation = buildSourceScopeObligation({
+        state: adapter.state,
+        source: adapter.id,
+        jurisdictionKey: jurisdictions.get(adapter.id) ?? null,
+        expectedPublicationDay: ctx.today,
+        track: reason,
+        revision: readerRevision,
+      });
+      const bodySha = run.fetched?.rawSha256 ?? null;
+      const priorBodySha = run.priorRawSha256 ?? priorSnap?.raw_sha256 ?? null;
+      const scopeManifest =
+        sourceRec.outcome === 'full' && bodySha !== null
+          ? [
+              {
+                obligation: scopeObligation.obligation,
+                complete: run.fetched?.complete ?? true,
+                rowCount: sourceRec.rows,
+              },
+            ]
+          : [];
+      const scopeReceipt: ScopeReceipt = {
+        receiptId: `${ctx.runId}:${adapter.id}`,
+        source: adapter.id,
+        attemptedAt: sourceRec.attempted_at,
+        outcome: sourceRec.outcome,
+        readerRevision,
+        bodySha256: bodySha,
+        priorBodySha256: sourceRec.outcome === 'not_modified' ? priorBodySha : null,
+        coverageManifest: scopeManifest,
+        ...(sourceRec.reason !== null ? { reason: sourceRec.reason } : {}),
+      };
+      const stateReceipts = scopeReceiptsByState.get(adapter.state) ?? [];
+      stateReceipts.push(scopeReceipt);
+      scopeReceiptsByState.set(adapter.state, stateReceipts);
+      if (sourceRec.outcome === 'full' && bodySha !== null) {
+        await writeStoredBodyRecord(ctx.bucket, {
+          bodySha256: bodySha,
+          source: adapter.id,
+          complete: run.fetched?.complete ?? true,
+          readerRevision,
+          fetchedAt: run.fetched?.fetchedAt ?? sourceRec.attempted_at,
+          coverageManifest: scopeManifest,
+        });
+      }
     }
     const entry = states.get(adapter.state) ?? { files: [], checks: [] };
     appendAll(entry.files, run.files);
@@ -1322,6 +1441,15 @@ export async function runFilingsDetailed(
         sources,
         ...(state === NATIONAL_STATE ? { checks: nationalChecks(ctx) } : {}),
       });
+    }
+    for (const [state, stateReceipts] of scopeReceiptsByState) {
+      await writeRunScopeReceipts(
+        ctx.bucket,
+        ctx.runId,
+        state,
+        stateReceipts,
+        ctx.now.toISOString(),
+      );
     }
   }
   const changed = outcomes.filter(
@@ -1879,15 +2007,58 @@ export function planFilings(input: {
 }
 
 /**
- * Plans the run, persists the daily list of due sources BEFORE dispatch (preserving prior
- * attempts, honest evidence timestamps, and closures), and writes the run's `plan.json`.
+ * Plans the run, runs independent slot seeding to recover any skipped 09 UTC or interrupted prior
+ * day slots directly from the active inventory, persists the daily list of due sources BEFORE
+ * dispatch (preserving prior attempts, honest evidence timestamps, and closures), and writes the
+ * run's `plan.json`.
  */
 export async function planAndPersistFilings(
   bucket: DataBucket,
-  input: Parameters<typeof planFilings>[0],
+  input: Parameters<typeof planFilings>[0] & {
+    readonly zoneOf?: ZoneResolver;
+    readonly calendarVersion?: string;
+  },
 ): Promise<{ readonly plan: RunPlan; readonly dailyPlan: DailyDuePlan }> {
   const existingDaily = input.dailyPlan ?? (await readDailyDuePlan(bucket, input.today));
-  const plan = planFilings({ ...input, dailyPlan: existingDaily });
+  const mergedOverdue = new Set<string>(input.overdue ?? []);
+  const slotSeededOverdue = new Set<string>();
+  if (input.due) {
+    let zoneOf = input.zoneOf;
+    if (zoneOf === undefined) {
+      const register = await loadTimezoneRegister();
+      zoneOf = (state, jurisdictionKey = null) =>
+        resolveAuthorityZone(register, state, jurisdictionKey);
+    }
+    const inventory = inventoryFromAdaptersAndSnapshots(
+      input.adapters,
+      input.jurisdictions,
+      input.snapshots,
+    );
+    const tick = await tickSlotSeeder(bucket, {
+      inventory,
+      now: input.now,
+      calendarVersion: input.calendarVersion ?? `${input.today.slice(0, 4)}-season-v1`,
+      zoneOf,
+      open: input.open,
+      states: input.states,
+      deliver: (slots) => Promise.resolve(slots.map((slot) => slot.slot_key)),
+    });
+    for (const slot of tick.deliverableSlots) {
+      if (input.localOnly?.has(slot.source) === true) continue;
+      if (
+        input.now.getUTCHours() !== DAILY_HOUR_UTC ||
+        slot.intended_slot_at.slice(0, 10) < input.today
+      ) {
+        mergedOverdue.add(slot.source);
+        slotSeededOverdue.add(slot.source);
+      }
+    }
+  }
+  const plan = planFilings({
+    ...input,
+    dailyPlan: existingDaily,
+    ...(mergedOverdue.size > 0 ? { overdue: mergedOverdue } : {}),
+  });
   const adapterSet = new Set(Object.values(plan.sources).flat());
   const stateOfSource = new Map<string, string>();
   for (const [state, ids] of Object.entries(plan.sources)) {
@@ -1896,9 +2067,12 @@ export async function planAndPersistFilings(
   for (const [state, ids] of Object.entries(plan.snapshot_sources)) {
     for (const id of ids) stateOfSource.set(id, state);
   }
-  const carryover = overdueEligibleSources(existingDaily, {
-    ...(input.localOnly === undefined ? {} : { localOnly: input.localOnly }),
-  });
+  const carryover = new Set<string>([
+    ...overdueEligibleSources(existingDaily, {
+      ...(input.localOnly === undefined ? {} : { localOnly: input.localOnly }),
+    }),
+    ...slotSeededOverdue,
+  ]);
   const entries = (plan.due_entries ?? []).map((identity) => {
     const state = stateOfSource.get(identity.source) ?? 'US';
     const isAdapter = adapterSet.has(identity.source);

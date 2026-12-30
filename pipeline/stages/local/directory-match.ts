@@ -1,7 +1,7 @@
 // Local directory unit normalization, canonical row-officer title matching, governing-body role
 // classification, party precinct title normalization, and zero-PII per-directory match telemetry.
 // Pure functions only: no I/O, no clock, no guessing on ambiguity.
-import { looksPersonal } from '@citizenrun/shared';
+import { looksPersonal, nameKey } from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
   COUNTY_COMBINED_OFFICE_FAMILY_SET,
@@ -813,6 +813,33 @@ function alternateUnitNames(name: string): readonly string[] {
       if (trimmed.length > 5) out.push(trimmed);
     }
   }
+  const albemarleSwcd =
+    /^Albemarle\s*[-–—]\s+(.+\bSoil\s+(?:and|&)\s+Water\s+Conservation\s+District)$/iu.exec(
+      name.trim(),
+    );
+  if (albemarleSwcd?.[1] !== undefined) {
+    out.push(albemarleSwcd[1].trim());
+  }
+  const invertedSwcd =
+    /^([A-Za-z][A-Za-z.' -]+?),\s*(East|West|North|South)\s+Soil\s+(?:and|&)\s+Water\s+Conservation\s+District$/iu.exec(
+      name.trim(),
+    );
+  if (invertedSwcd?.[1] !== undefined && invertedSwcd[2] !== undefined) {
+    out.push(
+      `${invertedSwcd[2]} ${invertedSwcd[1]} Soil and Water Conservation District`,
+      `${invertedSwcd[2]} ${invertedSwcd[1]} Soil & Conservation District`,
+    );
+  }
+  const doubledSwcd =
+    /^(.+?)\s+Conservation\s+District\s+Soil\s+(?:and|&)\s+Water\s+Conservation\s+District$/iu.exec(
+      name.trim(),
+    );
+  if (doubledSwcd?.[1] !== undefined) {
+    out.push(
+      `${doubledSwcd[1].trim()} County Soil and Water Conservation District`,
+      `${doubledSwcd[1].trim()} Soil and Water Conservation District`,
+    );
+  }
   return out;
 }
 
@@ -1622,7 +1649,7 @@ function matchUnitByName(row: DirectoryUnitRow, units: readonly DirectoryUnitRef
 
 /** Words naming a seat on a general-purpose or special-district governing body. */
 const BODY_WORDS =
-  /\b(?:council(?:member|man|woman|person|lor|or)?s?|supervisors?|super\.\s*\/\s*treas\.?|commissioners?|county\s+commission|city\s+commission|town\s+commission|village\s+commission|borough\s+commission|municipal\s+commission|commissioners'?\s+court|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board|assembly(?:member|man|woman|person)?s?|borough\s+assembly|municipal\s+assembly|police\s+jur(?:y|ors?)|quorum\s+court|fiscal\s+court|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|school\s+directors?|board\s+of\s+school\s+directors|board\s+of\s+directors|board\s+of\s+governors|board\s+of\s+regents|(?:soil\s+(?:and|&)\s+water\s+)?conservation\s+district\s+(?:directors?|supervisors?|commissioners?)|governing\s+board|freeholders?|township\s+committee|town\s+board|village\s+board|county\s+board|prudential\s+committee|city\s+representatives?)\b/iu;
+  /\b(?:council(?:member|man|woman|person|lor|or)?s?|supervisors?|super\.\s*\/\s*treas\.?|commissioners?|county\s+commission|city\s+commission|town\s+commission|village\s+commission|borough\s+commission|municipal\s+commission|commissioners'?\s+court|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board|representative\s+town\s+meeting|board\s+of\s+representatives|burgess(?:es)?|assembly(?:member|man|woman|person)?s?|borough\s+assembly|municipal\s+assembly|police\s+jur(?:y|ors?)|quorum\s+court|fiscal\s+court|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|school\s+directors?|board\s+of\s+school\s+directors|board\s+of\s+directors|board\s+of\s+governors|board\s+of\s+regents|(?:soil\s+(?:and|&)\s+water\s+)?conservation\s+district\s+(?:directors?|supervisors?|commissioners?)|governing\s+board|freeholders?|township\s+committee|town\s+board|village\s+board|county\s+board|prudential\s+committee|city\s+representatives?)\b/iu;
 
 /** Non-governing appointed or specialized boards that must never route to a general governing board. */
 const ALWAYS_OTHER_BODY_WORDS =
@@ -1734,10 +1761,44 @@ const NATIONAL_PRESIDENT_TITLE =
 const EXPLICIT_US_PRESIDENT_TITLE =
   /^(?:u\.?\s?s\.?\s+|united\s+states?\s+)president\b|\bpresident\s+of\s+(?:the\s+)?united\s+states\b/iu;
 
+const FEDERAL_OFFICE_TITLE =
+  /\b(?:u\.?\s?s\.?\s+(?:senat(?:or|e)|rep(?:resentative)?|house(?:\s+of\s+representatives)?|congress(?:man|woman|person)?|president|vice\s+president)|united\s+states\s+(?:senat(?:or|e)|rep(?:resentative)?|house(?:\s+of\s+representatives)?|congress(?:man|woman|person)?|president|vice\s+president)|congress(?:man|woman|person)|member\s+of\s+congress|president\s+of\s+(?:the\s+)?united\s+states|vice\s+president\s+of\s+(?:the\s+)?united\s+states)\b/iu;
+
+const EXPLICIT_CITY_CLERK_OR_TREASURER_TITLE =
+  /\bcity\s+(?:clerk(?:\s*(?:[-/&]|and)\s*treasurer)?|treasurer)\b/iu;
+
+const MUNICIPAL_CLERK_OR_TREASURER_TITLE =
+  /^\s*(?:(?:city|town|village|borough|township|municipal)\s+)?(?:clerk(?:\s*(?:[-/&]|and)\s*treasurer)?|treasurer(?:\s*(?:[-/&]|and)\s*collector)?|clerk\s*[-/]\s*(?:tax\s+)?collector)\s*$/iu;
+
 const COUNTY_BOARD_CHAIR_TITLE =
   /^(?:county\s+board\s+chair(?:man|woman|person)?|chair(?:man|woman|person)?\s+of\s+the\s+(?:county\s+board|board\s+of\s+(?:county\s+)?(?:commissioners|supervisors)))$/iu;
 
 const COUNTY_MAGISTRATE_TITLE = /^\s*(?:county\s+)?magistrate\s*$/iu;
+
+/**
+ * True when a row's title or body names a federal office (U.S. Senator, U.S. Representative,
+ * Congressman/Congresswoman, U.S. President/Vice President) so it never fills a county or local seat.
+ */
+export function isFederalOfficeTitle(title: string | null | undefined): boolean {
+  const trimmed = title?.trim() ?? '';
+  return trimmed !== '' && FEDERAL_OFFICE_TITLE.test(trimmed);
+}
+
+/**
+ * True when a non-district row names a municipal City Clerk or City Treasurer (which may only match
+ * an office whose own title contains Clerk or Treasurer, never a city council seat). Special-district
+ * and school-district board treasurers stay eligible as board members.
+ */
+export function isCityClerkOrTreasurerTitle(
+  title: string | null | undefined,
+  unitKind?: BJurisdiction['kind'],
+): boolean {
+  if (unitKind === 'special_district' || unitKind === 'school_district') return false;
+  const trimmed = title?.trim() ?? '';
+  if (trimmed === '') return false;
+  if (EXPLICIT_CITY_CLERK_OR_TREASURER_TITLE.test(trimmed)) return true;
+  return unitKind === 'city' && MUNICIPAL_CLERK_OR_TREASURER_TITLE.test(trimmed);
+}
 
 /**
  * True when a row names the President of the United States (e.g. a county roster listing
@@ -1751,7 +1812,7 @@ export function isNationalPresidentRow(
 ): boolean {
   const title = (row.office_title ?? '').trim();
   if (title === '') return false;
-  if (EXPLICIT_US_PRESIDENT_TITLE.test(title)) return true;
+  if (EXPLICIT_US_PRESIDENT_TITLE.test(title) || isFederalOfficeTitle(title)) return true;
   return row.unit_kind === 'county' && NATIONAL_PRESIDENT_TITLE.test(title);
 }
 
@@ -1783,7 +1844,24 @@ export function classifyDirectoryRole(
 ): 'mayor' | 'executive' | 'member' | null {
   const title = row.office_title ?? '';
   const body = row.body_name ?? '';
-  if (isNationalPresidentRow(row)) return null;
+  if (isNationalPresidentRow(row) || isFederalOfficeTitle(title) || isFederalOfficeTitle(body)) {
+    return null;
+  }
+  // Municipal Clerk and Treasurer rows (outside special/school districts, where a board treasurer
+  // is a governing-body member) must never classify as governing-body members even when body_name
+  // names a council or town board.
+  if (
+    unitKind !== 'special_district' &&
+    unitKind !== 'school_district' &&
+    (EXPLICIT_CITY_CLERK_OR_TREASURER_TITLE.test(title) ||
+      MUNICIPAL_CLERK_OR_TREASURER_TITLE.test(title))
+  ) {
+    return null;
+  }
+  // County board supervisors never fill a city council seat.
+  if (unitKind === 'city' && /\bcounty\s+(?:board\s+)?supervisors?\b/iu.test(title)) {
+    return null;
+  }
   if (COUNTY_EXECUTIVE_TITLE.test(title)) return 'executive';
   if (COUNCIL_PRESIDENT_TITLE.test(title)) return 'member';
   // County Judge is an executive office in states such as TX and AR, but a judicial office in NY.
@@ -2424,13 +2502,13 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
 
   // Tax Collector / Tax Commissioner
   [
-    /^(?:(?:county|parish|city|town(?:ship)?|village(?:\s+district)?|plantation|district|precinct)\s+)?(?:(?:tax\s+)?collector(?:\s+of\s+(?:taxes|revenue))?|tax\s+commissioner)$/u,
+    /^(?:(?:county|parish|city|town(?:ship)?|village(?:\s+district)?|plantation|district|borough|precinct)\s+)?(?:(?:tax\s+)?collector(?:\s+of\s+(?:taxes|revenue))?|tax\s+commissioner)$/u,
     'tax_collector',
   ],
 
   // Treasurer / County Trustee / Fiscal Officer / Collector-Treasurer
   [
-    /^(?:(?:county|parish|city|town(?:ship)?|village(?:\s+district)?|plantation|district|precinct)\s+)?(?:treasurer(?:\s*-\s*tax\s+collector|\s+and\s+tax\s+collector)?|collector(?:\s*-\s*|\s+and\s+)treasurer|fiscal\s+officer)$/u,
+    /^(?:(?:county|parish|city|town(?:ship)?|village(?:\s+district)?|plantation|district|borough|precinct)\s+)?(?:treasurer(?:\s*-\s*tax\s+collector|\s+and\s+tax\s+collector)?|collector(?:\s*-\s*|\s+and\s+)treasurer|fiscal\s+officer)$/u,
     'treasurer',
   ],
 
@@ -2441,9 +2519,9 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   ],
   [/^(?:(?:county|city|town)\s+)?(?:comptroller|controller)$/u, 'comptroller'],
 
-  // County / City / Town / Township / Plantation / District Clerk
+  // County / City / Town / Township / Plantation / Borough / District Clerk
   [
-    /^(?:(?:county|city|town(?:ship)?|village(?:\s+district)?|plantation|district|precinct)\s+clerk|clerk\s+of\s+(?:the\s+)?county\s+commission|clerk)$/u,
+    /^(?:(?:county|city|town(?:ship)?|village(?:\s+district)?|plantation|borough|district|precinct)\s+clerk|clerk\s+of\s+(?:the\s+)?county\s+commission|clerk)$/u,
     'county_clerk',
   ],
 
@@ -2602,7 +2680,7 @@ export function canonicalRowOfficerFamily(
   rawTitle: string,
   officeTypeId?: string,
 ): CanonicalRowOfficerFamily | null {
-  if (hasNonPrincipalOfficerQualifier(rawTitle)) return null;
+  if (isFederalOfficeTitle(rawTitle) || hasNonPrincipalOfficerQualifier(rawTitle)) return null;
   const cleaned = cleanRolePhrase(rawTitle);
   if (cleaned === '') return null;
   // State-specific short titles that are unambiguous only when paired with their office type.
@@ -2718,6 +2796,9 @@ function classifyRowOfficerTitle(
   if (stripped === 'justice' || stripped === 'justices') {
     if (/\btown\s+(?:court\s+)?justices?\b/u.test(fullCleaned)) return 'town_justice';
     if (/\bvillage\s+(?:court\s+)?justices?\b/u.test(fullCleaned)) return 'village_justice';
+  }
+  if (stripped === 'marshal' && /\bcity\s+marshal\b/u.test(fullCleaned)) {
+    return 'city_marshal';
   }
   const direct = canonicalRowOfficerFamily(stripped, officeTypeId);
   if (direct !== null) return direct;
@@ -4936,10 +5017,17 @@ export type DirectoryDropReason =
   | 'not_current'
   | 'directory_out_of_scope'
   | 'manual_out_of_scope'
-  | 'retained_expired';
+  | 'retained_expired'
+  | 'non_person_name';
 
 export type DirectorySampleCount = {
   readonly value: string;
+  readonly count: number;
+};
+
+export type DirectoryReasonTitleLoss = {
+  readonly reason: DirectoryDropReason;
+  readonly title: string;
   readonly count: number;
 };
 
@@ -4948,6 +5036,8 @@ export type DirectoryMatchTelemetry = {
   readonly rows: number;
   readonly holders: number;
   readonly placed: number;
+  readonly held: number;
+  readonly waitingForFirstDay: number;
   readonly canonicalRowPlaced: number;
   readonly unmatchedHolders: number;
   /** Fraction of holder rows placed (`0..1`), rounded to 4 decimals; `null` when `holders === 0`. */
@@ -4957,6 +5047,8 @@ export type DirectoryMatchTelemetry = {
   /** Placed holdings that retained a party label. */
   readonly partyKept: number;
   readonly dropReasons: Readonly<Partial<Record<DirectoryDropReason, number>>>;
+  /** Full per-reason and per-title loss breakdown (including rows without a matched unit; zero PII). */
+  readonly lossesByReasonAndTitle: readonly DirectoryReasonTitleLoss[];
   /** Count of party-precinct holder rows whose precinct label still failed after all tiers. */
   readonly failedPrecinctLabels?: number;
   /** Top unmatched office titles (sanitized, capped, strictly zero PII). */
@@ -4989,11 +5081,17 @@ type MutableDirectoryStats = {
   rows: number;
   holders: number;
   placed: number;
+  held: number;
+  waitingForFirstDay: number;
   canonicalRowPlaced: number;
   partyPrinted: number;
   partyKept: number;
   failedPrecinctLabels: number;
   dropReasons: Partial<Record<DirectoryDropReason, number>>;
+  lossesByReasonAndTitle: Map<
+    string,
+    { readonly reason: DirectoryDropReason; readonly title: string; count: number }
+  >;
   unmatchedTitles: Map<string, number>;
   unmatchedUnits: Map<string, number>;
   unmatchedSeats: Map<string, number>;
@@ -5010,11 +5108,14 @@ export class DirectoryTelemetryCollector {
         rows: 0,
         holders: 0,
         placed: 0,
+        held: 0,
+        waitingForFirstDay: 0,
         canonicalRowPlaced: 0,
         partyPrinted: 0,
         partyKept: 0,
         failedPrecinctLabels: 0,
         dropReasons: {},
+        lossesByReasonAndTitle: new Map(),
         unmatchedTitles: new Map(),
         unmatchedUnits: new Map(),
         unmatchedSeats: new Map(),
@@ -5040,6 +5141,16 @@ export class DirectoryTelemetryCollector {
     if (canonicalRow) entry.canonicalRowPlaced += 1;
   }
 
+  noteHeld(directory: string, by = 1): void {
+    if (by <= 0) return;
+    this.#entry(directory).held += by;
+  }
+
+  noteWaitingForFirstDay(directory: string, by = 1): void {
+    if (by <= 0) return;
+    this.#entry(directory).waitingForFirstDay += by;
+  }
+
   notePartyKept(directory: string): void {
     this.#entry(directory).partyKept += 1;
   }
@@ -5055,6 +5166,16 @@ export class DirectoryTelemetryCollector {
   ): void {
     const entry = this.#entry(directory);
     entry.dropReasons[reason] = (entry.dropReasons[reason] ?? 0) + 1;
+    // Count EVERY dropped row by (reason, title) — including rows without a matched unit —
+    // using sanitized office title labels only (never person names or quotes).
+    const lossTitle = sanitizeTelemetrySample(row.office_title) ?? '(untitled)';
+    const lossKey = `${reason}|${lossTitle.toLowerCase()}`;
+    const existingLoss = entry.lossesByReasonAndTitle.get(lossKey);
+    if (existingLoss === undefined) {
+      entry.lossesByReasonAndTitle.set(lossKey, { reason, title: lossTitle, count: 1 });
+    } else {
+      existingLoss.count += 1;
+    }
     // Only sample structural labels (unit name, office title, seat) — never person names or quotes.
     if (reason === 'unit_unmatched') {
       const unitSample = sanitizeTelemetrySample(row.unit_name);
@@ -5081,11 +5202,21 @@ export class DirectoryTelemetryCollector {
         const unmatchedHolders = Math.max(0, stats.holders - stats.placed);
         const matchRate =
           stats.holders === 0 ? null : Math.round((stats.placed / stats.holders) * 10000) / 10000;
+        const lossesByReasonAndTitle: DirectoryReasonTitleLoss[] = [
+          ...stats.lossesByReasonAndTitle.values(),
+        ].sort(
+          (a, b) =>
+            b.count - a.count ||
+            (a.reason < b.reason ? -1 : a.reason > b.reason ? 1 : 0) ||
+            (a.title < b.title ? -1 : a.title > b.title ? 1 : 0),
+        );
         return {
           directory,
           rows: stats.rows,
           holders: stats.holders,
           placed: stats.placed,
+          held: stats.held,
+          waitingForFirstDay: stats.waitingForFirstDay,
           canonicalRowPlaced: stats.canonicalRowPlaced,
           unmatchedHolders,
           matchRate,
@@ -5095,6 +5226,7 @@ export class DirectoryTelemetryCollector {
             ? { failedPrecinctLabels: stats.failedPrecinctLabels }
             : {}),
           dropReasons: { ...stats.dropReasons },
+          lossesByReasonAndTitle,
           topUnmatchedTitles: topSamples(stats.unmatchedTitles),
           topUnmatchedUnits: topSamples(stats.unmatchedUnits),
           topUnmatchedSeats: topSamples(stats.unmatchedSeats),
@@ -5123,6 +5255,93 @@ export function actionableDirectoryTelemetry(
         (a.directory < b.directory ? -1 : a.directory > b.directory ? 1 : 0),
     )
     .slice(0, limit);
+}
+
+// ---------------------------------------------------------------------------------------------
+// 5. Connecticut single-seat municipal office order-of-trust hold rule
+
+/** Source precedence for Connecticut single-seat municipal offices (highest to lowest). */
+export type CtOneSeatSourceKind =
+  'special_election' | 'ct_opm_ceos' | 'certified_result' | 'ct_sots_register';
+
+export const CT_ONE_SEAT_SOURCE_RANK: Readonly<Record<CtOneSeatSourceKind, number>> = {
+  special_election: 4,
+  ct_opm_ceos: 3,
+  certified_result: 2,
+  ct_sots_register: 1,
+};
+
+/** Returns the numeric trust rank for a Connecticut single-seat municipal office source. */
+export function ctOneSeatTrustRank(kind: CtOneSeatSourceKind): number {
+  return CT_ONE_SEAT_SOURCE_RANK[kind];
+}
+
+export type CtOneSeatHoldInput = {
+  /** Candidate/holder from the incoming CT Register (or lower-trust) row. */
+  readonly candidate: { readonly first: string | null; readonly last: string | null };
+  /** Source kind of the incoming row (typically `ct_sots_register`). */
+  readonly candidateSource: CtOneSeatSourceKind;
+  /** Authoritative holder from a certified result, OPM CEO list, or later special election. */
+  readonly authoritative?: {
+    readonly first: string | null;
+    readonly last: string | null;
+    readonly source: CtOneSeatSourceKind;
+    readonly asOf: string | null;
+  } | null;
+  /** Known prior-cycle winners (e.g. 2023 winners) who lost in the 2025 election for this seat. */
+  readonly defeatedPriorWinners?: readonly {
+    readonly first: string | null;
+    readonly last: string | null;
+  }[];
+};
+
+export type CtOneSeatHoldDecision =
+  | { readonly hold: false }
+  | {
+      readonly hold: true;
+      readonly reason:
+        | 'defeated_prior_winner'
+        | 'superseded_by_official_result'
+        | 'superseded_by_higher_trust_source';
+    };
+
+/**
+ * Evaluates whether a Connecticut single-seat municipal office row from an older or lower-trust
+ * source (such as the State Register) must be held so it never overwrites a certified November 4,
+ * 2025 winner, a newer OPM CEO listing, or a later special election winner, and never reinstates
+ * a 2023 winner who lost in 2025.
+ */
+export function shouldHoldCtRegisterOneSeatRow(input: CtOneSeatHoldInput): CtOneSeatHoldDecision {
+  const candidateKey = nameKey(input.candidate.first, input.candidate.last);
+
+  if (candidateKey !== null && input.defeatedPriorWinners !== undefined) {
+    const isDefeatedPriorWinner = input.defeatedPriorWinners.some(
+      (prior) => nameKey(prior.first, prior.last) === candidateKey,
+    );
+    if (isDefeatedPriorWinner && input.candidateSource === 'ct_sots_register') {
+      return { hold: true, reason: 'defeated_prior_winner' };
+    }
+  }
+
+  const auth = input.authoritative;
+  if (auth === undefined || auth === null) return { hold: false };
+
+  const authKey = nameKey(auth.first, auth.last);
+  if (candidateKey !== null && authKey !== null && candidateKey === authKey) {
+    return { hold: false };
+  }
+
+  if (ctOneSeatTrustRank(auth.source) > ctOneSeatTrustRank(input.candidateSource)) {
+    return {
+      hold: true,
+      reason:
+        auth.source === 'certified_result'
+          ? 'superseded_by_official_result'
+          : 'superseded_by_higher_trust_source',
+    };
+  }
+
+  return { hold: false };
 }
 
 export { buildWinnerSeatIndex, wardFromWinner } from './lost-office-remap.ts';

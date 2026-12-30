@@ -51,6 +51,11 @@ export const chatDevices = pgTable(
       columns: [table.accountId],
       foreignColumns: [users.id],
     }).onDelete('cascade'),
+    // As the answers carry an id: with a version and a variant, or one of the two of the standard.
+    check(
+      'chat_devices_id_check',
+      sql`${table.id}::text ~ '^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$'`,
+    ),
     check('chat_devices_class_check', sql`${table.deviceClass} in ('ios', 'android', 'web')`),
     check('chat_devices_status_check', sql`${table.status} in ('active', 'removed')`),
     check(
@@ -81,6 +86,10 @@ export const chatIdentities = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
     listNumber: integer('list_number').notNull(),
     listHash: bytea('list_hash').notNull(),
+    /** What the next entry of the list is checked against. It is given to nobody. */
+    listState: bytea('list_state'),
+    /** Whether a recovery key stands on the list. Only the account itself is told. */
+    hasRecoveryKey: boolean('has_recovery_key').notNull().default(false),
   },
   (table) => [
     foreignKey({

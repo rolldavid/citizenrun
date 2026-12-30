@@ -12,7 +12,10 @@ export type ProtectedTextBody = {
    * @maximum 2147483647
    */
   period: number;
-  /** @minimum 0 */
+  /**
+   * @minimum 0
+   * @maximum 2147483647
+   */
   epoch: number;
   /**
    * @minLength 1
@@ -30,6 +33,6 @@ export type ProtectedTextBody = {
    * @pattern ^[0-9a-f]+$
    */
   removeHash: string;
-  /** @maxItems 10 */
+  /** @maxItems 20 */
   files: string[];
 } | null;

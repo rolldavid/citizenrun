@@ -329,6 +329,7 @@ describe('Louisville and Fayette around the first Monday in January 2027', () =>
       'Jefferson County Circuit Court Clerk': 'David Nicholson (list, no day)',
       'Jefferson County Clerk': 'David Yates (list, no day)',
       'Jefferson County Coroner': 'Jo-Ann Farmer (list, no day)',
+      'Jefferson County Judge/Executive': 'Queenie Averette (list, no day)',
       'Jefferson County Property Valuation Administrator': 'Colleen Younger (list, no day)',
       'Jefferson County Sheriff': 'David James (list, no day)',
     },
@@ -358,6 +359,7 @@ describe('Louisville and Fayette around the first Monday in January 2027', () =>
       'Fayette County Circuit Court Clerk': 'Vincent Riggs (list, no day)',
       'Fayette County Clerk': 'Susan Lamb (list, no day)',
       'Fayette County Coroner': 'Gary Ginn (list, no day)',
+      'Fayette County Judge/Executive': 'Mary Diane Hanna (list, no day)',
       'Fayette County Property Valuation Administrator': "David O'Neill (list, no day)",
       'Fayette County Sheriff': 'Kathy Witt (list, no day)',
     },
@@ -418,7 +420,7 @@ describe('Louisville and Fayette around the first Monday in January 2027', () =>
         ([title]) => !/ (?:Attorney|Sheriff)$/u.test(title),
       ),
     );
-    expect(Object.keys(others)).toHaveLength(4);
+    expect(Object.keys(others)).toHaveLength(5);
     expect(await louisville('2027-01-04')).toEqual(others);
     expect(await louisville('2027-01-12', { 'County Sheriff': 'Stephen Yancey' })).toEqual({
       ...others,
@@ -461,7 +463,7 @@ describe('Louisville and Fayette around the first Monday in January 2027', () =>
     async (sheriff, attorney) => {
       const louisville = await nightsOf(LOUISVILLE, NO_RESULTS, WON_2022);
       const names = { 'County Sheriff': sheriff, 'County Attorney': attorney };
-      expect(Object.keys(await louisville('2027-01-03', names))).toHaveLength(6);
+      expect(Object.keys(await louisville('2027-01-03', names))).toHaveLength(7);
       expect(await louisville('2027-01-04', names)).toEqual(withoutThem);
     },
     60_000,

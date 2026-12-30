@@ -45,7 +45,11 @@ describe('the landing in words', () => {
     setViewport(width, 900);
     renderWithProviders(<LandingScreenView vm={VM} />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('See who represents you.');
-    expect(screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent)).toEqual([
+    // Which of its spaces may break a line is no part of what a heading says.
+    const said = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((node) => node.textContent.replaceAll('\u00a0', ' '));
+    expect(said).toEqual([
       'Find the seat.',
       'See who holds it, and who’s running.',
       'Follow it in Campaigns.',

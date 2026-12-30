@@ -10,9 +10,12 @@ import {
 } from '../sd-rosters.ts';
 import {
   SMITH_ESD_BOUNDARY_OWNER_GATE,
+  SMITH_ESD_BOUNDARY_REFUSE_FABRICATED_OR_COPIED,
   TX_TRACKED_SPECIAL_DISTRICTS,
+  ingestSmithCountyEsdBoundaryRelease,
   parseSmithCountyEsd2Board,
   reconcileTxSpecialDistrictRoster,
+  type GeoJsonPolygonGeometry,
 } from './tx-esd-gcd-rosters.ts';
 import { rowCarriesContact } from './types.ts';
 
@@ -153,7 +156,7 @@ describe('Texas ESD & Groundwater Conservation District rules and rosters', () =
     expect(linked.links[0]?.holder.full_name).toBe('Jordan Vale');
   });
 
-  it('tracks Smith County ESD 2 Dec 31 VP departure, ignores holiday calendar letterhead, and preserves boundary owner gate', () => {
+  it('tracks Smith County ESD 2 Dec 31 VP departure, ignores holiday calendar letterhead, and accepts official GIS boundaries while refusing fabricated or copied geometry', () => {
     const portalHtml = `
       <div class="board-list">
         <div class="member-card"><h3 class="member-name">Jordan Vale</h3><p>President - District 1</p></div>
@@ -169,7 +172,20 @@ describe('Texas ESD & Groundwater Conservation District rules and rosters', () =
     const holidayLetterhead =
       'Proposed 2027 Holiday Calendar — Commissioners: Jordan Vale, Morgan Hale, Avery Stone, Casey Brook, Quinn Park';
 
-    // On Dec 29, 2026: VP is marked departing on 2026-12-31, letterhead ignored, zero boundary geometry.
+    const makeSquare = (lon: number, lat: number): GeoJsonPolygonGeometry => ({
+      type: 'Polygon',
+      coordinates: [
+        [
+          [lon, lat],
+          [lon + 0.05, lat],
+          [lon + 0.05, lat + 0.05],
+          [lon, lat + 0.05],
+          [lon, lat],
+        ],
+      ],
+    });
+
+    // Without an official boundary release, geometry remains null (never fabricated).
     const beforeJan1 = parseSmithCountyEsd2Board({
       portalHtml,
       departureNoticeText: departureNotice,
@@ -178,8 +194,10 @@ describe('Texas ESD & Groundwater Conservation District rules and rosters', () =
       sourceUrl:
         'https://smithcountyfire.community.diligentoneplatform.com/portal/members.aspx?id=16',
     });
-    expect(SMITH_ESD_BOUNDARY_OWNER_GATE).toBe(true);
-    expect(beforeJan1.boundaryOwnerGatePreserved).toBe(true);
+    expect(SMITH_ESD_BOUNDARY_OWNER_GATE).toBe(false);
+    expect(SMITH_ESD_BOUNDARY_REFUSE_FABRICATED_OR_COPIED).toBe(true);
+    expect(beforeJan1.boundaryOwnerGatePreserved).toBe(false);
+    expect(beforeJan1.boundaryRefuseFabricatedOrCopied).toBe(true);
     expect(beforeJan1.members).toHaveLength(5);
     expect(beforeJan1.members.map((m) => m.boundaryGeometry)).toEqual([
       null,
@@ -194,6 +212,132 @@ describe('Texas ESD & Groundwater Conservation District rules and rosters', () =
       letterheadIgnored: true,
     });
     expect(beforeJan1.rows).toHaveLength(5);
+
+    // Verified official GIS boundary releases for ESD 1 (census:195700) and ESD 2 (census:247117) are accepted.
+    const esd1Release = ingestSmithCountyEsdBoundaryRelease({
+      targetUnitKey: 'census:195700',
+      sourceUrl: 'https://gis.smith-county.com/opendata/esd1-single-member-districts.geojson',
+      publishedOn: '2026-12-30',
+      provenance: 'official_county_gis',
+      features: [
+        {
+          districtNumber: 1,
+          authorityUnitKey: 'census:195700',
+          geometry: makeSquare(-95.4, 32.45),
+        },
+        {
+          districtNumber: 2,
+          authorityUnitKey: 'census:195700',
+          geometry: makeSquare(-95.3, 32.45),
+        },
+      ],
+    });
+    expect(esd1Release.accepted).toBe(true);
+    if (!esd1Release.accepted) return;
+    const esd1Fingerprints = new Set(esd1Release.geometryFingerprints.values());
+
+    const esd2OfficialRelease = {
+      targetUnitKey: 'census:247117' as const,
+      sourceUrl: 'https://gis.smith-county.com/opendata/esd2-single-member-districts.geojson',
+      publishedOn: '2026-12-30',
+      provenance: 'official_county_gis' as const,
+      features: [
+        {
+          districtNumber: 1,
+          authorityUnitKey: 'census:247117',
+          geometry: makeSquare(-95.35, 32.25),
+        },
+        {
+          districtNumber: 2,
+          authorityUnitKey: 'census:247117',
+          geometry: makeSquare(-95.25, 32.25),
+        },
+        {
+          districtNumber: 3,
+          authorityUnitKey: 'census:247117',
+          geometry: makeSquare(-95.15, 32.25),
+        },
+        {
+          districtNumber: 4,
+          authorityUnitKey: 'census:247117',
+          geometry: makeSquare(-95.35, 32.15),
+        },
+        {
+          districtNumber: 5,
+          authorityUnitKey: 'census:247117',
+          geometry: makeSquare(-95.25, 32.15),
+        },
+      ],
+    };
+    const withOfficialBoundaries = parseSmithCountyEsd2Board({
+      portalHtml,
+      departureNoticeText: departureNotice,
+      holidayLetterheadText: holidayLetterhead,
+      officialBoundaryRelease: esd2OfficialRelease,
+      otherAuthorityFingerprints: esd1Fingerprints,
+      readOn: '2026-12-30',
+      sourceUrl:
+        'https://smithcountyfire.community.diligentoneplatform.com/portal/members.aspx?id=16',
+    });
+    expect(withOfficialBoundaries.boundaryRejectedReason).toBeNull();
+    expect(withOfficialBoundaries.members.every((m) => m.boundaryGeometry !== null)).toBe(true);
+
+    // Strictly refuses fabricated or approximate polygons.
+    const fabricated = ingestSmithCountyEsdBoundaryRelease({
+      ...esd2OfficialRelease,
+      provenance: 'fabricated',
+    });
+    expect(fabricated).toMatchObject({
+      accepted: false,
+      reason: 'fabricated_or_approximate_refused',
+    });
+
+    // Strictly refuses untrusted / non-official GIS hosts.
+    const untrustedHost = ingestSmithCountyEsdBoundaryRelease({
+      ...esd2OfficialRelease,
+      sourceUrl: 'https://unofficial-maps.example.invalid/esd2.geojson',
+    });
+    expect(untrustedHost).toMatchObject({
+      accepted: false,
+      reason: 'untrusted_source_host',
+    });
+
+    // Strictly refuses cross-authority copied geometry (both mismatched authority key and copied ESD 1 polygon).
+    const crossAuthorityKey = ingestSmithCountyEsdBoundaryRelease({
+      ...esd2OfficialRelease,
+      features: [
+        {
+          districtNumber: 1,
+          authorityUnitKey: 'census:195700',
+          geometry: makeSquare(-95.35, 32.25),
+        },
+      ],
+    });
+    expect(crossAuthorityKey).toMatchObject({
+      accepted: false,
+      reason: 'cross_authority_copy_refused',
+    });
+
+    const copiedEsd1PolygonIntoEsd2 = parseSmithCountyEsd2Board({
+      portalHtml,
+      officialBoundaryRelease: {
+        ...esd2OfficialRelease,
+        features: [
+          // Identical polygon copied from ESD 1:
+          {
+            districtNumber: 1,
+            authorityUnitKey: 'census:247117',
+            geometry: makeSquare(-95.4, 32.45),
+          },
+        ],
+      },
+      otherAuthorityFingerprints: esd1Fingerprints,
+      readOn: '2026-12-30',
+      sourceUrl:
+        'https://smithcountyfire.community.diligentoneplatform.com/portal/members.aspx?id=16',
+    });
+    expect(copiedEsd1PolygonIntoEsd2.boundaryRejectedReason).toBe('cross_authority_copy_refused');
+    expect(copiedEsd1PolygonIntoEsd2.members.every((m) => m.boundaryGeometry === null)).toBe(true);
 
     // On Jan 1, 2027: departed VP is no longer emitted as active.
     const afterJan1 = parseSmithCountyEsd2Board({

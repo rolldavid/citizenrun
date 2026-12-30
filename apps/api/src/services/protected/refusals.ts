@@ -8,6 +8,10 @@ import type { WriteRefusal } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
+import { sqlStateOf } from '../../lib/sql-state.ts';
+import { countWritten } from './limits.ts';
+import type { Written } from './limits.ts';
+import { deviceIdOf } from './own-device.ts';
 
 // What the store of protected chats refuses, as an error of the API.
 
@@ -28,7 +32,8 @@ const IN_OUR_WORDS = {
 } as const satisfies Record<string, ErrorCode>;
 
 type OurWord = keyof typeof IN_OUR_WORDS;
-export type StoreRefusal = Exclude<WriteRefusal['code'], OurWord> | OurWord | 'proof_invalid';
+export type StoreRefusal =
+  Exclude<WriteRefusal['code'], OurWord> | OurWord | 'proof_invalid' | 'list_full';
 
 const isOurWord = (code: StoreRefusal): code is OurWord => Object.hasOwn(IN_OUR_WORDS, code);
 
@@ -56,13 +61,28 @@ export function refusedInChat(code: StoreRefusal, now: Date): ApiError {
 
 /** Two who begin at once: the second finds what the first has made. */
 const RACE_ATTEMPTS = 3;
+/** SQLSTATE of two transactions that waited for each other, of which the server ended this one. */
+const DEADLOCK = '40P01';
+const DEADLOCK_ATTEMPTS = 2;
 
-/** One transaction of the store: `run` throws to refuse, so that nothing of it stays. */
+/**
+ * One transaction of the store: `run` throws to refuse, so that nothing of it stays. `written`: whose
+ * bytes come in, for what an account may write in a day. They are counted before and by themselves: what
+ * is refused has cost the database as much, and nobody waits for the counter while a write goes on. A
+ * session without a device is refused before that, so it uses up nothing of what the devices may write.
+ */
 export async function writeProtected<T>(
   deps: Deps,
   run: (tx: Tx, now: Date) => Promise<T>,
+  written?: Written,
 ): Promise<T> {
   const now = deps.clock.now();
+  if (written !== undefined) {
+    if (written.of !== 'session') {
+      await deviceIdOf(deps.db, written.viewer);
+    }
+    await countWritten(deps.db, written, now);
+  }
   for (let attempt = 1; ; attempt += 1) {
     try {
       return await deps.db.transaction((tx) => run(tx, now));
@@ -73,7 +93,13 @@ export async function writeProtected<T>(
       if (error instanceof DeviceIdTakenError) {
         throw new ApiError('id_conflict');
       }
-      if (!(error instanceof ChatRaceError) || attempt === RACE_ATTEMPTS) {
+      const attempts =
+        error instanceof ChatRaceError
+          ? RACE_ATTEMPTS
+          : sqlStateOf(error) === DEADLOCK
+            ? DEADLOCK_ATTEMPTS
+            : 1;
+      if (attempt >= attempts) {
         throw error;
       }
     }
