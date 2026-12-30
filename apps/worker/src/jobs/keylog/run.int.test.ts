@@ -218,6 +218,19 @@ describe('J-keylog.run', () => {
     ]);
   });
 
+  it('says that the log is behind also when the database of the log refuses', async () => {
+    await run();
+    const pool = { connect: () => Promise.reject(new Error('refused')) };
+    const refused = () => runJob(keyLogRun, {}, { clock, keyLog: { ...keyLog, pool } });
+    expect((await refused()).outcome).toBe('failed');
+    expect(await alerts()).toEqual([]);
+    await db().execute(sql`update chat_log_seen set seen_at = seen_at - interval '3 hours'`);
+    expect((await refused()).outcome).toBe('failed');
+    const [alert] = await alerts();
+    expect(alert).toMatchObject({ kind: 'key_log_late', values: { waiting: 0, minutes: 0 } });
+    expect(alert).toHaveProperty('values.signedMinutes', expect.closeTo(180, -1));
+  });
+
   it('says that the database is behind the log, and ends saying it when that is over', async () => {
     const id = await person();
     await db().update(chatIdentities).set({ listNumber: 5 });

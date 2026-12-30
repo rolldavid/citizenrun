@@ -1,3 +1,4 @@
+import { chatLogSeen } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { KeyLog, LogError, runLog } from '@citizenrun/key-log';
 import type { LogRun } from '@citizenrun/key-log';
@@ -63,18 +64,38 @@ async function readNames(
   return row;
 }
 
+/** When the newest state and the first one were signed; without the log's database, what the app knows. */
+async function readTimes(
+  db: Db,
+  { pool, names }: WorkerKeyLog,
+  now: number,
+): Promise<{ newest: number; first: number }> {
+  try {
+    const log = new KeyLog({ pool, names });
+    const [newest, first] = [await log.state(), await log.state(0)];
+    return { newest: newest?.time ?? 0, first: first?.time ?? now };
+  } catch {
+    // index: chat_log_seen_pkey
+    const [seen] = await db
+      .select({ age: sql<number>`extract(epoch from now() - ${chatLogSeen.seenAt})::float8` })
+      .from(chatLogSeen);
+    return seen === undefined
+      ? { newest: now, first: now }
+      : { newest: Math.floor(now - seen.age), first: 0 };
+  }
+}
+
 /** Tells somebody when a name has waited too long or the newest state is old; what it found, for the line. */
 async function tellIfLate(
   ctx: JobContext,
-  { pool, names }: WorkerKeyLog,
+  keyLog: WorkerKeyLog,
 ): Promise<{ waiting: number; refused: number; isNew: boolean }> {
   const { waiting, waitedSeconds, refused, isNew } = await readNames(ctx.db);
-  const log = new KeyLog({ pool, names });
-  const [newest, first] = [await log.state(), await log.state(0)];
   const now = Math.floor(ctx.now().getTime() / 1000);
+  const { newest, first } = await readTimes(ctx.db, keyLog, now);
   // Before the log was begun nothing could wait for it.
-  const waited = Math.min(waitedSeconds, now - (first?.time ?? now));
-  const age = now - (newest?.time ?? 0);
+  const waited = Math.min(waitedSeconds, now - first);
+  const age = now - newest;
   if (age > STATE_LATE_SECONDS || waited > NAME_LATE_SECONDS) {
     await alert(ctx, 'key_log_late', {
       ...{ waiting, minutes: Math.floor(waited / MINUTE) },

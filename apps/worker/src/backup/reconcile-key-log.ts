@@ -54,7 +54,11 @@ export async function compareNames(
   const from = Math.floor(since.getTime() / 1000);
   if (!apply) {
     const store = createLogStore(backups);
-    const { epoch, journal } = await standing({ ...keyLog, store });
+    const { epoch, journal } = await standing({ ...keyLog, store }).catch((error: unknown) => {
+      // An empty database: nobody has made the log's tables in it yet (undefined_table).
+      const isEmpty = error instanceof Error && 'code' in error && error.code === '42P01';
+      throw isEmpty ? new LogError('no_log') : error;
+    });
     const names = await changedSince({ ...keyLog, store }, from);
     const caughtUp = Math.max(journal - epoch, 0);
     return { changed: names.length, caughtUp, behind: null, refused: null };

@@ -195,6 +195,11 @@ describe('the key log after a restore', () => {
     await person('ann');
     await run();
     await expect(compare(null, clock.now)).rejects.toMatchObject({ code: 'no_log' });
+    // A database without a table is one word as well, and not what Postgres says of it.
+    const empty = (await open()).log;
+    await expect(compare(empty, clock.now, { apply: false })).rejects.toMatchObject({
+      code: 'no_log',
+    });
   });
 
   it('knows the list a device lost from the tables, and takes it when that device brings it back', async () => {
