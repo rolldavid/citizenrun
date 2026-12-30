@@ -162,6 +162,10 @@ export const ERROR_CODES = {
   tree_missing: { status: 409, message: 'Pieces of the tree have to be sent as well.' },
   proof_invalid: { status: 403, message: 'The signature does not verify.' },
   device_not_active: { status: 403, message: 'The session belongs to no active device.' },
+  device_not_in_chat: {
+    status: 403,
+    message: 'Another device has to take this one into the chat.',
+  },
   too_many_changes: { status: 429, message: 'Too many changes of the group.' },
   later: { status: 429, message: 'The keys were renewed often enough today.' },
   snapshot_expired: {

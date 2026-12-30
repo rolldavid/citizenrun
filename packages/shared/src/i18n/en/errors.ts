@@ -141,6 +141,8 @@ export const errors = {
   tree_missing: "That couldn't be sent. Try again.",
   proof_invalid: 'This device could not be confirmed. Try again.',
   device_not_active: 'This device is no longer connected to your private messages.',
+  device_not_in_chat:
+    'This chat is not on this device yet. It comes as soon as another device adds it.',
   too_many_changes: 'Too many changes in this chat. Try again in an hour.',
   later: 'This will be done later by itself.',
   snapshot_expired: 'This list has changed. Refresh to see the latest.',

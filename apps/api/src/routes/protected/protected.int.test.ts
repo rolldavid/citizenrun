@@ -433,6 +433,29 @@ describe('a chat of two people', () => {
     expect(await ben.chats()).toMatchObject([{ cleared: 2, isCleared: false }]);
   });
 
+  it('says to an own device that it is not in the chat, and to others that there is none', async () => {
+    const { ann, chat } = await chatting();
+    const { tablet, path, answer } = await asking(ann);
+    const ask = async (phone: TestPhone, id: string) => {
+      const { packages } = phone.packages(1);
+      return phone.post(`/chat-queues/${id}/rejoin`, { package: packages[0]?.package });
+    };
+    const text = tablet.text().body;
+    await refused(await tablet.post(`/chat-queues/${chat}/texts`, text), 'device_not_active');
+    await refused(await ask(tablet, chat), 'device_not_active');
+    await ann.took(await ann.post(path, answer));
+    await refused(await tablet.post(`/chat-queues/${chat}/texts`, text), 'device_not_in_chat');
+    await refused(await ask(tablet, chat), 'device_not_in_chat');
+    expect((await ask(ann, chat)).status).toBe(204);
+    const cat = await TestPhone.ready(testApp);
+    for (const [phone, id] of [
+      [cat, chat],
+      [tablet, randomUUID()],
+    ] as const) {
+      await refused(await ask(phone, id), 'not_found');
+    }
+  });
+
   it('is nothing to anybody else', async () => {
     const { ann, chat } = await chatting();
     const cat = await TestPhone.ready(testApp);

@@ -14,7 +14,7 @@ import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { bytesOf, changeIn, idOf, textOf } from './bytes.ts';
 import { protectedOf } from './host.ts';
-import { refused, writeProtected } from './refusals.ts';
+import { refused, refusedInChat, writeProtected } from './refusals.ts';
 import type {
   ProtectedDeviceList,
   ProtectedDevices,
@@ -211,7 +211,7 @@ export async function answerPairing(
       const input = { queueId, device, change: { ...change, lists }, now };
       const stored = await store.storeChange(tx, input);
       if (!stored.ok) {
-        throw refused(stored.code, now);
+        throw refusedInChat(stored.code, now);
       }
       return stored.place;
     };

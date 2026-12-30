@@ -49,6 +49,11 @@ export function refused(code: StoreRefusal, now: Date): ApiError {
   return new ApiError(code);
 }
 
+/** The same for a write into a chat. Whoever asks has a device by then, so it is this chat it is not in. */
+export function refusedInChat(code: StoreRefusal, now: Date): ApiError {
+  return code === 'device_not_active' ? new ApiError('device_not_in_chat') : refused(code, now);
+}
+
 /** Two who begin at once: the second finds what the first has made. */
 const RACE_ATTEMPTS = 3;
 
@@ -63,7 +68,7 @@ export async function writeProtected<T>(
       return await deps.db.transaction((tx) => run(tx, now));
     } catch (error) {
       if (error instanceof ChatRefusedError) {
-        throw refused(error.refusal.code, now);
+        throw refusedInChat(error.refusal.code, now);
       }
       if (error instanceof DeviceIdTakenError) {
         throw new ApiError('id_conflict');
