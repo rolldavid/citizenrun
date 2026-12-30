@@ -2,14 +2,14 @@
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
-import { MeSchema } from '@citizenrun/shared';
+import { ChatsPageSchema, ConversationViewSchema, MeSchema } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { signUpThroughApi } from './helpers/accounts.ts';
-import { apiHeaders, operationPath } from './helpers/api.ts';
+import { apiHeaders, operationPath, pathOf } from './helpers/api.ts';
 import { t } from './helpers/catalog.ts';
 import { readCode } from './helpers/mailbox.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
@@ -389,6 +389,64 @@ async function freshStart(browser: Browser): Promise<void> {
   for (const context of [a.context, b.context, other]) await context.close();
 }
 
+/** The server names somebody else as the person of a private chat. */
+async function mixedUp(browser: Browser): Promise<void> {
+  const sent: string[] = [];
+  const a = await somebody(browser, sent);
+  const b = await somebody(browser, sent);
+  const c = await somebody(browser, sent);
+  const { page } = a;
+
+  await openHere(b.page);
+  await openHere(page);
+  await writeTo(page, b);
+  await say(page, HELLO);
+  await page.goto('/chats');
+  await expect(seen(page, messages.row)).toContainText(HELLO, { timeout: OPENED_MS });
+  await seen(page, messages.row).click();
+  await expect(bubble(page, HELLO)).toBeVisible();
+  const chat = new URL(page.url()).pathname;
+  const id = chat.split('/').at(-1) ?? '';
+
+  const list = `**${operationPath('listChats')}*`;
+  const one = `**${pathOf('getConversation', id)}`;
+  await page.route(list, async (route) => {
+    const answer = await route.fetch();
+    const said = ChatsPageSchema.parse(await answer.json());
+    const threads = said.threads.map((row) =>
+      row.id === id ? { ...row, title: c.handle, personId: c.id } : row,
+    );
+    await route.fulfill({ response: answer, json: { ...said, threads } });
+  });
+  await page.route(one, async (route) => {
+    const answer = await route.fetch();
+    const said = ConversationViewSchema.parse(await answer.json());
+    const other = { ...said.other, id: c.id, handle: c.handle, name: c.handle };
+    await route.fulfill({ response: answer, json: { ...said, other } });
+  });
+
+  await test.step('the words of one person never stand under the name of another', async () => {
+    await page.goto('/chats');
+    const row = seen(page, messages.row);
+    await expect(row).toContainText(c.handle, { timeout: OPENED_MS });
+    await page.goto(chat);
+    await expect(page.getByText(t('sealed:shut.unsure'))).toBeVisible({ timeout: OPENED_MS });
+    await expect(seen(page, messages.composer)).toHaveCount(0);
+    await expect(page.getByText(HELLO)).toHaveCount(0);
+    await expectNoA11yViolations(page);
+  });
+
+  await test.step('with the right name the chat is there again', async () => {
+    await page.unroute(list);
+    await page.unroute(one);
+    await page.reload();
+    await expect(bubble(page, HELLO)).toBeVisible({ timeout: OPENED_MS });
+    await expect(page.getByText(t('sealed:shut.unsure'))).toHaveCount(0);
+  });
+  expect(sent.filter((body) => body.includes(HELLO))).toEqual([]);
+  for (const { context } of [a, b, c]) await context.close();
+}
+
 /** The switch goes off while private chats exist. Runs last: it switches for the whole stack. */
 async function pause(browser: Browser): Promise<void> {
   const sent: string[] = [];
@@ -426,6 +484,21 @@ async function pause(browser: Browser): Promise<void> {
     await expect(bubble(a.page, WHILE_AWAY)).toHaveCount(0);
     await expect(seen(a.page, messages.composer)).toHaveCount(0);
     await expectNoA11yViolations(a.page);
+  });
+
+  await test.step('a server that denies them all opens no ordinary field either', async () => {
+    const mine = `**${operationPath('getMe')}`;
+    await a.page.route(mine, async (route) => {
+      const answer = await route.fetch();
+      const said = MeSchema.parse(await answer.json());
+      const off = { enabled: false, message: null };
+      const flags = { ...said.flags, protectedChats: off, protectedOnly: off };
+      await route.fulfill({ response: answer, json: { ...said, flags } });
+    });
+    await a.page.reload();
+    await expect(a.page.getByText(paused)).toBeVisible({ timeout: OPENED_MS });
+    await expect(seen(a.page, messages.composer)).toHaveCount(0);
+    await a.page.unroute(mine);
   });
 
   await test.step('a browser without its own private chats has no field either', async () => {
@@ -488,6 +561,11 @@ test('who has no other device any more starts fresh, and everybody is told', asy
 }) => {
   test.setTimeout(JOURNEY_MS);
   await freshStart(browser);
+});
+
+test('a private chat is shown with its own person or not at all', async ({ browser }) => {
+  test.setTimeout(JOURNEY_MS);
+  await mixedUp(browser);
 });
 
 test('paused private chats stay readable and never turn into ordinary ones', async ({
