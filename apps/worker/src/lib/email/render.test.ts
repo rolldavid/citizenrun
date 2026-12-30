@@ -30,7 +30,31 @@ function deleted(contacts: EmailContacts = NO_CONTACTS): ReturnType<typeof rende
   return renderEmail('account_deleted', { locale: 'en', contacts }, t);
 }
 
+function freshStart(contacts: EmailContacts = NO_CONTACTS): ReturnType<typeof renderEmail> {
+  const at = '2027-03-05T23:30:00.000Z';
+  const publicUrl = 'https://app.example.test';
+  return renderEmail('chats_fresh_start', { at, locale: 'en', contacts, publicUrl }, t);
+}
+
 describe('user emails', () => {
+  it('says when private chats were started fresh, and what to do if it was somebody else', () => {
+    const email = freshStart(FIXTURE_CONTACTS);
+    expect(email.subject).toBe('Your private chats were started fresh');
+    expect(email.text).toBe(
+      [
+        email.subject,
+        'This was on March 5, 2027 at 11:30 PM UTC.',
+        "If this wasn't you, someone else can sign in to your account. Secure your email account first, then log out everywhere in Settings.",
+        'Open account settings\nhttps://app.example.test/settings/account',
+        ADDRESS_LINE,
+      ].join('\n\n') + '\n',
+    );
+    // It cannot be turned off, and says so to nobody.
+    expect(email.headers).toBeNull();
+    expect(email.text.toLowerCase()).not.toContain('unsubscribe');
+    expect(freshStart().text).not.toContain(BRAND.displayName);
+  });
+
   it('renders the sign-in method notice for each provider', () => {
     const sentences = {
       apple: 'Sign in with Apple was added to your account on March 5, 2027.',
@@ -309,6 +333,8 @@ describe('the account emails', () => {
       });
       cases.push({ name: `signin-${provider}-no-contacts`, email: signin(provider, NO_CONTACTS) });
     }
+    cases.push({ name: 'chats-fresh-start-contacts', email: freshStart(FIXTURE_CONTACTS) });
+    cases.push({ name: 'chats-fresh-start-no-contacts', email: freshStart(NO_CONTACTS) });
     cases.push({ name: 'deleted-contacts', email: deleted(FIXTURE_CONTACTS) });
     cases.push({ name: 'deleted-no-contacts', email: deleted(NO_CONTACTS) });
     for (const { name, email } of cases) {
