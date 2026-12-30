@@ -234,6 +234,7 @@ describe('Missouri county election results registry, scan parser, and direct sou
     expect(STATE_RESULTS_SOURCES.MO?.map((s) => s.id)).toEqual([
       'mo-sos-results',
       'mo-county-results',
+      'county-local-vote-papers',
       'county-archive-official',
     ]);
     expect(MO_DIRECT_COUNTY_DATES).toEqual(['2024-11-05', '2026-11-03']);

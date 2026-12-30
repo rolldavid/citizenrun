@@ -11,6 +11,7 @@ import { dataDir } from './paths.ts';
 
 export const DISCOVERED_DIR = 'discovered';
 export const HELD_BOARD_ADDRESSES_FILE = 'held-board-addresses.json';
+export const SINGLE_BOARD_WATCHES_FILE = 'single-board-watches.json';
 export const COUNCIL_MINUTES_URLS_FILE = 'council-minutes-urls.json';
 export const COUNTY_LOCAL_VOTE_PAPERS_FILE = 'county-local-vote-papers.json';
 export const OTHER_LANE_URLS_FILE = 'other-lane-urls.json';
@@ -67,6 +68,52 @@ export const HeldBoardAddressesFileSchema = z.strictObject({
 });
 export type HeldBoardAddressesFile = z.infer<typeof HeldBoardAddressesFileSchema>;
 
+export const SingleBoardWatchEntrySchema = z.strictObject({
+  unit_key: z.string().regex(/^census:\d{6}$/u),
+  state: StateCodeSchema,
+  kind: z.enum(['city', 'county', 'township', 'school_district', 'special_district']),
+  county: z
+    .string()
+    .max(160)
+    .refine((value) => !looksPersonal(value)),
+  url: DiscoveredUrlSchema,
+  page_kind: z.enum([
+    'board_page',
+    'static_pdf',
+    'county_or_region_list',
+    'vote_or_filing_paper',
+    'minutes_or_agenda',
+    'news_or_notice',
+    'login_walled_news',
+  ]),
+  address_status: z.enum(['new_site', 'new_page_on_held_site', 'held_address']),
+  page_date_hint: z
+    .string()
+    .max(40)
+    .refine((value) => !looksPersonal(value))
+    .nullable(),
+  check_verdict: z.enum([
+    'unchecked_search_snippet',
+    'verified_current_complete',
+    'verified_current_partial',
+    'stale_pre_turnover',
+    'undated_wait',
+    'no_answer',
+    'refused',
+    'gone_404',
+    'scan_no_text',
+  ]),
+  free_recurring: z.boolean(),
+  seats_in_table: z.int().min(1).max(500).nullable(),
+});
+export type SingleBoardWatchEntry = z.infer<typeof SingleBoardWatchEntrySchema>;
+
+export const SingleBoardWatchesFileSchema = z.strictObject({
+  schema_version: z.literal(1),
+  entries: z.array(SingleBoardWatchEntrySchema).max(20_000),
+});
+export type SingleBoardWatchesFile = z.infer<typeof SingleBoardWatchesFileSchema>;
+
 export const CouncilMinutesUrlEntrySchema = z.strictObject({
   state: StateCodeSchema,
   kind: z.enum(['city', 'county', 'township', 'school_district', 'special_district']),
@@ -93,6 +140,16 @@ export const CountyVotePaperEntrySchema = z.strictObject({
   paper_year: z.int().min(2020).max(2035).nullable(),
   bodies_named: z.int().min(0).max(5000).nullable(),
   open_seats_reached: z.int().min(0).max(50_000).nullable(),
+  exclusion_reason: z
+    .enum(['wrong_county_link', 'clerk_refused', 'did_not_open'])
+    .nullable()
+    .optional(),
+  county_header_verified: z.boolean().optional(),
+  is_unofficial: z.boolean().optional(),
+  watch_next_elections: z
+    .array(z.string().regex(/^\d{4}-\d{2}$/u))
+    .max(8)
+    .optional(),
 });
 export type CountyVotePaperEntry = z.infer<typeof CountyVotePaperEntrySchema>;
 
@@ -152,9 +209,23 @@ export const VacancyNewspaperRssFeedSchema = z.strictObject({
 });
 export type VacancyNewspaperRssFeed = z.infer<typeof VacancyNewspaperRssFeedSchema>;
 
+export const VacancyNewspaperCandidateHostSchema = z.strictObject({
+  host: z
+    .string()
+    .min(3)
+    .max(255)
+    .regex(/^[a-z0-9.-]+\.[a-z]{2,}$/u),
+  states: z.array(StateCodeSchema).max(51),
+  host_status: z.enum(['new', 'held']),
+  probe_status: z.enum(['untested', 'no_feed', 'working_feed']),
+  events_seen_december: z.int().min(0).max(10_000),
+});
+export type VacancyNewspaperCandidateHost = z.infer<typeof VacancyNewspaperCandidateHostSchema>;
+
 export const VacancyNewspaperRssFeedsFileSchema = z.strictObject({
   schema_version: z.literal(1),
   feeds: z.array(VacancyNewspaperRssFeedSchema).max(5000),
+  candidate_hosts: z.array(VacancyNewspaperCandidateHostSchema).max(5000).optional(),
 });
 export type VacancyNewspaperRssFeedsFile = z.infer<typeof VacancyNewspaperRssFeedsFileSchema>;
 
@@ -175,6 +246,7 @@ export type CoDirectNoticeUrlsFile = z.infer<typeof CoDirectNoticeUrlsFileSchema
 
 export type HeldDiscoveries = {
   readonly heldBoards: HeldBoardAddressesFile;
+  readonly singleBoardWatches: SingleBoardWatchesFile;
   readonly councilMinutes: CouncilMinutesUrlsFile;
   readonly countyPapers: CountyLocalVotePapersFile;
   readonly otherLanes: OtherLaneUrlsFile;
@@ -203,6 +275,36 @@ function readJsonSyncWith<T>(path: string, schema: z.ZodType<T>): T {
 
 export function loadHeldBoardAddresses(dir: string = dataDir()): Promise<HeldBoardAddressesFile> {
   return readJsonWith(discoveredPath(HELD_BOARD_ADDRESSES_FILE, dir), HeldBoardAddressesFileSchema);
+}
+
+export async function loadSingleBoardWatches(
+  dir: string = dataDir(),
+): Promise<SingleBoardWatchesFile> {
+  try {
+    return await readJsonWith(
+      discoveredPath(SINGLE_BOARD_WATCHES_FILE, dir),
+      SingleBoardWatchesFileSchema,
+    );
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return { schema_version: 1, entries: [] };
+    }
+    throw error;
+  }
+}
+
+export function loadSingleBoardWatchesSync(dir: string = dataDir()): SingleBoardWatchesFile {
+  try {
+    return readJsonSyncWith(
+      discoveredPath(SINGLE_BOARD_WATCHES_FILE, dir),
+      SingleBoardWatchesFileSchema,
+    );
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return { schema_version: 1, entries: [] };
+    }
+    throw error;
+  }
 }
 
 export function loadCouncilMinutesUrls(dir: string = dataDir()): Promise<CouncilMinutesUrlsFile> {
@@ -263,6 +365,15 @@ export function buildHeldDiscoveriesIndex(data: HeldDiscoveries): HeldDiscoverie
     if (entry.unit_key !== undefined) add(entry.unit_key, entry.url);
     for (const slug of entry.office_slugs) add(slug, entry.url);
   }
+  for (const entry of data.singleBoardWatches.entries) {
+    if (
+      entry.free_recurring &&
+      entry.check_verdict !== 'refused' &&
+      entry.check_verdict !== 'gone_404'
+    ) {
+      add(entry.unit_key, entry.url);
+    }
+  }
   for (const entry of data.councilMinutes.entries) {
     add(entry.unit_key, entry.url);
   }
@@ -292,6 +403,7 @@ export function loadHeldDiscoveriesSync(dir: string = dataDir()): HeldDiscoverie
       discoveredPath(HELD_BOARD_ADDRESSES_FILE, dir),
       HeldBoardAddressesFileSchema,
     ),
+    singleBoardWatches: loadSingleBoardWatchesSync(dir),
     councilMinutes: readJsonSyncWith(
       discoveredPath(COUNCIL_MINUTES_URLS_FILE, dir),
       CouncilMinutesUrlsFileSchema,
@@ -319,17 +431,26 @@ export function loadHeldDiscoveriesSync(dir: string = dataDir()): HeldDiscoverie
 
 /** Loads all discovered free-URL registries asynchronously. */
 export async function loadHeldDiscoveries(dir: string = dataDir()): Promise<HeldDiscoveriesIndex> {
-  const [heldBoards, councilMinutes, countyPapers, otherLanes, vacancyRssFeeds, coDirectNotices] =
-    await Promise.all([
-      loadHeldBoardAddresses(dir),
-      loadCouncilMinutesUrls(dir),
-      loadCountyLocalVotePapers(dir),
-      loadOtherLaneUrls(dir),
-      loadVacancyNewspaperRssFeeds(dir),
-      loadCoDirectNoticeUrls(dir),
-    ]);
+  const [
+    heldBoards,
+    singleBoardWatches,
+    councilMinutes,
+    countyPapers,
+    otherLanes,
+    vacancyRssFeeds,
+    coDirectNotices,
+  ] = await Promise.all([
+    loadHeldBoardAddresses(dir),
+    loadSingleBoardWatches(dir),
+    loadCouncilMinutesUrls(dir),
+    loadCountyLocalVotePapers(dir),
+    loadOtherLaneUrls(dir),
+    loadVacancyNewspaperRssFeeds(dir),
+    loadCoDirectNoticeUrls(dir),
+  ]);
   return buildHeldDiscoveriesIndex({
     heldBoards,
+    singleBoardWatches,
     councilMinutes,
     countyPapers,
     otherLanes,
@@ -389,4 +510,41 @@ export function countyPapersForState(
       (d) => d.state === upper,
     ),
   };
+}
+
+/**
+ * Returns only verified, open, non-excluded official county local-vote papers (filtering out
+ * wrong-county links, clerk refusals, unopened links, and unofficial election-night tallies).
+ */
+export function eligibleCountyVotePapers(
+  state?: string,
+  index: HeldDiscoveriesIndex = loadHeldDiscoveriesSync(),
+): readonly CountyVotePaperEntry[] {
+  const upper = state?.trim().toUpperCase();
+  return index.countyPapers.county_papers.filter(
+    (paper) =>
+      (upper === undefined || paper.state === upper) &&
+      paper.opened &&
+      (paper.exclusion_reason === undefined || paper.exclusion_reason === null) &&
+      paper.is_unofficial !== true,
+  );
+}
+
+/** Returns all newspaper hosts (verified feeds + candidate hosts awaiting/completed feed probing). */
+export function allVacancyNewspaperHosts(
+  state?: string,
+  index: HeldDiscoveriesIndex = loadHeldDiscoveriesSync(),
+): {
+  readonly feeds: readonly VacancyNewspaperRssFeed[];
+  readonly candidateHosts: readonly VacancyNewspaperCandidateHost[];
+} {
+  const upper = state?.trim().toUpperCase();
+  const feeds =
+    upper === undefined
+      ? index.vacancyRssFeeds.feeds
+      : index.vacancyRssFeeds.feeds.filter((f) => f.states.includes(upper));
+  const rawCandidates = index.vacancyRssFeeds.candidate_hosts ?? [];
+  const candidateHosts =
+    upper === undefined ? rawCandidates : rawCandidates.filter((c) => c.states.includes(upper));
+  return { feeds, candidateHosts };
 }
