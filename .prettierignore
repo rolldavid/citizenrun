@@ -31,3 +31,5 @@ pipeline/spike/22/measures.yaml
 
 # the Legistar client list, written byte for byte by legistar-discover --merge
 data/legistar-discovery.yaml
+
+.playwright-mcp/
