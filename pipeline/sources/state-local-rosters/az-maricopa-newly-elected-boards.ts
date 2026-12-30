@@ -46,6 +46,7 @@ export const AZ_MARICOPA_NEWLY_ELECTED_BOARDS: DirectorySource = {
   hosts: ['schoolsup.org'],
   form: 'html',
   cadence: 'weekly',
+  coverage: 'partial',
   terms: {
     decision: 'no_terms_found',
     url: null,

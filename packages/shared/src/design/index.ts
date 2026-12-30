@@ -7,4 +7,5 @@ export * from './type.ts';
 export * from './motion.ts';
 export * from './contrast.ts';
 export * from './css.ts';
+export { PAGE_FIT_FROM, pageContent, pageFitClass, pagePlate } from './css-page.ts';
 export * from './email-mark.ts';

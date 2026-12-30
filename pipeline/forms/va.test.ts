@@ -9,7 +9,7 @@ it('uses the reviewed 2027 Virginia forms and limits the sealed-petition stateme
   expect(edition.map((e) => e.reviewed_sha256)).toEqual([
     'ce3a12a8968d6cbda11721c4e8401c1130f8f9e9b710b5b5a4e3132e9d42c145',
     '5af20af016ccac76b9b9b1f4e2c8c787251a011e8deecd8d412b0e2f92abeb57',
-    '0157d7dc62fd69ddd9c32e9fdbbf913ffffedad54c0d0002966f9b1086db7b8d',
+    '51926f80c3ef38e1928b36610f00368a4e135c2b8f5eaf1dc07a985ca213693f',
     '2f21ff6b281fca7a8df3b19593790bf3971d49c6754b31ac34d95e387d7b53e3',
   ]);
   for (const entry of edition) {

@@ -36,6 +36,7 @@ export const CA_CEDA_2024_WINNERS: DirectorySource = {
   hosts: ['elections.cdn.sos.ca.gov', 'www.sos.ca.gov'],
   form: 'pdf',
   cadence: 'on_publication',
+  coverage: 'partial',
   terms: {
     decision: 'allow',
     url: 'https://www.sos.ca.gov/administration/privacy-policy/',

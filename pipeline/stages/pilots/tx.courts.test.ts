@@ -170,6 +170,7 @@ describe('Texas courts family', () => {
         'county_pay',
         'eligibility_common',
         'federal',
+        'government_types:city',
         'government_types:county',
         'legislature',
         'parties_with_primaries',
@@ -206,7 +207,7 @@ describe('Texas courts family', () => {
     // fifteen courts of appeals of Gov't Code § 22.216: 9, 7, 6, 7, 13, 3, 4, 3, 4, 3, 3, 3, 6, 9
     // and 3 places (the Fifteenth's first three years, § 22.216(n-2)), 83 in all.
     const count = (type: string) => entries.filter((e) => e.office_type === type).length;
-    expect([count('state-appellate-judge'), count('trial-judge')]).toEqual([101, 631]);
+    expect([count('state-appellate-judge'), count('trial-judge')]).toEqual([101, 632]);
     const places = (court: number) =>
       entries.filter((e) => e.key.startsWith(`court-of-appeals-${String(court)}-`)).length;
     expect(Array.from({ length: 15 }, (_, i) => places(i + 1))).toEqual([

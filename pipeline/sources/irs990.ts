@@ -23,7 +23,20 @@ export const RETURN_MAX_BYTES = 64 * 1024 * 1024;
 /** How long the system unzip may take to extract one return. */
 export const UNZIP_TIMEOUT_MS = 120_000;
 
-export type IndexYear = 2026 | 2025;
+export type IndexYear = number;
+
+/**
+ * Returns the three IRS Form 990 e-file index years to check from newest to oldest for `today`
+ * (`year`, `year - 1`, `year - 2`).
+ */
+export function irs990IndexYears(today: string): readonly [IndexYear, IndexYear, IndexYear] {
+  const parsed = Number.parseInt(today.slice(0, 4), 10);
+  const year =
+    Number.isInteger(parsed) && parsed >= 2020 && parsed <= 2100
+      ? parsed
+      : new Date().getUTCFullYear();
+  return [year, year - 1, year - 2];
+}
 
 export const INDEX_COLUMNS = [
   'RETURN_ID',

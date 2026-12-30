@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
-import type { LayoutChangeEvent, ViewStyle } from 'react-native';
+import type { LayoutChangeEvent, ViewInstance, ViewStyle } from 'react-native';
 
+import { heightOfHost } from '@/ui/host-height';
 import { size, space } from '@/ui/tokens';
 
 import { useBreakpoint } from './use-breakpoint';
@@ -21,8 +22,9 @@ export type HeroPageFrame = {
   /** The scroll area, and its content: the area runs past the frame's gutters. */
   area: ViewStyle;
   inside: ViewStyle;
-  /** The hero's box, which tells the frame how high it is drawn. */
+  /** The hero's box, which tells the frame how high it is drawn: before the first paint, and as it changes. */
   hero: ViewStyle;
+  heroRef: (host: ViewInstance | null) => void;
   onHeroLayout: (event: LayoutChangeEvent) => void;
   /** The box of the action card's rail, and the card's place on it. */
   rail: ViewStyle;
@@ -44,6 +46,12 @@ export function useHeroPage(): HeroPageFrame {
   const { gutter, showsRightColumn: wide } = layout;
   const compact = layout.breakpoint === 'compact';
   const [heroHeight, setHeroHeight] = useState<number | null>(null);
+  // The card has its place in the first frame, so it does not go and come where the server's view drew
+  // it already.
+  const heroRef = useCallback((host: ViewInstance | null): void => {
+    const height = heightOfHost(host);
+    if (height !== null) setHeroHeight(height);
+  }, []);
   const onHeroLayout = useCallback((event: LayoutChangeEvent): void => {
     setHeroHeight(event.nativeEvent.layout.height);
   }, []);
@@ -73,6 +81,7 @@ export function useHeroPage(): HeroPageFrame {
           marginBottom: heroHeight === null ? 0 : -past,
         }
       : { marginHorizontal: -gutter },
+    heroRef,
     onHeroLayout,
     rail: { ...block, ...RAIL },
     card: [

@@ -1,34 +1,37 @@
 import {
   SOURCE_URL_MAX,
   candidacyTimeline,
-  electionOver,
   formatDate,
-  electedAgain,
-  incomingRace,
-  licenseInCredit,
   parseSafeUrl,
-  termEndOf,
-  termHasRun,
-  termRunOut,
   sentOrNull,
 } from '@citizenrun/shared';
 import type { PersonCandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
+import { photoCreditOf } from '@citizenrun/shared/pages/person-facts';
+import { presentTerm } from '@citizenrun/shared/pages/person-top';
+import type { PersonLine } from '@citizenrun/shared/pages/person-top';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
-import { currentRace } from '@/features/profile/view-models/person.build';
 import type { DiscussSubject } from '@/lib/discuss-slot';
 import type { SupportLink } from '@/lib/view-models/win.types';
 import type { FilingTimelineStep } from '@/ui/components/filing-timeline';
 import type { ListRowProps } from '@/ui/components/list-row';
 import type { PositionSummaryProps } from '@/ui/components/position-summary';
-import { joinDots, shownRoles } from '@/ui/present/present-over-time';
-import { partyWords } from '@/ui/present/present-party';
+import { joinDots } from '@/ui/present/present-over-time';
 import { presentPosition } from '@/ui/present/present-position';
 import type { ProofCtx } from '@/ui/present/proof-day';
 
-import { statusWord, timelineStatusLabel } from './candidacy-status';
+import { timelineStatusLabel } from './candidacy-status';
 import type { PersonPhotoProps } from './person-photo';
 import { PERSON_TEST_IDS } from './person-test-ids';
+
+// The words of the page's top, which the server's first view of it says too.
+export {
+  presentPersonDuty,
+  presentPersonTop,
+  presentTerm,
+  saidAtTop,
+} from '@citizenrun/shared/pages/person-top';
+export type { PersonDate, PersonLine, PersonTop } from '@citizenrun/shared/pages/person-top';
 
 /**
  * What a presenter of this page reads beside the view-model: the language, the time and, for
@@ -48,49 +51,6 @@ export type PresentedCandidacy = {
   results: { href: string; text: string; label: string } | null;
   steps: readonly FilingTimelineStep[];
 };
-
-type PersonSeatView = PersonDetail['seats'][number];
-
-/** Whether two sources give a date of a seat differently: the page then says neither. */
-function differs(seat: PersonSeatView, field: 'since' | 'termEnd'): boolean {
-  return (sentOrNull(seat.fieldMeta)?.[field]?.conflict ?? []).length > 0;
-}
-
-/** The year a seat was taken; null where it is not known or its sources differ on it. */
-function sinceOf(seat: PersonSeatView): string | null {
-  return seat.since === null || differs(seat, 'since') ? null : yearOf(seat.since);
-}
-
-/** The statuses of someone who stood in an election that is over: a committee alone is no race. */
-const RAN: ReadonlySet<PersonCandidacyView['status']> = new Set([
-  'filed',
-  'qualified',
-  'on_ballot',
-  'advanced',
-  'won',
-  'lost',
-]);
-
-/** The year of a calendar date, as its first four characters; no date is built. */
-function yearOf(date: string): string {
-  return date.slice(0, 4);
-}
-
-/** The credit under a photo: its author and licence, as far as each is known (D-333). */
-function photoCreditText(person: PersonDetail, t: TFunction): string | null {
-  if (person.photoCredit === null) {
-    return null;
-  }
-  const credit = person.photoCredit;
-  const license = licenseInCredit(credit, person.photoLicense);
-  if (license.kind === 'none') {
-    return t('profile:photo.creditNoLicense', { credit });
-  }
-  return t('profile:photo.credit', {
-    credit,
-    license: license.kind === 'id' ? license.id : t('profile:photo.publicDomain'),
-  });
-}
 
 /**
  * The whole photo under the header, for a licence that keeps it there (D-1111): with its credit,
@@ -139,35 +99,6 @@ function headerLink(data: PersonReadyData): { href: string; domain: string } | n
 /** A handle as it is written. */
 const AT = '@';
 
-/** True for a person who holds a seat now or stands in a race: the people a party is said of. */
-function inSeatOrRace(data: PersonReadyData): boolean {
-  return data.person.candidacies.length > 0 || data.seats.some((each) => each.seat.current);
-}
-
-/** One office at the top of a person's page: the one they hold, or the one they stand for. */
-export type PersonLine = {
-  id: 'office' | 'race';
-  /** "County Treasurer", "Running for Mayor", "Elected to City Council, Ward 3". */
-  title: string;
-  place: string;
-  /** The day they were elected to an office they do not hold yet; null otherwise. */
-  note: string | null;
-  officeId: string;
-  officeHref: string;
-};
-
-/** The one date a page says at its top: "Next election", its day, and what is known beside it. */
-export type PersonDate = { label: string; value: string; line: string | null };
-
-/** The top of a person's page. */
-export type PersonTop = {
-  /** Under the name, one line each: the party, and how long they hold the office. */
-  facts: string[];
-  /** The office held, then the race: either, both or neither. */
-  lines: PersonLine[];
-  date: PersonDate | null;
-};
-
 /** What a person's page says of the person beside their offices. */
 export type PersonHeaderParts = {
   image: { key: string; url: string } | null;
@@ -178,186 +109,6 @@ export type PersonHeaderParts = {
   link: { href: string; domain: string } | null;
   photoCredit: string | null;
 };
-
-const dayOf = (date: string, ctx: PresentCtx): string => formatDate(date, ctx.locale, 'medium');
-/** The day of an election, with its weekday. */
-const electionDayOf = (date: string, ctx: PresentCtx): string =>
-  formatDate(date, ctx.locale, 'weekdayMedium');
-
-/**
- * What a seat held now says of its term. A term that ran out by the office's own calendar, or that
- * ended by law, is never said to be in office.
- */
-function serviceWords(seat: PersonSeatView, t: TFunction, ctx: PresentCtx): string {
-  const ended = sentOrNull(seat.termEndedOn);
-  if (ended !== null) {
-    return t('profile:seat.ran', { end: dayOf(ended, ctx) });
-  }
-  if (sentOrNull(seat.nameProof)?.disputed === true) {
-    return t('office:holder.lastKnown');
-  }
-  const since = sinceOf(seat);
-  if (termRunOut(seat, sentOrNull(seat.timezone), ctx.now) !== null) {
-    return since === null ? t('office:holder.lastKnown') : t('office:holder.took', { since });
-  }
-  return since === null ? t('profile:person.inOffice') : t('office:holder.since', { year: since });
-}
-
-/** The next election of the seat held, where one is known, is to come and no two sources differ on it. */
-function nextElectionOf({ depth }: PersonReadyData, ctx: PresentCtx): string | null {
-  const { value, proof } = depth.nextElection;
-  return value === null ||
-    (proof?.conflict ?? proof?.meta?.conflict ?? []).length > 0 ||
-    termHasRun(value, ctx.zone ?? null, ctx.now)
-    ? null
-    : value;
-}
-
-const PRIMARIES: ReadonlySet<string> = new Set(['primary', 'primary_runoff']);
-
-/** The newest race the person won for an office, once its day is over; a primary gives nobody one. */
-function lastWon(person: PersonDetail, officeId: string, now: Date): PersonCandidacyView | null {
-  return person.candidacies.reduce<PersonCandidacyView | null>(
-    (newest, race) =>
-      race.status === 'won' &&
-      race.office.id === officeId &&
-      !PRIMARIES.has(race.electionKind) &&
-      electionOver(race.electionDate, now) &&
-      (newest === null || race.electionDate > newest.electionDate)
-        ? race
-        : newest,
-    null,
-  );
-}
-
-/** "Re-elected Nov 3, 2026" where they sat in the office before that election, else "Elected". */
-function electedWords(
-  person: PersonDetail,
-  won: PersonCandidacyView,
-  t: TFunction,
-  ctx: PresentCtx,
-): string {
-  const date = dayOf(won.electionDate, ctx);
-  return electedAgain(person, won)
-    ? t('profile:person.reelectedOn', { date })
-    : t('profile:person.electedOn', { date });
-}
-
-/**
- * The top of a person's page: their party and how long they hold their office, that office and the
- * race they are in as rows, and one date. The date is the election they stand in, else the next one of
- * the seat they hold, with how the last one went under it. A race they won for another office stays, as
- * won, until its term begins. For someone with neither an office nor a race, the last race they were in.
- */
-export function presentPersonTop(data: PersonReadyData, t: TFunction, ctx: PresentCtx): PersonTop {
-  const { person } = data;
-  const party = inSeatOrRace(data) ? partyWords(data.depth.party, t) : null;
-  const line = (
-    id: PersonLine['id'],
-    { id: officeId, slug, jurisdictionName: place }: PersonCandidacyView['office'],
-    title: string,
-    note: string | null = null,
-  ): PersonLine => ({ id, title, place, note, officeId, officeHref: `/office/${slug}` });
-  const election = (race: PersonCandidacyView, before: string | null = null): PersonDate => ({
-    label: t('profile:person.electionDay'),
-    value: t('profile:person.day', { date: electionDayOf(race.electionDate, ctx) }),
-    line:
-      joinDots(
-        [before, statusWord(race.status, t)].filter((each) => each !== null),
-        t,
-      ) || null,
-  });
-  const seat = data.seats.find((each) => each.seat.current)?.seat;
-  const race = currentRace(person, ctx.now);
-  // The office stands in a row of its own, so its time in it is a line under the name.
-  const service = seat === undefined ? null : serviceWords(seat, t, ctx);
-  const facts = [party, service].filter((each) => each !== null);
-  const held = seat === undefined ? [] : [line('office', seat.office, seat.office.title)];
-  if (race !== null) {
-    const again = race.office.id === seat?.office.id;
-    const running = t('profile:person.runningFor', { office: race.office.title });
-    return {
-      facts,
-      lines: again ? held : [...held, line('race', race.office, running)],
-      date: election(race, again ? t('profile:person.runningAgain') : null),
-    };
-  }
-  if (seat !== undefined) {
-    const next = nextElectionOf(data, ctx);
-    const incoming = incomingRace(person, ctx.now);
-    const last = lastWon(person, seat.office.id, ctx.now);
-    const other = incoming === null || incoming.office.id === seat.office.id ? null : incoming;
-    return {
-      facts,
-      lines:
-        other === null
-          ? held
-          : [
-              ...held,
-              line(
-                'race',
-                other.office,
-                t('profile:person.electedTo', { office: other.office.title }),
-                t('profile:person.electedOn', { date: dayOf(other.electionDate, ctx) }),
-              ),
-            ],
-      date:
-        next === null
-          ? // The day they were chosen stands while their new term has not begun.
-            incoming === null || other !== null
-            ? null
-            : election(incoming)
-          : {
-              label: t('profile:person.nextElectionDay'),
-              value: t('profile:person.day', { date: electionDayOf(next, ctx) }),
-              line: last === null ? null : electedWords(person, last, t, ctx),
-            },
-    };
-  }
-  const [last] = person.candidacies;
-  if (last === undefined) {
-    return { facts, lines: [], date: null };
-  }
-  const ran = RAN.has(last.status) && electionOver(last.electionDate, ctx.now);
-  const { title } = last.office;
-  return {
-    facts,
-    lines: [
-      line(
-        ran ? 'race' : 'office',
-        last.office,
-        ran ? t('profile:person.ranFor', { office: title }) : title,
-      ),
-    ],
-    date: election(last),
-  };
-}
-
-/**
- * What the person does inside the body they sit in, for the row of the office they hold (D-1166):
- * "Mayor pro tem · Chairs Finance". A role in the body of another office says which, and the ones
- * there is no room for stand with what is known of the person.
- */
-export function presentPersonDuty(
-  { roles }: PersonReadyData,
-  line: PersonLine,
-  t: TFunction,
-): string | null {
-  if (line.id === 'race') {
-    return null;
-  }
-  const { shown } = shownRoles(
-    roles.map((role) =>
-      role.office.id === line.officeId
-        ? role
-        : {
-            ...role,
-            text: t('common:overTime.roleIn', { role: role.text, office: role.office.title }),
-          },
-    ),
-  );
-  return shown.length === 0 ? null : joinDots(shown, t);
-}
 
 /**
  * The person as their discussion knows them. The place is the one of the first row at the top:
@@ -403,7 +154,7 @@ export function presentPersonHeader(data: PersonReadyData, t: TFunction): Person
     link: headerLink(data),
     // A photo from public records carries its credit; the owner's own photo has none to state.
     photoCredit:
-      person.photo === null || person.photoSource === 'owner' ? null : photoCreditText(person, t),
+      person.photo === null || person.photoSource === 'owner' ? null : photoCreditOf(person, t),
   };
 }
 
@@ -475,56 +226,6 @@ export function presentSeat(
     href: item.officeHref,
     testID: `${PERSON_TEST_IDS.seat}-${seat.office.slug}`,
   };
-}
-
-/** Whether the words of a term say no more than the page's top: that they hold it, and since when. */
-export function saidAtTop(
-  seat: PersonSeatView,
-  term: string,
-  t: TFunction,
-  ctx: PresentCtx,
-): boolean {
-  const since = sinceOf(seat);
-  return (
-    seat.current &&
-    (term === serviceWords(seat, t, ctx) ||
-      (since !== null && term === t('profile:person.since', { year: since })))
-  );
-}
-
-/** The term of a seat, held or not; null where nothing of it is known. */
-export function presentTerm(seat: PersonSeatView, t: TFunction, ctx: PresentCtx): string | null {
-  const since = sinceOf(seat);
-  const endedOn = sentOrNull(seat.termEndedOn);
-  const closedOn = sentOrNull(seat.governmentEndedOn);
-  if (endedOn !== null) {
-    return t('profile:seat.ran', { end: dayOf(endedOn, ctx) });
-  }
-  if (closedOn !== null) {
-    return t('profile:seat.governmentEnded', { end: dayOf(closedOn, ctx) });
-  }
-  if (!seat.current) {
-    return seat.until === null ? null : t('profile:person.until', { year: yearOf(seat.until) });
-  }
-  const termEnd = termEndOf(seat);
-  const over = termEnd !== null && termHasRun(termEnd.day, sentOrNull(seat.timezone), ctx.now);
-  // A default with no source is not stated, but nobody is said to hold the seat past it.
-  if (termEnd?.stated !== true || differs(seat, 'termEnd')) {
-    return over
-      ? since === null
-        ? t('office:holder.lastKnown')
-        : t('office:holder.took', { since })
-      : since === null
-        ? null
-        : t('profile:person.since', { year: since });
-  }
-  const end = dayOf(termEnd.day, ctx);
-  if (since === null) {
-    return over ? t('profile:seat.ran', { end }) : t('profile:seat.ends', { end });
-  }
-  return over
-    ? t('profile:seat.sinceRan', { since, end })
-    : t('profile:seat.sinceEnds', { since, end });
 }
 
 /** What the page binds its position summaries to. */

@@ -31,6 +31,7 @@ import {
   whereToVoteUrl,
 } from '@citizenrun/shared';
 import type { CandidacyView, FieldMeta, Issue, OfficeDetail, TFunction } from '@citizenrun/shared';
+import { joinDots, partyWords, presentRoleLine } from '@citizenrun/shared/pages/words';
 
 import type { OfficeReadyData } from '@/features/office/view-models/office.types';
 import { officeComingVotes } from '@/features/office/view-models/office-votes';
@@ -49,13 +50,10 @@ import type { DisplayValue } from '@/ui/display-value';
 import {
   deadlineDate,
   deadlineInputOfElection,
-  joinDots,
-  partyWords,
   formatList,
   issueShortName,
   presentOfficeToggles,
   presentPersonRow,
-  presentRoleLine,
   presentRunSlot,
   sourceDomain,
 } from '@/ui/present';

@@ -191,7 +191,6 @@ describe('non-spring-2027 local cycle next-vote verification against committed t
     expect(allTownshipOffices.map((o) => o.key).sort()).toEqual([
       'highway-commissioner',
       'township-assessor',
-      'township-assessor-small',
       'township-clerk',
       'township-supervisor',
       'township-trustees',

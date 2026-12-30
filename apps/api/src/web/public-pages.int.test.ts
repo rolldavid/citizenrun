@@ -20,6 +20,7 @@ import {
 } from '@citizenrun/db/testing';
 import type { OfficeRow, PersonRow, UserRow } from '@citizenrun/db';
 import {
+  PAGE_HERO_CSS,
   PUBLIC_HERO_CSS,
   PublicPageDataSchema,
   brandVariant,
@@ -156,6 +157,14 @@ function heroOf(html: string): string {
     throw new Error('The page holds no hero.');
   }
   return html.slice(start, end);
+}
+
+/** The summary of a person's page, which follows the first screen as the app draws it. */
+function summaryOf(html: string): string {
+  const hero = heroOf(html);
+  const end = '</script></div>';
+  expect(hero.split(end)).toHaveLength(2);
+  return hero.slice(hero.indexOf(end) + end.length);
 }
 
 function metaContent(html: string, attribute: 'name' | 'property', key: string): string | null {
@@ -734,7 +743,7 @@ describe('the candidate page', () => {
         statusHistory: [{ status, on: filed, source_url: null }],
         filedOn: filed,
       });
-      return heroOf((await page(`/c/${person.slug}`)).html);
+      return summaryOf((await page(`/c/${person.slug}`)).html);
     };
     expect(await heroWith('on_ballot')).toContain(
       `<p class="os-hero__subtitle">Filed ${words}</p><ol class="os-hero__timeline"><li>On the ballot</li></ol>`,
@@ -742,6 +751,37 @@ describe('the candidate page', () => {
     const once = await heroWith('filed');
     expect(once).toContain(`<ol class="os-hero__timeline"><li>Filed, ${words}</li></ol>`);
     expect(once.split(words)).toHaveLength(2);
+  });
+
+  it('a page starts with the first screen the app draws, from what its office and its seat say', async () => {
+    const db = testApp.deps.db;
+    const office = await countyOffice();
+    const election = await insertElection(
+      db,
+      { officeId: office.id, electionDate: day(60) },
+      ctx(),
+    );
+    const person = await insertPerson(db);
+    await insertOfficeholder(db, { personId: person.id, officeId: office.id });
+    const { html } = await page(`/c/${person.slug}`);
+    const view = heroOf(html).slice(0, -summaryOf(html).length);
+    expect(view).toContain(`<h1>${escapeHtml(person.name)}</h1>`);
+    expect(view).toContain(`href="/office/${office.slug}"`);
+    expect(view).toContain(formatDate(election.electionDate, 'en', 'weekdayMedium'));
+    const data = dataOf(html);
+    expect(data).toMatchObject({
+      route: 'person',
+      seat: { slug: office.slug, nextElection: { id: election.id } },
+      place: { slug: office.slug },
+    });
+    // A person with a session gets the frame of one, and nothing about them.
+    expect(view).toContain('os-frame__bar');
+    const user = await insertUser(db, {}, ctx());
+    const theirs = await page(`/c/${person.slug}`, { cookie: await cookieOf(user) });
+    expect(heroOf(theirs.html)).not.toContain('os-frame__bar');
+    expect(theirs.html).toContain('content="account"');
+    expect(theirs.html).not.toContain(user.id);
+    expect(theirs.html).not.toContain(user.handle ?? 'no handle');
   });
 
   it('a credited photo shows in the hero, not the preview', async () => {
@@ -1137,6 +1177,7 @@ describe('every page', () => {
       expect(dataOf(held.html).route, path).toBe(route);
       expect(held.html, path).not.toContain('os-hero');
       expect(held.html, path).not.toContain(PUBLIC_HERO_CSS);
+      expect(held.html, path).not.toContain(PAGE_HERO_CSS);
       expect(head, path).not.toContain('<link rel="preload" as="image"');
     }
     expect(
@@ -1150,7 +1191,8 @@ describe('every page', () => {
       expect(heroOf(shown.html), path).toMatch(
         /^<div id="os-hero" data-app-bar class="os-hero os-hero--/,
       );
-      expect(headOf(shown.html), path).toContain(`<style>${PUBLIC_HERO_CSS}</style>`);
+      const css = route === 'person' ? PAGE_HERO_CSS : PUBLIC_HERO_CSS;
+      expect(headOf(shown.html), path).toContain(`<style>${css}</style>`);
       expect(headOf(shown.html), path).toContain('<link rel="preload" as="image"');
       expect(dataOf(shown.html).route, path).toBe(route);
     }

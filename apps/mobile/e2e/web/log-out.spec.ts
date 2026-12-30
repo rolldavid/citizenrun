@@ -77,6 +77,33 @@ async function expectSignedOut(page: Page): Promise<void> {
   );
 }
 
+test('a browser that forgot everything but its cookie still opens as the same person', async ({
+  context,
+  page,
+}) => {
+  test.setTimeout(JOURNEY_TIMEOUT_MS);
+  const handle = await signUp(context);
+  await page.goto('/profile');
+  await expect(page.getByTestId(profile.header)).toContainText(handle);
+  // What some browsers do to a site nobody has opened for a week: the cookie alone is left.
+  await page.evaluate(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+  const others = await page.context().cookies();
+  expect(others.some((cookie) => cookie.httpOnly)).toBe(true);
+
+  await page.goto('/profile');
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page.getByTestId(profile.header)).toContainText(handle);
+  // A page that visitors read as well has the frame of an account, and no way to sign in.
+  await page.goto('/explore');
+  await expect(page.locator('meta[name="os-viewer"]')).toHaveAttribute('content', 'account');
+  await expect(page.locator('#os-hero')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: t('common:ui.visitor.logIn') })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: t('common:ui.nav.profile') }).first()).toBeVisible();
+});
+
 test('a log-out the server hears of says nothing', async ({ context, page }) => {
   test.setTimeout(JOURNEY_TIMEOUT_MS);
   await signUp(context);

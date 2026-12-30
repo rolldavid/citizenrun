@@ -2863,7 +2863,7 @@ government_types:
       - key: municipal-council
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(?:Aberdeen|Bellingham|Bremerton|Everett|Kelso|Richland|Seattle|Vancouver|Yakima) city$).* city$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Council Member'

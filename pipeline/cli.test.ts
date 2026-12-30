@@ -290,6 +290,7 @@ describe('the command line', () => {
         'bundle',
         'sample-bundle',
         'snapshots',
+        'year-end-snapshots',
         'spike-labels',
         'spike-donors',
         'spike-fec-selftest',
@@ -309,6 +310,7 @@ describe('the command line', () => {
         'law-watch',
         'mn-filing-notices',
         'mo-filing-notices',
+        'ar-counties-local',
         'datasets seed',
         'crawl',
         ...AI_COMMAND_NAMES,
@@ -337,6 +339,7 @@ describe('the command line', () => {
         'money-categories',
         'promote',
         'weekly-sweep',
+        'exa-pilot',
         'coverage',
         'coverage-diff',
         'office-coverage',
@@ -362,6 +365,7 @@ describe('the command line', () => {
         'owner-saves load',
         'owner-saves list',
         'ops-snapshot',
+        'job-alarms',
         'ops-reconcile',
         'snapshot-rosters',
         'records-congress',
@@ -4914,6 +4918,133 @@ describe('daily-plan and adapter-health commands', () => {
       ['2026-12-29', 36],
       ['2026-12-30', 0],
     ]);
+  });
+
+  it('ar-counties-local validates arguments and runs locally without cloud environment variables', async () => {
+    const calls: unknown[] = [];
+    const { deps } = fixtureDeps();
+    const arDeps: CliDeps = {
+      ...deps,
+      arCountiesLocal: (opts) => {
+        calls.push(opts);
+        return Promise.resolve({
+          ok: true,
+          today: opts.today,
+          robotsAllowed: true,
+          pagesAttempted: 2,
+          countiesParsed: 1,
+          rowOfficers: 5,
+          justicesOfThePeace: 11,
+          droppedContact: 0,
+          renewedCounties: [],
+          heldCounties: ['Cleburne County'],
+          refused: [],
+          failed: [],
+          unreadLines: [],
+          rows: [],
+          outPath: null,
+        });
+      },
+    };
+
+    expect(await main(['ar-counties-local', '--state', 'AR'], arDeps)).toBe(2);
+    expect(await main(['ar-counties-local', '--delay-ms', 'abc'], arDeps)).toBe(2);
+    expect(await main(['ar-counties-local', '--as-of', 'bad-date'], arDeps)).toBe(2);
+
+    printed.length = 0;
+    expect(
+      await main(
+        [
+          'ar-counties-local',
+          '--county',
+          'cleburne',
+          '--delay-ms',
+          '0',
+          '--as-of',
+          '2027-01-02',
+          '--dry-run',
+          '--json',
+        ],
+        arDeps,
+      ),
+    ).toBe(0);
+    expect(calls).toHaveLength(1);
+    const out = JSON.parse(printed.join('\n')) as {
+      ok: boolean;
+      countiesParsed: number;
+      justicesOfThePeace: number;
+      heldCounties: string[];
+    };
+    expect(out).toMatchObject({
+      ok: true,
+      countiesParsed: 1,
+      justicesOfThePeace: 11,
+      heldCounties: ['Cleburne County'],
+    });
+  });
+
+  it('exa-pilot runs --dry-run without EXA_API_KEY, writes GITHUB_STEP_SUMMARY, and rejects bad flags', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'exa-pilot-cli-'));
+    const summaryPath = join(dir, 'summary.md');
+    const printed: string[] = [];
+    const logSpy = vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => {
+      printed.push(args.map(String).join(' '));
+    });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      bucketCalls.memory = true;
+      const base = defaultCliDeps();
+      const { log } = captureLogger();
+      const deps: CliDeps = {
+        ...base,
+        validateDataFiles: () => Promise.resolve(),
+        makeLogger: () => log,
+        loadEnv: () =>
+          loadEnv(
+            {
+              DATA_BUCKET: 'fixture-bucket',
+              DATA_ENDPOINT: 'http://localhost:8333',
+              DATA_REGION: 'us-east-1',
+              DATA_ACCESS_KEY_ID: 'fixture-access',
+              DATA_SECRET_ACCESS_KEY: 'fixture-secret',
+              GITHUB_STEP_SUMMARY: summaryPath,
+            },
+            log,
+          ),
+      };
+
+      expect(
+        await main(
+          [
+            'exa-pilot',
+            '--dry-run',
+            '--state',
+            'CA',
+            '--gap-classes',
+            'off_ballot_notice,vacancy_writ',
+            '--max-requests',
+            '10',
+            '--max-dollars',
+            '0.50',
+            '--verify',
+          ],
+          deps,
+        ),
+      ).toBe(0);
+      expect(printed.join('\n')).toContain('## Exa Discovery Pilot');
+      expect(printed.join('\n')).toContain('`dry-run`');
+      expect(await readFile(summaryPath, 'utf8')).toContain('`off_ballot_notice`');
+
+      // Invalid gap class and over-ceiling caps exit 2 before env.
+      expect(await main(['exa-pilot', '--dry-run', '--gap-classes', 'bogus_class'], deps)).toBe(2);
+      expect(await main(['exa-pilot', '--dry-run', '--max-requests', '251'], deps)).toBe(2);
+      expect(await main(['exa-pilot', '--dry-run', '--max-dollars', '2.01'], deps)).toBe(2);
+    } finally {
+      bucketCalls.memory = false;
+      logSpy.mockRestore();
+      errSpy.mockRestore();
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it('filings special-watch runs the daily special-order watch caller over all 16 entries and rejects unknown flags', async () => {
