@@ -147,6 +147,7 @@ describe('useSettingsViewModel', () => {
         dataOf(hook.result.current).onLogout();
       });
     };
+    sessionFake.setCredential('cookie');
     privateCoreFake.keep(me.id);
     leave();
     await waitFor(() => {
