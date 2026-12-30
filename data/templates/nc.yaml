@@ -20047,9 +20047,10 @@ special_districts:
         track_set: nc_municipal
         partisan:
           value: false
-          source_url: "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByChapter/Chapter_130A.html"
-          quote: "Sanitary district board members are elected on a nonpartisan basis."
-          citation: "N.C.G.S. § 130A-50(b1)"
+          source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByChapter/Chapter_130A.html'
+          quote: null
+          citation: 'N.C.G.S. § 130A-50(b1)'
+          note: 'Sanitary district board members are elected on a nonpartisan basis.'
         powers: []
         pay: null
         pay_range: null

@@ -365,9 +365,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -440,9 +441,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -506,9 +508,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -572,9 +575,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -639,9 +643,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -708,9 +713,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -775,9 +781,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -841,9 +848,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -909,9 +917,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -978,9 +987,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1045,9 +1055,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1112,9 +1123,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1178,9 +1190,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1246,9 +1259,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1304,9 +1318,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -1374,9 +1389,10 @@ government_types:
         track_set: 'az_school_board'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/15/01442.htm"
-          quote: "The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office."
-          citation: "A.R.S. § 15-1442(B)"
+          source_url: 'https://www.azleg.gov/ars/15/01442.htm'
+          quote: null
+          citation: 'A.R.S. § 15-1442(B)'
+          note: 'The names of all persons whose petitions have been filed shall appear on a ballot without partisan or other designation except the title of the office.'
         powers:
           - power: 'school-governance'
             relevance: 3

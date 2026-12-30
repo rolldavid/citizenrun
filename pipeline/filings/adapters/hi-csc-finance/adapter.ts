@@ -47,6 +47,8 @@ export const HI_CSC_SELECT_COLUMNS: readonly string[] = [
   'party',
   'election_period',
   'election_year',
+  'affidavit_filing_date',
+  'statement_of_intent_filing_date',
   'filing_date',
   'date_filed',
   'status',
@@ -316,7 +318,13 @@ export function sanitizeHiCscRows(input: {
       const district = clean(obj['district']) || null;
       const county = clean(obj['county']) || null;
       const party = clean(obj['party'] ?? obj['party_affiliation']) || null;
-      const filedRaw = clean(obj['filing_date'] ?? obj['date_filed'] ?? obj['affidavit_date']);
+      const filedRaw = clean(
+        obj['affidavit_filing_date'] ??
+          obj['statement_of_intent_filing_date'] ??
+          obj['filing_date'] ??
+          obj['date_filed'] ??
+          obj['affidavit_date'],
+      );
       const filedOn = dateOf(filedRaw === '' ? null : filedRaw);
       const electionYear = extractHiElectionYear(
         clean(obj['election_year']),

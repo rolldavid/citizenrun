@@ -366,9 +366,10 @@ government_types:
         track_set: co_muni_charter
         partisan:
           value: false
-          source_url: "https://coloradosprings.gov/CandidateInformation"
-          quote: "All municipal elections in the City of Colorado Springs are nonpartisan."
-          citation: "Colorado Springs City Charter § 11-20"
+          source_url: 'https://coloradosprings.gov/CandidateInformation'
+          quote: null
+          citation: 'Colorado Springs City Charter § 11-20'
+          note: 'All municipal elections in the City of Colorado Springs are nonpartisan.'
         powers:
           - power: police-jail-budget
             relevance: 2
@@ -425,9 +426,10 @@ government_types:
         track_set: co_muni_charter
         partisan:
           value: false
-          source_url: "https://coloradosprings.gov/CandidateInformation"
-          quote: "All municipal elections in the City of Colorado Springs are nonpartisan."
-          citation: "Colorado Springs City Charter § 11-20"
+          source_url: 'https://coloradosprings.gov/CandidateInformation'
+          quote: null
+          citation: 'Colorado Springs City Charter § 11-20'
+          note: 'All municipal elections in the City of Colorado Springs are nonpartisan.'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -544,9 +546,10 @@ government_types:
         track_set: co_muni_charter
         partisan:
           value: false
-          source_url: "https://coloradosprings.gov/CandidateInformation"
-          quote: "All municipal elections in the City of Colorado Springs are nonpartisan."
-          citation: "Colorado Springs City Charter § 11-20"
+          source_url: 'https://coloradosprings.gov/CandidateInformation'
+          quote: null
+          citation: 'Colorado Springs City Charter § 11-20'
+          note: 'All municipal elections in the City of Colorado Springs are nonpartisan.'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -1575,9 +1578,10 @@ government_types:
         track_set: co_muni_charter
         partisan:
           value: false
-          source_url: "https://www.fcgov.com/elections/"
-          quote: "All municipal elections in the City of Fort Collins are nonpartisan."
-          citation: "Fort Collins City Charter Art. VIII, § 1"
+          source_url: 'https://www.fcgov.com/elections/'
+          quote: null
+          citation: 'Fort Collins City Charter Art. VIII, § 1'
+          note: 'All municipal elections in the City of Fort Collins are nonpartisan.'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -1690,9 +1694,10 @@ government_types:
         track_set: co_muni_charter
         partisan:
           value: false
-          source_url: "https://www.fcgov.com/elections/"
-          quote: "All municipal elections in the City of Fort Collins are nonpartisan."
-          citation: "Fort Collins City Charter Art. VIII, § 1"
+          source_url: 'https://www.fcgov.com/elections/'
+          quote: null
+          citation: 'Fort Collins City Charter Art. VIII, § 1'
+          note: 'All municipal elections in the City of Fort Collins are nonpartisan.'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -2040,9 +2045,10 @@ government_types:
         track_set: co_muni_charter
         partisan:
           value: false
-          source_url: "https://www.thorntonco.gov/government/city-clerk/elections"
-          quote: "All municipal elections in the City of Thornton are nonpartisan."
-          citation: "Thornton City Charter § 3.2"
+          source_url: 'https://www.thorntonco.gov/government/city-clerk/elections'
+          quote: null
+          citation: 'Thornton City Charter § 3.2'
+          note: 'All municipal elections in the City of Thornton are nonpartisan.'
         powers:
           - power: 'zoning-land-use'
             relevance: 3
@@ -2168,9 +2174,10 @@ government_types:
         track_set: co_muni_charter
         partisan:
           value: false
-          source_url: "https://www.thorntonco.gov/government/city-clerk/elections"
-          quote: "All municipal elections in the City of Thornton are nonpartisan."
-          citation: "Thornton City Charter § 3.2"
+          source_url: 'https://www.thorntonco.gov/government/city-clerk/elections'
+          quote: null
+          citation: 'Thornton City Charter § 3.2'
+          note: 'All municipal elections in the City of Thornton are nonpartisan.'
         powers:
           - power: 'zoning-land-use'
             relevance: 3

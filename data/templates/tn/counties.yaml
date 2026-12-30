@@ -1242,9 +1242,10 @@ government_types:
         track_set: 'tn_county_partisan'
         partisan:
           value: true
-          source_url: "https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf"
-          quote: "Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title."
-          citation: "Tenn. Code Ann. 2-13-203(a)(1)"
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: null
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+          note: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
         powers: []
         pay:
           local: true
@@ -1281,9 +1282,10 @@ government_types:
         track_set: 'tn_county_partisan'
         partisan:
           value: true
-          source_url: "https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf"
-          quote: "Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title."
-          citation: "Tenn. Code Ann. 2-13-203(a)(1)"
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: null
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+          note: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
         powers: []
         pay:
           local: true

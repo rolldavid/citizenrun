@@ -28,7 +28,8 @@ export const MA_OCPF_FINANCE_SOURCE_ID = 'ma-ocpf-finance';
 export const MA_OCPF_FINANCE_STATE = 'MA';
 
 export const MA_OCPF_HOME_URL = 'https://www.ocpf.us/Home/Index';
-export const MA_OCPF_CANDIDATES_FEED_URL = 'https://www.ocpf.us/PublicData/Candidates/Export';
+export const MA_OCPF_CANDIDATES_FEED_URL =
+  'https://api.ocpf.us/filers/recentlyOrganized/C?category=C';
 
 /** Private contact, bank, vendor, and officer columns stripped in memory and never stored. */
 export const MA_OCPF_FORBIDDEN_COLUMNS: readonly string[] = [
@@ -49,9 +50,13 @@ export const MA_OCPF_FORBIDDEN_COLUMNS: readonly string[] = [
 ];
 
 const MAX_BYTES = 48_000_000;
-const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/u;
+const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s].*)?$/u;
 const MDY_DATE_RE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s.*)?$/u;
 const YEAR_RE = /\b(20\d{2})\b/u;
+const MA_LOCAL_OFFICE_RE =
+  /\b(?:mayor|city\s+council|town\s+council|council(?:or|lor|member)?|alderman|selectman|selectmen|select\s+board|board\s+of\s+selectmen|municipal|town|village|school\s+(?:board|committee)|county|sheriff|district\s+attorney|register\s+of\s+(?:deeds|probate)|clerk\s+of\s+courts|assessor|moderator|constable|library|water|fire|housing)\b/iu;
+const MA_STATE_OR_FEDERAL_OFFICE_RE =
+  /\b(?:statewide|governor|lieutenant\s+governor|lt\.?\s+governor|attorney\s+general|secretary\s+of\s+(?:state|the\s+commonwealth)|treasurer|auditor|governor'?s\s+council|state\s+senat(?:e|or)|state\s+rep(?:resentative)?|state\s+house|u\.?s\.?\s+(?:senat(?:e|or)|rep(?:resentative)?|house|congress)|representative\s+in\s+congress|united\s+states)\b|^(?:senate|senator|house|representative)$/iu;
 
 /** One contact-free Massachusetts OCPF candidate registration record stored in the sanitized snapshot. */
 export type MaOcpfCandidateRecord = {
@@ -124,13 +129,26 @@ function pickCell(row: Readonly<Record<string, string>>, keys: readonly string[]
 function parseMaRegistrationDate(raw: string): string | null {
   const value = raw.trim();
   if (value === '') return null;
-  if (ISO_DATE_RE.test(value) && IsoDateSchema.safeParse(value).success) return value;
+  const isoMatch = ISO_DATE_RE.exec(value);
+  if (isoMatch !== null) {
+    const iso = `${isoMatch[1] ?? ''}-${isoMatch[2] ?? ''}-${isoMatch[3] ?? ''}`;
+    return IsoDateSchema.safeParse(iso).success ? iso : null;
+  }
   const mdy = MDY_DATE_RE.exec(value);
   if (mdy !== null) {
     const iso = `${mdy[3] ?? ''}-${(mdy[1] ?? '').padStart(2, '0')}-${(mdy[2] ?? '').padStart(2, '0')}`;
     return IsoDateSchema.safeParse(iso).success ? iso : null;
   }
   return null;
+}
+
+/** True only for even-year Massachusetts state or federal offices; never for local/county offices. */
+function isMaStateOrFederalOffice(office: string, municipality: string | null): boolean {
+  const norm = normaliseOfficeText(office);
+  if (/\bgovernor'?s\s+council\b/iu.test(norm)) return true;
+  if (municipality !== null) return false;
+  if (MA_LOCAL_OFFICE_RE.test(norm)) return false;
+  return MA_STATE_OR_FEDERAL_OFFICE_RE.test(norm);
 }
 
 function mapMaParty(raw: string | null): string | null {
@@ -197,7 +215,14 @@ function normaliseObjects(
       continue;
     }
 
-    const office = pickCell(raw, ['ocpf_office', 'office_sought', 'office_type', 'office']);
+    const office = pickCell(raw, [
+      'ocpf_office',
+      'office_sought_description',
+      'office_description',
+      'office_sought',
+      'office_type',
+      'office',
+    ]);
     if (office === '') continue;
 
     const first = pickCell(raw, [
@@ -209,14 +234,23 @@ function normaliseObjects(
     const candidateName =
       first !== '' && last !== ''
         ? `${first} ${last}`
-        : pickCell(raw, ['ocpf_full_name', 'candidate_name', 'full_name', 'filer_name', 'name']);
+        : pickCell(raw, [
+            'ocpf_full_name',
+            'candidate_name',
+            'full_name',
+            'full_name_reverse',
+            'filer_name',
+            'name',
+          ]);
     if (candidateName === '' || looksPersonal(candidateName)) continue;
 
     const cpfId =
       pickCell(raw, ['cpf_id', 'filer_cpf_id', 'filer_id', 'candidate_id', 'id']) ||
       `MA-${candidateName.toLowerCase()}`;
-    const district = pickCell(raw, ['ocpf_district', 'district_name', 'district']) || null;
-    const municipality = pickCell(raw, ['municipality', 'city_town', 'jurisdiction']) || null;
+    const district =
+      pickCell(raw, ['ocpf_district', 'district_name', 'district_sought', 'district']) || null;
+    const municipality =
+      pickCell(raw, ['municipality', 'city_town', 'city_or_town', 'jurisdiction']) || null;
     const party = pickCell(raw, ['party', 'party_affiliation']) || null;
     const registeredOn = parseMaRegistrationDate(
       pickCell(raw, ['organization_date', 'registration_date', 'filing_date', 'date_organized']),
@@ -226,7 +260,12 @@ function normaliseObjects(
     const yearMatch =
       YEAR_RE.exec(yearRaw) ?? (registeredOn !== null ? YEAR_RE.exec(registeredOn) : null);
     const parsedYear = yearMatch !== null ? Number(yearMatch[1]) : minYear;
-    const electionYear = parsedYear % 2 === 0 ? parsedYear : parsedYear + 1;
+    const electionYear =
+      parsedYear % 2 === 0
+        ? parsedYear
+        : isMaStateOrFederalOffice(office, municipality)
+          ? parsedYear + 1
+          : parsedYear;
     if (electionYear < minYear) continue;
 
     const key = `${cpfId}|${office.toUpperCase()}|${(district ?? '').toUpperCase()}|${String(electionYear)}`;

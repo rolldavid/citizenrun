@@ -672,9 +672,10 @@ special_districts:
         track_set: il_consolidated_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.elections.il.gov/Main/Publications.aspx"
-          quote: "Schools and special purpose districts (e.g., parks and libraries) nominate candidates only on a nonpartisan basis."
-          citation: "Illinois State Board of Elections, 2027 Local Election Officials Handbook & 2027 Candidates Guide, p. 12"
+          source_url: 'https://www.elections.il.gov/Main/Publications.aspx'
+          quote: null
+          citation: 'Illinois State Board of Elections, 2027 Local Election Officials Handbook & 2027 Candidates Guide, p. 12'
+          note: 'Schools and special purpose districts (e.g., parks and libraries) nominate candidates only on a nonpartisan basis.'
         powers: []
         pay: null
         pay_range: null

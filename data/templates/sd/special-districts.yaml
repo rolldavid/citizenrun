@@ -311,9 +311,10 @@ special_districts:
         track_set: sd_district_conservation
         partisan:
           value: false
-          source_url: "https://sdlegislature.gov/Statutes/34-31A"
-          quote: "Special district directors and trustees are elected on a nonpartisan ballot without party designation."
-          citation: "SDCL 34-31A-13, 34-31A-43"
+          source_url: 'https://sdlegislature.gov/Statutes/34-31A'
+          quote: null
+          citation: 'SDCL 34-31A-13, 34-31A-43'
+          note: 'Special district directors and trustees are elected on a nonpartisan ballot without party designation.'
         powers: []
         pay: null
         pay_range: null
@@ -409,9 +410,10 @@ special_districts:
         track_set: sd_district_conservation
         partisan:
           value: false
-          source_url: "https://sdlegislature.gov/Statutes/34A-5"
-          quote: "Special district directors and trustees are elected on a nonpartisan ballot without party designation."
-          citation: "SDCL 34A-5-16, 34A-5-20"
+          source_url: 'https://sdlegislature.gov/Statutes/34A-5'
+          quote: null
+          citation: 'SDCL 34A-5-16, 34A-5-20'
+          note: 'Special district directors and trustees are elected on a nonpartisan ballot without party designation.'
         powers: []
         pay: null
         pay_range: null
@@ -482,9 +484,10 @@ special_districts:
         track_set: sd_district_conservation
         partisan:
           value: false
-          source_url: "https://sdlegislature.gov/Statutes/34-11A"
-          quote: "Special district directors and trustees are elected on a nonpartisan ballot without party designation."
-          citation: "SDCL 34-11A-12, 34-11A-14"
+          source_url: 'https://sdlegislature.gov/Statutes/34-11A'
+          quote: null
+          citation: 'SDCL 34-11A-12, 34-11A-14'
+          note: 'Special district directors and trustees are elected on a nonpartisan ballot without party designation.'
         powers: []
         pay: null
         pay_range: null
@@ -542,9 +545,10 @@ special_districts:
         track_set: sd_district_conservation
         partisan:
           value: false
-          source_url: "https://sdlegislature.gov/Statutes/46A-18"
-          quote: "Special district directors and trustees are elected on a nonpartisan ballot without party designation."
-          citation: "SDCL 46A-18-23"
+          source_url: 'https://sdlegislature.gov/Statutes/46A-18'
+          quote: null
+          citation: 'SDCL 46A-18-23'
+          note: 'Special district directors and trustees are elected on a nonpartisan ballot without party designation.'
         powers: []
         pay: null
         pay_range: null

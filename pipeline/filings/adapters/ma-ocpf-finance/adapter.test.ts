@@ -74,43 +74,44 @@ function fakeFetcher(payload: string, contentType = 'application/json'): Fetcher
 }
 
 describe('ma-ocpf-finance adapter', () => {
-  it('streams Massachusetts OCPF JSON/CSV/TSV feeds in memory, strips contact & bank fields, and emits committee_registered', async () => {
-    const jsonFeed = JSON.stringify({
-      items: [
-        {
-          CPF_ID: '18001',
-          OCPF_Candidate_First_Name: 'Alex',
-          OCPF_Candidate_Last_Name: 'Rivera',
-          OCPF_Office: 'Statewide',
-          OCPF_District: 'Governor',
-          Party: 'Democratic',
-          Election_Year: '2028',
-          Organization_Date: '2026-12-11',
-          Street_Address: 'PRIVATE_STREET_REDACTED',
-          Email: 'fixture@example.test',
-          OCPF_Depository_Bank_Name: 'PRIVATE_BANK_REDACTED',
-        },
-        {
-          CPF_ID: '18002',
-          OCPF_Candidate_First_Name: 'Jordan',
-          OCPF_Candidate_Last_Name: 'Chen',
-          OCPF_Office: 'Mayor',
-          Municipality: 'Boston',
-          Party: 'Unenrolled',
-          Election_Year: '2028',
-          Organization_Date: '12/18/2026',
-        },
-        {
-          CPF_ID: '18003',
-          OCPF_Candidate_First_Name: 'Closed',
-          OCPF_Candidate_Last_Name: 'Account',
-          OCPF_Office: 'Statewide',
-          OCPF_District: 'Governor',
-          Status: 'Dissolved',
-          Election_Year: '2028',
-        },
-      ],
-    });
+  it('streams Massachusetts OCPF recentlyOrganized API JSON/CSV/TSV feeds in memory, strips contact & bank fields, and emits committee_registered', async () => {
+    expect(MA_OCPF_CANDIDATES_FEED_URL).toBe(
+      'https://api.ocpf.us/filers/recentlyOrganized/C?category=C',
+    );
+    const jsonFeed = JSON.stringify([
+      {
+        cpfId: 18001,
+        firstName: 'Alex',
+        lastName: 'Rivera',
+        officeSoughtDescription: 'Statewide',
+        districtName: 'Governor',
+        partyAffiliation: 'Democratic',
+        electionYear: '2028',
+        organizationDate: '2026-12-11T00:00:00',
+        streetAddress: 'PRIVATE_STREET_REDACTED',
+        email: 'fixture@example.test',
+        depositoryBankName: 'PRIVATE_BANK_REDACTED',
+      },
+      {
+        cpfId: 18002,
+        firstName: 'Jordan',
+        lastName: 'Chen',
+        officeSoughtDescription: 'Mayor',
+        municipality: 'Boston',
+        partyAffiliation: 'Unenrolled',
+        electionYear: '2028',
+        organizationDate: '12/18/2026',
+      },
+      {
+        cpfId: 18003,
+        firstName: 'Closed',
+        lastName: 'Account',
+        officeSoughtDescription: 'Statewide',
+        districtName: 'Governor',
+        status: 'Dissolved',
+        electionYear: '2028',
+      },
+    ]);
 
     const bucket = createMemoryBucket();
     const parse = buildParseContext();
@@ -138,6 +139,7 @@ describe('ma-ocpf-finance adapter', () => {
     const byName = new Map(parsed.rows.map((r) => [r.row.name, r]));
     expect(byName.get('Alex Rivera')?.officeHint).toBe('ma-governor');
     expect(byName.get('Alex Rivera')?.row.status).toBe('committee_registered');
+    expect(byName.get('Alex Rivera')?.row.filed_on).toBe('2026-12-11');
     expect(byName.get('Jordan Chen')?.officeHint).toBe('ma-boston-mayor');
     expect(byName.get('Jordan Chen')?.row.party).toBe('independent');
 
@@ -149,6 +151,47 @@ describe('ma-ocpf-finance adapter', () => {
     const fromTsv = extractMaOcpfCandidates(tsv, 2028);
     expect(fromTsv).toHaveLength(1);
     expect(fromTsv[0]?.candidateName).toBe('Morgan Patel');
+  });
+
+  it('keeps odd-year 2027 local/municipal candidates in 2027 while rounding state candidates to 2028', () => {
+    const payload = JSON.stringify([
+      {
+        cpfId: 19101,
+        firstName: 'Avery',
+        lastName: 'Santos',
+        officeSoughtDescription: 'Mayor',
+        municipality: 'Boston',
+        organizationDate: '2027-01-14T00:00:00',
+        electionYear: '2027',
+      },
+      {
+        cpfId: 19102,
+        firstName: 'Taylor',
+        lastName: 'Okafor',
+        officeSoughtDescription: 'City Council',
+        organizationDate: '2027-02-02T00:00:00',
+      },
+      {
+        cpfId: 19103,
+        firstName: 'Casey',
+        lastName: 'Brooks',
+        officeSoughtDescription: 'State Senate',
+        districtName: '1st Suffolk',
+        organizationDate: '2027-03-01T00:00:00',
+      },
+    ]);
+    const records = extractMaOcpfCandidates(payload, 2026);
+    const byId = new Map(records.map((r) => [r.cpfId, r]));
+    expect(byId.get('19101')?.electionYear).toBe(2027);
+    expect(byId.get('19102')?.electionYear).toBe(2027);
+    expect(byId.get('19103')?.electionYear).toBe(2028);
+
+    const snap = Buffer.from(JSON.stringify({ version: 1, records }), 'utf8');
+    const parsed = parseMaOcpfFinance(snap, buildParseContext());
+    const rowsByName = new Map(parsed.rows.map((r) => [r.row.name, r]));
+    expect(rowsByName.get('Avery Santos')?.row.election_date).toBe('2027-11-02');
+    expect(rowsByName.get('Taylor Okafor')?.row.election_date).toBe('2027-11-02');
+    expect(rowsByName.get('Casey Brooks')?.row.election_date).toBe('2028-11-07');
   });
 
   it('rejects HTML pages, invalid snapshots, and fetch challenges', async () => {

@@ -218,9 +218,10 @@ government_types:
         track_set: ky_muni_urban_county_filing
         partisan:
           value: false
-          source_url: "https://www.lexingtonky.gov/government/office-urban-county-council/councilmembers"
-          quote: "The mayor and members of the Lexington-Fayette Urban County Council are nominated and elected in nonpartisan elections."
-          citation: "KRS 67A.023; Lexington-Fayette Urban County Charter"
+          source_url: 'https://www.lexingtonky.gov/government/office-urban-county-council/councilmembers'
+          quote: null
+          citation: 'KRS 67A.023; Lexington-Fayette Urban County Charter'
+          note: 'The mayor and members of the Lexington-Fayette Urban County Council are nominated and elected in nonpartisan elections.'
         powers: []
         pay:
           local: true
@@ -264,9 +265,10 @@ government_types:
         track_set: ky_muni_urban_county_filing
         partisan:
           value: false
-          source_url: "https://www.lexingtonky.gov/government/office-urban-county-council/councilmembers"
-          quote: "The mayor and members of the Lexington-Fayette Urban County Council are nominated and elected in nonpartisan elections."
-          citation: "KRS 67A.023; Lexington-Fayette Urban County Charter"
+          source_url: 'https://www.lexingtonky.gov/government/office-urban-county-council/councilmembers'
+          quote: null
+          citation: 'KRS 67A.023; Lexington-Fayette Urban County Charter'
+          note: 'The mayor and members of the Lexington-Fayette Urban County Council are nominated and elected in nonpartisan elections.'
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -329,9 +331,10 @@ government_types:
         track_set: ky_muni_urban_county_filing
         partisan:
           value: false
-          source_url: "https://www.lexingtonky.gov/government/office-urban-county-council/councilmembers"
-          quote: "The mayor and members of the Lexington-Fayette Urban County Council are nominated and elected in nonpartisan elections."
-          citation: "KRS 67A.023; Lexington-Fayette Urban County Charter"
+          source_url: 'https://www.lexingtonky.gov/government/office-urban-county-council/councilmembers'
+          quote: null
+          citation: 'KRS 67A.023; Lexington-Fayette Urban County Charter'
+          note: 'The mayor and members of the Lexington-Fayette Urban County Council are nominated and elected in nonpartisan elections.'
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -719,10 +722,11 @@ government_types:
         track_set: ky_muni_partisan
         partisan:
           value: true
-          source_url: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058"
-          quote: "Candidates for city offices in partisan-election cities are nominated in party primaries under KRS 83A.045(1)."
-          citation: "KRS 83A.045(1) (partisan city election option where city has not adopted nonpartisan elections)"
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058'
+          quote: null
+          citation: 'KRS 83A.045(1) (partisan city election option where city has not adopted nonpartisan elections)'
           default: true
+          note: 'Candidates for city offices in partisan-election cities are nominated in party primaries under KRS 83A.045(1).'
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -1526,10 +1530,11 @@ government_types:
         track_set: ky_muni_partisan
         partisan:
           value: true
-          source_url: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058"
-          quote: "Candidates for city offices in partisan-election cities are nominated in party primaries under KRS 83A.045(1)."
-          citation: "KRS 83A.045(1) (partisan city election option where city has not adopted nonpartisan elections)"
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058'
+          quote: null
+          citation: 'KRS 83A.045(1) (partisan city election option where city has not adopted nonpartisan elections)'
           default: true
+          note: 'Candidates for city offices in partisan-election cities are nominated in party primaries under KRS 83A.045(1).'
         powers:
           - power: zoning-land-use
             relevance: 2

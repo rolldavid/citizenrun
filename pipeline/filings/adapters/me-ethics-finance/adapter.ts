@@ -57,6 +57,10 @@ const MAX_BYTES = 48_000_000;
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/u;
 const MDY_DATE_RE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s.*)?$/u;
 const YEAR_RE = /\b(20\d{2})\b/u;
+const ME_LOCAL_OFFICE_RE =
+  /\b(?:mayor|city\s+council|town\s+council|council(?:or|lor|member)?|selectman|selectmen|select\s+board|board\s+of\s+selectmen|municipal|city|town|village|school\s+(?:board|committee)|board\s+of\s+education|county|sheriff|district\s+attorney|probate|register\s+of\s+(?:deeds|probate)|treasurer|assessor|trustee|water|fire|sewer)\b/iu;
+const ME_STATE_OR_FEDERAL_OFFICE_RE =
+  /\b(?:governor|state\s+senat(?:e|or)|state\s+(?:house|rep(?:resentative)?)|legislat(?:or|ure)|u\.?s\.?\s+(?:senat(?:e|or)|rep(?:resentative)?|house|congress)|united\s+states)\b|^(?:senate|senator|house|representative)$/iu;
 
 /** One contact-free Maine Ethics candidate registration record stored in the sanitized snapshot. */
 export type MeEthicsCandidateRecord = {
@@ -188,6 +192,14 @@ export function resolveMeEthicsOffice(
   return null;
 }
 
+/** True only for even-year Maine state or federal offices; never for local/county offices. */
+function isMeStateOrFederalOffice(office: string, county: string | null): boolean {
+  const norm = normaliseOfficeText(office);
+  if (county !== null) return false;
+  if (ME_LOCAL_OFFICE_RE.test(norm)) return false;
+  return ME_STATE_OR_FEDERAL_OFFICE_RE.test(norm);
+}
+
 /**
  * Extracts contact-free Maine candidate registration rows from an Ethics Commission CSV export
  * strictly in memory, stripping all address/phone/email/treasurer columns.
@@ -258,7 +270,12 @@ export function extractMeEthicsCandidatesFromCsv(
     const yearMatch =
       YEAR_RE.exec(yearRaw) ?? (registeredOn !== null ? YEAR_RE.exec(registeredOn) : null);
     const parsedYear = yearMatch !== null ? Number(yearMatch[1]) : minYear;
-    const electionYear = parsedYear % 2 === 0 ? parsedYear : parsedYear + 1;
+    const electionYear =
+      parsedYear % 2 === 0
+        ? parsedYear
+        : isMeStateOrFederalOffice(office, county)
+          ? parsedYear + 1
+          : parsedYear;
     if (electionYear < minYear) continue;
 
     const key = `${filerId}|${office.toUpperCase()}|${String(electionYear)}`;

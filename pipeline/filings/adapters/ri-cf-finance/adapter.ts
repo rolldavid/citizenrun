@@ -49,6 +49,10 @@ const MAX_BYTES = 32_000_000;
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/u;
 const MDY_DATE_RE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s.*)?$/u;
 const YEAR_RE = /\b(20\d{2})\b/u;
+const RI_LOCAL_OFFICE_RE =
+  /\b(?:mayor|city\s+council|town\s+council|council(?:or|lor|member)?|municipal|city|town|village|school\s+(?:board|committee)|board\s+of\s+education|county|sheriff|moderator|clerk|fire|water|district\s+commissioner|town\s+treasurer|city\s+treasurer)\b/iu;
+const RI_STATE_OR_FEDERAL_OFFICE_RE =
+  /\b(?:governor|lieutenant\s+governor|lt\.?\s+governor|secretary\s+of\s+state|attorney\s+general|general\s+treasurer|state\s+senat(?:e|or)|state\s+(?:house|rep(?:resentative)?)|general\s+assembly|u\.?s\.?\s+(?:senat(?:e|or)|rep(?:resentative)?|house|congress)|united\s+states)\b|^(?:senate|senator|house|representative|treasurer)$/iu;
 
 /** One contact-free Rhode Island campaign-finance candidate record stored in the sanitized snapshot. */
 export type RiCfCandidateRecord = {
@@ -206,6 +210,14 @@ export function resolveRiCfOffice(
   return null;
 }
 
+/** True only for even-year Rhode Island state or federal offices; never for local/municipal offices. */
+function isRiStateOrFederalOffice(office: string, municipality: string | null): boolean {
+  const norm = normaliseOfficeText(office);
+  if (municipality !== null) return false;
+  if (RI_LOCAL_OFFICE_RE.test(norm)) return false;
+  return RI_STATE_OR_FEDERAL_OFFICE_RE.test(norm);
+}
+
 function extractRecordsFromTableRows(
   rows: readonly Readonly<Record<string, string>>[],
   minYear: number,
@@ -257,7 +269,12 @@ function extractRecordsFromTableRows(
     const yearMatch =
       YEAR_RE.exec(yearRaw) ?? (registeredOn !== null ? YEAR_RE.exec(registeredOn) : null);
     const parsedYear = yearMatch !== null ? Number(yearMatch[1]) : minYear;
-    const electionYear = parsedYear % 2 === 0 ? parsedYear : parsedYear + 1;
+    const electionYear =
+      parsedYear % 2 === 0
+        ? parsedYear
+        : isRiStateOrFederalOffice(office, municipality)
+          ? parsedYear + 1
+          : parsedYear;
     if (electionYear < minYear) continue;
 
     const key = `${orgId}|${office.toUpperCase()}|${String(electionYear)}`;

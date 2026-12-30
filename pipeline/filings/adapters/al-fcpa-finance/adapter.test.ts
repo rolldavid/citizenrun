@@ -128,6 +128,29 @@ describe('al-fcpa-finance adapter', () => {
     expect(byName.get('Morgan Patel')?.officeHint).toBe('al-jefferson-county-sheriff');
   });
 
+  it('keeps odd-year 2027 municipal and county candidates in 2027 while rounding state candidates to 2028', () => {
+    const csv = [
+      'OrgID,CommitteeType,Status,CandidateFirstName,CandidateLastName,Office,District,County,Party,ElectionYear,RegisteredDate',
+      '4101,Principal Campaign Committee,Active,Avery,Santos,Mayor,,,Nonpartisan,2027,2027-01-12',
+      '4102,Principal Campaign Committee,Active,Taylor,Okafor,City Council,2,Jefferson County,Nonpartisan,2027,2027-02-01',
+      '4103,Principal Campaign Committee,Active,Casey,Brooks,Governor,,,Democratic,2027,2027-02-15',
+    ].join('\n');
+    const records = extractAlFcpaCandidatesFromCsv(csv, 2026);
+    const byId = new Map(records.map((r) => [r.orgId, r]));
+    expect(byId.get('4101')?.electionYear).toBe(2027);
+    expect(byId.get('4102')?.electionYear).toBe(2027);
+    expect(byId.get('4103')?.electionYear).toBe(2028);
+
+    const parsed = parseAlFcpaFinance(
+      Buffer.from(JSON.stringify({ version: 1, records }), 'utf8'),
+      buildParseContext(),
+    );
+    const rowsByName = new Map(parsed.rows.map((r) => [r.row.name, r]));
+    expect(rowsByName.get('Avery Santos')?.row.election_date).toBe('2027-11-02');
+    expect(rowsByName.get('Taylor Okafor')?.row.election_date).toBe('2027-11-02');
+    expect(rowsByName.get('Casey Brooks')?.row.election_date).toBe('2028-11-07');
+  });
+
   it('rejects HTML error pages, invalid snapshots, and disallowed fetches', async () => {
     expect(() => extractAlFcpaCandidatesFromCsv('<html>error</html>', 2028)).toThrow(
       FilingFormatError,

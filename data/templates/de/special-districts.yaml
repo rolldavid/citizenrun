@@ -124,11 +124,12 @@ special_districts:
         track_set: de_district_park
         partisan:
           value: false
-          source_url: "https://delcode.delaware.gov/title9/c007/sc02/index.html"
-          quote: "Park district commissioners are elected by district voters on a nonpartisan basis without party designation."
-          citation: "9 Del. C. § 719(a)"
-        # The board is the district's corporate authority (9 Del. C. § 740), so the district's
-        # powers are the board's.
+          source_url: 'https://delcode.delaware.gov/title9/c007/sc02/index.html'
+          quote: null
+          citation: '9 Del. C. § 719(a)'
+          # The board is the district's corporate authority (9 Del. C. § 740), so the district's
+          # powers are the board's.
+          note: 'Park district commissioners are elected by district voters on a nonpartisan basis without party designation.'
         powers:
           - power: property-tax-levy
             relevance: 3

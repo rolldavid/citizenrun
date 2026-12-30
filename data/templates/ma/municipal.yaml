@@ -333,9 +333,10 @@ government_types:
         track_set: ma_muni_city_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49"
-          quote: "No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark."
-          citation: "M.G.L. c. 43, § 49"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: school-governance
             relevance: 2
@@ -403,9 +404,10 @@ government_types:
         track_set: ma_muni_city_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49"
-          quote: "No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark."
-          citation: "M.G.L. c. 43, § 49"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -506,9 +508,10 @@ government_types:
         track_set: ma_muni_city_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49"
-          quote: "No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark."
-          citation: "M.G.L. c. 43, § 49"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -601,9 +604,10 @@ government_types:
         track_set: ma_muni_city_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49"
-          quote: "No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark."
-          citation: "M.G.L. c. 43, § 49"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: property-tax-levy
             relevance: 2
@@ -661,9 +665,10 @@ government_types:
         track_set: ma_muni_city_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49"
-          quote: "No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark."
-          citation: "M.G.L. c. 43, § 49"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -756,9 +761,10 @@ government_types:
         track_set: ma_muni_city_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49"
-          quote: "No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark."
-          citation: "M.G.L. c. 43, § 49"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -855,9 +861,10 @@ government_types:
         track_set: ma_muni_city_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49"
-          quote: "No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark."
-          citation: "M.G.L. c. 43, § 49"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -956,9 +963,10 @@ government_types:
         track_set: ma_muni_city_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49"
-          quote: "No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark."
-          citation: "M.G.L. c. 43, § 49"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1047,9 +1055,10 @@ government_types:
         track_set: ma_muni_city_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49"
-          quote: "No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark."
-          citation: "M.G.L. c. 43, § 49"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1132,9 +1141,10 @@ government_types:
         track_set: ma_muni_city_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49"
-          quote: "No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark."
-          citation: "M.G.L. c. 43, § 49"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1217,9 +1227,10 @@ government_types:
         track_set: ma_muni_city_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49"
-          quote: "No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark."
-          citation: "M.G.L. c. 43, § 49"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1287,10 +1298,11 @@ government_types:
         track_set: ma_muni_city_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49"
-          quote: "No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark."
-          citation: "M.G.L. c. 43, § 49 (statutory default for Plan cities and nonpartisan municipal charters)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49 (statutory default for Plan cities and nonpartisan municipal charters)'
           default: true
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -1392,10 +1404,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers:
           - power: property-tax-levy
             relevance: 2
@@ -1507,10 +1520,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers:
           - power: election-administration
             relevance: 2
@@ -1567,10 +1581,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers:
           - power: public-fund-investment
             relevance: 3
@@ -1629,10 +1644,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers:
           - power: soil-water-conservation
             relevance: 2
@@ -1693,10 +1709,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers:
           - power: election-administration
             relevance: 1
@@ -1997,10 +2014,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -2257,10 +2275,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -2485,10 +2504,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -2748,10 +2768,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -2907,10 +2928,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3041,10 +3063,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3176,10 +3199,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3272,10 +3296,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3357,10 +3382,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3430,10 +3456,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3521,10 +3548,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3590,10 +3618,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3683,10 +3712,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3758,10 +3788,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3850,10 +3881,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3923,10 +3955,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3997,10 +4030,11 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan:
           value: false
-          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41"
-          quote: "Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses."
-          citation: "M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)"
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
           default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true

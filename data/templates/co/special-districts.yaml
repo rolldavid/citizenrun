@@ -1029,8 +1029,9 @@ special_districts:
         partisan:
           value: false
           source_url: 'https://olls.info/crs/crs2026-title-32.htm'
-          quote: 'The nomination and election of directors of the Regional Transportation District shall be nonpartisan.'
+          quote: null
           citation: 'C.R.S. 32-9-111(5)(a)'
+          note: 'The nomination and election of directors of the Regional Transportation District shall be nonpartisan.'
         powers:
           - power: 'transit-service-fares'
             relevance: 3

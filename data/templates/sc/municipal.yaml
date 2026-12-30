@@ -315,9 +315,10 @@ government_types:
         track_set: sc_muni_local_filing
         partisan:
           value: false
-          source_url: "https://citycouncil.columbiasc.gov/"
-          quote: "City of Columbia municipal elections are conducted on a nonpartisan basis with no party affiliation on the ballot."
-          citation: "S.C. Code § 5-15-60; City of Columbia Municipal Election Ordinance"
+          source_url: 'https://citycouncil.columbiasc.gov/'
+          quote: null
+          citation: 'S.C. Code § 5-15-60; City of Columbia Municipal Election Ordinance'
+          note: 'City of Columbia municipal elections are conducted on a nonpartisan basis with no party affiliation on the ballot.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -396,9 +397,10 @@ government_types:
         track_set: sc_muni_local_filing
         partisan:
           value: false
-          source_url: "https://citycouncil.columbiasc.gov/"
-          quote: "City of Columbia municipal elections are conducted on a nonpartisan basis with no party affiliation on the ballot."
-          citation: "S.C. Code § 5-15-60; City of Columbia Municipal Election Ordinance"
+          source_url: 'https://citycouncil.columbiasc.gov/'
+          quote: null
+          citation: 'S.C. Code § 5-15-60; City of Columbia Municipal Election Ordinance'
+          note: 'City of Columbia municipal elections are conducted on a nonpartisan basis with no party affiliation on the ballot.'
         powers:
           - power: zoning-land-use
             relevance: 3

@@ -81061,6 +81061,8 @@
     - party
     - election_period
     - election_year
+    - affidavit_filing_date
+    - statement_of_intent_filing_date
     - filing_date
     - status
   notes: 'Adapter class single_file over Hawaii CSC Socrata datasets jhx5-mkrc (Election Affidavit Filers) and hc7x-8745 (Candidate Organizational Reports); strips all non-public contact fields in memory, normalizes statewide, legislative, county, and OHA offices, and emits filed / committee_registered.'
@@ -81082,6 +81084,9 @@
   state: AL
   hosts: [fcpa.alabamavotes.gov]
   fetch_class: adapter
+  mode: browser
+  mode_reason: refused_plain_client
+  mode_checked_on: '2026-12-30'
   fields:
     - OrgID
     - CommitteeType
@@ -81094,7 +81099,7 @@
     - Party
     - ElectionYear
     - RegisteredDate
-  notes: 'Adapter class single_file over FCPA candidate committee CSV downloads; drops all donor and private contact columns strictly in memory and emits committee_registered for active principal campaign committees.'
+  notes: 'Adapter class single_file over FCPA candidate committee CSV downloads; drops all donor and private contact columns strictly in memory and emits committee_registered for active principal campaign committees. Host fcpa.alabamavotes.gov refused the plain HTTP client on 2026-12-30.'
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
@@ -81222,6 +81227,9 @@
   state: RI
   hosts: [ricampaignfinance.com]
   fetch_class: adapter
+  mode: browser
+  mode_reason: refused_plain_client
+  mode_checked_on: '2026-12-30'
   fields:
     - OrgId
     - CommitteeType
@@ -81234,7 +81242,7 @@
     - Party
     - ElectionYear
     - DateFiled
-  notes: 'Adapter class single_file over RI campaign finance public candidate exports (CSV or HTML table); strips all private contact columns strictly in memory and emits committee_registered.'
+  notes: 'Adapter class single_file over RI campaign finance public candidate exports (CSV or HTML table); strips all private contact columns strictly in memory and emits committee_registered. Host ricampaignfinance.com refused the plain HTTP client on 2026-12-30.'
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
@@ -81273,28 +81281,28 @@
   kind: adapter
   name: 'Massachusetts OCPF public candidate registrations'
   publisher: 'Massachusetts Office of Campaign and Political Finance'
-  url: https://www.ocpf.us/Home/Index
+  url: https://api.ocpf.us/filers/recentlyOrganized/C?category=C
   terms_url: https://www.ocpf.us/Data/Downloads
   terms_read_on: '2026-12-30'
-  basis: 'Public candidate registration records published by the Massachusetts Office of Campaign and Political Finance on ocpf.us; streams strictly in memory, strips all private contact, bank, vendor, and officer fields, and emits committee_registered.'
+  basis: 'Public candidate registration records published by the Massachusetts Office of Campaign and Political Finance on api.ocpf.us and ocpf.us; streams strictly in memory, strips all private contact, bank, vendor, and officer fields, and emits committee_registered.'
   licence_spdx: null
   attribution: 'Massachusetts Office of Campaign and Political Finance'
   robots_checked_on: '2026-12-30'
   ci_status: unknown
   state: MA
-  hosts: [www.ocpf.us]
-  fetch_class: adapter
+  hosts: [api.ocpf.us, www.ocpf.us]
+  fetch_class: api
   fields:
-    - CPF_ID
-    - OCPF_Candidate_First_Name
-    - OCPF_Candidate_Last_Name
-    - OCPF_Office
-    - OCPF_District
-    - Municipality
-    - Party
-    - Election_Year
-    - Organization_Date
-  notes: 'Adapter class single_file over Massachusetts OCPF public candidate registrations (JSON, CSV, or TSV); strips all private contact, depository bank, reimbursee, and vendor columns strictly in memory and emits committee_registered.'
+    - cpfId
+    - firstName
+    - lastName
+    - officeSoughtDescription
+    - districtName
+    - municipality
+    - partyAffiliation
+    - electionYear
+    - organizationDate
+  notes: 'Adapter class single_file over Massachusetts OCPF recentlyOrganized public candidate API (JSON, plus CSV/TSV fallback); strips all private contact, depository bank, reimbursee, and vendor columns strictly in memory and emits committee_registered.'
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
@@ -81304,8 +81312,8 @@
   publisher: 'Arkansas Municipal League'
   url: https://local.arml.org/
   terms_url: null
-  terms_read_on: null
-  basis: 'Public Arkansas municipal directory pages published by the Arkansas Municipal League; extracts elected Mayor, City Council / Aldermen, City Clerk/Treasurer, and Recorder/Treasurer with polite pacing and zero contact PII.'
+  terms_read_on: 2026-12-30
+  basis: 'Public Arkansas municipal directory pages published by the Arkansas Municipal League (no terms-of-use restriction found on 2026-12-30); extracts elected Mayor, City Council / Aldermen, City Clerk/Treasurer, and Recorder/Treasurer with polite pacing and zero contact PII.'
   licence_spdx: null
   attribution: 'Arkansas Municipal League'
   robots_checked_on: 2026-12-30
@@ -81323,8 +81331,8 @@
   publisher: 'Massachusetts Municipal Association'
   url: https://www.mma.org/community/
   terms_url: null
-  terms_read_on: null
-  basis: 'Public community profile directory published by the Massachusetts Municipal Association across 351 Massachusetts cities and towns; extracts elected Mayor, City/Town Council, Select Board / Board of Selectmen, and official municipal websites.'
+  terms_read_on: 2026-12-30
+  basis: 'Public community profile directory published by the Massachusetts Municipal Association across 351 Massachusetts cities and towns (no terms-of-use restriction found on 2026-12-30); extracts elected Mayor, City/Town Council, Select Board / Board of Selectmen, and official municipal websites.'
   licence_spdx: null
   attribution: 'Massachusetts Municipal Association'
   robots_checked_on: 2026-12-30
@@ -81342,8 +81350,8 @@
   publisher: 'Michigan Municipal League'
   url: https://www.mml.org/resources/information/mi-municipalities/
   terms_url: null
-  terms_read_on: null
-  basis: 'Public Michigan municipal directory published by the Michigan Municipal League covering Michigan cities and villages; extracts official municipal websites, charter board sizes, and elected Mayor / Village President and Council / Trustee rosters.'
+  terms_read_on: 2026-12-30
+  basis: 'Public Michigan municipal directory published by the Michigan Municipal League covering Michigan cities and villages (no terms-of-use restriction found on 2026-12-30); extracts official municipal websites, charter board sizes, and elected Mayor / Village President and Council / Trustee rosters.'
   licence_spdx: null
   attribution: 'Michigan Municipal League'
   robots_checked_on: 2026-12-30
@@ -81361,8 +81369,8 @@
   publisher: 'New Jersey School Boards Association'
   url: https://www.njsba.org/about/membership/school-board-directory/
   terms_url: null
-  terms_read_on: null
-  basis: 'Public New Jersey board-of-education directory published by the New Jersey School Boards Association; extracts elected Board of Education members, district names, and term-expiration years.'
+  terms_read_on: 2026-12-30
+  basis: 'Public New Jersey board-of-education directory published by the New Jersey School Boards Association (no terms-of-use restriction found on 2026-12-30); extracts elected Board of Education members, district names, and term-expiration years.'
   licence_spdx: null
   attribution: 'New Jersey School Boards Association'
   robots_checked_on: 2026-12-30
@@ -81380,8 +81388,8 @@
   publisher: 'University of Delaware Institute for Public Administration'
   url: https://www.ipa.udel.edu/local-government/municipal-directory/
   terms_url: null
-  terms_read_on: null
-  basis: 'Public Delaware local-government municipal directory published by the University of Delaware Institute for Public Administration across Delaware municipalities; extracts elected Mayor and Council/Commissioner rosters.'
+  terms_read_on: 2026-12-30
+  basis: 'Public Delaware local-government municipal directory published by the University of Delaware Institute for Public Administration across Delaware municipalities (no terms-of-use restriction found on 2026-12-30); extracts elected Mayor and Council/Commissioner rosters.'
   licence_spdx: null
   attribution: 'University of Delaware Institute for Public Administration'
   robots_checked_on: 2026-12-30
@@ -81399,8 +81407,8 @@
   publisher: 'Wyoming School Boards Association'
   url: https://www.wsba-wy.org/school-districts/
   terms_url: null
-  terms_read_on: null
-  basis: 'Public Wyoming school district trustee directory published by the Wyoming School Boards Association; extracts elected school board trustees, board officers, and term-end years.'
+  terms_read_on: 2026-12-30
+  basis: 'Public Wyoming school district trustee directory published by the Wyoming School Boards Association (no terms-of-use restriction found on 2026-12-30); extracts elected school board trustees, board officers, and term-end years.'
   licence_spdx: null
   attribution: 'Wyoming School Boards Association'
   robots_checked_on: 2026-12-30
@@ -81418,8 +81426,8 @@
   publisher: 'Utah Association of Counties'
   url: https://www.uacnet.org/county-directory/
   terms_url: null
-  terms_read_on: null
-  basis: 'Public Utah county officials directory published by the Utah Association of Counties; extracts elected county commissioners, council members, and statutory county officers.'
+  terms_read_on: 2026-12-30
+  basis: 'Public Utah county officials directory published by the Utah Association of Counties (no terms-of-use restriction found on 2026-12-30); extracts elected county commissioners, council members, and statutory county officers.'
   licence_spdx: null
   attribution: 'Utah Association of Counties'
   robots_checked_on: 2026-12-30
@@ -81437,8 +81445,8 @@
   publisher: 'Association of Washington Cities'
   url: https://wacities.org/data-resources/city-town-profiles
   terms_url: null
-  terms_read_on: null
-  basis: 'Public Washington city and town profiles published by the Association of Washington Cities; extracts elected Mayors, Councilmembers, form of government, and official municipal websites.'
+  terms_read_on: 2026-12-30
+  basis: 'Public Washington city and town profiles published by the Association of Washington Cities (no terms-of-use restriction found on 2026-12-30); extracts elected Mayors, Councilmembers, form of government, and official municipal websites.'
   licence_spdx: null
   attribution: 'Association of Washington Cities'
   robots_checked_on: 2026-12-30

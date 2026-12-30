@@ -516,9 +516,10 @@ statewide:
     track_set: 'oh_pension_board'
     partisan:
       value: false
-      source_url: "https://codes.ohio.gov/ohio-revised-code/section-145.05"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.C. 145.05(A)"
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.05'
+      quote: null
+      citation: 'R.C. 145.05(A)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -573,9 +574,10 @@ statewide:
     track_set: 'oh_pension_board'
     partisan:
       value: false
-      source_url: "https://codes.ohio.gov/ohio-revised-code/section-145.05"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.C. 145.05(B)"
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.05'
+      quote: null
+      citation: 'R.C. 145.05(B)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -630,9 +632,10 @@ statewide:
     track_set: 'oh_pension_board'
     partisan:
       value: false
-      source_url: "https://codes.ohio.gov/ohio-revised-code/section-3307.06"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.C. 3307.06(A)"
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.06'
+      quote: null
+      citation: 'R.C. 3307.06(A)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -687,9 +690,10 @@ statewide:
     track_set: 'oh_pension_board'
     partisan:
       value: false
-      source_url: "https://codes.ohio.gov/ohio-revised-code/section-3307.06"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.C. 3307.06(B)"
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.06'
+      quote: null
+      citation: 'R.C. 3307.06(B)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -744,9 +748,10 @@ statewide:
     track_set: 'oh_pension_board'
     partisan:
       value: false
-      source_url: "https://codes.ohio.gov/ohio-revised-code/section-3309.06"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.C. 3309.06(A)"
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3309.06'
+      quote: null
+      citation: 'R.C. 3309.06(A)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -801,9 +806,10 @@ statewide:
     track_set: 'oh_pension_board'
     partisan:
       value: false
-      source_url: "https://codes.ohio.gov/ohio-revised-code/section-3309.06"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.C. 3309.06(A)"
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3309.06'
+      quote: null
+      citation: 'R.C. 3309.06(A)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -860,9 +866,10 @@ statewide:
     track_set: 'oh_pension_board'
     partisan:
       value: false
-      source_url: "https://codes.ohio.gov/ohio-revised-code/section-742.03"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.C. 742.03"
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.03'
+      quote: null
+      citation: 'R.C. 742.03'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -919,9 +926,10 @@ statewide:
     track_set: 'oh_pension_board'
     partisan:
       value: false
-      source_url: "https://codes.ohio.gov/ohio-revised-code/section-742.03"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.C. 742.03"
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.03'
+      quote: null
+      citation: 'R.C. 742.03'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -978,9 +986,10 @@ statewide:
     track_set: 'oh_pension_board'
     partisan:
       value: false
-      source_url: "https://codes.ohio.gov/ohio-revised-code/section-742.03"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.C. 742.03"
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.03'
+      quote: null
+      citation: 'R.C. 742.03'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -1037,9 +1046,10 @@ statewide:
     track_set: 'oh_pension_board'
     partisan:
       value: false
-      source_url: "https://codes.ohio.gov/ohio-revised-code/section-742.03"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.C. 742.03"
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.03'
+      quote: null
+      citation: 'R.C. 742.03'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -1085,9 +1095,10 @@ statewide:
     track_set: 'oh_pension_board'
     partisan:
       value: false
-      source_url: "https://codes.ohio.gov/ohio-revised-code/section-5505.041"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.C. 5505.041"
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5505.041'
+      quote: null
+      citation: 'R.C. 5505.041'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -1133,9 +1144,10 @@ statewide:
     track_set: 'oh_pension_board'
     partisan:
       value: false
-      source_url: "https://codes.ohio.gov/ohio-revised-code/section-5505.041"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.C. 5505.041"
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5505.041'
+      quote: null
+      citation: 'R.C. 5505.041'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

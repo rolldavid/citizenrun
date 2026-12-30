@@ -234,12 +234,30 @@ export function extractMnCfbCommittees(
   );
 }
 
-/** Maps a committee's latest active year to the next even-year Minnesota general election day. */
-export function mnElectionForYear(latestYear: number): {
+const MN_LOCAL_OFFICE_RE =
+  /\b(?:mayor|city\s+council|town\s+council|council(?:or|lor|member)?|municipal|city|town|township|village|school\s+board|board\s+of\s+education|county|sheriff|auditor[- ]treasurer|county\s+attorney|park\s+board|soil\s+and\s+water)\b/iu;
+const MN_STATE_OR_FEDERAL_OFFICE_RE =
+  /\b(?:state\s+representative|state\s+senator|governor|lieutenant\s+governor|attorney\s+general|secretary\s+of\s+state|state\s+auditor|supreme\s+court|court\s+of\s+appeals|district\s+court\s+judge|u\.?s\.?\s+(?:senat(?:e|or)|rep(?:resentative)?|house|congress)|united\s+states)\b/iu;
+
+function isMnStateOrFederalOffice(officeTitle: string): boolean {
+  const norm = clean(officeTitle);
+  if (MN_LOCAL_OFFICE_RE.test(norm)) return false;
+  return MN_STATE_OR_FEDERAL_OFFICE_RE.test(norm);
+}
+
+/**
+ * Maps a committee's latest active year to its election day. Odd years are rounded up to the next
+ * even year ONLY for state/federal offices — never for local/municipal/school/county offices.
+ */
+export function mnElectionForYear(
+  latestYear: number,
+  officeTitle?: string,
+): {
   readonly date: string;
   readonly kind: ElectionKind;
 } {
-  const cycleYear = latestYear % 2 === 0 ? latestYear : latestYear + 1;
+  const shouldRoundUp = officeTitle === undefined ? true : isMnStateOrFederalOffice(officeTitle);
+  const cycleYear = shouldRoundUp && latestYear % 2 !== 0 ? latestYear + 1 : latestYear;
   return { date: novemberElectionDay(cycleYear), kind: 'general' };
 }
 
@@ -267,7 +285,7 @@ export function parseMnCfbCommitteeRecords(
       continue;
     }
 
-    const election = mnElectionForYear(rec.latestYear);
+    const election = mnElectionForYear(rec.latestYear, officeTitle);
     if (election.date < parse.today) {
       counts.pastElection += 1;
       continue;

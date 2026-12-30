@@ -59,9 +59,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: true
-          source_url: "https://www.jacksonville.gov/departments/duval-legislative-delegation/civics-101"
-          quote: "Jacksonville consolidated city-county elections are unitary elections in which candidates' political party affiliations appear on the ballot."
-          citation: "Charter of the City of Jacksonville, Art. 18, § 18.04"
+          source_url: 'https://www.jacksonville.gov/departments/duval-legislative-delegation/civics-101'
+          quote: null
+          citation: 'Charter of the City of Jacksonville, Art. 18, § 18.04'
+          note: "Jacksonville consolidated city-county elections are unitary elections in which candidates' political party affiliations appear on the ballot."
         powers:
           - power: 'police-jail-budget'
             relevance: 2
@@ -115,9 +116,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: true
-          source_url: "https://www.jacksonville.gov/departments/duval-legislative-delegation/civics-101"
-          quote: "Jacksonville consolidated city-county elections are unitary elections in which candidates' political party affiliations appear on the ballot."
-          citation: "Charter of the City of Jacksonville, Art. 18, § 18.04"
+          source_url: 'https://www.jacksonville.gov/departments/duval-legislative-delegation/civics-101'
+          quote: null
+          citation: 'Charter of the City of Jacksonville, Art. 18, § 18.04'
+          note: "Jacksonville consolidated city-county elections are unitary elections in which candidates' political party affiliations appear on the ballot."
         powers:
           - power: 'zoning-land-use'
             relevance: 2
@@ -201,9 +203,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: true
-          source_url: "https://www.jacksonville.gov/departments/duval-legislative-delegation/civics-101"
-          quote: "Jacksonville consolidated city-county elections are unitary elections in which candidates' political party affiliations appear on the ballot."
-          citation: "Charter of the City of Jacksonville, Art. 18, § 18.04"
+          source_url: 'https://www.jacksonville.gov/departments/duval-legislative-delegation/civics-101'
+          quote: null
+          citation: 'Charter of the City of Jacksonville, Art. 18, § 18.04'
+          note: "Jacksonville consolidated city-county elections are unitary elections in which candidates' political party affiliations appear on the ballot."
         powers:
           - power: 'zoning-land-use'
             relevance: 2
@@ -284,9 +287,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: false
-          source_url: "https://www.miami.gov/My-Government/Elections"
-          quote: "All municipal elections in the City of Miami are nonpartisan with no party designation on the ballot."
-          citation: "Charter of the City of Miami, § 7"
+          source_url: 'https://www.miami.gov/My-Government/Elections'
+          quote: null
+          citation: 'Charter of the City of Miami, § 7'
+          note: 'All municipal elections in the City of Miami are nonpartisan with no party designation on the ballot.'
         powers:
           - power: 'zoning-land-use'
             relevance: 2
@@ -360,9 +364,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: false
-          source_url: "https://www.miami.gov/My-Government/Elections"
-          quote: "All municipal elections in the City of Miami are nonpartisan with no party designation on the ballot."
-          citation: "Charter of the City of Miami, § 7"
+          source_url: 'https://www.miami.gov/My-Government/Elections'
+          quote: null
+          citation: 'Charter of the City of Miami, § 7'
+          note: 'All municipal elections in the City of Miami are nonpartisan with no party designation on the ballot.'
         powers:
           - power: 'zoning-land-use'
             relevance: 2
@@ -461,9 +466,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: false
-          source_url: "https://www.tampa.gov/city-clerk"
-          quote: "All municipal elections in the City of Tampa are nonpartisan with no party designation on the ballot."
-          citation: "City of Tampa Charter, § 2.02"
+          source_url: 'https://www.tampa.gov/city-clerk'
+          quote: null
+          citation: 'City of Tampa Charter, § 2.02'
+          note: 'All municipal elections in the City of Tampa are nonpartisan with no party designation on the ballot.'
         powers:
           - power: 'police-jail-budget'
             relevance: 2
@@ -521,9 +527,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: false
-          source_url: "https://www.tampa.gov/city-clerk"
-          quote: "All municipal elections in the City of Tampa are nonpartisan with no party designation on the ballot."
-          citation: "City of Tampa Charter, § 2.02"
+          source_url: 'https://www.tampa.gov/city-clerk'
+          quote: null
+          citation: 'City of Tampa Charter, § 2.02'
+          note: 'All municipal elections in the City of Tampa are nonpartisan with no party designation on the ballot.'
         powers:
           - power: 'zoning-land-use'
             relevance: 2
@@ -611,9 +618,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: false
-          source_url: "https://www.tampa.gov/city-clerk"
-          quote: "All municipal elections in the City of Tampa are nonpartisan with no party designation on the ballot."
-          citation: "City of Tampa Charter, § 2.02"
+          source_url: 'https://www.tampa.gov/city-clerk'
+          quote: null
+          citation: 'City of Tampa Charter, § 2.02'
+          note: 'All municipal elections in the City of Tampa are nonpartisan with no party designation on the ballot.'
         powers:
           - power: 'zoning-land-use'
             relevance: 2
@@ -701,9 +709,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: false
-          source_url: "https://www.tampa.gov/city-clerk"
-          quote: "All municipal elections in the City of Tampa are nonpartisan with no party designation on the ballot."
-          citation: "City of Tampa Charter, § 2.02"
+          source_url: 'https://www.tampa.gov/city-clerk'
+          quote: null
+          citation: 'City of Tampa Charter, § 2.02'
+          note: 'All municipal elections in the City of Tampa are nonpartisan with no party designation on the ballot.'
         powers:
           - power: 'zoning-land-use'
             relevance: 2
@@ -791,9 +800,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: false
-          source_url: "https://www.tampa.gov/city-clerk"
-          quote: "All municipal elections in the City of Tampa are nonpartisan with no party designation on the ballot."
-          citation: "City of Tampa Charter, § 2.02"
+          source_url: 'https://www.tampa.gov/city-clerk'
+          quote: null
+          citation: 'City of Tampa Charter, § 2.02'
+          note: 'All municipal elections in the City of Tampa are nonpartisan with no party designation on the ballot.'
         powers:
           - power: 'zoning-land-use'
             relevance: 2
@@ -881,9 +891,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: false
-          source_url: "https://www.tampa.gov/city-clerk"
-          quote: "All municipal elections in the City of Tampa are nonpartisan with no party designation on the ballot."
-          citation: "City of Tampa Charter, § 2.02"
+          source_url: 'https://www.tampa.gov/city-clerk'
+          quote: null
+          citation: 'City of Tampa Charter, § 2.02'
+          note: 'All municipal elections in the City of Tampa are nonpartisan with no party designation on the ballot.'
         powers:
           - power: 'zoning-land-use'
             relevance: 2
@@ -979,9 +990,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: false
-          source_url: "https://www.orlando.gov/Our-Government/Records-and-Documents/Elections"
-          quote: "All municipal elections in the City of Orlando are nonpartisan with no party designation on the ballot."
-          citation: "City of Orlando Charter, Ch. 2, § 1"
+          source_url: 'https://www.orlando.gov/Our-Government/Records-and-Documents/Elections'
+          quote: null
+          citation: 'City of Orlando Charter, Ch. 2, § 1'
+          note: 'All municipal elections in the City of Orlando are nonpartisan with no party designation on the ballot.'
         powers:
           - power: 'zoning-land-use'
             relevance: 2
@@ -1061,9 +1073,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: false
-          source_url: "https://www.orlando.gov/Our-Government/Records-and-Documents/Elections"
-          quote: "All municipal elections in the City of Orlando are nonpartisan with no party designation on the ballot."
-          citation: "City of Orlando Charter, Ch. 2, § 1"
+          source_url: 'https://www.orlando.gov/Our-Government/Records-and-Documents/Elections'
+          quote: null
+          citation: 'City of Orlando Charter, Ch. 2, § 1'
+          note: 'All municipal elections in the City of Orlando are nonpartisan with no party designation on the ballot.'
         powers:
           - power: 'zoning-land-use'
             relevance: 2
@@ -1153,9 +1166,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: false
-          source_url: "https://www.stpete.org/government/elections.php"
-          quote: "All municipal elections in the City of St. Petersburg are nonpartisan with no party designation on the ballot."
-          citation: "City of St. Petersburg Charter, § 5.01"
+          source_url: 'https://www.stpete.org/government/elections.php'
+          quote: null
+          citation: 'City of St. Petersburg Charter, § 5.01'
+          note: 'All municipal elections in the City of St. Petersburg are nonpartisan with no party designation on the ballot.'
         powers: []
         pay:
           local: true
@@ -1225,9 +1239,10 @@ government_types:
         track_set: 'fl_muni_local_filing'
         partisan:
           value: false
-          source_url: "https://www.stpete.org/government/elections.php"
-          quote: "All municipal elections in the City of St. Petersburg are nonpartisan with no party designation on the ballot."
-          citation: "City of St. Petersburg Charter, § 5.01"
+          source_url: 'https://www.stpete.org/government/elections.php'
+          quote: null
+          citation: 'City of St. Petersburg Charter, § 5.01'
+          note: 'All municipal elections in the City of St. Petersburg are nonpartisan with no party designation on the ballot.'
         powers:
           - power: 'zoning-land-use'
             relevance: 2

@@ -206,10 +206,10 @@ describe('Ohio charter cities', () => {
     ).toEqual([
       [4, false],
       [4, false],
-      [4, null],
+      [4, false],
       [2, false],
-      [4, null],
-      [4, null],
+      [4, false],
+      [4, false],
     ]);
     // Columbus charter sec. 6: a district member has lived in the district a year.
     const district = office(COLUMBUS, 'Columbus city Council, District 7');

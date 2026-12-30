@@ -183,7 +183,7 @@ describe('IA statewide family', () => {
         1,
         'tiger:state:19',
       ]);
-      expect(found.partisan, title).toBeNull();
+      expect(found.partisan, title).toBe(false);
     }
     expect(officesOf(run, STATE).filter((o) => o.office_type_id === 'pension-board')).toHaveLength(
       TRUSTEES.length,

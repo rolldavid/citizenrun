@@ -233,9 +233,10 @@ statewide:
     track_set: 'nj_pension_board'
     partisan:
       value: false
-      source_url: "https://www.nj.gov/treasury/pensions/documents/coltrs/coltr1125-PERS-State-Election-Notice-2026.pdf"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "N.J.S.A. 43:15A-17"
+      source_url: 'https://www.nj.gov/treasury/pensions/documents/coltrs/coltr1125-PERS-State-Election-Notice-2026.pdf'
+      quote: null
+      citation: 'N.J.S.A. 43:15A-17'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 2
@@ -290,9 +291,10 @@ statewide:
     track_set: 'nj_pension_board'
     partisan:
       value: false
-      source_url: "https://www.nj.gov/treasury/pensions/board-meetings.shtml"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "N.J.A.C. 17:3-1.4"
+      source_url: 'https://www.nj.gov/treasury/pensions/board-meetings.shtml'
+      quote: null
+      citation: 'N.J.A.C. 17:3-1.4'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 2
@@ -342,9 +344,10 @@ statewide:
     track_set: 'nj_pension_board'
     partisan:
       value: false
-      source_url: "https://www.nj.gov/treasury/pensions/board-meetings.shtml"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "P.L.2018, c.55"
+      source_url: 'https://www.nj.gov/treasury/pensions/board-meetings.shtml'
+      quote: null
+      citation: 'P.L.2018, c.55'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

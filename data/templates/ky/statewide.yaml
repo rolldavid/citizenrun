@@ -160,9 +160,10 @@ statewide:
     track_set: 'ky_partisan'
     partisan:
       value: true
-      source_url: "https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=78"
-      quote: "The Governor and Lieutenant Governor are nominated as a joint party slate in the primary election and elected jointly on the partisan general election ballot."
-      citation: "Ky. Const. § 70; KRS 118.125(1)"
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=78'
+      quote: null
+      citation: 'Ky. Const. § 70; KRS 118.125(1)'
+      note: 'The Governor and Lieutenant Governor are nominated as a joint party slate in the primary election and elected jointly on the partisan general election ballot.'
     powers: []
     pay: null
     pay_range: null
@@ -591,9 +592,10 @@ statewide:
     track_set: 'ky_pension_trustee'
     partisan:
       value: false
-      source_url: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54857"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "KRS 61.645(1)"
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54857'
+      quote: null
+      citation: 'KRS 61.645(1)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -637,9 +639,10 @@ statewide:
     track_set: 'ky_pension_trustee'
     partisan:
       value: false
-      source_url: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54870"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "KRS 78.782(1)"
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54870'
+      quote: null
+      citation: 'KRS 78.782(1)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -692,9 +695,10 @@ statewide:
     track_set: 'ky_pension_trustee'
     partisan:
       value: false
-      source_url: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56060"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "KRS 161.250(1)(b)"
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56060'
+      quote: null
+      citation: 'KRS 161.250(1)(b)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

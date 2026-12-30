@@ -142,9 +142,10 @@ special_districts:
         track_set: az_district_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/48/00802.htm"
-          quote: "The names of all nominated persons for office within the district or precinct, as applicable, shall appear on the ballot without partisan designation."
-          citation: "A.R.S. § 48-802(D)(6)"
+          source_url: 'https://www.azleg.gov/ars/48/00802.htm'
+          quote: null
+          citation: 'A.R.S. § 48-802(D)(6)'
+          note: 'The names of all nominated persons for office within the district or precinct, as applicable, shall appear on the ballot without partisan designation.'
         powers: []
         pay: null
         pay_range: null
@@ -269,11 +270,12 @@ special_districts:
         track_set: 'az_district_nonpartisan'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/48/01908.htm"
-          quote: "Hospital district directors are elected at nonpartisan general district elections without political party designation."
-          citation: "A.R.S. § 48-1908(B)"
-        # D-942: the board estimates what taxation must raise and the board of supervisors levies it
-        # (48-1914(B)).
+          source_url: 'https://www.azleg.gov/ars/48/01908.htm'
+          quote: null
+          citation: 'A.R.S. § 48-1908(B)'
+          # D-942: the board estimates what taxation must raise and the board of supervisors levies it
+          # (48-1914(B)).
+          note: 'Hospital district directors are elected at nonpartisan general district elections without political party designation.'
         powers:
           - power: 'public-hospital-governance'
             relevance: 3
@@ -374,10 +376,11 @@ special_districts:
         track_set: 'az_district_nonpartisan'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/48/05503.htm"
-          quote: "Special health care district directors are elected at nonpartisan elections without political party designation."
-          citation: "A.R.S. § 48-5503(A)"
-        # D-942: the district certifies the amount and the board of supervisors levies it (48-5563(B)).
+          source_url: 'https://www.azleg.gov/ars/48/05503.htm'
+          quote: null
+          citation: 'A.R.S. § 48-5503(A)'
+          # D-942: the district certifies the amount and the board of supervisors levies it (48-5563(B)).
+          note: 'Special health care district directors are elected at nonpartisan elections without political party designation.'
         powers:
           - power: 'public-hospital-governance'
             relevance: 3
@@ -463,10 +466,11 @@ special_districts:
         track_set: 'az_district_nonpartisan'
         partisan:
           value: false
-          source_url: "https://www.azleg.gov/ars/48/05503.htm"
-          quote: "Special health care district directors are elected at nonpartisan elections without political party designation."
-          citation: "A.R.S. § 48-5503(A)"
-        # D-942: the district certifies the amount and the board of supervisors levies it (48-5563(B)).
+          source_url: 'https://www.azleg.gov/ars/48/05503.htm'
+          quote: null
+          citation: 'A.R.S. § 48-5503(A)'
+          # D-942: the district certifies the amount and the board of supervisors levies it (48-5563(B)).
+          note: 'Special health care district directors are elected at nonpartisan elections without political party designation.'
         powers:
           - power: 'public-hospital-governance'
             relevance: 3

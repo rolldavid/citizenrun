@@ -6,8 +6,16 @@
 // Enforces polite per-host pacing (1 req/2s/host), immediate stop-on-challenge/403/429 per host,
 // and zero-PII output through `cleanRows`.
 import type { RunContext } from '../../lib/runner.ts';
-import { extractCivicClerkSittingRoster, loadCivicClerkTenants } from '../civicclerk.ts';
-import type { CivicClerkPacerOptions, CivicClerkTenant } from '../civicclerk.ts';
+import {
+  detectCivicClerkTurnoverEvents,
+  extractCivicClerkSittingRoster,
+  loadCivicClerkTenants,
+} from '../civicclerk.ts';
+import type {
+  CivicClerkPacerOptions,
+  CivicClerkTenant,
+  CivicClerkTurnoverEvent,
+} from '../civicclerk.ts';
 import { cleanRows, countsOf } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource, DirectoryUnit } from './types.ts';
 
@@ -35,13 +43,15 @@ export const CIVICCLERK_ROSTERS: DirectorySource = {
     'Multi-tenant CivicClerk OData API reader covering 482 Census-PID-mapped municipalities, counties, and townships across 46 states from data/civicclerk-tenants.json. Extracts sitting members from recorded minutesItemVotes and roll-call attendance lines with polite pacing (1 req/2s/host), stop-on-challenge/403/429, and zero PII.',
 };
 
-/** Reads one CivicClerk tenant's sitting roster into a `DirectoryRead`. */
+/** Reads one CivicClerk tenant's sitting roster into a `DirectoryRead` and watches for turnover signals. */
 export async function readCivicClerkTenantRoster(
   ctx: RunContext,
   tenant: CivicClerkTenant,
   options?: CivicClerkPacerOptions & {
     readonly lookbackDays?: number;
     readonly maxMeetings?: number;
+    readonly maxTurnoverMeetings?: number;
+    readonly watchTurnover?: boolean;
     readonly unitOverride?: DirectoryUnit;
   },
 ): Promise<DirectoryRead> {
@@ -51,6 +61,21 @@ export async function readCivicClerkTenantRoster(
       ...options,
       directory: CIVICCLERK_ROSTERS_KEY,
     });
+    if (!result.stopped && options?.watchTurnover !== false) {
+      const turnover = await detectCivicClerkTurnoverEvents(ctx, tenant, {
+        ...options,
+        maxMeetings: options?.maxTurnoverMeetings ?? 5,
+      }).catch(() => null);
+      if (turnover !== null && turnover.events.length > 0) {
+        const kinds = [...new Set(turnover.events.map((e) => e.kind))].sort();
+        ctx.log.info('civicclerk.turnover', {
+          tenant: tenant.slug,
+          state: tenant.state,
+          events: turnover.events.length,
+          kinds,
+        });
+      }
+    }
     if (result.rows.length === 0) {
       if (result.stopped) {
         return {
@@ -169,4 +194,33 @@ export async function readCivicClerkStateRosters(
     failed,
     unreadLines: [],
   };
+}
+
+/**
+ * Runs the CivicClerk turnover watch (resignations, vacancies, appointments, oaths of office, and
+ * cancelled elections) for all verified tenants in `state` matching `units` by exact Census PID.
+ */
+export async function readCivicClerkStateTurnover(
+  ctx: RunContext,
+  state: string,
+  units: readonly CivicClerkStateUnit[],
+  options?: CivicClerkPacerOptions & {
+    readonly tenants?: readonly CivicClerkTenant[];
+    readonly lookbackDays?: number;
+    readonly maxMeetings?: number;
+  },
+): Promise<readonly CivicClerkTurnoverEvent[]> {
+  const byPid = new Map(units.map((u) => [u.source_key, u]));
+  const tenants = options?.tenants ?? (await loadCivicClerkTenants());
+  const matched = tenants.filter(
+    (tenant) => tenant.state === state && byPid.has(`census:${tenant.censusPid6}`),
+  );
+  const events: CivicClerkTurnoverEvent[] = [];
+  for (const tenant of matched) {
+    const watch = await detectCivicClerkTurnoverEvents(ctx, tenant, options).catch(() => null);
+    if (watch !== null) {
+      events.push(...watch.events);
+    }
+  }
+  return events;
 }

@@ -878,9 +878,10 @@ government_types:
         track_set: mi_muni_city_even_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3"
-          quote: "City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot."
-          citation: "MCL 117.3(b); Home Rule City Charters"
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3'
+          quote: null
+          citation: 'MCL 117.3(b); Home Rule City Charters'
+          note: 'City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -941,9 +942,10 @@ government_types:
         track_set: mi_muni_city_even_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3"
-          quote: "City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot."
-          citation: "MCL 117.3(b); Home Rule City Charters"
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3'
+          quote: null
+          citation: 'MCL 117.3(b); Home Rule City Charters'
+          note: 'City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1004,9 +1006,10 @@ government_types:
         track_set: mi_muni_city_even_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3"
-          quote: "City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot."
-          citation: "MCL 117.3(b); Home Rule City Charters"
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3'
+          quote: null
+          citation: 'MCL 117.3(b); Home Rule City Charters'
+          note: 'City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1067,9 +1070,10 @@ government_types:
         track_set: mi_muni_city_even_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3"
-          quote: "City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot."
-          citation: "MCL 117.3(b); Home Rule City Charters"
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3'
+          quote: null
+          citation: 'MCL 117.3(b); Home Rule City Charters'
+          note: 'City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot.'
         powers: []
         pay:
           local: true
@@ -1113,9 +1117,10 @@ government_types:
         track_set: mi_muni_city_even_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3"
-          quote: "City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot."
-          citation: "MCL 117.3(b); Home Rule City Charters"
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3'
+          quote: null
+          citation: 'MCL 117.3(b); Home Rule City Charters'
+          note: 'City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot.'
         powers: []
         pay:
           local: true
@@ -1156,9 +1161,10 @@ government_types:
         track_set: mi_muni_city_odd_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3"
-          quote: "City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot."
-          citation: "MCL 117.3(b); Home Rule City Charters"
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3'
+          quote: null
+          citation: 'MCL 117.3(b); Home Rule City Charters'
+          note: 'City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot.'
         powers: []
         pay:
           local: true
@@ -1202,9 +1208,10 @@ government_types:
         track_set: mi_muni_city_odd_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3"
-          quote: "City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot."
-          citation: "MCL 117.3(b); Home Rule City Charters"
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3'
+          quote: null
+          citation: 'MCL 117.3(b); Home Rule City Charters'
+          note: 'City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1273,9 +1280,10 @@ government_types:
         track_set: mi_muni_city_odd_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3"
-          quote: "City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot."
-          citation: "MCL 117.3(b); Home Rule City Charters"
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3'
+          quote: null
+          citation: 'MCL 117.3(b); Home Rule City Charters'
+          note: 'City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1336,9 +1344,10 @@ government_types:
         track_set: mi_muni_city_odd_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3"
-          quote: "City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot."
-          citation: "MCL 117.3(b); Home Rule City Charters"
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3'
+          quote: null
+          citation: 'MCL 117.3(b); Home Rule City Charters'
+          note: 'City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot.'
         powers:
           - power: election-administration
             relevance: 2
@@ -1379,9 +1388,10 @@ government_types:
         track_set: mi_muni_city_odd_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3"
-          quote: "City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot."
-          citation: "MCL 117.3(b); Home Rule City Charters"
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3'
+          quote: null
+          citation: 'MCL 117.3(b); Home Rule City Charters'
+          note: 'City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot.'
         powers:
           - power: public-fund-investment
             relevance: 2
@@ -2129,9 +2139,10 @@ government_types:
         track_set: mi_muni_city_odd_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3"
-          quote: "City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot."
-          citation: "MCL 117.3(b); Home Rule City Charters"
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3'
+          quote: null
+          citation: 'MCL 117.3(b); Home Rule City Charters'
+          note: 'City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot.'
         powers: []
         pay:
           local: true
@@ -2184,9 +2195,10 @@ government_types:
         track_set: mi_muni_city_odd_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3"
-          quote: "City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot."
-          citation: "MCL 117.3(b); Home Rule City Charters"
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3'
+          quote: null
+          citation: 'MCL 117.3(b); Home Rule City Charters'
+          note: 'City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot.'
         powers: []
         pay:
           local: true
@@ -2241,9 +2253,10 @@ government_types:
         track_set: mi_muni_city_odd_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3"
-          quote: "City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot."
-          citation: "MCL 117.3(b); Home Rule City Charters"
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3'
+          quote: null
+          citation: 'MCL 117.3(b); Home Rule City Charters'
+          note: 'City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot.'
         powers: []
         pay:
           local: true
@@ -2313,9 +2326,10 @@ government_types:
         track_set: mi_muni_city_odd_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3"
-          quote: "City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot."
-          citation: "MCL 117.3(b); Home Rule City Charters"
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3'
+          quote: null
+          citation: 'MCL 117.3(b); Home Rule City Charters'
+          note: 'City elections under nonpartisan home-rule city charters nominate and elect officers without party designation on the ballot.'
         powers: []
         pay:
           local: true

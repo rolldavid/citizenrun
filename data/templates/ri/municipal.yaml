@@ -639,9 +639,10 @@ government_types:
         track_set: ri_muni_city_nonpartisan
         partisan:
           value: false
-          source_url: "https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf"
-          quote: "Nonpartisan (even year)"
-          citation: "R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), East Providence"
+          source_url: 'https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf'
+          quote: null
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), East Providence'
+          note: 'Nonpartisan (even year)'
         powers:
           - power: poll-worker-appointments
             relevance: 2

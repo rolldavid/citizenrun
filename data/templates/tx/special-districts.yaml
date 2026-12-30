@@ -1172,9 +1172,9 @@ special_districts:
         track_set: tx_local
         partisan:
           value: false
-          source_url: "https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm"
+          source_url: 'https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm'
           quote: "A candidate's name may appear on the ballot only as an independent."
-          citation: "Tex. Elec. Code § 144.002"
+          citation: 'Tex. Elec. Code § 144.002'
         powers: []
         pay: null
         pay_range: null
@@ -1277,9 +1277,9 @@ special_districts:
         track_set: tx_local
         partisan:
           value: false
-          source_url: "https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm"
+          source_url: 'https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm'
           quote: "A candidate's name may appear on the ballot only as an independent."
-          citation: "Tex. Elec. Code § 144.002"
+          citation: 'Tex. Elec. Code § 144.002'
         powers: []
         pay: null
         pay_range: null
@@ -1349,9 +1349,9 @@ special_districts:
         track_set: tx_local
         partisan:
           value: false
-          source_url: "https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm"
+          source_url: 'https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm'
           quote: "A candidate's name may appear on the ballot only as an independent."
-          citation: "Tex. Elec. Code § 144.002"
+          citation: 'Tex. Elec. Code § 144.002'
         powers: []
         pay: null
         pay_range: null

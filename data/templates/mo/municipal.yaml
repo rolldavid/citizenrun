@@ -1552,11 +1552,7 @@ government_types:
           citation: RSMo 80.060
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan:
-          value: false
-          source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=115.341"
-          quote: "Municipal, school district, and special district offices elected on the April municipal election day are elected on a nonpartisan ballot unless a city provides for a primary by ordinance."
-          citation: "RSMo 115.341; RSMo 115.121.3"
+        partisan: null
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2407,12 +2403,7 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan:
-          value: false
-          source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=79.035"
-          quote: "the governing body may provide for a primary election, to be held on one of the days specified in section 115.123, only by ordinance."
-          citation: "RSMo 79.035; RSMo 77.040 (statutory default; a city may provide for a primary by ordinance)"
-          default: true
+        partisan: null
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -3304,12 +3295,7 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan:
-          value: false
-          source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=79.035"
-          quote: "the governing body may provide for a primary election, to be held on one of the days specified in section 115.123, only by ordinance."
-          citation: "RSMo 79.035; RSMo 77.040 (statutory default; a city may provide for a primary by ordinance)"
-          default: true
+        partisan: null
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -4089,12 +4075,7 @@ government_types:
         term_limit_terms: null
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
-        partisan:
-          value: false
-          source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=79.035"
-          quote: "the governing body may provide for a primary election, to be held on one of the days specified in section 115.123, only by ordinance."
-          citation: "RSMo 79.035; RSMo 77.040 (statutory default; a city may provide for a primary by ordinance)"
-          default: true
+        partisan: null
         powers:
           - power: public-fund-investment
             relevance: 2

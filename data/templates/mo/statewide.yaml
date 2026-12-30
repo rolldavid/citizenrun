@@ -532,9 +532,10 @@ statewide:
     track_set: 'mo_pension_trustee'
     partisan:
       value: false
-      source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=104.450"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "RSMo 104.450"
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.450'
+      quote: null
+      citation: 'RSMo 104.450'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -585,9 +586,10 @@ statewide:
     track_set: 'mo_pension_trustee'
     partisan:
       value: false
-      source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=104.450"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "RSMo 104.450"
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.450'
+      quote: null
+      citation: 'RSMo 104.450'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -638,9 +640,10 @@ statewide:
     track_set: 'mo_pension_trustee'
     partisan:
       value: false
-      source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=104.160"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "RSMo 104.160"
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+      quote: null
+      citation: 'RSMo 104.160'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -691,9 +694,10 @@ statewide:
     track_set: 'mo_pension_trustee'
     partisan:
       value: false
-      source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=104.160"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "RSMo 104.160"
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+      quote: null
+      citation: 'RSMo 104.160'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -744,9 +748,10 @@ statewide:
     track_set: 'mo_pension_trustee'
     partisan:
       value: false
-      source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=104.160"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "RSMo 104.160"
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+      quote: null
+      citation: 'RSMo 104.160'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -797,9 +802,10 @@ statewide:
     track_set: 'mo_pension_trustee'
     partisan:
       value: false
-      source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=104.160"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "RSMo 104.160"
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+      quote: null
+      citation: 'RSMo 104.160'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -854,9 +860,10 @@ statewide:
     track_set: 'mo_pension_trustee'
     partisan:
       value: false
-      source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=169.020"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "RSMo 169.020.3"
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=169.020'
+      quote: null
+      citation: 'RSMo 169.020.3'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -920,9 +927,10 @@ statewide:
     track_set: 'mo_pension_trustee'
     partisan:
       value: false
-      source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=50.1030"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "RSMo 50.1030.1"
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=50.1030'
+      quote: null
+      citation: 'RSMo 50.1030.1'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -986,9 +994,10 @@ statewide:
     track_set: 'mo_pension_trustee'
     partisan:
       value: false
-      source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=56.809"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "RSMo 56.809.1"
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.809'
+      quote: null
+      citation: 'RSMo 56.809.1'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -1052,9 +1061,10 @@ statewide:
     track_set: 'mo_pension_trustee'
     partisan:
       value: false
-      source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=57.958"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "RSMo 57.958.1"
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.958'
+      quote: null
+      citation: 'RSMo 57.958.1'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

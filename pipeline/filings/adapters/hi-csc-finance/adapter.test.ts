@@ -217,6 +217,43 @@ describe('hi-csc-finance adapter', () => {
     expect(repeat).toBeNull();
   });
 
+  it('reads live Hawaii CSC affidavit_filing_date and statement_of_intent_filing_date fields', () => {
+    const records = sanitizeHiCscRows({
+      affidavitRows: [
+        {
+          reg_no: 'CC20001',
+          candidate_name: 'Santos, Avery',
+          office: 'Governor',
+          election_period: '2026-2028',
+          affidavit_filing_date: '2026-12-18T00:00:00.000',
+          status: 'Active',
+        },
+        {
+          reg_no: 'CC20002',
+          candidate_name: 'Okafor, Taylor',
+          office: 'Senate',
+          district: '12',
+          election_period: '2026-2028',
+          statement_of_intent_filing_date: '2026-12-22T00:00:00.000',
+          status: 'Active',
+        },
+      ],
+      orgReportRows: [],
+      minYear: 2026,
+    });
+    const byReg = new Map(records.map((r) => [r.regNo, r]));
+    expect(byReg.get('CC20001')?.filedOn).toBe('2026-12-18');
+    expect(byReg.get('CC20002')?.filedOn).toBe('2026-12-22');
+
+    const parsed = parseHiCscFinance(
+      Buffer.from(JSON.stringify({ version: 1, records }), 'utf8'),
+      buildParseContext(),
+    );
+    const byName = new Map(parsed.rows.map((r) => [r.row.name, r]));
+    expect(byName.get('Santos, Avery')?.row.filed_on).toBe('2026-12-18');
+    expect(byName.get('Okafor, Taylor')?.row.filed_on).toBe('2026-12-22');
+  });
+
   it('normalizes HI offices and rejects invalid snapshot JSON or host challenges', async () => {
     expect(normaliseHiOfficeLabel('LT. GOVERNOR')).toBe('Lieutenant Governor');
     expect(normaliseHiOfficeLabel('OHA')).toBe('Office of Hawaiian Affairs');

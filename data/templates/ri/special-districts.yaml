@@ -219,9 +219,10 @@ special_districts:
         track_set: ri_district_western_coventry
         partisan:
           value: false
-          source_url: "https://www.wcfd.net/"
-          quote: "Fire district officers are elected at nonpartisan district elections without political party designation."
-          citation: "Western Coventry Fire District, Official District Notice (Nov. 15, 2026)"
+          source_url: 'https://www.wcfd.net/'
+          quote: null
+          citation: 'Western Coventry Fire District, Official District Notice (Nov. 15, 2026)'
+          note: 'Fire district officers are elected at nonpartisan district elections without political party designation.'
         powers: []
         pay:
           local: true
@@ -286,9 +287,10 @@ special_districts:
         track_set: ri_district_richmond_carolina
         partisan:
           value: false
-          source_url: "https://www.rcfd.org/content/board/"
-          quote: "Fire district officers are elected at nonpartisan district elections without political party designation."
-          citation: "Richmond-Carolina Fire District Board of Directors (three-year staggered terms)"
+          source_url: 'https://www.rcfd.org/content/board/'
+          quote: null
+          citation: 'Richmond-Carolina Fire District Board of Directors (three-year staggered terms)'
+          note: 'Fire district officers are elected at nonpartisan district elections without political party designation.'
         powers: []
         pay:
           local: true
@@ -418,9 +420,10 @@ special_districts:
         track_set: ri_district_charlestown_fire
         partisan:
           value: false
-          source_url: "https://www.charlestownfd.org/board-of-engineers"
-          quote: "Fire district officers are elected at nonpartisan district elections without political party designation."
-          citation: "Charlestown Fire District Charter, § 4"
+          source_url: 'https://www.charlestownfd.org/board-of-engineers'
+          quote: null
+          citation: 'Charlestown Fire District Charter, § 4'
+          note: 'Fire district officers are elected at nonpartisan district elections without political party designation.'
         powers: []
         pay:
           local: true

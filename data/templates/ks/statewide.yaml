@@ -569,9 +569,10 @@ statewide:
     track_set: 'ks_pension_board'
     partisan:
       value: false
-      source_url: "https://www.ksrevisor.gov/statutes/chapters/ch74/074_049_0005.html"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "K.S.A. 74-4905(b)(1)"
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_049_0005.html'
+      quote: null
+      citation: 'K.S.A. 74-4905(b)(1)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

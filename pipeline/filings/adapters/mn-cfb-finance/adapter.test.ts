@@ -10,6 +10,8 @@ import {
   MN_CFB_FINANCE_SOURCE_ID,
   createMnCfbFinance,
   extractMnCfbCommittees,
+  mnElectionForYear,
+  parseMnCfbCommitteeRecords,
   parseMnCfbFinance,
   parseMnCommitteeSeat,
 } from './adapter.ts';
@@ -143,6 +145,38 @@ describe('the Minnesota CFB finance registrations adapter', () => {
       previous: snapshot === null ? null : { ...snapshot, rawKey: snapshot.bodyKey },
     });
     expect(repeat).toBeNull();
+  });
+
+  it('keeps odd-year 2027 local/municipal candidates in 2027 while rounding state candidates to 2028', () => {
+    expect(mnElectionForYear(2027, 'City Council').date).toBe('2027-11-02');
+    expect(mnElectionForYear(2027, 'Mayor').date).toBe('2027-11-02');
+    expect(mnElectionForYear(2027, 'School Board').date).toBe('2027-11-02');
+    expect(mnElectionForYear(2027, 'State Representative').date).toBe('2028-11-07');
+
+    const parsed = parseMnCfbCommitteeRecords(
+      [
+        {
+          regNum: '29001',
+          candidateName: 'Santos, Avery',
+          officeCode: 'Mayor',
+          officeTitle: 'Mayor',
+          latestYear: 2027,
+          latestReceiptDate: '2027-02-01',
+        },
+        {
+          regNum: '29002',
+          candidateName: 'Okafor, Taylor',
+          officeCode: 'House',
+          officeTitle: 'State Representative',
+          latestYear: 2027,
+          latestReceiptDate: '2027-02-01',
+        },
+      ],
+      PARSE_CTX,
+    );
+    const byLast = new Map(parsed.rows.map((r) => [r.row.last_name, r]));
+    expect(byLast.get('Santos')?.row.election_date).toBe('2027-11-02');
+    expect(byLast.get('Okafor')?.row.election_date).toBe('2028-11-07');
   });
 
   it('rejects malformed snapshot JSON and missing CSV columns', async () => {

@@ -7,6 +7,7 @@ import {
   CIVICCLERK_ROSTERS,
   CIVICCLERK_ROSTERS_KEY,
   readCivicClerkStateRosters,
+  readCivicClerkStateTurnover,
   readCivicClerkTenantRoster,
 } from './civicclerk-rosters.ts';
 
@@ -162,5 +163,50 @@ describe('CivicClerk multi-tenant rosters reader', () => {
       { tenants: TENANTS, minDelayMs: 0 },
     );
     expect(empty).toBeNull();
+  });
+
+  it('detects CivicClerk turnover signals across matched state tenants', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = scriptFetcher(bucket, (req) => {
+      const url = new URL(req.url);
+      if (url.pathname.endsWith('/Events')) {
+        return json({
+          value: [
+            {
+              id: 3,
+              agendaId: 303,
+              startDateTime: '2026-12-15T18:00:00Z',
+              categoryName: 'City Council',
+            },
+          ],
+        });
+      }
+      return json({
+        id: 303,
+        items: [
+          {
+            id: 11,
+            agendaObjectItemName:
+              'Resignation of Councilmember District 2 and Declaration of Vacancy',
+            agendaObjectItemDescription: 'Council considers appointment to fill the vacant seat.',
+          },
+          {
+            id: 12,
+            agendaObjectItemName:
+              'Certificate of Unopposed Candidates and Cancellation of Election',
+          },
+        ],
+      });
+    });
+
+    const events = await readCivicClerkStateTurnover(
+      s09Context(bucket, fetcher),
+      'GA',
+      [{ source_key: 'census:124499', state: 'GA', name: 'Fixtureville city', kind: 'city' }],
+      { tenants: TENANTS, minDelayMs: 0 },
+    );
+    expect(events.map((e) => e.kind)).toEqual(
+      expect.arrayContaining(['resignation', 'vacancy', 'appointment', 'cancelled_election']),
+    );
   });
 });

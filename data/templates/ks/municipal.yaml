@@ -397,10 +397,11 @@ government_types:
         track_set: ks_muni_city_filing
         partisan:
           value: false
-          source_url: "https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-IV-Candidates.pdf"
-          quote: "The fall city and school board elections are nonpartisan."
-          citation: "Kansas Election Standards ch. IV (K.S.A. 25-2009; K.S.A. 25-2113)"
+          source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-IV-Candidates.pdf'
+          quote: null
+          citation: 'Kansas Election Standards ch. IV (K.S.A. 25-2009; K.S.A. 25-2113)'
           default: true
+          note: 'The fall city and school board elections are nonpartisan.'
         powers:
           - power: 'property-tax-levy'
             relevance: 2

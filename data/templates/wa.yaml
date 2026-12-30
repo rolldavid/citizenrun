@@ -1377,9 +1377,10 @@ government_types:
         track_set: wa_filing_week
         partisan:
           value: false
-          source_url: "https://clark.wa.gov/councilors"
-          quote: "Clark County councilors are elected on a nonpartisan ballot under the amended Clark County Home Rule Charter."
-          citation: "Clark County Home Rule Charter, § 6.1"
+          source_url: 'https://clark.wa.gov/councilors'
+          quote: null
+          citation: 'Clark County Home Rule Charter, § 6.1'
+          note: 'Clark County councilors are elected on a nonpartisan ballot under the amended Clark County Home Rule Charter.'
         powers: []
         pay:
           local: true
@@ -1418,9 +1419,10 @@ government_types:
         track_set: wa_filing_week
         partisan:
           value: false
-          source_url: "https://www.whatcomcounty.us/268/County-Council"
-          quote: "All elected county offices under the Whatcom County Home Rule Charter are nonpartisan."
-          citation: "Whatcom County Home Rule Charter, § 4.10"
+          source_url: 'https://www.whatcomcounty.us/268/County-Council'
+          quote: null
+          citation: 'Whatcom County Home Rule Charter, § 4.10'
+          note: 'All elected county offices under the Whatcom County Home Rule Charter are nonpartisan.'
         powers: []
         pay:
           local: true
@@ -1459,9 +1461,10 @@ government_types:
         track_set: wa_filing_week
         partisan:
           value: false
-          source_url: "https://www.whatcomcounty.us/268/County-Council"
-          quote: "All elected county offices under the Whatcom County Home Rule Charter are nonpartisan."
-          citation: "Whatcom County Home Rule Charter, § 4.10"
+          source_url: 'https://www.whatcomcounty.us/268/County-Council'
+          quote: null
+          citation: 'Whatcom County Home Rule Charter, § 4.10'
+          note: 'All elected county offices under the Whatcom County Home Rule Charter are nonpartisan.'
         powers: []
         pay:
           local: true
@@ -1500,9 +1503,10 @@ government_types:
         track_set: wa_filing_week
         partisan:
           value: true
-          source_url: "https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110"
-          quote: "Pierce County Council and Assessor-Treasurer are partisan offices under RCW 29A.04.110 and the Pierce County Home Rule Charter."
-          citation: "Pierce County Home Rule Charter, § 4.10"
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
+          quote: null
+          citation: 'Pierce County Home Rule Charter, § 4.10'
+          note: 'Pierce County Council and Assessor-Treasurer are partisan offices under RCW 29A.04.110 and the Pierce County Home Rule Charter.'
         powers: []
         pay:
           local: true
@@ -1709,9 +1713,10 @@ government_types:
         track_set: wa_filing_week
         partisan:
           value: true
-          source_url: "https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110"
-          quote: "Pierce County Council and Assessor-Treasurer are partisan offices under RCW 29A.04.110 and the Pierce County Home Rule Charter."
-          citation: "Pierce County Home Rule Charter, § 4.10"
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
+          quote: null
+          citation: 'Pierce County Home Rule Charter, § 4.10'
+          note: 'Pierce County Council and Assessor-Treasurer are partisan offices under RCW 29A.04.110 and the Pierce County Home Rule Charter.'
         powers:
           - power: property-assessment
             relevance: 3
@@ -8407,9 +8412,10 @@ special_districts:
         track_set: wa_filing_week
         partisan:
           value: false
-          source_url: "https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231"
-          quote: "Special purpose district offices including water, sewer, and utility district commissioners are nonpartisan offices."
-          citation: "RCW 29A.52.231"
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
+          quote: null
+          citation: 'RCW 29A.52.231'
+          note: 'Special purpose district offices including water, sewer, and utility district commissioners are nonpartisan offices.'
         powers: []
         pay: null
         pay_range: null

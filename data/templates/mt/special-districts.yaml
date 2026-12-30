@@ -558,9 +558,10 @@ special_districts:
         track_set: mt_district_may
         partisan:
           value: false
-          source_url: "https://www.yellowstonecountymt.gov/elections/candidates/"
-          quote: "Special District elections are nonpartisan. Party reference is not required."
-          citation: "Yellowstone County Elections; MCA §§ 13-1-505, 7-13-2232"
+          source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+          quote: null
+          citation: 'Yellowstone County Elections; MCA §§ 13-1-505, 7-13-2232'
+          note: 'Special District elections are nonpartisan. Party reference is not required.'
         powers: []
         pay: null
         pay_range: null

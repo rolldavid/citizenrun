@@ -983,9 +983,10 @@ statewide:
     track_set: 'ms_pension_board'
     partisan:
       value: false
-      source_url: "https://www.pers.ms.gov/leadership"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "Miss. Code Ann. 25-11-15 (Public Employees’ Retirement System, Board of Trustees page)"
+      source_url: 'https://www.pers.ms.gov/leadership'
+      quote: null
+      citation: 'Miss. Code Ann. 25-11-15 (Public Employees’ Retirement System, Board of Trustees page)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

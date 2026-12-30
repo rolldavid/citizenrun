@@ -420,9 +420,10 @@ statewide:
     track_set: 'ri_pension_board'
     partisan:
       value: false
-      source_url: "https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.I. Gen. Laws § 36-8-4(c)(2)"
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+      quote: null
+      citation: 'R.I. Gen. Laws § 36-8-4(c)(2)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -473,9 +474,10 @@ statewide:
     track_set: 'ri_pension_board'
     partisan:
       value: false
-      source_url: "https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.I. Gen. Laws § 36-8-4(c)(2)"
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+      quote: null
+      citation: 'R.I. Gen. Laws § 36-8-4(c)(2)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -526,9 +528,10 @@ statewide:
     track_set: 'ri_pension_board'
     partisan:
       value: false
-      source_url: "https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.I. Gen. Laws § 36-8-4(c)(2)"
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+      quote: null
+      citation: 'R.I. Gen. Laws § 36-8-4(c)(2)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -579,9 +582,10 @@ statewide:
     track_set: 'ri_pension_board'
     partisan:
       value: false
-      source_url: "https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "R.I. Gen. Laws § 36-8-4(c)(2)"
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+      quote: null
+      citation: 'R.I. Gen. Laws § 36-8-4(c)(2)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

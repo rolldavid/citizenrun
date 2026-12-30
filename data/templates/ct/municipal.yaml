@@ -1054,10 +1054,11 @@ government_types:
         track_set: ct_muni_partisan
         partisan:
           value: true
-          source_url: "https://www.cga.ct.gov/current/pub/chap_153.htm"
-          quote: "party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party"
-          citation: "Conn. Gen. Stat. § 9-390(a) (statutory default unless municipal charter provides nonpartisan elections)"
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: null
+          citation: 'Conn. Gen. Stat. § 9-390(a) (statutory default unless municipal charter provides nonpartisan elections)'
           default: true
+          note: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party'
         powers:
           - power: 'rent-tenant-rules'
             relevance: 1

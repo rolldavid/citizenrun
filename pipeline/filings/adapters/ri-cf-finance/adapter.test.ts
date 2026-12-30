@@ -126,6 +126,29 @@ describe('ri-cf-finance adapter', () => {
     expect(fromHtml[0]?.candidateName).toBe('Casey Lin');
   });
 
+  it('keeps odd-year 2027 municipal and local candidates in 2027 while rounding state candidates to 2028', () => {
+    const csv = [
+      'OrgId,CommitteeType,Status,FirstName,LastName,Office,District,Municipality,Party,ElectionYear,DateFiled',
+      '601,Candidate,Active,Avery,Santos,Mayor,,Providence,Democratic,2027,2027-01-18',
+      '602,Candidate,Active,Taylor,Okafor,Town Council,2,,Independent,2027,2027-02-05',
+      '603,Candidate,Active,Casey,Brooks,Governor,,,Democratic,2027,2027-02-11',
+    ].join('\n');
+    const records = extractRiCfCandidates(csv, 2026);
+    const byId = new Map(records.map((r) => [r.orgId, r]));
+    expect(byId.get('601')?.electionYear).toBe(2027);
+    expect(byId.get('602')?.electionYear).toBe(2027);
+    expect(byId.get('603')?.electionYear).toBe(2028);
+
+    const parsed = parseRiCfFinance(
+      Buffer.from(JSON.stringify({ version: 1, records }), 'utf8'),
+      buildParseContext(),
+    );
+    const rowsByName = new Map(parsed.rows.map((r) => [r.row.name, r]));
+    expect(rowsByName.get('Avery Santos')?.row.election_date).toBe('2027-11-02');
+    expect(rowsByName.get('Taylor Okafor')?.row.election_date).toBe('2027-11-02');
+    expect(rowsByName.get('Casey Brooks')?.row.election_date).toBe('2028-11-07');
+  });
+
   it('rejects empty bodies, bad snapshots, and challenged hosts', async () => {
     expect(() => extractRiCfCandidates('', 2028)).toThrow(FilingFormatError);
     expect(() => parseRiCfFinance(Buffer.from('bad'), buildParseContext())).toThrow(

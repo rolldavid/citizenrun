@@ -163,7 +163,7 @@ describe('Massachusetts municipal family', () => {
     const council = officeTitled(CHELSEA_CITY, 'Chelsea city City Council');
     expect([council?.body_size, council?.partisan, council?.pay_annual_cents]).toEqual([
       null,
-      null,
+      false,
       null,
     ]);
   });

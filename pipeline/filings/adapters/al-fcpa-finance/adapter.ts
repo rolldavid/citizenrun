@@ -51,6 +51,10 @@ const MAX_BYTES = 48_000_000;
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/u;
 const MDY_DATE_RE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s.*)?$/u;
 const YEAR_RE = /\b(20\d{2})\b/u;
+const AL_LOCAL_OFFICE_RE =
+  /\b(?:mayor|city\s+council|town\s+council|council(?:or|lor|member)?|alderman|municipal|city|town|village|school\s+board|board\s+of\s+education|county|sheriff|district\s+attorney|tax\s+assessor|tax\s+collector|revenue\s+commissioner|probate|coroner|constable|circuit\s+clerk|circuit\s+judge|district\s+judge)\b/iu;
+const AL_STATE_OR_FEDERAL_OFFICE_RE =
+  /\b(?:governor|lieutenant\s+governor|lt\.?\s+governor|attorney\s+general|secretary\s+of\s+state|state\s+treasurer|state\s+auditor|commissioner\s+of\s+agriculture|public\s+service\s+commission(?:er)?|supreme\s+court|associate\s+justice|chief\s+justice|court\s+of\s+(?:civil|criminal)\s+appeals|state\s+senat(?:e|or)|state\s+(?:house|rep(?:resentative)?)|u\.?s\.?\s+(?:senat(?:e|or)|rep(?:resentative)?|house|congress)|united\s+states)\b|^(?:senate|senator|house|representative)$/iu;
 
 /** One contact-free Alabama FCPA candidate committee record stored in the sanitized snapshot. */
 export type AlFcpaCandidateRecord = {
@@ -243,6 +247,14 @@ export function resolveAlFcpaOffice(
   return null;
 }
 
+/** True only for even-year Alabama state or federal offices; never for local/county offices. */
+function isAlStateOrFederalOffice(office: string, county: string | null): boolean {
+  const norm = normaliseOfficeText(office);
+  if (county !== null) return false;
+  if (AL_LOCAL_OFFICE_RE.test(norm)) return false;
+  return AL_STATE_OR_FEDERAL_OFFICE_RE.test(norm);
+}
+
 /**
  * Parses raw Alabama FCPA CSV text strictly in memory, ignoring all donor/address/contact columns
  * and returning deduplicated, sorted `AlFcpaCandidateRecord` rows.
@@ -302,7 +314,12 @@ export function extractAlFcpaCandidatesFromCsv(
     const yearMatch =
       YEAR_RE.exec(yearRaw) ?? (registeredOn !== null ? YEAR_RE.exec(registeredOn) : null);
     const parsedYear = yearMatch !== null ? Number(yearMatch[1]) : minYear;
-    const electionYear = parsedYear % 2 === 0 ? parsedYear : parsedYear + 1;
+    const electionYear =
+      parsedYear % 2 === 0
+        ? parsedYear
+        : isAlStateOrFederalOffice(office, county)
+          ? parsedYear + 1
+          : parsedYear;
     if (electionYear < minYear) continue;
 
     const key = `${orgId}|${office.toUpperCase()}|${String(electionYear)}`;

@@ -52,10 +52,11 @@ government_types:
         track_set: 'tn_school_nonpartisan'
         partisan:
           value: false
-          source_url: "https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf"
-          quote: "School board elections are nonpartisan by default unless a local party executive committee votes to hold partisan primaries under Tenn. Code Ann. § 49-2-201(a)(1)."
-          citation: "Tenn. Code Ann. § 49-2-201(a)(1) (nonpartisan default unless county political party executive committee opts into partisan primaries)"
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf'
+          quote: null
+          citation: 'Tenn. Code Ann. § 49-2-201(a)(1) (nonpartisan default unless county political party executive committee opts into partisan primaries)'
           default: true
+          note: 'School board elections are nonpartisan by default unless a local party executive committee votes to hold partisan primaries under Tenn. Code Ann. § 49-2-201(a)(1).'
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -121,10 +122,11 @@ government_types:
         track_set: 'tn_school_nonpartisan'
         partisan:
           value: false
-          source_url: "https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf"
-          quote: "School board elections are nonpartisan by default unless a local party executive committee votes to hold partisan primaries under Tenn. Code Ann. § 49-2-201(a)(1)."
-          citation: "Tenn. Code Ann. § 49-2-201(a)(1) (nonpartisan default unless county political party executive committee opts into partisan primaries)"
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf'
+          quote: null
+          citation: 'Tenn. Code Ann. § 49-2-201(a)(1) (nonpartisan default unless county political party executive committee opts into partisan primaries)'
           default: true
+          note: 'School board elections are nonpartisan by default unless a local party executive committee votes to hold partisan primaries under Tenn. Code Ann. § 49-2-201(a)(1).'
         powers:
           - power: 'school-governance'
             relevance: 3

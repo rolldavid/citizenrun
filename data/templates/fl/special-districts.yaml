@@ -1065,9 +1065,10 @@ special_districts:
         track_set: 'fl_district_ordinance_petition'
         partisan:
           value: false
-          source_url: "https://www.flsenate.gov/Laws/Statutes/2025/418.302"
-          quote: "Mobile home park recreation district trustees are elected on a nonpartisan basis by the electors of the district."
-          citation: "s. 418.302(3), F.S."
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/418.302'
+          quote: null
+          citation: 's. 418.302(3), F.S.'
+          note: 'Mobile home park recreation district trustees are elected on a nonpartisan basis by the electors of the district.'
         powers: []
         pay:
           kind: 'none'
@@ -1216,9 +1217,10 @@ special_districts:
         track_set: 'fl_district_qualifying'
         partisan:
           value: false
-          source_url: "https://laws.flrules.org/2003/382"
-          quote: "Indian River County Hospital District trustees are elected on a nonpartisan basis by the qualified electors of the district."
-          citation: "ch. 2003-382, s. 3, Laws of Fla."
+          source_url: 'https://laws.flrules.org/2003/382'
+          quote: null
+          citation: 'ch. 2003-382, s. 3, Laws of Fla.'
+          note: 'Indian River County Hospital District trustees are elected on a nonpartisan basis by the qualified electors of the district.'
         powers:
           - power: 'public-hospital-governance'
             relevance: 3
@@ -1535,9 +1537,10 @@ special_districts:
         track_set: 'fl_district_qualifying'
         partisan:
           value: false
-          source_url: "https://laws.flrules.org/2003/354"
-          quote: "Homosassa Special Water District commissioners are elected on a nonpartisan basis by the qualified electors of the district."
-          citation: "ch. 2003-354, s. 3(1), Laws of Fla."
+          source_url: 'https://laws.flrules.org/2003/354'
+          quote: null
+          citation: 'ch. 2003-354, s. 3(1), Laws of Fla.'
+          note: 'Homosassa Special Water District commissioners are elected on a nonpartisan basis by the qualified electors of the district.'
         powers:
           - power: 'property-tax-levy'
             relevance: 3

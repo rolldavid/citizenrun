@@ -140,6 +140,29 @@ describe('me-ethics-finance adapter', () => {
     expect(byName.get('Morgan Patel')?.row.party).toBe('independent');
   });
 
+  it('keeps odd-year 2027 municipal and local candidates in 2027 while rounding state candidates to 2028', () => {
+    const csv = [
+      'FilerID,FilerType,Status,FirstName,LastName,Office,District,County,Party,ElectionYear,RegistrationDate',
+      'ME201,Candidate,Active,Avery,Santos,City Council,1,,Unenrolled,2027,2027-01-20',
+      'ME202,Candidate,Active,Taylor,Okafor,School Board,,Cumberland County,Nonpartisan,2027,2027-02-04',
+      'ME203,Candidate,Active,Casey,Brooks,Governor,,,Democratic,2027,2027-02-10',
+    ].join('\n');
+    const records = extractMeEthicsCandidatesFromCsv(csv, 2026);
+    const byId = new Map(records.map((r) => [r.filerId, r]));
+    expect(byId.get('ME201')?.electionYear).toBe(2027);
+    expect(byId.get('ME202')?.electionYear).toBe(2027);
+    expect(byId.get('ME203')?.electionYear).toBe(2028);
+
+    const parsed = parseMeEthicsFinance(
+      Buffer.from(JSON.stringify({ version: 1, records }), 'utf8'),
+      buildParseContext(),
+    );
+    const rowsByName = new Map(parsed.rows.map((r) => [r.row.name, r]));
+    expect(rowsByName.get('Avery Santos')?.row.election_date).toBe('2027-11-02');
+    expect(rowsByName.get('Taylor Okafor')?.row.election_date).toBe('2027-11-02');
+    expect(rowsByName.get('Casey Brooks')?.row.election_date).toBe('2028-11-07');
+  });
+
   it('rejects 1-byte placeholder CSVs, bad snapshots, and fetch refusals', async () => {
     expect(() => extractMeEthicsCandidatesFromCsv('x', 2028)).toThrow(FilingFormatError);
     expect(() => parseMeEthicsFinance(Buffer.from('bad'), buildParseContext())).toThrow(

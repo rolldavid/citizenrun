@@ -123,9 +123,10 @@ government_types:
         track_set: il_muni_nonpartisan_primary
         partisan:
           value: false
-          source_url: "https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-22.htm"
-          quote: "Municipal officers of the City of Chicago are elected in nonpartisan elections with no party designation on the ballot."
-          citation: "65 ILCS 20/21-5(a); 65 ILCS 20/21-22(a); 65 ILCS 20/21-28"
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-22.htm'
+          quote: null
+          citation: '65 ILCS 20/21-5(a); 65 ILCS 20/21-22(a); 65 ILCS 20/21-28'
+          note: 'Municipal officers of the City of Chicago are elected in nonpartisan elections with no party designation on the ballot.'
         powers:
           - power: election-administration
             relevance: 1
@@ -186,9 +187,10 @@ government_types:
         track_set: il_muni_nonpartisan_primary
         partisan:
           value: false
-          source_url: "https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-22.htm"
-          quote: "Municipal officers of the City of Chicago are elected in nonpartisan elections with no party designation on the ballot."
-          citation: "65 ILCS 20/21-5(a); 65 ILCS 20/21-22(a); 65 ILCS 20/21-28"
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-22.htm'
+          quote: null
+          citation: '65 ILCS 20/21-5(a); 65 ILCS 20/21-22(a); 65 ILCS 20/21-28'
+          note: 'Municipal officers of the City of Chicago are elected in nonpartisan elections with no party designation on the ballot.'
         powers:
           - power: public-fund-investment
             relevance: 3
@@ -257,9 +259,10 @@ government_types:
         track_set: il_muni_nonpartisan_primary
         partisan:
           value: false
-          source_url: "https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-22.htm"
-          quote: "Municipal officers of the City of Chicago are elected in nonpartisan elections with no party designation on the ballot."
-          citation: "65 ILCS 20/21-5(a); 65 ILCS 20/21-22(a); 65 ILCS 20/21-28"
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-22.htm'
+          quote: null
+          citation: '65 ILCS 20/21-5(a); 65 ILCS 20/21-22(a); 65 ILCS 20/21-28'
+          note: 'Municipal officers of the City of Chicago are elected in nonpartisan elections with no party designation on the ballot.'
         powers:
           - power: zoning-land-use
             relevance: 3

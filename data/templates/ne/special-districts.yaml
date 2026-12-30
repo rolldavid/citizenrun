@@ -45,9 +45,10 @@ special_districts:
         track_set: 'ne_district_no_papers'
         partisan:
           value: false
-          source_url: "https://nebraskalegislature.gov/laws/statutes.php?statute=35-506"
-          quote: "District board members and trustees are nominated and elected on the nonpartisan ballot."
-          citation: "Neb. Rev. Stat. 35-506(2)"
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=35-506'
+          quote: null
+          citation: 'Neb. Rev. Stat. 35-506(2)'
+          note: 'District board members and trustees are nominated and elected on the nonpartisan ballot.'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -497,9 +498,10 @@ special_districts:
         track_set: 'ne_district_no_papers'
         partisan:
           value: false
-          source_url: "https://nebraskalegislature.gov/laws/statutes.php?statute=32-547"
-          quote: "District board members and trustees are nominated and elected on the nonpartisan ballot."
-          citation: "Neb. Rev. Stat. 32-547"
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-547'
+          quote: null
+          citation: 'Neb. Rev. Stat. 32-547'
+          note: 'District board members and trustees are nominated and elected on the nonpartisan ballot.'
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -600,9 +602,10 @@ special_districts:
         track_set: 'ne_district_road_trustee'
         partisan:
           value: false
-          source_url: "https://nebraskalegislature.gov/laws/statutes.php?statute=39-1606"
-          quote: "District board members and trustees are nominated and elected on the nonpartisan ballot."
-          citation: "Neb. Rev. Stat. 39-1606(2)(a)"
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1606'
+          quote: null
+          citation: 'Neb. Rev. Stat. 39-1606(2)(a)'
+          note: 'District board members and trustees are nominated and elected on the nonpartisan ballot.'
         powers:
           - power: 'local-transport-funding'
             relevance: 3
@@ -770,9 +773,10 @@ special_districts:
         track_set: ne_district_no_papers
         partisan:
           value: false
-          source_url: "https://nebraskalegislature.gov/laws/statutes.php?statute=12-913"
-          quote: "District board members and trustees are nominated and elected on the nonpartisan ballot."
-          citation: "Neb. Rev. Stat. 12-913 (elected at a public meeting)"
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=12-913'
+          quote: null
+          citation: 'Neb. Rev. Stat. 12-913 (elected at a public meeting)'
+          note: 'District board members and trustees are nominated and elected on the nonpartisan ballot.'
         powers: []
         pay: null
         pay_range: null

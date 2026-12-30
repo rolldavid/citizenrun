@@ -42,9 +42,10 @@ government_types:
         track_set: me_school_local
         partisan:
           value: false
-          source_url: "https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html"
-          quote: "School board directors and school committee members are elected on nonpartisan local ballots without party designation."
-          citation: "20-A M.R.S. § 1051; 30-A M.R.S. § 2528"
+          source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html'
+          quote: null
+          citation: '20-A M.R.S. § 1051; 30-A M.R.S. § 2528'
+          note: 'School board directors and school committee members are elected on nonpartisan local ballots without party designation.'
         powers:
           - power: school-governance
             relevance: 3
@@ -101,9 +102,10 @@ government_types:
         track_set: me_school_local
         partisan:
           value: false
-          source_url: "https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html"
-          quote: "School board directors and school committee members are elected on nonpartisan local ballots without party designation."
-          citation: "20-A M.R.S. § 1051; 30-A M.R.S. § 2528"
+          source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html'
+          quote: null
+          citation: '20-A M.R.S. § 1051; 30-A M.R.S. § 2528'
+          note: 'School board directors and school committee members are elected on nonpartisan local ballots without party designation.'
         powers:
           - power: school-governance
             relevance: 3
@@ -160,9 +162,10 @@ government_types:
         track_set: me_school_local
         partisan:
           value: false
-          source_url: "https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html"
-          quote: "School board directors and school committee members are elected on nonpartisan local ballots without party designation."
-          citation: "20-A M.R.S. § 1051; 30-A M.R.S. § 2528"
+          source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html'
+          quote: null
+          citation: '20-A M.R.S. § 1051; 30-A M.R.S. § 2528'
+          note: 'School board directors and school committee members are elected on nonpartisan local ballots without party designation.'
         powers:
           - power: school-governance
             relevance: 3
@@ -214,9 +217,10 @@ government_types:
         track_set: me_school_local
         partisan:
           value: false
-          source_url: "https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html"
-          quote: "School board directors and school committee members are elected on nonpartisan local ballots without party designation."
-          citation: "20-A M.R.S. § 1051; 30-A M.R.S. § 2528"
+          source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html'
+          quote: null
+          citation: '20-A M.R.S. § 1051; 30-A M.R.S. § 2528'
+          note: 'School board directors and school committee members are elected on nonpartisan local ballots without party designation.'
         powers:
           - power: school-governance
             relevance: 2
@@ -277,9 +281,10 @@ government_types:
         track_set: me_school_local
         partisan:
           value: false
-          source_url: "https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html"
-          quote: "School board directors and school committee members are elected on nonpartisan local ballots without party designation."
-          citation: "20-A M.R.S. § 1051; 30-A M.R.S. § 2528"
+          source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1051.html'
+          quote: null
+          citation: '20-A M.R.S. § 1051; 30-A M.R.S. § 2528'
+          note: 'School board directors and school committee members are elected on nonpartisan local ballots without party designation.'
         powers:
           - power: school-governance
             relevance: 3

@@ -1243,9 +1243,10 @@ statewide:
     track_set: 'al_pension_board'
     partisan:
       value: false
-      source_url: "https://alison.legislature.state.al.us/code-of-alabama?section=16-25-19"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "Ala. Code § 16-25-19(b)(4)"
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-25-19'
+      quote: null
+      citation: 'Ala. Code § 16-25-19(b)(4)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -1294,9 +1295,10 @@ statewide:
     track_set: 'al_pension_board'
     partisan:
       value: false
-      source_url: "https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "Ala. Code § 36-27-23(b)(6)"
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+      quote: null
+      citation: 'Ala. Code § 36-27-23(b)(6)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -1345,9 +1347,10 @@ statewide:
     track_set: 'al_pension_board'
     partisan:
       value: false
-      source_url: "https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "Ala. Code § 36-27-23(b)(7)"
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+      quote: null
+      citation: 'Ala. Code § 36-27-23(b)(7)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -1396,9 +1399,10 @@ statewide:
     track_set: 'al_pension_board'
     partisan:
       value: false
-      source_url: "https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "Ala. Code § 36-27-23(b)(8)a."
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+      quote: null
+      citation: 'Ala. Code § 36-27-23(b)(8)a.'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

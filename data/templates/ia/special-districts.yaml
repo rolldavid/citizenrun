@@ -519,10 +519,11 @@ special_districts:
         track_set: 'ia_district_by_notice'
         partisan:
           value: false
-          source_url: "https://www.legis.iowa.gov/docs/code/39.pdf"
-          quote: "There shall be elected at each general election, on a nonpartisan basis, the following officers:"
-          citation: "Iowa Code § 39.21"
-        # D-942: both listing units lie in counties the first levy sentence of 357.25 governs.
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: null
+          citation: 'Iowa Code § 39.21'
+          # D-942: both listing units lie in counties the first levy sentence of 357.25 governs.
+          note: 'There shall be elected at each general election, on a nonpartisan basis, the following officers:'
         powers:
           - power: 'water-supply-rates'
             relevance: 3
@@ -990,9 +991,10 @@ special_districts:
         track_set: ia_district_by_notice
         partisan:
           value: false
-          source_url: "https://www.legis.iowa.gov/docs/code/39.pdf"
-          quote: "There shall be elected at each general election, on a nonpartisan basis, the following officers:"
-          citation: "Iowa Code § 39.21"
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: null
+          citation: 'Iowa Code § 39.21'
+          note: 'There shall be elected at each general election, on a nonpartisan basis, the following officers:'
         powers: []
         pay: null
         pay_range: null
@@ -1089,9 +1091,10 @@ special_districts:
         track_set: ia_district_by_notice
         partisan:
           value: false
-          source_url: "https://www.legis.iowa.gov/docs/code/39.pdf"
-          quote: "There shall be elected at each general election, on a nonpartisan basis, the following officers:"
-          citation: "Iowa Code § 39.21"
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: null
+          citation: 'Iowa Code § 39.21'
+          note: 'There shall be elected at each general election, on a nonpartisan basis, the following officers:'
         powers: []
         pay: null
         pay_range: null
@@ -1150,9 +1153,10 @@ special_districts:
         track_set: ia_district_by_notice
         partisan:
           value: false
-          source_url: "https://www.legis.iowa.gov/docs/code/39.pdf"
-          quote: "There shall be elected at each general election, on a nonpartisan basis, the following officers:"
-          citation: "Iowa Code § 39.21"
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: null
+          citation: 'Iowa Code § 39.21'
+          note: 'There shall be elected at each general election, on a nonpartisan basis, the following officers:'
         powers: []
         pay: null
         pay_range: null

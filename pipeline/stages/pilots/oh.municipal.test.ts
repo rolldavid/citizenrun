@@ -402,9 +402,9 @@ describe('Ohio municipal family', () => {
       ['nonpartisan', '2025-08-06', '16:00'],
       ['write_in', '2025-08-25', '16:00'],
     ]);
-    // R.C. 3513.01(B) keeps each larger municipality's 1989 manner of nominating, which the
-    // listing does not carry: partisan stays unknown.
-    expect(office(COLDWATER_VILLAGE, 'Coldwater village Council').partisan).toBeNull();
+    // R.C. 3513.01(A) sets the statutory partisan default for cities and villages of 2,000 or more
+    // unless a local charter or petition rule provides otherwise; villages under 2,000 are nonpartisan.
+    expect(office(COLDWATER_VILLAGE, 'Coldwater village Council').partisan).toBe(true);
     expect(office(MENDON_VILLAGE, 'Mendon village Council').partisan).toBe(false);
     // Village mayors outside Cuyahoga County default to the 2023/2027 cycle; village clerks stay undated.
     expect(dates(MENDON_VILLAGE, 'Mendon village Mayor')).toEqual([

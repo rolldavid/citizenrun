@@ -579,9 +579,10 @@ statewide:
     track_set: 'ct_pension_board'
     partisan:
       value: false
-      source_url: "https://www.cga.ct.gov/current/pub/chap_167a.htm"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "Conn. Gen. Stat. § 10-183l(a)"
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+      quote: null
+      citation: 'Conn. Gen. Stat. § 10-183l(a)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -627,9 +628,10 @@ statewide:
     track_set: 'ct_pension_board'
     partisan:
       value: false
-      source_url: "https://www.cga.ct.gov/current/pub/chap_167a.htm"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "Conn. Gen. Stat. § 10-183l(a)"
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+      quote: null
+      citation: 'Conn. Gen. Stat. § 10-183l(a)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -675,9 +677,10 @@ statewide:
     track_set: 'ct_pension_board'
     partisan:
       value: false
-      source_url: "https://www.cga.ct.gov/current/pub/chap_167a.htm"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "Conn. Gen. Stat. § 10-183l(a)"
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+      quote: null
+      citation: 'Conn. Gen. Stat. § 10-183l(a)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -723,9 +726,10 @@ statewide:
     track_set: 'ct_pension_board'
     partisan:
       value: false
-      source_url: "https://www.cga.ct.gov/current/pub/chap_167a.htm"
-      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
-      citation: "Conn. Gen. Stat. § 10-183l(a)"
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+      quote: null
+      citation: 'Conn. Gen. Stat. § 10-183l(a)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 3

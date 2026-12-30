@@ -39,9 +39,10 @@ government_types:
         track_set: ga_muni_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx"
-          quote: "Municipal offices appear on the nonpartisan municipal general election ballot without political party designation."
-          citation: "O.C.G.A. § 21-2-139; Municipal Charter"
+          source_url: 'https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx'
+          quote: null
+          citation: 'O.C.G.A. § 21-2-139; Municipal Charter'
+          note: 'Municipal offices appear on the nonpartisan municipal general election ballot without political party designation.'
         powers:
           - power: police-jail-budget
             relevance: 2
@@ -81,9 +82,10 @@ government_types:
         track_set: ga_muni_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx"
-          quote: "Municipal offices appear on the nonpartisan municipal general election ballot without political party designation."
-          citation: "O.C.G.A. § 21-2-139; Municipal Charter"
+          source_url: 'https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx'
+          quote: null
+          citation: 'O.C.G.A. § 21-2-139; Municipal Charter'
+          note: 'Municipal offices appear on the nonpartisan municipal general election ballot without political party designation.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -153,9 +155,10 @@ government_types:
         track_set: ga_muni_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx"
-          quote: "Municipal offices appear on the nonpartisan municipal general election ballot without political party designation."
-          citation: "O.C.G.A. § 21-2-139; Municipal Charter"
+          source_url: 'https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx'
+          quote: null
+          citation: 'O.C.G.A. § 21-2-139; Municipal Charter'
+          note: 'Municipal offices appear on the nonpartisan municipal general election ballot without political party designation.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -225,9 +228,10 @@ government_types:
         track_set: ga_muni_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx"
-          quote: "Municipal offices appear on the nonpartisan municipal general election ballot without political party designation."
-          citation: "O.C.G.A. § 21-2-139; Municipal Charter"
+          source_url: 'https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx'
+          quote: null
+          citation: 'O.C.G.A. § 21-2-139; Municipal Charter'
+          note: 'Municipal offices appear on the nonpartisan municipal general election ballot without political party designation.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -297,9 +301,10 @@ government_types:
         track_set: ga_muni_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx"
-          quote: "Municipal offices appear on the nonpartisan municipal general election ballot without political party designation."
-          citation: "O.C.G.A. § 21-2-139; Municipal Charter"
+          source_url: 'https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx'
+          quote: null
+          citation: 'O.C.G.A. § 21-2-139; Municipal Charter'
+          note: 'Municipal offices appear on the nonpartisan municipal general election ballot without political party designation.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -369,9 +374,10 @@ government_types:
         track_set: ga_muni_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx"
-          quote: "Municipal offices appear on the nonpartisan municipal general election ballot without political party designation."
-          citation: "O.C.G.A. § 21-2-139; Municipal Charter"
+          source_url: 'https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx'
+          quote: null
+          citation: 'O.C.G.A. § 21-2-139; Municipal Charter'
+          note: 'Municipal offices appear on the nonpartisan municipal general election ballot without political party designation.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2718,9 +2724,10 @@ government_types:
         track_set: ga_muni_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx"
-          quote: "Municipal offices appear on the nonpartisan municipal general election ballot without political party designation."
-          citation: "O.C.G.A. § 21-2-139; Municipal Charter"
+          source_url: 'https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx'
+          quote: null
+          citation: 'O.C.G.A. § 21-2-139; Municipal Charter'
+          note: 'Municipal offices appear on the nonpartisan municipal general election ballot without political party designation.'
         powers: []
         pay:
           local: true
@@ -2774,9 +2781,10 @@ government_types:
         track_set: ga_muni_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx"
-          quote: "Municipal offices appear on the nonpartisan municipal general election ballot without political party designation."
-          citation: "O.C.G.A. § 21-2-139; Municipal Charter"
+          source_url: 'https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx'
+          quote: null
+          citation: 'O.C.G.A. § 21-2-139; Municipal Charter'
+          note: 'Municipal offices appear on the nonpartisan municipal general election ballot without political party designation.'
         powers: []
         pay:
           local: true
@@ -2849,10 +2857,11 @@ government_types:
         track_set: ga_muni_nonpartisan
         partisan:
           value: false
-          source_url: "https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx"
-          quote: "Georgia municipal general elections are conducted on a nonpartisan basis unless a municipal charter expressly provides for partisan elections."
-          citation: "O.C.G.A. § 21-2-139 (nonpartisan municipal default unless local act/charter provides partisan elections)"
+          source_url: 'https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx'
+          quote: null
+          citation: 'O.C.G.A. § 21-2-139 (nonpartisan municipal default unless local act/charter provides partisan elections)'
           default: true
+          note: 'Georgia municipal general elections are conducted on a nonpartisan basis unless a municipal charter expressly provides for partisan elections.'
         powers:
           - power: zoning-land-use
             relevance: 3
