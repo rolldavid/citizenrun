@@ -69,6 +69,7 @@ export const landingWide = {
   top: 168,
   header: 88,
   mark: 22, // the name at the top: its capitals
+  markSide: 33, // the mark beside it, as the logo has it at that height
   field: 440, // the two ways in, not scaled
   button: 60,
   office: { width: 310, x: 1005, y: 196 },

@@ -36,6 +36,10 @@ import {
   IN_PRECINCT_COMMITTEEMEN,
   readInPrecinctCommitteemen,
 } from '../../../sources/state-local-rosters/in-precinct-committeemen.ts';
+import {
+  IN_ENR_SCHOOL_BOARDS,
+  readInEnrSchoolBoardsSave,
+} from '../../../sources/state-local-rosters/in-enr-school-boards.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [IN_AIM.key, readInAim],
@@ -48,6 +52,11 @@ export const READERS: readonly DirectoryReader[] = [
   [IN_AUDIT_OFFICIALS.key, (ctx) => readInAuditOfficials(ctx)],
   [IN_GATEWAY_BONDS.key, (ctx) => readInGatewayBonds(ctx)],
   [IN_PRECINCT_COMMITTEEMEN.key, (ctx) => readInPrecinctCommitteemen(ctx)],
+  [IN_ENR_SCHOOL_BOARDS.key, (ctx) => readInEnrSchoolBoardsSave(ctx)],
 ];
 
-export const GATED_READERS: readonly string[] = [IN_AIM.key, IN_PRECINCT_COMMITTEEMEN.key];
+export const GATED_READERS: readonly string[] = [
+  IN_AIM.key,
+  IN_PRECINCT_COMMITTEEMEN.key,
+  IN_ENR_SCHOOL_BOARDS.key,
+];

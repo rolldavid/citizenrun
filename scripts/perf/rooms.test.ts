@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { repoRoot } from '../lib/repo-root.ts';
 import { KINDS, Times, missedLimits, roomsMarkdown, spreadOf } from './rooms-report.ts';
-import type { Kind, PhaseResult, RoomsReport, Tally } from './rooms-report.ts';
+import type { Kind, PhaseResult, RoomsReport, StepResults, Tally } from './rooms-report.ts';
 import { RoomsArgsError, parseRoomsArgs } from './rooms.ts';
 
 const SERVER = 'postgres://citizenrun:citizenrun@127.0.0.1:5432/citizenrun';
@@ -19,6 +19,8 @@ describe('the arguments', () => {
       rates: [1, 5, 20],
       minutes: 3,
       fill: 10_000,
+      joins: 5_000,
+      chats: 2_000,
       delayMs: 1,
     });
   });
@@ -28,6 +30,20 @@ describe('the arguments', () => {
     [['--server-url', 'postgres://a:b@db.example.test:5432/x']],
     [['--server-url', SERVER, '--apps', '10,x']],
     [['--server-url', SERVER, '--members', '400', '--apps', '500']],
+    [
+      [
+        '--server-url',
+        SERVER,
+        '--members',
+        '400',
+        '--apps',
+        '100',
+        '--fill',
+        '0',
+        '--joins',
+        '200',
+      ],
+    ],
     [['--server-url', SERVER, '--minutes']],
     [['--server-url', SERVER, '--more', '1']],
   ])('are refused when they are wrong or name another machine: %j', (argv) => {
@@ -52,6 +68,9 @@ function reportOf(change: {
   phase?: Partial<PhaseResult>;
   requests?: Partial<Record<Kind, Partial<Tally>>>;
   report?: Partial<RoomsReport>;
+  sockets?: Partial<StepResults['sockets']>;
+  chatList?: Partial<StepResults['chatList']>;
+  rush?: Partial<StepResults['rush']>;
 }): RoomsReport {
   const fine: Tally = { asked: 100, refused: 0, p50: 20, p95: 90, p99: 200 };
   const requests = Object.fromEntries(
@@ -86,6 +105,19 @@ function reportOf(change: {
       smallMembers: 10,
     },
     fill: { people: 10_000, joined: 10_000, seconds: 60 },
+    steps: {
+      sockets: { apps: 5_000, away: 50, back: spread, ...change.sockets },
+      chatList: { chats: 2_000, shown: 2_000, tally: fine, ...change.chatList },
+      rush: {
+        people: 5_000,
+        joined: 5_000,
+        counted: 99_900,
+        members: 99_900,
+        seconds: 40,
+        tally: { ...fine, refused: 900 },
+        ...change.rush,
+      },
+    },
     ...change.report,
   };
 }
@@ -127,6 +159,14 @@ describe('the limits', () => {
         },
       },
     ],
+    ['apps that stay away once all sockets are lost', { sockets: { away: 51 } }],
+    [
+      'a slow long list of chats',
+      { chatList: { tally: { asked: 9, refused: 0, p50: 20, p95: 1_000, p99: 1_100 } } },
+    ],
+    ['a long list that is cut short', { chatList: { shown: 1_999 } }],
+    ['somebody who does not get in with the rush', { rush: { joined: 4_999 } }],
+    ['a room that counts wrongly after the rush', { rush: { counted: 99_899 } }],
     ['people the fill-in forgot', { report: { fill: { people: 10, joined: 9, seconds: 1 } } }],
   ])('are missed by %s', (_, change) => {
     const report = reportOf(change);

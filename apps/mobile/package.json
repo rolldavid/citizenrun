@@ -8,7 +8,7 @@
     "dev": "tsx ../../scripts/copy-web-fonts.ts && expo start --port 8081",
     "ios": "expo run:ios",
     "android": "expo run:android",
-    "build:web": "tsx ../../scripts/copy-web-fonts.ts && expo export --platform web --source-maps --output-dir dist && tsx ../../scripts/assert-web-export.ts",
+    "build:web": "tsx ../../scripts/copy-web-fonts.ts && expo export --platform web --source-maps --output-dir dist && tsx ../../scripts/join-web-chunks.ts && tsx ../../scripts/assert-web-export.ts",
     "typecheck": "tsc -p tsconfig.native.json && tsc -p tsconfig.web.json && tsc -p tsconfig.node.json",
     "test": "vitest run && vitest run --config vitest.dom.config.ts",
     "e2e:web": "playwright test",

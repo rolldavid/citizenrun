@@ -1,3 +1,7 @@
+import {
+  IL_IACCR_CLERKS,
+  readIlIaccrClerks,
+} from '../../../sources/state-local-rosters/wild-apricot-county-rosters.ts';
 import type { DirectoryReader } from './types.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
@@ -253,6 +257,7 @@ export const READERS: readonly DirectoryReader[] = [
   [IL_COUNTY_BOARDS.key, (ctx) => readIlCountyBoards(ctx)],
   [IL_COMPTROLLER_AFR.key, (ctx) => readIlComptrollerAfr(ctx)],
   [IL_PTAX1175_ASSESSORS.key, (ctx) => readIlPtax1175Assessors(ctx)],
+  [IL_IACCR_CLERKS.key, (ctx) => readIlIaccrClerks(ctx)],
   ...countyLocalDirectoryReaders('IL'),
 ];
 

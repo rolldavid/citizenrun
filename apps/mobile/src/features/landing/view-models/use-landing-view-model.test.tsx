@@ -7,6 +7,7 @@ import { clearVisitorZip, visitorZip } from '@/lib/visitor-zip';
 import { links } from '@/platform/links';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
+import { linksFake } from '@/test/platform/links';
 import { renderHookWithClient } from '@/test/render-hook';
 
 import { useLandingViewModel } from './use-landing-view-model';
@@ -52,6 +53,19 @@ beforeEach(() => {
 afterEach(() => {
   clearVisitorZip();
   vi.unstubAllGlobals();
+});
+
+describe('the view the server wrote', () => {
+  it('goes once, and names the page that carries on with what was typed on it', async () => {
+    page.data = { offices: [OFFICE], open: OPEN };
+    linksFake.reset();
+    renderHookWithClient(() => useLandingViewModel());
+    await waitFor(() => {
+      expect(linksFake.calls.filter((call) => call.op === 'removePublicHero')).toEqual([
+        { op: 'removePublicHero', list: 'landing.screen' },
+      ]);
+    });
+  });
 });
 
 describe('what the landing shows', () => {

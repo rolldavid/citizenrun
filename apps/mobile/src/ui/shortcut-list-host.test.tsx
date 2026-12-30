@@ -6,8 +6,8 @@ import { linksFake } from '@/test/platform/links';
 import { renderWithProviders } from '@/test/render';
 import { resetRouterMock, routerModule } from '@/test/router-mock';
 
-import { ShortcutListSlot } from './shortcut-list-host';
-import { useShortcut } from './shortcuts';
+import { ShortcutListHost } from './shortcut-list-host';
+import { useShortcut, useShortcutList } from './shortcuts';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('react-native-safe-area-context', () =>
@@ -81,6 +81,12 @@ function openPage(path: string): void {
   act(() => {
     routerModule.router.push(path);
   });
+}
+
+/** The list's place, as shortcut-list-slot.tsx fills it once this file's code is there. */
+function ShortcutListSlot(): JSX.Element | null {
+  const { entries, close } = useShortcutList();
+  return entries === null ? null : <ShortcutListHost count={entries.length} onClose={close} />;
 }
 
 function NextItem(): null {

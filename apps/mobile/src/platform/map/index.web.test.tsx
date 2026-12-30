@@ -1190,6 +1190,27 @@ describe('the web map surface', () => {
     }
   });
 
+  it("says when the person's hand is on the map, and not when the caller moves it", async () => {
+    const map = await load();
+    const onTouched = vi.fn();
+    const { glMap } = await mount(map, surfaceProps({ onTouched }));
+    fire(glMap, 'movestart', {});
+    fire(glMap, 'moveend', {});
+    expect(onTouched).not.toHaveBeenCalled();
+    for (const type of ['mousedown', 'touchstart', 'wheel']) {
+      onTouched.mockClear();
+      fire(glMap, type, { originalEvent: undefined });
+      expect(onTouched, type).toHaveBeenCalledTimes(1);
+    }
+    onTouched.mockClear();
+    const canvas = glMap.getCanvas();
+    // Tab only passes the map by.
+    canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+    expect(onTouched).not.toHaveBeenCalled();
+    canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    expect(onTouched).toHaveBeenCalledTimes(1);
+  });
+
   it('the pointer leaving the map over a feature reports null once', async () => {
     const map = await load();
     const hovers: (MapHit | null)[] = [];

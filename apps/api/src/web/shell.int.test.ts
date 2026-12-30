@@ -17,6 +17,7 @@ import {
 import type { OfficeRow } from '@citizenrun/db';
 import {
   ExploreItemPageSchema,
+  IssuePageSchema,
   DOCUMENT_PAGE_CSS,
   PUBLIC_HERO_CSS,
   STATE_CODES,
@@ -255,7 +256,6 @@ describe('the web shell and static files', () => {
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'cookie');
     await expectShell(await send(testApp, 'GET', '/chats', cookieHeader(auth.token)), 'account');
-    await expectShell(await send(testApp, 'GET', '/welcome?x=1'));
   });
 
   it('the shell policy is enforced with the template hashes', async () => {
@@ -484,7 +484,11 @@ describe('the web shell and static files', () => {
       .map((line) => line.parsed['route']);
     expect(new Set(routes)).toEqual(new Set(['/*']));
     // The same address still gets the shell: the /v1 requests took nothing from web_page.
-    await expectShell(await send(testApp, 'GET', '/welcome', { 'x-real-ip': '203.0.113.122' }));
+    const page = await send(testApp, 'GET', '/welcome', { 'x-real-ip': '203.0.113.122' });
+    expect([page.status, page.headers.get('content-type')]).toEqual([
+      200,
+      'text/html; charset=utf-8',
+    ]);
 
     // A /v1 route mounted after the registry is not gzipped by the catch-all row. It declares a
     // policy above the shell's, so its 121 requests from one address all pass.
@@ -645,7 +649,17 @@ describe('logged-out redirects and route classes', () => {
     const asked = await testApp.request.get('/v1/explore', { auth: null });
     const { items } = ExploreItemPageSchema.parse(await asked.json());
     expect(items).toHaveLength(1);
-    expect(dataOf(visitor)).toMatchObject({ v: 1, route: 'explore', data: { items } });
+    const topics = IssuePageSchema.parse(
+      await (await testApp.request.get('/v1/issues', { auth: null })).json(),
+    );
+    expect(dataOf(visitor)).toMatchObject({
+      v: 1,
+      route: 'explore',
+      data: { items },
+      issues: topics.items,
+    });
+    const [first] = topics.items;
+    expect(visitor).toContain(`data-os-control="explore.issue-chip-${first?.id ?? ''}"`);
 
     const account = await read(cookieHeader(auth.token));
     expect(account).toContain('id="os-hero"');
@@ -734,10 +748,30 @@ describe('logged-out redirects and route classes', () => {
     expectRedirect(await send(testApp, 'GET', '/onboarding/photo?x=1'), '/welcome');
   });
 
-  it('/welcome logged out answers the shell', async () => {
+  it('/welcome and /sign-in have their form for a visitor, and the plain shell for an account', async () => {
     const testApp = await createTestApp();
-    await expectShell(await send(testApp, 'GET', '/welcome'));
-    await expectShell(await send(testApp, 'GET', '/sign-in'));
+    const page = async (path: string): Promise<string> => {
+      const response = await send(testApp, 'GET', path);
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get('cache-control')).toBe('no-cache');
+      expect(varyValues(response)).toContain('Cookie');
+      expect(response.headers.get('set-cookie')).toBeNull();
+      const body = await response.text();
+      expect(body).toContain(`<title>${escapeHtml(displayName())}</title>`);
+      expect(body).toContain('content="visitor"');
+      return body;
+    };
+    for (const path of ['/welcome', '/welcome?x=1', '/sign-in']) {
+      const body = await page(path);
+      expect(body).toContain('data-os-control="auth.email-field"');
+      expect(body).not.toContain('class="os-sign-in__back"');
+    }
+    const sent = await page('/sign-in?next=%2Fchats%2Fdiscussion%2Fprivate-room');
+    expect(sent).toContain('<h1>Sign in to chat</h1>');
+    expect(sent).not.toContain('private-room');
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'cookie');
+    await expectShell(await send(testApp, 'GET', '/sign-in', cookieHeader(auth.token)), 'account');
   });
 
   it('/ is the landing for a visitor, leads an account to /explore, and an old link to its page', async () => {

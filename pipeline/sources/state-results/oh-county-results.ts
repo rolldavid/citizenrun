@@ -743,6 +743,7 @@ export function parseOhCountyPdfLines(
   let rawChoiceLabels: string[] = [];
   let writeInTotal = 0;
   let printedTotal: number | null = null;
+  let residual = 0;
 
   const reset = (): void => {
     currentTitle = null;
@@ -752,6 +753,7 @@ export function parseOhCountyPdfLines(
     rawChoiceLabels = [];
     writeInTotal = 0;
     printedTotal = null;
+    residual = 0;
   };
 
   const flush = (): void => {
@@ -771,7 +773,11 @@ export function parseOhCountyPdfLines(
     }
 
     const sumVotes = rawEntries.reduce((sum, entry) => sum + entry.votes, 0) + writeInTotal;
-    if (printedTotal !== null && printedTotal !== sumVotes) {
+    if (
+      printedTotal !== null &&
+      printedTotal !== sumVotes &&
+      printedTotal !== sumVotes + residual
+    ) {
       failedTotalCheck += 1;
       reset();
       return;
@@ -825,7 +831,15 @@ export function parseOhCountyPdfLines(
   };
 
   for (const line of lines) {
+    const uv = /^(?:over|under) ?votes?:?\s+([\d,]+)/iu.exec(line);
+    if (uv?.[1] !== undefined && rawChoiceLabels.length > 0) {
+      residual += Number(uv[1].replaceAll(',', ''));
+      continue;
+    }
     if (
+      /^(?:(?:number of precincts|precincts reporting)\b|(?:over|under) ?votes?\s*$)/iu.test(
+        line,
+      ) ||
       SKIP_REPORT_LINE_RE.test(line) ||
       COLUMN_HEADER_RE.test(line) ||
       DATE_BANNER_RE.test(line) ||
@@ -889,6 +903,15 @@ export function parseOhCountyPdfLines(
 
     if (rawChoiceLabels.length > 0 || writeInTotal > 0) {
       flush();
+    }
+    // Vote For n was read and no candidate followed yet: treat this line as a table header, not a contest title.
+    if (
+      currentTitle !== null &&
+      currentMagnitude !== null &&
+      rawChoiceLabels.length === 0 &&
+      writeInTotal === 0
+    ) {
+      continue;
     }
     if (line.length >= 3 && line.length <= 180 && !/^\d[\d,.\s%]*$/u.test(line)) {
       currentTitle = line;
