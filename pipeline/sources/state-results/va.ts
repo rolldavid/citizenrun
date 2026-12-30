@@ -170,6 +170,22 @@ function normalizeCandidateLabel(raw: string): string {
     .trim();
 }
 
+const VA_DATA_ROW_PREFIX = /^\d+,\d+,\d{4}-\d{2}-\d{2},/u;
+
+/** True when a final line looks like a vendor error message rather than a truncated CSV data row. */
+function isTrailingVendorErrorLine(line: string): boolean {
+  const trimmed = line.trim();
+  if (trimmed === '') return false;
+  if (VA_DATA_ROW_PREFIX.test(trimmed)) return false;
+  return (
+    /\b(?:error|exception|timeout|timed out|unavailable|internal server|bad gateway|gateway|failed|traceback|stack|fatal|proxy|upstream|limit exceeded)\b/iu.test(
+      trimmed,
+    ) ||
+    /^<[!a-z]/iu.test(trimmed) ||
+    (/^\{.*\}$/u.test(trimmed) && /error|message|status/iu.test(trimmed))
+  );
+}
+
 /**
  * Namespaces a Virginia source candidate token strictly by issuer, election, contest, district,
  * and term class so a reused source `candidate_id` can never act as a cross-election person ID.
@@ -252,20 +268,56 @@ export function detectVaCandidateIdCollisions(
 export function parseVaTextWithDiagnostics(
   text: string,
   date: string,
+  onTrailingErrorLine?: (info: { readonly date: string; readonly rowsKept: number }) => void,
 ): {
   readonly tallies: readonly ContestTally[];
   readonly heldCollisions: readonly VaCandidateIdCollision[];
 } {
-  let rows: string[][];
-  try {
-    rows = parseCsv(text, {
+  const parseStrict = (csvText: string): string[][] =>
+    parseCsv(csvText, {
       delimiter: ',',
       relax_column_count: false,
       skip_empty_lines: true,
       record_delimiter: ['\r\n', '\n'],
     });
+
+  let rows: string[][];
+  try {
+    rows = parseStrict(text);
   } catch {
-    throw new ResultsFormatError(SOURCE_ID, 'the export is not a well-formed CSV file');
+    // Some historical exports (such as November 2022) end with a single trailing vendor error line
+    // after all valid data rows. Accept that single final error line only when every preceding
+    // line parses cleanly under strict CSV rules.
+    const rawLines = text.split(/\r?\n/u);
+    let lastNonEmpty = rawLines.length - 1;
+    while (lastNonEmpty >= 0 && (rawLines[lastNonEmpty] ?? '').trim() === '') {
+      lastNonEmpty -= 1;
+    }
+    const trailing = lastNonEmpty >= 2 ? (rawLines[lastNonEmpty] ?? '') : '';
+    if (!isTrailingVendorErrorLine(trailing)) {
+      throw new ResultsFormatError(SOURCE_ID, 'the export is not a well-formed CSV file');
+    }
+    try {
+      rows = parseStrict(rawLines.slice(0, lastNonEmpty).join('\n'));
+    } catch {
+      throw new ResultsFormatError(SOURCE_ID, 'the export is not a well-formed CSV file');
+    }
+    const rowsKept = Math.max(0, rows.length - 1);
+    if (rowsKept === 0) {
+      throw new ResultsFormatError(SOURCE_ID, 'the export is not a well-formed CSV file');
+    }
+    if (onTrailingErrorLine !== undefined) {
+      onTrailingErrorLine({ date, rowsKept });
+    } else {
+      process.stderr.write(
+        `${JSON.stringify({
+          level: 'warn',
+          event: 'va_results.trailing_error_line_ignored',
+          date,
+          rowsKept,
+        })}\n`,
+      );
+    }
   }
   const [header, ...body] = rows;
   if (header === undefined || !isKnownVaHeader(header)) {
@@ -367,8 +419,12 @@ export function parseVaTextWithDiagnostics(
 }
 
 /** The tallies of one date's download: each contest's candidate rows summed at one division level. */
-export function parseVaText(text: string, date: string): readonly ContestTally[] {
-  return parseVaTextWithDiagnostics(text, date).tallies;
+export function parseVaText(
+  text: string,
+  date: string,
+  onTrailingErrorLine?: (info: { readonly date: string; readonly rowsKept: number }) => void,
+): readonly ContestTally[] {
+  return parseVaTextWithDiagnostics(text, date, onTrailingErrorLine).tallies;
 }
 
 export const vaResults: StateResultsSource = {

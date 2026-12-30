@@ -474,6 +474,34 @@ describe('MA results contest map', () => {
         seats: 1,
         placeholder: false,
       },
+      // All 3 distinct Berkshire Registry of Deeds districts (Northern, Middle, Southern)
+      {
+        slug: 'ma-berkshire-northern-deeds',
+        title: 'Register of Deeds, Berkshire Northern District',
+        jurisdictionKey: 'state:MA',
+        districtKey: 'county_union:MA:ma-registry-berkshire-northern',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ma-berkshire-middle-deeds',
+        title: 'Register of Deeds, Berkshire Middle District',
+        jurisdictionKey: 'state:MA',
+        districtKey: 'county_union:MA:ma-registry-berkshire-middle',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ma-berkshire-southern-deeds',
+        title: 'Register of Deeds, Berkshire Southern District',
+        jurisdictionKey: 'state:MA',
+        districtKey: 'county_union:MA:ma-registry-berkshire-southern',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        placeholder: false,
+      },
     ];
 
     const fullParse: ParseContext = {
@@ -584,6 +612,35 @@ describe('MA results contest map', () => {
         fullParse,
       ),
     ).toBe('ma-bristol-fall-river-deeds');
+
+    // All three Berkshire registry districts resolve distinctly (21 registry districts total).
+    expect(
+      resolveOffice(
+        row('Register of Deeds', {
+          district_text: 'Berkshire Northern',
+          election_date: '2024-11-05',
+        }),
+        fullParse,
+      ),
+    ).toBe('ma-berkshire-northern-deeds');
+    expect(
+      resolveOffice(
+        row('Register of Deeds', {
+          district_text: 'Berkshire Middle',
+          election_date: '2024-11-05',
+        }),
+        fullParse,
+      ),
+    ).toBe('ma-berkshire-middle-deeds');
+    expect(
+      resolveOffice(
+        row('Register of Deeds', {
+          district_text: 'Berkshire Southern',
+          election_date: '2024-11-05',
+        }),
+        fullParse,
+      ),
+    ).toBe('ma-berkshire-southern-deeds');
 
     // 6. All 3 County Treasurers + 4 County Commissioners (Barnstable excludes Assembly Delegates)
     for (const name of ['Bristol', 'Norfolk', 'Plymouth'] as const) {

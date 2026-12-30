@@ -188,6 +188,43 @@ function canonInCityName(value: string): string {
   return IN_CITY_ABBREVS[norm] ?? norm;
 }
 
+/** Indiana municipalities spanning two or more counties (canonical city base -> county bases). */
+const IN_MULTI_COUNTY_CITIES: Readonly<Record<string, readonly string[]>> = {
+  albany: ['delaware', 'randolph'],
+  ashley: ['dekalb', 'steuben'],
+  batesville: ['franklin', 'ripley'],
+  chesterfield: ['delaware', 'madison'],
+  clermont: ['hendricks', 'marion'],
+  converse: ['grant', 'miami'],
+  cumberland: ['hancock', 'marion'],
+  dunkirk: ['blackford', 'jay'],
+  edinburgh: ['bartholomew', 'johnson', 'shelby'],
+  elwood: ['madison', 'tipton'],
+  fortville: ['hancock', 'madison'],
+  glenwood: ['fayette', 'rush'],
+  hamilton: ['dekalb', 'steuben'],
+  jamestown: ['boone', 'hendricks'],
+  markle: ['huntington', 'wells'],
+  milltown: ['crawford', 'harrison'],
+  nappanee: ['elkhart', 'kosciusko'],
+  otterbein: ['benton', 'tippecanoe'],
+  shirley: ['hancock', 'henry'],
+  'st paul': ['decatur', 'shelby'],
+  sunman: ['dearborn', 'ripley'],
+  wolcottville: ['lagrange', 'noble'],
+  zanesville: ['allen', 'wells'],
+};
+
+function cityLiesInCounty(city: ContestJurisdiction, county: ContestJurisdiction): boolean {
+  if (city.parentKey === null) return true;
+  if (city.parentKey === county.key) return true;
+  const base = canonInCityName(city.name)
+    .replace(/ (?:city|town)$/u, '')
+    .trim();
+  const multi = IN_MULTI_COUNTY_CITIES[base];
+  return multi !== undefined && multi.includes(countyBase(county.name));
+}
+
 function matchInCityCandidate(
   candidate: string,
   row: AllowedFilingRow,
@@ -204,13 +241,18 @@ function matchInCityCandidate(
     const unitBase = unitCanon.replace(/ (?:city|town)$/u, '').trim();
     return unitBase === wanted || unitBase.replace(/\s+/gu, '') === compact;
   });
-  if (found.length === 1) return found[0] ?? null;
-  if (found.length > 1 && row.jurisdiction_text !== null) {
-    const county = inCounty('', row, parse);
-    if (county !== null) {
-      const inParent = found.filter((unit) => unit.parentKey === county.key);
-      if (inParent.length === 1) return inParent[0] ?? null;
+  const county = row.jurisdiction_text !== null ? inCounty('', row, parse) : null;
+  if (found.length === 1) {
+    const only = found[0] ?? null;
+    if (only === null) return null;
+    if (county !== null && !cityLiesInCounty(only, county)) {
+      return null;
     }
+    return only;
+  }
+  if (found.length > 1 && county !== null) {
+    const inParent = found.filter((unit) => cityLiesInCounty(unit, county));
+    if (inParent.length === 1) return inParent[0] ?? null;
   }
   // County-scoped unique municipal prefix fallback for abbreviated ENR town names
   // (e.g. "Fairview" in Vermillion County -> "Fairview Park", "State Line" in Warren County ->

@@ -1080,4 +1080,155 @@ describe('IN results contest map', () => {
     expect(resolveOffice(row('Center School Trustee'), PARSE)).toBeNull();
     expect(resolveOffice(row('Center Library Trustee'), PARSE)).toBeNull();
   });
+
+  it('does not map Dubois County Madison, Marion, and Patoka Town Boards to cities in other counties, while keeping multi-county cities', () => {
+    const countyGuardParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...JURISDICTIONS,
+        { key: 'census:180037', kind: 'county', name: 'Dubois County', parentKey: null },
+        { key: 'census:180077', kind: 'county', name: 'Jefferson County', parentKey: null },
+        { key: 'census:180053', kind: 'county', name: 'Grant County', parentKey: null },
+        { key: 'census:180051', kind: 'county', name: 'Gibson County', parentKey: null },
+        { key: 'census:180005', kind: 'county', name: 'Bartholomew County', parentKey: null },
+        { key: 'census:180081', kind: 'county', name: 'Johnson County', parentKey: null },
+        { key: 'census:180099', kind: 'county', name: 'Kosciusko County', parentKey: null },
+        // Single-county cities in other counties sharing township names with Dubois County.
+        { key: 'census:1845990', kind: 'city', name: 'Madison city', parentKey: 'census:180077' },
+        { key: 'census:1846908', kind: 'city', name: 'Marion city', parentKey: 'census:180053' },
+        { key: 'census:1858302', kind: 'city', name: 'Patoka town', parentKey: 'census:180051' },
+        // Multi-county town spanning Bartholomew, Johnson, and Shelby counties.
+        { key: 'census:1820350', kind: 'city', name: 'Edinburgh town', parentKey: 'census:180005' },
+        // Dubois County townships.
+        {
+          key: 'census:1845991',
+          kind: 'township',
+          name: 'Madison township',
+          parentKey: 'census:180037',
+        },
+        {
+          key: 'census:1846909',
+          kind: 'township',
+          name: 'Marion township',
+          parentKey: 'census:180037',
+        },
+        {
+          key: 'census:1858303',
+          kind: 'township',
+          name: 'Patoka township',
+          parentKey: 'census:180037',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'in-madison-city-council',
+          title: 'Madison City Council',
+          jurisdictionKey: 'census:1845990',
+          districtKey: 'tiger:place:1845990',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'in-marion-city-council',
+          title: 'Marion City Council',
+          jurisdictionKey: 'census:1846908',
+          districtKey: 'tiger:place:1846908',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'in-patoka-town-council',
+          title: 'Patoka Town Council',
+          jurisdictionKey: 'census:1858302',
+          districtKey: 'tiger:place:1858302',
+          officeTypeId: 'city-council',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'in-edinburgh-town-council',
+          title: 'Edinburgh Town Council',
+          jurisdictionKey: 'census:1820350',
+          districtKey: 'tiger:place:1820350',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'in-dubois-madison-twp-board',
+          title: 'Madison township Board',
+          jurisdictionKey: 'census:1845991',
+          districtKey: 'tiger:cousub:1803745991',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'in-dubois-marion-twp-board',
+          title: 'Marion township Board',
+          jurisdictionKey: 'census:1846909',
+          districtKey: 'tiger:cousub:1803746909',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'in-dubois-patoka-twp-board',
+          title: 'Patoka township Board',
+          jurisdictionKey: 'census:1858303',
+          districtKey: 'tiger:cousub:1803758303',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+      ],
+    };
+
+    // Dubois County township boards printed as "<Name> Town Board" resolve to Dubois townships.
+    expect(
+      resolveOffice(
+        row('Madison Town Board', { jurisdiction_text: 'Dubois County' }),
+        countyGuardParse,
+      ),
+    ).toBe('in-dubois-madison-twp-board');
+    expect(
+      resolveOffice(
+        row('Marion Town Board', { jurisdiction_text: 'Dubois County' }),
+        countyGuardParse,
+      ),
+    ).toBe('in-dubois-marion-twp-board');
+    expect(
+      resolveOffice(
+        row('Patoka Town Board', { jurisdiction_text: 'Dubois County' }),
+        countyGuardParse,
+      ),
+    ).toBe('in-dubois-patoka-twp-board');
+
+    // Genuine city contests in the city's own county still match the city council.
+    expect(
+      resolveOffice(
+        row('Madison City Council', { jurisdiction_text: 'Jefferson County' }),
+        countyGuardParse,
+      ),
+    ).toBe('in-madison-city-council');
+
+    // A multi-county municipality still resolves from any county it spans.
+    expect(
+      resolveOffice(
+        row('Edinburgh Town Council', { jurisdiction_text: 'Johnson County' }),
+        countyGuardParse,
+      ),
+    ).toBe('in-edinburgh-town-council');
+
+    // A county with neither the city nor a township of that name returns null.
+    expect(
+      resolveOffice(
+        row('Madison Town Board', { jurisdiction_text: 'Kosciusko County' }),
+        countyGuardParse,
+      ),
+    ).toBeNull();
+  });
 });

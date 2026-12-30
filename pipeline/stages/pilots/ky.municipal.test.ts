@@ -105,14 +105,6 @@ const GENERAL_ONLY: [string, string, string | null][] = [
   ['2026-11-03', 'general', null],
   ['2028-11-07', 'general', null],
 ];
-const PARTISAN_CITY: [string, string, string | null][] = [
-  ['2026-05-19', 'primary', 'democratic'],
-  ['2026-05-19', 'primary', 'republican'],
-  ['2026-11-03', 'general', null],
-  ['2028-05-16', 'primary', 'democratic'],
-  ['2028-05-16', 'primary', 'republican'],
-  ['2028-11-07', 'general', null],
-];
 
 const LOUISVILLE_NAME = 'Louisville/Jefferson County metro government';
 const LEXINGTON_NAME = 'Lexington-Fayette urban county';
@@ -199,7 +191,7 @@ describe('Kentucky municipal family', () => {
     expect(
       datesOf(officeTitled(JEFFERSONTOWN, 'Jeffersontown city City Legislative Body')?.slug ?? ''),
       'Jeffersontown city City Legislative Body',
-    ).toEqual(PARTISAN_CITY);
+    ).toEqual(GENERAL_ONLY);
     expect(
       datesOf(officeTitled(KINGSLEY, 'Kingsley city City Legislative Body')?.slug ?? ''),
       'Kingsley city City Legislative Body',

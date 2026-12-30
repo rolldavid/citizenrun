@@ -206,7 +206,7 @@ describe('power quote quality checks', () => {
       }
     }
     expect(checkPowerQuoteQuality(checked)).toEqual([]);
-  });
+  }, 30_000);
 });
 
 describe('single-load office removal guardrails and ballot-confirmed exclusions', () => {

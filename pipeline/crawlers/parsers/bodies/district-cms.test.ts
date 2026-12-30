@@ -3,7 +3,11 @@ import { load } from 'cheerio';
 import { looksPersonal } from '@citizenrun/shared';
 import { textKeys } from '../../../extract/grounding.ts';
 import { extractHtmlText } from '../../text-html.ts';
-import { readSchoolBoardBlock } from './district-cms.ts';
+import {
+  parseKyEmeetingBoardRecords,
+  parseNuxtSchoolBoardRoster,
+  readSchoolBoardBlock,
+} from './district-cms.ts';
 import { AT_LARGE_LABEL, memberName, readMembers, roleOfTitle, seatLabelOf } from './members.ts';
 import { termFromText } from './terms.ts';
 
@@ -423,5 +427,247 @@ describe('school-board and special-district CMS parsers', () => {
     expect(mismatched.statedSize).toBe(7);
     expect(mismatched.members).toHaveLength(5);
     expect(mismatched.verifiedBoardSize).toBeNull();
+  });
+
+  it('parses inert Nuxt published-page school board payloads while respecting published/protection/stale-year guards and blank division labels', () => {
+    // Indexed Nuxt payload following pinia.main.page.content.structure.nodes (never executing scripts).
+    const nuxtTable = [
+      { pinia: 1 }, // 0: root
+      ['Reactive', 2], // 1
+      { main: 3 }, // 2
+      { page: 4 }, // 3
+      { slug: 5, status: 6, passwordProtected: 7, content: 8 }, // 4
+      'board-of-education', // 5
+      'published', // 6
+      false, // 7
+      { structure: 9 }, // 8
+      { nodes: 10 }, // 9
+      [11, 12, 13, 14, 15], // 10: display-order nodes
+      {
+        type: 'CONTENT_NODE_CARD',
+        content: {
+          heading: { content: { html: '<h3>District 1 - Alice Mercer</h3>' } },
+          body: { content: { html: '<p>Board Chair</p><p>amercer@fixture-ky.example.test</p>' } },
+        },
+      }, // 11
+      {
+        type: 'CONTENT_NODE_TEXT',
+        content: { html: '<p>District 2:</p>' }, // blank district label -> unfilledLabels, never a fabricated vacancy
+      }, // 12
+      {
+        type: 'CONTENT_NODE_TEXT',
+        content: {
+          html: '<p><a href="/people/hidden-href">Brian Holloway</a> - Vice Chair, District 3</p><p>Claire Park</p><p>Board Member, District 4</p>',
+        },
+      }, // 13
+      {
+        type: 'CONTENT_NODE_TEXT',
+        content: { html: '<p>Dr. David Admin, Superintendent</p><p>District 5: Elena Vance</p>' },
+      }, // 14
+      {
+        type: 'CONTENT_NODE_TEXT',
+        hidden: true,
+        content: { html: '<p>Hidden Node Person</p>' },
+      }, // 15
+    ];
+
+    const html = `<!doctype html><html><body><div id="__nuxt"></div><script type="application/json" id="__NUXT_DATA__">${JSON.stringify(nuxtTable)}</script></body></html>`;
+    const parsed = parseNuxtSchoolBoardRoster({
+      htmlOrJson: html,
+      expectedSlug: 'board-of-education',
+      asOf: '2026-12-30',
+      evidenceDate: '2026-12-30',
+    });
+
+    expect(parsed.ok).toBe(true);
+    expect(parsed.heldReason).toBeNull();
+    expect(parsed.unfilledLabels).toEqual(['District 2']);
+    expect(parsed.members).toEqual([
+      {
+        name: 'Alice Mercer',
+        roleTitle: 'Board Chair',
+        divisionLabel: 'District 1',
+        evidenceDate: '2026-12-30',
+        method: 'nuxt_payload_unrendered',
+        requiresRenderedCheck: true,
+      },
+      {
+        name: 'Brian Holloway',
+        roleTitle: 'Vice Chair',
+        divisionLabel: 'District 3',
+        evidenceDate: '2026-12-30',
+        method: 'nuxt_payload_unrendered',
+        requiresRenderedCheck: true,
+      },
+      {
+        name: 'Claire Park',
+        roleTitle: 'Board Member, District 4',
+        divisionLabel: 'District 4',
+        evidenceDate: '2026-12-30',
+        method: 'nuxt_payload_unrendered',
+        requiresRenderedCheck: true,
+      },
+      {
+        name: 'Elena Vance',
+        roleTitle: null,
+        divisionLabel: 'District 5',
+        evidenceDate: '2026-12-30',
+        method: 'nuxt_payload_unrendered',
+        requiresRenderedCheck: true,
+      },
+    ]);
+    expect(parsed.members.some((m) => m.name.includes('Hidden'))).toBe(false);
+    expect(parsed.members.some((m) => m.name.includes('David Admin'))).toBe(false);
+
+    // Password-protected or stale 2025-26 pages are held.
+    const protectedRes = parseNuxtSchoolBoardRoster({
+      htmlOrJson: JSON.stringify({
+        pinia: {
+          main: {
+            page: {
+              slug: 'board-of-education',
+              published: true,
+              passwordProtected: true,
+              content: { structure: { nodes: [] } },
+            },
+          },
+        },
+      }),
+      asOf: '2026-12-30',
+    });
+    expect(protectedRes.ok).toBe(false);
+    expect(protectedRes.heldReason).toBe('unpublished_or_protected');
+
+    const staleRes = parseNuxtSchoolBoardRoster({
+      htmlOrJson: JSON.stringify({
+        pinia: {
+          main: {
+            page: {
+              slug: 'board-of-education',
+              published: true,
+              content: {
+                structure: {
+                  nodes: [
+                    { content: { html: '<p>2025-26 Board of Education</p><p>Alice Mercer</p>' } },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      }),
+      asOf: '2026-12-30',
+    });
+    expect(staleRes.ok).toBe(false);
+    expect(staleRes.heldReason).toBe('stale_school_year');
+  });
+
+  it('parses Kentucky public eMeeting Member Votes, roll calls, and passed appointments without turning movers or visitors into members', () => {
+    const meetingText = `
+      Regular Board Meeting
+      Roll Call:
+      District 1 - Alice Mercer - Present
+      District 2 - Brian Holloway - Present
+      District 3 - Claire Park - Absent
+      Visitors Present:
+      Jordan Visitor
+      Item C. Board Appointment
+      Proposed Motion: Motion to appoint _____ to local board seat 5
+      Motion Passed: Appoint David Solis to local board seat 5 through December 31, 2026 passed with a motion by Alice Mercer and a second by Morgan Mover.
+      Member Votes:
+      Alice Mercer      Yea
+      Brian Holloway    Nay
+      Claire Park       Absent
+      Elena Vance       Abstain
+      III. Personnel
+      Motion Passed: Accept resignation of Frank Outgoing and declare vacancy in District 2 with term ending December 31, 2026 passed with a motion by Brian Holloway and a second by Alice Mercer.
+      IV. Oath of Office
+      District 1 - Grace Incoming
+    `;
+
+    const parsed = parseKyEmeetingBoardRecords({
+      htmlOrText: meetingText,
+      meetingId: '55734',
+      meetingTitle: 'Regular Board Meeting',
+      evidenceDate: '2026-10-12',
+    });
+
+    expect(parsed.excluded).toBe(false);
+    // Roll call captures District 1-3 and stops before Visitors Present.
+    expect(parsed.rollCall).toHaveLength(3);
+    expect(parsed.rollCall[2]).toMatchObject({
+      memberName: 'Claire Park',
+      divisionLabel: 'District 3',
+      attendance: 'absent',
+      method: 'roll_call',
+    });
+    expect(parsed.rollCall.some((r) => r.memberName.includes('Jordan'))).toBe(false);
+
+    // Explicit Member Votes only; Morgan Mover is NEVER in memberVotes!
+    expect(
+      parsed.memberVotes.map((v) => [v.memberName, v.voteStatus, v.isAffirmativeOrNegative]),
+    ).toEqual([
+      ['Alice Mercer', 'yea', true],
+      ['Brian Holloway', 'nay', true],
+      ['Claire Park', 'absent', false],
+      ['Elena Vance', 'abstain', false],
+    ]);
+    expect(parsed.memberVotes.some((v) => v.memberName === 'Morgan Mover')).toBe(false);
+
+    // Motion makers/seconders stay strictly in motionLeads with impliesYesVote: false.
+    expect(parsed.motionLeads).toContainEqual(
+      expect.objectContaining({
+        actorName: 'Morgan Mover',
+        role: 'seconder',
+        passed: true,
+        impliesYesVote: false,
+        method: 'motion_lead',
+      }),
+    );
+
+    // Passed actions: empty proposed motion ignored; local board seat 5 kept separate from electoral division; explicit term end honored.
+    expect(parsed.passedActions).toEqual([
+      expect.objectContaining({
+        actionType: 'appointment',
+        passed: true,
+        personName: 'David Solis',
+        divisionLabel: null,
+        localSeatLabel: 'local board seat 5',
+        explicitTermEnd: '2026-12-31',
+        evidenceDate: '2026-10-12',
+        method: 'passed_motion',
+      }),
+      expect.objectContaining({
+        actionType: 'resignation_vacancy',
+        passed: true,
+        personName: 'Frank Outgoing',
+        divisionLabel: 'District 2',
+        explicitTermEnd: '2026-12-31',
+        evidenceDate: '2026-10-12',
+        method: 'passed_motion',
+      }),
+    ]);
+
+    // Scheduled oath agenda remains strictly provisional.
+    expect(parsed.provisionalOaths).toEqual([
+      {
+        incomingName: 'Grace Incoming',
+        divisionLabel: 'District 1',
+        provisional: true,
+        meetingId: '55734',
+        evidenceDate: '2026-10-12',
+        method: 'scheduled_oath_agenda',
+      },
+    ]);
+
+    // Non-board Finance Corporation meeting is rejected cleanly.
+    const financeCorp = parseKyEmeetingBoardRecords({
+      htmlOrText: 'School District Finance Corporation Meeting\nMember Votes:\nAlice Mercer Yea',
+      meetingId: '101084',
+      meetingTitle: 'School District Finance Corporation',
+      evidenceDate: '2027-01-04',
+    });
+    expect(financeCorp.excluded).toBe(true);
+    expect(financeCorp.memberVotes).toEqual([]);
   });
 });

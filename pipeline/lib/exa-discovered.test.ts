@@ -13,12 +13,16 @@ import { isKnownParkedHost } from '../crawlers/website-hygiene.ts';
 import { loadSources, sourceHostRules } from './data-files.ts';
 import {
   ALL_DISCOVERED_FILES,
+  DiscoveredAddressEntrySchema,
+  canonicalDiscoveredUnitKey,
   createHeldDiscoveredAddressLookup,
   discoveredCountyDirectoriesByGeoid,
   discoveredDir,
   discoveredMeetingPortalByHost,
   discoveredMeetingPortalsByPlatform,
   isForbiddenDiscoveredHost,
+  isOfficialDiscoveredEntry,
+  isUnofficialDiscoveredHost,
   loadAllDiscoveredRegistries,
   loadDiscoveredArcGisBoundariesSync,
   loadDiscoveredCivicLanesSync,
@@ -27,11 +31,13 @@ import {
   loadDiscoveredMeetingPortalsSync,
   loadDiscoveredMunicipalCouncilsSync,
   loadDiscoveredSchoolAndSpecialDistrictsSync,
+  routeDiscoveredRegistriesForState,
+  summarizeDiscoveredUnitKeyExceptions,
 } from './exa-discovered.ts';
 import { isForbiddenHost } from './fetch/hosts.ts';
 
 describe('data/discovered/exa-*.json registries — schema, URL safety, hygiene, and zero PII', () => {
-  it('loads and validates all 7 Wave 1–12 registries with >29,800 globally unique official URLs', async () => {
+  it('loads and validates all 7 discovered registries with >31,000 globally unique URLs, zero Ballotpedia/wrong-state entries, and explicit unofficial/exception flags', async () => {
     const [all, hostRules] = await Promise.all([
       loadAllDiscoveredRegistries(),
       loadSources().then(sourceHostRules),
@@ -141,9 +147,73 @@ describe('data/discovered/exa-*.json registries — schema, URL safety, hygiene,
 
     expect(discoveredMeetingPortalByHost(all.meetingPortals).size).toBeGreaterThan(1_000);
     expect(discoveredCountyDirectoriesByGeoid(all.countyDirectories).size).toBeGreaterThan(1_500);
+
+    // Ballotpedia file stores are forbidden and absent; the three wrong-state URLs are removed.
+    expect(isForbiddenDiscoveredHost('ballotpedia.s3.amazonaws.com')).toBe(true);
+    const removedUrls = new Set([
+      'https://ballotpedia.s3.amazonaws.com/images/1/1b/Montgomery_County_Democratic.pdf',
+      'https://ballotpedia.s3.amazonaws.com/images/b/bd/Hamilton_County_Ohio_November_1988_Official_Election_Results.pdf',
+      'https://ci.moraine.oh.us/council-members/',
+      'https://maps.co.washington.mn.us/arcgis/rest/services/GISViewer/Elections/MapServer/1',
+      'https://www.ethicscommission.nd.gov/sites/www/files/documents/Disclosure%20Requirements%20by%20State.pdf',
+    ]);
+    for (const url of removedUrls) {
+      expect(globalSeen.has(url), `removed url still present: ${url}`).toBe(false);
+    }
+
+    // All non-official third-party host entries carry official: false.
+    const allRows = [
+      ...all.countyDirectories,
+      ...all.electionNotices,
+      ...all.municipalCouncils,
+      ...all.schoolAndSpecialDistricts,
+      ...all.civicLanes,
+      ...all.meetingPortals,
+      ...all.arcgisBoundaries,
+    ];
+    const unofficialRows = allRows.filter((row) => isUnofficialDiscoveredHost(row.host));
+    expect(unofficialRows).toHaveLength(335);
+    expect(unofficialRows.every((row) => row.official === false)).toBe(true);
+    expect(unofficialRows.every((row) => !isOfficialDiscoveredEntry(row))).toBe(true);
+
+    // Schema refuses an unofficial host without official: false.
+    expect(
+      DiscoveredAddressEntrySchema.safeParse({
+        state: 'AL',
+        bucket: 'county_directory',
+        url: 'https://www.offorandbythepeople.com/example',
+        host: 'www.offorandbythepeople.com',
+        isPdf: false,
+      }).success,
+    ).toBe(false);
+
+    // Unit-key exceptions: 1,359 resolved canonical joins + 239 explicitly blocked joins,
+    // with zero remaining non-canonical unblocked unit keys.
+    const exceptions = summarizeDiscoveredUnitKeyExceptions(all);
+    expect(exceptions.resolved).toBe(1_359);
+    expect(exceptions.blocked).toBe(239);
+    expect(exceptions.blockedByReason).toEqual({
+      wrong_family: 153,
+      no_unique_key: 69,
+      unnormalized: 15,
+      state_mismatch: 2,
+    });
+    for (const list of [
+      all.countyDirectories,
+      all.electionNotices,
+      all.municipalCouncils,
+      all.schoolAndSpecialDistricts,
+      all.civicLanes,
+    ]) {
+      for (const row of list) {
+        if (row.unitKey !== undefined && row.unitKeyStatus !== 'blocked') {
+          expect(canonicalDiscoveredUnitKey(row), `${row.state} ${row.unitKey}`).toBe(row.unitKey);
+        }
+      }
+    }
   });
 
-  it('ensures raw JSON files contain zero personal contact patterns, builds held-address lookup, and wires into loadBodiesRegisters', async () => {
+  it('ensures raw JSON files contain zero personal contact patterns, wires all 7 registries into loadBodiesRegisters, and routes every lane safely', async () => {
     const dir = discoveredDir();
     for (const file of ALL_DISCOVERED_FILES) {
       const raw = await readFile(join(dir, file), 'utf8');
@@ -153,19 +223,68 @@ describe('data/discovered/exa-*.json registries — schema, URL safety, hygiene,
 
     const all = await loadAllDiscoveredRegistries();
     const lookup = createHeldDiscoveredAddressLookup(all);
-    const firstCountyWithGeoid = all.countyDirectories.find((r) => r.geoid !== undefined);
+    const firstCountyWithGeoid = all.countyDirectories.find(
+      (r) => r.geoid !== undefined && isOfficialDiscoveredEntry(r),
+    );
     expect(firstCountyWithGeoid?.geoid).toBeDefined();
     if (firstCountyWithGeoid?.geoid !== undefined) {
       expect(lookup(firstCountyWithGeoid.geoid)).toContain(firstCountyWithGeoid.url);
     }
 
+    // Held-address lookup never returns unofficial or blocked unit-key entries.
+    const blockedSample = all.municipalCouncils.find((r) => r.unitKeyStatus === 'blocked');
+    expect(blockedSample?.unitKey).toBeDefined();
+    if (blockedSample?.unitKey !== undefined) {
+      expect(lookup(blockedSample.unitKey)).not.toContain(blockedSample.url);
+    }
+
     const registers = await loadBodiesRegisters();
     expect(registers.discoveredPortals?.length).toBe(all.meetingPortals.length);
     expect(registers.discoveredCountyDirectories?.length).toBe(all.countyDirectories.length);
+    expect(registers.discoveredRegistries?.municipalCouncils.length).toBe(
+      all.municipalCouncils.length,
+    );
+    expect(registers.discoveredRegistries?.schoolAndSpecialDistricts.length).toBe(
+      all.schoolAndSpecialDistricts.length,
+    );
+    expect(registers.discoveredRegistries?.electionNotices.length).toBe(all.electionNotices.length);
+    expect(registers.discoveredRegistries?.civicLanes.length).toBe(all.civicLanes.length);
+    expect(registers.discoveredRegistries?.arcgisBoundaries.length).toBe(
+      all.arcgisBoundaries.length,
+    );
 
-    // Helper returns only crawlable portals, never CivicClerk.
+    // Helper returns only crawlable official portals, never CivicClerk or unofficial hosts.
     const caCrawlable = discoveredCrawlablePortalsForState('CA', registers.discoveredPortals ?? []);
     expect(caCrawlable.length).toBeGreaterThan(0);
-    expect(caCrawlable.every((p) => p.crawlable && p.platform !== 'civicclerk')).toBe(true);
+    expect(
+      caCrawlable.every(
+        (p) => p.crawlable && p.platform !== 'civicclerk' && isOfficialDiscoveredEntry(p),
+      ),
+    ).toBe(true);
+
+    // State router fans out all 7 registries and logs blocked unit keys without routing them.
+    const caRoutes = routeDiscoveredRegistriesForState('CA', all, {
+      excludedHosts: registers.excludedHosts,
+    });
+    expect(caRoutes.bodyCandidatesByUnit.size).toBeGreaterThan(100);
+    expect(caRoutes.countyDirectories.length).toBeGreaterThan(10);
+    expect(caRoutes.electionNotices.length).toBeGreaterThan(10);
+    expect(caRoutes.minutesAndVotes.length).toBeGreaterThan(50);
+    expect(caRoutes.compensationSchedules.length).toBeGreaterThan(20);
+    expect(caRoutes.ballotMeasures.length).toBeGreaterThan(10);
+    expect(caRoutes.campaignFinance.length).toBeGreaterThan(10);
+    expect(caRoutes.howToRun.length).toBeGreaterThan(10);
+    expect(caRoutes.crawlablePortals.length).toBeGreaterThan(10);
+    expect(caRoutes.metadataOnlyPortals.every((p) => !p.crawlable)).toBe(true);
+    expect(caRoutes.gisBoundaryLayers.length).toBeGreaterThan(10);
+    expect(caRoutes.electionNotices.every((entry) => entry.bucket !== 'off_ballot_cancel')).toBe(
+      true,
+    );
+
+    const ctRoutes = routeDiscoveredRegistriesForState('CT', all, {
+      excludedHosts: registers.excludedHosts,
+    });
+    expect(ctRoutes.blockedUnitKeys.length).toBe(110);
+    expect(ctRoutes.blockedUnitKeys.some((b) => b.reason === 'wrong_family')).toBe(true);
   });
 });

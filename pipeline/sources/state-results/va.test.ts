@@ -111,6 +111,24 @@ describe('va-results parse', () => {
     expect(list).toHaveLength(5);
     expect(find(list, 'Governor', null).candidates).toHaveLength(2);
   });
+
+  it('accepts a single trailing vendor error line, emits a warning, and keeps all preceding valid rows', () => {
+    const validText = decodeText(bytes('download_search-2025-11-04.csv')).trimEnd();
+    const withVendorError = `${validText}\nInternal Server Error: upstream stream terminated`;
+    const warnings: { date: string; rowsKept: number }[] = [];
+
+    const list = parseVaText(withVendorError, DATE, (info) => warnings.push(info));
+    expect(list).toHaveLength(5);
+    expect(find(list, 'Governor', null).candidates).toHaveLength(2);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]?.date).toBe(DATE);
+    expect(warnings[0]?.rowsKept).toBeGreaterThan(0);
+
+    // Two broken trailing lines or mid-file corruption still fail strictly.
+    expect(() =>
+      parseVaText(`${withVendorError}\nError: second trailing line`, DATE, () => {}),
+    ).toThrow(ResultsFormatError);
+  });
 });
 
 describe('va-results search page', () => {

@@ -17,9 +17,13 @@ import { assemble } from '../bundle/assemble.ts';
 import { stageMeta, stateInputs } from '../bundle/testing/rows.ts';
 import { deriveHolders } from './derive/holders.ts';
 import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
+import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import type { Fetcher } from '../lib/fetch/types.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
 import type { StageModule } from '../lib/runner.ts';
+import { captureLogger } from '../testing/capture-log.ts';
+import { filingsRunContext } from '../testing/filings.ts';
 import { EXECUTIVE_URL } from '../sources/congress-executive.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
@@ -36,7 +40,12 @@ import {
   parseColoradoTermLimitsTable,
 } from '../sources/co-term-limits.ts';
 import { summarizeOpenStatesPullSignals } from '../sources/openstates-pulls.ts';
-import { parseOpenStatesCsv } from '../sources/openstates.ts';
+import {
+  OPENSTATES_DATASET,
+  OPENSTATES_HEADER,
+  parseOpenStatesCsv,
+} from '../sources/openstates.ts';
+import { CONGRESS_REQUIRED } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
 import { LEGISLATORS_YAML_URL } from '../sources/congress-terms.ts';
 import type { CongressMember, CongressTerm } from '../sources/congress-terms.ts';
@@ -3076,5 +3085,124 @@ describe('House Clerk sworn dates, vacancies, open PR guards, and Colorado term 
     expect(filled.counts.openstates_vacancies_expired_review).toBe(0);
     expect(filled.officeholders.map((h) => h.person_key)).toEqual(['bioguide:Z000899']);
     expect(filled.vacancies.find((v) => v.office_key === co04Office?.slug)).toBeUndefined();
+  });
+
+  it('succeeds in s02-known with a warning and stale-age check when data.openstates.org returns 403 and a stored file exists', async () => {
+    const bucket = createMemoryBucket();
+    const captured = captureLogger();
+    const now = new Date('2026-12-30T06:00:00.000Z');
+
+    // Seed minimal valid s01-base output for WY.
+    const baseStage: StageModule = {
+      id: 's01-base',
+      milestone: 1,
+      blockingChecks: [],
+      states: () => Promise.resolve(['WY']),
+      async run(_ctx, _state, opts) {
+        return {
+          files: [
+            await opts.out.writeRows('jurisdictions', [
+              {
+                source_key: 'state:WY',
+                kind: 'state',
+                name: 'Wyoming',
+                state: 'WY',
+                census_id: null,
+                parent_key: null,
+                population: 580_000,
+                website: null,
+                timezone: null,
+                budget_cents: null,
+                budget_year: null,
+                census_active: null,
+                label_lng: null,
+                label_lat: null,
+                field_meta: {},
+              },
+            ]),
+            await opts.out.writeRows('districts', [
+              {
+                source_key: 'tiger:state:56',
+                jurisdiction_key: 'state:WY',
+                name: 'Wyoming',
+                level: 'state',
+                geometry_quality: 'exact',
+                geom_hash: '0'.repeat(64),
+                population: 580_000,
+                population_18: 450_000,
+                lean: null,
+                lean_basis: null,
+                field_meta: {},
+              },
+            ]),
+          ],
+          checks: [],
+          datasets: {},
+        };
+      },
+    };
+    await runStage(baseStage, filingsRunContext({ bucket, now, log: captured.log }), ['WY'], {
+      dryRun: false,
+    });
+
+    // Seed a stored Open States file from 5 days earlier (2026-12-25) -> age 5 > 3 days.
+    const openStatesCsv = `${OPENSTATES_HEADER.join(',')}\n`;
+    await bucket.putBytes(
+      bucketKeys.dataset(OPENSTATES_DATASET, '2026-12-25', 'wy.csv'),
+      Buffer.from(openStatesCsv, 'utf8'),
+      'text/csv',
+    );
+    // Seed congress-legislators CSV so only Open States hits the 403 path.
+    const congressCsv = `${CONGRESS_REQUIRED.join(',')}\n`;
+
+    let openStatesCalls = 0;
+    const fetcher: Fetcher = {
+      fetch: () => Promise.resolve({ kind: 'disallowed', reason: 'blocked_host' }),
+      stream: () => Promise.resolve({ kind: 'disallowed', reason: 'blocked_host' }),
+      download: async (req, destKey) => {
+        if (req.url.includes('data.openstates.org')) {
+          openStatesCalls += 1;
+          return { kind: 'error', reason: 'http_status', status: 403 };
+        }
+        if (req.url.includes('legislators-current.csv')) {
+          const bytes = Buffer.from(congressCsv, 'utf8');
+          await bucket.putBytes(destKey, bytes, 'text/csv');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'text/csv',
+            bytes: bytes.byteLength,
+            etag: null,
+            lastModified: null,
+            sha256: '0'.repeat(64),
+            cacheKey: destKey,
+          };
+        }
+        return { kind: 'disallowed', reason: 'blocked_host' };
+      },
+    };
+
+    const ctx = {
+      ...filingsRunContext({ bucket, now, log: captured.log }),
+      fetcher,
+    };
+    const stage = makeS02Known({ rulesFor: () => null });
+    const res = await runStage(stage, ctx, ['WY'], { dryRun: false });
+
+    expect(res.exitCode).toBe(0);
+    expect(openStatesCalls).toBe(1);
+    const meta = await readStageMeta(bucket, 's02-known', 'WY');
+    expect(meta?.datasets['openstates']?.edition).toBe('2026-12-25');
+    expect(meta?.checks.find((c) => c.name === 'openstates_fallback_age')).toMatchObject({
+      passed: false,
+      detail: 'edition=2026-12-25 age_days=5 max_days=3',
+    });
+    expect(
+      captured.lines.some((line) => line.parsed['event'] === 'openstates.stored_edition_fallback'),
+    ).toBe(true);
+    expect(
+      captured.lines.some((line) => line.parsed['event'] === 'openstates.fallback_stale_alarm'),
+    ).toBe(true);
   });
 });
