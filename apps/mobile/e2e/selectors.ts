@@ -597,6 +597,7 @@ export const SELECTORS = {
     list: 'campaigns.list',
     row: 'campaigns.row',
     view: 'campaigns.view',
+    discuss: 'campaigns.discuss',
     emptyExplore: 'campaigns.empty-explore',
   },
   system: {
