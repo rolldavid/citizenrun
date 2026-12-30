@@ -1,6 +1,5 @@
 export const campaigns = {
   title: 'Campaigns',
-  lead: 'Offices and people you follow.',
   exploreMap: 'Explore map',
   search: 'Search your campaigns',
   filter: {
@@ -8,7 +7,6 @@ export const campaigns = {
     all: 'All',
     offices: 'Offices',
     people: 'Officeholders',
-    peopleNote: 'Includes candidates you follow.',
   },
   order: {
     label: 'Order',
@@ -47,7 +45,6 @@ export const campaigns = {
   viewName: 'View {{name}}',
   discuss: 'Discuss',
   discussName: 'Discuss {{name}}',
-  privacy: 'Only you can see this list. Discussion messages are visible to members.',
   empty: {
     title: 'Follow a race to see it here.',
     action: 'Explore the map',

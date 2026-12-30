@@ -91,7 +91,6 @@ export const landing = {
     votes2027: 'Votes Nov 2, 2027',
     following: 'Following',
     campaigns: 'Campaigns',
-    campaignsLine: 'Offices and people you follow.',
     kindCandidate: 'Candidate · Cedar Bend',
     candidateFor: 'Running for School Board, District 3',
     viewRecord: 'View record',

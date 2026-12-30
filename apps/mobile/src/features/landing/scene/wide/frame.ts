@@ -506,7 +506,7 @@ export function wideFrameOf(
   );
   const listLeft = 1 - after(3, 0.03, 0.12);
   const list = [
-    ['listTitle', 206, 0.52, -22],
+    ['listTitle', 234, 0.52, -22],
     ['second', 424, 0.55, 34],
     ['third', 526, 0.59, 34],
   ] as const;
