@@ -82394,3 +82394,81 @@
   notes: 'Coordinates daily live saves (2026-12-28 to 2027-01-06), Raymore Dec 29 17:00 CT clerk follow-up, post-close snapshots of all 36 candidate pages on 2027-01-06, and certified-list saves on 2027-01-26 (RSMo 115.125).'
   cadence: daily
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: pa-county-results
+  kind: adapter
+  name: 'Pennsylvania Official County Summary Election Results PDFs (2023 and 2025 School Boards)'
+  publisher: 'Pennsylvania County Boards of Elections'
+  url: https://www.co.armstrong.pa.us/images/resources/pastelectionresults/2025/2025nov/official/totals.pdf
+  terms_url: https://www.co.armstrong.pa.us/
+  terms_read_on: 2026-12-30
+  basis: 'Official certified 2023 and 2025 municipal election summary PDFs published by 36 Pennsylvania county boards of elections for nine-member school district boards under 24 P.S. § 3-303(a); excludes Wyoming County column-header matrix layouts, scans, and refused hosts.'
+  licence_spdx: null
+  attribution: 'Pennsylvania County Boards of Elections'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts:
+    - www.co.armstrong.pa.us
+    - www.buckscounty.gov
+    - www.butlercountypa.gov
+    - crawfordcountypa.net
+    - records.ccpa.net
+    - countyofelkpa.gov
+    - www.jeffersoncountypa.gov
+    - lycomingcountypa.gov
+    - www.northumberlandcountypa.gov
+    - www.waynecountypa.gov
+    - centrecountypa.gov
+    - www.chesco.org
+    - clearfieldcountypa.gov
+    - lfweb.franklincountypa.gov
+    - www.indianacountypa.gov
+    - www.juniatacountypa.gov
+    - www.mercercountypa.gov
+    - www.venangocountypa.gov
+    - warrencountypa.gov
+    - www.snydercounty.org
+  results_host: true
+  fetch_class: adapter
+  notes: 'Reads verified official 2023 and 2025 Pennsylvania county summary PDFs with county disambiguation, short-form school district matching, municipal-label winner rejection, and 2-year unexpired term ambiguity holds.'
+  cadence: monthly
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '39 * * * *' }
+
+- id: pa-erie-school-directors
+  kind: crawl_host
+  name: 'Erie County Election Geography School Directors Table'
+  publisher: 'Erie County Department of Planning and GIS'
+  url: https://services8.arcgis.com/15sffEBrvVwNdaNA/arcgis/rest/services/ElectionGeography_public_38611594b4cf42ab8961883f0b8d1282/FeatureServer/2
+  terms_url: https://eriecountypa.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public Erie County ArcGIS FeatureServer layer of elected school directors across all 13 Erie County school districts (117 seats); requests strictly district, representative-name, and election-year fields in memory with no email or phone fields.'
+  licence_spdx: null
+  attribution: 'Erie County Department of Planning and GIS'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [services8.arcgis.com]
+  fetch_class: adapter
+  notes: 'Streams Erie County ElectionGeography FeatureServer/2 with explicit outFields (name and electyr1..9 only) and returnGeometry=false.'
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl.yml, job: local, cron: '17 3 * * *' }
+
+- id: pa-liquid-fuels-audits
+  kind: crawl_host
+  name: 'Pennsylvania Auditor General Liquid Fuels Tax Fund Audits'
+  publisher: 'Pennsylvania Department of the Auditor General'
+  url: https://www.paauditor.gov/sitemap_index.xml
+  terms_url: https://www.paauditor.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public Liquid Fuels Tax Fund municipal audit PDFs published by the Pennsylvania Department of the Auditor General; extracts only elected board chair, supervisor, or council president distribution lines and discards contact details in memory.'
+  licence_spdx: null
+  attribution: 'Pennsylvania Department of the Auditor General'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [www.paauditor.gov, paauditor.gov]
+  fetch_class: adapter
+  notes: 'Reads the PA Auditor General sitemap index, selects the newest Liquid Fuels audit per township/borough/city while preserving distinct borough vs. township identities, excludes appointed Secretary/Treasurer/Manager/Solicitor lines, and records audit dates for November 2025 election corroboration.'
+  cadence: monthly
+  schedule: { workflow: pipeline-crawl.yml, job: local, cron: '17 3 * * *' }

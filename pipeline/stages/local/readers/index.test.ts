@@ -1293,6 +1293,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'pa-pccd-constables',
     'pa-erie-court-constables',
     'pa-school-directors',
+    'pa-erie-school-directors',
+    'pa-liquid-fuels-audits',
     'us-county-office-pages',
     ...countyLocalDirectoryReaders('PA').map(([key]) => key),
   ],
