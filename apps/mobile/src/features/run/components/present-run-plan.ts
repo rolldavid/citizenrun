@@ -22,6 +22,7 @@ import type {
   TFunction,
   WindowDispute,
 } from '@citizenrun/shared';
+import { deadlineDate, deadlineInputOfElection } from '@citizenrun/shared/pages/filing-words';
 
 import { calendarEventKey } from '@/features/run/view-models/calendar-event-key';
 import type {
@@ -35,12 +36,7 @@ import type { CalendarListProps } from '@/ui/components/calendar-list';
 import type { ChecklistStepProps } from '@/ui/components/checklist-step';
 import type { PetitionTrackerProps } from '@/ui/components/petition-tracker';
 import { toDisplayValue } from '@/ui/display-value';
-import {
-  deadlineDate,
-  deadlineInputOfElection,
-  deadlineInputOfTrack,
-  officialRuleUrl,
-} from '@/ui/present';
+import { deadlineInputOfTrack, officialRuleUrl } from '@/ui/present';
 import type { DeadlineInput, EligibilityCheck } from '@/ui/present';
 
 import { homeStepId } from './step-forms';

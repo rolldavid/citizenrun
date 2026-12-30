@@ -1,6 +1,31 @@
 import { createI18n } from '@citizenrun/shared';
 import type { FieldMeta, OfficeDetail, TFunction } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
+import {
+  formatPayFigure,
+  presentAbout,
+  presentMembersLine,
+  presentPayFact,
+} from '@citizenrun/shared/pages/office-about';
+import {
+  formatBudgetFigure,
+  presentBoard,
+  presentBudget,
+  presentControls,
+  presentOfficialLinks,
+  presentPay,
+  presentVotes,
+  presentWin,
+} from '@citizenrun/shared/pages/office-parts';
+import { candidatePartyOf } from '@citizenrun/shared/pages/office-running';
+import {
+  presentHeldBy,
+  presentNextDate,
+  presentNotices,
+  presentOpenSeat,
+  presentWhereToVote,
+  standsAlone,
+} from '@citizenrun/shared/pages/office-top';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/office/view-models/office.fixtures';
@@ -9,34 +34,16 @@ import { officeDepthOf } from '@/lib/view-models/depth';
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
 
 import {
-  candidatePartyOf,
-  formatBudgetFigure,
-  formatPayFigure,
-  presentAbout,
-  presentBoard,
-  presentBudget,
   presentCandidateRow,
-  presentControls,
   presentElectoral,
   presentHero,
   presentHolders,
-  presentMembersLine,
-  presentNextDate,
-  presentNotices,
-  presentOfficialLinks,
-  presentOpenSeat,
-  presentPay,
-  presentPayFact,
   presentRunning,
   presentSignUpSubject,
-  presentVotes,
-  presentWhereToVote,
 } from './present-office';
 import { presentLastBallot } from './present-office-ballot';
 import { presentIncoming } from './present-office-incoming';
-import { presentHeldBy, standsAlone } from './present-office-now';
 import { presentResultPeople } from './present-office-scores';
-import { presentWin } from './present-office-win';
 
 // The parts the presenters' index loads draw only on a page or a phone, and this project has neither.
 vi.mock('@/ui/components/flag', () => ({ Flag: (): null => null }));
@@ -214,6 +221,101 @@ describe('the one date to come', () => {
     expect(presentNextDate(several, t, ctx)).toMatchObject({
       label: 'Primary',
       value: 'Tuesday, February 2, 2027',
+    });
+  });
+
+  describe('beside a vote that the filing window is not for', () => {
+    const [seed] = OFFICE.upcomingElections;
+    const next = OFFICE.nextElectionDetail;
+    if (seed === undefined || next === null) throw new Error('expected a vote and its window');
+    /** An election, with the days its filing opens and closes. */
+    const on = (
+      electionDate: string,
+      kind: typeof seed.kind,
+      window: { opens: string; closes: string; status: typeof next.filingStatus } | null,
+    ) => ({
+      ...next,
+      id: `${kind}-${electionDate}`,
+      electionDate,
+      electionDateMeta: seed.electionDateMeta,
+      kind,
+      deadlineConflict: null,
+      tracks: [],
+      filingOpens: window?.opens ?? null,
+      filingDeadline:
+        window === null ? null : { date: window.closes, time: null, timezone: 'America/Chicago' },
+      filingStatus: window?.status ?? ('dates_not_known' as const),
+    });
+    const drawn = (
+      filed: ReturnType<typeof on>,
+      upcomingElections: ReturnType<typeof on>[],
+      now = '2026-12-30T17:00:00.000Z',
+    ) =>
+      presentNextDate(
+        officeWith({
+          nextElectionDetail: filed,
+          nextElection: {
+            id: filed.id,
+            electionDate: filed.electionDate,
+            kind: filed.kind,
+            party: null,
+          },
+          filingOpens: filed.filingOpens,
+          filingDeadline: filed.filingDeadline,
+          filingStatus: filed.filingStatus,
+          upcomingElections,
+        }),
+        t,
+        { ...ctx, now: new Date(now) },
+      );
+    const closed = { opens: '2026-11-17', closes: '2026-12-14', status: 'closed' } as const;
+    const later = { opens: '2028-11-13', closes: '2028-12-11', status: 'not_open_yet' } as const;
+
+    it('is that vote, and says that its own filing has closed', () => {
+      const soon = on('2027-04-06', 'general', closed);
+      const after = on('2029-04-03', 'general', later);
+      expect(drawn(after, [soon, after])).toMatchObject({
+        label: 'General election',
+        value: 'Tuesday, April 6, 2027',
+        line: 'Filing closed Mon, Dec 14.',
+        daysLeft: null,
+      });
+      // Nobody files for a runoff, so nothing is said of it.
+      const runoff = on('2027-04-06', 'general_runoff', null);
+      expect(drawn(after, [runoff, after])).toMatchObject({ line: null });
+    });
+
+    it('is the window with its own vote, where that window comes first', () => {
+      const soon = on('2027-04-06', 'general', closed);
+      const after = on('2027-11-02', 'general', {
+        opens: '2026-12-01',
+        closes: '2027-01-08',
+        status: 'open',
+      });
+      expect(drawn(after, [soon, after])).toMatchObject({
+        label: 'Filing closes',
+        line: 'General election, Nov 2, 2027',
+        daysLeft: { count: '9' },
+      });
+    });
+
+    it('is the window of a later vote only with that vote, once the first is over', () => {
+      const soon = on('2027-04-06', 'general', closed);
+      const after = on('2029-04-03', 'general', later);
+      expect(drawn(after, [soon, after], '2027-04-07T17:00:00.000Z')).toMatchObject({
+        label: 'Filing opens',
+        line: 'General election, Apr 3, 2029',
+      });
+    });
+
+    it('names under the window the primary that comes before the general election filed for', () => {
+      const window = { opens: '2026-12-01', closes: '2027-01-08', status: 'open' } as const;
+      const primary = on('2027-05-04', 'primary', null);
+      const general = on('2027-11-02', 'general', window);
+      expect(drawn(general, [primary, general])).toMatchObject({
+        label: 'Filing closes',
+        line: 'Primary, May 4, 2027',
+      });
     });
   });
 

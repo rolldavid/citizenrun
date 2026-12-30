@@ -25,6 +25,7 @@ import type { VerifiedHolderChangeEntry } from '../lib/data-files.ts';
 import {
   assemble,
   combineRows,
+  formatBundlePersonDisplayName,
   mergeElectorContests,
   partyKeys,
   partyRows,
@@ -3252,5 +3253,94 @@ describe('Congress turnover and partial-board election end-to-end assembly', () 
         `unknown-size board on ${day}`,
       ).toEqual(boardMembers.map((m) => m.source_key));
     }
+  });
+});
+
+describe('formatBundlePersonDisplayName and bundle person display-name normalization', () => {
+  it('normalizes ALL-CAPS roster, result, filing, and 990 names while handling special surnames, particles, suffixes, and parenthetical public names', () => {
+    expect(formatBundlePersonDisplayName('AARON BASHIR')).toBe('Aaron Bashir');
+    expect(formatBundlePersonDisplayName('AAGARD, JAMES ADDISON')).toBe('James Addison Aagard');
+    expect(formatBundlePersonDisplayName('MILOSCIA MARK A (Mark Miloscia)')).toBe('Mark Miloscia');
+    expect(formatBundlePersonDisplayName('SMITH, ROBERT J (BOB SMITH)')).toBe('Bob Smith');
+    expect(formatBundlePersonDisplayName('JOHN MCDONALD')).toBe('John McDonald');
+    expect(formatBundlePersonDisplayName('DOUGLAS MACARTHUR')).toBe('Douglas MacArthur');
+    expect(formatBundlePersonDisplayName('RON DESANTIS')).toBe('Ron DeSantis');
+    expect(formatBundlePersonDisplayName("PATRICK O'BRIEN")).toBe("Patrick O'Brien");
+    expect(formatBundlePersonDisplayName('JOHN VAN DER BERG')).toBe('John Van Der Berg');
+    expect(formatBundlePersonDisplayName('ROBERT JONES III')).toBe('Robert Jones III');
+    expect(formatBundlePersonDisplayName('MARTIN KING JR.')).toBe('Martin King Jr.');
+    expect(formatBundlePersonDisplayName('WILLIAM HOWARD SR')).toBe('William Howard Sr.');
+    expect(formatBundlePersonDisplayName('SMITH, JOHN A., JR.')).toBe('John A. Smith Jr.');
+    expect(formatBundlePersonDisplayName('JOHN SMITH, JR.')).toBe('John Smith, Jr.');
+    expect(formatBundlePersonDisplayName('J.R. SMITH-JONES IV')).toBe('J.R. Smith-Jones IV');
+    expect(formatBundlePersonDisplayName('TJ MILLER')).toBe('TJ Miller');
+    // Ordinary Mac/De surnames outside the allowlist are not mangled.
+    expect(formatBundlePersonDisplayName('MARIA DELGADO')).toBe('Maria Delgado');
+    expect(formatBundlePersonDisplayName('DAVID MACK')).toBe('David Mack');
+    // Already mixed-case names and non-name parentheticals stay untouched.
+    expect(formatBundlePersonDisplayName('Jane McDonald')).toBe('Jane McDonald');
+    expect(formatBundlePersonDisplayName('John Smith (District 4)')).toBe(
+      'John Smith (District 4)',
+    );
+    // Ambiguous order without comma or parenthetical public name keeps token order.
+    expect(formatBundlePersonDisplayName('MILOSCIA MARK A')).toBe('Miloscia Mark A');
+  });
+
+  it('normalizes person display names during bundle assembly without changing source_key, slug, or raw evidence quotes', () => {
+    const rawPerson = person('wa-pdc:miloscia-1', {
+      slug: 'miloscia-mark-a',
+      name: 'MILOSCIA MARK A (Mark Miloscia)',
+      field_meta: {
+        name: {
+          source_url: 'https://data.wa.gov/d/3h9x-7bvm',
+          quote: 'MILOSCIA MARK A (Mark Miloscia)',
+          confidence: 'high',
+          checked_at: '2026-12-29T00:00:00.000Z',
+        },
+      },
+    });
+    const filingPerson = person('filing:aagard-1', {
+      slug: 'aagard-james-addison',
+      name: 'AAGARD, JAMES ADDISON',
+      field_meta: {
+        name: {
+          source_url: 'https://example.gov/filings',
+          quote: 'AAGARD, JAMES ADDISON',
+          confidence: 'high',
+          checked_at: '2026-12-29T00:00:00.000Z',
+        },
+      },
+    });
+    const assembled = assemble(
+      inputs({
+        ...stateInputs({
+          state: 'WA',
+          known: {
+            meta: stageMeta('s02-known', 'WA'),
+            offices: [],
+            people: [rawPerson, filingPerson],
+            officeholders: [],
+          },
+        }),
+      }),
+      '2026-12-30',
+    );
+    const outPeople = assembled.states[0]?.rows.people ?? [];
+    expect(outPeople.map((p) => [p.source_key, p.slug, p.name, p.field_meta?.name?.quote])).toEqual(
+      [
+        [
+          'wa-pdc:miloscia-1',
+          'miloscia-mark-a',
+          'Mark Miloscia',
+          'MILOSCIA MARK A (Mark Miloscia)',
+        ],
+        [
+          'filing:aagard-1',
+          'aagard-james-addison',
+          'James Addison Aagard',
+          'AAGARD, JAMES ADDISON',
+        ],
+      ],
+    );
   });
 });

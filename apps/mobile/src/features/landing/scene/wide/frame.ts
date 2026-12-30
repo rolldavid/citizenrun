@@ -8,7 +8,6 @@ import type { Stage } from '../../components/stage';
 
 import { along, between, clamp, drift, entrance, out, spring, straight } from './curves';
 import type { Curve } from './curves';
-import { startOf } from './plan';
 import type { Camera, WidePlace, WidePlan } from './plan';
 import { DOWN, secondsAfter, secondsInto } from './story';
 import type { WideStory } from './story';
@@ -128,13 +127,13 @@ const ACTS: Readonly<Record<WidePlace, Act>> = {
   0: { out: [0, 0], shape: [0, 1], in: [0, 1], curve: out },
   1: { out: [0, 0], shape: [0.72, 1.06], in: [0.86, 1.02], curve: spring },
   2: { out: [0, 0.1], shape: [0.06, 0.42], in: [0.2, 0.33], curve: out },
-  3: { out: [0.42, 0.52], shape: [0.46, 0.8], in: [0.55, 0.68], curve: out },
+  3: { out: [0.24, 0.33], shape: [0.27, 0.6], in: [0.36, 0.48], curve: out },
   4: { out: [0.04, 0.12], shape: [0.11, 0.45], in: [0.205, 0.33], curve: out },
   5: { out: [0, 0.09], shape: [0.06, 0.4], in: [0.14, 0.27], curve: out },
   6: { out: [0, 0.08], shape: [0.02, 0.2], in: [9, 10], curve: out },
 };
 /** Seconds after which the words of a step come, and after which those before it go. */
-const WORDS_IN: Readonly<Record<WidePlace, number>> = [0, 0, 0.14, 0.62, 0.36, 0.3, 0];
+const WORDS_IN: Readonly<Record<WidePlace, number>> = [0, 0, 0.14, 0.34, 0.36, 0.3, 0];
 const WORDS_OUT: Readonly<Record<WidePlace, number>> = [0, 0, 0, 0, 0.02, 0, 0];
 
 type Three = readonly [number, number, number];
@@ -245,7 +244,7 @@ export function wideFrameOf(
   letters: number,
 ): WideFrame {
   const { act, own, at } = story;
-  const { last, end, places } = plan;
+  const { last, end, places, starts } = plan;
   const parts: Record<string, Part> = {};
   const put = (id: string, x: number, y: number, sx = 1, o = 1, sy = sx): void => {
     parts[id] = { x, y, sx, sy, o: o < 0.004 ? 0 : Math.min(1, o) };
@@ -497,20 +496,20 @@ export function wideFrameOf(
   );
 
   // 3. Follow is pressed; the page becomes the first row, and only then the list comes to it.
-  const press = into(3, 0.1, 0.16) - into(3, 0.18, 0.3, spring);
+  const press = into(3, 0.03, 0.08) - into(3, 0.1, 0.2, spring);
   put('follow', 0, 0, 1 - 0.06 * press, 1);
   put(
     'following',
     0,
     0,
-    1.08 - 0.08 * into(3, 0.18, 0.32, spring),
-    secondsInto(plan, act, 3) > 0.17 ? 1 : 0,
+    1.08 - 0.08 * into(3, 0.1, 0.22, spring),
+    secondsInto(plan, act, 3) > 0.09 ? 1 : 0,
   );
   const listLeft = 1 - after(3, 0.03, 0.12);
   const list = [
-    ['listTitle', 206, 0.8, -22],
-    ['second', 424, 0.84, 34],
-    ['third', 526, 0.92, 34],
+    ['listTitle', 206, 0.52, -22],
+    ['second', 424, 0.55, 34],
+    ['third', 526, 0.59, 34],
   ] as const;
   for (const [id, top, start, by] of list) {
     const come = into(3, start, start + 0.26, entrance);
@@ -569,7 +568,8 @@ export function wideFrameOf(
     const next = places[step + 1] ?? 6;
     const go = after(id, WORDS_OUT[next], WORDS_OUT[next] + 0.11);
     const whole = (id === 1 ? clamp((at - 0.5) / 0.06) : clamp((at - 0.86) / 0.08)) * leaves;
-    const up = -go * 26 - clamp((at - (startOf(step) - 0.6)) / 1.5) * 34;
+    const [start = 0, stop = start + 1] = [starts[step], starts[step + 1]];
+    const up = -go * 26 - clamp((at - (start - 0.6)) / (stop - start)) * 34;
     for (const row of [0, 1, 2]) {
       const line = clamp(come * 1.5 - row * 0.16);
       put(

@@ -60,3 +60,5 @@ ml/.venv/
 ml/out/
 __pycache__/
 *.pyc
+
+.playwright-mcp/

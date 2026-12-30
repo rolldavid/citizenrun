@@ -6,33 +6,6 @@
   "prevIds": [
     "8fc326c2-dbba-4f0c-9adc-ab3d78e4287e"
   ],
-  "footprints": [
-    {
-      "statementType": "alter_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "app_flags"
-      ],
-      "writes": [
-        "s|ck|public.app_flags.app_flags_key_check"
-      ],
-      "reads": [
-        "n|tbl|public.app_flags",
-        "n|sch|public",
-        "n|col|public.app_flags.key",
-        "e|col|public.app_flags.key"
-      ],
-      "sqlHash": "d8ce73dc93098814"
-    }
-  ],
-  "deltas": [
-    {
-      "op": "alter",
-      "key": "checks\u0000[\"public\",\"app_flags\",\"app_flags_key_check\"]",
-      "set": {
-        "value": "\"key\" in (\n    'signups_open', 'posting_open', 'uploads_open', 'web_video_open', 'dms_open', 'ai_screening_on',\n    'feed_events_on', 'feed_features_on', 'safety_registrations_done', 'outside_media_seen',\n    'funding_on', 'records_on', 'topic_lines_on', 'disclosures_on', 'lobbying_on',\n    'shares_open', 'room_joins_open', 'room_sends_open', 'room_files_open', 'activity_reader_on',\n    'protected_chats')"
-      }
-    }
-  ]
+  "footprints": [],
+  "deltas": []
 }

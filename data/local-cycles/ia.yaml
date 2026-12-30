@@ -1,0 +1,61 @@
+# Verified statutory local election cycles for IA (Iowa Code §§ 376.1(1), 277.1, 39.1).
+- state: IA
+  unit_key: census:126690
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: Iowa Code § 376.1(1)
+  source_url: https://www.legis.iowa.gov/docs/code/376.1.pdf
+  quote: A city shall hold a regular city election on the first Tuesday after the first Monday in November of each odd-numbered year.
+  read_on: 2026-12-30
+- state: IA
+  unit_key: census:164296
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: Iowa Code § 376.1(1)
+  source_url: https://www.legis.iowa.gov/docs/code/376.1.pdf
+  quote: A city shall hold a regular city election on the first Tuesday after the first Monday in November of each odd-numbered year.
+  read_on: 2026-12-30
+- state: IA
+  unit_key: census:184216
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: Iowa Code § 376.1(1)
+  source_url: https://www.legis.iowa.gov/docs/code/376.1.pdf
+  quote: A city shall hold a regular city election on the first Tuesday after the first Monday in November of each odd-numbered year.
+  read_on: 2026-12-30
+- state: IA
+  unit_key: census:104634
+  office_type_id: community-college-board
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: Iowa Code § 277.1
+  source_url: https://www.legis.iowa.gov/docs/code/277.pdf
+  quote: The regular election shall be held biennially on the first Tuesday after the first Monday in November of each odd-numbered year in each school district for the election of officers of the district and merged area and for the purpose of submitting to the voters any matter authorized by law.
+  read_on: 2026-12-30
+- state: IA
+  unit_key: census:104312
+  office_type_id: county-commission
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: Iowa Code § 39.1
+  source_url: https://www.legis.iowa.gov/docs/code/39.1.pdf
+  quote: The general election shall be held throughout the state on the first Tuesday after the first Monday in November of each even-numbered year.
+  read_on: 2026-12-30

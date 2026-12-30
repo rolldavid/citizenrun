@@ -14,6 +14,7 @@ import {
   sendableAddress,
   WIN_MONEY_HOLDERS,
 } from '@citizenrun/shared';
+import { DECLARED_RUNNERS_ON_OFFICE_PAGE } from '@citizenrun/shared/pages/office-running';
 import type {
   CandidacyView,
   ElectionView,
@@ -41,11 +42,7 @@ import type { CivicReadContext } from '../civic/loaders.ts';
 import { GOVERNMENT_SITES_SQL, ownSitesSql } from '../civic/own-site.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { personPositions } from '../people/positions.ts';
-import {
-  countDeclaredRunners,
-  DECLARED_RUNNERS_ON_OFFICE_PAGE,
-  listDeclaredRunners,
-} from './declared-runners.ts';
+import { countDeclaredRunners, listDeclaredRunners } from './declared-runners.ts';
 import { loadContactPoints } from './contact-points.ts';
 import { loadElectionOffice } from './election-office.ts';
 import { buildImpactBlock } from './impact-office.ts';
@@ -259,7 +256,7 @@ async function readIssueRelevance(
 }
 
 /** The office's next 10 non-retired elections from `today`, and the next fileable one, as ElectionView. */
-async function readElections(
+export async function readElections(
   db: Db,
   input: {
     officeId: string;

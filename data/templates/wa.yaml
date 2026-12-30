@@ -1375,7 +1375,12 @@ government_types:
         term_limit_terms: null
         schedule: wa_county_general
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://clark.wa.gov/councilors'
+          quote: null
+          citation: 'Clark County Home Rule Charter, § 6.1'
+          note: 'Clark County councilors are elected on a nonpartisan ballot under the amended Clark County Home Rule Charter.'
         powers: []
         pay:
           local: true
@@ -1412,7 +1417,12 @@ government_types:
         term_limit_terms: null
         schedule: wa_county_general
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.whatcomcounty.us/268/County-Council'
+          quote: null
+          citation: 'Whatcom County Home Rule Charter, § 4.10'
+          note: 'All elected county offices under the Whatcom County Home Rule Charter are nonpartisan.'
         powers: []
         pay:
           local: true
@@ -1449,7 +1459,12 @@ government_types:
         term_limit_terms: null
         schedule: wa_county_general
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.whatcomcounty.us/268/County-Council'
+          quote: null
+          citation: 'Whatcom County Home Rule Charter, § 4.10'
+          note: 'All elected county offices under the Whatcom County Home Rule Charter are nonpartisan.'
         powers: []
         pay:
           local: true
@@ -1486,7 +1501,12 @@ government_types:
         term_limit_terms: null
         schedule: wa_county_general
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
+          quote: null
+          citation: 'Pierce County Home Rule Charter, § 4.10'
+          note: 'Pierce County Council and Assessor-Treasurer are partisan offices under RCW 29A.04.110 and the Pierce County Home Rule Charter.'
         powers: []
         pay:
           local: true
@@ -1691,7 +1711,12 @@ government_types:
           citation: RCW 29A.60.280(2)
         schedule: wa_county_general
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: true
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
+          quote: null
+          citation: 'Pierce County Home Rule Charter, § 4.10'
+          note: 'Pierce County Council and Assessor-Treasurer are partisan offices under RCW 29A.04.110 and the Pierce County Home Rule Charter.'
         powers:
           - power: property-assessment
             relevance: 3
@@ -2863,7 +2888,7 @@ government_types:
       - key: municipal-council
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(?:Aberdeen|Bellingham|Bremerton|Everett|Kelso|Richland|Seattle|Vancouver|Yakima) city$).* city$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Council Member'
@@ -8385,7 +8410,12 @@ special_districts:
         term_limit_terms: null
         schedule: wa_local_odd_year
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
+          quote: null
+          citation: 'RCW 29A.52.231'
+          note: 'Special purpose district offices including water, sewer, and utility district commissioners are nonpartisan offices.'
         powers: []
         pay: null
         pay_range: null

@@ -1,0 +1,1778 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "state": "AK",
+      "kind": "school_district",
+      "body": "Anchorage School District",
+      "unit_key": "census:183691",
+      "url": "https://asd-k12.community.diligentoneplatform.com/document/29660/",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "AL",
+      "kind": "city",
+      "body": "CITY OF MONTGOMERY",
+      "unit_key": "census:100091",
+      "url": "https://www.montgomeryal.gov/Home/Components/Calendar/Event/11176/17",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "AL",
+      "kind": "school_district",
+      "body": "Baldwin County School District",
+      "unit_key": "census:100191",
+      "url": "https://www.bcbe.org/board-of-education/bcbe-videos-meeting-agendas-minutes",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "AL",
+      "kind": "county",
+      "body": "COUNTY OF MADISON",
+      "unit_key": "census:160531",
+      "url": "https://mccmeetingspublic.blob.core.usgovcloudapi.net/madisonal-meet-6152386ae17f48f3bdc591f3084a78c6/ITEM-Attachment-001-6052b89eb7ab4636b738fbede267d794.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "AL",
+      "kind": "county",
+      "body": "COUNTY OF MOBILE",
+      "unit_key": "census:160533",
+      "url": "https://www.mobilecountyal.gov/government/meetings-agendas/",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "AL",
+      "kind": "school_district",
+      "body": "Jefferson County School District",
+      "unit_key": "census:177907",
+      "url": "https://www.jefcoed.com/page/school-board/",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "AL",
+      "kind": "school_district",
+      "body": "Mobile County",
+      "unit_key": "census:183684",
+      "url": "https://www.mcpss.com/page/board-meetings/",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "AL",
+      "kind": "city",
+      "body": "CITY OF BIRMINGHAM",
+      "unit_key": "census:225038",
+      "url": "https://bhamal.granicus.com/player/clip/2048?view_id=2",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "AR",
+      "kind": "county",
+      "body": "COUNTY OF PULASKI",
+      "unit_key": "census:160880",
+      "url": "https://assets.speakcdn.com/assets/2954/9th_regular_meeting_minutes-2026102311062450.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "AZ",
+      "kind": "school_district",
+      "body": "Chandler Unified District",
+      "unit_key": "census:115667",
+      "url": "https://cusd80.community.diligentoneplatform.com/document/bcd4b36c-ee6d-4547-bd36-83d368ad4d77/",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "AZ",
+      "kind": "city",
+      "body": "CITY OF GOODYEAR",
+      "unit_key": "census:122748",
+      "url": "https://public.destinyhosted.com/goodydocs/2026/CC/20261005_2207/3532_2026-09-28%20Draft%20Regular%20Meeting%20Minutes.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "AZ",
+      "kind": "city",
+      "body": "TOWN OF BUCKEYE",
+      "unit_key": "census:160830",
+      "url": "https://www.buckeyeaz.gov/government/city-clerk/meeting-agendas-minutes/city-council-minutes",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "AZ",
+      "kind": "city",
+      "body": "TOWN OF GILBERT",
+      "unit_key": "census:160831",
+      "url": "https://gilbertaz.databankcloud.com/GilbertAgendaOnline/Documents/DownloadFileBytes/Regular_Meeting_1305_Minutes_11_17_2026_6_30_00_PM.pdf?documentType=2&meetingId=1305",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "AZ",
+      "kind": "city",
+      "body": "CITY OF TEMPE",
+      "unit_key": "census:160833",
+      "url": "https://tempe.hylandcloud.com/agendaonline/Documents/DownloadFileBytes/Regular_City_Council_Meeting_1962_Summary_9_10_2026_6_00_00_PM.pdf?documentType=3&meetingId=1962",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "CA",
+      "kind": "city",
+      "body": "CITY OF FAIRFIELD",
+      "unit_key": "census:100750",
+      "url": "https://pub-fairfield.escribemeetings.com/filestream.ashx?DocumentId=5235",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "CA",
+      "kind": "school_district",
+      "body": "Oakland Unified School District",
+      "unit_key": "census:101203",
+      "url": "https://ousd.legistar.com/MeetingDetail.aspx?GUID=CFEDE822-942A-4FAC-9065-586E4A912864&ID=1455853&Search=",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "CA",
+      "kind": "school_district",
+      "body": "Clovis Unified School District",
+      "unit_key": "census:101223",
+      "url": "https://pwr.cusd.com/BARN/Minutes_2026-11-18_71.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "CA",
+      "kind": "school_district",
+      "body": "Los Angeles Unified",
+      "unit_key": "census:101250",
+      "url": "https://lausd.legistar.com/DepartmentDetail.aspx?GUID=2815740A-E021-4D76-977D-A599AF27C44D&ID=16939&Mode=MainBody",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "CA",
+      "kind": "school_district",
+      "body": "Capistrano Unified School District",
+      "unit_key": "census:101276",
+      "url": "https://www.capousd.org/District/Board/Board-Meetings/2025-26-Board-Meeting-Agendas--Minutes/index.html",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "CA",
+      "kind": "school_district",
+      "body": "Poway Unified School District",
+      "unit_key": "census:101300",
+      "url": "https://www.powayusd.com/apps/pages/2026-board-meeting-agenda-minutes-video",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "CA",
+      "kind": "school_district",
+      "body": "Garden Grove Unified School District",
+      "unit_key": "census:115895",
+      "url": "https://ggusd.us/board/meeting-agendas",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "CA",
+      "kind": "school_district",
+      "body": "Sweetwater Union High School District",
+      "unit_key": "census:115926",
+      "url": "https://sweetwater1.community.diligentoneplatform.com/document/e18f7c12-6cef-4899-aa24-6bcdc772e48e/",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "CA",
+      "kind": "school_district",
+      "body": "Sacramento City Unified School District",
+      "unit_key": "census:123694",
+      "url": "https://resources.finalsite.net/images/v1790375906/scusdedu/ivjiblrz9jgftsu6tbsm/81hSeptember102026SpecialBoardMeetingMinutes.pdf",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "CA",
+      "kind": "city",
+      "body": "CITY OF SAN BUENAVENTURA",
+      "unit_key": "census:161300",
+      "url": "https://www.cityofventura.ca.gov/AgendaCenter/ViewFile/Minutes/_05272026-3638",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "CA",
+      "kind": "school_district",
+      "body": "Fremont Unified School District",
+      "unit_key": "census:178132",
+      "url": "https://fremont2024-cdn.fxbrt.com/downloads/board-minutes-2025-2026/board_meeting_minutes_06-22-26.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "CA",
+      "kind": "school_district",
+      "body": "Irvine Unified School District",
+      "unit_key": "census:178318",
+      "url": "https://iusd.org/sites/default/files/documents/082526%20Meeting%20Minutes.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "CA",
+      "kind": "school_district",
+      "body": "Riverside Unified School District",
+      "unit_key": "census:178330",
+      "url": "https://resources.finalsite.net/images/v1780597852/riversideunifiedorg/ghwbfas4vjwsfvlrbmbr/CBOCMinutes-3-3-2026Meeting.pdf",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "CA",
+      "kind": "school_district",
+      "body": "Stockton Unified School District",
+      "unit_key": "census:178377",
+      "url": "https://stockton-usd.community.highbond.com/Portal/MeetingInformation.aspx?Id=528",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "CA",
+      "kind": "city",
+      "body": "CITY OF DOWNEY",
+      "unit_key": "census:183829",
+      "url": "https://lf.downeyca.org/WebLink/DocView.aspx?dbid=0&id=1069031&repo=Downey",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "CA",
+      "kind": "school_district",
+      "body": "Kern High School District",
+      "unit_key": "census:202955",
+      "url": "https://kern.org/board-of-education/wp-content/uploads/sites/29/2026/07/June-8-2026-Board-Minutes.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "CA",
+      "kind": "school_district",
+      "body": "Santa Ana Unified School District",
+      "unit_key": "census:202978",
+      "url": "https://www.sausd.us/school-board/httpssausdusfinalsitecomfsadminsitepages27694/2025-26-board-minutes-results",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "CA",
+      "kind": "city",
+      "body": "CITY OF PASADENA",
+      "unit_key": "census:207582",
+      "url": "https://ww2.cityofpasadena.net/2026%20Agendas/CC%20MINUTES/2026%2002%2023%20CC%20MIN.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "CA",
+      "kind": "city",
+      "body": "CITY OF CORONA",
+      "unit_key": "census:207593",
+      "url": "https://pub-corona.escribemeetings.com/Meeting.aspx?Agenda=PostMinutes&Id=f158ae17-b6c5-4630-8f8a-756a8db7b77d&lang=English",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "CO",
+      "kind": "school_district",
+      "body": "Adams 12 Five Star Schools",
+      "unit_key": "census:101657",
+      "url": "https://www.adams12.org/our-district/leadership/board-of-education/agendas-meeting-minutes",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "CO",
+      "kind": "school_district",
+      "body": "Adams-Arapahoe School District 28J",
+      "unit_key": "census:101659",
+      "url": "https://auditk12.com/colorado/district/adams-arap-28j-aurora-au",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "CO",
+      "kind": "school_district",
+      "body": "St. Vrain Valley School District RE 1J",
+      "unit_key": "census:116019",
+      "url": "https://svvsd.org/wp-content/uploads/2026/04/7.3.3-4.15.26-Special-Meeting-Minutes-.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "CO",
+      "kind": "city",
+      "body": "CITY OF LAKEWOOD",
+      "unit_key": "census:161376",
+      "url": "https://lakewoodco.portal.civicclerk.com/",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "CO",
+      "kind": "county",
+      "body": "COUNTY OF WELD",
+      "unit_key": "census:184124",
+      "url": "https://minutes.weld.gov/WebLink/DocView.aspx?dbid=0&id=162243&repo=CTBIMAGES",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "CO",
+      "kind": "city",
+      "body": "CITY OF AURORA",
+      "unit_key": "census:194644",
+      "url": "https://www.auroragov.org/city_hall/mayor___city_council/council_meetings",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "CO",
+      "kind": "city",
+      "body": "CITY OF CENTENNIAL",
+      "unit_key": "census:212209",
+      "url": "https://www.centennialco.gov/Government/Mayor-Council/City-Council-Meetings/Agendas-Minutes",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "CT",
+      "kind": "city",
+      "body": "CITY OF WATERBURY",
+      "unit_key": "census:101696",
+      "url": "https://www.waterburyct.org/filestorage/9565/458/4301/4303/178027/178029/BOA-Agenda.05-11-2026.pdf",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "CT",
+      "kind": "city",
+      "body": "CITY OF STAMFORD",
+      "unit_key": "census:225767",
+      "url": "https://boardofreps.org/Data/Sites/43/userfiles/minutes/2026/260706.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "FL",
+      "kind": "county",
+      "body": "COUNTY OF PALM BEACH",
+      "unit_key": "census:101897",
+      "url": "https://www.mypalmbeachclerk.com/records/minutes",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "FL",
+      "kind": "school_district",
+      "body": "MIAMI-DADE",
+      "unit_key": "census:102102",
+      "url": "https://pdfs.dadeschools.net/Bdarch/2026/Bd061726/lastbda-broken.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "FL",
+      "kind": "school_district",
+      "body": "Lake County School District",
+      "unit_key": "census:116093",
+      "url": "https://www.lake.k12.fl.us/o/lcs/page/agendas-minutes",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "FL",
+      "kind": "county",
+      "body": "COUNTY OF OSCEOLA",
+      "unit_key": "census:124222",
+      "url": "https://docs.osceola.org/OnBaseAgendaOnline/Documents/DownloadFileBytes/BCC%20Meeting%20-%20Action%20Minutes%20-%208_3_2026.pdf?documentType=3&meetingId=2123",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "FL",
+      "kind": "county",
+      "body": "COUNTY OF COLLIER",
+      "unit_key": "census:161549",
+      "url": "https://app.collierclerk.com/WebLink/DocView.aspx?dbid=0&id=320288&repo=BMRPROD",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "FL",
+      "kind": "county",
+      "body": "COUNTY OF LAKE",
+      "unit_key": "census:161556",
+      "url": "https://lakecountyfl.api.civicclerk.com/v1/Meetings/GetAttachmentFile(fileId=36645)",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "FL",
+      "kind": "county",
+      "body": "COUNTY OF SARASOTA",
+      "unit_key": "census:161567",
+      "url": "https://sarasotacounty.granicus.com/MinutesViewer.php?clip_id=7041&view_id=52",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "FL",
+      "kind": "city",
+      "body": "CITY OF WEST PALM BEACH",
+      "unit_key": "census:161679",
+      "url": "https://www.wpb.org/Our-City/City-Clerk/City-Clerks-Resources",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "FL",
+      "kind": "school_district",
+      "body": "Clay County School District",
+      "unit_key": "census:178606",
+      "url": "https://agenda.oneclay.net/publishing/september-3-2026-regular-school-board-meeting/minutes.html",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "FL",
+      "kind": "school_district",
+      "body": "DUVAL",
+      "unit_key": "census:178608",
+      "url": "https://duvalcosb.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=29703,plainText=false)",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "FL",
+      "kind": "city",
+      "body": "CITY OF LAKELAND",
+      "unit_key": "census:184767",
+      "url": "https://www.lakelandgov.net/portals/CityClerk/City%20Commission/Agendas/2026/07-20-26/III-A%20City%20Commission%20Minutes%20July%206.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "FL",
+      "kind": "county",
+      "body": "COUNTY OF LEE",
+      "unit_key": "census:193143",
+      "url": "https://leecofl.portal.civicclerk.com/event/212/files/report/1838",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "FL",
+      "kind": "school_district",
+      "body": "MANATEE",
+      "unit_key": "census:210152",
+      "url": "https://manateeschools.granicus.com/DocumentViewer.php?file=manateeschools_7f7e0d36d1c191b4c13c484bc4f71309.pdf&view=1",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "GA",
+      "kind": "school_district",
+      "body": "Forsyth County",
+      "unit_key": "census:116107",
+      "url": "https://www.forsyth.k12.ga.us/inside-fcs/board-of-education/board-briefs",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "GA",
+      "kind": "school_district",
+      "body": "Paulding County School District",
+      "unit_key": "census:116118",
+      "url": "https://resources.finalsite.net/images/v1789646290/pauldingk12gaus/prckklpbddbjnw7xdc5m/September82026.pdf",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "GA",
+      "kind": "school_district",
+      "body": "Henry County School District",
+      "unit_key": "census:124626",
+      "url": "https://www.henry.k12.ga.us/about-hcs/board-meetings",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "GA",
+      "kind": "county",
+      "body": "COUNTY OF GWINNETT",
+      "unit_key": "census:161755",
+      "url": "https://www.gwinnettcounty.gov/static/upload/bac/52/20261201/m_33827_2026.12.01___Business_Session_Official_Minutes.pdf",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "GA",
+      "kind": "school_district",
+      "body": "Atlanta Public Schools",
+      "unit_key": "census:178651",
+      "url": "https://resources.finalsite.net/images/v1774017593/atlantapublicschoolsus/q3subng3neudwj5l0or7/2026Mar9MidtownGOTeamMinutes.pdf",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "GA",
+      "kind": "school_district",
+      "body": "Gwinnett County",
+      "unit_key": "census:178656",
+      "url": "https://www.gcpsk12.org/about-us/board/board-meeting-schedule",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "GA",
+      "kind": "city",
+      "body": "CONSOLIDATED GOVERNMENT OF AUGUSTA-RICHMOND COUNTY",
+      "unit_key": "census:194679",
+      "url": "https://mccmeetingspublic.blob.core.usgovcloudapi.net/augustaga-meet-9b1c9564bd29491fa1e0b42d188afd4e/ITEM-Attachment-001-6d5ece09c2264fe0b4f223f7853e5f44.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "GA",
+      "kind": "school_district",
+      "body": "Fulton County",
+      "unit_key": "census:203047",
+      "url": "https://resources.finalsite.net/images/v1772558499/fultonschoolsorg/kjlobn3ful1pysrnx1to/SGCMeetingMinutes1-14-26.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "GA",
+      "kind": "school_district",
+      "body": "Cherokee County School District",
+      "unit_key": "census:210159",
+      "url": "https://resources.finalsite.net/images/v1795187536/cherokeek12net/qh4brnl3rjfhjaimcrlp/BusinessSessionMinutes10152026.pdf",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "GA",
+      "kind": "school_district",
+      "body": "Clayton County",
+      "unit_key": "census:210160",
+      "url": "https://resources.finalsite.net/images/v1793732262/claytonk12gaus/ehs5clphf5gaeavaeffh/SummaryNovember22026BoardMeeting.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "GA",
+      "kind": "school_district",
+      "body": "Houston County School District",
+      "unit_key": "census:210164",
+      "url": "https://houstoncountys.schoolinsites.com/boardmeetingvideo",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "IA",
+      "kind": "city",
+      "body": "CITY OF CEDAR RAPIDS",
+      "unit_key": "census:164470",
+      "url": "https://cedar-rapids.org/local_government/city_council/city_council_meetings/council_meeting_documents.php",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "ID",
+      "kind": "county",
+      "body": "COUNTY OF ADA",
+      "unit_key": "census:162014",
+      "url": "https://apps.adacounty.id.gov/AdaFileBrowse/Home/OpenDocument?doc=%5C2026%5C12+December%5C12-01-26_Open_Business_Mtg.pdf&papp=BOCCAgendas&puid=null",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "ID",
+      "kind": "school_district",
+      "body": "Meridian Joint School District 2",
+      "unit_key": "census:210175",
+      "url": "https://manuals.boardbook.org/Public/Minutes/480?meeting=775807",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "IL",
+      "kind": "school_district",
+      "body": "School District U-46",
+      "unit_key": "census:103654",
+      "url": "https://resources.finalsite.net/images/v1779224070/u46org/ylcg18gyn0bhhrgfaf24/3226OpenSessionMinutes.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "IL",
+      "kind": "school_district",
+      "body": "Chicago Public Schools Dist 299",
+      "unit_key": "census:138013",
+      "url": "https://www.cpsboe.org/content/documents/august_board_meeting_vote_tally.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "IL",
+      "kind": "city",
+      "body": "CITY OF SPRINGFIELD",
+      "unit_key": "census:162629",
+      "url": "https://cityclerk.springfield.il.us/Government/PDFHandler.ashx?itemID=7278&itemType=MeetingAtt",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "IN",
+      "kind": "county",
+      "body": "COUNTY OF ALLEN",
+      "unit_key": "census:163420",
+      "url": "https://www.allencounty.in.gov/AgendaCenter/ViewFile/Minutes/_07312026-1916",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "IN",
+      "kind": "city",
+      "body": "CITY OF FORT WAYNE",
+      "unit_key": "census:163465",
+      "url": "https://citycouncildocuments.acfw.net/documents/download/2026-12-15/12-8-26%20Minutes%20-%20new%20format.pdf",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "IN",
+      "kind": "city",
+      "body": "CITY OF EVANSVILLE",
+      "unit_key": "census:163681",
+      "url": "https://evansville.granicus.com/MetaViewer.php?event_id=10196&meta_id=468222&view_id=1",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "IN",
+      "kind": "city",
+      "body": "CITY OF INDIANAPOLIS",
+      "unit_key": "census:207957",
+      "url": "https://us-east-1-indy.graphassets.com/ActDBC5rvRWeCZlNNnLrDz/cmlfqbh342c5507iqvjwfyypg",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "KS",
+      "kind": "school_district",
+      "body": "Wichita",
+      "unit_key": "census:116649",
+      "url": "https://resources.finalsite.net/images/v1794279074/usd259org/gwjqokrxow2meabdia8t/20261012Minutes-BOE.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "KS",
+      "kind": "city",
+      "body": "UNIFIED GOVERNMENT OF WYANDOTTE COUNTY AND KANSAS CITY",
+      "unit_key": "census:164911",
+      "url": "https://wycokck.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=15278,plainText=false)",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "KS",
+      "kind": "city",
+      "body": "CITY OF WICHITA",
+      "unit_key": "census:201810",
+      "url": "https://wichitaks.granicus.com/MinutesViewer.php?clip_id=4865&doc_id=a88632bb-e6e2-11f1-93c3-005056a84798&view_id=42",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "KY",
+      "kind": "school_district",
+      "body": "Jefferson County",
+      "unit_key": "census:179668",
+      "url": "https://jcschools.community.diligentoneplatform.com/document/b6346e01-91e4-4214-9521-17509ff46a49/",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "KY",
+      "kind": "school_district",
+      "body": "Fayette County School District",
+      "unit_key": "census:210374",
+      "url": "https://portal.ksba.org/public/Meeting/Attachments/DisplayAttachment.aspx?AttachmentID=986965",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "LA",
+      "kind": "school_district",
+      "body": "Jefferson Parish",
+      "unit_key": "census:116700",
+      "url": "https://jpschools-org.community.diligentoneplatform.com/document/16701/?lastModified=639262192917630000&printPdf=true",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "LA",
+      "kind": "school_district",
+      "body": "East Baton Rouge Parish School District",
+      "unit_key": "census:127881",
+      "url": "https://ebr-schools.community.diligentoneplatform.com/document/c959a441-0c44-490f-b7f1-e005ba6bb511/",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "LA",
+      "kind": "county",
+      "body": "PARISH OF JEFFERSON",
+      "unit_key": "census:166004",
+      "url": "https://jp-appserver.jeffparish.net/agendadisplay/",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "LA",
+      "kind": "city",
+      "body": "CITY-PARISH OF BATON ROUGE-EAST BATON ROUGE",
+      "unit_key": "census:166054",
+      "url": "https://www.brla.gov/AgendaCenter/ViewFile/Minutes/_10142026-2459",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "LA",
+      "kind": "city",
+      "body": "CITY-PARISH OF LAFAYETTE",
+      "unit_key": "census:166076",
+      "url": "https://apps.lafayettela.gov/obcouncil/api/Document/2580143/",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "LA",
+      "kind": "school_district",
+      "body": "Caddo Parish School District",
+      "unit_key": "census:179693",
+      "url": "https://caddoschools-org.community.diligentoneplatform.com/document/4d3486bb-a8c3-4ea5-8f47-a8f2f9d3f407/",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "MA",
+      "kind": "school_district",
+      "body": "Boston",
+      "unit_key": "census:120734",
+      "url": "https://resources.finalsite.net/images/v1780413956/bostonpublicschoolsorg/ikd2hh4bguvim1yvxbrp/BSCMeetingMinutes5626docx.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "MA",
+      "kind": "county",
+      "body": "COUNTY OF NORFOLK",
+      "unit_key": "census:128100",
+      "url": "https://norfolkcounty.org/county_commission/agendas___minutes.php",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "MA",
+      "kind": "county",
+      "body": "COUNTY OF PLYMOUTH",
+      "unit_key": "census:166437",
+      "url": "https://plymouthcountyma.gov/AgendaCenter/ViewFile/Minutes/_09092026-70",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "MD",
+      "kind": "school_district",
+      "body": "Frederick County Public Schools",
+      "unit_key": "census:105980",
+      "url": "https://www.fcps.org/common/pages/GetFile.ashx?key=OR92BLDk",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "MD",
+      "kind": "school_district",
+      "body": "Harford County Public Schools",
+      "unit_key": "census:212738",
+      "url": "https://www.hcps.org/boe/BoeAgendaExhibits.aspx?MeetingID=5405",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "MI",
+      "kind": "county",
+      "body": "COUNTY OF KENT",
+      "unit_key": "census:166593",
+      "url": "https://forms.kentcountymi.gov/AgendaOnline",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "MI",
+      "kind": "city",
+      "body": "CITY OF STERLING HEIGHTS",
+      "unit_key": "census:166734",
+      "url": "https://www.sterlingheights.gov/AgendaCenter/ViewFile/Minutes/_12012026-3123",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "MN",
+      "kind": "city",
+      "body": "Fridley city",
+      "unit_key": "census:167391",
+      "url": "https://fridleymn.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=10014,plainText=false)",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "MN",
+      "kind": "school_district",
+      "body": "Anoka-Hennepin Public School District",
+      "unit_key": "census:180009",
+      "url": "https://meetings.boardbook.org/Documents/DownloadPDF/14756291?org=2720",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "MN",
+      "kind": "school_district",
+      "body": "St. Paul Public School District",
+      "unit_key": "census:188334",
+      "url": "https://resources.finalsite.net/images/v1773425535/sppsorg/zyevbcslhj7wgpuhid5l/MINUTES_3-12-2026SPECIALATTNY-CLIENT.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "MT",
+      "kind": "city",
+      "body": "CITY OF BILLINGS",
+      "unit_key": "census:108127",
+      "url": "https://billingsmt.gov/ArchiveCenter/ViewFile/Item/19901",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "NC",
+      "kind": "school_district",
+      "body": "Guilford County Schools",
+      "unit_key": "census:109997",
+      "url": "https://www.gcsnc.com/about/board-of-education/board-meetings",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NC",
+      "kind": "school_district",
+      "body": "Winston Salem / Forsyth County Schools",
+      "unit_key": "census:117965",
+      "url": "https://www.wsfcs.k12.nc.us/documents/board-of-education/archived-board-meeting-minutes/meeting-minutes-2025-2026/18247350",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NC",
+      "kind": "county",
+      "body": "COUNTY OF CUMBERLAND",
+      "unit_key": "census:171091",
+      "url": "https://cumberlandconc.portal.civicclerk.com/",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NC",
+      "kind": "county",
+      "body": "COUNTY OF DURHAM",
+      "unit_key": "census:171094",
+      "url": "https://dconc.gov/Board-of-Commissioners/Meetings-and-Announcements/Archived-Agendas-and-Minutes",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NC",
+      "kind": "county",
+      "body": "COUNTY OF MECKLENBURG",
+      "unit_key": "census:171107",
+      "url": "https://mecklenburg.legistar.com/DepartmentDetail.aspx?GUID=C45B0D71-275D-4AF0-A656-44E34A83A4E4&ID=17716&Search=",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NC",
+      "kind": "city",
+      "body": "CITY OF WILMINGTON",
+      "unit_key": "census:171248",
+      "url": "https://wilmington.granicus.com/DocumentViewer.php?file=wilmington_3fbf8e9a396954fb29e0dd78180dcc92.pdf&view=1",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "NC",
+      "kind": "county",
+      "body": "COUNTY OF FORSYTH",
+      "unit_key": "census:205056",
+      "url": "https://coforsythnc.civicweb.net/filepro/documents/232528/",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NC",
+      "kind": "school_district",
+      "body": "Johnston County Schools",
+      "unit_key": "census:207468",
+      "url": "https://www.johnston.k12.nc.us/o/jcps/page/board-of-education/",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NE",
+      "kind": "school_district",
+      "body": "Lincoln Public Schools",
+      "unit_key": "census:117497",
+      "url": "https://meeting.sparqdata.com/Public/Agenda/89?meeting=777748",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NE",
+      "kind": "city",
+      "body": "CITY OF LINCOLN",
+      "unit_key": "census:169646",
+      "url": "https://lnklan.granicus.com/DocumentViewer.php?file=lnklan_bc212e7e15cab06e52846950fee77896.pdf&view=1",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NE",
+      "kind": "school_district",
+      "body": "OMAHA PUBLIC SCHOOLS",
+      "unit_key": "census:180854",
+      "url": "https://manuals.boardbook.org/Public/Minutes/120?meeting=779293",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "NE",
+      "kind": "county",
+      "body": "COUNTY OF DOUGLAS",
+      "unit_key": "census:184115",
+      "url": "https://www.douglascounty-ne.gov/wp-content/uploads/09_22_26_I_A.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "NE",
+      "kind": "city",
+      "body": "CITY OF OMAHA",
+      "unit_key": "census:208698",
+      "url": "https://cityclerk.cityofomaha.org/category/city-council-downloads/journals/2026-journals/",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "NH",
+      "kind": "county",
+      "body": "COUNTY OF HILLSBOROUGH",
+      "unit_key": "census:130731",
+      "url": "https://hcnh.org/Home/Meeting-Minutes",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NJ",
+      "kind": "county",
+      "body": "COUNTY OF OCEAN",
+      "unit_key": "census:109044",
+      "url": "https://www.co.ocean.nj.us/frmMeetingMinutes.aspx",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NJ",
+      "kind": "county",
+      "body": "COUNTY OF BURLINGTON",
+      "unit_key": "census:130806",
+      "url": "https://www.burlingtoncountynj.gov/AgendaCenter",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NJ",
+      "kind": "county",
+      "body": "COUNTY OF MONMOUTH",
+      "unit_key": "census:130808",
+      "url": "https://www.co.monmouth.nj.us/documents/132/August-10-2026-Meeting.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "NJ",
+      "kind": "county",
+      "body": "COUNTY OF CAMDEN",
+      "unit_key": "census:170098",
+      "url": "https://www.camdencounty.com/wp-content/uploads/2017/01/February-2026-MINUTES.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "NJ",
+      "kind": "county",
+      "body": "COUNTY OF HUDSON",
+      "unit_key": "census:170102",
+      "url": "https://www.hcnj.us/countycommissioners/2026-meeting-dates-and-agendas/",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NJ",
+      "kind": "county",
+      "body": "COUNTY OF MERCER",
+      "unit_key": "census:170103",
+      "url": "https://cdnsm5-hosted.civiclive.com/UserFiles/Servers/Server_10377041/File/reports/board-meetings/2026/06-10-2026%20Signed%20Board%20Minutes.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "NJ",
+      "kind": "county",
+      "body": "COUNTY OF SOMERSET",
+      "unit_key": "census:183766",
+      "url": "https://somersetcountynj.new.swagit.com/videos/405359",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NJ",
+      "kind": "school_district",
+      "body": "Newark City School District",
+      "unit_key": "census:227284",
+      "url": "https://newarkpublic.ic-board.com/public_itemview.aspx?ItemId=trdTHUYHbU4%3D&mtgId=Q4XzW2aRUF0%3D",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NM",
+      "kind": "city",
+      "body": "CITY OF RIO RANCHO",
+      "unit_key": "census:170404",
+      "url": "http://www.rrnm.gov/536/Governing-Body-Mtg-Agendas-Minutes-Video",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NV",
+      "kind": "city",
+      "body": "CITY OF HENDERSON",
+      "unit_key": "census:169987",
+      "url": "https://henderson.hylandcloud.com/231agendaonline/Documents/DownloadFileBytes/City_Council_Regular_3895_Minutes_10_20_2026_4_00_00_PM.pdf?documentType=2&meetingId=3895",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "NY",
+      "kind": "school_district",
+      "body": "New York City Department of Education",
+      "unit_key": "census:109543",
+      "url": "https://www.schools.nyc.gov/docs/default-source/data/minutes-of-action---26-march-2025-meeting.pdf?sfvrsn=b56bcede_1",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "NY",
+      "kind": "county",
+      "body": "COUNTY OF ROCKLAND",
+      "unit_key": "census:131197",
+      "url": "https://legislature.rocklandcountyny.gov/county-legislature/agendas-minutes",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NY",
+      "kind": "county",
+      "body": "COUNTY OF NASSAU",
+      "unit_key": "census:170425",
+      "url": "https://www.nassaucountyny.gov/AgendaCenter/",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NY",
+      "kind": "county",
+      "body": "COUNTY OF SUFFOLK",
+      "unit_key": "census:170437",
+      "url": "https://www.scnylegislature.us/765/General-Meetings-Agendas-Minutes",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "NY",
+      "kind": "city",
+      "body": "New York city",
+      "unit_key": "census:194805",
+      "url": "https://legistar.council.nyc.gov/View.ashx?G=2FD004F1-D85B-4588-A648-0A736C77D6E3&GUID=34715162-08F7-481A-96E8-0E755B19CE64&ID=1470298&M=M",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "NY",
+      "kind": "county",
+      "body": "COUNTY OF ONONDAGA",
+      "unit_key": "census:202191",
+      "url": "https://onondaga.gov/legislature/wp-content/uploads/sites/201/2026/08/5.19.2026-Environmental-Protection-Minutes.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "OH",
+      "kind": "county",
+      "body": "COUNTY OF MONTGOMERY",
+      "unit_key": "census:132378",
+      "url": "https://www.mcohio.org/AgendaCenter/ViewFile/Minutes/_03102026-459",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "OH",
+      "kind": "county",
+      "body": "COUNTY OF CUYAHOGA",
+      "unit_key": "census:172248",
+      "url": "https://cuyahogacms.blob.core.windows.net/home/docs/default-source/council/committees/council/2026/20260721-mtg--minutes.pdf",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "OH",
+      "kind": "county",
+      "body": "COUNTY OF STARK",
+      "unit_key": "census:172274",
+      "url": "https://starkcountyohio.gov/Commissioner/Agenda%20and%20Minutes/2026/Minutes/Commissioners%20Board%20Meeting%20-%20Minutes%20-%209-16-2026%20(9-22-2026%2012%2030%2035%20PM).pdf?t=202609231552000",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "OH",
+      "kind": "city",
+      "body": "CITY OF DAYTON",
+      "unit_key": "census:172543",
+      "url": "https://www.daytonohio.gov/AgendaCenter/ViewFile/Minutes/_10212026-1694",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "OH",
+      "kind": "city",
+      "body": "CITY OF AKRON",
+      "unit_key": "census:209096",
+      "url": "https://onlinedocs.akronohio.gov/PublicAccess/api/Document/ASK2rtRHvhKXXXyrxcPNreKaRyICIwgS%C3%89nr18DpBn6LSUYSOC2SdNmDjxLPJ2lpSo5Zy1iQy90Bh%C3%89KFoOE88ptQ%3D/",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "OR",
+      "kind": "city",
+      "body": "Dallas city",
+      "unit_key": "census:111616",
+      "url": "https://www.dallasor.gov/AgendaCenter/ViewFile/Minutes/_11022026-212",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "OR",
+      "kind": "school_district",
+      "body": "Beaverton School District 48J",
+      "unit_key": "census:111827",
+      "url": "https://meetings.boardbook.org/Documents/DownloadPDF/7700374?org=1443",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "OR",
+      "kind": "county",
+      "body": "COUNTY OF CLACKAMAS",
+      "unit_key": "census:173610",
+      "url": "https://www.clackamas.us/meetings/bcc/business/2026-11-12",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "OR",
+      "kind": "school_district",
+      "body": "Salem-Keizer School District 24J",
+      "unit_key": "census:182442",
+      "url": "https://skps.community.diligentoneplatform.com/Portal/MeetingInformation.aspx?Id=223",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "OR",
+      "kind": "school_district",
+      "body": "Portland SD 1J",
+      "unit_key": "census:182453",
+      "url": "https://resources.finalsite.net/images/v1795622171/ppsnet/rpplgmtbtbkzaunn7rer/2026_12-01BoardMeetingPublicNoticedocx2.pdf",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "OR",
+      "kind": "city",
+      "body": "CITY OF HILLSBORO",
+      "unit_key": "census:211253",
+      "url": "https://hillsboro-oregon.civicweb.net/document/265792/",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "PA",
+      "kind": "school_district",
+      "body": "Philadelphia City SD",
+      "unit_key": "census:118545",
+      "url": "https://philasd.primegov.com/Public/CompiledDocument?compileOutputType=1&meetingTemplateId=1463",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "PA",
+      "kind": "county",
+      "body": "COUNTY OF YORK",
+      "unit_key": "census:133458",
+      "url": "https://yorkcountypa.gov/DocumentCenter/View/9260/9-23-2026-COMMISSIONERS-MEETING-MINUTES",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "PA",
+      "kind": "county",
+      "body": "COUNTY OF BERKS",
+      "unit_key": "census:173716",
+      "url": "https://opendata.berkspa.gov/documents/8ad0bd639a0c4834928f19c559e85262",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "SC",
+      "kind": "county",
+      "body": "COUNTY OF CHARLESTON",
+      "unit_key": "census:174852",
+      "url": "https://www.charlestoncounty.org/departments/county-council/committee-minutes-archive.php",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "SC",
+      "kind": "county",
+      "body": "COUNTY OF RICHLAND",
+      "unit_key": "census:174866",
+      "url": "https://www.richlandcountysc.gov/files/assets/county/v/1/county-council/2026/reg060226.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "SC",
+      "kind": "city",
+      "body": "CITY OF CHARLESTON",
+      "unit_key": "census:174889",
+      "url": "https://charleston-sc.gov/AgendaCenter/ViewFile/Minutes/_10132026-11267",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "SC",
+      "kind": "school_district",
+      "body": "Berkeley County School District",
+      "unit_key": "census:182728",
+      "url": "https://bcsdschools.community.diligentoneplatform.com/document/ef3f2f0b-359a-4950-9d70-3b63b33020a5/",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TN",
+      "kind": "school_district",
+      "body": "Clarksville-Montgomery County School System",
+      "unit_key": "census:113290",
+      "url": "https://employees.cmcss.net/misc/ViewDocs?filename=minutes_20260915.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TN",
+      "kind": "school_district",
+      "body": "Knox County",
+      "unit_key": "census:118651",
+      "url": "https://public.destinyhosted.com/knoxsdocs/2026/RS/20260709_824/9765_6-4-2026_KCBOE_RS_Minutes.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TN",
+      "kind": "school_district",
+      "body": "Williamson County School District",
+      "unit_key": "census:122093",
+      "url": "https://manuals.boardbook.org/Public/Minutes/568?meeting=759812",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "TN",
+      "kind": "school_district",
+      "body": "Davidson County",
+      "unit_key": "census:122109",
+      "url": "https://resources.finalsite.net/images/v1793969601/mnpsorg/zarjhaj6ibmjacq5n3cf/102726Minutes.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TN",
+      "kind": "county",
+      "body": "COUNTY OF HAMILTON",
+      "unit_key": "census:175675",
+      "url": "https://www.hamiltontn.gov/PDF/Commission/minutes/09-16-26%20Regular.pdf",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "TN",
+      "kind": "county",
+      "body": "COUNTY OF SHELBY",
+      "unit_key": "census:175697",
+      "url": "https://shelby.granicus.com/MinutesViewer.php?clip_id=2864&view_id=4",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Denton Independent School District",
+      "unit_key": "census:114185",
+      "url": "https://meetings.boardbook.org/Public/Minutes/949?meeting=763138",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Edinburg Consolidated Independent School District",
+      "unit_key": "census:114212",
+      "url": "https://meetings.boardbook.org/public/Organization/1044",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Corpus Christi Independent School District",
+      "unit_key": "census:114248",
+      "url": "https://www.ccisd.us/page/board-meetings/",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Irving Independent School District",
+      "unit_key": "census:118711",
+      "url": "https://meetings.boardbook.org/Documents/DownloadPDF/14458011?org=828",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "EL PASO ISD",
+      "unit_key": "census:118724",
+      "url": "https://episd.granicus.com/ViewPublisher.php?view_id=1",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Lamar Consolidated Independent School District",
+      "unit_key": "census:118729",
+      "url": "https://meetings.boardbook.org/Documents/DownloadPDF/14383747?org=2273",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Alief Independent School District",
+      "unit_key": "census:118748",
+      "url": "https://meetings.boardbook.org/Public/Agenda/770?meeting=775783",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Spring Branch Independent School District",
+      "unit_key": "census:118752",
+      "url": "https://meetings.boardbook.org/Documents/DownloadPDF/c354156f-21c2-4644-a24b-9fae57a35912?org=889",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Ysleta Independent School District",
+      "unit_key": "census:135781",
+      "url": "https://ysletaschoolstx.iqm2.com/Citizens/Default.aspx",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "county",
+      "body": "COUNTY OF BELL",
+      "unit_key": "census:175852",
+      "url": "https://bellcountytx.com/county_government/commissioners_court/agendas_and_minutes.php",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "county",
+      "body": "COUNTY OF BEXAR",
+      "unit_key": "census:175853",
+      "url": "https://www.bexar.org/DocumentCenter/View/58339/08-CC-MIN-OCT2726",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TX",
+      "kind": "county",
+      "body": "COUNTY OF EL PASO",
+      "unit_key": "census:175879",
+      "url": "https://www.epcounty.com/agendacenter",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "county",
+      "body": "COUNTY OF NUECES",
+      "unit_key": "census:175928",
+      "url": "https://public.destinyhosted.com/nuecedocs/2026/CC-REG/20260701_909/21765_06-10-2026_Minutes.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Mesquite Independent School District",
+      "unit_key": "census:182912",
+      "url": "https://meetings.boardbook.org/Documents/DownloadPDF/14467441?org=1314",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Socorro Independent School District",
+      "unit_key": "census:182934",
+      "url": "https://www.sisd.net/documents/about-us/board-of-trustees/meeting-documents/board-minutes/2025-2026-minutes/16553108",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "KATY ISD",
+      "unit_key": "census:182978",
+      "url": "https://resources.finalsite.net/images/v1796844384/katyisdorg/azwukatb4z3fnszonlxy/MIN_10_26_2026_Regular_Board_Meetingdocx.pdf",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Mansfield Independent School District",
+      "unit_key": "census:183136",
+      "url": "https://meetings.boardbook.org/Public/Organization/1116",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Leander Independent School District",
+      "unit_key": "census:183178",
+      "url": "https://meetings.boardbook.org/Documents/DownloadPDF/14709254?org=795",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "TX",
+      "kind": "county",
+      "body": "COUNTY OF FORT BEND",
+      "unit_key": "census:183771",
+      "url": "https://agendalink.fortbendcountytx.gov/agenda_publish.cfm?dsp=min&get_month=9&get_year=2026&id=&mt=ALL&seq=4139",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "county",
+      "body": "COUNTY OF CAMERON",
+      "unit_key": "census:187610",
+      "url": "https://www.the956report.com/post/cameron-county-commissioners-court-driscoll-600000-clearview-ai-dec-1-2026",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "city",
+      "body": "CITY OF ARLINGTON",
+      "unit_key": "census:194811",
+      "url": "https://arlingtontx.granicus.com/MinutesViewer.php?clip_id=5563&view_id=2",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TX",
+      "kind": "city",
+      "body": "CITY OF GRAND PRAIRIE",
+      "unit_key": "census:194823",
+      "url": "https://mccmeetingspublic.blob.core.usgovcloudapi.net/gptx-meet-7a6d219526c744eba2ca93eb9ee86346/ITEM-Attachment-001-87445da03d764ff98756419ffea9a223.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Brownsville Independent School District",
+      "unit_key": "census:202659",
+      "url": "https://meetings.boardbook.org/Documents/DownloadPDF/14606272?org=2175",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Richardson Independent School District",
+      "unit_key": "census:203737",
+      "url": "https://meetings.boardbook.org/Public/Agenda/705?meeting=764347",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Northwest Independent School District",
+      "unit_key": "census:203740",
+      "url": "https://resources.finalsite.net/images/v1797350984/nisdtxorg/vwlnnwl0pwo4fendpo2k/Minutes-November92026.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Clear Creek Independent School District",
+      "unit_key": "census:210990",
+      "url": "https://meetings.boardbook.org/Documents/DownloadPDF/14442077?org=1940",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Spring Independent School District",
+      "unit_key": "census:211002",
+      "url": "https://www.springisd.org/page/2026-board-meetings/",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "city",
+      "body": "CITY OF RICHARDSON",
+      "unit_key": "census:212234",
+      "url": "https://mcclibraryfunctions.azurewebsites.us/api/munidocDownload/31033/90dc943bd21d5/pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Ector County Independent School District",
+      "unit_key": "census:213085",
+      "url": "https://meetings.boardbook.org/Documents/DownloadPDF/14646363?org=1406",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Killeen Independent School District",
+      "unit_key": "census:213130",
+      "url": "https://meetings.boardbook.org/Documents/DownloadPDF/5082516?org=1051",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "United Independent School District",
+      "unit_key": "census:213217",
+      "url": "https://www.uisd.net/133760_3",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Keller Independent School District",
+      "unit_key": "census:213275",
+      "url": "https://meetings.boardbook.org/Documents/DownloadPDF/13391128?org=2320",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "UT",
+      "kind": "city",
+      "body": "CITY OF PROVO",
+      "unit_key": "census:176517",
+      "url": "https://www.provo.gov/AgendaCenter/ViewFile/Minutes/_08252026-420",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "UT",
+      "kind": "school_district",
+      "body": "Alpine District",
+      "unit_key": "census:203817",
+      "url": "https://www.utah.gov/pmn/files/1518881.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "UT",
+      "kind": "school_district",
+      "body": "Weber School District",
+      "unit_key": "census:203818",
+      "url": "https://www.utah.gov/pmn/files/1530367.pdf",
+      "page_type": "official_minutes",
+      "votes_printed": null
+    },
+    {
+      "state": "VA",
+      "kind": "city",
+      "body": "CITY OF CHESAPEAKE",
+      "unit_key": "census:114563",
+      "url": "https://chesapeake.granicus.com/ViewPublisher.php?view_id=29",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "VA",
+      "kind": "school_district",
+      "body": "Virginia Beach City Public Schools",
+      "unit_key": "census:160512",
+      "url": "https://resources.finalsite.net/images/v1789418697/vbschoolscom/trsh0hwajt0h5jhdte0y/081126M.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "VA",
+      "kind": "county",
+      "body": "COUNTY OF PRINCE WILLIAM",
+      "unit_key": "census:176693",
+      "url": "https://pwcgov.granicus.com/DocumentViewer.php?file=pwcgov_f0225c7a7fcb3dbd4d14ce832321ee55.html&view=1",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "VA",
+      "kind": "city",
+      "body": "CITY OF NEWPORT NEWS",
+      "unit_key": "census:176784",
+      "url": "https://nngov.civicweb.net/document/286496/",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "names"
+    },
+    {
+      "state": "WA",
+      "kind": "county",
+      "body": "COUNTY OF SPOKANE",
+      "unit_key": "census:176804",
+      "url": "https://cp.spokanecounty.org/commissioners/commpub/Default.aspx",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "WA",
+      "kind": "city",
+      "body": "CITY OF EVERETT",
+      "unit_key": "census:176873",
+      "url": "https://cityofeverett.com/wp-content/uploads/2026/09/Agenda-Minutes-9-14-Regular-CC.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "WA",
+      "kind": "county",
+      "body": "COUNTY OF PIERCE",
+      "unit_key": "census:209717",
+      "url": "https://piercefloodcontrol.org/AgendaCenter/ViewFile/Item/962?fileID=784",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "WI",
+      "kind": "county",
+      "body": "COUNTY OF WAUKESHA",
+      "unit_key": "census:136514",
+      "url": "https://events.waukeshacounty.gov/Committee/Detail/2026-05-26-1900-County-Board/cbb1f46d-cab3-46ce-8fb4-b48100dfd532",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    },
+    {
+      "state": "WI",
+      "kind": "city",
+      "body": "CITY OF EAU CLAIRE",
+      "unit_key": "census:177137",
+      "url": "https://eauclairewi.granicus.com/ViewPublisher.php?view_id=1",
+      "page_type": "meeting_list",
+      "votes_printed": null
+    },
+    {
+      "state": "WI",
+      "kind": "school_district",
+      "body": "Milwaukee School District",
+      "unit_key": "census:203883",
+      "url": "https://resources.finalsite.net/images/v1772472385/mpsmilwaukeek12wius/f0uonakisc2jrtyw5wte/proceedings-jan-26.pdf",
+      "page_type": "minutes_with_votes",
+      "votes_printed": "count_or_unanimous"
+    }
+  ]
+}

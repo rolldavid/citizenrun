@@ -442,7 +442,7 @@ describe('ProfileHeader', () => {
       expect(note.style.color).toBe(written(color.light.textSecondary));
       const held = draw(STATES.ownProfileBioHeld);
       expect(
-        within(held).getByText('Your bio is being reviewed. Only you can see it for now.'),
+        within(held).getByText("Your bio is being reviewed. Others can't see it yet."),
       ).toBeDefined();
       // No note, no line for one.
       expect(within(draw(STATES.ownProfile)).queryByText(/being checked/)).toBeNull();

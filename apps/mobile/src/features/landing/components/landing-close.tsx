@@ -8,7 +8,6 @@ import Animated from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 
 import { publicPageUrl } from '@/lib/navigation';
-import { Button } from '@/ui/components/button';
 import { Link } from '@/ui/components/link';
 import { OnGradientSurface } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
@@ -18,13 +17,15 @@ import { useTheme } from '@/ui/theme';
 import { size, space } from '@/ui/tokens';
 
 import type { WideFrame } from '../scene/wide/frame';
+import type { LandingWay } from '../view-models/landing.types';
 
+import { closeBy } from './close-by';
 import { LandingGround } from './landing-ground';
 import { LANDING_TEST_IDS } from './landing-test-ids';
-import { Near } from './near';
 import { sizeOn } from './stage';
 import type { Stage } from './stage';
 import { useSceneStyle } from './use-scene-style';
+import { WayIn } from './way-in';
 
 const CLOSE: ViewStyle = { alignItems: 'center', justifyContent: 'center', gap: space.x8 };
 /** The picture at the foot takes this much of a whole window. */
@@ -54,7 +55,7 @@ export function LandingClose({
   stage,
   frame,
   isOnScene,
-  onExplore,
+  map,
   onNearExplore,
 }: {
   width: number;
@@ -67,12 +68,13 @@ export function LandingClose({
   frame: SharedValue<WideFrame | null>;
   /** True: the wide scene behind the page has the ground of these words. */
   isOnScene: boolean;
-  onExplore: () => void;
+  /** The way into Explore's map. */
+  map: LandingWay;
   onNearExplore: () => void;
 }): JSX.Element {
   const { t } = useTranslation('landing');
   const theme = useTheme();
-  const { breakpoint } = useBreakpoint();
+  const { breakpoint, fontScale } = useBreakpoint();
   const side = size.landing.side[breakpoint];
   const moved = useSceneStyle(frame, 'end');
   const role = TITLES[breakpoint];
@@ -92,21 +94,24 @@ export function LandingClose({
     >
       <TextGrow
         even
-        by={stage === null ? 1 : sizeOn(stage, landingWide.end.title) / typeRoles[role].size}
+        by={
+          stage === null
+            ? closeBy(width - 2 * side, typeRoles[role].size, fontScale * theme.textScale)
+            : sizeOn(stage, landingWide.end.title) / typeRoles[role].size
+        }
       >
         <Text role={role} tone="onHero" heading={2} align="center">
           {t('close.title')}
         </Text>
       </TextGrow>
-      <Near onNear={onNearExplore} style={MIDDLE}>
-        <Button
-          variant="onHero"
-          size="lg"
-          label={t('hero.explore')}
-          onPress={onExplore}
-          testID={LANDING_TEST_IDS.closeExplore}
-        />
-      </Near>
+      <WayIn
+        way={map}
+        onNear={onNearExplore}
+        style={MIDDLE}
+        size="lg"
+        label={t('hero.explore')}
+        testID={LANDING_TEST_IDS.closeExplore}
+      />
     </Animated.View>
   );
   return (

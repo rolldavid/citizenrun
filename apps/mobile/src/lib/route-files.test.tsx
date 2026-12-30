@@ -6,6 +6,7 @@ import { setViewport } from '@/test/render';
 import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 
 import { legacy_subscribe, redirectSystemPath } from '../../app/+native-intent';
+import ExploreRoute from '../../app/(tabs)/explore';
 import ChatsRouteLayout from '../../app/chats/_layout';
 import RunPlanRoute from '../../app/office/[slug]/run';
 import { markNavigationReady, resetNavigationState, trackCurrentPath } from './navigation';
@@ -38,6 +39,12 @@ vi.mock('@/features/messages/components/ready-parts', () => ({
     return Promise.reject(new Error('the code did not come'));
   },
 }));
+vi.mock('@/features/explore', () => ({
+  ExploreScreen: (props: object): ReactNode => (
+    <div data-testid="explore">{JSON.stringify(props)}</div>
+  ),
+  keepServerList: (): null => null,
+}));
 vi.mock('@/features/run/screens/run-plan-screen', () => ({ RunPlanScreen: (): null => null }));
 
 afterEach(() => {
@@ -46,6 +53,21 @@ afterEach(() => {
   resetRouterMock();
   resetNavigationState();
   resetStartLink();
+});
+
+describe('the Explore route', () => {
+  it.each<Record<string, string>>([
+    {},
+    { show: 'post' },
+    { show: 'office,post', kind: 'posts', view: 'posts' },
+  ])(
+    'opens the plain list for an address that asks for posts, as for one that asks for nothing',
+    (params) => {
+      setRoute('/explore', params);
+      const { getByTestId } = render(<ExploreRoute />);
+      expect(getByTestId('explore').textContent).toBe('{"office":null,"view":null}');
+    },
+  );
 });
 
 describe('the chats layout', () => {

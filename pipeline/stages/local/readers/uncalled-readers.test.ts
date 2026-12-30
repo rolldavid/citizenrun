@@ -30,9 +30,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/civicplus-meetings.ts': 'CivicPlus RSS calendar parser awaiting meetings runner',
   'sources/fec-raw/redact.ts': 'test/redaction helper used by testing/money-redact.ts',
   'sources/federal-url-discovery.ts': 'federal SAM/EPA URL discovery helper',
-  'sources/finance/az-summary.ts': 'AZ campaign finance summary reader awaiting finance stage hook',
-  'sources/finance/md-summary.ts': 'MD campaign finance summary reader awaiting finance stage hook',
-  'sources/finance/me-summary.ts': 'ME campaign finance summary reader awaiting finance stage hook',
   'sources/finance/ne-summary.ts': 'NE campaign finance summary reader awaiting finance stage hook',
   'sources/finance/sd-summary.ts': 'SD campaign finance summary reader awaiting finance stage hook',
   'sources/fl-local-election-calendar.ts':
@@ -50,8 +47,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   // State local roster helpers and non-seating lookup tables
   'sources/state-local-rosters/az-pima-schools.ts':
     'AZ Pima County school board roster parser awaiting live runner hook',
-  'sources/state-local-rosters/ca-alameda-yolo.ts':
-    'CA Alameda and Yolo registrar roster parser awaiting live runner hook',
   'sources/state-local-rosters/fl-cdd-sites.ts':
     'FL CDD site parser awaiting verified district URL catalog',
   'sources/state-local-rosters/fl-soil-reviews.ts':
@@ -60,8 +55,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
     'non-seating IL county party lookup feeder',
   'sources/state-local-rosters/il-lrseis-filers.ts':
     'IL LRSEIS filer roster parser awaiting live runner hook',
-  'sources/state-local-rosters/il-ptax1175-assessors.ts':
-    'IL PTAX-1175 township assessor corroboration helper awaiting live runner hook',
   'sources/state-local-rosters/in-gateway-100r.ts':
     'IN Gateway 100R township roster parser awaiting live runner hook',
   'sources/state-local-rosters/in-party-lookup.ts':
@@ -75,19 +68,15 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/state-local-rosters/pa-council-review.ts': 'offline PA council review helper',
   'sources/state-local-rosters/pa-election-board-acceptance.ts':
     'PA election board acceptance parser awaiting live runner hook',
-  'sources/state-local-rosters/pr-municipal-legislatures.ts':
-    'PR municipal legislature roster parser awaiting live runner hook',
   'sources/state-local-rosters/tx-askted.ts':
     'TX AskTED reader used by ops/collection/tx-boards.ts',
-  'sources/state-local-rosters/tx-esd-gcd-rosters.ts':
-    'TX ESD and GCD special district roster parser awaiting live runner hook',
   'sources/state-local-rosters/tx-sos-unlisted.ts':
     'TX SOS unlisted precinct-chair derivation guard',
   // State results parsers awaiting StateResultsSource registration
   'sources/state-results/mp-cec.ts':
     'MP CEC results HTML parser awaiting StateResultsSource wrapper',
-  'sources/state-results/pa-writein-acceptance.ts':
-    'PA write-in acceptance status join parser awaiting live runner hook',
+  'sources/state-results/party-precinct-shared.ts':
+    'Shared party precinct canvass parser awaiting state-results runner hook',
   'sources/state-results/pr-cee.ts': 'PR CEE results parser awaiting StateResultsSource wrapper',
   'sources/state-results/tn-county-canvass.ts':
     'TN county canvass PDF parser awaiting live runner hook',
@@ -220,6 +209,7 @@ describe('pipeline source reader reachability from cli.ts', () => {
       'sources/wi-town-caucus.ts',
       'sources/state-local-rosters/wi-wrda-registers.ts',
       'sources/state-local-rosters/il-county-boards.ts',
+      'sources/state-local-rosters/il-ptax1175-assessors.ts',
       'sources/state-local-rosters/wild-apricot-county-rosters.ts',
       'sources/state-local-rosters/mn-town-results.ts',
       'sources/state-local-rosters/mn-rice-town-candidates.ts',
@@ -235,6 +225,10 @@ describe('pipeline source reader reachability from cli.ts', () => {
       'sources/clarity-discover.ts',
       'sources/bia-tribal-leaders.ts',
       'sources/tribal-councils.ts',
+      'sources/state-local-rosters/ca-alameda-yolo.ts',
+      'sources/state-local-rosters/pr-municipal-legislatures.ts',
+      'sources/state-local-rosters/tx-esd-gcd-rosters.ts',
+      'sources/state-results/pa-writein-acceptance.ts',
     ];
     for (const rel of required) {
       expect(reachable.has(join(PIPELINE_ROOT, rel)), rel).toBe(true);

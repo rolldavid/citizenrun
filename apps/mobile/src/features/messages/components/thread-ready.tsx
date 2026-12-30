@@ -254,6 +254,7 @@ export function ReadyThread({
         block.onOpen({ userId: other.user.id, handle: other.user.handle });
       }}
       otherName={otherName}
+      isFirst={vm.data.conversation === null}
       stale={vm.stale}
       readyFor={fieldTakesFocus ? otherName : null}
       onSent={() => {

@@ -9078,7 +9078,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=478.010'
+          quote: 'shall enter upon the duties of their office on the first day in January next following their election'
+          citation: 'RSMo 478.010.1'
         retention: null
         schedule: 'mo_court_associate'
         track_set: 'mo_court_partisan'
@@ -9161,7 +9169,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=478.010'
+          quote: 'shall enter upon the duties of their office on the first day in January next following their election'
+          citation: 'RSMo 478.010.1'
         retention: null
         schedule: 'mo_court_associate'
         track_set: 'mo_court_partisan'
@@ -9244,7 +9260,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=478.010'
+          quote: 'shall enter upon the duties of their office on the first day in January next following their election'
+          citation: 'RSMo 478.010.1'
         retention: null
         schedule: 'mo_court_associate'
         track_set: 'mo_court_partisan'
@@ -9429,7 +9453,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=478.010'
+          quote: 'shall enter upon the duties of their office on the first day in January next following their election'
+          citation: 'RSMo 478.010.1'
         retention: null
         schedule: 'mo_court_associate'
         track_set: 'mo_court_partisan'
@@ -9614,7 +9646,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=478.010'
+          quote: 'shall enter upon the duties of their office on the first day in January next following their election'
+          citation: 'RSMo 478.010.1'
         retention: null
         schedule: 'mo_court_associate'
         track_set: 'mo_court_partisan'
@@ -9799,7 +9839,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=478.010'
+          quote: 'shall enter upon the duties of their office on the first day in January next following their election'
+          citation: 'RSMo 478.010.1'
         retention: null
         schedule: 'mo_court_associate'
         track_set: 'mo_court_partisan'
@@ -10897,7 +10945,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=478.010'
+          quote: 'shall enter upon the duties of their office on the first day in January next following their election'
+          citation: 'RSMo 478.010.1'
         retention: null
         schedule: 'mo_court_associate'
         track_set: 'mo_court_partisan'
@@ -10980,7 +11036,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=478.010'
+          quote: 'shall enter upon the duties of their office on the first day in January next following their election'
+          citation: 'RSMo 478.010.1'
         retention: null
         schedule: 'mo_court_associate'
         track_set: 'mo_court_partisan'
@@ -11063,7 +11127,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=478.010'
+          quote: 'shall enter upon the duties of their office on the first day in January next following their election'
+          citation: 'RSMo 478.010.1'
         retention: null
         schedule: 'mo_court_associate'
         track_set: 'mo_court_partisan'
@@ -11146,7 +11218,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=478.010'
+          quote: 'shall enter upon the duties of their office on the first day in January next following their election'
+          citation: 'RSMo 478.010.1'
         retention: null
         schedule: 'mo_court_associate'
         track_set: 'mo_court_partisan'
@@ -11229,7 +11309,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=478.010'
+          quote: 'shall enter upon the duties of their office on the first day in January next following their election'
+          citation: 'RSMo 478.010.1'
         retention: null
         schedule: 'mo_court_associate'
         track_set: 'mo_court_partisan'
@@ -11312,7 +11400,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=478.010'
+          quote: 'shall enter upon the duties of their office on the first day in January next following their election'
+          citation: 'RSMo 478.010.1'
         retention: null
         schedule: 'mo_court_associate'
         track_set: 'mo_court_partisan'
@@ -11395,7 +11491,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=478.010'
+          quote: 'shall enter upon the duties of their office on the first day in January next following their election'
+          citation: 'RSMo 478.010.1'
         retention: null
         schedule: 'mo_court_associate'
         track_set: 'mo_court_partisan'

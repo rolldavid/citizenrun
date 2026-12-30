@@ -1061,13 +1061,12 @@ const PARTY_PROOF = depthProof(DEPTH_ROSTER, 'Carol Wynn (Democratic), County Tr
 /** The treasurer's office as the person page reads it: partisan, next elected April 6, 2027. */
 const TREASURER_OFFICE: SeatOfficeFacts = {
   partisan: true,
-  nextElection: {
-    id: '01890000-0000-7000-8000-000000000104',
+  nextVote: {
     electionDate: '2027-04-06',
+    electionDateMeta: null,
     kind: 'general',
-    party: null,
+    isTheirs: true,
   },
-  nextElectionDetail: null,
 };
 
 /** Carol Wynn with her party from the roster, her term ending January 4, 2027. */
@@ -1156,13 +1155,12 @@ export const personNonpartisanJudge: PersonViewModel = ready(
   ),
   {
     partisan: false,
-    nextElection: {
-      id: '01890000-0000-7000-8000-000000000503',
+    nextVote: {
       electionDate: '2028-11-07',
+      electionDateMeta: null,
       kind: 'retention',
-      party: null,
+      isTheirs: true,
     },
-    nextElectionDetail: null,
   },
 );
 
@@ -1202,25 +1200,14 @@ export const personTermEnds: PersonViewModel = ready(
   ),
   {
     ...TREASURER_OFFICE,
-    nextElectionDetail: {
-      id: '01890000-0000-7000-8000-000000000104',
-      officeId: TREASURER.id,
+    nextVote: {
       electionDate: '2027-04-06',
       electionDateMeta: depthProof(
         'https://wrencounty.example/elections/calendar',
         'The general election is April 6, 2027.',
       ),
       kind: 'general',
-      party: null,
-      turnoutClass: 'spring_local',
-      filingOpens: null,
-      filingDeadline: null,
-      petitionDue: null,
-      deadlineBasis: null,
-      deadlineConflict: null,
-      filingStatus: 'dates_not_known',
-      tracks: [],
-      candidatesCount: 0,
+      isTheirs: true,
     },
   },
 );
@@ -1273,13 +1260,12 @@ export const personPresident: PersonViewModel = ready(
   ),
   {
     partisan: true,
-    nextElection: {
-      id: '01890000-0000-7000-8000-000000000191',
+    nextVote: {
       electionDate: '2028-11-07',
+      electionDateMeta: null,
       kind: 'general',
-      party: null,
+      isTheirs: true,
     },
-    nextElectionDetail: null,
   },
 );
 

@@ -110,6 +110,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ar-ade-school-boards',
     'ar-democratic-executive-committee',
     'ar-county-unopposed-notices',
+    'ar-arml-municipal',
   ],
   AZ: [
     'az-maricopa-supervisors',
@@ -221,6 +222,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ca-san-diego-elections',
     'ca-solano-disclosure-boards',
     'ca-humboldt-disclosure-boards',
+    'ca-alameda-yolo-rosters',
+    'ca-coe-school-boards',
     ...countyLocalDirectoryReaders('CA').map(([key]) => key),
     'civicpatch-verified-ca',
   ],
@@ -278,6 +281,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'de-doe-school-websites',
     'de-sussex-council',
     'de-democratic-state-executive-committee',
+    'de-udel-municipal',
   ],
   FL: [
     'fl-dos-officials',
@@ -327,6 +331,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ga-superior-clerks',
     'ga-dor-tax-commissioners',
     'ga-fulton-commission',
+    'ga-atlanta-council',
     'ga-appellate-judges',
     'ga-swcc-supervisors',
     'ga-dekalb-commission',
@@ -585,6 +590,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'il-will-clerk-feed',
     'il-macoupin-clerk-feed',
     'il-county-boards',
+    'il-comptroller-afr',
+    'il-dor-ptax1175-assessors',
     'il-iaccr-clerks',
     ...countyLocalDirectoryReaders('IL').map(([key]) => key),
   ],
@@ -697,6 +704,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ma-cambridge-democratic-ward-committees',
     'ma-dls-officials',
     'ma-town-boards',
+    'ma-mma-municipal',
     'ma-billerica-town-meeting',
     'ma-winchester-town-meeting',
     'ma-burlington-town-meeting',
@@ -706,6 +714,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ma-needham-town-meeting',
     'ma-stoughton-town-meeting',
     'civicpatch-verified-ma',
+    'ma-wellesley-town-meeting',
+    'ma-milton-town-meeting',
   ],
   MD: [
     'md-manual',
@@ -801,6 +811,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mi-monroe-precinct-delegates',
     'mi-clinton-officials',
     'mi-calhoun-precinct-delegates',
+    'mi-treasury-f65',
+    'mi-mml-websites',
     ...countyLocalDirectoryReaders('MI')
       .map(([key]) => key)
       .filter((key) => !MI_TOWNSHIP_REBUILD_READERS.some(([existing]) => existing === key)),
@@ -834,6 +846,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     ...countyLocalDirectoryReaders('MN').map(([key]) => key),
     'mn-paper-town-notices',
     'mn-town-board-pages',
+    'mn-osa-local-roster',
     'mn-town-results',
     'mn-rice-town-candidates',
   ],
@@ -940,6 +953,9 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nj-dca-mayors',
     'nj-dos-county-clerks',
     'nj-sussex-democratic-committee',
+    'nj-sussex-republican-committee',
+    'nj-salem-democratic-committee',
+    'nj-salem-republican-committee',
     'nj-democratic-county-chairs',
     'nj-democratic-state-committee',
     'nj-republican-county-chairs',
@@ -963,8 +979,11 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nj-coanj-officers',
     'nj-ocean-democratic-committee',
     'nj-ocean-republican-committee',
+    'nj-bergen-democratic-committee',
+    'nj-bergen-republican-committee',
     'nj-doe-school-ethics',
     'nj-fire-district-results',
+    'nj-njsba',
     ...countyLocalDirectoryReaders('NJ').map(([key]) => key),
     'civicpatch-verified-nj',
   ],
@@ -1010,6 +1029,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ny-syracuse-school-board',
     'ny-state-library-districts',
     'ny-fire-district-winners-2026',
+    'ny-taghkanic-roster',
     'nyc-education-councils',
     'ny-democratic-state-committee',
     'ny-democratic-county-chairs',
@@ -1024,6 +1044,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ny-cattaraugus-republican-committee',
     'ny-putnam-county-committee',
     'us-county-office-pages',
+    'ny-osc-local-officials',
+    'ny-boces-school-boards',
     ...countyLocalDirectoryReaders('NY').map(([key]) => key),
   ],
   OH: [
@@ -1139,6 +1161,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'oh-greene-officials',
     'oh-seneca-officials',
     'oh-columbiana-officials',
+    'oh-auditor-hinkle',
   ],
   OK: [
     'ok-okc-council',
@@ -1289,6 +1312,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'us-county-office-pages',
     ...countyLocalDirectoryReaders('PA').map(([key]) => key),
   ],
+  PR: ['pr-municipal-legislatures'],
   RI: [
     'ri-gov-municipal-websites',
     'ri-sos-municipal-officials',
@@ -1416,6 +1440,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'tx-appraisal-directors',
     'tx-appraisal-openelections',
     'tx-cancelled-elections',
+    'tx-esd-gcd-rosters',
     ...countyLocalDirectoryReaders('TX').map(([key]) => key),
     'civicpatch-verified-tx',
   ],
@@ -1426,6 +1451,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ut-usbe-school-websites',
     'ut-democratic-county-officers',
     'ut-usa-sheriffs',
+    'ut-uac-counties',
+    'ut-uac-county-directory',
   ],
   VA: [
     'va-elect-local-schedules',
@@ -1484,6 +1511,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wa-king-council',
     'wa-wapa-prosecutors',
     'wa-ev-pcos',
+    'wa-awc-municipal',
     'us-county-office-pages',
     'wa-king-elected-pcos',
     'wa-snohomish-elected-pcos',
@@ -1556,6 +1584,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wi-town-notices',
     ...countyLocalDirectoryReaders('WI').map(([key]) => key),
     'wi-type-a-spring-notices',
+    'wi-cesa-school-boards',
   ],
   WV: [
     'wv-county-courts',
@@ -1584,6 +1613,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wy-teton-democratic-precinct-committee',
     'wy-teton-republican-precinct-committee',
     'wy-sweetwater-precinct-committee',
+    'wy-wsba-trustees',
     ...countyLocalDirectoryReaders('WY').map(([key]) => key),
   ],
 };
@@ -2028,6 +2058,8 @@ const EXPECTED_GATED_KEYS: readonly string[] = [
   'nh-democratic-officers',
   'nj-atlantic-democratic-committee',
   'nj-atlantic-republican-committee',
+  'nj-bergen-democratic-committee',
+  'nj-bergen-republican-committee',
   'nj-burlington-democratic-committee',
   'nj-camden-republican-committee',
   'nj-cumberland-republican-committee',
@@ -2040,9 +2072,12 @@ const EXPECTED_GATED_KEYS: readonly string[] = [
   'nj-morris-republican-committee',
   'nj-ocean-democratic-committee',
   'nj-ocean-republican-committee',
+  'nj-salem-democratic-committee',
+  'nj-salem-republican-committee',
   'nj-somerset-board-democratic-committee',
   'nj-somerset-board-republican-committee',
   'nj-sussex-democratic-committee',
+  'nj-sussex-republican-committee',
   'nm-democratic-county-officers',
   'ny-cattaraugus-republican-committee',
   'ny-democratic-county-chairs',
@@ -2420,7 +2455,7 @@ describe('local directory reader registry', () => {
   it('has no circular imports back to s09-local.ts', () => {
     const dir = dirname(fileURLToPath(import.meta.url));
     const files = readdirSync(dir).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'));
-    expect(files.length).toBe(53);
+    expect(files.length).toBe(54);
     for (const file of files) {
       const content = readFileSync(join(dir, file), 'utf8');
       expect(content, file).not.toMatch(/froms+['"][^'"]*s09-local/);

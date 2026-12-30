@@ -13,6 +13,7 @@ import {
 import type { SignInPlace } from '@citizenrun/shared';
 import { EARLY_PRESS } from '../early-press.ts';
 import { escapeHtml, isSafeHref } from '../escape.ts';
+import { KEPT_PRESS } from '../kept-press.ts';
 import type { PageContext } from './context.ts';
 import { serverIcon } from './explore-icons.ts';
 
@@ -45,10 +46,9 @@ function legalLine({ t, origin }: PageContext): string {
   );
 }
 
-/** The field's attributes that say in which windows it has the focus as the page opens, as in the app. */
-function focusOf(asked: boolean, otherWays: OtherWaysIn): string {
-  const only = asked && otherWays === 0;
-  return `${FIRST_VIEW.focus}="${only ? 'all' : `(min-width:${String(breakpoints.medium)}px)`}"`;
+/** In which windows the field has the focus as the page opens, as in the app. */
+function fieldFocus(asked: boolean, otherWays: OtherWaysIn): string {
+  return asked && otherWays === 0 ? 'all' : `(min-width:${String(breakpoints.medium)}px)`;
 }
 
 /**
@@ -61,24 +61,27 @@ export function signInView(
 ): string {
   const words = (key: string): string => escapeHtml(ctx.t(key));
   const title = place === 'discussion' ? 'auth:methods.chatTitle' : 'auth:methods.title';
-  const line = place === null ? 'auth:methods.body' : `auth:methods.reason.${place}`;
-  const back =
-    place === null
-      ? ''
-      : `<a class="os-sign-in__back" href="${START_PATH}">${serverIcon('back', size.icon.medium)}${words('common:ui.nav.back')}</a>`;
+  // Whether a discussion can be joined is the app's to say, which asks for it.
+  const reason = place === 'discussion' ? 'seeDiscussion' : place;
+  const line = reason === null ? 'auth:methods.body' : `auth:methods.reason.${reason}`;
+  // Hidden where nobody was sent here: a press on Discuss that this tab keeps shows it.
+  const back = `<a class="os-sign-in__back"${place === null ? ' hidden' : ''} href="${START_PATH}">${serverIcon('back', size.icon.medium)}${words('common:ui.nav.back')}</a>`;
+  const kept =
+    `<div class="os-sign-in__kept" data-title="${words('auth:methods.chatTitle')}" data-line="${words('auth:methods.reason.discuss')}"` +
+    ` data-focus="${fieldFocus(true, otherWays)}" hidden></div>`;
   const group = `${FIRST_VIEW.group}="go"`;
   return (
     `<div id="os-hero" class="os-sign-in${place === null ? '' : ' os-sign-in--asked'}">` +
     `<div class="os-sign-in__hero"><div class="os-sign-in__column">${lockup(ctx.appName)}<div class="os-sign-in__spare"></div>` +
     `<div class="os-sign-in__words"><p class="os-sign-in__claim">${words('auth:hero.start.title')}</p><p class="os-sign-in__line">${words('auth:hero.start.line')}</p></div></div></div>` +
-    `<div class="os-sign-in__side"><div class="os-sign-in__form"><div class="os-sign-in__head">${back}</div>` +
+    `<div class="os-sign-in__side"><div class="os-sign-in__form"><div class="os-sign-in__head">${back}</div>${kept}` +
     `<h1>${words(title)}</h1><p class="os-sign-in__body">${words(line)}</p>` +
     `<p class="os-sign-in__label" id="os-sign-in-email">${words('auth:email.label')}</p>` +
-    `<label class="os-sign-in__field"><input type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-labelledby="os-sign-in-email" ${FIRST_VIEW.control}="${SIGN_IN_CONTROLS.email}" ${group} ${focusOf(place !== null, otherWays)}></label>` +
+    `<label class="os-sign-in__field"><input type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-labelledby="os-sign-in-email" ${FIRST_VIEW.control}="${SIGN_IN_CONTROLS.email}" ${group} ${FIRST_VIEW.focus}="${fieldFocus(place !== null, otherWays)}"></label>` +
     `<button type="button" class="os-sign-in__go" ${FIRST_VIEW.control}="${SIGN_IN_CONTROLS.go}" ${group}>${words('auth:methods.email')}</button>` +
     '<div class="os-sign-in__room"></div>'.repeat(otherWays) +
     // Last, so the field it gives the focus to is there.
-    `<p class="os-sign-in__legal">${legalLine(ctx)}</p></div></div>${EARLY_PRESS}</div>`
+    `<p class="os-sign-in__legal">${legalLine(ctx)}</p></div></div>${KEPT_PRESS}${EARLY_PRESS}</div>`
   );
 }
 

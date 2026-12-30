@@ -12,6 +12,7 @@ import {
   voteKindText,
 } from '@citizenrun/shared';
 import type { OfficeDetail, ResultSeat, ResultView, TFunction } from '@citizenrun/shared';
+import { resultYear, winnerNames } from '@citizenrun/shared/pages/office-parts';
 import { createElement } from 'react';
 
 import { DEPTH_TEST_IDS, officeDepthOf } from '@/lib/view-models/depth';
@@ -19,7 +20,6 @@ import type { OfficeDepth, ResultDepth } from '@/lib/view-models/depth.types';
 import type { LeanBarProps } from '@/ui/components/lean-bar';
 import type { TableProps } from '@/ui/components/table';
 import type { DisplayValue } from '@/ui/display-value';
-import { formatList } from '@/ui/present';
 import { size, space } from '@/ui/tokens';
 
 import type { OfficeResultPeopleProps, ResultPersonRow } from './office-result-people';
@@ -42,27 +42,6 @@ function words(text: string): DisplayValue {
 // words. The votes take the room that is left. Narrow screens stack the fields under each year.
 const YEAR_WIDTH = size.target * 3 + space.x3;
 const WORDS_WIDTH = size.target * 3 + space.x6;
-
-/** "2024 general": the year of the election and what kind it was. */
-export function resultYear(result: ResultView, t: TFunction): string {
-  const year = result.electionDate.slice(0, 4);
-  switch (result.kind) {
-    case 'primary':
-      return t('office:results.yearPrimary', { year });
-    case 'primary_runoff':
-      return t('office:results.yearPrimaryRunoff', { year });
-    case 'general':
-      return t('office:results.yearGeneral', { year });
-    case 'general_runoff':
-      return t('office:results.yearGeneralRunoff', { year });
-    case 'special':
-      return t('office:results.yearSpecial', { year });
-    case 'retention':
-      return t('office:results.yearRetention', { year });
-    default:
-      return assertNever(result.kind);
-  }
-}
 
 /**
  * The seat a result is of, in plain words: "Ward 1", "Seat 2, short term". Null where the board voted
@@ -101,17 +80,6 @@ function seatPartWords(part: NonNullable<ResultSeat['part']>, t: TFunction): str
     default:
       return assertNever(kind);
   }
-}
-
-/** The names of who won, as the result was sent: a name is data and is never translated. */
-export function winnerNames(result: ResultView, t: TFunction): string | null {
-  const winners = (result.candidates ?? []).filter((candidate) => candidate.winner);
-  return winners.length === 0
-    ? null
-    : formatList(
-        winners.map((candidate) => candidate.name),
-        t,
-      );
 }
 
 /**
@@ -405,13 +373,4 @@ export function presentLean(office: OfficeDetail, t: TFunction): LeanProps | nul
     label,
     primaryDecides: office.decidedIn === 'primary',
   };
-}
-
-/** The newest past result in one line: "2024 general: Dana Cole"; null where it names no winner. */
-export function presentNewestResult(office: OfficeDetail, t: TFunction): string | null {
-  const [newest] = office.results;
-  const name = newest === undefined || newest.kind === 'retention' ? null : winnerNames(newest, t);
-  return newest === undefined || name === null
-    ? null
-    : t('common:ui.factRow.label', { label: resultYear(newest, t), value: name });
 }

@@ -1,16 +1,21 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { endSession } from './session-generation';
 import {
+  dropAskedShare,
   hideShareWindow,
   openShare,
   setSharesOpen,
   sharesOpen,
   sharesOpenSaid,
+  untilSharesSaid,
   shareWindow,
   showSharesOpen,
 } from './shares-open';
 
+beforeEach(() => {
+  setSharesOpen(false);
+});
 afterEach(() => {
   setSharesOpen(false);
   showSharesOpen(null);
@@ -54,5 +59,68 @@ describe('the window and the session', () => {
     expect(shareWindow().open).toBe(true);
     endSession();
     expect(shareWindow()).toEqual({ opening: null, open: false });
+  });
+});
+
+describe('a press before it is known who is here', () => {
+  const target = { type: 'office', key: 'one' } as const;
+
+  it('opens the window once an account says it is here', () => {
+    setSharesOpen(null);
+    const otherwise = vi.fn();
+    expect(openShare(target, otherwise)).toBe(true);
+    expect(shareWindow().open).toBe(false);
+    setSharesOpen(true);
+    expect(shareWindow()).toMatchObject({ open: true, opening: { target } });
+    expect(otherwise).not.toHaveBeenCalled();
+  });
+
+  it("goes a visitor's way once nobody is here, and once only", () => {
+    setSharesOpen(null);
+    const otherwise = vi.fn();
+    openShare(target, otherwise);
+    setSharesOpen(false);
+    setSharesOpen(null);
+    setSharesOpen(true);
+    expect(otherwise).toHaveBeenCalledTimes(1);
+    expect(shareWindow().open).toBe(false);
+  });
+
+  it('is gone with its page and with the session', () => {
+    for (const leave of [dropAskedShare, endSession]) {
+      setSharesOpen(null);
+      const otherwise = vi.fn();
+      openShare(target, otherwise);
+      leave();
+      setSharesOpen(true);
+      expect(shareWindow().open).toBe(false);
+      expect(otherwise).not.toHaveBeenCalled();
+    }
+  });
+
+  it("goes a visitor's way at once where it is known that nobody is here", () => {
+    const otherwise = vi.fn();
+    expect(openShare(target, otherwise)).toBe(false);
+    expect(otherwise).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('a press that opens something else', () => {
+  it('waits to know who is here, and is then told', () => {
+    for (const open of [true, false]) {
+      setSharesOpen(null);
+      const press = vi.fn();
+      expect(untilSharesSaid(press)).toBe(true);
+      expect(press).not.toHaveBeenCalled();
+      setSharesOpen(open);
+      expect(press.mock.calls).toEqual([[open]]);
+    }
+  });
+
+  it('is not taken where that is known already', () => {
+    const press = vi.fn();
+    expect(untilSharesSaid(press)).toBe(false);
+    setSharesOpen(true);
+    expect(press).not.toHaveBeenCalled();
   });
 });

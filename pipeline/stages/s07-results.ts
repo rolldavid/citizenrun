@@ -83,6 +83,7 @@ import {
   mergeResultRows,
   runStateResults,
 } from '../sources/state-results/index.ts';
+import { computeStateLocalMatchReport } from '../sources/state-results/contest-accounting.ts';
 import {
   listReadableExports,
   readDateTallies,
@@ -143,6 +144,7 @@ import type {
 } from './s07-results-map.ts';
 import { computeOverlap } from './s07-results-overlap.ts';
 import { IndianaTrusteeReturns, inventoryOffices, localOfficeLookup } from './s07-results-local.ts';
+import type { InventoryOfficeMetadata } from './s07-results-local.ts';
 import type { LocalMapContext, LocalOffice, LocalUnmapped } from './s07-results-local.ts';
 import { ContestsInputMissing, DEFAULT_S03_CONTESTS_DEPS } from './s03-contests.ts';
 import type { HistoryStageModule } from './s03-contests.ts';
@@ -1689,6 +1691,31 @@ async function statePart(
       ...(deps.fromYear === undefined ? {} : { history: { fromYear: deps.fromYear } }),
     });
     await (deps.readNewestExport ?? readNewestExport)(ctx, state);
+    const localMatchReport = computeStateLocalMatchReport({
+      state,
+      contests: outcome.rows.map((row) => ({
+        contestName: row.office_key,
+        choices: (row.candidates ?? []).map((c) => c.name),
+        matchedOfficeKey: row.office_key,
+      })),
+    });
+    ctx.log.info('results_export.contest_accounting', {
+      state,
+      local_total: localMatchReport.localTotal,
+      matched: localMatchReport.matched,
+      unmatched: localMatchReport.unmatched,
+      excluded_non_local: localMatchReport.excludedNonLocal,
+      match_percent: localMatchReport.matchPercent,
+    });
+    if (localMatchReport.warnBelowThreshold) {
+      ctx.log.warn('results_export.local_match_below_threshold', {
+        state,
+        local_total: localMatchReport.localTotal,
+        matched: localMatchReport.matched,
+        match_percent: localMatchReport.matchPercent,
+        top_unmatched_count: localMatchReport.topUnmatchedTitles.length,
+      });
+    }
     return {
       kind: 'rows',
       rows: outcome.rows,
@@ -2206,10 +2233,11 @@ type MedslPart =
       failedMedslDatasets: readonly string[];
     };
 
-/** The state's offices from stage 2 and stage 4: their references and titles. */
+/** The state's offices from stage 2 and stage 4: their references, titles, and resolution metadata. */
 type StateOffices = {
   readonly refs: readonly OfficeRefRow[];
   readonly titles: ReadonlyMap<string, string>;
+  readonly metadata: ReadonlyMap<string, InventoryOfficeMetadata>;
 };
 
 async function stateOffices(ctx: RunContext, state: string): Promise<StateOffices> {
@@ -2218,13 +2246,43 @@ async function stateOffices(ctx: RunContext, state: string): Promise<StateOffice
     ...((await loadStageRows(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ??
       []),
   ];
+  const refBySlug = new Map(refs.map((ref) => [ref.slug, ref]));
   const titles = new Map<string, string>();
+  const metadata = new Map<string, InventoryOfficeMetadata>();
   for (const stage of ['s02-known', 's04-expand'] as const) {
     for (const office of (await loadStageRows(ctx, stage, state, 'offices', BOfficeSchema)) ?? []) {
       titles.set(office.slug, office.title);
+      const ref = refBySlug.get(office.slug);
+      const seatCountKnown =
+        !office.placeholder &&
+        office.seats_known !== false &&
+        office.seat_count_known !== false &&
+        ref?.seat_count_known !== false;
+      const nonElected = office.unnamed_seats?.some(
+        (seat) => seat.reason === 'not_elected' || seat.reason === 'chosen_by_landowners',
+      );
+      const chosenBy = nonElected
+        ? 'not_elected'
+        : ref !== undefined &&
+            (ref.origin === 's02-known' ||
+              ref.identity.startsWith('contest:') ||
+              ref.schedule !== null ||
+              ref.track_set !== null ||
+              (ref.derived_cycle ?? null) !== null ||
+              ref.elected_in_part === true ||
+              ref.template_key !== null)
+          ? ref.elected_in_part === true
+            ? 'elected_in_part'
+            : 'elected'
+          : 'unknown';
+      metadata.set(office.slug, {
+        placeholder: office.placeholder,
+        seat_count_known: seatCountKnown,
+        chosen_by: chosenBy,
+      });
     }
   }
-  return { refs, titles };
+  return { refs, titles, metadata };
 }
 
 /**
@@ -2249,7 +2307,12 @@ async function localContext(
     }
     ctx.log.warn('s07_results.local_units_missing', { state });
   }
-  return { state, rules, units, offices: inventoryOffices(offices.refs, offices.titles) };
+  return {
+    state,
+    rules,
+    units,
+    offices: inventoryOffices(offices.refs, offices.titles, offices.metadata),
+  };
 }
 
 /** The MEDSL part (PIPE-results-money): the rows of the state's MEDSL years, not yet written. */

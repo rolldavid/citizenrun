@@ -26,12 +26,16 @@ export const APP_FLAG_KEYS = [
   'room_sends_open',
   'room_files_open',
   'activity_reader_on',
+  'data_engine_on',
   'protected_chats',
   'protected_files',
 ] as const;
 export type AppFlagKey = (typeof APP_FLAG_KEYS)[number];
 
-/** The kill switches; the two notice rows are not switches (D-556). */
+/**
+ * The kill switches; the two notice rows are not switches (D-556), and the data engine has its own
+ * card in the admin.
+ */
 export const KILL_SWITCH_KEYS = [
   'signups_open',
   'posting_open',

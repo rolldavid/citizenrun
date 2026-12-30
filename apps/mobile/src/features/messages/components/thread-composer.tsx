@@ -57,10 +57,12 @@ function ClosedComposer({
  */
 function OpenBar({
   composer,
+  isFirst,
   readyFor,
   onSent,
 }: {
   composer: Composer;
+  isFirst: boolean;
   readyFor: string | null;
   onSent: () => void;
 }): JSX.Element {
@@ -79,6 +81,7 @@ function OpenBar({
           : t('messages:composer.placeholderTo', { name: readyFor })
       }
       takesFocus={takesFocus}
+      isFirst={isFirst}
       most={MESSAGE_BODY_MAX_CODE_POINTS}
       attach={composer.canAttach ? ANY_KIND : WORDS_ALONE}
       onAttach={composer.onAttach}
@@ -113,6 +116,7 @@ export function ThreadComposer({
   hasMessages,
   onBlock,
   otherName,
+  isFirst,
   stale,
   readyFor,
   onSent,
@@ -124,6 +128,8 @@ export function ThreadComposer({
   hasMessages: boolean;
   onBlock: () => void;
   otherName: string;
+  /** The two have no conversation yet. */
+  isFirst: boolean;
   stale: boolean;
   /**
    * Whom the thread is with, where its field takes the focus as the thread opens; null where it waits
@@ -149,6 +155,6 @@ export function ThreadComposer({
         />
       );
     case 'open':
-      return <OpenBar composer={composer} readyFor={readyFor} onSent={onSent} />;
+      return <OpenBar composer={composer} isFirst={isFirst} readyFor={readyFor} onSent={onSent} />;
   }
 }

@@ -1,24 +1,17 @@
 export { officialRuleUrl } from './official-rule';
 export { eligibilityRequirement } from './eligibility';
 export type { EligibilityCheck } from './eligibility';
-export { formatList } from './list';
-export { joinDots } from './present-over-time';
 export { issueShortName } from './issue-short-name';
 export { presentOfficeToggles, presentRunSlot } from './present-run-slot';
 export type { ProofCtx } from './proof-day';
-export { presentSources, sourceDomain } from './present-sources';
+export { sourceDomain } from '@citizenrun/shared/pages/source-domain';
+export { presentSources } from './present-sources';
 export type { SourceEntry } from './present-sources';
-export {
-  deadlineDate,
-  deadlineInputOfElection,
-  deadlineInputOfTrack,
-  presentDeadlineBlock,
-} from './present-deadline-block';
+export { deadlineInputOfTrack, presentDeadlineBlock } from './present-deadline-block';
 export type { DeadlineInput } from './present-deadline-block';
 export { personOfficeLine } from './person-office-line';
 export { presentPersonRow } from './present-person-row';
 export type { PersonRowInput } from './present-person-row';
-export { partyWords } from './present-party';
 export { presentElectionOffice } from './present-election-office';
 export { presentLastResult } from './present-last-result';
 export { presentOfficeCard } from './present-office-card';
@@ -32,4 +25,3 @@ export { presentMapSheetOffice } from './present-map-sheet-office';
 export type { MapSheetOffice } from './present-map-sheet-office';
 export { presentPosition } from './present-position';
 export type { PositionBind, PositionContext } from './present-position';
-export { presentRoleLine } from './present-over-time';

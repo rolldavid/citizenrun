@@ -88,6 +88,7 @@ import {
 import { derivedCycles } from './expand/derived-cycle.ts';
 import type { HeldCycle } from './expand/derived-cycle.ts';
 import { withNoDateReasons } from './expand/no-date.ts';
+import { resolveMissingElectionDatesBatch } from './expand/missing-election-dates.ts';
 import { coDolaUnitStatus } from './expand/co-dola-inactive.ts';
 import { waSaoEndedUnits } from './expand/wa-sao-inactive.ts';
 import { texasWaterAssignments, txWaterReactivatedUnits } from './expand/tx-water.ts';
@@ -1255,10 +1256,33 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         if (ref.office_type_id !== 'mayor') continue;
         mayorUnitByOfficeKey.set(ref.slug, ref.jurisdiction_key);
       }
+      const confirmedElectedOffices = new Set<string>();
+      const refBySlug = new Map(chartered.output.officeRefs.map((ref) => [ref.slug, ref]));
+      const noteConfirmedOfficeKey = (officeKey: string): void => {
+        confirmedElectedOffices.add(officeKey);
+        const ref = refBySlug.get(officeKey);
+        if (ref !== undefined) {
+          confirmedElectedOffices.add(`${ref.jurisdiction_key}|${ref.office_type_id}`);
+          if (ref.template_key !== null) {
+            confirmedElectedOffices.add(
+              `${ref.jurisdiction_key}|${ref.office_type_id}|${ref.template_key}`,
+            );
+          }
+        }
+      };
       for (const result of stateResults ?? []) {
+        noteConfirmedOfficeKey(result.office_key);
         const unitKey = mayorUnitByOfficeKey.get(result.office_key);
         if (unitKey !== undefined) {
           electedMayorUnits.add(unitKey);
+        }
+      }
+      for (const election of chartered.output.elections) {
+        if (
+          election.election_date >= '2027-01-01' &&
+          (election.kind === 'special' || election.source_key.startsWith('special:'))
+        ) {
+          noteConfirmedOfficeKey(election.office_key);
         }
       }
       // Apply verified board sizes and obsolete blank removals after ballot and charter overrides.
@@ -1270,6 +1294,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         checkedAt: ctx.now.toISOString(),
         today: ctx.today,
         electedMayorUnits,
+        confirmedElectedOffices,
         template,
       });
       if (boardSized.skippedInvalid > 0) {
@@ -1440,18 +1465,45 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         receipts,
         input,
       });
+      const officesWithNoDate = withNoDateReasons(officesWithSeatsUp, {
+        state,
+        rules,
+        refs: derived.output.officeRefs,
+        elections: mergedElections,
+        heldCycles: derived.heldCycles,
+        today: ctx.today,
+        now: ctx.now,
+        newestRetrievedOn: fixtures.newestRetrievedOn,
+      });
+      const undatedOffices = officesWithNoDate.filter(
+        (office) => !office.placeholder && office.no_date != null,
+      );
+      if (undatedOffices.length > 0) {
+        const missingDateAudit = resolveMissingElectionDatesBatch(
+          undatedOffices.map((office) => ({
+            office_key: office.source_key,
+            state,
+            jurisdiction_key: office.jurisdiction_key,
+            seats: office.seats,
+            as_of: ctx.today,
+            existing_no_date: office.no_date ?? null,
+            prior_contests: [],
+            term_rule: null,
+            charter_rule: null,
+            stagger_config: null,
+          })),
+        );
+        ctx.log.info('expand.missing_election_dates', {
+          state,
+          total: missingDateAudit.total,
+          dates_resolved: missingDateAudit.dates_resolved,
+          absences_explained: missingDateAudit.absences_explained,
+          clerk_calendar_checks: missingDateAudit.routed_to_clerk_calendar_check,
+        });
+      }
       const final = {
         ...derived.output,
-        offices: withNoDateReasons(officesWithSeatsUp, {
-          state,
-          rules,
-          refs: derived.output.officeRefs,
-          elections: mergedElections,
-          heldCycles: derived.heldCycles,
-          today: ctx.today,
-          now: ctx.now,
-          newestRetrievedOn: fixtures.newestRetrievedOn,
-        }),
+        offices: officesWithNoDate,
         officeRefs: withSlugTransfers(derived.output.officeRefs, slugTransfers),
         elections: mergedElections.map((e) => electionCheck(state, e, checks)),
       };

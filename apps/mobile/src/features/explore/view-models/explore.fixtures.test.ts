@@ -30,7 +30,6 @@ describe('the Explore fixtures', () => {
         'exploreLoading',
         'exploreGrid',
         'exploreGridCandidateUnknown',
-        'exploreGridPosts',
         'exploreGridFiltered',
         'exploreNoResults',
         'exploreLocationOff',
@@ -130,22 +129,19 @@ describe('the Explore fixtures', () => {
 
   it('gives each state the values its row names', () => {
     const grid = readyData(fixtures.exploreGrid).grid.items;
-    // The 4-1-1 pattern: four offices, a candidate, a post; then the last post.
-    expect(grid).toHaveLength(13);
+    // Four offices, then a candidate; no post stands among them.
+    expect(grid).toHaveLength(10);
     expect(grid.map((cell) => cell.kind)).toEqual([
       'office',
       'office',
       'office',
       'office',
       'candidate',
-      'post',
       'office',
       'office',
       'office',
       'office',
       'candidate',
-      'post',
-      'post',
     ]);
     const candidates = grid.flatMap((cell) => (cell.kind === 'candidate' ? [cell] : []));
     expect(candidates.map((cell) => [cell.candidacy.person.name, cell.href])).toEqual([
@@ -176,13 +172,6 @@ describe('the Explore fixtures', () => {
     const peopleOnly = readyData(fixtures.exploreSearchPeopleOnly).search;
     expect([peopleOnly.places, peopleOnly.offices, peopleOnly.users]).toEqual([[], [], []]);
     expect(peopleOnly.people).toHaveLength(2);
-    // One of the three posts is a clip, drawn by its poster.
-    const posts = grid.flatMap((cell) => (cell.kind === 'post' ? [cell] : []));
-    expect(posts.map((cell) => cell.post.media[0]?.kind)).toEqual(['image', 'video', 'image']);
-    expect(posts.every((cell) => cell.href === `/p/${cell.post.id}`)).toBe(true);
-    const gridPosts = readyData(fixtures.exploreGridPosts).grid.items;
-    expect(gridPosts.filter((cell) => cell.kind === 'office')).toHaveLength(6);
-    expect(gridPosts.filter((cell) => cell.kind === 'post')).toHaveLength(6);
     const accounts = readyData(fixtures.exploreSearchAccounts).search;
     expect(accounts.offices).toHaveLength(2);
     expect(accounts.users.map((entry) => [entry.href, entry.onToggleFollow === null])).toEqual([

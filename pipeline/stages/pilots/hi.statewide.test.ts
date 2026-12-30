@@ -279,8 +279,7 @@ describe('HI statewide family', () => {
         'Member Trustee, Employees Retirement System of the State of Hawaii',
         'pension-board',
         4,
-        // The fragment states no partisanship for the board's own election.
-        null,
+        false,
         'tiger:state:15',
       ],
       [`${TRUSTEE}, At-Large`, 'statewide-executive-other', 1, false, 'tiger:state:15'],

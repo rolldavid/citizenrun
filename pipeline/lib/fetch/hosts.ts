@@ -362,13 +362,12 @@ export type ForbiddenPlatform = {
 };
 
 /**
- * BoardDocs and CivicClerk's portal pages (which serve hard anti-bot challenges). The CivicClerk
- * API tenants (`<tenant>.api.civicclerk.com`) are not portal pages: the two the local vote readers
- * use keep their own entry (`civicclerk-votes`), and the others fall under the register's rules.
+ * BoardDocs (which serves a hard 403 anti-bot challenge on first request). CivicClerk portals
+ * (`*.portal.civicclerk.com`) are no longer platform-blocked (their robots.txt sets `Allow: /`
+ * for `*`, and individual hosts returning challenges still stop via the host registry).
  */
 export const FORBIDDEN_PLATFORMS: readonly ForbiddenPlatform[] = [
   { sourceId: 'boarddocs', domain: 'boarddocs.com', except: [] },
-  { sourceId: 'civicclerk-portal', domain: 'civicclerk.com', except: ['api.civicclerk.com'] },
 ];
 
 /** The register id of the forbidden platform `host` belongs to, or null. */

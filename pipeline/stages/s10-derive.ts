@@ -58,6 +58,7 @@ import { parseContestTerm } from '../sources/state-results/contest-term.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { priorYearEndPeriod, readHolderBaseline } from './derive/baseline.ts';
 import type { ContestTermOverride, HoldersInput } from './derive/holders.ts';
+import type { OfficialPartyFilingInput } from './derive/party-table.ts';
 import type { OfficeGeo } from './derive/promoted-vacancies.ts';
 import { legistarClientOf, loadHistories, termHistory } from './derive/histories.ts';
 import { notRunning } from './derive/not-running.ts';
@@ -139,6 +140,7 @@ import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { loadSeatVotes } from './shared/seat-votes.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
+import { isDynamicPrintedDate } from './shared/turnover.ts';
 import type { EvidenceDateInput } from './shared/turnover.ts';
 import { appendAll } from '../lib/arrays.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -640,7 +642,9 @@ async function loadTurnoverEvidence(
       cur !== undefined && hParts !== null
         ? cur.rows.find((row) => row.parts !== null && samePersonByKnownNickname(hParts, row.parts))
         : undefined;
-    const printedDate = matchedCurrentRow?.printedDate ?? cur?.printedDate ?? null;
+    const rawPrintedDate = matchedCurrentRow?.printedDate ?? cur?.printedDate ?? null;
+    const rowReadOn = matchedCurrentRow?.readOn ?? cur?.readOn ?? null;
+    const printedDate = isDynamicPrintedDate(rawPrintedDate, rowReadOn) ? null : rawPrintedDate;
     const unchanged = base !== undefined && cur !== undefined && base.hash === cur.hash;
     const changedToNewPerson =
       base !== undefined && cur !== undefined && base.hash !== cur.hash && !inBaseline;
@@ -653,6 +657,7 @@ async function loadTurnoverEvidence(
     if (base !== undefined || printedDate !== null) {
       turnoverEvidence.set(holder.source_key, {
         printedDate,
+        readOn: rowReadOn,
         textChangedOn,
         baselineTextHash: base?.hash ?? null,
         currentTextHash: cur?.hash ?? null,
@@ -929,11 +934,20 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         knownDatasets: knownMeta?.datasets ?? null,
         knownChecks: knownMeta?.checks ?? null,
       });
+      const filingsMeta = await readStageMeta(ctx.bucket, FILINGS_STAGE, state);
+      if (filingsMeta === null) absent.add(FILINGS_STAGE);
+      const filings = await readStateFilings(ctx, state);
+      const nationFailures = (await readStateFilings(ctx, NATION)).failures;
+      const levels = await deps.officeLevels();
+      const candidateFilings: OfficialPartyFilingInput[] = filings.sources.flatMap((source) =>
+        source.rows.map((row) => ({ row, checkedAt: source.snapshot.fetched_at })),
+      );
+
       const jurisdictionInfo = new Map<
         string,
         { readonly county: string | null; readonly place: string | null }
       >();
-      if (officialPartyRows.length > 0) {
+      if (officialPartyRows.length > 0 || candidateFilings.length > 0) {
         const byKey = new Map(jurisdictions.map((j) => [j.source_key, j]));
         for (const j of jurisdictions) {
           if (j.kind === 'county') {
@@ -947,12 +961,6 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           }
         }
       }
-
-      const filingsMeta = await readStageMeta(ctx.bucket, FILINGS_STAGE, state);
-      if (filingsMeta === null) absent.add(FILINGS_STAGE);
-      const filings = await readStateFilings(ctx, state);
-      const nationFailures = (await readStateFilings(ctx, NATION)).failures;
-      const levels = await deps.officeLevels();
 
       // The Idaho primary elects the precinct officer outright. A missing
       // source stage cannot prove the absence of a replacement or vacancy.
@@ -1061,9 +1069,12 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       for (const row of listDays) {
         const existing = mergedTurnoverEvidence.get(row.holder_key);
         if (existing === undefined) {
-          mergedTurnoverEvidence.set(row.holder_key, { printedDate: row.listed_on });
-        } else if (existing.printedDate === null || existing.printedDate === undefined) {
-          mergedTurnoverEvidence.set(row.holder_key, { ...existing, printedDate: row.listed_on });
+          mergedTurnoverEvidence.set(row.holder_key, { textChangedOn: row.listed_on });
+        } else if (existing.textChangedOn === null || existing.textChangedOn === undefined) {
+          mergedTurnoverEvidence.set(row.holder_key, {
+            ...existing,
+            textChangedOn: row.listed_on,
+          });
         }
       }
 
@@ -1103,10 +1114,26 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         ...(replacedOffices.size > 0 ? { replacedOffices } : {}),
         ...(endedNames.size > 0 ? { endedNames } : {}),
         officeGeo,
-        ...(officialPartyRows.length > 0 ? { officialPartyRows, jurisdictionInfo } : {}),
+        ...(officialPartyRows.length > 0 ? { officialPartyRows } : {}),
+        ...(candidateFilings.length > 0 ? { candidateFilings } : {}),
+        ...(jurisdictionInfo.size > 0 ? { jurisdictionInfo } : {}),
         ...(contestTerms.size > 0 ? { contestTerms } : {}),
       };
       const holders = deriveHoldersWithOpenSeats(holdersInput, laterVotes);
+      if (holders.unresolvedPartialBoards.length > 0) {
+        ctx.log.warn('derive.partial_board_unresolved', {
+          state,
+          count: holders.unresolvedPartialBoards.length,
+          boards: holders.unresolvedPartialBoards.map((board) => ({
+            office_key: board.officeKey,
+            office_title: board.officeTitle,
+            seats: board.seats,
+            winner_count: board.winnerCount,
+            sitting_count: board.sittingCount,
+            reason: board.reason,
+          })),
+        });
+      }
       const mergedChanges = mergeVerifiedHolderPlacements({
         today: ctx.today,
         placements: preparedChanges.activePlacements,
@@ -1280,6 +1307,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       const facts = sortFacts([
         ...holders.partyFacts,
         ...holders.termEndFacts,
+        ...holders.termEndedFacts,
         ...holders.untilFacts,
         ...running.facts,
         ...limited.facts,
@@ -1370,6 +1398,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           filled_without_route_offices: shadowGeneration.dueSummary.filled_without_route_offices,
           duplicate_watch_keys: shadowGeneration.audit.summary.duplicate_watch_keys,
           slots_balanced: shadowGeneration.audit.summary.slots_balanced,
+          dependency_rechecks: shadowGeneration.dependencyPlans?.length ?? 0,
           audit_passed: shadowGeneration.audit.passed,
         });
       }

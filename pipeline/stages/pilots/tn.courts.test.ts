@@ -237,16 +237,16 @@ describe('Tennessee courts family', () => {
 
   it('each saved unit expands to its offices', () => {
     expect(courtOffices(SHELBY)).toEqual([
-      ['Shelby County Chancery Court Chancellor', 'trial-judge', 3, 8, null, 'tiger:county:47157'],
-      ['Shelby County Circuit Court Judge', 'trial-judge', 8, 8, null, 'tiger:county:47157'],
-      ['Shelby County Criminal Court Judge', 'trial-judge', 9, 8, null, 'tiger:county:47157'],
-      ['Shelby County Environmental Court Judge', 'trial-judge', 1, 8, null, 'tiger:county:47157'],
+      ['Shelby County Chancery Court Chancellor', 'trial-judge', 3, 8, true, 'tiger:county:47157'],
+      ['Shelby County Circuit Court Judge', 'trial-judge', 8, 8, true, 'tiger:county:47157'],
+      ['Shelby County Criminal Court Judge', 'trial-judge', 9, 8, true, 'tiger:county:47157'],
+      ['Shelby County Environmental Court Judge', 'trial-judge', 1, 8, true, 'tiger:county:47157'],
       [
         'Shelby County General Sessions Civil Court Judge',
         'trial-judge',
         6,
         8,
-        null,
+        true,
         'tiger:county:47157',
       ],
       [
@@ -254,11 +254,11 @@ describe('Tennessee courts family', () => {
         'trial-judge',
         8,
         8,
-        null,
+        true,
         'tiger:county:47157',
       ],
-      ['Shelby County Juvenile Court Judge', 'trial-judge', 1, 8, null, 'tiger:county:47157'],
-      ['Shelby County Probate Court Judge', 'trial-judge', 2, 8, null, 'tiger:county:47157'],
+      ['Shelby County Juvenile Court Judge', 'trial-judge', 1, 8, true, 'tiger:county:47157'],
+      ['Shelby County Probate Court Judge', 'trial-judge', 2, 8, true, 'tiger:county:47157'],
     ]);
     // Pickett County: no court of this fragment names it.
     expect(courtOffices(PICKETT)).toEqual([]);

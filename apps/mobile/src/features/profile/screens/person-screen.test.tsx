@@ -2384,7 +2384,8 @@ describe('the person page of a visitor with no session on the web', () => {
     expect(onReady).not.toHaveBeenCalled();
     view.rerender(<PersonScreenView vm={vm} />);
     expect(screen.getByTestId('person.screen')).toBeTruthy();
-    expect(onReady).toHaveBeenCalledTimes(1);
+    // The screen that carries on with what was pressed on the server's view is named.
+    expect(onReady).toHaveBeenCalledExactlyOnceWith('person.screen');
     view.rerender(<PersonScreenView vm={vm} />);
     view.rerender(<PersonScreenView vm={{ ...vm, refreshing: true }} />);
     view.rerender(<PersonScreenView vm={{ ...vm, data: { ...vm.data } }} />);

@@ -19,6 +19,8 @@ import {
   parseSafeUrl,
   seatKey,
 } from '@citizenrun/shared';
+import { readParentSquareFoundMembers } from '../../../crawl/parentsquare-boards.ts';
+import { readRuralWaterImpactFoundMembers } from '../../../crawl/ruralwaterimpact-boards.ts';
 import { isQuoteGrounded } from '../../../extract/grounding.ts';
 import type { TextKeys } from '../../../extract/grounding.ts';
 import { holderName, words } from '../../../sources/state-local-rosters/types.ts';
@@ -42,6 +44,8 @@ const GENERIC_FAMILIES = [
   'finalsite',
   'hcard',
   'civicplus_directory',
+  'parentsquare',
+  'ruralwaterimpact',
   'legistar',
   'table',
   'council_roster',
@@ -3021,6 +3025,7 @@ function specialDistrictStreamlineMembers($: CheerioAPI, pageUrl: string, keys: 
 
 function foundBy(
   $: CheerioAPI,
+  rawHtml: string,
   family: (typeof GENERIC_FAMILIES)[number],
   pageUrl: string,
   keys: TextKeys,
@@ -3043,6 +3048,10 @@ function foundBy(
     case 'legistar':
     case 'table':
       return tableMembers($, pageUrl, keys).filter((found) => found.family === family);
+    case 'parentsquare':
+      return readParentSquareFoundMembers(rawHtml, pageUrl, keys);
+    case 'ruralwaterimpact':
+      return readRuralWaterImpactFoundMembers(rawHtml, pageUrl, keys);
     case 'district_cms':
       return readDistrictCmsMembers($, pageUrl, keys, {
         memberName,
@@ -3071,7 +3080,7 @@ export function readMembers(
     const skipped = emptySkips();
     const members: BodyMember[] = [];
     const seen = new Set<string>();
-    for (const found of foundBy($, family, pageUrl, keys, board)) {
+    for (const found of foundBy($, html, family, pageUrl, keys, board)) {
       const outcome = finish(found, keys);
       if ('skip' in outcome) {
         skipped[outcome.skip] += 1;

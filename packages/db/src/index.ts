@@ -125,6 +125,8 @@ export type {
   DigestSection,
   IngestSnapshotResult,
 } from './data-ops.ts';
+export { countsAsMissed, engineQuiet, readDataEngine, saveDataEngineState } from './data-engine.ts';
+export type { DataEngine } from './data-engine.ts';
 export type { EndedSession, MarkDeletingResult } from './accounts/index.ts';
 export { allowSweep } from './allow-sweep.ts';
 export { SLOW_FILES_PER_DAY, areFilesStopped, countSlowFile } from './slow-files.ts';

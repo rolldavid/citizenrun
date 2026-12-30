@@ -1,0 +1,200 @@
+# Statute pay and service rules for Connecticut. Each entry is read on its official page and
+# its quotes are grounded by the pay stage.
+schema_version: 1
+state: CT
+entries:
+  - key: ct-governor
+    office_types:
+      - governor
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22671100
+      period: year
+      source_url: https://www.cga.ct.gov/current/pub/chap_872.htm
+      quote: On and after July 1, 2022, (A) the Chief Justice of the Supreme Court, two hundred twenty-six thousand seven hundred eleven dollars;
+      citation: Conn. Gen. Stat. § 3-2(a); § 51-47(a)(1)(A) (term commencing January 4, 2023)
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://www.cga.ct.gov/current/pub/chap_031.htm
+      quote: The Governor shall devote full time to the duties of the office.
+      citation: Conn. Gen. Stat. § 3-2(a)
+    hours_per_week: null
+    note: null
+  - key: ct-lieutenant-governor
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^lieutenant-governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18948300
+      period: year
+      source_url: https://www.cga.ct.gov/current/pub/chap_872.htm
+      quote: and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.
+      citation: Conn. Gen. Stat. § 3-2(b); § 51-47(a)(1)(G) (term commencing January 4, 2023)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ct-secretary-of-the-state
+    office_types:
+      - secretary-of-state
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^secretary-of-the-state$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18948300
+      period: year
+      source_url: https://www.cga.ct.gov/current/pub/chap_872.htm
+      quote: and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.
+      citation: Conn. Gen. Stat. § 3-77(a); § 51-47(a)(1)(G) (term commencing January 4, 2023)
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://www.cga.ct.gov/current/pub/chap_033.htm
+      quote: The Secretary shall devote full time to the duties of the office.
+      citation: Conn. Gen. Stat. § 3-77
+    hours_per_week: null
+    note: null
+  - key: ct-treasurer
+    office_types:
+      - state-treasurer
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^treasurer$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18948300
+      period: year
+      source_url: https://www.cga.ct.gov/current/pub/chap_872.htm
+      quote: and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.
+      citation: Conn. Gen. Stat. § 3-11(a); § 51-47(a)(1)(G) (term commencing January 4, 2023)
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://www.cga.ct.gov/current/pub/chap_032.htm
+      quote: The Treasurer shall devote full time to the duties of the office.
+      citation: Conn. Gen. Stat. § 3-11(b)
+    hours_per_week: null
+    note: null
+  - key: ct-comptroller
+    office_types:
+      - state-treasurer
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^comptroller$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18948300
+      period: year
+      source_url: https://www.cga.ct.gov/current/pub/chap_872.htm
+      quote: and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.
+      citation: Conn. Gen. Stat. § 3-111; § 51-47(a)(1)(G) (term commencing January 4, 2023)
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://www.cga.ct.gov/current/pub/chap_034.htm
+      quote: The Comptroller shall devote full time to the duties of the office.
+      citation: Conn. Gen. Stat. § 3-111
+    hours_per_week: null
+    note: null
+  - key: ct-attorney-general
+    office_types:
+      - attorney-general
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^attorney-general$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18948300
+      period: year
+      source_url: https://www.cga.ct.gov/current/pub/chap_872.htm
+      quote: and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.
+      citation: Conn. Gen. Stat. § 3-124(b); § 51-47(a)(1)(G) (term commencing January 4, 2023)
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://www.cga.ct.gov/current/pub/chap_035.htm
+      quote: The Attorney General shall devote full time to the duties of the office and shall give bond in the sum of ten thousand dollars.
+      citation: Conn. Gen. Stat. § 3-124(b)
+    hours_per_week: null
+    note: null
+  - key: ct-teachers-retirement-board-unpaid
+    office_types:
+      - pension-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^teachers-retirement-board-[a-z-]+$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://www.cga.ct.gov/current/pub/chap_167a.htm
+      quote: The members of the board shall serve without compensation, but shall be reimbursed for any expenditures or loss of salary or wages which they incur through service on the board.
+      citation: Conn. Gen. Stat. § 10-183l(a)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ct-local-school-board-unpaid
+    office_types:
+      - school-board
+    applies_to:
+      jurisdiction_kind: school_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://www.cga.ct.gov/current/pub/chap_170.htm
+      quote: provided no member of the board of education shall receive any compensation for services rendered as such member, but such member may be paid necessary expenses when performing a duty delegated by said board.
+      citation: Conn. Gen. Stat. § 10-225
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Board of education members serve without compensation under Conn. Gen. Stat. § 10-225.

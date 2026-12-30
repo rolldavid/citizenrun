@@ -163,7 +163,7 @@ describe('Massachusetts municipal family', () => {
     const council = officeTitled(CHELSEA_CITY, 'Chelsea city City Council');
     expect([council?.body_size, council?.partisan, council?.pay_annual_cents]).toEqual([
       null,
-      null,
+      false,
       null,
     ]);
   });
@@ -541,6 +541,70 @@ describe('Massachusetts statute pass, municipal', () => {
     expect(entry('town-water-sewer-commission').applies_to?.unit_keys).toContain('census:166479');
     expect(entry('town-cemetery-commission').applies_to?.unit_keys).toContain('census:166540');
     expect(entry('town-library-trustees').applies_to?.unit_keys).toContain('census:183905');
+  });
+
+  it('models Representative Town Meeting precinct offices for 22 verified towns while holding Plymouth and Reading', () => {
+    const townType = template.government_types.find((t) => t.key === 'town');
+    expect(townType).toBeDefined();
+    const rtmEntries = (townType?.offices ?? []).filter((o) => o.key.endsWith('-town-meeting'));
+    expect(rtmEntries).toHaveLength(22);
+    // All town meeting entries use township-officer so town-select-board (township-board) is never suppressed.
+    expect(rtmEntries.every((o) => o.office_type === 'township-officer')).toBe(true);
+    expect(rtmEntries.some((o) => o.key.includes('plymouth') || o.key.includes('reading'))).toBe(
+      false,
+    );
+
+    const wellesley = entry('wellesley-town-meeting');
+    expect(wellesley.seats.district_count?.value).toBe(8);
+    expect(wellesley.seats.label_pattern).toBe('Precinct {letter}');
+    expect(wellesley.seats.per_district).toBe(30);
+    expect(wellesley.body_size?.value).toBe(240);
+
+    const milton = entry('milton-town-meeting');
+    expect(milton.seats.district_count?.value).toBe(10);
+    expect(milton.seats.district_labels).toHaveLength(10);
+    expect(milton.body_size?.value).toBe(279);
+    const miltonSeatSum = (milton.seats.district_labels ?? []).reduce(
+      (sum, item) => sum + (typeof item === 'string' ? 1 : item.seats),
+      0,
+    );
+    expect(miltonSeatSum).toBe(279);
+
+    const dartmouth = entry('dartmouth-town-meeting');
+    expect(dartmouth.seats.district_count?.value).toBe(9);
+    expect(dartmouth.seats.per_district).toBe(34);
+    expect(dartmouth.body_size?.value).toBe(306);
+  });
+
+  it('excludes verified non-elected town clerks, treasurers, and tree wardens while holding single-proof towns', () => {
+    const clerkExcluded = new Set(entry('town-clerk').applies_to?.exclude_unit_keys ?? []);
+    const treasurerExcluded = new Set(entry('town-treasurer').applies_to?.exclude_unit_keys ?? []);
+    const wardenExcluded = new Set(entry('town-tree-warden').applies_to?.exclude_unit_keys ?? []);
+
+    // 79 two-proof exclusions (9 clerks, 25 treasurers, 45 tree wardens) plus Natick appointed
+    // clerk and Milton May 2026 official sheet (treasurer and tree warden) = 82 total.
+    expect(clerkExcluded.size).toBe(10);
+    expect(treasurerExcluded.size).toBe(26);
+    expect(wardenExcluded.size).toBe(46);
+
+    // Verified removals: Natick clerk & tree warden, Milton treasurer & tree warden, Rutland tree
+    // warden, Bourne treasurer & tree warden.
+    expect(clerkExcluded.has('census:166526')).toBe(true); // Natick town
+    expect(wardenExcluded.has('census:166526')).toBe(true); // Natick town
+    expect(treasurerExcluded.has('census:166540')).toBe(true); // Milton town
+    expect(wardenExcluded.has('census:166540')).toBe(true); // Milton town
+    expect(wardenExcluded.has('census:183900')).toBe(true); // Rutland town
+    expect(clerkExcluded.has('census:183900')).toBe(false); // Rutland elects town clerk
+    expect(treasurerExcluded.has('census:166457')).toBe(true); // Bourne town
+    expect(wardenExcluded.has('census:166457')).toBe(true); // Bourne town
+
+    // Single-proof towns (Marblehead, Worthington, New Salem) remain held (not excluded) and show
+    // no computed vote date because ma_muni_town_annual emits no schedule dates.
+    expect(treasurerExcluded.has('census:166489')).toBe(false); // Marblehead town
+    expect(wardenExcluded.has('census:166489')).toBe(false); // Marblehead town
+    expect(treasurerExcluded.has('census:166518')).toBe(false); // Worthington town
+    expect(wardenExcluded.has('census:193472')).toBe(false); // New Salem town
+    expect(clerkExcluded.has('census:183915')).toBe(false); // Nantucket town
   });
 
   it('models Springfield Mayor with four-year term and excludes Natick appointed Town Clerk', () => {

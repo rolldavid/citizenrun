@@ -10,12 +10,14 @@ import {
   GA_ACCG_JUNE_2026_RUNOFF_URL,
   GA_ACCG_MAY_2026_URL,
   GA_JURISDICTION_URL,
+  GA_OPENELECTIONS_NOV_2025_URL,
   GA_UNOPPOSED_PRIMARY_PROVENANCE,
   SOURCE,
   extractGaMediaExportPath,
   extractGaUnopposedPrimaryWinners,
   gaElectionDataUrl,
   gaElectionExportUrl,
+  mergeGaMultiCountyTallies,
   parseGaAccgCsv,
   parseGaData,
   parseGaJurisdiction,
@@ -749,5 +751,231 @@ describe('Georgia official results reader', () => {
       kind: 'special',
       party: null,
     });
+  });
+
+  it('ingests MunicipalGeneralSpecialElectionPSC11042025 and merges split-county cities (Atlanta, College Park, Palmetto, Austell)', () => {
+    expect(GA_OPENELECTIONS_NOV_2025_URL).toContain(
+      'export-MunicipalGeneralSpecialElectionPSC11042025.json',
+    );
+    const elections = parseGaJurisdiction(
+      Buffer.from(
+        JSON.stringify({
+          shortName: 'Georgia',
+          elections: [
+            {
+              publicElectionId: 'MunicipalGeneralSpecialElectionPSC11042025',
+              electionDate: '2025-11-04',
+              name: [
+                {
+                  languageId: 'en',
+                  text: 'November 4, 2025 - Municipal General / Special Election',
+                },
+              ],
+            },
+          ],
+        }),
+        'utf8',
+      ),
+    );
+    expect(selectGaElection(elections, '2025-11-04')?.id).toBe(
+      'MunicipalGeneralSpecialElectionPSC11042025',
+    );
+
+    const nov2025Export = JSON.stringify({
+      electionName: 'November 4, 2025 - Municipal General / Special Election',
+      localResults: [
+        {
+          name: 'Fulton',
+          ballotItems: [
+            {
+              name: 'City of Atlanta - Mayor',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Elena Vance (I)', voteCount: 68200 },
+                { name: 'Marcus Reed', voteCount: 14100 },
+              ],
+            },
+            {
+              name: 'City of Atlanta - Council President',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Jordan Brooks', voteCount: 51000 },
+                { name: 'Taylor Cho', voteCount: 31000 },
+              ],
+            },
+            {
+              name: 'City of Atlanta - Council Post 1 At Large',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [{ name: 'Avery Kim (I)', voteCount: 70200 }],
+            },
+            {
+              name: 'City of Atlanta - Council District 3',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Devon Grant', voteCount: 4100 },
+                { name: 'Samira Patel', voteCount: 2900 },
+              ],
+            },
+            {
+              name: 'City of College Park - Council Ward 1',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Morgan Lee', voteCount: 720 },
+                { name: 'Casey Morales', voteCount: 680 },
+              ],
+            },
+            {
+              name: 'City of Palmetto - Council At Large',
+              voteFor: 2,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Riley Chen', voteCount: 410 },
+                { name: 'Jamie Park', voteCount: 390 },
+                { name: 'Quinn Diaz', voteCount: 250 },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'DeKalb',
+          ballotItems: [
+            {
+              name: 'Atlanta - Mayor',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Elena Vance (I)', voteCount: 9400 },
+                { name: 'Marcus Reed', voteCount: 1800 },
+              ],
+            },
+            {
+              name: 'Atlanta City Council President',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Jordan Brooks', voteCount: 6800 },
+                { name: 'Taylor Cho', voteCount: 4100 },
+              ],
+            },
+            {
+              name: 'Atlanta Council Post 1 At Large',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [{ name: 'Avery Kim (I)', voteCount: 9100 }],
+            },
+            {
+              name: 'City of Atlanta Council District 3',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Devon Grant', voteCount: 320 },
+                { name: 'Samira Patel', voteCount: 480 },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'Clayton',
+          ballotItems: [
+            {
+              name: 'College Park Council Ward 1',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Morgan Lee', voteCount: 110 },
+                { name: 'Casey Morales', voteCount: 240 },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'Coweta',
+          ballotItems: [
+            {
+              name: 'Palmetto Council At Large',
+              voteFor: 2,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Riley Chen', voteCount: 120 },
+                { name: 'Jamie Park', voteCount: 95 },
+                { name: 'Quinn Diaz', voteCount: 80 },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'Cobb',
+          ballotItems: [
+            {
+              name: 'City of Austell - Council Ward 2',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Nia Carter', voteCount: 540 },
+                { name: 'Alex Rivera', voteCount: 420 },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'Douglas',
+          ballotItems: [
+            {
+              name: 'Austell Council Ward 2',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Nia Carter', voteCount: 160 },
+                { name: 'Alex Rivera', voteCount: 110 },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const tallies = parseGaData(Buffer.from(nov2025Export, 'utf8'));
+    expect(tallies).toHaveLength(7);
+
+    const byCityAndContest = (city: string, substr: string) =>
+      tallies.find((t) => t.jurisdictionText === city && t.contestName.includes(substr));
+
+    expect(byCityAndContest('Atlanta', 'Mayor')?.candidates).toEqual([
+      { name: 'Elena Vance', partyText: null, votes: 77600, writeIn: false },
+      { name: 'Marcus Reed', partyText: null, votes: 15900, writeIn: false },
+    ]);
+    expect(byCityAndContest('Atlanta', 'President')?.candidates).toEqual([
+      { name: 'Jordan Brooks', partyText: null, votes: 57800, writeIn: false },
+      { name: 'Taylor Cho', partyText: null, votes: 35100, writeIn: false },
+    ]);
+    expect(byCityAndContest('Atlanta', 'District 3')?.candidates).toEqual([
+      { name: 'Devon Grant', partyText: null, votes: 4420, writeIn: false },
+      { name: 'Samira Patel', partyText: null, votes: 3380, writeIn: false },
+    ]);
+    // College Park: Casey Morales (680 + 240 = 920) beats Morgan Lee (720 + 110 = 830) after merging Fulton + Clayton!
+    expect(byCityAndContest('College Park', 'Ward 1')?.candidates).toEqual([
+      { name: 'Casey Morales', partyText: null, votes: 920, writeIn: false },
+      { name: 'Morgan Lee', partyText: null, votes: 830, writeIn: false },
+    ]);
+    // Palmetto multi-seat at-large (`voteFor: 2`) preserved and summed across Fulton + Coweta!
+    expect(byCityAndContest('Palmetto', 'At Large')).toMatchObject({
+      magnitude: 2,
+      candidates: [
+        { name: 'Jamie Park', partyText: null, votes: 485, writeIn: false },
+        { name: 'Quinn Diaz', partyText: null, votes: 330, writeIn: false },
+        { name: 'Riley Chen', partyText: null, votes: 530, writeIn: false },
+      ],
+    });
+    // Austell merged across Cobb + Douglas.
+    expect(byCityAndContest('Austell', 'Ward 2')?.candidates).toEqual([
+      { name: 'Alex Rivera', partyText: null, votes: 530, writeIn: false },
+      { name: 'Nia Carter', partyText: null, votes: 700, writeIn: false },
+    ]);
+    expect(mergeGaMultiCountyTallies(tallies)).toHaveLength(7);
   });
 });

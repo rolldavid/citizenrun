@@ -497,6 +497,9 @@ export const common = {
       help: 'Create an account to help {{name}}',
       runBody: 'It takes under a minute. We bring you back here to confirm your run.',
       followBody: 'It takes under a minute. We bring you back here and follow for you.',
+      // Following an office or a person while discussions can be joined.
+      followChatBody:
+        'It takes under a minute. We follow for you and add the discussion to your chats.',
       saveBody: 'It takes under a minute. We bring you back here and save it for you.',
       discussBody:
         'Anyone signed in can join. Other members will see your name when you send a message.',

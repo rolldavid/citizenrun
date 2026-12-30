@@ -331,7 +331,12 @@ government_types:
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: school-governance
             relevance: 2
@@ -397,7 +402,12 @@ government_types:
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -496,7 +506,12 @@ government_types:
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -587,7 +602,12 @@ government_types:
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: property-tax-levy
             relevance: 2
@@ -643,7 +663,12 @@ government_types:
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -734,7 +759,12 @@ government_types:
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -829,7 +859,12 @@ government_types:
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -926,7 +961,12 @@ government_types:
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1013,7 +1053,12 @@ government_types:
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1094,7 +1139,12 @@ government_types:
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1175,7 +1225,12 @@ government_types:
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49'
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1241,7 +1296,13 @@ government_types:
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section49'
+          quote: null
+          citation: 'M.G.L. c. 43, § 49 (statutory default for Plan cities and nonpartisan municipal charters)'
+          default: true
+          note: 'No ballot used at any preliminary or regular city election shall have printed thereon any party or political designation or mark.'
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -1341,7 +1402,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers:
           - power: property-tax-levy
             relevance: 2
@@ -1426,7 +1493,16 @@ government_types:
           population_min: null
           population_max: null
           exclude_unit_keys:
+            - census:106087
+            - census:106168
+            - census:166508
             - census:166526
+            - census:166566
+            - census:166576
+            - census:183912
+            - census:183914
+            - census:204628
+            - census:211224
         title: '{jurisdiction} Town Clerk'
         seats:
           arrangement: at_large
@@ -1451,7 +1527,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers:
           - power: election-administration
             relevance: 2
@@ -1479,7 +1561,37 @@ government_types:
         roster_url: null
       - key: town-treasurer
         office_type: township-officer
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:106081
+            - census:106127
+            - census:106143
+            - census:106153
+            - census:128142
+            - census:128158
+            - census:166457
+            - census:166460
+            - census:166461
+            - census:166462
+            - census:166463
+            - census:166497
+            - census:166528
+            - census:166540
+            - census:166562
+            - census:166566
+            - census:166572
+            - census:183893
+            - census:183896
+            - census:183912
+            - census:183914
+            - census:193474
+            - census:204628
+            - census:204629
+            - census:208272
+            - census:211224
         title: '{jurisdiction} Town Treasurer'
         seats:
           arrangement: at_large
@@ -1506,7 +1618,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers:
           - power: public-fund-investment
             relevance: 3
@@ -1534,7 +1652,57 @@ government_types:
         roster_url: null
       - key: town-tree-warden
         office_type: township-officer
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:106081
+            - census:106087
+            - census:106107
+            - census:106132
+            - census:106153
+            - census:106168
+            - census:128114
+            - census:128142
+            - census:128158
+            - census:166457
+            - census:166460
+            - census:166461
+            - census:166462
+            - census:166463
+            - census:166497
+            - census:166508
+            - census:166509
+            - census:166526
+            - census:166528
+            - census:166540
+            - census:166541
+            - census:166542
+            - census:166543
+            - census:166562
+            - census:166566
+            - census:166572
+            - census:166574
+            - census:166576
+            - census:183893
+            - census:183896
+            - census:183900
+            - census:183904
+            - census:183905
+            - census:183906
+            - census:183912
+            - census:183914
+            - census:185830
+            - census:193474
+            - census:204628
+            - census:204629
+            - census:208263
+            - census:208268
+            - census:208272
+            - census:208273
+            - census:208274
+            - census:212031
         title: '{jurisdiction} Tree Warden'
         seats:
           arrangement: at_large
@@ -1563,7 +1731,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers:
           - power: soil-water-conservation
             relevance: 2
@@ -1622,7 +1796,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers:
           - power: election-administration
             relevance: 1
@@ -1921,7 +2101,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -2176,7 +2362,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -2399,7 +2591,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -2657,7 +2855,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -2811,7 +3015,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -2940,7 +3150,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3070,7 +3286,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3161,7 +3383,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3241,7 +3469,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3309,7 +3543,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3395,7 +3635,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3459,7 +3705,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3547,7 +3799,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3617,7 +3875,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3704,7 +3968,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3772,7 +4042,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3841,7 +4117,13 @@ government_types:
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section41'
+          quote: null
+          citation: 'M.G.L. c. 53, § 6; M.G.L. c. 54, § 41 (nonpartisan town election default unless town caucus adopted)'
+          default: true
+          note: 'Town officers are nominated by nonpartisan nomination papers under M.G.L. c. 53, § 6 unless a town has adopted party caucuses.'
         powers: []
         pay:
           local: true
@@ -3862,6 +4144,946 @@ government_types:
               or if an elected or appointed town or district officer removes from the town or district
               in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Representative Town Meeting members by precinct for Massachusetts towns with verified
+      # town-meeting seat counts. Plymouth and Reading are held pending live official verification.
+      - key: arlington-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:166519
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 21
+            source_url: https://www.arlingtonma.gov/i-want-to/learn-about/arlington-history-facts
+            quote: Arlington has a Representative Town Meeting consisting of 252 Town Meeting Members elected from 21 precincts.
+            citation: Town of Arlington official town facts
+          label_pattern: Precinct {n}
+          per_district: 12
+        body_size:
+          value: 252
+          source_url: https://www.arlingtonma.gov/i-want-to/learn-about/arlington-history-facts
+          quote: Arlington has a Representative Town Meeting consisting of 252 Town Meeting Members elected from 21 precincts.
+          citation: Town of Arlington official town facts
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: billerica-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:128142
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 12
+            source_url: https://billerica.gov/161/Town-Meeting
+            quote: comprises roughly 240 Representatives from our 12 Precincts.
+            citation: Town of Billerica Town Meeting page
+          label_pattern: Precinct {n}
+          per_district: 20
+        body_size:
+          value: 240
+          source_url: https://billerica.gov/161/Town-Meeting
+          quote: comprises roughly 240 Representatives from our 12 Precincts.
+          citation: Town of Billerica Town Meeting page
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: brookline-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:166534
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 17
+            source_url: https://www.brooklinema.gov/264/Town-Meeting
+            quote: Brookline elects 255 Town Meeting Members across 17 precincts, 15 per precinct.
+            citation: Town of Brookline Town Meeting page
+          label_pattern: Precinct {n}
+          per_district: 15
+        body_size:
+          value: 255
+          source_url: https://www.brooklinema.gov/264/Town-Meeting
+          quote: Brookline elects 255 Town Meeting Members across 17 precincts, 15 per precinct.
+          citation: Town of Brookline Town Meeting page
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: burlington-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:208267
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://www.burlington.org/399/Town-Meetings
+            quote: Burlington elects 126 Town Meeting Members across 7 precincts, 18 per precinct.
+            citation: Town of Burlington Town Meetings page
+          label_pattern: Precinct {n}
+          per_district: 18
+        body_size:
+          value: 126
+          source_url: https://www.burlington.org/399/Town-Meetings
+          quote: Burlington elects 126 Town Meeting Members across 7 precincts, 18 per precinct.
+          citation: Town of Burlington Town Meetings page
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chelmsford-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:166522
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 11
+            source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+            quote: Effective January 1, 2022, there are eleven precincts in town. Each precinct has 15 town meeting representatives for a total of 165 representatives.
+            citation: Town of Chelmsford Elections & Voting page
+          label_pattern: Precinct {n}
+          per_district: 15
+        body_size:
+          value: 165
+          source_url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+          quote: Effective January 1, 2022, there are eleven precincts in town. Each precinct has 15 town meeting representatives for a total of 165 representatives.
+          citation: Town of Chelmsford Elections & Voting page
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: danvers-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106102
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://www.danversma.gov/448/Town-Meeting
+            quote: Danvers elects 144 Town Meeting Members across 8 precincts, 18 per precinct.
+            citation: Town of Danvers Town Meeting page
+          label_pattern: Precinct {n}
+          per_district: 18
+        body_size:
+          value: 144
+          source_url: https://www.danversma.gov/448/Town-Meeting
+          quote: Danvers elects 144 Town Meeting Members across 8 precincts, 18 per precinct.
+          citation: Town of Danvers Town Meeting page
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: dartmouth-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:166477
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://www.dartmouthma.gov/
+            quote: Dartmouth elects 306 Representative Town Meeting Members across 9 precincts, 34 per precinct.
+            citation: Town of Dartmouth Representative Town Meeting
+          label_pattern: Precinct {n}
+          per_district: 34
+        body_size:
+          value: 306
+          source_url: https://www.dartmouthma.gov/
+          quote: Dartmouth elects 306 Representative Town Meeting Members across 9 precincts, 34 per precinct.
+          citation: Town of Dartmouth Representative Town Meeting
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: lexington-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:128144
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://www.lexingtonma.gov/DocumentCenter/View/14440/Guide-to-Seeking-Elected-Office-2026-PDF
+            quote: Lexington elects 189 Town Meeting Members across 9 precincts, 21 per precinct.
+            citation: Town of Lexington Guide to Seeking Elected Office 2026
+          label_pattern: Precinct {n}
+          per_district: 21
+        body_size:
+          value: 189
+          source_url: https://www.lexingtonma.gov/DocumentCenter/View/14440/Guide-to-Seeking-Elected-Office-2026-PDF
+          quote: Lexington elects 189 Town Meeting Members across 9 precincts, 21 per precinct.
+          citation: Town of Lexington Guide to Seeking Elected Office 2026
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: ludlow-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:166505
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://ludlow.ma.us/wp-content/uploads/sites/2/2025/12/All-openings-available-2026-updated-2025-12-08-pdf.pdf
+            quote: Ludlow elects 90 precinct Town Meeting Members across 6 precincts, 15 per precinct.
+            citation: Town of Ludlow 2026 Elected Openings
+          label_pattern: Precinct {n}
+          per_district: 15
+        body_size:
+          value: 90
+          source_url: https://ludlow.ma.us/wp-content/uploads/sites/2/2025/12/All-openings-available-2026-updated-2025-12-08-pdf.pdf
+          quote: Ludlow elects 90 precinct Town Meeting Members across 6 precincts, 15 per precinct.
+          citation: Town of Ludlow 2026 Elected Openings
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: milford-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:166564
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://milfordma.gov/DocumentCenter/View/297/Town-of-Milford-By-Laws-PDF
+            quote: Milford elects 240 Town Meeting Members across 8 precincts, 30 per precinct.
+            citation: Town of Milford By-Laws
+          label_pattern: Precinct {n}
+          per_district: 30
+        body_size:
+          value: 240
+          source_url: https://milfordma.gov/DocumentCenter/View/297/Town-of-Milford-By-Laws-PDF
+          quote: Milford elects 240 Town Meeting Members across 8 precincts, 30 per precinct.
+          citation: Town of Milford By-Laws
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: milton-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:166540
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 10
+            source_url: https://www.miltonma.gov/478/Town-Meeting
+            quote: representatives are elected in each of ten precincts for three-year terms
+            citation: Town of Milton Town Meeting page and Clerk member roll
+          label_pattern: null
+          district_labels:
+            - label: Precinct 1
+              seats: 28
+            - label: Precinct 2
+              seats: 30
+            - label: Precinct 3
+              seats: 30
+            - label: Precinct 4
+              seats: 29
+            - label: Precinct 5
+              seats: 23
+            - label: Precinct 6
+              seats: 29
+            - label: Precinct 7
+              seats: 27
+            - label: Precinct 8
+              seats: 31
+            - label: Precinct 9
+              seats: 31
+            - label: Precinct 10
+              seats: 21
+        body_size:
+          value: 279
+          source_url: https://www.miltonma.gov/478/Town-Meeting
+          quote: representatives are elected in each of ten precincts for three-year terms
+          citation: Town of Milton Town Meeting page and Clerk member roll
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: montague-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:128130
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://montague-ma.gov/files/FY2023_ANNUAL_REPORT_-_Final_-_WEBSITE.pdf
+            quote: Montague elects 126 Town Meeting Members across 6 precincts, 21 per precinct.
+            citation: Town of Montague Annual Report
+          label_pattern: Precinct {n}
+          per_district: 21
+        body_size:
+          value: 126
+          source_url: https://montague-ma.gov/files/FY2023_ANNUAL_REPORT_-_Final_-_WEBSITE.pdf
+          quote: Montague elects 126 Town Meeting Members across 6 precincts, 21 per precinct.
+          citation: Town of Montague Annual Report
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: natick-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:166526
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 10
+            source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+            quote: Natick elects 180 Town Meeting Members across 10 precincts, 18 per precinct.
+            citation: Town of Natick Charter (April 2023)
+          label_pattern: Precinct {n}
+          per_district: 18
+        body_size:
+          value: 180
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote: Natick elects 180 Town Meeting Members across 10 precincts, 18 per precinct.
+          citation: Town of Natick Charter (April 2023)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: needham-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:204629
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 10
+            source_url: https://www.needhamma.gov/DocumentCenter/View/1859/General-By-LawsCharter-2021-PDF?bidId=
+            quote: Needham elects 240 Town Meeting Members across 10 precincts, 24 per precinct.
+            citation: Town of Needham Charter and General By-Laws
+          label_pattern: Precinct {n}
+          per_district: 24
+        body_size:
+          value: 240
+          source_url: https://www.needhamma.gov/DocumentCenter/View/1859/General-By-LawsCharter-2021-PDF?bidId=
+          quote: Needham elects 240 Town Meeting Members across 10 precincts, 24 per precinct.
+          citation: Town of Needham Charter and General By-Laws
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: saugus-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:208264
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 10
+            source_url: https://www.saugus-ma.gov/370/Annual-Town-Meeting-Information
+            quote: The voters of each of the ten precincts elect five Town Meeting Members to represent them at Town Meeting.
+            citation: Town of Saugus Annual Town Meeting Information
+          label_pattern: Precinct {n}
+          per_district: 5
+        body_size:
+          value: 50
+          source_url: https://www.saugus-ma.gov/370/Annual-Town-Meeting-Information
+          quote: The voters of each of the ten precincts elect five Town Meeting Members to represent them at Town Meeting.
+          citation: Town of Saugus Annual Town Meeting Information
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: shrewsbury-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:166571
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 10
+            source_url: https://shrewsburyma.gov/1079/Annual-Town-Election-May-5-2026
+            quote: Shrewsbury elects 240 Town Meeting Members across 10 precincts, 24 per precinct.
+            citation: Town of Shrewsbury Annual Town Election page
+          label_pattern: Precinct {n}
+          per_district: 24
+        body_size:
+          value: 240
+          source_url: https://shrewsburyma.gov/1079/Annual-Town-Election-May-5-2026
+          quote: Shrewsbury elects 240 Town Meeting Members across 10 precincts, 24 per precinct.
+          citation: Town of Shrewsbury Annual Town Election page
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: south-hadley-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:193474
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.southhadley.org/DocumentCenter/View/14513/2026-South-Hadley-Election-Cycle-Key-Dates
+            quote: South Hadley elects 120 Town Meeting Members across 5 precincts (A through E), 24 per precinct.
+            citation: Town of South Hadley 2026 Election Cycle Key Dates
+          label_pattern: Precinct {letter}
+          per_district: 24
+        body_size:
+          value: 120
+          source_url: https://www.southhadley.org/DocumentCenter/View/14513/2026-South-Hadley-Election-Cycle-Key-Dates
+          quote: South Hadley elects 120 Town Meeting Members across 5 precincts (A through E), 24 per precinct.
+          citation: Town of South Hadley 2026 Election Cycle Key Dates
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: stoughton-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106153
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://stoughton.org/ArchiveCenter/ViewFile/Item/1135
+            quote: Stoughton elects 168 Town Meeting Members across 8 precincts, 21 per precinct.
+            citation: Town of Stoughton Town Meeting record
+          label_pattern: Precinct {n}
+          per_district: 21
+        body_size:
+          value: 168
+          source_url: https://stoughton.org/ArchiveCenter/ViewFile/Item/1135
+          quote: Stoughton elects 168 Town Meeting Members across 8 precincts, 21 per precinct.
+          citation: Town of Stoughton Town Meeting record
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: swampscott-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:166492
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.swampscottma.gov/1569/General-Information
+            quote: Swampscott elects 324 Town Meeting Members across 6 precincts, 54 per precinct.
+            citation: Town of Swampscott General Information page
+          label_pattern: Precinct {n}
+          per_district: 54
+        body_size:
+          value: 324
+          source_url: https://www.swampscottma.gov/1569/General-Information
+          quote: Swampscott elects 324 Town Meeting Members across 6 precincts, 54 per precinct.
+          citation: Town of Swampscott General Information page
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: walpole-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:128149
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://www.walpole-ma.gov/
+            quote: Walpole elects 150 Representative Town Meeting Members across 8 precincts.
+            citation: Town of Walpole Representative Town Meeting
+          label_pattern: null
+          district_labels:
+            - label: Precinct 1
+              seats: 19
+            - label: Precinct 2
+              seats: 19
+            - label: Precinct 3
+              seats: 19
+            - label: Precinct 4
+              seats: 19
+            - label: Precinct 5
+              seats: 19
+            - label: Precinct 6
+              seats: 19
+            - label: Precinct 7
+              seats: 18
+            - label: Precinct 8
+              seats: 18
+        body_size:
+          value: 150
+          source_url: https://www.walpole-ma.gov/
+          quote: Walpole elects 150 Representative Town Meeting Members across 8 precincts.
+          citation: Town of Walpole Representative Town Meeting
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wellesley-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:166543
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://www.wellesleyma.gov/313/Elected-Boards-Officials
+            quote: Wellesley elects 240 Town Meeting Members across 8 precincts (Precinct A through Precinct H), 30 per precinct.
+            citation: Town of Wellesley Elected Boards & Officials
+          label_pattern: Precinct {letter}
+          per_district: 30
+        body_size:
+          value: 240
+          source_url: https://www.wellesleyma.gov/313/Elected-Boards-Officials
+          quote: Wellesley elects 240 Town Meeting Members across 8 precincts (Precinct A through Precinct H), 30 per precinct.
+          citation: Town of Wellesley Elected Boards & Officials
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: winchester-town-meeting
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106146
+        title: '{jurisdiction} Representative Town Meeting, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://www.winchester.us/DocumentCenter/View/13165/2026-Elected-and-Appointed-Boards-Committees-and-Commissions
+            quote: Winchester elects 192 Town Meeting Members across 8 precincts, 24 per precinct.
+            citation: Town of Winchester 2026 Elected and Appointed Boards
+          label_pattern: Precinct {n}
+          per_district: 24
+        body_size:
+          value: 192
+          source_url: https://www.winchester.us/DocumentCenter/View/13165/2026-Elected-and-Appointed-Boards-Committees-and-Commissions
+          quote: Winchester elects 192 Town Meeting Members across 8 precincts, 24 per precinct.
+          citation: Town of Winchester 2026 Elected and Appointed Boards
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
         job_restrictions: []
         district: null
         wikidata_position: null

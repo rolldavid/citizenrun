@@ -48,6 +48,7 @@ export const FL_SPECIAL_DISTRICT_NOTICES: DirectorySource = {
   hosts: ['dos.fl.gov', 'electionfiles.floridados.gov', 'files.floridados.gov'],
   form: 'pdf',
   cadence: 'on_publication',
+  coverage: 'partial',
   terms: {
     decision: 'allow',
     url: 'https://dos.fl.gov/about-the-department/privacy-policy/',

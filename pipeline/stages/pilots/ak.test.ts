@@ -405,7 +405,7 @@ describe('Alaska, the merged template', () => {
     const assembly = officeByTitle(boroughs, HAINES_BOROUGH, 'Haines Borough Assembly');
     expect([assembly.seats_up_next, assembly.partisan, assembly.pay_annual_cents]).toEqual([
       null,
-      null,
+      false,
       null,
     ]);
     // Its regular election is the borough's (AS 29.26.040).

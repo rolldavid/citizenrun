@@ -1,3 +1,4 @@
+# engine: step=money
 name: pipeline-money
 
 on:
@@ -8,7 +9,7 @@ on:
     - cron: '41 12 2 1,4,7,10 *' # quarterly: money-conduits, then the weekly steps
     - cron: '07 13 * * *' # daily: new electronic filings, the indiv stream when rebuilt, the category breakdowns, then money-bundle (D-945, D-946)
     - cron: '17 12 * * *' # daily: money-state for every reviewed state, new electronic filings, then money-bundle (D-945)
-    - cron: '47 */6 * * *' # every six hours: money-state for each reviewed state with a report due in the last two days, then money-bundle (D-945)
+    - cron: '47 */6 * * *' # every six hours: money-state for each reviewed state with a report due in the last two days, then money-bundle (D-945); engine: looks-back
     - cron: '27 13 * * *' # daily: the own spending of new Form 3 reports, then money-bundle (D-945)
   workflow_dispatch:
     inputs:
@@ -54,6 +55,12 @@ on:
         description: A state code, for money-state; for money-lobbying, all or a comma list of state codes (WA,NY), empty for all
         type: string
         default: ''
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -68,9 +75,12 @@ concurrency:
 # The staging jobs read the staging Environment's data bucket and run once staging exists; the
 # production jobs run once production exists. Logs print counts only, and no job uploads a workflow
 # artifact: reports-pull writes exports into the home bucket and promote packs directly from it.
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   reports-pull:
-    if: ${{ vars.RAILWAY_PRODUCTION_READY == 'true' && github.event_name == 'schedule' }}
+    if: ${{ vars.RAILWAY_PRODUCTION_READY == 'true' && (github.event_name == 'schedule' || inputs.catch_up) }}
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 15
@@ -97,7 +107,7 @@ jobs:
   weekly:
     # Starts the resumable multi-phase chain from conduits via hand-off so Monday weekly and
     # quarterly refreshes never hit the 360-minute single-job timeout.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '37 10 * * 1' || github.event.schedule == '41 12 2 1,4,7,10 *') }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '37 10 * * 1' || inputs.catch_up == '37 10 * * 1') || (github.event.schedule == '41 12 2 1,4,7,10 *' || inputs.catch_up == '41 12 2 1,4,7,10 *')) }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -115,7 +125,7 @@ jobs:
 
   daily:
     needs: reports-pull
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '37 11 * * *' && needs.reports-pull.result != 'failure' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '37 11 * * *' || inputs.catch_up == '37 11 * * *') && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
     # The spending files, their build and the bundle ran past 60 minutes (D-1006).
@@ -136,7 +146,7 @@ jobs:
       - uses: ./.github/actions/setup
       # Standard output also carries the logger's lines; only the near= line reaches the output.
       - id: window
-        run: pnpm -s run pipeline money-window --days 60 | grep -E '^near=(true|false)$' >> "$GITHUB_OUTPUT"
+        run: pnpm -s run pipeline money-window --days 60 | grep -E '^near=(true|false)$' >> "$GITHUB_OUTPUT" # engine: fixed
       - if: ${{ steps.window.outputs.near == 'true' }}
         continue-on-error: true
         run: pnpm run pipeline money-exports fetch --out "$RUNNER_TEMP/money-exports"
@@ -161,7 +171,7 @@ jobs:
     needs: reports-pull
     # A skipped reports-pull (no production yet) must not skip this job. No container: the state
     # lobbying readers fetch with the pipeline's fetcher only.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '47 10 * * *' && needs.reports-pull.result != 'failure' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '47 10 * * *' || inputs.catch_up == '47 10 * * *') && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 180
@@ -207,7 +217,7 @@ jobs:
     needs: reports-pull
     # A skipped reports-pull (no production yet) must not skip this job. No container: the
     # category passes read the FEC's files with the pipeline's fetcher only.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '07 13 * * *' && needs.reports-pull.result != 'failure' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '07 13 * * *' || inputs.catch_up == '07 13 * * *') && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 300
@@ -263,7 +273,7 @@ jobs:
   state-daily:
     needs: reports-pull
     # A skipped reports-pull (no production yet) must not skip this job.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '17 12 * * *' && needs.reports-pull.result != 'failure' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '17 12 * * *' || inputs.catch_up == '17 12 * * *') && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -310,7 +320,7 @@ jobs:
   state-due:
     needs: reports-pull
     # A skipped reports-pull (no production yet) must not skip this job.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '47 */6 * * *' && needs.reports-pull.result != 'failure' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '47 */6 * * *' || inputs.catch_up == '47 */6 * * *') && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -335,7 +345,7 @@ jobs:
       - id: due
         run: |
           set -o pipefail
-          pnpm -s run pipeline money-state-due --days 2 | while IFS= read -r line; do printf '%s\n' "$line" >&2; printf '%s\n' "$line"; done | grep -E '^states=\[("[A-Z]{2}(-[A-Z0-9]{2,8})?"(,"[A-Z]{2}(-[A-Z0-9]{2,8})?")*)?\]$' >> "$GITHUB_OUTPUT"
+          pnpm -s run pipeline money-state-due --days "$(pnpm -s run engine:look-back days 2)" | while IFS= read -r line; do printf '%s\n' "$line" >&2; printf '%s\n' "$line"; done | grep -E '^states=\[("[A-Z]{2}(-[A-Z0-9]{2,8})?"(,"[A-Z]{2}(-[A-Z0-9]{2,8})?")*)?\]$' >> "$GITHUB_OUTPUT"
       # Each printed state through the shell checks; one state's failure fails the step once every
       # state has run.
       - id: state
@@ -374,7 +384,7 @@ jobs:
   own-spending:
     needs: reports-pull
     # A skipped reports-pull (no production yet) must not skip this job.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '27 13 * * *' && needs.reports-pull.result != 'failure' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '27 13 * * *' || inputs.catch_up == '27 13 * * *') && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 180
@@ -418,7 +428,7 @@ jobs:
         run: pnpm run pipeline money-raw --notices
 
   dispatch:
-    if: ${{ github.event_name == 'workflow_dispatch' && vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'money-notice-list' }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'money-notice-list' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -515,12 +525,11 @@ jobs:
             *) echo "unknown phase"; exit 2 ;;
           esac
 
-  # The chain's next phase, dispatched on the same ref. It runs on the runner, where gh is, since the
-  # dispatch job's Playwright container has none; nothing is dispatched after the build phase or a
+  # The chain's next phase, dispatched on the same ref. Nothing is dispatched after the build phase or a
   # failed dispatch job. Only this job holds actions: write.
   hand-off:
     needs: [dispatch, weekly]
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && ((github.event_name == 'workflow_dispatch' && inputs.command == 'chain' && needs.dispatch.result == 'success' && needs.dispatch.outputs.next != '' && needs.dispatch.outputs.next != 'done') || (github.event_name == 'schedule' && needs.weekly.result == 'success' && needs.weekly.outputs.next != '' && needs.weekly.outputs.next != 'done')) }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'chain' && needs.dispatch.result == 'success' && needs.dispatch.outputs.next != '' && needs.dispatch.outputs.next != 'done') || ((github.event_name == 'schedule' || inputs.catch_up) && needs.weekly.result == 'success' && needs.weekly.outputs.next != '' && needs.weekly.outputs.next != 'done')) }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 5
@@ -529,16 +538,24 @@ jobs:
       actions: write
     env:
       PIPELINE_HOST_DAILY_CAP: '0'
-      GH_TOKEN: ${{ github.token }}
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      GITHUB_TOKEN: ${{ github.token }}
       NEXT: ${{ needs.dispatch.outputs.next || needs.weekly.outputs.next }}
-      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+      DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.dry_run && 'true' || 'false' }}
     steps:
-      - run: gh workflow run pipeline-money.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f command=chain -f from="$NEXT" -f dry_run="$DRY_RUN"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # While the engine is off, the phase is noted and starts when it is on again.
+      - run: pnpm run engine:hand-on pipeline-money.yml command=chain from="$NEXT" dry_run="$DRY_RUN"
 
   notice-list:
     # The Environment is the dispatch's; its own ready variable guards it, so a production list is
     # never written by a run that holds only staging's values (D-588).
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.command == 'money-notice-list' && ((inputs.environment == 'staging' && vars.RAILWAY_STAGING_READY == 'true') || (inputs.environment == 'production' && vars.RAILWAY_PRODUCTION_READY == 'true')) }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'money-notice-list' && ((inputs.environment == 'staging' && vars.RAILWAY_STAGING_READY == 'true') || (inputs.environment == 'production' && vars.RAILWAY_PRODUCTION_READY == 'true')) }}
     runs-on: ubuntu-24.04
     environment: ${{ inputs.environment }}
     timeout-minutes: 30

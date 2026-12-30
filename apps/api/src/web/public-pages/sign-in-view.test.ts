@@ -3,10 +3,13 @@ import {
   SIGN_IN_CONTROLS,
   SIGN_IN_HERO_CSS,
   signInPlaceOf,
+  size,
+  space,
   tokensCss,
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { EARLY_PRESS } from '../early-press.ts';
+import { KEPT_PRESS } from '../kept-press.ts';
 import { pageTranslator } from './context.ts';
 import type { PageContext } from './context.ts';
 import { signInHead, signInView } from './sign-in-view.ts';
@@ -20,8 +23,9 @@ const CTX: PageContext = {
 };
 const PLAIN = signInView({ place: null, otherWays: 0 }, CTX);
 const CHATS = signInView({ place: 'chats', otherWays: 0 }, CTX);
+/** The links that are shown. */
 const linksOf = (html: string): string[] =>
-  [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((match) => match[1] ?? '');
+  [...html.matchAll(/<a (?![^>]* hidden)[^>]*href="([^"]+)"/g)].map((match) => match[1] ?? '');
 
 describe('sign-in as the server writes it', () => {
   it('has the field and the button of the app, and no form that would send the address by itself', () => {
@@ -40,18 +44,31 @@ describe('sign-in as the server writes it', () => {
 
   it('ends with the script that notes the presses, behind the field it gives the focus to', () => {
     expect(PLAIN.endsWith(`${EARLY_PRESS}</div>`)).toBe(true);
-    expect(PLAIN.match(/<script/g)).toHaveLength(1);
+    expect(PLAIN.match(/<script/g)).toHaveLength(2);
+  });
+
+  it('holds a room over the heading for a press that is kept, which only the browser knows of', () => {
+    expect(PLAIN).toMatch(/<div class="os-sign-in__kept" [^>]* hidden><\/div><h1>/);
+    expect(PLAIN).toContain('data-title="Sign in to chat" data-line="Anyone signed in can join.');
+    expect(PLAIN).toContain(`${KEPT_PRESS}${EARLY_PRESS}`);
+    const [row, long] = [2 * space.rowPadding + size.avatar.sm, 2 * space.rowPadding + 50];
+    expect(SIGN_IN_HERO_CSS).toContain(
+      `.os-sign-in__kept{height:${String(row)}px;margin-bottom:${String(space.x6)}px;`,
+    );
+    expect(SIGN_IN_HERO_CSS).toContain(`.os-sign-in__kept--long{height:${String(long)}px}`);
   });
 
   it('says why a visitor was sent here and leads back, and holds nothing of the address', () => {
     expect(PLAIN).toContain('<h1>Sign up or sign in</h1>');
     expect(PLAIN).toContain('New here or coming back, start here.');
-    expect(PLAIN).not.toContain('os-sign-in__back');
+    expect(PLAIN).toContain('<a class="os-sign-in__back" hidden href=');
+    expect(CHATS).toContain('<a class="os-sign-in__back" href=');
     expect(CHATS).toContain('Sign in to see your chats.');
     expect(linksOf(CHATS)[0]).toBe('/explore');
     const place = signInPlaceOf('/chats/discussion/secret-id?x="><script>');
     const discussion = signInView({ place, otherWays: 0 }, CTX);
     expect(discussion).toContain('<h1>Sign in to chat</h1>');
+    expect(discussion).toContain('>Sign in to see this discussion.</p>');
     expect(discussion).not.toContain('secret-id');
   });
 

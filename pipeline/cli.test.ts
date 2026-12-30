@@ -290,6 +290,7 @@ describe('the command line', () => {
         'bundle',
         'sample-bundle',
         'snapshots',
+        'year-end-snapshots',
         'spike-labels',
         'spike-donors',
         'spike-fec-selftest',
@@ -304,11 +305,13 @@ describe('the command line', () => {
         'daily-plan',
         'adapter-health',
         'daily-exception-report',
+        'office-watch-check',
         'results-rekey',
         'home-copy',
         'law-watch',
         'mn-filing-notices',
         'mo-filing-notices',
+        'ar-counties-local',
         'datasets seed',
         'crawl',
         ...AI_COMMAND_NAMES,
@@ -337,6 +340,8 @@ describe('the command line', () => {
         'money-categories',
         'promote',
         'weekly-sweep',
+        'engine-dispatch',
+        'exa-pilot',
         'coverage',
         'coverage-diff',
         'office-coverage',
@@ -1697,7 +1702,7 @@ describe('freshness', () => {
     expect(await main(['freshness', '--source', 'unknown'], deps)).toBe(2);
     expect(errors).toEqual(['freshness: not a read source of data/sources.yaml: unknown']);
     // A forbidden source is in the register but is never read.
-    expect(await main(['freshness', '--source', 'ballotpedia'], deps)).toBe(2);
+    expect(await main(['freshness', '--source', 'boarddocs'], deps)).toBe(2);
     expect(await main(['freshness', '--source', 'Census-GUS'], deps)).toBe(2);
     expect(await main(['freshness', '--out', ''], deps)).toBe(2);
     expect(await main(['freshness', '--check=yes'], deps)).toBe(2);
@@ -2003,7 +2008,7 @@ describe('field-reports', () => {
 });
 
 describe('field-reports pull', () => {
-  it('needs --since-days from 1 to 7 and --out, before the environment', async () => {
+  it('needs --since-days from 1 to 31 and --out, before the environment', async () => {
     const errors: string[] = [];
     vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
       errors.push(parts.map(String).join(' '));
@@ -2013,7 +2018,7 @@ describe('field-reports pull', () => {
         throw new Error('a usage error reads no environment');
       },
     });
-    for (const days of ['0', '8', '9', '2.5', '02', 'two']) {
+    for (const days of ['0', '32', '99', '2.5', '02', 'two']) {
       errors.length = 0;
       const args = ['field-reports', 'pull', '--since-days', days, '--out', dir];
       expect(await main(args, deps), days).toBe(2);
@@ -3516,6 +3521,10 @@ describe('the records commands', { timeout: 30_000 }, () => {
       'MN',
       'CT',
       'NJ',
+      'OH',
+      'PA',
+      'MA',
+      'VA',
     ]);
     expect(printed.at(-1)).toBe('changed=false');
   });
@@ -4916,6 +4925,133 @@ describe('daily-plan and adapter-health commands', () => {
     ]);
   });
 
+  it('ar-counties-local validates arguments and runs locally without cloud environment variables', async () => {
+    const calls: unknown[] = [];
+    const { deps } = fixtureDeps();
+    const arDeps: CliDeps = {
+      ...deps,
+      arCountiesLocal: (opts) => {
+        calls.push(opts);
+        return Promise.resolve({
+          ok: true,
+          today: opts.today,
+          robotsAllowed: true,
+          pagesAttempted: 2,
+          countiesParsed: 1,
+          rowOfficers: 5,
+          justicesOfThePeace: 11,
+          droppedContact: 0,
+          renewedCounties: [],
+          heldCounties: ['Cleburne County'],
+          refused: [],
+          failed: [],
+          unreadLines: [],
+          rows: [],
+          outPath: null,
+        });
+      },
+    };
+
+    expect(await main(['ar-counties-local', '--state', 'AR'], arDeps)).toBe(2);
+    expect(await main(['ar-counties-local', '--delay-ms', 'abc'], arDeps)).toBe(2);
+    expect(await main(['ar-counties-local', '--as-of', 'bad-date'], arDeps)).toBe(2);
+
+    printed.length = 0;
+    expect(
+      await main(
+        [
+          'ar-counties-local',
+          '--county',
+          'cleburne',
+          '--delay-ms',
+          '0',
+          '--as-of',
+          '2027-01-02',
+          '--dry-run',
+          '--json',
+        ],
+        arDeps,
+      ),
+    ).toBe(0);
+    expect(calls).toHaveLength(1);
+    const out = JSON.parse(printed.join('\n')) as {
+      ok: boolean;
+      countiesParsed: number;
+      justicesOfThePeace: number;
+      heldCounties: string[];
+    };
+    expect(out).toMatchObject({
+      ok: true,
+      countiesParsed: 1,
+      justicesOfThePeace: 11,
+      heldCounties: ['Cleburne County'],
+    });
+  });
+
+  it('exa-pilot runs --dry-run without EXA_API_KEY, writes GITHUB_STEP_SUMMARY, and rejects bad flags', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'exa-pilot-cli-'));
+    const summaryPath = join(dir, 'summary.md');
+    const printed: string[] = [];
+    const logSpy = vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => {
+      printed.push(args.map(String).join(' '));
+    });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      bucketCalls.memory = true;
+      const base = defaultCliDeps();
+      const { log } = captureLogger();
+      const deps: CliDeps = {
+        ...base,
+        validateDataFiles: () => Promise.resolve(),
+        makeLogger: () => log,
+        loadEnv: () =>
+          loadEnv(
+            {
+              DATA_BUCKET: 'fixture-bucket',
+              DATA_ENDPOINT: 'http://localhost:8333',
+              DATA_REGION: 'us-east-1',
+              DATA_ACCESS_KEY_ID: 'fixture-access',
+              DATA_SECRET_ACCESS_KEY: 'fixture-secret',
+              GITHUB_STEP_SUMMARY: summaryPath,
+            },
+            log,
+          ),
+      };
+
+      expect(
+        await main(
+          [
+            'exa-pilot',
+            '--dry-run',
+            '--state',
+            'CA',
+            '--gap-classes',
+            'off_ballot_notice,vacancy_writ',
+            '--max-requests',
+            '10',
+            '--max-dollars',
+            '0.50',
+            '--verify',
+          ],
+          deps,
+        ),
+      ).toBe(0);
+      expect(printed.join('\n')).toContain('## Exa Discovery Pilot');
+      expect(printed.join('\n')).toContain('`dry-run`');
+      expect(await readFile(summaryPath, 'utf8')).toContain('`off_ballot_notice`');
+
+      // Invalid gap class and over-ceiling caps exit 2 before env.
+      expect(await main(['exa-pilot', '--dry-run', '--gap-classes', 'bogus_class'], deps)).toBe(2);
+      expect(await main(['exa-pilot', '--dry-run', '--max-requests', '251'], deps)).toBe(2);
+      expect(await main(['exa-pilot', '--dry-run', '--max-dollars', '2.01'], deps)).toBe(2);
+    } finally {
+      bucketCalls.memory = false;
+      logSpy.mockRestore();
+      errSpy.mockRestore();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it('filings special-watch runs the daily special-order watch caller over all 16 entries and rejects unknown flags', async () => {
     const preset = newMemoryBucket();
     bucketCalls.memory = true;
@@ -4930,5 +5066,75 @@ describe('daily-plan and adapter-health commands', () => {
     printed.length = 0;
     expect(await main(['filings', 'special-watch', '--dry-run'], deps)).toBe(0);
     expect(printed.some((line) => line.includes('filings special-watch: 16 watches'))).toBe(true);
+  });
+
+  it('engine-dispatch plans daily engine dispatches and fallback promotions from a watches file', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'openseats-engine-dispatch-'));
+    const watchesPath = join(dir, 'watches.json');
+    await writeFile(
+      watchesPath,
+      JSON.stringify([
+        {
+          office_key: 'oh:census-390001:city-council',
+          office_slug: 'oh-sample-city-council',
+          state: 'OH',
+          unit_key: 'census:390001',
+          office_kind: 'municipal_board',
+          term_start: null,
+          field_routes: [
+            {
+              field: 'holder_name',
+              primary_route: {
+                source_id: 'oh-city-site',
+                publisher: 'Sample City',
+                url: 'https://sample-city.example.gov/council',
+                health: 'broken',
+                consecutive_failures: 3,
+                last_checked_at: '2026-08-14T00:00:00.000Z',
+                last_succeeded_at: '2026-08-10T00:00:00.000Z',
+                cadence_days: 7,
+              },
+              fallback_route: {
+                source_id: 'oh-auditor-hinkle',
+                publisher: 'Ohio Auditor of State',
+                url: 'https://ohioauditor.gov/financialreporting/hinkle.html',
+                health: 'healthy',
+                consecutive_failures: 0,
+                last_checked_at: '2026-08-01T00:00:00.000Z',
+                last_succeeded_at: '2026-08-01T00:00:00.000Z',
+                cadence_days: 30,
+              },
+              active_route: 'primary',
+              gap_latch: {
+                latched: true,
+                latched_at: '2026-08-10T00:00:00.000Z',
+                latched_source: 'oh-city-site',
+                latched_value_digest: 'a'.repeat(64),
+                latched_summary: '5 council members',
+                reopened_alarm_active: false,
+                last_alarm_at: null,
+              },
+            },
+          ],
+        },
+      ]),
+      'utf8',
+    );
+    const { deps } = fixtureDeps();
+    printed.length = 0;
+    expect(
+      await main(
+        ['engine-dispatch', '--watches', watchesPath, '--day', '2026-08-15', '--summary'],
+        deps,
+      ),
+    ).toBe(0);
+    expect(
+      printed.some(
+        (line) =>
+          line.includes('engine-dispatch day=2026-08-15') &&
+          line.includes('offices=1') &&
+          line.includes('fallbacks=1'),
+      ),
+    ).toBe(true);
   });
 });

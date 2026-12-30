@@ -25,12 +25,14 @@ import type {
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { isUnderServerView } from '@/lib/server-view';
 import { DrawnWidthContext, useDrawnWidth } from '@/ui/focus';
 import {
   EntranceScope,
   ScreenFocusScope,
   ambientTouch,
   motion,
+  standVisit,
   useEntrance,
   useReducedMotion,
 } from '@/ui/motion';
@@ -125,7 +127,10 @@ let visits = 0;
 
 function nextVisit(): string {
   visits += 1;
-  return `screen-${String(visits)}`;
+  const visit = `screen-${String(visits)}`;
+  // Under the server's drawing of the page the screen is there already: it comes in only next time.
+  if (isUnderServerView()) standVisit(visit);
+  return visit;
 }
 
 const VisitContext = createContext<string | null>(null);

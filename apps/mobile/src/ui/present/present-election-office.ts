@@ -4,7 +4,7 @@ import type { ElectionOfficeView, TFunction } from '@citizenrun/shared';
 import { contactTargetOf } from '@/lib/contact-target';
 import type { ElectionOfficeRowProps } from '@/ui/components/election-office-row';
 
-import { sourceDomain } from './present-sources';
+import { sourceDomain } from '@citizenrun/shared/pages/source-domain';
 
 /** What the row says; the page that holds it gives the rest. */
 export type ElectionOfficeWords = Omit<ElectionOfficeRowProps, 'onOpenContact' | 'testID'>;

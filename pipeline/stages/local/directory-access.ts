@@ -29,6 +29,10 @@ const recovery = new Map([
   ['pa-dced-local-officials', { state: 'PA', revision: 5, local: true }],
   ['mn-27097-townships', { state: 'MN', revision: 1, local: true }],
   ['ca-roster', { state: 'CA', revision: 1, local: true }],
+  ['il-will-precinct-committeepersons', { state: 'IL', revision: 1, local: true }],
+  ['nc-ncard-registers', { state: 'NC', revision: 1, local: true }],
+  ['ga-appellate-judges', { state: 'GA', revision: 1, local: true }],
+  ['va-vaswcd-websites', { state: 'VA', revision: 1, local: true }],
   ['co-cci-commissioners', { state: 'CO', revision: 1, local: false }],
   ['mi-kent-precinct-delegates', { state: 'MI', revision: 1, local: false }],
   ['mi-kalamazoo-precinct-delegates', { state: 'MI', revision: 1, local: false }],
@@ -119,7 +123,7 @@ export function directorySchedule(
         (!cloud &&
           recovery.get(key)?.local === true &&
           last?.cloud !== false &&
-          status === 'fetch_error'))
+          (status === 'fetch_error' || status === 'format' || emptyOk)))
     ) {
       retry.add(key);
       continue;

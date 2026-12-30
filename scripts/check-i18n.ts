@@ -97,7 +97,6 @@ const ON_DEMAND_READERS = [
   'apps/mobile/src/features/office/components/office-past-list.tsx',
   'apps/mobile/src/features/office/components/office-pay-years.tsx',
   'apps/mobile/src/features/office/components/present-office-next-states.ts',
-  'apps/mobile/src/features/office/components/present-office-now.ts',
   'apps/mobile/src/features/office/components/present-office-states.ts',
   'apps/mobile/src/features/office/components/present-office.ts',
   'apps/mobile/src/features/office/components/present-past-holders.ts',
@@ -110,6 +109,10 @@ const ON_DEMAND_READERS = [
   'apps/mobile/src/features/dev/',
   'packages/cards/src/model/shared-card.ts',
   'packages/cards/src/model/shared-words.ts',
+  'packages/shared/src/pages/office-about.ts',
+  'packages/shared/src/pages/office-parts.ts',
+  'packages/shared/src/pages/office-running.ts',
+  'packages/shared/src/pages/office-top.ts',
   'packages/shared/src/text/no-date.ts',
   CATALOG_DIR,
 ] as const;

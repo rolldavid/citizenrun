@@ -1,7 +1,9 @@
+import { useLayoutEffect, useRef } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
-import type { LayoutChangeEvent, ViewStyle } from 'react-native';
+import type { LayoutChangeEvent, ViewInstance, ViewStyle } from 'react-native';
 
+import { widthOfHost } from '@/ui/host-height';
 import type { TypeRole } from '@/ui/typography';
 
 import { Text } from './text';
@@ -30,6 +32,40 @@ export type MeasureRunsProps = {
   onRun: (index: number, width: number) => void;
 };
 
+/** One run: its width is known before the first paint where the platform can tell. */
+function MeasuredRun({
+  role,
+  run,
+  onWidth,
+}: {
+  role: TypeRole;
+  run: string;
+  onWidth: (width: number) => void;
+}): JSX.Element {
+  const view = useRef<ViewInstance>(null);
+  const say = useRef(onWidth);
+  useLayoutEffect(() => {
+    say.current = onWidth;
+  }, [onWidth]);
+  useLayoutEffect(() => {
+    const width = widthOfHost(view.current);
+    if (width !== null) say.current(width);
+  }, []);
+  return (
+    <View
+      ref={view}
+      style={RUN}
+      onLayout={(event: LayoutChangeEvent) => {
+        onWidth(event.nativeEvent.layout.width);
+      }}
+    >
+      <Text role={role} numberOfLines={1}>
+        {run}
+      </Text>
+    </View>
+  );
+}
+
 /**
  * Sets each run on one line out of sight and reports its width, so a part can tell what fits before
  * it decides how to draw: a button whether its long label stands on one line, a credit how wide its
@@ -45,17 +81,14 @@ export function MeasureRuns({ role, runs, onRun }: MeasureRunsProps): JSX.Elemen
       importantForAccessibility="no-hide-descendants"
     >
       {runs.map((run, index) => (
-        <View
+        <MeasuredRun
           key={`${String(index)}-${run}`}
-          style={RUN}
-          onLayout={(event: LayoutChangeEvent) => {
-            onRun(index, event.nativeEvent.layout.width);
+          role={role}
+          run={run}
+          onWidth={(width) => {
+            onRun(index, width);
           }}
-        >
-          <Text role={role} numberOfLines={1}>
-            {run}
-          </Text>
-        </View>
+        />
       ))}
     </View>
   );

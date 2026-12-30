@@ -138,6 +138,8 @@ import {
   rosterPersonKey,
   runHostPool,
   mergeRosterHolders,
+  PARTIAL_DIRECTORIES,
+  directoryCoverageOf,
   withRequestBudget,
   withoutContactData,
 } from './s09-local.ts';
@@ -9685,7 +9687,9 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     expect(ilMerged.officeholders).toHaveLength(60);
     expect(ilMerged.counts['roster_over_seats']).toBe(0);
 
-    // 3. Reject when any single precinct has > 2 names (including zero-padded label equivalents).
+    // 3. When one precinct exceeds the state's limit (including zero-padded label equivalents),
+    // hold ONLY that offending precinct while seating the valid precincts and emitting a zero-PII
+    // diagnostic naming the office and cause.
     const crowdedHoldings = [
       ...oceanHoldings.slice(0, 50),
       mkHolding({
@@ -9704,8 +9708,17 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       partyPrecinctOffices: collected,
       derived: [],
     });
-    expect(crowdedMerged.officeholders).toHaveLength(0);
-    expect(crowdedMerged.counts['roster_over_seats']).toBe(51);
+    expect(crowdedMerged.officeholders).toHaveLength(48);
+    expect(crowdedMerged.counts['roster_over_seats']).toBe(3);
+    expect(crowdedMerged.listed).toHaveLength(3);
+    expect(crowdedMerged.overfullHolds).toHaveLength(1);
+    expect(crowdedMerged.overfullHolds[0]).toMatchObject({
+      officeKey: oceanSlug,
+      listedCount: 51,
+      heldCount: 3,
+      cause: 'party_precinct_over_limit',
+      detail: 'limit=2 max_precinct=3 offending_precincts=1',
+    });
 
     // 4. Reject > 45 rows when any row lacks a printed precinct/district label.
     const unlabeledHoldings = Array.from({ length: 50 }, (_, i) =>
@@ -11705,10 +11718,21 @@ describe('a directory older than the last certified vote', () => {
       derived: ['Dana Q. Winner'],
     });
 
-    // A list of the new term is later than the vote and wins, whomever it names.
-    const newer = await night('2027-02-21', '2027-01-15');
-    expect(newer).toMatchObject({ listed: ['Lee Sitting'], reasons: [], derived: [] });
-    expect(newer.files).toContain('list_days');
+    // A post-handover printed date still naming the losing incumbent does not beat the certified
+    // winner, while a post-handover printed date naming a new appointee takes precedence.
+    const staleDateLosing = await night('2027-02-21', '2027-01-15');
+    expect(staleDateLosing).toMatchObject({
+      listed: [],
+      reasons: ['older_than_vote'],
+      derived: ['Dana Q. Winner'],
+    });
+    const newerAppointee = await night('2027-02-21', '2027-01-15', 'Morgan Appointee');
+    expect(newerAppointee).toMatchObject({
+      listed: ['Morgan Appointee'],
+      reasons: [],
+      derived: [],
+    });
+    expect(newerAppointee.files).toContain('list_days');
   });
 
   it('keeps the sitting member where no rule states the first day, and counts the office', async () => {
@@ -13087,6 +13111,615 @@ describe('mergeRosterHolders person key joining for normalized WA PDC names', ()
       ['ct-waterford-selectmen', 'onboardgov', 'Portal Member'],
       ['ct-waterford-clerk', 'ct-sots-register', 'Register Clerk'],
     ]);
+  });
+
+  it('wires the same-name different-county guard into bodyFacts and rejects wrong-county collisions at the stage level', async () => {
+    const runCollisionScenario = async (pageHtml: string) => {
+      const { bucket, ctx } = await setup(DAY_1);
+      const butlerCountyKey = 'county:42019';
+      const lancasterCountyKey = 'county:42071';
+      const clayButlerKey = 'census:420191';
+      const clayLancasterKey = 'census:420711';
+      const clayButlerSlug = 'pa-clay-township-butler-supervisors';
+      const clayLancasterSlug = 'pa-clay-township-lancaster-supervisors';
+
+      await writeStageOutput(bucket, 's01-base', STATE, {
+        jurisdictions: [
+          rowJurisdiction(butlerCountyKey, {
+            kind: 'county',
+            name: 'Butler County',
+            state: STATE,
+          }),
+          rowJurisdiction(lancasterCountyKey, {
+            kind: 'county',
+            name: 'Lancaster County',
+            state: STATE,
+          }),
+          rowJurisdiction(clayButlerKey, {
+            kind: 'township',
+            name: 'Clay Township',
+            state: STATE,
+            parent_key: butlerCountyKey,
+            website: null,
+          }),
+          rowJurisdiction(clayLancasterKey, {
+            kind: 'township',
+            name: 'Clay Township',
+            state: STATE,
+            parent_key: lancasterCountyKey,
+            website: null,
+          }),
+        ],
+      });
+      await writeStageOutput(bucket, 's04-expand', STATE, {
+        [OFFICE_REFS_FILE]: [
+          officeRef(clayButlerSlug, {
+            identity: `${clayButlerKey}|township-board|at-large`,
+            office_type_id: 'township-board',
+            jurisdiction_key: clayButlerKey,
+            jurisdiction_kind: 'township',
+            county_geoid: '42019',
+            seats: 3,
+            body_size: 3,
+          }),
+          officeRef(clayLancasterSlug, {
+            identity: `${clayLancasterKey}|township-board|at-large`,
+            office_type_id: 'township-board',
+            jurisdiction_key: clayLancasterKey,
+            jurisdiction_kind: 'township',
+            county_geoid: '42071',
+            seats: 3,
+            body_size: 3,
+          }),
+        ],
+        offices: [
+          rowOffice(clayButlerSlug, {
+            jurisdiction_key: clayButlerKey,
+            office_type_id: 'township-board',
+            title: 'Clay Township Board of Supervisors',
+            seats: 3,
+          }),
+          rowOffice(clayLancasterSlug, {
+            jurisdiction_key: clayLancasterKey,
+            office_type_id: 'township-board',
+            title: 'Clay Township Board of Supervisors',
+            seats: 3,
+          }),
+        ],
+      });
+
+      const membersUrl = 'https://claytownship.example.org/supervisors';
+      const checkedAt = '2026-11-25T06:10:04.027Z';
+      const clayBody: GoverningBodyRow = {
+        unit_key: clayButlerKey,
+        office_type_ids: ['township-board'],
+        name: 'Clay Township',
+        site: 'https://claytownship.example.org/',
+        platform: 'other',
+        pages: [{ url: membersUrl, role: 'members', page_kind: 'roster' }],
+        found_via: 'site_table',
+        read_on: '2026-11-20',
+        terms: { url: null, read_on: '2026-11-20', decision: 'no_terms_found' },
+      };
+
+      const module = makeS09Local({
+        loadDiscovery: () => Promise.resolve(discovery([])),
+        budget: LOCAL_REQUEST_BUDGET,
+        rosters: {
+          ...rosterDeps({ count: 0 }),
+          directories: () => Promise.resolve([]),
+          bodies: () =>
+            Promise.resolve({
+              bodies: [clayBody],
+              pages: new Map([[membersUrl, { url: membersUrl, html: pageHtml, checkedAt }]]),
+            }),
+        },
+      });
+      const result = await runStage(module, ctx, [STATE], { dryRun: false });
+      expect(result.exitCode).toBe(0);
+      const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+      const meta = await readStageMeta(bucket, 's09-local', STATE);
+      const rostersCheck = meta?.checks.find((c) => c.name === 'rosters');
+      return { holders, rostersDetail: rostersCheck?.detail ?? '' };
+    };
+
+    const rosterTable = `
+      <table>
+        <thead><tr><th>Name</th><th>Title</th></tr></thead>
+        <tbody>
+          <tr><td>Arthur Lane</td><td>Supervisor</td></tr>
+          <tr><td>Clara Benton</td><td>Supervisor</td></tr>
+          <tr><td>David Harper</td><td>Supervisor</td></tr>
+        </tbody>
+      </table>`;
+
+    // Wrong-county collision (Lancaster County text on Butler County's Clay Township unit) MUST be rejected.
+    const wrongCounty = await runCollisionScenario(
+      `<main><h1>Clay Township Board of Supervisors</h1><p>Serving Lancaster County, PA.</p>${rosterTable}</main>`,
+    );
+    expect(wrongCounty.holders).toHaveLength(0);
+    expect(wrongCounty.rostersDetail).toContain('body_same_name_county_rejected=1');
+
+    // Unproven page mentioning neither county MUST also be rejected for an ambiguous multi-county name.
+    const unproven = await runCollisionScenario(
+      `<main><h1>Clay Township Board of Supervisors</h1>${rosterTable}</main>`,
+    );
+    expect(unproven.holders).toHaveLength(0);
+    expect(unproven.rostersDetail).toContain('body_same_name_county_rejected=1');
+
+    // Page explicitly naming Butler County MUST be accepted and populate all 3 supervisors.
+    const rightCounty = await runCollisionScenario(
+      `<main><h1>Clay Township Board of Supervisors</h1><p>Located in Butler County, PA.</p>${rosterTable}</main>`,
+    );
+    expect(rightCounty.holders).toHaveLength(3);
+    expect(rightCounty.rostersDetail).not.toContain('body_same_name_county_rejected=');
+  });
+
+  it('holds an entire county local directory book in placeDirectoryRows when one sized office gets more than twice its seats', () => {
+    const town = rowJurisdiction('census:360991', {
+      state: 'NY',
+      kind: 'township',
+      name: 'Fixture town',
+    });
+    const supervisorOffice = bodyOfficeOf(
+      rowOffice('ny-fixture-town-supervisor', {
+        jurisdiction_key: town.source_key,
+        office_type_id: 'township-board',
+        title: 'Fixture town Supervisor',
+        seats: 1,
+        placeholder: false,
+      }),
+    );
+    const clerkOffice = bodyOfficeOf(
+      rowOffice('ny-fixture-town-clerk', {
+        jurisdiction_key: town.source_key,
+        office_type_id: 'township-officer',
+        title: 'Fixture town Clerk',
+        seats: 1,
+        placeholder: false,
+      }),
+    );
+    const mkHolder = (officeTitle: string, first: string, last: string) => {
+      const h = directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'ny-saratoga-local-directory',
+          unit: { state: 'NY', name: 'Fixture', kind: 'town', county: null },
+          officeTitle,
+          holder: {
+            full: `${first} ${last}`,
+            first,
+            middle: null,
+            last,
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://example.gov/county-book.pdf',
+          quote: `Fixture ${officeTitle}: ${first} ${last}`,
+          readOn: '2026-12-28',
+          asOf: '2026-02-01',
+        }),
+      );
+      if (h === null) throw new Error('expected valid directory holder');
+      return h;
+    };
+
+    const placed = placeDirectoryRows({
+      rows: [
+        mkHolder('Supervisor', 'Alice', 'One'),
+        mkHolder('Supervisor', 'Robert', 'Two'),
+        mkHolder('Supervisor', 'Carol', 'Three'),
+        mkHolder('Town Clerk', 'David', 'Four'),
+      ],
+      units: [town],
+      offices: [supervisorOffice, clerkOffice],
+      checkedAt: '2026-12-28T08:00:00.000Z',
+      today: '2026-12-28',
+    });
+
+    // 3 unique names on 1-seat Supervisor (> 2 * 1) holds the entire county book, including Clerk.
+    expect(placed.holdings).toHaveLength(0);
+    expect(placed.counts['directory_over_seat_book_held']).toBe(1);
+  });
+});
+
+describe('partial directory lists merge onto a chosen full board without replacing it', () => {
+  const makeHolding = (
+    officeKey: string,
+    kind: 'body_page' | 'directory',
+    first: string,
+    last: string,
+    checkedAt: string,
+    overrides: Partial<RosterHolding> = {},
+  ): RosterHolding => ({
+    kind,
+    officeKey,
+    name: `${first} ${last}`,
+    first,
+    middle: null,
+    last,
+    suffix: null,
+    seatLabel: null,
+    since: null,
+    sinceProof: null,
+    termEnd: null,
+    termEndProof: null,
+    website: null,
+    proof: {
+      source_url:
+        kind === 'body_page'
+          ? 'https://example.gov/board-members'
+          : 'https://example.gov/election-winners',
+      quote: `${first} ${last}`,
+      confidence: 'medium',
+      checked_at: checkedAt,
+    },
+    ...overrides,
+  });
+
+  const seatedNames = (out: ReturnType<typeof mergeRosterHolders>, officeKey: string): string[] => {
+    const names = new Map(out.people.map((p) => [p.source_key, p.name]));
+    return out.officeholders
+      .filter((h) => h.office_key === officeKey && h.until === null)
+      .map((h) => names.get(h.person_key) ?? '')
+      .sort();
+  };
+
+  it('classifies partial winner, vacancy, notice, and audit directories separately from full boards', () => {
+    for (const key of [
+      'in-audit-officials',
+      'ca-ceda-2024-winners',
+      'ca-cfmr009-unopposed',
+      'vt-sos-town-meetings',
+      'mn-town-results',
+      'mn-paper-town-notices',
+      'sd-vacancy-notices',
+      'az-maricopa-newly-elected-boards',
+      'ny-fire-district-winners-2026',
+      'fl-dos-elected',
+      'vt-sos-nov-2026-winners',
+      'sc-ec-winners',
+      'co-sda-transparency',
+      'fl-special-district-notices',
+      'va-election-winners',
+    ]) {
+      expect(PARTIAL_DIRECTORIES.has(key), key).toBe(true);
+      expect(directoryCoverageOf(key), key).toBe('partial');
+    }
+    expect(directoryCoverageOf('ca-sos-roster')).toBe('full');
+    expect(directoryCoverageOf(undefined)).toBe('full');
+  });
+
+  it('keeps five people on a five-seat board when a partial list adds two new members for ended or labeled seats', () => {
+    const officeKey = 'az-fixture-school-board-5';
+    const fullBoard = [
+      makeHolding(officeKey, 'body_page', 'Alice', 'Alder', '2026-11-15T12:00:00.000Z', {
+        termEnd: '2028-12-31',
+      }),
+      makeHolding(officeKey, 'body_page', 'Ben', 'Birch', '2026-11-15T12:00:00.000Z', {
+        termEnd: '2028-12-31',
+      }),
+      makeHolding(officeKey, 'body_page', 'Cara', 'Cedar', '2026-11-15T12:00:00.000Z', {
+        termEnd: '2028-12-31',
+      }),
+      makeHolding(officeKey, 'body_page', 'Dan', 'Dogwood', '2026-11-15T12:00:00.000Z', {
+        termEnd: '2026-12-31',
+      }),
+      makeHolding(officeKey, 'body_page', 'Eva', 'Elm', '2026-11-15T12:00:00.000Z', {
+        termEnd: '2026-12-31',
+      }),
+    ];
+    const partialWinners = [
+      makeHolding(officeKey, 'directory', 'Finn', 'Fir', '2026-12-27T12:00:00.000Z', {
+        directory: 'az-maricopa-newly-elected-boards',
+        since: '2027-01-01',
+        termEnd: '2030-12-31',
+      }),
+      makeHolding(officeKey, 'directory', 'Gina', 'Grove', '2026-12-27T12:00:00.000Z', {
+        directory: 'az-maricopa-newly-elected-boards',
+        since: '2027-01-01',
+        termEnd: '2030-12-31',
+      }),
+    ];
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...fullBoard, ...partialWinners],
+      seats: new Map([[officeKey, 5]]),
+      derived: [],
+    });
+
+    expect(seatedNames(merged, officeKey)).toEqual([
+      'Alice Alder',
+      'Ben Birch',
+      'Cara Cedar',
+      'Finn Fir',
+      'Gina Grove',
+    ]);
+    expect(merged.officeholders).toHaveLength(5);
+
+    // Seat-labeled partial replacements also preserve the other three sitting members.
+    const labeledOffice = 'az-fixture-labeled-board-5';
+    const labeledBoard = [1, 2, 3, 4, 5].map((n) =>
+      makeHolding(
+        labeledOffice,
+        'body_page',
+        `Member${String(n)}`,
+        'Stone',
+        '2026-11-15T12:00:00.000Z',
+        {
+          seatLabel: `Seat ${String(n)}`,
+        },
+      ),
+    );
+    const labeledWinners = [
+      makeHolding(labeledOffice, 'directory', 'Nora', 'North', '2026-12-27T12:00:00.000Z', {
+        directory: 'az-maricopa-newly-elected-boards',
+        seatLabel: 'Seat 4',
+        since: '2027-01-01',
+      }),
+      makeHolding(labeledOffice, 'directory', 'Owen', 'Oak', '2026-12-27T12:00:00.000Z', {
+        directory: 'az-maricopa-newly-elected-boards',
+        seatLabel: 'Seat 5',
+        since: '2027-01-01',
+      }),
+    ];
+    const mergedLabeled = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...labeledBoard, ...labeledWinners],
+      seats: new Map([[labeledOffice, 5]]),
+      derived: [],
+    });
+    expect(seatedNames(mergedLabeled, labeledOffice)).toEqual([
+      'Member1 Stone',
+      'Member2 Stone',
+      'Member3 Stone',
+      'Nora North',
+      'Owen Oak',
+    ]);
+  });
+
+  it('leaves four sitting fire commissioners in place when one fire winner arrives', () => {
+    const fireBoard = 'ny-fire-board-5';
+    const fullBoard = [
+      makeHolding(fireBoard, 'body_page', 'Alice', 'Ash', '2026-12-01T12:00:00.000Z', {
+        termEnd: '2027-12-31',
+      }),
+      makeHolding(fireBoard, 'body_page', 'Bob', 'Brook', '2026-12-01T12:00:00.000Z', {
+        termEnd: '2028-12-31',
+      }),
+      makeHolding(fireBoard, 'body_page', 'Clara', 'Creek', '2026-12-01T12:00:00.000Z', {
+        termEnd: '2029-12-31',
+      }),
+      makeHolding(fireBoard, 'body_page', 'David', 'Dale', '2026-12-01T12:00:00.000Z', {
+        termEnd: '2030-12-31',
+      }),
+      makeHolding(fireBoard, 'body_page', 'Erin', 'Edge', '2026-12-01T12:00:00.000Z', {
+        termEnd: '2026-12-31',
+      }),
+    ];
+    const oneWinner = [
+      makeHolding(fireBoard, 'directory', 'Frank', 'Flame', '2026-12-27T12:00:00.000Z', {
+        directory: 'ny-fire-district-winners-2026',
+        since: '2027-01-01',
+        termEnd: '2031-12-31',
+      }),
+    ];
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...fullBoard, ...oneWinner],
+      seats: new Map([[fireBoard, 5]]),
+      derived: [],
+    });
+
+    expect(seatedNames(merged, fireBoard)).toEqual([
+      'Alice Ash',
+      'Bob Brook',
+      'Clara Creek',
+      'David Dale',
+      'Frank Flame',
+    ]);
+
+    // When nobody knows which seat was up, keep all five sitting members and hold the fire winner.
+    const unknownSeatBoard = [
+      makeHolding(fireBoard, 'body_page', 'Alice', 'Ash', '2026-12-01T12:00:00.000Z'),
+      makeHolding(fireBoard, 'body_page', 'Bob', 'Brook', '2026-12-01T12:00:00.000Z'),
+      makeHolding(fireBoard, 'body_page', 'Clara', 'Creek', '2026-12-01T12:00:00.000Z'),
+      makeHolding(fireBoard, 'body_page', 'David', 'Dale', '2026-12-01T12:00:00.000Z'),
+      makeHolding(fireBoard, 'body_page', 'Erin', 'Edge', '2026-12-01T12:00:00.000Z'),
+    ];
+    const heldWinner = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...unknownSeatBoard, ...oneWinner],
+      seats: new Map([[fireBoard, 5]]),
+      derived: [],
+    });
+    expect(seatedNames(heldWinner, fireBoard)).toEqual([
+      'Alice Ash',
+      'Bob Brook',
+      'Clara Creek',
+      'David Dale',
+      'Erin Edge',
+    ]);
+    expect(heldWinner.counts['roster_partial_held']).toBe(1);
+  });
+
+  it('does not let a newer unchanged page send partial winners away', () => {
+    const officeKey = 'az-unchanged-page-board-5';
+    // Re-fetched on 2027-01-15, but names have not changed since 2026-10-01 (`firstSeenOn`).
+    const unchangedPage = [
+      makeHolding(officeKey, 'body_page', 'Alice', 'Alder', '2027-01-15T12:00:00.000Z', {
+        firstSeenOn: '2026-10-01',
+        seatLabel: 'Seat 1',
+      }),
+      makeHolding(officeKey, 'body_page', 'Ben', 'Birch', '2027-01-15T12:00:00.000Z', {
+        firstSeenOn: '2026-10-01',
+        seatLabel: 'Seat 2',
+      }),
+      makeHolding(officeKey, 'body_page', 'Cara', 'Cedar', '2027-01-15T12:00:00.000Z', {
+        firstSeenOn: '2026-10-01',
+        seatLabel: 'Seat 3',
+      }),
+      makeHolding(officeKey, 'body_page', 'Dan', 'Dogwood', '2027-01-15T12:00:00.000Z', {
+        firstSeenOn: '2026-10-01',
+        seatLabel: 'Seat 4',
+      }),
+      makeHolding(officeKey, 'body_page', 'Eva', 'Elm', '2027-01-15T12:00:00.000Z', {
+        firstSeenOn: '2026-10-01',
+        seatLabel: 'Seat 5',
+      }),
+    ];
+    const winners = [
+      makeHolding(officeKey, 'directory', 'Finn', 'Fir', '2026-12-27T12:00:00.000Z', {
+        directory: 'az-maricopa-newly-elected-boards',
+        seatLabel: 'Seat 4',
+        since: '2027-01-01',
+      }),
+      makeHolding(officeKey, 'directory', 'Gina', 'Grove', '2026-12-27T12:00:00.000Z', {
+        directory: 'az-maricopa-newly-elected-boards',
+        seatLabel: 'Seat 5',
+        since: '2027-01-01',
+      }),
+    ];
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...unchangedPage, ...winners],
+      seats: new Map([[officeKey, 5]]),
+      derived: [],
+    });
+
+    expect(seatedNames(merged, officeKey)).toEqual([
+      'Alice Alder',
+      'Ben Birch',
+      'Cara Cedar',
+      'Finn Fir',
+      'Gina Grove',
+    ]);
+  });
+
+  it('prevents a 2024 winner who later left from returning when a newer full list omits them', () => {
+    const officeKey = 'ca-fixture-board-5';
+    // Full board updated in 2026-06-01 (after the 2024 winner's term began on 2024-12-06) with 4
+    // sitting members (1 open seat after the 2024 winner resigned).
+    const newerFullList = [
+      makeHolding(officeKey, 'body_page', 'Alice', 'Alder', '2026-06-01T12:00:00.000Z', {
+        listedOn: '2026-06-01',
+        seatLabel: 'Area 1',
+        termEnd: '2028-12-01',
+      }),
+      makeHolding(officeKey, 'body_page', 'Ben', 'Birch', '2026-06-01T12:00:00.000Z', {
+        listedOn: '2026-06-01',
+        seatLabel: 'Area 3',
+        termEnd: '2028-12-01',
+      }),
+      makeHolding(officeKey, 'body_page', 'Cara', 'Cedar', '2026-06-01T12:00:00.000Z', {
+        listedOn: '2026-06-01',
+        seatLabel: 'Area 4',
+        termEnd: '2028-12-01',
+      }),
+      makeHolding(officeKey, 'body_page', 'Dan', 'Dogwood', '2026-06-01T12:00:00.000Z', {
+        listedOn: '2026-06-01',
+        seatLabel: 'Area 5',
+        termEnd: '2028-12-01',
+      }),
+    ];
+    const departedWinner2024 = [
+      makeHolding(officeKey, 'directory', 'Eva', 'Exited', '2026-12-27T12:00:00.000Z', {
+        directory: 'ca-ceda-2024-winners',
+        seatLabel: 'Area 2',
+        since: '2024-12-06',
+        listedOn: '2024-11-05',
+        termEnd: '2028-12-01',
+      }),
+    ];
+
+    const mergedOpenSeat = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...newerFullList, ...departedWinner2024],
+      seats: new Map([[officeKey, 5]]),
+      derived: [],
+    });
+    expect(seatedNames(mergedOpenSeat, officeKey)).toEqual([
+      'Alice Alder',
+      'Ben Birch',
+      'Cara Cedar',
+      'Dan Dogwood',
+    ]);
+    expect(mergedOpenSeat.counts['roster_partial_stale_held']).toBe(1);
+
+    // Also does not overwrite a replacement appointee in Area 2 on the newer full list.
+    const withAppointee = [
+      ...newerFullList,
+      makeHolding(officeKey, 'body_page', 'Holly', 'Heath', '2026-06-01T12:00:00.000Z', {
+        listedOn: '2026-06-01',
+        seatLabel: 'Area 2',
+        termEnd: '2028-12-01',
+      }),
+    ];
+    const mergedAppointed = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...withAppointee, ...departedWinner2024],
+      seats: new Map([[officeKey, 5]]),
+      derived: [],
+    });
+    expect(seatedNames(mergedAppointed, officeKey)).toEqual([
+      'Alice Alder',
+      'Ben Birch',
+      'Cara Cedar',
+      'Dan Dogwood',
+      'Holly Heath',
+    ]);
+    expect(mergedAppointed.counts['roster_partial_stale_held']).toBe(1);
+  });
+
+  it('never combines two partial winner-only lists into a full board together', () => {
+    const officeKey = 'ca-two-partial-lists-5';
+    const partialListA = [
+      makeHolding(officeKey, 'directory', 'Alice', 'Alder', '2026-12-20T12:00:00.000Z', {
+        directory: 'ca-ceda-2024-winners',
+        listedOn: '2024-11-05',
+      }),
+      makeHolding(officeKey, 'directory', 'Ben', 'Birch', '2026-12-20T12:00:00.000Z', {
+        directory: 'ca-ceda-2024-winners',
+        listedOn: '2024-11-05',
+      }),
+      makeHolding(officeKey, 'directory', 'Cara', 'Cedar', '2026-12-20T12:00:00.000Z', {
+        directory: 'ca-ceda-2024-winners',
+        listedOn: '2024-11-05',
+      }),
+    ];
+    const partialListB = [
+      makeHolding(officeKey, 'directory', 'Dan', 'Dogwood', '2026-12-27T12:00:00.000Z', {
+        directory: 'ca-cfmr009-unopposed',
+        listedOn: '2026-11-03',
+      }),
+      makeHolding(officeKey, 'directory', 'Eva', 'Elm', '2026-12-27T12:00:00.000Z', {
+        directory: 'ca-cfmr009-unopposed',
+        listedOn: '2026-11-03',
+      }),
+    ];
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...partialListA, ...partialListB],
+      seats: new Map([[officeKey, 5]]),
+      derived: [],
+    });
+
+    // Only the newer single partial list seats its two names; the two partial lists do not merge
+    // into a fabricated five-member full board.
+    expect(seatedNames(merged, officeKey)).toEqual(['Dan Dogwood', 'Eva Elm']);
+    expect(merged.officeholders).toHaveLength(2);
+    expect(merged.counts['roster_partial_held']).toBe(3);
   });
 
   it('enforces shared non-person phrase guard, single-seat conflict holds, city clerk/treasurer title matching, and federal title exclusion in placeDirectoryRows', () => {

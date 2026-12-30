@@ -287,8 +287,12 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     await scrollGridUntilAttached(page, candidateCell);
     await candidateCell.scrollIntoViewIfNeeded();
     await expect(candidateCell).toBeVisible();
-    // The cell is named by the filing's alt text.
-    await expect(candidateCell).toHaveAccessibleName(/ filed for /);
+    // The cell is named by what is on file: a committee alone is never called a filing.
+    await expect(candidateCell).toHaveAccessibleName(
+      candidacy.status === 'committee_registered'
+        ? / registered a campaign committee for /
+        : / filed for /,
+    );
     await expectNoA11yViolations(page);
     await candidateCell.click();
     await expect(page).toHaveURL(new RegExp(`/c/${candidacy.person.slug}$`));

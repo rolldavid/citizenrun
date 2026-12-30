@@ -204,6 +204,7 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'data-ops.ingest': {},
   'data-ops.save-copy': { uploadId: SAMPLE_ID },
   'data-ops.digest': {},
+  'data-engine.sync': {},
   'records.poll': {},
   'records.load': { bundleId: SAMPLE_ID, mode: 'new' },
   'record-notices.send': {
@@ -834,6 +835,7 @@ describe('the job list', () => {
       'data-ops.ingest',
       'data-ops.save-copy',
       'data-ops.digest',
+      'data-engine.sync',
       'records.poll',
       'records.load',
       'record-notices.send',
@@ -888,7 +890,7 @@ describe('the job list', () => {
     expect(JOB_POLICIES['data-ops.ingest']).toBe('stately');
     expect(JOB_POLICIES['data-ops.save-copy']).toBe('standard');
     expect(JOB_POLICIES['data-ops.digest']).toBe('stately');
-    for (const name of ['data-ops.ingest', 'data-ops.digest'] as const) {
+    for (const name of ['data-ops.ingest', 'data-ops.digest', 'data-engine.sync'] as const) {
       expect(JOB_PAYLOADS[name].safeParse({}).success, name).toBe(true);
       expect(JOB_PAYLOADS[name].safeParse({ uploadId: SAMPLE_ID }).success, name).toBe(false);
     }

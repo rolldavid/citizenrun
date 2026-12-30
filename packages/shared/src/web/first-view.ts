@@ -42,8 +42,34 @@ export const LANDING_CONTROLS = {
   zipGo: 'landing.zip-submit',
 } as const;
 
+/** Where a tab of the browser keeps the press that waits for an account. The first view of sign-in reads its kind. */
+export const KEPT_PRESS_KEY = 's1:action.pending';
+
 /** The controls of the first view of sign-in. Its links are links and need no name here. */
 export const SIGN_IN_CONTROLS = {
   email: 'auth.email-field',
   go: 'auth.email-continue',
+} as const;
+
+/** The controls of the first view of a person's page; a closed part is `part` with `-<id>` behind. */
+export const PERSON_CONTROLS = {
+  share: 'person.share',
+  follow: 'person.follow',
+  discuss: 'discuss',
+  claim: 'person.claim',
+  part: 'person.part',
+} as const;
+
+/** The controls of the first view of an office's page; a closed part is `part` with `-<id>` behind. */
+export const OFFICE_CONTROLS = {
+  bookmark: 'office.bookmark-button',
+  share: 'office.share',
+  heldBy: 'office.held-by',
+  run: 'office.run-button',
+  follow: 'office.follow-button',
+  discuss: 'discuss',
+  allHolders: 'office.holders-show-all',
+  allRunning: 'office.running-show-all',
+  allOfBallot: 'office.last-ballot-show-all',
+  part: 'office.detail',
 } as const;

@@ -1,0 +1,115 @@
+# Statute pay file for Hawaii. Statewide executive salaries follow the 2025 Commission on Salaries
+# report (Haw. Const. art. XVI, § 3.5); OHA trustees follow HRS § 10-9.5.
+schema_version: 1
+state: HI
+entries:
+  - key: hi-governor
+    office_types:
+      - governor
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22662000
+      period: year
+      source_url: https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=18
+      quote: Governor 1 217,908 226,620 244,752 254,544 264,720 275,304
+      citation: Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, figure 1, annual salary from July 1, 2026, through June 30, 2027
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: hi-lieutenant-governor
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^lieutenant-governor$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22532400
+      period: year
+      source_url: https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=18
+      quote: Lieutenant Governor 1 216,660 225,324 238,848 248,400 258,336 268,668
+      citation: Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, figure 1, annual salary from July 1, 2026, through June 30, 2027
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: hi-oha-trustees
+    office_types:
+      - statewide-executive-other
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^oha-trustee-[a-z0-9-]+$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10095600
+      period: year
+      source_url: https://dhrd.hawaii.gov/wp-content/uploads/2025/01/OHA-Salary-Commission-Draft-Report-2025-01-29-3pm.pdf
+      quote: FY 2027 July 1, 2026 June 30, 2027 $110,592 $100,956
+      citation: HRS § 10-9.5, 2024 OHA Salary Commission Report and Recommendations (Jan. 29, 2025), Salary Table 1, annual Trustee salary from July 1, 2026 through June 30, 2027
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: hi-ers-member-trustee-unpaid
+    office_types:
+      - pension-board
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^ers-member-trustee$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0088/HRS_0088-0026.htm
+      quote: The trustees shall serve without compensation but they shall be reimbursed from the expense fund for all necessary expenses and for any loss of salary or wages they may suffer through serving the board of trustees.
+      citation: HRS § 88-26
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: hi-honolulu-neighborhood-board-unpaid
+    office_types:
+      - city-officer
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: ^honolulu-neighborhood-board-[a-z0-9-]+$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+      quote: The members of the boards shall receive no compensation, but shall be entitled to reimbursement of authorized expenses incurred by them in the performance of their official duties as approved by the executive secretary and as provided by law.
+      citation: City and County of Honolulu Neighborhood Plan § 2-12-105 (RCH § 14-104)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Honolulu neighborhood board members serve without compensation under Neighborhood Plan § 2-12-105.

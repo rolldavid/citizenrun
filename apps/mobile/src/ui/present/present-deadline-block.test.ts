@@ -1,14 +1,10 @@
 import { createI18n, trackDispute } from '@citizenrun/shared';
 import type { ElectionView, FieldMeta, FilingTrack, TFunction } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
+import { deadlineDate, deadlineInputOfElection } from '@citizenrun/shared/pages/filing-words';
 import { describe, expect, it } from 'vitest';
 
-import {
-  deadlineDate,
-  deadlineInputOfElection,
-  deadlineInputOfTrack,
-  presentDeadlineBlock,
-} from './present-deadline-block';
+import { deadlineInputOfTrack, presentDeadlineBlock } from './present-deadline-block';
 import type { DeadlineInput } from './present-deadline-block';
 
 // The typed t accepts catalog keys only; the presenter passes each key as a plain string.

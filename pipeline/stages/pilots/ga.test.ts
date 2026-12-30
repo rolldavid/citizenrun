@@ -384,9 +384,10 @@ describe('Georgia, the merged template', () => {
         ['Atlanta city Mayor', 'mayor', 1, false, atlanta],
       ].sort(byFirst),
     );
-    // A city whose charter was not read: the statutory city-council entry with unknown seat count.
+    // A city whose charter was not read: the generic statutory mayor and city-council entries.
     expect(rows(capture('municipal'), MOUNTAIN_PARK)).toEqual([
       ['Mountain Park city City Council', 'city-council', 1, false, 'tiger:place:1353172'],
+      ['Mountain Park city Mayor', 'mayor', 1, false, 'tiger:place:1353172'],
     ]);
 
     // Schools: Gwinnett's five districts; Buford on step 3's placeholder.

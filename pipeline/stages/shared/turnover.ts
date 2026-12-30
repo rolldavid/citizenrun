@@ -10,6 +10,14 @@ import { termStartDate } from '../../templates/term-start.ts';
 export const UNCONFIRMED_HOLDOVER_DAYS = 90;
 
 /**
+ * Days past a statutory term start date (`claimFrom`) within which a printed `term_end` still
+ * represents the end of the outgoing term (for example, a site printing `2027-01-04` or
+ * `2027-01-31` when the new term begins `2027-01-01`). Multi-year future `term_end` values
+ * beyond this window stay protected.
+ */
+export const OUTGOING_TERM_END_GRACE_DAYS = 31;
+
+/**
  * Indiana local and county office types covered by statutory and constitutional holdover
  * until a successor is elected and qualified (Ind. Const. art. 15, § 3; IC 3-13-9-5.6).
  * Excludes General Assembly members (explicitly excluded by art. 15, § 3), federal offices,
@@ -86,6 +94,8 @@ export function statutoryHoldoverPolicy(
 export type EvidenceDateInput = {
   /** Explicit date printed on the official roster or document (ISO YYYY-MM-DD). */
   readonly printedDate?: string | null;
+  /** Date the page was read (ISO YYYY-MM-DD), used to discount dynamic same-day/prior-day clocks. */
+  readonly readOn?: string | null;
   /** Date the page's extracted text was last observed to change (ISO YYYY-MM-DD). */
   readonly textChangedOn?: string | null;
   /** Hash of the pre-turnover baseline copy (for example, the December 31 snapshot). */
@@ -181,14 +191,52 @@ export function addCalendarDays(iso: string, days: number): string {
 }
 
 /**
+ * True when a printed page date is equal to or 1 calendar day before `readOn` (or later):
+ * because nightly reads run at 03:17 UTC, a US-timezone site displaying "today's date" prints
+ * `readOn - 1 day`, which is a dynamic clock and not proof of a post-handover roster update.
+ */
+export function isDynamicPrintedDate(
+  printedDate: string | null | undefined,
+  readOn: string | null | undefined,
+): boolean {
+  if (printedDate == null || readOn == null) return false;
+  if (!ISO_DATE.test(printedDate) || !ISO_DATE.test(readOn)) return false;
+  return printedDate >= addCalendarDays(readOn, -1);
+}
+
+/**
+ * True when a printed `termEnd` extends strictly beyond `claimFrom + 31 days`, proving the
+ * holder serves a future running term rather than an outgoing term with a slightly offset end.
+ */
+export function isFutureRunningTermEnd(
+  termEnd: string | null | undefined,
+  claimFrom: string,
+): boolean {
+  if (termEnd == null || !ISO_DATE.test(termEnd) || !ISO_DATE.test(claimFrom)) return false;
+  return termEnd > addCalendarDays(claimFrom, OUTGOING_TERM_END_GRACE_DAYS);
+}
+
+/**
+ * True when a printed `termEnd` falls on or before `claimFrom + 31 days`, treating minor
+ * calendar/organizational-meeting offsets (up to 31 days past statutory first day) as the end
+ * of the outgoing term.
+ */
+export function isOutgoingTermEnd(termEnd: string | null | undefined, claimFrom: string): boolean {
+  if (termEnd == null || !ISO_DATE.test(termEnd) || !ISO_DATE.test(claimFrom)) return false;
+  return termEnd <= addCalendarDays(claimFrom, OUTGOING_TERM_END_GRACE_DAYS);
+}
+
+/**
  * Resolves the effective freshness date of a roster or body page.
  *
- * A printed document date takes precedence. For undated pages, a page whose text hash
- * matches the pre-turnover baseline is anchored to `textChangedOn ?? baselineCapturedOn`
+ * A printed document date takes precedence unless it matches the read date or the calendar day
+ * immediately preceding it (dynamic US clock vs 03:17 UTC read). For undated pages, a page whose
+ * text hash matches the pre-turnover baseline is anchored to `textChangedOn ?? baselineCapturedOn`
  * so re-fetching an unchanged page after turnover never renews a stale claim.
  */
 export function effectiveEvidenceDate(input: EvidenceDateInput): EvidenceDateResult {
-  const printed = input.printedDate ?? null;
+  const rawPrinted = input.printedDate ?? null;
+  const printed = isDynamicPrintedDate(rawPrinted, input.readOn) ? null : rawPrinted;
   const baselineHash = input.baselineTextHash ?? null;
   const currentHash = input.currentTextHash ?? null;
   const hasBaselineComparison = baselineHash !== null && currentHash !== null;

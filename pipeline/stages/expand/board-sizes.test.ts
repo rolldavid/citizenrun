@@ -6,6 +6,7 @@ import type { BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { loadSources, sourceHosts } from '../../lib/data-files.ts';
 import { parseYaml } from '../../lib/yaml.ts';
+import { parseTxConstableAgency } from '../../sources/state-local-rosters/tx-constables.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
@@ -138,7 +139,7 @@ describe('verified board sizes', () => {
         unitKey,
       ).toBe(expectedSeats);
     }
-    expect(file.removals.filter((r) => r.reason === 'chosen_by_the_board').length).toBe(63);
+    expect(file.removals.filter((r) => r.reason === 'chosen_by_the_board').length).toBe(70);
     // Missoula County Montana school board sizes from data/board-size-rules/mt-missoula-schools.yaml.
     for (const [unitKey, expectedSeats] of [
       ['census:108299', 5],
@@ -281,7 +282,7 @@ describe('verified board sizes', () => {
       388,
     );
     expect(file.sizes.filter((r) => r.state === 'OK' && r.mayor_in_number === true)).toHaveLength(
-      53,
+      48,
     );
     expect(file.sizes.filter((r) => r.state === 'VA' && r.mayor_in_number === true)).toHaveLength(
       17,
@@ -3359,7 +3360,7 @@ describe('verified board sizes', () => {
       ['census:133032', 8], // Haileyville city (Wards 1-A/B through 4-A/B)
       ['census:111405', 7], // Skiatook city (7 councilors including mayor/vice mayor)
       ['census:173407', 10], // Sapulpa city (5 wards x 2)
-      ['census:173553', 4], // Stillwater city (4 councilors excluding mayor)
+      ['census:173553', 5], // Stillwater city (5 at-large council seats; Seat 5 serves as mayor)
       ['census:111340', 2], // Newkirk city (2 commissioners excluding mayor)
       ['census:173561', 5], // Ada city (4 wards + 1 at-large)
       ['census:111395', 5], // Antlers city (4 wards + 1 at-large)
@@ -4008,6 +4009,175 @@ describe('verified board sizes', () => {
     expect(merged.officeholders.filter((h) => h.office_key === ocRepSlug)).toHaveLength(0);
   });
 
+  it('loads midsize city board-size corrections and board-chosen mayor removals without duplicates', async () => {
+    const file = await loadVerifiedBoardSizes();
+
+    const tx = verifiedBoardSizesForState(file, 'TX');
+    expect(tx.sizes.get('census:176259|city-council')?.seats).toBe(7); // Paris
+    expect(tx.sizes.get('census:135084|city-council')?.seats).toBe(7); // Belton
+    expect(tx.sizes.get('census:209627|city-council')?.seats).toBe(6); // Hurst
+    expect(tx.sizes.get('census:176377|city-council')?.seats).toBe(6); // Mansfield
+    expect(tx.sizes.get('census:212234|city-council')?.seats).toBe(6); // Richardson
+    expect(tx.sizes.get('census:205455|city-council')?.seats).toBe(8); // Pasadena
+    expect(tx.sizes.get('census:176142|city-council')?.seats).toBe(7); // League City
+    expect(tx.removals.get('census:176259|mayor')?.reason).toBe('chosen_by_the_board');
+    expect(tx.removals.get('census:135084|mayor')?.reason).toBe('chosen_by_the_board');
+
+    const ok = verifiedBoardSizesForState(file, 'OK');
+    expect(ok.sizes.get('census:173525|city-council')?.seats).toBe(4); // Edmond
+    expect(ok.sizes.get('census:111309|city-council')?.seats).toBe(6); // Moore
+    expect(ok.sizes.get('census:194958|city-council')?.seats).toBe(6); // Midwest City
+    expect(ok.sizes.get('census:209157|city-council')?.seats).toBe(6); // Enid
+    expect(ok.sizes.get('census:193934|city-council')?.seats).toBe(5); // Yukon
+    expect(ok.sizes.get('census:173511|city-council')?.seats).toBe(8); // Muskogee
+
+    const ny = verifiedBoardSizesForState(file, 'NY');
+    expect(ny.sizes.get('census:194800|city-council')?.seats).toBe(9); // Utica
+    expect(ny.sizes.get('census:212227|city-council')?.seats).toBe(4); // Saratoga Springs
+
+    const md = verifiedBoardSizesForState(file, 'MD');
+    expect(md.sizes.get('census:166390|city-council')?.seats).toBe(7); // Frederick
+    expect(md.sizes.get('census:166390|city-council')?.replacesDefault).toBe(true);
+
+    const tn = verifiedBoardSizesForState(file, 'TN');
+    expect(tn.sizes.get('census:175828|city-council')?.seats).toBe(6); // Kingsport
+    expect(tn.sizes.get('census:175759|city-council')?.seats).toBe(6); // Morristown
+
+    const wa = verifiedBoardSizesForState(file, 'WA');
+    for (const uk of ['census:176902', 'census:205600', 'census:136102', 'census:209730']) {
+      expect(wa.sizes.get(`${uk}|city-council`)?.seats, uk).toBe(7);
+    }
+
+    const wi = verifiedBoardSizesForState(file, 'WI');
+    for (const uk of ['census:177137', 'census:177141', 'census:177224', 'census:194229']) {
+      expect(wi.removals.get(`${uk}|mayor`)?.reason, uk).toBe('chosen_by_the_board');
+    }
+
+    const ne = verifiedBoardSizesForState(file, 'NE');
+    expect(ne.removals.get('census:186394|mayor')?.reason).toBe('chosen_by_the_board');
+    expect(ne.sizes.get('census:169656|city-council')?.seats).toBe(8); // Norfolk
+  });
+
+  it('loads 152 verified Texas county constable sizes (590 places) and graduates only constable offices', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const txConstables = file.sizes.filter(
+      (r) =>
+        r.state === 'TX' &&
+        r.office_type_id === 'county-row-other' &&
+        r.template_key === 'constable',
+    );
+    expect(txConstables).toHaveLength(152);
+    expect(txConstables.reduce((sum, r) => sum + r.seats, 0)).toBe(590);
+
+    // Spot-check key counties including skipped-number counties and Chambers (keeps 5).
+    const seatsByUnit = new Map(txConstables.map((r) => [r.unit_key, r.seats]));
+    expect(seatsByUnit.get('census:175861')).toBe(5); // Chambers (Precincts 1, 2, 4, 5, 6)
+    expect(seatsByUnit.get('census:194949')).toBe(5); // Matagorda (Precincts 1, 2, 3, 4, 6)
+    expect(seatsByUnit.get('census:175873')).toBe(1); // Delta (Precinct 5 only)
+    expect(seatsByUnit.get('census:175884')).toBe(4); // Galveston (Precincts 1-4)
+    expect(seatsByUnit.get('census:175897')).toBe(2); // Hopkins (Precincts 1-2)
+    expect(seatsByUnit.get('census:135052')).toBe(6); // Jefferson (Precincts 1, 2, 4, 6, 7, 8)
+    // Abolished and held counties are absent.
+    expect(seatsByUnit.has('census:209533')).toBe(false); // Franklin (held)
+
+    // Existing TX constable reader parses skipped-number precinct labels into `Precinct N`.
+    for (const [agency, expectedCounty, expectedSeat] of [
+      ['MATAGORDA CO CONST PCT 6', 'Matagorda County', 'Precinct 6'],
+      ['DELTA CO CONST PCT 5', 'Delta County', 'Precinct 5'],
+      ['CHAMBERS CO CONST PCT 4', 'Chambers County', 'Precinct 4'],
+      ['JEFFERSON CO CONST PCT 8', 'Jefferson County', 'Precinct 8'],
+    ] as const) {
+      expect(parseTxConstableAgency(agency)).toEqual({
+        county: expectedCounty,
+        seat: expectedSeat,
+      });
+    }
+
+    // Applying Texas sizes graduates `constable` without touching `district-clerk` or `county-surveyor`.
+    const txData = verifiedBoardSizesForState(file, 'TX');
+    const out = applyVerifiedBoardSizes({
+      data: txData,
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'tx-matagorda-constable',
+          slug: 'tx-matagorda-constable',
+          jurisdiction_key: 'census:194949',
+          district_key: 'tiger:county:48321',
+          office_type_id: 'county-row-other',
+          title: 'Matagorda County Constable',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'tx-matagorda-district-clerk',
+          slug: 'tx-matagorda-district-clerk',
+          jurisdiction_key: 'census:194949',
+          district_key: 'tiger:county:48321',
+          office_type_id: 'county-row-other',
+          title: 'Matagorda County District Clerk',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleOffice({
+          source_key: 'tx-franklin-constable',
+          slug: 'tx-franklin-constable',
+          jurisdiction_key: 'census:209533',
+          district_key: 'tiger:county:48159',
+          office_type_id: 'county-row-other',
+          title: 'Franklin County Constable',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'tx-matagorda-constable',
+          template_key: 'constable',
+          jurisdiction_key: 'census:194949',
+          jurisdiction_kind: 'county',
+          district_key: 'tiger:county:48321',
+          county_geoid: '48321',
+          office_type_id: 'county-row-other',
+          seats: 1,
+        }),
+        sampleRef({
+          slug: 'tx-matagorda-district-clerk',
+          template_key: 'district-clerk',
+          jurisdiction_key: 'census:194949',
+          jurisdiction_kind: 'county',
+          district_key: 'tiger:county:48321',
+          county_geoid: '48321',
+          office_type_id: 'county-row-other',
+          seats: 1,
+          body_size: 1,
+        }),
+        sampleRef({
+          slug: 'tx-franklin-constable',
+          template_key: 'constable',
+          jurisdiction_key: 'census:209533',
+          jurisdiction_kind: 'county',
+          district_key: 'tiger:county:48159',
+          county_geoid: '48159',
+          office_type_id: 'county-row-other',
+          seats: 1,
+        }),
+      ],
+      officePowers: [],
+    });
+    expect(out.sized).toBe(1);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size, o.seat_count_known])).toEqual([
+      ['tx-matagorda-constable', 5, 5, undefined],
+      ['tx-matagorda-district-clerk', 1, 1, undefined],
+      ['tx-franklin-constable', 1, null, false],
+    ]);
+  });
+
   it('supports source_url and seat_plan_source_url on board-size rows without shifting proof links across merges', async () => {
     const baseRow = {
       state: 'TX',
@@ -4472,5 +4642,77 @@ describe('verified board sizes', () => {
     expect(unlinked.offices[0]?.term_years).toBeNull();
     expect(unlinked.offices[0]?.field_meta.term_years).toBeUndefined();
     expect(unlinked.officeRefs[0]?.term_years).toBeNull();
+  });
+
+  it('models City of Eau Claire, WI (census:177137) as an 11-seat council-manager council with no elected mayor', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const eauClaire = file.sizes.find(
+      (r) =>
+        r.state === 'WI' && r.unit_key === 'census:177137' && r.office_type_id === 'city-council',
+    );
+    expect(eauClaire).toMatchObject({
+      state: 'WI',
+      unit_key: 'census:177137',
+      office_type_id: 'city-council',
+      seats: 11,
+      arrangement: 'mixed',
+      term_years: 3,
+      replaces_default: true,
+    });
+    const source = eauClaire !== undefined ? file.sources[eauClaire.source] : undefined;
+    expect(source?.url).toBe('https://eauclairewi.granicus.com/ViewPublisher.php?view_id=1');
+    const planSource =
+      eauClaire?.seat_plan_source !== undefined
+        ? file.sources[eauClaire.seat_plan_source]
+        : undefined;
+    expect(planSource?.url).toBe(
+      'https://cms2.revize.com/revize/eauclairecountywi/Documents/Departments/Elected%20Offices/County%20Clerk/Elections/Election%20Results/EauClaireFinalCanvasCertifcation04012025.pdf',
+    );
+
+    const wiData = verifiedBoardSizesForState(file, 'WI');
+    const applied = applyVerifiedBoardSizes({
+      data: wiData,
+      checkedAt: '2026-12-30T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'wi-eau-claire-city-common-council',
+          slug: 'wi-eau-claire-city-common-council',
+          jurisdiction_key: 'census:177137',
+          office_type_id: 'city-council',
+          title: 'Eau Claire city Common Council',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+          term_years: 2,
+          partisan: false,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'wi-eau-claire-city-common-council',
+          identity: 'census:177137|wi-muni-city-alderpersons|tiger:place:5522300',
+          template_key: 'wi-muni-city-alderpersons',
+          jurisdiction_key: 'census:177137',
+          jurisdiction_kind: 'city',
+          office_type_id: 'city-council',
+          partisan: false,
+          term_years: 2,
+        }),
+      ],
+      officePowers: [],
+    });
+    expect(applied.sized).toBe(1);
+    expect(applied.offices[0]?.seats).toBe(11);
+    expect(applied.offices[0]?.body_size).toBe(11);
+    expect(applied.offices[0]?.term_years).toBe(3);
+
+    const wiTemplate = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(join(repoRoot(), 'data', 'templates', 'wi')), 'wi'),
+    );
+    const mayorOffice = wiTemplate.government_types
+      .flatMap((gt) => gt.offices)
+      .find((o) => o.key === 'wi-muni-city-mayor');
+    expect(mayorOffice?.applies_to?.exclude_unit_keys).toContain('census:177137');
   });
 });

@@ -4,7 +4,7 @@ import type { ViewInstance } from 'react-native';
 import { DetailRow } from '@/ui/components/detail-row';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import type { OfficeDetailId } from './present-office';
+import type { OfficeDetailId } from '@citizenrun/shared/pages/office-parts';
 
 /** One part of the office page behind its section link (C-DetailRow), named by its id. */
 export function OfficeDetailRow({

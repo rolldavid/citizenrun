@@ -20,6 +20,7 @@ import { load } from 'cheerio';
 import { nameKey } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import { StoredDirectoriesSchema, readRosterState } from '../../stages/local/state.ts';
 import { byteOrder, isoDatePrefix, parseJudgeName } from './judicial-helpers-batch2.ts';
 import {
   cleanRows,
@@ -492,8 +493,21 @@ async function streamWpPage(
 }
 
 /**
+ * True when a live judicial appointments response contains strictly fewer than half as many
+ * appointment posts as the previous accepted run, which indicates a site handover or reset.
+ */
+export function hasInsufficientCaGovPosts(
+  currentPostCount: number,
+  priorPostCount: number,
+): boolean {
+  return priorPostCount >= 2 && currentPostCount * 2 < priorPostCount;
+}
+
+/**
  * Streams paginated California Governor judicial appointment notices strictly in memory
  * (`transientStream: true`) and returns active sitting appointees with departed judges removed.
+ * Refuses an answer that drops below half of the prior accepted run's distinct appointment posts
+ * so a governor-site handover never wipes previously recorded sitting judges.
  */
 export async function readCaGovJudicialAppointments(ctx: RunContext): Promise<DirectoryRead> {
   const directory = CA_GOV_JUDICIAL_APPOINTMENTS.key;
@@ -520,6 +534,25 @@ export async function readCaGovJudicialAppointments(ctx: RunContext): Promise<Di
 
   const parsed = parseCaGovJudicialPosts(allPosts, { readOn: ctx.today });
   if (parsed === null || parsed.rows.length === 0) {
+    return { kind: 'format', directory, url: CA_GOV_JUDICIAL_START_URL };
+  }
+
+  const stored = await readRosterState(ctx, 'CA', 'directories', StoredDirectoriesSchema).catch(
+    () => null,
+  );
+  const priorPostUrls = new Set(
+    (stored?.payload.rows ?? [])
+      .filter((row) => row.directory === directory)
+      .map((row) => row.source_url),
+  );
+  const currentPostUrls = new Set(parsed.rows.map((row) => row.sourceUrl));
+  if (hasInsufficientCaGovPosts(currentPostUrls.size, priorPostUrls.size)) {
+    ctx.log.warn('local.ca_gov_judicial_posts_short', {
+      directory,
+      priorPosts: priorPostUrls.size,
+      currentPosts: currentPostUrls.size,
+      fetchedPosts: allPosts.length,
+    });
     return { kind: 'format', directory, url: CA_GOV_JUDICIAL_START_URL };
   }
 

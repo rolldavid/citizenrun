@@ -20,6 +20,7 @@ import { shareFake } from '@/test/platform/share';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
+import type * as OfficePageLoader from '../components/office-page-loader';
 import {
   officeCandidates,
   officeContactPhoneOnly,
@@ -37,6 +38,12 @@ vi.mock('@/lib/public-page-data', async (importOriginal) => ({
   ...(await importOriginal<typeof PublicPageDataModule>()),
   takePublicPageData: (route: string): PublicPageData | null =>
     page.answer !== null && page.answer.route === route ? page.answer : null,
+}));
+// The code that draws the page, here from the start unless a test holds it back.
+const code = vi.hoisted((): { isHere: boolean } => ({ isHere: true }));
+vi.mock('../components/office-page-loader', async (importOriginal) => ({
+  ...(await importOriginal<typeof OfficePageLoader>()),
+  useOfficePage: () => ({ parts: code.isHere ? {} : null, failed: false, retry: () => undefined }),
 }));
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
 // The safety feature's index also exports its overlays. react-native-safe-area-context 5.11.1 and
@@ -89,6 +96,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  code.isHere = true;
   vi.useRealTimers();
   unsubscribe();
   page.answer = null;
@@ -485,9 +493,9 @@ describe('useOfficeViewModel', () => {
   });
 });
 
-/** The office as the page inlines it: every key but the two that hold user content. */
+/** The office as the page inlines it: every key but the one that holds user content. */
 function officePage(office: OfficeDetail, slug: string = office.slug): PublicPageData {
-  const { declaredRunners: _runners, declaredRunnersCount: _count, ...data } = office;
+  const { declaredRunners: _runners, ...data } = office;
   return { v: 1, route: 'office', params: { slug }, mode: 'placeholder', data };
 }
 
@@ -705,6 +713,24 @@ describe('useOfficeViewModel on a public page', () => {
     await waitFor(() => {
       expect(readyOf(hook.result.current).userContentPending).toBe(false);
     });
+    expect(heroRemovals()).toBe(1);
+  });
+
+  it("a signed-in visitor's hero stays until the code that draws the page is here", async () => {
+    code.isHere = false;
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedIn');
+    setSessionPresence('present');
+    page.answer = officePage(OFFICE);
+    stub.use([detailRoute(json(200, OFFICE)), ...OTHER_READS_HANG]);
+    const hook = mount();
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    expect(heroRemovals()).toBe(0);
+    code.isHere = true;
+    hook.rerender();
+    expect(linksFake.calls).toContainEqual({ op: 'removePublicHero', list: 'office.screen' });
     expect(heroRemovals()).toBe(1);
   });
 

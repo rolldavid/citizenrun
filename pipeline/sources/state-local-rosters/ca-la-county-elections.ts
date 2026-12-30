@@ -50,6 +50,8 @@ export const LA_RESULTS_ZIP_2026_URL =
   'https://content.lavote.gov/docs/rrcc/svc/4348_scv_excelv2.zip';
 export const LA_RESULTS_ZIP_2024_URL =
   'https://content.lavote.gov/docs/rrcc/svc/4324_final_svc_excel_v2.zip';
+export const LA_TEXT_RESULTS_2026_JUNE_URL = 'https://results.lavote.gov/text-results/4338';
+export const LA_TEXT_RESULTS_2026_NOV_URL = 'https://results.lavote.gov/text-results/4348';
 
 export const CA_LA_COUNTY_ELECTIONS: DirectorySource = {
   key: SOURCE_IDS[0],
@@ -57,7 +59,7 @@ export const CA_LA_COUNTY_ELECTIONS: DirectorySource = {
   name: 'Los Angeles County RR/CC — 2024 & 2026 Unopposed Filers and Certified Winners',
   publisher: 'Los Angeles County Registrar-Recorder/County Clerk',
   url: LA_FILING_LIST_2026_URL,
-  hosts: ['www.lavote.gov', 'content.lavote.gov'],
+  hosts: ['www.lavote.gov', 'content.lavote.gov', 'results.lavote.gov'],
   form: 'html',
   cadence: 'weekly',
   terms: {
@@ -78,7 +80,7 @@ export const CA_LA_COUNTY_ELECTIONS: DirectorySource = {
     'electionYears',
   ],
   notes:
-    'Joins Los Angeles County RR/CC November 2024 (4324) and November 2026 (4348) candidate filing lists with the certified BIFF5 .xls Statement of Votes Cast zips to seat appointed-in-lieu unopposed filers and certified contested winners under one directory key while discarding all candidate contact fields.',
+    'Joins Los Angeles County RR/CC November 2024 (4324), June 2026 (4338), and November 2026 (4348) candidate filing lists, certified BIFF5 .xls Statement of Votes Cast zips, and results.lavote.gov text-results pages under one directory key while discarding all candidate contact fields.',
 };
 
 const MAX_HTML_BYTES = 4_000_000;
@@ -119,6 +121,13 @@ export type LaResultContest = {
   readonly totalRows: number;
 };
 
+export type LaTextResultContest = {
+  readonly title: string;
+  readonly voteFor: number;
+  readonly isPrimaryNominating: boolean;
+  readonly candidates: readonly LaResultCandidate[];
+};
+
 export type ParsedLaContest = {
   readonly unitName: string;
   readonly unitKind: DirectoryUnitKind;
@@ -134,6 +143,10 @@ export type LaCountyElectionsInput = {
   readonly results2026: ReadonlyMap<string, LaResultContest>;
   readonly filing2024: readonly LaFilingContest[];
   readonly results2024: ReadonlyMap<string, LaResultContest>;
+  /** Optional parsed contests from `results.lavote.gov/text-results/4348` (November 2026). */
+  readonly textResults2026Nov?: readonly LaTextResultContest[];
+  /** Optional parsed contests from `results.lavote.gov/text-results/4338` (June 2026). */
+  readonly textResults2026June?: readonly LaTextResultContest[];
   readonly readOn: string;
   /** Optional explicit seat-count map by contest id (`"10721" -> 3`) for strict over-filed checks. */
   readonly seatCounts?: Readonly<Record<string, number>>;
@@ -779,10 +792,34 @@ const UNEXPIRED_RE =
   /\(\s*Unexpired\s+term\s+ending\s+([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})\s*\)\s*$/iu;
 
 const NON_LOCAL_RE =
-  /\b(?:SUPERINTENDENT\s+OF\s+PUBLIC\s+INSTRUCTION|UNITED\s+STATES|U\.S\.\s+SENAT|REPRESENTATIVE\s+IN\s+CONGRESS|CONGRESS(?:IONAL)?|STATE\s+SENAT|MEMBER\s+OF\s+THE\s+STATE\s+ASSEMBLY|GOVERNOR|LIEUTENANT\s+GOVERNOR|SECRETARY\s+OF\s+STATE|ATTORNEY\s+GENERAL|STATE\s+CONTROLLER|STATE\s+TREASURER|INSURANCE\s+COMMISSIONER|BOARD\s+OF\s+EQUALIZATION|JUDGE\s+OF\s+THE\s+SUPERIOR\s+COURT|ASSOCIATE\s+JUSTICE|PRESIDING\s+JUSTICE|RENT\s+CONTROL)\b/iu;
+  /\b(?:SUPERINTENDENT\s+OF\s+PUBLIC\s+INSTRUCTION|UNITED\s+STATES|U\.S\.\s+SENAT|REPRESENTATIVE\s+IN\s+CONGRESS|CONGRESS(?:IONAL)?|STATE\s+SENAT|MEMBER\s+OF\s+THE\s+STATE\s+ASSEMBLY|GOVERNOR|LIEUTENANT\s+GOVERNOR|SECRETARY\s+OF\s+STATE|ATTORNEY\s+GENERAL|STATE\s+CONTROLLER|STATE\s+TREASURER|INSURANCE\s+COMMISSIONER|BOARD\s+OF\s+EQUALIZATION|JUDGE\s+OF\s+THE\s+SUPERIOR\s+COURT|ASSOCIATE\s+JUSTICE|PRESIDING\s+JUSTICE|RENT\s+CONTROL|RENT\s+BOARD|MEASURE|CHARTER\s+AMENDMENT|PROPOSITION)\b/iu;
 
 const SEAT_SUFFIX_RE =
   /,?\s*(Trustee\s+Area|Division|District|Seat)\s+(?:No\.?\s*)?(\d+|[A-F])\s*$/iu;
+
+const ORDINAL_NUM_SEAT_RE =
+  /,?\s*(\d+)(?:st|nd|rd|th)\s+(Trustee\s+Area|Division|District|Seat)\s*$/iu;
+
+const ORDINAL_WORD_TO_NUM: Readonly<Record<string, string>> = {
+  first: '1',
+  second: '2',
+  third: '3',
+  fourth: '4',
+  fifth: '5',
+  sixth: '6',
+  seventh: '7',
+  eighth: '8',
+  ninth: '9',
+  tenth: '10',
+  eleventh: '11',
+  twelfth: '12',
+  thirteenth: '13',
+  fourteenth: '14',
+  fifteenth: '15',
+};
+
+const ORDINAL_WORD_SEAT_RE =
+  /,?\s*(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh|Twelfth|Thirteenth|Fourteenth|Fifteenth)\s+(Trustee\s+Area|Division|District|Seat)\s*$/iu;
 
 const SCHOOL_OFFICE_SPLIT_RE =
   /^(.+?\b(?:School\s+District|Community\s+College\s+District))(?:\s+SPECIAL\s+ELECTION)?\s+(Governing\s+Board\s+Member|Member\s+of\s+the\s+Board\s+of\s+Trustees|Board\s+of\s+Trustees)(.*)$/iu;
@@ -791,17 +828,33 @@ const SPECIAL_DISTRICT_SPLIT_RE =
   /^((?:.+?\b)?(?:Water\s+Replenishment\s+District\s+of\s+Southern\s+California|Water\s+Replenishment\s+District|County\s+Water\s+District|Municipal\s+Water\s+District|Water\s+District|Water\s+Agency|Irrigation\s+District|Health\s*(?:Care)?\s+District|Recreation\s+and\s+Park\s+District|Park\s+and\s+Recreation\s+District|Community\s+Services\s+District|Sanitary\s+District|Library\s+District|Fire\s+Protection\s+District|Resource\s+Conservation\s+District|Public\s+Utility\s+District|Memorial\s+District))(?:\s+SPECIAL\s+ELECTION)?\s+(Member,\s*Board\s+of\s+(?:Directors|Trustees)|Board\s+of\s+(?:Directors|Trustees)|Director|Trustee)(.*)$/iu;
 
 const CITY_SPLIT_RE =
-  /^CITY\s+OF\s+(.+?)(?:\s+(?:GENERAL\s+MUNICIPAL|SPECIAL(?:\s+MUNICIPAL)?)\s+ELECTION)?\s+(Member\s+of\s+the\s+City\s+Council|City\s+Council\s+Member|Mayor|City\s+Clerk|City\s+Treasurer)(.*)$/iu;
+  /^(?:CITY\s+OF\s+(.+?)|(LOS\s+ANGELES|LONG\s+BEACH)\s+CITY)(?:\s+(?:GENERAL\s+MUNICIPAL|REGULAR\s+MUNICIPAL|PRIMARY\s+NOMINATING|SPECIAL(?:\s+MUNICIPAL)?)\s+ELECTION)?\s+(Member\s+of\s+the\s+City\s+Council|City\s+Council\s+Member|Mayor|City\s+Clerk|City\s+Treasurer|City\s+Attorney|(?:City\s+)?Controller|(?:City\s+)?Auditor|(?:City\s+)?Prosecutor)(.*)$/iu;
 
-function normalizeSeat(rawTail: string): string | null {
-  const match = SEAT_SUFFIX_RE.exec(words(rawTail));
-  if (match?.[1] === undefined || match[2] === undefined) return null;
-  const kindRaw = words(match[1]).toLowerCase();
-  const label = match[2].toUpperCase();
+function formatSeatKind(kindRaw: string, label: string): string | null {
   if (kindRaw === 'trustee area') return `Trustee Area ${label}`;
   if (kindRaw === 'division') return `Division ${label}`;
   if (kindRaw === 'district') return `District ${label}`;
   if (kindRaw === 'seat') return `Seat ${label}`;
+  return null;
+}
+
+function normalizeSeat(rawTail: string): string | null {
+  const cleaned = words(rawTail);
+  const direct = SEAT_SUFFIX_RE.exec(cleaned);
+  if (direct?.[1] !== undefined && direct[2] !== undefined) {
+    return formatSeatKind(words(direct[1]).toLowerCase(), direct[2].toUpperCase());
+  }
+  const ordNum = ORDINAL_NUM_SEAT_RE.exec(cleaned);
+  if (ordNum?.[1] !== undefined && ordNum[2] !== undefined) {
+    return formatSeatKind(words(ordNum[2]).toLowerCase(), ordNum[1]);
+  }
+  const ordWord = ORDINAL_WORD_SEAT_RE.exec(cleaned);
+  if (ordWord?.[1] !== undefined && ordWord[2] !== undefined) {
+    const num = ORDINAL_WORD_TO_NUM[ordWord[1].toLowerCase()];
+    if (num !== undefined) {
+      return formatSeatKind(words(ordWord[2]).toLowerCase(), num);
+    }
+  }
   return null;
 }
 
@@ -860,10 +913,11 @@ export function parseLaContestTitle(rawTitle: string): ParsedLaContest | null {
   }
 
   const cityMatch = CITY_SPLIT_RE.exec(title);
-  if (cityMatch?.[1] !== undefined && cityMatch[2] !== undefined) {
-    const unitName = `${titleCaseUnitName(cityMatch[1])} city`;
-    const officeRaw = words(cityMatch[2]);
-    const seat = normalizeSeat(cityMatch[3] ?? '');
+  const rawCity = cityMatch?.[1] ?? cityMatch?.[2];
+  if (rawCity !== undefined && cityMatch?.[3] !== undefined) {
+    const unitName = `${titleCaseUnitName(rawCity)} city`;
+    const officeRaw = words(cityMatch[3]);
+    const seat = normalizeSeat(cityMatch[4] ?? '');
     if (/Mayor/iu.test(officeRaw)) {
       return {
         unitName,
@@ -891,6 +945,50 @@ export function parseLaContestTitle(rawTitle: string): ParsedLaContest | null {
         unitName,
         unitKind: 'city',
         officeTitle: 'City Treasurer',
+        bodyName: null,
+        seat: null,
+        isSingleSeat: true,
+        unexpiredTermEnd,
+      };
+    }
+    if (/City\s+Attorney/iu.test(officeRaw)) {
+      return {
+        unitName,
+        unitKind: 'city',
+        officeTitle: 'City Attorney',
+        bodyName: null,
+        seat: null,
+        isSingleSeat: true,
+        unexpiredTermEnd,
+      };
+    }
+    if (/Controller/iu.test(officeRaw)) {
+      return {
+        unitName,
+        unitKind: 'city',
+        officeTitle: 'City Controller',
+        bodyName: null,
+        seat: null,
+        isSingleSeat: true,
+        unexpiredTermEnd,
+      };
+    }
+    if (/Auditor/iu.test(officeRaw)) {
+      return {
+        unitName,
+        unitKind: 'city',
+        officeTitle: 'City Auditor',
+        bodyName: null,
+        seat: null,
+        isSingleSeat: true,
+        unexpiredTermEnd,
+      };
+    }
+    if (/Prosecutor/iu.test(officeRaw)) {
+      return {
+        unitName,
+        unitKind: 'city',
+        officeTitle: 'City Prosecutor',
         bodyName: null,
         seat: null,
         isSingleSeat: true,
@@ -1017,9 +1115,102 @@ export function laTermWindow(
   };
 }
 
+// --- Text-results HTML parser (`results.lavote.gov/text-results/<id>`) -------------------------
+
+const VOTE_FOR_WORD_NUM: Readonly<Record<string, number>> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+};
+
+const TEXT_RESULTS_VOTE_FOR_RE =
+  /Vote\s+for\s+(?:no\s+more\s+than\s+)?(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/iu;
+
+function parseTextResultsVoteFor(caption: string): number {
+  const match = TEXT_RESULTS_VOTE_FOR_RE.exec(caption);
+  const raw = match?.[1]?.toLowerCase();
+  if (raw === undefined) return 1;
+  const fromWord = VOTE_FOR_WORD_NUM[raw];
+  if (fromWord !== undefined) return fromWord;
+  const parsed = Number(raw);
+  return Number.isInteger(parsed) && parsed >= 1 ? parsed : 1;
+}
+
+/**
+ * Parses an LA County RR/CC text-results HTML page (`results.lavote.gov/text-results/<4338|4348>`).
+ * Each contest is a `div.contest-title` followed by its `table#er_txt_contest_table` and an
+ * optional trailing `div.caption_text` stating multi-seat limits (`Vote for no more than three`).
+ */
+export function parseLaTextResultsHtml(html: string): readonly LaTextResultContest[] {
+  const $ = load(html);
+  const contests: LaTextResultContest[] = [];
+
+  $('div.contest-title').each((_, titleEl) => {
+    const title = words($(titleEl).text());
+    if (
+      title === '' ||
+      /^(?:Election\s+Statistics|Voter\s+Turnout)$/iu.test(title) ||
+      looksPersonal(title)
+    ) {
+      return;
+    }
+
+    let tableEl = $(titleEl).next();
+    while (tableEl.length > 0 && !tableEl.is('table') && !tableEl.hasClass('contest-title')) {
+      tableEl = tableEl.next();
+    }
+    if (tableEl.length === 0 || !tableEl.is('table')) return;
+
+    // Multi-seat limit caption appears immediately after `</table><hr/>` for the preceding contest.
+    let voteFor = 1;
+    let after = tableEl.next();
+    while (after.length > 0 && !after.hasClass('contest-title') && !after.is('table')) {
+      if (after.hasClass('caption_text')) {
+        voteFor = parseTextResultsVoteFor(words(after.text()));
+        break;
+      }
+      after = after.next();
+    }
+
+    const candidates: LaResultCandidate[] = [];
+    tableEl.find('tr').each((__, tr) => {
+      const nameTd = $(tr).find('td.candidate-name').first();
+      if (nameTd.length === 0) return;
+      const name = words(nameTd.text());
+      if (
+        name === '' ||
+        looksPersonal(name) ||
+        /^(?:YES|NO|TOTAL|OVER\s*VOTES?|UNDER\s*VOTES?|WRITE[-\s]*IN)$/iu.test(name)
+      ) {
+        return;
+      }
+      const votesText = words($(tr).find('td.table-td-r1').first().text()).replace(/,/gu, '');
+      if (!/^\d+$/u.test(votesText)) return;
+      candidates.push({ name, votes: Number(votesText) });
+    });
+    if (candidates.length === 0) return;
+
+    contests.push({
+      title,
+      voteFor,
+      isPrimaryNominating: /\bPRIMARY\s+NOMINATING\s+ELECTION\b/iu.test(title),
+      candidates,
+    });
+  });
+
+  return contests;
+}
+
 // --- Certified winner selection & 2024+2026 cohort merge ---------------------------------------
 
-function selectCertifiedWinners(result: LaResultContest): {
+function selectCertifiedWinners(result: Pick<LaResultContest, 'voteFor' | 'candidates'>): {
   readonly winners: readonly LaResultCandidate[];
   readonly tiedCutoff: boolean;
 } {
@@ -1039,6 +1230,34 @@ function selectCertifiedWinners(result: LaResultContest): {
     return { winners: [], tiedCutoff: true };
   }
   return { winners: ranked.slice(0, result.voteFor), tiedCutoff: false };
+}
+
+/**
+ * Selects outright winners from a June 2026 LA County text-results contest:
+ * - In a Primary Nominating Election (e.g. Los Angeles, Long Beach, Compton, Pasadena, Pomona),
+ *   a candidate wins outright in June ONLY with a strict majority (> 50% of votes cast); races
+ *   without a majority winner proceed to the November general election runoff.
+ * - In a June General or Regular Municipal Election, the top `voteFor` candidates win outright.
+ */
+function selectJuneOutrightWinners(contest: LaTextResultContest): {
+  readonly winners: readonly LaResultCandidate[];
+  readonly tiedCutoff: boolean;
+} {
+  if (!contest.isPrimaryNominating) {
+    return selectCertifiedWinners(contest);
+  }
+  if (contest.voteFor !== 1) {
+    return { winners: [], tiedCutoff: false };
+  }
+  const positive = contest.candidates.filter((c) => c.votes > 0);
+  const totalVotes = positive.reduce((sum, c) => sum + c.votes, 0);
+  if (totalVotes <= 0) return { winners: [], tiedCutoff: false };
+  const ranked = [...positive].sort((a, b) => b.votes - a.votes || (a.name < b.name ? -1 : 1));
+  const leader = ranked[0];
+  if (leader !== undefined && leader.votes * 2 > totalVotes) {
+    return { winners: [leader], tiedCutoff: false };
+  }
+  return { winners: [], tiedCutoff: false };
 }
 
 function byteOrder(a: string, b: string): number {
@@ -1091,6 +1310,7 @@ export function deriveLaCountyElections(input: LaCountyElectionsInput): LaCounty
     readonly sourceUrl: string;
     readonly asOf: string;
     readonly quote: string;
+    readonly electionMonth?: number;
   }): void => {
     const unitKey = `${params.parsed.unitKind}|${params.parsed.unitName.toLowerCase()}`;
     const seatKey =
@@ -1124,7 +1344,7 @@ export function deriveLaCountyElections(input: LaCountyElectionsInput): LaCounty
         termEnd: params.termEnd,
         termYears: params.termYears,
         selection: 'elected',
-        electionMonth: 11,
+        electionMonth: params.electionMonth ?? 11,
         electionYears: [params.electionYear],
         sourceUrl: params.sourceUrl,
         asOf: params.asOf,
@@ -1297,9 +1517,87 @@ export function deriveLaCountyElections(input: LaCountyElectionsInput): LaCounty
     }
   };
 
-  // Process 2026 FIRST so 2026 winners (including unexpired-term special elections) always take
-  // precedence over 2024 holders for the same seat or same person on the same board.
+  const processTextResults2026 = (
+    contests: readonly LaTextResultContest[],
+    opts: {
+      readonly electionMonth: 6 | 11;
+      readonly sourceUrl: string;
+      readonly asOf: string;
+      readonly label: string;
+    },
+  ): void => {
+    for (const contest of contests) {
+      const parsed = parseLaContestTitle(contest.title) ?? parseLaCountyZipContest(contest.title);
+      if (parsed === null) continue;
+
+      const { termStart, termEnd, termYears } = laTermWindow(
+        parsed.unitKind,
+        2026,
+        parsed.unexpiredTermEnd,
+      );
+      if (termEnd <= input.readOn) continue;
+
+      const { winners, tiedCutoff } =
+        opts.electionMonth === 6
+          ? selectJuneOutrightWinners(contest)
+          : selectCertifiedWinners(contest);
+      if (tiedCutoff) {
+        heldTiedCutoff += 1;
+        unreadLines.push(`tied cutoff in ${opts.label}: ${parsed.unitName}`);
+        continue;
+      }
+      if (winners.length === 0) continue;
+
+      if (termStart > input.readOn) {
+        heldBeforeTermStart += winners.length;
+        continue;
+      }
+
+      contested2026Contests += 1;
+      for (const winner of winners) {
+        const holder = parseLaCandidateName(winner.name);
+        if (holder === null) {
+          unreadLines.push(`unparsed winner name in ${opts.label}: ${parsed.unitName}`);
+          continue;
+        }
+        emitHolderRow({
+          parsed,
+          electionYear: 2026,
+          electionMonth: opts.electionMonth,
+          holder,
+          termStart,
+          termEnd,
+          termYears,
+          sourceUrl: opts.sourceUrl,
+          asOf: opts.asOf,
+          quote: words(
+            `LA County ${opts.label} Certified Results (Vote For ${String(contest.voteFor)}) | ${parsed.unitName} ${parsed.officeTitle}${parsed.seat !== null ? `, ${parsed.seat}` : ''} | ${holder.full} (${String(winner.votes)} votes)`,
+          ),
+        });
+      }
+    }
+  };
+
+  // Process November 2026 FIRST (filing+zip, then text-results for cities like Los Angeles &
+  // Long Beach or cloud fallback), then June 2026 outright majority winners (never overwriting
+  // November runoff seats), then November 2024.
   processCohort(2026, input.filing2026, input.results2026);
+  if (input.textResults2026Nov !== undefined && input.textResults2026Nov.length > 0) {
+    processTextResults2026(input.textResults2026Nov, {
+      electionMonth: 11,
+      sourceUrl: LA_TEXT_RESULTS_2026_NOV_URL,
+      asOf: '2026-11-28',
+      label: 'November 2026',
+    });
+  }
+  if (input.textResults2026June !== undefined && input.textResults2026June.length > 0) {
+    processTextResults2026(input.textResults2026June, {
+      electionMonth: 6,
+      sourceUrl: LA_TEXT_RESULTS_2026_JUNE_URL,
+      asOf: '2026-06-29',
+      label: 'June 2026',
+    });
+  }
   processCohort(2024, input.filing2024, input.results2024);
 
   const cleaned = cleanRows(candidates);
@@ -1415,23 +1713,39 @@ async function readResultsZip(
 }
 
 /**
- * Fetches and joins LA County's 2026 (`4348`) and 2024 (`4324`) candidate filing lists and
- * certified Statement of Votes Cast zips under the single `ca-la-county-elections` directory key.
+ * Fetches and joins LA County's 2026 (`4348` November & `4338` June) and 2024 (`4324`) candidate
+ * filing lists, certified Statement of Votes Cast zips, and `results.lavote.gov` text-results
+ * pages under the single `ca-la-county-elections` directory key. When `content.lavote.gov` is
+ * unavailable from the runner, `results.lavote.gov/text-results/4348` supplies November 2026
+ * contested results.
  */
 export async function readCaLaCountyElections(ctx: RunContext): Promise<DirectoryRead> {
   const directory = CA_LA_COUNTY_ELECTIONS.key;
 
-  const [html2026Res, html2024Res, zip2026Res, zip2024Res] = await Promise.all([
-    streamTransientText(ctx, LA_FILING_LIST_2026_URL),
-    streamTransientText(ctx, LA_FILING_LIST_2024_URL),
-    readResultsZip(ctx, LA_RESULTS_ZIP_2026_URL),
-    readResultsZip(ctx, LA_RESULTS_ZIP_2024_URL),
-  ]);
+  const [html2026Res, html2024Res, zip2026Res, zip2024Res, textNovRes, textJuneRes] =
+    await Promise.all([
+      streamTransientText(ctx, LA_FILING_LIST_2026_URL),
+      streamTransientText(ctx, LA_FILING_LIST_2024_URL),
+      readResultsZip(ctx, LA_RESULTS_ZIP_2026_URL),
+      readResultsZip(ctx, LA_RESULTS_ZIP_2024_URL),
+      streamTransientText(ctx, LA_TEXT_RESULTS_2026_NOV_URL),
+      streamTransientText(ctx, LA_TEXT_RESULTS_2026_JUNE_URL),
+    ]);
 
   if (html2026Res.kind !== 'ok') return html2026Res.read;
   if (html2024Res.kind !== 'ok') return html2024Res.read;
-  if (zip2026Res.kind !== 'ok') return zip2026Res.read;
-  if (zip2024Res.kind !== 'ok') return zip2024Res.read;
+
+  const textResults2026Nov =
+    textNovRes.kind === 'ok' ? parseLaTextResultsHtml(textNovRes.text) : [];
+  const textResults2026June =
+    textJuneRes.kind === 'ok' ? parseLaTextResultsHtml(textJuneRes.text) : [];
+
+  if (zip2026Res.kind !== 'ok' && textResults2026Nov.length === 0) {
+    return zip2026Res.read;
+  }
+  if (zip2024Res.kind !== 'ok' && textResults2026Nov.length === 0) {
+    return zip2024Res.read;
+  }
 
   const parsed2026 = parseLaFilingListHtml(html2026Res.text, 2026);
   const parsed2024 = parseLaFilingListHtml(html2024Res.text, 2024);
@@ -1442,24 +1756,36 @@ export async function readCaLaCountyElections(ctx: RunContext): Promise<Director
       url: parsed2026.contests.length === 0 ? LA_FILING_LIST_2026_URL : LA_FILING_LIST_2024_URL,
     };
   }
-  if (zip2026Res.results.size === 0 || zip2024Res.results.size === 0) {
-    return {
-      kind: 'format',
-      directory,
-      url: zip2026Res.results.size === 0 ? LA_RESULTS_ZIP_2026_URL : LA_RESULTS_ZIP_2024_URL,
-    };
+  const results2026 =
+    zip2026Res.kind === 'ok' ? zip2026Res.results : new Map<string, LaResultContest>();
+  const results2024 =
+    zip2024Res.kind === 'ok' ? zip2024Res.results : new Map<string, LaResultContest>();
+  if (results2026.size === 0 && textResults2026Nov.length === 0) {
+    return { kind: 'format', directory, url: LA_RESULTS_ZIP_2026_URL };
   }
 
+  // Only infer unopposed-by-absence from filing lists when that year's certified results zip was
+  // actually read; when `content.lavote.gov` is blocked in CI, text-results supplies certified 2026
+  // winners without falsely seating contested filing-list candidates as appointed in lieu.
   const derived = deriveLaCountyElections({
-    filing2026: parsed2026.contests,
-    results2026: zip2026Res.results,
-    filing2024: parsed2024.contests,
-    results2024: zip2024Res.results,
+    filing2026: zip2026Res.kind === 'ok' ? parsed2026.contests : [],
+    results2026,
+    filing2024: zip2024Res.kind === 'ok' ? parsed2024.contests : [],
+    results2024,
+    textResults2026Nov,
+    textResults2026June,
     readOn: ctx.today,
   });
   if (derived.rows.length === 0) {
     return { kind: 'format', directory, url: LA_FILING_LIST_2026_URL };
   }
+
+  const documents =
+    2 +
+    (zip2026Res.kind === 'ok' ? 1 : 0) +
+    (zip2024Res.kind === 'ok' ? 1 : 0) +
+    (textNovRes.kind === 'ok' ? 1 : 0) +
+    (textJuneRes.kind === 'ok' ? 1 : 0);
 
   return {
     kind: 'ok',
@@ -1467,7 +1793,7 @@ export async function readCaLaCountyElections(ctx: RunContext): Promise<Director
     rows: derived.rows,
     counts: countsOf(
       derived.rows,
-      4,
+      documents,
       parsed2026.droppedPii + parsed2024.droppedPii + derived.droppedContact,
       derived.unreadLines.length,
     ),

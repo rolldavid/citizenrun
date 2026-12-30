@@ -907,7 +907,11 @@ government_types:
         term_start: null
         schedule: 'ak_muni_regular'
         track_set: 'ak_muni_local'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.fnsb.gov/269/Election-Information'
+          quote: 'Municipal Elections, by state statute, are non-partisan elections, free from party affiliation.'
+          citation: 'AS 29.26.010; Fairbanks North Star Borough Election Information'
         powers:
           - power: 'zoning-land-use'
             relevance: 2
@@ -1089,7 +1093,11 @@ government_types:
         term_start: null
         schedule: 'ak_muni_regular'
         track_set: 'ak_muni_local'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.fnsb.gov/269/Election-Information'
+          quote: 'Municipal Elections, by state statute, are non-partisan elections, free from party affiliation.'
+          citation: 'AS 29.26.010; Fairbanks North Star Borough Election Information'
         powers:
           - power: 'zoning-land-use'
             relevance: 2
