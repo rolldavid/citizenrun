@@ -4153,15 +4153,6 @@
     },
     {
       "state": "AZ",
-      "unitKey": "AZ|Pinal County",
-      "name": "Pinal County",
-      "bucket": "county_minutes_votes",
-      "url": "https://public.destinyhosted.com/pinaldocs/2026/BOS/20260916_236/231_2026%2009.16%20Regular%20Minutes.pdf",
-      "host": "public.destinyhosted.com",
-      "isPdf": true
-    },
-    {
-      "state": "AZ",
       "unitKey": "AZ|Yavapai County",
       "name": "Yavapai County",
       "bucket": "county_minutes_votes",
@@ -18400,15 +18391,6 @@
     },
     {
       "state": "GA",
-      "geoid": "13105",
-      "name": "Elbert County",
-      "bucket": "county_elected_pay",
-      "url": "https://www.elbertga.us/uploads/official-minutes_25_3137501842.pdf",
-      "host": "www.elbertga.us",
-      "isPdf": true
-    },
-    {
-      "state": "GA",
       "geoid": "13113",
       "name": "Fayette County",
       "bucket": "county_elected_pay",
@@ -19378,15 +19360,6 @@
       "url": "https://www.tattnallcountyga.com/document_center.cfm?fid=1030",
       "host": "www.tattnallcountyga.com",
       "isPdf": false
-    },
-    {
-      "state": "GA",
-      "geoid": "13269",
-      "name": "Taylor County",
-      "bucket": "county_minutes_votes",
-      "url": "https://taylorcountyga.com/departments-administration_85_3145649271.pdf",
-      "host": "taylorcountyga.com",
-      "isPdf": true
     },
     {
       "state": "GA",
@@ -29506,15 +29479,6 @@
     },
     {
       "state": "IN",
-      "unitKey": "census:103839",
-      "name": "CITY OF LAWRENCE",
-      "bucket": "city_minutes_votes",
-      "url": "https://www.cityoflawrence.org/sites/default/files/minutes/mfc%40cityoflawrence.org_20261022_104531.pdf",
-      "host": "www.cityoflawrence.org",
-      "isPdf": true
-    },
-    {
-      "state": "IN",
       "unitKey": "census:126025",
       "name": "CITY OF MARION",
       "bucket": "city_minutes_votes",
@@ -34771,15 +34735,6 @@
     },
     {
       "state": "KY",
-      "geoid": "21123",
-      "name": "Larue County",
-      "bucket": "county_minutes_votes",
-      "url": "https://psc.ky.gov/pscecf/2026-00173/heather%40hloky.com/09102026093522/26-173_DR2_Responses.pdf",
-      "host": "psc.ky.gov",
-      "isPdf": true
-    },
-    {
-      "state": "KY",
       "geoid": "21131",
       "name": "Leslie County",
       "bucket": "county_minutes_votes",
@@ -34807,15 +34762,6 @@
     },
     {
       "state": "KY",
-      "geoid": "21147",
-      "name": "McCreary County",
-      "bucket": "county_minutes_votes",
-      "url": "https://psc.ky.gov/pscecf/2026-00030/gerald.wuetcher%40skofirm.com/03312026035232/Application.pdf",
-      "host": "psc.ky.gov",
-      "isPdf": true
-    },
-    {
-      "state": "KY",
       "geoid": "21165",
       "name": "Menifee County",
       "bucket": "county_minutes_votes",
@@ -34830,15 +34776,6 @@
       "bucket": "county_minutes_votes",
       "url": "https://monroecoga.org/wp-content/uploads/2026/03/01-20-2026-Regular-Meeting-minutes.pdf",
       "host": "monroecoga.org",
-      "isPdf": true
-    },
-    {
-      "state": "KY",
-      "geoid": "21177",
-      "name": "Muhlenberg County",
-      "bucket": "county_minutes_votes",
-      "url": "https://psc.ky.gov/pscecf/2024-00404/bob.miller%40straightlineky.com/03102025043236/Response_to_RFI_1.pdf",
-      "host": "psc.ky.gov",
       "isPdf": true
     },
     {
@@ -67108,15 +67045,6 @@
     },
     {
       "state": "OK",
-      "geoid": "40075",
-      "name": "Kiowa County",
-      "bucket": "county_ballot_measures",
-      "url": "https://kiowacountypress.net/sites/default/files/2026-10/2026-11-03%20Sample%20Ballot%20-%20Precinct%204354731001%20-%20Style%20001-2.pdf",
-      "host": "kiowacountypress.net",
-      "isPdf": true
-    },
-    {
-      "state": "OK",
       "geoid": "40081",
       "name": "Lincoln County",
       "bucket": "county_ballot_measures",
@@ -67186,15 +67114,6 @@
       "url": "https://osage.okcounties.org/departments/election-board/elections",
       "host": "osage.okcounties.org",
       "isPdf": false
-    },
-    {
-      "state": "OK",
-      "geoid": "40115",
-      "name": "Ottawa County",
-      "bucket": "county_ballot_measures",
-      "url": "https://main.zimmer.marketing/api/files/pbc_3781113767/9an10mq4f5a7412/2026_general_ottawa_co_ok_sample_ballot_20261103_580002_regnp_non_fsc_r7uod3wsy6.pdf",
-      "host": "main.zimmer.marketing",
-      "isPdf": true
     },
     {
       "state": "OK",
@@ -83020,15 +82939,6 @@
     },
     {
       "state": "TX",
-      "geoid": "48289",
-      "name": "Leon County",
-      "bucket": "county_minutes_votes",
-      "url": "https://www.co.leon.tx.us/upload/page/4931/docs/AgendaMinutes/Minutes%202026/JULY%2013%202026%20930%20AM%20COMMISSIONERS%20COURT.pdf",
-      "host": "www.co.leon.tx.us",
-      "isPdf": true
-    },
-    {
-      "state": "TX",
       "geoid": "48291",
       "name": "Liberty County",
       "bucket": "county_minutes_votes",
@@ -83304,15 +83214,6 @@
       "bucket": "county_minutes_votes",
       "url": "https://pottercountytx.granicus.com/DocumentViewer.php?file=pottercountytx_a5ccf809-a530-427e-9996-e8c725614935.pdf&view=1",
       "host": "pottercountytx.granicus.com",
-      "isPdf": true
-    },
-    {
-      "state": "TX",
-      "geoid": "48377",
-      "name": "Presidio County",
-      "bucket": "county_minutes_votes",
-      "url": "https://www.co.presidio.tx.us/upload/page/4702/2026/04.08.26%20Commissioners%20Court%20Regular%20Meeting%20Minutes.docx.pdf",
-      "host": "www.co.presidio.tx.us",
       "isPdf": true
     },
     {

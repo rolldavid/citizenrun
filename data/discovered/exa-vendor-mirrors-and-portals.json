@@ -19245,15 +19245,6 @@
       "state": "LA",
       "platform": "revize",
       "bucket": "mirror_revize_dir",
-      "url": "https://cms3.revize.com/revize/sttammanyparish/Documents/Department/Finance/Annual%20Comprehensive%20Financial%20Report/2023%20ST.%20TAMMANY%20PARISH%20ACFR%20SF.pdf",
-      "host": "cms3.revize.com",
-      "isPdf": true,
-      "crawlable": true
-    },
-    {
-      "state": "LA",
-      "platform": "revize",
-      "bucket": "mirror_revize_dir",
       "url": "https://cms3.revize.com/revize/sttammanyparish/Documents/Government/Parish%20Council/Boards%20and%20Commission%20Appointment%20Book/2024AppointmentBookJanuary2024.pdf",
       "host": "cms3.revize.com",
       "isPdf": true,
@@ -39432,15 +39423,6 @@
       "state": "PA",
       "platform": "revize",
       "bucket": "mirror_revize_dir",
-      "url": "https://cms7files.revize.com/pikecountypa/Document%20Center/How%20Do%20I/Contact%20Us/2023%20Pike%20County%20Officials%20Directory-3-23-23.pdf",
-      "host": "cms7files.revize.com",
-      "isPdf": true,
-      "crawlable": true
-    },
-    {
-      "state": "PA",
-      "platform": "revize",
-      "bucket": "mirror_revize_dir",
       "url": "https://cms7files.revize.com/pikecountypa/Document%20Center/How%20Do%20I/Contact%20Us/Official%202024%20updated%207.2024.pdf",
       "host": "cms7files.revize.com",
       "isPdf": true,
@@ -42128,15 +42110,6 @@
       "platform": "revize",
       "bucket": "mirror_revize_canvass",
       "url": "https://cms5.revize.com/revize/crookssd/Document%20Center/Agenda%20&%20Minutes/City%20Council/2025/Packets/08272025%20SM%20Packet.pdf",
-      "host": "cms5.revize.com",
-      "isPdf": true,
-      "crawlable": true
-    },
-    {
-      "state": "SD",
-      "platform": "revize",
-      "bucket": "mirror_revize_canvass",
-      "url": "https://cms5.revize.com/revize/crookssd/Document%20Center/Community/Resolution/2025/Res%202025-36%20-%20Designate%20Polling%20Place.pdf?t=202512231129330",
       "host": "cms5.revize.com",
       "isPdf": true,
       "crawlable": true
