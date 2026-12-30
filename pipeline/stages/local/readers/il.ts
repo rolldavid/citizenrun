@@ -165,6 +165,10 @@ import {
   readWaterRegisterState,
 } from '../../../sources/state-local-rosters/water-register.ts';
 import {
+  IL_CORONERS_ROSTER,
+  readIlCoronersRoster,
+} from '../../../sources/state-local-rosters/il-coroners.ts';
+import {
   IL_COMPTROLLER_AFR,
   readIlComptrollerAfr,
 } from '../../../sources/audit-rosters/il-comptroller-afr.ts';
@@ -263,6 +267,7 @@ export const READERS: readonly DirectoryReader[] = [
   [IL_COMPTROLLER_AFR.key, (ctx) => readIlComptrollerAfr(ctx)],
   [IL_PTAX1175_ASSESSORS.key, (ctx) => readIlPtax1175Assessors(ctx)],
   [IL_IACCR_CLERKS.key, (ctx) => readIlIaccrClerks(ctx)],
+  [IL_CORONERS_ROSTER.key, (ctx) => readIlCoronersRoster(ctx)],
   ...countyLocalDirectoryReaders('IL'),
 ];
 

@@ -77,6 +77,14 @@ import {
   MO_MCTA_TREASURERS,
   readMoMctaTreasurers,
 } from '../../../sources/state-local-rosters/mo-mcta-treasurers.ts';
+import {
+  MO_EXTENSION_COUNCILS,
+  readMoExtensionCouncils,
+} from '../../../sources/state-local-rosters/mo-extension-councils.ts';
+import {
+  RURAL_WATER_IMPACT_SOURCE,
+  readRuralWaterImpactBoards,
+} from '../../../sources/state-local-rosters/rural-water-impact.ts';
 
 /**
  * Omits county-section rows from the Missouri SOS Roster reader while its
@@ -122,6 +130,8 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [MO_ST_CHARLES_REPUBLICAN_COMMITTEE.key, (ctx) => readMoStCharlesRepublicanCommittee(ctx)],
   [MO_ST_CHARLES_DEMOCRATIC_COMMITTEE.key, (ctx) => readMoStCharlesDemocraticCommittee(ctx)],
+  [MO_EXTENSION_COUNCILS.key, (ctx) => readMoExtensionCouncils(ctx)],
+  [RURAL_WATER_IMPACT_SOURCE.key, (ctx) => readRuralWaterImpactBoards(ctx, 'MO')],
 ];
 
 export const GATED_READERS: readonly string[] = [

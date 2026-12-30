@@ -8,6 +8,27 @@ import { dataDir } from '../lib/paths.ts';
 import { DataFileError, readYamlFile } from '../lib/yaml.ts';
 import { ServiceScheduleSchema } from './service-schedule.ts';
 import { PayEntrySchema, cited } from '../templates/schema.ts';
+export {
+  PAY_LAW_RULES_FILE,
+  PayLawFormSchema,
+  PayLawOfficeKindSchema,
+  PayLawRuleEntrySchema,
+  PayLawRulesFileSchema,
+  PayLawVerificationSchema,
+  isRuleOnlyPayForm,
+  isStatutoryLimitOrScheduleForm,
+  loadPayLawRules,
+  resolvePayLawRule,
+  summarizePayCoverage,
+} from './law-rules.ts';
+export type {
+  PayCoverageSummary,
+  PayLawForm,
+  PayLawOfficeKind,
+  PayLawRuleEntry,
+  PayLawRulesFile,
+  PayLawVerification,
+} from './law-rules.ts';
 
 const StateSchema = z.string().regex(/^[A-Z]{2}$/);
 

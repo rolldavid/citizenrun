@@ -127,6 +127,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   meEthicsFinance,
   notices('MI'),
   mnCfbFinance,
+  notices('MO'),
   moSos,
   moStLouis2027,
   notices('MS'),

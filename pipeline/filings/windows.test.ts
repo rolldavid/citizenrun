@@ -17,6 +17,8 @@ import {
   evaluateFilingWindows,
   findSeasonCalendarGaps,
   findUncoveredOpenFilingIssuers,
+  formatUncoveredOpenFilingSummary,
+  summarizeUncoveredOpenFilingIssuers,
   inspectWindowsFromTracks,
   isOpen,
   isSeasonWatchDue,
@@ -976,6 +978,19 @@ describe('Indiana January 6 filing window regression', () => {
         electionDate: '2027-05-04',
         reason: 'uncovered_open_filing_window',
       },
+    ]);
+    const summary = summarizeUncoveredOpenFilingIssuers(discoveryQueue);
+    expect(summary).toEqual([
+      {
+        state: 'IN',
+        count: 2,
+        earliestClose: '2027-02-05',
+        latestClose: '2027-02-05',
+        issuers: ['census:991002', 'census:991003'],
+      },
+    ]);
+    expect(formatUncoveredOpenFilingSummary(summary)).toEqual([
+      'uncovered_open_issuers state=IN windows=2 issuers=2 earliest_close=2027-02-05 latest_close=2027-02-05',
     ]);
   });
 });

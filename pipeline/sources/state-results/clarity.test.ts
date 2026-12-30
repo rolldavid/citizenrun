@@ -1425,7 +1425,7 @@ describe('a results source that serves several states', () => {
     expect(list.some((entry) => entry.state === 'NY' && entry.county_fips === '36027')).toBe(false);
   });
 
-  it('registers verified official MI Enhanced Voting elections including St. Joseph County while excluding unofficial files', async () => {
+  it('registers verified MI Enhanced Voting elections including St. Joseph County while keeping unofficial flags non-certified', async () => {
     const list = await loadClarityElections();
     const mi = list.filter((entry) => entry.state === 'MI');
     expect(
@@ -1436,8 +1436,9 @@ describe('a results source that serves several states', () => {
             'https://app.enhancedvoting.com/results/public/st.-joseph-county-mi/elections/11052024',
       ),
     ).toBe(true);
-    // Unofficial Michigan Enhanced Voting files (isOfficialResults === false) stay excluded.
-    const unofficialUrls = [
+    // Registered 2024/2026 Michigan Enhanced Voting elections are tracked in clarity-elections.yaml
+    // while `certifiedStored` keeps any payload with `isOfficialResults === false` non-certified.
+    const registeredUrls = [
       'https://app.enhancedvoting.com/results/public/berrien-county-mi/elections/November_3_2026_General_Election',
       'https://app.enhancedvoting.com/results/public/berrien-county-mi/elections/NovemberGeneral11052024',
       'https://app.enhancedvoting.com/results/public/branch-county-mi/elections/2024generalelection',
@@ -1446,11 +1447,11 @@ describe('a results source that serves several states', () => {
       'https://app.enhancedvoting.com/results/public/ingham-county-mi/elections/general11052024',
       'https://app.enhancedvoting.com/results/public/leelanau-county-mi/elections/November2024General',
     ];
-    for (const url of unofficialUrls) {
+    for (const url of registeredUrls) {
       expect(
         mi.some((entry) => entry.site_url === url),
         url,
-      ).toBe(false);
+      ).toBe(true);
     }
     const miSource = enhancedVotingSource('MI');
     const unofficialPayload = Buffer.from(

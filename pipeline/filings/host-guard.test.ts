@@ -165,11 +165,11 @@ describe('filing host guard and failure classification', () => {
     expect(ak2.calls).toHaveLength(1);
   });
 
-  it('CO and NE disallowed sources stop without issuing any HTTP request', async () => {
+  it('CO and NE enabled adapters issue HTTP requests and classify upstream 403 as an access stop', async () => {
     const { fetcher, calls } = stubFetcher(() => ({
       kind: 'error',
-      status: 500,
-      reason: 'network',
+      status: 403,
+      reason: 'http_status',
     }));
     const run = {
       ...filingsRunContext({ bucket: memoryBucket(), now: '2026-12-29T09:29:00.000Z' }),
@@ -183,7 +183,7 @@ describe('filing host guard and failure classification', () => {
         reason: 'disallowed',
       });
     }
-    expect(calls).toEqual([]);
+    expect(calls.length).toBe(3);
   });
 
   it('KS and TN challenge stops record an access stop and block repeat host requests in the run', async () => {

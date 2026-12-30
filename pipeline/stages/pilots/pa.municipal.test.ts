@@ -904,9 +904,25 @@ describe('Pennsylvania statute pass, municipal', () => {
         'pa_muni_regular',
         'pa_muni_borough_township',
       ]);
+      const noAuditorCharterTownships = [
+        'census:133657',
+        'census:133708',
+        'census:174196',
+        'census:174208',
+        'census:174322',
+        'census:174559',
+        'census:174629',
+        'census:202491',
+        'census:205766',
+        'census:209294',
+        'census:209387',
+      ];
       const expectedExcluded =
         key === 'township-auditors'
-          ? firstClassKeys.filter((k) => k !== 'census:112089' && k !== 'census:194878')
+          ? [
+              ...firstClassKeys.filter((k) => k !== 'census:112089' && k !== 'census:194878'),
+              ...noAuditorCharterTownships,
+            ].sort()
           : firstClassKeys;
       expect(e.applies_to?.exclude_unit_keys, key).toEqual(expectedExcluded);
     }

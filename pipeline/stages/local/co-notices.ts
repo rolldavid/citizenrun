@@ -262,6 +262,89 @@ export const CO_NOTICE_NAME_ALIASES: Readonly<Record<string, string>> = Object.f
   'census:251993': 'Windler Metropolitan District No. 9 (formerly WH MD No. 9)',
   'census:101643': 'Windsor-Severance FPD',
   'census:101541': 'Winter Park Ranch Water & San District',
+  'census:101500': 'Dove Creek Fire Protection',
+  'census:101503': 'Dawson Trails Metropolitan District No. 2',
+  'census:123771': 'Central Adams Water and Sanitation District',
+  'census:123780': 'Strasburg Water & Sanitation District',
+  'census:123789': 'Chapparal Metropolitan District',
+  'census:123821': 'Northwest Conejos Fire Protection District',
+  'census:123845': 'Dawson Trails Metropolitan District No. 1',
+  'census:123879': 'West Glenwood Springs Sanitation',
+  'census:123885': 'North Shore Water District',
+  'census:123939': 'East Orchard Mesa Fire Protection District',
+  'census:137668': 'Glenwood Springs Rural Fire Protection District',
+  'census:143376': 'North Washington Street Water & Sanitation District',
+  'census:143395': 'Hazeltine Heights Water & Sanitation',
+  'census:143400': 'Industrial Park Sanitation District',
+  'census:143405': 'East Alamosa Water & Sanitation',
+  'census:143469': 'Orchard Hills Metropolitan Recreation & Parks District',
+  'census:143512': 'Colorado Tech Center Metropolitan District',
+  'census:143612': 'Dawson Trails Metropolitan District No. 3',
+  'census:143613': 'Dawson Trails Metropolitan District No. 4',
+  'census:143614': 'Dawson Trails Metropolitan District No. 5',
+  'census:143615': 'Northern Douglas County Water & Sanitation',
+  'census:143914': 'Olathe Fire Protection District',
+  'census:144020': 'Northern Saguache County Fire Protection District',
+  'census:144069': 'Galeton Water & Sanitation',
+  'census:184607': 'Cherry Creek Vista Park & Recreation District',
+  'census:196154': 'South Park-Parks & Recreation District',
+  'census:196164': 'Turkey Canon Ranch Water District',
+  'census:196184': 'Hidden Pointe Metropolitan District',
+  'census:215808': 'North Station Metropolitan District No. 1',
+  'census:215810': 'North Station Metropolitan District No. 3',
+  'census:215940': 'Huerfano County Parks and Recreation',
+  'census:215950': 'Prairie Point Metropolitan District No. 1 (previously Kings Point MD No. 1)',
+  'census:215951': 'Prairie Point Metropolitan District No. 2 ( previously Kings Point MD No. 2)',
+  'census:215982': 'Lanterns Metropolitan District No. 1',
+  'census:216080': 'Mid Cities Metropolitan District No. 2',
+  'census:216165': 'Roaring Fork Water & Sanitation',
+  'census:216304': 'Traditions Metropolitan District',
+  'census:216351': 'Wheatlands Metropolitan District',
+  'census:217947': 'Dacono Estates Metropolitan District No. 1',
+  'census:217993': 'Prairie Point Metropolitan District No. 3 (previously Kings Point MD No. 3)',
+  'census:218078': 'Elora Commercial Metropolitan District',
+  'census:218079': 'Elora Metropolitan District',
+  'census:218098': 'Three Hills Metropolitan District',
+  'census:218137': 'Waterbury Metropolitan District No. 1',
+  'census:222343': 'Carriage Hills Metropolitan District',
+  'census:222403': 'DeBeque Fire Protection District',
+  'census:222447': 'Foundry Metropolitan District No. 1',
+  'census:222522': 'Hometown Metropolitan District No. 2',
+  'census:222934': 'Silverstone Metropolitan District No. 1',
+  'census:222935': 'Silverstone Metropolitan District No. 2',
+  'census:222936': 'Silverstone Metropolitan District No. 3',
+  'census:222985': 'Keenesburg Parkway Metropolitan District No. 1',
+  'census:222987': 'Keenesburg Parkway Metropolitan District No. 2',
+  'census:223312': 'Sierra Ridge Metropolitan District',
+  'census:236576': 'City Set Metropolitan District No.2',
+  'census:236641': 'Thunder Village Metropolitan District',
+  'census:236645': 'Timber Creek Water',
+  'census:247809': 'Aviation Station North Metropolitan District No. 1',
+  'census:247810': 'Aviation Station North Metropolitan District No. 2',
+  'census:247811': 'Aviation Station North Metropolitan District No. 3',
+  'census:247812': 'Aviation Station North Metropolitan District No. 4',
+  'census:247813': 'Aviation Station North Metropolitan District No. 5',
+  'census:247976': 'National Resort Metropolitan District',
+  'census:248025': 'Sterling Ranch Metropolitan District No. 2 - El Paso',
+  'census:248026': 'Sterling Ranch Metro District No. 3 - El Paso',
+  'census:248946': 'Avion Metropolitan District',
+  'census:249166': 'Iron Works Village Metropolitan District',
+  'census:249395': 'Ridge at Johnstown Metropolitan District No. 1',
+  'census:249396': 'Ridge at Johnstown Metropolitan District No. 2',
+  'census:249397': 'Ridge at Johnstown Metropolitan District No. 3',
+  'census:249398': 'Ridge at Johnstown Metropolitan District No. 4',
+  'census:249399': 'Ridge at Johnstown Metropolitan District No. 5',
+  'census:249400': 'Southridge Metropolitan District',
+  'census:249401': 'Ridge at Johnstown Metropolitan District No. 7',
+  'census:249402': 'Ridge at Johnstown Metropolitan District No. 8',
+  'census:250186': 'Park Union Metro District No. 1',
+  'census:251162': 'Pioneer Business Center Metropolitan District',
+  'census:252112': 'Meadow Lake Metroplitan District No. 1',
+  'census:252113': 'Meadow Lake Metroplitan District No. 2',
+  'census:252114': 'Meadow Lake Metroplitan District No. 3',
+  'census:252413': 'Sterling Ranch Metropolitan District No. 4 - El Paso',
+  'census:252414': 'Sterling Ranch Metropolitan District No. 5 - El Paso',
+  'census:253359': 'The Bend @ Lakewood Metropolitan District',
 });
 
 /**
@@ -482,6 +565,25 @@ const DAY = 86400000;
 export const CO_NOTICE_BATCH = 900;
 const BUDGET_MS = 42 * 60_000;
 const CHECKPOINT = 20;
+
+/**
+ * Per-notice refresh cadence in days: every third night during the statutory January 5–31
+ * annual renewal window (C.R.S. 32-1-809 notices due Jan 15), weekly the rest of the year.
+ */
+export function coNoticeRefreshDays(today: string): number {
+  const mmdd = today.slice(5, 10);
+  return mmdd >= '01-05' && mmdd <= '01-31' ? 3 : 7;
+}
+
+function noticeContentChanged(prev: NoticeEvidence, next: NoticeEvidence): boolean {
+  return (
+    JSON.stringify(prev.members) !== JSON.stringify(next.members) ||
+    prev.vacancies !== next.vacancies ||
+    (prev.skippedSeats ?? 0) !== (next.skippedSeats ?? 0) ||
+    prev.election !== next.election ||
+    (prev.meetingSchedule ?? null) !== (next.meetingSchedule ?? null)
+  );
+}
 function matches(target: Target, row: Entry, day: string) {
   if (isNoNoticeOnFile(row.link.name)) return false;
   const linkKey = noticeName(row.link.name);
@@ -750,7 +852,11 @@ export async function coloradoNotices(
         counts.cooling++;
         continue;
       }
-      if (!prior || Date.parse(ctx.today) - Date.parse(prior.checked.slice(0, 10)) >= 7 * DAY)
+      if (
+        !prior ||
+        Date.parse(ctx.today) - Date.parse(prior.checked.slice(0, 10)) >=
+          coNoticeRefreshDays(ctx.today) * DAY
+      )
         queue.push({ target, link, last: prior?.checked ?? '' });
     }
     // Service overdue boards before unseen ones, then rotate in stable order.
@@ -788,6 +894,24 @@ export async function coloradoNotices(
       counts.checked++;
       if (result.kind === 'ok') {
         counts.skippedSeats += result.data.skippedSeats ?? 0;
+        const priorEvidence = active.get(link.id)?.evidence ?? null;
+        const signed = noticeSigningDay(result.data);
+        const changed = priorEvidence !== null && noticeContentChanged(priorEvidence, result.data);
+        const isOneYearOldTypedSlip =
+          changed &&
+          signed !== null &&
+          Number(signed.slice(0, 4)) === Number(ctx.today.slice(0, 4)) - 1 &&
+          Date.parse(ctx.today) - Date.parse(signed) >= 300 * DAY;
+        const storedEvidence: NoticeEvidence = isOneYearOldTypedSlip
+          ? { ...result.data, datedUnsure: true }
+          : result.data;
+        const contentDay = isOneYearOldTypedSlip
+          ? ctx.today
+          : storedEvidence.datedUnsure === true
+            ? changed
+              ? ctx.today
+              : null
+            : signed;
         const bodySha256 = body.kind === 'ok' ? coNoticeBodySha256(body.html) : undefined;
         active.set(link.id, {
           link,
@@ -795,9 +919,9 @@ export async function coloradoNotices(
           office: target.office,
           checked: now,
           evidenceChecked: now,
-          contentDay: noticeSigningDay(result.data),
+          contentDay,
           ...(bodySha256 !== undefined ? { bodySha256 } : {}),
-          evidence: result.data,
+          evidence: storedEvidence,
         });
       } else if (result.kind === 'missing') {
         active.set(link.id, {

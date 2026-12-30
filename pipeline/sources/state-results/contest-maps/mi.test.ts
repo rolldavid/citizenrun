@@ -1,5 +1,10 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { loadClarityElections } from '../clarity.ts';
+import { extractOhMiContestTerm } from '../oh-mi-local-terms.ts';
+import { repoRoot } from '../../../stages/shared/repo.ts';
 import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { resolveOffice } from './mi.ts';
 
@@ -597,6 +602,143 @@ describe('Michigan county result placement', () => {
     expect(resolveOffice(row('Township Trustee for Canton Charter Twp.'), parse)).toBe(
       'mi-canton-trustee',
     );
+  });
+
+  it('resolves Village of Howard City, McBride, and Pierson officers including full and short terms', () => {
+    const parse: ParseContext = {
+      ...context(
+        {
+          slug: 'mi-howard-city-president',
+          title: 'Howard City Village President',
+          districtKey: 'census:2639560',
+          officeTypeId: 'mayor',
+          jurisdictionKey: 'census:2639560',
+          placeholder: false,
+          seats: 1,
+        },
+        {
+          slug: 'mi-howard-city-trustee',
+          title: 'Howard City Village Council',
+          districtKey: 'census:2639560',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:2639560',
+          placeholder: false,
+          seats: 6,
+        },
+        {
+          slug: 'mi-mcbride-clerk',
+          title: 'McBride Village Clerk',
+          districtKey: 'census:2650080',
+          officeTypeId: 'city-officer',
+          jurisdictionKey: 'census:2650080',
+          placeholder: false,
+          seats: 1,
+        },
+        {
+          slug: 'mi-mcbride-treasurer',
+          title: 'McBride Village Treasurer',
+          districtKey: 'census:2650080',
+          officeTypeId: 'city-officer',
+          jurisdictionKey: 'census:2650080',
+          placeholder: false,
+          seats: 1,
+        },
+        {
+          slug: 'mi-pierson-trustee',
+          title: 'Pierson Village Council',
+          districtKey: 'census:2664020',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:2664020',
+          placeholder: false,
+          seats: 6,
+        },
+      ),
+      jurisdictions: [
+        { key: 'census:26117', kind: 'county', name: 'Montcalm County', parentKey: null },
+        {
+          key: 'census:2639560',
+          kind: 'city',
+          name: 'Howard City village',
+          parentKey: 'census:26117',
+        },
+        { key: 'census:2650080', kind: 'city', name: 'McBride village', parentKey: 'census:26117' },
+        { key: 'census:2664020', kind: 'city', name: 'Pierson village', parentKey: 'census:26117' },
+      ],
+    };
+
+    const countyRow = (officeText: string) => ({
+      ...row(officeText),
+      jurisdiction_text: 'Montcalm County',
+    });
+
+    expect(resolveOffice(countyRow('Village of Howard City President'), parse)).toBe(
+      'mi-howard-city-president',
+    );
+    expect(resolveOffice(countyRow('Village of Howard City Trustee 4 Year Term'), parse)).toBe(
+      'mi-howard-city-trustee',
+    );
+    expect(resolveOffice(countyRow('Village of McBride Clerk'), parse)).toBe('mi-mcbride-clerk');
+    expect(resolveOffice(countyRow('Treasurer, Village of McBride'), parse)).toBe(
+      'mi-mcbride-treasurer',
+    );
+    expect(
+      resolveOffice(countyRow('Village of Pierson Trustee 4 Year Term (2) Positions'), parse),
+    ).toBe('mi-pierson-trustee');
+    expect(
+      resolveOffice(
+        countyRow('Village of Pierson Trustee 2 Year Partial Term (4) Positions'),
+        parse,
+      ),
+    ).toBe('mi-pierson-trustee');
+
+    // Verify full (2 seats, 4 years) and short/partial (4 seats, 2 years) term extraction for Pierson.
+    expect(
+      extractOhMiContestTerm('Village of Pierson Trustee 4 Year Term (2) Positions'),
+    ).toMatchObject({ kind: 'full', years: 4, positions: 2 });
+    expect(
+      extractOhMiContestTerm('Village of Pierson Trustee 2 Year Partial Term (4) Positions'),
+    ).toMatchObject({ kind: 'short', years: 2, positions: 4 });
+  });
+
+  it('registers all 17 Michigan Enhanced Voting counties and cities in clarity-elections.yaml', async () => {
+    const entries = await loadClarityElections(join(repoRoot(), 'data'));
+    const miUrls = new Set(entries.filter((e) => e.state === 'MI').map((e) => e.site_url));
+    const expectedTenants = [
+      'berrien-county-mi',
+      'branch-county-mi',
+      'cass-county-mi',
+      'city-detroit-mi',
+      'clare-county-mi',
+      'delta-county-mi',
+      'gratiot-county-mi',
+      'ingham-county-mi',
+      'iosco-county-mi',
+      'isabella-county-mi',
+      'lake-county-mi',
+      'leelanau-county-mi',
+      'midland-county-mi',
+      'newaygo-county-mi',
+      'osceola-county-mi',
+      'shiawassee-county-mi',
+      'van-buren-county-mi',
+    ];
+    for (const tenant of expectedTenants) {
+      const hasTenant = [...miUrls].some((url) => url.includes(`/results/public/${tenant}/`));
+      expect(hasTenant, tenant).toBe(true);
+    }
+    // Check specific newly added 2024/2026 elections are registered without raw duplicate lines.
+    expect(
+      miUrls.has(
+        'https://app.enhancedvoting.com/results/public/berrien-county-mi/elections/NovemberGeneral11052024',
+      ),
+    ).toBe(true);
+    expect(
+      miUrls.has(
+        'https://app.enhancedvoting.com/results/public/city-detroit-mi/elections/_20261027152933',
+      ),
+    ).toBe(true);
+    const rawText = readFileSync(join(repoRoot(), 'data', 'clarity-elections.yaml'), 'utf8');
+    expect(rawText).toContain('iosco-county-mi/elections/NovemberGeneral2026');
   });
 
   it('binds Michigan county road commission contests cleanly and NEVER falls back to Register of Deeds, Drain Commissioner, or Surveyor', () => {

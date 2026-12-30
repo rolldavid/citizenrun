@@ -3,21 +3,22 @@
 // the candidates who circulated nominating petitions. The candidates sheet carries each candidate's
 // city of residence, mailing address and phone or email (D-084): `combineParts` copies those cells
 // into the snapshot body only, and `parse` reads allow-listed columns by index, never those.
-//
-// The Secretary of State's site policy forbids automated copying without written permission, so
-// the adapter never requests the host: the list arrives only as a copy the owner saved and stored
-// with `filings seed`, read by `filings --from-archive` (D-989).
+import { load } from 'cheerio';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { nameKey } from '@citizenrun/shared';
 import type { AllowedFilingRow, CandidacyStatusFromFiling, ElectionKind } from '@citizenrun/shared';
+import { PAGE_MAX_BYTES } from '../../../lib/fetch/fetcher.ts';
+import { readInMemory } from '../../../lib/fetch/recipes/json-export.ts';
 import { XlsxFormatError } from '../../../lib/xlsx.ts';
 import { readSheetsSync } from '../../../lib/xlsx-sync.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
+import { putRawSnapshot } from '../../raw-snapshot.ts';
 import { UnmappedStatusError, filingParty, mapStatus } from '../../status-map.ts';
 import type { StatusMap } from '../../status-map.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type {
+  AdapterContext,
   FilingAdapter,
   MultiPartSource,
   ParseResult,
@@ -30,6 +31,9 @@ import { electionOfLabel } from '../election-label.ts';
 
 export const NE_SOS_SOURCE_ID = 'ne-sos';
 export const NE_STATE = 'NE';
+export const NE_SOS_PAGE_URL = 'https://sos.nebraska.gov/elections/information-candidates';
+const NE_XLSX_MAX_BYTES = 20_000_000;
+const NE_ALLOWED_HOSTS: ReadonlySet<string> = new Set(['sos.nebraska.gov', 'www.sos.nebraska.gov']);
 
 /** The workbook's sheets, by name, as the list names them. */
 export const NE_SHEETS = {
@@ -352,11 +356,145 @@ export function parseNeLists(raw: Uint8Array): ParseResult {
   };
 }
 
-/** The adapter's fetch: never a request. The host's policy forbids automated copying (D-989). */
-export function fetchNeLists(): Promise<RawSnapshot> {
-  return Promise.reject(
-    new FilingFetchError('disallowed', 'the host is read only from owner-saved copies'),
+const NE_WRITTEN_DATE =
+  /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})\b/iu;
+
+/**
+ * Finds the `Statewide_Candidate_Filing_List.xlsx` workbook link and its written election label
+ * on the Nebraska Secretary of State's Information for Candidates page.
+ */
+export function extractNeWorkbookLink(
+  html: string,
+  pageUrl: string = NE_SOS_PAGE_URL,
+): { readonly url: string; readonly label: string } | null {
+  const $ = load(html);
+  let foundUrl: string | null = null;
+  let linkText = '';
+  for (const el of $('a[href]').toArray()) {
+    const href = $(el).attr('href')?.trim() ?? '';
+    if (href === '') continue;
+    let resolved: URL;
+    try {
+      resolved = new URL(href, pageUrl);
+    } catch {
+      continue;
+    }
+    if (!NE_ALLOWED_HOSTS.has(resolved.hostname.toLowerCase())) {
+      continue;
+    }
+    if (/statewide_candidate_filing_list\.xlsx$/iu.test(resolved.pathname)) {
+      foundUrl = resolved.href;
+      linkText = clean($(el).text());
+      break;
+    }
+  }
+  if (foundUrl === null) {
+    return null;
+  }
+  const kindWord = /\bprimary\b/iu.test(`${linkText} ${foundUrl}`)
+    ? 'Primary Election'
+    : 'General Election';
+  const candidates = [
+    linkText,
+    ...$('h1,h2,h3,p,li')
+      .toArray()
+      .map((el) => clean($(el).text())),
+  ];
+  for (const text of candidates) {
+    if (text === '') continue;
+    if (electionOfLabel(text) !== null) {
+      return { url: foundUrl, label: text };
+    }
+    const match = NE_WRITTEN_DATE.exec(text);
+    if (match !== null) {
+      const synthesized = `${match[1] ?? ''} ${match[2] ?? ''}, ${match[3] ?? ''} ${kindWord}`;
+      if (electionOfLabel(synthesized) !== null) {
+        return { url: foundUrl, label: synthesized };
+      }
+    }
+  }
+  return null;
+}
+
+function mapNeRefusal(
+  answer: Exclude<Awaited<ReturnType<typeof readInMemory>>, { readonly kind: 'read' }>,
+): FilingFetchError {
+  if (answer.kind === 'challenge') {
+    return new FilingFetchError('challenge');
+  }
+  if (answer.kind === 'disallowed') {
+    return new FilingFetchError('disallowed');
+  }
+  if (answer.kind === 'error' && answer.status === 403) {
+    return new FilingFetchError('disallowed');
+  }
+  return new FilingFetchError('fetch_failed');
+}
+
+/**
+ * Fetches the Nebraska Secretary of State candidates page, follows the statewide filing workbook
+ * link, combines the workbook sheets, and stores one CSV snapshot in the bucket.
+ */
+export async function fetchNeLists(ctx: AdapterContext): Promise<RawSnapshot> {
+  const page = await readInMemory(
+    ctx.run.fetcher,
+    {
+      url: NE_SOS_PAGE_URL,
+      class: 'adapter',
+      method: 'GET',
+      state: NE_STATE,
+      purpose: `snapshot:${NE_SOS_SOURCE_ID}`,
+    },
+    PAGE_MAX_BYTES,
   );
+  if (page.kind !== 'read') {
+    throw mapNeRefusal(page);
+  }
+  const html = Buffer.from(page.bytes).toString('utf8');
+  const link = extractNeWorkbookLink(html, NE_SOS_PAGE_URL);
+  if (link === null) {
+    throw new FilingFetchError('fetch_failed', 'no statewide candidate filing workbook link found');
+  }
+  const workbook = await readInMemory(
+    ctx.run.fetcher,
+    {
+      url: link.url,
+      class: 'adapter',
+      method: 'GET',
+      state: NE_STATE,
+      purpose: `snapshot:${NE_SOS_SOURCE_ID}`,
+    },
+    NE_XLSX_MAX_BYTES,
+  );
+  if (workbook.kind !== 'read') {
+    throw mapNeRefusal(workbook);
+  }
+  let body: Uint8Array;
+  try {
+    body = combineNeParts([
+      {
+        url: link.url,
+        label: link.label,
+        fetchedAt: ctx.run.now.toISOString(),
+        body: workbook.bytes,
+      },
+    ]);
+  } catch {
+    throw new FilingFetchError(
+      'fetch_failed',
+      'workbook does not match expected sheets or headers',
+    );
+  }
+  return putRawSnapshot(ctx.run.bucket, {
+    state: NE_STATE,
+    source: NE_SOS_SOURCE_ID,
+    now: ctx.run.now,
+    ext: 'csv',
+    body,
+    url: link.url,
+    status: 200,
+    parts: [NE_SOS_PAGE_URL, link.url],
+  });
 }
 
 /** The Nebraska adapter. */

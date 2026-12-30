@@ -3500,6 +3500,14 @@
     },
     {
       "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/no-date.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Default reference date when callers omit an explicit today parameter when computing upcoming statutory default election days."
+    },
+    {
+      "finder": "line",
       "day": "2027-01-04",
       "target": "pipeline/sources/state-results/ca-county-files.ts",
       "state": "CA",

@@ -1,4 +1,12 @@
 import type { DirectoryReader } from './types.ts';
+import {
+  CA_STREAMLINE_DISTRICTS,
+  readCaStreamlineDistricts,
+} from '../../../sources/state-local-rosters/ca-streamline-districts.ts';
+import {
+  RURAL_WATER_IMPACT_SOURCE,
+  readRuralWaterImpactBoards,
+} from '../../../sources/state-local-rosters/rural-water-impact.ts';
 import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   CA_LA_COUNTY_ELECTIONS,
@@ -186,6 +194,20 @@ import {
   readCaVenturaJudges,
 } from '../../../sources/state-local-rosters/ca-ventura-judges.ts';
 import {
+  CA_BUTTE_JUDGES,
+  CA_GLENN_JUDGES,
+  CA_PLACER_JUDGES,
+  CA_SANTACLARA_JUDGES,
+  CA_SF_JUDGES,
+  CA_TUOLUMNE_JUDGES,
+  readCaButteJudges,
+  readCaGlennJudges,
+  readCaPlacerJudges,
+  readCaSantaClaraJudges,
+  readCaSfJudges,
+  readCaTuolumneJudges,
+} from '../../../sources/state-local-rosters/ca-superior-judges-extra.ts';
+import {
   CA_SANDIEGO_COUNCIL,
   readCaSanDiegoCouncil,
 } from '../../../sources/state-local-rosters/ca-sandiego-council.ts';
@@ -267,6 +289,12 @@ export const READERS: readonly DirectoryReader[] = [
   [CA_STANISLAUS_JUDGES.key, (ctx) => readCaStanislausJudges(ctx)],
   [CA_MONTEREY_JUDGES.key, (ctx) => readCaMontereyJudges(ctx)],
   [CA_MARIN_JUDGES.key, (ctx) => readCaMarinJudges(ctx)],
+  [CA_SF_JUDGES.key, (ctx) => readCaSfJudges(ctx)],
+  [CA_SANTACLARA_JUDGES.key, (ctx) => readCaSantaClaraJudges(ctx)],
+  [CA_PLACER_JUDGES.key, (ctx) => readCaPlacerJudges(ctx)],
+  [CA_BUTTE_JUDGES.key, (ctx) => readCaButteJudges(ctx)],
+  [CA_TUOLUMNE_JUDGES.key, (ctx) => readCaTuolumneJudges(ctx)],
+  [CA_GLENN_JUDGES.key, (ctx) => readCaGlennJudges(ctx)],
   [
     CA_SAN_DIEGO_DEMOCRATIC_CENTRAL_COMMITTEE.key,
     (ctx) => readCaSanDiegoDemocraticCentralCommittee(ctx),
@@ -312,6 +340,8 @@ export const READERS: readonly DirectoryReader[] = [
   [CA_SOLANO_DISCLOSURE_BOARDS.key, (ctx) => readCaSolanoDisclosureBoards(ctx)],
   [CA_HUMBOLDT_DISCLOSURE_BOARDS.key, (ctx) => readCaHumboldtDisclosureBoards(ctx)],
   [LA_NEIGHBORHOOD_COUNCILS.key, (ctx) => readLaNeighborhoodCouncils(ctx)],
+  [CA_STREAMLINE_DISTRICTS.key, (ctx) => readCaStreamlineDistricts(ctx)],
+  [RURAL_WATER_IMPACT_SOURCE.key, (ctx) => readRuralWaterImpactBoards(ctx, 'CA')],
   [CA_ALAMEDA_YOLO_ROSTERS.key, (ctx) => readCaAlamedaYoloRosters(ctx)],
   [CA_COE_SCHOOL_BOARDS.key, (ctx) => readCaCoeSchoolBoards(ctx)],
   ...countyLocalDirectoryReaders('CA'),

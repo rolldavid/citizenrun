@@ -804,6 +804,21 @@ describe('bundle row schemas', () => {
     it('takes each reason with its proof, and a row without the field', () => {
       expect(passes('offices', officeWith(set))).toBe(true);
       expect(passes('offices', officeWith(window))).toBe(true);
+      expect(
+        passes(
+          'offices',
+          officeWith({
+            reason: 'statutory_days',
+            from: null,
+            to: null,
+            dates: ['2027-05-01', '2027-11-02'],
+            filing_windows: [
+              { election_date: '2027-05-01', opens_on: '2027-01-13', closes_on: '2027-02-12' },
+              { election_date: '2027-11-02', opens_on: '2027-07-17', closes_on: '2027-08-16' },
+            ],
+          }),
+        ),
+      ).toBe(true);
       expect(passes('offices', officeWith({ ...set, reason: 'year_unknown' }))).toBe(true);
       const result = { ...law, quote: null, confidence: 'low' };
       expect(passes('offices', officeWith({ ...set, reason: 'part_unknown' }, result))).toBe(true);

@@ -1,4 +1,8 @@
 import type { DirectoryReader } from './types.ts';
+import {
+  RURAL_WATER_IMPACT_SOURCE,
+  readRuralWaterImpactBoards,
+} from '../../../sources/state-local-rosters/rural-water-impact.ts';
 import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
@@ -267,6 +271,7 @@ export const READERS: readonly DirectoryReader[] = [
   [TX_APPRAISAL_DIRECTORS.key, (ctx) => readTxAppraisalDirectors(ctx)],
   [TX_APPRAISAL_OPENELECTIONS.key, (ctx) => readTxAppraisalOpenElections(ctx)],
   [TX_CANCELLED_ELECTIONS.key, (ctx) => readTxCancelledElections(ctx)],
+  [RURAL_WATER_IMPACT_SOURCE.key, (ctx) => readRuralWaterImpactBoards(ctx, 'TX')],
   [TX_ESD_GCD_ROSTERS.key, (ctx) => readTxEsdGcdRosters(ctx)],
   ...countyLocalDirectoryReaders('TX'),
   civicPatchVerifiedReader('TX'),

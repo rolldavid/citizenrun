@@ -59,6 +59,23 @@ export type {
   NumberedSeatMatch,
 } from './board-size.ts';
 export {
+  ServerPacingGuard,
+  evaluateBoardFreshness,
+  extractPlainLineBoardBlock,
+  hasHeldAddressCountyProof,
+  inferBoardSizeFromProvedBlock,
+  isRefusalRedirectUrl,
+} from './held-block.ts';
+export type {
+  BoardFreshnessInput,
+  BoardFreshnessVerdict,
+  HeldAddressCandidate,
+  HeldBlockExtractOptions,
+  HeldBlockExtractResult,
+  HeldBlockLayout,
+  HeldBlockMember,
+} from './held-block.ts';
+export {
   checkElectedNotAppointed,
   checkMemberNotStaff,
   checkRightBoard,

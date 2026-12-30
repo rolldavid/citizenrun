@@ -3,7 +3,11 @@
 import { IsoDateSchema, nameKey } from '@citizenrun/shared';
 import type { PostBack } from '../../lib/fetch/browser.ts';
 import { readBiffWorkbook, type BiffCell } from '../state-results/al.ts';
-import { paVerifiedBoardSize } from './pa-board-sizes.ts';
+import {
+  paHasNoElectedMayor,
+  paVerifiedAuditorSeats,
+  paVerifiedBoardSize,
+} from './pa-board-sizes.ts';
 import { paCouncil } from './pa-borough-council.ts';
 import { PA_DCED_OFFICIALS, PA_REPORT_PAGE, officialName } from './pa.ts';
 import {
@@ -87,6 +91,7 @@ export function paRoleOf(kind: string, code: string, id = ''): PaRoleSpec | null
     return null;
   }
   if (code === '01' && (kind === borough || kind === city || kind === firstClassTownship)) {
+    if (id !== '' && paHasNoElectedMayor(id)) return null;
     return { role: 'Mayor', titles: ['Mayor / Executive'], seats: 1, termYears: 4 };
   }
   // Governing body block: codes 02 through 17 (chair/president + board members).
@@ -163,6 +168,9 @@ export function paRoleOf(kind: string, code: string, id = ''): PaRoleSpec | null
       kind === firstClassTownship ||
       kind === countyClass)
   ) {
+    const auditorSeats =
+      id !== '' && kind === secondClassTownship ? paVerifiedAuditorSeats(id) : null;
+    if (auditorSeats === 0) return null;
     return {
       role: 'Auditor',
       titles: [
@@ -172,7 +180,7 @@ export function paRoleOf(kind: string, code: string, id = ''): PaRoleSpec | null
             ? 'Secretary, Auditors'
             : 'Elected Auditor',
       ],
-      seats: 3,
+      seats: auditorSeats ?? 3,
       termYears: kind === countyClass ? 4 : 6,
     };
   }

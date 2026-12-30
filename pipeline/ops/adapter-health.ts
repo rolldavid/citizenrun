@@ -3,7 +3,9 @@
 // lanes to surface silent regressions, access blocks, schema drift, stale editions, and placement
 // spikes. Privacy-safe: emits only source keys, state codes, lane/category tokens, and counts.
 import { z } from 'zod';
+import { readCrawlReports } from '../crawl/report.ts';
 import type { CrawlReport } from '../crawl/report.ts';
+import type { DataBucket } from '../lib/bucket.ts';
 import type { StageMeta } from '../lib/runner.ts';
 import type { RosterRead, StoredDirectories } from '../stages/local/state.ts';
 import { classifyAccess } from '../stages/local/directory-access.ts';
@@ -1200,6 +1202,52 @@ export function parseAdapterHealthInput(raw: unknown): {
     comparisons,
     thresholds: (parsed.thresholds ?? {}) as AdapterHealthThresholds,
   };
+}
+
+const BUCKET_REPORT_LOOKBACK_DAYS = 8;
+
+function recentUtcDays(today: string, count: number): string[] {
+  const start = Date.parse(`${today}T00:00:00.000Z`);
+  return Array.from({ length: count }, (_, i) =>
+    new Date(start - i * DAY_MS).toISOString().slice(0, 10),
+  );
+}
+
+/**
+ * Builds adapter health comparisons directly from the two newest daily crawl report days stored in
+ * the bucket (within the recent lookback window). Never issues external HTTP requests.
+ */
+export async function collectBucketAdapterComparisons(
+  bucket: DataBucket,
+  today: string,
+  lookbackDays = BUCKET_REPORT_LOOKBACK_DAYS,
+): Promise<AdapterComparison[]> {
+  const byDay: CrawlReport[] = [];
+  for (const day of recentUtcDays(today, lookbackDays)) {
+    const dayReports = await readCrawlReports(bucket, day);
+    if (dayReports.length === 0) {
+      continue;
+    }
+    const mergedStates: Record<string, CrawlReport['states'][string]> = {};
+    for (const report of dayReports) {
+      for (const [state, stats] of Object.entries(report.states)) {
+        mergedStates[state] = stats;
+      }
+    }
+    const first = dayReports[0];
+    if (first !== undefined) {
+      byDay.push({ ...first, states: mergedStates });
+    }
+    if (byDay.length >= 2) {
+      break;
+    }
+  }
+  const current = byDay[0];
+  if (current === undefined) {
+    return [];
+  }
+  const previous = byDay[1] ?? null;
+  return comparisonsFromCrawlReports(current, previous);
 }
 
 // ---------------------------------------------------------------------------------------------

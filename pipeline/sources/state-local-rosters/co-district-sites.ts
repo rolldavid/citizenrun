@@ -1148,12 +1148,30 @@ function splitNameAndRole(left: string): { readonly rawName: string; readonly ra
   return { rawName, rawRole };
 }
 
+const LEADING_DISTRICT_RANGE_RE =
+  /^((?:(?:Metropolitan\s+)?Districts?|Nos?\.?|#)\s*\d+(?:\s*[-–—]\s*\d+|\s*(?:,|&|and)\s*\d+)*)\s*[-–—:]\s*(.+)$/iu;
+
 function parseInlineMemberLine(
   line: string,
   inBoardSection = false,
 ): RawCandidate | 'vacancy' | null {
   const scrubbed = scrubContactText(line);
   if (scrubbed.length < 6 || scrubbed.length > 220) return null;
+
+  // Front-page statutory disclosure range prefix: "Nos. 1-8 - Jordan Avery, President, Term expires May 2029"
+  // or "Nos. 1-8 - Morgan Ellis" (C.R.S. 32-1-104.5(3)(a.5)).
+  const rangePrefixed = LEADING_DISTRICT_RANGE_RE.exec(scrubbed);
+  if (rangePrefixed?.[2]) {
+    const rest = normalizeText(rangePrefixed[2]);
+    if (VACANCY_RE.test(rest) || /^(?:vacan\w*|open\s+seat)\b/iu.test(rest)) {
+      return 'vacancy';
+    }
+    const nested = parseInlineMemberLine(rest, true);
+    if (nested !== null) return nested;
+    if (inBoardSection && parseSiteDirectorName(rest) !== null) {
+      return { rawName: rest, rawRole: 'Director', rawTerm: '' };
+    }
+  }
 
   // Transparency-notice inline label: "Name: Donna Jones , Board Chair"
   if (inBoardSection) {
@@ -1317,6 +1335,18 @@ function extractLineBlocks($: CheerioAPI): SectionBlock[] {
     }
 
     if (inExcluded) continue;
+
+    // When a front-page line begins with a district-number range ("Nos. 1-8 - Jordan Avery"),
+    // switch the active block heading to that range so selectMatchingBlocks binds only matching districts.
+    const lineRangePrefix = LEADING_DISTRICT_RANGE_RE.exec(text);
+    if (lineRangePrefix?.[1] && lineRangePrefix[2]) {
+      const rangeHeading = normalizeText(lineRangePrefix[1]);
+      if (rangeHeading !== currentHeading && parseDistrictNumbersInText(rangeHeading).size > 0) {
+        flush();
+        currentHeading = rangeHeading;
+        sawBoardHeader = true;
+      }
+    }
 
     // 1. Try single-line entry (GoDaddy / Streamline freeform / cospecialdistricts / 4milefire)
     const inline = parseInlineMemberLine(text, sawBoardHeader);
@@ -1667,6 +1697,21 @@ export function discoverBoardLinks(html: string, baseUrl: string, limit = 3): re
   const normalizedBase = `${base.origin}${base.pathname.replace(/\/+$/u, '') || '/'}`;
   const $ = load(html);
   const scored = new Map<string, number>();
+
+  // For Streamline and Rural Water Impact / MunicipalImpact vendor hosts, probe `/board-members`
+  // first before searching navigation links on the front page.
+  const lowerHost = base.hostname.toLowerCase();
+  if (
+    lowerHost.endsWith('.specialdistrict.org') ||
+    lowerHost.endsWith('.specialdistrict.net') ||
+    lowerHost.endsWith('.myruralwater.com') ||
+    lowerHost.endsWith('.municipalimpact.com')
+  ) {
+    const direct = `${base.origin}/board-members`;
+    if (direct !== normalizedBase) {
+      scored.set(direct, 120);
+    }
+  }
 
   $('a[href]').each((_, el) => {
     const href = ($(el).attr('href') ?? '').trim();

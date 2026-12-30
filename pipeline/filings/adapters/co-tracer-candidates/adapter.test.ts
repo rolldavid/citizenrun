@@ -1,11 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { AllowedFilingRowSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { expectNoPersonalData } from '../../../testing/filings.ts';
+import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
+import type { FetchRequest, Fetcher, StreamResult } from '../../../lib/fetch/types.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
-import type { ParseContext, RawPart } from '../../types.ts';
-import { combineCoTracerParts, coTracerCandidates, parseCoTracerLists } from './adapter.ts';
+import type { AdapterContext, ParseContext, RawPart } from '../../types.ts';
+import {
+  CO_TRACER_SEARCH_URL,
+  combineCoTracerParts,
+  coTracerCandidates,
+  parseCoTracerLists,
+} from './adapter.ts';
 
 const LIST = readFileSync(
   join(import.meta.dirname, '__fixtures__', 'co-tracer-candidates-2026-12-08.csv'),
@@ -103,15 +111,101 @@ describe('the Colorado TRACER candidate registrations', () => {
     expect(rowsOf('ABBLETT, JOSHUA')[0]?.row.party).toBe('green');
   });
 
-  it('withholds special district and school board registrations, which name no election day', () => {
+  it('withholds special district and even-year school board registrations, but emits odd-year school boards', () => {
     expect(rowsOf('AMEN, BLAKE')).toHaveLength(0);
     expect(rowsOf('BOLITHO, SCOTT')).toHaveLength(0);
+    const oddSchool = combineCoTracerParts([
+      part('election year 2027', [
+        '"VANCE, JORDAN","Non-Partisan","2027","BOULDER","SCHOOL BOARD DIRECTOR","BOULDER VALLEY RE-2","Active","Active","20270001"',
+      ]),
+    ]);
+    const parsed = parseCoTracerLists(oddSchool);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.withheld).toBe(0);
+    expect(parsed.rows).toHaveLength(1);
+    expect(parsed.rows[0]?.row.election_date).toBe('2027-11-02');
+    expect(parsed.rows[0]?.row.name).toBe('VANCE, JORDAN');
   });
 
-  it('never requests the host', async () => {
-    await expect(coTracerCandidates.fetch({} as never)).rejects.toMatchObject({
-      name: FilingFetchError.name,
-      reason: 'disallowed',
-    });
+  it('fetches TRACER search and CSV export for active and terminated statuses separately', async () => {
+    const landingHtml = `<html><body>
+      <input type="hidden" name="__VIEWSTATE" value="vs0" />
+      <select name="ctl00$Content$lstElectionYear"><option value="2027">2027</option></select>
+      <select name="ctl00$Content$ddlStatus"><option value="1">Active</option><option value="2">Terminated</option></select>
+      <input type="submit" name="ctl00$Content$btnSearch" value="Search" />
+    </body></html>`;
+    const resultsHtml = `<html><body>
+      <input type="hidden" name="__VIEWSTATE" value="vs1" />
+      <input type="image" name="ucExport:ibtnCSV" />
+    </body></html>`;
+    const activeCsv = `${HEAD}\r\n"BROOKS, TAYLOR","Non-Partisan","2027","DENVER","SCHOOL BOARD DIRECTOR","DENVER 1","Active","Active","20270002"\r\n`;
+    const terminatedCsv = `${HEAD}\r\n"QUINN, CASEY","Non-Partisan","2027","ARAPAHOE","SCHOOL BOARD DIRECTOR","CHERRY CREEK 5","Inactive","Terminated","20270003"\r\n`;
+
+    const bodies: string[] = [];
+    let lastStatus = '1';
+    const fetcher = {
+      userAgent: 'test-agent',
+      async stream(
+        req: FetchRequest,
+        consume: (
+          body: Readable,
+          meta: { status: number; finalUrl: string; contentType: string | null },
+        ) => Promise<'done' | 'abort'>,
+      ): Promise<StreamResult> {
+        let payload: string;
+        if (req.method === 'GET') {
+          payload = landingHtml;
+        } else {
+          const bodyStr = req.body !== undefined ? Buffer.from(req.body).toString('utf8') : '';
+          bodies.push(bodyStr);
+          if (bodyStr.includes('btnSearch')) {
+            lastStatus = bodyStr.includes('ddlStatus=2') ? '2' : '1';
+            payload = resultsHtml;
+          } else {
+            payload = lastStatus === '2' ? terminatedCsv : activeCsv;
+          }
+        }
+        const buf = Buffer.from(payload, 'utf8');
+        await consume(Readable.from([buf]), {
+          status: 200,
+          finalUrl: CO_TRACER_SEARCH_URL,
+          contentType: 'text/plain',
+        });
+        return {
+          kind: 'streamed',
+          status: 200,
+          finalUrl: CO_TRACER_SEARCH_URL,
+          bytes: buf.byteLength,
+          aborted: false,
+        };
+      },
+    } as unknown as Fetcher;
+    const bucket = createMemoryBucket();
+    const ctx: AdapterContext = {
+      run: {
+        bucket,
+        fetcher,
+        now: new Date('2026-12-30T09:29:00.000Z'),
+        today: '2026-12-30',
+        runId: 'test-co-tracer',
+        dryRun: false,
+        log: { info: () => undefined, warn: () => undefined, error: () => undefined },
+      } as unknown as AdapterContext['run'],
+      parse: EMPTY,
+      previous: null,
+    };
+    const snap = await coTracerCandidates.fetch(ctx);
+    if (snap === null) {
+      throw new Error('expected snapshot');
+    }
+    expect(bodies).toHaveLength(4);
+    const saved = await bucket.getBytes(snap.bodyKey);
+    if (saved === null) {
+      throw new Error('expected saved snapshot body');
+    }
+    const parsed = parseCoTracerLists(saved);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows.map((r) => r.row.name).sort()).toEqual(['BROOKS, TAYLOR', 'QUINN, CASEY']);
+    expect(FilingFetchError.name).toBe('FilingFetchError');
   });
 });

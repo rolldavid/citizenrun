@@ -886,6 +886,175 @@ describe('NE results contest map', () => {
     expect(resolveOffice(row('BOE Omaha Schools Distr. 6'), PARSE)).toBe('ne-ops-d6');
   });
 
+  it('resolves Nebraska village shorthand titles (trailing V, leading Village, and county-scoped bare village with vote-for 2/3) while rejecting numbered school contests', () => {
+    const villageParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...JURISDICTIONS,
+        { key: 'census:310041', kind: 'county', name: 'Custer County', parentKey: null },
+        { key: 'census:310145', kind: 'county', name: 'Red Willow County', parentKey: null },
+        { key: 'census:3100411', kind: 'city', name: 'Arnold village', parentKey: 'census:310041' },
+        {
+          key: 'census:3100412',
+          kind: 'city',
+          name: 'Callaway village',
+          parentKey: 'census:310041',
+        },
+        {
+          key: 'census:3100413',
+          kind: 'city',
+          name: 'Mason City village',
+          parentKey: 'census:310041',
+        },
+        {
+          key: 'census:3101451',
+          kind: 'city',
+          name: 'Bartley village',
+          parentKey: 'census:310145',
+        },
+        {
+          key: 'census:3101711',
+          kind: 'city',
+          name: 'Spencer village',
+          parentKey: 'census:130171',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'ne-arnold-village-board',
+          title: 'Arnold village Board of Trustees',
+          jurisdictionKey: 'census:3100411',
+          districtKey: 'tiger:place:3102095',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'ne-callaway-village-board',
+          title: 'Callaway village Board of Trustees',
+          jurisdictionKey: 'census:3100412',
+          districtKey: 'tiger:place:3107660',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'ne-mason-city-village-board',
+          title: 'Mason City village Board of Trustees',
+          jurisdictionKey: 'census:3100413',
+          districtKey: 'tiger:place:3130975',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'ne-bartley-village-board',
+          title: 'Bartley village Board of Trustees',
+          jurisdictionKey: 'census:3101451',
+          districtKey: 'tiger:place:3103180',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'ne-spencer-village-board',
+          title: 'Spencer village Board of Trustees',
+          jurisdictionKey: 'census:3101711',
+          districtKey: 'tiger:place:3146240',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+
+    // Trailing V shorthand (Custer County style)
+    expect(
+      resolveOffice(
+        row('Arnold V', { jurisdiction_text: 'Custer County', election_date: '2024-11-05' }),
+        villageParse,
+      ),
+    ).toBe('ne-arnold-village-board');
+    expect(
+      resolveOffice(
+        row('Mason City V Trustees (Vote for 3)', {
+          jurisdiction_text: 'Custer County',
+          election_date: '2024-11-05',
+        }),
+        villageParse,
+      ),
+    ).toBe('ne-mason-city-village-board');
+
+    // Leading "Village <Name>" without "of"
+    expect(
+      resolveOffice(
+        row('Village Callaway', {
+          jurisdiction_text: 'Custer County',
+          election_date: '2024-11-05',
+        }),
+        villageParse,
+      ),
+    ).toBe('ne-callaway-village-board');
+
+    // Bare village name accepted ONLY when matching a village of that county AND vote for 2 or 3
+    expect(
+      resolveOffice(
+        row('Bartley (Vote for 3)', {
+          jurisdiction_text: 'Red Willow County',
+          election_date: '2024-11-05',
+        }),
+        villageParse,
+      ),
+    ).toBe('ne-bartley-village-board');
+    expect(
+      resolveOffice(
+        row('Spencer - Vote for 2', {
+          jurisdiction_text: 'Boyd County',
+          election_date: '2024-11-05',
+        }),
+        villageParse,
+      ),
+    ).toBe('ne-spencer-village-board');
+
+    // Reject numbered school district contest ("Arnold 89" is the school district, not Arnold V)
+    expect(
+      resolveOffice(
+        row('Arnold 89 (Vote for 3)', {
+          jurisdiction_text: 'Custer County',
+          election_date: '2024-11-05',
+        }),
+        villageParse,
+      ),
+    ).toBeNull();
+
+    // Reject bare village name without vote-for 2/3, with vote-for 1, or from wrong county
+    expect(
+      resolveOffice(
+        row('Bartley', { jurisdiction_text: 'Red Willow County', election_date: '2024-11-05' }),
+        villageParse,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Bartley (Vote for 1)', {
+          jurisdiction_text: 'Red Willow County',
+          election_date: '2024-11-05',
+        }),
+        villageParse,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Bartley (Vote for 3)', {
+          jurisdiction_text: 'Boyd County',
+          election_date: '2024-11-05',
+        }),
+        villageParse,
+      ),
+    ).toBeNull();
+  });
+
   it('rejects judicial retention, initiatives, dissolve questions, presidential tickets, out-of-range districts, and wrong state', () => {
     for (const label of [
       'President and Vice President of the United States',
