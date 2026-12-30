@@ -591,4 +591,91 @@ export function createArResults(deps: NdEnrDeps = AR_ENR_LIVE_DEPS): StateResult
   return source;
 }
 
+export type ArSingleCandidateWinner = {
+  readonly contest: string;
+  readonly district: string | null;
+  readonly county: string | null;
+  readonly candidateName: string;
+  readonly party: string | null;
+  readonly votes: number;
+  readonly isMayor: boolean;
+  readonly termStart: string;
+};
+
+export type ArUnfiledContest = {
+  readonly contest: string;
+  readonly district: string | null;
+  readonly county: string | null;
+  /** Always left open (`no_candidate_filed`), never labeled `"vacant"`. */
+  readonly reason: 'no_candidate_filed';
+};
+
+const AR_BALLOT_MEASURE_CONTEST_RE =
+  /\b(?:issue\s+no\.?|referred\s+question|constitutional\s+amendment|sales\s+(?:and\s+use\s+)?tax|millage|bond\s+issue|ordinance\s+no\.?|wet\s*\/\s*dry|alcohol|local\s+option|question\s+\d+)\b/iu;
+
+const AR_NO_CANDIDATE_LABEL_RE =
+  /^(?:no\s+candidate(?:\s+filed)?|none\s+filed|no\s+filers?|write[\s-]*in(?:\s+totals?)?|overvotes?|undervotes?|for|against|yes|no)$/iu;
+
+/**
+ * Extracts certified single-name winners (including unopposed mayors who appear on the general
+ * ballot) and zero-filer contests from an Arkansas Tally ENR contest list (`FullDataFile.json`).
+ * Zero-filer seats are returned in `unfiledContests` with `reason: 'no_candidate_filed'` so the
+ * holder stays open rather than being labeled `"vacant"`.
+ */
+export function extractArSingleCandidateContests(
+  tallies: readonly ContestTally[],
+  options: { readonly termStart?: string } = {},
+): {
+  readonly winners: readonly ArSingleCandidateWinner[];
+  readonly unfiledContests: readonly ArUnfiledContest[];
+  readonly mayorCount: number;
+} {
+  const termStart = options.termStart ?? '2027-01-01';
+  const winners: ArSingleCandidateWinner[] = [];
+  const unfiledContests: ArUnfiledContest[] = [];
+  let mayorCount = 0;
+
+  for (const tally of tallies) {
+    if (AR_BALLOT_MEASURE_CONTEST_RE.test(tally.contestName)) continue;
+
+    const realCandidates = tally.candidates.filter(
+      (c) => !AR_NO_CANDIDATE_LABEL_RE.test(c.name.trim()),
+    );
+
+    if (realCandidates.length === 0) {
+      unfiledContests.push({
+        contest: tally.contestName,
+        district: tally.districtText,
+        county: tally.jurisdictionText,
+        reason: 'no_candidate_filed',
+      });
+      continue;
+    }
+
+    if (realCandidates.length !== 1) continue;
+    const sole = realCandidates[0];
+    if (!sole) continue;
+
+    const cleanedName = stripArCandidateTitles(sole.name);
+    if (cleanedName === '') continue;
+
+    const isMayor =
+      /\bmayor\b/iu.test(tally.contestName) && !/\bvice\s+mayor\b/iu.test(tally.contestName);
+    if (isMayor) mayorCount += 1;
+
+    winners.push({
+      contest: tally.contestName,
+      district: tally.districtText,
+      county: tally.jurisdictionText,
+      candidateName: cleanedName,
+      party: sole.partyText,
+      votes: sole.votes,
+      isMayor,
+      termStart,
+    });
+  }
+
+  return { winners, unfiledContests, mayorCount };
+}
+
 export const SOURCE: StateResultsSource = createArResults(AR_ENR_LIVE_DEPS);

@@ -83330,3 +83330,122 @@
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
+
+- id: boardbook-school-boards
+  kind: crawl_host
+  name: 'BoardBook Public School Board Meeting Portal'
+  publisher: 'Local public school districts publishing meeting records on BoardBook'
+  url: https://meetings.boardbook.org/Public
+  terms_url: https://meetings.boardbook.org/Public
+  terms_read_on: 2026-12-30
+  basis: 'Public school board meeting lists and approved minutes PDFs published by 1,132 uniquely matched public school districts across 25 states in data/boardbook-boards.json; extracts roll-call trustees across up to three consecutive regular meetings with zero contact PII.'
+  licence_spdx: null
+  attribution: 'Local public school districts publishing meeting records on BoardBook'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: US
+  hosts: [meetings.boardbook.org]
+  fetch_class: adapter
+  notes: 'Walks the 1,132 uniquely matched school boards in data/boardbook-boards.json across 25 states, follows organization pages to DocumentViewerDocumentID minutes PDFs, unions roll-call trustees across up to three meetings, rejects municipal non-school portals and ambiguous multi-state names, and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-budget-files
+  kind: crawl_host
+  name: 'Kansas Department of Administration Municipal Budget Filings'
+  publisher: 'Kansas Department of Administration, Office of Accounts and Reports'
+  url: https://admin.ks.gov/offices/accounts-reports/local-government/municipal-services/municipal-budgets
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public Kansas county, city, township, and cemetery district budget filings across four budget years (2024-2027); extracts Governing Body certificates, K.S.A. 79-2988 roll-call sheets, resolutions, and cemetery report forms with 5-second robots delay and two-paper corroboration.'
+  licence_spdx: null
+  attribution: 'Kansas Department of Administration, Office of Accounts and Reports'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: KS
+  hosts: [admin.ks.gov]
+  fetch_class: adapter
+  notes: 'Reads four budget years (2024-2027) of Kansas municipal budgets, respects the 5-second robots crawl delay, skips password-locked files, distinguishes K.S.A. 17-1330 elected cemetery boards from 17-1344/15-1015 ex-officio boards, requires two-paper full-name corroboration, and strips all PII.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-school-audits
+  kind: crawl_host
+  name: 'Oklahoma State Auditor School District Audit Reports (FY 2025 and FY 2026)'
+  publisher: 'Oklahoma State Auditor and Inspector'
+  url: https://www.sai.ok.gov/audit-reports/?type=106&rpp=500&years=2025
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public Oklahoma school district audit reports (type 106, FY 2025 and FY 2026) published by the Oklahoma State Auditor and Inspector under the Oklahoma Open Records Act; streams PDFs transiently in memory and discards all staff and contact fields.'
+  licence_spdx: null
+  attribution: 'Oklahoma State Auditor and Inspector'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: OK
+  hosts: [www.sai.ok.gov]
+  fetch_class: adapter
+  notes: 'Selects the newest FY 2026 or FY 2025 school district audit per district, extracts the School District Officials page (pages 2-4 with OCR fallback), drops 2026 up-seat incumbents unless confirmed by 2026 filings, and settles contested filings corroborated by a later audit.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-lbae-training
+  kind: crawl_host
+  name: 'Minnesota Department of Revenue Local Board of Appeal and Equalization Training List'
+  publisher: 'Minnesota Department of Revenue'
+  url: https://www.revenue.state.mn.us/board-appeal-and-equalization
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public statewide list of locally elected officials certified for Minnesota Local Boards of Appeal and Equalization published by the Minnesota Department of Revenue; streams strictly in memory with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Minnesota Department of Revenue'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MN
+  hosts: [www.revenue.state.mn.us, revenue.state.mn.us]
+  fetch_class: adapter
+  notes: 'Reads the full statewide LBAE training spreadsheet across all Minnesota townships and municipalities, seats 2029/2030 certifications before 2027-03-09 and second-source corroborated leads, holds older entries and all post-2027-03-09 township rows for second proof, and alarms below 1,500 rows.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-fire-district-sites
+  kind: crawl_host
+  name: 'New Jersey Fire Districts Free Directory and Official Commissioner Pages'
+  publisher: 'New Jersey Association of Fire Districts and Local Boards of Fire Commissioners'
+  url: https://www.njfiredistricts.org/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public free directory of New Jersey Boards of Fire Commissioners and official district commissioner pages in data/nj-fire-district-sites.json; rejects ContactUs.aspx placeholders, verifies district identity, enforces the 5-seat cap, and strips all contact fields.'
+  licence_spdx: null
+  attribution: 'New Jersey Association of Fire Districts and Local Boards of Fire Commissioners'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NJ
+  hosts: [www.njfiredistricts.org, njfiredistricts.org]
+  fetch_class: adapter
+  notes: 'Reads njfiredistricts.org free directory pages and verified New Jersey fire district commissioner sites without paid search calls, blocking ContactUs.aspx placeholders and cross-district Franklin District 2 contamination, excluding operational fire officers and staff, and enforcing N.J.S.A. 40A:14-70 five-seat capacity.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-local-sites
+  kind: crawl_host
+  name: 'Arkansas Direct County Quorum Court and Municipal Council Pages'
+  publisher: 'Arkansas County and Municipal Governments'
+  url: https://greenecounty.arkansas.gov/elected-officials/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Direct official Arkansas county Quorum Court pages (Greene, Logan, Cleburne, Franklin, Sevier) and verified live .gov municipal council websites in data/ar-local-official-sites.json; excludes portal.arkansas.gov/counties, refuses stub/parked pages, and strips all contact PII.'
+  licence_spdx: null
+  attribution: 'Arkansas County and Municipal Governments'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: AR
+  hosts:
+    - greenecounty.arkansas.gov
+    - logancountyark.org
+    - cleburnear.countycommons.us
+    - franklincountyar.gov
+    - www.seviercountyar.org
+  fetch_class: adapter
+  notes: 'Reads five direct Arkansas county Quorum Court pages (51 Justices of the Peace) and verified live .gov municipal council websites, applying 2027-01-04 turnover refresh awareness and never labeling unfiled seats as vacant.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
