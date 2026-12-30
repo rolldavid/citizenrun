@@ -11,7 +11,7 @@ import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 
-import { PersonScreenView } from './person-screen';
+import { PersonScreenView } from './person-screen-view';
 
 vi.mock('@shopify/flash-list', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),

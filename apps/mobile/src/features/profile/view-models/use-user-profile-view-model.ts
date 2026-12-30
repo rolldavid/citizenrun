@@ -20,8 +20,8 @@ import { useUserProfileQuery } from '../data/use-user-profile';
 
 import { buildUserProfile, redirectFor } from './user-profile.build';
 import type { UserProfileViewModel } from './user-profile.types';
-import { userSubject } from './sign-up-subject';
 import { useFollowList } from './use-follow-list';
+import { userSubject } from './user-subject';
 
 type ReadyData = Extract<UserProfileViewModel, { status: 'ready' }>['data'];
 

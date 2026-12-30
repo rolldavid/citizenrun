@@ -15,7 +15,6 @@ import { HeaderLoading } from '../components/header-loading';
 import { errorSentence } from '../components/use-person-t';
 import { useTakeOver } from '../components/use-take-over';
 import { useUserT } from '../components/use-user-t';
-import { UserDocumentTitle } from '../components/user-document-title';
 import { useUserPage } from '../components/user-page-loader';
 import { USER_TEST_IDS } from '../components/user-test-ids';
 import { useUserProfileViewModel } from '../view-models/use-user-profile-view-model';
@@ -164,11 +163,12 @@ export function UserProfileScreenView({ vm }: { vm: UserProfileViewModel }): JSX
 export function UserProfileScreen({ handle }: UserProfileScreenProps): JSX.Element {
   const { t } = useUserT();
   const vm = useUserProfileViewModel({ handle });
+  const { parts } = useUserPage();
   return (
     <>
-      {/* One title a status: the title of the account's public page once the account is known. */}
-      {vm.status === 'ready' ? (
-        <UserDocumentTitle profile={vm.data.profile} />
+      {/* One title a status: the title of the account's public page once the page is drawn. */}
+      {vm.status === 'ready' && parts !== null ? (
+        <parts.UserDocumentTitle profile={vm.data.profile} />
       ) : (
         <head.Title>{t('common:documentTitle', { title: AT + handle })}</head.Title>
       )}

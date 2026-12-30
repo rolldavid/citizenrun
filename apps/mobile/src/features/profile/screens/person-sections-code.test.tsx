@@ -9,7 +9,7 @@ import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stu
 import { renderWithProviders, setViewport } from '@/test/render';
 import { WithTestClient } from '@/test/render-hook';
 
-import { PersonScreenView } from './person-screen';
+import { PersonScreenView } from './person-screen-view';
 
 // The code of the Record and of Funding comes with the page's first need of it. A release or a lost
 // connection can take it away: the page says so in the section's place, and stands otherwise whole.

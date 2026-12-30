@@ -1,19 +1,16 @@
-import { assertNever } from '@citizenrun/shared';
-import type { JSX, ReactElement, ReactNode } from 'react';
+import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import type { PersonAddress } from '@/features/profile/components/person-live';
+import { usePersonLive } from '@/features/profile/components/person-live-loader';
 import { PersonLoading } from '@/features/profile/components/person-loading';
-import { usePersonPage } from '@/features/profile/components/person-page-loader';
 import { PERSON_TEST_IDS } from '@/features/profile/components/person-test-ids';
-import { errorSentence, usePersonT } from '@/features/profile/components/use-person-t';
-import { useTakeOver } from '@/features/profile/components/use-take-over';
-import { opensOnPage } from '@/features/profile/view-models/person-parts';
-import type { PersonSection } from '@/features/profile/view-models/person-parts';
-import type { PersonViewModel } from '@/features/profile/view-models/person.types';
-import { usePersonViewModel } from '@/features/profile/view-models/use-person-view-model';
+import { usePersonT } from '@/features/profile/components/use-person-t';
+import { usePersonFirst } from '@/features/profile/view-models/use-person-first';
 import type { DiscussSlot } from '@/lib/discuss-slot';
 import { goBack } from '@/lib/navigation';
+import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
@@ -33,141 +30,37 @@ function leave(): void {
   goBack('/');
 }
 
-/** The page's frame under an app bar with no title: a loading page, or a full-screen state. */
-function Frame({ testID, children }: { testID: string; children: ReactNode }): JSX.Element {
-  return (
-    <Screen
-      width="profile"
-      appBar={{ variant: 'screen', title: null, onBack: leave }}
-      testID={testID}
-    >
-      {children}
-    </Screen>
-  );
-}
-
-/** A full-screen state of the page: its sentence is the heading. */
-function StateFrame({ children }: { children: ReactNode }): JSX.Element {
-  return (
-    <Frame testID={PERSON_TEST_IDS.screen}>
-      <View style={STATE}>{children}</View>
-    </Frame>
-  );
-}
-
-/** What an address of the page opens, and what is drawn in its place where it cannot. */
-export type PersonAddress = {
-  section: PersonSection;
-  /** The section on a screen of its own: for a page that asks for help for the person (D-948). */
-  alone: ReactElement;
-};
-
-/** SCR-c-slug: a person's page in every state of its view-model, all of them one visit. */
-export function PersonScreenView({
-  vm,
-  section = null,
+/**
+ * SCR-c-slug at `/c/<slug>`, and at the addresses of its votes and its money, which open their part
+ * and move the page to it. It asks for the person at once, and for the code of the page beside it:
+ * until that is here the loading blocks stand, and where it cannot be fetched the screen says so.
+ */
+export function PersonScreen({
+  slug,
+  address = null,
   discuss = null,
-}: {
-  vm: PersonViewModel;
-  section?: PersonSection | null;
-  discuss?: DiscussSlot | null;
-}): JSX.Element {
+}: PersonScreenProps): JSX.Element {
+  const t = usePersonT();
+  const first = usePersonFirst(slug);
+  const { parts, failed, retry } = usePersonLive();
+  // The sentence is the screen's own: the server's first view leaves for it.
+  usePublicHeroRemoval({ tookPageData: true, chromeShown: false, ready: failed });
   return (
     <ScreenVisit>
-      <PersonStates vm={vm} section={section} discuss={discuss} />
-    </ScreenVisit>
-  );
-}
-
-function PersonStates({
-  vm,
-  section,
-  discuss,
-}: {
-  vm: PersonViewModel;
-  section: PersonSection | null;
-  discuss: DiscussSlot | null;
-}): JSX.Element {
-  const t = usePersonT();
-  // What draws a loaded person arrives on demand, asked for while the person is on the way.
-  const page = usePersonPage();
-  // The server's #os-hero stays while the loading blocks stand under it, and leaves in the commit
-  // that first draws the person, or the sentence that says the page's code could not be fetched.
-  useTakeOver(
-    vm.status === 'ready' ? vm.data.publicPage : null,
-    vm.status === 'ready' && (page.parts !== null || page.failed),
-  );
-  switch (vm.status) {
-    case 'loading':
-      return <PersonLoading onBack={leave} />;
-    case 'error':
-      if (vm.code === 'not_found') {
-        return (
-          <StateFrame>
-            <EmptyState
-              kind="empty"
-              art="chair"
-              headingLevel={1}
-              title={t('profile:notFound.title')}
-              action={{
-                label: t('profile:notFound.home'),
-                href: '/',
-                testID: PERSON_TEST_IDS.notFoundAction,
-              }}
-            />
-          </StateFrame>
-        );
-      }
-      return (
-        <StateFrame>
-          <EmptyState
-            kind="error"
-            art="chair"
-            headingLevel={1}
-            title={t('common:states.errorTitle')}
-            body={errorSentence(vm.code, t)}
-            action={{
-              label: t('common:ui.retry'),
-              onPress: vm.onRetry,
-              testID: PERSON_TEST_IDS.retry,
-            }}
-          />
-        </StateFrame>
-      );
-    case 'offline':
-      return (
-        <StateFrame>
-          <EmptyState
-            art="chair"
-            headingLevel={1}
-            title={t('common:states.offlineTitle')}
-            body={t('common:states.offlineBody')}
-            action={{
-              label: t('common:ui.retry'),
-              onPress: vm.onRetry,
-              testID: PERSON_TEST_IDS.retry,
-            }}
-          />
-        </StateFrame>
-      );
-    case 'ready':
-      if (page.parts !== null) {
-        // Another person's page starts with every part closed.
-        return (
-          <page.parts.PersonPage
-            key={vm.data.person.id}
-            vm={vm}
-            onBack={leave}
-            section={section}
-            discuss={discuss}
-          />
-        );
-      }
-      // The person has answered before the code that draws the page: the loading blocks stay
-      // until it arrives. When it cannot be fetched, the screen says so and offers another try.
-      if (page.failed) {
-        return (
-          <StateFrame>
+      {parts === null ? (
+        <head.Title>
+          {t('common:documentTitle', { title: t('profile:person.documentTitle') })}
+        </head.Title>
+      ) : null}
+      {parts !== null ? (
+        <parts.PersonLive slug={slug} first={first} address={address} discuss={discuss} />
+      ) : failed ? (
+        <Screen
+          width="profile"
+          appBar={{ variant: 'screen', title: null, onBack: leave }}
+          testID={PERSON_TEST_IDS.screen}
+        >
+          <View style={STATE}>
             <EmptyState
               kind="error"
               art="chair"
@@ -176,45 +69,15 @@ function PersonStates({
               body={t('errors:generic')}
               action={{
                 label: t('common:ui.retry'),
-                onPress: page.retry,
+                onPress: retry,
                 testID: PERSON_TEST_IDS.retry,
               }}
             />
-          </StateFrame>
-        );
-      }
-      return <PersonLoading onBack={leave} />;
-    default:
-      return assertNever(vm);
-  }
-}
-
-/**
- * SCR-c-slug at `/c/<slug>`, and at the addresses of its votes and its money, which open their part
- * and move the page to it. A page whose person has no such part on it draws the section alone.
- */
-export function PersonScreen({
-  slug,
-  address = null,
-  discuss = null,
-}: PersonScreenProps): JSX.Element {
-  const t = usePersonT();
-  const vm = usePersonViewModel(slug);
-  const { parts } = usePersonPage();
-  if (address !== null && vm.status === 'ready' && !opensOnPage(vm.data, address.section)) {
-    return address.alone;
-  }
-  return (
-    <>
-      {/* One title a status: the title of the person's public page once the page is drawn. */}
-      {vm.status === 'ready' && parts !== null ? (
-        <parts.PersonDocumentTitle person={vm.data.person} />
+          </View>
+        </Screen>
       ) : (
-        <head.Title>
-          {t('common:documentTitle', { title: t('profile:person.documentTitle') })}
-        </head.Title>
+        <PersonLoading onBack={leave} />
       )}
-      <PersonScreenView vm={vm} section={address?.section ?? null} discuss={discuss} />
-    </>
+    </ScreenVisit>
   );
 }

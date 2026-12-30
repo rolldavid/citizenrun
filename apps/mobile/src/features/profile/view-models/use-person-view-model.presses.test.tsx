@@ -14,6 +14,7 @@ import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { personClaimed, personOfficeholder, personUnclaimed } from './person.fixtures';
 import type { PersonReadyData, PersonViewModel } from './person.types';
+import { usePersonFirst } from './use-person-first';
 import { usePersonViewModel } from './use-person-view-model';
 
 // Follow and "I'll help" are recording spies here: what a press asks for is under test.
@@ -68,7 +69,7 @@ function serve(routeSlug: string): void {
 
 async function loaded(routeSlug: string) {
   serve(routeSlug);
-  const hook = renderHookWithClient(() => usePersonViewModel(routeSlug));
+  const hook = renderHookWithClient(() => usePersonViewModel(routeSlug, usePersonFirst(routeSlug)));
   await waitFor(() => {
     expect(hook.result.current.status).toBe('ready');
   });
@@ -130,7 +131,9 @@ async function candidate(detail: PersonDetail, signedIn: boolean) {
   installApiStub([{ method: 'GET', path: `/v1/people/${detail.slug}`, reply: json(200, detail) }]);
   configureTestApiClient();
   if (signedIn) writeMeToCache(queryClient.get(), fixtureMe());
-  const hook = renderHookWithClient(() => usePersonViewModel(detail.slug));
+  const hook = renderHookWithClient(() =>
+    usePersonViewModel(detail.slug, usePersonFirst(detail.slug)),
+  );
   await waitFor(() => {
     expect(hook.result.current.status).toBe('ready');
   });

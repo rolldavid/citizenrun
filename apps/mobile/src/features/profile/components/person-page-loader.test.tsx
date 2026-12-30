@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 import { personSectionFixtures } from '@/features/funding/fixtures';
-import { PersonScreenView } from '@/features/profile/screens/person-screen';
+import { PersonScreenView } from '@/features/profile/screens/person-screen-view';
 import { renderWithProviders } from '@/test/render';
 
 import { loadPersonPage } from './person-page-loader';

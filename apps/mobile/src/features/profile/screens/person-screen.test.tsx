@@ -9,7 +9,7 @@ import { personSectionFixtures as sections } from '@/features/funding/fixtures';
 import { recordSectionFixtures } from '@/features/record/fixtures';
 import { loadPersonFunding } from '@/features/profile/components/funding-parts';
 import { PersonDocumentTitle } from '@/features/profile/components/person-document-title';
-import { loadPersonPage } from '@/features/profile/components/person-page-loader';
+import { loadPersonLive } from '@/features/profile/components/person-live-loader';
 import { loadPersonRecord } from '@/features/profile/components/record-parts';
 import * as fixtures from '@/features/profile/view-models/person.fixtures';
 import type {
@@ -29,7 +29,8 @@ import { personDepthOf } from '@/lib/view-models/depth';
 import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
 import { color, size } from '@/ui/tokens';
 
-import { PersonScreen, PersonScreenView } from './person-screen';
+import { PersonScreen } from './person-screen';
+import { PersonScreenView } from './person-screen-view';
 
 // The image library does not load in this environment. This stands in for its view: a picture
 // named by nothing but its address.
@@ -64,6 +65,10 @@ const hook = vi.hoisted(() => {
 
 vi.mock('@/features/profile/view-models/use-person-view-model', () => ({
   usePersonViewModel: (): unknown => hook.vm,
+}));
+// What the screen asks for first goes to that hook alone.
+vi.mock('@/features/profile/view-models/use-person-first', () => ({
+  usePersonFirst: (): null => null,
 }));
 
 const FIXTURES: Readonly<Record<string, PersonViewModel>> = fixtures;
@@ -180,7 +185,7 @@ function sectionHeadings(): string[] {
 
 // What draws a loaded person arrives on demand: loaded first, every case draws the page at once.
 beforeAll(async () => {
-  await loadPersonPage();
+  await loadPersonLive();
 });
 
 describe('PersonScreenView', () => {
