@@ -277,6 +277,63 @@ describe('turning the engine off and on', () => {
     expect(await engine.report()).toMatchObject({ state: 'on', catch_up: { failed: [] } });
   });
 
+  describe('in a group with more work than a day holds', () => {
+    // Its runs take longer than the time between them, and when the turn of its step has come, after
+    // two long ones, one of them always waits.
+    const first = workflow('a-first.yml', [timer('0 5 1 * *', { step: 'sources' })]);
+    const second = workflow('b-second.yml', [timer('0 5 1 * *', { step: 'base' })]);
+    const crowded = async (queue: { often: boolean; rare: boolean }) => {
+      const often = workflow('pipeline-often.yml', [timer('0 */3 * * *', { step: 'records' })], {
+        group: 'records',
+        keepsWaiting: queue.often,
+      });
+      const rare = workflow(
+        'pipeline-rare.yml',
+        ['19 8 * * 6', '41 9 2 * *', '17 6 1 1,7 *'].map((cron) =>
+          timer(cron, { step: 'records' }),
+        ),
+        { group: 'records', keepsWaiting: queue.rare },
+      );
+      const engine = new Engine([first, second, often, rare], '2026-12-30T00:00');
+      engine.github.minutes = (run) =>
+        run.file === often.file ? 240 : run.file === rare.file ? 60 : 2000;
+      await engine.set(false);
+      await engine.until('2027-01-03T12:00');
+      await engine.set(true);
+      let most = 0;
+      while (engine.github.now < at('2027-01-15T00:00')) {
+        await engine.until(
+          new Date(engine.github.now.getTime() + 60 * MINUTE_MS).toISOString().slice(0, 16),
+        );
+        const open = engine.caughtUp().filter((run) => run.endedAt === null);
+        most = Math.max(most, open.filter((run) => run.file === rare.file).length);
+      }
+      return { engine, most, rarely: engine.caughtUp().filter((run) => run.file === rare.file) };
+    };
+
+    it('lets what was missed join the waiting runs after a day, one at a time', async () => {
+      const { engine, most, rarely } = await crowded({ often: true, rare: true });
+      expect(rarely.map((run) => `${run.cron} ${String(run.conclusion)}`).sort()).toEqual([
+        '17 6 1 1,7 * success',
+        '19 8 * * 6 success',
+        '41 9 2 * * success',
+      ]);
+      expect(most).toBe(1);
+      expect(engine.github.replaced).toBe(0);
+      expect((await engine.report()).catch_up.failed).toEqual([]);
+    });
+
+    it('but not where a waiting run would take the place of another, by any file of the group', async () => {
+      for (const queue of [
+        { often: false, rare: true },
+        { often: true, rare: false },
+      ]) {
+        const { rarely } = await crowded(queue);
+        expect(rarely).toEqual([]);
+      }
+    });
+  });
+
   it('gives up a missed run that never finds its group free, and says so', async () => {
     // One keeps the group they share busy from its first run on; the other looks back, and waits.
     const shared = { group: 'shared', keepsWaiting: false };

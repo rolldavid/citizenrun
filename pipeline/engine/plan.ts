@@ -28,6 +28,11 @@ export const MAX_REFUSALS = 4;
 export const RETRY_WHEN_ALONE_MS = 8 * DAY_MS;
 /** A missed run that found no free place in its group for this long is given up, and shown so. */
 export const NO_PLACE_MS = 4 * DAY_MS;
+/**
+ * After this long without a free place a missed run joins the waiting runs of its group, where the
+ * group keeps them all: a group with more work than the day holds never has a free place.
+ */
+export const JOIN_QUEUE_MS = DAY_MS;
 /** A start without an answer is looked up this long before it counts as refused. */
 export const START_UNKNOWN_MS = 5 * MINUTE_MS;
 /** How long a workflow may stay on to finish what it began. */
@@ -760,7 +765,8 @@ function mayStillCome(
 
 /**
  * What is started now: step by step, one run at a time for each concurrency group, and none where
- * another run waits, because in some groups the second waiting run replaces the first.
+ * another run waits, because in some groups the second waiting run replaces the first. In the others
+ * it joins the waiting ones after a while.
  */
 export function planStarts(state: ValveState, world: World): StartPlan {
   const now = iso(world.now);
@@ -793,8 +799,12 @@ export function planStarts(state: ValveState, world: World): StartPlan {
   const allowed = new Set(steps.slice(0, 1 + patience));
 
   // A run that stands there for days is one GitHub forgot, not one to wait for.
-  const busy = new Set(
+  const own = new Set(
     open.filter(isRunning).map((item) => known(item)?.workflow.group ?? item.file),
+  );
+  const busy = new Set(own);
+  const replaces = new Set(
+    world.workflows.filter((one) => !one.keepsWaiting).map(({ group }) => group),
   );
   for (const workflow of world.workflows) {
     const runs = world.unfinished.filter(
@@ -823,7 +833,10 @@ export function planStarts(state: ValveState, world: World): StartPlan {
       queue[queue.indexOf(item)] = { ...item, state: 'failed', changed_at: now };
       continue;
     }
-    if (busy.has(found.workflow.group) || !found.workflow.takesCatchUp) {
+    const { group } = found.workflow;
+    const joins =
+      !own.has(group) && !replaces.has(group) && world.now.getTime() - turn > JOIN_QUEUE_MS;
+    if ((busy.has(group) && !joins) || !found.workflow.takesCatchUp) {
       if (!found.workflow.takesCatchUp) {
         queue[queue.indexOf(item)] = { ...item, state: 'failed', changed_at: now };
       }
@@ -859,7 +872,8 @@ export function planStarts(state: ValveState, world: World): StartPlan {
     };
     queue[queue.indexOf(item)] = starting;
     start.push(starting);
-    busy.add(found.workflow.group);
+    own.add(group);
+    busy.add(group);
     room -= 1;
   }
   return { state: { ...state, queue, step }, start };
