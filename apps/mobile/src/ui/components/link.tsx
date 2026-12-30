@@ -54,6 +54,8 @@ export type LinkProps = {
    * it. It stands outside any C-Text, and its children are plain words.
    */
   line?: Pick<TextProps, 'role' | 'tone'>;
+  /** With `line`: no underline until a pointer or the keyboard is on the link. Default false. */
+  quiet?: boolean;
   /** Called with nothing before an underlined in-app link in a line of text is followed. */
   onPress?: () => void;
   testID: string;
@@ -236,6 +238,7 @@ export function Link({
   room,
   row,
   line,
+  quiet = false,
   onPress,
   testID,
   children,
@@ -316,7 +319,7 @@ export function Link({
             const underlined =
               line !== undefined ? (
                 <Text {...line}>
-                  <NativeText style={runUnderline(theme, inverse, thick)}>
+                  <NativeText style={quiet && !thick ? null : runUnderline(theme, inverse, thick)}>
                     {words ?? children}
                   </NativeText>
                 </Text>
