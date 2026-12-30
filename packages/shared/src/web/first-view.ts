@@ -36,6 +36,16 @@ export const EXPLORE_TOPIC_CONTROLS = {
   all: 'all',
 } as const;
 
+/** The announcement bar over a first view: the box both sides find it by, and its two controls in the app. */
+export const APP_BAR_VIEW = {
+  box: 'data-os-bar',
+  getApp: 'appbar.get-app',
+  close: 'appbar.close',
+} as const;
+
+/** Where a browser keeps the instant the announcement bar was closed at, and for how long it counts. */
+export const APP_BAR_CLOSED = { key: 's1:appBar.closedAt', days: 14 } as const;
+
 /** The controls of the landing's first view. Its links are links and need no name here. */
 export const LANDING_CONTROLS = {
   zip: 'landing.zip',

@@ -9,6 +9,7 @@ declare module 'vitest' {
 
 export { getTestDb, getTestDatabaseUrl, createTestBoss } from './worker.ts';
 export { resetDb } from './setup.ts';
+export { KeyLogDatabases } from './key-log.ts';
 export { noJobs } from './no-jobs.ts';
 export { setFeedOpen } from '../feed-gate.ts';
 export { itWithFeedOpen, withFeedOpen } from './feed-open.ts';
@@ -60,6 +61,7 @@ export { registerScanValue, registerScanSource, scanForLeaks, PrivacyLeakError }
 export { KEEP_TABLES } from './keep-tables.ts';
 export * from './factories/index.ts';
 export { captureOsEvents, userOfEvent } from './os-events.ts';
+export { insertChatDevice, insertChatQueue } from './protected.ts';
 export type { OsEventCapture } from './os-events.ts';
 export { monthPartitionName } from '../sql/partitions.ts';
 export type { MonthPartitionParent } from '../sql/partitions.ts';

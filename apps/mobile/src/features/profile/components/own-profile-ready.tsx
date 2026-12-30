@@ -73,14 +73,12 @@ function EmptyTab({
   top,
   pad,
   title,
-  body,
   action,
   after = null,
 }: {
   top: ReactNode;
   pad: ViewStyle | null;
   title: string;
-  body: string;
   action: EmptyAction;
   /** What the tab still holds under its sentence. */
   after?: ReactNode;
@@ -92,7 +90,7 @@ function EmptyTab({
       showsVerticalScrollIndicator={false}
     >
       {top}
-      <EmptyState kind="empty" art="chair" title={title} body={body} action={action} />
+      <EmptyState kind="empty" art="chair" title={title} action={action} />
       {after}
     </ScrollView>
   );
@@ -144,7 +142,6 @@ function RunningTab({ vm, top, emptyAction, ctx }: TabProps): JSX.Element {
             top={top}
             pad={cell}
             title={t('profile:running.emptyTitle')}
-            body={t('profile:running.emptyBody')}
             action={emptyAction}
             after={supporters}
           />
@@ -222,7 +219,6 @@ function BookmarksTab({ vm, top, emptyAction, ctx }: TabProps): JSX.Element {
             top={top}
             pad={OVER_GRID}
             title={t('profile:bookmarks.emptyTitle')}
-            body={t('profile:bookmarks.emptyBody')}
             action={emptyAction}
           />
         }

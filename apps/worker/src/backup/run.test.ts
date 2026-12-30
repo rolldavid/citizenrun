@@ -104,6 +104,7 @@ function deps(overrides: Partial<BackupDeps> = {}): BackupDeps {
       events.push('facts');
       return Promise.resolve(FACTS);
     },
+    readKeyLogFacts: () => Promise.resolve(null),
     ...overrides,
   };
 }
@@ -232,6 +233,77 @@ describe('runBackup', () => {
     expect(() =>
       BackupManifestSchema.parse(JSON.parse(fake.objects.get(MANIFEST_KEY)?.body.toString() ?? '')),
     ).not.toThrow();
+  });
+
+  describe('with the database of the key log beside it', () => {
+    const KEY_LOG_URL = 'postgresql://fixture.invalid/keylog';
+    const KEY_LOG_DUMP = 'pg-keylog/2027/03/20270305T080004Z.dump.enc';
+    const KEY_LOG_MANIFEST = 'pg-keylog/2027/03/20270305T080004Z.json';
+    const readKeyLogFacts = () => Promise.resolve({ databaseUrl: KEY_LOG_URL, epoch: 41 });
+
+    it('dumps it after the first one, encrypted as well, and says which epoch it holds', async () => {
+      const dumped: string[] = [];
+      const runDump: BackupDeps['runDump'] = async (url, outFile) => {
+        dumped.push(url);
+        await writeFile(outFile, seededBytes(PLAIN_BYTES, dumped.length));
+      };
+      expect(await runBackup(deps({ readKeyLogFacts, runDump }))).toBe(0);
+      expect(dumped).toEqual([DATABASE_URL, KEY_LOG_URL]);
+      expect([...fake.objects.keys()].sort()).toEqual([
+        KEY_LOG_DUMP,
+        KEY_LOG_MANIFEST,
+        DUMP_KEY,
+        MANIFEST_KEY,
+      ]);
+      const read = (key: string) =>
+        BackupManifestSchema.parse(JSON.parse(fake.objects.get(key)?.body.toString() ?? 'null'));
+      expect(read(KEY_LOG_MANIFEST)).toMatchObject({ objectKey: KEY_LOG_DUMP, keyLogEpoch: 41 });
+      expect(read(MANIFEST_KEY)).not.toHaveProperty('keyLogEpoch');
+      const body = fake.objects.get(KEY_LOG_DUMP)?.body;
+      expect(body?.subarray(0, 8).toString('ascii')).toBe('DBENV01\n');
+      expect(logged().find((line) => line.event === 'backup.done')).toMatchObject({
+        bytes: ENVELOPE_BYTES,
+        keyLogBytes: ENVELOPE_BYTES,
+      });
+    });
+
+    it('keeps as many of its dumps as of the others, so that both end at the same time', async () => {
+      const now = new Date('2027-03-05T08:00:04.000Z').getTime();
+      for (const folder of ['pg', 'pg-keylog']) {
+        for (let night = 1; night <= 20; night += 1) {
+          const day = new Date(now - night * 86_400_000).toISOString().slice(0, 10);
+          const [year = '', month = ''] = day.split('-');
+          const stamp = `${day.replaceAll('-', '')}T080004Z`;
+          fake.objects.set(`${folder}/${year}/${month}/${stamp}.dump.enc`, {
+            body: Buffer.from('x'),
+            lastModified: new Date(now - night * 86_400_000),
+          });
+        }
+      }
+      expect(await runBackup(deps({ readKeyLogFacts }))).toBe(0);
+      const stampsIn = (folder: string) =>
+        [...fake.objects.keys()]
+          .filter((key) => key.startsWith(folder) && key.endsWith('.enc'))
+          .map((key) => key.slice(folder.length));
+      expect(stampsIn('pg/')).toHaveLength(14);
+      expect(stampsIn('pg-keylog/').sort()).toEqual(stampsIn('pg/').sort());
+    });
+
+    it('fails without costing the first dump, and says whose it was', async () => {
+      const runDump: BackupDeps['runDump'] = async (url, outFile) => {
+        if (url === KEY_LOG_URL) throw new DumpFailedError('pg_dump', 1);
+        await writeFile(outFile, seededBytes(PLAIN_BYTES, 1));
+      };
+      expect(await runBackup(deps({ readKeyLogFacts, runDump }))).toBe(1);
+      expect([...fake.objects.keys()].sort()).toEqual([DUMP_KEY, MANIFEST_KEY]);
+      expect(events).toContain('ListObjectsV2Command:replay/');
+      expect(logged().find((line) => line.event === 'backup.failed')).toMatchObject({
+        step: 'dump',
+        of: 'key_log',
+        exitCode: 1,
+      });
+      expect(lines.join()).not.toContain('fixture.invalid');
+    });
   });
 
   it('a failing dump exits 1 and leaves nothing behind', async () => {

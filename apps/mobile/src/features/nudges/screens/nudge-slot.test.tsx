@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 
-import type { InlineNudgeId, NudgeViewModel } from '../view-models/nudge.types';
+import type { NudgeViewModel } from '../view-models/nudge.types';
 
 import * as fixtures from './__fixtures__/nudges.fixtures';
 import { NudgeSlotView } from './nudge-slot';
@@ -19,14 +19,6 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
     throw new Error('nothing here loads an asset');
   },
 }));
-
-/** The four inline nudges: the fixture of each, its id on the page and its sentence. */
-const INLINE: readonly [InlineNudgeId, NudgeViewModel, string][] = [
-  ['after_run', fixtures.nudgeAfterRun.nudge, 'Get deadline alerts on your phone.'],
-  ['after_follow_office', fixtures.nudgeAfterFollowOffice.nudge, 'Hear the moment someone files.'],
-  ['messages_inbox', fixtures.nudgeMessagesInbox.nudge, 'Get replies the moment they arrive.'],
-  ['activity_empty', fixtures.nudgeActivityEmpty.nudge, 'Turn on alerts in the app.'],
-];
 
 /** The roles a person presses, types in or picks: each control of one needs a name. */
 const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
@@ -51,22 +43,19 @@ function present(vm: NudgeViewModel): NonNullable<NudgeViewModel> {
 }
 
 describe('NudgeSlotView', () => {
-  it('renders each nudge fixture', () => {
+  it('renders the nudge', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
-    for (const [id, vm, text] of INLINE) {
-      expect(present(vm).id, id).toBe(id);
-      draw(vm);
-      const row = screen.getByTestId(`nudge.${id}`);
-      expect(within(row).getByText(text), id).toBeDefined();
-      const button = within(row).getByRole('button', { name: 'Get the app' });
-      expect(button.getAttribute('data-testid'), id).toBe(`nudge.${id}-button`);
-      const close = within(row).getByRole('button', { name: 'Close' });
-      expect(close.getAttribute('data-testid'), id).toBe('nudge.dismiss');
-      expect(within(row).getAllByRole('button'), id).toHaveLength(2);
-      // Closed, its popover is not on the page.
-      expect(screen.queryByTestId(`nudge.${id}-qr`), id).toBeNull();
-    }
+    draw(fixtures.nudgeAfterRun.nudge);
+    const row = screen.getByTestId('nudge.after_run');
+    expect(within(row).getByText('Get deadline alerts on your phone.')).toBeDefined();
+    const button = within(row).getByRole('button', { name: 'Get the app' });
+    expect(button.getAttribute('data-testid')).toBe('nudge.after_run-button');
+    const close = within(row).getByRole('button', { name: 'Close' });
+    expect(close.getAttribute('data-testid')).toBe('nudge.dismiss');
+    expect(within(row).getAllByRole('button')).toHaveLength(2);
+    // Closed, its popover is not on the page.
+    expect(screen.queryByTestId('nudge.after_run-qr')).toBeNull();
     cleanup();
     expect(errors).not.toHaveBeenCalled();
     expect(warnings).not.toHaveBeenCalled();
@@ -90,12 +79,8 @@ describe('NudgeSlotView', () => {
   it('an empty slot keeps no height', () => {
     const empty = nothing();
     expect(draw(null).innerHTML).toBe(empty);
-    // The footer and the card are not this slot's to draw, and nothing follows a post any more.
     const afterRun = present(fixtures.nudgeAfterRun.nudge);
-    expect(draw({ ...afterRun, id: 'public_page' }).innerHTML).toBe(empty);
-    expect(draw({ ...afterRun, id: 'right_rail' }).innerHTML).toBe(empty);
-    expect(draw({ ...afterRun, id: 'after_post' }).innerHTML).toBe(empty);
-    // And a nudge that leaves takes its place with it.
+    // A nudge that leaves takes its place with it.
     const view = renderWithProviders(<NudgeSlotView vm={afterRun} />);
     expect(screen.getByTestId('nudge.after_run')).toBeDefined();
     view.rerender(<NudgeSlotView vm={null} />);

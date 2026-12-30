@@ -307,6 +307,11 @@ function before(first: Element, second: Element): boolean {
   return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
+/** The line the list begins with; null where it has none. */
+function lineOver(): string | null {
+  return screen.queryByTestId(EXPLORE_TEST_IDS.resultsLine)?.textContent ?? null;
+}
+
 /** What a screen reader calls an element: its label, or the words in it. */
 function nameOf(element: Element): string {
   return (element.getAttribute('aria-label') ?? element.textContent).trim();
@@ -405,7 +410,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(67);
+    expect(Object.keys(FIXTURES)).toHaveLength(66);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -468,6 +473,7 @@ describe('ExploreScreenView', () => {
     expect(screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence).textContent).toBe(
       'Offices in your districts',
     );
+    expect(lineOver()).toBe('Offices in your districts');
     expect(screen.queryByTestId(EXPLORE_TEST_IDS.map)).toBeNull();
   });
 
@@ -561,7 +567,7 @@ describe('ExploreScreenView', () => {
     }
   });
 
-  it('names the rest of the state and the country where they begin, on every width', () => {
+  it('names the rest of the state where it begins, and the country nowhere, on every width', () => {
     const { data } = fixtures.explorePhases;
     for (const viewport of [COMPACT, [820, 1180], EXPANDED] as const) {
       draw(
@@ -574,10 +580,10 @@ describe('ExploreScreenView', () => {
         name.startsWith('Offices in your districts that touch Rent'),
       );
       expect(own).toBeGreaterThan(-1);
-      expect(names.slice(own + 1, own + 3)).toEqual([
-        'More offices in North Carolina that touch Rent',
-        'Offices across the country that touch Rent',
-      ]);
+      expect(names.slice(own + 1)).toContain('More offices in North Carolina that touch Rent');
+      // The offices of the whole country go on with no line before them.
+      expect(names.join()).not.toContain('across the country');
+      expect(lineOver()).toMatch(/^Offices in your districts that touch Rent/);
     }
   });
 
@@ -628,7 +634,7 @@ describe('ExploreScreenView', () => {
       draw(withData(fixtures.exploreNoResults, { onClearFilters }), viewport);
       gridAt(viewport[0]);
       expect(screen.getByRole('heading', { name: 'No offices match.' })).toBeTruthy();
-      expect(screen.getByText('Try fewer filters or a wider area.')).toBeTruthy();
+      expect(screen.queryByText(/Try fewer filters/)).toBeNull();
       fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.emptyClear));
     }
     expect(onClearFilters).toHaveBeenCalledTimes(2);
@@ -643,7 +649,7 @@ describe('ExploreScreenView', () => {
       expect(screen.getByRole('heading', { name: 'No vacant seat found here.' })).toBeTruthy();
     };
     openAt(null);
-    expect(screen.getByText('Try fewer filters or a wider area.')).toBeTruthy();
+    expect(screen.queryByText(/Try fewer filters/)).toBeNull();
     expect(screen.getByTestId(EXPLORE_TEST_IDS.emptyClear)).toBeTruthy();
     // A level on the map still offers every level.
     openAt('local');
@@ -655,20 +661,16 @@ describe('ExploreScreenView', () => {
     expect(screen.getByRole('heading', { name: 'No offices match.' })).toBeTruthy();
   });
 
-  it("says the offices are the whole country's and offers to set a location", () => {
+  it('offers a person without a place to say where they live', () => {
     draw(fixtures.exploreLocationOff);
     gridAt(COMPACT[0]);
     const notice = screen.getByTestId(EXPLORE_TEST_IDS.locationOff);
-    expect(notice.textContent).toContain(
-      'Showing offices nationwide. Add where you live to see your own.',
-    );
+    expect(notice.textContent).toContain('Add where you live to see your own offices.');
     const action = screen.getByTestId(EXPLORE_TEST_IDS.locationOffSet);
     expect(nameOf(action)).toBe('Set location');
     fireEvent.click(action);
     expect(routerCalls.at(-1)).toEqual({ op: 'push', path: '/settings/location' });
-    expect(screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence).textContent).toBe(
-      'Offices across the country',
-    );
+    expect(lineOver()).toBeNull();
   });
 
   it('stands in for the map while it has nothing to mount with', () => {
@@ -1597,7 +1599,9 @@ describe('ExploreScreenView', () => {
     expect(screen.queryByTestId(school)).toBeNull();
     expect(onOpenOffice).not.toHaveBeenCalled();
     draw(withSearch(fixtures.exploreSearchEmpty, { status: 'idle' }));
-    expect(screen.getByText('Search for a place, office or account.')).toBeTruthy();
+    // The field says what it finds; the line under it, what it also answers.
+    expect(screen.queryByText('Search for a place, office or account.')).toBeNull();
+    expect(screen.getByText(/You can also ask a question/)).toBeTruthy();
     expect(screen.queryByTestId(school)).toBeNull();
   });
 
@@ -1771,19 +1775,18 @@ describe('ExploreScreenView', () => {
     }
   });
 
-  it('Filters asks for vacant seats, and says that others may be open too', () => {
+  it('Filters asks for vacant seats, and its name says it all', () => {
     const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
     draw(withData(fixtures.exploreFiltersOpen, { onPendingFiltersChange }), COMPACT);
     const any = screen.getByTestId('explore.filter-open-seat-any');
     expect(any.getAttribute('aria-checked')).toBe('true');
     expect(screen.getByRole('radio', { name: 'Vacant seats only' })).toBeTruthy();
-    expect(screen.queryByText(/Other seats may be open too/)).toBeNull();
     fireEvent.click(screen.getByTestId('explore.filter-open-seat-known'));
     expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
       ...DEFAULT_EXPLORE_FILTERS,
       openSeat: true,
     });
-    expect(screen.getByText(/Other seats may be open too/)).toBeTruthy();
+    expect(screen.queryByText(/Other seats may be open too/)).toBeNull();
     // The arrows move through the choice and make it.
     fireEvent.keyDown(screen.getByTestId('explore.filter-open-seat-known'), { key: 'ArrowLeft' });
     expect(onPendingFiltersChange).toHaveBeenLastCalledWith(DEFAULT_EXPLORE_FILTERS);
@@ -1795,13 +1798,17 @@ describe('ExploreScreenView', () => {
     const choices = within(screen.getByTestId(EXPLORE_TEST_IDS.filterVote)).getAllByRole('radio');
     expect(choices.map(nameOf)).toEqual(['Any time', '30 days', '90 days', '180 days']);
     expect(choices[0]?.getAttribute('aria-checked')).toBe('true');
-    expect(screen.queryByText(/no known vote day/)).toBeNull();
+    expect(screen.queryByText('Offices with no known value are left out.')).toBeNull();
     fireEvent.click(screen.getByTestId('explore.filter-vote-180'));
     expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
       ...DEFAULT_EXPLORE_FILTERS,
       voteWithin: 180,
     });
-    expect(screen.getByText('Offices with no known vote day are left out.')).toBeTruthy();
+    expect(screen.getByText('Offices with no known value are left out.')).toBeTruthy();
+    // With a least pay too it is said once.
+    fireEvent.click(screen.getByTestId('explore.filter-min-pay-40000'));
+    expect(screen.getAllByText('Offices with no known value are left out.')).toHaveLength(1);
+    fireEvent.click(screen.getByTestId('explore.filter-min-pay-any'));
     fireEvent.keyDown(screen.getByTestId('explore.filter-vote-180'), { key: 'ArrowLeft' });
     expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
       ...DEFAULT_EXPLORE_FILTERS,
@@ -1937,6 +1944,15 @@ describe('ExploreScreenView', () => {
     );
   });
 
+  it('has the switch between the grid and the map with the topics, over any list', () => {
+    for (const vm of [fixtures.exploreGrid, fixtures.exploreVisitor]) {
+      draw(vm, COMPACT);
+      const mode = screen.getByTestId(EXPLORE_TEST_IDS.mode);
+      expect(before(screen.getByTestId(EXPLORE_TEST_IDS.topicsOpen), mode)).toBe(true);
+      expect(before(mode, screen.getByTestId(EXPLORE_TEST_IDS.chips))).toBe(true);
+    }
+  });
+
   it('switches between the grid and the map on a phone alone', () => {
     draw(fixtures.exploreGrid, COMPACT);
     expect(screen.getByTestId('explore.mode-grid')).toBeTruthy();
@@ -1955,7 +1971,7 @@ describe('ExploreScreenView', () => {
     expect(
       before(
         screen.getByTestId(EXPLORE_TEST_IDS.mapStatus),
-        screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence),
+        screen.getByTestId(EXPLORE_TEST_IDS.grid),
       ),
     ).toBe(true);
     draw(fixtures.exploreMapSelected, MEDIUM);
@@ -2142,11 +2158,11 @@ describe('ExploreScreenView', () => {
         const orders = within(menu).getAllByRole('radio');
         expect(orders.map(nameOf)).toEqual([
           'Opportunity',
-          'Best overall. Opportunity, with pay counted in',
+          'Best overall',
           'Easiest to win',
           'Most impact on my issues',
           'Most pay a year',
-          'Most pay over the term. Pay a year times the years in a term',
+          'Most pay over the term',
           'Most pay per hour. An estimate, from the hours a week',
           'Filing closes soonest',
         ]);
@@ -2257,9 +2273,11 @@ describe('ExploreScreenView', () => {
           viewport,
         );
         gridAt(viewport[0]);
+        // Nothing on the screen says so: the page keeps the heading for a screen reader.
         expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
           'Offices across the country',
         );
+        expect(lineOver()).toBeNull();
         const field = screen.getByLabelText('ZIP code', { selector: 'input' });
         fireEvent.change(field, { target: { value: '12' } });
         fireEvent.keyDown(field, { key: 'Enter' });
@@ -2500,6 +2518,44 @@ describe('a window that changes its width', () => {
         gridAt(width);
         expect(field().value, String(width)).toBe('9410');
         expect(document.activeElement, String(width)).toBe(field());
+      }
+    }
+  });
+
+  it("keeps a visitor's row in its place while a ZIP code is looked up, and says so", () => {
+    const { data } = readyOf(fixtures.exploreVisitor);
+    if (data.visitor === null) throw new Error('the fixture has no visitor');
+    const looking = withData(readyOf(fixtures.exploreVisitor), {
+      visitor: { ...data.visitor, zip: { ...data.visitor.zip, status: 'looking', code: '00000' } },
+      grid: { ...data.grid, status: 'loading', items: [] },
+    });
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      const name = String(viewport[0]);
+      cleanup();
+      setViewport(viewport[0], viewport[1]);
+      const at = (vm: ExploreViewModel): ReactElement => (
+        <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
+          <ExploreScreenView vm={vm} />
+        </NowOverrideContext.Provider>
+      );
+      const { rerender } = renderWithProviders(at(fixtures.exploreVisitor));
+      gridAt(viewport[0]);
+      const field = (): HTMLInputElement => screen.getByTestId(EXPLORE_TEST_IDS.zipField);
+      fireEvent.change(field(), { target: { value: '00000' } });
+      act(() => {
+        field().focus();
+      });
+      for (const vm of [looking, fixtures.exploreVisitorZipUnknown]) {
+        rerender(at(vm));
+        expect(screen.getAllByTestId(EXPLORE_TEST_IDS.zipCard), name).toHaveLength(1);
+        expect(field().value, name).toBe('00000');
+        expect(document.activeElement, name).toBe(field());
+        expect(screen.getByTestId(EXPLORE_TEST_IDS.zipNear), name).toBeTruthy();
+        expect(
+          screen.getByTestId(`${EXPLORE_TEST_IDS.zipField}-submit`).getAttribute('aria-busy') ===
+            'true',
+          name,
+        ).toBe(vm === looking);
       }
     }
   });

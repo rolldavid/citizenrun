@@ -20,8 +20,6 @@ type UploadOp =
   | 'preparePhoto'
   | 'send'
   | 'release'
-  | 'pickPostMedia'
-  | 'capture'
   | 'getCameraPermission'
   | 'requestCameraPermission'
   | 'prepareVideo'
@@ -34,7 +32,6 @@ export type UploadFakeCall =
   | { op: 'useFileDrop'; enabled: boolean };
 
 type UploadCapabilities = {
-  captureSupported: boolean;
   dropSupported: boolean;
   videoCompressionSupported: boolean;
 };
@@ -47,7 +44,6 @@ const UNKNOWN_VIDEO_SIZE = 1_000_000;
 const MAX_SIDE = 1080;
 
 const DEFAULT_CAPABILITIES: UploadCapabilities = {
-  captureSupported: true,
   dropSupported: false,
   videoCompressionSupported: true,
 };
@@ -56,10 +52,8 @@ type VideoRejection = Extract<PrepareOutcome, { kind: 'rejected' }>['reason'];
 
 const calls: UploadFakeCall[] = [];
 const picks: PickOutcome[] = [];
-const postPicks: PickOutcome[] = [];
 const videoPicks: PickOutcome[] = [];
 const filePicks: PickFileOutcome[] = [];
-const captures: PickOutcome[] = [];
 const sends: SendOutcome[] = [];
 const state: {
   prepare: PrepareOutcome | null;
@@ -173,18 +167,11 @@ export const upload: UploadModule = {
   release: () => {
     calls.push({ op: 'release', kind: null, size: null });
   },
-  get captureSupported() {
-    return state.capabilities.captureSupported;
-  },
   get dropSupported() {
     return state.capabilities.dropSupported;
   },
   get videoCompressionSupported() {
     return state.capabilities.videoCompressionSupported;
-  },
-  pickPostMedia: () => {
-    calls.push({ op: 'pickPostMedia', kind: null, size: null });
-    return Promise.resolve(postPicks.shift() ?? { kind: 'cancelled' });
   },
   pickVideo: () => {
     calls.push({ op: 'pickVideo', kind: null, size: null });
@@ -193,10 +180,6 @@ export const upload: UploadModule = {
   pickFile: () => {
     calls.push({ op: 'pickFile', kind: null, size: null });
     return Promise.resolve(filePicks.shift() ?? { kind: 'cancelled' });
-  },
-  capture: (mode) => {
-    calls.push({ op: 'capture', kind: mode, size: null });
-    return Promise.resolve(captures.shift() ?? { kind: 'cancelled' });
   },
   getCameraPermission: () => {
     calls.push({ op: 'getCameraPermission', kind: null, size: null });
@@ -233,10 +216,6 @@ export const uploadFake = {
   scriptPick: (outcome: PickOutcome): void => {
     picks.push(outcome);
   },
-  /** Queues the answer of the next pickPostMedia; an empty queue answers cancelled. */
-  scriptPickPostMedia: (outcome: PickOutcome): void => {
-    postPicks.push(outcome);
-  },
   /** Queues the answer of the next pickVideo; an empty queue answers cancelled. */
   scriptPickVideo: (outcome: PickOutcome): void => {
     videoPicks.push(outcome);
@@ -244,10 +223,6 @@ export const uploadFake = {
   /** Queues the answer of the next pickFile; an empty queue answers cancelled. */
   scriptPickFile: (outcome: PickFileOutcome): void => {
     filePicks.push(outcome);
-  },
-  /** Queues the answer of the next capture; an empty queue answers cancelled. */
-  scriptCapture: (outcome: PickOutcome): void => {
-    captures.push(outcome);
   },
   /** Calls the latest onDrop of a mounted useFileDrop while it is enabled. */
   emitDrop: (outcome: PickOutcome): void => {
@@ -301,10 +276,8 @@ export const uploadFake = {
   reset: (): void => {
     calls.length = 0;
     picks.length = 0;
-    postPicks.length = 0;
     videoPicks.length = 0;
     filePicks.length = 0;
-    captures.length = 0;
     sends.length = 0;
     state.prepare = null;
     state.videoRejection = null;

@@ -168,9 +168,14 @@ describe('CampaignsScreenView', () => {
     }
   });
 
-  it('says that candidates are among the officeholders', () => {
-    draw(campaignsFixtures.campaignsPeople);
-    expect(screen.getByText('Includes candidates you follow.')).toBeTruthy();
+  it('explains neither itself nor its kinds', () => {
+    for (const [name, vm] of STATES) {
+      const { container, unmount } = draw(vm);
+      expect(container.textContent, name).not.toMatch(
+        /people you follow|candidates you follow|Only you can see/,
+      );
+      unmount();
+    }
   });
 
   it('counts what is gone without naming it, and removes it on request', () => {

@@ -377,7 +377,7 @@ function MapSheetRow({
                 </Text>
               )}
               {deadline === null || inline ? null : (
-                <DeadlineLine variant="row" text={deadline.text} flagLabel={deadline.flagLabel} />
+                <DeadlineLine text={deadline.text} flagLabel={deadline.flagLabel} />
               )}
             </View>
             <View style={TAIL}>

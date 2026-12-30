@@ -1,4 +1,4 @@
-import { emitEvent, sessions, users } from '@citizenrun/db';
+import { emitEvent, endSessions, sessions, users } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import {
   SESSIONS_PER_USER_MAX,
@@ -81,13 +81,15 @@ export async function isRestoredSession(db: Db | Tx, sessionId: string): Promise
 /**
  * Replace and End one (L-session): deletes one session row and, when it existed, sends
  * `session_ended` to the row's own user, who may not be the one signing in (E-15). True when a
- * row was deleted.
+ * row was deleted. `isClosed`: it was ended from another device, and the one that has its token is to
+ * learn it (T-closed_sessions).
  */
-export async function deleteSession(tx: Tx, sessionId: string): Promise<boolean> {
-  const deleted = await tx
-    .delete(sessions)
-    .where(eq(sessions.id, sessionId))
-    .returning({ id: sessions.id, userId: sessions.userId });
+export async function deleteSession(
+  tx: Tx,
+  sessionId: string,
+  { isClosed = false }: { isClosed?: boolean } = {},
+): Promise<boolean> {
+  const deleted = await endSessions(tx, { sessionId }, { isClosed });
   for (const row of deleted) {
     await emitEvent(tx, { u: row.userId, t: 'session_ended', s: row.id });
   }
@@ -98,14 +100,15 @@ export async function deleteSession(tx: Tx, sessionId: string): Promise<boolean>
  * End all (L-session): deletes every session of the user and sends one `session_ended` with no
  * session id (E-16); returns how many sessions ended. The user's row is locked first, as the restore
  * of a session does, so a session restored at the same moment is either seen here or refused there.
+ * `isClosed`: as with one session.
  */
-export async function deleteAllSessions(tx: Tx, userId: string): Promise<number> {
+export async function deleteAllSessions(
+  tx: Tx,
+  userId: string,
+  { isClosed = false }: { isClosed?: boolean } = {},
+): Promise<number> {
   await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('no key update');
-  // index: sessions_user
-  const deleted = await tx
-    .delete(sessions)
-    .where(eq(sessions.userId, userId))
-    .returning({ id: sessions.id });
+  const deleted = await endSessions(tx, { userId }, { isClosed });
   await emitEvent(tx, { u: userId, t: 'session_ended' });
   return deleted.length;
 }

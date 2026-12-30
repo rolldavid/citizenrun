@@ -18,37 +18,29 @@ const TITLED: ViewStyle = {
   justifyContent: 'space-between',
   gap: space.x3,
 };
-const WORDS: ViewStyle = { flexShrink: 1, gap: space.x1 };
 
-/** The name of the page, what it holds and the way to the map. */
+/** The name of the page and the way to the map. On a phone the bar over the page holds both. */
 export function CampaignsTitle({
   exploreHref,
-}: Pick<CampaignsViewModel, 'exploreHref'>): JSX.Element {
+}: Pick<CampaignsViewModel, 'exploreHref'>): JSX.Element | null {
   const t = useCampaignsT();
   const compact = useBreakpoint().breakpoint === 'compact';
+  if (compact) {
+    return null;
+  }
   return (
     <View style={TITLED}>
-      <View style={WORDS}>
-        {/* On a phone the bar over the page holds the title, and the way to the map. */}
-        {compact ? null : (
-          <Text role="title" heading={1}>
-            {t('campaigns:title')}
-          </Text>
-        )}
-        <Text role="body" tone="secondary">
-          {t('campaigns:lead')}
-        </Text>
-      </View>
-      {compact ? null : (
-        <Button
-          variant="quiet"
-          size="sm"
-          icon="map"
-          label={t('campaigns:exploreMap')}
-          href={exploreHref}
-          testID="campaigns.explore-map"
-        />
-      )}
+      <Text role="title" heading={1}>
+        {t('campaigns:title')}
+      </Text>
+      <Button
+        variant="quiet"
+        size="sm"
+        icon="map"
+        label={t('campaigns:exploreMap')}
+        href={exploreHref}
+        testID="campaigns.explore-map"
+      />
     </View>
   );
 }

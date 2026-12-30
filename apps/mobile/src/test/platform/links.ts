@@ -5,7 +5,6 @@ import type { NudgeId, PublicPageData } from '@citizenrun/shared';
 import type {
   AppTarget,
   BeaconTarget,
-  HistoryStep,
   Links,
   OpenOutcome,
   PageFontFace,
@@ -33,19 +32,16 @@ export type LinksFakeCall =
   | { op: 'removePublicHero'; list?: string }
   | { op: 'keepAddress' }
   | { op: 'releaseAddress' }
-  | { op: 'runViewTransition'; name: string | null }
-  | { op: 'subscribeHistoryStep' }
+  | { op: 'runViewTransition' }
   | { op: 'keepPlace'; path: string; route: string | null };
 
 /** A scripted app target: one answer for every path, or a function of the path the code passed. */
 export type ScriptedAppTarget = AppTarget | null | ((path: string) => AppTarget | null);
 
 type KeyListener = (event: PageKeyEvent) => void;
-type HistoryStepListener = (step: HistoryStep) => boolean;
 
 const calls: LinksFakeCall[] = [];
 const keyListeners = new Set<KeyListener>();
-const historyStepListeners = new Set<HistoryStepListener>();
 const backHolds: (() => void)[] = [];
 const quietWork = new Map<() => void, { onlyFast?: boolean } | undefined>();
 const reloaded = new Set<ReloadReason>();
@@ -183,7 +179,7 @@ export const links: Links = {
     return state.viewTransitionsSupported;
   },
   runViewTransition: async (request) => {
-    calls.push({ op: 'runViewTransition', name: request.name });
+    calls.push({ op: 'runViewTransition' });
     const supported = state.viewTransitionsSupported;
     try {
       await request.update();
@@ -191,13 +187,6 @@ export const links: Links = {
       return supported ? 'skipped' : 'unsupported'; // the module never rejects
     }
     return supported ? 'transitioned' : 'unsupported';
-  },
-  subscribeHistoryStep: (listener) => {
-    calls.push({ op: 'subscribeHistoryStep' });
-    historyStepListeners.add(listener);
-    return () => {
-      historyStepListeners.delete(listener);
-    };
   },
   holdBack: (onBack) => {
     backHolds.push(onBack);
@@ -239,16 +228,6 @@ export const linksFake = {
     for (const listener of [...keyListeners]) {
       listener(event);
     }
-  },
-  /**
-   * Offers a step through the browser's history to the listeners of subscribeHistoryStep, in order,
-   * until one holds it; answers whether one did.
-   */
-  emitHistoryStep: (step: HistoryStep): boolean => {
-    for (const listener of [...historyStepListeners]) {
-      if (listener(step)) return true;
-    }
-    return false;
   },
   /** The system's Back: runs the newest hold and answers whether one took it. */
   pressBack: (): boolean => {
@@ -341,7 +320,6 @@ export const linksFake = {
   reset: (): void => {
     calls.length = 0;
     keyListeners.clear();
-    historyStepListeners.clear();
     backHolds.length = 0;
     quietWork.clear();
     reloaded.clear();

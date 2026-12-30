@@ -3,6 +3,7 @@
 //   tsx scripts/e2e-record-state.ts directions <scope> on|off
 //   tsx scripts/e2e-record-state.ts close-report <report id>
 //   tsx scripts/e2e-record-state.ts sample-votes on|off   made-up votes, for a seed that holds none
+//   tsx scripts/e2e-record-state.ts sample-money on|off   made-up money of a made-up person, the same
 // The public API has no admin route (D-801): on the seeded stack these writes stand in for the
 // owner's switch and an admin's decision, as the seed's own turn-on does (D-577 item 3). Each
 // command runs in one transaction and prints one JSON line. The database is the seeded stack's,
@@ -12,11 +13,13 @@
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createDb, createPool } from '@citizenrun/db';
+// Read by itself, since the entry point of the test harness needs a test runner round it.
+import { insertMoneySurfaceFixture } from '../packages/db/src/testing/money-surface-fixture.ts';
 import { insertSampleVotes, SAMPLE_VOTER } from './e2e-sample-votes.ts';
 import { stackDatabaseName, stackEnv } from './e2e-stack.ts';
 
 const USAGE =
-  'usage: tsx scripts/e2e-record-state.ts scope-rule <scope> | directions <scope> on|off | close-report <report id> | sample-votes on|off';
+  'usage: tsx scripts/e2e-record-state.ts scope-rule <scope> | directions <scope> on|off | close-report <report id> | sample-votes on|off | sample-money on|off';
 const SCOPE = /^(US|[A-Z]{2})$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -26,7 +29,10 @@ export type RecordStateCommand =
   | { kind: 'scope-rule'; scope: string }
   | { kind: 'directions'; scope: string; value: 'on' | 'off' }
   | { kind: 'close-report'; reportId: string }
-  | { kind: 'sample-votes'; value: 'on' | 'off' };
+  | { kind: 'sample-votes' | 'sample-money'; value: 'on' | 'off' };
+
+/** Who has the made-up money: a name and an address that no real person has. */
+const SAMPLE_MONEY_SLUG = 'fixture-moneyholder';
 
 /** The command of the arguments, or null for anything else. */
 export function parseRecordStateArgs(argv: readonly string[]): RecordStateCommand | null {
@@ -46,7 +52,11 @@ export function parseRecordStateArgs(argv: readonly string[]): RecordStateComman
   if (command === 'close-report' && argv.length === 2 && first !== undefined && UUID.test(first)) {
     return { kind: 'close-report', reportId: first };
   }
-  if (command === 'sample-votes' && argv.length === 2 && (first === 'on' || first === 'off')) {
+  if (
+    (command === 'sample-votes' || command === 'sample-money') &&
+    argv.length === 2 &&
+    (first === 'on' || first === 'off')
+  ) {
     return { kind: command, value: first };
   }
   return null;
@@ -148,6 +158,19 @@ export async function runCommand(query: Query, command: RecordStateCommand): Pro
       }
       return { id: String(rows[0].id), slug: String(rows[0].slug) };
     }
+    case 'sample-money': {
+      await query(
+        "update app_flags set enabled = $1, updated_at = now() where key = 'funding_on'",
+        [command.value === 'on'],
+      );
+      const { rows } = await query('select id, slug from people where slug = $1', [
+        SAMPLE_MONEY_SLUG,
+      ]);
+      if (rows[0] === undefined) {
+        throw new Refusal('no sample money');
+      }
+      return { id: String(rows[0].id), slug: String(rows[0].slug) };
+    }
   }
 }
 
@@ -159,6 +182,22 @@ async function makeSampleVotes(pool: ReturnType<typeof createPool>, expected: st
   );
   if (rows[0]?.name === expected && !rows[0].made) {
     await insertSampleVotes(createDb(pool));
+  }
+}
+
+/** The made-up money, inserted once in the seeded stack's database and in no other. */
+async function makeSampleMoney(pool: ReturnType<typeof createPool>, expected: string) {
+  const { rows } = await pool.query<{ name: string; made: boolean; reporter: string | null }>(
+    `select current_database() as name, exists (select 1 from people where slug = $1) as made,
+            (select id from users where handle = 'seed_user_01') as reporter`,
+    [SAMPLE_MONEY_SLUG],
+  );
+  const [row] = rows;
+  if (row?.name === expected && !row.made && row.reporter !== null) {
+    const reported = { reporterId: row.reporter, note: 'Fixture record report' };
+    await createDb(pool).transaction(async (tx) => {
+      await insertMoneySurfaceFixture(tx, reported);
+    });
   }
 }
 
@@ -178,6 +217,9 @@ export async function main(argv: readonly string[], base: Env = process.env): Pr
   try {
     if (command.kind === 'sample-votes') {
       await makeSampleVotes(pool, expected);
+    }
+    if (command.kind === 'sample-money') {
+      await makeSampleMoney(pool, expected);
     }
     const client = await pool.connect();
     try {

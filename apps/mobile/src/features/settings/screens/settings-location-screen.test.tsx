@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
+import { AccessibilityInfo } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { MockInstance } from 'vitest';
 
 import * as fixtures from '@/features/settings/view-models/settings-location.fixtures';
 import type { SettingsLocationViewModel } from '@/features/settings/view-models/settings-location.types';
@@ -84,8 +86,11 @@ const VIEWPORTS = [
 
 const UNAVAILABLE = 'system.state-unavailable';
 const DIALOG = 'settings.location-remove-dialog';
-const SAVED = { kind: 'success', text: 'Your districts are updated.' };
-const REMOVED = { kind: 'success', text: 'Your location is removed.' };
+/** What a phone's screen reader is told; the web's reads the hidden region. */
+let announced: MockInstance<typeof AccessibilityInfo.announceForAccessibility>;
+
+const SAVED = 'Your districts are updated.';
+const REMOVED = 'Your location is removed.';
 const APPROXIMATE = 'Based on your approximate location. Add your address for exact districts.';
 const CHANGED =
   'District lines changed near you. Set your location again to keep your offices right.';
@@ -137,6 +142,7 @@ function settle(): void {
 
 beforeEach(() => {
   toasts.show.mockClear();
+  announced = vi.spyOn(AccessibilityInfo, 'announceForAccessibility');
 });
 
 afterEach(() => {
@@ -314,23 +320,24 @@ describe('SettingsLocationScreenView', () => {
       expect(row.querySelector('a, button, [role="button"], [role="link"]')).toBeNull();
     }
     expect(screen.getAllByRole('listitem')).toHaveLength(4);
-    expect(toasts.show).toHaveBeenCalledTimes(1);
-    expect(toasts.show).toHaveBeenLastCalledWith(SAVED);
+    expect(announced).toHaveBeenCalledTimes(1);
+    expect(announced).toHaveBeenLastCalledWith(SAVED);
+    expect(screen.getByTestId('settings.location-said').textContent).toBe(SAVED);
 
     // Without a saved place there are no rows and nothing is said.
-    toasts.show.mockClear();
+    announced.mockClear();
     draw(fixtures.settingsLocationSet);
     expect(screen.queryAllByTestId('settings.location-district')).toEqual([]);
-    expect(toasts.show).not.toHaveBeenCalled();
+    expect(announced).not.toHaveBeenCalled();
   });
 
-  it('says each saved place once', () => {
+  it('tells a screen reader of each saved place once, and shows no message', () => {
     const saved = fixtures.settingsLocationSaved;
     const view = show(fixtures.settingsLocationSet);
-    expect(toasts.show).not.toHaveBeenCalled();
+    expect(announced).not.toHaveBeenCalled();
     view.rerender(<SettingsLocationScreenView vm={saved} />);
     view.rerender(<SettingsLocationScreenView vm={saved} />);
-    expect(toasts.show).toHaveBeenCalledTimes(1);
+    expect(announced).toHaveBeenCalledTimes(1);
 
     // The next request on its way, then its answer: said again.
     view.rerender(
@@ -338,10 +345,12 @@ describe('SettingsLocationScreenView', () => {
         vm={withData(saved, { submit: { ...saved.data.submit, status: 'sending' } })}
       />,
     );
-    expect(toasts.show).toHaveBeenCalledTimes(1);
+    expect(announced).toHaveBeenCalledTimes(1);
     view.rerender(<SettingsLocationScreenView vm={saved} />);
-    expect(toasts.show).toHaveBeenCalledTimes(2);
-    expect(toasts.show).toHaveBeenLastCalledWith(SAVED);
+    expect(announced).toHaveBeenCalledTimes(2);
+    expect(announced).toHaveBeenLastCalledWith(SAVED);
+    expect(toasts.show).not.toHaveBeenCalled();
+    expect(screen.getByTestId('settings.location-said').textContent).toBe(SAVED);
   });
 
   it('confirms before removing', () => {
@@ -386,8 +395,9 @@ describe('SettingsLocationScreenView', () => {
     view.rerender(<SettingsLocationScreenView vm={fixtures.settingsLocationRemoved} />);
     settle();
     expect(screen.queryByTestId(DIALOG)).toBeNull();
-    expect(toasts.show).toHaveBeenCalledTimes(1);
-    expect(toasts.show).toHaveBeenLastCalledWith(REMOVED);
+    expect(announced).toHaveBeenCalledTimes(1);
+    expect(announced).toHaveBeenLastCalledWith(REMOVED);
+    expect(screen.getByTestId('settings.location-said').textContent).toBe(REMOVED);
     expect(screen.queryByTestId('settings.location-remove')).toBeNull();
   });
 
@@ -410,17 +420,18 @@ describe('SettingsLocationScreenView', () => {
     expect(screen.queryByTestId(DIALOG)).toBeNull();
     // What failed is said where a failed lookup is, and the place is still there to remove.
     expect(notices('alert')).toEqual(['Something went wrong. Try again.']);
-    expect(toasts.show).not.toHaveBeenCalled();
+    expect(announced).not.toHaveBeenCalled();
     expect(screen.getByTestId('settings.location-remove')).toBeTruthy();
   });
 
-  it('toasts once after a removal', () => {
+  it('tells only a screen reader of a removal, once', () => {
     const view = show(fixtures.settingsLocationRemoved);
-    expect(toasts.show).toHaveBeenCalledTimes(1);
-    expect(toasts.show).toHaveBeenLastCalledWith(REMOVED);
+    expect(announced).toHaveBeenCalledTimes(1);
+    expect(announced).toHaveBeenLastCalledWith(REMOVED);
+    expect(screen.getByTestId('settings.location-said').textContent).toBe(REMOVED);
     view.rerender(<SettingsLocationScreenView vm={fixtures.settingsLocationRemoved} />);
     view.rerender(<SettingsLocationScreenView vm={{ ...fixtures.settingsLocationRemoved }} />);
-    expect(toasts.show).toHaveBeenCalledTimes(1);
+    expect(announced).toHaveBeenCalledTimes(1);
   });
 
   it('holds its controls while a removal is on its way', () => {

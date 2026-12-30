@@ -2,7 +2,7 @@ import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
-import { closingLineText, closingPartText, closingRowText } from './deadline-line';
+import { closingPartText, closingRowText } from './deadline-line';
 import type { ClosingInput } from './deadline-line';
 
 // The two functions are pure and live in the component's file. The parts that draw the line load
@@ -22,30 +22,8 @@ const UNKNOWN: ClosingInput = { state: 'unknown', date: null, time: null };
 const NONE: ClosingInput = { state: 'none', date: null, time: null };
 
 describe('the closing texts', () => {
-  it('closing lines', () => {
-    expect(closingLineText(OPEN, t)).toBe(
-      'Filing closes Fri, Nov 27. Confirm with your election office.',
-    );
-    expect(closingLineText(OPEN_AT, t)).toBe(
-      'Filing closes Fri, Nov 27 at 5:00 pm Pacific. Confirm with your election office.',
-    );
-    expect(closingLineText(NOT_OPEN, t)).toBe(
-      'Filing opens Mon, Nov 23. Confirm with your election office.',
-    );
-    expect(closingLineText(CLOSED, t)).toBe('Filing closed Fri, Nov 6.');
-    expect(closingLineText(UNKNOWN, t)).toBe('Filing closes: date unavailable.');
-    expect(closingLineText(NONE, t)).toBe('Next election not known yet.');
-    // A time is said only with the closing day to come: the other states never take one from their input.
-    expect(closingLineText({ ...NOT_OPEN, time: '5:00 pm Pacific' }, t)).toBe(
-      'Filing opens Mon, Nov 23. Confirm with your election office.',
-    );
-    expect(closingLineText({ ...CLOSED, time: '5:00 pm Pacific' }, t)).toBe(
-      'Filing closed Fri, Nov 6.',
-    );
-  });
-
   it('a closing day has the same words where filing is not known to be open', () => {
-    for (const text of [closingLineText, closingRowText, closingPartText]) {
+    for (const text of [closingRowText, closingPartText]) {
       expect(text(CLOSES, t)).toBe(text(OPEN_AT, t));
     }
   });
@@ -73,6 +51,9 @@ describe('the closing texts', () => {
     }
     // A row with no stated time says none.
     expect(closingRowText(OPEN, t)).not.toContain(' at ');
+    // A time is said only with the closing day to come: the other states never take one.
+    expect(closingRowText({ ...NOT_OPEN, time: '5:00 pm Pacific' }, t)).toBe('Opens Mon, Nov 23');
+    expect(closingRowText({ ...CLOSED, time: '5:00 pm Pacific' }, t)).toBe('Closed Fri, Nov 6');
   });
 
   it('the same words after others in one line begin with a small letter', () => {
@@ -87,17 +68,15 @@ describe('the closing texts', () => {
     for (const state of ['open', 'opens', 'closes'] as const) {
       for (const time of [null, '5:00 pm Pacific']) {
         const input: ClosingInput = { state, date: null, time };
-        expect(() => closingLineText(input, t), state).toThrow(RangeError);
         expect(() => closingRowText(input, t), state).toThrow(RangeError);
         expect(() => closingPartText(input, t), state).toThrow(RangeError);
       }
     }
     // The two states with no date to say take none, and filing can have closed on a day nobody knows.
     const closed: ClosingInput = { state: 'closed', date: null, time: null };
-    expect(closingLineText(closed, t)).toBe('Filing closed.');
     expect(closingRowText(closed, t)).toBe('Filing closed');
     expect(closingPartText(closed, t)).toBe('filing closed');
-    expect(() => closingLineText(UNKNOWN, t)).not.toThrow();
+    expect(() => closingRowText(UNKNOWN, t)).not.toThrow();
     expect(() => closingRowText(NONE, t)).not.toThrow();
   });
 });

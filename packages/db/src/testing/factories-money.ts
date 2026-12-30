@@ -890,7 +890,8 @@ export function makeRecordReport(
     sourceUrl: `https://www.fec.gov/data/committee/${fixtureCommitteeId(1)}/?cycle=${String(FIXTURE_MONEY_CYCLE)}`,
     sourceHost: 'www.fec.gov',
     reason: 'wrong_value',
-    note: `Fixture record report ${marker()}`,
+    // The marker is there in a test run alone: whoever writes a note of their own needs none.
+    note: overrides.note === undefined ? `Fixture record report ${marker()}` : overrides.note,
     status: 'open',
     dueAt: shiftMs(ctx.now, 7 * DAY_MS),
     electionWindow: false,

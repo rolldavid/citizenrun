@@ -37,6 +37,7 @@ const BACKUP_WATCH = [
   '/package.json',
   '/pnpm-lock.yaml',
   '/pnpm-workspace.yaml',
+  '/vendor/**',
 ]; // PC9-07
 // D-574: true for an environment only once D-100 spike 13 has passed there.
 const APPLE_WEB_SIGN_IN: Readonly<Record<EnvName, boolean>> = { staging: false, production: false };
@@ -155,6 +156,7 @@ export default defineRailway((ctx) => {
         ? { EXPO_PUBLIC_APPLE_SERVICES_ID: variant.appleServicesId }
         : {}), // D-574
       APP_SECRET_PREVIOUS: preserve(), // sealed; absent until the first APP_SECRET rotation
+      KEY_LOG_NAME_SECRET: preserve(), // sealed; absent until the environment has a key log
       REVIEW_SIGNIN_EMAILS: preserve(),
       REVIEW_SIGNIN_CODE: preserve(), // sealed; present exactly when REVIEW_SIGNIN_EMAILS is
       GEO_API_KEY: preserve(), // D-057
@@ -207,6 +209,9 @@ export default defineRailway((ctx) => {
       APPLE_KEY_ID: preserve(), // D-423
       APPLE_PRIVATE_KEY: preserve(), // D-423; sealed
       APP_SECRET_PREVIOUS: preserve(), // sealed; absent until the first APP_SECRET rotation
+      KEY_LOG_NAME_SECRET: preserve(), // sealed; same value as on api
+      KEY_LOG_SIGNING_KEY: preserve(), // sealed; worker only
+      KEY_LOG_DB_PASSWORD: preserve(), // sealed; worker only: the log's own login
       EMAIL_MONTHLY_QUOTA: '3000', // D-444
       EMAIL_DAILY_QUOTA: '100', // D-444
       ...bucketVars('DATA', data), // D-133

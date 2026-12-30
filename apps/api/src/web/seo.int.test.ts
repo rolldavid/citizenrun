@@ -85,6 +85,32 @@ describe('robots and indexing', () => {
     }
   });
 
+  it('staging refuses known robots, has no sitemap and says noindex in its pages', async () => {
+    await resetStorage();
+    await putTestObject('media', 'sitemaps/sitemap.xml', Buffer.from('<x/>'), 'application/xml');
+    await putTestObject('media', 'sitemaps/offices-0001.xml.gz', gzipSync('<x/>'), 'text/plain');
+    const testApp = await deployedApp('staging');
+    const get = async (path: string, agent: string): Promise<Response> =>
+      testApp.app.request(new URL(path, testApp.deps.env.PUBLIC_URL).toString(), {
+        headers: { 'x-real-ip': '203.0.113.32', 'User-Agent': agent },
+      });
+    const browser = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/18.0 Safari/605.1.15';
+    for (const path of ['/', '/explore', '/v1/openapi.json', STATIC_FILE]) {
+      expect((await get(path, 'GPTBot/1.2')).status, path).toBe(403);
+      expect((await get(path, browser)).status, path).toBe(200);
+    }
+    expect(await (await get('/robots.txt', 'GPTBot/1.2')).text()).toBe(DISALLOW_ALL);
+    for (const path of ['/sitemap.xml', '/sitemaps/offices-0001.xml.gz']) {
+      expect((await get(path, browser)).status, path).toBe(404);
+    }
+    for (const path of ['/', '/explore']) {
+      const html = await (await get(path, browser)).text();
+      expect(html, path).toContain('<meta name="robots" content="noindex">');
+      expect(html, path).not.toContain('<meta name="robots" content="index">');
+    }
+    await resetStorage();
+  });
+
   it('every non-production response carries noindex', async () => {
     const testApp = await deployedApp('staging');
     for (const [path, response] of await routeClassResponses(testApp)) {

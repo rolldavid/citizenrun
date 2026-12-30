@@ -9,7 +9,8 @@ export type DeepLinkInput =
   | { type: 'like' | 'comment' | 'reply' | 'tag'; postId: string }
   | { type: 'repost'; originalId: string }
   | { type: 'follow'; actorHandle: string }
-  | { type: 'help_offer' }
+  // Null for the offers of several people.
+  | { type: 'help_offer'; actorHandle: string | null }
   | {
       type: 'new_filing' | 'claim_prompt' | 'new_registration' | 'candidacy_changed';
       personSlug: string;
@@ -89,7 +90,8 @@ export function notificationDeepLink(input: DeepLinkInput): string {
     case 'follow':
       return `/u/${segment(input.actorHandle)}`;
     case 'help_offer':
-      return '/profile';
+      // The own profile has the list of all who offered.
+      return input.actorHandle === null ? '/profile' : `/u/${segment(input.actorHandle)}`;
     case 'new_filing':
     case 'claim_prompt':
     case 'new_registration':

@@ -17,6 +17,7 @@ import { processStartedAt, writeHeartbeat } from './jobs/ops/heartbeat.ts';
 import { errorClassOf } from './jobs/types.ts';
 import { createWorkerAi } from './lib/ai.ts';
 import { createWorkerDb, createWorkerPool } from './lib/db.ts';
+import { createWorkerKeyLog } from './lib/key-log.ts';
 import { createMailer } from './lib/mailer.ts';
 import {
   ModelFilesError,
@@ -94,6 +95,7 @@ async function start(env: WorkerEnv, logger: Logger): Promise<void> {
   const ai = createWorkerAi(env, logger);
   // The one flag reader of the process (D-556).
   const flags = createFlagReader(db, clock);
+  const keyLog = createWorkerKeyLog(env);
 
   const boss = createBoss({ connectionString: env.DATABASE_URL, logger });
   await boss.start();
@@ -112,6 +114,7 @@ async function start(env: WorkerEnv, logger: Logger): Promise<void> {
     classifier,
     knownMaterial: matchKnownMaterial,
     flags,
+    keyLog,
     clock,
     abort,
   };
@@ -127,7 +130,7 @@ async function start(env: WorkerEnv, logger: Logger): Promise<void> {
   installShutdown(
     createShutdown({
       boss,
-      pool,
+      pool: { end: () => Promise.all([pool.end(), keyLog?.end()]).then(() => undefined) },
       abort,
       logger,
       exit: (code) => process.exit(code),

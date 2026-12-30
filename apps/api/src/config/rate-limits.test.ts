@@ -295,6 +295,42 @@ describe('rate-limit policies', () => {
       'rooms.join': [{ subject: 'user', action: 'roomj', limit: 30, window: '1m', store: 'db' }],
       'rooms.send': [{ subject: 'user', action: 'rooms', limit: 30, window: '1m', store: 'db' }],
       'rooms.write': [{ subject: 'user', action: 'roomw', limit: 120, window: '1m', store: 'db' }],
+      'keyLog.state': [
+        { subject: 'ip', action: 'keylog_state', limit: 600, window: '1h', store: 'memory' },
+        { subject: 'network', action: 'keylog_state', limit: 6000, window: '1h', store: 'memory' },
+      ],
+      'keyLog.follow': [
+        { subject: 'ip', action: 'keylog_follow', limit: 60, window: '1h', store: 'memory' },
+        { subject: 'network', action: 'keylog_follow', limit: 600, window: '1h', store: 'memory' },
+      ],
+      'keyLog.own': [
+        { subject: 'session', action: 'keylog_own', limit: 20, window: '1h', store: 'db' },
+        { subject: 'user', action: 'keylog_own', limit: 60, window: '1h', store: 'db' },
+      ],
+      'protected.read': [
+        { subject: 'session', action: 'pcr', limit: 240, window: '1m', store: 'db' },
+      ],
+      'protected.requests': [
+        { subject: 'session', action: 'pcq', limit: 60, window: '1m', store: 'db' },
+      ],
+      'protected.chatRead': [
+        { subject: 'session', action: 'pcc', limit: 1_200, window: '1m', store: 'db' },
+      ],
+      'protected.send': [{ subject: 'user', action: 'pcs', limit: 60, window: '1m', store: 'db' }],
+      'protected.write': [
+        { subject: 'user', action: 'pcw', limit: 240, window: '1m', store: 'db' },
+      ],
+      'protected.devices': [
+        { subject: 'user', action: 'pcd', limit: 30, window: '1m', store: 'db' },
+      ],
+      'protected.entries': [
+        { subject: 'session', action: 'pce', limit: 10, window: '1m', store: 'db' },
+      ],
+      'protected.packages': [
+        { subject: 'user', action: 'pcp', limit: 40, window: '1m', store: 'db' },
+        { subject: 'user', action: 'pcp_day', limit: 500, window: '1d', store: 'db' },
+      ],
+      'protected.files': [{ subject: 'user', action: 'pcf', limit: 60, window: '1m', store: 'db' }],
       'chats.read': [{ subject: 'user', action: 'chatr', limit: 120, window: '1m', store: 'db' }],
       'chats.links': [{ subject: 'user', action: 'chatl', limit: 120, window: '1m', store: 'db' }],
       'chats.unread': [{ subject: 'user', action: 'chatu', limit: 120, window: '1m', store: 'db' }],
@@ -398,7 +434,7 @@ describe('rate-limit policies', () => {
       for (const rule of rules) {
         expect(rule.action).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/);
         expect(['1m', '1h', '1d']).toContain(rule.window);
-        expect(['user', 'ip', 'network']).toContain(rule.subject);
+        expect(['user', 'session', 'ip', 'network']).toContain(rule.subject);
       }
     }
   });

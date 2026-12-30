@@ -238,6 +238,8 @@ type LastMessageFact = {
   attachment: 'video' | 'file' | null;
   sharedType: 'post' | 'office' | 'person' | 'user' | null;
   removed: boolean;
+  /** A text nobody but the two can read came after it. */
+  overtaken: boolean;
 };
 
 /** The last messages' kind, sender, status and removal, by primary key; no text. */
@@ -248,11 +250,13 @@ async function loadLastMessageFacts(
   if (ids.length === 0) {
     return new Map();
   }
-  // index: messages_pkey, chat_attachments_message_id_key
+  // index: messages_pkey, chat_attachments_message_id_key, conversations_pkey, chat_queues_conversation
   const rows = await db.execute<LastMessageFact>(
     sql`select m.id, sender_id as "senderId", status, (media_key is not null) as "hasMedia",
                shared_type as "sharedType", (deleted_at is not null) as removed,
-               a.kind as attachment
+               a.kind as attachment,
+               exists (select 1 from conversations c join chat_queues q on q.conversation_id = c.id
+                       where c.id = m.conversation_id and c.last_message_at > m.created_at) as overtaken
         from messages m left join chat_attachments a on a.message_id = m.id
         where m.id = any(${sql.param([...ids])}::uuid[])`,
     'objects',
@@ -274,7 +278,8 @@ function lastMessageOf(
     return null;
   }
   const fact = facts.get(row.lastMessageId);
-  if (fact === undefined) {
+  // An old readable message is not the last one of a chat that is protected now.
+  if (fact === undefined || fact.overtaken) {
     return null;
   }
   const carries = fact.removed ? null : fact.attachment;

@@ -13,6 +13,6 @@ it('joins the words of shared things to the instances made before they load and 
     expect(t('share:sheet.copy')).toBe('Copy link');
     expect(t('cards:sharedCard.gone')).toBe('No longer available.');
     expect(t('share:button')).toBe('Share');
-    expect(t('cards:repost.one', { name: 'A. Person' })).toContain('A. Person');
+    expect(t('cards:scope.state')).toBe('In your state');
   }
 });

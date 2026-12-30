@@ -1,4 +1,4 @@
-import { authIdentities, sessions, users } from '@citizenrun/db';
+import { authIdentities, closedSessions, sessions, users } from '@citizenrun/db';
 import {
   captureOsEvents,
   insertConversation,
@@ -168,6 +168,27 @@ describe('POST /v1/auth/apple/notifications', () => {
     });
     const jobs = await queuedJobs(testApp.deps.db, 'account.delete');
     expect(jobs.map((job) => job.data)).toEqual([{ userId: user.id, skipDeferral: false }]);
+  });
+
+  it('remembers the sessions of an account that is gone, and of no other', async () => {
+    const { db } = testApp.deps;
+    for (const { type, email } of [
+      { type: 'consent-revoked', email: null },
+      { type: 'account-deleted', email: 'kept@example.test' },
+    ] as const) {
+      const { subject } = await appleUser(email);
+      await expectOk(await send({ type, sub: subject }));
+      expect(await db.$count(closedSessions)).toBe(0);
+    }
+    const { user, subject } = await appleUser(null);
+    const held = await db
+      .select({ tokenHash: sessions.tokenHash, expiresAt: sessions.expiresAt })
+      .from(sessions)
+      .where(eq(sessions.userId, user.id));
+    await expectOk(await send({ type: 'account-deleted', sub: subject }));
+    const remembered = await db.select().from(closedSessions);
+    expect(remembered).toHaveLength(2);
+    expect(remembered).toEqual(expect.arrayContaining(held));
   });
 
   it('consent-revoked for a user whose only identity was Apple keeps the account', async () => {

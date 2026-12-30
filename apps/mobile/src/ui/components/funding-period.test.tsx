@@ -608,14 +608,13 @@ describe('FundingPeriod', () => {
     }
   });
 
-  it('says what the bars compare over the rows that have one', () => {
-    const [first, ...rest] = STATES.covered.groups;
+  it('sets the rows right under the heading of their group, with no line about their bars', () => {
+    const [first] = STATES.covered.groups;
     if (first === undefined) throw new Error('the period has groups');
-    const note = 'Bars compare each committee with the largest.';
-    const root = draw({ ...STATES.covered, groups: [{ ...first, barNote: note }, ...rest] });
-    const order = words(root).map((node) => node.textContent);
-    expect(order.indexOf(note)).toBe(order.indexOf(first.heading.text) + 1);
-    expect(order.filter((each) => each === note)).toHaveLength(1);
+    const root = draw(STATES.covered);
+    const [group] = [...root.querySelectorAll(`[data-testid="${first.testID}"]`)];
+    expect(group?.children[1]?.getAttribute('role')).toBe('list');
+    expect(root.textContent).not.toContain('Bars compare');
   });
 
   it('keeps the order it is given', () => {

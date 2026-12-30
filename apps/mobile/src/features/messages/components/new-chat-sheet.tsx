@@ -70,14 +70,15 @@ function Ways({ vm }: { vm: NewChatViewModel }): JSX.Element {
         <ListRow
           leading={<WayMark icon="profile" round={true} />}
           title={t('messages:newChat.direct')}
-          subtitle={
-            <Text role="caption" tone="secondary">
-              {paused
-                ? (vm.dmsOpen.message ?? t('errors:dms_paused'))
-                : t('messages:newChat.directBody')}
-            </Text>
-          }
-          {...(paused ? {} : { onPress: vm.onDirect, trailing: { kind: 'chevron' } as const })}
+          {...(paused
+            ? {
+                subtitle: (
+                  <Text role="caption" tone="secondary">
+                    {vm.dmsOpen.message ?? t('errors:dms_paused')}
+                  </Text>
+                ),
+              }
+            : { onPress: vm.onDirect, trailing: { kind: 'chevron' } as const })}
           testID="messages.new-direct"
         />
         {vm.roomsOpen ? (
@@ -85,11 +86,6 @@ function Ways({ vm }: { vm: NewChatViewModel }): JSX.Element {
             <ListRow
               leading={<WayMark icon="people" round={false} />}
               title={t('messages:newChat.group')}
-              subtitle={
-                <Text role="caption" tone="secondary">
-                  {t('messages:newChat.groupBody')}
-                </Text>
-              }
               onPress={vm.onGroup}
               trailing={{ kind: 'chevron' }}
               testID="messages.new-group"
@@ -97,11 +93,6 @@ function Ways({ vm }: { vm: NewChatViewModel }): JSX.Element {
             <ListRow
               leading={<WayMark icon="map" round={false} />}
               title={t('messages:newChat.discussion')}
-              subtitle={
-                <Text role="caption" tone="secondary">
-                  {t('messages:newChat.discussionBody')}
-                </Text>
-              }
               onPress={vm.onExplore}
               trailing={{ kind: 'chevron' }}
               testID="messages.new-discussion"
@@ -136,9 +127,6 @@ function NameStep({ vm }: { vm: NewChatViewModel }): JSX.Element {
           <InvitedPerson key={entry.user.id} user={entry.user} />
         ))}
       </View>
-      <Text role="caption" tone="secondary">
-        {t('messages:newChat.note')}
-      </Text>
     </ScrollView>
   );
 }

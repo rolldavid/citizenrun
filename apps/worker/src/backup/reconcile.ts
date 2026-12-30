@@ -6,7 +6,9 @@ import { PgBoss } from 'pg-boss';
 import { loadEnv } from '../env.ts';
 import type { WorkerEnv } from '../env.ts';
 import { createWorkerDb } from '../lib/db.ts';
+import { createWorkerKeyLog } from '../lib/key-log.ts';
 import { createWorkerBuckets } from '../lib/storage.ts';
+import { compareNames } from './reconcile-key-log.ts';
 import {
   RECONCILE_USAGE,
   ReconcileStepError,
@@ -127,6 +129,8 @@ async function run(env: WorkerEnv, options: ReconcileOptions, log: Logger): Prom
     log.error('reconcile.boss_error', { errorClass: errorClassOf(error) });
   });
   const buckets = createWorkerBuckets(env);
+  const keyLog = createWorkerKeyLog(env);
+  const now = () => new Date();
   try {
     await boss.start();
     const report = await runReconcile(
@@ -134,8 +138,9 @@ async function run(env: WorkerEnv, options: ReconcileOptions, log: Logger): Prom
         store: createReconcileStore({ db, boss, enqueue: createEnqueue(boss) }),
         objects: createReconcileObjects({ backups: buckets.backups, media: buckets.media }),
         keys: loadKeyRing(env.APP_SECRET, env.APP_SECRET_PREVIOUS),
+        compareNames: (asked) => compareNames({ db, keyLog, backups: buckets.backups, now }, asked),
         log,
-        now: () => new Date(),
+        now,
       },
       options,
     );
@@ -151,6 +156,7 @@ async function run(env: WorkerEnv, options: ReconcileOptions, log: Logger): Prom
   } finally {
     await boss.stop({ graceful: false }).catch(() => undefined);
     await pool.end().catch(() => undefined);
+    await keyLog?.end().catch(() => undefined);
     for (const bucket of Object.values(buckets)) {
       bucket.client.destroy();
     }

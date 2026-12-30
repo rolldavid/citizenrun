@@ -49,7 +49,6 @@ export * from './switch';
 export * from './segmented-control';
 export * from './tabs';
 export * from './chip';
-// C-Progress's file also exports the bar it shares with C-Meter; `@/ui` takes the component alone.
 export { Progress } from './progress';
 export type { ProgressProps } from './progress';
 export * from './sticky-footer';
@@ -69,7 +68,6 @@ export * from './photo-credit';
 export * from './stat-row';
 export * from './filing-timeline';
 export * from './big-number';
-export * from './meter';
 export * from './position-summary';
 export * from './deadline-ring';
 export * from './deadline-block';
@@ -83,7 +81,6 @@ export * from './issue-grid';
 export * from './chip-row';
 export * from './office-tile';
 export * from './profile-header';
-export * from './card-shell';
 // C-ActionRow's file also exports the width lock and the done stamp it shares with C-FollowButton;
 // `@/ui` takes the row and its types alone.
 export { ActionRow } from './action-row';
@@ -100,15 +97,9 @@ export { ProgressRing } from './progress-ring';
 export type { ProgressRingProps } from './progress-ring';
 export { ProgressCard } from './progress-card';
 export type { ProgressCardProps } from './progress-card';
-// The two cards share their meta rows and their caption with the cards built on them, by file:
-// only the cards themselves reach `@/ui`.
-export { OfficeCard } from './office-card';
-export type { OfficeCardProps } from './office-card';
-export * from './repost-header';
 // The feed's chrome and the right column's modules: each file also exports the cap it draws to
 // for its own test; `@/ui` takes the components alone.
 export * from './new-posts-pill';
-export * from './get-app-card';
 export * from './video-player';
 // C-MediaGrid's file also exports its layout rule for its own test; `@/ui` takes the grid alone.
 export { MediaGrid } from './media-grid';

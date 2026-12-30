@@ -3,14 +3,12 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { Screen } from '@/ui/components/screen';
-import { size, space } from '@/ui/tokens';
 
 import type { GetAppBarViewModel } from '../view-models/get-app-bar.types';
-import type { GetAppCardViewModel, NudgeViewModel } from '../view-models/nudge.types';
+import type { NudgeViewModel } from '../view-models/nudge.types';
 import type { PublicPageChrome } from '../view-models/public-page.types';
 
 import { GetAppBarHostView } from './get-app-bar-host';
-import { GetAppCardSlotView } from './get-app-card-slot';
 import { NudgeSlotView } from './nudge-slot';
 import { PublicFooter } from './public-footer';
 
@@ -18,14 +16,10 @@ import { PublicFooter } from './public-footer';
 export type NudgesSpecimen = {
   bar: GetAppBarViewModel | null;
   nudge: NudgeViewModel;
-  card: GetAppCardViewModel | null;
   footer: PublicPageChrome | null;
 };
 
 const FRAME: ViewStyle = { flex: 1 };
-const PIECES: ViewStyle = { rowGap: space.x4 };
-// As wide as the right column the card stands in on Home.
-const CARD_COLUMN: ViewStyle = { width: size.rightColumn, maxWidth: '100%' };
 
 /**
  * The capture frame of the get-the-app pieces, for the development routes only: each piece alone,
@@ -43,14 +37,7 @@ export function NudgesSpecimenScreenView({ vm }: { vm: NudgesSpecimen }): JSX.El
         testID="nudges.specimen"
         footer={vm.footer === null ? null : <PublicFooter chrome={vm.footer} />}
       >
-        <View style={PIECES}>
-          <NudgeSlotView vm={vm.nudge} />
-          {vm.card === null ? null : (
-            <View style={CARD_COLUMN}>
-              <GetAppCardSlotView vm={vm.card} />
-            </View>
-          )}
-        </View>
+        <NudgeSlotView vm={vm.nudge} />
       </Screen>
     </View>
   );

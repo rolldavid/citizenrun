@@ -1,63 +1,17 @@
 import { assertNever } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { JSX } from 'react';
-import { useTranslation } from 'react-i18next';
 
-import { useSharesOpen } from '@/lib/shares-open';
-import type { ShareMenuItemId, ShareMenuViewModel } from '@/lib/view-models/common.types';
-import { Menu } from '@/ui/components/menu';
+import { setShareMenuAwaited } from '@/lib/shares-open';
+import type { ShareMenuViewModel } from '@/lib/view-models/common.types';
 import type { MenuProps } from '@/ui/components/menu';
 import { showToast } from '@/ui/components/toast';
 
+import { shareMenuCode } from './share-menu-loader';
 import { useSafetyT } from './use-safety-t';
 
-type MenuItem = MenuProps['items'][number];
 type ShareNotice = NonNullable<ShareMenuViewModel['notice']>;
-
-/** The catalog the row after the device's own is worded from. */
-const EXTRA_NAMESPACES = ['messages'] as const;
-
-/** One row of the menu. Its words never name a platform: what is offered comes from the view-model. */
-function itemOf(id: ShareMenuItemId, t: TFunction, onSelect: () => void): MenuItem {
-  switch (id) {
-    case 'shareImage':
-      return {
-        id: 'share-image',
-        label: t('common:device.share.shareImage'),
-        icon: 'share',
-        onSelect,
-      };
-    case 'shareLink':
-      return {
-        id: 'share-link',
-        label: t('common:device.share.shareLink'),
-        icon: 'share',
-        onSelect,
-      };
-    case 'copyLink':
-      return {
-        id: 'copy-link',
-        label: t('common:device.share.copyLink'),
-        icon: 'link',
-        onSelect,
-      };
-    case 'downloadImage':
-      return {
-        id: 'download-image',
-        label: t('common:device.share.downloadImage'),
-        icon: 'image',
-        onSelect,
-      };
-    default:
-      return assertNever(id);
-  }
-}
-
-/** The row after the device's own: a message. */
-function messageItem(t: TFunction, onSelect: () => void): MenuItem {
-  return { id: 'send-in-message', label: t('messages:share.send'), icon: 'messages', onSelect };
-}
 
 function noticeText(kind: ShareNotice['kind'], t: TFunction): string {
   switch (kind) {
@@ -71,13 +25,10 @@ function noticeText(kind: ShareNotice['kind'], t: TFunction): string {
 }
 
 /**
- * The share menu (PM-share): one C-Menu by the control that opened it, a sheet on a phone, with the
- * items the view-model lists, in its order. A chosen item runs inside the press itself (D-184), and
- * the view-model closes the menu when the share ends. C-Menu asks to close before it acts, and
- * closing gives up the share that was prepared, so that request is passed on only when no item was
- * chosen. Each new notice of the view-model is said once, in a toast. The rows the view-model lists
- * as extra follow the device's own, or stand first while sharing is open, in its order; choosing one
- * closes the menu through the view-model before what it opens appears.
+ * The share menu (PM-share) as a page holds it. Its rows load on demand, from the press at the
+ * latest, and until they are here the control that was pressed shows that it waits. Where they do not
+ * come the page says so and gives the share up, so the next press asks again. Each new notice of the
+ * view-model is said once, in a toast.
  */
 export function ShareMenu({
   vm,
@@ -85,35 +36,36 @@ export function ShareMenu({
 }: {
   vm: ShareMenuViewModel;
   anchor: MenuProps['anchor'];
-}): JSX.Element {
+}): JSX.Element | null {
   const t = useSafetyT();
-  const { t: extra } = useTranslation(EXTRA_NAMESPACES);
-  // The typed t accepts catalog keys only; the rows pass each key as a plain string.
-  const extraT = extra as unknown as TFunction;
-  const { onClose, onSelect, notice } = vm;
+  const { onClose, notice } = vm;
+  const wanted = vm.open || vm.opening;
+  shareMenuCode.useAhead(true);
+  const { parts, failed, retry } = shareMenuCode.useParts(wanted);
 
-  // How many closes C-Menu has asked for that no chosen item took back, and how many of them were
-  // passed on. A chosen item takes back the close asked for in the same press, so the count stands
-  // still and nothing is passed on.
-  const [asked, setAsked] = useState(0);
-  const passed = useRef(0);
-  const latestClose = useRef(onClose);
+  const awaited = wanted && parts === null;
   useEffect(() => {
-    latestClose.current = onClose;
+    if (!awaited) return undefined;
+    setShareMenuAwaited(true);
+    return () => {
+      setShareMenuAwaited(false);
+    };
+  }, [awaited]);
+
+  // The words and the way to close of the latest render.
+  const latest = useRef({ t, onClose });
+  useEffect(() => {
+    latest.current = { t, onClose };
   });
   useEffect(() => {
-    if (asked > passed.current) {
-      latestClose.current();
-    }
-    passed.current = asked;
-  }, [asked]);
+    if (!failed) return;
+    showToast({ kind: 'error', text: noticeText('failed', latest.current.t) });
+    latest.current.onClose();
+    // Forgets the try that failed. Nothing is asked for before the next press.
+    retry();
+  }, [failed, retry]);
 
-  // The words of the latest render, and the last notice said. A notice already there when the menu
-  // is first drawn is not said again.
-  const words = useRef(t);
-  useEffect(() => {
-    words.current = t;
-  });
+  // The last notice said. One already there when the page is first drawn is not said again.
   const seq = notice?.seq ?? null;
   const kind = notice?.kind ?? null;
   const said = useRef(seq);
@@ -121,39 +73,11 @@ export function ShareMenu({
     if (seq !== null && kind !== null && seq !== said.current) {
       showToast({
         kind: kind === 'copied' ? 'success' : 'error',
-        text: noticeText(kind, words.current),
+        text: noticeText(kind, latest.current.t),
       });
     }
     said.current = seq;
   }, [seq, kind]);
 
-  const own = vm.items.map((id) =>
-    itemOf(id, t, () => {
-      // An item was chosen: the close asked for a moment ago is not a dismissal.
-      setAsked((count) => count - 1);
-      onSelect(id);
-    }),
-  );
-  const extras = vm.extraItems.map((item) =>
-    messageItem(extraT, () => {
-      // The row closes the menu itself, before the dialog or the picker it opens.
-      setAsked((count) => count - 1);
-      item.onSelect();
-    }),
-  );
-  // As in the share window, what stays in the app comes before what leaves it.
-  const items = useSharesOpen() ? [...extras, ...own] : [...own, ...extras];
-
-  return (
-    <Menu
-      open={vm.open}
-      onClose={() => {
-        setAsked((count) => count + 1);
-      }}
-      anchor={anchor}
-      items={items}
-      label={t('common:device.share.share')}
-      testID="safety.share-menu"
-    />
-  );
+  return parts === null ? null : <parts.ShareMenuRows vm={vm} anchor={anchor} />;
 }

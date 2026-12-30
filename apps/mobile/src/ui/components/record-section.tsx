@@ -44,8 +44,6 @@ export type RecordSectionProps = {
   votes?: ReactNode;
   /** The votes are being fetched: what stands under them waits, so that they never push it down. */
   votesOnTheWay?: boolean;
-  /** What the topics' counts are of, over the first of them; null where none has a count. */
-  topicsNote: string | null;
   /** The topics, in the order sent. */
   topics: readonly RecordTopicProps[];
   /** Said at the foot when this build has no words for a line; null otherwise. */
@@ -73,7 +71,6 @@ const BLOCK: ViewStyle = { marginTop: space.x4 };
 const LINES: ViewStyle = { gap: space.x1 };
 const BODY_PART: ViewStyle = { marginTop: space.x3 };
 const TOPICS: ViewStyle = { marginTop: space.x6, gap: space.x2 };
-const TOPICS_NOTE: ViewStyle = { marginBottom: space.x1 };
 const AFTER_TOPICS: ViewStyle = { marginTop: space.x6 };
 // The lens at the end of its own row under the heading.
 const LENS: ViewStyle = { marginTop: space.x3, alignItems: 'flex-end' };
@@ -95,7 +92,6 @@ export function RecordSection({
   title,
   coverage,
   bodies,
-  topicsNote,
   topics,
   note,
   ownerReply,
@@ -156,13 +152,6 @@ export function RecordSection({
       {preview ? groups : null}
       {topics.length === 0 ? null : (
         <View style={TOPICS}>
-          {topicsNote === null ? null : (
-            <View style={TOPICS_NOTE}>
-              <Text role="caption" tone="secondary">
-                {topicsNote}
-              </Text>
-            </View>
-          )}
           {topics.map((topic) => (
             <RecordTopic key={topic.testID} {...topic} />
           ))}

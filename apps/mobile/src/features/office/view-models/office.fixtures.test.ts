@@ -370,16 +370,7 @@ describe('the office fixtures', () => {
       expect(data.share, name).not.toBeNull();
       expect(data.shareMenu.open, name).toBe(name === 'officeShareMenu');
       expect(data.menu.onShare, name).not.toBeNull();
-      expect(
-        [
-          data.menu.onWhy,
-          data.menu.onHide,
-          data.menu.onBlock,
-          data.menu.onRemoveTag,
-          data.menu.onDelete,
-        ],
-        name,
-      ).toEqual([null, null, null, null, null]);
+      expect(data.menu.onBlock, name).toBeNull();
     }
   });
 

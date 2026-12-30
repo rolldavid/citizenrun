@@ -13,6 +13,7 @@ import type {
   DeletionOutcome,
   ModerationOutcome,
   NotifyJob,
+  ReconcileDeps,
   ReconcileObjects,
   ReconcileOptions,
   ReconcileStore,
@@ -181,9 +182,13 @@ function harness(world: World, ring: KeyRing = RING) {
       lines.push(line);
     },
   });
+  const compareNames: ReconcileDeps['compareNames'] = (options) => {
+    record('compareNames', options);
+    return Promise.resolve({ changed: 3, caughtUp: 1, behind: 1, refused: 0 });
+  };
   const run = (options: Partial<ReconcileOptions> = {}) =>
     runReconcile(
-      { store, objects, keys: ring, log, now: () => NOW },
+      { store, objects, keys: ring, compareNames, log, now: () => NOW },
       { since: SINCE, target: 'live', apply: true, ...options },
     );
   const named = (fn: string): Call[] => calls.filter((call) => call.fn === fn);
@@ -585,7 +590,18 @@ describe('runReconcile', () => {
       ['reconcile.step', 2],
       ['reconcile.step', 3],
       ['reconcile.step', 4],
+      ['reconcile.step', 8],
       ['reconcile.done', null],
     ]);
+  });
+
+  it('compares the names of the key log last, as everything before it changes what is true', async () => {
+    const { calls, lines, run } = harness(emptyWorld());
+    const report = await run();
+    const options = { since: SINCE, target: 'live', apply: true };
+    expect(calls.at(-1)).toEqual({ fn: 'compareNames', args: [options] });
+    const counts = { changed: 3, caughtUp: 1, behind: 1, refused: 0 };
+    expect(report.keyLog).toEqual(counts);
+    expect(JSON.parse(lines.at(-2) ?? '')).toMatchObject({ step: 8, hasKeyLog: true, ...counts });
   });
 });

@@ -116,7 +116,6 @@ import { useLevelPhrases } from './level-words';
 import { MapCredit, useMapCreditSize } from './map-credit';
 import { MAX_ZOOM, MIN_ZOOM } from './map-constants';
 import type { MapSelection, MapViewport, OfficeMapProps } from './office-map.types';
-import { usePlaceHint } from './place-hint-session';
 import { mapKnowsNextVotes, mapKnowsOpenSeats, matchCountOf, matchLevelsOf } from './match-count';
 import {
   PLACE_KINDS,
@@ -261,7 +260,7 @@ const NOTES: ViewStyle = {
 };
 // What the map has none of, and the way to every level under it.
 const EMPTY: ViewStyle = { alignItems: 'flex-start', gap: space.x2 };
-// One short line, said until it has been done once.
+// One short line.
 const HINT: ViewStyle = {
   paddingVertical: space.x1,
   paddingHorizontal: space.x3,
@@ -537,7 +536,6 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     return { ...view, chosen: { districtId, moved: movedByHand.current, box } };
   };
   // What a press does is said until a place has been chosen, once.
-  const hintOwed = usePlaceHint(selection !== null);
 
   const openingId = selection !== null && selection.districtId === opening ? opening : null;
   const selectionLabel = useMemo(() => {
@@ -1847,10 +1845,10 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     zoom: !levelDrawn ? null : isOut && level === 'state' ? MIN_ZOOM : (camera?.zoom ?? null),
     firstZoom,
   });
-  // Until a place is chosen the map says what choosing one gives. It waits for the districts it speaks of.
+  // While no place is chosen the map tells a screen reader what choosing one gives. It waits for the districts it speaks of.
   // A map that waits for the shapes of the states has nothing to choose.
   const prompted =
-    hintOwed &&
+    selection === null &&
     !loading &&
     !(isOut && states.length === 0) &&
     notice === null &&
@@ -1875,14 +1873,13 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const onlyLevel = Object.entries(filter).every(
     ([key, value]) => key === 'level' || value === null || value === false,
   );
-  // One line at a time in the corner: nothing of this level here, else where its borders start, else what to press.
+  // One line at a time in the corner: nothing of this level here, else where its borders start.
   const empty =
     emptyFor === filter &&
     !loading &&
     notice !== 'offline' &&
     (level === null ? !onlyLevel && selection === null : true);
   const bordersLater = notice === 'zoomIn' && level !== null && selection === null && !empty;
-  const promptShown = prompted && !empty;
   // Tiles made before they told a fact: gone with the first version that does.
   const openNotOnMap = filter.openSeat && !mapKnowsOpenSeats(meta.filterKeys);
   const voteNotOnMap = filter.voteWithin !== null && !mapKnowsNextVotes(meta.filterKeys);
@@ -2068,6 +2065,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       ) : null}
       <View style={UNSEEN}>
         <Text role="caption">{hint}</Text>
+        {prompted && !empty ? (
+          <Text role="caption" testID="explore.map-prompt">
+            {promptFor(level)}
+          </Text>
+        ) : null}
       </View>
       <MapLoading pulsing={status.kind === 'loading' && !isOffline} shown={loading} />
       {byKeyboard ? (
@@ -2213,7 +2215,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
               )}
             </View>
           ) : null}
-          {notesShown && (promptShown || bordersLater || impactFilterSet || tilesNote !== null) ? (
+          {notesShown && (bordersLater || impactFilterSet || tilesNote !== null) ? (
             <View
               // A drag that starts on the note moves the map under it.
               pointerEvents="none"
@@ -2227,11 +2229,6 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
               {bordersLater ? (
                 <Text role="caption" testID="explore.map-borders">
                   {t('explore:map.bordersCloser', { borders: levelPhrases.borders(level) })}
-                </Text>
-              ) : null}
-              {promptShown ? (
-                <Text role="caption" testID="explore.map-prompt">
-                  {promptFor(level)}
                 </Text>
               ) : null}
               {impactFilterSet ? (

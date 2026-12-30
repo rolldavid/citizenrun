@@ -10,6 +10,7 @@ export type KeyedInput =
   | { kind: 'addr'; addr: string; now: Date } // input: 'addr:' + UTC YYYY-MM-DD + ':' + normalised address
   | { kind: 'network'; network: string; now: Date } // input: 'network:' + UTC YYYY-MM-DD + ':' + the /48
   | { kind: 'user'; userId: string } // input: 'user:' + the uuid
+  | { kind: 'pair'; from: string; to: string } // input: 'pair:' + the one uuid + ':' + the other
   | { kind: 'order'; text: string }; // input: 'order:' + what an order of a list was made from
 
 const HEX_PATTERN = /^[0-9a-fA-F]+$/;
@@ -48,6 +49,8 @@ function keyedInputText(input: KeyedInput): string {
       return `network:${input.now.toISOString().slice(0, ISO_DATE_LENGTH)}:${input.network}`;
     case 'user':
       return `user:${input.userId}`;
+    case 'pair':
+      return `pair:${input.from}:${input.to}`;
     case 'order':
       return `order:${input.text}`;
     default:

@@ -42,6 +42,7 @@ export const STEP_NAMES = [
   'seal',
   'owner-values',
   'database',
+  'key-log',
   'bucket-cors',
   'usage-limits',
   'service-config-fallbacks',
@@ -52,6 +53,9 @@ export const STEP_NAMES = [
 ] as const;
 
 export type StepName = (typeof STEP_NAMES)[number];
+
+/** Runs only when `--only` names it: an environment has no key log until its owner wants one. */
+const ONLY_BY_NAME: ReadonlySet<StepName> = new Set(['key-log']);
 
 /** The two environments of the one Railway project (D-026). */
 export type RailwayEnvironment = 'staging' | 'production';
@@ -782,6 +786,10 @@ export const SEALED: readonly { service: string; key: string }[] = [
   { service: 'api', key: 'APP_SECRET' },
   { service: 'worker', key: 'APP_SECRET' },
   { service: 'admin', key: 'APP_SECRET' },
+  { service: 'api', key: 'KEY_LOG_NAME_SECRET' },
+  { service: 'worker', key: 'KEY_LOG_NAME_SECRET' },
+  { service: 'worker', key: 'KEY_LOG_SIGNING_KEY' },
+  { service: 'worker', key: 'KEY_LOG_DB_PASSWORD' },
   ...OWNER_VALUE_TARGETS.filter((row) => row.sealed).flatMap((row) =>
     row.services.map((service) => ({ service, key: row.variable })),
   ),
@@ -2544,6 +2552,96 @@ async function stepDatabase(ctx: Ctx, out: StepPrinter): Promise<void> {
   out.line('ok', `postgis_full_version ${settings.postgis}`);
 }
 
+const KEY_LOG_SQL = join('packages', 'db', 'sql', 'key-log.sql');
+const KEY_LOG_VARIABLES = [
+  { service: 'api', key: 'KEY_LOG_NAME_SECRET' },
+  { service: 'worker', key: 'KEY_LOG_NAME_SECRET' },
+  { service: 'worker', key: 'KEY_LOG_SIGNING_KEY' },
+] as const;
+/** The password of the log's writer, on the worker alone. Unlike the two secrets it can be made anew. */
+const KEY_LOG_PASSWORD = 'KEY_LOG_DB_PASSWORD';
+const KEY_LOG_MARKER = '{{KEY_LOG_WRITER_VERIFIER}}';
+
+/**
+ * Makes the key log's database with its two roles and gives the services its secrets. The secrets are
+ * made once: a log that has names in it can never take others. When some are missing they come out of the
+ * generated-secrets file or the password manager, and are never made anew. The writer's password is made
+ * whenever the worker has none, so a run on an environment that has a log adds that and leaves the rest.
+ */
+async function stepKeyLog(ctx: Ctx, out: StepPrinter): Promise<void> {
+  const lists = new Map<string, VariableList>();
+  for (const service of ['api', 'worker']) {
+    const list = await readVariables(ctx, out, service);
+    if (list === null) {
+      return;
+    }
+    lists.set(service, list);
+  }
+  const missing = KEY_LOG_VARIABLES.filter(({ service, key }) => !lists.get(service)?.has(key));
+  const stored = readSecretsFile(ctx);
+  const isFirst = missing.length === KEY_LOG_VARIABLES.length;
+  const made = new Map<string, string>();
+  for (const { service, key } of missing) {
+    if (stored[key] === undefined && !made.has(key)) {
+      if (!isFirst) {
+        out.line(
+          'fail',
+          `${key} is not listed on ${service}, and the log has its secrets already: set it from the password manager`,
+        );
+        return;
+      }
+      made.set(key, ctx.randomBytes(32).toString('base64'));
+    }
+  }
+  const hasPassword = lists.get('worker')?.has(KEY_LOG_PASSWORD) === true;
+  if (!hasPassword && stored[KEY_LOG_PASSWORD] === undefined) {
+    made.set(KEY_LOG_PASSWORD, ctx.randomBytes(32).toString('base64url'));
+  }
+  // One that nobody wrote down here stays as it is, as with the roles of the application.
+  const password = made.get(KEY_LOG_PASSWORD) ?? stored[KEY_LOG_PASSWORD];
+  const template = readFileSync(join(ctx.io.repoRoot, KEY_LOG_SQL), 'utf8');
+  const sql =
+    password === undefined
+      ? template.replace(` password '${KEY_LOG_MARKER}'`, () => '')
+      : template.replace(KEY_LOG_MARKER, () => scramVerifier(password));
+  if (sql.includes('{{')) {
+    throw new StepError('key-log.sql still holds a {{ marker after replacement');
+  }
+  const applied = await cli(ctx, 'railway', sshArgs(ctx, PSQL), { stdin: sql, mutating: true });
+  if (applied.code !== 0) {
+    out.line('fail', `key-log.sql on ${ctx.args.dbService}: exit ${String(applied.code)}`);
+    return;
+  }
+  out.line('ok', `key-log.sql applied on ${ctx.args.dbService}`);
+  if (made.size > 0) {
+    // Written down before anything is set, as in generate-secrets.
+    if (ctx.args.dryRun) {
+      ctx.io.out(`dry-run write ${secretsFilePath(ctx)} (${[...made.keys()].join(', ')})`);
+    } else {
+      writeSecretsFile(ctx, made);
+    }
+  }
+  for (const { service, key } of KEY_LOG_VARIABLES) {
+    if (!missing.some((row) => row.service === service && row.key === key)) {
+      out.line('skip', `${key} on ${service} present`);
+      continue;
+    }
+    if (!(await setVariable(ctx, out, service, key, made.get(key) ?? stored[key] ?? ''))) {
+      return;
+    }
+    out.line('ok', `${key} on ${service} set`);
+  }
+  if (hasPassword || password === undefined) {
+    out.line('skip', `${KEY_LOG_PASSWORD} on worker present`);
+  } else if (await setVariable(ctx, out, 'worker', KEY_LOG_PASSWORD, password)) {
+    out.line('ok', `${KEY_LOG_PASSWORD} on worker set`);
+  } else {
+    return;
+  }
+  ctx.nextNote =
+    'put the two secrets and the password into the password manager and seal them (--only seal), deploy worker and api, then turn protected_key_log on (RB-key-log)';
+}
+
 function pick(record: Record<string, unknown>, names: readonly string[]): string | null {
   for (const name of names) {
     const value = record[name];
@@ -3599,6 +3697,7 @@ const STEPS: Record<Exclude<StepName, 'preflight' | 'report'>, StepRunner> = {
   seal: stepSeal,
   'owner-values': stepOwnerValues,
   database: stepDatabase,
+  'key-log': stepKeyLog,
   'bucket-cors': stepBucketCors,
   'usage-limits': stepUsageLimits,
   'service-config-fallbacks': stepServiceConfigFallbacks,
@@ -3734,7 +3833,11 @@ export async function runBootstrap(argv: readonly string[], io: BootstrapIo): Pr
     return 1;
   }
   const selected: readonly StepName[] =
-    args.only === null ? STEP_NAMES : args.only === 'preflight' ? [] : [args.only];
+    args.only === null
+      ? STEP_NAMES.filter((step) => !ONLY_BY_NAME.has(step))
+      : args.only === 'preflight'
+        ? []
+        : [args.only];
   let failedStep: StepName | null = null;
   for (const step of selected) {
     if (step === 'preflight' || step === 'report') {

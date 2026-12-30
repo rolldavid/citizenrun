@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { countDumpStamps, pruneDumps, pruneReplay } from './prune.ts';
+import { backupObjectKeys, buildManifest, DUMP_FOLDERS } from './manifest.ts';
+import { countDumpStamps, pruneDumps, pruneKeyLogPages, pruneReplay } from './prune.ts';
 import { createFakeS3 } from './testing/fake-s3.ts';
 import type { FakeS3 } from './testing/fake-s3.ts';
 
@@ -148,5 +149,70 @@ describe('pruneReplay', () => {
     expect(fake.objects.has('replay/README')).toBe(true);
     expect(fake.objects.has('replay/deletions/2026-01-01/not-json.txt')).toBe(true);
     expect(fake.objects.has('other/replay/deletions/2026-01-01/e.json')).toBe(true);
+  });
+});
+
+describe('pruneKeyLogPages', () => {
+  const NOW = new Date('2027-03-05T08:00:00.000Z');
+  const page = (epoch: number) => `key-log/epoch-${String(999_999_999_999 - epoch)}`;
+  function pages(fake: FakeS3, ages: Readonly<Record<number, number>>): void {
+    for (const [epoch, days] of Object.entries(ages)) {
+      const lastModified = new Date(NOW.getTime() - days * 86_400_000);
+      fake.objects.set(page(Number(epoch)), { body: Buffer.from('page'), lastModified });
+    }
+  }
+  function dump(fake: FakeS3, stamp: string, keyLogEpoch: number, daysAgo = 14): void {
+    const { dumpKey, manifestKey } = backupObjectKeys(stamp, DUMP_FOLDERS.keyLog);
+    const manifest = buildManifest({
+      createdAt: new Date(NOW.getTime() - daysAgo * 86_400_000).toISOString(),
+      environment: 'ci',
+      objectKey: dumpKey,
+      ...{ plainBytes: 1, encryptedBytes: 1, encryptedSha256: 'a'.repeat(64) },
+      publicKeyFingerprint: 'b'.repeat(64),
+      ...{ pgDumpVersion: '17', serverVersion: '17', migrationHead: null },
+      ...{ tableEstimates: {}, durationMs: 1, keyLogEpoch },
+    });
+    put(fake, dumpKey);
+    fake.objects.set(manifestKey, {
+      body: Buffer.from(JSON.stringify(manifest)),
+      lastModified: NOW,
+    });
+  }
+  const left = (fake: FakeS3) =>
+    [...fake.objects.keys()].filter((key) => key.startsWith('key-log/')).sort();
+
+  it('deletes a page that is old and in every dump that is kept', async () => {
+    const fake = createFakeS3();
+    pages(fake, { 1: 40, 2: 36, 3: 36, 4: 34, 5: 1 });
+    put(fake, 'key-log/notes.txt');
+    dump(fake, stampAt(0), 2);
+    dump(fake, stampAt(1440), 5);
+    expect(await pruneKeyLogPages(fake.client, BUCKET, NOW, 35)).toBe(2);
+    expect(left(fake)).toEqual([page(5), page(4), page(3), 'key-log/notes.txt']);
+  });
+
+  it('deletes nothing while there is no dump, or none that holds a page', async () => {
+    const fake = createFakeS3();
+    pages(fake, { 1: 400, 2: 300 });
+    expect(await pruneKeyLogPages(fake.client, BUCKET, NOW, 35)).toBe(0);
+    dump(fake, stampAt(0), 0);
+    expect(await pruneKeyLogPages(fake.client, BUCKET, NOW, 35)).toBe(0);
+    expect(left(fake)).toHaveLength(2);
+  });
+
+  it('keeps what a restore from the oldest dump reads, however long there was no other', async () => {
+    const fake = createFakeS3();
+    pages(fake, { 1: 63, 2: 60, 3: 50 });
+    dump(fake, stampAt(0), 2, 60);
+    expect(await pruneKeyLogPages(fake.client, BUCKET, NOW, 35)).toBe(1);
+    expect(left(fake)).toEqual([page(3), page(2)]);
+  });
+
+  it('never deletes the newest page', async () => {
+    const fake = createFakeS3();
+    pages(fake, { 1: 400, 2: 300 });
+    dump(fake, stampAt(0), 2);
+    expect(await pruneKeyLogPages(fake.client, BUCKET, NOW, 35)).toBe(1);
+    expect(left(fake)).toEqual([page(2)]);
   });
 });

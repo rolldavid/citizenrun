@@ -248,8 +248,7 @@ const SAFETY_CLOSED = {
 /** Every state of the report and block flows and the share menu, each drawn by the safety preview. */
 const SAFETY_FLOW_FIXTURES = {
   reportClosed: SAFETY_CLOSED,
-  reportChoosingPost: { ...SAFETY_CLOSED, report: safetyFixtures.reportChoosingPost },
-  reportChoosingComment: { ...SAFETY_CLOSED, report: safetyFixtures.reportChoosingComment },
+  reportChoosingMessage: { ...SAFETY_CLOSED, report: safetyFixtures.reportChoosingMessage },
   reportChoosingUser: { ...SAFETY_CLOSED, report: safetyFixtures.reportChoosingUser },
   reportChoosingPerson: { ...SAFETY_CLOSED, report: safetyFixtures.reportChoosingPerson },
   reportChoosingDeclaration: {
@@ -705,7 +704,6 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     mode: 'app',
     active: null,
   }),
-  // The get-the-app pieces, each alone: the inline nudges, the announcement bar, the right-rail card
-  // and the public footer.
+  // The get-the-app pieces, each alone: the inline nudge, the announcement bar and the public footer.
   nudges: defineScreen(NudgesSpecimenScreenView, nudgesFixtures, { mode: 'app', active: null }),
 };

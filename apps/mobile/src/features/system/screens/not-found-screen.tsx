@@ -17,7 +17,6 @@ export function NotFoundScreenView(): JSX.Element {
         art="chair"
         headingLevel={1}
         title={t('system:notFound.title')}
-        body={t('system:notFound.body')}
         action={{
           label: t('system:notFound.action'),
           href: '/explore',

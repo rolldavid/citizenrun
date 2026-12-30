@@ -6,6 +6,17 @@ const RANDOM_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 /** `chats/`: everything sent in a chat but the photos of direct messages from before Chats. */
 export const CHAT_OBJECTS_PREFIX = 'chats/';
 
+/** `sealed/`: the encrypted files of protected chats. */
+export const SEALED_OBJECTS_PREFIX = 'sealed/';
+
+/** The object of one encrypted file under a place made at random, which is not the id of the file. */
+export function sealedFileKey(place: string): string {
+  if (!RANDOM_UUID.test(place)) {
+    throw new RangeError('The place of a sealed file must be a random lower-case uuid');
+  }
+  return `${SEALED_OBJECTS_PREFIX}${place}`;
+}
+
 /** The objects of one attachment under a place made at random; what a kind does not have is null. */
 export function chatAttachmentKeys(
   place: string,

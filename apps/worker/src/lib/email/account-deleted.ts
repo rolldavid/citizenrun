@@ -5,8 +5,8 @@ import type { EmailParts, EmailTemplateData, NotificationsT } from './render.ts'
 const PLAIN_TEXT = { interpolation: { escapeValue: false } } as const;
 
 /**
- * The confirmation sent when an account has been deleted (D-351): what was deleted, what is kept,
- * and the address line while the postal address is known.
+ * The confirmation sent when an account has been deleted (D-351): that it is, what is kept, and the
+ * address line while the postal address is known.
  */
 export function accountDeletedParts(
   data: EmailTemplateData['account_deleted'],
@@ -15,10 +15,7 @@ export function accountDeletedParts(
   const { postalAddress } = data.contacts;
   return {
     subject: t('notifications:emailAccountDeleted.subject', PLAIN_TEXT),
-    paragraphs: [
-      t('notifications:emailAccountDeleted.body', PLAIN_TEXT),
-      t('notifications:emailAccountDeleted.retained', PLAIN_TEXT),
-    ],
+    paragraphs: [t('notifications:emailAccountDeleted.retained', PLAIN_TEXT)],
     footer:
       postalAddress === null
         ? null

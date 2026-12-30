@@ -14,7 +14,6 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
-import { HeroOverlayHost } from '@/ui/transition';
 
 import { Button } from './button';
 import { useDialogFocus } from './dialog-focus';
@@ -189,8 +188,7 @@ export function usePresence(
  * The frame C-Dialog and C-Sheet's dialog form share: a `Modal` holding the frame and, behind it,
  * the scrim. `surface` at the card radius with the overlay shadow and no rule; it fades in while
  * it scales up. The frame comes first in the tree, so focus starts inside it, and Tab wraps between
- * the Tab stops of its window: the scrim never keeps the focus. While it is up it holds the place
- * where a shared transition's overlay is drawn (MO-grid-to-post).
+ * the Tab stops of its window: the scrim never keeps the focus.
  */
 export function DialogFrame({
   open,
@@ -367,9 +365,6 @@ export function DialogFrame({
             ) : null}
           </Animated.View>
           <ToastOutlet place="window" />
-          {/* A modal stands above every view of the app: while this one is up, a shared
-              transition's overlay is drawn here, above the scrim and the frame. */}
-          {mounted ? <HeroOverlayHost /> : null}
         </View>
       </Modal>
       <head.ModalLayer target={modal} visible={mounted} />

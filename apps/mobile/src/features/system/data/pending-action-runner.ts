@@ -1,6 +1,7 @@
 // D-1088: finishes, once, what a person pressed before they had an account. Every write it sends is one
 // the API answers the same way twice (a follow, a bookmark, an offer of help). A Run is never
 // sent from here: the question opens for the office, as at any other press on Run.
+import { isSignedOutCode } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { onlineManager } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
@@ -94,7 +95,7 @@ async function finish(
     }
   });
   // The session ended while the request ran: nothing is shown and nothing opens.
-  if (outcome === null || !isStillHere() || (!outcome.ok && outcome.code === 'unauthenticated')) {
+  if (outcome === null || !isStillHere() || (!outcome.ok && isSignedOutCode(outcome.code))) {
     return;
   }
   const { action } = record;
@@ -113,8 +114,8 @@ async function finish(
     return;
   }
   // A message and a chat are finished by the page they open, and a Run by the question, so they
-  // report nothing.
-  if (!OPENS_ITS_PAGE.has(action.kind)) {
+  // report nothing. A follow that came with a chat has said so itself.
+  if (!OPENS_ITS_PAGE.has(action.kind) && outcome.isTold !== true) {
     setPendingActionResult({ action, status: 'done', errorCode: null, onRetry, onDismiss });
   }
   if (outcome.opens !== null) {

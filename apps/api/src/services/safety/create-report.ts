@@ -1,6 +1,6 @@
 import { ReportTargetGoneError, attachReportContext, lockItem } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
-import type { ModeratedTextKind, ReportInput } from '@citizenrun/shared';
+import type { ModeratedTextKind, ReportInput, ReportReason } from '@citizenrun/shared';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { checkDailyLimit, countInTurn } from '../limits/daily-limits.ts';
@@ -131,12 +131,27 @@ export async function createReport(
     targetId: body.targetId,
   });
 
+  const said = { reason: body.reason, note: normalizeSocialText(body.note) };
+  return storeReport(deps, viewer, { target, said, addrHash, now });
+}
+
+/** The report on an item or an account that the reporter was found to be shown. */
+export async function storeReport(
+  deps: Deps,
+  viewer: Reporter,
+  input: {
+    target: ResolvedTarget;
+    said: { reason: ReportReason; note: string | null };
+    addrHash: string | null;
+    now: Date;
+  },
+): Promise<ReportResult> {
+  const { target, said, addrHash, now } = input;
   const existing = await existingReport(deps.db, viewer.userId, target);
   if (existing !== null) {
     return { created: false, id: existing };
   }
 
-  const note = normalizeSocialText(body.note);
   const enqueue = enqueueOf(deps);
   const id = await deps.db.transaction(async (tx) => {
     // The person before the item, as a deletion takes them.
@@ -159,8 +174,7 @@ export async function createReport(
       reporter: viewer,
       targetType: target.type,
       targetId: target.id,
-      reason: body.reason,
-      note,
+      ...said,
       addrHash,
       now,
     });
@@ -174,7 +188,7 @@ export async function createReport(
       hidden = await applyReportHide(tx, deps, {
         targetType: target.type,
         targetId: target.id,
-        reason: body.reason,
+        reason: said.reason,
         hasMedia: target.type === 'post' && target.hasMedia,
         now,
       });
@@ -195,7 +209,7 @@ export async function createReport(
       );
     }
 
-    await enqueueUrgentAlert(deps, tx, body.reason, reportId);
+    await enqueueUrgentAlert(deps, tx, said.reason, reportId);
     return reportId;
   });
 

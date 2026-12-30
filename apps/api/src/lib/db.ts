@@ -1,6 +1,7 @@
 import { createDb, createPool } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import type { ApiEnv } from '../env.ts';
+import { KEY_LOG_CONNECTIONS } from './key-log.ts';
 
 /** The `pg` pool type, as `@citizenrun/db` makes it. */
 export type Pool = ReturnType<typeof createPool>;
@@ -21,7 +22,8 @@ export const API_LOCK_TIMEOUT_MS = 3000;
  */
 export function createApiPool(env: ApiEnv): Pool {
   return createPool(env.DATABASE_URL, {
-    max: API_POOL_MAX,
+    // The key log's connections to its own database come out of these.
+    max: env.keyLog === null ? API_POOL_MAX : API_POOL_MAX - KEY_LOG_CONNECTIONS,
     applicationName: API_APPLICATION_NAME,
     lockTimeoutMs: API_LOCK_TIMEOUT_MS,
     jit: false,

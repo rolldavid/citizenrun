@@ -25,6 +25,7 @@ function thread(id: string, minute: number, changed: Partial<ChatThread> = {}): 
     unread: false,
     muted: false,
     subject: null,
+    personId: null,
     ...changed,
   };
 }

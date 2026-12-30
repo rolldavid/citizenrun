@@ -1,3 +1,4 @@
+import { isSignedOutCode } from '@citizenrun/shared';
 import { logout as postLogout } from '@citizenrun/shared/api';
 import type { LogoutBody } from '@citizenrun/shared/api';
 import { focusManager, onlineManager } from '@tanstack/react-query';
@@ -66,7 +67,7 @@ async function endOne(
 ): Promise<boolean> {
   const outcome = await attempt(() => postLogout(body, { ...end.init, signal }));
   // Refused as unknown: the session is over already.
-  if (!outcome.ok) return failureCode(outcome.failure) === 'unauthenticated';
+  if (!outcome.ok) return isSignedOutCode(failureCode(outcome.failure));
   const other = outcome.value;
   if (other === undefined) return true;
   if (end.personId === null) return false;

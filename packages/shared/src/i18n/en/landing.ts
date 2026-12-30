@@ -43,8 +43,6 @@ export const landing = {
   close: { title: 'Find your campaigns.' },
   // The invented office in the pictures, and the people and words round it.
   example: {
-    note: 'Example. Cedar Bend and its people are invented.',
-    footer: 'Cedar Bend and its people are invented examples.',
     office: 'School Board, District 3',
     place: 'Cedar Bend',
     issue: 'Schools',
@@ -93,7 +91,6 @@ export const landing = {
     votes2027: 'Votes Nov 2, 2027',
     following: 'Following',
     campaigns: 'Campaigns',
-    campaignsLine: 'Offices and people you follow.',
     kindCandidate: 'Candidate · Cedar Bend',
     candidateFor: 'Running for School Board, District 3',
     viewRecord: 'View record',

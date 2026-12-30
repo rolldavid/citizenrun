@@ -63,7 +63,11 @@ export function signInView(
   const title = place === 'discussion' ? 'auth:methods.chatTitle' : 'auth:methods.title';
   // Whether a discussion can be joined is the app's to say, which asks for it.
   const reason = place === 'discussion' ? 'seeDiscussion' : place;
-  const line = reason === null ? 'auth:methods.body' : `auth:methods.reason.${reason}`;
+  // Without a reason there is nothing to say: only a press on Discuss that this tab keeps fills the line.
+  const line =
+    reason === null
+      ? '<p class="os-sign-in__body" hidden></p>'
+      : `<p class="os-sign-in__body">${words(`auth:methods.reason.${reason}`)}</p>`;
   // Hidden where nobody was sent here: a press on Discuss that this tab keeps shows it.
   const back = `<a class="os-sign-in__back"${place === null ? ' hidden' : ''} href="${START_PATH}">${serverIcon('back', size.icon.medium)}${words('common:ui.nav.back')}</a>`;
   const kept =
@@ -73,9 +77,9 @@ export function signInView(
   return (
     `<div id="os-hero" class="os-sign-in${place === null ? '' : ' os-sign-in--asked'}">` +
     `<div class="os-sign-in__hero"><div class="os-sign-in__column">${lockup(ctx.appName)}<div class="os-sign-in__spare"></div>` +
-    `<div class="os-sign-in__words"><p class="os-sign-in__claim">${words('auth:hero.start.title')}</p><p class="os-sign-in__line">${words('auth:hero.start.line')}</p></div></div></div>` +
+    `<p class="os-sign-in__claim">${words('auth:hero.start.title')}</p></div></div>` +
     `<div class="os-sign-in__side"><div class="os-sign-in__form"><div class="os-sign-in__head">${back}</div>${kept}` +
-    `<h1>${words(title)}</h1><p class="os-sign-in__body">${words(line)}</p>` +
+    `<h1>${words(title)}</h1>${line}` +
     `<p class="os-sign-in__label" id="os-sign-in-email">${words('auth:email.label')}</p>` +
     `<label class="os-sign-in__field"><input type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-labelledby="os-sign-in-email" ${FIRST_VIEW.control}="${SIGN_IN_CONTROLS.email}" ${group} ${FIRST_VIEW.focus}="${fieldFocus(place !== null, otherWays)}"></label>` +
     `<button type="button" class="os-sign-in__go" ${FIRST_VIEW.control}="${SIGN_IN_CONTROLS.go}" ${group}>${words('auth:methods.email')}</button>` +

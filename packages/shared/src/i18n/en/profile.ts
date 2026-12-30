@@ -21,11 +21,9 @@ export const profile = {
     publicUnlisted: 'Public · no longer listed',
     filed: 'Filed · verified',
     emptyTitle: 'You are not running for anything yet.',
-    emptyBody: 'Tap Run on an office to start a private plan.',
   },
   bookmarks: {
     emptyTitle: 'Nothing saved yet.',
-    emptyBody: 'Bookmark an office and it stays here with its filing date.',
   },
   stats: {
     followers_one: '{{count, number}} follower',
@@ -112,9 +110,6 @@ export const profile = {
     officesHeld_one: '{{count, number}} office',
     officesHeld_other: '{{count, number}} offices',
     officesHeldSince: '{{offices}} since {{year}}',
-    discussShort: 'Discuss is a community discussion.',
-    discussFull:
-      'Discuss is a community discussion. Anyone signed in can join. Messages are from community members.',
   },
   section: {
     positions: 'On your issues',
@@ -154,7 +149,6 @@ export const profile = {
     body: "To confirm it's you, give your campaign's official website and an email address at that website's domain. You'll then send us one email from that address.",
     website: 'Campaign website',
     email: 'Email address at that website',
-    emailHelp: "The part after @ must be the website's domain.",
     sentTitle: 'Send us one email',
     sentBody:
       'Send an email from {{from}} to {{to}} with this code in the subject. We check it by hand, which can take a few days.',

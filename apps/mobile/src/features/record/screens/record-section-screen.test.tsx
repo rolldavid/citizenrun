@@ -1129,6 +1129,7 @@ describe('RecordSectionScreenView', () => {
     const vm = readyOf(fixture('recordVotesBoth'));
     draw(vm);
     const block = screen.getByTestId('record.all-votes');
+    expect(block.textContent).not.toContain('Newest first.');
     const { votes } = vm.data;
     if (votes?.status !== 'ready') {
       throw new Error('the fixture lists votes');

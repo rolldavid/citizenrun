@@ -31,8 +31,6 @@ function followedText(state: string, t: TFunction): string {
       return t('common:ui.followed.full');
     case 'chat_limit':
       return t('common:ui.followed.chatLimit');
-    case 'paused':
-      return t('common:ui.followed.paused');
     case 'left':
       return t('common:ui.followed.left');
     default:
@@ -45,7 +43,8 @@ function show({ following, response, isStillHere, onUndo }: FollowNotice, t: TFu
   if (following) {
     // An earlier "Unfollowed" is no longer so.
     hideToast(TEST_ID);
-    if (chat === null) return;
+    // The button says that it follows: with no discussion to speak of there is nothing to add.
+    if (chat === null || chat.state === 'paused') return;
     const { state, roomId } = chat;
     showToast({
       kind: 'success',

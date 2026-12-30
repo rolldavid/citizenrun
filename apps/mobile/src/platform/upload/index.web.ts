@@ -28,7 +28,7 @@ import { drawPhoto, encodeJpeg, freeCanvas } from './web-photo';
 
 // PM-upload and PM-upload-post-media on the web. The picker opens the browser's file input, which
 // needs the user's gesture: nothing is awaited before it. The picker never crops (D-569): the caller
-// passes the crop. A video is sent as it is: the web has no camera and no compressor.
+// passes the crop. A video is sent as it is: the web has no compressor.
 
 const PICKER_FAILED: PickOutcome = { kind: 'failed', code: 'upload.picker_failed' };
 const ENCODE_FAILED: PrepareOutcome = { kind: 'failed', code: 'upload.encode_failed' };
@@ -128,33 +128,6 @@ async function completeVideo(item: PickedVideo): Promise<PickedVideo> {
     height: item.height > 0 ? item.height : meta.height,
     durationMs: item.durationMs ?? meta.durationMs,
   };
-}
-
-async function pickPostMedia(): Promise<PickOutcome> {
-  try {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images', 'videos'],
-      allowsMultipleSelection: true,
-      selectionLimit: LIMITS.photosPerPost,
-      orderedSelection: true,
-      quality: 1,
-      exif: false,
-    });
-    if (result.canceled) {
-      return { kind: 'cancelled' };
-    }
-    const items: PickedMedia[] = [];
-    for (const asset of result.assets) {
-      if (asset.file !== undefined) {
-        files.set(asset.uri, asset.file);
-      }
-      const item = pickedOf(asset);
-      items.push(item.kind === 'video' ? await completeVideo(item) : item);
-    }
-    return classifyPicked(items);
-  } catch (error: unknown) {
-    return pickFailure(error);
-  }
 }
 
 async function pickVideo(): Promise<PickOutcome> {
@@ -320,12 +293,8 @@ export const upload: UploadModule = {
   preparePhoto,
   send,
   release,
-  captureSupported: false,
   dropSupported: true,
   videoCompressionSupported: false,
-  pickPostMedia,
-  // Camera capture is app-only.
-  capture: () => Promise.resolve({ kind: 'unsupported' }),
   getCameraPermission: () => Promise.resolve('unsupported'),
   requestCameraPermission: () => Promise.resolve('unsupported'),
   prepareVideo,

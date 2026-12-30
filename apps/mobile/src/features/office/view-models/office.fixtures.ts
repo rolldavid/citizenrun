@@ -2586,6 +2586,7 @@ export const officeShareMenu: OfficeViewModel = ready({
   ...officeReadyData,
   shareMenu: {
     open: true,
+    opening: false,
     items: ['shareImage', 'shareLink', 'copyLink', 'downloadImage'],
     extraItems: [{ id: 'sendInMessage', onSelect: noop }],
     notice: null,

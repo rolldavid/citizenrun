@@ -124,6 +124,9 @@ const NEW_USER_ME = {
     webVideoOpen: { enabled: true, message: null },
     dmsOpen: { enabled: true, message: null },
     sharesOpen: { enabled: true, message: null },
+    protectedChats: { enabled: false, message: null },
+    protectedFiles: { enabled: false, message: null },
+    protectedOnly: { enabled: false, message: null },
   },
   personalize: true,
   dmPolicy: 'everyone',
@@ -963,7 +966,7 @@ describe('component ids', () => {
 describe('social pieces of Me and ExportFile', () => {
   const ON = { enabled: true, message: null };
 
-  it('kill switches are the six client switches', () => {
+  it('kill switches are the client switches', () => {
     expect(Object.keys(me.KillSwitchesSchema.shape)).toEqual([
       'signupsOpen',
       'postingOpen',
@@ -971,6 +974,9 @@ describe('social pieces of Me and ExportFile', () => {
       'webVideoOpen',
       'dmsOpen',
       'sharesOpen',
+      'protectedChats',
+      'protectedFiles',
+      'protectedOnly',
     ]);
     expect(me.FlagStateSchema.parse(ON)).toEqual(ON);
     const off = { enabled: false, message: 'Fixture pause message.' };
@@ -989,6 +995,9 @@ describe('social pieces of Me and ExportFile', () => {
         webVideoOpen: { enabled: false, message: null },
         dmsOpen: ON,
         sharesOpen: ON,
+        protectedChats: ON,
+        protectedFiles: ON,
+        protectedOnly: ON,
       },
     };
     expect(me.MeSocialFieldsSchema.parse(fields)).toEqual(fields);
