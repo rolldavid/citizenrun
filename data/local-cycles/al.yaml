@@ -1,0 +1,85 @@
+# Verified statutory local election cycles for AL (Code of Ala. 1975, § 11-46-21(a); Alabama SOS Election Cycle Calendar).
+- state: AL
+  unit_key: census:160707
+  office_type_id: mayor
+  seat_label: null
+  first: 2025
+  every: 4
+  election_date: 2029-08-28
+  status: held
+  citation: Code of Ala. 1975, 11-46-21(a)
+  source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+  quote: Section 11-46-21(a), Code of Alabama 1975 provides that the regular municipal elections in cities and towns shall be held on the fourth Tuesday in August 2025 and quadrennially thereafter.
+  read_on: 2026-12-30
+- state: AL
+  unit_key: census:160707
+  office_type_id: city-council
+  seat_label: null
+  first: 2025
+  every: 4
+  election_date: 2029-08-28
+  status: held
+  citation: Code of Ala. 1975, 11-46-21(a)
+  source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+  quote: Section 11-46-21(a), Code of Alabama 1975 provides that the regular municipal elections in cities and towns shall be held on the fourth Tuesday in August 2025 and quadrennially thereafter.
+  read_on: 2026-12-30
+- state: AL
+  unit_key: census:160679
+  office_type_id: mayor
+  seat_label: null
+  first: 2025
+  every: 4
+  election_date: 2029-08-28
+  status: held
+  citation: Code of Ala. 1975, 11-46-21(a)
+  source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+  quote: Section 11-46-21(a), Code of Alabama 1975 provides that the regular municipal elections in cities and towns shall be held on the fourth Tuesday in August 2025 and quadrennially thereafter.
+  read_on: 2026-12-30
+- state: AL
+  unit_key: census:160679
+  office_type_id: city-council
+  seat_label: null
+  first: 2025
+  every: 4
+  election_date: 2029-08-28
+  status: held
+  citation: Code of Ala. 1975, 11-46-21(a)
+  source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+  quote: Section 11-46-21(a), Code of Alabama 1975 provides that the regular municipal elections in cities and towns shall be held on the fourth Tuesday in August 2025 and quadrennially thereafter.
+  read_on: 2026-12-30
+- state: AL
+  unit_key: census:183676
+  office_type_id: mayor
+  seat_label: null
+  first: 2025
+  every: 4
+  election_date: 2029-08-28
+  status: held
+  citation: Code of Ala. 1975, 11-46-21(a)
+  source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+  quote: Section 11-46-21(a), Code of Alabama 1975 provides that the regular municipal elections in cities and towns shall be held on the fourth Tuesday in August 2025 and quadrennially thereafter.
+  read_on: 2026-12-30
+- state: AL
+  unit_key: census:183676
+  office_type_id: city-council
+  seat_label: null
+  first: 2025
+  every: 4
+  election_date: 2029-08-28
+  status: held
+  citation: Code of Ala. 1975, 11-46-21(a)
+  source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+  quote: Section 11-46-21(a), Code of Alabama 1975 provides that the regular municipal elections in cities and towns shall be held on the fourth Tuesday in August 2025 and quadrennially thereafter.
+  read_on: 2026-12-30
+- state: AL
+  unit_key: census:122496
+  office_type_id: county-commission
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  status: held
+  citation: Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)
+  source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+  quote: General Election is held 1st Tuesday after the 1st Monday in November.
+  read_on: 2026-12-30

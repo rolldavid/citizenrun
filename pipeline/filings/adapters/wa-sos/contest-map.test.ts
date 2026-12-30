@@ -384,4 +384,25 @@ describe('WA contest map', () => {
     ).toBeNull();
     expect(resolveOffice(row('Fixture County Sheriff', null, null), waParseContext)).toBeNull();
   });
+
+  it('fails closed on generic commissioner headings and cross-county title mismatches', () => {
+    expect(
+      resolveOffice(row('Commissioner District 1', null, 'Thurston County'), waParseContext),
+    ).toBeNull();
+    expect(
+      resolveOffice(row('Commissioner #1', null, 'Thurston County'), waParseContext),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Pierce County Commissioner District 4', null, 'Thurston County'),
+        waParseContext,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Thurston County Commissioner District 4 Comm Dist 2', null, 'Thurston County'),
+        waParseContext,
+      ),
+    ).toBeNull();
+  });
 });

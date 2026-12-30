@@ -422,7 +422,7 @@ describe('open minutes index intake and minutes-index seeding', () => {
         unitName: 'Denied Town',
         state: 'OH',
         officeTypeIds: ['city-council'],
-        minutesUrl: 'https://denied.portal.civicclerk.com/event/1',
+        minutesUrl: 'https://go.boarddocs.com/zz/denied/Board.nsf/Public',
       },
     ]);
     expect(secondSeed.updated).toBe(1);
