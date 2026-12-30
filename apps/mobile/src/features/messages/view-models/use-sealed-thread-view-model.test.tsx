@@ -691,7 +691,16 @@ describe('a private chat on this device', () => {
     'never shows or writes to a chat with somebody else under the name of %s',
     async (_, route, found) => {
       stub.use([
-        { method: 'GET', path: `/v1/conversations/${ID}`, reply: json(200, conversation()) },
+        {
+          method: 'GET',
+          path: `/v1/conversations/${ID}`,
+          reply: json(200, writtenBefore),
+        },
+        {
+          method: 'GET',
+          path: `/v1/conversations/${ID}/messages`,
+          reply: json(200, { items: [oldText(1)], nextCursor: null }),
+        },
         {
           method: 'GET',
           path: `/v1/conversations/with/${OTHER_ID}`,
@@ -850,10 +859,17 @@ describe('a private chat on this device', () => {
     const open = privateChats(FIXTURE_USER_ID);
     const { data } = await render(open);
     expect(data().composer.mode).toBe('request');
+    // They learn nothing of it before the answer, and what is on screen is read with it.
+    const reads = () => stub.requests.filter(({ path }) => path.endsWith('/read'));
+    await run(() => {
+      data().onVisibleChange([idAt(1)]);
+    });
+    expect(reads()).toEqual([]);
     answerOld([[oldText(1)]]);
     await run(() => {
       data().composer.onAccept();
     });
+    expect(reads()).toHaveLength(1);
     expect(open.chats.accept).not.toHaveBeenCalled();
     expect(stub.requests.filter(({ path }) => path.endsWith('/accept'))).toHaveLength(1);
     expect(data().composer.mode).toBe('open');

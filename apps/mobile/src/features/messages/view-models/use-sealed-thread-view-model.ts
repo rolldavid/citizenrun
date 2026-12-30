@@ -242,8 +242,9 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
       [chats, otherId],
     ),
   );
-  // What the two wrote before their chat was private, all of it above the rest.
-  const hasOld = conversation?.lastMessage != null;
+  // What the two wrote before their chat was private, all of it above the rest. None of it stands under
+  // the name of somebody who may not have written it.
+  const hasOld = !isUnsure && conversation?.lastMessage != null;
   const old = useOldMessages({
     conversationId: hasOld ? conversationId : null,
     conversation,
