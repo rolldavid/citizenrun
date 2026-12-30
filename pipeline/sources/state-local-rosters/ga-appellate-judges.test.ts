@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   GA_APPEALS_URL,
+  GA_APPELLATE_JUDGES,
   GA_SUPREME_URL,
   parseGaAppealsHtml,
   parseGaSupremeHtml,
+  readGaAppellateJudges,
 } from './ga-appellate-judges.ts';
 
 describe('ga-appellate-judges', () => {
@@ -41,5 +46,59 @@ describe('ga-appellate-judges', () => {
       ['Judge of the Court of Appeals of Georgia', 'Jordan Hale'],
       ['Judge of the Court of Appeals of Georgia', 'Robin Kessler III'],
     ]);
+  });
+
+  it('returns the nine Supreme Court justices with a fresh date and marks appeals refused when gaappeals refuses', async () => {
+    const names = [
+      'AVERY MERCER',
+      'CLAIRE MCMILLAN',
+      'JORDAN HALE',
+      'ROBIN KESSLER',
+      'MORGAN ELLIS',
+      'RILEY CARTER',
+      'TAYLOR BENNETT',
+      'CASEY PARKER',
+      'DEVON QUINN',
+    ];
+    const scHtml = `<html><body>${names
+      .map(
+        (n, i) =>
+          `<a href="/court-information/biographies/justice-sample-${String(i + 1)}/">${n}</a>`,
+      )
+      .join('')}</body></html>`;
+    const bucket = createMemoryBucket();
+    const fetcher: Fetcher = {
+      download: () => Promise.reject(new Error('unexpected download')),
+      stream: () => Promise.reject(new Error('unexpected stream')),
+      async fetch(req) {
+        if (req.url === GA_SUPREME_URL) {
+          const bytes = new TextEncoder().encode(scHtml);
+          await bucket.putBytes('cache/ga-sc', bytes, 'text/html');
+          return {
+            kind: 'ok',
+            status: 200,
+            finalUrl: GA_SUPREME_URL,
+            contentType: 'text/html',
+            etag: null,
+            lastModified: null,
+            sha256: '0'.repeat(64),
+            bytes: bytes.byteLength,
+            cacheKey: 'cache/ga-sc',
+          };
+        }
+        return { kind: 'challenge', status: 403, marker: 'cloudflare' };
+      },
+    };
+
+    const read = await readGaAppellateJudges(
+      fixtureContext({ bucket, fetcher, now: new Date('2026-12-28T12:00:00.000Z') }),
+    );
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+    expect(read.directory).toBe(GA_APPELLATE_JUDGES.key);
+    expect(read.rows).toHaveLength(9);
+    expect(read.rows.every((r) => r.readOn === '2026-12-28')).toBe(true);
+    expect(read.refused).toEqual([GA_APPEALS_URL]);
+    expect(read.failed).toEqual([]);
   });
 });

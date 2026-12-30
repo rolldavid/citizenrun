@@ -81285,6 +81285,267 @@
   notes: 'Verified 2026-12-29: robots.txt on stoughton.org allows /DocumentCenter/View/. Streams strictly in memory; returns format when no embedded text layer or OCR text is provided.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-wellesley-town-meeting
+  kind: crawl_host
+  name: 'Town of Wellesley Town Meeting Members'
+  publisher: 'Town of Wellesley, Massachusetts'
+  url: https://www.wellesleyma.gov/DocumentCenter/View/54743
+  terms_url: null
+  terms_read_on: 2026-12-28
+  basis: 'Official Town of Wellesley DocumentCenter PDF listing elected Town Meeting Members across Precincts A through H. Streams in memory and extracts only member name and precinct; vote columns are ignored.'
+  licence_spdx: null
+  attribution: 'Town of Wellesley, Massachusetts'
+  robots_checked_on: 2026-12-28
+  ci_status: unknown
+  state: MA
+  hosts: [www.wellesleyma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.wellesleyma.gov/DocumentCenter/View/54743',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-28,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-28: robots.txt on www.wellesleyma.gov allows /DocumentCenter/View/54743. Extracts only member name and precinct across Precincts A through H.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-milton-town-meeting
+  kind: crawl_host
+  name: 'Town of Milton Town Meeting Members'
+  publisher: 'Town of Milton, Massachusetts'
+  url: https://www.miltonma.gov/DocumentCenter/View/10280
+  terms_url: null
+  terms_read_on: 2026-12-28
+  basis: 'Official Town of Milton DocumentCenter PDF listing elected Town Meeting Members across Precincts 1 through 10 with term expiration years. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and term year, discards home addresses at parse, and excludes Ex-Officio and resigned rows.'
+  licence_spdx: null
+  attribution: 'Town of Milton, Massachusetts'
+  robots_checked_on: 2026-12-28
+  ci_status: unknown
+  state: MA
+  hosts: [www.miltonma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.miltonma.gov/DocumentCenter/View/10280',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-28,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-28: robots.txt on www.miltonma.gov allows /DocumentCenter/View/10280. Streams strictly in memory and discards all home addresses at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ut-uac-county-directory
+  kind: crawl_host
+  name: 'Utah Association of Counties County Directory'
+  publisher: 'Utah Association of Counties'
+  url: https://www.utahcounties.org/about-pages/county-directory-by-title
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public directory of elected Utah county commissioners, council members, and row officers across all 29 counties published by the Utah Association of Counties. No restrictive website terms of use found in the 2026-12-29 review. Streams in memory without caching, drops Email and Office Phone immediately at parse, skips staff entries, and defers until noon MST on January 4, 2027.'
+  licence_spdx: null
+  attribution: 'Utah Association of Counties'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: UT
+  hosts: [www.utahcounties.org, airtable.com]
+  robots_decisions:
+    - {
+        url: 'https://www.utahcounties.org/about-pages/county-directory-by-title',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+    - {
+        url: 'https://airtable.com/embed/',
+        decision: disallowed,
+        rule: 'Disallow: /embed/*',
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: www.utahcounties.org/robots.txt returns 200 empty; airtable.com/robots.txt disallows /embed/*. The reader streams strictly through the fetcher and honors robots.txt on every host.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-bergen-democratic-committee
+  kind: crawl_host
+  name: 'Bergen County Democratic County Committee Sample Ballots (2026)'
+  publisher: 'Bergen County Clerk'
+  url: https://www.bergencountyclerk.gov/Services/34
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Bergen County Clerk June 2, 2026 Primary Election sample ballot PDFs (N.J.S.A. 19:5-3, two seats per election district). No website terms of use found in the 2026-12-29 review. Emits only unopposed Democratic County Committee candidates (district count <= seats), holds all contested districts, drops any contact text before row construction, and expires 60 days after the June 6, 2028 primary.'
+  licence_spdx: null
+  attribution: 'Bergen County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [www.bergencountyclerk.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.bergencountyclerk.gov/Services/34',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-29,
+      }
+    - {
+        url: 'https://www.bergencountyclerk.gov/_Content/pdf/voting/sample-ballots/2026-primary/P26-Dumont.pdf',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: www.bergencountyclerk.gov/robots.txt returns User-agent: * / Disallow: /; recorded and not limiting (D-982). Reads 72 municipality/ward primary sample ballot PDFs for unopposed county committee candidates; holds contested districts and drops all private contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-bergen-republican-committee
+  kind: crawl_host
+  name: 'Bergen County Republican County Committee Sample Ballots (2026)'
+  publisher: 'Bergen County Clerk'
+  url: https://www.bergencountyclerk.gov/Services/34
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Bergen County Clerk June 2, 2026 Primary Election sample ballot PDFs (N.J.S.A. 19:5-3, two seats per election district). No website terms of use found in the 2026-12-29 review. Emits only unopposed Republican County Committee candidates (district count <= seats), holds all contested districts, drops any contact text before row construction, and expires 60 days after the June 6, 2028 primary.'
+  licence_spdx: null
+  attribution: 'Bergen County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [www.bergencountyclerk.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.bergencountyclerk.gov/Services/34',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-29,
+      }
+    - {
+        url: 'https://www.bergencountyclerk.gov/_Content/pdf/voting/sample-ballots/2026-primary/P26-Dumont.pdf',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: www.bergencountyclerk.gov/robots.txt returns User-agent: * / Disallow: /; recorded and not limiting (D-982). Reads 72 municipality/ward primary sample ballot PDFs for unopposed county committee candidates; holds contested districts and drops all private contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-sussex-republican-committee
+  kind: crawl_host
+  name: Party County Committee (Republican)
+  publisher: Sussex County Clerk
+  url: https://www.sussexcountyclerk.org/217/Party-County-Committee
+  terms_url: https://www.sussexcountyclerk.org/copyright
+  terms_read_on: 2026-12-20
+  basis: 'The county clerk provides current committee membership and district representation. The county reserves copyright. Use public office facts with attribution only. No redistribution of files or contact fields.'
+  licence_spdx: null
+  attribution: Sussex County Clerk
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [www.sussexcountyclerk.org]
+  robots_decisions:
+    - {
+        url: 'https://www.sussexcountyclerk.org/217/Party-County-Committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+    - {
+        url: 'https://www.sussexcountyclerk.org/DocumentCenter/View/4341/2026-May-18-Official-GOP-CC-PDF',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Streams the official Sussex County Clerk Republican County Committee PDF strictly in memory (transientStream: true) and reads only district label, party, voter name, and E/A selection code across all 119 voting districts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-gloucester-civera
+  kind: adapter
+  name: Gloucester County Election History (ElectionStats CSV)
+  publisher: Gloucester County Clerk
+  url: https://electionhistory.gloucestercountynj.gov/search
+  terms_url: https://electionhistory.gloucestercountynj.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public official county, municipal, school, and county committee election returns published by the Gloucester County Clerk on its public ElectionStats archive.'
+  licence_spdx: null
+  attribution: Gloucester County Clerk
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [electionhistory.gloucestercountynj.gov]
+  results_host: true
+  robots_decisions:
+    - {
+        url: 'https://electionhistory.gloucestercountynj.gov/search',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Public ElectionStats v2 CSV results export covering Gloucester County primary county committee contests (229 districts) and municipal/local general elections. Uses vote counts and seat counts rather than raw winner flags.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: nj-salem-democratic-committee
+  kind: crawl_host
+  name: Salem County Democratic County Committee Members
+  publisher: Salem County Clerk
+  url: https://salemcountyclerk.org/election-services/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public official Democratic County Committee membership list published by the Salem County Clerk under N.J.S.A. 19:5-3 and 19:23-54. Streamed strictly in memory with address and contact columns cropped prior to OCR.'
+  licence_spdx: null
+  attribution: Salem County Clerk
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [salemcountyclerk.org]
+  robots_decisions:
+    - {
+        url: 'https://salemcountyclerk.org/election-services/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Discovers the current Democratic County Committee PDF on salemcountyclerk.org/election-services/, streams in memory without storing raw files, crops address columns before local OCR, and keeps only municipality, election district, member name, and party.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-salem-republican-committee
+  kind: crawl_host
+  name: Salem County Republican County Committee Members
+  publisher: Salem County Clerk
+  url: https://salemcountyclerk.org/election-services/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public official Republican County Committee membership list published by the Salem County Clerk under N.J.S.A. 19:5-3 and 19:23-54. Streamed strictly in memory with address and contact columns cropped prior to OCR.'
+  licence_spdx: null
+  attribution: Salem County Clerk
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [salemcountyclerk.org]
+  robots_decisions:
+    - {
+        url: 'https://salemcountyclerk.org/election-services/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Discovers the current Republican County Committee PDF on salemcountyclerk.org/election-services/, streams in memory without storing raw files, crops address columns before local OCR, and keeps only municipality, election district, member name, and party.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ca-county-files
   kind: crawl_host
   name: 'California county certified primary and general election files (2026)'

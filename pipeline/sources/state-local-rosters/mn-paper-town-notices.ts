@@ -93,6 +93,7 @@ export const MN_PAPER_TOWN_NOTICES: DirectorySource = {
   hosts: ['pctribune.com', 'www.lakecitygraphic.com'],
   form: 'json',
   cadence: 'weekly',
+  coverage: 'partial',
   terms: { decision: 'no_terms_found', url: null, sentence: null, readOn: '2026-12-26' },
   fields: ['officeTitle', 'holder', 'termEnd', 'selection'],
   notes:

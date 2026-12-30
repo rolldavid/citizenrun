@@ -160,13 +160,21 @@ it('joins only exact county, template and role with original proof, withholding 
   });
   expect(result.holdings[0]?.rosterParty).toBeUndefined();
   expect(placeDirectoryRows({ ...input, today: '2026-12-29' }).holdings).toHaveLength(1);
+  // A failed fetch with a prior retained check carries the verified holder forward rather than dropping it.
+  const carriedFetchError = placeDirectoryRows({
+    ...input,
+    outcomes: { [GA_TAX.key]: 'fetch_error' },
+    retainedChecks: { [GA_TAX.key]: checkedAt },
+  }).holdings;
+  expect(carriedFetchError).toHaveLength(1);
+  expect(carriedFetchError[0]?.carried).toBe(true);
   for (const override of [
     { rows: [row, row] },
     { refs: [ref, ref] },
     { units: [u, u] },
     { outcomes: {} },
     { outcomes: { [GA_TAX.key]: 'refused' } },
-    { outcomes: { [GA_TAX.key]: 'fetch_error' }, retainedChecks: { [GA_TAX.key]: checkedAt } },
+    { outcomes: { [GA_TAX.key]: 'fetch_error' } },
     { checkedAt: '2026-12-22T12:00:00.000Z' },
     { records: new Map([[o.slug, { ...o, placeholder: true }]]) },
     ...[

@@ -468,4 +468,59 @@ describe('partyCommittees with voting districts', () => {
       await run({ edit: ward }),
     );
   });
+
+  it('marks whole-county party committee stand-in offices as seat_count_known false while keeping single-precinct offices at 1 known seat', async () => {
+    // Without rollout, the party-precinct-committee office stays as one office for the whole county.
+    const wholeCounty = await run();
+    const countyPrecinctEntries = wholeCounty.drafts.filter(
+      (d) => d.office.office_type_id === 'party-precinct-committee',
+    );
+    expect(countyPrecinctEntries.length).toBeGreaterThan(0);
+    for (const draft of countyPrecinctEntries) {
+      expect(draft.office.seats).toBe(1);
+      expect(draft.office.seats_known).toBe(false);
+      expect(draft.office.seat_count_known).toBe(false);
+      expect(draft.ref.seat_count_known).toBe(false);
+      expect(draft.seatsUpNext).toBe('none');
+    }
+
+    // With rollout, per-precinct offices keep seats: 1 and known seat counts; stand-ins remain unknown.
+    const rolled = await run({ vtd: ALL_ACTUAL, rollout: true });
+    const singlePrecincts = rolled.drafts.filter((d) => d.ramp === 'precinct');
+    expect(singlePrecincts.length).toBeGreaterThan(0);
+    for (const draft of singlePrecincts) {
+      expect(draft.office.seats).toBe(1);
+      expect(draft.office.seats_known).toBeUndefined();
+      expect(draft.office.seat_count_known).toBeUndefined();
+      expect(draft.ref.seat_count_known).toBeUndefined();
+    }
+    expect(rolled.standIns.length).toBeGreaterThan(0);
+    for (const standIn of rolled.standIns) {
+      expect(standIn.office.seats_known).toBe(false);
+      expect(standIn.office.seat_count_known).toBe(false);
+      expect(standIn.ref.seat_count_known).toBe(false);
+    }
+
+    // A non-precinct county party office (e.g. party-committee county chair) stays known at 1 seat.
+    const withChair = await run({
+      edit: (t) => {
+        const base = precinctEntry(t);
+        t.party_committee.offices.push({
+          ...structuredClone(base),
+          key: 'county-chair',
+          office_type: 'party-committee',
+          title: '{jurisdiction} Chair',
+          per_precinct: undefined,
+        });
+      },
+    });
+    const chairs = withChair.drafts.filter((d) => d.office.office_type_id === 'party-committee');
+    expect(chairs.length).toBeGreaterThan(0);
+    for (const chair of chairs) {
+      expect(chair.office.seats).toBe(1);
+      expect(chair.office.seats_known).toBeUndefined();
+      expect(chair.office.seat_count_known).toBeUndefined();
+      expect(chair.ref.seat_count_known).toBeUndefined();
+    }
+  });
 });

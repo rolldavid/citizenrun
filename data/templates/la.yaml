@@ -9488,7 +9488,7 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        schedule: la_no_public_election
+        schedule: la_municipal_register
         track_set: la_qualifying
         partisan:
           value: true
