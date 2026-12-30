@@ -901,6 +901,12 @@ describe('required content', () => {
     }
   });
 
+  it('the content policy says that every first private message waits, also from somebody followed', () => {
+    const messages = section(draft('content-policy.md'), 'Messages');
+    expect(messages).toContain('always waits until you accept it on your device');
+    expect(messages).not.toContain('from someone you do not follow waits');
+  });
+
   it('each document that explains a report says that a private chat has none on a message', () => {
     for (const file of ['privacy.md', 'terms.md', 'content-policy.md', 'child-safety.md']) {
       expect(draft(file), file).toContain('In a private chat you report the person');

@@ -99,7 +99,7 @@ For the first 7 days, a new account may make 100 follows a day, and may not add 
 
 ## Messages
 
-A message request from someone you do not follow waits until you accept it. You can block and report anyone who messages you. In a private chat you report the person, not a single message. That blocks them, and tells us which account it is about and who reported it, never what was written.
+The first message of a private chat always waits until you accept it on your device. From somebody you follow it stands in your list of chats, from anybody else among your requests. You can block and report anyone who messages you. In a private chat you report the person, not a single message. That blocks them, and tells us which account it is about and who reported it, never what was written.
 
 ## Contact
 
