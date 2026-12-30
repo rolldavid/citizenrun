@@ -153,7 +153,7 @@ import { floterialLabelErrors } from '../templates/validate.ts';
 import { chamberEligibility } from './expand/eligibility.ts';
 import { turnoutClasses, turnoutKey } from './expand/turnout.ts';
 import type { DatedContest } from './expand/turnout.ts';
-import { contestsInWindow, nextElecting } from './shared/contests.ts';
+import { contestsInWindow, nextElecting, nextScheduledContest } from './shared/contests.ts';
 import type { WindowContest } from './shared/contests.ts';
 import { computedEvidence } from './shared/evidence.ts';
 import { GeometryInputMissing, unionRow } from './shared/geometry-rows.ts';
@@ -310,9 +310,27 @@ export type ArchiveLegislatorSeat =
   | { readonly kind: 'expired' };
 
 const MS_PER_DAY = 86_400_000;
+/**
+ * Maximum days after the first new-cycle start in a chamber before clearing the turnover hold
+ * even if total new starts remain below half of the prior cycle's turnover (e.g. a small or
+ * unusually low-turnover chamber).
+ */
+const CHAMBER_TURNOVER_GRACE_DAYS = 45;
 
 function isoDayNumber(date: string): number {
   return Date.parse(`${date}T00:00:00.000Z`) / MS_PER_DAY;
+}
+
+function addIsoDays(date: string, days: number): string {
+  return new Date((isoDayNumber(date) + days) * MS_PER_DAY).toISOString().slice(0, 10);
+}
+
+function shiftIsoYears(date: string, deltaYears: number): string {
+  const year = Number(date.slice(0, 4)) + deltaYears;
+  const month = Number(date.slice(5, 7));
+  const day = Number(date.slice(8, 10));
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(Math.min(day, lastDay)).padStart(2, '0')}`;
 }
 
 function archiveChamber(type: string): OpenStatesChamber | null {
@@ -802,6 +820,7 @@ function federalTermMeta(node: CitedNode, mark: GroundedMark, now: Date): FieldM
 export type HolderDateSource = {
   readonly since: string | null;
   readonly termEnd: string | null;
+  readonly currentStart?: string | null;
   readonly sourceUrl: string;
   readonly sinceQuote: string;
   readonly termEndQuote: string;
@@ -809,7 +828,10 @@ export type HolderDateSource = {
 };
 
 /** The cited term-start rule a term end is checked against, and the election of the successor. */
-export type HolderDateRule = TermStartNode & { readonly electionYear: number };
+export type HolderDateRule = TermStartNode & {
+  readonly electionYear: number;
+  readonly electionDate?: string | null;
+};
 
 export type HolderDates = {
   readonly since: string | null;
@@ -828,7 +850,9 @@ function ruleEvidence(rule: HolderDateRule | null): Evidence | null {
   }
   let value: string;
   try {
-    value = termEndFor(rule.node.value, rule.electionYear);
+    value = termEndFor(rule.node.value, rule.electionYear, {
+      electionDate: rule.electionDate ?? null,
+    });
   } catch (error) {
     if (error instanceof RangeError) {
       return null;
@@ -917,6 +941,233 @@ export function holderDates(
   };
 }
 
+type ContestHandover = {
+  readonly electionYear: number;
+  readonly electionDate: string;
+  readonly handoverDate: string;
+};
+
+function regularContestsByYearAsc(contests: readonly WindowContest[]): readonly {
+  readonly electionYear: number;
+  readonly electionDate: string;
+}[] {
+  const byYear = new Map<number, string>();
+  const ordered = contests
+    .filter((contest) => contest.kind === 'general' || contest.electsOutright)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  for (const contest of ordered) {
+    const year = Number(contest.date.slice(0, 4));
+    if (!byYear.has(year)) {
+      byYear.set(year, contest.date);
+    }
+  }
+  return [...byYear.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([electionYear, electionDate]) => ({ electionYear, electionDate }));
+}
+
+function safeTermEndDate(
+  rule: TermStartRule,
+  electionYear: number,
+  electionDate: string | null,
+): string | null {
+  try {
+    return termEndFor(rule, electionYear, { electionDate });
+  } catch (error) {
+    if (error instanceof RangeError) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Computes a member's individual term-end rule on a staggered multi-seat district where fewer
+ * seats are up at each election than the district holds (e.g. West Virginia Senate: 2 seats per
+ * district, 1 seat up every 2 years for a 4-year term). Matches the member's own start date
+ * against a statutory term start of the district's stagger cycle and advances by `termYears`
+ * until the computed term end lies after `today`. Returns null when the start date is unknown or
+ * does not align with a regular term start (such as a mid-term appointment).
+ */
+function partialStaggeredHolderRule(input: {
+  readonly termStart: TermStartNode;
+  readonly termYears: number | null;
+  readonly stagger: readonly StaggerGroup[];
+  readonly contests: readonly WindowContest[];
+  readonly startDate: string | null;
+  readonly today: string;
+}): HolderDateRule | null {
+  const { termStart, termYears, stagger, contests, startDate, today } = input;
+  if (
+    termYears === null ||
+    !Number.isInteger(termYears) ||
+    termYears <= 0 ||
+    startDate === null ||
+    stagger.length === 0
+  ) {
+    return null;
+  }
+  const startYear = Number(startDate.slice(0, 4));
+  if (!Number.isInteger(startYear)) {
+    return null;
+  }
+  const contestsByYear = new Map(
+    regularContestsByYearAsc(contests).map((c) => [c.electionYear, c.electionDate]),
+  );
+  const inStaggerCycle = (year: number): boolean =>
+    stagger.some(
+      (group) => (((year - group.first) % group.every) + group.every) % group.every === 0,
+    );
+
+  let startElectionYear: number | null = null;
+  for (let candidateYear = startYear - 2; candidateYear <= startYear + 1; candidateYear += 1) {
+    if (!inStaggerCycle(candidateYear)) {
+      continue;
+    }
+    const evaluated = safeTermEndDate(
+      termStart.node.value,
+      candidateYear,
+      contestsByYear.get(candidateYear) ?? null,
+    );
+    if (evaluated === startDate) {
+      startElectionYear = candidateYear;
+      break;
+    }
+  }
+  if (startElectionYear === null) {
+    return null;
+  }
+
+  let endElectionYear = startElectionYear + termYears;
+  let endDate = safeTermEndDate(
+    termStart.node.value,
+    endElectionYear,
+    contestsByYear.get(endElectionYear) ?? null,
+  );
+  if (endDate === null) {
+    return null;
+  }
+  while (endDate <= today) {
+    endElectionYear += termYears;
+    endDate = safeTermEndDate(
+      termStart.node.value,
+      endElectionYear,
+      contestsByYear.get(endElectionYear) ?? null,
+    );
+    if (endDate === null) {
+      return null;
+    }
+  }
+  return {
+    ...termStart,
+    electionYear: endElectionYear,
+    electionDate: contestsByYear.get(endElectionYear) ?? null,
+  };
+}
+
+function successorContestOf(
+  contests: readonly WindowContest[],
+  rule: TermStartRule,
+  today: string,
+): ContestHandover | null {
+  for (const { electionYear, electionDate } of regularContestsByYearAsc(contests)) {
+    try {
+      const handoverDate = termEndFor(rule, electionYear, { electionDate });
+      if (handoverDate > today) {
+        return { electionYear, electionDate, handoverDate };
+      }
+    } catch (error) {
+      if (!(error instanceof RangeError)) {
+        throw error;
+      }
+    }
+  }
+  return null;
+}
+
+function latestHandoverOnOrBefore(
+  contests: readonly WindowContest[],
+  rule: TermStartRule,
+  today: string,
+): ContestHandover | null {
+  let latest: ContestHandover | null = null;
+  for (const { electionYear, electionDate } of regularContestsByYearAsc(contests)) {
+    try {
+      const handoverDate = termEndFor(rule, electionYear, { electionDate });
+      if (handoverDate <= today && (latest === null || handoverDate > latest.handoverDate)) {
+        latest = { electionYear, electionDate, handoverDate };
+      }
+    } catch (error) {
+      if (!(error instanceof RangeError)) {
+        throw error;
+      }
+    }
+  }
+  return latest;
+}
+
+/**
+ * True when the legislator's Open States archive already records a role in the new term that began
+ * on `handoverDate` (either a `start_date >= handoverDate` or an `end_date` more than a year after
+ * `handoverDate`).
+ */
+function legislatorHasNewTermProof(
+  person: LegislatorRoles | undefined,
+  state: string,
+  chamber: string,
+  district: string,
+  handoverDate: string,
+): boolean {
+  if (person === undefined || person.state !== state) {
+    return false;
+  }
+  const handoverDay = isoDayNumber(handoverDate);
+  const targetDistrict = district.trim();
+  return person.roles.some((role) => {
+    if (
+      !isLegislativeRole(role.type) ||
+      archiveChamber(role.type) !== chamber ||
+      role.district?.trim() !== targetDistrict
+    ) {
+      return false;
+    }
+    if (role.startDate !== null && role.startDate >= handoverDate) {
+      return true;
+    }
+    if (role.endDate !== null && isoDayNumber(role.endDate) - handoverDay > 365) {
+      return true;
+    }
+    return false;
+  });
+}
+
+/**
+ * True when the legislator's Open States archive records a role in `(state, chamber, district)`
+ * that started on or after `handoverDate` and on or before `today`.
+ */
+function legislatorHasRoleStartOnOrAfter(
+  person: LegislatorRoles | undefined,
+  state: string,
+  chamber: string,
+  district: string,
+  handoverDate: string,
+  today: string,
+): boolean {
+  if (person === undefined || person.state !== state) {
+    return false;
+  }
+  const targetDistrict = district.trim();
+  return person.roles.some(
+    (role) =>
+      isLegislativeRole(role.type) &&
+      archiveChamber(role.type) === chamber &&
+      role.district?.trim() === targetDistrict &&
+      role.startDate !== null &&
+      role.startDate >= handoverDate &&
+      role.startDate <= today,
+  );
+}
+
 /**
  * The year of the general (or outright-electing contest) that elects the successor of the seat's
  * current holder: the first such year among `contests` whose term under `rule` has not begun by
@@ -927,25 +1178,7 @@ export function successorYearOf(
   rule: TermStartRule,
   today: string,
 ): number | null {
-  const years = [
-    ...new Set(
-      contests
-        .filter((contest) => contest.kind === 'general' || contest.electsOutright)
-        .map((contest) => Number(contest.date.slice(0, 4))),
-    ),
-  ].sort((a, b) => a - b);
-  for (const year of years) {
-    try {
-      if (termEndFor(rule, year) > today) {
-        return year;
-      }
-    } catch (error) {
-      if (!(error instanceof RangeError)) {
-        throw error;
-      }
-    }
-  }
-  return null;
+  return successorContestOf(contests, rule, today)?.electionYear ?? null;
 }
 
 const OPENSTATES_PEOPLE_TREE = 'https://github.com/openstates/people/tree/main/data';
@@ -982,12 +1215,14 @@ function datasetDates(holding: Holding | undefined, input: KnownInput): HolderDa
       : legislatorTerms(person, holding.chamber, holding.district, input.today);
   const since = terms !== null ? terms.since : (holding.archiveSince ?? null);
   const termEnd = terms !== null ? terms.termEnd : (holding.archiveTermEnd ?? null);
+  const currentStart = terms !== null ? terms.currentStart : (holding.archiveSince ?? null);
   if (terms === null && holding.termEndedOn === undefined) {
     return null;
   }
   return {
     since,
     termEnd,
+    currentStart,
     sourceUrl: `${OPENSTATES_PEOPLE_TREE}/${input.state.toLowerCase()}/legislature`,
     sinceQuote: `${holding.id}, start_date ${since ?? ''}`,
     termEndQuote: `${holding.id}, end_date ${termEnd ?? ''}`,
@@ -1906,6 +2141,118 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     })),
   );
 
+  // Per-(state, chamber) legislative start dates and per-(state, chamber, district) latest start
+  // date in the Open States archive that have begun by `input.today`. Used to verify that a
+  // chamber has genuinely turned over (reaching ~half its prior-turnover new starts, or passing a
+  // bounded grace window after the first new start) rather than clearing on a couple of stray
+  // early entries, and to detect over-capacity districts with a newer member.
+  const chamberStarts = new Map<
+    string,
+    { readonly personId: string; readonly startDate: string }[]
+  >();
+  const chamberPeople = new Map<string, Set<string>>();
+  const districtLatestStart = new Map<string, string>();
+  if (input.legislature !== null && input.legislature !== undefined) {
+    for (const person of input.legislature.rows.values()) {
+      if (person.state !== state) {
+        continue;
+      }
+      for (const role of person.roles) {
+        if (!isLegislativeRole(role.type)) {
+          continue;
+        }
+        const chamber = archiveChamber(role.type);
+        if (chamber === null) {
+          continue;
+        }
+        const chamberKey = `${state}|${chamber}`;
+        const members = chamberPeople.get(chamberKey) ?? new Set<string>();
+        members.add(person.id);
+        chamberPeople.set(chamberKey, members);
+        if (role.startDate === null || role.startDate > input.today) {
+          continue;
+        }
+        const starts = chamberStarts.get(chamberKey) ?? [];
+        starts.push({ personId: person.id, startDate: role.startDate });
+        chamberStarts.set(chamberKey, starts);
+        const roleDistrict = role.district?.trim() ?? '';
+        if (roleDistrict !== '') {
+          const districtKey = `${state}|${chamber}|${roleDistrict}`;
+          const prevDistrict = districtLatestStart.get(districtKey);
+          if (prevDistrict === undefined || role.startDate > prevDistrict) {
+            districtLatestStart.set(districtKey, role.startDate);
+          }
+        }
+      }
+    }
+  }
+
+  const chamberTurnedOverCache = new Map<string, boolean>();
+  const hasChamberTurnedOver = (
+    chamberKey: string,
+    handoverDate: string,
+    cadenceYears: number,
+  ): boolean => {
+    const cacheKey = `${chamberKey}|${handoverDate}|${String(cadenceYears)}`;
+    const cached = chamberTurnedOverCache.get(cacheKey);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const entries = chamberStarts.get(chamberKey) ?? [];
+    const newPeople = new Set<string>();
+    let firstNewStart: string | null = null;
+    for (const entry of entries) {
+      if (entry.startDate >= handoverDate && entry.startDate <= input.today) {
+        newPeople.add(entry.personId);
+        if (firstNewStart === null || entry.startDate < firstNewStart) {
+          firstNewStart = entry.startDate;
+        }
+      }
+    }
+    if (newPeople.size === 0) {
+      chamberTurnedOverCache.set(cacheKey, false);
+      return false;
+    }
+    const priorApprox = shiftIsoYears(handoverDate, -cadenceYears);
+    const priorWindowStart = addIsoDays(priorApprox, -45);
+    const priorWindowMax = addIsoDays(priorApprox, 180);
+    const priorWindowEnd = priorWindowMax < handoverDate ? priorWindowMax : handoverDate;
+    const priorPeople = new Set<string>();
+    for (const entry of entries) {
+      if (entry.startDate >= priorWindowStart && entry.startDate < priorWindowEnd) {
+        priorPeople.add(entry.personId);
+      }
+    }
+    const requiredStarts =
+      priorPeople.size > 0
+        ? Math.max(1, Math.ceil(priorPeople.size / 2))
+        : Math.max(1, Math.ceil((chamberPeople.get(chamberKey)?.size ?? 0) / 10));
+    const reachedThreshold = newPeople.size >= requiredStarts;
+    const pastGraceWindow =
+      firstNewStart !== null &&
+      isoDayNumber(input.today) - isoDayNumber(firstNewStart) >= CHAMBER_TURNOVER_GRACE_DAYS;
+    const result = reachedThreshold || pastGraceWindow;
+    chamberTurnedOverCache.set(cacheKey, result);
+    return result;
+  };
+
+  // Total modeled seats and distinct holders per (office type, district) across all drafts so
+  // positioned multi-member districts (multiple 1-seat drafts sharing one district, such as WA
+  // House positions) count together as one multi-member district.
+  const seatsByDistrict = new Map<string, number>();
+  const holdersByDistrict = new Map<string, Set<string>>();
+  for (const draft of drafts) {
+    const key = `${draft.typeId}|${draft.districtKey}`;
+    seatsByDistrict.set(key, (seatsByDistrict.get(key) ?? 0) + draft.seats);
+    const districtHolders = holdersByDistrict.get(key) ?? new Set<string>();
+    for (const personKey of draft.holders) {
+      if (personSlugs.has(personKey)) {
+        districtHolders.add(personKey);
+      }
+    }
+    holdersByDistrict.set(key, districtHolders);
+  }
+
   const offices: BOffice[] = [];
   const officePowers: BOfficePower[] = [];
   const officeholders: BOfficeholder[] = [];
@@ -1958,14 +2305,44 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
           : [];
     // The successor's election, for the check of each holder's term end (O-D).
     const termStart = draft.termStart;
-    const electionYear =
+    const isPartialStaggeredDistrict =
+      draft.seats > 1 &&
+      draft.stagger.length > 0 &&
+      draft.stagger.some((group) => group.seats < draft.seats);
+    let successor =
       termStart === null
         ? null
         : congressional !== null
-          ? successorElectionYear(congressional, termStart.node.value, input.today)
-          : successorYearOf(contests, termStart.node.value, input.today);
+          ? {
+              electionYear: successorElectionYear(congressional, termStart.node.value, input.today),
+              electionDate: null,
+            }
+          : successorContestOf(contests, termStart.node.value, input.today);
+    if (
+      successor === null &&
+      termStart !== null &&
+      congressional === null &&
+      rules !== null &&
+      ref.schedule !== null &&
+      ref.track_set !== null
+    ) {
+      const beyond = nextScheduledContest(ref, state, rules, input.today);
+      if (beyond !== null) {
+        successor = successorContestOf([beyond], termStart.node.value, input.today);
+      }
+    }
     const rule: HolderDateRule | null =
-      termStart === null || electionYear === null ? null : { ...termStart, electionYear };
+      termStart === null || successor === null || isPartialStaggeredDistrict
+        ? null
+        : {
+            ...termStart,
+            electionYear: successor.electionYear,
+            electionDate: successor.electionDate,
+          };
+    const lastHandover =
+      congressional === null && termStart !== null
+        ? latestHandoverOnOrBefore(contests, termStart.node.value, input.today)
+        : null;
     if (federal !== null) {
       federalPending.push({ ref, contests });
     }
@@ -2043,7 +2420,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
 
     // When `settings.yml` actively marks a single-seat office vacant (`today < vacantUntil`),
     // suppress stale/held holders so the seat is empty rather than keeping a departed member seated.
-    let effectiveHolders = draft.holders;
+    let effectiveHolders: readonly string[] = draft.holders;
     if (
       openStatesVacancy !== undefined &&
       input.today < openStatesVacancy.vacantUntil &&
@@ -2107,6 +2484,64 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       counts.house_clerk_vacancies += 1;
     }
 
+    const isSingleSeatLegislativeDistrict =
+      congressional === null &&
+      draft.seats === 1 &&
+      (seatsByDistrict.get(`${draft.typeId}|${draft.districtKey}`) ?? 0) === 1;
+    if (isSingleSeatLegislativeDistrict && lastHandover !== null && effectiveHolders.length > 1) {
+      // Group active Open States holdings by (state, chamber, district): when a newer member has
+      // begun in a single-seat district, drop any older predecessor without a newer start so two
+      // people do not sit in the same single-member district.
+      const districtsWithNewerHolder = new Set<string>();
+      for (const personKey of effectiveHolders) {
+        if (!personSlugs.has(personKey)) {
+          continue;
+        }
+        const holding = holdings.get(personKey);
+        if (
+          holding !== undefined &&
+          holding.kind === 'openstates' &&
+          (holding.termEndedOn ?? null) === null &&
+          legislatorHasRoleStartOnOrAfter(
+            input.legislature?.rows.get(holding.id),
+            state,
+            holding.chamber,
+            holding.district,
+            lastHandover.handoverDate,
+            input.today,
+          )
+        ) {
+          districtsWithNewerHolder.add(`${state}|${holding.chamber}|${holding.district.trim()}`);
+        }
+      }
+      if (districtsWithNewerHolder.size > 0) {
+        effectiveHolders = effectiveHolders.filter((personKey) => {
+          const holding = holdings.get(personKey);
+          if (holding === undefined || holding.kind !== 'openstates') {
+            return true;
+          }
+          const osDistrictKey = `${state}|${holding.chamber}|${holding.district.trim()}`;
+          if (!districtsWithNewerHolder.has(osDistrictKey)) {
+            return true;
+          }
+          if (
+            legislatorHasNewTermProof(
+              input.legislature?.rows.get(holding.id),
+              state,
+              holding.chamber,
+              holding.district,
+              lastHandover.handoverDate,
+            )
+          ) {
+            return true;
+          }
+          if ((holding.termEndedOn ?? null) !== null) {
+            counts.legislator_held_past_term_end -= 1;
+          }
+          return false;
+        });
+      }
+    }
     if (effectiveHolders.length > draft.seats) {
       counts.holders_exceed_seats += 1;
       // Newly mapped named districts can have several representatives. A disputed
@@ -2238,7 +2673,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
                 ? Number(next.date.slice(0, 4))
                 : coRow.nextElectionYear !== null
                   ? coRow.nextElectionYear
-                  : electionYear;
+                  : (successor?.electionYear ?? null);
             if (targetElectionYear !== null) {
               coTermLimited = coRow.termLimitYear <= targetElectionYear;
               coTermLimitedMeta = {
@@ -2257,35 +2692,178 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
         }
       }
 
+      const archiveEndedOn =
+        holderUntil === null && holding !== undefined && holding.kind === 'openstates'
+          ? (holding.termEndedOn ?? null)
+          : null;
+      const daysSinceHandover =
+        lastHandover === null
+          ? null
+          : isoDayNumber(input.today) - isoDayNumber(lastHandover.handoverDate);
+      const cadenceYears =
+        draft.stagger.length > 0
+          ? Math.min(...draft.stagger.map((s) => s.every))
+          : (draft.termYears ?? 2);
+      const chamberTurnedOver =
+        lastHandover !== null &&
+        holding !== undefined &&
+        holding.kind === 'openstates' &&
+        hasChamberTurnedOver(
+          `${state}|${holding.chamber}`,
+          lastHandover.handoverDate,
+          cadenceYears,
+        );
+      const latestDistrictStart =
+        holding !== undefined && holding.kind === 'openstates'
+          ? districtLatestStart.get(`${state}|${holding.chamber}|${holding.district.trim()}`)
+          : undefined;
+      const districtHasNewerMember =
+        lastHandover !== null &&
+        latestDistrictStart !== undefined &&
+        latestDistrictStart >= lastHandover.handoverDate;
+      const districtSeatKey = `${draft.typeId}|${draft.districtKey}`;
+      const districtTotalSeats = seatsByDistrict.get(districtSeatKey) ?? draft.seats;
+      const mappedDistrictCount = (mappedTo.get(draft.districtKey) ?? []).filter((personKey) =>
+        personSlugs.has(personKey),
+      ).length;
+      const districtTotalHolders = Math.max(
+        holdersByDistrict.get(districtSeatKey)?.size ?? effectiveHolders.length,
+        mappedDistrictCount,
+      );
+      // In multi-seat and positioned multi-member districts, a newer member only blocks clearing
+      // the turnover hold when total modeled members across the district exceed its total seats.
+      const districtOverCapacity = districtTotalHolders > districtTotalSeats;
+      // Determine the start of the earliest term still running on `lastHandover.handoverDate`
+      // (for staggered multi-seat districts like WV Senate where one seat is in mid-term).
+      let runningTermStart = lastHandover?.handoverDate ?? null;
+      if (
+        lastHandover !== null &&
+        termStart !== null &&
+        draft.termYears !== null &&
+        cadenceYears > 0 &&
+        cadenceYears < draft.termYears
+      ) {
+        const oldestRunningYear = lastHandover.electionYear - draft.termYears + cadenceYears;
+        const matchContest = regularContestsByYearAsc(contests).find(
+          (c) => c.electionYear === oldestRunningYear,
+        );
+        try {
+          const computed = termEndFor(termStart.node.value, oldestRunningYear, {
+            electionDate: matchContest?.electionDate ?? null,
+          });
+          if (runningTermStart === null || computed < runningTermStart) {
+            runningTermStart = computed;
+          }
+        } catch {
+          // Keep lastHandover.handoverDate when the rule needs an out-of-window election date.
+        }
+      }
+      const startedWithinRunningTerm =
+        runningTermStart !== null &&
+        holding !== undefined &&
+        holding.kind === 'openstates' &&
+        legislatorHasRoleStartOnOrAfter(
+          input.legislature?.rows.get(holding.id),
+          state,
+          holding.chamber,
+          holding.district,
+          runningTermStart,
+          input.today,
+        );
+      // Clear the statutory turnover hold once the archive shows sufficient chamber turnover and
+      // the district is not over capacity with a newer member; never mark a member whose own start
+      // date already lies within a running term.
+      const clearedByChamberTurnover =
+        chamberTurnedOver && !(districtHasNewerMember && districtOverCapacity);
+      const statutoryTurnoverHold =
+        holderUntil === null &&
+        holding !== undefined &&
+        holding.kind === 'openstates' &&
+        archiveEndedOn === null &&
+        lastHandover !== null &&
+        termStart !== null &&
+        daysSinceHandover !== null &&
+        daysSinceHandover >= 0 &&
+        !startedWithinRunningTerm &&
+        !clearedByChamberTurnover &&
+        !legislatorHasNewTermProof(
+          input.legislature?.rows.get(holding.id),
+          state,
+          holding.chamber,
+          holding.district,
+          lastHandover.handoverDate,
+        )
+          ? { handover: lastHandover, termStart }
+          : null;
+      // Never renew an ended legislator to the next cycle on or after their seat's term-start day
+      // until the archive or a certified result confirms them in the new term. A statutory
+      // turnover hold is not a confirmed term end: leave `term_end` and `until` unset so roll-call
+      // linking keeps the sitting member active while `term_ended_on` records the hold metadata.
+      let holderRule: HolderDateRule | null = rule;
+      if (archiveEndedOn !== null) {
+        holderRule =
+          lastHandover !== null &&
+          termStart !== null &&
+          lastHandover.handoverDate === archiveEndedOn
+            ? {
+                ...termStart,
+                electionYear: lastHandover.electionYear,
+                electionDate: lastHandover.electionDate,
+              }
+            : null;
+      } else if (statutoryTurnoverHold !== null) {
+        holderRule = null;
+      } else if (isPartialStaggeredDistrict && termStart !== null) {
+        holderRule = partialStaggeredHolderRule({
+          termStart,
+          termYears: draft.termYears,
+          stagger: draft.stagger,
+          contests,
+          startDate: dateSource?.currentStart ?? dateSource?.since ?? null,
+          today: input.today,
+        });
+      }
       const dates = holderDates(
         sourceKey,
         dateSource,
-        rule,
+        holderRule,
         input.now,
         extraSinceEvidence === undefined ? undefined : { since: extraSinceEvidence, termEnd: [] },
       );
+      const termEndValue = dates.term_end;
+      const termEndedOn = archiveEndedOn ?? statutoryTurnoverHold?.handover.handoverDate ?? null;
+      let termEndedMeta: FieldMetaRow | null = null;
+      if (archiveEndedOn !== null && holding !== undefined && holding.kind === 'openstates') {
+        termEndedMeta = {
+          source_url: `${OPENSTATES_PEOPLE_TREE}/${state.toLowerCase()}/legislature`,
+          quote: `${holding.id}, end_date ${archiveEndedOn}`,
+          confidence: 'medium',
+          checked_at: input.legislature?.checkedAt ?? input.now.toISOString(),
+        };
+      } else if (statutoryTurnoverHold !== null) {
+        counts.legislator_held_past_term_end += 1;
+        termEndedMeta = {
+          source_url: statutoryTurnoverHold.termStart.node.source_url,
+          quote: statutoryTurnoverHold.termStart.node.quote,
+          confidence: statutoryTurnoverHold.termStart.mark?.grounded === true ? 'medium' : 'low',
+          checked_at: statutoryTurnoverHold.termStart.mark?.checked_at ?? input.now.toISOString(),
+          rule_citation: statutoryTurnoverHold.termStart.node.citation,
+        };
+      }
       if (dates.since !== null) counts.holders_since_known += 1;
-      if (dates.term_end !== null) counts.holders_term_end_known += 1;
+      if (termEndValue !== null) counts.holders_term_end_known += 1;
       if (dates.agree) counts.holders_term_end_agree += 1;
       if (dates.conflict !== null) {
         counts.holders_term_end_conflict += 1;
         conflicts.push(dates.conflict);
       }
-      const termEndedOn =
-        holderUntil === null && holding !== undefined && holding.kind === 'openstates'
-          ? (holding.termEndedOn ?? null)
-          : null;
-      const termEndedMeta: FieldMetaRow | null =
-        termEndedOn !== null && holding !== undefined && holding.kind === 'openstates'
-          ? {
-              source_url: `${OPENSTATES_PEOPLE_TREE}/${state.toLowerCase()}/legislature`,
-              quote: `${holding.id}, end_date ${termEndedOn}`,
-              confidence: 'medium',
-              checked_at: input.legislature?.checkedAt ?? input.now.toISOString(),
-            }
-          : null;
       const fieldMeta: FieldMetaMap = {
         ...dates.field_meta,
+        ...(termEndValue !== null &&
+        dates.field_meta['term_end'] === undefined &&
+        termEndedMeta !== null
+          ? { term_end: termEndedMeta }
+          : {}),
         ...(rosterProof ? { person: rosterProof } : {}),
         ...(termEndedMeta !== null ? { term_ended_on: termEndedMeta } : {}),
         ...(coTermLimitedMeta !== null ? { term_limited: coTermLimitedMeta } : {}),
@@ -2298,9 +2876,16 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
           seat_label: null,
           since: dates.since,
           until: holderUntil,
-          term_end: dates.term_end,
+          term_end: termEndValue,
           ...(termEndedOn !== null && termEndedMeta !== null ? { term_ended_on: termEndedOn } : {}),
-          seat_up_next: next === null ? null : true,
+          seat_up_next:
+            next === null
+              ? null
+              : isPartialStaggeredDistrict
+                ? holderRule === null
+                  ? null
+                  : holderRule.electionYear === Number(next.date.slice(0, 4))
+                : true,
           term_limited: coTermLimited,
           not_running: null,
           cash_on_hand_cents: null,
