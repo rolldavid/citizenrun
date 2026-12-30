@@ -83,7 +83,7 @@ test('an account is deleted from settings', async ({ context, page }) => {
 
   // Step 3: no fresh sign-in is asked (signed in minutes ago); the session ends on both sides.
   await page.getByTestId(settings.deleteConfirm).click();
-  await expect(page).toHaveURL('/explore');
+  await expect(page).toHaveURL('/');
   const me = await page.request.get(operationPath('getMe'), { headers: await apiHeaders(page) });
   expect(me.status(), 'GET /v1/me answers 401 once the account is deleted').toBe(401);
   await expectNoA11yViolations(page);
