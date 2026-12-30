@@ -1701,10 +1701,10 @@
       petition_opens: null
       petition_due: 2027-01-08
       fee_cents: null
-      signatures: null
+      signatures: 200
       where_to_file: 'Maine Secretary of State'
-      basis: scraped
-      rule_citation: null
+      basis: both
+      rule_citation: '21-A M.R.S. §§ 354(5)(C), 366'
     - track: write_in
       opens_on: null
       closes_on: 2027-01-15
@@ -1714,13 +1714,13 @@
       fee_cents: null
       signatures: null
       where_to_file: 'Maine Secretary of State'
-      basis: scraped
-      rule_citation: null
+      basis: both
+      rule_citation: '21-A M.R.S. § 722-A'
   source_url: https://www.maine.gov/sos/elections-voting/upcoming-elections
   quote: 'Maine Senate District 29 special election on March 9, 2027; party nominations and non-party petitions due January 8, 2027 at 5:00 p.m.; write-in declarations due January 15, 2027 at 5:00 p.m.'
-  rule_citation: null
-  verified_on: 2026-12-25
-  notes: 'Verified on official Maine Secretary of State upcoming elections page.'
+  rule_citation: '21-A M.R.S. § 366'
+  verified_on: 2026-12-30
+  notes: 'Verified on official Maine Secretary of State upcoming elections page. Party committees nominate candidates by January 8, 2027 at 5:00 p.m.; non-party candidates file 200 voter signatures by January 8, 2027 at 5:00 p.m.; write-in declarations close January 15, 2027 at 5:00 p.m. State host refuses automated HTTP clients; check manually after 17:00 on January 8 and January 15.'
 
 # --- Mississippi (1 verified legislative + 3 verified judicial special elections) ---
 

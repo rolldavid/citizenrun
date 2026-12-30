@@ -76,6 +76,7 @@ export type MoSpecialDistrictSubtype =
   | 'water'
   | 'sewer'
   | 'nursing_home'
+  | 'health_center'
   | 'e911'
   | 'other_special_district';
 
@@ -211,11 +212,22 @@ export function classifyMoDistrictType(
   readonly unitKind: DirectoryUnitKind;
   readonly districtSubtype: MoSpecialDistrictSubtype | null;
 } {
+  if (polyTypeCode !== undefined && polyTypeCode !== null && polyTypeCode.trim() === '18') {
+    return { unitKind: 'special_district', districtSubtype: 'health_center' };
+  }
   if (polyTypeCode !== undefined && polyTypeCode !== null && polyTypeCode.trim() === '19') {
     return { unitKind: 'special_district', districtSubtype: 'e911' };
   }
 
   const combined = `${rawEntityType ?? ''} ${entityName}`.toLowerCase();
+
+  if (
+    /\b(?:health\s+center|county\s+(?:public\s+)?health(?:\s+(?:department|unit))?|community\s+health)\b/u.test(
+      combined,
+    )
+  ) {
+    return { unitKind: 'special_district', districtSubtype: 'health_center' };
+  }
 
   if (/\b(?:fire\s+protection|fire\s+district|rural\s+fire)\b/u.test(combined)) {
     return { unitKind: 'special_district', districtSubtype: 'fire' };
@@ -373,7 +385,9 @@ export function parseMoAuditorSearchJson(jsonText: string): readonly MoAuditorAf
       polyTypeCode,
     );
     const county =
-      districtSubtype === 'e911' || unitKind === 'county' ? normalizeMoCountyName(rawName) : null;
+      districtSubtype === 'e911' || districtSubtype === 'health_center' || unitKind === 'county'
+        ? normalizeMoCountyName(rawName)
+        : null;
 
     seenKeys.add(dedupeKey);
     entries.push({

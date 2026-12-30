@@ -118,6 +118,9 @@ export const office = {
   },
   electorate: {
     members: 'Only members vote in this election.',
+    landowners: 'Only landowners in this district vote in this election.',
+    water_users: 'Only water users or water-rights holders in this district vote in this election.',
+    farmers: 'Only farmers or land occupiers in this district vote in this election.',
   },
   benefit: {
     health: 'Health insurance',

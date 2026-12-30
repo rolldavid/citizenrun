@@ -1342,3 +1342,118 @@ export function wiCaucusCheckAction(input: {
 
   return { action: 'idle' };
 }
+
+export type WisconsinCaucusCalendarEntry = {
+  readonly caucusDate: string;
+  readonly eventUrl: string;
+  readonly title: string;
+  readonly inStatutoryWindow: boolean;
+  readonly unit: WisconsinMunicipalityUnit | null;
+};
+
+export type WisconsinNomineeBallotReconciliation = {
+  readonly nominee: WisconsinCaucusNominee;
+  readonly ballotProofStatus: 'confirmed_on_ballot' | 'caucus_nominee_pending_declaration';
+  readonly matchedCountySourceUrl: string | null;
+};
+
+/**
+ * Extracts January caucus dates from town event calendar pages and calendar URLs containing the
+ * word `caucus` (for example `/event/caucus/2027-01-08`), giving the caucus date before a formal
+ * posted notice appears.
+ */
+export function extractWisconsinCaucusCalendarEntries(input: {
+  readonly htmlOrUrls: string;
+  readonly baseUrl: string;
+  readonly targetYear: number;
+  readonly expectedUnit?: {
+    readonly kind: 'town' | 'village';
+    readonly name: string;
+    readonly county?: string | null;
+  };
+}): readonly WisconsinCaucusCalendarEntry[] {
+  const plain = stripHtmlAndDecode(input.htmlOrUrls);
+  const unit = extractUnitFromText(plain, input.expectedUnit);
+  const out: WisconsinCaucusCalendarEntry[] = [];
+  const seen = new Set<string>();
+
+  const pushIfValid = (rawUrl: string, titleText: string, dateHint: string | null): void => {
+    const dateFromUrl = /\/(20\d{2}-\d{2}-\d{2})(?:\/|\?|$)/u.exec(rawUrl)?.[1] ?? null;
+    const caucusDate = dateFromUrl ?? dateHint;
+    if (caucusDate === null || !isRealIsoDate(caucusDate)) return;
+    if (Number(caucusDate.slice(0, 4)) !== input.targetYear) return;
+    let resolvedUrl = input.baseUrl;
+    try {
+      resolvedUrl = new URL(rawUrl, input.baseUrl).href;
+    } catch {
+      resolvedUrl = input.baseUrl;
+    }
+    const key = `${caucusDate}|${resolvedUrl}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({
+      caucusDate,
+      eventUrl: resolvedUrl,
+      title: titleText.trim() || 'Town Caucus',
+      inStatutoryWindow: isWithinWisconsinCaucusWindow(caucusDate),
+      unit,
+    });
+  };
+
+  // Match anchor tags whose href or text references a caucus event.
+  const anchorRe = /<a\b[^>]*href\s*=\s*['"]([^'"]+)['"][^>]*>([\s\S]*?)<\/a>/giu;
+  for (const m of input.htmlOrUrls.matchAll(anchorRe)) {
+    const href = m[1] ?? '';
+    const linkText = stripHtmlAndDecode(m[2] ?? '');
+    if (!/\bcaucus\b/iu.test(href) && !/\bcaucus\b/iu.test(linkText)) continue;
+    pushIfValid(href, linkText, parseCaucusDate(linkText, input.targetYear));
+  }
+
+  // Match bare calendar event URLs (e.g. https://town.example.wi.gov/event/caucus/2027-01-08).
+  const bareUrlRe = /https?:\/\/[^\s"'<>]*caucus[^\s"'<>]*/giu;
+  for (const m of input.htmlOrUrls.matchAll(bareUrlRe)) {
+    const url = m[0];
+    pushIfValid(url, 'Town Caucus', parseCaucusDate(url, input.targetYear));
+  }
+
+  return out.sort((a, b) => a.caucusDate.localeCompare(b.caucusDate));
+}
+
+function normalizePersonKey(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z\s]+/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+/**
+ * Reconciles Wisconsin caucus nominees against a county clerk's combined candidate listing.
+ * A caucus nominee is NOT confirmed on the April ballot until their declaration of candidacy is
+ * filed and reflected on the county ballot list.
+ */
+export function reconcileCaucusNomineesWithCountyList(
+  nominees: readonly WisconsinCaucusNominee[],
+  countyBallotEntries: readonly {
+    readonly candidateName: string;
+    readonly officeTitle: string;
+    readonly sourceUrl: string;
+  }[],
+): readonly WisconsinNomineeBallotReconciliation[] {
+  const byName = new Map<string, string>();
+  for (const entry of countyBallotEntries) {
+    const key = normalizePersonKey(entry.candidateName);
+    if (key !== '' && !byName.has(key)) {
+      byName.set(key, entry.sourceUrl);
+    }
+  }
+  return nominees.map((nominee) => {
+    const matchedUrl = byName.get(normalizePersonKey(nominee.name)) ?? null;
+    return {
+      nominee,
+      ballotProofStatus:
+        matchedUrl !== null ? 'confirmed_on_ballot' : 'caucus_nominee_pending_declaration',
+      matchedCountySourceUrl: matchedUrl,
+    };
+  });
+}

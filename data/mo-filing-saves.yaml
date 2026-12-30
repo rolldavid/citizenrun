@@ -303,8 +303,7 @@
   cadence_tier: post_close_batch
   online_list_available: true
   windows:
-    - { from: '2027-01-06', to: '2027-01-07' }
-    - { from: '2027-01-26', to: '2027-01-27' }
+    - { from: '2027-01-06', to: '2027-01-27' }
   recipe:
     kind: get_list
     urls:

@@ -97,6 +97,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   mdSbeLocal,
   mdSbeStatewide,
   notices('MI'),
+  notices('MO'),
   moSos,
   notices('MS'),
   mtSos,
