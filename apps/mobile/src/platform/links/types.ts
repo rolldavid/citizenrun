@@ -124,7 +124,8 @@ export interface Links {
    *  already read, or invalid. Phones: null. */
   readPublicPageData(): PublicPageData | null;
   /** Web: whether the server read a session with this page load's request; null where the page does not say.
-   *  It is for the first frame only: E-ME-01 decides who is here. Phones: null. */
+   *  It is for the first frame: E-ME-01 decides who is here, but for a visitor in a browser that knows of no
+   *  sign-in, who is not asked for. Phones: null. */
   pageViewer(): PageViewer | null;
   /** Web: removes #os-hero, and gives the focus a link in it had to the same link of the app, or else to the
    *  list whose test id is given. Idempotent. Phones: does nothing. */
