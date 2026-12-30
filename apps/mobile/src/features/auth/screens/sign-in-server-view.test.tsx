@@ -18,7 +18,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-const model = vi.hoisted(() => ({ current: null as unknown }));
+const model = vi.hoisted((): { current: unknown } => ({ current: null }));
 vi.mock('@/features/auth/view-models/use-sign-in-view-model', () => ({
   useSignInViewModel: () => model.current,
 }));
