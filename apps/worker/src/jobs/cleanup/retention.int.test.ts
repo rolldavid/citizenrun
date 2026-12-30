@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import {
   adminActions,
   aiSpend,
@@ -5,6 +6,12 @@ import {
   bannedIdentities,
   bundleChanges,
   chatAttachments,
+  chatCursors,
+  chatDeviceProofs,
+  chatDevices,
+  chatEnvelopes,
+  chatInvitations,
+  chatTreePieces,
   createEnqueue,
   dataBundles,
   dataExportAttempts,
@@ -43,6 +50,8 @@ import {
   users,
 } from '@citizenrun/db';
 import {
+  insertChatDevice,
+  insertChatQueue,
   captureLogs,
   createTestBoss,
   ensureMonthPartition,
@@ -95,7 +104,7 @@ import type { S3Client, ServiceInputTypes, ServiceOutputTypes } from '@aws-sdk/c
 import { BUNDLE_SCHEMA_VERSION, BundleManifestSchema, newId } from '@citizenrun/shared';
 import { exportAttemptKey, exportKey } from '@citizenrun/shared/storage';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
-import { eq, isNotNull, sql } from 'drizzle-orm';
+import { eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { deleteKeys, listKeys } from '../../lib/bucket-ops.ts';
 import { lockAttachment, refuseAttachment } from '../../lib/media/chat-attachment.ts';
@@ -126,6 +135,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   H8: 'H8 deletes blocked message photos after 24 hours',
   H9: 'H9 unfinished sign-ups are deleted',
   H13: 'H13 what came to the address of an original after it was dealt with',
+  H14: 'H14 what every device of a protected chat has fetched, and what has run out there',
   N1: 'N1 expired sessions and sessions past a year',
   N2: 'N2 released handles after their hold',
   N3: 'N3 upload rows a week after their object is gone',
@@ -171,6 +181,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N41: 'N41 groups that nobody is in, 30 days after they were closed',
   N42: 'N42 the text and file of a removed message of a room after 14 days',
   N43: 'N43 the row of a refused file of a direct message 14 days after its removal',
+  N44: 'N44 what is left of devices and groups of protected chats that are no more',
   W1: 'W1 objects of chats that are on no row and originals nothing needs, once a week',
 };
 
@@ -364,6 +375,20 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   room_messages: { rules: ['N41', 'N42'] },
   chat_attachments: { rules: ['H12', 'N41', 'N42', 'N43'] },
   room_backfills: 'permanent',
+  // The protected chats.
+  chat_devices: 'until_account_deleted',
+  chat_identities: 'until_account_deleted',
+  chat_device_lists: 'until_account_deleted',
+  chat_key_packages: { rules: ['H14'] },
+  chat_pairings: { rules: ['H14'] },
+  chat_device_proofs: { rules: ['H14'] },
+  chat_queues: { rules: ['H14'] },
+  chat_envelopes: { rules: ['H14'] },
+  chat_invitations: { rules: ['H14'] },
+  chat_welcomes: { none: 'follows its invitation' },
+  chat_cursors: { rules: ['N44'] },
+  chat_tree_pieces: { rules: ['N44'] },
+  chat_sealed_files: { none: 'empty: nothing makes a sealed file yet' },
 };
 
 /** An open discussion of an office no other row names. */
@@ -3545,6 +3570,107 @@ describe('J-cleanup.retention', () => {
     expect(await stillStored(kept)).toEqual([waiting.key]);
   });
 
+  it(RULE_CASES.H14, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const db = getTestDb();
+    const [ann, ben] = [await insertUser(db), await insertUser(db)];
+    const hers = await insertChatDevice(db, { userId: ann.id, now });
+    const [his, gone] = [
+      await insertChatDevice(db, { userId: ben.id, now }),
+      await insertChatDevice(db, { userId: ben.id, now }),
+    ];
+    // One of them has read on; the slowest device says what may go.
+    const between = await insertConversation(db, { users: [ann.id, ben.id] });
+    const chat = await insertChatQueue(db, {
+      of: { conversationId: between.id },
+      devices: [
+        { id: hers, fetched: 4 },
+        { id: his, fetched: 3 },
+      ],
+      texts: 3,
+      now,
+    });
+    // Nobody fetches this one, and its texts are 61 days old.
+    const old = await insertChatQueue(db, {
+      of: { accountId: ben.id },
+      devices: [{ id: gone, fetched: 0 }],
+      texts: 2,
+      now: shift(now, -61 * DAY_MS),
+    });
+    await db.insert(chatDeviceProofs).values([
+      { sessionId: newId(), accountId: ann.id, value: randomBytes(32), expiresAt: shift(now, -1) },
+      {
+        sessionId: newId(),
+        accountId: ann.id,
+        value: randomBytes(32),
+        expiresAt: shift(now, HOUR_MS),
+      },
+    ]);
+    captureLogs().clear();
+
+    await runScope('hourly', clock);
+
+    const left = await db
+      .select({ chat: chatEnvelopes.queueId, place: chatEnvelopes.place })
+      .from(chatEnvelopes)
+      .where(inArray(chatEnvelopes.queueId, [chat.id, old.id]));
+    expect(left).toEqual([{ chat: chat.id, place: 4 }]);
+    expect(await db.$count(chatDeviceProofs, eq(chatDeviceProofs.accountId, ann.id))).toBe(1);
+    expect(ruleRows()['H14']).toBe(3 + 3 + 1);
+  });
+
+  it(RULE_CASES.N44, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const db = getTestDb();
+    const ann = await insertUser(db);
+    const [kept, removed] = [
+      await insertChatDevice(db, { userId: ann.id, now }),
+      await insertChatDevice(db, { userId: ann.id, now }),
+    ];
+    const own = await insertChatQueue(db, {
+      of: { accountId: ann.id },
+      devices: [kept, removed].map((id) => ({ id, fetched: 1 })),
+      texts: 0,
+      now,
+    });
+    await db
+      .update(chatDevices)
+      .set({ status: 'removed', removedAt: now })
+      .where(eq(chatDevices.id, removed));
+    await db.update(chatCursors).set({ status: 'out' }).where(eq(chatCursors.queueId, own.id));
+    const piece = (createdAt: Date) => {
+      const body = randomBytes(40);
+      return { hash: randomBytes(48), body, bytes: body.length, createdAt };
+    };
+    const [loose, named, fresh] = [
+      piece(shift(now, -2 * DAY_MS)),
+      piece(shift(now, -2 * DAY_MS)),
+      piece(now),
+    ];
+    await db.insert(chatTreePieces).values([loose, named, fresh]);
+    await db.insert(chatInvitations).values({
+      queueId: own.id,
+      place: 1,
+      welcome: randomBytes(8),
+      roster: randomBytes(8),
+      tree: [named.hash],
+    });
+    captureLogs().clear();
+
+    await runScope('nightly', clock);
+
+    const cursors = await db
+      .select({ device: chatCursors.deviceId })
+      .from(chatCursors)
+      .where(eq(chatCursors.queueId, own.id));
+    expect(cursors).toEqual([{ device: kept }]);
+    expect(await db.$count(chatTreePieces, eq(chatTreePieces.hash, loose.hash))).toBe(0);
+    expect(await db.$count(chatTreePieces)).toBe(2);
+    expect(ruleRows()['N44']).toBe(2);
+  });
+
   it('501 originals sent again are gone within hours, and the weekly sweep has nothing to stop at', async () => {
     const clock = new FakeClock();
     const db = getTestDb();
@@ -4059,6 +4185,7 @@ describe('J-cleanup.retention', () => {
       'H10',
       'H12',
       'H13',
+      'H14',
       'H11',
     ]);
     captureLogs().clear();

@@ -1,6 +1,6 @@
 import { BRAND, CandidacyNewsSchema, SuspendedReasonSchema, createI18n } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { renderGroupActivePush } from './chats.ts';
+import { renderGroupActivePush, renderWaitingPush } from './chats.ts';
 import { renderPush } from './render.ts';
 import type { PushOfficeFacts, PushRow, RenderedPush } from './render.ts';
 
@@ -1495,5 +1495,18 @@ describe('renderPush, chats', () => {
     expect(renderGroupActivePush({ roomId: ROOM, name: null }, ctx.t).body).toBe(
       'New messages in a group chat.',
     );
+  });
+
+  it('something in a protected chat says that there is a message and nothing else', () => {
+    expect(renderWaitingPush(ctx.t)).toEqual({
+      title: null,
+      body: 'New message',
+      data: { url: '/messages', nid: null, t: 'message' },
+      ttl: 3_600,
+      priority: 'high',
+      collapseId: 'waiting',
+      channelId: 'messages',
+      sound: 'default',
+    });
   });
 });
