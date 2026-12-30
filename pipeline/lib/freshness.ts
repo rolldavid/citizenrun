@@ -772,7 +772,7 @@ export type FreshnessRow = {
 };
 
 /** The core bundle tables whose stage files are read, by file name. */
-export const FRESHNESS_TABLES: readonly FreshnessTable[] = [
+export const FRESHNESS_TABLES = [
   'jurisdictions',
   'districts',
   'offices',
@@ -781,7 +781,7 @@ export const FRESHNESS_TABLES: readonly FreshnessTable[] = [
   'officeholders',
   'results',
   'people',
-];
+] as const satisfies readonly FreshnessTable[];
 
 /** Additional domain tables covered by extended field-level readback freshness checks. */
 export const EXTENDED_READBACK_TABLES: readonly FreshnessTable[] = [
