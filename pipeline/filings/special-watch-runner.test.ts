@@ -10,22 +10,22 @@ import {
 } from './special-watch-runner.ts';
 
 describe('scheduled daily caller for pending special-order watches', () => {
-  it('consumes all 16 pending watches across CA, DC, FL, IA, MN, MS, NY, TN, TX, WI starting Jan 2 without creating vacancies or elections', async () => {
+  it('consumes all 17 pending watches across CA, DC, FL, IA, MN, MS, NY, RI, TN, TX, WI starting Jan 2 without creating vacancies or elections', async () => {
     const entries = await loadSpecialWatchList();
-    expect(entries).toHaveLength(16);
+    expect(entries).toHaveLength(17);
 
     const states = [...new Set(entries.map((entry) => entry.state))].sort();
-    expect(states).toEqual(['CA', 'DC', 'FL', 'IA', 'MN', 'MS', 'NY', 'TN', 'TX', 'WI']);
+    expect(states).toEqual(['CA', 'DC', 'FL', 'IA', 'MN', 'MS', 'NY', 'RI', 'TN', 'TX', 'WI']);
 
     const bucket = createMemoryBucket();
 
-    // Before Jan 2 (2026-12-30): none due yet, zero vacancies/elections created.
+    // Before Dec 30 (2026-12-29): none due yet, zero vacancies/elections created.
     const beforeCtx = filingsRunContext({
       bucket,
-      now: new Date('2026-12-30T15:00:00.000Z'),
+      now: new Date('2026-12-29T15:00:00.000Z'),
     });
     const beforeResult = await runSpecialWatchChecks(beforeCtx);
-    expect(beforeResult.totalWatches).toBe(16);
+    expect(beforeResult.totalWatches).toBe(17);
     expect(beforeResult.checkedCount).toBe(0);
     expect(beforeResult.manualReviewCount).toBe(0);
     expect(beforeResult.expiredInReviewCount).toBe(0);
@@ -33,7 +33,7 @@ describe('scheduled daily caller for pending special-order watches', () => {
     expect(beforeResult.createdVacancies).toEqual([]);
     expect(beforeResult.createdElectionsByWatchAlone).toEqual([]);
 
-    // On Jan 2 (2027-01-02T15:00:00Z): all 15 reachable publishers check once; blocked TN goes to
+    // On Jan 2 (2027-01-02T15:00:00Z): all 16 reachable publishers check once; blocked TN goes to
     // manual review with ZERO automated fetch!
     const fetchedIds: string[] = [];
     const jan2Ctx = filingsRunContext({
@@ -54,9 +54,9 @@ describe('scheduled daily caller for pending special-order watches', () => {
       },
     });
 
-    expect(jan2Result.checkedCount).toBe(15);
+    expect(jan2Result.checkedCount).toBe(16);
     expect(jan2Result.manualReviewCount).toBe(1);
-    expect(fetchedIds).toHaveLength(15);
+    expect(fetchedIds).toHaveLength(16);
     expect(fetchedIds).not.toContain('tn-senate-31');
 
     const tnItem = jan2Result.plan.find((item) => item.entry.id === 'tn-senate-31');
@@ -73,7 +73,7 @@ describe('scheduled daily caller for pending special-order watches', () => {
 
     // Persisted durable state records last comparable check for every reachable order.
     const saved = await readSpecialWatchState(bucket);
-    expect(saved?.records).toHaveLength(16);
+    expect(saved?.records).toHaveLength(17);
     expect(saved?.records.find((r) => r.id === 'ca-senate-11')?.last_comparable_check_at).toBe(
       '2027-01-02T15:00:00.000Z',
     );
@@ -86,18 +86,18 @@ describe('scheduled daily caller for pending special-order watches', () => {
       now: new Date('2027-01-02T19:00:00.000Z'),
       zoneOf: () => 'America/New_York',
     });
-    expect(sameDayPlan.filter((item) => item.action === 'already_checked_today')).toHaveLength(15);
+    expect(sameDayPlan.filter((item) => item.action === 'already_checked_today')).toHaveLength(16);
   });
 
   it('carries overdue awaiting watches past expiry (watch_to) into explicit review', async () => {
     const bucket = createMemoryBucket();
     const afterExpiryCtx = filingsRunContext({
       bucket,
-      now: new Date('2027-02-20T15:00:00.000Z'),
+      now: new Date('2027-02-24T15:00:00.000Z'),
     });
 
     const result = await runSpecialWatchChecks(afterExpiryCtx);
-    expect(result.expiredInReviewCount).toBe(16);
+    expect(result.expiredInReviewCount).toBe(17);
     expect(result.plan.every((item) => item.action === 'carry_overdue_to_review')).toBe(true);
     expect(result.plan.every((item) => item.overduePastExpiry)).toBe(true);
     expect(result.state.records.every((r) => r.signed_order_status === 'expired_in_review')).toBe(

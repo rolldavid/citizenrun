@@ -5,14 +5,19 @@ import type { PartiesFile } from './data-files.ts';
 /** The longest party key (PartySchema). */
 const PARTY_KEY_MAX = 40;
 
-/** What normaliseParty reads of data/parties.yaml: the aliases and the labels that mean no party. */
+/** What normaliseParty reads of data/parties.yaml: the aliases, state overrides, and non-party labels. */
 export type PartyAliases = {
   readonly aliases: Readonly<Record<string, readonly string[]>>;
+  readonly state_aliases?:
+    Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> | undefined;
   readonly nonpartisan: readonly string[];
 };
 
 function cleanSingleLabel(label: string): string {
   let value = label.trim().replace(/\s+/g, ' ').toLowerCase();
+  if (value === 'n/a' || value === 'n / a') {
+    return 'na';
+  }
   if (value.startsWith('prefers ')) {
     value = value.slice('prefers '.length);
   }
@@ -26,7 +31,20 @@ function cleanSingleLabel(label: string): string {
   return value;
 }
 
-function lookupAlias(value: string, parties: PartyAliases): string | null {
+function lookupAlias(value: string, parties: PartyAliases, state?: string): string | null {
+  if (state !== undefined && parties.state_aliases !== undefined) {
+    const stateCode = state.trim().toUpperCase();
+    const stateMap = Object.hasOwn(parties.state_aliases, stateCode)
+      ? parties.state_aliases[stateCode]
+      : undefined;
+    if (stateMap !== undefined) {
+      for (const [key, aliases] of Object.entries(stateMap)) {
+        if (aliases.includes(value)) {
+          return key;
+        }
+      }
+    }
+  }
   for (const [key, aliases] of Object.entries(parties.aliases)) {
     if (aliases.includes(value)) {
       return key;
@@ -45,12 +63,12 @@ function snakeKey(value: string): string | null {
   return snake === '' ? null : snake;
 }
 
-function normaliseSingleParty(label: string, parties: PartyAliases): string | null {
+function normaliseSingleParty(label: string, parties: PartyAliases, state?: string): string | null {
   const value = cleanSingleLabel(label);
   if (value === '' || parties.nonpartisan.includes(value)) {
     return null;
   }
-  const matched = lookupAlias(value, parties);
+  const matched = lookupAlias(value, parties, state);
   if (matched !== null) {
     return matched;
   }
@@ -61,7 +79,15 @@ function normaliseSingleParty(label: string, parties: PartyAliases): string | nu
  * Splits a multi-party fusion label (`DEM/REP`, `Democratic/Republican`, `Democratic, Republican`)
  * into its ordered, deduplicated party keys. Returns `null` when the label is not a fusion label.
  */
-function splitFusionLines(label: string, parties: PartyAliases): readonly string[] | null {
+function splitFusionLines(
+  label: string,
+  parties: PartyAliases,
+  state?: string,
+): readonly string[] | null {
+  const trimmed = label.trim().toLowerCase();
+  if (trimmed === 'n/a' || trimmed === 'n / a') {
+    return null;
+  }
   const hasComma = label.includes(',');
   const hasSlash = label.includes('/');
   if (!hasComma && !hasSlash) {
@@ -80,7 +106,7 @@ function splitFusionLines(label: string, parties: PartyAliases): readonly string
     if (cleaned === '' || parties.nonpartisan.includes(cleaned)) {
       return null;
     }
-    const aliased = lookupAlias(cleaned, parties);
+    const aliased = lookupAlias(cleaned, parties, state);
     const resolved =
       aliased ?? (hasComma && Object.hasOwn(parties.aliases, cleaned) ? cleaned : null);
     if (resolved === null) {
@@ -98,12 +124,16 @@ function splitFusionLines(label: string, parties: PartyAliases): readonly string
  * label (`DEM/REP`, `Democratic, Republican`), one key for a single-party label, or empty for
  * nonpartisan / blank labels.
  */
-export function normalisePartyLines(label: string, parties: PartyAliases): readonly string[] {
-  const fusion = splitFusionLines(label, parties);
+export function normalisePartyLines(
+  label: string,
+  parties: PartyAliases,
+  state?: string,
+): readonly string[] {
+  const fusion = splitFusionLines(label, parties, state);
   if (fusion !== null) {
     return fusion;
   }
-  const single = normaliseSingleParty(label, parties);
+  const single = normaliseSingleParty(label, parties, state);
   return single === null ? [] : [single];
 }
 
@@ -112,11 +142,15 @@ export function normalisePartyLines(label: string, parties: PartyAliases): reado
  * fusion label, else the label's words in snake_case, starting with a letter and at most 40
  * characters.
  */
-export function normaliseParty(label: string, parties: PartyAliases): string | null {
-  if (splitFusionLines(label, parties) !== null) {
+export function normaliseParty(
+  label: string,
+  parties: PartyAliases,
+  state?: string,
+): string | null {
+  if (splitFusionLines(label, parties, state) !== null) {
     return null;
   }
-  return normaliseSingleParty(label, parties);
+  return normaliseSingleParty(label, parties, state);
 }
 
 /**

@@ -19,6 +19,7 @@ import { load } from 'cheerio';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { z } from 'zod';
 import type { AllowedFilingRow, CandidacyStatusFromFiling, ElectionKind } from '@citizenrun/shared';
+import type { SpecialElectionEntry } from '../../../lib/data-files.ts';
 import {
   SC_EC_HOST,
   SC_EC_SEARCH_URL,
@@ -478,3 +479,77 @@ export const scEc: FilingAdapter = {
   fetch: fetchScList,
   parse: parseScList,
 };
+
+const SC_VREMS_ID_PATTERN = /\b22\d{3}\b|\b\d{5,6}\b/gu;
+const SC_NON_CANDIDATE_BALLOT_QUESTION = /\b(?:referendum|zoning|special\s+tax\s+district)\b/iu;
+
+export type ScSpecialReconciliationDiff = {
+  readonly missingElectionIds: readonly ScElection[];
+  readonly missingPrimaryDates: readonly {
+    readonly election: ScElection;
+    readonly reason: 'no_matching_entry_or_primary_date';
+  }[];
+};
+
+/**
+ * Compares the live South Carolina VREMS election list against the committed SC entries in
+ * `data/special-elections.yaml` by VREMS election id (extracted from notes/quote) and primary date.
+ * Flags any special or primary candidate election in the state feed that lacks a committed entry
+ * (excluding non-candidate referendums/zoning/tax-district ballot questions).
+ */
+export function reconcileScSpecialElections(
+  feedElections: readonly ScElection[],
+  entries: readonly SpecialElectionEntry[],
+): ScSpecialReconciliationDiff {
+  const scEntries = entries.filter((entry) => entry.state === SC_STATE);
+  const trackedIds = new Set<string>();
+  const trackedPrimaryIds = new Set<string>();
+  const trackedPrimaryDates = new Set<string>();
+  for (const entry of scEntries) {
+    const haystack = `${entry.notes ?? ''} ${entry.quote}`;
+    for (const match of haystack.matchAll(SC_VREMS_ID_PATTERN)) {
+      const id = match[0];
+      trackedIds.add(id);
+      if (entry.kind === 'primary') {
+        trackedPrimaryIds.add(id);
+      }
+    }
+    if (entry.kind === 'primary' && entry.election_date !== null) {
+      trackedPrimaryDates.add(entry.election_date);
+    }
+    if (entry.primary_date !== null) {
+      trackedPrimaryDates.add(entry.primary_date);
+    }
+  }
+
+  const missingElectionIds: ScElection[] = [];
+  const missingPrimaryDates: {
+    readonly election: ScElection;
+    readonly reason: 'no_matching_entry_or_primary_date';
+  }[] = [];
+
+  for (const election of feedElections) {
+    if (SC_NON_CANDIDATE_BALLOT_QUESTION.test(election.name)) {
+      continue;
+    }
+    const isPrimary = /\bprimary\b/iu.test(election.name);
+    const isSpecial = /\bspec(?:ial)?\b/iu.test(election.name);
+    if (!isPrimary && !isSpecial) {
+      continue;
+    }
+    if (!trackedIds.has(election.id)) {
+      missingElectionIds.push(election);
+    }
+    if (
+      isPrimary &&
+      (!trackedPrimaryIds.has(election.id) || !trackedPrimaryDates.has(election.date))
+    ) {
+      missingPrimaryDates.push({
+        election,
+        reason: 'no_matching_entry_or_primary_date',
+      });
+    }
+  }
+
+  return { missingElectionIds, missingPrimaryDates };
+}

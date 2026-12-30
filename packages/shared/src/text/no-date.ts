@@ -60,10 +60,67 @@ function setLocally({ kind, name }: Place, t: TFunction): string {
     : t('office:noDate.local');
 }
 
+function joinOr(items: readonly string[]): string {
+  if (items.length <= 1) return items[0] ?? '';
+  if (items.length === 2) return `${items[0] ?? ''} or ${items[1] ?? ''}`;
+  return `${items.slice(0, -1).join(', ')}, or ${items.at(-1) ?? ''}`;
+}
+
+function formatFilingWindowRange(
+  opensOn: string | null,
+  closesOn: string | null,
+  locale: string,
+): string | null {
+  if (opensOn !== null && closesOn !== null) {
+    const sameYear = opensOn.slice(0, 4) === closesOn.slice(0, 4);
+    const start = formatDate(opensOn, locale, sameYear ? 'monthDayLong' : 'long');
+    const end = formatDate(closesOn, locale, 'long');
+    return `${start} to ${end}`;
+  }
+  if (closesOn !== null) {
+    return `closes ${formatDate(closesOn, locale, 'long')}`;
+  }
+  if (opensOn !== null) {
+    return `opens ${formatDate(opensOn, locale, 'long')}`;
+  }
+  return null;
+}
+
+function statutoryDaysText(
+  dates: readonly string[] | null | undefined,
+  filingWindows:
+    | readonly {
+        readonly electionDate: string;
+        readonly opensOn: string | null;
+        readonly closesOn: string | null;
+      }[]
+    | null
+    | undefined,
+  t: TFunction,
+  locale: string,
+): string | null {
+  if (dates === undefined || dates === null || dates.length === 0) {
+    return null;
+  }
+  const formattedDays = dates.map((d) => formatDate(d, locale, 'long'));
+  if (formattedDays.length === 1) {
+    return t('office:noDate.statutoryDayDefault', { day: formattedDays[0] ?? '' });
+  }
+  const days = joinOr(formattedDays);
+  const ranges = (filingWindows ?? [])
+    .map((w) => formatFilingWindowRange(w.opensOn, w.closesOn, locale))
+    .filter((value): value is string => value !== null);
+  if (ranges.length > 0) {
+    return t('office:noDate.statutoryDaysWithFiling', { days, windows: joinOr(ranges) });
+  }
+  return t('office:noDate.statutoryDays', { days });
+}
+
 /**
  * Why the next election of an office has no date, in the one wording of the app and the public pages:
- * who sets the day, or in which weeks of a year it falls. Null for every other reason and where the
- * server gives none: there is then nothing to say of the day, and never that none is planned (D-1168).
+ * who sets the day, in which weeks of a year it falls, or the statutory uniform election days from
+ * which the jurisdiction chooses. Null for every other reason and where the server gives none: there
+ * is then nothing to say of the day, and never that none is planned (D-1168).
  */
 export function noDateText(
   office: { noDate?: OfficeDetail['noDate']; jurisdiction: Place },
@@ -74,7 +131,7 @@ export function noDateText(
   if (noDate === null) {
     return null;
   }
-  const { reason, from, to } = noDate;
+  const { reason, from, to, dates, filingWindows } = noDate;
   switch (reason) {
     case 'set_locally':
       return setLocally(office.jurisdiction, t);
@@ -82,6 +139,8 @@ export function noDateText(
       return from === null || to === null
         ? null
         : t('office:noDate.window', { when: windowText(from, to, t, locale) });
+    case 'statutory_days':
+      return statutoryDaysText(dates, filingWindows, t, locale);
     case 'year_unknown':
     case 'part_unknown':
     default:

@@ -66,10 +66,27 @@ function reasonOf(input: NoDateInput, rules: StateRules, ref: OfficeRefRow): Rea
     );
     return meta === null ? null : { noDate, meta };
   };
-  const rule = noDateRuleFor(state, ref);
+  const rule = noDateRuleFor(state, ref, today);
   if (rule !== null) {
-    const { reason, from, to, law } = rule;
-    return proved({ reason, from, to }, law);
+    const { reason, from, to, dates, filingWindows, law } = rule;
+    return proved(
+      {
+        reason,
+        from,
+        to,
+        ...(dates !== undefined ? { dates: [...dates] } : {}),
+        ...(filingWindows !== undefined
+          ? {
+              filing_windows: filingWindows.map((w) => ({
+                election_date: w.electionDate,
+                opens_on: w.opensOn,
+                closes_on: w.closesOn,
+              })),
+            }
+          : {}),
+      },
+      law,
+    );
   }
   if (!officeContests(ref, state, rules, today).yearsUnknown) {
     return null;

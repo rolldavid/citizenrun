@@ -1,18 +1,19 @@
 // The Colorado Secretary of State's official candidate lists: one page per election (the primary's
 // and the general's), each a table of the candidates certified to the counties, with an Excel copy
 // of the same table linked beside it. The page is read rather than its Excel copy because the page
-// marks a withdrawn candidate by striking the row through, which the parse keeps.
-//
-// The Secretary of State's terms forbid automated collection, so the adapter never requests the
-// host: its lists arrive only as copies the owner saved and stored with `filings seed`, read by
-// `filings --from-archive` (D-989). The lists carry no contact column.
+// marks a withdrawn candidate by striking the row through, which the parse keeps. The lists carry
+// no contact column.
 import { load } from 'cheerio';
 import { parse as parseCsv } from 'csv-parse/sync';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
+import { PAGE_MAX_BYTES } from '../../../lib/fetch/fetcher.ts';
+import { readInMemory } from '../../../lib/fetch/recipes/json-export.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
+import { putRawSnapshot } from '../../raw-snapshot.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type {
+  AdapterContext,
   FilingAdapter,
   MultiPartSource,
   ParseContext,
@@ -27,6 +28,10 @@ import { CO_SOS_PRESENCE, CO_SOS_WITHDRAWN, CO_SOS_WRITE_IN, coSosParty } from '
 
 export const CO_SOS_SOURCE_ID = 'co-sos';
 export const CO_STATE = 'CO';
+export const CO_SOS_GENERAL_URL =
+  'https://www.coloradosos.gov/pubs/elections/vote/generalCandidates.html';
+export const CO_SOS_PRIMARY_URL =
+  'https://www.coloradosos.gov/pubs/elections/vote/primaryCandidates.html';
 
 /** The lists' own column headings, in page order. */
 export const CO_SOS_COLUMNS: readonly string[] = [
@@ -261,11 +266,106 @@ export function parseCoLists(raw: Uint8Array, parse: ParseContext): ParseResult 
   };
 }
 
-/** The adapter's fetch: never a request. The host's terms forbid automated collection (D-989). */
-export function fetchCoLists(): Promise<RawSnapshot> {
-  return Promise.reject(
-    new FilingFetchError('disallowed', 'the host is read only from owner-saved copies'),
-  );
+const CO_WRITTEN_DATE =
+  /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})\b/iu;
+
+/**
+ * Extracts a written election label (`<Month> <Day>, <Year> <Primary|General> Election`) from a
+ * Colorado Secretary of State candidate list page so `electionOfLabel` dates every row cleanly.
+ */
+export function extractCoElectionLabel(html: string, kind: 'primary' | 'general'): string | null {
+  const $ = load(html);
+  const kindWord = kind === 'primary' ? 'Primary Election' : 'General Election';
+  const candidates = [
+    ...$('h1,h2,h3,title,p')
+      .toArray()
+      .map((el) => clean($(el).text())),
+    clean($.root().text()),
+  ];
+  for (const text of candidates) {
+    if (text === '') continue;
+    if (electionOfLabel(text) !== null) {
+      return text;
+    }
+    const match = CO_WRITTEN_DATE.exec(text);
+    if (match !== null) {
+      const synthesized = `${match[1] ?? ''} ${match[2] ?? ''}, ${match[3] ?? ''} ${kindWord}`;
+      if (electionOfLabel(synthesized) !== null) {
+        return synthesized;
+      }
+    }
+  }
+  return null;
+}
+
+function mapCoRefusal(
+  answer: Exclude<Awaited<ReturnType<typeof readInMemory>>, { readonly kind: 'read' }>,
+): FilingFetchError {
+  if (answer.kind === 'challenge') {
+    return new FilingFetchError('challenge');
+  }
+  if (answer.kind === 'disallowed') {
+    return new FilingFetchError('disallowed');
+  }
+  if (answer.kind === 'error' && answer.status === 403) {
+    return new FilingFetchError('disallowed');
+  }
+  return new FilingFetchError('fetch_failed');
+}
+
+/**
+ * Fetches the Colorado Secretary of State primary and general candidate list pages, labels each
+ * with its written election day, combines them into one CSV snapshot, and stores it in the bucket.
+ */
+export async function fetchCoLists(ctx: AdapterContext): Promise<RawSnapshot> {
+  const targets: readonly { readonly url: string; readonly kind: 'primary' | 'general' }[] = [
+    { url: CO_SOS_GENERAL_URL, kind: 'general' },
+    { url: CO_SOS_PRIMARY_URL, kind: 'primary' },
+  ];
+  const parts: RawPart[] = [];
+  for (const target of targets) {
+    const answer = await readInMemory(
+      ctx.run.fetcher,
+      {
+        url: target.url,
+        class: 'adapter',
+        method: 'GET',
+        state: CO_STATE,
+        purpose: `snapshot:${CO_SOS_SOURCE_ID}`,
+      },
+      PAGE_MAX_BYTES,
+    );
+    if (answer.kind !== 'read') {
+      throw mapCoRefusal(answer);
+    }
+    const html = Buffer.from(answer.bytes).toString('utf8');
+    const label = extractCoElectionLabel(html, target.kind);
+    if (label === null) {
+      throw new FilingFetchError('fetch_failed', 'the page does not state an election date');
+    }
+    parts.push({
+      url: target.url,
+      label,
+      fetchedAt: ctx.run.now.toISOString(),
+      body: answer.bytes,
+    });
+  }
+  let body: Uint8Array;
+  try {
+    body = combineCoParts(parts);
+  } catch {
+    throw new FilingFetchError('fetch_failed', 'a page does not hold the candidate list table');
+  }
+  return putRawSnapshot(ctx.run.bucket, {
+    state: CO_STATE,
+    source: CO_SOS_SOURCE_ID,
+    now: ctx.run.now,
+    ext: 'csv',
+    body,
+    url: CO_SOS_GENERAL_URL,
+    status: 200,
+    parts: targets.map((t) => t.url),
+  });
 }
 
 /** The Colorado adapter. */

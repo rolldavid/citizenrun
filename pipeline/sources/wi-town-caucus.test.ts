@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   AMBIGUOUS_WI_TOWN_NAMES,
   disambiguateWisconsinUnit,
+  extractWisconsinCaucusCalendarEntries,
   extractWisconsinCaucusMinutes,
   extractWisconsinCaucusNotice,
   extractWisconsinTownSpringResults,
   isWithinWisconsinCaucusWindow,
+  reconcileCaucusNomineesWithCountyList,
   wiCaucusCheckAction,
   wiCaucusMonitoringWindows,
   wiSpringElectionDate,
@@ -427,5 +429,62 @@ describe('extractWisconsinTownSpringResults and monitoring cadence', () => {
       action: 'seat_on_term_start',
       earliestSeatingDate: '2027-04-20',
     });
+  });
+
+  it('extracts caucus dates from town event calendar entries and reconciles nominees against county ballot lists', () => {
+    const calendarHtml = `
+      <section>
+        <h2>Town of Medina, Dane County Events</h2>
+        <a href="/event/caucus/2027-01-08">2027 Town Caucus</a>
+        <a href="/event/caucus/2026-01-10">2026 Town Caucus</a>
+      </section>
+    `;
+    const entries = extractWisconsinCaucusCalendarEntries({
+      htmlOrUrls: calendarHtml,
+      baseUrl: 'https://townofmedina.example.wi.gov/',
+      targetYear: 2027,
+    });
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      caucusDate: '2027-01-08',
+      eventUrl: 'https://townofmedina.example.wi.gov/event/caucus/2027-01-08',
+      inStatutoryWindow: true,
+    });
+
+    const minutes = extractWisconsinCaucusMinutes({
+      text: `
+        Town of Medina, Dane County
+        Town Caucus Minutes - January 8, 2027
+        Town Board Chairperson: Alex Fixture
+        Town Supervisor 1: Jordan Example, Taylor Sample
+      `,
+      url: 'https://townofmedina.example.wi.gov/minutes/2027-caucus.pdf',
+      targetYear: 2027,
+    });
+    expect(minutes.nominees).toHaveLength(3);
+
+    const reconciled = reconcileCaucusNomineesWithCountyList(minutes.nominees, [
+      {
+        candidateName: 'Alex Fixture',
+        officeTitle: 'Town Board Chairperson',
+        sourceUrl: 'https://dane.example.wi.gov/2027aprilcandidatelisting.pdf',
+      },
+      {
+        candidateName: 'Jordan Example',
+        officeTitle: 'Town Supervisor 1',
+        sourceUrl: 'https://dane.example.wi.gov/2027aprilcandidatelisting.pdf',
+      },
+    ]);
+    expect(
+      reconciled.map((r) => [
+        r.nominee.name,
+        r.ballotProofStatus,
+        r.matchedCountySourceUrl !== null,
+      ]),
+    ).toEqual([
+      ['Alex Fixture', 'confirmed_on_ballot', true],
+      ['Jordan Example', 'confirmed_on_ballot', true],
+      ['Taylor Sample', 'caucus_nominee_pending_declaration', false],
+    ]);
   });
 });

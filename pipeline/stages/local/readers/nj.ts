@@ -68,6 +68,10 @@ import {
   readNjDoeSchoolEthics,
 } from '../../../sources/state-local-rosters/nj-doe-school-ethics.ts';
 import {
+  NJ_NJSBA_UNOPPOSED,
+  readNjNjsbaUnopposed,
+} from '../../../sources/state-local-rosters/nj-njsba-unopposed.ts';
+import {
   NJ_JERSEYCITY_COUNCIL,
   readJerseyCityCouncil,
 } from '../../../sources/state-local-rosters/nj-jerseycity-council.ts';
@@ -139,6 +143,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NJ_BERGEN_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjBergenDemocraticCommittee(ctx)],
   [NJ_BERGEN_REPUBLICAN_COMMITTEE.key, (ctx) => readNjBergenRepublicanCommittee(ctx)],
   [NJ_DOE_SCHOOL_ETHICS.key, (ctx) => readNjDoeSchoolEthics(ctx)],
+  [NJ_NJSBA_UNOPPOSED.key, (ctx) => readNjNjsbaUnopposed(ctx)],
   [NJ_FIRE_DISTRICTS.key, (ctx) => readNjFireDistricts(ctx)],
   [NJ_NJSBA.key, (ctx) => readNjNjsba(ctx)],
   ...countyLocalDirectoryReaders('NJ'),

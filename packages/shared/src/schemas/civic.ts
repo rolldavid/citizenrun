@@ -1767,6 +1767,19 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       reason: z.enum(NO_DATE_REASONS),
       from: nullableText,
       to: nullableText,
+      /** Statutory candidate election dates (`YYYY-MM-DD`, ascending) when `reason === 'statutory_days'`. */
+      dates: z.array(IsoDateSchema).min(1).nullable(),
+      /** Statutory filing windows paired with `dates`, when defined by law. */
+      filingWindows: z
+        .array(
+          z.object({
+            electionDate: IsoDateSchema,
+            opensOn: IsoDateSchema.nullable(),
+            closesOn: IsoDateSchema.nullable(),
+          }),
+        )
+        .min(1)
+        .nullable(),
     })
     .nullable(),
   /**

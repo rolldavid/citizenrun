@@ -44,6 +44,7 @@ export const CLASS_C_STATES = [
   'GA',
   'IL',
   'MI',
+  'MO',
   'MS',
   'NJ',
   'OH',
