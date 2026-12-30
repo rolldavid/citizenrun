@@ -24,6 +24,11 @@ import { gesture, radius, rule, size } from '@/ui/tokens';
 /** The free room over and under a drawing, up to the next target. A side left out has enough. */
 export type TargetRoom = { top?: number; bottom?: number };
 
+/** The two corners a control has square, at its start or at its end. */
+export type SquareCorners =
+  | { borderTopLeftRadius: 0; borderBottomLeftRadius: 0 }
+  | { borderTopRightRadius: 0; borderBottomRightRadius: 0 };
+
 export type PressableProps = {
   /** Called with nothing: a caller's own function is never handed the press event. */
   onPress?: () => void;
@@ -60,6 +65,12 @@ export type PressableProps = {
   haptic?: HapticName;
   /** Default radius.control: the corner radius of the control's box; the focus ring and the fills follow it. */
   radius?: number;
+  /**
+   * Look only. The square corners at the side where another control goes on in the same outline: the
+   * fills and the focus ring end there in a straight line, and a fill stays whole while the content
+   * scales.
+   */
+  joins?: SquareCorners;
   /**
    * Look only. How far the fills and the focus ring reach past the content at its left and right,
    * for a row whose words stand on the edge of a column: the content stays where it is.
@@ -276,6 +287,7 @@ export function Pressable({
   room,
   haptic,
   radius: corner = radius.control,
+  joins,
   outset = 0,
   ringInside = false,
   current = false,
@@ -402,9 +414,12 @@ export function Pressable({
       : hovered && hover === 'fill'
         ? theme.color.hoverBg
         : null;
-  // Content that scales carries the fill with it, so the fill stays inside the control's outline.
+  const corners = { borderRadius: corner, ...joins };
+  // Content that scales carries the fill with it, so the fill stays inside the control's outline. In an
+  // outline it shares with another control the fill keeps still.
   const painted: ViewStyle | undefined =
-    fill === null ? undefined : { backgroundColor: fill, borderRadius: corner };
+    fill === null ? undefined : { backgroundColor: fill, ...corners };
+  const filled = joins === undefined ? painted : undefined;
   // The room the box takes at its sides is given back to the content inside it.
   const inset: ViewStyle | undefined = outset === 0 ? undefined : { paddingHorizontal: outset };
   // On a gradient surface the ring is drawn in the color that shows there.
@@ -414,12 +429,13 @@ export function Pressable({
     : { ...focusRingStyle(theme, corner), outlineColor: ringColor };
   // One plain object: the router's link refuses a child whose style is a list.
   const style: ViewStyle = {
-    borderRadius: corner,
+    ...corners,
     ...(stretch || picture !== undefined ? STRETCH : {}),
     ...(within ? WITHIN : {}),
     ...(disabled ? {} : { cursor: 'pointer' }),
     ...(outset === 0 ? {} : { marginHorizontal: -outset }),
-    ...(moves ? {} : { ...inset, ...painted }),
+    ...(moves ? {} : inset),
+    ...(moves && filled ? {} : painted),
     ...(focused ? ring : {}),
   };
 
@@ -480,7 +496,7 @@ export function Pressable({
     >
       {reach === undefined ? null : <View style={reach} />}
       {moves ? (
-        <Animated.View style={[stretch ? STRETCH : null, motion.style, inset, painted]}>
+        <Animated.View style={[stretch ? STRETCH : null, motion.style, inset, filled]}>
           {content}
         </Animated.View>
       ) : (

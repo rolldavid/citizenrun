@@ -1468,6 +1468,7 @@ describe('office contest and track coverage binding', () => {
       jurisdiction_key: null,
       url: 'https://www.coloradosos.gov/pubs/elections/vote/2028PrimaryCandidates.csv',
       format: 'csv',
+      free_list: false,
       conditional: true,
       header: ['Candidate Name', 'Office', 'District', 'Party', 'Status'],
       columns: {

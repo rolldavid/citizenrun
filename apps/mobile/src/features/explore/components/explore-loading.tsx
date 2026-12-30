@@ -21,6 +21,8 @@ import { phoneGrid } from './phone-grid';
 const CHIPS = [0, 1, 2] as const;
 /** The width of a chip's stand-in: two targets. */
 const CHIP_WIDTH = size.target * 2;
+/** The width of the switch's stand-in. */
+const SWITCH_WIDTH = 2 * CHIP_WIDTH;
 
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 // Two tiles and their seam can round a point wider than the screen; the ready grid's list clips it too.
@@ -29,15 +31,20 @@ const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 const SEARCH_ROW: ViewStyle = { ...ROW, gap: space.x2, paddingVertical: space.x2 };
 const FIELD: ViewStyle = { flex: 1 };
 const CHIP_ROW: ViewStyle = { flexDirection: 'row', gap: space.x2 };
-// The heading of the topics on a phone, with their button at its end.
-const TOPICS_HEAD: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+// The heading of the topics on a phone, with the switch between the grid and the map at its end.
+const TOPICS_HEAD: ViewStyle = {
+  ...ROW,
+  justifyContent: 'space-between',
+  minHeight: size.target,
+  marginBottom: space.x2,
+};
 const TOPICS_WORD: ViewStyle = { width: CHIP_WIDTH };
 const CHIPS_OVER_MAP: ViewStyle = { ...CHIP_ROW, paddingBottom: space.x3 };
 // As high as the results' own line, with its words at the middle.
 const BAR: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 const SENTENCE: ViewStyle = { width: '60%' };
-// A phone's line keeps clear of the chips over it, as the ready screen's does.
-const UNDER_CHIPS: ViewStyle = { paddingTop: space.x3, paddingBottom: space.x2 };
+// As far under a phone's chips as the ready screen's line.
+const UNDER_CHIPS: ViewStyle = { paddingTop: space.x2 };
 const CONTROL_ROW: ViewStyle = { ...ROW, gap: space.x3, paddingVertical: space.x3 };
 const PANES: ViewStyle = { flex: 1, flexDirection: 'row' };
 const MAP_BESIDE: ViewStyle = {
@@ -147,6 +154,7 @@ export function ExploreLoading(): JSX.Element {
           <View style={TOPICS_WORD}>
             <Skeleton shape="line" />
           </View>
+          <Skeleton shape="block" width={SWITCH_WIDTH} height={size.segmented} />
         </View>
       ) : null}
       <View style={compact ? CHIP_ROW : CHIPS_OVER_MAP}>

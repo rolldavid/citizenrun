@@ -16,9 +16,9 @@ import { z } from 'zod';
 import { missedSince } from '../env.ts';
 import { BucketJsonError, BucketKeyError, bucketKeys } from '../lib/bucket.ts';
 import { loadSources } from '../lib/data-files.ts';
+import { errorDetail } from '../lib/error-detail.ts';
 import { NdjsonLineError } from '../lib/ndjson.ts';
 import {
-  FetcherUnavailableError,
   StageOutputMismatchError,
   StageOutputMissingError,
   readStageMeta,
@@ -48,7 +48,7 @@ import {
   readListing,
 } from '../sources/state-results/store.ts';
 import type { StateResultsSource, StoredExport } from '../sources/state-results/types.ts';
-import { ResultsFetchError, ResultsFormatError } from '../sources/state-results/types.ts';
+import { ResultsFormatError } from '../sources/state-results/types.ts';
 import { termStartDate } from '../templates/term-start.ts';
 import { CERTIFICATION_FILE, CertificationRowSchema } from './deadlines/certification.ts';
 import { loadStateElections } from './shared/elections-io.ts';
@@ -902,17 +902,11 @@ export async function resultsPlanStates(
         try {
           for (const date of (await source.listDates(ctx)) ?? []) dates.add(date);
         } catch (error) {
-          if (
-            !(error instanceof ResultsFetchError) &&
-            !(error instanceof FetcherUnavailableError) &&
-            !(error instanceof Error && error.message.includes('makes no outside request'))
-          ) {
-            throw error;
-          }
-          ctx.log.warn('results_plan.list_dates_skipped', {
+          ctx.log.warn('results_plan.source_list_dates_failed', {
             state,
             source: source.id,
-            error: error instanceof Error ? error.name : 'unknown',
+            errorClass: error instanceof Error ? error.name : 'unknown',
+            ...errorDetail(error),
           });
         }
       }

@@ -1,6 +1,6 @@
 // What a kept press does, apart from the runner that every page loads: it brings the operations of
 // five parts of the API, and only a press made before there was an account needs them.
-import type { ErrorCode, UserProfile } from '@citizenrun/shared';
+import type { DiscussionState, ErrorCode, FollowChat, UserProfile } from '@citizenrun/shared';
 import {
   bookmarkOffice,
   changeIssues,
@@ -17,6 +17,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { dmPath, newDmPath } from '@/lib/chat-paths';
 import { discussionPath, openDiscussion } from '@/lib/discuss';
 import type { DiscussionSubject } from '@/lib/discuss';
+import { reportFollow } from '@/lib/follow-notices';
 import { currentPath } from '@/lib/navigation';
 import type { PendingAction, PendingActionRecord } from '@/lib/pending-action';
 import { askToRun } from '@/lib/run-request';
@@ -27,7 +28,9 @@ import type { Href } from '@/lib/view-models/common.types';
 import { attempt, failureCode } from '@/lib/view-models/query';
 import { runStateFor } from '@/lib/view-models/run-state';
 
-export type PerformOutcome = { ok: true; opens: string | null } | { ok: false; code: ErrorCode };
+/** `isTold`: the person has already been told what the press came to. */
+export type PerformOutcome =
+  { ok: true; opens: string | null; isTold?: boolean } | { ok: false; code: ErrorCode };
 
 /** The write of an action, or null for one that only opens a page. */
 function writeOf(action: PendingAction): (() => Promise<unknown>) | null {
@@ -50,6 +53,21 @@ function writeOf(action: PendingAction): (() => Promise<unknown>) | null {
     case 'discuss_person':
       return null;
   }
+}
+
+// What a follow says of a chat that the person is in, comes into, or would have to do something about.
+const TELLS_OF_CHAT: ReadonlySet<DiscussionState> = new Set([
+  'joined',
+  'pending',
+  'full',
+  'chat_limit',
+  'left',
+]);
+
+/** The answer of a follow of an office or a person; another write answers with no chat. */
+function tellsOfChat(response: unknown): boolean {
+  const { chat } = (response ?? {}) as { chat?: FollowChat };
+  return chat !== undefined && TELLS_OF_CHAT.has(chat.state);
 }
 
 /** The thread with a person who may be messaged; the API alone says who may. */
@@ -223,11 +241,18 @@ export async function perform(
   if (write === null) {
     return { ok: true, opens: null };
   }
+  const isStillHere = holdSession();
   const sent = await attempt(write);
   if (!sent.ok) {
     return { ok: false, code: failureCode(sent.failure) };
   }
+  const response = sent.value;
   // What was read before sign-in says "not followed" of everything; each screen reads it again.
   await client.invalidateQueries();
-  return { ok: true, opens: null };
+  // The same words as at any other follow: who is in a chat now hears it, with the way there.
+  const isTold = tellsOfChat(response);
+  if (isTold) {
+    reportFollow({ following: true, response, isStillHere, onUndo: () => undefined });
+  }
+  return { ok: true, opens: null, isTold };
 }

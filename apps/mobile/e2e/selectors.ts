@@ -242,6 +242,7 @@ export const SELECTORS = {
       (kind: 'office' | 'candidate' | 'post') => `explore.filter-show-${kind}`,
     ),
     resultsSentence: 'explore.results-sentence',
+    resultsLine: 'explore.results-line',
     locationOff: 'explore.location-off',
     locationOffSet: 'explore.location-off-set',
     // Above a visitor's grid: the ZIP field, or what the ZIP code covers.

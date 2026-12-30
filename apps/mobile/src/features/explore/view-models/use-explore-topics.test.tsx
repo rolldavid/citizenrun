@@ -10,7 +10,6 @@ import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { setSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
-import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubReply, StubRoute } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
@@ -123,7 +122,6 @@ beforeEach(() => {
   markNavigationReady();
   stored = LIKED;
   resetIssueHearts();
-  storage.remove('explore.topicsUsed');
   setSessionPresence('present');
   useRoutes();
 });
@@ -606,27 +604,6 @@ describe('the topics of Explore', () => {
     await tick(50);
     expect(saves()).toHaveLength(1);
   });
-
-  it.each(['a label', 'a heart'])(
-    'the hint goes with the first press of %s and stays away',
-    async (press) => {
-      const hook = await loaded();
-      // "All issues" is what stands there already: it is no use of a topic.
-      act(() => {
-        dataOf(hook).onSelectIssue(null);
-      });
-      expect(dataOf(hook).hearts.showsHint).toBe(true);
-      if (press === 'a heart') heart(hook, 'climate');
-      else {
-        act(() => {
-          dataOf(hook).onSelectIssue('climate');
-        });
-      }
-      expect(dataOf(hook).hearts.showsHint).toBe(false);
-      hook.unmount();
-      expect(dataOf(await loaded()).hearts.showsHint).toBe(false);
-    },
-  );
 
   it('Explore stands without the names of the issues, and says nothing of the likes', async () => {
     let failing = true;

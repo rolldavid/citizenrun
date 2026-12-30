@@ -307,6 +307,11 @@ function before(first: Element, second: Element): boolean {
   return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
+/** The line the list begins with; null where it has none. */
+function lineOver(): string | null {
+  return screen.queryByTestId(EXPLORE_TEST_IDS.resultsLine)?.textContent ?? null;
+}
+
 /** What a screen reader calls an element: its label, or the words in it. */
 function nameOf(element: Element): string {
   return (element.getAttribute('aria-label') ?? element.textContent).trim();
@@ -405,7 +410,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(67);
+    expect(Object.keys(FIXTURES)).toHaveLength(66);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -468,6 +473,7 @@ describe('ExploreScreenView', () => {
     expect(screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence).textContent).toBe(
       'Offices in your districts',
     );
+    expect(lineOver()).toBe('Offices in your districts');
     expect(screen.queryByTestId(EXPLORE_TEST_IDS.map)).toBeNull();
   });
 
@@ -561,7 +567,7 @@ describe('ExploreScreenView', () => {
     }
   });
 
-  it('names the rest of the state and the country where they begin, on every width', () => {
+  it('names the rest of the state where it begins, and the country nowhere, on every width', () => {
     const { data } = fixtures.explorePhases;
     for (const viewport of [COMPACT, [820, 1180], EXPANDED] as const) {
       draw(
@@ -574,10 +580,10 @@ describe('ExploreScreenView', () => {
         name.startsWith('Offices in your districts that touch Rent'),
       );
       expect(own).toBeGreaterThan(-1);
-      expect(names.slice(own + 1, own + 3)).toEqual([
-        'More offices in North Carolina that touch Rent',
-        'Offices across the country that touch Rent',
-      ]);
+      expect(names.slice(own + 1)).toContain('More offices in North Carolina that touch Rent');
+      // The offices of the whole country go on with no line before them.
+      expect(names.join()).not.toContain('across the country');
+      expect(lineOver()).toMatch(/^Offices in your districts that touch Rent/);
     }
   });
 
@@ -655,20 +661,16 @@ describe('ExploreScreenView', () => {
     expect(screen.getByRole('heading', { name: 'No offices match.' })).toBeTruthy();
   });
 
-  it("says the offices are the whole country's and offers to set a location", () => {
+  it('offers a person without a place to say where they live', () => {
     draw(fixtures.exploreLocationOff);
     gridAt(COMPACT[0]);
     const notice = screen.getByTestId(EXPLORE_TEST_IDS.locationOff);
-    expect(notice.textContent).toContain(
-      'Showing offices nationwide. Add where you live to see your own.',
-    );
+    expect(notice.textContent).toContain('Add where you live to see your own offices.');
     const action = screen.getByTestId(EXPLORE_TEST_IDS.locationOffSet);
     expect(nameOf(action)).toBe('Set location');
     fireEvent.click(action);
     expect(routerCalls.at(-1)).toEqual({ op: 'push', path: '/settings/location' });
-    expect(screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence).textContent).toBe(
-      'Offices across the country',
-    );
+    expect(lineOver()).toBeNull();
   });
 
   it('stands in for the map while it has nothing to mount with', () => {
@@ -1937,6 +1939,15 @@ describe('ExploreScreenView', () => {
     );
   });
 
+  it('has the switch between the grid and the map with the topics, over any list', () => {
+    for (const vm of [fixtures.exploreGrid, fixtures.exploreVisitor]) {
+      draw(vm, COMPACT);
+      const mode = screen.getByTestId(EXPLORE_TEST_IDS.mode);
+      expect(before(screen.getByTestId(EXPLORE_TEST_IDS.topicsOpen), mode)).toBe(true);
+      expect(before(mode, screen.getByTestId(EXPLORE_TEST_IDS.chips))).toBe(true);
+    }
+  });
+
   it('switches between the grid and the map on a phone alone', () => {
     draw(fixtures.exploreGrid, COMPACT);
     expect(screen.getByTestId('explore.mode-grid')).toBeTruthy();
@@ -1955,7 +1966,7 @@ describe('ExploreScreenView', () => {
     expect(
       before(
         screen.getByTestId(EXPLORE_TEST_IDS.mapStatus),
-        screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence),
+        screen.getByTestId(EXPLORE_TEST_IDS.grid),
       ),
     ).toBe(true);
     draw(fixtures.exploreMapSelected, MEDIUM);
@@ -2257,9 +2268,11 @@ describe('ExploreScreenView', () => {
           viewport,
         );
         gridAt(viewport[0]);
+        // Nothing on the screen says so: the page keeps the heading for a screen reader.
         expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
           'Offices across the country',
         );
+        expect(lineOver()).toBeNull();
         const field = screen.getByLabelText('ZIP code', { selector: 'input' });
         fireEvent.change(field, { target: { value: '12' } });
         fireEvent.keyDown(field, { key: 'Enter' });

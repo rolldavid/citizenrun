@@ -6,6 +6,7 @@
 // dependent office without leaking URL paths into public reports.
 import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
+import { load } from 'cheerio';
 import {
   Hex64Schema,
   IsoDateSchema,
@@ -20,6 +21,13 @@ import { allCrawlStates } from '../crawl/daily.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext, StateCode } from '../lib/runner.ts';
+import {
+  OFFICE_HEADER_KEYWORD_RE,
+  extractCandidatePdfText,
+  parseFreeListLines,
+} from './adapters/table/parse.ts';
+import { foldHeading } from './adapters/table/config.ts';
+import type { ParseContext } from './types.ts';
 
 /** The page kinds whose changes are reported publicly as registration page changes. */
 export const REGISTRATION_PAGE_KINDS: ReadonlySet<WatchedPageKind> = new Set<WatchedPageKind>([
@@ -617,4 +625,797 @@ export async function watchedRegistrationChanges(
       byText(a.host, b.host) ||
       byText(a.observed_at, b.observed_at),
   );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Universal candidate-list section diff, routing, filing-page finder, parent-link watch & check
+
+const CANDIDATE_SECTION_HINT_RE =
+  /\b(?:candidate|candidates|filing|filings|ballot|offices?\s+up\s+for\s+election|nominees?)\b/iu;
+
+const SECTION_NOISE_LINE_RE =
+  /^(?:page\s+\d+(?:\s+of\s+\d+)?|printed\s+on\b.*|last\s+updated\b.*|copyright\b.*|\u00a9.*)$/iu;
+
+const JOB_PORTAL_URL_RE =
+  /(?:governmentjobs\.com|neogov\.com|myworkdayjobs\.com|icims\.com|greenhouse\.io|lever\.co|\/(?:jobs?|careers?|employment|human-?resources|hr\/openings?)(?:\/|$|\?))/iu;
+
+const JOB_PORTAL_TEXT_RE =
+  /\b(?:job\s+openings?|current\s+job\s+postings?|career\s+opportunities|apply\s+online\s+for\s+(?:a\s+)?job|employment\s+opportunities|human\s+resources\s+jobs|salary\s+range|hourly\s+rate|full[- ]time\s+positions?|part[- ]time\s+positions?|equal\s+opportunity\s+employer)\b/iu;
+
+const NAME_ROW_CONTACT_RE =
+  /(?:\b[\w.+-]+@[\w-]+\.[\w.-]+\b|\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}|\bp\.?\s*o\.?\s+box\s+\d+)/iu;
+
+const VALID_SUFFIX_RE = /^(?:jr|sr|ii|iii|iv|v)\.?$/iu;
+
+function cleanLine(text: string): string {
+  return text.replace(/\s+/gu, ' ').trim();
+}
+
+function sha256Text(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+function looksLikeHtml(body: string): boolean {
+  const head = body.trimStart().slice(0, 256).toLowerCase();
+  return (
+    head.startsWith('<') &&
+    /<(?:!doctype|html|head|body|main|div|table|section|ul|h[1-6]|p)\b/u.test(head)
+  );
+}
+
+/**
+ * Extracts only the candidate-list section of an HTML or plain-text page, stripping site menus,
+ * navigation bars, headers, footers, sidebars, and cookie banners so daily chrome edits do not
+ * trigger false diffs.
+ */
+export function extractCandidateListSection(body: string): {
+  readonly sectionText: string;
+  readonly lines: readonly string[];
+  readonly sectionSha256: string;
+} {
+  let rawLines: string[];
+  if (looksLikeHtml(body)) {
+    const $ = load(body);
+    $(
+      'script, style, noscript, nav, header, footer, aside, [role="navigation"], [role="banner"], [role="contentinfo"], .nav, .navbar, .menu, .sidebar, .breadcrumb, .breadcrumbs, .footer, .site-header, .site-footer, #header, #footer, #nav, #menu, #sidebar, .cookie-banner',
+    ).remove();
+    const candidates = $('main, [role="main"], article, #content, .content, .main-content, section')
+      .toArray()
+      .map((el) => $(el))
+      .filter((el) => {
+        const txt = cleanLine(el.text());
+        return OFFICE_HEADER_KEYWORD_RE.test(txt) || CANDIDATE_SECTION_HINT_RE.test(txt);
+      });
+    // Pick the tightest container that still contains the candidate list.
+    $('br').replaceWith('\n');
+    $('tr, li, p, div, h1, h2, h3, h4, h5, h6, dt, dd').each((_, el) => {
+      $(el).append('\n');
+    });
+    const bestContainer =
+      candidates.length > 0
+        ? candidates.reduce((best, cur) =>
+            cleanLine(cur.text()).length < cleanLine(best.text()).length ? cur : best,
+          )
+        : null;
+    const extractedText =
+      bestContainer !== null
+        ? bestContainer.text()
+        : $('body').length > 0
+          ? $('body').text()
+          : $.text();
+    rawLines = extractedText.split(/\r?\n/u).map(cleanLine);
+  } else {
+    rawLines = body.split(/[\r\n\f]+/u).map(cleanLine);
+  }
+
+  const lines = rawLines.filter((line) => line !== '' && !SECTION_NOISE_LINE_RE.test(line));
+  const sectionText = lines.join('\n');
+  return {
+    sectionText,
+    lines,
+    sectionSha256: sha256Text(sectionText),
+  };
+}
+
+/** Compares only the candidate-list section between a previous page body and a current page body. */
+export function compareCandidateListSections(
+  previousBody: string | null,
+  currentBody: string,
+): {
+  readonly changed: boolean;
+  readonly previousSha256: string | null;
+  readonly currentSha256: string;
+  readonly sectionText: string;
+  readonly lines: readonly string[];
+} {
+  const current = extractCandidateListSection(currentBody);
+  if (previousBody === null) {
+    return {
+      changed: true,
+      previousSha256: null,
+      currentSha256: current.sectionSha256,
+      sectionText: current.sectionText,
+      lines: current.lines,
+    };
+  }
+  const previous = extractCandidateListSection(previousBody);
+  return {
+    changed: previous.sectionSha256 !== current.sectionSha256,
+    previousSha256: previous.sectionSha256,
+    currentSha256: current.sectionSha256,
+    sectionText: current.sectionText,
+    lines: current.lines,
+  };
+}
+
+export interface AcceptedUniversalCandidate {
+  readonly officeSlug: string;
+  readonly officeText: string;
+  readonly candidateName: string;
+  readonly party: string | null;
+  readonly filedOn: string | null;
+  readonly electionDate: string;
+  readonly voteFor: number | null;
+}
+
+export interface RejectedUniversalContest {
+  readonly officeText: string;
+  readonly candidateCount: number;
+  readonly reason: 'no_matching_contest' | 'implausible_candidate_count';
+}
+
+export interface UniversalCandidatePageResult {
+  readonly routed: boolean;
+  readonly sectionChanged: boolean;
+  readonly sectionSha256: string | null;
+  readonly accepted: readonly AcceptedUniversalCandidate[];
+  readonly rejectedContests: readonly RejectedUniversalContest[];
+  readonly explicitNoCandidateContests: readonly string[];
+  readonly needsReaderAlarm: boolean;
+}
+
+const STOP_OFFICE_WORDS = new Set([
+  'of',
+  'the',
+  'for',
+  'county',
+  'city',
+  'town',
+  'village',
+  'borough',
+  'township',
+  'district',
+  'board',
+  'member',
+  'office',
+  'seat',
+]);
+
+function officeTokens(text: string): Set<string> {
+  return new Set(
+    foldHeading(text)
+      .replace(/[^a-z0-9 ]/gu, ' ')
+      .split(/\s+/u)
+      .filter((w) => w.length >= 2 && !STOP_OFFICE_WORDS.has(w)),
+  );
+}
+
+function matchContestOffice(
+  officeText: string,
+  electionDate: string,
+  jurisdictionKey: string | null,
+  parse: ParseContext,
+): { readonly slug: string; readonly seats: number | null } | null {
+  const electionsOnDay = new Set(
+    parse.elections.filter((e) => e.date === electionDate).map((e) => e.officeSlug),
+  );
+  if (electionsOnDay.size === 0) return null;
+
+  const allowedJurisdictions = new Set<string>();
+  if (jurisdictionKey !== null) {
+    allowedJurisdictions.add(jurisdictionKey);
+    for (const j of parse.jurisdictions) {
+      if (j.parentKey === jurisdictionKey) {
+        allowedJurisdictions.add(j.key);
+      }
+    }
+  }
+
+  const foldedQuery = foldHeading(officeText);
+  const queryTokens = officeTokens(officeText);
+  const candidates: {
+    readonly slug: string;
+    readonly seats: number | null;
+    readonly score: number;
+  }[] = [];
+
+  for (const office of parse.offices) {
+    if (!electionsOnDay.has(office.slug)) continue;
+    if (allowedJurisdictions.size > 0 && !allowedJurisdictions.has(office.jurisdictionKey)) {
+      continue;
+    }
+    const foldedTitle = foldHeading(office.title);
+    if (
+      foldedTitle === foldedQuery ||
+      foldedTitle.includes(foldedQuery) ||
+      foldedQuery.includes(foldedTitle)
+    ) {
+      candidates.push({ slug: office.slug, seats: office.seats, score: 100 });
+      continue;
+    }
+    const titleTokens = officeTokens(office.title);
+    let overlap = 0;
+    for (const tok of queryTokens) {
+      if (titleTokens.has(tok)) overlap += 1;
+    }
+    // Require exact numeric label agreement when the query names a specific district/ward number.
+    const queryNums = [...foldedQuery.matchAll(/\b(\d+)\b/gu)].map((m) => m[1]);
+    const titleNums = new Set([...foldedTitle.matchAll(/\b(\d+)\b/gu)].map((m) => m[1]));
+    if (queryNums.length > 0 && !queryNums.every((n) => titleNums.has(n))) {
+      continue;
+    }
+    if (overlap > 0 && overlap >= Math.min(queryTokens.size, titleTokens.size)) {
+      candidates.push({ slug: office.slug, seats: office.seats, score: overlap });
+    }
+  }
+
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => b.score - a.score || byText(a.slug, b.slug));
+  const [best, second] = candidates;
+  if (best === undefined) return null;
+  if (second !== undefined && second.score === best.score) {
+    // Ambiguous match across two offices on the same day.
+    return null;
+  }
+  return { slug: best.slug, seats: best.seats };
+}
+
+/**
+ * Routes a changed `candidate_list_page` directly to the universal candidate reader.
+ * Compares only the candidate-list section (ignoring daily site menu/footer edits), parses both
+ * text/HTML free lists and PDF text, and accepts candidate names only when the office line matches
+ * a contest of that jurisdiction on the target election day with a plausible candidate count.
+ */
+export async function routeChangedCandidateListPage(input: {
+  readonly pointer: WatchedSnapshotPointer;
+  readonly currentBody: string | Uint8Array;
+  readonly previousBody?: string | null;
+  readonly parse: ParseContext;
+  readonly electionDate: string;
+  readonly jurisdictionKey?: string | null;
+  readonly maxCandidatesPerSeat?: number;
+}): Promise<UniversalCandidatePageResult> {
+  if (input.pointer.page_kind !== 'candidate_list_page' || input.pointer.is_disappearance) {
+    return {
+      routed: false,
+      sectionChanged: false,
+      sectionSha256: null,
+      accepted: [],
+      rejectedContests: [],
+      explicitNoCandidateContests: [],
+      needsReaderAlarm: false,
+    };
+  }
+
+  let bodyText: string;
+  if (typeof input.currentBody === 'string') {
+    bodyText = input.currentBody;
+  } else {
+    const head = new TextDecoder('latin1').decode(input.currentBody.subarray(0, 16)).trimStart();
+    bodyText = head.startsWith('%PDF-')
+      ? await extractCandidatePdfText(input.currentBody)
+      : new TextDecoder('utf-8').decode(input.currentBody);
+  }
+
+  const diff = compareCandidateListSections(input.previousBody ?? null, bodyText);
+  if (!diff.changed) {
+    return {
+      routed: true,
+      sectionChanged: false,
+      sectionSha256: diff.currentSha256,
+      accepted: [],
+      rejectedContests: [],
+      explicitNoCandidateContests: [],
+      needsReaderAlarm: false,
+    };
+  }
+
+  const parsed = parseFreeListLines(diff.lines);
+  const perSeatLimit = input.maxCandidatesPerSeat ?? 10;
+  const accepted: AcceptedUniversalCandidate[] = [];
+  const rejectedContests: RejectedUniversalContest[] = [];
+  const explicitNoCandidateContests: string[] = [];
+
+  const entriesByOffice = new Map<string, (typeof parsed.entries)[number][]>();
+  for (const entry of parsed.entries) {
+    const list = entriesByOffice.get(entry.officeText) ?? [];
+    list.push(entry);
+    entriesByOffice.set(entry.officeText, list);
+  }
+
+  for (const contest of parsed.contests) {
+    if (contest.explicitNoCandidates && contest.candidateCount === 0) {
+      explicitNoCandidateContests.push(contest.officeText);
+      continue;
+    }
+    const contestEntries = entriesByOffice.get(contest.officeText) ?? [];
+    if (contestEntries.length === 0) continue;
+    const matched = matchContestOffice(
+      contest.officeText,
+      input.electionDate,
+      input.jurisdictionKey ?? null,
+      input.parse,
+    );
+    if (matched === null) {
+      rejectedContests.push({
+        officeText: contest.officeText,
+        candidateCount: contestEntries.length,
+        reason: 'no_matching_contest',
+      });
+      continue;
+    }
+    const seatBasis = Math.max(1, matched.seats ?? contest.voteFor ?? 1);
+    const maxPlausible = Math.max(12, seatBasis * perSeatLimit);
+    if (contestEntries.length > maxPlausible) {
+      rejectedContests.push({
+        officeText: contest.officeText,
+        candidateCount: contestEntries.length,
+        reason: 'implausible_candidate_count',
+      });
+      continue;
+    }
+    for (const entry of contestEntries) {
+      accepted.push({
+        officeSlug: matched.slug,
+        officeText: entry.officeText,
+        candidateName: entry.candidateName,
+        party: entry.party,
+        filedOn: entry.filedOn,
+        electionDate: input.electionDate,
+        voteFor: entry.voteFor,
+      });
+    }
+  }
+
+  const needsReaderAlarm =
+    diff.lines.length > 0 && accepted.length === 0 && explicitNoCandidateContests.length === 0;
+
+  return {
+    routed: true,
+    sectionChanged: true,
+    sectionSha256: diff.currentSha256,
+    accepted,
+    rejectedContests,
+    explicitNoCandidateContests,
+    needsReaderAlarm,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Filing-page finder helper
+
+export type FilingFinderPageKind = 'home' | 'election' | 'candidate';
+
+export interface InspectedOfficePage {
+  readonly kind: FilingFinderPageKind;
+  readonly url: string;
+  readonly html: string;
+}
+
+export interface FilingPageFinderEvaluation {
+  readonly url: string;
+  readonly kind: FilingFinderPageKind;
+  readonly accepted: boolean;
+  readonly candidateRowsNearOffice: number;
+  readonly rejectedReason: 'job_portal' | 'insufficient_candidate_rows' | null;
+}
+
+export interface FilingPageFinderResult {
+  readonly savedUrl: string | null;
+  readonly savedKind: FilingFinderPageKind | null;
+  readonly evaluations: readonly FilingPageFinderEvaluation[];
+}
+
+function isJobPortalPage(url: string, html: string): boolean {
+  if (JOB_PORTAL_URL_RE.test(url)) return true;
+  const $ = load(html);
+  const titleAndHeadings = `${$('title').text()} ${$('h1, h2, h3').text()}`;
+  if (
+    /\b(?:jobs?|careers?|employment|human\s+resources|job\s+openings?)\b/iu.test(titleAndHeadings)
+  ) {
+    return true;
+  }
+  const bodyText = cleanLine($('body').text());
+  return JOB_PORTAL_TEXT_RE.test(bodyText);
+}
+
+function looksLikeNameRow(text: string): boolean {
+  const cleaned = cleanLine(text)
+    .replace(/^(?:\d+[.)]\s+|[-•*]\s+)/u, '')
+    .replace(/\s*\([^)]{1,24}\)\s*$/u, '')
+    .trim();
+  if (cleaned.length < 4 || cleaned.length > 80) return false;
+  if (/\d/u.test(cleaned) || NAME_ROW_CONTACT_RE.test(cleaned)) return false;
+  if (OFFICE_HEADER_KEYWORD_RE.test(cleaned)) return false;
+  const words = cleaned.split(/\s+/u).filter((w) => w !== '');
+  if (words.length < 2 || words.length > 5) return false;
+  const last = words[words.length - 1] ?? '';
+  if (/^[A-Za-z]\.?$/u.test(last) && !VALID_SUFFIX_RE.test(last)) return false;
+  return words.every((w) => /^[A-Z][A-Za-z.'-]+$/u.test(w));
+}
+
+function countCandidateRowsNearOfficeKeyword(html: string): number {
+  const section = extractCandidateListSection(html);
+  const freeParsed = parseFreeListLines(section.lines);
+  let count = freeParsed.entries.length;
+
+  // Also check HTML table rows where an office keyword sits in the same row or header.
+  const $ = load(html);
+  let tableCount = 0;
+  $('table').each((_, table) => {
+    const tableText = cleanLine($(table).text());
+    if (!OFFICE_HEADER_KEYWORD_RE.test(tableText)) return;
+    const rows = $(table).find('tr').toArray();
+    for (const tr of rows) {
+      const cells = $(tr)
+        .children('td')
+        .toArray()
+        .map((td) => cleanLine($(td).text()));
+      if (cells.length === 0) continue;
+      if (cells.some((cell) => looksLikeNameRow(cell))) {
+        tableCount += 1;
+      }
+    }
+  });
+  count = Math.max(count, tableCount);
+  return count;
+}
+
+const FINDER_KIND_PRIORITY: Readonly<Record<FilingFinderPageKind, number>> = {
+  candidate: 3,
+  election: 2,
+  home: 1,
+};
+
+/**
+ * Reusable filing-page finder: inspects a filing office's home page, election page, and candidate
+ * page, explicitly rejecting job portals, and saves a URL only when at least 3 candidate-name rows
+ * appear near an office keyword.
+ */
+export function inspectFilingOfficePages(
+  pages: readonly InspectedOfficePage[],
+  opts: { readonly minNameRows?: number } = {},
+): FilingPageFinderResult {
+  const minRows = opts.minNameRows ?? 3;
+  const evaluations: FilingPageFinderEvaluation[] = [];
+
+  for (const page of pages) {
+    if (isJobPortalPage(page.url, page.html)) {
+      evaluations.push({
+        url: page.url,
+        kind: page.kind,
+        accepted: false,
+        candidateRowsNearOffice: 0,
+        rejectedReason: 'job_portal',
+      });
+      continue;
+    }
+    const candidateRowsNearOffice = countCandidateRowsNearOfficeKeyword(page.html);
+    const accepted = candidateRowsNearOffice >= minRows;
+    evaluations.push({
+      url: page.url,
+      kind: page.kind,
+      accepted,
+      candidateRowsNearOffice,
+      rejectedReason: accepted ? null : 'insufficient_candidate_rows',
+    });
+  }
+
+  const best = evaluations
+    .filter((ev) => ev.accepted)
+    .sort(
+      (a, b) =>
+        FINDER_KIND_PRIORITY[b.kind] - FINDER_KIND_PRIORITY[a.kind] ||
+        b.candidateRowsNearOffice - a.candidateRowsNearOffice ||
+        byText(a.url, b.url),
+    )[0];
+
+  return {
+    savedUrl: best?.url ?? null,
+    savedKind: best?.kind ?? null,
+    evaluations,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Parent-page link watching (dated & opaque/numeric filenames, never walking sequential IDs)
+
+export type WatchedLinkKind = 'dated_filename' | 'opaque_id' | 'stable_path';
+
+export interface ParentPageCandidateLink {
+  readonly url: string;
+  readonly label: string;
+  readonly linkKind: WatchedLinkKind;
+}
+
+const CANDIDATE_LINK_RE =
+  /(?:candidate|filing|nominee|umova|uocava|ballot|offices?-?(?:up|to-?be)|election-?notice|petition)/iu;
+
+const DATED_FILENAME_RE =
+  /(?:20\d{2}[-_./]?(?:0?[1-9]|1[0-2])(?:[-_./]?(?:0?[1-9]|[12]\d|3[01]))?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[-_ ]+\d{1,2}[-_ ,]+20\d{2}|\b20\d{2}\b.*\.(?:pdf|xlsx?|csv|docx?))/iu;
+
+const OPAQUE_ID_RE =
+  /(?:\/documentcenter\/view\/\d+|\/getmedia\/[0-9a-f-]{8,}\/|drive\.google\.com\/file\/d\/[a-z0-9_-]+|\/download_file\/view\/\d+|\/node\/\d+|_\d{4,}\.(?:pdf|xlsx?|csv)$)/iu;
+
+function classifyLinkKind(url: string): WatchedLinkKind {
+  if (OPAQUE_ID_RE.test(url)) return 'opaque_id';
+  if (DATED_FILENAME_RE.test(url)) return 'dated_filename';
+  return 'stable_path';
+}
+
+/** Extracts https candidate/election links from a parent filing-office page. */
+export function extractParentPageLinks(html: string, baseUrl: string): ParentPageCandidateLink[] {
+  const $ = load(html);
+  const byUrl = new Map<string, ParentPageCandidateLink>();
+  $('a[href]').each((_, anchor) => {
+    const href = $(anchor).attr('href')?.trim() ?? '';
+    if (
+      href === '' ||
+      href.startsWith('#') ||
+      href.startsWith('mailto:') ||
+      href.startsWith('tel:')
+    ) {
+      return;
+    }
+    let resolved: string;
+    try {
+      const parsed = new URL(href, baseUrl);
+      if (parsed.protocol !== 'https:') return;
+      parsed.hash = '';
+      resolved = parsed.href;
+    } catch {
+      return;
+    }
+    const label = cleanLine($(anchor).text());
+    const relevant =
+      CANDIDATE_LINK_RE.test(label) ||
+      CANDIDATE_LINK_RE.test(resolved) ||
+      /\.(?:pdf|xlsx?|csv)(?:$|\?)/iu.test(resolved);
+    if (!relevant) return;
+    if (!byUrl.has(resolved)) {
+      byUrl.set(resolved, {
+        url: resolved,
+        label,
+        linkKind: classifyLinkKind(resolved),
+      });
+    }
+  });
+  return [...byUrl.values()].sort((a, b) => byText(a.url, b.url));
+}
+
+/** Compares candidate/election links on a parent page across snapshots (supports dated & opaque links). */
+export function diffParentPageLinks(
+  previousHtml: string,
+  currentHtml: string,
+  baseUrl: string,
+): {
+  readonly added: readonly ParentPageCandidateLink[];
+  readonly removed: readonly ParentPageCandidateLink[];
+  readonly unchanged: readonly ParentPageCandidateLink[];
+} {
+  const prev = new Map(extractParentPageLinks(previousHtml, baseUrl).map((l) => [l.url, l]));
+  const curr = new Map(extractParentPageLinks(currentHtml, baseUrl).map((l) => [l.url, l]));
+  const added: ParentPageCandidateLink[] = [];
+  const removed: ParentPageCandidateLink[] = [];
+  const unchanged: ParentPageCandidateLink[] = [];
+  for (const [url, link] of curr) {
+    if (prev.has(url)) unchanged.push(link);
+    else added.push(link);
+  }
+  for (const [url, link] of prev) {
+    if (!curr.has(url)) removed.push(link);
+  }
+  return {
+    added: added.sort((a, b) => byText(a.url, b.url)),
+    removed: removed.sort((a, b) => byText(a.url, b.url)),
+    unchanged: unchanged.sort((a, b) => byText(a.url, b.url)),
+  };
+}
+
+/**
+ * Guard that detects sequential numeric ID enumeration (e.g., `/DocumentCenter/View/100`, `101`, `102`).
+ * Filing-office watchers must follow parent-page links and never walk sequential file numbers.
+ */
+export function isSequentialIdWalk(urls: readonly string[]): boolean {
+  const byPrefix = new Map<string, number[]>();
+  for (const url of urls) {
+    const match = /^(.*\/(?:view|file|document|download)\/)(\d+)(?:\/.*)?$/iu.exec(url);
+    if (match?.[1] === undefined || match[2] === undefined) continue;
+    const list = byPrefix.get(match[1].toLowerCase()) ?? [];
+    list.push(Number(match[2]));
+    byPrefix.set(match[1].toLowerCase(), list);
+  }
+  for (const nums of byPrefix.values()) {
+    const sorted = [...new Set(nums)].sort((a, b) => a - b);
+    let run = 1;
+    for (let i = 1; i < sorted.length; i += 1) {
+      if ((sorted[i] ?? 0) === (sorted[i - 1] ?? 0) + 1) {
+        run += 1;
+        if (run >= 3) return true;
+      } else {
+        run = 1;
+      }
+    }
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------------------------------------
+// 4-outcome candidate-list vs election-result reconciliation
+
+export type ListVsResultOutcome = 'found' | 'no_vote_held' | 'body_not_in_result' | 'not_found';
+
+export interface ListedCandidateCheckInput {
+  readonly candidateName: string;
+  readonly office: string;
+  readonly body: string;
+}
+
+export interface ElectionResultCandidateInput {
+  readonly candidateName: string;
+  readonly office: string;
+  readonly body: string;
+}
+
+export interface ListVsResultItem {
+  readonly candidateName: string;
+  readonly office: string;
+  readonly body: string;
+  readonly outcome: ListVsResultOutcome;
+  readonly matchedResultName: string | null;
+  readonly surnameEditDistance: number | null;
+}
+
+export interface ListVsResultReconciliation {
+  readonly items: readonly ListVsResultItem[];
+  readonly counts: Readonly<Record<ListVsResultOutcome, number>>;
+}
+
+function normKey(text: string): string {
+  return foldHeading(text)
+    .replace(/[^a-z0-9 ]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function splitFirstLast(name: string): { readonly first: string; readonly last: string } {
+  const cleaned = normKey(name);
+  const parts = cleaned.split(' ').filter((p) => p !== '' && !VALID_SUFFIX_RE.test(p));
+  if (parts.length === 0) return { first: '', last: '' };
+  if (parts.length === 1) return { first: parts[0] ?? '', last: parts[0] ?? '' };
+  return { first: parts[0] ?? '', last: parts[parts.length - 1] ?? '' };
+}
+
+/** Standard Levenshtein edit distance between two lowercase strings. */
+function editDistance(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i += 1) {
+    const curr: number[] = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min((prev[j] ?? i) + 1, (curr[j - 1] ?? j) + 1, (prev[j - 1] ?? i) + cost);
+    }
+    prev = curr;
+  }
+  return prev[b.length] ?? 0;
+}
+
+/**
+ * Reconciles candidates from a filing-office candidate list against an election result file,
+ * classifying each candidate into one of four outcomes: `found` (exact or 1-letter surname edit
+ * distance for the same office), `no_vote_held` (cancelled/unopposed contest), `body_not_in_result`
+ * (body omitted from the result copy), or `not_found` (genuine discrepancy).
+ */
+export function reconcileCandidateListAgainstResult(input: {
+  readonly listedCandidates: readonly ListedCandidateCheckInput[];
+  readonly resultCandidates: readonly ElectionResultCandidateInput[];
+  readonly noVoteHeldBodies?: ReadonlySet<string>;
+  readonly noVoteHeldContests?: ReadonlySet<string>;
+  readonly resultBodies?: ReadonlySet<string>;
+}): ListVsResultReconciliation {
+  const noVoteBodies = new Set([...(input.noVoteHeldBodies ?? [])].map(normKey));
+  const noVoteContests = new Set([...(input.noVoteHeldContests ?? [])].map(normKey));
+  const knownResultBodies = new Set<string>(
+    [...(input.resultBodies ?? []), ...input.resultCandidates.map((r) => r.body)].map(normKey),
+  );
+
+  const resultsByBodyOffice = new Map<
+    string,
+    {
+      readonly rawName: string;
+      readonly first: string;
+      readonly last: string;
+      readonly full: string;
+    }[]
+  >();
+  for (const r of input.resultCandidates) {
+    const key = `${normKey(r.body)}|${normKey(r.office)}`;
+    const list = resultsByBodyOffice.get(key) ?? [];
+    const parts = splitFirstLast(r.candidateName);
+    list.push({
+      rawName: r.candidateName,
+      first: parts.first,
+      last: parts.last,
+      full: normKey(r.candidateName),
+    });
+    resultsByBodyOffice.set(key, list);
+  }
+
+  const counts: Record<ListVsResultOutcome, number> = {
+    found: 0,
+    no_vote_held: 0,
+    body_not_in_result: 0,
+    not_found: 0,
+  };
+  const items: ListVsResultItem[] = [];
+
+  for (const listed of input.listedCandidates) {
+    const bodyKey = normKey(listed.body);
+    const officeKey = normKey(listed.office);
+    const contestKey = `${bodyKey}|${officeKey}`;
+    const full = normKey(listed.candidateName);
+    const parts = splitFirstLast(listed.candidateName);
+    const pool = resultsByBodyOffice.get(contestKey) ?? [];
+
+    let matchedName: string | null = null;
+    let matchedDist: number | null = null;
+    for (const candidate of pool) {
+      if (candidate.full === full) {
+        matchedName = candidate.rawName;
+        matchedDist = 0;
+        break;
+      }
+      const sameGiven =
+        parts.first !== '' &&
+        candidate.first !== '' &&
+        (parts.first === candidate.first || parts.first[0] === candidate.first[0]);
+      if (sameGiven && parts.last !== '' && candidate.last !== '') {
+        const dist = editDistance(parts.last, candidate.last);
+        if (dist <= 1 && (matchedDist === null || dist < matchedDist)) {
+          matchedName = candidate.rawName;
+          matchedDist = dist;
+        }
+      }
+    }
+
+    let outcome: ListVsResultOutcome;
+    if (matchedName !== null) {
+      outcome = 'found';
+    } else if (
+      noVoteBodies.has(bodyKey) ||
+      noVoteContests.has(officeKey) ||
+      noVoteContests.has(contestKey)
+    ) {
+      outcome = 'no_vote_held';
+    } else if (!knownResultBodies.has(bodyKey)) {
+      outcome = 'body_not_in_result';
+    } else {
+      outcome = 'not_found';
+    }
+
+    counts[outcome] += 1;
+    items.push({
+      candidateName: listed.candidateName,
+      office: listed.office,
+      body: listed.body,
+      outcome,
+      matchedResultName: matchedName,
+      surnameEditDistance: matchedDist,
+    });
+  }
+
+  return { items, counts };
 }

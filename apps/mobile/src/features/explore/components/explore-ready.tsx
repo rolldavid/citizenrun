@@ -1,5 +1,4 @@
 import type { CardContext } from '@citizenrun/cards';
-import type { ExplorePhase } from '@citizenrun/shared';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX, RefObject } from 'react';
@@ -21,7 +20,7 @@ import { useShell } from '@/ui/shells/app-shell';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useShortcut } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
-import { mapStyle, radius, rule, size, space, z } from '@/ui/tokens';
+import { mapStyle, radius, size, space, z } from '@/ui/tokens';
 
 import type { OfficeMapHandle } from '../map/office-map.types';
 import type { ExploreViewModel } from '../view-models/explore.types';
@@ -30,7 +29,7 @@ import { useExploreAppBar } from './explore-app-bar';
 import { useExploreChoices, useExploreChoicesAhead } from './explore-choices-loader';
 import { ExploreGrid } from './explore-grid';
 import { ExploreMapPane, ExploreSheet, mapIssueOf, placeToSay } from './explore-map-pane';
-import { ExploreModeSwitch, ExploreResultsBar, ExploreResultsHeading } from './explore-results-bar';
+import { ExploreHeading, ExploreModeSwitch, UNSEEN } from './explore-results-bar';
 import { ExploreControls } from './explore-search-row';
 import type { ExploreFieldState } from './explore-search-row';
 import type { ExploreSearchResultsProps } from './explore-search-results';
@@ -120,13 +119,6 @@ const ISSUES_END: ViewStyle = {
 };
 const ISSUES: ViewStyle = { flex: 1, minWidth: 0 };
 const PANES: ViewStyle = { flex: 1, minHeight: 0, flexDirection: 'row' };
-// What a screen reader reads and the eye does not: one point, cut.
-const UNSEEN: ViewStyle = {
-  position: 'absolute',
-  width: rule.hairline,
-  height: rule.hairline,
-  overflow: 'hidden',
-};
 // The results' own room at their right, before the map.
 const RESULTS_END: ViewStyle = { paddingRight: space.x4 };
 // The map runs to the window's right and bottom edges: only its corner at the controls is rounded.
@@ -139,6 +131,8 @@ const MAP_BESIDE: ViewStyle = {
 const MAP_CARD: ViewStyle = { borderRadius: radius.card, overflow: 'hidden' };
 /** The most of a tablet's height the map over the grid takes: a low window keeps room for the grid. */
 const MAP_CARD_SHARE = 0.4;
+// Under a phone's topics, and over what the list begins with.
+const TOPICS_OVER_LIST: ViewStyle = { paddingBottom: space.x2 };
 // Under a tablet's rows of controls and over its map.
 const CHIPS_OVER_MAP: ViewStyle = { paddingBottom: space.x3 };
 const UNDER_MAP: ViewStyle = { flex: 1, minHeight: 0, paddingTop: space.x2 };
@@ -210,7 +204,6 @@ function PhoneBody({
   const theme = useTheme();
   const [rowHeight, setRowHeight] = useState<number>(size.target);
   const [switchWidth, setSwitchWidth] = useState(0);
-  const [reading, setReading] = useState<ExplorePhase | null>(null);
   const topicsButton = useRef<ViewInstance | null>(null);
   const [topicsOpen, setTopicsOpen] = useState(false);
   const { t } = useExploreT();
@@ -236,13 +229,11 @@ function PhoneBody({
     const issuesShown = map.sheet === null;
     return (
       <>
-        <View style={UNSEEN} pointerEvents="none">
-          <ExploreResultsHeading
-            data={data}
-            headingRef={headingRef}
-            place={map.sheet?.place?.name ?? null}
-          />
-        </View>
+        <ExploreHeading
+          data={data}
+          headingRef={headingRef}
+          place={map.sheet?.place?.name ?? null}
+        />
         {issuesShown ? (
           <Animated.View
             style={[FLOATING_ROW, { top: top.room + controlsHeight }, top.style]}
@@ -332,7 +323,6 @@ function PhoneBody({
             ctx={ctx}
             columns={2}
             form={tiles.form}
-            onReading={setReading}
           />
         </ListUnderContext.Provider>
       </View>
@@ -358,15 +348,13 @@ function PhoneBody({
           testID={EXPLORE_TEST_IDS.listRows}
         >
           {/* The chips scroll sideways from edge to edge. */}
-          <View style={bleed}>
-            <ExploreTopics data={data} />
+          <View style={[bleed, TOPICS_OVER_LIST]}>
+            <ExploreTopics
+              data={data}
+              end={(short) => <ExploreModeSwitch data={data} short={short} />}
+            />
           </View>
-          <ExploreResultsBar
-            data={data}
-            headingRef={headingRef}
-            reading={reading}
-            switches={true}
-          />
+          <ExploreHeading data={data} headingRef={headingRef} />
         </MeasuredRow>
       )}
       {body}
@@ -385,7 +373,6 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
   const { data } = vm;
   const { search, map } = data;
   const { sheet } = map;
-  const [reading, setReading] = useState<ExplorePhase | null>(null);
   const expanded = layout.breakpoint === 'expanded';
   const canMap = map.status !== 'unsupported';
   // A tablet's search takes the whole screen under its field.
@@ -423,14 +410,8 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
   const place = mapShown && sheet !== null ? sheet : null;
   const slides = mapShown && !expanded && !wide && !search.active;
   const { drawn, leaving, onLeft } = useLeavingSheet(place, slides);
-  const unseenHeading = (
-    <View style={UNSEEN} pointerEvents="none">
-      <ExploreResultsHeading
-        data={data}
-        headingRef={headingRef}
-        place={place?.place?.name ?? null}
-      />
-    </View>
+  const heading = (
+    <ExploreHeading data={data} headingRef={headingRef} place={place?.place?.name ?? null} />
   );
   const alone = layout.mainWidth - 2 * layout.gutter;
   const columns = !mapShown
@@ -458,14 +439,14 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
     results = (
       <>
         {/* The panel's own head names the place and gives the whole map back. */}
-        {unseenHeading}
+        {heading}
         {expanded ? <View style={FILL}>{placeSheet}</View> : null}
       </>
     );
   } else {
     results = (
       <>
-        <ExploreResultsBar data={data} headingRef={headingRef} reading={reading} />
+        {heading}
         <View style={FILL}>
           <ExploreGrid
             data={data}
@@ -473,7 +454,6 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
             ctx={ctx}
             columns={columns}
             form="column"
-            onReading={setReading}
           />
         </View>
       </>
@@ -504,7 +484,7 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
     return (
       <View style={PANES}>
         {/* The list is hidden, and its heading with it: the screen keeps a heading to read. */}
-        {wide ? unseenHeading : <View style={column}>{results}</View>}
+        {wide ? heading : <View style={column}>{results}</View>}
         {mapShown ? <View style={MAP_BESIDE}>{mapPane}</View> : null}
       </View>
     );
@@ -522,7 +502,7 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
       )}
       {mapShown ? <View style={[MAP_CARD, card]}>{mapPane}</View> : null}
       {wide ? (
-        unseenHeading
+        heading
       ) : (
         <View style={UNDER_MAP}>
           {results}

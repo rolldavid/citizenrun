@@ -131,6 +131,12 @@ export const OfficeRefRowSchema = z.strictObject({
   // PIPE-slugs: the old identity stage 4 took this office's slug from; absent when it took none, or
   // in a row written before it.
   slug_from: z.string().min(1).max(700).optional(),
+  // Seat election arrangement bridged from verified board sizes or templates.
+  seat_arrangement: z.enum(['at_large', 'by_district', 'mixed']).optional(),
+  // True when a by-district or mixed board currently stands on the whole body without a GIS line.
+  needs_boundary_search: z.boolean().optional(),
+  // Human-readable note for by-district seats standing on the whole body without a GIS line.
+  district_line_note: z.string().min(1).max(200).optional(),
 });
 export type OfficeRefRow = z.infer<typeof OfficeRefRowSchema>;
 

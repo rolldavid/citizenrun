@@ -978,7 +978,10 @@ describe('Colorado OSA audit exemption forms adapter', () => {
     expect(fetcher.requests.length).toBe(reqCountBeforeWeekly);
     expect(parseCalls).toBe(1);
 
-    // Third run 8 days later (weekly refresh due), same PDF SHA-256: hits URL+SHA-256 cache, zero re-parse!
+    // Third run 8 days later (weekly refresh due): skips downloading the already-cached PDF entirely!
+    const pdfReqsBeforeDay8 = fetcher.requests.filter((r) =>
+      r.url.endsWith('clear-creek.pdf'),
+    ).length;
     const ctxDay8 = { ...ctx, today: '2027-01-03', now: new Date('2027-01-03T15:00:00Z') };
     const third = await readCoOsaExemptions(ctxDay8, {
       localGovIds: ['3001'],
@@ -989,6 +992,100 @@ describe('Colorado OSA audit exemption forms adapter', () => {
     if (third.kind === 'ok') {
       expect(third.rows.map((r) => r.holder?.full)).toEqual(['Arthur Vance']);
     }
+    expect(fetcher.requests.filter((r) => r.url.endsWith('clear-creek.pdf')).length).toBe(
+      pdfReqsBeforeDay8,
+    );
     expect(parseCalls).toBe(1);
+  });
+
+  it('skips already-stored form numbers without fetching and checkpoints cleanly when the time budget expires', async () => {
+    const searchHtml = `
+      <div class="submission-item">
+        <div class="submission-title"><a href="/osa/lg/submissions/10001">Exemption for Alpha Fire District</a></div>
+        <div class="submission-lg">Alpha Fire District</div>
+        <div>Year: 2026 | Received: 11/10/2026</div>
+        <a href="https://s3.us-east-2.amazonaws.com/lg.colorado.gov/published_exemptions/2026/alpha.pdf">PDF</a>
+      </div>
+      <div class="submission-item">
+        <div class="submission-title"><a href="/osa/lg/submissions/10002">Exemption for Beta Fire District</a></div>
+        <div class="submission-lg">Beta Fire District</div>
+        <div>Year: 2026 | Received: 11/10/2026</div>
+        <a href="https://s3.us-east-2.amazonaws.com/lg.colorado.gov/published_exemptions/2026/beta.pdf">PDF</a>
+      </div>
+    `;
+    const fetchedPdfs: string[] = [];
+    let fakeNow = 0;
+
+    const { fetcher, ctx } = scriptedRun((url) => {
+      if (url.startsWith(`${CO_OSA_SEARCH_URL}?`)) {
+        return { kind: 'body', contentType: 'text/html', body: searchHtml };
+      }
+      if (url.endsWith('alpha.pdf')) {
+        fetchedPdfs.push('alpha');
+        fakeNow += 2000; // Exceeds 1000ms budget after processing first uncached form.
+        return { kind: 'body', contentType: 'application/pdf', body: 'ALPHA_PDF' };
+      }
+      if (url.endsWith('beta.pdf')) {
+        fetchedPdfs.push('beta');
+        return { kind: 'body', contentType: 'application/pdf', body: 'BETA_PDF' };
+      }
+      return undefined;
+    }, new Date('2026-12-30T03:00:00Z'));
+
+    const extractPages = (bytes: Uint8Array): Promise<readonly string[]> => {
+      const label = Buffer.from(bytes).toString('utf8').includes('ALPHA')
+        ? 'Jordan Alpha'
+        : 'Casey Beta';
+      return Promise.resolve([
+        'APPLICATION FOR EXEMPTION FROM AUDIT\nFOR THE YEAR ENDED DECEMBER 31, 2026',
+        [
+          'GOVERNING BODY SIGNATURES',
+          `1. Board member's name: ${label}, President`,
+          'My term expires on: May 2029',
+        ].join('\n'),
+      ]);
+    };
+
+    // First run: processes alpha, then hits time budget before downloading beta and checkpoints.
+    const captured = captureLogger();
+    const first = await readCoOsaExemptions(
+      { ...ctx, log: captured.log },
+      {
+        localGovIds: ['4001'],
+        fiscalYears: [2026],
+        timeBudgetMs: 1000,
+        clock: () => fakeNow,
+        extractPages,
+      },
+    );
+    expect(first.kind).toBe('ok');
+    expect(fetchedPdfs).toEqual(['alpha']);
+    if (first.kind === 'ok') {
+      expect(first.rows.map((r) => r.holder?.full)).toEqual(['Jordan Alpha']);
+    }
+    expect(
+      captured.lines.some(
+        (line) => line.parsed['event'] === 'co_osa_exemptions.time_budget_reached',
+      ),
+    ).toBe(true);
+
+    // Second run: skips alpha completely (zero PDF download) and reads only beta from checkpoint.
+    fakeNow = 0;
+    const reqsBeforeSecond = fetcher.requests.filter((r) => r.url.endsWith('alpha.pdf')).length;
+    const second = await readCoOsaExemptions(ctx, {
+      localGovIds: ['4001'],
+      fiscalYears: [2026],
+      timeBudgetMs: 60_000,
+      clock: () => fakeNow,
+      extractPages,
+    });
+    expect(second.kind).toBe('ok');
+    expect(fetcher.requests.filter((r) => r.url.endsWith('alpha.pdf')).length).toBe(
+      reqsBeforeSecond,
+    );
+    expect(fetchedPdfs).toEqual(['alpha', 'beta']);
+    if (second.kind === 'ok') {
+      expect(second.rows.map((r) => r.holder?.full).sort()).toEqual(['Casey Beta', 'Jordan Alpha']);
+    }
   });
 });

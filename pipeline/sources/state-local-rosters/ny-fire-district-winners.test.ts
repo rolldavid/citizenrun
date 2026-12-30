@@ -2,9 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { looksPersonal } from '@citizenrun/shared';
 import {
   NY_FIRE_DISTRICT_WINNERS_2026,
+  NY_FIRE_STATE_CODE_COLLISIONS,
   NyFireWinnersFileSchema,
   SOURCE_IDS,
+  checkNyFireDistrictCollision,
+  evaluateNyFireTreasurerAppointment,
   loadNyFireDistrictWinners2026,
+  parseNyFireDistrictBoardRoll,
   readNyFireDistrictWinners2026,
   rowsFromNyFireDistrictWinners2026,
 } from './ny-fire-district-winners.ts';
@@ -284,5 +288,149 @@ describe('New York December 8, 2026 fire district winners', () => {
     expect(
       jan1.holdings.filter((h) => h.officeKey === 'ny-153066-board-of-fire-commissioners'),
     ).toEqual([]);
+  });
+
+  it('guards all 6 colliding NY fire state codes feeding 3 Census keys in both directions', () => {
+    expect(NY_FIRE_STATE_CODE_COLLISIONS).toHaveLength(6);
+    expect(new Set(NY_FIRE_STATE_CODE_COLLISIONS.map((c) => c.collidingCensusKey)).size).toBe(3);
+
+    // 1. Lake View (Erie) vs Lakeview (Nassau) sharing census:131504
+    expect(
+      checkNyFireDistrictCollision({
+        stateCode: '281138604800',
+        censusKey: 'census:131504',
+        district: 'Lakeview Fire District',
+        county: 'Nassau',
+      }),
+    ).toEqual({
+      status: 'held_collision',
+      reason: 'cross_county_namesake',
+      collidingCensusKey: 'census:131504',
+      conflictingStateCodes: ['141136105000', '281138604800'],
+      suggestedReviewKey: 'census:153076',
+    });
+
+    // 2. Hoosick Fire vs Hoosick Joint Fire sharing census:109825
+    expect(
+      checkNyFireDistrictCollision({
+        stateCode: '381139805000',
+        censusKey: 'census:109825',
+        district: 'Hoosick Joint Fire District',
+        county: 'Rensselaer',
+      }),
+    ).toEqual({
+      status: 'held_collision',
+      reason: 'joint_district_distinction',
+      collidingCensusKey: 'census:109825',
+      conflictingStateCodes: ['381139804500', '381139805000'],
+      suggestedReviewKey: 'census:153191',
+    });
+
+    // 3. Niskayuna District No. 1 vs District No. 2 sharing census:131597
+    expect(
+      checkNyFireDistrictCollision({
+        stateCode: '421158702500',
+        censusKey: 'census:131597',
+        district: 'Niskayuna Fire District No. 1',
+        county: 'Schenectady',
+      }),
+    ).toEqual({
+      status: 'held_collision',
+      reason: 'numbered_district_distinction',
+      collidingCensusKey: 'census:131597',
+      conflictingStateCodes: ['421158702500', '421158706000'],
+      suggestedReviewKey: 'census:202251',
+    });
+
+    // Non-colliding district passes cleanly.
+    expect(
+      checkNyFireDistrictCollision({
+        censusKey: 'census:152862',
+        district: 'Fort Hunter Fire District',
+        county: 'Albany',
+      }),
+    ).toEqual({ status: 'clear' });
+  });
+
+  it('separates excused/present commissioners, dual roles, appointed officers, staff/visitors, and holds appointed annual treasurers cleanly', () => {
+    const roll = parseNyFireDistrictBoardRoll(
+      [
+        'Board of Fire Commissioners:',
+        'Commissioners Present:',
+        'Chairman: Alice Mercer, P.E.',
+        'Commissioner: Alice Mercer', // repeated chair entry deduplicated
+        'Commissioner / Secretary: Brian Holloway',
+        'Commissioner: Claire Park',
+        'Commissioners Excused:',
+        'Commissioner: David Solis (Excused)',
+        'Commissioner: Elena Vance (Absent)',
+        'Appointed Officers:',
+        'Treasurer: Frank Rivera',
+        'Deputy Treasurer: Grace Patel',
+        'Secretary: Henry Lin',
+        'District Staff:',
+        'Fire Chief: Jordan Chief',
+        'Visitors:',
+        'Morgan Guest',
+        'Association Officer: Casey Volunteer',
+      ],
+      { datedRollSurnames: ['Mercer', 'Holloway', 'Park', 'Solis', 'Other'] },
+    );
+
+    // Union of present (3) + excused (2) corroborates all 5 commissioners without creating a vacancy.
+    expect(roll.commissioners).toHaveLength(5);
+    expect(roll.presentCommissioners.map((m) => m.name)).toEqual([
+      'Alice Mercer',
+      'Brian Holloway',
+      'Claire Park',
+    ]);
+    expect(roll.excusedCommissioners.map((m) => m.name)).toEqual(['David Solis', 'Elena Vance']);
+    expect(roll.vacancyInferredFromAbsence).toBe(false);
+    expect(roll.commissioners.find((m) => m.name === 'Brian Holloway')?.dualRole).toBe('Secretary');
+
+    // Appointed officers and staff/visitors are kept strictly outside the elected commissioner list.
+    expect(roll.appointedOfficers.map((o) => [o.name, o.office])).toEqual([
+      ['Frank Rivera', 'treasurer'],
+      ['Grace Patel', 'deputy_treasurer'],
+      ['Henry Lin', 'secretary'],
+    ]);
+    expect(roll.excludedStaffAndVisitors).toHaveLength(3);
+    expect(roll.commissioners.some((m) => m.name === 'Frank Rivera')).toBe(false);
+    expect(roll.commissioners.some((m) => m.name === 'Jordan Chief')).toBe(false);
+
+    // Single conflicting surname is isolated without discarding the other 4 supported rows.
+    expect(roll.surnameConflicts).toEqual(['Elena Vance']);
+
+    // Appointed annual treasurer hold + prior-year misprint check.
+    expect(
+      evaluateNyFireTreasurerAppointment({
+        censusKey: 'census:131529',
+        district: 'Pittsford Fire District',
+        appointeeName: 'Frank Rivera',
+        meetingDate: '2026-01-08',
+        printedAppointmentYear: 2026,
+      }),
+    ).toEqual({
+      censusKey: 'census:131529',
+      district: 'Pittsford Fire District',
+      appointeeName: 'Frank Rivera',
+      officeTarget: 'treasurer',
+      selection: 'appointed',
+      status: 'held_appointed_treasurer',
+      requiresReferendumCheck: true,
+      suppressesElectedOfficeRemoval: true,
+      appointmentYear: 2026,
+      meetingDate: '2026-01-08',
+    });
+
+    expect(
+      evaluateNyFireTreasurerAppointment({
+        censusKey: 'census:109793',
+        district: 'Ridge Road Fire District',
+        appointeeName: 'Grace Patel',
+        meetingDate: '2026-01-05',
+        printedAppointmentYear: 2025,
+      }).status,
+    ).toBe('held_year_conflict');
   });
 });
