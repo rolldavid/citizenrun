@@ -32,6 +32,7 @@ export function useKeptStep({
   scroll,
   offset,
   steps,
+  startsAt = null,
   route,
   height,
   width,
@@ -39,18 +40,30 @@ export function useKeptStep({
   scroll: RefObject<ScrollViewInstance | null>;
   offset: SharedValue<number>;
   steps: readonly LandingStepId[];
+  /** Where the reader was before this page stood. */
+  startsAt?: LandingStepId | null;
 } & Known): { onSteps: (top: number) => void; onStep: (id: LandingStepId, top: number) => void } {
   const known = useRef<Known>({ route, height, width });
   const tops = useRef<{ all: number; of: Partial<Record<LandingStepId, number>> }>({
     all: 0,
     of: {},
   });
-  const waiting = useRef<LandingStepId | null>(null);
+  const waiting = useRef<LandingStepId | null>(startsAt);
 
   /** The step last read in the still page, and where: while nobody scrolls, a new layout does not change it. */
   const read = useRef<{ at: number; step: Place } | null>(null);
+  /** Where the page was put for a step. What is laid out over the step later moves it, until someone scrolls. */
+  const put = useRef<{ at: number; step: LandingStepId; landed: number | null } | null>(null);
+  const held = (): { at: number; step: LandingStepId } | null => {
+    const { current } = put;
+    if (current === null) return null;
+    const isThere = current.landed === null || Math.abs(current.landed - offset.get()) <= 1;
+    return isThere ? current : null;
+  };
   const readStill = (windowHeight: number): Place => {
     if (waiting.current !== null) return waiting.current;
+    const kept = held();
+    if (kept !== null) return kept.step;
     const at = offset.get();
     // A browser rounds the place it is sent to.
     if (read.current !== null && Math.abs(read.current.at - at) <= 1) return read.current.step;
@@ -89,6 +102,7 @@ export function useKeptStep({
     }
     const step = readsIn();
     waiting.current = null;
+    put.current = null;
     if (route === null) {
       // Where the steps stand is known once they are laid out again.
       waiting.current = step === 'start' || step === 'end' ? null : step;
@@ -99,22 +113,33 @@ export function useKeptStep({
   });
 
   const settle = (): void => {
-    const id = waiting.current;
+    const kept = held();
+    const id = waiting.current ?? kept?.step ?? null;
     const top = id === null ? undefined : tops.current.of[id];
     if (id === null || top === undefined) return;
     waiting.current = null;
-    go(tops.current.all + top);
-    read.current = { at: tops.current.all + top, step: id };
+    const at = tops.current.all + top;
+    if (kept?.at === at && kept.step === id) return;
+    go(at);
+    // A page that is still too short stops before it: what counts is where the page came to stand.
+    const now = { at, step: id, landed: null as number | null };
+    put.current = now;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        now.landed = offset.get();
+      });
+    });
   };
   return {
     onSteps: (top) => {
       readStill(known.current.height);
       tops.current.all = top;
+      if (route === null) settle();
     },
     onStep: (id, top) => {
       readStill(known.current.height);
       tops.current.of[id] = top;
-      if (waiting.current === id) settle();
+      if (route === null) settle();
     },
   };
 }

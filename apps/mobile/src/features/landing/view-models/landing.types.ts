@@ -10,6 +10,8 @@ export type LandingViewModel = {
   open: LandingOpen;
   /** The office on the first screen; null until one is there, and where there is none. */
   office: OfficeSummary | null;
+  /** The step a visitor had scrolled to in the server's page before the app stood; null at its top. */
+  startsAt: LandingStepId | null;
   signInHref: Href;
   signUpHref: Href;
   /** Opens Explore for the whole country, at once. */

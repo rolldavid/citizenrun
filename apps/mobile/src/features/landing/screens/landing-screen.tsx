@@ -136,6 +136,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
     scroll,
     offset,
     steps,
+    startsAt: vm.startsAt,
     height: box.height,
     width: box.width,
     route: isMoving ? route : null,
@@ -206,7 +207,13 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
         onScroll={onScroll}
         scrollEventThrottle={EACH_FRAME}
       >
-        <View style={{ minHeight: heroHeight }}>
+        <View
+          style={{ minHeight: heroHeight }}
+          onLayout={(event) => {
+            // The steps begin where it ends; a view is told of a new size, and not of a new place.
+            keep.onSteps(event.nativeEvent.layout.height);
+          }}
+        >
           {isMoving ? null : (
             <View style={COVER}>
               <LandingGround width={box.width} isWide={stage !== null}>
@@ -234,9 +241,6 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
         </View>
         {!isMoving || route === null ? (
           <View
-            onLayout={(event) => {
-              keep.onSteps(event.nativeEvent.layout.y);
-            }}
             style={[
               STEPS,
               { paddingHorizontal: stepSide, paddingVertical: space.x12, gap: 2 * space.x12 },

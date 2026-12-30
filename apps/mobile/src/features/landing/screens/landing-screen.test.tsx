@@ -34,6 +34,7 @@ const VM: LandingViewModel = {
   office: null,
   signInHref: '/sign-in',
   signUpHref: '/welcome',
+  startsAt: null,
   onExplore: () => undefined,
   onNearExplore: () => undefined,
   onZip: () => true,

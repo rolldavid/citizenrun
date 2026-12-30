@@ -67,6 +67,7 @@ export function useLandingViewModel(): LandingViewModel {
   const { data } = useGetLanding<LandingHighlights, Error>({
     query: { staleTime: STALE_MS, retry: false, enabled: given === null },
   });
+  const [part] = useState(() => links.publicHeroPart());
   const isStill = useReducedMotion();
   const left = useLeft();
   // Explore's code comes when the page is quiet, so a press finds it there.
@@ -80,8 +81,10 @@ export function useLandingViewModel(): LandingViewModel {
   usePublicHeroRemoval({ tookPageData: given !== null, chromeShown: false, ready: true });
   const known = given ?? data;
   const open = known?.open ?? NOT_KNOWN;
+  const steps = landingSteps(open);
   return {
-    steps: landingSteps(open),
+    steps,
+    startsAt: steps.find((step) => step === part) ?? null,
     open,
     office: known?.offices[0] ?? null,
     signInHref: '/sign-in',

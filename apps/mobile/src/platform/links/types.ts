@@ -126,6 +126,9 @@ export interface Links {
   /** Web: whether the server read a session with this page load's request; null where the page does not say.
    *  It is for the first frame only: E-ME-01 decides who is here. Phones: null. */
   pageViewer(): PageViewer | null;
+  /** Web: the `data-part` of #os-hero a person has scrolled to before the app stands; null at its top.
+   *  Phones: null. */
+  publicHeroPart(): string | null;
   /** Web: removes #os-hero, and gives the focus a link in it had to the same link of the app, or else to the
    *  list whose test id is given. Idempotent. Phones: does nothing. */
   removePublicHero(list?: string): void;

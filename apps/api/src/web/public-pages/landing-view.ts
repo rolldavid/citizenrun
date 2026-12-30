@@ -35,7 +35,7 @@ export function landingView(input: { open: LandingOpen; card: string }, ctx: Pag
   const steps = landingSteps(input.open)
     .map(
       (step) =>
-        `<section class="os-landing__step"><p class="os-landing__label">${words(`landing:steps.${step}.label`)}</p>` +
+        `<section class="os-landing__step" data-part="${step}"><p class="os-landing__label">${words(`landing:steps.${step}.label`)}</p>` +
         `<h2>${words(`landing:steps.${step}.title`)}</h2>` +
         `<p class="os-landing__line">${escapeHtml(lineOf(step, input.open, t))}</p></section>`,
     )

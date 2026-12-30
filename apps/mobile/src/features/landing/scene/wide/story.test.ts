@@ -53,6 +53,33 @@ const shown = ({ parts }: WideFrame, ids: readonly string[]): string[] =>
   ids.filter((id) => (parts[id]?.o ?? 0) > 0.02);
 const PLATES = ['tilePlate', 'pagePlate', 'rowPlate', 'roomPlate'];
 
+/** Ways to read the page: how far a push goes, in windows, and the pause after it, in seconds. */
+const PUSHES = [
+  [0.12, 0.35],
+  [0.25, 0.6],
+  [0.4, 1.2],
+  [0.6, 2.5],
+  [0.02, 0],
+] as const;
+const CASES = PUSHES.flatMap(([push, pause]) => [
+  { push, pause, way: 1 },
+  { push, pause, way: -1 },
+]);
+/** Where such a reader is at a second: each push goes at an even pace. */
+function pushed(length: number, push: number, pause: number, way: number) {
+  const one = push * 0.6 + pause;
+  const seconds = Math.ceil(length / push) * one + 1;
+  const where = (time: number): number => {
+    const whole = Math.floor(time / one);
+    const gone = Math.min(
+      length,
+      push * (whole + Math.min(1, (time - whole * one) / (push * 0.6))),
+    );
+    return way > 0 ? gone : length - gone;
+  };
+  return { seconds, where };
+}
+
 describe('the stage', () => {
   it('is only in a window that is wide and high enough, and stands in its middle', () => {
     expect(stageIn(1023, 900)).toBeNull();
@@ -103,6 +130,20 @@ describe.each(OPEN)('the wide story with $name', ({ open }) => {
       expect((story.act - before.act) * way).toBeGreaterThanOrEqual(0);
       expect((story.camera - before.camera) * way).toBeGreaterThanOrEqual(0);
     });
+  });
+
+  it.each(CASES)('sums to 0.00 against the reader: $push, then $pause s, $way', (reader) => {
+    const { push, pause, way } = reader;
+    const { seconds, where } = pushed(route.length, push, pause, way);
+    let against = 0;
+    const seen = play(plan, seconds, where);
+    seen.slice(1).forEach(({ story }, index) => {
+      const before = seen[index]?.story;
+      if (before === undefined) return;
+      against += Math.max(0, way * (before.act - story.act));
+      against += Math.max(0, way * (before.camera - story.camera));
+    });
+    expect(against.toFixed(2)).toBe('0.00');
   });
 
   it('never shows the words of two steps, and draws no broken number', () => {

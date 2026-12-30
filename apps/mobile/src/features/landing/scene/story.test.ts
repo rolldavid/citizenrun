@@ -62,6 +62,33 @@ function objectsIn(frame: Frame): number[] {
   return frame.contents.flatMap((part, id) => (part.o > 0.02 ? [id] : []));
 }
 
+/** Ways to read the page: how far a push goes, in windows, and the pause after it, in seconds. */
+const PUSHES = [
+  [0.12, 0.35],
+  [0.25, 0.6],
+  [0.4, 1.2],
+  [0.6, 2.5],
+  [0.02, 0],
+] as const;
+const CASES = PUSHES.flatMap(([push, pause]) => [
+  { push, pause, way: 1 },
+  { push, pause, way: -1 },
+]);
+/** Where such a reader is at a second: each push goes at an even pace. */
+function pushed(length: number, push: number, pause: number, way: number) {
+  const one = push * 0.6 + pause;
+  const seconds = Math.ceil(length / push) * one + 1;
+  const where = (time: number): number => {
+    const whole = Math.floor(time / one);
+    const gone = Math.min(
+      length,
+      push * (whole + Math.min(1, (time - whole * one) / (push * 0.6))),
+    );
+    return way > 0 ? gone : length - gone;
+  };
+  return { seconds, where };
+}
+
 describe.each(WINDOWS)('the story in $name', (window) => {
   const route = routeOf(ALL);
   const plan = planOf(window, route);
@@ -117,6 +144,21 @@ describe.each(WINDOWS)('the story in $name', (window) => {
       }
     }
     expect(against).toBeLessThan(0.01);
+  });
+
+  it.each(CASES)('sums to 0.00 against the reader: $push, then $pause s, $way', (reader) => {
+    const { push, pause, way } = reader;
+    const { seconds, where } = pushed(end, push, pause, way);
+    let against = 0;
+    const seen = play(plan, seconds, where);
+    seen.slice(1).forEach(({ story }, index) => {
+      const before = seen[index]?.story;
+      if (before === undefined) return;
+      const place = (id: number): number => route.places.findIndex((known) => known === id);
+      against += Math.max(0, way * (before.camera - story.camera));
+      against += Math.max(0, way * (place(before.place) - place(story.place)));
+    });
+    expect(against.toFixed(2)).toBe('0.00');
   });
 
   it('is whole 0.4 seconds after the scroll stops, wherever it stops', () => {
