@@ -322,6 +322,14 @@ const COCHISE_JP_PRECINCTS = [
   'Precinct 6 (Bowie)',
 ] as const;
 
+const MOHAVE_JP_PRECINCTS = [
+  'Bullhead City',
+  'Cerbat',
+  'Kingman',
+  'Lake Havasu',
+  'North Canyon',
+] as const;
+
 function courts(name: string, geoid: string, judges: number): Row[] {
   const district = `tiger:county:${geoid}`;
   const justices: Row[] =
@@ -333,15 +341,23 @@ function courts(name: string, geoid: string, judges: number): Row[] {
           false,
           district,
         ])
-      : name === 'Cochise County'
-        ? COCHISE_JP_PRECINCTS.map((precinct): Row => [
-            `Justice of the Peace, ${name}, ${precinct}`,
+      : name === 'Mohave County'
+        ? MOHAVE_JP_PRECINCTS.map((precinct): Row => [
+            `Justice of the Peace, ${name}, ${precinct} Precinct`,
             'justice-of-the-peace',
             1,
             false,
             district,
           ])
-        : [[`Justice of the Peace, ${name}`, 'justice-of-the-peace', 1, true, district]];
+        : name === 'Cochise County'
+          ? COCHISE_JP_PRECINCTS.map((precinct): Row => [
+              `Justice of the Peace, ${name}, ${precinct}`,
+              'justice-of-the-peace',
+              1,
+              false,
+              district,
+            ])
+          : [[`Justice of the Peace, ${name}`, 'justice-of-the-peace', 1, true, district]];
   return [
     [`Judge of the Superior Court, ${name}`, 'trial-judge', judges, false, district],
     ...justices,
