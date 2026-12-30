@@ -3102,3 +3102,46 @@ export function readMembers(
   }
   return { family: null, members: [], skipped: skippedAll, tooMany: false };
 }
+
+const PRIOR_YEAR_BOARD_HEADING_RE =
+  /\b(?:201\d[-–—/]20[12]\d|202[0-4][-–—/]202[1-5]|past\s+boards?|previous\s+boards?|former\s+members?|archived?\s+boards?)\b/iu;
+
+/**
+ * Isolates the HTML section belonging to a specific named board on a multi-board page (such as a
+ * New England supervisory union site listing 4-9 member districts on one page), stripping soft
+ * hyphens and stopping at the next board heading or any prior-year board archive heading.
+ */
+export function extractNamedBoardSectionHtml(
+  html: string,
+  boardHeading: RegExp,
+  stopHeading?: RegExp,
+): string | null {
+  const cleanedHtml = html
+    .replace(/[\u00ad\u200b-\u200d\ufeff]/gu, '')
+    .replace(/\b(202)\s+([5-9])\b/gu, '$1$2')
+    .replace(/\b(203)\s+([0-5])\b/gu, '$1$2');
+  const $ = load(cleanedHtml);
+  const headings = $('h1, h2, h3, h4, h5, strong, b').toArray();
+  const start = headings.find((el) => {
+    const text = words($(el).text());
+    return text.length > 0 && text.length <= 120 && boardHeading.test(text);
+  });
+  if (start === undefined) return null;
+
+  const chunks: string[] = [];
+  let cursor = $(start).next();
+  while (cursor.length > 0) {
+    const text = words(cursor.text());
+    const tag = cursor.prop('tagName')?.toLowerCase() ?? '';
+    const isHeading =
+      /^h[1-5]$/.test(tag) || (tag === 'p' && cursor.children('strong, b').length > 0);
+    if (isHeading && text.length <= 120) {
+      if (PRIOR_YEAR_BOARD_HEADING_RE.test(text)) break;
+      if (stopHeading !== undefined && stopHeading.test(text) && !boardHeading.test(text)) break;
+    }
+    const outer = $.html(cursor);
+    if (outer) chunks.push(outer);
+    cursor = cursor.next();
+  }
+  return chunks.length > 0 ? chunks.join('\n') : null;
+}

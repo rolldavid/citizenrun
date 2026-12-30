@@ -105,10 +105,27 @@ const PHRASE_PATTERNS: readonly RegExp[] = DISTRICT_PHRASES.map(
  * and `no.`, `number` and `the` removed, every character outside a-z, 0-9 and space removed, spaces
  * collapsed, and the Roman numerals I to XX written as digits. Two names match only when their keys
  * are equal: there is no fuzzy match.
+ *
+ * When `expandAbbreviations` is true (e.g., Colorado DOLA `dlall.zip`), expands `Metro.`, `Dist.`,
+ * `Vly.`, `Cen.`, and `Sw` and strips `#` and `No` before removing district words.
  */
-export function districtNameKey(name: string): string {
+export function districtNameKey(
+  name: string,
+  options?: { readonly expandAbbreviations?: boolean },
+): string {
   let key = name.toLowerCase().replace(/\s+/g, ' ').replaceAll('&', ' and ');
-  key = key.replace(/\bno\./g, ' ');
+  if (options?.expandAbbreviations === true) {
+    key = key
+      .replace(/\bmetro\.?(?=\s|$)/gu, 'metropolitan')
+      .replace(/\bdist\.?(?=\s|$)/gu, 'district')
+      .replace(/\bvly\.?(?=\s|$)/gu, 'valley')
+      .replace(/\bcen\.?(?=\s|$)/gu, 'central')
+      .replace(/\bsw\.?(?=\s|$)/gu, 'southwest')
+      .replace(/#/gu, ' ')
+      .replace(/\bno\.?(?=\s|\d|$)/gu, ' ');
+  } else {
+    key = key.replace(/\bno\./g, ' ');
+  }
   for (const pattern of PHRASE_PATTERNS) {
     key = key.replace(pattern, ' ');
   }
@@ -154,8 +171,12 @@ export type RegistryUnit = {
 export type RegistryFeature = {
   readonly rid: string;
   readonly name: string;
+  /** Optional previous district name (e.g., Colorado DOLA `prev_name`) for renamed districts. */
+  readonly prevName?: string | null;
   /** The layer's own id of the feature, when it has one. */
   readonly featureId: string | null;
+  /** Optional unit-key prefix (e.g., `co_dola:`) so `featureId` can match `unit.jurisdictionKey` directly. */
+  readonly unitIdPrefix?: string | null;
   /** The registry row's name. */
   readonly layer: string;
 };
@@ -175,10 +196,14 @@ export type RegistryProblem = {
 };
 
 /**
- * Matches features to units: a feature's name key equals the unit's and the unit's county polygon
- * intersects the feature (`countyOf`, injected); a feature with exactly one such unit, where that
- * unit has exactly one such feature, is matched. A feature with no unit is unmatched; a feature
- * with several units, and every feature of a unit that several features claim, is ambiguous.
+ * Matches features to units in deterministic priority order:
+ * 1. Direct unit ID (`unitIdPrefix + featureId` matching `unit.jurisdictionKey`, e.g. CO `lgid`).
+ * 2. Normalized primary name (`districtNameKey(feature.name)`) + county polygon intersection.
+ * 3. Normalized previous name (`districtNameKey(feature.prevName)`, e.g. CO `prev_name`) + county intersection.
+ *
+ * A feature with exactly one matching unit, where that unit has exactly one claiming feature,
+ * is matched. Features with no unit are unmatched; features with several units, and every feature
+ * of a unit that several features claim, are ambiguous.
  */
 export function matchRegistryFeatures<F extends RegistryFeature>(
   features: readonly F[],
@@ -191,35 +216,87 @@ export function matchRegistryFeatures<F extends RegistryFeature>(
   problems: RegistryProblem[];
 } {
   const unitsByKey = new Map<string, RegistryUnit[]>();
+  const unitsByExpandedKey = new Map<string, RegistryUnit[]>();
+  const unitsByJurisdiction = new Map<string, RegistryUnit>();
   for (const unit of units) {
+    unitsByJurisdiction.set(unit.jurisdictionKey.toLowerCase(), unit);
     const key = districtNameKey(unit.name);
-    if (key === '') continue;
-    const list = unitsByKey.get(key) ?? [];
-    list.push(unit);
-    unitsByKey.set(key, list);
+    if (key !== '') {
+      const list = unitsByKey.get(key) ?? [];
+      list.push(unit);
+      unitsByKey.set(key, list);
+    }
+    const expandedKey = districtNameKey(unit.name, { expandAbbreviations: true });
+    if (expandedKey !== '') {
+      const list = unitsByExpandedKey.get(expandedKey) ?? [];
+      list.push(unit);
+      unitsByExpandedKey.set(expandedKey, list);
+    }
   }
   const problems: RegistryProblem[] = [];
   const claims = new Map<string, F[]>();
-  for (const feature of features) {
-    const key = districtNameKey(feature.name);
-    const named = key === '' ? [] : (unitsByKey.get(key) ?? []);
-    if (named.length === 0) {
-      problems.push({ feature, reason: 'registry_unmatched', detail: 'no_unit' });
-      continue;
-    }
+
+  const claimByName = (
+    feature: F,
+    candidateName: string,
+    expand: boolean,
+  ): 'matched' | 'other_county' | 'several' | 'none' => {
+    const key = districtNameKey(candidateName, { expandAbbreviations: expand });
+    const table = expand ? unitsByExpandedKey : unitsByKey;
+    const named = key === '' ? [] : (table.get(key) ?? []);
+    if (named.length === 0) return 'none';
     const placed = named.filter((unit) => countyOf(unit, feature));
     const [only] = placed;
-    if (only === undefined) {
-      problems.push({ feature, reason: 'registry_unmatched', detail: 'other_county' });
-      continue;
-    }
-    if (placed.length > 1) {
-      problems.push({ feature, reason: 'registry_ambiguous', detail: 'several_units' });
-      continue;
-    }
+    if (only === undefined) return 'other_county';
+    if (placed.length > 1) return 'several';
     const list = claims.get(only.pid6) ?? [];
     list.push(feature);
     claims.set(only.pid6, list);
+    return 'matched';
+  };
+
+  for (const feature of features) {
+    const useExpanded = feature.unitIdPrefix !== undefined || feature.prevName !== undefined;
+    // 1. Direct registry ID match (e.g., Colorado DOLA `co_dola:<lgid>`).
+    if (feature.unitIdPrefix && feature.featureId) {
+      const directUnit = unitsByJurisdiction.get(
+        `${feature.unitIdPrefix}${feature.featureId}`.toLowerCase(),
+      );
+      if (directUnit !== undefined) {
+        const list = claims.get(directUnit.pid6) ?? [];
+        list.push(feature);
+        claims.set(directUnit.pid6, list);
+        continue;
+      }
+    }
+
+    // 2. Primary name (`lgname` / `name_field`).
+    const primary = claimByName(feature, feature.name, useExpanded);
+    if (primary === 'matched') continue;
+    if (primary === 'several') {
+      problems.push({ feature, reason: 'registry_ambiguous', detail: 'several_units' });
+      continue;
+    }
+
+    // 3. Previous name (`prev_name`, e.g. renamed Colorado districts like Rendezvous 4 -> Trailside 4).
+    if (feature.prevName) {
+      const fallback = claimByName(feature, feature.prevName, true);
+      if (fallback === 'matched') continue;
+      if (fallback === 'several') {
+        problems.push({ feature, reason: 'registry_ambiguous', detail: 'several_units' });
+        continue;
+      }
+      if (fallback === 'other_county') {
+        problems.push({ feature, reason: 'registry_unmatched', detail: 'other_county' });
+        continue;
+      }
+    }
+
+    problems.push({
+      feature,
+      reason: 'registry_unmatched',
+      detail: primary === 'other_county' ? 'other_county' : 'no_unit',
+    });
   }
   const matched = new Map<string, F>();
   for (const pid6 of [...claims.keys()].sort()) {
@@ -249,7 +326,7 @@ export function registryUnits(approx: readonly ApproxDistrict[]): RegistryUnit[]
   const units: RegistryUnit[] = [];
   for (const district of approx) {
     if (district.quality !== 'county_approx' || district.level !== 'special') continue;
-    const pid6 = /^census:(\d+)$/.exec(district.jurisdictionKey)?.[1];
+    const pid6 = /^(?:census|co_dola):([a-z0-9_-]+)$/iu.exec(district.jurisdictionKey)?.[1];
     const county = /^tiger:county:(\d{5})$/.exec(district.via)?.[1];
     if (pid6 === undefined || county === undefined) continue;
     units.push({
@@ -298,6 +375,7 @@ function exceedsTransferLimit(json: unknown): boolean {
 
 function boundaryFields(boundary: RegistryBoundary): string[] {
   const fields = [boundary.name_field, boundary.id_field];
+  if (boundary.prev_name_field) fields.push(boundary.prev_name_field);
   if (boundary.type_field !== null) fields.push(boundary.type_field);
   return [...new Set(fields)];
 }
@@ -470,7 +548,14 @@ export async function layerFeatures(
   ridPrefix: string,
 ): Promise<LayerFeatures> {
   const problems: RegistryProblem[] = [];
-  const kept: { rid: string; name: string; featureId: string | null; geometry: unknown }[] = [];
+  const excluded = new Set((boundary.exclude_names ?? []).map((n) => districtNameKey(n)));
+  const kept: {
+    rid: string;
+    name: string;
+    prevName: string | null;
+    featureId: string | null;
+    geometry: unknown;
+  }[] = [];
   raw.forEach((feature, i) => {
     const properties = feature.properties;
     if (
@@ -482,6 +567,9 @@ export async function layerFeatures(
     }
     const rid = `${ridPrefix}f${String(i)}`;
     const name = propertyText(properties[boundary.name_field]);
+    const prevName = boundary.prev_name_field
+      ? propertyText(properties[boundary.prev_name_field])
+      : null;
     const featureId = propertyText(properties[boundary.id_field]);
     if (name === null) {
       problems.push({
@@ -491,7 +579,10 @@ export async function layerFeatures(
       });
       return;
     }
-    kept.push({ rid, name, featureId, geometry: feature.geometry });
+    if (excluded.size > 0 && excluded.has(districtNameKey(name))) {
+      return;
+    }
+    kept.push({ rid, name, prevName, featureId, geometry: feature.geometry });
   });
   if (kept.length === 0) return { features: [], problems };
   const collection = {
@@ -510,18 +601,42 @@ export async function layerFeatures(
   );
   const read = featuresFromGeoJson(cleaned, { layer, fields: { id: RID, name: NAME } });
   const byRid = new Map<string, LayerFeature>(read.features.map((f) => [f.geoid, f]));
-  const features: LayerFeatures['features'] = [];
+  const rawBuilt: LayerFeatures['features'] = [];
   for (const feature of kept) {
     const found = byRid.get(feature.rid);
-    const base = { rid: feature.rid, name: feature.name, featureId: feature.featureId, layer };
+    const base: RegistryFeature = {
+      rid: feature.rid,
+      name: feature.name,
+      ...(feature.prevName !== null ? { prevName: feature.prevName } : {}),
+      featureId: feature.featureId,
+      ...(boundary.unit_id_prefix ? { unitIdPrefix: boundary.unit_id_prefix } : {}),
+      layer,
+    };
     if (found === undefined) {
       // Invalid after cleaning, or dropped by the clean as an empty geometry.
       problems.push({ feature: base, reason: 'registry_unmatched', detail: 'invalid_geometry' });
       continue;
     }
-    features.push({ ...base, coords: found.coords });
+    rawBuilt.push({ ...base, coords: found.coords });
   }
-  return { features, problems };
+  if (!boundary.dissolve_by_name) {
+    return { features: rawBuilt, problems };
+  }
+  // Dissolve multi-parcel layers (e.g., Peoria and Woodford IL tax code parcels) by district name key.
+  const merged = new Map<string, LayerFeatures['features'][number]>();
+  for (const feat of rawBuilt) {
+    const k = districtNameKey(feat.name);
+    const existing = merged.get(k);
+    if (existing === undefined) {
+      merged.set(k, feat);
+    } else {
+      merged.set(k, {
+        ...existing,
+        coords: [...existing.coords, ...feat.coords],
+      });
+    }
+  }
+  return { features: [...merged.values()], problems };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -776,21 +891,31 @@ export async function registryDistricts(
     for (const feature of layer.features) features.push({ ...feature, publisher: entry.publisher });
   }
 
-  // The county test, for the pairs whose name keys agree.
+  // The county test, for the pairs whose name keys agree (exact or expanded for CO/prev_name).
   const unitsByKey = new Map<string, RegistryUnit[]>();
+  const unitsByExpandedKey = new Map<string, RegistryUnit[]>();
   for (const unit of units) {
     const key = districtNameKey(unit.name);
-    if (key === '') continue;
-    unitsByKey.set(key, [...(unitsByKey.get(key) ?? []), unit]);
+    if (key !== '') unitsByKey.set(key, [...(unitsByKey.get(key) ?? []), unit]);
+    const exp = districtNameKey(unit.name, { expandAbbreviations: true });
+    if (exp !== '') unitsByExpandedKey.set(exp, [...(unitsByExpandedKey.get(exp) ?? []), unit]);
   }
   const pairs: [string, string][] = [];
   const seen = new Set<string>();
   for (const feature of features) {
-    for (const unit of unitsByKey.get(districtNameKey(feature.name)) ?? []) {
-      const pair = `${feature.rid}|${unit.countyGeoid}`;
-      if (seen.has(pair)) continue;
-      seen.add(pair);
-      pairs.push([feature.rid, unit.countyGeoid]);
+    const useExpanded = feature.unitIdPrefix !== undefined || feature.prevName !== undefined;
+    const candidateNames = [feature.name, ...(feature.prevName ? [feature.prevName] : [])];
+    for (const candidateName of candidateNames) {
+      const matchingUnits = useExpanded
+        ? (unitsByExpandedKey.get(districtNameKey(candidateName, { expandAbbreviations: true })) ??
+          [])
+        : (unitsByKey.get(districtNameKey(candidateName)) ?? []);
+      for (const unit of matchingUnits) {
+        const pair = `${feature.rid}|${unit.countyGeoid}`;
+        if (seen.has(pair)) continue;
+        seen.add(pair);
+        pairs.push([feature.rid, unit.countyGeoid]);
+      }
     }
   }
   const intersecting = await intersectingPairs(ctx, state, {
@@ -1044,4 +1169,85 @@ export function registryDistrictRow(
     district.geometry.geom_hash,
     population,
   );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Massachusetts town housing authorities (M.G.L. c. 121B, § 5): coterminous with the town
+
+/** Massachusetts cities & town-charter-as-city municipalities where the mayor appoints the housing authority. */
+const MA_APPOINTED_CITY_HOUSING_AUTHORITIES: ReadonlySet<string> = new Set([
+  'agawam',
+  'amesbury',
+  'amherst',
+  'attleboro',
+  'barnstable',
+  'beverly',
+  'boston',
+  'braintree',
+  'bridgewater',
+  'brockton',
+  'cambridge',
+  'chelsea',
+  'chicopee',
+  'easthampton',
+  'everett',
+  'fall river',
+  'fitchburg',
+  'framingham',
+  'franklin',
+  'gardner',
+  'gloucester',
+  'greenfield',
+  'haverhill',
+  'holyoke',
+  'lawrence',
+  'leominster',
+  'lowell',
+  'lynn',
+  'malden',
+  'marlborough',
+  'medford',
+  'melrose',
+  'methuen',
+  'new bedford',
+  'newburyport',
+  'newton',
+  'north adams',
+  'north attleboro',
+  'northampton',
+  'palmer',
+  'peabody',
+  'pittsfield',
+  'quincy',
+  'randolph',
+  'revere',
+  'salem',
+  'somerville',
+  'southbridge',
+  'springfield',
+  'taunton',
+  'waltham',
+  'watertown',
+  'west springfield',
+  'westfield',
+  'weymouth',
+  'winthrop',
+  'woburn',
+  'worcester',
+]);
+
+/**
+ * Extracts the Massachusetts town name when a special-district name is a town housing authority
+ * covered by M.G.L. c. 121B, § 5 (3 elected seats, 1 appointed tenant seat, coterminous with the
+ * town). Returns `null` for cities (where the mayor appoints) and regional housing authorities.
+ */
+export function maTownHousingAuthorityTown(unitName: string): string | null {
+  const lower = unitName.trim().toLowerCase().replace(/\s+/gu, ' ');
+  if (lower.includes('regional') || !lower.endsWith(' housing authority')) return null;
+  const place = lower
+    .slice(0, -' housing authority'.length)
+    .replace(/\s+town$/u, '')
+    .trim();
+  if (place === '' || MA_APPOINTED_CITY_HOUSING_AUTHORITIES.has(place)) return null;
+  return place;
 }

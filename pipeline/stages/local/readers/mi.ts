@@ -129,6 +129,10 @@ import {
   MI_MML_WEBSITES,
   readMiMmlWebsites,
 } from '../../../sources/state-local-rosters/mi-mml-websites.ts';
+import {
+  MI_COURTS_DIRECTORY,
+  readMiCourtsDirectory,
+} from '../../../sources/state-local-rosters/mi-courts-directory.ts';
 
 const MI_REBUILD_KEYS: ReadonlySet<string> = new Set(
   MI_TOWNSHIP_REBUILD_READERS.map(([key]) => key),
@@ -193,6 +197,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MI_CALHOUN_PRECINCT_DELEGATES.key, (ctx) => readMiCalhounPrecinctDelegates(ctx)],
   [MI_TREASURY_F65.key, (ctx) => readMiTreasuryF65(ctx)],
   [MI_MML_WEBSITES.key, (ctx) => readMiMmlWebsites(ctx)],
+  [MI_COURTS_DIRECTORY.key, (ctx) => readMiCourtsDirectory(ctx)],
   ...countyLocalDirectoryReaders('MI').filter(([key]) => !MI_REBUILD_KEYS.has(key)),
   civicPatchVerifiedReader('MI'),
 ];

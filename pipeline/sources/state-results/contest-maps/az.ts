@@ -307,7 +307,7 @@ export const AZ_RESULTS_CONTEST_RULES: readonly AzResultsContestRule[] = [
   {
     id: 'superior-court-judge',
     test: rx(
-      String.raw`(?:(?<county>[a-z ]+?) county )?(?:judge of the )?superior court(?: judge)?(?: division \d{1,2})?(?: (?<county2>[a-z ]+?) county)?`,
+      String.raw`(?:(?<county>[a-z ]+?) county )?(?:judge of the )?superior court(?: judge)?(?: (?:div(?:ision)?\.?|dept\.?) (?:[0-9]{1,2}|i{1,3}|iv|v|vi{0,3}|ix|x))?(?: (?<county2>[a-z ]+?) county)?`,
     ),
     resolve: (m, row, parse) => {
       const county = azCounty(m.groups?.['county'] || m.groups?.['county2'] || '', row, parse);
@@ -324,6 +324,72 @@ export const AZ_RESULTS_CONTEST_RULES: readonly AzResultsContestRule[] = [
         row,
         parse,
       );
+    },
+  },
+  {
+    id: 'justice-of-the-peace',
+    test: rx(
+      String.raw`(?:(?<county>[a-z ]+?) county )?justice of the peace(?: (?:justice )?(?:precinct|pct\.?|dist(?:rict)?)? ?(?<precinct>[a-z0-9 .'-]+?))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const county = azCounty(m.groups?.['county'] ?? '', row, parse);
+      if (county === null) return null;
+      const rawPrecinct = (m.groups?.['precinct'] ?? row.district_text ?? '')
+        .replace(/\b(?:justice\s+)?(?:precinct|pct\.?|court)\b/gu, '')
+        .replace(/\s+/gu, ' ')
+        .trim();
+      const jps = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === county.key &&
+          office.officeTypeId === 'justice-of-the-peace',
+      );
+      if (rawPrecinct !== '') {
+        const numOnly = /^(?:no\.?\s*)?0*(\d{1,2})$/u.exec(rawPrecinct)?.[1];
+        const byPrecinct = jps.filter((office) => {
+          const norm = normaliseOfficeText(office.title);
+          if (numOnly !== undefined) {
+            return (
+              norm.includes(`precinct ${numOnly} `) ||
+              norm.endsWith(`precinct ${numOnly}`) ||
+              norm.includes(` ${numOnly} precinct`)
+            );
+          }
+          return norm.includes(rawPrecinct);
+        });
+        const hit = pickOne(byPrecinct, row, parse);
+        if (hit !== null) return hit;
+      }
+      return pickOne(jps, row, parse);
+    },
+  },
+  {
+    id: 'constable',
+    test: rx(
+      String.raw`(?:(?<county>[a-z ]+?) county )?constable(?: (?:justice )?(?:precinct|pct\.?|dist(?:rict)?)? ?(?<precinct>[a-z0-9 .'-]+?))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const county = azCounty(m.groups?.['county'] ?? '', row, parse);
+      if (county === null) return null;
+      const rawPrecinct = (m.groups?.['precinct'] ?? row.district_text ?? '')
+        .replace(/\b(?:justice\s+)?(?:precinct|pct\.?|court)\b/gu, '')
+        .replace(/\s+/gu, ' ')
+        .trim();
+      const constables = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === county.key &&
+          office.officeTypeId === 'county-row-other' &&
+          normaliseOfficeText(office.title).includes('constable'),
+      );
+      if (rawPrecinct !== '') {
+        const byPrecinct = constables.filter((office) =>
+          normaliseOfficeText(office.title).includes(rawPrecinct),
+        );
+        const hit = pickOne(byPrecinct, row, parse);
+        if (hit !== null) return hit;
+      }
+      return pickOne(constables, row, parse);
     },
   },
   {

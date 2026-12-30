@@ -16,6 +16,7 @@ import {
   GA_ACCG_MAY_2026_URL,
   GA_OPENELECTIONS_JUN_2024_RUNOFF_URL,
   GA_OPENELECTIONS_MAY_2024_URL,
+  extractGaStateCourtJudges,
   extractGaSuperiorCourtJudges,
   parseGaAccgCsv,
   parseGaData,
@@ -50,9 +51,18 @@ export const GA_SUPERIOR_JUDGES: DirectorySource = {
 const MAX_EXPORT_BYTES = 20_000_000;
 const MIN_2024_SUPERIOR_JUDGES = 135;
 
+const GA_CONSOLIDATED_STATE_COURT_UNITS: Readonly<
+  Record<string, { readonly name: string; readonly kind: 'city' }>
+> = {
+  bibb: { name: 'Macon-Bibb County', kind: 'city' },
+  clarke: { name: 'Athens-Clarke County unified government', kind: 'city' },
+  muscogee: { name: 'Columbus city', kind: 'city' },
+};
+
 /**
  * Converts parsed Georgia May/June 2024 and May/June 2026 tallies into `DirectoryRow` records
- * for Georgia Superior Court judges across all 51 judicial circuits.
+ * for Georgia Superior Court judges across all 51 judicial circuits and State Court judges from
+ * the May/June 2026 ACCG results (terms beginning January 1, 2027).
  */
 export function buildGaSuperiorJudgeRows(
   input: {
@@ -64,6 +74,12 @@ export function buildGaSuperiorJudgeRows(
   today: string,
 ): { readonly rows: DirectoryRow[]; readonly droppedContact: number; readonly unread: number } {
   const winners = extractGaSuperiorCourtJudges(input);
+  const stateCourtWinners = extractGaStateCourtJudges({
+    ...(input.may2026Tallies !== undefined ? { may2026Tallies: input.may2026Tallies } : {}),
+    ...(input.jun2026RunoffTallies !== undefined
+      ? { jun2026RunoffTallies: input.jun2026RunoffTallies }
+      : {}),
+  });
   const rawRows: DirectoryRow[] = [];
   let unread = 0;
 
@@ -96,6 +112,56 @@ export function buildGaSuperiorJudgeRows(
         unit: { state: 'GA', name: 'Georgia', kind: null, county: null },
         officeTitle: winner.officeTitle,
         bodyName: `${winner.circuitName} Judicial Circuit Superior Court`,
+        seat: winner.seatTag,
+        holder,
+        party: null,
+        termStart: winner.termStart,
+        termEnd: winner.termEnd,
+        selection: 'elected',
+        sourceUrl,
+        quote: [
+          cycleLabel,
+          `${winner.officeTitle} (${winner.seatTag})`,
+          winner.winnerName,
+          `${String(winner.winnerVotes)} of ${String(winner.totalVotes)} votes`,
+        ].join(' … '),
+        readOn: today,
+        asOf: winner.electionDate,
+      }),
+    );
+  }
+
+  for (const winner of stateCourtWinners) {
+    const holder = holderName(winner.winnerName);
+    if (!holder?.first || !holder.last) {
+      unread += 1;
+      continue;
+    }
+    const consolidated = GA_CONSOLIDATED_STATE_COURT_UNITS[winner.countyName.toLowerCase()];
+    const unit =
+      consolidated !== undefined
+        ? { state: 'GA', name: consolidated.name, kind: consolidated.kind, county: null }
+        : {
+            state: 'GA',
+            name: `${winner.countyName} County`,
+            kind: 'county' as const,
+            county: null,
+          };
+    const sourceUrl =
+      winner.decidedIn === 'nonpartisan_runoff'
+        ? GA_ACCG_JUNE_2026_RUNOFF_URL
+        : GA_ACCG_MAY_2026_URL;
+    const cycleLabel =
+      winner.decidedIn === 'nonpartisan_runoff'
+        ? 'June 2026 Nonpartisan Runoff'
+        : 'May 2026 Nonpartisan General';
+
+    rawRows.push(
+      directoryRow({
+        directory: GA_SUPERIOR_JUDGES.key,
+        unit,
+        officeTitle: winner.officeTitle,
+        bodyName: `State Court of ${winner.countyName} County`,
         seat: winner.seatTag,
         holder,
         party: null,

@@ -99,6 +99,7 @@ export type ResultsSourceId =
   | 'oh-sos-results'
   | 'pa-dos-results'
   | 'clarity-enr'
+  | 'az-enhanced-county-results'
   | 'civera-archives'
   | 'ca-sos-results'
   | 'ca-ceda-city-results'

@@ -11915,11 +11915,12 @@ async function runRosters(
         txWaterReader !== undefined &&
         txWaterTargets.length > 0 &&
         !skip.has(TX_TCEQ_WATER_REPORTS.key);
+      const directoryUnits = enrichUnitsWithCountyKey(units, input.refs);
       const reads = await deps.directories(
         ctx,
         state,
         skip,
-        units,
+        directoryUnits,
         state === 'TX' ? txTaxTargets({ units, refs: input.refs, records: titles }) : [],
         state === 'MI' ? mtaTargets({ units, refs: input.refs, records: titles }) : [],
         state === 'IA' || state === 'SC'
@@ -15453,6 +15454,38 @@ export function makeS09Local(deps: S09LocalDeps): StageModule {
  * office refs so body pages for same-name municipalities/townships in different counties must
  * prove the target county (by text mention or validated unit website host) before members pass.
  */
+/**
+ * Populates missing `parent_key` (`county:<geoid>`) on non-county units using unambiguous county
+ * FIPS links from `refs`. County local directory readers filter township/municipal units by
+ * `parent_key === "county:<geoid>"`, so enriching units before reader dispatch prevents silent
+ * zero-row parses across counties whose Census listing omits `parent_key`.
+ */
+export function enrichUnitsWithCountyKey<
+  T extends Pick<BJurisdiction, 'source_key' | 'kind' | 'parent_key'>,
+>(
+  units: readonly T[],
+  refs: readonly Pick<OfficeRefRow, 'jurisdiction_key' | 'county_geoid'>[],
+): readonly T[] {
+  const geoidsByUnit = new Map<string, Set<string>>();
+  for (const ref of refs) {
+    if (ref.county_geoid === null || !/^\d{5}$/u.test(ref.county_geoid)) continue;
+    let set = geoidsByUnit.get(ref.jurisdiction_key);
+    if (set === undefined) {
+      set = new Set<string>();
+      geoidsByUnit.set(ref.jurisdiction_key, set);
+    }
+    set.add(ref.county_geoid);
+  }
+  return units.map((unit) => {
+    if (unit.kind === 'county' || unit.parent_key !== null) return unit;
+    const geoids = geoidsByUnit.get(unit.source_key);
+    if (geoids === undefined || geoids.size !== 1) return unit;
+    const [onlyGeoid] = geoids;
+    if (onlyGeoid === undefined) return unit;
+    return { ...unit, parent_key: `county:${onlyGeoid}` };
+  });
+}
+
 export function buildStageSameNameCountyGuard(
   state: string,
   units: readonly BJurisdiction[],

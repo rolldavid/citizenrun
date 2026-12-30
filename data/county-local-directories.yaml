@@ -8841,6 +8841,7 @@
   county: Kittson
   county_geoid: '27069'
   publisher: Kittson County Auditor-Treasurer
+  enabled: false
   landing_url: https://www.co.kittson.mn.us/2024%20Twp-City%20List.xlsx
   edition_link:
     href_pattern: null
