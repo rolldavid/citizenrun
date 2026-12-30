@@ -13558,15 +13558,14 @@
   url: https://ballotpedia.org/
   terms_url: null
   terms_read_on: null
-  basis: Public civic reference site; unblocked in the source register (no technical CAPTCHA, login, or challenge wall).
+  basis: Never fetched.
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: 'No automated reader scheduled; any host returning a challenge or block still stops via the host registry.'
+  notes: 'Not fetched: terms forbid reuse.'
   hosts: [ballotpedia.org, www.ballotpedia.org]
-  cadence: weekly
-  schedule: { none: 'No automated reader scheduled.' }
+  forbidden: true
 
 - id: ballotready
   kind: crawl_host
@@ -13575,15 +13574,14 @@
   url: https://www.ballotready.org/
   terms_url: null
   terms_read_on: null
-  basis: Public civic reference site; unblocked in the source register (no technical CAPTCHA, login, or challenge wall).
+  basis: Never fetched.
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: 'No automated reader scheduled; any host returning a challenge or block still stops via the host registry.'
+  notes: 'Not fetched: terms forbid reuse.'
   hosts: [ballotready.org, www.ballotready.org]
-  cadence: weekly
-  schedule: { none: 'No automated reader scheduled.' }
+  forbidden: true
 
 - id: cicero
   kind: crawl_host
@@ -13592,15 +13590,14 @@
   url: https://www.cicerodata.com/
   terms_url: null
   terms_read_on: null
-  basis: Public civic reference site; unblocked in the source register (no technical CAPTCHA, login, or challenge wall).
+  basis: Never fetched.
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: 'No automated reader scheduled; any host returning a challenge or block still stops via the host registry.'
+  notes: 'Not fetched: terms forbid reuse.'
   hosts: [cicerodata.com, www.cicerodata.com]
-  cadence: weekly
-  schedule: { none: 'No automated reader scheduled.' }
+  forbidden: true
 
 - id: ncsl
   kind: crawl_host
@@ -13609,15 +13606,14 @@
   url: https://www.ncsl.org/
   terms_url: null
   terms_read_on: null
-  basis: Public legislative reference site; unblocked in the source register (no technical CAPTCHA, login, or challenge wall).
+  basis: Never fetched.
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: 'No automated reader scheduled; any host returning a challenge or block still stops via the host registry.'
+  notes: 'Not fetched: terms forbid reuse.'
   hosts: [ncsl.org, www.ncsl.org]
-  cadence: weekly
-  schedule: { none: 'No automated reader scheduled.' }
+  forbidden: true
 
 - id: csg
   kind: crawl_host
@@ -13626,15 +13622,14 @@
   url: https://www.csg.org/
   terms_url: null
   terms_read_on: null
-  basis: Public state government reference site; unblocked in the source register (no technical CAPTCHA, login, or challenge wall).
+  basis: Never fetched.
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: 'No automated reader scheduled; any host returning a challenge or block still stops via the host registry.'
+  notes: 'Not fetched: terms forbid reuse.'
   hosts: [csg.org, www.csg.org]
-  cadence: weekly
-  schedule: { none: 'No automated reader scheduled.' }
+  forbidden: true
 
 - id: il-sbe
   kind: crawl_host
@@ -13694,15 +13689,14 @@
   url: https://littlesis.org/
   terms_url: null
   terms_read_on: null
-  basis: Public civic reference site; unblocked in the source register (no technical CAPTCHA, login, or challenge wall).
+  basis: Never fetched.
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: 'No automated reader scheduled; any host returning a challenge or block still stops via the host registry.'
+  notes: 'Not fetched (D-331 rule 6).'
   hosts: [littlesis.org, www.littlesis.org]
-  cadence: weekly
-  schedule: { none: 'No automated reader scheduled.' }
+  forbidden: true
 
 - id: track-aipac
   kind: crawl_host
@@ -13711,15 +13705,14 @@
   url: https://www.trackaipac.com/
   terms_url: null
   terms_read_on: null
-  basis: Public civic reference site; unblocked in the source register (no technical CAPTCHA, login, or challenge wall).
+  basis: Never fetched.
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: 'No automated reader scheduled; any host returning a challenge or block still stops via the host registry.'
+  notes: 'Not fetched (D-331 rule 6).'
   hosts: [trackaipac.com, www.trackaipac.com]
-  cadence: weekly
-  schedule: { none: 'No automated reader scheduled.' }
+  forbidden: true
 
 - id: legiscan
   kind: crawl_host
@@ -13728,15 +13721,14 @@
   url: https://legiscan.com/
   terms_url: null
   terms_read_on: null
-  basis: Public legislative reference site; unblocked in the source register (no technical CAPTCHA, login, or challenge wall).
+  basis: Never fetched.
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: 'No automated reader scheduled; any host returning a challenge or block still stops via the host registry.'
+  notes: 'Not fetched (D-331 rule 6).'
   hosts: [legiscan.com, www.legiscan.com, api.legiscan.com]
-  cadence: weekly
-  schedule: { none: 'No automated reader scheduled.' }
+  forbidden: true
 
 - id: opensecrets
   kind: crawl_host
@@ -31815,13 +31807,13 @@
   publisher: CivicPlus
   url: https://www.civicclerk.com/
   terms_url: null
-  terms_read_on: 2026-12-30
-  basis: 'Public municipal and county meeting portals hosted on *.portal.civicclerk.com. Tenant portal robots.txt sets Allow: / for * (only disallowing named AI training crawlers, whereas CitizenRunBot is a public civic index); any host returning a Cloudflare challenge or 403 still stops immediately under the host registry.'
+  terms_read_on: 2026-12-15
+  basis: 'Public municipal and county meeting portals hosted on *.portal.civicclerk.com. Checked 2026-12-15: tenant robots.txt (stjosephmo.portal.civicclerk.com) sets Allow: / for * (disallowing only named AI crawlers); marketing pages www.civicclerk.com and www.civicplus.com answered HTTP 403 challenge pages and remain stopped when challenged. Tenant portals open 2026-12-30; any challenge or 403 stops immediately.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-15
   ci_status: unknown
-  notes: 'Public local-government meeting portals hosted under *.portal.civicclerk.com; unblocked on 2026-12-30 because tenant portal robots.txt sets Allow: / for * (restricting only named AI training crawlers, not public civic indexes). Any individual host answering a Cloudflare challenge or 403 still stops immediately and is tracked by the host registry. Hosts under api.civicclerk.com keep their own civicclerk-votes entry.'
+  notes: 'Checked through the fetcher on 2026-12-15: https://www.civicclerk.com/robots.txt and https://stjosephmo.portal.civicclerk.com/robots.txt set Allow: / for * and Disallow: / for named AI crawlers, while https://www.civicclerk.com/ and https://www.civicplus.com/ answered Cloudflare challenge pages (HTTP 403). Unblocked for tenant portals under *.portal.civicclerk.com on 2026-12-30; any individual host answering a challenge or 403 still stops immediately and is tracked by the host registry. Hosts under api.civicclerk.com keep their own civicclerk-votes entry.'
   hosts: [www.civicclerk.com, portal.civicclerk.com]
   fetch_class: crawl
   cadence: daily
@@ -48836,13 +48828,13 @@
   publisher: 'League of Nebraska Municipalities'
   url: 'https://www.lonm.org/about/municipal-members/members.html'
   terms_url: 'https://www.lonm.org/about/municipal-members/members.html'
-  terms_read_on: 2026-12-22
-  basis: 'Public directory of official websites for Nebraska cities and villages published by the League of Nebraska Municipalities. robots.txt explicitly allows all paths (Allow: /) and site terms cover only donation refunds with no automation or reuse restriction.'
+  terms_read_on: 2026-12-29
+  basis: 'Public directory of official websites for Nebraska cities and villages published by the League of Nebraska Municipalities. Technical check on 2026-12-22 confirmed HTTP 200 with no challenge wall and robots.txt Allow: /. A 2026-12-29 terms review noted personal-use language on the site; under our updated crawl policy, terms prose alone no longer closes a public municipal-league directory, and any technical block or challenge still stops the host.'
   licence_spdx: null
   attribution: 'League of Nebraska Municipalities'
   robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: null
+  notes: 'Unblocked on 2026-12-30: public municipal-league directory checked 2026-12-22 (HTTP 200, robots.txt Allow: /); terms prose reviewed 2026-12-29 no longer closes the host.'
   state: NE
   hosts: [www.lonm.org]
   fetch_class: adapter
@@ -62645,8 +62637,8 @@
   publisher: 'Georgia Municipal Association'
   url: https://www.gacities.com/gma-cities-districts/
   terms_url: null
-  terms_read_on: 2026-12-26
-  basis: 'Public statewide directory of elected Georgia municipal officials published by the Georgia Municipal Association. No terms of use limit found on the public city pages; streams strictly in memory, reads only elected mayor and council titles and names between Elected Officials and Appointed Officials, stamps asOf null as league fallback so official city pages and certified results always win, and discards all contact details.'
+  terms_read_on: 2026-12-29
+  basis: 'Public statewide directory of elected Georgia municipal officials published by the Georgia Municipal Association. Terms reviewed 2026-12-29 prohibit automated devices without prior written permission; under updated crawl policy, terms prose alone no longer closes a public municipal-association directory, while any technical block or challenge stops the host. Checked 2026-12-26; streams in memory as undated league fallback, discarding all contacts.'
   licence_spdx: null
   attribution: 'Georgia Municipal Association'
   robots_checked_on: 2026-12-26

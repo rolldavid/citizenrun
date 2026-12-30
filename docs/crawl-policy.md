@@ -46,6 +46,7 @@ The APIs:
 - At most 2,000 requests to each host in a day.
 - Conditional requests (`If-None-Match` and `If-Modified-Since`), so a page that has not changed is not sent again.
 - We honour `Retry-After`, and back off and retry less often when a host answers 429 or 503.
+- On election nights we read results servers only where their terms allow it, and only after polls close.
 
 ## Connections and limits
 
@@ -60,7 +61,7 @@ Some public pages show their content only after a browser has run the page's own
 
 ## Public pages only
 
-We read only what a visitor without an account can see. We never sign in, create an account, solve or get around a CAPTCHA, get past a paywall, click through a terms page, or use an undocumented API that needs a key. When we look for pages on a site, we stay on that site and never follow links to sign-in, account or password pages.
+We read only what a visitor without an account can see. We never sign in, create an account, solve or get around a CAPTCHA, get past a paywall, click through a terms page, or use an undocumented API that needs a key. We do not copy the databases of private election-data companies. When we look for pages on a site, we stay on that site and never follow links to sign-in, account or password pages.
 
 ## When a site refuses us
 

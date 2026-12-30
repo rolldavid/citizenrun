@@ -390,8 +390,25 @@ describe('the register files', () => {
   it('records ci_status unknown everywhere and the state results exports as results hosts', async () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
-    // Technical walls only: Senate eFD click-through terms gate and hard-403 BoardDocs challenge.
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(2);
+    // Private election/legislative databases plus technical walls (Senate eFD click-through terms
+    // gate and hard-403 BoardDocs challenge).
+    expect(
+      sources
+        .filter((entry) => entry.forbidden)
+        .map((entry) => entry.id)
+        .sort(),
+    ).toEqual([
+      'ballotpedia',
+      'ballotready',
+      'boarddocs',
+      'cicero',
+      'csg',
+      'legiscan',
+      'littlesis',
+      'ncsl',
+      'senate-efd',
+      'track-aipac',
+    ]);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -875,8 +892,14 @@ describe('sourceHostRules', () => {
     const rules = sourceHostRules(await loadSources());
     expect(rules.forbiddenHosts).toContain('efdsearch.senate.gov');
     expect(rules.forbiddenHosts).toContain('go.boarddocs.com');
-    expect(rules.forbiddenHosts).not.toContain('ballotpedia.org');
-    expect(rules.forbiddenHosts).not.toContain('www.ncsl.org');
+    expect(rules.forbiddenHosts).toContain('ballotpedia.org');
+    expect(rules.forbiddenHosts).toContain('www.ballotready.org');
+    expect(rules.forbiddenHosts).toContain('www.cicerodata.com');
+    expect(rules.forbiddenHosts).toContain('legiscan.com');
+    expect(rules.forbiddenHosts).toContain('littlesis.org');
+    expect(rules.forbiddenHosts).toContain('www.trackaipac.com');
+    expect(rules.forbiddenHosts).toContain('www.ncsl.org');
+    expect(rules.forbiddenHosts).toContain('www.csg.org');
     expect(rules.forbiddenHosts).not.toContain('elections.il.gov');
     expect(rules.forbiddenHosts).not.toContain('www2.census.gov');
     // The hosts of the state results exports, refused on election night (7.1 rule 6).
