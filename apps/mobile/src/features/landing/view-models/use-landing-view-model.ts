@@ -14,6 +14,8 @@ import { firstView } from '@/platform/first-view';
 import { links } from '@/platform/links';
 import { useReducedMotion } from '@/ui/motion';
 
+import { LANDING_TEST_IDS } from '../components/landing-test-ids';
+
 import type { LandingOpen, LandingViewModel } from './landing.types';
 
 const STALE_MS = 300_000;
@@ -79,7 +81,13 @@ export function useLandingViewModel(): LandingViewModel {
       }),
     [],
   );
-  usePublicHeroRemoval({ tookPageData: given !== null, chromeShown: false, ready: true });
+  // The page the view stands for, so a ZIP code typed on the view goes on in the app's field.
+  usePublicHeroRemoval({
+    tookPageData: given !== null,
+    chromeShown: false,
+    ready: true,
+    list: LANDING_TEST_IDS.screen,
+  });
   const known = given ?? data;
   const open = known?.open ?? NOT_KNOWN;
   const steps = landingSteps(open);

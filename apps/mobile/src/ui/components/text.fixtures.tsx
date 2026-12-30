@@ -25,6 +25,7 @@ export const STATES = {
   initialsLg: { role: 'initialsLg', children: 'A' },
   // The tones other than primary, each on the ground it is made for.
   secondary: { role: 'body', tone: 'secondary', children: 'Seat held since 2019' },
+  quiet: { role: 'body', tone: 'quiet', children: 'Seat held since 2019' },
   inverse: { role: 'body', tone: 'inverse', children: '3 seats are open' },
   inverseSecondary: { role: 'body', tone: 'inverseSecondary', children: 'Nobody has filed yet' },
   onAccent: { role: 'body', tone: 'onAccent', children: 'Run for this office' },

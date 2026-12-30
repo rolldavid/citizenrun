@@ -5,6 +5,7 @@ import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { brotliDecompressSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { getTestDatabaseUrl } from '@citizenrun/db/testing';
 import { brandVariant } from '@citizenrun/shared';
@@ -38,7 +39,7 @@ async function answer(
   method: string,
   path: string,
   encoding: string | null,
-): Promise<{ status: number; headers: [string, string][]; body: string }> {
+): Promise<{ status: number; headers: [string, string][]; body: string; bytes: number }> {
   const response = await testApp.app.request(
     new URL(path, testApp.deps.env.PUBLIC_URL).toString(),
     {
@@ -49,14 +50,21 @@ async function answer(
       },
     },
   );
-  // The request's own id and the time it took differ from one answer to the next.
+  const sent = Buffer.from(await response.arrayBuffer());
+  const isBrotli = response.headers.get('content-encoding') === 'br' && sent.byteLength > 0;
+  // The request's own id and the time it took differ from one answer to the next, and the image's
+  // Brotli copy is a smaller one of the same file.
   const headers = [...response.headers].filter(
-    ([name]) => name !== 'x-request-id' && name !== 'server-timing',
+    ([name]) =>
+      name !== 'x-request-id' &&
+      name !== 'server-timing' &&
+      !(name === 'content-length' && response.headers.get('content-encoding') === 'br'),
   );
   return {
     status: response.status,
     headers,
-    body: Buffer.from(await response.arrayBuffer()).toString('base64'),
+    body: (isBrotli ? brotliDecompressSync(sent) : sent).toString('base64'),
+    bytes: sent.byteLength,
   };
 }
 
@@ -79,9 +87,10 @@ describe('the server with the copies of its image', () => {
         for (const encoding of ['br, gzip', 'gzip', null]) {
           const got = await answer(packed, method, path, encoding);
           expect(got.status, path).toBe(200);
-          expect(got, `${method} ${path} ${encoding ?? 'plain'}`).toEqual(
-            await answer(own, method, path, encoding),
-          );
+          const { bytes, ...asked } = await answer(own, method, path, encoding);
+          expect(got, `${method} ${path} ${encoding ?? 'plain'}`).toMatchObject(asked);
+          expect(got.headers, path).toHaveLength(asked.headers.length);
+          expect(got.bytes, path).toBeLessThanOrEqual(bytes);
         }
       }
     }

@@ -104,7 +104,8 @@ export function paRoleOf(kind: string, code: string, id = ''): PaRoleSpec | null
       return {
         role: 'Board of Commissioners',
         titles: code === '02' ? ['President / Chairperson'] : ['Commissioner', 'Council Member'],
-        seats: verified ?? 5,
+        seats: verified ?? 15,
+        variableSeats: verified === null,
         termYears: 4,
       };
     }
@@ -367,13 +368,35 @@ export function paEvidence(quote: string, day: string) {
 
 type Evidence = NonNullable<ReturnType<typeof paRosterEvidence>>;
 const AUDITOR_CODES: ReadonlySet<string> = new Set(['23', '24', '25']);
+const GOVERNING_BODY_ROLES: ReadonlySet<string> = new Set([
+  'Board of Supervisors',
+  'Board of Commissioners',
+  'Council',
+  'Commissioners',
+]);
 
-export function completePaGroup(group: readonly Evidence[], maxSeats?: number) {
+/** Normalized person key preserving generational suffixes (Jr, Sr, II..VI) so relatives stay distinct. */
+function paPersonKey(holder: DirectoryRow['holder']): string | null {
+  const base = nameKey(holder?.first ?? null, holder?.last ?? null);
+  if (base === null) return null;
+  return holder?.suffix ? `${base}|${holder.suffix}` : base;
+}
+
+/**
+ * Validates and normalizes a PA DCED office group:
+ * - preserves distinct generational suffixes (`Jr.`, `Sr.`, `II`..`VI`);
+ * - deduplicates a governing-body Chair (`code === '02'`) who also appears once as a regular
+ *   member (`code !== '02'`), keeping the Chair row so the person counts once and retains the Chair title;
+ * - rejects duplicate slot codes, duplicate non-chair members, and boards exceeding seat capacity.
+ */
+export function resolvePaGroup(
+  group: readonly Evidence[],
+  maxSeats?: number,
+): readonly Evidence[] | null {
   const first = group[0];
   const cap = maxSeats ?? first?.seats ?? 0;
   if (
     !first ||
-    group.length > cap ||
     !group.every(
       (e) =>
         e.role === first.role &&
@@ -381,24 +404,56 @@ export function completePaGroup(group: readonly Evidence[], maxSeats?: number) {
         e.row.unit.name === first.row.unit.name &&
         e.county === first.county,
     )
-  )
-    return false;
-  if (new Set(group.map((e) => e.code)).size !== group.length) return false;
-  const names = new Set(
-    group.map((e) => nameKey(e.row.holder?.first ?? null, e.row.holder?.last ?? null)),
-  );
-  if (names.has(null) || names.size !== group.length) return false;
+  ) {
+    return null;
+  }
+  if (new Set(group.map((e) => e.code)).size !== group.length) return null;
+
+  const isGoverningBody = GOVERNING_BODY_ROLES.has(first.role);
+  const byPerson = new Map<string, Evidence[]>();
+  for (const e of group) {
+    const key = paPersonKey(e.row.holder);
+    if (key === null) return null;
+    const list = byPerson.get(key) ?? [];
+    list.push(e);
+    byPerson.set(key, list);
+  }
+
+  const droppedDuplicateMembers = new Set<Evidence>();
+  for (const entries of byPerson.values()) {
+    if (entries.length === 1) continue;
+    if (isGoverningBody && entries.length === 2) {
+      const chair = entries.find((e) => e.code === '02');
+      const member = entries.find((e) => e.code !== '02');
+      if (chair !== undefined && member !== undefined) {
+        droppedDuplicateMembers.add(member);
+        continue;
+      }
+    }
+    return null;
+  }
+
+  const deduped =
+    droppedDuplicateMembers.size === 0
+      ? group
+      : group.filter((e) => !droppedDuplicateMembers.has(e));
+  if (deduped.length === 0 || deduped.length > cap) return null;
+
   // Township/borough/county elected auditors often have fewer than 3 filled seats, share an end
   // year, or were last edited earlier within their term. Keep valid running-term auditor rows as
   // long as slot codes are distinct and within the 3-seat cap.
   if (first.role === 'Auditor') {
-    return group.every((e) => AUDITOR_CODES.has(e.code));
+    return deduped.every((e) => AUDITOR_CODES.has(e.code)) ? deduped : null;
   }
   if (first.role === 'Council' && first.council !== null) {
     const receipt = first.council;
-    if (!group.every((e) => e.council?.unit === receipt.unit)) return false;
+    if (!deduped.every((e) => e.council?.unit === receipt.unit)) return null;
   }
-  return true;
+  return deduped;
+}
+
+export function completePaGroup(group: readonly Evidence[], maxSeats?: number) {
+  return resolvePaGroup(group, maxSeats) !== null;
 }
 
 function excelDay(value: BiffCell | undefined) {
@@ -485,7 +540,8 @@ export function paSheet(table: readonly (readonly BiffCell[])[], day: string) {
   const rows: DirectoryRow[] = [];
   for (const group of groups.values()) {
     if (group.duplicateCode || group.hasWardTitle) continue;
-    if (completePaGroup(group.valid)) rows.push(...group.valid.map((e) => e.row));
+    const resolved = resolvePaGroup(group.valid);
+    if (resolved !== null) rows.push(...resolved.map((e) => e.row));
   }
   return rows.length ? rows : null;
 }

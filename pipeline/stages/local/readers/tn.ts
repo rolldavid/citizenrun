@@ -1,4 +1,8 @@
 import type { DirectoryReader } from './types.ts';
+import {
+  TN_LOCAL_BOARDS,
+  readTnLocalBoards,
+} from '../../../sources/state-local-rosters/tn-local-boards.ts';
 import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   TN_COMPTROLLER,
@@ -69,6 +73,7 @@ export const READERS: readonly DirectoryReader[] = [
   [TN_REPUBLICAN_STATE_EXECUTIVE_COMMITTEE.key, readTnGopStateExecutiveCommittee],
   [TN_DEMOCRATIC_COUNTY_CHAIRS.key, readTnDemocraticCountyChairs],
   [TN_DEMOCRATIC_EXECUTIVE_COMMITTEE.key, readTnDemocraticExecutiveCommittee],
+  [TN_LOCAL_BOARDS.key, (ctx) => readTnLocalBoards(ctx)],
   civicPatchVerifiedReader('TN'),
 ];
 

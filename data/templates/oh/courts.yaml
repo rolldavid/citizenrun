@@ -4520,6 +4520,8 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Combined Domestic Relations/Juvenile divisions (OJC code DR2) map to the county's single
+      # Domestic Relations office rather than splitting into two offices.
       - key: common-pleas-domestic-relations-judge-1
         office_type: trial-judge
         applies_to:
@@ -5652,6 +5654,8 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Combined Probate/Juvenile divisions (OJC code P2) map to the county's single Probate
+      # office rather than splitting into two offices; terms start February 9 after the election.
       - key: probate-judge
         office_type: trial-judge
         applies_to:
@@ -5740,6 +5744,8 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Combined Probate/Juvenile divisions (OJC code P2) map to the county's single Probate
+      # office rather than splitting into two offices; terms start February 9 after the election.
       - key: probate-judge-cuyahoga
         office_type: trial-judge
         applies_to:

@@ -15,13 +15,13 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { NavBadges, NavItemId } from '@/lib/nav-items';
+import { SideNavigation } from '@/lib/side-navigation';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import { useMoveUp } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
-import { Rail } from './rail';
 import { emitReselect } from './reselect';
 import { CoverShellContext } from './shell-cover';
 import type { CoverShell } from './shell-cover';
@@ -283,7 +283,7 @@ export function ShellLayout({
           ]}
         >
           {inApp && breakpoint !== 'compact' ? (
-            <Rail
+            <SideNavigation
               variant={breakpoint === 'medium' ? 'icons' : 'labeled'}
               active={active}
               unread={unread}

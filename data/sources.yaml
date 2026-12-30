@@ -41869,6 +41869,44 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ky-dlg-cities
+  kind: crawl_host
+  name: 'Kentucky Department for Local Government Municipal Directory'
+  publisher: 'Kentucky Department for Local Government'
+  url: https://kydlgweb.ky.gov/Entities/16_CityHome.cfm
+  terms_url: https://kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-29
+  basis: 'Public municipal directory published by the Kentucky Department for Local Government; the Commonwealth of Kentucky disclaimer places no restriction on automated access or reuse, and kydlgweb.ky.gov/robots.txt allows /Entities/16_CityHome.cfm, /Entities/16_CityList.cfm, and /Entities/16_CityView.cfm. Reads only Mayor and City Council / City Commission names and titles, dropping all addresses, phone numbers, and email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Kentucky Department for Local Government'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: KY
+  hosts: [kydlgweb.ky.gov]
+  robots_decisions:
+    - {
+        url: 'https://kydlgweb.ky.gov/Entities/16_CityHome.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+    - {
+        url: 'https://kydlgweb.ky.gov/Entities/16_CityList.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+    - {
+        url: 'https://kydlgweb.ky.gov/Entities/16_CityView.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: kydlgweb.ky.gov/robots.txt (HTTP 200) allows /Entities/ under User-agent *. Reads each Kentucky city page for Mayor and City Council / City Commission members while skipping appointed staff and stripping all street addresses, phone numbers, and emails at parse time; pages carry no edition date (asOf is null so dated 2026 election results win after handover).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: pa-gov-county-websites
   kind: crawl_host
   name: 'Commonwealth of Pennsylvania County Election Officials Directory (County Websites)'
@@ -62643,7 +62681,7 @@
         checked_on: 2026-12-24,
       }
   fetch_class: adapter
-  notes: 'Streams the PeachFile LocalFilingsPublicGrid CSV strictly in memory (`transientStream: true`), skipping the title line and reading `Local Filing Office Name` as a dated second-proof corroborator only. Never seats a person by itself, holds Declaration of Intent filers, normalizes known clerk city aliases, never opens individual disclosure PDFs, and discards all address or contact columns.'
+  notes: 'Streams the PeachFile LocalFilingsPublicGrid CSV strictly in memory (`transientStream: true`) with `documentTypeCode: DTPFDS`, keeping January-July municipal filings whose statement year matches the current cycle, seating a city only when filer count does not exceed council plus mayor (holding over-count cities and never fabricating wards or posts), holding Declaration of Intent filers, normalizing known clerk city aliases, never opening individual disclosure PDFs, discarding all address/contact columns, and supporting the 2027+ nightly public filer list as an early-warning signal of new officers.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -64111,7 +64149,27 @@
   attribution: Wisconsin County Clerks and Boards of Canvassers
   robots_checked_on: 2026-12-26
   ci_status: unknown
-  hosts: [www.co.portage.wi.gov]
+  hosts:
+    - www.buffalocountywi.gov
+    - www.burnettcountywi.gov
+    - www.chippewacountywi.gov
+    - dunncountywi.govoffice2.com
+    - gcinternetwebsite.co.grant.wi.gov
+    - www.iowacountywi.gov
+    - www.kewauneeco.org
+    - www.marquettecountywi.gov
+    - www.co.menominee.wi.us
+    - county.milwaukee.gov
+    - www.co.pepin.wi.us
+    - www.polkcountywi.gov
+    - www.co.portage.wi.gov
+    - www.co.sauk.wi.us
+    - www.sawyercounty.gov
+    - www.co.shawano.wi.us
+    - co.trempealeau.wi.us
+    - co.washburn.wi.us
+    - www.waupacacounty-wi.gov
+    - cms1files.revize.com
   results_host: true
   certified_label: Official Results
   state: WI
@@ -67651,8 +67709,8 @@
   hosts:
     - www.mctotx.org
   fetch_class: adapter
-  notes: Reads AcroForm annotation fields (Member NameRow1..Row5) via unpdf for open Montgomery County water districts and strips all contact fields.
-  cadence: monthly
+  notes: Discovers Governing Body Information PDF forms dynamically each week from the Montgomery County Tax Office index page (including 2025/2026 folders), keeps the newest form per taxing body by timestamp, holds inactive state-register districts, reads AcroForm Taxing Unit Name and Member NameRow1..Row5 fields via unpdf, and discards all contact fields.
+  cadence: weekly
   schedule:
     workflow: pipeline-local.yml
     job: local-bodies
@@ -78022,7 +78080,7 @@
   robots_checked_on: 2026-12-26
   ci_status: unknown
   state: MO
-  hosts: [www.livevoterturnout.com, extcontent.stlouisco.com]
+  hosts: [www.livevoterturnout.com, extcontent.stlouisco.com, raw.githubusercontent.com]
   results_host: true
   fetch_class: adapter
   notes: 'Reads direct official county election exports for Missouri charter and general-law counties alongside the pinned county-archive-official manifest; enforces county containment, strips personal contact data, and keeps election-night exports unofficial until post-canvass certification.'
@@ -80989,6 +81047,311 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: mt-dawson-local-directory
+  kind: crawl_host
+  name: 'Dawson County 2026 Board Listing'
+  publisher: 'Dawson County'
+  url: https://www.dawsonmt.gov/2026%20Board%20Listing%20for%20website%20COPY.pdf?t=202604151222190
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Montana county PDF board listing showing district board members and term end dates; excludes appointed boards and dissolved districts; public record facts only.'
+  licence_spdx: null
+  attribution: 'Dawson County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  county_geoid: '30021'
+  hosts: [www.dawsonmt.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed on change, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-beaverhead-local-directory
+  kind: crawl_host
+  name: 'Beaverhead County Commissioners Acclamation Minutes'
+  publisher: 'Beaverhead County Board of County Commissioners'
+  url: https://beaverheadcountymt.gov/wp-content/uploads/2026/06/CommMinutes_20260526.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Montana county commissioners minutes seating elected special-district trustees by acclamation; public record facts only.'
+  licence_spdx: null
+  attribution: 'Beaverhead County Board of County Commissioners'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  county_geoid: '30001'
+  hosts: [beaverheadcountymt.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; handles both acclamation and acclimation spellings and skips unmatched Wise River Fire District, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-gardiner-resort-directory
+  kind: crawl_host
+  name: 'Gardiner Resort Area District Board of Directors'
+  publisher: 'Gardiner Resort Area District'
+  url: https://www.gardinerresorttax.com/about
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official special district board page listing elected directors and term end dates; excludes paid manager and administrative staff; public record facts only.'
+  licence_spdx: null
+  attribution: 'Gardiner Resort Area District'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  county_geoid: '30067'
+  hosts: [www.gardinerresorttax.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed on change, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-petroleum-winnett-directory
+  kind: crawl_host
+  name: 'Petroleum County Letter on Town of Winnett Officials'
+  publisher: 'Petroleum County'
+  url: https://petroleumcountymt.org/wp-content/uploads/2025/11/Meeting001.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Montana county letter recording elected Town of Winnett officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Petroleum County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  county_geoid: '30069'
+  hosts: [petroleumcountymt.org]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed on change, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-purcellville-council
+  kind: crawl_host
+  name: 'Town of Purcellville Town Council Bios'
+  publisher: 'Town of Purcellville, Virginia'
+  url: https://www.purcellvilleva.gov/524/Council-Bios
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Purcellville Council Bios page. Streams strictly in memory, retains only Council Member entries whose printed term ends in 2028 (ignoring the Mayor and 2026-ending bios), marks the staying 2024 winner elected and the interim appointee appointed with null termEnd (serving until the March 9, 2027 special election winner takes oath), and leaves the third vacated seat empty.'
+  licence_spdx: null
+  attribution: 'Town of Purcellville, Virginia'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: VA
+  hosts: [www.purcellvilleva.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.purcellvilleva.gov/524/Council-Bios',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.purcellvilleva.gov allows /524/Council-Bios. Streams in memory with zero contact fields retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-billerica-town-meeting
+  kind: crawl_host
+  name: 'Town of Billerica Town Meeting Members'
+  publisher: 'Town of Billerica, Massachusetts'
+  url: https://billerica.gov/DocumentCenter/View/13489/All-Members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Billerica DocumentCenter PDF listing Town Meeting Members across 12 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring term expiration year, and discards home addresses and ZIP codes.'
+  licence_spdx: null
+  attribution: 'Town of Billerica, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [billerica.gov]
+  robots_decisions:
+    - {
+        url: 'https://billerica.gov/DocumentCenter/View/13489/All-Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on billerica.gov allows /DocumentCenter/View/. Streams strictly in memory and drops all address columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-winchester-town-meeting
+  kind: crawl_host
+  name: 'Town of Winchester Town Meeting Members'
+  publisher: 'Town of Winchester, Massachusetts'
+  url: https://www.winchester.us/DocumentCenter/View/12868/Town-Meeting-Members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Winchester DocumentCenter PDF listing Town Meeting Members across 8 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring term expiration year, and discards home addresses, phones, and emails.'
+  licence_spdx: null
+  attribution: 'Town of Winchester, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [www.winchester.us]
+  robots_decisions:
+    - {
+        url: 'https://www.winchester.us/DocumentCenter/View/12868/Town-Meeting-Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.winchester.us allows /DocumentCenter/View/. Streams strictly in memory and drops all address, phone, and email columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-burlington-town-meeting
+  kind: crawl_host
+  name: 'Town of Burlington Town Meeting Members'
+  publisher: 'Town of Burlington, Massachusetts'
+  url: https://www.burlington.org/DocumentCenter/View/884/Members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Burlington DocumentCenter PDF listing Town Meeting Members across 7 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and Term Expires year (ignoring Member Since), and discards home addresses, phones, and emails.'
+  licence_spdx: null
+  attribution: 'Town of Burlington, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [www.burlington.org]
+  robots_decisions:
+    - {
+        url: 'https://www.burlington.org/DocumentCenter/View/884/Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.burlington.org allows /DocumentCenter/View/. Streams strictly in memory and drops all address, phone, and email columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-walpole-town-meeting
+  kind: crawl_host
+  name: 'Town of Walpole Representative Town Meeting Roster'
+  publisher: 'Town of Walpole, Massachusetts'
+  url: https://www.walpole-ma.gov/923/Current-RTM-Roster
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Walpole Representative Town Meeting roster PDF across 8 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, sworn member name, and spring term year, holds members lacking an oath date, and discards email addresses.'
+  licence_spdx: null
+  attribution: 'Town of Walpole, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [www.walpole-ma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.walpole-ma.gov/923/Current-RTM-Roster',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.walpole-ma.gov allows /923/Current-RTM-Roster. Streams strictly in memory and drops all email addresses.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-swampscott-town-meeting
+  kind: crawl_host
+  name: 'Town of Swampscott Town Meeting Members'
+  publisher: 'Town of Swampscott, Massachusetts'
+  url: https://www.swampscottma.gov/DocumentCenter/View/8246
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Swampscott DocumentCenter PDF listing Town Meeting Members across 6 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring term year, and discards home addresses and attendance columns.'
+  licence_spdx: null
+  attribution: 'Town of Swampscott, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [www.swampscottma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.swampscottma.gov/DocumentCenter/View/8246',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on www.swampscottma.gov allows /DocumentCenter/View/. Streams strictly in memory and drops all address and attendance columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-milford-town-meeting
+  kind: crawl_host
+  name: 'Town of Milford Town Meeting Members'
+  publisher: 'Town of Milford, Massachusetts'
+  url: https://milfordma.gov/DocumentCenter/View/3095/2026-Town-Meeting-Members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Milford DocumentCenter PDF listing Town Meeting Members across 8 precincts. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, spring term year, and printed opening counts (reading No before Openings as zero, marking openings vacant, and stopping at At Large), and discards street addresses.'
+  licence_spdx: null
+  attribution: 'Town of Milford, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [milfordma.gov]
+  robots_decisions:
+    - {
+        url: 'https://milfordma.gov/DocumentCenter/View/3095/2026-Town-Meeting-Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on milfordma.gov allows /DocumentCenter/View/. Streams strictly in memory and drops all address columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-needham-town-meeting
+  kind: crawl_host
+  name: 'Town of Needham Town Meeting Members'
+  publisher: 'Town of Needham, Massachusetts'
+  url: https://needhamma.gov/DocumentCenter/View/62064/TMM-List-Web-05012026
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Needham DocumentCenter PDF listing Town Meeting Members across Precincts A through J. Streams strictly in memory without storing a raw copy, extracts only precinct, member name, and spring term year, stops at At Large, discards street addresses, and notes image-only blocks.'
+  licence_spdx: null
+  attribution: 'Town of Needham, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [needhamma.gov]
+  robots_decisions:
+    - {
+        url: 'https://needhamma.gov/DocumentCenter/View/62064/TMM-List-Web-05012026',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on needhamma.gov allows /DocumentCenter/View/. Streams strictly in memory and drops all address columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-stoughton-town-meeting
+  kind: crawl_host
+  name: 'Town of Stoughton Town Meeting Representatives'
+  publisher: 'Town of Stoughton, Massachusetts'
+  url: https://stoughton.org/DocumentCenter/View/7126/TMM-Reps
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Town of Stoughton DocumentCenter scanned PDF listing Town Meeting Representatives across 8 precincts. Streams strictly in memory without storing a raw copy, parses OCR lines for precinct, member name, and spring term year only, and discards address, committee, email, and phone fields.'
+  licence_spdx: null
+  attribution: 'Town of Stoughton, Massachusetts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [stoughton.org]
+  robots_decisions:
+    - {
+        url: 'https://stoughton.org/DocumentCenter/View/7126/TMM-Reps',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: robots.txt on stoughton.org allows /DocumentCenter/View/. Streams strictly in memory; returns format when no embedded text layer or OCR text is provided.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 - id: ca-county-files
   kind: crawl_host
   name: 'California county certified primary and general election files (2026)'

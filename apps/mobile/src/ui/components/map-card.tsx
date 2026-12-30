@@ -1,4 +1,4 @@
-import { assertNever, districtTitle } from '@citizenrun/shared';
+import { assertNever, districtTitle, typeRoles } from '@citizenrun/shared';
 import type { DistrictRef, TFunction } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
@@ -9,7 +9,7 @@ import { elevationStyle } from '@/ui/elevation';
 import { useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { radius, size, space } from '@/ui/tokens';
+import { mapStyle, radius, size, space } from '@/ui/tokens';
 
 import { Icon } from './icon';
 import { Pressable } from './pressable';
@@ -35,8 +35,8 @@ export type MapCardProps = {
   /** What stands in the map's place until the map has drawn, and where there is none. Default: a pin. */
   stillPicture?: ReactNode;
   /**
-   * The live map's credit, under the card from the first draw on: it holds links, and one that came
-   * with the map would come behind a person who goes through the page by keyboard.
+   * The live map's credit, in the map's lower right corner and seen with the map alone. It holds
+   * links, so it lies over the card and never in its button.
    */
   credit?: ReactNode;
   testID: string;
@@ -113,11 +113,28 @@ const WORDS: ViewStyle = {
   columnGap: space.x3,
   rowGap: space.x1,
 };
-const WITH_CREDIT: ViewStyle = { gap: space.x2 };
+/** Over the map's picture, and let through wherever the credit itself is not. */
+const CREDIT: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  right: 0,
+  alignItems: 'flex-end',
+  justifyContent: 'flex-end',
+  padding: mapStyle.controlInset,
+};
 
 /** The height of a map card's picture: one for phones, one for wider windows. */
 export function useMapCardHeight(): number {
   return useBreakpoint().breakpoint === 'compact' ? size.mapCard : size.mapCardWide;
+}
+
+/** The height of a whole map card whose words take one line. */
+export function useMapCardFullHeight(): number {
+  const theme = useTheme();
+  const { fontScale } = useBreakpoint();
+  const words = typeRoles.label.lineHeight * theme.textScale * fontScale;
+  return useMapCardHeight() + Math.max(size.target, words + 2 * space.x3);
 }
 
 /**
@@ -199,7 +216,7 @@ export function MapCard({
     .map((part) => part.replace(/\.$/u, ''))
     .join('. ');
   return (
-    <View style={WITH_CREDIT}>
+    <View>
       {onPress === null ? (
         <View testID={testID}>{face}</View>
       ) : (
@@ -213,7 +230,11 @@ export function MapCard({
           {face}
         </Pressable>
       )}
-      {credit}
+      {drawn && credit !== null ? (
+        <View style={[CREDIT, { height }]} pointerEvents="box-none">
+          {credit}
+        </View>
+      ) : null}
     </View>
   );
 }
