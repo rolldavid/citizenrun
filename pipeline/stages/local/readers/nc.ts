@@ -45,6 +45,10 @@ import {
   NC_BUNCOMBE_DEMOCRATIC_COMMITTEE,
   readBuncombeDemocraticCommittee,
 } from '../../../sources/state-local-rosters/nc-party-batch1.ts';
+import {
+  NC_LGC_AUDITS_KEY,
+  readNcLgcAudits,
+} from '../../../sources/audit-rosters/nc-lgc-audits.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)],
@@ -60,6 +64,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NC_COURTS_JUDGES.key, (ctx) => readNcCourtsJudges(ctx)],
   [NC_DEMOCRATIC_OFFICERS.key, (ctx) => readNcDemocraticOfficers(ctx)],
   [NC_REPUBLICAN_OFFICERS.key, (ctx) => readNcRepublicanOfficers(ctx)],
+  [NC_LGC_AUDITS_KEY, (ctx) => readNcLgcAudits(ctx, { resolveLastElectionDate: () => null })],
   civicPatchVerifiedReader('NC'),
 ];
 

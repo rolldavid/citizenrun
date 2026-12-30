@@ -767,6 +767,7 @@ describe('app hand-over', () => {
       params: {},
       mode: 'initial',
       data: { items: [], nextCursor: null },
+      issues: [],
     };
     pageWith('os-page-data', element(JSON.stringify(block)));
     expect((await freshWeb()).readPublicPageData()).toEqual(block);
@@ -856,9 +857,11 @@ describe('app hand-over', () => {
   it('remove the hero', () => {
     const hero = { ...element(''), contains: () => false };
     pageWith('os-hero', hero);
+    expect(web.hasPublicHero()).toBe(true);
     web.removePublicHero();
     expect(hero.remove).toHaveBeenCalledTimes(1);
     pageWith('os-hero', null);
+    expect(web.hasPublicHero()).toBe(false);
     expect(() => {
       web.removePublicHero();
     }).not.toThrow();
@@ -935,6 +938,7 @@ describe('app hand-over', () => {
     expect(phone.readPublicPageData()).toBeNull();
     phone.followAppTarget({ kind: 'link', href: 'https://go.example.test/office/x' });
     phone.removePublicHero();
+    expect(phone.hasPublicHero()).toBe(false);
     phone.sendBeacon('after_run', 'ios');
     expect(page.location.assign).not.toHaveBeenCalled();
     expect(browser.getElementById).not.toHaveBeenCalled();

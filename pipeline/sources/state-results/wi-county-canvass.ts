@@ -10,7 +10,13 @@
 // (or preliminary/draft/pre-canvass markers) is rejected regardless of filename or URL — even when
 // a county names an unofficial file `CANVASSED` (e.g. Marquette County). Personal contact info
 // (emails, phone numbers, street addresses, ZIP codes) is stripped before parsing.
+import { execFile } from 'node:child_process';
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { load } from 'cheerio';
+import { getDocumentProxy } from 'unpdf';
 import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
@@ -19,9 +25,11 @@ import {
   stripVoteForClause,
 } from './county-canvass-pdf.ts';
 import { ContestAccumulator, cleanCell, decodeText, sortTallies } from './read.ts';
-import { downloadExport } from './store.ts';
+import { downloadExport, listStoredExports } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
+
+const execFileAsync = promisify(execFile);
 
 export const WI_CANVASS_SOURCE_ID = 'wi-county-canvass' as const;
 export const SOURCE_IDS = [WI_CANVASS_SOURCE_ID] as const;
@@ -171,6 +179,7 @@ export const WI_COUNTY_CANVASS_CATALOG: readonly WiCountyCanvassSource[] = Objec
     directCanvassUrl: 'https://www.burnettcountywi.gov/DocumentCenter/View/18860/Canvass-Results',
     indexPageUrl: 'https://www.burnettcountywi.gov/732/Burnett-County-Election-Results',
     formatHint: 'pdf',
+    knownScan: true,
   },
   {
     fips: '55015',
@@ -247,6 +256,7 @@ export const WI_COUNTY_CANVASS_CATALOG: readonly WiCountyCanvassSource[] = Objec
       'https://dunncountywi.govoffice2.com/vertical/Sites/%7B97C2FC1A-69D7-4F5C-BA23-79B5C833BED5%7D/uploads/Dunn_County_-_November_3_2026_Geneal_Election_Official_Results.pdf',
     indexPageUrl: null,
     formatHint: 'pdf',
+    knownScan: true,
   },
   {
     fips: '55035',
@@ -463,6 +473,7 @@ export const WI_COUNTY_CANVASS_CATALOG: readonly WiCountyCanvassSource[] = Objec
       'https://www.polkcountywi.gov/Document%20_Center/Government/Elected%20Officials/County%20Clerk/Elections/Official%20Results/2026/11.3.26%20POLK%20COUNTY%20Certified%20Results.pdf?t=202611101306210',
     indexPageUrl: null,
     formatHint: 'pdf',
+    knownScan: true,
   },
   {
     fips: '55097',
@@ -573,9 +584,11 @@ export const WI_COUNTY_CANVASS_CATALOG: readonly WiCountyCanvassSource[] = Objec
     county: 'Waupaca County',
     censusKey: 'census:115040',
     directCanvassUrl:
-      'https://www.waupacacounty-wi.gov/departments/government_departments/county_clerk/County%20Clerk/Elections/2026/New%20node/2026%20General%20Election%20Certified%20Results%20-%20State.pdf?t=20261110120937285',
-    indexPageUrl: null,
+      'https://www.waupacacounty-wi.gov/County%20Clerk/Elections/2026/2026%20General%20Election%20Certified%20Results%20-%20County%20.pdf?t=20261110121908312',
+    indexPageUrl:
+      'https://www.waupacacounty-wi.gov/departments/government_departments/county_clerk/past_election_results.php',
     formatHint: 'pdf',
+    knownScan: true,
   },
   {
     fips: '55141',
@@ -670,10 +683,11 @@ export type WiCanvassOfficialCheck = {
 
 /**
  * Unofficial markers scanned across the ENTIRE document text (never trusted against filename/URL).
- * Catches the Marquette County trap where a file named `CANVASSED` prints `Unofficial` inside.
+ * Catches the Marquette County trap where a file named `CANVASSED` prints `Unofficial` inside,
+ * as well as election-night refresh disclaimers with single-f typo (`UNOFICIAL`).
  */
 const UNOFFICIAL_TEXT_RE =
-  /\b(?:unofficial|semi-?official|preliminary|incomplete|draft\s+results?|not\s+official|subject\s+to\s+canvass|pre-?canvass|test\s+deck|sample\s+ballot)\b/iu;
+  /\b(?:unof+icial|semi-?official|preliminary|incomplete|draft\s+results?|not\s+official|subject\s+to\s+canvass|pre-?canvass|test\s+deck|sample\s+ballot)\b/iu;
 
 const ELECTION_NIGHT_TEXT_RE = /\belection\s+night\b/iu;
 
@@ -682,7 +696,7 @@ const ELECTION_NIGHT_TEXT_RE = /\belection\s+night\b/iu;
  * before `official: true` may ever be asserted.
  */
 const EXPLICIT_OFFICIAL_TEXT_RE =
-  /\b(?:summary\s+statement\s+of\s+the\s+(?:county\s+)?board\s+of\s+canvassers|(?:county\s+)?board\s+of\s+canvassers(?:\s+(?:report|summary|certification|statement|results?|canvass))?|certificate\s+of\s+determination|we,\s+the\s+undersigned,?\s+(?:members\s+of\s+the\s+)?(?:county\s+)?board\s+of\s+canvassers|official\s+(?:results?|summary|canvass|final|certified|statement|abstract|election\s+results?|return)|certified\s+(?:official|final|canvass|results?|statement|summary|election)|final\s+official|official\s+final)\b/iu;
+  /\b(?:summary\s+statement\s+of\s+the\s+(?:county\s+)?board\s+of\s+canvass(?:ers)?|certificat(?:e|ion)\s+of\s+(?:the\s+)?(?:county\s+)?board\s+of\s+canvass(?:ers)?|(?:county\s+)?board\s+of\s+canvass(?:ers)?(?:\s+(?:report|summary|certification|certificate|statement|results?|canvass))?|certificate\s+of\s+determination|(?:county\s+)?board\s+of\s+election\s+commissioners|election\s+commission[^\n]{0,60}(?:official|canvass|certified|final\s+results?)|overall\s+countywide\s+adjustments\s+to\s+final\s+results|canvass\s+adjustments|we,\s+the\s+undersigned[^\n]{0,80}(?:board\s+of\s+canvass(?:ers)?|certify|election\s+commission)|(?:do\s+)?hereby\s+certify\s+that\s+the\s+foregoing|true\s+and\s+correct\s+(?:statement|abstract|summary|tabulation|return)\s+of\s+(?:the\s+)?votes|official\s+(?:results?|summary|canvass|final|certified|statement|abstract|election\s+results?|return)|certified\s+(?:official|final|canvass|results?|statement|summary|election)|final\s+official|official\s+final)\b/iu;
 
 const MONTHS: Readonly<Record<string, string>> = Object.freeze({
   january: '01',
@@ -808,7 +822,8 @@ export function evaluateWiCanvassOfficialStatus(text: string): WiCanvassOfficial
 const CONTACT_LINE_RE =
   /^(?:(?:mailing\s+|residential\s+|home\s+|street\s+)?address|residence|phone|telephone|tel|cell|mobile|fax|e-?mail|website|contact(?:\s+info(?:rmation)?)?)\s*:/iu;
 const INLINE_EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/giu;
-const INLINE_PHONE_RE = /(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\b\d{3})[-.\s]?\d{3}[-.\s]\d{4}\b/gu;
+const INLINE_PHONE_RE =
+  /(?:(?:\+?1[-.\s])?\(\d{3}\)[-.\s]?\d{3}[-.\s]\d{4}|\b(?:\+?1[-.])?\d{3}[-.]\d{3}[-.]\d{4}\b)/gu;
 const INLINE_PO_BOX_RE = /\bP\.?\s*O\.?\s*Box\s+\d+\b[^,\n]*/giu;
 const INLINE_STREET_ADDR_RE =
   /\b\d{1,6}\s+[A-Za-z0-9 .'-]+\s+(?:St(?:reet)?|Ave(?:nue)?|Rd|Road|Dr(?:ive)?|Ln|Lane|Ct|Court|Blvd|Boulevard|Way|Hwy|Highway|Cir(?:cle)?|Pl(?:ace)?|Trl|Trail|Pkwy|Parkway)\b\.?(?:\s*,?\s*[A-Za-z .'-]+,?\s*WI(?:\s+\d{5}(?:-\d{4})?)?)?/giu;
@@ -831,9 +846,16 @@ export function stripPiiFromText(raw: string): string {
 
 // --- Office Classification -----------------------------------------------------------------------
 
+const HEADING_LEAD_PARTY_RE =
+  /^(?:(?:democratic|republican|libertarian|constitution|wisconsin\s+green|green|independent|non-?partisan|dem|rep|lib|lbt|ind|con|grn|wgr|np)\s+(?:party\s+)?)+/iu;
+const HEADING_TRAIL_PARTY_RE =
+  /\s*\((?:democratic|republican|libertarian|constitution|wisconsin\s+green|green|independent|non-?partisan|dem|rep|lib|lbt|ind|con|grn|wgr|np|d|r|l|i)\)\s*$/iu;
+
 const COUNTY_PREFIX_OR_SUFFIX_CLEAN = (raw: string): string =>
   stripVoteForClause(raw)
     .replace(/^(?:for\s+|office\s+of\s+(?:the\s+)?|county\s+office\s*[-–—:]\s*)/iu, '')
+    .replace(HEADING_LEAD_PARTY_RE, '')
+    .replace(HEADING_TRAIL_PARTY_RE, '')
     .replace(/\s*\((?:4[- ]?year\s+term|full\s+term|partisan|county)\)\s*$/iu, '')
     .replace(/\s*[-–—:]\s*(?:4[- ]?year\s+term|full\s+term)\s*$/iu, '')
     .replace(/\s+/gu, ' ')
@@ -841,14 +863,17 @@ const COUNTY_PREFIX_OR_SUFFIX_CLEAN = (raw: string): string =>
     .trim();
 
 const SHERIFF_CONTEST_RE =
-  /^(?:(?:[a-z.' -]+?\s+)?county\s+)?sheriff(?:(?:,|\s*[-–—]\s*|\s+)(?:[a-z.' -]+?\s+)?county)?$/iu;
+  /^(?:county\s+of\s+[a-z.' -]+?\s+|(?:[a-z.' -]+?\s+)?county\s+|[a-z.' -]+?\s+)?sheriff(?:(?:,|\s*[-–—]\s*|\s+)(?:(?:of|for)\s+)?(?:county\s+of\s+)?(?:[a-z.' -]+?\s+)?county)?$/iu;
 const CLERK_OF_CIRCUIT_COURT_RE =
-  /^(?:(?:[a-z.' -]+?\s+)?county\s+)?clerk\s+of\s+(?:the\s+)?(?:circuit\s+)?courts?(?:(?:,|\s*[-–—]\s*|\s+)(?:[a-z.' -]+?\s+)?county)?$/iu;
+  /^(?:county\s+of\s+[a-z.' -]+?\s+|(?:[a-z.' -]+?\s+)?county\s+|[a-z.' -]+?\s+)?clerk\s+of\s+(?:the\s+)?(?:circuit\s+)?courts?(?:(?:,|\s*[-–—]\s*|\s+)(?:(?:of|for)\s+)?(?:county\s+of\s+)?(?:[a-z.' -]+?\s+)?county)?$/iu;
 const CORONER_CONTEST_RE =
-  /^(?:(?:[a-z.' -]+?\s+)?county\s+)?coroner(?:(?:,|\s*[-–—]\s*|\s+)(?:[a-z.' -]+?\s+)?county)?$/iu;
+  /^(?:county\s+of\s+[a-z.' -]+?\s+|(?:[a-z.' -]+?\s+)?county\s+|[a-z.' -]+?\s+)?coroner(?:(?:,|\s*[-–—]\s*|\s+)(?:(?:of|for)\s+)?(?:county\s+of\s+)?(?:[a-z.' -]+?\s+)?county)?$/iu;
 
 const NON_TARGET_OFFICE_RE =
   /\b(?:deputy\s+sheriff|county\s+clerk|city\s+clerk|town\s+clerk|village\s+clerk|municipal\s+clerk|medical\s+examiner|referendum|question|governor|attorney\s+general|secretary\s+of\s+state|state\s+treasurer|senator|representative|assembly|congress|circuit\s+court\s+judge|district\s+attorney|register\s+of\s+deeds|treasurer|supervisor|executive|comptroller|surveyor)\b/iu;
+
+const MUNICIPALITY_ROW_RE =
+  /^(?:(?:town|village|city|twp\.?|tw|t\.?|v\.?|c\.?)\s+of\s+|\s*(?:town|village|city)\s+of\b)|\bwards?\s+\d/iu;
 
 /**
  * Classifies a Wisconsin county canvass contest heading as one of the three November 2026 county
@@ -888,7 +913,7 @@ export type WiCanvassContest = {
 };
 
 export type WiCanvassParseStatus =
-  'ok' | 'rejected_unofficial' | 'rejected_uncertified' | 'empty_or_scan';
+  'ok' | 'rejected_unofficial' | 'rejected_uncertified' | 'empty_or_scan' | 'no_contests';
 
 export type WiCanvassParseResult = {
   readonly status: WiCanvassParseStatus;
@@ -910,6 +935,8 @@ export type WiCanvassParseOptions = {
   readonly electionLabel?: string | null | undefined;
   /** When true (default), retain only Sheriff, Clerk of Circuit Court, and Coroner contests. */
   readonly countyOfficesOnly?: boolean | undefined;
+  /** Optional OCR extractor invoked when a PDF has no embedded text layer (scanned canvass). */
+  readonly ocrPdfLines?: ((raw: Uint8Array) => Promise<readonly string[]>) | undefined;
 };
 
 // --- Line / Table / CSV Parsing ------------------------------------------------------------------
@@ -925,17 +952,20 @@ const PARTY_DISPLAY: Readonly<Record<string, string>> = Object.freeze({
 });
 
 function formatPartyLabel(raw: string | null | undefined): string | null {
-  const code = normalizePartyCode(raw);
+  if (raw === null || raw === undefined) return null;
+  const cleaned = raw.replace(/\.+$/u, '').trim();
+  if (/^wgr$/iu.test(cleaned)) return 'Green';
+  const code = normalizePartyCode(cleaned);
   if (code === null) return null;
   return PARTY_DISPLAY[code] ?? code;
 }
 
 const LEAD_PARTY_RE =
-  /^(?<party>Democratic(?:\s+Party)?|Democrat|Republican(?:\s+Party)?|Libertarian(?:\s+Party)?|Constitution(?:\s+Party)?|Wisconsin\s+Green|Green(?:\s+Party)?|Independent|Non-?Partisan|DEM|REP|LIB|LBT|IND|CON|GRN|NP|D|R|L|I)\s*(?:[-–—:|]\s*|\s+)(?<rest>.+)$/iu;
+  /^(?<party>Democratic(?:\s+Party)?|Democrat|Republican(?:\s+Party)?|Libertarian(?:\s+Party)?|Constitution(?:\s+Party)?|Wisconsin\s+Green|Green(?:\s+Party)?|Independent|Non-?Partisan|DEM\.?|REP\.?|LIB\.?|LBT\.?|IND\.?|CON\.?|GRN\.?|WGR\.?|NP\.?|D|R|L|I)\s*(?:[-–—:|]\s*|\s+)(?<rest>.+)$/iu;
 const TRAIL_PAREN_PARTY_RE =
-  /^(?<rest>.+?)\s*\((?<party>Democratic(?:\s+Party)?|Democrat|Republican(?:\s+Party)?|Libertarian(?:\s+Party)?|Constitution(?:\s+Party)?|Wisconsin\s+Green|Green(?:\s+Party)?|Independent|Non-?Partisan|DEM|REP|LIB|LBT|IND|CON|GRN|NP|D|R|L|I)\)$/iu;
+  /^(?<rest>.+?)\s*\((?<party>Democratic(?:\s+Party)?|Democrat|Republican(?:\s+Party)?|Libertarian(?:\s+Party)?|Constitution(?:\s+Party)?|Wisconsin\s+Green|Green(?:\s+Party)?|Independent|Non-?Partisan|DEM\.?|REP\.?|LIB\.?|LBT\.?|IND\.?|CON\.?|GRN\.?|WGR\.?|NP\.?|D|R|L|I)\)$/iu;
 const TRAIL_DELIM_PARTY_RE =
-  /^(?<rest>.+?)(?:\s*[-–—,|]\s*|\s+)(?<party>Democratic(?:\s+Party)?|Democrat|Republican(?:\s+Party)?|Libertarian(?:\s+Party)?|Constitution(?:\s+Party)?|Wisconsin\s+Green|Green(?:\s+Party)?|Independent|Non-?Partisan|DEM|REP|LIB|LBT|IND|CON|GRN|NP)$/iu;
+  /^(?<rest>.+?)(?:\s*[-–—,|]\s*|\s+)(?<party>Democratic(?:\s+Party)?|Democrat|Republican(?:\s+Party)?|Libertarian(?:\s+Party)?|Constitution(?:\s+Party)?|Wisconsin\s+Green|Green(?:\s+Party)?|Independent|Non-?Partisan|DEM\.?|REP\.?|LIB\.?|LBT\.?|IND\.?|CON\.?|GRN\.?|WGR\.?|NP\.?)$/iu;
 
 function splitCandidateAndParty(rawLabel: string): {
   readonly name: string;
@@ -971,16 +1001,16 @@ const VOTE_TOKEN_RE = /^\d{1,3}(?:,\d{3})*$|^\d+$/u;
 const PCT_TOKEN_RE = /^\d{1,3}(?:\.\d+)?%$/u;
 
 const WRITEIN_AGG_RE =
-  /^(?:scattering|scattered|write-?ins?(?:\s+totals?|\s+votes?)?|total\s+write-?ins?|all\s+other(?:s|\s+write-?ins?)?|unassigned\s+write-?ins?|not\s+assigned)$/iu;
+  /^(?:scattering|scattered|write-?ins?(?:\s+totals?|\s+votes?)?|total\s+write-?ins?|all\s+other(?:s|\s+write-?ins?)?|unassigned\s+write-?ins?|not\s+assigned|write\s+in)$/iu;
 const NAMED_WRITEIN_RE =
-  /^(?:write-?in\s*[:–—-]\s*(?<a1>.+)|(?<b1>.+?)\s*\(\s*write-?in\s*\)|w\/i\s*[:–—-]?\s*(?<c1>.+))$/iu;
+  /^(?:write-?in\s*[:–—-]\s*(?<a1>.+)|(?<b1>.+?)\s*\(\s*(?:registered\s+)?write-?in\s*\)|(?<d1>\(\s*(?:registered\s+)?write-?in\s*\))\s+(?<d2>.+)|w\/i\s*[:–—-]?\s*(?<c1>.+))$/iu;
 const TOTAL_VOTES_LABEL_RE =
   /^(?:total\s+votes\s+cast|total\s+votes|cast\s+votes|total\s+for\s+office|office\s+totals?|total)$/iu;
 const CONTEST_TOTALS_LABEL_RE = /^contest\s+totals?$/iu;
-const OVERVOTES_RE = /^over\s*votes?$/iu;
-const UNDERVOTES_RE = /^under\s*votes?$/iu;
+const OVERVOTES_RE = /^(?:over\s*votes?(?:\s*\/\s*under\s*votes?)?)$/iu;
+const UNDERVOTES_RE = /^(?:under\s*votes?(?:\s*\/\s*over\s*votes?)?)$/iu;
 const SKIP_ROW_LABEL_RE =
-  /^(?:blanks?|blank\s+(?:votes|ballots)|spoiled|voids?|times\s+cast|times\s+counted|ballots\s+cast|registered\s+voters|precincts\s+reporting|turnout|residual\s+votes|no\s+candidate|unassigned)$/iu;
+  /^(?:blanks?|blank\s+(?:votes|ballots)|spoiled|voids?|times\s+cast|times\s+counted|ballots\s+cast|provisional\s+ballots(?:\s+cast)?|registered\s+voters|precincts\s+reporting|turnout|residual\s+votes|no\s+candidate|unassigned|total\s+ballots\s+cast(?:\s*\([^)]*\))?)$/iu;
 
 const BOILERPLATE_LINE_RE =
   /^(?:summary\s+statement\s+of\s+the\s+(?:county\s+)?board\s+of\s+canvassers|(?:county\s+)?board\s+of\s+canvassers|certificate\s+of\s+determination|summary\s+results\s+report|election\s+summary(?:\s+report)?|statement\s+of\s+votes\s+cast|official\s+(?:results?|summary|canvass|final|election\s+results?)|certified\s+(?:official|final|canvass|results?)|final\s+official|general\s+election|november\s+3,?\s+2026|11[-/]0?3[-/](?:20)?26|page\s+\d+|run\s+(?:time|date)|printed\s+on|canvass\s+date|certification\s+date|certified\s+on|dated\s+this|we,\s+the\s+undersigned|precincts\s+(?:reporting|reported|counted)|registered\s+voters|ballots\s+cast|voter\s+turnout|times\s+cast|statistics\b|state\s+of\s+wisconsin|electionware|dominion\s+voting)/iu;
@@ -1168,23 +1198,267 @@ function finalizeContests(
 }
 
 function addParsedRowToContest(target: OpenWiContest, label: string, votes: number): void {
+  if (MUNICIPALITY_ROW_RE.test(label)) return;
   if (WRITEIN_AGG_RE.test(label)) {
     target.writeInTotal += votes;
     return;
   }
   const namedWi = NAMED_WRITEIN_RE.exec(label);
-  const namedRaw = namedWi?.groups?.['a1'] ?? namedWi?.groups?.['b1'] ?? namedWi?.groups?.['c1'];
+  const namedRaw =
+    namedWi?.groups?.['a1'] ??
+    namedWi?.groups?.['b1'] ??
+    namedWi?.groups?.['d2'] ??
+    namedWi?.groups?.['c1'];
   if (namedRaw !== undefined) {
     const { name, partyText } = splitCandidateAndParty(namedRaw);
-    if (name !== '') {
+    if (name !== '' && !MUNICIPALITY_ROW_RE.test(name)) {
       target.candidates.push({ name, partyText, votes, writeIn: true });
     }
     return;
   }
   const { name, partyText } = splitCandidateAndParty(label);
-  if (name !== '' && !SKIP_ROW_LABEL_RE.test(name)) {
+  if (name !== '' && !SKIP_ROW_LABEL_RE.test(name) && !MUNICIPALITY_ROW_RE.test(name)) {
     target.candidates.push({ name, partyText, votes, writeIn: false });
   }
+}
+
+// --- WEC EL-106 Prose Summary Statement Parser (Portage, Grant, etc.) ----------------------------
+
+const WEC_SUMMARY_HEADER_RE =
+  /^The\s+total\s+number\s+of\s+votes\s+cast(?:\s+for)?\s+(?<office>.+?)\s+was\s+(?<total>\d{1,3}(?:,\d{3})*|\d+)(?:\s+of\s+which(?:\s+(?<rest>.+))?)?$/iu;
+const WEC_RECEIVED_LINE_RE =
+  /^(?:of\s+which\s+)?(?<candidate>.+?)\s+received\s+(?<votes>\d{1,3}(?:,\d{3})*|\d+)\.?$/iu;
+
+function parseWecSummaryStatementContests(lines: readonly string[]): OpenWiContest[] {
+  const openList: OpenWiContest[] = [];
+  let current: OpenWiContest | null = null;
+
+  const flush = (): void => {
+    if (current !== null) {
+      openList.push(current);
+      current = null;
+    }
+  };
+
+  for (const line of lines) {
+    const header = WEC_SUMMARY_HEADER_RE.exec(line);
+    if (header?.groups?.['office'] !== undefined && header.groups['total'] !== undefined) {
+      flush();
+      current = {
+        rawHeading: header.groups['office'].trim(),
+        candidates: [],
+        writeInTotal: 0,
+        printedTotalVotes: parseIntVote(header.groups['total']),
+        contestTotals: null,
+        overvotes: 0,
+        undervotes: 0,
+        sawOverUnder: false,
+      };
+      const rest = header.groups['rest']?.trim();
+      if (rest !== undefined && rest !== '') {
+        const inlineRec = WEC_RECEIVED_LINE_RE.exec(rest);
+        if (inlineRec?.groups?.['candidate'] && inlineRec.groups['votes']) {
+          addParsedRowToContest(
+            current,
+            inlineRec.groups['candidate'].trim(),
+            parseIntVote(inlineRec.groups['votes']),
+          );
+        }
+      }
+      continue;
+    }
+    if (current === null) continue;
+    if (/^(?:for|of\s+which)$/iu.test(line)) continue;
+    const rec = WEC_RECEIVED_LINE_RE.exec(line);
+    if (rec?.groups?.['candidate'] !== undefined && rec.groups['votes'] !== undefined) {
+      addParsedRowToContest(
+        current,
+        rec.groups['candidate'].trim(),
+        parseIntVote(rec.groups['votes']),
+      );
+      continue;
+    }
+    if (
+      /^(?:summary\s+statement|certificate|certification|dated\s+this|we,\s+the\s+undersigned|page\s+\d+)/iu.test(
+        line,
+      )
+    ) {
+      flush();
+    }
+  }
+  flush();
+  return openList;
+}
+
+// --- Buffalo-Style Horizontal Town-Columns Table Parser ------------------------------------------
+
+const BUFFALO_HEADING_WITH_BALLOTS_RE = /^(?<office>.+?)\s+(?<ballots>\d{1,3}(?:,\d{3})*|\d+)$/u;
+
+function parseBuffaloRow(line: string): { readonly label: string; readonly votes: number } | null {
+  const tokens = line.split(/\s+/u);
+  if (tokens.length < 5) return null;
+  // Row ends with: <town_1> ... <town_N> <TOTAL> <PCT%> [<PRECINCTS_REPORTING>]
+  let pctIdx = -1;
+  for (let i = tokens.length - 1; i >= Math.max(2, tokens.length - 3); i -= 1) {
+    if (PCT_TOKEN_RE.test(tokens[i] ?? '')) {
+      pctIdx = i;
+      break;
+    }
+  }
+  if (pctIdx < 2) return null;
+  const totalTok = tokens[pctIdx - 1];
+  if (totalTok === undefined || !VOTE_TOKEN_RE.test(totalTok)) return null;
+
+  let firstNumIdx = pctIdx - 1;
+  while (firstNumIdx > 0 && VOTE_TOKEN_RE.test(tokens[firstNumIdx - 1] ?? '')) {
+    firstNumIdx -= 1;
+  }
+  const label = tokens.slice(0, firstNumIdx).join(' ').trim();
+  if (label === '') return null;
+
+  const totalVotes = parseIntVote(totalTok);
+  const townTokens = tokens.slice(firstNumIdx, pctIdx - 1);
+  if (townTokens.length < 2) return null;
+  const townSum = townTokens.reduce((sum, tok) => sum + parseIntVote(tok), 0);
+  if (townSum !== totalVotes) return null;
+
+  return { label, votes: totalVotes };
+}
+
+function parseBuffaloStyleContests(lines: readonly string[]): OpenWiContest[] {
+  const hasTownColumnsHeader = lines.some(
+    (line) =>
+      /\bTOTALS\b/u.test(line) &&
+      (/\b(?:TW|TOWN)\s+OF\b/iu.test(line) || /\bPRECINCTS\s+REPORTING\b/iu.test(line)),
+  );
+  if (!hasTownColumnsHeader) return [];
+
+  const openList: OpenWiContest[] = [];
+  let current: OpenWiContest | null = null;
+
+  const flush = (): void => {
+    if (current !== null) {
+      openList.push(current);
+      current = null;
+    }
+  };
+
+  for (const line of lines) {
+    const row = parseBuffaloRow(line);
+    if (row !== null && current !== null) {
+      if (OVERVOTES_RE.test(row.label)) {
+        current.overvotes += row.votes;
+        current.sawOverUnder = true;
+        continue;
+      }
+      if (UNDERVOTES_RE.test(row.label)) {
+        current.undervotes += row.votes;
+        current.sawOverUnder = true;
+        continue;
+      }
+      if (TOTAL_VOTES_LABEL_RE.test(row.label)) {
+        current.printedTotalVotes = row.votes;
+        continue;
+      }
+      if (SKIP_ROW_LABEL_RE.test(row.label)) continue;
+      addParsedRowToContest(current, row.label, row.votes);
+      continue;
+    }
+
+    if (BOILERPLATE_LINE_RE.test(line) || COUNTY_LOCATION_LINE_RE.test(line)) {
+      if (current !== null && current.candidates.length > 0) flush();
+      continue;
+    }
+
+    const headingMatch = BUFFALO_HEADING_WITH_BALLOTS_RE.exec(line);
+    if (headingMatch?.groups?.['office'] && headingMatch.groups['ballots']) {
+      const candidateOffice = headingMatch.groups['office'].trim();
+      const ballots = parseIntVote(headingMatch.groups['ballots']);
+      if (classifyWiCountyOffice(candidateOffice) !== null) {
+        flush();
+        current = {
+          rawHeading: candidateOffice,
+          candidates: [],
+          writeInTotal: 0,
+          printedTotalVotes: null,
+          contestTotals: ballots,
+          overvotes: 0,
+          undervotes: 0,
+          sawOverUnder: false,
+        };
+        continue;
+      }
+      // Non-county contest heading closes any open county contest.
+      if (current !== null && current.candidates.length > 0) flush();
+    } else if (classifyWiCountyOffice(line) !== null) {
+      flush();
+      current = {
+        rawHeading: line,
+        candidates: [],
+        writeInTotal: 0,
+        printedTotalVotes: null,
+        contestTotals: null,
+        overvotes: 0,
+        undervotes: 0,
+        sawOverUnder: false,
+      };
+    }
+  }
+  flush();
+  return openList;
+}
+
+function buildFinalResult(
+  openList: readonly OpenWiContest[],
+  meta: {
+    readonly county: string | null;
+    readonly fips: string | null;
+    readonly format: WiCanvassFormat;
+    readonly officialReason: WiCanvassOfficialReason;
+    readonly certificationDate: string | null;
+    readonly electionLabel: string;
+    readonly countyOfficesOnly: boolean;
+  },
+): WiCanvassParseResult {
+  const { contests, withheldCount } = finalizeContests(openList, {
+    county: meta.county,
+    fips: meta.fips,
+    official: true,
+    certificationDate: meta.certificationDate,
+    electionLabel: meta.electionLabel,
+    countyOfficesOnly: meta.countyOfficesOnly,
+  });
+
+  if (contests.length === 0) {
+    return {
+      status: 'no_contests',
+      official: true,
+      certificationDate: meta.certificationDate,
+      county: meta.county,
+      fips: meta.fips,
+      format: meta.format,
+      reason:
+        withheldCount > 0
+          ? 'all_contests_withheld_totals_mismatch'
+          : 'no_county_officer_contests_found',
+      tallies: [],
+      contests: [],
+      withheldCount,
+    };
+  }
+
+  return {
+    status: 'ok',
+    official: true,
+    certificationDate: meta.certificationDate,
+    county: meta.county,
+    fips: meta.fips,
+    format: meta.format,
+    reason: meta.officialReason,
+    tallies: sortTallies(contests.map((c) => c.tally)),
+    contests,
+    withheldCount,
+  };
 }
 
 /**
@@ -1243,9 +1517,42 @@ export function parseWiCountyCanvassLines(
   }
 
   const lines = cleanedRaw.map(stripPiiFromText).filter((l) => l !== '');
+  const electionLabel = options?.electionLabel ?? '2026 General Election';
+  const countyOfficesOnly = options?.countyOfficesOnly !== false;
+  const meta = {
+    county,
+    fips,
+    format,
+    officialReason: officialCheck.reason,
+    certificationDate: officialCheck.certificationDate,
+    electionLabel,
+    countyOfficesOnly,
+  };
+
+  // 1. Prefer WEC EL-106 Board of Canvassers prose summary statements when present (Portage,
+  // Grant, etc.) so multi-section PDFs never pollute candidate names with precinct/town rows.
+  const wecSummaryOpen = parseWecSummaryStatementContests(lines);
+  if (wecSummaryOpen.length > 0) {
+    const wecResult = buildFinalResult(wecSummaryOpen, meta);
+    if (wecResult.status === 'ok') return wecResult;
+  }
+
+  // 2. Buffalo-style horizontal town-columns tables (`<Office> <ballots>` + `<town...> <TOTAL> <PCT%>`).
+  const buffaloOpen = parseBuffaloStyleContests(lines);
+  if (buffaloOpen.length > 0) {
+    const buffaloResult = buildFinalResult(buffaloOpen, meta);
+    if (buffaloResult.status === 'ok') return buffaloResult;
+  }
+
+  // 3. Standard line-by-line summary statements (Menominee, Milwaukee countywide summary,
+  // ES&S Electionware, Dominion summary reports).
+  const isMilwaukeeCountywideSummary = lines.some((l) =>
+    /^overall\s+countywide\s+adjustments\s+to\s+final\s+results$/iu.test(l),
+  );
   const openList: OpenWiContest[] = [];
   let current: OpenWiContest | null = null;
   let totalPos: 'first' | 'last' | 'auto' = 'auto';
+  let sawGovernorInSummary = false;
 
   const closeCurrent = (): void => {
     if (current !== null) {
@@ -1255,6 +1562,22 @@ export function parseWiCountyCanvassLines(
   };
 
   for (const line of lines) {
+    // In Milwaukee's combined PDF, stop once the countywide summary ends and per-municipality
+    // adjustment/tabular pages begin so individual ward/city slices never duplicate county totals.
+    if (isMilwaukeeCountywideSummary) {
+      if (/\btabular\s+statement\s+of\s+votes\s+cast\b/iu.test(line)) {
+        closeCurrent();
+        break;
+      }
+      if (/^governor$/iu.test(line)) {
+        if (sawGovernorInSummary) {
+          closeCurrent();
+          break;
+        }
+        sawGovernorInSummary = true;
+      }
+    }
+
     if (BOILERPLATE_LINE_RE.test(line)) {
       if (current !== null && current.candidates.length > 0) closeCurrent();
       continue;
@@ -1265,7 +1588,7 @@ export function parseWiCountyCanvassLines(
       if (detected !== null) totalPos = detected;
       continue;
     }
-    if (current === null && COUNTY_LOCATION_LINE_RE.test(line)) continue;
+    if (COUNTY_LOCATION_LINE_RE.test(line)) continue;
 
     // A known Wisconsin county office heading always opens a fresh contest block.
     if (classifyWiCountyOffice(line) !== null && parseTrailingVoteLine(line, totalPos) === null) {
@@ -1334,29 +1657,7 @@ export function parseWiCountyCanvassLines(
   }
   closeCurrent();
 
-  const electionLabel = options?.electionLabel ?? '2026 General Election';
-  const countyOfficesOnly = options?.countyOfficesOnly !== false;
-  const { contests, withheldCount } = finalizeContests(openList, {
-    county,
-    fips,
-    official: true,
-    certificationDate: officialCheck.certificationDate,
-    electionLabel,
-    countyOfficesOnly,
-  });
-
-  return {
-    status: 'ok',
-    official: true,
-    certificationDate: officialCheck.certificationDate,
-    county,
-    fips,
-    format,
-    reason: officialCheck.reason,
-    tallies: sortTallies(contests.map((c) => c.tally)),
-    contests,
-    withheldCount,
-  };
+  return buildFinalResult(openList, meta);
 }
 
 // --- CSV Parser ----------------------------------------------------------------------------------
@@ -1532,27 +1833,15 @@ export function parseWiCountyCanvassCsv(
 
   const electionLabel = options?.electionLabel ?? '2026 General Election';
   const countyOfficesOnly = options?.countyOfficesOnly !== false;
-  const { contests, withheldCount } = finalizeContests([...byContest.values()], {
+  return buildFinalResult([...byContest.values()], {
     county: resolvedCounty,
     fips: resolvedFips,
-    official: true,
+    format: 'csv',
+    officialReason: officialCheck.reason,
     certificationDate: officialCheck.certificationDate,
     electionLabel,
     countyOfficesOnly,
   });
-
-  return {
-    status: 'ok',
-    official: true,
-    certificationDate: officialCheck.certificationDate,
-    county: resolvedCounty,
-    fips: resolvedFips,
-    format: 'csv',
-    reason: officialCheck.reason,
-    tallies: sortTallies(contests.map((c) => c.tally)),
-    contests,
-    withheldCount,
-  };
 }
 
 // --- HTML Parser ---------------------------------------------------------------------------------
@@ -1752,6 +2041,435 @@ export function parseWiCountyCanvassHtml(
   });
 }
 
+// --- Wide Multi-Contest Town-by-Town PDF Grid Parser (Trempealeau, Pepin, Washburn) --------------
+
+type GridGlyph = {
+  readonly x: number;
+  readonly endX: number;
+  readonly anchorX: number;
+  readonly y: number;
+  readonly rotated: boolean;
+  readonly rotDir: 1 | -1 | 0;
+  readonly text: string;
+};
+
+const GRID_TOTAL_LABEL_RE =
+  /^(?:totals?|county\s+totals?|grand\s+totals?|all\s+municipalities):?$/iu;
+const GRID_OFFICE_BOUNDARY_RE =
+  /\b(?:sheriff|sherif|coroner|clerk\s+of|circuit\s+court|referendum|question|governor|attorney|secretary|treasurer|congress|senat|assembly|school\s+dist|voter\s+data)\b/iu;
+
+function repairWrappedHeaderText(parts: readonly string[]): string {
+  let out = '';
+  for (const raw of parts) {
+    const part = raw.trim();
+    if (part === '') continue;
+    if (out === '') {
+      out = part;
+    } else if (out.endsWith('-')) {
+      out = `${out.slice(0, -1)}${part}`;
+    } else if (/^[A-Z]$/u.test(part) && /[A-Z]{3,}$/u.test(out)) {
+      // Single wrapped trailing letter in narrow Excel cell (e.g. `COUNT` + `Y`, `SHERIF` + `F`).
+      out = `${out}${part}`;
+    } else {
+      out = `${out} ${part}`;
+    }
+  }
+  return out.replace(/\s+/gu, ' ').trim();
+}
+
+function normalizeGridCandidateName(raw: string): string {
+  const cleaned = raw.replace(/\s+/gu, ' ').trim();
+  // Normalize ALL-CAPS surname / party wraps like `Erica KOXLIEN` or `Mary T FOSS` cleanly.
+  return cleaned;
+}
+
+async function extractWiTownGridContests(raw: Uint8Array): Promise<readonly OpenWiContest[]> {
+  let doc: Awaited<ReturnType<typeof getDocumentProxy>>;
+  try {
+    doc = await getDocumentProxy(new Uint8Array(raw), { verbosity: 0 });
+  } catch {
+    return [];
+  }
+
+  const openList: OpenWiContest[] = [];
+  for (let pageNum = 1; pageNum <= doc.numPages; pageNum += 1) {
+    const page = await doc.getPage(pageNum);
+    const content = await page.getTextContent();
+    const glyphs: GridGlyph[] = [];
+    for (const item of content.items) {
+      if (!('str' in item)) continue;
+      const text = cleanCell(item.str).trim();
+      if (text === '') continue;
+      const a = Number(item.transform[0] ?? 1);
+      const b = Number(item.transform[1] ?? 0);
+      const x = Number(item.transform[4] ?? 0);
+      const y = Number(item.transform[5] ?? 0);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const rawWidth: unknown = 'width' in item ? item.width : undefined;
+      const width =
+        typeof rawWidth === 'number' && Number.isFinite(rawWidth) && rawWidth > 0
+          ? rawWidth
+          : text.length * 4.5;
+      const rotated = Math.abs(b) > Math.abs(a) * 1.5;
+      const rotDir: 1 | -1 | 0 = rotated ? (b > 0 ? 1 : -1) : 0;
+      const endX = rotated ? x + 10 : x + width;
+      const anchorX = rotated ? x : x + width / 2;
+      glyphs.push({ x, endX, anchorX, y, rotated, rotDir, text });
+    }
+    if (glyphs.length === 0) continue;
+
+    // Group non-rotated glyphs into horizontal rows (y tolerance 3.5 pt).
+    const sortedHoriz = glyphs.filter((g) => !g.rotated).sort((a, b) => b.y - a.y || a.x - b.x);
+    const rows: { y: number; items: GridGlyph[] }[] = [];
+    for (const g of sortedHoriz) {
+      const last = rows.at(-1);
+      if (last !== undefined && Math.abs(last.y - g.y) <= 3.5) {
+        last.items.push(g);
+      } else {
+        rows.push({ y: g.y, items: [g] });
+      }
+    }
+    for (const row of rows) {
+      row.items.sort((a, b) => a.x - b.x);
+    }
+
+    // Locate the TOTAL / TOTALS row with >= 3 numeric columns.
+    const totalRow = rows.find((row) => {
+      const first = row.items[0];
+      if (first === undefined || !GRID_TOTAL_LABEL_RE.test(first.text)) return false;
+      const nums = row.items.slice(1).filter((g) => VOTE_TOKEN_RE.test(g.text));
+      return nums.length >= 3;
+    });
+    if (totalRow === undefined) continue;
+
+    const totalNums = totalRow.items
+      .slice(1)
+      .filter((g) => VOTE_TOKEN_RE.test(g.text))
+      .sort((a, b) => a.anchorX - b.anchorX);
+    if (totalNums.length < 3) continue;
+
+    type VoteCol = {
+      readonly index: number;
+      readonly center: number;
+      readonly left: number;
+      readonly right: number;
+      readonly printedTotal: number;
+      dataSum: number;
+      dataRows: number;
+    };
+
+    const cols: VoteCol[] = totalNums.map((g, idx) => {
+      const prev = totalNums[idx - 1];
+      const next = totalNums[idx + 1];
+      const defaultHalf =
+        next !== undefined
+          ? (next.anchorX - g.anchorX) / 2
+          : prev !== undefined
+            ? (g.anchorX - prev.anchorX) / 2
+            : 20;
+      const left = prev !== undefined ? (prev.anchorX + g.anchorX) / 2 : g.anchorX - defaultHalf;
+      const right = next !== undefined ? (g.anchorX + next.anchorX) / 2 : g.anchorX + defaultHalf;
+      return {
+        index: idx,
+        center: g.anchorX,
+        left,
+        right,
+        printedTotal: parseIntVote(g.text),
+        dataSum: 0,
+        dataRows: 0,
+      };
+    });
+
+    // Identify municipality data rows strictly above totalRow: rows with >= 3 integer cells
+    // aligned to our numeric columns.
+    const firstColLeft = cols[0]?.left ?? 0;
+    const dataRows = rows.filter((row) => {
+      if (row.y <= totalRow.y + 3) return false;
+      const numItems = row.items.filter(
+        (g) => g.anchorX >= firstColLeft - 8 && VOTE_TOKEN_RE.test(g.text),
+      );
+      return numItems.length >= Math.min(3, cols.length);
+    });
+    if (dataRows.length === 0) continue;
+
+    const firstDataY = Math.max(...dataRows.map((r) => r.y));
+    const totalY = totalRow.y;
+
+    // Sum every numeric cell in the data zone (y in (totalY + 3, firstDataY + 4]) per column.
+    for (const g of glyphs) {
+      if (g.rotated || g.y <= totalY + 3 || g.y > firstDataY + 4) continue;
+      if (!VOTE_TOKEN_RE.test(g.text)) continue;
+      if (g.anchorX < firstColLeft - 8) continue;
+      const col = cols.find((c) => g.anchorX >= c.left && g.anchorX < c.right);
+      if (col !== undefined) {
+        col.dataSum += parseIntVote(g.text);
+        col.dataRows += 1;
+      }
+    }
+
+    // Extract header glyphs strictly above the data zone (`y > firstDataY + 4`).
+    const headerGlyphs = glyphs.filter((g) => g.y > firstDataY + 4);
+    if (headerGlyphs.length === 0) continue;
+
+    // Determine whether candidate headers are rotated (Pepin, Washburn) or horizontal (Trempealeau).
+    const rotatedHeaders = headerGlyphs.filter((g) => g.rotated && g.anchorX >= firstColLeft - 12);
+
+    type OfficeSpan = {
+      readonly heading: string;
+      readonly officeKey: WiCountyOfficeKey;
+      readonly startX: number;
+      readonly endX: number;
+      readonly bottomY: number;
+    };
+
+    const officeSpans: OfficeSpan[] = [];
+
+    if (rotatedHeaders.length >= 2) {
+      // Case A: Candidate headers are rotated 90° (Pepin, Washburn); office titles sit above them
+      // as either rotated labels in an upper band (Washburn) or non-rotated stacked cells (Pepin).
+      const candTopY = Math.max(...rotatedHeaders.map((g) => g.y));
+      const rotatedOfficeBand = rotatedHeaders.filter((g) => g.y > candTopY - 25);
+      const rotatedCandBand = rotatedHeaders.filter((g) => g.y <= candTopY - 25);
+      const hasRotatedOfficeHeaders =
+        rotatedOfficeBand.length >= 2 &&
+        rotatedCandBand.length >= 2 &&
+        rotatedOfficeBand.some((g) => classifyWiCountyOffice(g.text) !== null);
+
+      const rotatedYs = rotatedHeaders.map((g) => g.y).sort((a, b) => a - b);
+      const medianRotatedY = rotatedYs[Math.floor(rotatedYs.length / 2)] ?? candTopY;
+      const officeZone = headerGlyphs.filter(
+        (g) => !g.rotated && g.y > medianRotatedY + 20 && g.x >= firstColLeft - 25,
+      );
+
+      if (hasRotatedOfficeHeaders) {
+        // Washburn layout: BOTH office titles (upper rotated band) and candidate names (lower rotated band) are rotated!
+        // Merge rotated office tokens that share close X (within 10pt, e.g. `State Referendum` + `Question 1`)
+        // into one office anchor, sorted left-to-right by x.
+        const sortedOff = [...rotatedOfficeBand].sort((a, b) => a.x - b.x);
+        const clusters: { x: number; texts: string[] }[] = [];
+        for (const g of sortedOff) {
+          const prev = clusters.at(-1);
+          if (
+            prev !== undefined &&
+            g.x - prev.x <= 12 &&
+            classifyWiCountyOffice(prev.texts.join(' ')) === null
+          ) {
+            prev.texts.push(g.text);
+          } else {
+            clusters.push({ x: g.x, texts: [g.text] });
+          }
+        }
+        for (let i = 0; i < clusters.length; i += 1) {
+          const cur = clusters[i];
+          if (cur === undefined) continue;
+          const label = repairWrappedHeaderText(cur.texts);
+          const officeKey = classifyWiCountyOffice(label);
+          if (officeKey === null) continue;
+          const next = clusters[i + 1];
+          const startX = cur.x - 16;
+          const endX = next !== undefined ? next.x - 16 : Number.POSITIVE_INFINITY;
+          officeSpans.push({ heading: label, officeKey, startX, endX, bottomY: candTopY - 25 });
+        }
+        for (const span of officeSpans) {
+          const spanCols = cols.filter((c) => c.center >= span.startX && c.center < span.endX);
+          if (spanCols.length === 0) continue;
+          const contest: OpenWiContest = {
+            rawHeading: span.heading,
+            candidates: [],
+            writeInTotal: 0,
+            printedTotalVotes: null,
+            contestTotals: null,
+            overvotes: 0,
+            undervotes: 0,
+            sawOverUnder: false,
+          };
+          let mismatch = false;
+          for (const col of spanCols) {
+            if (col.dataRows > 0 && col.dataSum !== col.printedTotal) {
+              mismatch = true;
+              break;
+            }
+            const colGlyphs = rotatedCandBand
+              .filter((g) => g.anchorX >= col.left && g.anchorX < col.right)
+              .sort((a, b) => (a.rotDir < 0 ? b.x - a.x : a.x - b.x));
+            const label = normalizeGridCandidateName(colGlyphs.map((g) => g.text).join(' '));
+            if (label !== '') addParsedRowToContest(contest, label, col.printedTotal);
+          }
+          if (!mismatch && (contest.candidates.length > 0 || contest.writeInTotal > 0)) {
+            openList.push(contest);
+          }
+        }
+      } else if (officeZone.length > 0) {
+        // Pepin layout: non-rotated stacked office headers above rotated candidate headers!
+        // Group officeZone glyphs by horizontal X-overlap into vertical column boxes.
+        const sortedOff = [...officeZone].sort((a, b) => a.x - b.x || b.y - a.y);
+        const boxes: { minX: number; maxX: number; glyphs: GridGlyph[] }[] = [];
+        for (const g of sortedOff) {
+          const match = boxes.find((b) => Math.min(b.maxX, g.endX) - Math.max(b.minX, g.x) >= -4);
+          if (match !== undefined) {
+            match.minX = Math.min(match.minX, g.x);
+            match.maxX = Math.max(match.maxX, g.endX);
+            match.glyphs.push(g);
+          } else {
+            boxes.push({ minX: g.x, maxX: g.endX, glyphs: [g] });
+          }
+        }
+        boxes.sort((a, b) => a.minX - b.minX);
+        for (let i = 0; i < boxes.length; i += 1) {
+          const box = boxes[i];
+          if (box === undefined) continue;
+          const ordered = [...box.glyphs].sort((a, b) => b.y - a.y || a.x - b.x);
+          const label = repairWrappedHeaderText(ordered.map((g) => g.text));
+          const officeKey = classifyWiCountyOffice(label);
+          if (officeKey === null) continue;
+          const nextBox = boxes[i + 1];
+          const startX = box.minX - 6;
+          const endX = nextBox !== undefined ? nextBox.minX - 6 : box.maxX + 12;
+          officeSpans.push({ heading: label, officeKey, startX, endX, bottomY: candTopY + 12 });
+        }
+        for (const span of officeSpans) {
+          const spanCols = cols.filter((c) => c.center >= span.startX && c.center < span.endX);
+          if (spanCols.length === 0) continue;
+          const contest: OpenWiContest = {
+            rawHeading: span.heading,
+            candidates: [],
+            writeInTotal: 0,
+            printedTotalVotes: null,
+            contestTotals: null,
+            overvotes: 0,
+            undervotes: 0,
+            sawOverUnder: false,
+          };
+          let mismatch = false;
+          for (const col of spanCols) {
+            if (col.dataRows > 0 && col.dataSum !== col.printedTotal) {
+              mismatch = true;
+              break;
+            }
+            const colGlyphs = rotatedHeaders
+              .filter((g) => g.anchorX >= col.left && g.anchorX < col.right)
+              .sort((a, b) => (a.rotDir < 0 ? b.x - a.x : a.x - b.x));
+            const label = normalizeGridCandidateName(colGlyphs.map((g) => g.text).join(' '));
+            if (label !== '') addParsedRowToContest(contest, label, col.printedTotal);
+          }
+          if (!mismatch && (contest.candidates.length > 0 || contest.writeInTotal > 0)) {
+            openList.push(contest);
+          }
+        }
+      }
+    } else {
+      // Case B: Horizontal multi-contest headers (Trempealeau layout):
+      // Find the header row containing county office titles (e.g. `SHERIFF | CLERK OF CIRCUIT COURT | STATE REFERENDUM QUESTIONS`).
+      const headerRows = rows.filter((r) => r.y > firstDataY + 4);
+      const officeRow = headerRows.find((r) =>
+        r.items.some((g) => classifyWiCountyOffice(g.text) !== null),
+      );
+      if (officeRow === undefined) continue;
+
+      const officeItems = officeRow.items
+        .filter((g) => g.x >= firstColLeft - 40 && GRID_OFFICE_BOUNDARY_RE.test(g.text))
+        .sort((a, b) => a.x - b.x);
+      for (let i = 0; i < officeItems.length; i += 1) {
+        const cur = officeItems[i];
+        if (cur === undefined) continue;
+        const officeKey = classifyWiCountyOffice(cur.text);
+        if (officeKey === null) continue;
+        const next = officeItems[i + 1];
+        const startX = cur.x - 10;
+        const endX = next !== undefined ? next.x - 10 : Number.POSITIVE_INFINITY;
+        officeSpans.push({
+          heading: cur.text,
+          officeKey,
+          startX,
+          endX,
+          bottomY: officeRow.y - 3,
+        });
+      }
+
+      const candRows = headerRows.filter((r) => r.y < officeRow.y - 3).sort((a, b) => b.y - a.y);
+
+      for (const span of officeSpans) {
+        const spanCols = cols.filter((c) => c.center >= span.startX && c.center < span.endX);
+        if (spanCols.length === 0) continue;
+        const contest: OpenWiContest = {
+          rawHeading: span.heading,
+          candidates: [],
+          writeInTotal: 0,
+          printedTotalVotes: null,
+          contestTotals: null,
+          overvotes: 0,
+          undervotes: 0,
+          sawOverUnder: false,
+        };
+        let mismatch = false;
+        for (const col of spanCols) {
+          if (col.dataRows > 0 && col.dataSum !== col.printedTotal) {
+            mismatch = true;
+            break;
+          }
+          const parts: string[] = [];
+          for (const row of candRows) {
+            const cellGlyphs = row.items.filter(
+              (g) => g.anchorX >= col.left && g.anchorX < col.right,
+            );
+            if (cellGlyphs.length > 0) {
+              parts.push(cellGlyphs.map((g) => g.text).join(' '));
+            }
+          }
+          const label = normalizeGridCandidateName(parts.join(' '));
+          if (label !== '') addParsedRowToContest(contest, label, col.printedTotal);
+        }
+        if (!mismatch && (contest.candidates.length > 0 || contest.writeInTotal > 0)) {
+          openList.push(contest);
+        }
+      }
+    }
+  }
+  return openList;
+}
+
+// --- OCR Fallback for Image-Only County PDFs (Dunn, Polk, Sauk, Burnett, Waupaca) ----------------
+
+/**
+ * Extracts text lines from an image-only scanned Wisconsin county canvass PDF using `pdftoppm`
+ * and `tesseract` when installed in the runtime environment. Returns `[]` cleanly when OCR tools
+ * are unavailable or yield no text.
+ */
+export async function ocrWiCanvassPdfLines(raw: Uint8Array): Promise<readonly string[]> {
+  if (raw.byteLength === 0) return [];
+  let workDir: string | null = null;
+  try {
+    workDir = await mkdtemp(join(tmpdir(), 'wi-canvass-ocr-'));
+    const pdfPath = join(workDir, 'canvass.pdf');
+    await writeFile(pdfPath, raw);
+    await execFileAsync('pdftoppm', ['-png', '-scale-to', '1700', pdfPath, join(workDir, 'page')], {
+      timeout: 60_000,
+    });
+    const pngs = (await readdir(workDir))
+      .filter((name) => /^page-\d+\.png$/u.test(name))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const lines: string[] = [];
+    for (const png of pngs) {
+      const { stdout } = await execFileAsync(
+        'tesseract',
+        [join(workDir, png), 'stdout', '--psm', '6'],
+        { timeout: 60_000, maxBuffer: 16 * 1024 * 1024 },
+      );
+      for (const line of stdout.split(/\r?\n/u)) {
+        const trimmed = cleanCell(line).replace(/\s+/gu, ' ').trim();
+        if (trimmed !== '') lines.push(trimmed);
+      }
+    }
+    return lines;
+  } catch {
+    return [];
+  } finally {
+    if (workDir !== null) {
+      await rm(workDir, { recursive: true, force: true }).catch(() => undefined);
+    }
+  }
+}
+
 // --- Auto-Detecting Document Entry Point ---------------------------------------------------------
 
 function isPdfBytes(raw: Uint8Array): boolean {
@@ -1809,8 +2527,38 @@ export async function parseWiCountyCanvassDocument(
   }
 
   if (options?.format === 'pdf' || isPdfBytes(raw)) {
-    const lines = await extractCanvassPdfLines(raw, { sourceId: WI_CANVASS_SOURCE_ID });
-    return parseWiCountyCanvassLines(lines, { ...options, format: 'pdf' });
+    const pdfLines = await extractCanvassPdfLines(raw, { sourceId: WI_CANVASS_SOURCE_ID });
+    const nonWsChars = pdfLines.join('').replace(/\s+/gu, '').length;
+    if (nonWsChars < 20) {
+      const ocrFn = options?.ocrPdfLines ?? ocrWiCanvassPdfLines;
+      const ocrLines = await ocrFn(raw);
+      if (ocrLines.length > 0) {
+        return parseWiCountyCanvassLines(ocrLines, { ...options, format: 'pdf' });
+      }
+      return parseWiCountyCanvassLines(pdfLines, { ...options, format: 'pdf' });
+    }
+
+    const lineResult = parseWiCountyCanvassLines(pdfLines, { ...options, format: 'pdf' });
+    if (lineResult.status === 'ok' || !lineResult.official) {
+      return lineResult;
+    }
+
+    // For wide multi-contest town-by-town landscape sheets (Trempealeau, Pepin, Washburn),
+    // align office headers and candidate columns directly by PDF glyph coordinates.
+    const gridOpen = await extractWiTownGridContests(raw);
+    if (gridOpen.length > 0) {
+      const gridResult = buildFinalResult(gridOpen, {
+        county: lineResult.county,
+        fips: lineResult.fips,
+        format: 'pdf',
+        officialReason: 'certified_board_of_canvassers',
+        certificationDate: lineResult.certificationDate,
+        electionLabel: options?.electionLabel ?? '2026 General Election',
+        countyOfficesOnly: options?.countyOfficesOnly !== false,
+      });
+      if (gridResult.status === 'ok') return gridResult;
+    }
+    return lineResult;
   }
 
   const text = decodeText(raw);
@@ -1908,7 +2656,7 @@ export const wiCountyCanvassResults: StateResultsSource = {
   certifiedLabel: 'Official Results',
   severalPerDate: true,
   countyScoped: true,
-  parserVersion: 1,
+  parserVersion: 2,
 
   expectedExportUrls(date: string): readonly string[] {
     if (date !== WI_CANVASS_ELECTION_DATE) return [];
@@ -1919,12 +2667,12 @@ export const wiCountyCanvassResults: StateResultsSource = {
     return Promise.resolve([WI_CANVASS_ELECTION_DATE]);
   },
 
-  async fetchDate(
-    ctx: RunContext,
-    date: string,
-    previous: StoredExport | null,
-  ): Promise<StoredExport | null> {
+  async fetchDate(ctx: RunContext, date: string): Promise<StoredExport | null> {
     if (date !== WI_CANVASS_ELECTION_DATE) return null;
+    const storedForDate = (await listStoredExports(ctx, wiCountyCanvassResults)).filter(
+      (item) => item.date === date,
+    );
+    const previousByUrl = new Map(storedForDate.map((item) => [item.url, item]));
     let first: StoredExport | null = null;
     for (const entry of directCanvassEntries()) {
       try {
@@ -1932,7 +2680,7 @@ export const wiCountyCanvassResults: StateResultsSource = {
           date,
           url: entry.directCanvassUrl,
           fileName: `${entry.fips}-canvass.${fileExtensionFor(entry)}`,
-          previous,
+          previous: previousByUrl.get(entry.directCanvassUrl) ?? null,
         });
         first ??= stored;
       } catch (error) {
@@ -1972,7 +2720,7 @@ export const wiCountyCanvassResults: StateResultsSource = {
       }
       throw error;
     }
-    if (parsed.status !== 'ok' || !parsed.official) {
+    if (parsed.status !== 'ok' || !parsed.official || parsed.tallies.length === 0) {
       throw new ResultsFormatError(
         WI_CANVASS_SOURCE_ID,
         `Wisconsin county canvass ${countyLabel} rejected (${parsed.status}: ${parsed.reason})`,
@@ -1983,7 +2731,7 @@ export const wiCountyCanvassResults: StateResultsSource = {
 
   async parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
     const parsed = await parseWiCountyCanvassDocument(raw);
-    if (parsed.status !== 'ok' || !parsed.official) {
+    if (parsed.status !== 'ok' || !parsed.official || parsed.tallies.length === 0) {
       throw new ResultsFormatError(
         WI_CANVASS_SOURCE_ID,
         `Wisconsin county canvass rejected (${parsed.status}: ${parsed.reason})`,
@@ -1999,7 +2747,7 @@ export const wiCountyCanvassResults: StateResultsSource = {
         county: countyRef?.county ?? null,
         fips: countyRef?.fips ?? null,
       });
-      return parsed.status === 'ok' && parsed.official;
+      return parsed.status === 'ok' && parsed.official && parsed.tallies.length > 0;
     } catch {
       return false;
     }

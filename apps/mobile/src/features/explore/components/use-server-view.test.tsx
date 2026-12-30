@@ -15,6 +15,7 @@ const LIST: PublicPageData = {
   params: {},
   mode: 'initial',
   data: { items: [], nextCursor: null },
+  issues: [],
 };
 
 let hasFaces = true;

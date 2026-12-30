@@ -5,11 +5,12 @@ import { SERVER_ICONS, serverIcon } from '../apps/api/src/web/public-pages/explo
 import type { ServerIcon } from '../apps/api/src/web/public-pages/explore-icons.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
-// The server draws Explore's first view with the app's own icons, so none changes as the app starts.
+// The server draws a first view with the app's own icons, so none changes as the app starts.
 
 const ICONS = join(repoRoot(), 'apps/mobile/src/ui/icons');
 
 const FILE: Record<ServerIcon, string> = {
+  back: 'back',
   search: 'search',
   sort: 'sort',
   filter: 'filter',
@@ -17,6 +18,8 @@ const FILE: Record<ServerIcon, string> = {
   near: 'near',
   grid: 'grid',
   map: 'map',
+  check: 'check',
+  heart: 'heart',
   chevronDown: 'chevron-down',
   exploreFilled: 'explore-filled',
   campaigns: 'bookmark',

@@ -42,12 +42,17 @@ const REPLACED = {
   'react-native-svg/lib/module/lib/extract/extractTransform.js': 'svg-transform.js',
   [`${ROUTER}/native-tabs/NativeTabTrigger.js`]: 'router-native-tabs.js',
   [`${ROUTER}/react-navigation/elements/Header/Header.js`]: 'router-header.js',
+  // Looks at each style in development only, and brings a reader of CSS values with it.
+  'react-native-web/dist/exports/StyleSheet/validate.js': 'style-validate.js',
 };
 
 /** Modules that stand aside for one package alone, which reads less of them than the app does. */
 const REPLACED_FOR = {
   'react-native-screens': {
     'react-native-web/dist/exports/Animated/index.js': 'screens-animated.cjs',
+  },
+  '@shopify/flash-list': {
+    'react-native-web/dist/exports/Animated/index.js': 'list-animated.cjs',
   },
 };
 

@@ -15,6 +15,7 @@ import type { TextInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { isUnderServerView } from '@/lib/server-view';
 import { Button } from '@/ui/components/button';
 import type { ButtonProps } from '@/ui/components/button';
 import { Notice } from '@/ui/components/notice';
@@ -285,16 +286,22 @@ function FirstScreen({
   children: JSX.Element;
 }): JSX.Element {
   const medium = useBreakpoint().breakpoint === 'medium';
+  // Under the server's view of the same page nothing enters: it is there as that view goes.
+  const [isDrawn] = useState(isUnderServerView);
   const bandEnters = useEntrance(0);
   const formEnters = useEntrance(band === null ? 0 : 1);
   return (
     <View style={FILL}>
       {band === null ? null : (
-        <Animated.View style={[BAND, medium ? BAND_SHARE : null, reach, bandEnters]}>
+        <Animated.View
+          style={[BAND, medium ? BAND_SHARE : null, reach, isDrawn ? null : bandEnters]}
+        >
           {band}
         </Animated.View>
       )}
-      <Animated.View style={[medium ? MIDDLE : null, formEnters]}>{children}</Animated.View>
+      <Animated.View style={[medium ? MIDDLE : null, isDrawn ? null : formEnters]}>
+        {children}
+      </Animated.View>
     </View>
   );
 }

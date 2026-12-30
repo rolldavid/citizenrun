@@ -340,6 +340,37 @@ describe('the nudge hooks', () => {
     expect(reserveSlot()).toBe(false);
   });
 
+  it('keeps the place of a closed bar wherever the server drew the page with one', () => {
+    /** One page load at `path` with the bar closed before it; whether its place is kept. */
+    const keeps = (path: string, hasView: boolean): boolean => {
+      resetNudgeVisitForTests();
+      resetPublicPageDataForTests();
+      linksFake.scriptPublicPageData(null);
+      linksFake.scriptPublicHero(hasView);
+      closeBarNow();
+      setRoute(path);
+      const { unmount } = renderWithProviders(<BarProbe />);
+      const kept = reserveSlot();
+      if (kept) {
+        // The view goes as the app takes over, and its place stays until another page.
+        linksFake.scriptPublicHero(false);
+        act(() => {
+          bars.at(-1)?.onClose();
+        });
+        expect(reserveSlot(), path).toBe(true);
+        act(() => {
+          setRoute('/campaigns');
+        });
+        expect(reserveSlot(), path).toBe(false);
+      }
+      unmount();
+      return kept;
+    };
+    expect([keeps('/explore', true), keeps('/sign-in', true)]).toEqual([true, true]);
+    // An address that opens the map has no view of the server, so nothing of it can move.
+    expect(keeps('/explore', false)).toBe(false);
+  });
+
   it('the bar, the card and a nudge follow the store once it hydrates', () => {
     let hydrated = false;
     const read = storage.get.bind(storage);

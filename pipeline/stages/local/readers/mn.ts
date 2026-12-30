@@ -60,6 +60,14 @@ import {
   MN_TOWN_BOARD_PAGES,
   readMnTownBoardPages,
 } from '../../../sources/state-local-rosters/mn-town-board-pages.ts';
+import {
+  MN_TOWN_RESULTS,
+  readMnTownResults,
+} from '../../../sources/state-local-rosters/mn-town-results.ts';
+import {
+  MN_RICE_TOWN_CANDIDATES_KEY,
+  readMnRiceTownCandidatesDirectory,
+} from '../../../sources/state-local-rosters/mn-rice-town-candidates.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
@@ -91,6 +99,8 @@ export const READERS: readonly DirectoryReader[] = [
   ...countyLocalDirectoryReaders('MN'),
   [MN_PAPER_TOWN_NOTICES.key, readMnPaperTownNotices],
   [MN_TOWN_BOARD_PAGES.key, (ctx) => readMnTownBoardPages(ctx)],
+  [MN_TOWN_RESULTS.key, (ctx) => readMnTownResults(ctx)],
+  [MN_RICE_TOWN_CANDIDATES_KEY, (ctx) => readMnRiceTownCandidatesDirectory(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [...mnTownships.map((s) => s.key)];

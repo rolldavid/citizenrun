@@ -13,6 +13,7 @@ import { storedZip } from '../../lib/zip.fixtures.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  CANDIDATE_NAME_MAX,
   CONTEST_NAME_MAX,
   ExportSidecarSchema,
   TalliesFileSchema,
@@ -421,6 +422,61 @@ describe('readDateTallies', () => {
     const redResult = await readDateTallies(redCtx, redSource, DATE, redExports);
     expect(redResult.failed).toHaveLength(1);
     expect(redResult.failed[0]?.error).toBeInstanceOf(ResultsFormatError);
+  });
+
+  it('quarantines a single malformed contest (such as >300-char candidate name) with a structured warning instead of crashing the state', async () => {
+    const bucket = createMemoryBucket();
+    await store(bucket, 'clarity-enr', '30047-ballot.html', '2026-11-10', 'MT', 'MT');
+    const badCandidateName = `FOR fire services ${'detail '.repeat(50)}`;
+    expect(badCandidateName.length).toBeGreaterThan(CANDIDATE_NAME_MAX);
+    const source: StateResultsSource = {
+      ...fakeSource('clarity-enr', { state: 'MT' }),
+      parse: () =>
+        Promise.resolve([
+          tallyOf('County Commissioner'),
+          {
+            ...tallyOf('REVISED FIRE SERVICES (SUB-OPTION 5)'),
+            candidates: [
+              { name: 'FOR keeping existing system', partyText: null, votes: 100, writeIn: false },
+              { name: badCandidateName, partyText: null, votes: 200, writeIn: false },
+            ],
+          },
+          tallyOf('Sheriff'),
+        ]),
+    };
+    const captured = captureLogger();
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-29T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log: captured.log,
+    });
+    const exports = await listStoredExports(ctx, source);
+    const result = await readDateTallies(ctx, source, DATE, exports);
+    expect(result.failed).toEqual([]);
+    expect(result.read[0]?.tallies.map((t) => t.contestName)).toEqual([
+      'County Commissioner',
+      'Sheriff',
+    ]);
+    expect(
+      captured.lines.some(
+        (line) =>
+          line.parsed['level'] === 'warn' &&
+          line.parsed['event'] === 'results_export.contest_quarantined' &&
+          line.parsed['state'] === 'MT' &&
+          line.parsed['quarantined'] === 1 &&
+          line.parsed['first_issue_path'] === 'candidates.1.name' &&
+          line.parsed['first_issue_code'] === 'too_big',
+      ),
+    ).toBe(true);
+    // Single-export readTallies also succeeds without throwing a ZodError.
+    const firstExport = exports[0];
+    expect(firstExport).toBeDefined();
+    if (firstExport !== undefined) {
+      const single = await readTallies(ctx, source, firstExport);
+      expect(single.map((t) => t.contestName)).toEqual(['County Commissioner', 'Sheriff']);
+    }
   });
 });
 

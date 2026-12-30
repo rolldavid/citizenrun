@@ -528,7 +528,7 @@ describe('what the web build leaves out', () => {
 
   it('stands aside for one package alone', () => {
     for (const [asking, replaced] of Object.entries(REPLACED_FOR)) {
-      const origin = join(packageFolder(asking), 'lib/module/index.js');
+      const origin = join(packageFolder(asking), 'dist/index.js');
       for (const [module, ours] of Object.entries(replaced)) {
         const filePath = installed(module);
         expect(existsSync(filePath), module).toBe(true);
@@ -537,13 +537,11 @@ describe('what the web build leaves out', () => {
           filePath: join(WEB_BUILD, ours),
         });
         expect(answer(filePath, 'ios', origin)).toEqual({ type: 'sourceFile', filePath });
-        // The list package animates with the real one.
-        for (const other of ['app/_layout.tsx', 'node_modules/@shopify/flash-list/dist/index.js']) {
-          expect(answer(filePath, 'web', join(APP, other))).toEqual({
-            type: 'sourceFile',
-            filePath,
-          });
-        }
+        // Everything else animates with the real one.
+        expect(answer(filePath, 'web', join(APP, 'app/_layout.tsx'))).toEqual({
+          type: 'sourceFile',
+          filePath,
+        });
       }
     }
   });
@@ -574,6 +572,37 @@ describe('what the web build leaves out', () => {
       Animated: Record<string, unknown>;
     };
     expect([...read].filter((name) => ours[name] === undefined)).toEqual([]);
+  });
+
+  it('gives the lists of the web every part of Animated they read, and no list has a header that sticks', async () => {
+    const LIST = join(packageFolder('@shopify/flash-list'), 'dist');
+    const read = new Set(
+      readdirSync(join(LIST, 'recyclerview'), { recursive: true, encoding: 'utf8' })
+        .filter((file) => file.endsWith('.js') && !/__tests__|\.test\./.test(file))
+        .flatMap((file) => [
+          ...readFileSync(join(LIST, 'recyclerview', file), 'utf8').matchAll(
+            /\bAnimated\.([A-Za-z]+)/g,
+          ),
+        ])
+        .map((match) => match[1] ?? ''),
+    );
+    expect([...read].sort()).toEqual([
+      'ScrollView',
+      'Value',
+      'View',
+      'createAnimatedComponent',
+      'event',
+    ]);
+    const ours = readFileSync(join(WEB_BUILD, 'list-animated.cjs'), 'utf8');
+    const { Animated: shared } = (await import(join(WEB_BUILD, 'router-animated.js'))) as {
+      Animated: Record<string, unknown>;
+    };
+    expect(
+      [...read].filter((name) => shared[name] === undefined && !ours.includes(`${name}: `)),
+    ).toEqual([]);
+    const lists = appSources().filter((source) => source.includes('@shopify/flash-list'));
+    expect(lists.length).toBeGreaterThan(0);
+    expect(lists.filter((source) => source.includes('stickyHeader'))).toEqual([]);
   });
 
   it('ends an animation of the router as it starts, and lets the value it moved be drawn', async () => {

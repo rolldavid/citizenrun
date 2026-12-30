@@ -1,13 +1,18 @@
+import { signInMeasures } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import { size, textScale } from '@/ui/tokens';
 
 import {
+  HALF_EDGE,
   HERO_PICTURES,
+  PANEL_FOOT,
+  PANEL_SIDE,
   PICTURE_RATIO,
   PLATE_PICTURE_MIN,
   bandTile,
   plateWords,
+  stepTop,
 } from './auth-layout';
 
 describe('bandTile', () => {
@@ -46,5 +51,15 @@ describe('bandTile', () => {
     expect(bandTile(748, least - 2, false, 1)?.kind).toBe('drawing');
     expect(bandTile(748, 60, false, 1)).toBeNull();
     expect(bandTile(748, least + 2, false, 1)?.width).toBeGreaterThanOrEqual(size.canvasMinCell);
+  });
+});
+
+describe('the view the server draws of the first step', () => {
+  it('starts its headline and its form on the line the app does, inside the same room', () => {
+    const { centered, leastTop, edge, side, foot } = signInMeasures;
+    for (const height of [400, 740, 900, 1180]) {
+      expect(stepTop(height)).toBe(Math.max(leastTop, Math.round((height - centered) / 2)));
+    }
+    expect([edge, side, foot]).toEqual([HALF_EDGE, PANEL_SIDE, PANEL_FOOT]);
   });
 });

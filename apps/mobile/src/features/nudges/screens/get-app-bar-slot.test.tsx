@@ -20,14 +20,15 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 }));
 
 const current: { vm: GetAppBarViewModel | null } = { vm: null };
-vi.mock('../view-models/use-get-app-bar', () => ({
-  useGetAppBar: (): GetAppBarViewModel => {
-    if (current.vm === null) {
-      throw new Error('no bar state set');
-    }
-    return current.vm;
-  },
-}));
+function currentBar(): GetAppBarViewModel {
+  if (current.vm === null) {
+    throw new Error('no bar state set');
+  }
+  return current.vm;
+}
+// The slot asks only for the bar's place; the drawing it loads asks for the bar.
+vi.mock('../view-models/use-app-bar-place', () => ({ useAppBarPlace: currentBar }));
+vi.mock('../view-models/use-get-app-bar', () => ({ useGetAppBar: currentBar }));
 
 function bar(): GetAppBarViewModel {
   const vm = fixtures.getAppBarShowing.bar;

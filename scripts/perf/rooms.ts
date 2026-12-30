@@ -1,8 +1,10 @@
 // The load test of one full discussion:
 //   tsx scripts/perf/rooms.ts --server-url <postgres url> [--out <file>] [--members <n>]
-//     [--apps <n,n>] [--rates <n,n>] [--minutes <n>] [--fill <n>] [--delay-ms <n>]
+//     [--apps <n,n>] [--rates <n,n>] [--minutes <n>] [--fill <n>] [--joins <n>] [--chats <n>]
+//     [--delay-ms <n>]
 // Makes a database of its own on that server, fills it with made-up people, starts the built API
-// (pnpm --filter @citizenrun/api build) on it and opens the room in so many apps. Writes the numbers as
+// (pnpm --filter @citizenrun/api build) on it and opens the room in so many apps; the steps of
+// rooms-steps.ts follow. Writes the numbers as
 // a table to GITHUB_STEP_SUMMARY, or to the terminal, and exits 1 when a limit was not kept. The server
 // has to be on this machine: nothing else is ever touched. Importing this file runs nothing.
 import { execFile, spawn } from 'node:child_process';
@@ -11,6 +13,7 @@ import { appendFileSync, readFileSync, realpathSync, writeFileSync } from 'node:
 import { connect, createServer } from 'node:net';
 import type { Server } from 'node:net';
 import { join } from 'node:path';
+import { createInterface } from 'node:readline';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -38,6 +41,14 @@ import { Crowd } from './rooms-crowd.ts';
 import type { Account } from './rooms-crowd.ts';
 import { missedLimits, roomsMarkdown } from './rooms-report.ts';
 import type { FillResult, MessageCost, PhaseResult, RoomsReport } from './rooms-report.ts';
+import {
+  CROWDED_ROOMS,
+  LIST_PEOPLE,
+  LIST_READERS,
+  fillChatLists,
+  runSteps,
+} from './rooms-steps.ts';
+import type { Discussion, RunParts } from './rooms-steps.ts';
 
 const LOCAL_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1']);
 const READY_LIMIT_MS = 60_000;
@@ -47,7 +58,7 @@ const COST_MESSAGES = 20;
 const SMALL_ROOM = 10;
 const FILL_RATE = 5;
 const USAGE =
-  'usage: tsx scripts/perf/rooms.ts --server-url <postgres url> [--out <file>] [--members <n>] [--apps <n,n>] [--rates <n,n>] [--minutes <n>] [--fill <n>] [--delay-ms <n>]';
+  'usage: tsx scripts/perf/rooms.ts --server-url <postgres url> [--out <file>] [--members <n>] [--apps <n,n>] [--rates <n,n>] [--minutes <n>] [--fill <n>] [--joins <n>] [--chats <n>] [--delay-ms <n>]';
 
 export type RoomsArgs = {
   serverUrl: string;
@@ -57,11 +68,19 @@ export type RoomsArgs = {
   rates: number[];
   minutes: number;
   fill: number;
+  /** People who join one room at one moment. */
+  joins: number;
+  /** Discussions in the long lists of chats. */
+  chats: number;
   delayMs: number;
 };
 
 /** A bad argument; its message names the flag and never repeats a value. */
 export class RoomsArgsError extends Error {}
+
+/** The first members have a session: each app has one, and so has everybody of the full group. */
+const signedInOf = ({ apps }: Pick<RoomsArgs, 'apps'>): number =>
+  Math.max(...apps, GROUP_MEMBER_LIMIT);
 
 export function parseRoomsArgs(argv: readonly string[]): RoomsArgs {
   const given = new Map<string, string>();
@@ -104,6 +123,8 @@ export function parseRoomsArgs(argv: readonly string[]): RoomsArgs {
     rates: numbers('--rates', '1,5,20', 1, 100),
     minutes: one('--minutes', '3', 0.05, 30),
     fill: one('--fill', '10000', 0, DISCUSSION_MEMBER_LIMIT),
+    joins: one('--joins', '5000', 1, 20_000),
+    chats: one('--chats', '2000', 1, 2_000),
     delayMs: one('--delay-ms', '1', 0, 50),
   };
   const [unknown] = given.keys();
@@ -112,6 +133,9 @@ export function parseRoomsArgs(argv: readonly string[]): RoomsArgs {
   }
   if (Math.max(...args.apps) > args.members || args.fill > args.members) {
     throw new RoomsArgsError('--apps and --fill cannot be more than --members');
+  }
+  if (args.members - args.joins < signedInOf(args)) {
+    throw new RoomsArgsError('--joins leaves too few of --members in the room');
   }
   return args;
 }
@@ -130,12 +154,15 @@ type World = {
   fillOfficeId: string;
   groupId: string;
   adminId: string;
+  /** The rooms that are crowded beside the full one. */
+  others: Discussion[];
 };
 
-/** Made-up people, one full discussion, one small one, a full group and the follows of the fill-in. */
+/** Made-up people, the rooms of all parts and steps, and the follows of the fill-in. */
 async function fillDatabase(pool: Pool, args: RoomsArgs, joiners: number): Promise<World> {
-  const people = args.members + joiners;
-  const signedIn = Math.max(...args.apps, GROUP_MEMBER_LIMIT);
+  const people = args.members + joiners + LIST_PEOPLE;
+  const signedIn = signedInOf(args);
+  const inOthers = args.members - args.joins;
   const world: World = {
     roomId: newId(),
     smallRoomId: newId(),
@@ -143,6 +170,10 @@ async function fillDatabase(pool: Pool, args: RoomsArgs, joiners: number): Promi
     fillOfficeId: newId(),
     groupId: newId(),
     adminId: idOf(people + 1),
+    others: Array.from({ length: CROWDED_ROOMS - 1 }, () => ({
+      roomId: newId(),
+      officeId: newId(),
+    })),
   };
   const [jurisdictionId, districtId, smallOfficeId] = [newId(), newId(), newId()];
   await pool.query(
@@ -160,7 +191,7 @@ async function fillDatabase(pool: Pool, args: RoomsArgs, joiners: number): Promi
             encode(sha256(convert_to(lpad(n::text, 43, 'A'), 'UTF8')), 'hex'), 'ios', now(),
             now() + interval '30 days'
      from generate_series(1, $1::int) n where n <= $2 or n > $3`,
-    [people, signedIn, args.members],
+    [people, signedIn, inOthers],
   );
   await pool.query(
     `insert into jurisdictions (id, source_key, kind, state, name)
@@ -172,7 +203,13 @@ async function fillDatabase(pool: Pool, args: RoomsArgs, joiners: number): Promi
      values ($1, 'load:district', $2, 'county', 'county_approx', 'Load District')`,
     [districtId, jurisdictionId],
   );
-  for (const [n, id] of [world.officeId, smallOfficeId, world.fillOfficeId].entries()) {
+  const offices = [
+    world.officeId,
+    smallOfficeId,
+    world.fillOfficeId,
+    ...world.others.map(({ officeId }) => officeId),
+  ];
+  for (const [n, id] of offices.entries()) {
     await pool.query(
       `insert into offices (id, source_key, title, slug, placeholder, seats, office_type_id,
                             jurisdiction_id, district_id, state)
@@ -207,6 +244,14 @@ async function fillDatabase(pool: Pool, args: RoomsArgs, joiners: number): Promi
   await fillRoom(world.roomId, world.officeId, args.members);
   await fillRoom(world.smallRoomId, smallOfficeId, SMALL_ROOM);
   await fillRoom(world.groupId, null, GROUP_MEMBER_LIMIT);
+  for (const { roomId, officeId } of world.others) {
+    await fillRoom(roomId, officeId, inOthers);
+  }
+  await fillChatLists(pool, {
+    chats: args.chats,
+    ids: Array.from({ length: LIST_PEOPLE }, (_, n) => idOf(people - LIST_PEOPLE + 1 + n)),
+    place: { jurisdictionId, districtId },
+  });
   await pool.query(
     `insert into follows (follower_id, target_type, target_id, created_at)
      select ${ID}, 'office', $1, now() - interval '30 days' from generate_series(1, $2::int) n`,
@@ -285,9 +330,15 @@ async function startApi(databaseUrl: string): Promise<{ api: ChildProcess; baseU
         PUBLIC_URL: baseUrl,
         LOG_LEVEL: 'error',
       },
-      stdio: ['ignore', 'inherit', 'inherit'],
+      stdio: ['ignore', 'pipe', 'inherit'],
     },
   );
+  // The report counts who was refused; a line for each of them would bury every other error.
+  createInterface({ input: api.stdout }).on('line', (line) => {
+    if (!line.includes('"errorCode":"unavailable"')) {
+      console.log(line);
+    }
+  });
   const deadline = Date.now() + READY_LIMIT_MS;
   while (Date.now() < deadline && api.exitCode === null) {
     const answer = await fetch(`${baseUrl}/readyz`).catch(() => null);
@@ -483,7 +534,8 @@ async function measure(args: RoomsArgs): Promise<RoomsReport> {
   try {
     await runMigrations(urlOf(name));
     const seconds = Math.ceil(args.minutes * 60);
-    const parts = args.apps.length * args.rates.length + 1;
+    // The parts of the full room: each rate with each number of apps, the fill-in and two steps.
+    const parts = args.apps.length * args.rates.length + 3;
     const joiners = parts * seconds;
     const world = await fillDatabase(pool, args, joiners);
     const accounts = (from: number, count: number): Account[] =>
@@ -505,34 +557,70 @@ async function measure(args: RoomsArgs): Promise<RoomsReport> {
       joiners: accounts(args.members + 1, joiners),
     });
     const open = crowd;
-    const newestRevision = async (): Promise<number> => {
-      const { rows } = await pool.query<{ revision: string }>(
-        'select revision from rooms where id = $1',
-        [world.roomId],
-      );
-      return Number(rows[0]?.revision);
-    };
-    const phase = async (apps: number, perSecond: number, more = ''): Promise<PhaseResult> => {
-      const label = `${String(apps)} apps, ${String(perSecond)} a second${more}`;
+    const run: RunParts = async (together, perSecond, readers) => {
       const ended = watchServer(pool, pid);
-      const result = await open.run({ perSecond, seconds, newestRevision });
-      const phaseResult = { name: label, apps, perSecond, seconds, ...result, ...(await ended()) };
-      console.log(`rooms: ${label} done`);
-      return phaseResult;
+      const results = await Promise.all(
+        together.map(({ crowd: one, roomId }) =>
+          one.run({
+            perSecond,
+            seconds,
+            ...(readers === undefined ? {} : { readers }),
+            newestRevision: async () => {
+              const { rows } = await pool.query<{ revision: string }>(
+                'select revision from rooms where id = $1',
+                [roomId],
+              );
+              return Number(rows[0]?.revision);
+            },
+          }),
+        ),
+      );
+      const watched = await ended();
+      return together.map(({ name: part, apps }, n) => {
+        const result = results[n];
+        if (result === undefined) {
+          throw new Error('A room has no result.');
+        }
+        const label = `${part}, ${String(perSecond)} a second`;
+        console.log(`rooms: ${label} done`);
+        return { name: label, apps, perSecond, seconds, ...result, ...watched };
+      });
     };
+    const fullRoom = (apps: number, more = ''): Parameters<RunParts>[0][number] => ({
+      crowd: open,
+      roomId: world.roomId,
+      name: `${String(apps)} apps${more}`,
+      apps,
+    });
     const phases: PhaseResult[] = [];
     let fill: FillResult | null = null;
     for (const [index, apps] of args.apps.entries()) {
       await open.openApps(apps);
       for (const perSecond of args.rates) {
-        phases.push(await phase(apps, perSecond));
+        phases.push(...(await run([fullRoom(apps)], perSecond)));
       }
       if (index === 0 && args.fill > 0) {
         const filling = runFill(pool, world, args.fill);
-        phases.push(await phase(apps, FILL_RATE, ', with the fill-in'));
+        phases.push(...(await run([fullRoom(apps, ', with the fill-in')], FILL_RATE)));
         fill = await filling;
       }
     }
+    const steps = await runSteps(
+      {
+        pool,
+        baseUrl,
+        seconds,
+        full: fullRoom(Math.max(...args.apps)),
+        fullOffice: world.officeId,
+        others: world.others,
+        members: accounts(1, signedInOf(args)),
+        readers: accounts(args.members + joiners + 1, LIST_READERS),
+        chats: args.chats,
+        rushers: accounts(args.members - args.joins + 1, args.joins),
+        run,
+      },
+      phases,
+    );
     return {
       members: args.members,
       minutes: args.minutes,
@@ -540,6 +628,7 @@ async function measure(args: RoomsArgs): Promise<RoomsReport> {
       phases,
       cost,
       fill,
+      steps,
     };
   } finally {
     crowd?.close();
