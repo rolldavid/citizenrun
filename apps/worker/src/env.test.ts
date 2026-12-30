@@ -278,6 +278,22 @@ describe('loadEnv', () => {
     }
   });
 
+  it('opens the key log with the login of its writer once there is a password for it', () => {
+    const secret = (byte: number): string => Buffer.alloc(32, byte).toString('base64');
+    const pair = { KEY_LOG_NAME_SECRET: secret(1), KEY_LOG_SIGNING_KEY: secret(2) };
+    const password = Buffer.alloc(32, 0xfb).toString('base64url');
+    const env = loadEnv(deployed('staging', { ...pair, KEY_LOG_DB_PASSWORD: password }));
+    expect(env.keyLog?.databaseUrl).toBe(
+      `postgresql://keylog_writer:${password}@localhost:5432/keylog`,
+    );
+    expect(env.DATABASE_URL).not.toContain('keylog');
+    // Alone it makes no log, and one that would not stand in a URL as it is gets refused.
+    expect(loadEnv(deployed('staging', { KEY_LOG_DB_PASSWORD: password })).keyLog).toBeNull();
+    const error = refusal(deployed('staging', { ...pair, KEY_LOG_DB_PASSWORD: 'p@ss/word' }));
+    expect(error.variables).toEqual(['KEY_LOG_DB_PASSWORD']);
+    expect(error.message).not.toContain('p@ss');
+  });
+
   it('stops without APP_SECRET', () => {
     for (const source of [
       infra('local', { APP_SECRET: undefined }),

@@ -211,6 +211,7 @@ export default defineRailway((ctx) => {
       APP_SECRET_PREVIOUS: preserve(), // sealed; absent until the first APP_SECRET rotation
       KEY_LOG_NAME_SECRET: preserve(), // sealed; same value as on api
       KEY_LOG_SIGNING_KEY: preserve(), // sealed; worker only
+      KEY_LOG_DB_PASSWORD: preserve(), // sealed; worker only: the log's own login
       EMAIL_MONTHLY_QUOTA: '3000', // D-444
       EMAIL_DAILY_QUOTA: '100', // D-444
       ...bucketVars('DATA', data), // D-133

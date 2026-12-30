@@ -1,4 +1,8 @@
-import { KEY_LOG_SECRET_PATTERN, keyLogDatabaseUrl } from '@citizenrun/db';
+import {
+  KEY_LOG_PASSWORD_PATTERN,
+  KEY_LOG_SECRET_PATTERN,
+  keyLogDatabaseUrl,
+} from '@citizenrun/db';
 import { EnvError, parseEnv } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -270,10 +274,17 @@ function geoCap(fallback: number) {
 
 // The two secrets of the key log, each 32 bytes in base64: a pair, or neither.
 const KEY_LOG_SECRETS = ['KEY_LOG_NAME_SECRET', 'KEY_LOG_SIGNING_KEY'] as const;
+// The password of the log's own login. Without one, as on a developer's machine, the log is opened with the
+// application's, which may write there only where the script for the roles was never run.
+const KEY_LOG_PASSWORD = 'KEY_LOG_DB_PASSWORD';
 
 // A half or a malformed value is refused everywhere: a log under a wrong key would be another log.
 function parseKeyLog(source: Source, problems: Set<string>): WorkerEnv['keyLog'] {
   const [nameSecret, signingKey] = KEY_LOG_SECRETS.map((name) => source[name]);
+  const password = source[KEY_LOG_PASSWORD];
+  if (password !== undefined && !KEY_LOG_PASSWORD_PATTERN.test(password)) {
+    problems.add(KEY_LOG_PASSWORD);
+  }
   if (nameSecret === undefined && signingKey === undefined) {
     return null;
   }
@@ -289,7 +300,7 @@ function parseKeyLog(source: Source, problems: Set<string>): WorkerEnv['keyLog']
     return null;
   }
   // One that is no URL is refused by the schema.
-  const databaseUrl = keyLogDatabaseUrl(source.DATABASE_URL);
+  const databaseUrl = keyLogDatabaseUrl(source.DATABASE_URL, password);
   return databaseUrl === null ? null : Object.freeze({ databaseUrl, nameSecret, signingKey });
 }
 

@@ -789,6 +789,7 @@ export const SEALED: readonly { service: string; key: string }[] = [
   { service: 'api', key: 'KEY_LOG_NAME_SECRET' },
   { service: 'worker', key: 'KEY_LOG_NAME_SECRET' },
   { service: 'worker', key: 'KEY_LOG_SIGNING_KEY' },
+  { service: 'worker', key: 'KEY_LOG_DB_PASSWORD' },
   ...OWNER_VALUE_TARGETS.filter((row) => row.sealed).flatMap((row) =>
     row.services.map((service) => ({ service, key: row.variable })),
   ),
@@ -2557,11 +2558,15 @@ const KEY_LOG_VARIABLES = [
   { service: 'worker', key: 'KEY_LOG_NAME_SECRET' },
   { service: 'worker', key: 'KEY_LOG_SIGNING_KEY' },
 ] as const;
+/** The password of the log's writer, on the worker alone. Unlike the two secrets it can be made anew. */
+const KEY_LOG_PASSWORD = 'KEY_LOG_DB_PASSWORD';
+const KEY_LOG_MARKER = '{{KEY_LOG_WRITER_VERIFIER}}';
 
 /**
  * Makes the key log's database with its two roles and gives the services its secrets. The secrets are
  * made once: a log that has names in it can never take others. When some are missing they come out of the
- * generated-secrets file or the password manager, and are never made anew.
+ * generated-secrets file or the password manager, and are never made anew. The writer's password is made
+ * whenever the worker has none, so a run on an environment that has a log adds that and leaves the rest.
  */
 async function stepKeyLog(ctx: Ctx, out: StepPrinter): Promise<void> {
   const lists = new Map<string, VariableList>();
@@ -2588,7 +2593,20 @@ async function stepKeyLog(ctx: Ctx, out: StepPrinter): Promise<void> {
       made.set(key, ctx.randomBytes(32).toString('base64'));
     }
   }
-  const sql = readFileSync(join(ctx.io.repoRoot, KEY_LOG_SQL), 'utf8');
+  const hasPassword = lists.get('worker')?.has(KEY_LOG_PASSWORD) === true;
+  if (!hasPassword && stored[KEY_LOG_PASSWORD] === undefined) {
+    made.set(KEY_LOG_PASSWORD, ctx.randomBytes(32).toString('base64url'));
+  }
+  // One that nobody wrote down here stays as it is, as with the roles of the application.
+  const password = made.get(KEY_LOG_PASSWORD) ?? stored[KEY_LOG_PASSWORD];
+  const template = readFileSync(join(ctx.io.repoRoot, KEY_LOG_SQL), 'utf8');
+  const sql =
+    password === undefined
+      ? template.replace(` password '${KEY_LOG_MARKER}'`, () => '')
+      : template.replace(KEY_LOG_MARKER, () => scramVerifier(password));
+  if (sql.includes('{{')) {
+    throw new StepError('key-log.sql still holds a {{ marker after replacement');
+  }
   const applied = await cli(ctx, 'railway', sshArgs(ctx, PSQL), { stdin: sql, mutating: true });
   if (applied.code !== 0) {
     out.line('fail', `key-log.sql on ${ctx.args.dbService}: exit ${String(applied.code)}`);
@@ -2613,8 +2631,15 @@ async function stepKeyLog(ctx: Ctx, out: StepPrinter): Promise<void> {
     }
     out.line('ok', `${key} on ${service} set`);
   }
+  if (hasPassword || password === undefined) {
+    out.line('skip', `${KEY_LOG_PASSWORD} on worker present`);
+  } else if (await setVariable(ctx, out, 'worker', KEY_LOG_PASSWORD, password)) {
+    out.line('ok', `${KEY_LOG_PASSWORD} on worker set`);
+  } else {
+    return;
+  }
   ctx.nextNote =
-    'put the two secrets into the password manager and seal them (--only seal), deploy worker and api, then turn protected_key_log on (RB-key-log)';
+    'put the two secrets and the password into the password manager and seal them (--only seal), deploy worker and api, then turn protected_key_log on (RB-key-log)';
 }
 
 function pick(record: Record<string, unknown>, names: readonly string[]): string | null {
