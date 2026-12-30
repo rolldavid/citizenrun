@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest';
 const HELD: Readonly<Record<string, string>> = {
   'https://cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/?download=-2026985457':
     'the number of a download reads as a phone; the pipeline fetches it and no answer sends it',
+  'https://maplight.atlassian.net/wiki/rest/api/content/2763390977/child/attachment?limit=100&expand=version':
+    'the Confluence content id reads as a phone; the pipeline fetches it and no answer sends it',
 };
 
 const ROOT = join(import.meta.dirname, '../../data');

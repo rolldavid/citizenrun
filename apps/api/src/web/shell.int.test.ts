@@ -1205,6 +1205,28 @@ describe('the first page and the public pages', () => {
     expect(off).not.toContain('data-os-app');
   });
 
+  it("the app starts after the photo of a person's page, and the first picture there is that photo", async () => {
+    const testApp = await createTestApp();
+    const person = await insertPerson(testApp.deps.db, {
+      photoKey: 'people/fixture-photo.jpg',
+      photoWidth: 320,
+      photoHeight: 480,
+      photoCredit: 'Fixture Office',
+      photoLicense: 'CC-BY-4.0',
+    });
+    const html = await (await send(testApp, 'GET', `/c/${person.slug}`)).text();
+    const photo = '/m/people/fixture-photo.jpg';
+    expect(html).toContain(`<link rel="preload" as="image" href="${photo}" fetchpriority="high">`);
+    // The start waits for the first picture of the hero: the one on the first screen.
+    expect(/<img [^>]*src="([^"]+)"/.exec(html)?.[1]).toBe(photo);
+    expect(html).toMatch(new RegExp(`class="os-page__plate"[^>]*><img src="${photo}"`));
+    expect(html).toContain(
+      `<link rel="preload" as="script" href="${CHUNK}" fetchpriority="low" data-os-app>`,
+    );
+    expect(html).toContain(`<script>${HERO_FIRST_JS}</script>`);
+    expect(html).not.toContain(`<script src="${CHUNK}" defer></script>`);
+  });
+
   it('the hero stylesheet is allowed by the policy', async () => {
     const testApp = await createTestApp();
     const response = await send(testApp, 'GET', '/welcome');

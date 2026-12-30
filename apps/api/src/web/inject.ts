@@ -307,9 +307,9 @@ export function publicPageResult(
     kind: 'page',
     head,
     body,
-    // The first screen of a page answers before the app is here, and its photo may come later: the app
-    // waits for the image of a plain summary alone.
-    heroImage: summaryOn && parts.preloadSrc !== null && parts.heroCss !== 'page',
+    // The image is what a visitor waits for longest. An app that starts beside it keeps it off the
+    // screen, so the app starts once it is painted, and in any case after HERO_FIRST_LIMIT_MS.
+    heroImage: summaryOn && parts.preloadSrc !== null,
     noindexHeader: parts.noindexHeader,
   };
 }

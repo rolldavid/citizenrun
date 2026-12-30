@@ -147,6 +147,7 @@ function itemKeyOf(item: ExploreItem): string {
       return `office:${item.office.id}`;
     case 'candidate':
       return `candidate:${item.candidacy.id}`;
+    case 'post':
     default:
       return 'unknown';
   }
@@ -210,7 +211,6 @@ export function toExploreCell(
   office: (o: OfficeSummary) => OfficeEntry,
 ): ExploreCell | null {
   const phase = item.phase === undefined ? {} : { phase: item.phase };
-  // A post and a kind this build does not know match no case and give null.
   switch (item.kind) {
     case 'office':
       return { kind: 'office', office: office(item.office), ...phase };
@@ -222,6 +222,7 @@ export function toExploreCell(
         href: `/c/${item.candidacy.person.slug}`,
         ...phase,
       };
+    case 'post':
     default:
       return null;
   }

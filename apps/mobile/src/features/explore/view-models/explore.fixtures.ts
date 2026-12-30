@@ -17,10 +17,7 @@ import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-tex
 import {
   FIXTURE_BELL_ID,
   FIXTURE_CRUZ_PERSON_ID,
-  fixturePhotoMedia,
-  fixturePost,
   fixtureUser,
-  fixtureVideoMedia,
 } from '@/lib/view-models/__fixtures__/social';
 import type { OfficeEntry, PersonOffice } from '@/lib/view-models/common.types';
 import { buildUserEntry } from '@/lib/view-models/user-href';
@@ -784,11 +781,6 @@ function longOffice(office: OfficeSummary): OfficeSummary {
     votesLow: longFigure(office.votesLow, LONG_NUMBERS.votes),
     votesHigh: longFigure(office.votesHigh, LONG_NUMBERS.votes),
   };
-}
-
-/** The user with a name and a handle at their limits. */
-function longUser(user: UserSummary): UserSummary {
-  return { ...user, name: LONG_TEXT.personName, handle: LONG_TEXT.handle };
 }
 
 function longCandidate(cell: CandidateCell): CandidateCell {

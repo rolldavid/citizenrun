@@ -12,6 +12,10 @@ import {
   readGaSwccSupervisors,
 } from '../../../sources/state-local-rosters/ga-swcc.ts';
 import {
+  GA_ATLANTA_COUNCIL,
+  readGaAtlantaCouncil,
+} from '../../../sources/state-local-rosters/ga-atlanta-council.ts';
+import {
   GA_FULTON_COMMISSION,
   readFultonCommission,
 } from '../../../sources/state-local-rosters/ga-fulton-commission.ts';
@@ -57,6 +61,7 @@ export const READERS: readonly DirectoryReader[] = [
   [GA_CLERKS.key, readGaClerks],
   [GA_TAX.key, readGaTax],
   [GA_FULTON_COMMISSION.key, readFultonCommission],
+  [GA_ATLANTA_COUNCIL.key, (ctx) => readGaAtlantaCouncil(ctx)],
   [GA_APPELLATE_JUDGES.key, readGaAppellateJudges],
   [GA_SWCC_SUPERVISORS.key, readGaSwccSupervisors],
   [GA_DEKALB_COMMISSION.key, readDeKalbCommission],

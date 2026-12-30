@@ -215,9 +215,7 @@ describe('NH school and education boards', () => {
         expect(office.placeholder, key).toBe(true);
         expect(office.body_size, key).toBeNull();
         expect(office.term_years, key).toBeNull();
-        expect(office.partisan, key).toBe(
-          key === SHAKER || key === MERRIMACK_VALLEY ? false : null,
-        );
+        expect(office.partisan, key).toBe(key === PASQUANEY ? null : false);
         expect(office.pay_annual_cents, key).toBeNull();
       }
     }

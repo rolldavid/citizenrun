@@ -509,9 +509,9 @@ describe('OH statewide family', () => {
     expect(seats.map((entry) => entry.key)).toEqual(PENSION_SEATS.map(([key]) => key));
     for (const seat of seats) {
       expect(
-        [seat.schedule, seat.track_set, seat.partisan, seat.term_years?.value],
+        [seat.schedule, seat.track_set, seat.partisan?.value ?? null, seat.term_years?.value],
         seat.key,
-      ).toEqual(['oh_pension_board', 'oh_pension_board', null, 4]);
+      ).toEqual(['oh_pension_board', 'oh_pension_board', false, 4]);
     }
     const slugs = new Set(PENSION_SEATS.map(([, title]) => office(title).slug));
     const elections = run.expand.elections.filter((e) => slugs.has(e.office_key));

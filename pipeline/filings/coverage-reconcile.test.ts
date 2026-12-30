@@ -6,8 +6,8 @@ import { loadTableAdapterConfigs } from './adapters/table/config.ts';
 import { reconcileFilingAuthorityCoverage } from './coverage-reconcile.ts';
 import { localOnlySources } from './local-only.ts';
 
-describe('national filing-authority and 14-jurisdiction candidate-route reconciliation', () => {
-  it('reconciles all 51 states/DC, US, and 5 territories against committed registries with NE present and all 14 zero-adapter jurisdictions explicitly dispositioned', async () => {
+describe('national filing-authority and 51-jurisdiction candidate-route reconciliation', () => {
+  it('reconciles all 51 states/DC, US, and 5 territories against committed registries with NE present and 0 zero-adapter jurisdictions', async () => {
     const [tableConfigs, snapshots, crawlRegistries, sources] = await Promise.all([
       loadTableAdapterConfigs(),
       loadSnapshotSources(),
@@ -40,50 +40,33 @@ describe('national filing-authority and 14-jurisdiction candidate-route reconcil
     expect(ne?.directAdapterIds).toContain('ne-sos');
     expect(ne?.routeClass).toBe('direct_adapter');
 
-    // Every one of the 14 zero-adapter jurisdictions is explicitly reported with disposition and next action.
-    expect(report.uncoveredDirectAdapterJurisdictions).toEqual([
-      'AL',
-      'AR',
-      'CT',
-      'HI',
-      'IA',
-      'IN',
-      'MA',
-      'ME',
-      'MN',
-      'NV',
-      'NY',
-      'OR',
-      'RI',
-      'SD',
-    ]);
-    expect(report.registrySiteWithoutListPagesJurisdictions).toEqual([
-      'IA',
-      'IN',
-      'ME',
-      'MN',
-      'NV',
-      'NY',
-      'RI',
-    ]);
-    expect(report.registryCandidatePagesOnlyJurisdictions).toEqual(['AR', 'CT', 'HI', 'OR']);
-    expect(report.snapshotOnlyJurisdictions).toEqual(['AL', 'MA', 'SD']);
+    // All 51/51 states + DC now have at least one registered filing adapter (0 zero-adapter jurisdictions).
+    expect(report.uncoveredDirectAdapterJurisdictions).toEqual([]);
+    expect(report.registrySiteWithoutListPagesJurisdictions).toEqual([]);
+    expect(report.registryCandidatePagesOnlyJurisdictions).toEqual([]);
+    expect(report.snapshotOnlyJurisdictions).toEqual([]);
+    expect(report.totals.directAdapterStates + report.totals.noticeOrLocalOnlyStates).toBe(51);
 
-    for (const code of report.uncoveredDirectAdapterJurisdictions) {
-      const row = report.statesAndDc.find((r) => r.code === code);
-      expect(row?.disposition.length).toBeGreaterThan(20);
-      expect(row?.nextAction.length).toBeGreaterThan(20);
+    for (const row of report.statesAndDc) {
+      expect(row.adapterIds.length).toBeGreaterThanOrEqual(1);
+      expect(row.disposition.length).toBeGreaterThan(20);
+      expect(row.nextAction.length).toBeGreaterThan(20);
     }
 
     // Indiana's explicit in-sos schedule gap is surfaced both on IN and in unscheduledHourlySources.
     const indiana = report.statesAndDc.find((row) => row.code === 'IN');
+    expect(indiana?.routeClass).toBe('direct_adapter');
+    expect(indiana?.directAdapterIds).toContain('in-sos');
     expect(indiana?.unscheduledHourlySourceIds).toContain('in-sos');
-    expect(indiana?.nextAction).toContain('in-sos');
+    expect(indiana?.disposition).toContain('in-sos');
     expect(report.unscheduledHourlySources.some((gap) => gap.id === 'in-sos')).toBe(true);
 
-    // Massachusetts preserves its private-contact restriction note.
+    // Massachusetts has its direct campaign-finance adapter alongside its snapshot-only ma-sos path.
     const ma = report.statesAndDc.find((row) => row.code === 'MA');
-    expect(ma?.nextAction).toContain('private-contact');
+    expect(ma?.routeClass).toBe('direct_adapter');
+    expect(ma?.directAdapterIds).toContain('ma-ocpf-finance');
+    expect(ma?.snapshotOnlyIds).toContain('ma-sos');
+    expect(ma?.unscheduledHourlySourceIds).toContain('ma-sos');
 
     // Federal (`US`) and all 5 U.S. territories (`AS`, `GU`, `MP`, `PR`, `VI`) are reported explicitly.
     expect(report.federal.code).toBe('US');

@@ -1,4 +1,4 @@
-import { typeRoles } from '@citizenrun/shared';
+import { BRAND, typeRoles } from '@citizenrun/shared';
 import { landingWide, landingWords } from '@citizenrun/shared/landing';
 import { useState } from 'react';
 import type { JSX } from 'react';
@@ -205,7 +205,7 @@ export function LandingHero({
           <View style={stage === null ? null : { maxWidth: hero.lineRoom * stage.scale }}>
             <TextGrow even by={grown(lineRole, hero.line)}>
               <Text role={lineRole} tone="onHero">
-                {keepEnd(t('landing:hero.line'))}
+                {keepEnd(t('landing:hero.line', { appName: BRAND.displayName }))}
               </Text>
             </TextGrow>
           </View>
