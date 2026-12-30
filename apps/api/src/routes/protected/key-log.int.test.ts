@@ -1,4 +1,5 @@
-import { chatIdentities, users } from '@citizenrun/db';
+import { randomUUID } from 'node:crypto';
+import { chatIdentities, sessions, users } from '@citizenrun/db';
 import { getTestDb, KeyLogDatabases } from '@citizenrun/db/testing';
 import {
   beginLog,
@@ -19,8 +20,9 @@ import { ERROR_CODES } from '@citizenrun/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { FLAG_CACHE_MS } from '@citizenrun/db';
-import { LOOKUPS_PER_HOUR } from '../../services/protected/key-log.ts';
+import { LOOKUPS_PER_HOUR, proofsOf } from '../../services/protected/key-log.ts';
 import type { KeyLogOwn, KeyLogState, ProtectedIdentities } from '../../services/protected/wire.ts';
+import type { Viewer } from '../../middleware/session.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
@@ -190,7 +192,8 @@ describe('the key log beside the lists of devices', () => {
       await at.put(name);
       return real.lookup(asks);
     };
-    Object.assign(deps, { keyLog: { lookup } });
+    const state = (epoch?: number) => real.state(epoch);
+    Object.assign(deps, { keyLog: { lookup, state } });
     const { lists } = await ann.took<ProtectedIdentities>(
       await ann.post('/chat-identities', asked([ben], false)),
     );
@@ -291,6 +294,92 @@ describe('the key log beside the lists of devices', () => {
     at.testApp.deps.clock.advance(3_600_000);
     expect(await ask()).not.toBeNull();
   });
+});
+
+/** The log's pool, on a machine so busy that each connection takes this long. */
+const slowly = (pool: LogWriter['pool'], ms: number): LogWriter['pool'] => ({
+  connect: async () => {
+    await new Promise((resolve) => setTimeout(resolve, ms));
+    return pool.connect();
+  },
+});
+
+describe('the key log on a slow day', () => {
+  it('answers a question about very many in part, and nobody else has to wait for it', async () => {
+    const { ann, ben } = await two(at.testApp);
+    await at.put({ type: 'account', account: ben.account });
+    const { deps } = at.testApp;
+    const { names, pool } = at.writer;
+    Object.assign(deps, { keyLog: new KeyLog({ pool: slowly(pool, 100), names }) });
+    const [viewer] = await db()
+      .select({ userId: sessions.userId, sessionId: sessions.id })
+      .from(sessions)
+      .where(eq(sessions.userId, ann.account));
+    if (viewer === undefined) throw new Error('There is no session.');
+    const many = [ben.account, ...Array.from({ length: 99 }, () => randomUUID())];
+    const from = performance.now();
+    const said = await proofsOf(deps, viewer as Viewer, { accounts: many, handles: false });
+    expect(performance.now() - from).toBeLessThan(2900);
+    expect(said.get(ben.account)?.proof).toMatchObject({ type: 'lookup' });
+    expect(said.size).toBeGreaterThan(1);
+    expect(said.size).toBeLessThan(many.length);
+    // Only what was answered counts, for the app has to ask for the others again.
+    const [count] = await db().execute<{ count: number }>(
+      sql`select count from rate_limits where key like '%keylog_lookups%'`,
+      'objects',
+    );
+    expect(count?.count).toBe(said.size);
+    const next = await proofsOf(deps, viewer as Viewer, { accounts: [ben.account], handles: true });
+    expect(next.get(ben.account)?.proof).toMatchObject({ type: 'lookup' });
+  }, 30_000);
+
+  it('makes a proof of one state once, and another one when the log has gone on', async () => {
+    const { ann, ben } = await two(at.testApp);
+    await at.put({ type: 'account', account: ben.account });
+    let reads = 0;
+    const { names, pool } = at.writer;
+    const counted = {
+      connect: () => {
+        reads += 1;
+        return pool.connect();
+      },
+    };
+    Object.assign(at.testApp.deps, { keyLog: new KeyLog({ pool: counted, names }) });
+    const proofBy = async (one: TestPhone, other: TestPhone) => {
+      const { lists } = await one.took<ProtectedIdentities>(
+        await one.post('/chat-identities', asked([other])),
+      );
+      return lists[0]?.proof;
+    };
+    const first = await proofBy(ann, ben);
+    const before = reads;
+    expect(await proofBy(ann, ben)).toEqual(first);
+    // The newest state is asked for once a second, and nothing else.
+    expect(reads - before).toBeLessThanOrEqual(1);
+    await at.put({ type: 'account', account: ann.account });
+    await expect
+      .poll(async () => (await proofBy(ann, ben))?.state.epoch, { timeout: 5000 })
+      .toBe(2);
+    const later = await proofBy(ann, ben);
+    const keys = await keysOf(at);
+    if (later == null) throw new Error('There is no proof.');
+    const account: LogName = { type: 'account', account: ben.account };
+    expect((await checkLookup(keys, account, read(later))).value).toEqual(await truth(account));
+  });
+
+  it('goes on answering for a state while somebody asks for very many steps', async () => {
+    const { ann } = await two(at.testApp);
+    await at.put({ type: 'account', account: ann.account });
+    const { deps, request } = at.testApp;
+    const { names, pool } = at.writer;
+    Object.assign(deps, { openKeyLog: new KeyLog({ pool: slowly(pool, 400), names }) });
+    const flood = Array.from({ length: 25 }, () => request.get('/v1/chat-log/follow?from=0&to=1'));
+    const states = Array.from({ length: 3 }, () => request.get('/v1/chat-log/state?epoch=1'));
+    expect((await Promise.all(states)).map(({ status }) => status)).toEqual([200, 200, 200]);
+    const statuses = (await Promise.all(flood)).map(({ status }) => status);
+    expect(new Set(statuses)).toEqual(new Set([200, ERROR_CODES.unavailable.status]));
+    expect((await request.get('/v1/chat-log/state?epoch=1')).status).toBe(200);
+  }, 30_000);
 });
 
 describe('the key log for whoever watches it', () => {

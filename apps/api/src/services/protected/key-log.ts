@@ -17,12 +17,23 @@ import type { KeyLogOwn, KeyLogState, ProtectedDeviceList } from './wire.ts';
 export const LOOKUPS_PER_HOUR = 600;
 /** The log gets this long for one answer. All who ask the same reader of a process share its connection. */
 const WAIT_MS = 3000;
-/** After it gave none in time nobody waits for it again for so long. */
+/** After a time in which it answered nobody, nobody waits for it again for so long. */
 const REST_MS = 30_000;
 const restsUntil = new WeakMap<KeyLog, number>();
+/** When each reader last gave an answer: one that is only slow does not rest. */
+const answeredAt = new WeakMap<KeyLog, number>();
+/** A question about many people ends after so long, and the rest of them come without a proof. */
+const MANY_MS = 1000;
+/** So many ask for steps at once. They are the longest answers, and a state waits behind them. */
+const FOLLOWS_AT_ONCE = 3;
+let follows = 0;
 /** The newest state is read once for all who ask for it within this time. */
 const NEWEST_MS = 1000;
 const newestOf = new WeakMap<KeyLog, { until: number; state: Promise<SignedState | null> }>();
+/** So many proofs of the newest state stay in memory, about 6 MB: a group asks for the same people at once. */
+const PROOFS_KEPT = 500;
+type Kept = { state: string; proofs: Map<string, NonNullable<Proofs['proof']>> };
+const keptOf = new WeakMap<KeyLog, Kept>();
 /** A proof with its signature as it stands on the wire, at most; with a handle there are two. */
 const PROOF_BYTES = 12_000;
 
@@ -58,13 +69,18 @@ async function ask<T>(
     if ((restsUntil.get(log) ?? 0) > performance.now()) {
       throw new Error('The key log gave no answer a moment ago.');
     }
+    const began = performance.now();
     const late = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(() => {
-        restsUntil.set(log, performance.now() + REST_MS);
+        if ((answeredAt.get(log) ?? 0) < began) {
+          restsUntil.set(log, performance.now() + REST_MS);
+        }
         reject(new Error('The key log took too long.'));
       }, WAIT_MS);
     });
-    return await Promise.race([work(log), late]);
+    const answer = await Promise.race([work(log), late]);
+    answeredAt.set(log, performance.now());
+    return answer;
   } catch (error) {
     const why = error instanceof LogError ? error.code : 'no_answer';
     deps.logger.warn('keylog.unavailable', { why });
@@ -136,8 +152,16 @@ export async function followLog(
   { from, to }: { from: number; to: number },
 ): Promise<{ proof: string }> {
   await requireLog(deps);
-  const steps = await ask(deps, (log) => log.follow(from, to), deps.openKeyLog);
-  return { proof: base64url(steps) };
+  if (follows >= FOLLOWS_AT_ONCE) {
+    throw new ApiError('unavailable');
+  }
+  follows += 1;
+  try {
+    const steps = await ask(deps, (log) => log.follow(from, to), deps.openKeyLog);
+    return { proof: base64url(steps) };
+  } finally {
+    follows -= 1;
+  }
 }
 
 /** What stands under the own account and the own handle; 404 until the first of it is logged. */
@@ -163,6 +187,18 @@ export async function readOwnLog(
   return { account: proofOf(account), handle: ofHandle === null ? null : proofOf(ofHandle) };
 }
 
+/** The proofs that were made for this very state, with the time it was signed. */
+function keptFor(log: KeyLog, newest: SignedState | null): Kept['proofs'] {
+  const state = newest === null ? '' : `${String(newest.state.epoch)} ${String(newest.time)}`;
+  const kept = keptOf.get(log);
+  if (kept?.state === state) {
+    return kept.proofs;
+  }
+  const proofs: Kept['proofs'] = new Map();
+  keptOf.set(log, { state, proofs });
+  return proofs;
+}
+
 type Proofs = Pick<ProtectedDeviceList, 'proof' | 'handleProof' | 'provenHandle'>;
 
 /** What the proofs of so many people take in an answer. */
@@ -172,7 +208,8 @@ export async function proofBytesOf(deps: Deps, people: number): Promise<number> 
 
 /**
  * What the log says of these people, whose lists the viewer may see. Never an error: whoever is not in
- * the answer comes without a proof, and so do all when the viewer has asked for too many.
+ * the answer comes without a proof, and so do all when the viewer has asked for too many. Of very many it
+ * answers for the first ones, and counts only those; the app asks for the others again.
  */
 export async function proofsOf(
   deps: Deps,
@@ -183,7 +220,8 @@ export async function proofsOf(
   if (accounts.length === 0 || !(await isOn(deps))) {
     return said;
   }
-  const units = accounts.length * (handles ? 2 : 1);
+  const each = handles ? 2 : 1;
+  const units = accounts.length * each;
   const now = deps.clock.now();
   const key = userKey(viewer.userId, 'keylog_lookups', '1h');
   if ((await countWindow(deps.db, key, '1h', now, units)) > LOOKUPS_PER_HOUR) {
@@ -200,11 +238,33 @@ export async function proofsOf(
   const handleOf = new Map(rows.map(({ id, handle }) => [id, handle]));
   try {
     await ask(deps, async (log) => {
+      const until = performance.now() + MANY_MS;
+      const newest = await newestState(log);
+      const kept = keptFor(log, newest);
       const look = async (name: LogName): Promise<Proofs['proof']> => {
-        const proof = await log.lookup(name);
-        return proof === null ? null : proofOf(proof);
+        const key = name.type === 'account' ? name.account : `@${name.handle}`;
+        const before = kept.get(key);
+        if (before !== undefined) {
+          return before;
+        }
+        const read = await log.lookup(name);
+        answeredAt.set(log, performance.now());
+        if (read === null) {
+          // Not kept: it may be in the log with the next question.
+          return null;
+        }
+        const proof = proofOf(read);
+        // One of a state that came meanwhile is given, and not kept with those of this one.
+        const isOfThis = read.state.epoch === newest?.state.epoch && read.time === newest.time;
+        if (isOfThis && kept.size < PROOFS_KEPT) {
+          kept.set(key, proof);
+        }
+        return proof;
       };
       for (const account of accounts) {
+        if (performance.now() > until) {
+          return;
+        }
         const handle = handleOf.get(account);
         const proof = await look({ type: 'account', account });
         const handleProof = handle === undefined ? null : await look({ type: 'handle', handle });
@@ -219,5 +279,9 @@ export async function proofsOf(
     }
   }
   // A copy: what is still under way after the time ran out changes no answer.
-  return new Map(said);
+  const given = new Map(said);
+  if (given.size < accounts.length) {
+    await countWindow(deps.db, key, '1h', now, (given.size - accounts.length) * each);
+  }
+  return given;
 }
