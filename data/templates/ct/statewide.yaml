@@ -577,7 +577,11 @@ statewide:
       citation: 'Conn. Gen. Stat. § 10-183l(a)(2)'
     schedule: 'ct_pension_board'
     track_set: 'ct_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.cga.ct.gov/current/pub/chap_167a.htm"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Conn. Gen. Stat. § 10-183l(a)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -621,7 +625,11 @@ statewide:
     term_limit_terms: null
     schedule: 'ct_pension_board'
     track_set: 'ct_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.cga.ct.gov/current/pub/chap_167a.htm"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Conn. Gen. Stat. § 10-183l(a)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -665,7 +673,11 @@ statewide:
     term_limit_terms: null
     schedule: 'ct_pension_board'
     track_set: 'ct_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.cga.ct.gov/current/pub/chap_167a.htm"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Conn. Gen. Stat. § 10-183l(a)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -709,7 +721,11 @@ statewide:
     term_limit_terms: null
     schedule: 'ct_pension_board'
     track_set: 'ct_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://www.cga.ct.gov/current/pub/chap_167a.htm"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Conn. Gen. Stat. § 10-183l(a)"
     powers:
       - power: 'pension-investment'
         relevance: 3

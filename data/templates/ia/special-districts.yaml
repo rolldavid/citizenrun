@@ -517,7 +517,11 @@ special_districts:
         # (D-330).
         schedule: 'ia_district_local'
         track_set: 'ia_district_by_notice'
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://www.legis.iowa.gov/docs/code/39.pdf"
+          quote: "There shall be elected at each general election, on a nonpartisan basis, the following officers:"
+          citation: "Iowa Code § 39.21"
         # D-942: both listing units lie in counties the first levy sentence of 357.25 governs.
         powers:
           - power: 'water-supply-rates'
@@ -984,7 +988,11 @@ special_districts:
         term_limit_terms: null
         schedule: ia_district_local
         track_set: ia_district_by_notice
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://www.legis.iowa.gov/docs/code/39.pdf"
+          quote: "There shall be elected at each general election, on a nonpartisan basis, the following officers:"
+          citation: "Iowa Code § 39.21"
         powers: []
         pay: null
         pay_range: null
@@ -1079,7 +1087,11 @@ special_districts:
         term_limit_terms: null
         schedule: ia_district_local
         track_set: ia_district_by_notice
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://www.legis.iowa.gov/docs/code/39.pdf"
+          quote: "There shall be elected at each general election, on a nonpartisan basis, the following officers:"
+          citation: "Iowa Code § 39.21"
         powers: []
         pay: null
         pay_range: null
@@ -1136,7 +1148,11 @@ special_districts:
         term_limit_terms: null
         schedule: ia_district_local
         track_set: ia_district_by_notice
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://www.legis.iowa.gov/docs/code/39.pdf"
+          quote: "There shall be elected at each general election, on a nonpartisan basis, the following officers:"
+          citation: "Iowa Code § 39.21"
         powers: []
         pay: null
         pay_range: null

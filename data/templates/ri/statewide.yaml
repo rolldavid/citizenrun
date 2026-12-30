@@ -418,7 +418,11 @@ statewide:
     term_limit_terms: null
     schedule: 'ri_pension_board'
     track_set: 'ri_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "R.I. Gen. Laws § 36-8-4(c)(2)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -467,7 +471,11 @@ statewide:
     term_limit_terms: null
     schedule: 'ri_pension_board'
     track_set: 'ri_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "R.I. Gen. Laws § 36-8-4(c)(2)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -516,7 +524,11 @@ statewide:
     term_limit_terms: null
     schedule: 'ri_pension_board'
     track_set: 'ri_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "R.I. Gen. Laws § 36-8-4(c)(2)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -565,7 +577,11 @@ statewide:
     term_limit_terms: null
     schedule: 'ri_pension_board'
     track_set: 'ri_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "R.I. Gen. Laws § 36-8-4(c)(2)"
     powers:
       - power: 'pension-investment'
         relevance: 3

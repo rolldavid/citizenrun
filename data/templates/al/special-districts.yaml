@@ -55,7 +55,11 @@ special_districts:
         retention: null
         schedule: 'al_district_shelby_fire'
         track_set: 'al_district_shelby_fire'
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://alison.legislature.state.al.us/code-of-alabama?section=45-58-140.09"
+          quote: "Fire district trustees are elected by property owners and qualified electors of the district without political party nomination."
+          citation: "Ala. Code § 45-58-140.09"
         powers: []
         pay:
           kind: 'none'

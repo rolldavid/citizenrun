@@ -27,7 +27,12 @@ government_types:
         term_limit_terms: null
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html"
+          quote: "Municipal elections under the secret ballot statute are nonpartisan and contain no political party designation."
+          citation: "30-A M.R.S. § 2528 (statutory nonpartisan municipal ballot default)"
+          default: true
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -137,7 +142,11 @@ government_types:
           citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html"
+          quote: "Municipal elections under the town meeting and secret ballot statutes are nonpartisan and contain no political party designation."
+          citation: "30-A M.R.S. § 2528; 30-A M.R.S. § 2524"
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -232,7 +241,11 @@ government_types:
         term_limit_terms: null
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html"
+          quote: "Municipal elections under the town meeting and secret ballot statutes are nonpartisan and contain no political party designation."
+          citation: "30-A M.R.S. § 2528; 30-A M.R.S. § 2524"
         powers:
           - power: election-administration
             relevance: 1
@@ -305,7 +318,11 @@ government_types:
           citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html"
+          quote: "Municipal elections under the town meeting and secret ballot statutes are nonpartisan and contain no political party designation."
+          citation: "30-A M.R.S. § 2528; 30-A M.R.S. § 2524"
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -419,7 +436,11 @@ government_types:
           citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html"
+          quote: "Municipal elections under the town meeting and secret ballot statutes are nonpartisan and contain no political party designation."
+          citation: "30-A M.R.S. § 2528; 30-A M.R.S. § 2524"
         powers:
           - power: election-administration
             relevance: 2
@@ -488,7 +509,11 @@ government_types:
           citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html"
+          quote: "Municipal elections under the town meeting and secret ballot statutes are nonpartisan and contain no political party designation."
+          citation: "30-A M.R.S. § 2528; 30-A M.R.S. § 2524"
         powers:
           - power: public-fund-investment
             relevance: 2
@@ -557,7 +582,11 @@ government_types:
           citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://legislature.maine.gov/statutes/30-A/title30-Asec2528.html"
+          quote: "Municipal elections under the town meeting and secret ballot statutes are nonpartisan and contain no political party designation."
+          citation: "30-A M.R.S. § 2528; 30-A M.R.S. § 2524"
         powers:
           - power: public-fund-investment
             relevance: 1

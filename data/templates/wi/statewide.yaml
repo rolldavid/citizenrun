@@ -444,7 +444,11 @@ statewide:
     term_limit_terms: null
     schedule: 'wi_pension_board'
     track_set: 'wi_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://docs.legis.wisconsin.gov/document/statutes/15.16"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Wis. Stat. 15.16 (1)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -482,7 +486,11 @@ statewide:
     term_limit_terms: null
     schedule: 'wi_pension_board'
     track_set: 'wi_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://docs.legis.wisconsin.gov/document/statutes/15.16"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Wis. Stat. 15.16 (1)"
     powers:
       - power: 'pension-investment'
         relevance: 3
@@ -520,7 +528,11 @@ statewide:
     term_limit_terms: null
     schedule: 'wi_pension_board'
     track_set: 'wi_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://docs.legis.wisconsin.gov/document/statutes/15.165"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Wis. Stat. 15.165 (3) (a)"
     powers:
       - power: 'pension-investment'
         relevance: 1
@@ -558,7 +570,11 @@ statewide:
     term_limit_terms: null
     schedule: 'wi_pension_board'
     track_set: 'wi_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://docs.legis.wisconsin.gov/document/statutes/15.165"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Wis. Stat. 15.165 (3) (a)"
     powers:
       - power: 'pension-investment'
         relevance: 1
@@ -596,7 +612,11 @@ statewide:
     term_limit_terms: null
     schedule: 'wi_pension_board'
     track_set: 'wi_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://docs.legis.wisconsin.gov/document/statutes/15.165"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Wis. Stat. 15.165 (3) (a)"
     powers:
       - power: 'pension-investment'
         relevance: 1
@@ -634,7 +654,11 @@ statewide:
     term_limit_terms: null
     schedule: 'wi_pension_board'
     track_set: 'wi_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://docs.legis.wisconsin.gov/document/statutes/15.165"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "Wis. Stat. 15.165 (3) (a)"
     powers:
       - power: 'pension-investment'
         relevance: 1

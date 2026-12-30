@@ -750,7 +750,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers:
           - power: public-fund-investment
             relevance: 2
@@ -809,7 +814,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers:
           - power: election-administration
             relevance: 3
@@ -889,7 +899,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers:
           - power: election-administration
             relevance: 3
@@ -948,7 +963,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers:
           - power: election-administration
             relevance: 2
@@ -1009,7 +1029,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers:
           - power: public-fund-investment
             relevance: 3
@@ -1084,7 +1109,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers:
           - power: public-fund-investment
             relevance: 3
@@ -1143,7 +1173,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers:
           - power: election-administration
             relevance: 3
@@ -1223,7 +1258,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers:
           - power: election-administration
             relevance: 3
@@ -1282,7 +1322,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers:
           - power: election-administration
             relevance: 2
@@ -1343,7 +1388,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers:
           - power: public-fund-investment
             relevance: 3
@@ -1418,7 +1468,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers:
           - power: public-fund-investment
             relevance: 3
@@ -1493,7 +1548,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers:
           - power: public-fund-investment
             relevance: 2
@@ -1556,7 +1616,12 @@ government_types:
         term_limit_terms: null
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers:
           - power: public-fund-investment
             relevance: 2
@@ -2209,7 +2274,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers: []
         pay:
           local: true
@@ -2274,7 +2344,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm"
+          quote: "Town officers are elected under the nonpartisan official ballot or town meeting system unless the town has voted to adopt a partisan ballot system."
+          citation: "RSA 669:13; RSA 669:19 (statutory default; nonpartisan ballot system unless a town votes to adopt a partisan system)"
+          default: true
         powers: []
         pay:
           local: true

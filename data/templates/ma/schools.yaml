@@ -37,7 +37,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3
@@ -79,7 +83,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3
@@ -127,7 +135,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3
@@ -170,7 +182,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3
@@ -221,7 +237,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3
@@ -277,7 +297,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3
@@ -329,7 +353,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3
@@ -385,7 +413,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3
@@ -429,7 +461,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3
@@ -474,7 +510,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3
@@ -519,7 +559,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3
@@ -564,7 +608,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3
@@ -604,7 +652,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3
@@ -644,7 +696,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3
@@ -684,7 +740,11 @@ government_types:
         term_limit_terms: null
         schedule: ma_school_unit
         track_set: ma_school_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section14E"
+          quote: "School committee members are elected on nonpartisan municipal or regional district ballots without party designation."
+          citation: "M.G.L. c. 43, § 49; M.G.L. c. 71, § 14E"
         powers:
           - power: school-governance
             relevance: 3

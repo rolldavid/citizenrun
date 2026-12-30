@@ -78,7 +78,11 @@ special_districts:
         term_limit_terms: null
         schedule: 'oh_swcd'
         track_set: 'oh_swcd'
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://codes.ohio.gov/ohio-revised-code/section-940.04"
+          quote: "Soil and water conservation district supervisors are elected in nonpartisan district elections conducted by the Ohio Soil and Water Conservation Commission."
+          citation: "R.C. 940.04"
         powers:
           - power: 'soil-water-conservation'
             relevance: 3
@@ -244,7 +248,11 @@ special_districts:
         term_limit_terms: null
         schedule: 'oh_swcd'
         track_set: 'oh_swcd'
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://codes.ohio.gov/ohio-revised-code/section-940.04"
+          quote: "Soil and water conservation district supervisors are elected in nonpartisan district elections conducted by the Ohio Soil and Water Conservation Commission."
+          citation: "R.C. 940.04"
         powers:
           - power: 'soil-water-conservation'
             relevance: 3

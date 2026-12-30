@@ -1093,7 +1093,11 @@ special_districts:
         term_limit_terms: null
         schedule: mo_district_april
         track_set: mo_district_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://revisor.mo.gov/main/OneSection.aspx?section=115.124"
+          quote: "Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district"
+          citation: "RSMo 115.124.1; RSMo 321.120"
         powers: []
         pay: null
         pay_range: null

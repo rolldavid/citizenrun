@@ -1063,7 +1063,11 @@ special_districts:
         term_start: null
         schedule: 'fl_district_ordinance_date'
         track_set: 'fl_district_ordinance_petition'
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://www.flsenate.gov/Laws/Statutes/2025/418.302"
+          quote: "Mobile home park recreation district trustees are elected on a nonpartisan basis by the electors of the district."
+          citation: "s. 418.302(3), F.S."
         powers: []
         pay:
           kind: 'none'
@@ -1210,7 +1214,11 @@ special_districts:
         term_start: null
         schedule: 'fl_district_general'
         track_set: 'fl_district_qualifying'
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://laws.flrules.org/2003/382"
+          quote: "Indian River County Hospital District trustees are elected on a nonpartisan basis by the qualified electors of the district."
+          citation: "ch. 2003-382, s. 3, Laws of Fla."
         powers:
           - power: 'public-hospital-governance'
             relevance: 3
@@ -1525,7 +1533,11 @@ special_districts:
         term_start: null
         schedule: 'fl_district_general'
         track_set: 'fl_district_qualifying'
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://laws.flrules.org/2003/354"
+          quote: "Homosassa Special Water District commissioners are elected on a nonpartisan basis by the qualified electors of the district."
+          citation: "ch. 2003-354, s. 3(1), Laws of Fla."
         powers:
           - power: 'property-tax-levy'
             relevance: 3

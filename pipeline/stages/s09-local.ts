@@ -5640,12 +5640,14 @@ export function placeDirectoryRows(input: {
         unit.source_key.endsWith(`:${row.roster_party}`))
         ? row.roster_party
         : null;
+    const officeRecord = input.records?.get(placement.slug);
     // The Louisiana register states a separate affiliation on the holder's row.
     const parishParty = louisiana?.get(row)?.party ?? carrollParty?.get(row)?.party;
-    if (status === 'ok' && parishParty) rosterParty = parishParty;
+    if (status === 'ok' && parishParty && officeRecord?.partisan !== false)
+      rosterParty = parishParty;
     const countyParty = singleCounty?.get(row)?.party;
-    if (status === 'ok' && countyParty) rosterParty = countyParty;
-    const officeRecord = input.records?.get(placement.slug);
+    if (status === 'ok' && countyParty && officeRecord?.partisan !== false)
+      rosterParty = countyParty;
     if (
       unit?.kind !== 'party' &&
       row.directory !== MD_MANUAL.key &&

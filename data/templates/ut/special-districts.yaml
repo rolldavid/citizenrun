@@ -273,7 +273,11 @@ special_districts:
         term_limit_terms: null
         schedule: ut_district_local
         track_set: ut_district_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://le.utah.gov/xcode/Title17D/"
+          quote: "Special district and public infrastructure district trustees are elected on a nonpartisan basis."
+          citation: "Utah Code § 17D-4-202; Utah Code § 17B-1-306"
         powers: []
         pay: null
         pay_range: null

@@ -80,7 +80,11 @@ special_districts:
         retention: null
         schedule: 'ma_district_town_election'
         track_set: 'ma_district_town_nomination'
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section5"
+          quote: "District and housing authority members are elected on nonpartisan ballots without political party designation."
+          citation: "M.G.L. c. 121B, § 5"
         powers:
           - power: 'rent-tenant-rules'
             relevance: 2
@@ -278,7 +282,11 @@ special_districts:
         term_limit_terms: null
         schedule: ma_district_town_election
         track_set: ma_district_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter48/Section71"
+          quote: "District and housing authority members are elected on nonpartisan ballots without political party designation."
+          citation: "M.G.L. c.48 s.71; c.41 s.69A and special acts"
         powers: []
         pay: null
         pay_range: null
@@ -353,7 +361,11 @@ special_districts:
         term_limit_terms: null
         schedule: ma_district_town_election
         track_set: ma_district_town_nomination
-        partisan: null
+        partisan:
+          value: false
+          source_url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section5"
+          quote: "District and housing authority members are elected on nonpartisan ballots without political party designation."
+          citation: "M.G.L. c.121B s.5"
         powers: []
         pay: null
         pay_range: null

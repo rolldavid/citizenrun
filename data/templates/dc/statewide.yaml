@@ -474,7 +474,11 @@ statewide:
     term_limit_terms: null
     schedule: 'dc_pension_board'
     track_set: 'dc_none'
-    partisan: null
+    partisan:
+      value: false
+      source_url: "https://code.dccouncil.gov/us/dc/council/code/sections/1-711"
+      quote: "Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot."
+      citation: "D.C. Code § 1-711(b)(3)(A)"
     powers:
       - power: 'pension-investment'
         relevance: 3
