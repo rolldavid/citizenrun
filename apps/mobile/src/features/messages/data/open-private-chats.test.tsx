@@ -1,0 +1,162 @@
+import { newId } from '@citizenrun/shared';
+import { act } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { writeMeToCache } from '@/features/system';
+import { privateChatsNow, showPrivateChats } from '@/lib/protected-chats';
+import type { OpenChats, PrivateChats } from '@/lib/protected-chats';
+import { liveRooms } from '@/lib/realtime/live-rooms';
+import { endSession, readSessionPersonWith } from '@/lib/session-generation';
+import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
+import { queryClient } from '@/platform/query-client';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub, StubReply } from '@/test/api-stub';
+import { privateCoreFake } from '@/test/platform/private-core';
+
+import { openPrivateChats } from './open-private-chats';
+
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
+const OTHER_ID = '01890000-0000-7000-8000-0000000066a2';
+let stub: ApiStub;
+
+/** What the server knows of the own devices; it takes whatever this one hands in. */
+function devices(entries: string[]): StubReply {
+  return json(200, {
+    account: FIXTURE_USER_ID,
+    identity: 'a'.repeat(96),
+    entries,
+    proof: null,
+    handleProof: null,
+    devices: [],
+    packagesLeft: 100,
+  });
+}
+function answer(reply: StubReply): void {
+  stub.use([{ method: 'GET', path: '/v1/chat-devices', reply }]);
+}
+async function until<S extends PrivateChats['status']>(
+  status: S,
+): Promise<Extract<PrivateChats, { status: S }>> {
+  await vi.waitFor(() => {
+    expect(privateChatsNow().status).toBe(status);
+  });
+  return privateChatsNow() as Extract<PrivateChats, { status: S }>;
+}
+async function opened(): Promise<OpenChats> {
+  return (await until('open')).open;
+}
+
+beforeEach(() => {
+  privateCoreFake.reset();
+  stub = installApiStub([]);
+  configureTestApiClient();
+  writeMeToCache(queryClient.get(), fixtureMe());
+  readSessionPersonWith(() => ({ id: FIXTURE_USER_ID, signedInAt: '2026-11-16T12:00:00.000Z' }));
+  showPrivateChats({ status: 'closed' });
+});
+afterEach(() => {
+  act(() => {
+    endSession();
+  });
+  readSessionPersonWith(() => null);
+  vi.unstubAllGlobals();
+});
+
+describe('opening the private chats', () => {
+  it('asks a browser that is the first device, and opens nothing before an answer', async () => {
+    answer(devices([]));
+    openPrivateChats(FIXTURE_USER_ID);
+    const asked = await until('asking');
+    expect(asked.isAside).toBe(false);
+    asked.onClose();
+    const aside = await until('asking');
+    expect(aside.isAside).toBe(true);
+    expect(privateCoreFake.opened).toEqual([]);
+    aside.onKeep('trusted');
+    expect((await opened()).place).toBe('here');
+    expect(privateCoreFake.opened).toEqual(['trusted']);
+  });
+
+  it('goes on without a question where they are kept, also without a connection', async () => {
+    privateCoreFake.keep(FIXTURE_USER_ID);
+    answer({ kind: 'network_error' });
+    openPrivateChats(FIXTURE_USER_ID);
+    const { chats } = await opened();
+    expect(privateCoreFake.opened).toEqual(['trusted']);
+    // What is written stays here until it can leave.
+    const chat = await chats.chatWith({ person: OTHER_ID });
+    const content = { t: 'text', body: 'Hello', files: [] } as const;
+    await chats.send({ chat, message: newId(), content, replyTo: null });
+    const thread = await chats.thread({ chat, before: null, limit: 10 });
+    expect(thread?.lines[0]).toMatchObject({ isOwn: true, content });
+  });
+
+  it('starts fresh where the account has them on other devices, after the same question', async () => {
+    answer(devices(['an-entry']));
+    openPrivateChats(FIXTURE_USER_ID);
+    const { chats, place } = await opened();
+    expect(place).toBe('elsewhere');
+    expect(await chats.device(null)).toMatchObject({ state: 'new', hasOthers: true });
+    await expect(
+      chats.send({
+        chat: OTHER_ID,
+        message: newId(),
+        content: { t: 'text', body: 'Hello', files: [] },
+        replyTo: null,
+      }),
+    ).rejects.toMatchObject({ code: 'device_not_active' });
+    await chats.startFresh(null);
+    (await until('asking')).onClose();
+    expect((await opened()).place).toBe('elsewhere');
+    await (await opened()).chats.startFresh(null);
+    (await until('asking')).onKeep('session');
+    await vi.waitFor(() => {
+      expect(stub.requests.some(({ path }) => path === '/v1/chat-devices/reset')).toBe(true);
+    });
+    expect(privateCoreFake.opened).toEqual(['session']);
+  });
+
+  it('has none where this version cannot encrypt, and asks the server nothing', async () => {
+    privateCoreFake.setSupported(false);
+    openPrivateChats(FIXTURE_USER_ID);
+    expect((await opened()).place).toBe('nextVersion');
+    expect(stub.requests).toEqual([]);
+  });
+
+  it('says that it failed, and tries again', async () => {
+    answer(apiError(503, 'protected_paused'));
+    openPrivateChats(FIXTURE_USER_ID);
+    const failed = await until('failed');
+    answer(devices([]));
+    failed.onRetry();
+    await until('asking');
+  });
+
+  it('hears of news on the one socket, and nothing once the session is over', async () => {
+    privateCoreFake.keep(FIXTURE_USER_ID);
+    answer(devices([]));
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    expect(liveRooms.reader()).not.toBeNull();
+    act(() => {
+      endSession();
+    });
+    expect(liveRooms.reader()).toBeNull();
+    expect(privateChatsNow().status).toBe('closed');
+  });
+
+  it('opens nothing for somebody who has left meanwhile', () => {
+    readSessionPersonWith(() => null);
+    openPrivateChats(FIXTURE_USER_ID);
+    expect(privateChatsNow().status).toBe('closed');
+  });
+});

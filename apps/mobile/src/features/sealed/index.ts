@@ -1,12 +1,13 @@
 // What other features draw of private chats. The sheets and the page load as they are asked for.
 export { ChatsCardRow, ChatsSealLayer } from './components/chats-card';
 export { ExportBlock } from './components/export-block';
-export { DetailsLayer, DevicesPart, loadSealedParts } from './components/layers';
+export { DetailsLayer, DevicesPart, KeepLayer, loadSealedParts } from './components/layers';
 export { SaveFileDialog, SignOutDialog } from './components/questions';
 export { ReportDialog } from './components/report-dialog';
 export { asksBeforeSaving, shownFileName } from './files';
 export { useChatDetails } from './view-models/use-chat-details';
 export { useAccountReport } from './view-models/use-account-report';
+export { losesPrivateChats } from './view-models/loses-chats';
 export { newDeviceNote, outgoingOf, shutOf } from './view-models/from-core';
 export type {
   AccountReport,

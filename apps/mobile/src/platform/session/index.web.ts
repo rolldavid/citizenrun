@@ -11,6 +11,7 @@ import {
 } from '@/lib/session-generation';
 import type { SessionPerson } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
+import { privateStoreName } from '@/platform/private-core/store-name';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 
@@ -55,6 +56,14 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
   try {
     if (isOurs && reason === 'logout') {
       storage.set(ENDING_KEY, { signedInAt: signedIn });
+    }
+  } catch {
+    // dropped
+  }
+  try {
+    // The private chats of this browser stay until the person signs out, and no longer.
+    if (person !== null && reason !== 'unauthorized' && reason !== 'replaced') {
+      window.indexedDB.deleteDatabase(privateStoreName(person.id));
     }
   } catch {
     // dropped

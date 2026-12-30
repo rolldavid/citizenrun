@@ -44,7 +44,7 @@ export const settingsLoggingOut = readyWith({
 }) satisfies SettingsViewModel;
 
 export const settingsLosing = readyWith({
-  loses: { open: true, onCancel: noop, onConfirm: noop },
+  loses: { open: true, inBrowser: true, onCancel: noop, onConfirm: noop },
 }) satisfies SettingsViewModel;
 
 const LOCATION_SET: Me['location'] = {

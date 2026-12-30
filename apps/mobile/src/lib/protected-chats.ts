@@ -1,159 +1,63 @@
+import type { ProtectedChats } from '@citizenrun/messaging/protected/client';
+import type { Me } from '@citizenrun/shared';
 import { useSyncExternalStore } from 'react';
 
 import { onSessionEnd } from '@/lib/session-generation';
 
-// The private chats of this device, as the messaging package's client answers for them. The shapes are
-// the parts of its interface the screens read, with times in seconds. While nothing is open here, the
-// app has no private chats and no screen says anything of them.
+// The private chats of this device, as the messaging package's client answers for them. Every page may
+// read here how they stand; the code that runs them loads with the pages of Chats, once they are open.
 
-export type DeviceState =
-  'new' | 'linking' | 'waiting' | 'active' | 'removed' | 'replaced' | 'state_old';
-export type OutgoingState = 'not_sent' | 'sending' | 'sent' | 'waiting' | 'ask_again' | 'refused';
-export type ChatState =
-  'starting' | 'active' | 'request' | 'change_needed' | 'held' | 'broken' | 'out';
-
-/** What a line holds. Kinds without a line of their own are never asked for their fields. */
-export type ProtectedContent =
-  | { t: 'text'; body: string | null; files: readonly unknown[] }
-  | { t: 'shared'; body: string | null; kind: 'office' | 'person'; id: string }
-  | { t: 'help'; body: string }
-  | {
-      t:
-        | 'remove'
-        | 'group_name'
-        | 'leave'
-        | 'own_contact'
-        | 'own_chat'
-        | 'own_blocked'
-        | 'own_summary'
-        | 'own_device'
-        | 'own_read'
-        | 'own_draft'
-        | 'own_history'
-        | 'own_history_wanted'
-        | 'own_packages'
-        | 'own_archive';
-    };
-
-export type ThisDevice = {
-  account: string;
-  state: DeviceState;
-  /** The account has devices, and this one is none of them. */
-  hasOthers: boolean;
-  round: 'ready' | 'offline' | 'full' | 'locked' | 'device' | 'failed';
-};
-
-export type ChatView = {
-  chat: string;
-  kind: 'dm' | 'group';
-  conversation: string | null;
-  room: string | null;
-  other: string | null;
-  people: readonly string[];
-  state: ChatState;
-  waitsFor: readonly { reason: string; account: string | null }[];
-  isTooOld: boolean;
-  isRequest: boolean;
-  name: string | null;
-  last: {
-    message: string;
-    from: string;
-    isOwn: boolean;
-    time: number;
-    content: ProtectedContent | null;
-    state: OutgoingState | null;
-  } | null;
-  unread: number;
-  readPlace: number;
-  /** Own texts up to this place were read by the other one; null in a request, and where it is not known. */
-  otherReadPlace: number | null;
-};
-
-export type LineView = { key: string; order: number } & (
-  | {
-      type: 'text';
-      message: string;
-      from: string;
-      isOwn: boolean;
-      time: number;
-      /** Null until the server has it. */
-      place: number | null;
-      content: ProtectedContent | null;
-      state: OutgoingState | 'read' | 'blocked' | 'removed';
-      /** The server's code, when it was refused. */
-      refusal: string | null;
-      removal: 'waiting' | 'refused' | null;
-    }
-  | { type: 'unreadable'; at: number }
-  | { type: 'restarted'; at: number }
-  | { type: 'missing'; from: number; to: number }
-  | { type: 'people' | 'named' | 'left'; at: number }
-);
-
-export type PersonView = {
-  account: string;
-  changedAt: number | null;
-  compared: { at: number; stillTrue: boolean } | null;
-};
-
-export type ThreadView = {
-  chat: ChatView;
-  /** Oldest first. */
-  lines: readonly LineView[];
-  hasBefore: boolean;
-  people: readonly PersonView[];
-};
-
-export type NumbersView = { digits: readonly string[]; code: string; person: PersonView };
-
-export interface ProtectedChats {
-  device: (ask: null) => Promise<ThisDevice>;
-  list: (ask: null) => Promise<readonly ChatView[]>;
-  thread: (ask: {
-    chat: string;
-    before: number | null;
-    limit: number;
-  }) => Promise<ThreadView | null>;
-  chatWith: (ask: { person: string }) => Promise<string>;
-  send: (ask: {
-    chat: string;
-    /** A version 7 uuid, made once for a press. */
-    message: string;
-    content: { t: 'text'; body: string; files: readonly never[] };
-    replyTo: null;
-  }) => Promise<null>;
-  sendAgain: (ask: { message: string }) => Promise<null>;
-  /** False: it may have been sent, and stays. */
-  discard: (ask: { message: string }) => Promise<boolean>;
-  remove: (ask: { chat: string; message: string }) => Promise<null>;
-  markRead: (ask: { chat: string; place: number }) => Promise<null>;
-  accept: (ask: { chat: string }) => Promise<null>;
-  block: (ask: { person: string; isBlocked: boolean }) => Promise<null>;
-  report: (ask: { id: string; person: string }) => Promise<null>;
-  /** Its texts go from every own device; the other person keeps theirs. */
-  deleteChat: (ask: { chat: string }) => Promise<null>;
-  numbers: (ask: { person: string }) => Promise<NumbersView>;
-  match: (ask: { person: string }) => Promise<PersonView>;
-  sync: (ask: null) => Promise<null>;
-}
+export type {
+  ChatView,
+  LineView,
+  NumbersView,
+  PersonView,
+  ProtectedChats,
+  ThisDevice,
+  ThreadView,
+} from '@citizenrun/messaging/protected/client';
+export type { DeviceState, ProtectedContent } from '@citizenrun/messaging/protected';
 
 /** The chats of one session, and a way to hear that something of them was stored. */
 export type OpenChats = {
   chats: ProtectedChats;
   onNews: (listener: () => void) => () => void;
+  /** 'elsewhere': on other devices alone. 'nextVersion': this version of the app cannot encrypt. */
+  place: 'here' | 'elsewhere' | 'nextVersion';
 };
 
-let open: OpenChats | null = null;
+export type PrivateChats =
+  /** Private chats are not offered, and no screen says anything of them. */
+  | { status: 'closed' }
+  | { status: 'opening' }
+  | { status: 'failed'; onRetry: () => void }
+  /** A browser keeps nothing before the person has said so. */
+  | {
+      status: 'asking';
+      /** The person has put the question aside: it comes back with the next private chat. */
+      isAside: boolean;
+      onKeep: (keep: 'trusted' | 'session') => void;
+      onClose: () => void;
+    }
+  | { status: 'open'; open: OpenChats };
+
+/** Whether private chats are encrypted ones for this person. A server from before does not say. */
+export function takesPrivateChats(me: Me | null): boolean {
+  const flags: Partial<Me['flags']> | undefined = me?.flags;
+  return flags?.protectedChats?.enabled === true;
+}
+
+const CLOSED: PrivateChats = { status: 'closed' };
+let now: PrivateChats = CLOSED;
 const listeners = new Set<() => void>();
 
-/** Whoever runs the chats says here that they can be asked; null: no longer. */
-export function holdProtectedChats(next: OpenChats | null): void {
-  if (open === next) return;
-  open = next;
+export function showPrivateChats(next: PrivateChats): void {
+  if (now === next) return;
+  now = next;
   for (const listener of [...listeners]) listener();
 }
 onSessionEnd(() => {
-  holdProtectedChats(null);
+  showPrivateChats(CLOSED);
 });
 
 function subscribe(listener: () => void): () => void {
@@ -162,10 +66,9 @@ function subscribe(listener: () => void): () => void {
     listeners.delete(listener);
   };
 }
-const openNow = (): OpenChats | null => open;
-const noneOnServer = (): null => null;
+export const privateChatsNow = (): PrivateChats => now;
+const onServer = (): PrivateChats => CLOSED;
 
-/** Null while private chats are closed. */
-export function useOpenChats(): OpenChats | null {
-  return useSyncExternalStore(subscribe, openNow, noneOnServer);
+export function usePrivateChats(): PrivateChats {
+  return useSyncExternalStore(subscribe, privateChatsNow, onServer);
 }

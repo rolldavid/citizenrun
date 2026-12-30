@@ -134,7 +134,16 @@ export const sealed = {
     trustBody: 'Stays until you sign out.',
     browserNote: 'In a browser, protection also depends on our server.',
   },
+  keep: {
+    title: 'Keep your private chats in this browser?',
+    here: 'Keep them here',
+    hereBody: 'Until you sign out.',
+    now: 'Only for now',
+    nowBody: "Removed when you close the browser. They can't be brought back.",
+  },
   signOut: {
+    browserTitle: 'Sign out?',
+    browserBody: "The private chats in this browser are removed. They can't be brought back.",
     title: 'Sign out and lose your private chats?',
     body: 'They are only on this device. Protect them or connect another device first.',
     confirm: 'Sign out',

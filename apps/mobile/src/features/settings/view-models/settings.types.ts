@@ -11,7 +11,7 @@ export type SettingsViewModel = ViewState<{
   logoutStatus: 'idle' | 'sending';
   onLogout: () => void;
   /** Private chats are on this device alone, and signing out asks first; without it nothing asks. */
-  loses?: { open: boolean; onCancel: () => void; onConfirm: () => void };
+  loses?: { open: boolean; inBrowser: boolean; onCancel: () => void; onConfirm: () => void };
   onOpenLegal: (url: string) => void; // opens any of the four legal URLs; returns nothing
   themeChoice: 'system' | 'light' | 'dark'; // SCR-settings-appearance
   onContactSupport: (() => void) | null; // PM-links

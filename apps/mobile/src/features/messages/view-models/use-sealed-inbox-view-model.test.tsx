@@ -50,6 +50,8 @@ const INBOX: InboxRouteInput = {
   selectedKind: null,
   share: false,
 };
+const onSync = vi.fn();
+const FRESH = { sync: null, onSync };
 const KNOWN = privateChat({ chat: 'c', conversation: CHAT_ID, other: OTHER_ID });
 
 function said(body: string) {
@@ -71,7 +73,7 @@ function ready(vm: InboxViewModel): InboxReady {
 }
 async function render(open: ReturnType<typeof privateChats>) {
   writeMeToCache(queryClient.get(), fixtureMe());
-  const hook = renderHookWithClient(() => useSealedInboxViewModel(INBOX, open));
+  const hook = renderHookWithClient(() => useSealedInboxViewModel(INBOX, open, FRESH));
   await flush();
   return () => ready(hook.result.current);
 }
@@ -136,6 +138,21 @@ describe('the chats with what this device holds', () => {
     open.now.device = { ...open.now.device, state };
     const data = await render(open);
     expect([data().seal?.arriving, data().seal?.card?.kind ?? null]).toEqual(says);
+  });
+
+  it('offers to go on where the chats are on another device alone', async () => {
+    const open = privateChats(FIXTURE_USER_ID);
+    open.now.device = { ...open.now.device, state: 'new' };
+    const data = await render(open);
+    expect(data().seal?.card).toBeNull();
+    open.now.device = { ...open.now.device, hasOthers: true };
+    act(() => {
+      open.tell();
+    });
+    await flush();
+    expect(data().seal?.card?.kind).toBe('sync');
+    act(() => data().seal?.card?.onGo());
+    expect(onSync).toHaveBeenCalledOnce();
   });
 
   it('leads to the account from that line, and closes it', async () => {

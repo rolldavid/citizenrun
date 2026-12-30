@@ -247,7 +247,9 @@ describe('the small parts', () => {
 
   it('asks before signing out loses the chats', async () => {
     const onCancel = vi.fn();
-    await draw(<SignOutDialog open={true} onCancel={onCancel} onConfirm={vi.fn()} />);
+    await draw(
+      <SignOutDialog open={true} inBrowser={false} onCancel={onCancel} onConfirm={vi.fn()} />,
+    );
     press('sealed.sign-out-cancel');
     expect(onCancel).toHaveBeenCalledTimes(1);
   });

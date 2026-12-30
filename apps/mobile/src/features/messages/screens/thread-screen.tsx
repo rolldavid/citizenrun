@@ -1,9 +1,9 @@
 import type { JSX } from 'react';
 
+import { KeepLayer } from '@/features/sealed';
 import { CHATS_PATH } from '@/lib/chat-paths';
-import { goBack } from '@/lib/navigation';
+import { goBack, replaceWith } from '@/lib/navigation';
 import { drawnState } from '@/lib/on-demand';
-import { useOpenChats } from '@/lib/protected-chats';
 import type { OpenChats } from '@/lib/protected-chats';
 import { head } from '@/platform/head';
 
@@ -12,12 +12,14 @@ import { useChatParts } from '../components/ready-parts';
 import { ThreadStateView } from '../components/thread-states';
 import { useMessagePanes } from '../components/use-message-panes';
 import type { ThreadViewModel } from '../view-models/thread.types';
+import { usePrivateChatsHere } from '../view-models/use-private-chats';
 import { useThreadViewModel } from '../view-models/use-thread-view-model';
 
 import { useSealedScreens } from './sealed-screens';
 
 /** Where Back leads when the thread was opened by its address. */
 const INBOX = CHATS_PATH;
+const LOADING: ThreadViewModel = { status: 'loading' };
 
 /** Leaves the thread: back to where it was opened from, or to the inbox. */
 function leave(): void {
@@ -63,10 +65,31 @@ function OpenThread({ routeId, open }: { routeId: string; open: OpenChats }): JS
 
 /** SCR-messages-id: the route's screen. Another thread is another screen, with nothing kept. */
 export function ThreadScreen({ routeId }: { routeId: string }): JSX.Element {
-  const open = useOpenChats();
-  return open === null ? (
-    <PlainThread key={routeId} routeId={routeId} />
-  ) : (
-    <OpenThread key={routeId} routeId={routeId} open={open} />
-  );
+  const state = usePrivateChatsHere();
+  switch (state.status) {
+    case 'closed':
+      return <PlainThread key={routeId} routeId={routeId} />;
+    case 'opening':
+      return <ThreadScreenView vm={LOADING} />;
+    case 'failed':
+      return (
+        <ThreadScreenView vm={{ status: 'error', code: 'unavailable', onRetry: state.onRetry }} />
+      );
+    case 'asking':
+      return (
+        <>
+          <ThreadScreenView vm={LOADING} />
+          <KeepLayer
+            open={true}
+            onKeep={state.onKeep}
+            onClose={() => {
+              state.onClose();
+              replaceWith(INBOX);
+            }}
+          />
+        </>
+      );
+    case 'open':
+      return <OpenThread key={routeId} routeId={routeId} open={state.open} />;
+  }
 }

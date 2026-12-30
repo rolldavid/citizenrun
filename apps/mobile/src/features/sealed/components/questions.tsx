@@ -9,15 +9,20 @@ import { useSealedT } from './use-sealed-t';
 type Asked = { open: boolean; onCancel: () => void; onConfirm: () => void };
 
 /** Signing out with the one device the private chats are on. Staying comes first. */
-export function SignOutDialog({ open, onCancel, onConfirm }: Asked): JSX.Element {
+export function SignOutDialog({
+  open,
+  inBrowser,
+  onCancel,
+  onConfirm,
+}: Asked & { inBrowser: boolean }): JSX.Element {
   const { t } = useSealedT();
   return (
     <Dialog
       open={open}
       onClose={onCancel}
       size="sm"
-      title={t('sealed:signOut.title')}
-      body={t('sealed:signOut.body')}
+      title={inBrowser ? t('sealed:signOut.browserTitle') : t('sealed:signOut.title')}
+      body={inBrowser ? t('sealed:signOut.browserBody') : t('sealed:signOut.body')}
       actions={[
         {
           label: t('common:cancel'),

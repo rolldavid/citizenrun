@@ -3,6 +3,7 @@ import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
+import type { OpenChats } from '@/lib/protected-chats';
 import { rememberRecipient, resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
@@ -95,7 +96,7 @@ function ready(vm: ThreadViewModel): ThreadReady {
 const own = (fields: Parameters<typeof privateText>[0]) => privateText({ isOwn: true, ...fields });
 const known = privateChat({ chat: CHAT, conversation: ID, other: OTHER_ID });
 
-async function render(open: ReturnType<typeof privateChats>, routeId = ID) {
+async function render(open: OpenChats, routeId = ID) {
   writeMeToCache(queryClient.get(), fixtureMe());
   const hook = renderHookWithClient((id: string) => useSealedThreadViewModel(id, open), {
     initialProps: routeId,
@@ -339,7 +340,9 @@ describe('a private chat on this device', () => {
       data().onDeleteConversation();
     });
     expect(open.chats.deleteChat).toHaveBeenLastCalledWith({ chat: CHAT });
-    expect(stub.requests.filter(({ method }) => method === 'DELETE')).toHaveLength(1);
+    // The server takes its conversation away with the texts.
+    expect(stub.requests.filter(({ method }) => method === 'DELETE')).toEqual([]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
   });
 
   it('compares the numbers, each half to whom it belongs', async () => {
@@ -387,6 +390,23 @@ describe('a private chat on this device', () => {
       data().composer.onSend('Hello');
     });
     expect(open.chats.send).not.toHaveBeenCalled();
+  });
+
+  it('writes from a device that the first round with the server is still making', async () => {
+    const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
+    open.now.device = { ...open.now.device, state: 'new' };
+    const { data } = await render(open);
+    expect(data().seal?.shut).toBeNull();
+  });
+
+  it('asks for the next version where this one cannot encrypt', async () => {
+    const open = { ...privateChats(FIXTURE_USER_ID), place: 'nextVersion' as const };
+    const { data } = await render(open);
+    expect(data().seal?.shut?.reason).toBe('outdated');
+    await run(() => {
+      data().composer.onSend('Hello');
+    });
+    expect(open.chats.chatWith).not.toHaveBeenCalled();
   });
 
   it('reads older pages as they are asked for', async () => {

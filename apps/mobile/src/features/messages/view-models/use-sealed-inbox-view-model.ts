@@ -16,11 +16,17 @@ const ACCOUNT_PATH = '/settings/account';
 const NO_CHATS = [] as const;
 
 /** The inbox and Requests with what this device holds of the private chats. */
-export function useSealedInboxViewModel(input: InboxRouteInput, open: OpenChats): InboxViewModel {
+export function useSealedInboxViewModel(
+  input: InboxRouteInput,
+  open: OpenChats,
+  { sync, onSync }: { sync: ChatsSeal['sync']; onSync: () => void },
+): InboxViewModel {
   const vm = useInboxViewModel(input);
   useSealedNews(open);
   const list = useSealedList(open).data ?? NO_CHATS;
-  const state = useSealedDevice(open).data?.state ?? null;
+  const device = useSealedDevice(open).data;
+  const state = device?.state ?? null;
+  const isElsewhere = state === 'new' && device?.hasOthers === true;
   const router = useRouter();
   const [isClosed, setIsClosed] = useState(false);
   const onGo = useCallback(() => {
@@ -32,10 +38,15 @@ export function useSealedInboxViewModel(input: InboxRouteInput, open: OpenChats)
     setIsClosed(true);
   }, []);
   const seal = useMemo<ChatsSeal>(() => {
-    const card: ChatsCard | null =
-      state === 'replaced' && !isClosed ? { kind: 'replaced', onGo, onClose } : null;
-    return { arriving: state === 'waiting', card, sync: null, toast: null };
-  }, [state, isClosed, onGo, onClose]);
+    const card: ChatsCard | null = isClosed
+      ? null
+      : state === 'replaced'
+        ? { kind: 'replaced', onGo, onClose }
+        : isElsewhere
+          ? { kind: 'sync', onGo: onSync, onClose }
+          : null;
+    return { arriving: state === 'waiting', card, sync, toast: null };
+  }, [state, isElsewhere, isClosed, onGo, onSync, onClose, sync]);
 
   const rows = vm.status === 'ready' ? vm.data.chats.list.items : NO_CHATS;
   const requests = vm.status === 'ready' ? vm.data.conversations.items : NO_CHATS;

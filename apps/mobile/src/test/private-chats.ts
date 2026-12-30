@@ -63,10 +63,22 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
     ),
     sync: vi.fn<OpenChats['chats']['sync']>(done),
     deleteChat: vi.fn<OpenChats['chats']['deleteChat']>(done),
+    startFresh: vi.fn<OpenChats['chats']['startFresh']>(done),
+    setBlocked: vi.fn<OpenChats['chats']['setBlocked']>(done),
+    heard: vi.fn<OpenChats['chats']['heard']>(done),
+    heardRead: vi.fn<OpenChats['chats']['heardRead']>(done),
+    heardCleared: vi.fn<OpenChats['chats']['heardCleared']>(done),
+    scan: vi.fn<OpenChats['chats']['scan']>(({ person }) =>
+      Promise.resolve({
+        matches: true,
+        person: { account: person, changedAt: null, compared: { at: 1, stillTrue: true } },
+      }),
+    ),
   };
   return {
     chats,
     now,
+    place: 'here',
     onNews: (listener: () => void) => {
       listeners.add(listener);
       return () => {
@@ -116,6 +128,8 @@ export function privateText(
     place,
     content: body === null ? null : { t: 'text', body, files: [] },
     state: rest.isOwn === true ? 'sent' : 'read',
+    replyTo: null,
+    waitsFor: null,
     refusal: null,
     removal: null,
     ...rest,

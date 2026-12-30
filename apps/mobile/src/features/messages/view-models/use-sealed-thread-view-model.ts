@@ -105,7 +105,7 @@ function replaceWith(router: ReturnType<typeof useRouter>, path: string): void {
 
 /** SCR-messages-id of a private chat: its texts come from this device, who it is with from the server. */
 export function useSealedThreadViewModel(routeId: string, open: OpenChats): ThreadViewModel {
-  const { chats } = open;
+  const { chats, place } = open;
   const route = useMemo(() => parseThreadRoute(routeId), [routeId]);
   const conversationId = route.kind === 'conversation' ? route.id : null;
   const newPairUserId = route.kind === 'newPair' ? route.userId : null;
@@ -255,7 +255,13 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const shut =
     device.data === undefined
       ? null
-      : shutOf({ device: device.data.state, chat, isTooOld: chat?.isTooOld ?? false });
+      : shutOf({
+          // The first round with the server makes it a device; nothing is in the way of writing.
+          device:
+            device.data.state === 'new' && !device.data.hasOthers ? 'active' : device.data.state,
+          chat,
+          isTooOld: place === 'nextVersion' || chat?.isTooOld === true,
+        });
   const onSync = useCallback(() => {
     const path: string = CHATS_PATH;
     assertRouterPath(path);
@@ -391,8 +397,8 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const onDeleteConversation = useCallback(() => {
     const remove = async (): Promise<void> => {
       const own = latest.current.chat;
-      if (own !== null) await chats.deleteChat({ chat: own.chat });
-      await deleteConversation();
+      // With the texts goes the server's conversation of the same two people.
+      await (own === null ? deleteConversation() : chats.deleteChat({ chat: own.chat }));
       keepPrivateDraft(routeId, '');
       leave();
     };

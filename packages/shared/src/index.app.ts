@@ -52,6 +52,7 @@ export { formatPartDay, saysWhyUnnamed, unnamedSeatLines } from './text/unnamed-
 export { lastDayOf } from './freshness/part-day.ts';
 export { formatUsPhone, usPhoneHref } from './text/us-phone.ts';
 export { loadEmojis } from './slide/emoji.ts';
+export { PROTECTED_CORE_WORKER_URL } from './protected-core.ts';
 export type { DealInput } from './text/deal-line.ts';
 export type { WindowConflicts, WindowDispute, WindowTrack } from './text/disputed-window.ts';
 export type { UnnamedSeatLine } from './text/unnamed-seats.ts';
