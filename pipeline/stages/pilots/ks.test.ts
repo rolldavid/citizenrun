@@ -483,7 +483,7 @@ describe('Kansas, the merged template', () => {
       [
         'Saline County Republican Party Precinct Committeeman or Committeewoman',
         'party-precinct-committee',
-        2,
+        1,
         false,
         `county_approx:${SALINE_REPUBLICANS}`,
       ],

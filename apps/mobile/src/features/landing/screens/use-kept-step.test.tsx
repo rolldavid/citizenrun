@@ -3,7 +3,7 @@ import type { ScrollViewInstance } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { describe, expect, it, vi } from 'vitest';
 
-import { routeOf } from '../scene/layout';
+import { routeOf, stopOf } from '../scene/layout';
 import type { Route } from '../scene/layout';
 import { widePlanOf, wideRouteOf } from '../scene/wide/plan';
 import type { LandingStepId } from '../view-models/landing.types';
@@ -12,10 +12,12 @@ import { useKeptStep } from './use-kept-step';
 
 const STEPS: readonly LandingStepId[] = ['explore', 'offices', 'campaigns', 'chats', 'activity'];
 const ROUTE = routeOf({ dms: true, rooms: true, activity: true });
+/** Where a step stands in the upright scene, in windows. */
+const at = (step: LandingStepId): number => stopOf(ROUTE, step);
 type Window = { route: Route | null; height: number; width: number };
 
-function setup(first: Window, at: number, startsAt: LandingStepId | null = null) {
-  let now = at;
+function setup(first: Window, start: number, startsAt: LandingStepId | null = null) {
+  let now = start;
   const offset = { get: () => now, set: (next: number) => (now = next) };
   const scrollTo = vi.fn();
   const scroll = { current: { scrollTo } as unknown as ScrollViewInstance };
@@ -52,7 +54,7 @@ describe('useKeptStep', () => {
   it('goes from the scene to the same step of the still page, once it stands', () => {
     const { rerender, result, scrollTo, where } = setup(
       { route: ROUTE, height: 800, width: 390 },
-      3.35 * 800,
+      at('campaigns') * 800,
     );
     rerender({ route: null, height: 390, width: 844 });
     expect(scrollTo).not.toHaveBeenCalled();
@@ -76,7 +78,7 @@ describe('useKeptStep', () => {
     result.current.onStep('campaigns', 2400);
     expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ y: 3100, animated: false });
     rerender({ route: ROUTE, height: 800, width: 390 });
-    expect(scrollTo).toHaveBeenLastCalledWith({ y: 3.35 * 800, animated: false });
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: at('campaigns') * 800, animated: false });
   });
 
   it('and from the still page to the step in the scene', () => {
@@ -87,16 +89,22 @@ describe('useKeptStep', () => {
     result.current.onStep('campaigns', 2400);
     result.current.onStep('chats', 3600);
     rerender({ route: ROUTE, height: 800, width: 390 });
-    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ y: 3.35 * 800, animated: false });
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ y: at('campaigns') * 800, animated: false });
   });
 
   it('and from the upright scene to the same step of a wide window', () => {
     const wide = wideRouteOf(widePlanOf({ dms: true, rooms: true, activity: true }));
-    const { rerender, scrollTo } = setup({ route: ROUTE, height: 1180, width: 820 }, 4.17 * 1180);
+    const { rerender, scrollTo } = setup(
+      { route: ROUTE, height: 1180, width: 820 },
+      at('chats') * 1180,
+    );
     rerender({ route: wide, height: 820, width: 1180 });
-    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ y: 5.55 * 820, animated: false });
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({
+      y: stopOf(wide, 'chats') * 820,
+      animated: false,
+    });
     rerender({ route: ROUTE, height: 1180, width: 820 });
-    expect(scrollTo).toHaveBeenLastCalledWith({ y: 4.17 * 1180, animated: false });
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: at('chats') * 1180, animated: false });
   });
 
   it('keeps the step when the still page is laid out anew before the scene comes', () => {
@@ -114,13 +122,13 @@ describe('useKeptStep', () => {
     scrollBy(3250);
     lay(700, [0, 500, 1100, 1700, 2300]);
     rerender({ route: ROUTE, height: 800, width: 390 });
-    expect(scrollTo).toHaveBeenLastCalledWith({ y: 4.17 * 800, animated: false });
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: at('chats') * 800, animated: false });
   });
 
   it('stays at the step when what is over it gets another height, until someone scrolls', async () => {
     const { result, rerender, scrollTo, where, scrollBy } = setup(
       { route: ROUTE, height: 844, width: 390 },
-      1.78 * 844,
+      at('offices') * 844,
     );
     rerender({ route: null, height: 390, width: 844 });
     result.current.onSteps(844);

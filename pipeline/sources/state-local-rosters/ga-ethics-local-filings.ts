@@ -22,6 +22,7 @@ import { nameKey } from '@citizenrun/shared';
 import { parse } from 'csv-parse/sync';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  FILING_YEAR_ROLLOVER_MIN_SHARE,
   cleanRows,
   countsOf,
   directoryRow,
@@ -29,8 +30,10 @@ import {
   hasUnsafeComma,
   holderName,
   readFailure,
+  shouldKeepPriorFilingYear,
   words,
 } from './types.ts';
+export { FILING_YEAR_ROLLOVER_MIN_SHARE, shouldKeepPriorFilingYear };
 import type { DirectoryRead, DirectoryRow, DirectorySource, DirectoryUnitKind } from './types.ts';
 
 export const SOURCE_IDS = ['ga-ethics-local-filings'] as const;
@@ -1021,13 +1024,6 @@ export function corroborateWithPeachFile(
   });
 
   return { rows: updated, corroborated };
-}
-
-export const FILING_YEAR_ROLLOVER_MIN_SHARE = 0.8;
-
-/** Returns true when the prior filing year should be retained because the new year has fewer than 80% as many filers. */
-export function shouldKeepPriorFilingYear(currentCount: number, priorCount: number): boolean {
-  return priorCount > 0 && currentCount < priorCount * FILING_YEAR_ROLLOVER_MIN_SHARE;
 }
 
 export type GaLocalFilingsOptions = {

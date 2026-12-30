@@ -31,6 +31,8 @@ export type GradientSurfaceProps = {
   radius: 'hero' | 'heroBlock' | 'card';
   /** Default true: the gradient drifts and the glows float (MO-drift). */
   drift?: boolean;
+  /** The size it is going to have, where the page knows it: it is then painted from its first frame. */
+  expected?: { width: number; height: number };
   /** Default false. True: it takes the height its column has to spare. */
   grows?: boolean;
   testID?: string;
@@ -188,6 +190,7 @@ export function GradientSurface({
   glows,
   radius: corners,
   drift = true,
+  expected,
   grows = false,
   testID,
   children,
@@ -200,7 +203,7 @@ export function GradientSurface({
   const root = useRef<ViewInstance>(null);
   // What the drift and the two floats share: together they are one of the surfaces that move.
   const [surface] = useState<object>(() => ({}));
-  const [box, setBox] = useState<Box | null>(null);
+  const [box, setBox] = useState<Box | null>(expected ?? null);
   const share =
     box === null ? 0 : corners === 'heroBlock' ? Math.min(box.width, BLOCK_GLOW_WIDEST) : box.width;
   const hasCoral = glows.includes('coral');

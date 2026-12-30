@@ -40,6 +40,7 @@ export const SC_EC_WINNERS: DirectorySource = {
   hosts: [SC_EC_HOST],
   form: 'html',
   cadence: 'weekly',
+  coverage: 'partial',
   terms: {
     decision: 'allow',
     url: SC_EC_LIST_URL,

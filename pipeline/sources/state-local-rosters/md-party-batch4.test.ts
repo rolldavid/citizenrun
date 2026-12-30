@@ -51,7 +51,7 @@ function buildManualHtml(party: 'Democratic' | 'Republican'): string {
     if (name === 'HOWARD COUNTY') {
       return `
         <h2 class="smaller-h2">${name} ${party.toUpperCase()} CENTRAL COMMITTEE</h2>
-        <p>Elected by voters to 4-year terms: District 9A: Casey Placeholder; District 9B: Riley Mockname. Terms expire 2030.</p>
+        <p>Elected by voters to 4-year terms: District 9A: Casey Placeholder<br />Devon Splitname; District 9B: At Large Riley Mockname. Terms expire 2030.</p>
         <div class="section-divider"></div>`;
     }
     if (name === 'MONTGOMERY COUNTY' || name === 'BALTIMORE COUNTY' || name === 'CARROLL COUNTY') {
@@ -103,6 +103,7 @@ describe('Maryland Manual Central Committees batch4', () => {
     const howard = dem.rows.filter((r) => r.unit.name === 'Howard County Democratic Party');
     expect(howard.map((r) => [r.seat, r.holder?.full])).toEqual([
       ['District 9A', 'Casey Placeholder'],
+      ['District 9A', 'Devon Splitname'],
       ['District 9B', 'Riley Mockname'],
     ]);
 

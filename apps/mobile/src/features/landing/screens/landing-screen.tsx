@@ -8,6 +8,7 @@ import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { ShownCard } from '@/lib/server-view';
 import { head } from '@/platform/head';
 import { OnGradientSurface } from '@/ui/components/pressable';
 import { useReducedMotion } from '@/ui/motion';
@@ -77,6 +78,25 @@ function usePainted(isThere: boolean): boolean {
   return isPainted;
 }
 
+/** The scene waits this long for the hero's card; past it the card is not coming. */
+const CARD_WAIT_MS = 3_000;
+
+/** False while the hero's card is on its way: the scene would stand without it for a moment. */
+function useCardSettled(hasOffice: boolean, isDrawn: boolean): boolean {
+  const [hasWaited, setWaited] = useState(false);
+  const waits = hasOffice && !isDrawn && !hasWaited;
+  useEffect(() => {
+    if (!waits) return undefined;
+    const timer = setTimeout(() => {
+      setWaited(true);
+    }, CARD_WAIT_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [waits]);
+  return !waits;
+}
+
 /**
  * The start of the site for a person who is not signed in (D-1184). In words it is whole at once, with
  * its pictures under them: what reduced motion, large text, a low window and a phone's screen reader
@@ -133,10 +153,13 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
   const mayMoveAtAll = scene !== null && !isStill && measured !== null;
   const asksWide = mayMoveAtAll && stage !== null && !isDark;
   const { wide, hasFailed } = useWideScene(asksWide);
+  // The card of the server's view stands until the app's own is drawn whole.
+  const [hasOwnCard, setOwnCard] = useState(false);
+  const isCardSettled = useCardSettled(vm.office !== null, hasOwnCard);
   const isWideAsked = asksWide && !hasFailed;
   const widePlan = useMemo(
-    () => (wide === null || !isWideAsked ? null : wide.widePlanOf(open)),
-    [wide, isWideAsked, open],
+    () => (wide === null || !isWideAsked || !isCardSettled ? null : wide.widePlanOf(open)),
+    [wide, isWideAsked, isCardSettled, open],
   );
   const mayMove = mayMoveAtAll && !isWideAsked;
   const route = useMemo(() => {
@@ -162,7 +185,11 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
   }, [mayMove, scene, route, heroEnd, heights, steps, box.width, box.height, insets, grown]);
 
   const isMoving = laid !== null || widePlan !== null;
+  // The wide scene is under the still ground until it is painted, with the same card in the same place.
+  const [isWideShown, setWideShown] = useState(false);
   const isPainted = usePainted(laid !== null);
+  const isSceneSeen =
+    widePlan === null ? laid !== null && isPainted && hasLeft && isCardSettled : isWideShown;
   const heroHeight =
     isMoving || stage !== null ? box.height : Math.max(box.height, (heroEnd ?? 0) + PICTURE_LEAST);
   const hero =
@@ -242,6 +269,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
           pointerRef={pointer}
           office={vm.office}
           onLost={loseLight}
+          onShown={setWideShown}
         />
       )}
       <AnimatedScroll
@@ -261,9 +289,9 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
             keep.onSteps(event.nativeEvent.layout.height);
           }}
         >
-          {isMoving && (widePlan !== null || (isPainted && hasLeft)) ? null : (
+          {isSceneSeen ? null : (
             <View style={COVER}>
-              <LandingGround width={box.width} isWide={stage !== null}>
+              <LandingGround width={box.width} height={heroHeight} isWide={stage !== null}>
                 <View
                   style={{ height: heroHeight }}
                   pointerEvents="none"
@@ -276,8 +304,10 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
                       view={isWideAsked ? null : hero.first}
                       office={vm.office}
                       box={hero.tile}
+                      onDrawn={setOwnCard}
                     />
                   )}
+                  {hasOwnCard ? null : <ShownCard windowWidth={windowWidth} />}
                 </View>
               </LandingGround>
             </View>

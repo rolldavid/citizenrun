@@ -120,7 +120,10 @@ const BELOW_BAR: Readonly<Record<string, string>> = {
  * Rules whose measured strings all name a unit stage 1 does not hold, so they place nothing in the
  * measure: San Francisco's sheriff (the city and county is a city unit, not a county unit).
  */
-const MATCHED_WITHOUT_UNIT: readonly string[] = ['CA medsl ^SHERIFF$'];
+const MATCHED_WITHOUT_UNIT: readonly string[] = [
+  'CA medsl ^SHERIFF$',
+  'MA medsl ^(?:REPRESENTATIVE )?TOWN MEETING(?: MEMBERS?)?$',
+];
 
 /** States whose files read hold no local row at all. */
 const NO_LOCAL_ROWS: ReadonlySet<string> = new Set(['PA', 'TN']);

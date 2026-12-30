@@ -413,6 +413,9 @@ government_types:
           name_pattern: ^(?!(?:Omaha|Lincoln) city$).* city$
           population_min: 5001
           population_max: null
+          exclude_unit_keys:
+            # Kearney operates under the council-manager plan; the council selects the mayor from its members.
+            - census:186394
         title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
