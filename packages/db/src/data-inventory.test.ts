@@ -44,6 +44,7 @@ const STORAGE_LOCATIONS = [
   'media/posts/',
   'legal/holds/',
   'backups/replay/moderation/',
+  'backups/key-log/',
   'data/ml/',
   'data/models/',
   'media/og/',
@@ -284,6 +285,7 @@ describe('the data inventory', () => {
     expect(keptFor('backups/pg/')).toContain('27 days');
     expect(keptFor('backups/replay/deletions/')).toContain('35 days');
     expect(keptFor('backups/replay/moderation/')).toContain('35 days');
+    expect(keptFor('backups/key-log/')).toContain('35 days');
     expect(keptFor('media/trash/')).toContain('7 days');
   });
 
