@@ -13,6 +13,7 @@ import * as realPdf from '@/platform/pdf';
 import * as realPush from '@/platform/push';
 import * as realQueryClient from '@/platform/query-client';
 import * as realRestoreKey from '@/platform/restore-key';
+import * as realScan from '@/platform/scan';
 import * as realSession from '@/platform/session';
 import * as realShare from '@/platform/share';
 import * as realStorage from '@/platform/storage';
@@ -33,6 +34,7 @@ import { pdf, pdfFake } from '@/test/platform/pdf';
 import { push, pushFake } from '@/test/platform/push';
 import { queryClient, queryClientFake } from '@/test/platform/query-client';
 import { restoreKey, restoreKeyFake } from '@/test/platform/restore-key';
+import { scan, scanFake } from '@/test/platform/scan';
 import { session, sessionFake } from '@/test/platform/session';
 import { share, shareFake } from '@/test/platform/share';
 import { storage, storageFake } from '@/test/platform/storage';
@@ -76,6 +78,7 @@ describe('the platform fakes', () => {
     expect(realQueryClient.queryClient).toBe(queryClient);
     expect(realHead.head).toBe(head);
     expect(realRestoreKey.restoreKey).toBe(restoreKey);
+    expect(realScan.scan).toBe(scan);
   });
 
   it('resetPlatformFakes restores every default', async () => {
@@ -164,6 +167,10 @@ describe('the platform fakes', () => {
     expect(restoreKey.isRegistered()).toBe(false);
     expect(restoreKey.isClearPending()).toBe(true);
 
+    scanFake.setSupported(false);
+    scanFake.see('fixture-code');
+    expect(JSON.stringify(scanFake.calls)).not.toContain('fixture-code');
+
     const controls = [
       sessionFake,
       hapticsFake,
@@ -181,6 +188,7 @@ describe('the platform fakes', () => {
       calendarFake,
       pdfFake,
       restoreKeyFake,
+      scanFake,
     ];
     // The map records only through a rendered surface's handle (fakes.test.tsx).
     for (const control of controls.filter((c) => c !== mapFake)) {
@@ -270,6 +278,7 @@ describe('the platform fakes', () => {
     ).resolves.toBe('done');
 
     expect(restoreKey.supported).toBe(true);
+    expect(scan.supported).toBe(true);
     expect(restoreKey.isClearPending()).toBe(false);
     await expect(restoreKey.probe('example.test')).resolves.toEqual({ kind: 'none' });
     await expect(restoreKey.clear()).resolves.toEqual({ kind: 'cleared' });

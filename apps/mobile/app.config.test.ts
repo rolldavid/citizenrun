@@ -149,6 +149,7 @@ const PLUGIN_ORDER = [
   'expo-location',
   'expo-calendar',
   'expo-image-picker',
+  'expo-camera',
   'expo-video',
   'expo-apple-authentication',
   '@maplibre/maplibre-react-native',
@@ -963,6 +964,15 @@ describe('buildConfig', () => {
         microphonePermission: text('NSMicrophoneUsageDescription'),
       },
     ]);
+    // Reads codes and records nothing: the sound of videos is the picker's.
+    expect(plugin(config, 'expo-camera')).toEqual([
+      'expo-camera',
+      {
+        cameraPermission: text('NSCameraUsageDescription'),
+        microphonePermission: text('NSMicrophoneUsageDescription'),
+        recordAudioAndroid: false,
+      },
+    ]);
     expect(config.plugins?.map(pluginName)).toEqual(PLUGIN_ORDER);
   });
 
@@ -1195,6 +1205,8 @@ describe('the native settings of the store build', () => {
     ).toEqual([
       'ACCESS_COARSE_LOCATION',
       'ACCESS_FINE_LOCATION',
+      // The code of a device a person connects is read in the app.
+      'CAMERA',
       'INTERNET',
       'READ_CALENDAR',
       // Up to Android 12 only. The camera of Android 9 and older needs the right to write.

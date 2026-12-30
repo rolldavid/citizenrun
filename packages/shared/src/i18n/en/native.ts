@@ -4,7 +4,7 @@ export const native = {
     calendarWriteOnly: 'Adds filing deadlines and election dates to your calendar.',
     calendar: 'Adds filing deadlines and election dates to your calendar.',
     photos: 'Lets you choose photos and videos to post and a photo for your profile.',
-    camera: 'Lets you take photos and videos to post.',
+    camera: 'Lets you take photos and videos to share, and scan the code of a device you connect.',
     microphone: 'Records sound with the videos you take to post.',
   },
 } as const;

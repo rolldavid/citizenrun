@@ -524,6 +524,14 @@ export function buildConfig(input: BuildInput): ExpoConfig {
           microphonePermission: nativeText(strings, 'NSMicrophoneUsageDescription'),
         },
       ],
+      [
+        'expo-camera',
+        {
+          cameraPermission: nativeText(strings, 'NSCameraUsageDescription'),
+          microphonePermission: nativeText(strings, 'NSMicrophoneUsageDescription'),
+          recordAudioAndroid: false,
+        },
+      ],
       ['expo-video', { supportsBackgroundPlayback: false, supportsPictureInPicture: false }],
       'expo-apple-authentication',
       // Google sign-in on phones; omitted while the iOS client id is unset (OI-google-oauth).

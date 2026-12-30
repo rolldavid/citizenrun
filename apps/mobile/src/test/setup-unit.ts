@@ -23,6 +23,7 @@ vi.mock('@/platform/age-assurance', () => import('./platform/age-assurance'));
 vi.mock('@/platform/query-client', () => import('./platform/query-client'));
 vi.mock('@/platform/head', () => import('./platform/head'));
 vi.mock('@/platform/restore-key', () => import('./platform/restore-key'));
+vi.mock('@/platform/scan', () => import('./platform/scan'));
 // The expo package loads the phone's React Native, which neither project can import. A platform file
 // that asks it for a local native module finds none, as a build without the module does.
 vi.mock('expo', () => ({ requireOptionalNativeModule: () => null }));

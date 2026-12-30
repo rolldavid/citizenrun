@@ -21,6 +21,7 @@ const MODULE_NAMES: readonly PlatformModuleName[] = [
   'query_client',
   'head',
   'restore_key',
+  'scan',
 ];
 
 // The module folders, by their contract files, read as text so nothing native is loaded.

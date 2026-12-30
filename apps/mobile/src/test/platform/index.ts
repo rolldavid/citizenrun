@@ -10,6 +10,7 @@ import { pdfFake } from './pdf';
 import { pushFake } from './push';
 import { queryClientFake } from './query-client';
 import { restoreKeyFake } from './restore-key';
+import { scanFake } from './scan';
 import { sessionFake } from './session';
 import { shareFake } from './share';
 import { storageFake } from './storage';
@@ -35,4 +36,5 @@ export function resetPlatformFakes(): void {
   queryClientFake.reset();
   headFake.reset();
   restoreKeyFake.reset();
+  scanFake.reset();
 }

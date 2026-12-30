@@ -49,6 +49,7 @@ const PLATFORM_BOUND = [
   'expo-notifications',
   'expo-location',
   'expo-calendar',
+  'expo-camera',
   'expo-image-picker',
   'expo-image-manipulator',
   'react-native-compressor',
