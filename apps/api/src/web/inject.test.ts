@@ -193,8 +193,11 @@ describe('the head and the data block', () => {
       noindexHeader: true,
     });
     expect(publicPageResult({ ...parts, preloadSrc: null })).toMatchObject({ heroImage: false });
-    // A page with a first screen of its own answers at once: the app never waits for its photo.
-    expect(publicPageResult({ ...parts, heroCss: 'page' })).toMatchObject({ heroImage: false });
+    // A person's first screen is no different: an app that starts beside the photo keeps it off the screen.
+    expect(publicPageResult({ ...parts, heroCss: 'page' })).toMatchObject({ heroImage: true });
+    expect(publicPageResult({ ...parts, heroCss: 'page', preloadSrc: null })).toMatchObject({
+      heroImage: false,
+    });
     expect(publicPageResult(parts, true)).toEqual(shown);
     expect(withSummary.endsWith(`<style>${PUBLIC_HERO_CSS}</style>`)).toBe(true);
     expect(withSummary).toContain('rel="preload"');
