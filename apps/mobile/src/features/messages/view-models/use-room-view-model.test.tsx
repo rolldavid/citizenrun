@@ -1395,17 +1395,6 @@ describe('what a person does in a room', () => {
     expect(routerCalls).toContainEqual({ op: 'replace', path: `/chats/discussion/${ROOM_ID}` });
   });
 
-  it('can be reported by somebody who is not in it', async () => {
-    start(3);
-    server.member = false;
-    server.door = { ...server.door, state: 'none', roomId: null };
-    const { outside } = await open();
-    await run(() => {
-      outside().onReport();
-    });
-    expect(outside().report.target).toEqual({ type: 'office_discussion', id: SUBJECT.id });
-  });
-
   it('leaves a discussion, keeps nothing of it, and comes back only by asking', async () => {
     start(20);
     const { member, outside } = await open();

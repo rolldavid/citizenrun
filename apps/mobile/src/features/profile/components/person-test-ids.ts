@@ -31,8 +31,6 @@ export const PERSON_TEST_IDS = {
   aside: 'person.aside',
   sectionRetry: 'person.section-retry',
   share: 'person.share',
-  moreBar: 'person.more-bar',
-  menu: 'person.menu',
   /** The place of Follow and Discuss while the page loads. */
   loadingActions: 'person.loading-actions',
   /** The lines of the page while it loads. */

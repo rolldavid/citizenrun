@@ -19,12 +19,7 @@ import type {
   UserSummary,
 } from '@citizenrun/shared';
 
-import {
-  fixtureBlockFlow,
-  fixtureItemMenu,
-  fixtureReportFlow,
-  fixtureShareMenu,
-} from '@/lib/view-models/__fixtures__/social';
+import { fixtureItemMenu, fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
 import {
   fixtureCampaignLinks,
   fixtureFinanceReports,
@@ -751,8 +746,6 @@ const officeReadyData: OfficeReadyData = {
   share: noop,
   shareMenu: fixtureShareMenu(),
   menu: fixtureItemMenu({ onShare: noop }),
-  report: fixtureReportFlow(),
-  block: fixtureBlockFlow(),
   publicPage: null,
   userContentPending: false,
   onOpenContact: () => Promise.resolve('opened'),

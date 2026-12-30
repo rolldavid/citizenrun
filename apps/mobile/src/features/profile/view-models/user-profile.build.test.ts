@@ -5,11 +5,10 @@ import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 import {
   fixtureBlockFlow,
-  fixtureReportFlow,
   fixtureShareMenu,
   fixtureUserProfile,
 } from '@/lib/view-models/__fixtures__/social';
-import type { BlockFlow, ReportFlow } from '@/lib/view-models/common.types';
+import type { BlockFlow } from '@/lib/view-models/common.types';
 
 import { buildUserProfile, redirectFor } from './user-profile.build';
 import type { UserProfileHandlers } from './user-profile.build';
@@ -25,7 +24,6 @@ function handlers(overrides: Partial<UserProfileHandlers> = {}): UserProfileHand
     onUnblock: noop,
     share: noop,
     shareMenu: fixtureShareMenu(),
-    report: fixtureReportFlow(),
     block: fixtureBlockFlow(),
     followList: null,
     onOpenFollowers: noop,
@@ -74,13 +72,11 @@ describe('buildUserProfile', () => {
   });
 
   it('the menu offers report and block to another signed-in viewer', () => {
-    const reportOpen = vi.fn<ReportFlow['onOpen']>();
     const blockOpen = vi.fn<BlockFlow['onOpen']>();
     const share = vi.fn();
     const data = build({
       handlers: handlers({
         share,
-        report: fixtureReportFlow({ onOpen: reportOpen }),
         block: fixtureBlockFlow({ onOpen: blockOpen }),
       }),
     });
@@ -89,9 +85,7 @@ describe('buildUserProfile', () => {
     expect(data.menu.onHide).toBeNull();
     expect(data.menu.onRemoveTag).toBeNull();
     expect(data.menu.onDelete).toBeNull();
-    data.menu.onReport?.();
     data.menu.onBlock?.();
-    expect(reportOpen.mock.calls).toEqual([[{ type: 'user', id: PROFILE.id }]]);
     expect(blockOpen.mock.calls).toEqual([[{ userId: PROFILE.id, handle: 'test_ames' }]]);
     expect(data.onToggleFollow).not.toBeNull();
   });
@@ -105,7 +99,6 @@ describe('buildUserProfile', () => {
       handlers: handlers({ askToFollow, askToMessage, toggleFollow }),
     });
     expect(data.menu.onShare).not.toBeNull();
-    expect(data.menu.onReport).toBeNull();
     expect(data.menu.onBlock).toBeNull();
     data.onToggleFollow?.();
     expect(askToFollow).toHaveBeenCalledTimes(1);
@@ -118,7 +111,6 @@ describe('buildUserProfile', () => {
   it("only share on one's own profile", () => {
     const data = build({ profile: { ...PROFILE, isSelf: true }, viewerId: PROFILE.id });
     expect(data.menu.onShare).not.toBeNull();
-    expect(data.menu.onReport).toBeNull();
     expect(data.menu.onBlock).toBeNull();
     expect(data.onToggleFollow).toBeNull();
   });

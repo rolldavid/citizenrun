@@ -1,5 +1,5 @@
 import type { ReportInput } from '@citizenrun/shared';
-import { createReport, reportDiscussion } from '@citizenrun/shared/api';
+import { createReport } from '@citizenrun/shared/api';
 
 import type { ReportTarget } from '@/lib/view-models/common.types';
 import { attempt } from '@/lib/view-models/query';
@@ -9,9 +9,6 @@ function request(
   { type, id }: ReportTarget,
   words: { reason: ReportInput['reason']; note: string | null },
 ): Promise<unknown> {
-  // The answer says nothing of the discussion, not even whether there is one.
-  if (type === 'office_discussion') return reportDiscussion('office', id, words);
-  if (type === 'person_discussion') return reportDiscussion('person', id, words);
   return createReport({ targetType: type, targetId: id, ...words });
 }
 

@@ -127,8 +127,6 @@ export const SELECTORS = {
     }),
     declaredShowAll: 'office.declared-show-all',
     share: 'office.share',
-    // A declared runner's row menu, which offers Report.
-    runnerMenu: 'office.runner-menu',
     electoral: 'office.electoral',
     resultTurnout: 'office.result-turnout',
     resultRetention: 'office.result-retention',
@@ -358,7 +356,6 @@ export const SELECTORS = {
     toNewest: 'messages.to-newest',
     join: 'messages.join',
     outsideSentence: 'messages.outside-sentence',
-    reportDiscussion: 'messages.report-discussion',
     // The line over the chats while groups and discussions let nobody in.
     roomsSoon: 'messages.rooms-soon',
     leaveDialog: 'messages.leave-dialog',
@@ -438,7 +435,6 @@ export const SELECTORS = {
     ),
     // The office the person holds, as a row that leads to it.
     office: 'person.office',
-    menu: 'person.menu',
     // The rows that lead to Funding and the Record where the page shows "I'll help".
     fundingEntry: 'person.funding-entry',
     recordEntry: 'person.record-entry',

@@ -43,12 +43,16 @@ export function RoomMenu({
       icon: 'mute',
       onSelect: vm.onToggleMute,
     },
-    {
-      id: 'report',
-      label: t('messages:room.report'),
-      icon: 'report',
-      onSelect: vm.onReportRoom,
-    },
+    ...(vm.onReportRoom === null
+      ? []
+      : [
+          {
+            id: 'report',
+            label: t('messages:room.report'),
+            icon: 'report',
+            onSelect: vm.onReportRoom,
+          } as const,
+        ]),
     {
       id: 'leave',
       label: t('messages:leave.confirm'),

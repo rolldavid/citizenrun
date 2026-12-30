@@ -2,7 +2,6 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { SafetyOverlays } from '@/features/safety';
 import { Button } from '@/ui/components/button';
 import { ChatPictureView } from '@/ui/components/chat-row';
 import { Screen } from '@/ui/components/screen';
@@ -99,18 +98,7 @@ export function OutsideRoom({
             testID="messages.record"
           />
         </View>
-        {vm.state === 'paused' ? null : (
-          <View style={BUTTONS}>
-            <Button
-              variant="quiet"
-              label={t('safety:report.title.discussion')}
-              onPress={vm.onReport}
-              testID="messages.report-discussion"
-            />
-          </View>
-        )}
       </View>
-      <SafetyOverlays report={vm.report} block={vm.block} />
     </Screen>
   );
 }

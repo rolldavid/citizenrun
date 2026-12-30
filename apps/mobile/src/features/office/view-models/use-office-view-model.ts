@@ -3,7 +3,6 @@ import type { OfficeDetail, PublicDeclarationView, TFunction } from '@citizenrun
 import { useMemo, useState } from 'react';
 
 import { usePublicPageChrome } from '@/features/nudges';
-import { useBlockFlow, useReportFlow } from '@/features/safety';
 import type { ContactTarget } from '@/lib/contact-target';
 import { useOfficeNow } from '@/lib/filing-clock';
 import { getI18n } from '@/lib/i18n';
@@ -34,13 +33,12 @@ import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 import { officeAt } from './office-answer';
 import type { OfficeAnswer, OfficeAnsweredData } from './office.types';
 
-/** The page's own menu: Share alone; a declaration is reported from its row. */
+/** The page's own menu: Share alone. */
 function pageMenu(onShare: () => void): ItemMenu {
   return {
     onShare,
     onWhy: null,
     onHide: null,
-    onReport: null,
     onBlock: null,
     onRemoveTag: null,
     onDelete: null,
@@ -102,8 +100,6 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
   const mapStyle = useMapStyle(office.data?.outline != null && online);
 
   const { vm: shareMenu, open: openShareMenu } = useShareMenu();
-  const reportFlow = useReportFlow();
-  const blockFlow = useBlockFlow();
 
   // An open page changes at the closing minute and at each midnight there: what filing says, and Run.
   // It waits for no focus and no new answer.
@@ -226,8 +222,6 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
         share,
         shareMenu,
         menu: pageMenu(share),
-        report: reportFlow,
-        block: blockFlow,
       };
     },
     online,

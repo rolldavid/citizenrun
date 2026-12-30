@@ -82,10 +82,6 @@ export const OFFICE_TEST_IDS = {
   /** Base: one id per declared runner, by its place in the list. */
   declaredRunner: 'office.declared-runner',
   declaredShowAll: 'office.declared-show-all',
-  /** The `more` button of a declared runner's row; every such row has this id. */
-  runnerMenu: 'office.runner-menu',
-  /** The menu that button opens. */
-  runnerMenuItems: 'office.runner-menu-items',
   actions: 'office.actions',
   runButton: 'office.run-button',
   followButton: 'office.follow-button',

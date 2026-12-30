@@ -305,7 +305,6 @@ describe('useUserProfileViewModel', () => {
       data.onToggleFollow?.();
     });
     expect(requestsTo(FOLLOW_PATH, 'POST')).toEqual([]);
-    expect(data.menu.onReport).toBeNull();
     expect(data.menu.onBlock).toBeNull();
     expect(data.menu.onShare).not.toBeNull();
     expect(requestsTo(FOLLOWERS_PATH)).toEqual([]);
@@ -324,18 +323,6 @@ describe('useUserProfileViewModel', () => {
     expect(prepared[0]?.kind).toBe('link');
     expect(prepared[0]?.url.endsWith('/u/test_bell')).toBe(true);
     expect(dataOf(hook.result.current).shareMenu.open).toBe(true);
-  });
-
-  it('a report targets the account', async () => {
-    stub.use(profileRoutes());
-    const hook = await mount();
-    act(() => {
-      dataOf(hook.result.current).menu.onReport?.();
-    });
-    expect(dataOf(hook.result.current).report.target).toEqual({
-      type: 'user',
-      id: FIXTURE_BELL_ID,
-    });
   });
 
   it("one's own profile offers editing and no follow", async () => {

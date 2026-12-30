@@ -7,11 +7,9 @@ import {
   FIXTURE_BELL_ID,
   fixtureBlockFlow,
   fixtureItemMenu,
-  fixtureReportFlow,
   fixtureShareMenu,
   fixtureUser,
 } from '@/lib/view-models/__fixtures__/social';
-import type { ReportTarget } from '@/lib/view-models/common.types';
 
 import type { PublicPageChrome } from '@/features/nudges';
 
@@ -55,11 +53,10 @@ const BELL: UserProfile = {
   help: null,
 };
 
-const USER_TARGET: ReportTarget = { type: 'user', id: FIXTURE_BELL_ID };
 const BLOCK_TARGET = { userId: FIXTURE_BELL_ID, handle: 'test_bell' };
 
 /** Every menu item a signed-in viewer gets on another account's profile. */
-const OTHER_MENU = fixtureItemMenu({ onShare: noop, onReport: noop, onBlock: noop });
+const OTHER_MENU = fixtureItemMenu({ onShare: noop, onBlock: noop });
 const SHARE_ONLY_MENU = fixtureItemMenu({ onShare: noop });
 
 function readyData(overrides: Partial<ReadyData> = {}): ReadyData {
@@ -79,7 +76,6 @@ function readyData(overrides: Partial<ReadyData> = {}): ReadyData {
     share: noop,
     shareMenu: fixtureShareMenu(),
     menu: OTHER_MENU,
-    report: fixtureReportFlow(),
     block: fixtureBlockFlow(),
     publicPage: null,
     onRefresh: noop,
@@ -275,28 +271,6 @@ export const userLoggedOut = ready(
     editHref: null,
     menu: SHARE_ONLY_MENU,
     publicPage: loggedOutChrome(`/u/${BELL.handle}`),
-  }),
-) satisfies UserProfileViewModel;
-
-export const userReportOpen = ready(
-  readyData({ report: fixtureReportFlow({ target: USER_TARGET }) }),
-) satisfies UserProfileViewModel;
-
-export const userReportSending = ready(
-  readyData({ report: fixtureReportFlow({ target: USER_TARGET, status: 'sending' }) }),
-) satisfies UserProfileViewModel;
-
-export const userReportSent = ready(
-  readyData({ report: fixtureReportFlow({ target: USER_TARGET, status: 'sent' }) }),
-) satisfies UserProfileViewModel;
-
-export const userReportRateLimited = ready(
-  readyData({
-    report: fixtureReportFlow({
-      target: USER_TARGET,
-      status: 'error',
-      errorCode: 'rate_limited',
-    }),
   }),
 ) satisfies UserProfileViewModel;
 

@@ -13,7 +13,6 @@ const NOTHING: ItemMenu = {
   onShare: null,
   onWhy: null,
   onHide: null,
-  onReport: null,
   onBlock: null,
   onRemoveTag: null,
   onDelete: null,
@@ -22,21 +21,7 @@ const NOTHING: ItemMenu = {
 const POST = { handle: 'test_ames', deleteLabel: 'post' } as const;
 
 describe('presentItemMenu', () => {
-  it('a page with a discussion offers to report that too, beside the page itself', () => {
-    const onReportDiscussion = vi.fn();
-    const items = presentItemMenu({ ...NOTHING, onReport: vi.fn(), onReportDiscussion }, t, {
-      handle: null,
-      deleteLabel: 'plain',
-    });
-    expect(items.map(({ id, label }) => [id, label])).toEqual([
-      ['report', 'Report'],
-      ['report-discussion', 'Report the discussion'],
-    ]);
-    items[1]?.onSelect();
-    expect(onReportDiscussion).toHaveBeenCalledTimes(1);
-  });
-
-  it("the menu's order is share, report, block, remove tag, delete", () => {
+  it("the menu's order is share, block, remove tag, delete", () => {
     const calls: string[] = [];
     const say = (name: string) => () => {
       calls.push(name);
@@ -48,7 +33,6 @@ describe('presentItemMenu', () => {
         onDelete: say('delete'),
         onRemoveTag: say('removeTag'),
         onBlock: say('block'),
-        onReport: say('report'),
         onShare: say('share'),
       },
       t,
@@ -56,24 +40,17 @@ describe('presentItemMenu', () => {
     );
     expect(items.map((item) => [item.id, item.label, item.icon])).toEqual([
       ['share', 'Share', 'share'],
-      ['report', 'Report', 'report'],
       ['block', 'Block @test_ames', 'block'],
       ['remove-tag', 'Remove my tag', 'tag'],
       ['delete', 'Delete post', 'trash'],
     ]);
     // Delete alone is destructive, and it is last.
-    expect(items.map((item) => item.destructive === true)).toEqual([
-      false,
-      false,
-      false,
-      false,
-      true,
-    ]);
+    expect(items.map((item) => item.destructive === true)).toEqual([false, false, false, true]);
     // Each row runs its own callback.
     for (const item of items) {
       item.onSelect();
     }
-    expect(calls).toEqual(['share', 'report', 'block', 'removeTag', 'delete']);
+    expect(calls).toEqual(['share', 'block', 'removeTag', 'delete']);
     expect(items.length).toBeLessThanOrEqual(7);
   });
 
@@ -84,7 +61,7 @@ describe('presentItemMenu', () => {
     expect(presentItemMenu({ ...NOTHING, onShare: noop }, t, POST).map((item) => item.id)).toEqual([
       'share',
     ]);
-    // The viewer's own post: no Report and no Block.
+    // The viewer's own post: no Block.
     expect(
       presentItemMenu({ ...NOTHING, onShare: noop, onDelete: noop }, t, POST).map(
         (item) => item.id,
@@ -105,14 +82,14 @@ describe('presentItemMenu', () => {
   });
 
   it('a block names the account, and is not offered without a handle', () => {
-    const other = { ...NOTHING, onReport: vi.fn(), onBlock: vi.fn() };
+    const other = { ...NOTHING, onBlock: vi.fn() };
     expect(
       presentItemMenu(other, t, { handle: 'test_bell', deleteLabel: 'plain' }).map(
         (item) => item.label,
       ),
-    ).toEqual(['Report', 'Block @test_bell']);
+    ).toEqual(['Block @test_bell']);
     expect(
       presentItemMenu(other, t, { handle: null, deleteLabel: 'plain' }).map((item) => item.id),
-    ).toEqual(['report']);
+    ).toEqual([]);
   });
 });
