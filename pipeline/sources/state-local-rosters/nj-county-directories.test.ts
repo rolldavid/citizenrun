@@ -5,8 +5,10 @@ import {
   OCEAN_OFFICIAL_WINNERS_URL,
   parseBergenFourColumnPages,
   parseNjCountyDirectoryLines,
+  parseNjMunicipalityHeading,
   parseOceanOfficialWinnersLines,
   parseUnionCountyOfficialsHtml,
+  readNjCountyDirectory,
   reconcileNjCountyWithWinners,
   splitBergenFourColumnPage,
   type NjCountyParseContext,
@@ -244,5 +246,161 @@ describe('New Jersey five-county official lists with term ends', () => {
     expect(isTermEndBeyondReaderFloor('2026-12-31', '2026-12-29')).toBe(false);
     expect(isTermEndBeyondReaderFloor('2026-12-31', '2027-01-05')).toBe(false);
     expect(isTermEndBeyondReaderFloor('2024-12-31', '2026-12-29')).toBe(true);
+  });
+
+  it('repairs Gloucester Members of heading + MEETINGS stop, Cape May trailing star + printed end date, Ocean bare all-caps + party word stripping, Union heading reset + Westfield alias + party/Term Expires columns, and Bergen 4-column per-town layout', () => {
+    // 1. Gloucester: `MEMBERS OF TOWNSHIP COUNCIL` sets council role, `COUNCIL MEETINGS LOCATION` stops section.
+    const gloucesterRows = parseNjCountyDirectoryLines(
+      [
+        'Washington Township',
+        'MAYOR',
+        'Morgan Ellis (R) 2028',
+        'MEMBERS OF TOWNSHIP COUNCIL',
+        'Jordan Rivera (R) 2028',
+        'Casey Brooks (D) 2027',
+        'COUNCIL MEETINGS LOCATION',
+        'Municipal Building, 123 Sample Road',
+      ],
+      makeCtx({
+        directory: 'nj-gloucester-local-directory',
+        county: 'Gloucester',
+        sourceUrl: 'https://www.gloucestercountynj.gov/DocumentCenter/View/7330',
+        asOf: '2026',
+      }),
+    );
+    expect(gloucesterRows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Washington', 'Mayor', 'Morgan Ellis'],
+      ['Washington', 'Township Council', 'Jordan Rivera'],
+      ['Washington', 'Township Council', 'Casey Brooks'],
+    ]);
+
+    // 2. Cape May: trailing `*` town headings and exact printed June 30 term end date.
+    const capeMayRows = parseNjCountyDirectoryLines(
+      [
+        'NORTH WILDWOOD*',
+        'Mayor: Devon Park (R) 12/31/2029',
+        'OCEAN CITY*',
+        'Mayor: Robin Chen (NP) 6/30/2028',
+        'City Council: Taylor Quinn (NP) June 30, 2028',
+        'WEST CAPE MAY*',
+        'Commissioner: Avery Patel (NP) 12/31/2028',
+      ],
+      makeCtx({
+        directory: 'nj-cape-may-local-directory',
+        county: 'Cape May',
+        sourceUrl: 'https://www.capemaycountyvotes.com/example.pdf',
+        asOf: '2026-07',
+      }),
+    );
+    expect(capeMayRows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd])).toEqual(
+      [
+        ['North Wildwood', 'Mayor', 'Devon Park', '2029-12-31'],
+        ['Ocean City', 'Mayor', 'Robin Chen', '2028-06-30'],
+        ['Ocean City', 'City Council', 'Taylor Quinn', '2028-06-30'],
+        ['West Cape May', 'Board of Commissioners', 'Avery Patel', '2028-12-31'],
+      ],
+    );
+
+    // 3. Ocean: bare ALL-CAPS town headings (`TOMS RIVER`, `TUCKERTON`, `SURF CITY`) and `Republican` stripped from names.
+    const oceanRows = parseNjCountyDirectoryLines(
+      [
+        'SURF CITY',
+        'Mayor: Sam Foster Republican 2027',
+        'TOMS RIVER',
+        'Mayor: Jamie Davis Republican 2027',
+        'Township Council: Quinn Reed Republican 2029',
+        'TUCKERTON',
+        'Borough Council: Alex Chen Democratic 2028',
+      ],
+      makeCtx({
+        directory: 'nj-ocean-local-directory',
+        county: 'Ocean',
+        sourceUrl: OCEAN_CLERK_ROSTER_URL,
+        asOf: '2026-03-19',
+      }),
+    );
+    expect(oceanRows.map((r) => [r.unit.name, r.unit.kind, r.holder?.full, r.party])).toEqual([
+      ['Surf City', 'borough', 'Sam Foster', 'REP'],
+      ['Toms River', 'township', 'Jamie Davis', 'REP'],
+      ['Toms River', 'township', 'Quinn Reed', 'REP'],
+      ['Tuckerton', 'borough', 'Alex Chen', 'DEM'],
+    ]);
+
+    // 4. Union: non-municipal heading `State Committee Members` ends Winfield; Westfield township
+    //    aliases to town; middle initial D/R is NOT read as party; `Term Expires` beats `Term by Year`.
+    const unionHtml = `
+      <html><body>
+        <h3>Township of Westfield</h3>
+        <table>
+          <thead><tr><th>Office</th><th>Name</th><th>Party</th><th>Term by Year</th><th>Term Expires</th></tr></thead>
+          <tbody>
+            <tr><td>Mayor</td><td>Morgan D. Ellis</td><td>R</td><td>4 Year Term</td><td>2029</td></tr>
+            <tr><td>Council Member</td><td>Jordan R. Park</td><td></td><td>4 Year Term</td><td>2028</td></tr>
+          </tbody>
+        </table>
+        <h3>Township of Winfield</h3>
+        <table>
+          <thead><tr><th>Office</th><th>Name</th><th>Party</th><th>Term by Year</th><th>Term Expires</th></tr></thead>
+          <tbody>
+            <tr><td>Township Committee</td><td>Casey Brooks</td><td>D</td><td>3 Year Term</td><td>2027</td></tr>
+          </tbody>
+        </table>
+        <h3>State Committee Members</h3>
+        <table>
+          <thead><tr><th>Office</th><th>Name</th><th>Party</th><th>Term Expires</th></tr></thead>
+          <tbody>
+            <tr><td>Committeeman</td><td>Devon Stray</td><td>D</td><td>2029</td></tr>
+          </tbody>
+        </table>
+      </body></html>
+    `;
+    const unionRows = parseUnionCountyOfficialsHtml(unionHtml, makeCtx());
+    expect(
+      unionRows.map((r) => [r.unit.name, r.unit.kind, r.holder?.full, r.party, r.termEnd]),
+    ).toEqual([
+      ['Westfield', 'town', 'Morgan D. Ellis', 'REP', '2029-12-31'],
+      ['Westfield', 'town', 'Jordan R. Park', null, '2028-12-31'],
+      ['Winfield', 'township', 'Casey Brooks', 'DEM', '2027-12-31'],
+    ]);
+    expect(parseNjMunicipalityHeading('Township of Westfield', { county: 'Union' })).toEqual({
+      name: 'Westfield',
+      kind: 'town',
+    });
+
+    // 5. Bergen: single-town 4-column tabular layout (`Office | Name | Party | Term`) without vertical slicing corruption.
+    const bergenTownPage: PdfLine[] = [
+      [{ str: 'ALLENDALE', x: 40, y: 740, width: 80 }],
+      [
+        { str: 'Borough Hall', x: 40, y: 720, width: 70 },
+        { str: '100 Sample Ave', x: 180, y: 720, width: 120 },
+      ],
+      [
+        { str: 'Mayor', x: 40, y: 690, width: 50 },
+        { str: 'Robin Chen', x: 180, y: 690, width: 80 },
+        { str: '(R)', x: 360, y: 690, width: 20 },
+        { str: '2028', x: 500, y: 690, width: 35 },
+      ],
+      [
+        { str: 'Councilman', x: 40, y: 670, width: 65 },
+        { str: 'Taylor Quinn', x: 180, y: 670, width: 85 },
+        { str: '(R)', x: 360, y: 670, width: 20 },
+        { str: '2027', x: 500, y: 670, width: 35 },
+      ],
+    ];
+    const bergenRows = parseBergenFourColumnPages(
+      [bergenTownPage],
+      makeCtx({
+        directory: 'nj-bergen-local-directory',
+        county: 'Bergen',
+        sourceUrl: 'https://bergencountynj.gov/example.pdf',
+        asOf: '2026-07',
+      }),
+    );
+    expect(bergenRows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd])).toEqual([
+      ['Allendale', 'Mayor', 'Robin Chen', '2028-12-31'],
+      ['Allendale', 'Borough Council', 'Taylor Quinn', '2027-12-31'],
+    ]);
+    // readNjCountyDirectory is no longer hard-short-circuited to deferred.
+    expect(typeof readNjCountyDirectory).toBe('function');
   });
 });

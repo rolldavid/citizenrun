@@ -25,6 +25,193 @@ import type { ContestTally, StateResultsSource, StoredExport } from './types.ts'
 
 export const SOURCE_IDS = ['wa-results'] as const;
 
+/** All 39 Washington county base names (lowercase) for explicit cross-county heading checks. */
+const WA_COUNTY_BASE_NAMES: readonly string[] = Object.freeze([
+  'adams',
+  'asotin',
+  'benton',
+  'chelan',
+  'clallam',
+  'clark',
+  'columbia',
+  'cowlitz',
+  'douglas',
+  'ferry',
+  'franklin',
+  'garfield',
+  'grant',
+  'grays harbor',
+  'island',
+  'jefferson',
+  'king',
+  'kitsap',
+  'kittitas',
+  'klickitat',
+  'lewis',
+  'lincoln',
+  'mason',
+  'okanogan',
+  'pacific',
+  'pend oreille',
+  'pierce',
+  'san juan',
+  'skagit',
+  'skamania',
+  'snohomish',
+  'spokane',
+  'stevens',
+  'thurston',
+  'wahkiakum',
+  'walla walla',
+  'whatcom',
+  'whitman',
+  'yakima',
+]);
+
+const WA_EXPLICIT_COUNTY_RE = new RegExp(
+  `\\b(${WA_COUNTY_BASE_NAMES.map((n) => n.replaceAll(' ', '\\s+')).join('|')})\\s+county\\b`,
+  'giu',
+);
+
+const WA_EXPLICIT_COMMISSIONER_AUTHORITY_RE =
+  /\b(?:county|public\s+utility|pud\b|port\s+of\b|port\s+district|fire(?:\s+protection)?\s+district|water(?:\s*(?:&|and)\s*sewer)?\s+district|sewer\s+district|hospital\s+district|cemetery\s+district|park(?:\s*(?:&|and)\s*recreation)?\s+district|diking|drainage|flood|irrigation|metropolitan\s+park|public\s+lands|insurance)\b/iu;
+
+const WA_GENERIC_COMMISSIONER_RE =
+  /^(?:commissioner|comm\.?)(?:[,\s-]+(?:(?:residency\s+)?(?:dist(?:rict)?\.?|pos(?:ition)?\.?)\s*)?(?:no\.?\s*|#\s*)?\d{1,2}(?:\s+comm\.?\s*dist\.?\s*\d{1,2})?)?(?:\s*\([^)]*\))?$/iu;
+
+const WA_COMMISSIONER_DIST_NUMS_RE =
+  /\b(?:(?:residency\s+)?(?:dist(?:rict)?\.?|comm\.?\s*dist\.?|pos(?:ition)?\.?)\s*(?:no\.?\s*|#\s*)?|(?:commissioner|comm\.?)\s*(?:,|[-–—])?\s*(?:no\.?\s*|#\s*))0*(\d{1,2})\b/giu;
+
+const WA_PROSECUTOR_ROLE_RE = /\b(?:prosecuting\s+attorney|prosecutor|pros\.?\s*atty\.?)\b/iu;
+
+const WA_ALLOWED_TERM_PAREN_RE =
+  /^(?:(?:\d+[- ]?years?\s+)?short\s*(?:&|and)\s*full\s+term|(?:\d+[- ]?years?\s+)?unexpired\s+term|full\s+term|short\s+term)$/iu;
+
+const WA_COMBINED_TERM_RE = /\(\s*(?:\d+[- ]?years?\s+)?short\s*(?:&|and)\s*full\s+term\s*\)/iu;
+
+/**
+ * Extracts every explicit `<Name> County` mention from a raw Washington contest heading
+ * (canonicalized as lowercase `<base> county`) before any prefix/suffix cleanup runs.
+ */
+export function extractExplicitWaCounties(heading: string): readonly string[] {
+  const found: string[] = [];
+  const seen = new Set<string>();
+  for (const match of heading.matchAll(WA_EXPLICIT_COUNTY_RE)) {
+    const base = match[1]?.toLowerCase().replace(/\s+/gu, ' ').trim();
+    if (base === undefined || base === '') continue;
+    const full = `${base} county`;
+    if (!seen.has(full)) {
+      seen.add(full);
+      found.push(full);
+    }
+  }
+  return found;
+}
+
+/**
+ * True when a Washington commissioner heading omits its issuing authority (e.g. generic
+ * `Commissioner District 1`, `Commissioner #1`, or `Commissioner Pos. 2`), where a public
+ * utility district, port, or fire district in the same county can print the identical title.
+ * Callers must fail closed rather than promoting such headings to county commissioner seats.
+ */
+export function isAmbiguousWaCommissionerHeading(heading: string): boolean {
+  const trimmed = heading.replace(/\s+/gu, ' ').trim();
+  if (trimmed === '') return false;
+  if (WA_EXPLICIT_COMMISSIONER_AUTHORITY_RE.test(trimmed)) return false;
+  if (extractExplicitWaCounties(trimmed).length > 0) return false;
+  return WA_GENERIC_COMMISSIONER_RE.test(trimmed);
+}
+
+/**
+ * Extracts all distinct commissioner district/position numbers appearing after the `Commissioner` /
+ * `Comm.` role word in a Washington heading (ignoring district numbers inside the preceding
+ * authority name such as `Public Utility District 3` or `Hospital District 2`). Returns more than
+ * one number when a heading carries conflicting numbers (e.g. `District 3 Comm Dist 2`).
+ */
+export function extractWaCommissionerNumbers(heading: string): readonly number[] {
+  const roleMatch = /\b(?:commissioner|comm\.?)\b/iu.exec(heading);
+  if (roleMatch === null) return [];
+  const afterRole = heading.slice(roleMatch.index).replace(/\([^)]*term[^)]*\)/giu, ' ');
+  const nums = new Set<number>();
+  for (const match of afterRole.matchAll(WA_COMMISSIONER_DIST_NUMS_RE)) {
+    const n = Number(match[1]);
+    if (Number.isSafeInteger(n) && n > 0) nums.add(n);
+  }
+  return [...nums].sort((a, b) => a - b);
+}
+
+export type WaCountyTitleGuardResult =
+  | {
+      readonly ok: true;
+      readonly combinedTerm: boolean;
+      readonly commissionerDistrict: number | null;
+    }
+  | {
+      readonly ok: false;
+      readonly reason:
+        | 'invalid_reporting_county'
+        | 'cross_county_conflict'
+        | 'ambiguous_commissioner_authority'
+        | 'conflicting_commissioner_district'
+        | 'unsupported_prosecutor_scope';
+    };
+
+/**
+ * Precondition guard for Washington county-scoped contest headings:
+ * 1. Rejects any heading mentioning a Washington county other than `reportingCounty`.
+ * 2. Fails closed on generic authority-absent commissioner headings (`Commissioner District 1`,
+ *    `Commissioner #1`, `Commissioner Pos. 2`) that collide with PUD / port / fire races.
+ * 3. Rejects commissioner headings carrying two different district numbers (`District 3 Comm Dist 2`)
+ *    while allowing matching repeated numbers (`District 3 Comm Dist 3`).
+ * 4. Rejects prosecutor headings with arbitrary parenthetical scope qualifiers while preserving
+ *    recognized combined/unexpired term suffixes (`(Short & Full Term)`).
+ */
+export function evaluateWaCountyTitleGuard(
+  heading: string,
+  reportingCounty: string | null,
+): WaCountyTitleGuardResult {
+  const normalizedHeading = heading.replace(/\s+/gu, ' ').trim();
+  const explicitCounties = extractExplicitWaCounties(normalizedHeading);
+
+  if (reportingCounty !== null) {
+    const expected = reportingCounty.replace(/\s+/gu, ' ').trim().toLowerCase();
+    if (!expected.endsWith(' county')) {
+      return { ok: false, reason: 'invalid_reporting_county' };
+    }
+    for (const mentioned of explicitCounties) {
+      if (mentioned !== expected) {
+        return { ok: false, reason: 'cross_county_conflict' };
+      }
+    }
+  } else if (explicitCounties.length > 1) {
+    return { ok: false, reason: 'cross_county_conflict' };
+  }
+
+  if (isAmbiguousWaCommissionerHeading(normalizedHeading)) {
+    return { ok: false, reason: 'ambiguous_commissioner_authority' };
+  }
+
+  const commNums = extractWaCommissionerNumbers(normalizedHeading);
+  if (commNums.length > 1) {
+    return { ok: false, reason: 'conflicting_commissioner_district' };
+  }
+
+  if (WA_PROSECUTOR_ROLE_RE.test(normalizedHeading)) {
+    for (const paren of normalizedHeading.matchAll(/\(([^)]+)\)/gu)) {
+      const inner = paren[1]?.trim() ?? '';
+      if (inner !== '' && !WA_ALLOWED_TERM_PAREN_RE.test(inner)) {
+        return { ok: false, reason: 'unsupported_prosecutor_scope' };
+      }
+    }
+  }
+
+  return {
+    ok: true,
+    combinedTerm: WA_COMBINED_TERM_RE.test(normalizedHeading),
+    commissionerDistrict: commNums[0] ?? null,
+  };
+}
+
 const SOURCE_ID = 'wa-results';
 const LEGACY_HOST_URL = 'https://results.vote.wa.gov';
 const VOTEWA_HOST_URL = 'https://results.votewa.gov';

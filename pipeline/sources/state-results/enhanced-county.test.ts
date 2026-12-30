@@ -1355,4 +1355,136 @@ describe('Enhanced Voting countywide results', () => {
       ),
     ).toBeUndefined();
   });
+
+  it('fails closed on WA generic commissioner headings and cross-county headings in resolveEnhancedCounty', () => {
+    const cowlitzKey = 'census:530015';
+    const waParse: ParseContext = {
+      state: 'WA',
+      today: '2026-12-30',
+      checkedAt: '2026-12-30T00:00:00.000Z',
+      jurisdictions: [
+        { key: 'state:WA', name: 'Washington', kind: 'state', parentKey: null },
+        { key: cowlitzKey, name: 'Cowlitz County', kind: 'county', parentKey: 'state:WA' },
+      ],
+      districts: [
+        { key: 'tiger:county:53015', jurisdictionKey: cowlitzKey, name: 'Cowlitz County' },
+      ],
+      offices: [
+        {
+          slug: 'wa-cowlitz-county-commissioner-district-1',
+          title: 'Cowlitz County Commissioner, District 1',
+          officeTypeId: 'county-commission',
+          jurisdictionKey: cowlitzKey,
+          districtKey: 'tiger:county:53015',
+          placeholder: false,
+          seats: 1,
+        },
+        {
+          slug: 'wa-cowlitz-county-assessor',
+          title: 'Cowlitz County Assessor',
+          officeTypeId: 'county-assessor',
+          jurisdictionKey: cowlitzKey,
+          districtKey: 'tiger:county:53015',
+          placeholder: false,
+          seats: 1,
+        },
+      ],
+      elections: [
+        {
+          key: 'el-comm-1',
+          officeSlug: 'wa-cowlitz-county-commissioner-district-1',
+          date: general,
+          kind: 'general',
+          party: null,
+        },
+        {
+          key: 'el-assessor',
+          officeSlug: 'wa-cowlitz-county-assessor',
+          date: general,
+          kind: 'general',
+          party: null,
+        },
+      ],
+      tracks: [],
+      officeholders: [],
+    };
+    const waInv: InventoryResolveContext = {
+      units: [
+        {
+          key: cowlitzKey,
+          name: 'Cowlitz County',
+          kind: 'county',
+          folded: 'cowlitz county',
+          active: true,
+          countyGeoids: ['53015'],
+        },
+      ],
+      offices: [],
+      rules: [],
+    };
+    const cowlitzUrl =
+      'https://results.votewa.gov/results/public/api/elections/cowlitz-county-wa/20261103/data';
+    const makeWaTally = (contestName: string) => ({
+      contestName,
+      jurisdictionText: 'Cowlitz County',
+      districtText: null,
+      partyText: null,
+      electionLabel: '2026 General',
+      magnitude: 1,
+      candidates: [{ name: 'Morgan Ellis', votes: 8000, partyText: null, writeIn: false }],
+      writeInTotal: 0,
+    });
+
+    // Generic `Commissioner District 1` (PUD collision) and neighboring-county headings fail closed.
+    expect(
+      resolveEnhancedCounty(
+        'WA',
+        makeWaTally('Commissioner District 1'),
+        general,
+        cowlitzUrl,
+        waParse,
+        source,
+        waInv,
+      ),
+    ).toBeNull();
+    expect(
+      resolveEnhancedCounty(
+        'WA',
+        makeWaTally('Clark County Assessor'),
+        general,
+        cowlitzUrl,
+        waParse,
+        source,
+        waInv,
+      ),
+    ).toBeNull();
+    expect(
+      resolveEnhancedCounty(
+        'WA',
+        makeWaTally('Cowlitz County Assessor Clark County'),
+        general,
+        cowlitzUrl,
+        waParse,
+        source,
+        waInv,
+      ),
+    ).toBeNull();
+    // Unmodified matching Cowlitz County Assessor resolves cleanly.
+    expect(
+      resolveEnhancedCounty(
+        'WA',
+        makeWaTally('Cowlitz County Assessor'),
+        general,
+        cowlitzUrl,
+        waParse,
+        source,
+        waInv,
+      ),
+    ).toEqual({
+      officeSlug: 'wa-cowlitz-county-assessor',
+      kind: 'general',
+      party: null,
+      electionKey: 'el-assessor',
+    });
+  });
 });
