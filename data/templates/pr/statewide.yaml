@@ -1,0 +1,176 @@
+schema_version: 1
+state: 'PR'
+calendar_pages:
+  - url: 'https://ww2.ceepur.org/sites/ComisionEE/es-pr/Documents/ceecalendario2028.pdf'
+    scope: 'state'
+    notes: 'Comision Estatal de Elecciones (CEE) 2028 electoral calendar covering candidacy filing windows, primaries, and general election dates.'
+  - url: 'https://elecciones2024.ceepur.org/Escrutinio_General_123/data/navigation.xml'
+    scope: 'state'
+    notes: 'Official CEE November 2024 general election results XML index.'
+parties_with_primaries:
+  - 'pnp'
+  - 'ppd'
+  - 'pip'
+  - 'mvc'
+  - 'pd'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Puerto Rico'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.lexjuris.com/lexprcont.htm'
+        quote: 'El Poder Ejecutivo se ejercerá por un Gobernador, quien será elegido por voto directo en cada elección general.'
+        citation: 'Const. PR Art. IV § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.lexjuris.com/lexprcont.htm'
+      quote: 'El Poder Ejecutivo se ejercerá por un Gobernador, quien será elegido por voto directo en cada elección general.'
+      citation: 'Const. PR Art. IV § 1'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.lexjuris.com/lexprcont.htm'
+      quote: 'El Gobernador ejercerá su cargo por el término de cuatro años a partir del día dos de enero del año siguiente al de su elección y hasta que su sucesor sea electo y tome posesión.'
+      citation: 'Const. PR Art. IV § 2'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 2
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.lexjuris.com/lexprcont.htm'
+      quote: 'El Gobernador ejercerá su cargo por el término de cuatro años a partir del día dos de enero del año siguiente al de su elección y hasta que su sucesor sea electo y tome posesión.'
+      citation: 'Const. PR Art. IV § 2'
+    schedule: 'pr_general'
+    track_set: 'pr_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.lexjuris.com/lexprcont.htm'
+      quote: 'El Poder Ejecutivo se ejercerá por un Gobernador, quien será elegido por voto directo en cada elección general.'
+      citation: 'Const. PR Art. IV § 1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '35 years old'
+        source_url: 'https://www.lexjuris.com/lexprcont.htm'
+        quote: 'Nadie podrá ser Gobernador a menos que, a la fecha de la elección, haya cumplido treinta y cinco años de edad, y sea, y haya sido durante los cinco años precedentes, ciudadano de los Estados Unidos de América y ciudadano y residente bona fide de Puerto Rico.'
+        citation: 'Const. PR Art. IV § 3'
+      - kind: 'residency'
+        value: 'U.S. citizen and bona fide citizen and resident of Puerto Rico for 5 years preceding the election'
+        source_url: 'https://www.lexjuris.com/lexprcont.htm'
+        quote: 'Nadie podrá ser Gobernador a menos que, a la fecha de la elección, haya cumplido treinta y cinco años de edad, y sea, y haya sido durante los cinco años precedentes, ciudadano de los Estados Unidos de América y ciudadano y residente bona fide de Puerto Rico.'
+        citation: 'Const. PR Art. IV § 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'Senator, District {label}'
+    seats_per_district:
+      count:
+        value: 2
+        source_url: 'https://www.lexjuris.com/lexprcont.htm'
+        quote: 'El Senado se compondrá de veintisiete Senadores y la Cámara de Representantes de cincuenta y un Representantes, excepto cuando dicha composición resultare aumentada a virtud de lo que se dispone en la Sección 7 de este Artículo.'
+        citation: 'Const. PR Art. III § 2'
+      arrangement: 'together'
+      position_label_pattern: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.lexjuris.com/lexprcont.htm'
+      quote: 'El término del cargo de los Senadores y Representantes comenzará el día dos de enero inmediatamente siguiente a la fecha en que se celebre la elección general en la cual hayan sido electos.'
+      citation: 'Const. PR Art. III § 8'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 2
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.lexjuris.com/lexprcont.htm'
+      quote: 'El término del cargo de los Senadores y Representantes comenzará el día dos de enero inmediatamente siguiente a la fecha en que se celebre la elección general en la cual hayan sido electos.'
+      citation: 'Const. PR Art. III § 8'
+    partisan:
+      value: true
+      source_url: 'https://www.lexjuris.com/lexprcont.htm'
+      quote: 'El Senado se compondrá de veintisiete Senadores y la Cámara de Representantes de cincuenta y un Representantes, excepto cuando dicha composición resultare aumentada a virtud de lo que se dispone en la Sección 7 de este Artículo.'
+      citation: 'Const. PR Art. III § 2'
+    pay: null
+    schedule: 'pr_general'
+    track_set: 'pr_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '30 years old'
+        source_url: 'https://www.lexjuris.com/lexprcont.htm'
+        quote: 'Para ser Senador se requerirá tener treinta años cumplidos y para ser Representante veinticinco años cumplidos.'
+        citation: 'Const. PR Art. III § 5'
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.lexjuris.com/lexprcont.htm'
+      quote: 'El término del cargo de los Senadores y Representantes comenzará el día dos de enero inmediatamente siguiente a la fecha en que se celebre la elección general en la cual hayan sido electos.'
+      citation: 'Const. PR Art. III § 8'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 2
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.lexjuris.com/lexprcont.htm'
+      quote: 'El término del cargo de los Senadores y Representantes comenzará el día dos de enero inmediatamente siguiente a la fecha en que se celebre la elección general en la cual hayan sido electos.'
+      citation: 'Const. PR Art. III § 8'
+    partisan:
+      value: true
+      source_url: 'https://www.lexjuris.com/lexprcont.htm'
+      quote: 'El Senado se compondrá de veintisiete Senadores y la Cámara de Representantes de cincuenta y un Representantes, excepto cuando dicha composición resultare aumentada a virtud de lo que se dispone en la Sección 7 de este Artículo.'
+      citation: 'Const. PR Art. III § 2'
+    pay: null
+    schedule: 'pr_general'
+    track_set: 'pr_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25 years old'
+        source_url: 'https://www.lexjuris.com/lexprcont.htm'
+        quote: 'Para ser Senador se requerirá tener treinta años cumplidos y para ser Representante veinticinco años cumplidos.'
+        citation: 'Const. PR Art. III § 5'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.govinfo.gov/content/pkg/USCODE-2024-title48/html/USCODE-2024-title48-chap4-subchapV.htm'
+      quote: 'The qualified electors of Puerto Rico shall choose a Resident Commissioner to the United States at each general election, whose term of office shall be four years from the 3d of January following such general election'
+      citation: '48 U.S.C. § 891'
+    schedule: 'pr_general'
+    track_set: 'pr_partisan'
+  us_senate:
+    partisan: null
+    schedule: 'pr_no_senate'
+    track_set: 'pr_none'
+eligibility_common: []

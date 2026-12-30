@@ -13,6 +13,7 @@
 // State Board of Education and the boards of regents are appointed.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { okLocalCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -454,8 +455,11 @@ function superintendentTracks(contest: ContestRef, holidays: StateHolidays): rea
 }
 
 function certification(office: OfficeRef, contest: ContestRef): Computed<IsoDate> | null {
-  if (office.schedule !== OK_SCHOOL_SUPERINTENDENT || !superintendentYear(yearOf(contest.date))) {
-    // No section read sets the day a county board certifies a school election.
+  if (office.schedule !== OK_SCHOOL_SUPERINTENDENT) {
+    // 26 O.S. § 8-108: county election board certifies local/school elections at 5 p.m. Friday after the vote.
+    return okLocalCertification(contest);
+  }
+  if (!superintendentYear(yearOf(contest.date))) {
     return null;
   }
   // The Tuesday next succeeding a Tuesday election is seven days after it.

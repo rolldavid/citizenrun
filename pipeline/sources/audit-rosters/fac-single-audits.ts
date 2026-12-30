@@ -36,6 +36,79 @@ const MAX_REPORT_PDF_BYTES = 25_000_000;
 const REPORT_ID_RE = /^[A-Za-z0-9_-]{6,64}$/u;
 const VALID_STATES: ReadonlySet<string> = new Set(PIPELINE_STATES.map((s) => s.code));
 
+export type AuditBoardKindBucket =
+  'city_or_town' | 'county' | 'school' | 'special_district' | 'township';
+
+/**
+ * Verified state-by-unit-kind cells whose Single Audit reports reliably print the whole governing
+ * board (`follow` verdicts from empirical nationwide audit sampling). Cells marked `do not read`,
+ * `mixed`, `heads only`, or `not measured` are skipped by default.
+ */
+export const FAC_FOLLOW_STATE_KINDS: ReadonlySet<string> = new Set([
+  'AL:school',
+  'AZ:city_or_town',
+  'AZ:school',
+  'CA:school',
+  'IA:city_or_town',
+  'IA:county',
+  'IA:school',
+  'IA:township',
+  'ID:city_or_town',
+  'KY:county',
+  'LA:city_or_town',
+  'MI:county',
+  'MN:city_or_town',
+  'MN:county',
+  'MN:school',
+  'MS:city_or_town',
+  'MT:city_or_town',
+  'MT:county',
+  'MT:school',
+  'MT:special_district',
+  'NC:city_or_town',
+  'ND:school',
+  'NJ:school',
+  'NM:school',
+  'OK:school',
+  'OR:city_or_town',
+  'OR:school',
+  'OR:special_district',
+  'SC:school',
+  'SD:city_or_town',
+  'SD:school',
+  'TN:school',
+  'VA:city_or_town',
+  'WV:city_or_town',
+  'WV:county',
+]);
+
+/** Maps a `DirectoryUnitKind` to its nationwide audit sampling bucket. */
+export function auditKindBucketOf(kind: DirectoryUnitKind): AuditBoardKindBucket | null {
+  switch (kind) {
+    case 'city':
+    case 'town':
+    case 'village':
+    case 'borough':
+    case 'municipality':
+      return 'city_or_town';
+    case 'county':
+      return 'county';
+    case 'school_district':
+      return 'school';
+    case 'special_district':
+      return 'special_district';
+    case 'township':
+      return 'township';
+  }
+}
+
+/** True when `(state, unitKind)` has a verified `follow` verdict for reading Single Audit board pages. */
+export function isFacFollowCell(state: string, unitKind: DirectoryUnitKind): boolean {
+  const bucket = auditKindBucketOf(unitKind);
+  if (bucket === null) return false;
+  return FAC_FOLLOW_STATE_KINDS.has(`${state.trim().toUpperCase()}:${bucket}`);
+}
+
 export type FacAuditIndexEntry = {
   readonly reportId: string;
   readonly auditYear: number;
@@ -298,8 +371,12 @@ export type ReadFacSingleAuditsOptions = {
   readonly state?: string;
   readonly apiKey?: string | null;
   readonly maxReports?: number;
+  /** When true, reads all cells regardless of `FAC_FOLLOW_STATE_KINDS` (defaults to `false`: `follow` cells only). */
+  readonly allowUnfollowedCells?: boolean;
   /** Resolves the most recent election date (`YYYY-MM-DD`) for an audit entry. */
   readonly resolveLastElectionDate: (entry: FacAuditIndexEntry) => string | null;
+  /** Optional resolver for the governing board's known seat count; any longer list is refused. */
+  readonly resolveBoardSize?: (entry: FacAuditIndexEntry) => number | null;
   /** Optional custom PDF extractor for testing or alternate PDF decoders. */
   readonly extractPdf?: (
     bytes: Uint8Array,
@@ -360,8 +437,12 @@ export async function readFacSingleAudits(
     if (entries.length === 0) return { kind: 'format', directory, url };
   }
 
-  const limit = options.maxReports ?? entries.length;
-  const targets = entries.slice(0, Math.max(0, limit));
+  const eligibleEntries =
+    options.allowUnfollowedCells === true
+      ? entries
+      : entries.filter((entry) => isFacFollowCell(entry.auditeeState, entry.unitKind));
+  const limit = options.maxReports ?? eligibleEntries.length;
+  const targets = eligibleEntries.slice(0, Math.max(0, limit));
   const extractPdf = options.extractPdf ?? extractOfficersFromPdfBytes;
 
   const rows: DirectoryRow[] = [];
@@ -404,6 +485,7 @@ export async function readFacSingleAudits(
 
     documents += 1;
     const asOfDate = entry.fyEndDate ?? entry.facAcceptedDate;
+    const boardSize = options.resolveBoardSize?.(entry) ?? null;
     const extracted = await extractPdf(bytes, {
       directory,
       unit: {
@@ -416,6 +498,8 @@ export async function readFacSingleAudits(
       today: ctx.today,
       asOfDate,
       lastElectionDate: options.resolveLastElectionDate(entry),
+      scanTailPages: true,
+      ...(boardSize !== null ? { boardSize } : {}),
     });
 
     droppedPii += extracted.droppedPiiCount;

@@ -45,6 +45,10 @@ import {
   LA_PARTY_COMMITTEE_CONFIGS,
   readLaPartyCommittee,
 } from '../../../sources/state-local-rosters/la-party-committees.ts';
+import {
+  LA_SOIL_DISTRICTS_SOURCE,
+  readLaSoilDistricts,
+} from '../../../sources/state-local-rosters/la-soil-districts.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
@@ -62,6 +66,7 @@ export const READERS: readonly DirectoryReader[] = [
   [LA_LSA_SHERIFFS.key, (ctx) => readLaLsaSheriffs(ctx)],
   [LA_LDAA_ATTORNEYS.key, (ctx) => readLaLdaaAttorneys(ctx)],
   [LA_LAA_ASSESSORS.key, (ctx) => readLaLaaAssessors(ctx)],
+  [LA_SOIL_DISTRICTS_SOURCE.key, (ctx) => readLaSoilDistricts(ctx)],
   [LA_DEMOCRATIC_STATE_CENTRAL_COMMITTEE.key, (ctx) => readLaDemocraticStateCentralCommittee(ctx)],
 ];
 

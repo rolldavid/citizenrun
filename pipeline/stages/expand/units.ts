@@ -1,6 +1,7 @@
 // The government units a template is applied to: stage 1's jurisdictions with the listing columns
 // the template matches on, and the district each unit's offices stand on.
 import type { BDistrict, BDistrictFallback, BJurisdiction } from '@citizenrun/shared';
+import type { AddedUnitEntry, TxWaterDistrictAlias } from '../../lib/data-files-added-units.ts';
 import type { ParsedListingRow } from '../../sources/census-gus.ts';
 import type { TexasWaterMatch } from './tx-water.ts';
 import { unitTypeCode } from '../base/listing.ts';
@@ -11,7 +12,11 @@ export type ExpandUnitKind =
 export type ExpandUnit = {
   /** Present only after the legal class and active district have been independently confirmed. */
   readonly txWater?: TexasWaterMatch;
-  readonly key: string; // census:<PID6>
+  /** Authoritative state register ID for added non-Census districts (TCEQ/SPDPID/DOLA/OPM/SoS/AFR). */
+  readonly stateRegisterId?: string | null;
+  /** Verified statutory board size for an added unit (e.g. 5, or 7 under C.R.S. 32-1-902.5). */
+  readonly verifiedBoardSize?: number | null;
+  readonly key: string; // census:<PID6> or <state_register>:<id>
   readonly kind: ExpandUnitKind;
   readonly name: string;
   readonly population: number | null;
@@ -131,4 +136,150 @@ export function unitsFor(
   listing: ReadonlyMap<string, ParsedListingRow>,
 ): readonly ExpandUnit[] {
   return planUnits(state, jurisdictions, districts, fallbacks, listing).units;
+}
+
+const DISTRICT_KIND_WORDS_RE =
+  /\b(?:municipal\s+utility\s+district|water\s+control\s+and\s+improvement\s+district|fresh\s+water\s+supply\s+district|special\s+utility\s+district|utility\s+district|water\s+supply\s+district|municipal\s+management\s+district|management\s+district|municipal\s+water\s+authority|improvement\s+district|water\s+district|limited\s+district|conservation\s+district|emergency\s+services?\s+district|metropolitan\s+district|special\s+road\s+district|fire\s+protection\s+district|ambulance\s+district|sewer\s+district|mud|wcid|fwsd|sud|ud|wsd|mwa|mmd|md|esd|srd|swrd)\b/giu;
+
+const TX_MANAGEMENT_RE = /\bmanagement\s+district\b/iu;
+
+/**
+ * Strips district kind words, county suffixes, punctuation, and common spelling typos so runtime
+ * deduplication catches same-board spelling/kind variants (e.g. FWSD 4-A vs Fresh Water Supply
+ * District No. 4-A, Lakeside WCID 2B vs 2-B, Cedar Bayou Park Utlity vs UD) while preserving
+ * distinct numbered sister districts.
+ */
+export function normalizeDistrictCoreName(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/\butlity\b/gu, 'utility')
+    .replace(/\bdistict\b/gu, 'district')
+    .replace(/\bof\s+[a-z0-9 &.,'-]+count(?:y|ies)\b/gu, '')
+    .replace(/\([^)]*\)/gu, '')
+    .replace(DISTRICT_KIND_WORDS_RE, '')
+    .replace(/\bno\.?\s*/gu, '')
+    .replace(/\bcount(?:y|ies)\b/gu, '')
+    .replace(/\bco\.?\b/gu, '')
+    .replace(/[^a-z0-9]+/gu, '');
+}
+
+export type MergeAddedUnitsOptions = {
+  /** Verified Texas state-number & same-board aliases to block duplicate unit creation. */
+  readonly txAliases?: readonly TxWaterDistrictAlias[];
+  /** Optional default timezone for added units in this state. */
+  readonly defaultTimezone?: string | null;
+};
+
+export type MergeAddedUnitsResult = {
+  readonly units: readonly ExpandUnit[];
+  readonly added: readonly ExpandUnit[];
+  readonly skippedDuplicate: readonly string[];
+  readonly skippedHeld: readonly string[];
+};
+
+/**
+ * Merges verified non-Census districts from `data/added-units.yaml` into a state's `ExpandUnit`
+ * list while preventing duplicate creation of any board already present in the Census listing.
+ * - Blocks every Texas state number mapped as `state_number`, `renamed`, `same_board`, or
+ *   `hold_for_review` in `data/tx-water-district-aliases.yaml`.
+ * - Blocks Texas management districts (often appointed).
+ * - Blocks any candidate whose kind-stripped core name equals an existing unit in the same county
+ *   UNLESS its state district number is explicitly marked `distinct_board` (such as Johnson County
+ *   MUD 2 and Gillespie County MUD 1).
+ */
+export function mergeAddedUnits(
+  state: string,
+  existingUnits: readonly ExpandUnit[],
+  addedEntries: readonly AddedUnitEntry[],
+  opts: MergeAddedUnitsOptions = {},
+): MergeAddedUnitsResult {
+  const existingKeys = new Set(existingUnits.map((u) => u.key));
+  const existingCores = new Map<string, Set<string | null>>();
+  for (const unit of existingUnits) {
+    if (unit.kind !== 'special_district') continue;
+    const core = normalizeDistrictCoreName(unit.name);
+    if (core === '') continue;
+    const counties = existingCores.get(core) ?? new Set<string | null>();
+    counties.add(unit.countyGeoid);
+    existingCores.set(core, counties);
+  }
+
+  const blockedTxNumbers = new Set<string>();
+  const distinctTxNumbers = new Set<string>();
+  for (const alias of opts.txAliases ?? []) {
+    if (alias.match_kind === 'distinct_board') {
+      distinctTxNumbers.add(alias.state_district_number);
+    } else {
+      blockedTxNumbers.add(alias.state_district_number);
+    }
+  }
+
+  const added: ExpandUnit[] = [];
+  const skippedDuplicate: string[] = [];
+  const skippedHeld: string[] = [];
+
+  for (const entry of addedEntries) {
+    if (entry.state !== state) continue;
+    if (existingKeys.has(entry.key)) {
+      skippedDuplicate.push(entry.key);
+      continue;
+    }
+    if (
+      state === 'TX' &&
+      (TX_MANAGEMENT_RE.test(entry.name) || TX_MANAGEMENT_RE.test(entry.district_type))
+    ) {
+      skippedHeld.push(entry.key);
+      continue;
+    }
+    if (state === 'TX' && blockedTxNumbers.has(entry.state_register_id)) {
+      skippedDuplicate.push(entry.key);
+      continue;
+    }
+
+    const core = normalizeDistrictCoreName(entry.name);
+    const existingForCore = core !== '' ? existingCores.get(core) : undefined;
+    const isExplicitDistinct = state === 'TX' && distinctTxNumbers.has(entry.state_register_id);
+    if (
+      !isExplicitDistinct &&
+      existingForCore !== undefined &&
+      (entry.county_geoid === null ||
+        existingForCore.has(entry.county_geoid) ||
+        existingForCore.has(null))
+    ) {
+      skippedDuplicate.push(entry.key);
+      continue;
+    }
+
+    const ownDistrictKey =
+      entry.county_geoid !== null
+        ? `county_approx:${entry.key}`
+        : `parent_fallback:${entry.key}:all`;
+    const unit: ExpandUnit = {
+      key: entry.key,
+      kind: 'special_district',
+      name: entry.name,
+      population: null,
+      censusActive: true,
+      timezone: opts.defaultTimezone ?? null,
+      unitTypeCode: null,
+      functionName: entry.district_type,
+      schoolLevel: null,
+      countyGeoid: entry.county_geoid,
+      placeGeoid: null,
+      ownDistrictKey,
+      exactViaKeys: entry.county_geoid !== null ? [`tiger:county:${entry.county_geoid}`] : [],
+      stateRegisterId: entry.state_register_id,
+      verifiedBoardSize: entry.board_size,
+    };
+    added.push(unit);
+    existingKeys.add(unit.key);
+    if (core !== '') {
+      const counties = existingCores.get(core) ?? new Set<string | null>();
+      counties.add(entry.county_geoid);
+      existingCores.set(core, counties);
+    }
+  }
+
+  const units = [...existingUnits, ...added].sort((a, b) => byteOrder(a.key, b.key));
+  return { units, added, skippedDuplicate, skippedHeld };
 }

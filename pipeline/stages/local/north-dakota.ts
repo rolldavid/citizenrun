@@ -135,6 +135,10 @@ export function ndSeats(input: {
     } else {
       const chairCount = rows.filter((r) => r.office_title === 'Chairman').length;
       const supervisorCount = rows.filter((r) => r.office_title === 'Supervisor').length;
+      const titles = rows
+        .map((r) => r.office_title)
+        .sort()
+        .join('|');
       if (rows[0]?.directory === ndTownships[0].key) {
         if (
           rows.length < 1 ||
@@ -143,9 +147,13 @@ export function ndSeats(input: {
           chairCount + supervisorCount !== rows.length
         )
           continue;
-      } else if (rows.length !== 1 || chairCount !== 1) {
+      } else if (
+        titles !== 'Chairman' &&
+        titles !== 'Chairman|Supervisor' &&
+        titles !== 'Supervisor|Supervisor' &&
+        titles !== 'Chairman|Supervisor|Supervisor'
+      )
         continue;
-      }
     }
     for (const row of rows) out.set(row, target);
   }
