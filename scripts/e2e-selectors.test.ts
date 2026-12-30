@@ -11,8 +11,8 @@ import { repoRoot } from './lib/repo-root.ts';
 // renamed testID breaks this test rather than a journey; every id has the `<feature>.<element>` form.
 
 const ROOT = repoRoot();
-/** The folders whose source carries the app's testIDs. */
-const SOURCE_DIRS = ['apps/mobile/src', 'apps/mobile/app'];
+/** The folders whose source carries the app's testIDs; what a page says is shared with the server. */
+const SOURCE_DIRS = ['apps/mobile/src', 'apps/mobile/app', 'packages/shared/src/pages'];
 const FLOWS_DIR = 'apps/mobile/.maestro';
 /** TEST-maestro-office: its asserted words are written in, as the job passes no catalog value. */
 const OFFICE_FLOW = 'apps/mobile/.maestro/office.yaml';
