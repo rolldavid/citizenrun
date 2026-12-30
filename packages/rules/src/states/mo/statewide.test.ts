@@ -280,6 +280,18 @@ describe('MO statewide part, rules', () => {
       expect(writeIn?.closesOn.value).toBe('2026-10-23');
       expect(writeIn?.closesOn.citation.validFrom).toBe('2026-08-28');
       expect(writeIn?.opensOn).toBeNull();
+      // RSMo 115.329.1 for the 2028 general election (2028-11-07): petition window opens the day
+      // after the preceding general (2026-11-04 at 08:00) and closes on the fifteenth Monday
+      // before 2028-11-07 (2028-07-31 at 17:00).
+      const general2028: ContestRef = {
+        date: '2028-11-07',
+        kind: 'general',
+        party: null,
+        electsOutright: true,
+      };
+      const indep2028 = trackOf(office(REPRESENTATIVE), general2028, 'independent');
+      expect(indep2028?.opensOn?.value).toBe('2026-11-04');
+      expect(indep2028?.closesOn.value).toBe('2028-07-31');
       // No write-in is filed for the primary.
       expect(
         rules

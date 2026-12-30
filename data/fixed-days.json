@@ -3297,6 +3297,22 @@
       "state": "OH",
       "status": "law",
       "notes": "Franklin County Board of Elections 2027 General Election Schedule election date (R.C. 3501.01(B))."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-06",
+      "target": "pipeline/sources/state-local-rosters/in-town-councils.ts",
+      "state": "IN",
+      "status": "law",
+      "notes": "Indiana 2027 municipal primary candidate filing window opening date (IC 3-8-2-4)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/sources/state-local-rosters/nyc-education-councils.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Dormant owner-gated NYC Community and Citywide Education Councils 2027 parent-elected application opening calendar date."
     }
   ]
 }
