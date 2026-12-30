@@ -342,16 +342,16 @@ describe('a private chat on this device', () => {
     expect(stub.requests.filter(({ method }) => method === 'DELETE')).toHaveLength(1);
   });
 
-  it('compares the numbers, the own half first for whoever has the larger id', async () => {
+  it('compares the numbers, each half to whom it belongs', async () => {
     const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
     const { data } = await render(open);
     await run(() => data().seal?.onDetails());
     expect(data().seal?.details).toMatchObject({ open: true, step: 'details', numbers: null });
     await run(() => data().seal?.details?.onCompare());
-    const halves = FIXTURE_USER_ID < OTHER_ID ? [['11111'], ['22222']] : [['22222'], ['11111']];
-    expect([data().seal?.details?.numbers?.you, data().seal?.details?.numbers?.other]).toEqual(
-      halves,
-    );
+    expect([data().seal?.details?.numbers?.you, data().seal?.details?.numbers?.other]).toEqual([
+      ['11111'],
+      ['22222'],
+    ]);
     await run(() => data().seal?.details?.onNoMatch());
     expect(data().seal?.details?.differs).toBe(true);
     await run(() => data().seal?.details?.onBack?.());

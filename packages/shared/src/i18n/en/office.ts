@@ -315,7 +315,6 @@ export const office = {
     says: "Says they're running",
     // Nobody is on file while a person can file or a vote is coming. It never says that nobody filed.
     notListed: 'Candidates not listed yet',
-    menu: 'Options for @{{handle}}',
   },
   // The official pages of the governing body: the place is named, never the person who holds the office.
   links: {

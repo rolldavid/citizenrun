@@ -19,11 +19,6 @@ const COPIES_MESSAGES: ReadonlySet<ReportTarget['type']> = new Set<ReportTarget[
   'room',
 ]);
 
-/** Who reports a discussion from outside learns nothing of it, nor what became of it. */
-function isDiscussion(type: ReportTarget['type'] | undefined): boolean {
-  return type === 'office_discussion' || type === 'person_discussion';
-}
-
 function titleOf(type: ReportTarget['type'], t: TFunction): string {
   switch (type) {
     case 'post':
@@ -38,9 +33,6 @@ function titleOf(type: ReportTarget['type'], t: TFunction): string {
     case 'conversation':
     case 'room':
       return t('safety:report.title.conversation');
-    case 'office_discussion':
-    case 'person_discussion':
-      return t('safety:report.title.discussion');
     case 'person':
       return t('safety:report.title.person');
     case 'declaration':
@@ -156,9 +148,7 @@ export function presentReportSheet(
       flow.status === 'sent'
         ? {
             title: t('safety:report.sentTitle'),
-            body: isDiscussion(flow.target?.type)
-              ? t('safety:report.sentQuiet')
-              : t('safety:report.sentBody'),
+            body: t('safety:report.sentBody'),
             doneLabel: t('common:done'),
           }
         : null,

@@ -6942,18 +6942,6 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'u-handle-user-signed-out', path: '/dev/screens/u-handle/userSignedOut', auth: 'none' },
   { id: 'u-handle-user-logged-out', path: '/dev/screens/u-handle/userLoggedOut', auth: 'none' },
-  { id: 'u-handle-user-report-open', path: '/dev/screens/u-handle/userReportOpen', auth: 'none' },
-  {
-    id: 'u-handle-user-report-sending',
-    path: '/dev/screens/u-handle/userReportSending',
-    auth: 'none',
-  },
-  { id: 'u-handle-user-report-sent', path: '/dev/screens/u-handle/userReportSent', auth: 'none' },
-  {
-    id: 'u-handle-user-report-rate-limited',
-    path: '/dev/screens/u-handle/userReportRateLimited',
-    auth: 'none',
-  },
   { id: 'u-handle-user-block-open', path: '/dev/screens/u-handle/userBlockOpen', auth: 'none' },
   {
     id: 'u-handle-user-block-sending',
@@ -6983,7 +6971,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   // An officeholder's overlays.
-  { id: 'c-slug-person-report-sheet', path: '/dev/screens/c-slug/personReportSheet', auth: 'none' },
   { id: 'c-slug-person-share-menu', path: '/dev/screens/c-slug/personShareMenu', auth: 'none' },
   // The Message slot of the actions.
   { id: 'c-slug-person-message', path: '/dev/screens/c-slug/personMessage', auth: 'none' },

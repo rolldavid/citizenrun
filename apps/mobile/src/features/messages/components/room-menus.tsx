@@ -26,6 +26,8 @@ export function RoomMenu({
 }): JSX.Element {
   const { t } = useInboxT();
   const { room, seal } = vm;
+  // A private group asks about itself, and tells nothing of what was written.
+  const onReportRoom = seal?.onReport ?? vm.onReportRoom;
   const items: Item[] = [
     ...(seal === undefined
       ? []
@@ -53,12 +55,16 @@ export function RoomMenu({
       icon: 'mute',
       onSelect: vm.onToggleMute,
     },
-    {
-      id: 'report',
-      label: t('messages:room.report'),
-      icon: 'report',
-      onSelect: seal?.onReport ?? vm.onReportRoom,
-    },
+    ...(onReportRoom === null
+      ? []
+      : [
+          {
+            id: 'report',
+            label: t('messages:room.report'),
+            icon: 'report',
+            onSelect: onReportRoom,
+          } as const,
+        ]),
     {
       id: 'leave',
       label: t('messages:leave.confirm'),

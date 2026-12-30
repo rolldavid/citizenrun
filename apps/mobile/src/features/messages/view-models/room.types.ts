@@ -121,7 +121,8 @@ export type RoomMember = {
   onCopy: (messageId: string) => void;
   onRemove: (messageId: string) => void;
   onReportMessage: (messageId: string) => void;
-  onReportRoom: () => void;
+  /** Reports the group; null for a discussion, where a message is reported. */
+  onReportRoom: (() => void) | null;
   onToggleMute: () => void;
   onLeave: () => void;
   leaving: boolean;
@@ -148,10 +149,6 @@ export type RoomOutside = {
   justLeft: boolean;
   joining: boolean;
   onJoin: () => void;
-  /** Reports the discussion without joining it. */
-  onReport: () => void;
-  report: ReportFlow;
-  block: BlockFlow;
 };
 
 export type RoomReady = (RoomMember | RoomOutside) & {

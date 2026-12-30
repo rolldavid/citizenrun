@@ -32,7 +32,7 @@ import {
 import { completeOffice } from '@/features/office/view-models/office.build';
 import type { OfficeAnswer, OfficeViewModel } from '@/features/office/view-models/office.types';
 import { NudgeSlot } from '@/features/nudges';
-import { SafetyOverlays, ShareMenu } from '@/features/safety';
+import { ShareMenu } from '@/features/safety';
 import { SeatLine, useSeatOffer } from '@/features/share';
 import type { DiscussForm, DiscussSlot } from '@/lib/discuss-slot';
 import { useOfficeNow } from '@/lib/filing-clock';
@@ -302,7 +302,7 @@ function WholeOffice({
           ) : null}
           {hasRunning ? (
             <Block id="running" enter={5} style={SECTION} onPlace={place}>
-              <OfficeRunning {...block} stale={stale} />
+              <OfficeRunning {...block} />
             </Block>
           ) : null}
           {hasLastBallot ? (
@@ -336,7 +336,6 @@ function WholeOffice({
         </View>
       </PageScroll>
       <ShareMenu vm={data.shareMenu} anchor={shareAnchor} />
-      <SafetyOverlays report={data.report} block={data.block} />
     </Screen>
   );
 }

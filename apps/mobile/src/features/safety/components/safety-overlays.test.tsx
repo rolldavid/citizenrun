@@ -287,7 +287,8 @@ describe('SafetyOverlays', () => {
   });
 
   it('the report sheet is a dialog at medium and expanded', () => {
-    const { report, block } = userProfileFixtures.userReportOpen.data;
+    const report = fixtures.reportChoosingUser;
+    const block = fixtures.blockClosed;
     for (const [width, height] of [
       [820, 1180],
       [1440, 900],
@@ -320,7 +321,8 @@ describe('SafetyOverlays', () => {
   });
 
   it('the block dialog is an alert dialog with its destructive action last', () => {
-    const { report, block } = userProfileFixtures.userBlockOpen.data;
+    const report = fixtures.reportClosed;
+    const { block } = userProfileFixtures.userBlockOpen.data;
     setViewport(1440, 900);
     draw({ report, block });
     const dialog = screen.getByRole('alertdialog', { name: 'Block @test_bell?' });

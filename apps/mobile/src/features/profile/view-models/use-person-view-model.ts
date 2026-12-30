@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
 import { usePublicPageChrome } from '@/features/nudges';
-import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
 import {
   navigateTo,
@@ -40,7 +39,6 @@ import {
   helpTargetFor,
   mapOfficeSlug,
   messageHrefFor,
-  personMenu,
   signInHrefFor,
 } from './person.build';
 import type {
@@ -87,9 +85,6 @@ export function usePersonViewModel(slug: string, { answer, person }: PersonFirst
   const me = useMe().me;
   const signedIn = me !== null;
   const shareMenu = useShareMenu();
-  const report = useReportFlow();
-  // A person is not a user until a claim, so nothing here opens it; the overlays still take it.
-  const block = useBlockFlow();
 
   // The owner's bio, link and message setting: E-USR-01 for the owner's handle. The first drawing
   // waits a moment for it; after that it never changes the page's status, and it reads as nothing
@@ -342,9 +337,6 @@ export function usePersonViewModel(slug: string, { answer, person }: PersonFirst
             owner,
             share,
             shareMenu: shareMenu.vm,
-            menu: personMenu({ personId: detail.id, signedIn, share, report }),
-            report,
-            block,
             messageHref,
             onAskToMessage: askToMessage,
             publicPage,

@@ -70,21 +70,18 @@ export type PostEntry = {
   itemKey: string; // 'post:<id>'
 };
 
-/** What the three-dot menu of a feed item, a post, a comment, a profile or a message may offer. */
+/** What the three-dot menu of a page or a profile may offer. A report starts at a message alone. */
 export type ItemMenu = {
   onShare: (() => void) | null;
   onWhy: (() => void) | null; // feed items only
   onHide: (() => void) | null; // "Not interested": feed items only (E-FEED-03)
-  onReport: (() => void) | null; // opens the report flow
-  onReportDiscussion?: (() => void) | null; // the discussion about the person of the page
   onBlock: (() => void) | null; // posts, comments, profiles, messages by another user
   onRemoveTag: (() => void) | null; // a post that tags the viewer (E-POST-06)
   onDelete: (() => void) | null; // the viewer's own post or comment, or a comment on the viewer's post
 };
 
 export type ReportTarget = {
-  // A discussion is reported from outside by the office or person it is about: `id` is theirs.
-  type: ReportInput['targetType'] | 'office_discussion' | 'person_discussion';
+  type: ReportInput['targetType'];
   id: string;
 };
 export type ReportFlow = {

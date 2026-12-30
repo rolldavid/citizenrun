@@ -5,7 +5,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
-import { SafetyOverlays, ShareMenu } from '@/features/safety';
+import { BlockDialog, ShareMenu } from '@/features/safety';
 import { useOfficeNow } from '@/lib/filing-clock';
 import { List } from '@/ui/components/list';
 import { Menu } from '@/ui/components/menu';
@@ -144,7 +144,7 @@ export function UserPage({ vm, onBack }: { vm: ReadyUser; onBack: () => void }):
         testID="profile.menu"
       />
       <ShareMenu vm={data.shareMenu} anchor={anchor} />
-      <SafetyOverlays report={data.report} block={data.block} />
+      <BlockDialog flow={data.block} />
       <FollowListSheet list={data.followList} t={t} ctx={ctx} />
     </>
   );
