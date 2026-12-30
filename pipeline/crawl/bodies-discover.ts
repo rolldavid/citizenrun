@@ -3010,6 +3010,18 @@ export function heldDiscoveryCandidatesForState(
       addCandidate(entry.unit_key, entry.url);
     }
   }
+  for (const entry of index.singleBoardWatches.entries) {
+    if (
+      entry.state === upper &&
+      entry.free_recurring &&
+      entry.check_verdict !== 'refused' &&
+      entry.check_verdict !== 'gone_404' &&
+      entry.page_kind !== 'login_walled_news'
+    ) {
+      const role = entry.page_kind === 'minutes_or_agenda' ? 'meetings' : 'members';
+      addCandidate(entry.unit_key, entry.url, [{ url: entry.url, role }]);
+    }
+  }
   for (const entry of index.councilMinutes.entries) {
     if (entry.state === upper) {
       addCandidate(entry.unit_key, entry.url, [{ url: entry.url, role: 'meetings' }]);

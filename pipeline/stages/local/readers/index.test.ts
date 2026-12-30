@@ -170,6 +170,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ca-cdaa-attorneys',
     'ca-caa-officers',
     'ca-cacttc-county-websites',
+    'ca-lafco-districts',
     'ca-los-angeles-democratic-central-committee',
     'ca-san-francisco-democratic-central-committee',
     'ca-santa-clara-democratic-central-committee',
