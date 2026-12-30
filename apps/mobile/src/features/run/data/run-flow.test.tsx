@@ -275,14 +275,17 @@ describe('confirmRun', () => {
     expect(runRequests()).toHaveLength(2);
   });
 
-  it('a signed-out answer closes the question without a word', async () => {
-    runRoute(apiError(401, 'unauthenticated'));
-    await yes(ask());
+  it.each(['unauthenticated', 'session_closed'] as const)(
+    'a signed-out answer closes the question without a word (%s)',
+    async (code) => {
+      runRoute(apiError(401, code));
+      await yes(ask());
 
-    expect(runRequests()).toHaveLength(1);
-    expect(failures).toEqual([]);
-    expect(runMoment()).toBeNull();
-  });
+      expect(runRequests()).toHaveLength(1);
+      expect(failures).toEqual([]);
+      expect(runMoment()).toBeNull();
+    },
+  );
 
   it('offline sends nothing and says so; the same press works once the connection is back', async () => {
     runRoute(json(201, DETAIL));

@@ -40,14 +40,13 @@ export function refused(code: StoreRefusal, now: Date): ApiError {
   if (isOurWord(code)) {
     return new ApiError(IN_OUR_WORDS[code]);
   }
-  switch (code) {
-    case 'later':
-      return new ApiError(code, { retryAfterSeconds: untilNext(now, DAY_S) });
-    case 'too_many_changes':
-      return new ApiError(code, { retryAfterSeconds: untilNext(now, HOUR_S) });
-    default:
-      return new ApiError(code);
+  if (code === 'later') {
+    return new ApiError(code, { retryAfterSeconds: untilNext(now, DAY_S) });
   }
+  if (code === 'too_many_changes') {
+    return new ApiError(code, { retryAfterSeconds: untilNext(now, HOUR_S) });
+  }
+  return new ApiError(code);
 }
 
 /** Two who begin at once: the second finds what the first has made. */
@@ -63,7 +62,7 @@ export async function writeProtected<T>(
     try {
       return await deps.db.transaction((tx) => run(tx, now));
     } catch (error) {
-      if (error instanceof ChatRefusedError && !error.refusal.ok) {
+      if (error instanceof ChatRefusedError) {
         throw refused(error.refusal.code, now);
       }
       if (error instanceof DeviceIdTakenError) {

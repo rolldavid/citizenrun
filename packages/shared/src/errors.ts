@@ -17,6 +17,7 @@ export const ERROR_CODES = {
   unavailable: { status: 503, message: 'A dependency is unavailable.' },
   signature_invalid: { status: 400, message: 'Signature or token does not verify.' },
   unauthenticated: { status: 401, message: 'Sign-in required.' },
+  session_closed: { status: 401, message: 'The session was closed.' },
   forbidden: { status: 403, message: 'Not allowed.' },
   origin_rejected: { status: 403, message: 'Origin check failed.' },
   account_suspended: { status: 403, message: 'Account is suspended.' },
@@ -227,6 +228,11 @@ export const ERROR_CODES = {
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
+
+/** Whether an answer says that there is no session any more, ended on purpose or not. */
+export function isSignedOutCode(code: string): boolean {
+  return code === 'unauthenticated' || code === 'session_closed';
+}
 
 /** Field-level codes in the `fields` map of an error envelope (ErrorEnvelope). */
 export const FIELD_CODES = [

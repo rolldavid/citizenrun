@@ -1,6 +1,7 @@
 // D-1088: finishes, once, what a person pressed before they had an account. Every write it sends is one
 // the API answers the same way twice (a follow, a bookmark, an offer of help). A Run is never
 // sent from here: the question opens for the office, as at any other press on Run.
+import { isSignedOutCode } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { onlineManager } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
@@ -94,7 +95,7 @@ async function finish(
     }
   });
   // The session ended while the request ran: nothing is shown and nothing opens.
-  if (outcome === null || !isStillHere() || (!outcome.ok && outcome.code === 'unauthenticated')) {
+  if (outcome === null || !isStillHere() || (!outcome.ok && isSignedOutCode(outcome.code))) {
     return;
   }
   const { action } = record;

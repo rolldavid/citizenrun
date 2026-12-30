@@ -91,7 +91,7 @@ function hostOf(deps: Deps): ProtectedHost {
     },
     endSessions: async (tx, sessionIds) => {
       for (const id of sessionIds) {
-        await deleteSession(tx, id);
+        await deleteSession(tx, id, { isClosed: true });
       }
     },
     store: {

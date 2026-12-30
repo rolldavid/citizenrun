@@ -122,7 +122,7 @@ describe('DELETE /v1/me', () => {
     const cookie = await signIn(testApp.deps.db, user, 'cookie', { authenticatedAt: now() });
     await expectEnvelope(await deleteMe({ auth: cookie, origin: null }), 'origin_rejected');
     expect((await deleteMe({ auth })).status).toBe(202);
-    await expectEnvelope(await deleteMe({ auth }), 'unauthenticated');
+    await expectEnvelope(await deleteMe({ auth }), 'session_closed');
   });
 
   it('requires a session', async () => {
@@ -189,8 +189,8 @@ describe('DELETE /v1/me', () => {
     await expectDeletion(await deleteMe({ auth }));
     expect((await userRow(user.id)).status).toBe('deleting');
     expect(await sessionsOf(user.id)).toEqual([]);
-    await expectEnvelope(await testApp.request.get(PATH, { auth }), 'unauthenticated');
-    await expectEnvelope(await testApp.request.get(PATH, { auth: other }), 'unauthenticated');
+    await expectEnvelope(await testApp.request.get(PATH, { auth }), 'session_closed');
+    await expectEnvelope(await testApp.request.get(PATH, { auth: other }), 'session_closed');
   });
 
   it('one account.delete job exists with skipDeferral false', async () => {
@@ -265,7 +265,7 @@ describe('DELETE /v1/me', () => {
   it('a repeat answers 401', async () => {
     const { user, auth } = await member();
     const first = await expectDeletion(await deleteMe({ auth }));
-    await expectEnvelope(await deleteMe({ auth }), 'unauthenticated');
+    await expectEnvelope(await deleteMe({ auth }), 'session_closed');
     expect((await userRow(user.id)).deletionRequestedAt?.toISOString()).toBe(
       first.deletionRequestedAt,
     );

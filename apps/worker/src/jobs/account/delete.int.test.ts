@@ -192,6 +192,7 @@ const COVERED: readonly string[] = [
 
 // The tables that hold no user's data, each with the reason.
 const NOT_USER_DATA: Readonly<Record<string, string>> = {
+  closed_sessions: 'hashes of the tokens of closed sessions, with no account',
   chat_tree_pieces: 'public keys of groups, by their hash, with no account',
   issues: 'the issue list a migration loads',
   powers: 'the list of powers a migration loads',

@@ -7,6 +7,7 @@ import {
   insertConversation,
   insertBlock,
   insertFollow,
+  insertMessage,
   insertUser,
 } from '@citizenrun/db/testing';
 import type { OsEventCapture } from '@citizenrun/db/testing';
@@ -63,6 +64,39 @@ async function chatting() {
   // Nobody follows anybody here, so it may begin as a request.
   await ben.took(await ben.post(`/conversations/${chat.conversationId}/accept`));
   return { ann, ben, chat: chat.chat, conversationId: chat.conversationId, text, token };
+}
+
+/** Another phone of a person that asks to be let in, and what the first one says to it. */
+async function asking(ann: TestPhone) {
+  const tablet = await ann.another();
+  const [request, offer] = [randomUUID(), some()];
+  await tablet.took(await tablet.post('/chat-devices/pairings', { request, offer }));
+  const path = `/chat-devices/pairings/${request}`;
+  const { queues } = await ann.took<{ queues: ProtectedQueue[] }>(await ann.get('/chat-queues'));
+  const [own] = queues;
+  const answer = {
+    entry: ann.entry({
+      number: 2,
+      previous: hashOfText(ann.firstEntry().entry),
+      action: 'add',
+      device: tablet.device,
+      request,
+    }),
+    expected: 1,
+    answer: some(),
+    ownChange: {
+      period: 1,
+      epoch: 0,
+      change: some(),
+      removed: [],
+      invitation: ann.startOf([tablet]).invitation,
+      isRenewal: false,
+      sendNumber: 1,
+      // The number of before: the entry above moves it.
+      lists: own?.lists ?? 0,
+    },
+  };
+  return { tablet, path, offer, own, answer };
 }
 
 type Envelopes = {
@@ -140,35 +174,8 @@ describe('devices', () => {
 
   it('come onto the list by a code, together with their place in the own chat', async () => {
     const ann = await TestPhone.ready(testApp);
-    const tablet = await ann.another();
-    const [request, offer] = [randomUUID(), some()];
-    await tablet.took(await tablet.post('/chat-devices/pairings', { request, offer }));
-    const path = `/chat-devices/pairings/${request}`;
+    const { tablet, path, offer, own, answer } = await asking(ann);
     expect(await ann.took(await ann.get(path))).toMatchObject({ offer, answer: null, place: null });
-    const { queues } = await ann.took<{ queues: ProtectedQueue[] }>(await ann.get('/chat-queues'));
-    const [own] = queues;
-    const answer = {
-      entry: ann.entry({
-        number: 2,
-        previous: hashOfText(ann.firstEntry().entry),
-        action: 'add',
-        device: tablet.device,
-        request,
-      }),
-      expected: 1,
-      answer: some(),
-      ownChange: {
-        period: 1,
-        epoch: 0,
-        change: some(),
-        removed: [],
-        invitation: ann.startOf([tablet]).invitation,
-        isRenewal: false,
-        sendNumber: 1,
-        // The number of before: the entry above moves it.
-        lists: own?.lists ?? 0,
-      },
-    };
     const late = { ...answer, ownChange: { ...answer.ownChange, lists: 0 } };
     await refused(await ann.post(path, late), 'list_changed');
     expect(await ann.took(await ann.post(path, answer))).toEqual({ place: 2 });
@@ -184,6 +191,23 @@ describe('devices', () => {
       queues: [{ chat: own?.chat, kind: 'own', epoch: 1, invitedAt: 2 }],
     });
     await refused(await ann.post(path, answer), 'not_found');
+  });
+
+  it('are signed out when they are taken off the list, and learn it', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const { tablet, path, answer } = await asking(ann);
+    await ann.took(await ann.post(path, answer));
+    await tablet.took(await tablet.get('/chat-devices'));
+    const removed = ann.entry({
+      number: 3,
+      previous: hashOfText(answer.entry),
+      action: 'remove',
+      device: tablet.device,
+    });
+    const body = { entry: removed, expected: 2, device: null };
+    await ann.took(await ann.post('/chat-devices/entries', body));
+    await refused(await tablet.get('/chat-devices'), 'session_closed');
+    await ann.took(await ann.get('/chat-devices'));
   });
 
   it('are tied to a new session by a signature, once for each value', async () => {
@@ -447,6 +471,160 @@ describe('a chat of two people', () => {
     const group = { ...chat, kind: 'group', person: null, room: randomUUID() };
     await refused(await ann.post('/protected-chats', group), 'protected_paused');
   });
+});
+
+describe('the lists of a protected chat', () => {
+  type List = { items: { id: string; lastMessage: unknown }[] };
+  type Chats = { threads: { id: string; preview: unknown; activityAt: string }[] };
+
+  /** Where somebody finds the conversation, and whether anything of a message stands beside it. */
+  async function found(phone: TestPhone, conversationId: string) {
+    const box = async (name: 'inbox' | 'requests') => {
+      const list = await phone.took<List>(
+        await phone.get('/conversations', { query: { box: name } }),
+      );
+      return list.items.filter(({ id }) => id === conversationId);
+    };
+    const [inbox, requests] = [await box('inbox'), await box('requests')];
+    const { threads } = await phone.took<Chats>(await phone.get('/chats'));
+    const listed = threads.filter(({ id }) => id === conversationId);
+    for (const { lastMessage } of [...inbox, ...requests]) {
+      expect(lastMessage).toBeNull();
+    }
+    for (const { preview } of listed) {
+      expect(preview).toBeNull();
+    }
+    return { inbox: inbox.length, requests: requests.length, chats: listed.length };
+  }
+  const NOWHERE = { inbox: 0, requests: 0, chats: 0 };
+  const REQUESTED = { inbox: 0, requests: 1, chats: 0 };
+  const LISTED = { inbox: 1, requests: 0, chats: 1 };
+
+  /** A chat that begins as a request, with its first text. */
+  async function asked() {
+    const { ann, ben } = await two();
+    const begun = await ann.took<{ chat: string; conversationId: string }>(
+      await ann.post('/protected-chats', ann.chatWith(ben).chat),
+    );
+    return { ann, ben, ...begun };
+  }
+  const send = async (phone: TestPhone, chat: string) => {
+    testApp.deps.clock.advance(1000);
+    await phone.took(await phone.post(`/chat-queues/${chat}/texts`, phone.text().body));
+  };
+  const clear = async (phone: TestPhone, chat: string, place: number) => {
+    expect((await phone.post(`/chat-queues/${chat}/cleared`, { place })).status).toBe(204);
+  };
+
+  it('show it as a request, then to both, and hold nothing but its time', async () => {
+    const { ann, ben, chat, conversationId } = await asked();
+    expect(await found(ann, conversationId)).toEqual(LISTED);
+    expect(await found(ben, conversationId)).toEqual(REQUESTED);
+    await ben.took(await ben.post(`/conversations/${conversationId}/accept`));
+    expect(await found(ben, conversationId)).toEqual(LISTED);
+    await send(ann, chat);
+    const [row] = await getTestDb()
+      .select()
+      .from(conversations)
+      .where(eq(conversations.id, conversationId));
+    expect(row).toMatchObject({
+      lastMessageAt: testApp.deps.clock.now(),
+      lastMessageId: null,
+      lastSenderId: null,
+      lastPreview: null,
+    });
+  });
+
+  it('leave it out for who deleted it, until the next text', async () => {
+    const { ann, ben, chat, conversationId } = await chatting();
+    await clear(ben, chat, 2);
+    expect(await found(ben, conversationId)).toEqual(NOWHERE);
+    expect(await found(ann, conversationId)).toEqual(LISTED);
+    await send(ann, chat);
+    expect(await found(ben, conversationId)).toEqual(LISTED);
+  });
+
+  it('keep it when a text came after what was deleted', async () => {
+    const { ann, ben, chat, conversationId } = await chatting();
+    await send(ann, chat);
+    await clear(ben, chat, 2);
+    expect(await found(ben, conversationId)).toEqual(LISTED);
+    await clear(ben, chat, 3);
+    expect(await found(ben, conversationId)).toEqual(NOWHERE);
+  });
+
+  it('move for a new period with a text, and not for one without or for a text sent again', async () => {
+    const { ann, ben, chat, conversationId } = await chatting();
+    const time = async () => {
+      const [row] = await getTestDb()
+        .select({ at: conversations.lastMessageAt })
+        .from(conversations)
+        .where(eq(conversations.id, conversationId));
+      return row?.at ?? null;
+    };
+    const { body } = ann.text();
+    await ann.took(await ann.post(`/chat-queues/${chat}/texts`, body));
+    const before = await time();
+    testApp.deps.clock.advance(1000);
+    await ann.took(await ann.post(`/chat-queues/${chat}/texts`, body));
+    const start = { ...ann.startOf([ben]), period: 2, previousPlace: 3 };
+    const path = `/chat-queues/${chat}/periods`;
+    await ann.took(await ann.post(path, { ...start, text: null }));
+    expect(await time()).toEqual(before);
+    const again = { ...ann.startOf([ben]), period: 3, previousPlace: 4 };
+    const text = { ...ann.text().body, period: 3 };
+    await ann.took(await ann.post(path, { ...again, text }));
+    expect(await time()).toEqual(testApp.deps.clock.now());
+  });
+
+  it('never bring back the words of an old readable message', async () => {
+    const { ann, ben } = await two();
+    const db = getTestDb();
+    const old = await insertConversation(db, {
+      users: [ann.account, ben.account],
+      requestedBy: ann.account,
+      status: 'active',
+    });
+    const at = new Date(testApp.deps.clock.now().getTime() - 3_600_000);
+    await insertMessage(db, {
+      conversationId: old.id,
+      senderId: ann.account,
+      body: 'Old words',
+      createdAt: at,
+    });
+    const before = await ben.took<Chats>(await ben.get('/chats'));
+    expect(before.threads).toMatchObject([{ id: old.id, preview: { text: 'Old words' } }]);
+    const { chat, conversationId } = await ann.took<{ chat: string; conversationId: string }>(
+      await ann.post('/protected-chats', ann.chatWith(ben).chat),
+    );
+    expect(conversationId).toBe(old.id);
+    for (const phone of [ann, ben]) {
+      expect(await found(phone, old.id)).toEqual(LISTED);
+      expect(JSON.stringify(await phone.took(await phone.get('/chats')))).not.toContain('Old');
+      const one = await phone.took(await phone.get(`/conversations/${old.id}`));
+      expect(one).toMatchObject({ lastMessage: null });
+    }
+    await clear(ben, chat, 2);
+    expect(await found(ben, old.id)).toEqual(NOWHERE);
+    await send(ann, chat);
+    expect(await found(ben, old.id)).toEqual(LISTED);
+  });
+
+  it.each(['the one who wrote', 'the one who was asked'])(
+    'hide it everywhere after a block by %s',
+    async (who) => {
+      for (const { ann, ben, conversationId } of [await asked(), await chatting()]) {
+        const [blocker, blocked] = who === 'the one who wrote' ? [ann, ben] : [ben, ann];
+        await insertBlock(getTestDb(), {
+          blockerId: blocker.account,
+          blockedId: blocked.account,
+        });
+        for (const phone of [ann, ben]) {
+          expect(await found(phone, conversationId)).toEqual(NOWHERE);
+        }
+      }
+    },
+  );
 });
 
 describe('a report', () => {

@@ -819,6 +819,8 @@ export * from './protectedQueueRejoinsItem.ts';
 export * from './protectedReadBody.ts';
 export * from './protectedRejoinBody.ts';
 export * from './protectedRemovalBody.ts';
+export * from './protectedReportBody.ts';
+export * from './protectedReportTaken.ts';
 export * from './protectedResetBody.ts';
 export * from './protectedStartBody.ts';
 export * from './protectedTextBody.ts';

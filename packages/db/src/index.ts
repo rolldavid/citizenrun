@@ -46,10 +46,12 @@ export {
   type AdminActionTarget,
 } from './admin-actions.ts';
 export {
+  endSessions,
   heldIdentity,
   isHeldIdentity,
   isHeldIdentitySql,
   isLateBan,
+  isSessionClosed,
   lockIdentityHashes,
   markAccountDeleting,
   outlastsAgeFinding,
@@ -123,7 +125,7 @@ export type {
   DigestSection,
   IngestSnapshotResult,
 } from './data-ops.ts';
-export type { MarkDeletingResult } from './accounts/index.ts';
+export type { EndedSession, MarkDeletingResult } from './accounts/index.ts';
 export { allowSweep } from './allow-sweep.ts';
 export { SLOW_FILES_PER_DAY, areFilesStopped, countSlowFile } from './slow-files.ts';
 export * from './notifications/index.ts';

@@ -597,7 +597,7 @@ const H9: RetentionRule = {
 const N1: RetentionRule = {
   id: 'N1',
   scope: 'nightly',
-  tables: ['sessions'],
+  tables: ['sessions', 'closed_sessions'],
   run: async (ctx, now) => {
     const expired = await runBatches(
       () =>
@@ -622,7 +622,18 @@ const N1: RetentionRule = {
         ),
       ctx,
     );
-    return expired + pastMax;
+    const forgotten = await runBatches(
+      () =>
+        // index: closed_sessions_expires
+        changed(
+          ctx,
+          sql`delete from closed_sessions where token_hash in (
+                select token_hash from closed_sessions where expires_at < ${instant(now)}
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+    return expired + pastMax + forgotten;
   },
 };
 

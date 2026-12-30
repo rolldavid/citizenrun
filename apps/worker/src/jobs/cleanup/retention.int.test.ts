@@ -13,6 +13,7 @@ import {
   chatEnvelopes,
   chatInvitations,
   chatTreePieces,
+  closedSessions,
   createEnqueue,
   dataBundles,
   dataExportAttempts,
@@ -137,7 +138,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   H9: 'H9 unfinished sign-ups are deleted',
   H13: 'H13 what came to the address of an original after it was dealt with',
   H14: 'H14 what every device of a protected chat has fetched, and what has run out there',
-  N1: 'N1 expired sessions and sessions past a year',
+  N1: 'N1 expired sessions and sessions past a year, and closed ones once they would have expired',
   N2: 'N2 released handles after their hold',
   N3: 'N3 upload rows a week after their object is gone',
   N4: 'N4 export rows after thirty days',
@@ -195,6 +196,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   users: { rules: ['H9'] },
   email_codes: { rules: ['H3'] },
   sessions: { rules: ['N1'] },
+  closed_sessions: { rules: ['N1'] },
   restore_credentials: { none: 'ends with its session' },
   auth_challenges: { rules: ['H2'] },
   reserved_handles: { rules: ['N2'] },
@@ -1448,14 +1450,23 @@ describe('J-cleanup.retention', () => {
       id: idAt(shift(now, -365 * DAY_MS + MINUTE_MS)),
       expiresAt: later,
     });
+    const [forgotten, kept] = [fixture('closed-hash'), fixture('closed-hash')];
+    await getTestDb()
+      .insert(closedSessions)
+      .values([
+        { tokenHash: forgotten, expiresAt: shift(now, -MINUTE_MS) },
+        { tokenHash: kept, expiresAt: shift(now, MINUTE_MS) },
+      ]);
     await runScope('nightly', clock);
+    const left = await getTestDb().select({ hash: closedSessions.tokenHash }).from(closedSessions);
+    expect(left).toEqual([{ hash: kept }]);
     expect({
       expired: await exists(sessions, expired),
       live: await exists(sessions, live),
       pastYear: await exists(sessions, pastYear),
       underYear: await exists(sessions, underYear),
     }).toEqual({ expired: false, live: true, pastYear: false, underYear: true });
-    expect(ruleRows()['N1']).toBe(2);
+    expect(ruleRows()['N1']).toBe(3);
   });
 
   it(RULE_CASES.N2, async () => {

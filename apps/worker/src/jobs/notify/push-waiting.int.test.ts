@@ -63,7 +63,7 @@ describe('pushWaiting', () => {
     const { me, other, phones, conversationId } = await scene();
     const messages = await sent(me.id);
     expect(messages.map(({ to }) => to).sort()).toEqual(phones.map(({ token }) => token).sort());
-    const said = JSON.stringify(messages.map(({ to: _, ...rest }) => rest));
+    const said = JSON.stringify(messages.map((message) => ({ ...message, to: null })));
     expect(messages[0]).toMatchObject({ title: null, body: 'New message' });
     for (const secret of [other.id, other.handle, conversationId]) {
       expect(said).not.toContain(secret);
