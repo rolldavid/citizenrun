@@ -1,0 +1,417 @@
+- generic [ref=e3]:
+  - link "Skip to Main Content" [ref=e4] [cursor=pointer]:
+    - /url: "#pagebody"
+  - banner [ref=e5]:
+    - heading "Salem, Oregon" [level=1] [ref=e6]
+    - link "Home" [ref=e7] [cursor=pointer]:
+      - /url: /home
+    - generic:
+      - generic [ref=e8]:
+        - link "Payments" [ref=e9] [cursor=pointer]:
+          - /url: /community/payments
+        - link "Jobs" [ref=e10] [cursor=pointer]:
+          - /url: /government/jobs/applying-for-a-city-job
+        - link "News" [ref=e11] [cursor=pointer]:
+          - /url: /community/connect-with-us/news
+        - generic [ref=e13] [cursor=pointer]:
+          - combobox "Language Translate Widget" [ref=e15]:
+            - option "Select Language" [selected]
+            - option "Abkhaz"
+            - option "Acehnese"
+            - option "Acholi"
+            - option "Afar"
+            - option "Afrikaans"
+            - option "Albanian"
+            - option "Alur"
+            - option "Amharic"
+            - option "Arabic"
+            - option "Armenian"
+            - option "Assamese"
+            - option "Avar"
+            - option "Awadhi"
+            - option "Aymara"
+            - option "Azerbaijani"
+            - option "Balinese"
+            - option "Baluchi"
+            - option "Bambara"
+            - option "Baoulé"
+            - option "Bashkir"
+            - option "Basque"
+            - option "Batak Karo"
+            - option "Batak Simalungun"
+            - option "Batak Toba"
+            - option "Belarusian"
+            - option "Bemba"
+            - option "Bengali"
+            - option "Betawi"
+            - option "Bhojpuri"
+            - option "Bikol"
+            - option "Bosnian"
+            - option "Breton"
+            - option "Bulgarian"
+            - option "Buryat"
+            - option "Cantonese"
+            - option "Catalan"
+            - option "Cebuano"
+            - option "Chamorro"
+            - option "Chechen"
+            - option "Chichewa"
+            - option "Chinese (Simplified)"
+            - option "Chinese (Traditional)"
+            - option "Chuukese"
+            - option "Chuvash"
+            - option "Corsican"
+            - option "Crimean Tatar (Cyrillic)"
+            - option "Crimean Tatar (Latin)"
+            - option "Croatian"
+            - option "Czech"
+            - option "Danish"
+            - option "Dari"
+            - option "Dhivehi"
+            - option "Dinka"
+            - option "Dogri"
+            - option "Dombe"
+            - option "Dutch"
+            - option "Dyula"
+            - option "Dzongkha"
+            - option "Esperanto"
+            - option "Estonian"
+            - option "Ewe"
+            - option "Faroese"
+            - option "Fijian"
+            - option "Filipino"
+            - option "Finnish"
+            - option "Fon"
+            - option "French"
+            - option "French (Canada)"
+            - option "Frisian"
+            - option "Friulian"
+            - option "Fulani"
+            - option "Ga"
+            - option "Galician"
+            - option "Georgian"
+            - option "German"
+            - option "Greek"
+            - option "Guarani"
+            - option "Gujarati"
+            - option "Haitian Creole"
+            - option "Hakha Chin"
+            - option "Hausa"
+            - option "Hawaiian"
+            - option "Hebrew"
+            - option "Hiligaynon"
+            - option "Hindi"
+            - option "Hmong"
+            - option "Hungarian"
+            - option "Hunsrik"
+            - option "Iban"
+            - option "Icelandic"
+            - option "Igbo"
+            - option "Ilocano"
+            - option "Indonesian"
+            - option "Inuktut (Latin)"
+            - option "Inuktut (Syllabics)"
+            - option "Irish"
+            - option "Italian"
+            - option "Jamaican Patois"
+            - option "Japanese"
+            - option "Javanese"
+            - option "Jingpo"
+            - option "Kalaallisut"
+            - option "Kannada"
+            - option "Kanuri"
+            - option "Kapampangan"
+            - option "Kazakh"
+            - option "Khasi"
+            - option "Khmer"
+            - option "Kiga"
+            - option "Kikongo"
+            - option "Kinyarwanda"
+            - option "Kituba"
+            - option "Kokborok"
+            - option "Komi"
+            - option "Konkani"
+            - option "Korean"
+            - option "Krio"
+            - option "Kurdish (Kurmanji)"
+            - option "Kurdish (Sorani)"
+            - option "Kyrgyz"
+            - option "Lao"
+            - option "Latgalian"
+            - option "Latin"
+            - option "Latvian"
+            - option "Ligurian"
+            - option "Limburgish"
+            - option "Lingala"
+            - option "Lithuanian"
+            - option "Lombard"
+            - option "Luganda"
+            - option "Luo"
+            - option "Luxembourgish"
+            - option "Macedonian"
+            - option "Madurese"
+            - option "Maithili"
+            - option "Makassar"
+            - option "Malagasy"
+            - option "Malay"
+            - option "Malay (Jawi)"
+            - option "Malayalam"
+            - option "Maltese"
+            - option "Mam"
+            - option "Manx"
+            - option "Maori"
+            - option "Marathi"
+            - option "Marshallese"
+            - option "Marwadi"
+            - option "Mauritian Creole"
+            - option "Meadow Mari"
+            - option "Meiteilon (Manipuri)"
+            - option "Minang"
+            - option "Mizo"
+            - option "Mongolian"
+            - option "Myanmar (Burmese)"
+            - option "Nahuatl (Eastern Huasteca)"
+            - option "Ndau"
+            - option "Ndebele (South)"
+            - option "Nepalbhasa (Newari)"
+            - option "Nepali"
+            - option "NKo"
+            - option "Norwegian"
+            - option "Nuer"
+            - option "Occitan"
+            - option "Odia (Oriya)"
+            - option "Oromo"
+            - option "Ossetian"
+            - option "Pangasinan"
+            - option "Papiamento"
+            - option "Pashto"
+            - option "Persian"
+            - option "Polish"
+            - option "Portuguese (Brazil)"
+            - option "Portuguese (Portugal)"
+            - option "Punjabi (Gurmukhi)"
+            - option "Punjabi (Shahmukhi)"
+            - option "Quechua"
+            - option "Qʼeqchiʼ"
+            - option "Romani"
+            - option "Romanian"
+            - option "Rundi"
+            - option "Russian"
+            - option "Sami (North)"
+            - option "Samoan"
+            - option "Sango"
+            - option "Sanskrit"
+            - option "Santali (Latin)"
+            - option "Santali (Ol Chiki)"
+            - option "Scots Gaelic"
+            - option "Sepedi"
+            - option "Serbian"
+            - option "Sesotho"
+            - option "Seychellois Creole"
+            - option "Shan"
+            - option "Shona"
+            - option "Sicilian"
+            - option "Silesian"
+            - option "Sindhi"
+            - option "Sinhala"
+            - option "Slovak"
+            - option "Slovenian"
+            - option "Somali"
+            - option "Spanish"
+            - option "Sundanese"
+            - option "Susu"
+            - option "Swahili"
+            - option "Swati"
+            - option "Swedish"
+            - option "Tahitian"
+            - option "Tajik"
+            - option "Tamazight"
+            - option "Tamazight (Tifinagh)"
+            - option "Tamil"
+            - option "Tatar"
+            - option "Telugu"
+            - option "Tetum"
+            - option "Thai"
+            - option "Tibetan"
+            - option "Tigrinya"
+            - option "Tiv"
+            - option "Tok Pisin"
+            - option "Tongan"
+            - option "Tshiluba"
+            - option "Tsonga"
+            - option "Tswana"
+            - option "Tulu"
+            - option "Tumbuka"
+            - option "Turkish"
+            - option "Turkmen"
+            - option "Tuvan"
+            - option "Twi"
+            - option "Udmurt"
+            - option "Ukrainian"
+            - option "Urdu"
+            - option "Uyghur"
+            - option "Uzbek"
+            - option "Venda"
+            - option "Venetian"
+            - option "Vietnamese"
+            - option "Waray"
+            - option "Welsh"
+            - option "Wolof"
+            - option "Xhosa"
+            - option "Yakut"
+            - option "Yiddish"
+            - option "Yoruba"
+            - option "Yucatec Maya"
+            - option "Zapotec"
+            - option "Zulu"
+          - text: Powered by
+      - generic [ref=e16]:
+        - textbox "Search" [ref=e17]:
+          - /placeholder: What are you looking for?
+        - link "Go":
+          - /url: javascript:void(0);
+  - generic [ref=e18]:
+    - navigation "Main Navigation" [ref=e19]:
+      - list [ref=e20]:
+        - listitem [ref=e21]:
+          - link "Community" [ref=e22] [cursor=pointer]:
+            - /url: /community
+        - listitem [ref=e23]:
+          - link "Business" [ref=e24] [cursor=pointer]:
+            - /url: /business
+        - listitem [ref=e25]:
+          - link "Government" [ref=e26] [cursor=pointer]:
+            - /url: /government
+        - listitem [ref=e27]:
+          - link "I Want To..." [ref=e28] [cursor=pointer]:
+            - /url: /i-want-to
+    - navigation "Side Navigation" [ref=e30]:
+      - list [ref=e31]:
+        - listitem [ref=e32]:
+          - link "City Council & Mayor" [ref=e33] [cursor=pointer]:
+            - /url: https://www.cityofsalem.net/government/city-council-mayor
+            - text: "- City Council & Mayor"
+          - link "Expand/Collapse subpages under City Council & Mayor" [expanded] [ref=e34] [cursor=pointer]:
+            - /url: javascript:void(0)
+            - text: "-"
+          - list [ref=e35]:
+            - listitem [ref=e36]:
+              - link "Mayor" [ref=e37] [cursor=pointer]:
+                - /url: https://www.cityofsalem.net/government/city-council-mayor/mayor
+                - text: + Mayor
+              - link "Expand/Collapse subpages under Mayor" [ref=e38] [cursor=pointer]:
+                - /url: javascript:void(0)
+                - text: +
+            - listitem [ref=e39]:
+              - link "About City Council" [ref=e40] [cursor=pointer]:
+                - /url: https://www.cityofsalem.net/government/city-council-mayor/about-city-council
+                - text: "- About City Council"
+              - link "Expand/Collapse subpages under About City Council" [expanded] [ref=e41] [cursor=pointer]:
+                - /url: javascript:void(0)
+                - text: "-"
+              - list [ref=e42]:
+                - listitem [ref=e43]:
+                  - link "Contact a City Councilor" [ref=e44] [cursor=pointer]:
+                    - /url: https://www.cityofsalem.net/government/city-council-mayor/about-city-council/contact-a-city-councilor
+                - listitem [ref=e45]:
+                  - link "Council Policy" [ref=e46] [cursor=pointer]:
+                    - /url: https://www.cityofsalem.net/government/city-council-mayor/about-city-council/council-policy
+                - listitem [ref=e47]:
+                  - link "Council Rules" [ref=e48] [cursor=pointer]:
+                    - /url: https://www.cityofsalem.net/government/city-council-mayor/about-city-council/council-rules
+                - listitem [ref=e49]:
+                  - link "Find a Ward (Map)" [ref=e50] [cursor=pointer]:
+                    - /url: https://www.cityofsalem.net/government/city-council-mayor/about-city-council/find-a-ward-map
+            - listitem [ref=e51]:
+              - link "City Council Meetings" [ref=e52] [cursor=pointer]:
+                - /url: https://www.cityofsalem.net/government/city-council-mayor/city-council-meetings
+                - text: + City Council Meetings
+              - link "Expand/Collapse subpages under City Council Meetings" [ref=e53] [cursor=pointer]:
+                - /url: javascript:void(0)
+                - text: +
+            - listitem [ref=e54]:
+              - link "Elections-Run for Elected City Office" [ref=e55] [cursor=pointer]:
+                - /url: https://www.cityofsalem.net/government/city-council-mayor/elections-run-for-elected-city-office
+            - listitem [ref=e56]:
+              - link "City Council Resources" [ref=e57] [cursor=pointer]:
+                - /url: https://www.cityofsalem.net/government/city-council-mayor/city-council-resources
+    - main "Find a Ward (Map)" [ref=e58]:
+      - generic [ref=e59]:
+        - navigation "Breadcrumb" [ref=e60]:
+          - list [ref=e61]:
+            - listitem [ref=e62]:
+              - link "Government" [ref=e63] [cursor=pointer]:
+                - /url: /government
+              - text: »
+            - listitem [ref=e64]:
+              - link "City Council & Mayor" [ref=e65] [cursor=pointer]:
+                - /url: /government/city-council-mayor
+              - text: »
+            - listitem [ref=e66]:
+              - link "About City Council »" [ref=e67] [cursor=pointer]:
+                - /url: /government/city-council-mayor/about-city-council
+        - heading "Find a Ward (Map)" [level=1] [ref=e68]
+      - figure "Interior Collage With Caption Widget":
+        - list
+      - generic [ref=e69]:
+        - paragraph [ref=e70]:
+          - text: Salem, Oregon, has 8 wards, which are districts of the city used for political purposes. Use this
+          - link "interactive map" [ref=e71] [cursor=pointer]:
+            - /url: https://salem.maps.arcgis.com/apps/instant/lookup/index.html?appid=0864e195465441659dad25f2ef988029
+          - text: to find a ward or the nearest neighborhood association. Salem is divided into eight wards, each represented by a
+          - link "City Councilor" [ref=e72] [cursor=pointer]:
+            - /url: https://www.cityofsalem.net/government/city-council-mayor/about-city-council/contact-a-city-councilor
+          - text: .
+        - paragraph [ref=e73]:
+          - iframe [ref=e74]:
+            - generic [ref=f1e1]:
+              - generic:
+                - alert
+  - contentinfo [ref=e81]:
+    - generic [ref=e82]:
+      - paragraph [ref=e85]:
+        - text: "Mailing: City of Salem, Oregon, USA P.O. Box 14300 Salem OR 97309-3986"
+        - link "info@cityofsalem.net" [ref=e86] [cursor=pointer]:
+          - /url: mailto:info@cityofsalem.net
+        - link "503-588-7272" [ref=e87] [cursor=pointer]:
+          - /url: tel:+15035887272
+      - generic [ref=e89]:
+        - link "City Directory" [ref=e90] [cursor=pointer]:
+          - /url: /government/city-directory
+        - link "Media Information" [ref=e91] [cursor=pointer]:
+          - /url: /community/connect-with-us/media-information
+        - link "Data Salem" [ref=e92] [cursor=pointer]:
+          - /url: /government/departments-agencies/enterprise-services-department/information-technology/data-salem
+        - link "Sitemap" [ref=e93] [cursor=pointer]:
+          - /url: /community/site-map
+        - link "Terms and Conditions" [ref=e94] [cursor=pointer]:
+          - /url: /government/terms
+        - link "Give Website Feedback" [ref=e95] [cursor=pointer]:
+          - /url: https://www.surveygizmo.com/s3/4979683/web-user-survey
+        - link "Website Sign In" [ref=e96] [cursor=pointer]:
+          - /url: /admin/logon
+        - link "Employee Hub" [ref=e97] [cursor=pointer]:
+          - /url: https://salemoregon.sharepoint.com/sites/EmployeeHub
+      - link "Subscribe" [ref=e100] [cursor=pointer]:
+        - /url: /community/connect-with-us
+      - generic [ref=e101]:
+        - link [ref=e102] [cursor=pointer]:
+          - /url: https://www.facebook.com/CityOfSalemOR
+          - img "footer-fb" [ref=e103]
+        - link [ref=e104] [cursor=pointer]:
+          - /url: https://x.com/cityofsalem
+          - img "footer-x social media" [ref=e105]
+        - link [ref=e106] [cursor=pointer]:
+          - /url: https://www.youtube.com/user/CityOfSalem
+          - img "footer-yt" [ref=e107]
+        - link [ref=e108] [cursor=pointer]:
+          - /url: https://www.linkedin.com/company/city-of-salem
+          - img "footer-linkedin" [ref=e109]
+        - link [ref=e110] [cursor=pointer]:
+          - /url: https://www.instagram.com/cityofsalemoregon/
+          - img "footer-ig" [ref=e111]
+      - paragraph [ref=e112]:
+        - text: WEBSITE DESIGN BY
+        - link "Granicus" [ref=e113] [cursor=pointer]:
+          - /url: //www.granicus.com/
+        - text: "- Connecting People and Government"

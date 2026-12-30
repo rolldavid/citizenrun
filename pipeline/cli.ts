@@ -433,6 +433,9 @@ import {
   planWeeklySweepShard,
 } from './ops/weekly-sweep-fanout.ts';
 import type { SweepFetchResponse } from './ops/weekly-sweep-fanout.ts';
+import { planWeeklySweepEngineDispatch } from './ops/collection/weekly-sweep.ts';
+import { OfficeSpineWatchSchema } from './ops/collection/engine-spine.ts';
+import type { SiteHealthSnapshot } from './ops/collection/site-health.ts';
 import { publishPriorities } from './ops/office-scan.ts';
 import { runProtectedPriorityPlan } from './ops/ops-recovery.ts';
 import {
@@ -7581,6 +7584,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     moneyLobbyingCommand(deps),
     promoteCommand(),
     weeklySweepCommand(),
+    engineDispatchCommand(),
     exaPilotCommand(),
     phrasesDraftCommand({ aiFor: createPipelineAi }),
     {
@@ -8915,6 +8919,82 @@ function officeWatchCheckCommand(): Command {
       }
       console.log(`office-watch-check passed=${String(check.passed)} ${check.detail}`);
       return Promise.resolve(check.passed ? 0 : 1);
+    },
+  };
+}
+
+const ENGINE_DISPATCH_USAGE =
+  'engine-dispatch [--watches <json>] [--site-health <json>] [--day <YYYY-MM-DD>] [--state <ST>] [--summary]';
+const ENGINE_DISPATCH_FLAGS = new Set([SUMMARY_SWITCH, 'watches', 'site-health', 'day']);
+
+function engineDispatchCommand(): Command {
+  return {
+    name: 'engine-dispatch',
+    usage: ENGINE_DISPATCH_USAGE,
+    description:
+      'Plan daily self-updating engine dispatches, fallback promotions, and post-turnover checks.',
+    needsFetcher: () => false,
+    run: () => Promise.resolve(0),
+    runWithoutEnv(args) {
+      const summaryFlag = args.flags.get(SUMMARY_SWITCH);
+      if (
+        args.dryRun ||
+        [...args.flags.keys()].some((flag) => !ENGINE_DISPATCH_FLAGS.has(flag)) ||
+        (summaryFlag !== undefined && summaryFlag !== SWITCH_ON)
+      ) {
+        console.error(`usage: pnpm run pipeline ${ENGINE_DISPATCH_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const day = args.flags.get('day') ?? new Date().toISOString().slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/u.test(day)) {
+        console.error(`usage: pnpm run pipeline ${ENGINE_DISPATCH_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const watchesPath =
+        args.flags.get('watches') ?? join(repoRoot(), 'pipeline-state', 'engine-watches.json');
+      let watches: ReturnType<typeof OfficeSpineWatchSchema.parse>[] = [];
+      if (existsSync(watchesPath)) {
+        try {
+          const parsed: unknown = JSON.parse(readFileSync(watchesPath, 'utf8'));
+          watches = z.array(OfficeSpineWatchSchema).parse(parsed);
+        } catch (error) {
+          const errorCode = error instanceof Error ? error.name : 'Error';
+          console.error(`engine-dispatch: invalid watches input (${errorCode})`);
+          return Promise.resolve(2);
+        }
+      } else if (args.flags.has('watches')) {
+        console.error(`engine-dispatch: watches file not found: ${watchesPath}`);
+        return Promise.resolve(2);
+      }
+      if (args.states !== null) {
+        const stateSet = new Set(args.states);
+        watches = watches.filter((w) => stateSet.has(w.state));
+      }
+      const siteHealthPath = args.flags.get('site-health');
+      let siteHealth: SiteHealthSnapshot | null = null;
+      if (siteHealthPath !== undefined) {
+        if (!existsSync(siteHealthPath)) {
+          console.error(`engine-dispatch: site-health file not found: ${siteHealthPath}`);
+          return Promise.resolve(2);
+        }
+        try {
+          siteHealth = JSON.parse(readFileSync(siteHealthPath, 'utf8')) as SiteHealthSnapshot;
+        } catch (error) {
+          const errorCode = error instanceof Error ? error.name : 'Error';
+          console.error(`engine-dispatch: invalid site-health input (${errorCode})`);
+          return Promise.resolve(2);
+        }
+      }
+      const plan = planWeeklySweepEngineDispatch({ watches, siteHealth, today: day });
+      if (summaryFlag !== undefined) {
+        const s = plan.summary;
+        console.log(
+          `engine-dispatch day=${plan.day} offices=${String(s.total_offices)} dispatches=${String(s.total_dispatches)} fallbacks=${String(s.promoted_fallbacks)} recovery=${String(s.site_health_recoveries)} turnover_due=${String(s.post_turnover_checks_due_today)} latch_recoveries=${String(s.gap_latch_recoveries)}`,
+        );
+      } else {
+        console.log(JSON.stringify(plan, null, 2));
+      }
+      return Promise.resolve(0);
     },
   };
 }

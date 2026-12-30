@@ -91,11 +91,12 @@ const NJ_FDS_2025_HTML = NJ_FDS_2026_HTML.replaceAll('2026', '2025').replace('VS
 describe('New Jersey financial disclosure statements registration', () => {
   it('registers NJ in DOCUMENT_SCOPES, SCOPE_STATES, and STATE_READERS', () => {
     expect(DOCUMENT_SCOPES).toContain('NJ');
-    expect(SCOPE_STATES.NJ).toEqual(['nj-dca-fds', 'nj-doe-school-ethics']);
-    expect(STATE_READERS.NJ).toBe(NJ_READERS);
+    expect(SCOPE_STATES.NJ).toEqual(['nj-dca-fds', 'nj-doe-school-ethics', 'nj-elec-pfds']);
+    expect(STATE_READERS.NJ.statements).toBe(NJ_READERS.statements);
     expect(STATE_READERS.NJ.statements?.id).toBe('nj-dca-fds');
     expect(STATE_READERS.NJ.extraStatements?.map((reader) => reader.id)).toEqual([
       'nj-doe-school-ethics',
+      'nj-elec-pfds',
     ]);
   });
 });

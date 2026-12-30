@@ -545,6 +545,17 @@ describe('planElectionNightWave (no runner sleep, staggered by publisher & zone)
     expect(queued[0]?.next_due_at).toBe('2027-11-03T04:37:00.000Z');
   });
 
+  it('resultsPlanStates skips live-listing sources gracefully under NO_FETCHER (e.g. NE)', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({
+      bucket,
+      now: new Date('2027-01-04T12:10:00.000Z'),
+    });
+    const [ne] = await resultsPlanStates(ctx, ['NE']);
+    expect(ne?.state).toBe('NE');
+    expect(Array.isArray(ne?.electionDates)).toBe(true);
+  });
+
   it('emits results_state.vote_day from the store per vote day so a spring election never hides an empty November', async () => {
     const bucket = createMemoryBucket();
     const now = new Date('2026-12-29T14:00:00.000Z');

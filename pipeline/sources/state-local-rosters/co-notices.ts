@@ -195,9 +195,10 @@ export const NoticeEvidence = z
       .string()
       .max(10)
       .refine((v) => dateOf(v) !== null),
-    members: z.array(line).min(1).max(5),
-    vacancies: z.int().min(0).max(4),
-    skippedSeats: z.int().min(0).max(4).optional(),
+    boardSize: z.union([z.literal(1), z.literal(5), z.literal(7)]).optional(),
+    members: z.array(line).min(1).max(7),
+    vacancies: z.int().min(0).max(6),
+    skippedSeats: z.int().min(0).max(6).optional(),
     meetingSchedule: z
       .string()
       .min(3)
@@ -206,11 +207,14 @@ export const NoticeEvidence = z
       .optional(),
     meetingTimes: z.array(MeetingClassSchema).min(1).max(3).optional(),
   })
-  .refine(
-    (n) =>
-      n.members.length + n.vacancies + (n.skippedSeats ?? 0) === 5 &&
-      new Set(n.members.map((r) => personOf(r.name)?.key)).size === n.members.length,
-  );
+  .refine((n) => {
+    const total = n.members.length + n.vacancies + (n.skippedSeats ?? 0);
+    return (
+      (total === 1 || total === 5 || total === 7) &&
+      (n.boardSize === undefined || n.boardSize === total) &&
+      new Set(n.members.map((r) => personOf(r.name)?.key)).size === n.members.length
+    );
+  });
 export type NoticeEvidence = z.infer<typeof NoticeEvidence>;
 
 /** Returns the ISO signing date (`YYYY-MM-DD`) of a Colorado SDA notice, or null when unsure. */
@@ -355,12 +359,15 @@ export function isCurrentNotice(n: NoticeEvidence, link: NoticeLink, county: str
     .split(/\s*(?:,|&|\/|\band\b)\s*/iu)
     .map((c) =>
       c
+        .replace(/^(?:Counties|County) of\s+/giu, '')
         .replace(/ (Counties|County)$/giu, '')
         .trim()
         .toLowerCase(),
     );
   return noticeName(n.district) === noticeName(link.name) && named.includes(county.toLowerCase());
 }
+
+const TRAILING_EMPTY_SEAT_RE = /^(?:n\/?a|not applicable|none|-+)?$/iu;
 
 export type NoticeResult =
   | { kind: 'ok'; data: NoticeEvidence }
@@ -393,45 +400,70 @@ export function parseCoNotice(
   if (!location || !dated || !election) return { kind: 'layout' };
   const roster = card('Names of District Board Members');
   const seats = roster.find('.SDACO-Notice_seat');
+  const seatCount = seats.length;
   if (
     roster.length !== 1 ||
-    seats.length < 5 ||
-    seats.length > 20 ||
-    seats.length !== $('.SDACO-Notice_seat').length
+    (seatCount !== 1 && (seatCount < 5 || seatCount > 20)) ||
+    seatCount !== $('.SDACO-Notice_seat').length
   )
     return { kind: 'board' };
-  const members: NoticeEvidence['members'] = [];
-  const seenKeys = new Set<string>();
-  let vacancies = 0;
-  let skippedSeats = 0;
+
+  const parsedSeats: { readonly name: string; readonly choice: string | null }[] = [];
   for (const [i, seat] of seats.toArray().entries()) {
     const heading = words($(seat).children('h3').text());
-    const name = value($(seat), 'Name'),
-      choice = value($(seat), 'Election');
+    const name = value($(seat), 'Name');
+    const choice = value($(seat), 'Election');
     if (
       name === null ||
       heading !== (i === 0 ? 'Board President' : 'Board Member ' + String(i + 1))
     )
       return { kind: 'board' };
-    // Empty trailing fields are common in the public form. Never truncate a
-    // larger board, infer that a blank is vacant or publish a numeric seat label.
-    if (i >= 5) {
-      if (!/^(?:n\/?a|not applicable|none|-+)?$/iu.test(name)) return { kind: 'board' };
+    parsedSeats.push({ name, choice });
+  }
+
+  // Determine the form's board size: 1-seat, 5-seat, or 7-seat.
+  // Empty trailing fields are common in the public form. Never truncate a larger board,
+  // accept a 6-seat form, infer that a blank is vacant, or publish a numeric seat label.
+  let boardSize: 1 | 5 | 7;
+  if (seatCount === 1) {
+    boardSize = 1;
+  } else {
+    const hasSeat6 =
+      parsedSeats[5] !== undefined && !TRAILING_EMPTY_SEAT_RE.test(parsedSeats[5].name);
+    const hasSeat7 =
+      parsedSeats[6] !== undefined && !TRAILING_EMPTY_SEAT_RE.test(parsedSeats[6].name);
+    if (seatCount >= 7 && (hasSeat6 || hasSeat7)) {
+      boardSize = 7;
+    } else {
+      boardSize = 5;
+    }
+  }
+
+  const members: NoticeEvidence['members'] = [];
+  const seenKeys = new Set<string>();
+  let vacancies = 0;
+  let skippedSeats = 0;
+  for (const [i, seat] of parsedSeats.entries()) {
+    if (i >= boardSize) {
+      if (!TRAILING_EMPTY_SEAT_RE.test(seat.name)) return { kind: 'board' };
       continue;
     }
-    if (CO_VACANT_RE.test(name)) {
+    if (CO_VACANT_RE.test(seat.name)) {
       vacancies++;
       continue;
     }
     // Read seat by seat: refuse an unreadable seat or duplicate person without
     // discarding the remaining valid seats on the board.
-    const person = personOf(name);
+    const person = personOf(seat.name);
     if (!person || seenKeys.has(person.key)) {
       skippedSeats++;
       continue;
     }
     seenKeys.add(person.key);
-    members.push({ name, up: choice === elected ? true : choice === continuing ? false : null });
+    members.push({
+      name: seat.name,
+      up: seat.choice === elected ? true : seat.choice === continuing ? false : null,
+    });
   }
   if (members.length === 0) return { kind: 'identity' };
   const signedOn = dateOf(dated);
@@ -450,6 +482,7 @@ export function parseCoNotice(
     ...(signedOn && !isJanuaryOldYearSlip ? { signedOn } : {}),
     ...(isJanuaryOldYearSlip ? { datedUnsure: true } : {}),
     election,
+    ...(boardSize !== 5 ? { boardSize } : {}),
     members,
     vacancies,
     ...(skippedSeats > 0 ? { skippedSeats } : {}),
@@ -469,6 +502,13 @@ export function noticeQuote(n: NoticeEvidence, member: NoticeEvidence['members']
     ...(member.up === null ? [] : [member.up ? elected : continuing]),
     n.dated,
   ].join(' … ');
+}
+
+/** Contact-free citation quote for explicit printed vacant seats on a Colorado transparency notice. */
+export function noticeVacancyQuote(n: NoticeEvidence) {
+  const chairLabel =
+    n.vacancies === 1 ? '1 vacant seat printed' : `${String(n.vacancies)} vacant seats printed`;
+  return [n.district, n.county, n.election, chairLabel, n.dated].join(' … ');
 }
 
 // No raw cache, backup, local retry queue or contact fields. A challenge,

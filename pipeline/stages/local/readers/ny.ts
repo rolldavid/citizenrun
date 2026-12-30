@@ -81,6 +81,14 @@ import {
   readNycEducationCouncils,
 } from '../../../sources/state-local-rosters/nyc-education-councils.ts';
 import { NY_TOWN_HIGHWAYS, readNyTownHighways } from '../../../sources/ny-town-highways.ts';
+import {
+  NY_OSC_LOCAL_OFFICIALS,
+  readNyOscLocalOfficials,
+} from '../../../sources/audit-rosters/ny-osc-local-officials.ts';
+import {
+  NY_BOCES_SCHOOL_BOARDS,
+  readNyBocesSchoolBoards,
+} from '../../../sources/state-local-rosters/ny-boces-school-boards.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
@@ -123,6 +131,8 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [NY_PUTNAM_COUNTY_COMMITTEE.key, (ctx) => readEvPartyBatch23(ctx, 'ny-putnam-county-committee')],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'NY')],
+  [NY_OSC_LOCAL_OFFICIALS.key, (ctx) => readNyOscLocalOfficials(ctx)],
+  [NY_BOCES_SCHOOL_BOARDS.key, (ctx) => readNyBocesSchoolBoards(ctx)],
   ...countyLocalDirectoryReaders('NY'),
   [NY_TOWN_HIGHWAYS.key, (ctx) => readNyTownHighways(ctx)],
 ];

@@ -1,0 +1,1486 @@
+# All-season statutory officeholder handover calendar covering all 50 states and DC.
+# Drives automatic post-turnover verification checkpoints (term_start + 3d, +10d, +21d)
+# and handover-window scheduling across January, Spring, Mid-Year, and Post-Election seasons.
+schema_version: 1
+verification_offsets_days:
+  - 3
+  - 10
+  - 21
+windows:
+  # --- Alabama (AL) ---
+  - id: al-jan-state-county
+    state: AL
+    season: january
+    office_kinds: [federal, statewide, legislature, county_board, county_office, judicial]
+    window_start_md: '01-01'
+    window_end_md: '01-20'
+    typical_term_start_md: '01-15'
+    defer_until_md: '01-16'
+    election_parity: even
+    citation: 'Ala. Const. art. V, § 116; Ala. Code § 36-3-1; § 11-3-1'
+    notes: 'Statewide officers take office first Monday after second Tuesday in January; county officers in January.'
+  - id: al-nov-municipal
+    state: AL
+    season: post_election
+    office_kinds: [municipal_board, school_board]
+    window_start_md: '11-01'
+    window_end_md: '11-30'
+    typical_term_start_md: '11-03'
+    defer_until_md: '11-10'
+    election_parity: odd
+    citation: 'Ala. Code § 11-43-40; § 11-46-21'
+    notes: 'Alabama municipal mayors and councils take office first Monday in November.'
+
+  # --- Alaska (AK) ---
+  - id: ak-jan-state
+    state: AK
+    season: january
+    office_kinds: [federal, statewide, legislature, judicial]
+    window_start_md: '12-01'
+    window_end_md: '01-20'
+    typical_term_start_md: '01-15'
+    defer_until_md: '01-16'
+    election_parity: even
+    citation: 'Alaska Const. art. III, § 4; art. II, § 3'
+    notes: 'Governor takes office first Monday in December; legislature convenes third Tuesday in January.'
+  - id: ak-nov-borough-municipal
+    state: AK
+    season: post_election
+    office_kinds: [county_board, municipal_board, school_board, special_district_board]
+    window_start_md: '10-15'
+    window_end_md: '11-20'
+    typical_term_start_md: '11-01'
+    defer_until_md: '11-05'
+    election_parity: annual
+    citation: 'AS 29.20.150; AS 14.12.050'
+    notes: 'October regular municipal and borough assembly elections seat officers upon canvass certification.'
+
+  # --- Arizona (AZ) ---
+  - id: az-jan-state-county
+    state: AZ
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        school_board,
+        special_district_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'Ariz. Const. art. V, § 1; A.R.S. § 11-404; § 15-427'
+    notes: 'County, school, and special district terms begin January 1; state officers first Monday in January.'
+  - id: az-nov-municipal
+    state: AZ
+    season: post_election
+    office_kinds: [municipal_board, party_precinct_committee]
+    window_start_md: '11-15'
+    window_end_md: '12-20'
+    typical_term_start_md: '12-01'
+    defer_until_md: '12-08'
+    election_parity: even
+    citation: 'A.R.S. § 9-232; § 16-821'
+    notes: 'Arizona cities swear in newly elected councils post-canvass in late November and December.'
+
+  # --- Arkansas (AR) ---
+  - id: ar-jan-state-county-local
+    state: AR
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        school_board,
+        judicial,
+      ]
+    window_start_md: '12-20'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'Ark. Const. art. 6, § 1; Ark. Code Ann. § 14-14-1302; § 14-43-303'
+    notes: 'County quorum courts, county officers, and municipal councils turn over January 1.'
+
+  # --- California (CA) ---
+  - id: ca-jan-state
+    state: CA
+    season: january
+    office_kinds: [federal, statewide, legislature, judicial]
+    window_start_md: '12-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-04'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'Cal. Const. art. V, § 2; art. IV, § 2'
+    notes: 'Legislature convenes first Monday in December; constitutional executives take office first Monday after January 1.'
+  - id: ca-dec-local-boards
+    state: CA
+    season: post_election
+    office_kinds:
+      [
+        county_board,
+        county_office,
+        municipal_board,
+        school_board,
+        special_district_board,
+        party_precinct_committee,
+      ]
+    window_start_md: '12-01'
+    window_end_md: '12-20'
+    typical_term_start_md: '12-04'
+    defer_until_md: '12-10'
+    election_parity: even
+    citation: 'Cal. Elec. Code § 10554; Cal. Ed. Code § 5017; Cal. Gov. Code § 24200'
+    notes: 'California special district and school trustees take office first Friday in December; cities certify and seat in December.'
+  - id: ca-jul-fiscal-districts
+    state: CA
+    season: mid_year
+    office_kinds: [special_district_board, school_board]
+    window_start_md: '07-01'
+    window_end_md: '07-15'
+    typical_term_start_md: '07-01'
+    defer_until_md: '07-05'
+    election_parity: annual
+    citation: 'Cal. Water Code § 30507; Cal. Gov. Code § 54950'
+    notes: 'Fiscal-year special districts and charter school trustees beginning July 1.'
+
+  # --- Colorado (CO) ---
+  - id: co-jan-state-county
+    state: CO
+    season: january
+    office_kinds: [federal, statewide, legislature, county_board, county_office, judicial]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-12'
+    defer_until_md: '01-15'
+    election_parity: even
+    citation: 'Colo. Const. art. IV, § 1; C.R.S. § 30-10-102'
+    notes: 'State executives and county officers take office second Tuesday in January.'
+  - id: co-may-special-districts
+    state: CO
+    season: spring
+    office_kinds: [special_district_board, municipal_board]
+    window_start_md: '05-01'
+    window_end_md: '05-31'
+    typical_term_start_md: '05-15'
+    defer_until_md: '05-20'
+    election_parity: odd
+    citation: 'C.R.S. § 32-1-804; § 32-1-901; § 31-10-102'
+    notes: 'Colorado special district elections (first Tuesday after first Monday in May) and April municipal transitions.'
+  - id: co-jul-fiscal-districts
+    state: CO
+    season: mid_year
+    office_kinds: [special_district_board, school_board]
+    window_start_md: '07-01'
+    window_end_md: '07-15'
+    typical_term_start_md: '07-01'
+    defer_until_md: '07-05'
+    election_parity: annual
+    citation: 'C.R.S. § 32-1-901'
+    notes: 'Fiscal-year special district reorganizations and July 1 seat commencements.'
+  - id: co-nov-school-municipal
+    state: CO
+    season: post_election
+    office_kinds: [school_board, municipal_board]
+    window_start_md: '11-20'
+    window_end_md: '12-15'
+    typical_term_start_md: '12-01'
+    defer_until_md: '12-05'
+    election_parity: odd
+    citation: 'C.R.S. § 22-31-125; § 31-4-105'
+    notes: 'Colorado school directors take office within 10 days after canvass certification in late November or early December.'
+
+  # --- Connecticut (CT) ---
+  - id: ct-jan-state
+    state: CT
+    season: january
+    office_kinds: [federal, statewide, legislature, judicial]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-06'
+    defer_until_md: '01-10'
+    election_parity: even
+    citation: 'Conn. Const. art. IV, § 2; art. III, § 10'
+    notes: 'State officers and General Assembly take office Wednesday following first Monday in January.'
+  - id: ct-mar-town-committees
+    state: CT
+    season: spring
+    office_kinds: [party_precinct_committee, special_district_board]
+    window_start_md: '03-01'
+    window_end_md: '04-15'
+    typical_term_start_md: '03-15'
+    defer_until_md: '03-20'
+    election_parity: even
+    citation: 'Conn. Gen. Stat. § 9-392'
+    notes: 'Connecticut Democratic and Republican town committee elections and March seating.'
+  - id: ct-jul-fiscal-districts
+    state: CT
+    season: mid_year
+    office_kinds: [special_district_board, school_board]
+    window_start_md: '07-01'
+    window_end_md: '07-15'
+    typical_term_start_md: '07-01'
+    defer_until_md: '07-05'
+    election_parity: annual
+    citation: 'Conn. Gen. Stat. § 7-327; § 9-187a'
+    notes: 'Fiscal-year fire, water, and regional school district boards beginning July 1.'
+  - id: ct-nov-municipal
+    state: CT
+    season: post_election
+    office_kinds: [municipal_board, school_board]
+    window_start_md: '11-15'
+    window_end_md: '12-10'
+    typical_term_start_md: '11-20'
+    defer_until_md: '11-25'
+    election_parity: odd
+    citation: 'Conn. Gen. Stat. § 9-187a'
+    notes: 'Odd-year municipal officials and local boards of education take office second Tuesday after election.'
+
+  # --- Delaware (DE) ---
+  - id: de-jan-state-county
+    state: DE
+    season: january
+    office_kinds: [federal, statewide, legislature, county_board, county_office, judicial]
+    window_start_md: '01-01'
+    window_end_md: '01-25'
+    typical_term_start_md: '01-05'
+    defer_until_md: '01-10'
+    election_parity: even
+    citation: 'Del. Const. art. III, § 5; 9 Del. C. § 1145'
+    notes: 'County officers take office first Tuesday in January; Governor third Tuesday in January.'
+  - id: de-jul-school-boards
+    state: DE
+    season: mid_year
+    office_kinds: [school_board, municipal_board]
+    window_start_md: '07-01'
+    window_end_md: '07-15'
+    typical_term_start_md: '07-01'
+    defer_until_md: '07-05'
+    election_parity: annual
+    citation: '14 Del. C. § 1051; § 1072'
+    notes: 'Delaware school board members elected in May take office July 1.'
+
+  # --- District of Columbia (DC) ---
+  - id: dc-jan-council-mayor-anc
+    state: DC
+    season: january
+    office_kinds: [federal, statewide, legislature, municipal_board, school_board]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-02'
+    defer_until_md: '01-06'
+    election_parity: even
+    citation: 'D.C. Code § 1-204.01; § 1-204.21; § 1-309.06'
+    notes: 'DC Mayor, Council, State Board of Education, and Advisory Neighborhood Commissioners take office January 2.'
+
+  # --- Florida (FL) ---
+  - id: fl-jan-state-county
+    state: FL
+    season: january
+    office_kinds: [federal, statewide, legislature, county_office, judicial]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-05'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'Fla. Const. art. IV, § 5; Fla. Stat. § 100.041'
+    notes: 'State executives and county constitutional officers take office first Tuesday after first Monday in January.'
+  - id: fl-nov-county-school-municipal
+    state: FL
+    season: post_election
+    office_kinds:
+      [
+        county_board,
+        school_board,
+        municipal_board,
+        special_district_board,
+        party_precinct_committee,
+      ]
+    window_start_md: '11-15'
+    window_end_md: '12-15'
+    typical_term_start_md: '11-17'
+    defer_until_md: '11-24'
+    election_parity: annual
+    citation: 'Fla. Stat. § 100.041(2); § 1001.35; § 103.091'
+    notes: 'County commissioners, school boards, and precinct committee officers take office second Tuesday after general election or December 1.'
+
+  # --- Georgia (GA) ---
+  - id: ga-jan-state-county-local
+    state: GA
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        school_board,
+        municipal_board,
+        judicial,
+      ]
+    window_start_md: '12-20'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-08'
+    election_parity: annual
+    citation: 'Ga. Const. art. IX, § 1; O.C.G.A. § 45-4-1; § 20-2-54.1'
+    notes: 'County commissioners, county officers, school boards, and municipal officials begin terms January 1.'
+  - id: ga-nov-municipal-swearing
+    state: GA
+    season: post_election
+    office_kinds: [municipal_board]
+    window_start_md: '11-15'
+    window_end_md: '12-31'
+    typical_term_start_md: '12-01'
+    defer_until_md: '12-15'
+    election_parity: odd
+    citation: 'O.C.G.A. § 21-2-541.1'
+    notes: 'Odd-year Georgia municipal elections certify in November with charter swearing-in windows through December.'
+
+  # --- Hawaii (HI) ---
+  - id: hi-jan-state-county
+    state: HI
+    season: january
+    office_kinds:
+      [federal, statewide, legislature, county_board, county_office, municipal_board, judicial]
+    window_start_md: '12-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-02'
+    defer_until_md: '01-06'
+    election_parity: even
+    citation: 'Haw. Const. art. V, § 1; Honolulu Charter § 3-105'
+    notes: 'Governor takes office first Monday in December; county councils and mayors take office January 2.'
+
+  # --- Idaho (ID) ---
+  - id: id-jan-state-county-school
+    state: ID
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        school_board,
+        special_district_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-12'
+    election_parity: annual
+    citation: 'Idaho Code § 31-703; § 33-501; § 50-702'
+    notes: 'School trustees and special districts take office January 1; county officers second Monday in January.'
+  - id: id-may-party-precinct
+    state: ID
+    season: spring
+    office_kinds: [party_precinct_committee]
+    window_start_md: '05-15'
+    window_end_md: '06-15'
+    typical_term_start_md: '06-01'
+    defer_until_md: '06-05'
+    election_parity: even
+    citation: 'Idaho Code § 34-502'
+    notes: 'Precinct committeemen elected in May primary organize county central committees within 10 days of canvass.'
+
+  # --- Illinois (IL) ---
+  - id: il-jan-state-county
+    state: IL
+    season: january
+    office_kinds: [federal, statewide, legislature, county_board, county_office, judicial]
+    window_start_md: '12-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-11'
+    defer_until_md: '01-15'
+    election_parity: even
+    citation: 'Ill. Const. art. V, § 2; 55 ILCS 5/2-3009'
+    notes: 'County boards take office first Monday in December; state executives and General Assembly in January.'
+  - id: il-apr-consolidated-local
+    state: IL
+    season: spring
+    office_kinds: [municipal_board, township_board, school_board, special_district_board]
+    window_start_md: '04-15'
+    window_end_md: '05-25'
+    typical_term_start_md: '05-01'
+    defer_until_md: '05-19'
+    election_parity: odd
+    citation: '65 ILCS 5/3.1-10-15; 60 ILCS 1/50-40; 105 ILCS 5/10-16'
+    notes: 'April consolidated election: cities/school boards seat after canvass; townships seat third Monday in May.'
+
+  # --- Indiana (IN) ---
+  - id: in-jan-state-county-local
+    state: IN
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        township_board,
+        school_board,
+        judicial,
+      ]
+    window_start_md: '12-20'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-08'
+    election_parity: annual
+    citation: 'Ind. Code § 36-2-2-3; § 36-4-5-2; § 36-6-6-3; § 20-23-4-30'
+    notes: 'County, municipal, township, and school board terms commence January 1.'
+
+  # --- Iowa (IA) ---
+  - id: ia-jan-state-county-municipal
+    state: IA
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        township_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-02'
+    defer_until_md: '01-06'
+    election_parity: annual
+    citation: 'Iowa Code § 39.8; § 376.2'
+    notes: 'County and municipal officers take office January 2 or first business day of January.'
+  - id: ia-nov-school-boards
+    state: IA
+    season: post_election
+    office_kinds: [school_board]
+    window_start_md: '11-20'
+    window_end_md: '12-15'
+    typical_term_start_md: '12-01'
+    defer_until_md: '12-05'
+    election_parity: odd
+    citation: 'Iowa Code § 277.28; § 279.1'
+    notes: 'Iowa school board directors organize at the first regular meeting following canvass certification.'
+
+  # --- Kansas (KS) ---
+  - id: ks-jan-state-county-local
+    state: KS
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        school_board,
+        special_district_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-11'
+    defer_until_md: '01-14'
+    election_parity: annual
+    citation: 'K.S.A. 25-313; K.S.A. 25-2120; K.S.A. 25-2023'
+    notes: 'Kansas state, county, city, and school board terms begin on the second Monday in January.'
+  - id: ks-apr-spring-local
+    state: KS
+    season: spring
+    office_kinds: [municipal_board, special_district_board]
+    window_start_md: '04-15'
+    window_end_md: '05-31'
+    typical_term_start_md: '05-01'
+    defer_until_md: '05-05'
+    election_parity: odd
+    citation: 'K.S.A. 25-2107'
+    notes: 'Charter municipalities and drainage/special districts retaining spring organizational schedules.'
+
+  # --- Kentucky (KY) ---
+  - id: ky-jan-state-county-local
+    state: KY
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        school_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-08'
+    election_parity: annual
+    citation: 'Ky. Const. § 99; KRS 83A.040; KRS 160.210'
+    notes: 'Municipal officers and school boards take office January 1; county officers first Monday in January.'
+
+  # --- Louisiana (LA) ---
+  - id: la-jan-state-parish-local
+    state: LA
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        school_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-10'
+    election_parity: annual
+    citation: 'La. Const. art. IV, § 3; La. R.S. 18:602; La. R.S. 33:383'
+    notes: 'Parish, school board, and municipal officials begin January 1; statewide executives second Monday in January.'
+
+  # --- Maine (ME) ---
+  - id: me-jan-state-county
+    state: ME
+    season: january
+    office_kinds: [federal, statewide, legislature, county_board, county_office, judicial]
+    window_start_md: '12-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'Me. Const. art. V, pt. 1, § 2; 30-A M.R.S. § 66'
+    notes: 'Legislature convenes first Wednesday in December; Governor and county officers take office in January.'
+  - id: me-jun-town-meetings
+    state: ME
+    season: spring
+    office_kinds: [municipal_board, township_board, school_board, special_district_board]
+    window_start_md: '06-01'
+    window_end_md: '06-30'
+    typical_term_start_md: '06-15'
+    defer_until_md: '06-20'
+    election_parity: annual
+    citation: '30-A M.R.S. § 2525; 20-A M.R.S. § 1471'
+    notes: 'Maine June town meetings and RSU/school board elections seat selectboards and trustees in June.'
+
+  # --- Maryland (MD) ---
+  - id: md-jan-state-county
+    state: MD
+    season: january
+    office_kinds:
+      [federal, statewide, legislature, county_board, county_office, school_board, judicial]
+    window_start_md: '12-01'
+    window_end_md: '01-25'
+    typical_term_start_md: '01-15'
+    defer_until_md: '01-20'
+    election_parity: even
+    citation: 'Md. Const. art. II, § 1; Md. Code, Local Gov. § 10-303'
+    notes: 'County councils and school boards seat in early December; Governor and General Assembly in January.'
+  - id: md-jul-municipal-fiscal
+    state: MD
+    season: mid_year
+    office_kinds: [municipal_board, school_board]
+    window_start_md: '07-01'
+    window_end_md: '07-15'
+    typical_term_start_md: '07-01'
+    defer_until_md: '07-05'
+    election_parity: annual
+    citation: 'Md. Code, Local Gov. § 4-108; Educ. § 3-114'
+    notes: 'Maryland municipalities holding spring elections swear in mayors and councils on July 1.'
+
+  # --- Massachusetts (MA) ---
+  - id: ma-jan-state-county-city
+    state: MA
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        school_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-04'
+    defer_until_md: '01-08'
+    election_parity: annual
+    citation: 'Mass. Const. amend. art. LXIV; M.G.L. c. 43, § 17'
+    notes: 'General Court and cities inaugurate first Monday or Wednesday of January.'
+  - id: ma-apr-town-meetings-committees
+    state: MA
+    season: spring
+    office_kinds: [township_board, municipal_board, school_board, party_precinct_committee]
+    window_start_md: '03-15'
+    window_end_md: '05-31'
+    typical_term_start_md: '05-01'
+    defer_until_md: '05-10'
+    election_parity: annual
+    citation: 'M.G.L. c. 39, § 9; c. 52, § 9'
+    notes: 'Massachusetts spring town elections (March–May) and ward/town party committee reorganizations.'
+
+  # --- Michigan (MI) ---
+  - id: mi-jan-state-county-school
+    state: MI
+    season: january
+    office_kinds:
+      [federal, statewide, legislature, county_board, county_office, school_board, judicial]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-06'
+    election_parity: even
+    citation: 'Mich. Const. art. XI, § 2; MCL 168.203; MCL 380.11a'
+    notes: 'State executives, county officers, school boards, and judges take office January 1.'
+  - id: mi-nov-township-municipal
+    state: MI
+    season: post_election
+    office_kinds: [township_board, municipal_board]
+    window_start_md: '11-15'
+    window_end_md: '12-10'
+    typical_term_start_md: '11-20'
+    defer_until_md: '11-25'
+    election_parity: annual
+    citation: 'MCL 168.362; MCL 168.382'
+    notes: 'Michigan township officers take office noon November 20; odd-year cities swear in post-canvass.'
+
+  # --- Minnesota (MN) ---
+  - id: mn-jan-state-county-local
+    state: MN
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        school_board,
+        special_district_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-04'
+    defer_until_md: '01-08'
+    election_parity: annual
+    citation: 'Minn. Stat. § 204D.02; § 412.02; § 123B.09'
+    notes: 'State, county, city, and school board officers take office first Monday in January.'
+  - id: mn-mar-townships
+    state: MN
+    season: spring
+    office_kinds: [township_board]
+    window_start_md: '03-10'
+    window_end_md: '04-05'
+    typical_term_start_md: '03-20'
+    defer_until_md: '03-25'
+    election_parity: annual
+    citation: 'Minn. Stat. § 367.03; § 205.075'
+    notes: 'Minnesota March township elections seat supervisors and clerks after annual town meetings.'
+
+  # --- Mississippi (MS) ---
+  - id: ms-jan-state-county
+    state: MS
+    season: january
+    office_kinds:
+      [federal, statewide, legislature, county_board, county_office, school_board, judicial]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-04'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'Miss. Const. art. V, § 136; Miss. Code Ann. § 25-1-3'
+    notes: 'Statewide officers, legislators, and county supervisors take office first Monday in January.'
+  - id: ms-jul-municipal
+    state: MS
+    season: mid_year
+    office_kinds: [municipal_board]
+    window_start_md: '07-01'
+    window_end_md: '07-15'
+    typical_term_start_md: '07-01'
+    defer_until_md: '07-05'
+    election_parity: odd
+    citation: 'Miss. Code Ann. § 21-15-1'
+    notes: 'Mississippi municipal mayors and aldermen elected in June take office first Monday in July.'
+  - id: ms-nov-post-election
+    state: MS
+    season: post_election
+    office_kinds: [school_board, municipal_board]
+    window_start_md: '11-15'
+    window_end_md: '12-31'
+    typical_term_start_md: '12-01'
+    defer_until_md: '12-10'
+    election_parity: annual
+    citation: 'Miss. Code Ann. § 37-5-7'
+    notes: 'Special municipal and county school board swearing-in following November canvass.'
+
+  # --- Missouri (MO) ---
+  - id: mo-jan-state-county
+    state: MO
+    season: january
+    office_kinds: [federal, statewide, legislature, county_board, county_office, judicial]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-12'
+    election_parity: even
+    citation: 'Mo. Const. art. IV, § 17; Mo. Rev. Stat. § 49.020'
+    notes: 'County officers begin January 1; Governor and state executives second Monday in January.'
+  - id: mo-apr-municipal-school
+    state: MO
+    season: spring
+    office_kinds: [municipal_board, school_board, special_district_board]
+    window_start_md: '04-07'
+    window_end_md: '04-30'
+    typical_term_start_md: '04-15'
+    defer_until_md: '04-20'
+    election_parity: annual
+    citation: 'Mo. Rev. Stat. § 115.121; § 162.301; § 79.050'
+    notes: 'Missouri April municipal, school board, and fire/special district elections seat members in mid-April.'
+
+  # --- Montana (MT) ---
+  - id: mt-jan-state-county-municipal
+    state: MT
+    season: january
+    office_kinds:
+      [federal, statewide, legislature, county_board, county_office, municipal_board, judicial]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-04'
+    defer_until_md: '01-08'
+    election_parity: annual
+    citation: 'Mont. Const. art. VI, § 1; Mont. Code Ann. § 7-4-2205'
+    notes: 'State, county, and municipal officers take office first Monday in January.'
+  - id: mt-may-school-special-precinct
+    state: MT
+    season: spring
+    office_kinds: [school_board, special_district_board, party_precinct_committee]
+    window_start_md: '05-10'
+    window_end_md: '06-15'
+    typical_term_start_md: '05-20'
+    defer_until_md: '05-25'
+    election_parity: annual
+    citation: 'Mont. Code Ann. § 20-3-307; § 13-1-504; § 13-38-201'
+    notes: 'Montana May school trustee and special district elections; June primary precinct committeemen/women.'
+
+  # --- Nebraska (NE) ---
+  - id: ne-jan-state-county-local
+    state: NE
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        school_board,
+        special_district_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-07'
+    defer_until_md: '01-10'
+    election_parity: even
+    citation: 'Neb. Const. art. IV, § 1; Neb. Rev. Stat. § 32-528; § 32-542'
+    notes: 'State, county, NRD, public power, and school board terms start first Thursday after first Tuesday in January.'
+  - id: ne-apr-spring-municipal
+    state: NE
+    season: spring
+    office_kinds: [municipal_board, school_board]
+    window_start_md: '04-15'
+    window_end_md: '05-31'
+    typical_term_start_md: '05-15'
+    defer_until_md: '05-20'
+    election_parity: odd
+    citation: 'Neb. Rev. Stat. § 32-532; Omaha Charter § 2.02; Lincoln Charter art. IV'
+    notes: 'Lincoln and Omaha odd-year spring municipal elections seat mayors and councils in May.'
+
+  # --- Nevada (NV) ---
+  - id: nv-jan-state-county-local
+    state: NV
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        school_board,
+        municipal_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-04'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'Nev. Const. art. V, § 2; NRS 244.030; NRS 386.165'
+    notes: 'State executives, county commissioners, and school trustees take office first Monday in January.'
+  - id: nv-jul-municipal-fiscal
+    state: NV
+    season: mid_year
+    office_kinds: [municipal_board, special_district_board]
+    window_start_md: '07-01'
+    window_end_md: '07-15'
+    typical_term_start_md: '07-01'
+    defer_until_md: '07-05'
+    election_parity: annual
+    citation: 'NRS 266.405'
+    notes: 'Charter municipalities and general improvement districts using July 1 fiscal handover.'
+
+  # --- New Hampshire (NH) ---
+  - id: nh-jan-state-county
+    state: NH
+    season: january
+    office_kinds: [federal, statewide, legislature, county_board, county_office, municipal_board]
+    window_start_md: '12-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-06'
+    defer_until_md: '01-10'
+    election_parity: even
+    citation: 'N.H. Const. pt. 2, art. 42; RSA 653:1'
+    notes: 'General Court convenes first Wednesday in December; Governor and county officers take office in January.'
+  - id: nh-mar-town-meetings
+    state: NH
+    season: spring
+    office_kinds: [township_board, municipal_board, school_board, special_district_board]
+    window_start_md: '03-01'
+    window_end_md: '03-31'
+    typical_term_start_md: '03-15'
+    defer_until_md: '03-20'
+    election_parity: annual
+    citation: 'RSA 39:1; RSA 669:1; RSA 671:1'
+    notes: 'New Hampshire March Town Meetings elect selectboards, moderators, school boards, and village districts.'
+
+  # --- New Jersey (NJ) ---
+  - id: nj-jan-state-county-local
+    state: NJ
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        township_board,
+        school_board,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-08'
+    election_parity: annual
+    citation: 'N.J.S.A. 40A:63-3; N.J.S.A. 18A:12-15; N.J. Const. art. IV'
+    notes: 'Municipal councils, township committees, county commissioners, and November school boards reorganize January 1–7.'
+  - id: nj-jun-county-committee
+    state: NJ
+    season: spring
+    office_kinds: [party_precinct_committee, school_board]
+    window_start_md: '05-01'
+    window_end_md: '06-25'
+    typical_term_start_md: '06-15'
+    defer_until_md: '06-20'
+    election_parity: annual
+    citation: 'N.J.S.A. 19:5-3'
+    notes: 'New Jersey Democratic and Republican County Committee members elected in June primary organize within days.'
+
+  # --- New Mexico (NM) ---
+  - id: nm-jan-state-county-local
+    state: NM
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        school_board,
+        special_district_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-06'
+    election_parity: annual
+    citation: 'N.M. Const. art. V, § 1; NMSA 1978, § 1-22-18'
+    notes: 'Statewide, county, municipal, school, and special district officers take office January 1.'
+
+  # --- New York (NY) ---
+  - id: ny-jan-state-county-local
+    state: NY
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        township_board,
+        special_district_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-06'
+    election_parity: annual
+    citation: 'N.Y. Const. art. XIII, § 4; N.Y. Town Law § 24; N.Y. Town Law § 174'
+    notes: 'State, county, city, town, and fire district commissioners begin terms January 1.'
+  - id: ny-apr-villages
+    state: NY
+    season: spring
+    office_kinds: [municipal_board]
+    window_start_md: '03-20'
+    window_end_md: '04-15'
+    typical_term_start_md: '04-06'
+    defer_until_md: '04-10'
+    election_parity: annual
+    citation: 'N.Y. Village Law § 3-302'
+    notes: 'March village elections seat mayors and trustees on the first Monday in April.'
+  - id: ny-jul-school-boards
+    state: NY
+    season: mid_year
+    office_kinds: [school_board]
+    window_start_md: '07-01'
+    window_end_md: '07-15'
+    typical_term_start_md: '07-01'
+    defer_until_md: '07-05'
+    election_parity: annual
+    citation: 'N.Y. Educ. Law § 2105'
+    notes: 'New York school board members elected in May take office July 1.'
+
+  # --- North Carolina (NC) ---
+  - id: nc-jan-state
+    state: NC
+    season: january
+    office_kinds: [federal, statewide, legislature, judicial]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-06'
+    election_parity: even
+    citation: 'N.C. Const. art. III, § 2; N.C.G.S. § 7A-140'
+    notes: 'Governor, Council of State, General Assembly, and judges begin January 1.'
+  - id: nc-dec-county-municipal-school
+    state: NC
+    season: post_election
+    office_kinds:
+      [county_board, county_office, municipal_board, school_board, special_district_board]
+    window_start_md: '12-01'
+    window_end_md: '12-15'
+    typical_term_start_md: '12-07'
+    defer_until_md: '12-10'
+    election_parity: annual
+    citation: 'N.C.G.S. § 153A-26; § 160A-68; § 115C-37'
+    notes: 'County commissioners, sheriffs, school boards, and municipal councils swear in first Monday in December.'
+
+  # --- North Dakota (ND) ---
+  - id: nd-jan-state-county
+    state: ND
+    season: january
+    office_kinds: [federal, statewide, legislature, county_board, county_office, judicial]
+    window_start_md: '12-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-06'
+    election_parity: even
+    citation: 'N.D. Const. art. V, § 5; N.D.C.C. § 11-11-05'
+    notes: 'Governor takes office December 15; county officers take office January 1.'
+  - id: nd-jun-municipal-school
+    state: ND
+    season: spring
+    office_kinds: [municipal_board, school_board, township_board, special_district_board]
+    window_start_md: '06-01'
+    window_end_md: '07-05'
+    typical_term_start_md: '06-25'
+    defer_until_md: '07-01'
+    election_parity: even
+    citation: 'N.D.C.C. § 40-08-08; § 15.1-09-22'
+    notes: 'North Dakota June municipal, park, and school board elections seat officers late June / July 1.'
+
+  # --- Ohio (OH) ---
+  - id: oh-jan-state-county-local
+    state: OH
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        township_board,
+        school_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-08'
+    election_parity: annual
+    citation: 'Ohio Rev. Code § 305.01; § 505.01; § 731.03; § 3313.09'
+    notes: 'Ohio state, county, municipal, township, and school board terms commence January 1–11.'
+  - id: oh-mar-central-committee
+    state: OH
+    season: spring
+    office_kinds: [party_precinct_committee]
+    window_start_md: '03-25'
+    window_end_md: '05-31'
+    typical_term_start_md: '05-15'
+    defer_until_md: '05-20'
+    election_parity: even
+    citation: 'Ohio Rev. Code § 3517.03; § 3517.04'
+    notes: 'County central committee members elected in primary organize 6–15 days after certification.'
+
+  # --- Oklahoma (OK) ---
+  - id: ok-jan-state-county
+    state: OK
+    season: january
+    office_kinds: [federal, statewide, legislature, county_board, county_office, judicial]
+    window_start_md: '12-20'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-04'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'Okla. Const. art. VI, § 4; 19 O.S. § 131'
+    notes: 'County officers take office first business day of January; state executives second Monday in January.'
+  - id: ok-apr-municipal-school
+    state: OK
+    season: spring
+    office_kinds: [municipal_board, school_board]
+    window_start_md: '04-10'
+    window_end_md: '05-15'
+    typical_term_start_md: '04-20'
+    defer_until_md: '05-01'
+    election_parity: annual
+    citation: '11 O.S. § 16-105; 70 O.S. § 5-107A'
+    notes: 'Oklahoma April municipal and school board general elections seat winners in April and early May.'
+
+  # --- Oregon (OR) ---
+  - id: or-jan-state-county-municipal
+    state: OR
+    season: january
+    office_kinds:
+      [federal, statewide, legislature, county_board, county_office, municipal_board, judicial]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-04'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'Or. Const. art. V, § 7; ORS 204.010'
+    notes: 'State, county, and municipal officers take office first Monday in January.'
+  - id: or-jul-school-special-districts
+    state: OR
+    season: mid_year
+    office_kinds: [school_board, special_district_board, party_precinct_committee]
+    window_start_md: '07-01'
+    window_end_md: '07-15'
+    typical_term_start_md: '07-01'
+    defer_until_md: '07-05'
+    election_parity: odd
+    citation: 'ORS 255.335; ORS 332.030; ORS 248.015'
+    notes: 'Oregon May odd-year school and special district board members take office July 1.'
+
+  # --- Pennsylvania (PA) ---
+  - id: pa-jan-state-county-local
+    state: PA
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        township_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-20'
+    typical_term_start_md: '01-04'
+    defer_until_md: '01-08'
+    election_parity: annual
+    citation: 'Pa. Const. art. IX, § 4; 53 P.S. § 65602; 8 Pa.C.S. § 1001'
+    notes: 'County, municipal, borough, and township officers take office first Monday in January.'
+  - id: pa-may-precinct-committee
+    state: PA
+    season: spring
+    office_kinds: [party_precinct_committee]
+    window_start_md: '05-15'
+    window_end_md: '06-25'
+    typical_term_start_md: '06-10'
+    defer_until_md: '06-15'
+    election_parity: even
+    citation: '25 P.S. § 2837; § 2872.1'
+    notes: 'PA Democratic and Republican precinct committee persons organize after primary certification.'
+  - id: pa-dec-school-boards
+    state: PA
+    season: post_election
+    office_kinds: [school_board]
+    window_start_md: '12-01'
+    window_end_md: '12-15'
+    typical_term_start_md: '12-07'
+    defer_until_md: '12-10'
+    election_parity: odd
+    citation: '24 P.S. § 4-401'
+    notes: 'Pennsylvania school directors organize during the first week of December.'
+
+  # --- Rhode Island (RI) ---
+  - id: ri-jan-state-local
+    state: RI
+    season: january
+    office_kinds: [federal, statewide, legislature, municipal_board, school_board]
+    window_start_md: '12-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-05'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'R.I. Const. art. IX, § 1; R.I. Gen. Laws § 16-2-5'
+    notes: 'State officers take office first Tuesday in January; town councils and school committees in December–January.'
+
+  # --- South Carolina (SC) ---
+  - id: sc-jan-state-county
+    state: SC
+    season: january
+    office_kinds: [federal, statewide, legislature, county_board, county_office, judicial]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'S.C. Const. art. IV, § 4; S.C. Code Ann. § 4-9-90'
+    notes: 'County councils and officers take office January 1; Governor second Wednesday in January.'
+  - id: sc-nov-municipal-school
+    state: SC
+    season: post_election
+    office_kinds: [municipal_board, school_board]
+    window_start_md: '11-15'
+    window_end_md: '12-31'
+    typical_term_start_md: '12-01'
+    defer_until_md: '12-10'
+    election_parity: annual
+    citation: 'S.C. Code Ann. § 5-15-120; § 59-19-315'
+    notes: 'South Carolina municipalities and school trustees swear in post-canvass in November and December.'
+
+  # --- South Dakota (SD) ---
+  - id: sd-jan-state-county
+    state: SD
+    season: january
+    office_kinds: [federal, statewide, legislature, county_board, county_office, judicial]
+    window_start_md: '12-20'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-05'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'S.D. Const. art. IV, § 2; SDCL § 7-7-1'
+    notes: 'County commissioners and officers take office first Tuesday in January.'
+  - id: sd-apr-municipal
+    state: SD
+    season: spring
+    office_kinds: [municipal_board, township_board]
+    window_start_md: '04-15'
+    window_end_md: '05-31'
+    typical_term_start_md: '05-04'
+    defer_until_md: '05-10'
+    election_parity: annual
+    citation: 'SDCL § 9-13-1; § 9-8-1'
+    notes: 'South Dakota April municipal elections seat mayors and aldermen first Monday in May.'
+  - id: sd-jul-school-boards
+    state: SD
+    season: mid_year
+    office_kinds: [school_board]
+    window_start_md: '07-01'
+    window_end_md: '07-15'
+    typical_term_start_md: '07-01'
+    defer_until_md: '07-05'
+    election_parity: annual
+    citation: 'SDCL § 13-8-14'
+    notes: 'South Dakota school board members take office at the July annual organizational meeting.'
+
+  # --- Tennessee (TN) ---
+  - id: tn-jan-state
+    state: TN
+    season: january
+    office_kinds: [federal, statewide, legislature]
+    window_start_md: '01-01'
+    window_end_md: '01-20'
+    typical_term_start_md: '01-15'
+    defer_until_md: '01-18'
+    election_parity: even
+    citation: 'Tenn. Const. art. III, § 4; art. II, § 8'
+    notes: 'General Assembly convenes second Tuesday in January; Governor inaugurates third Saturday in January.'
+  - id: tn-sep-county-school
+    state: TN
+    season: mid_year
+    office_kinds: [county_board, county_office, school_board, judicial]
+    window_start_md: '09-01'
+    window_end_md: '09-15'
+    typical_term_start_md: '09-01'
+    defer_until_md: '09-05'
+    election_parity: even
+    citation: 'Tenn. Const. art. VII, § 5; T.C.A. § 8-18-101; § 49-2-201'
+    notes: 'Tennessee August county general election winners (county commissions, row officers, school boards, judges) take office September 1.'
+  - id: tn-nov-municipal
+    state: TN
+    season: post_election
+    office_kinds: [municipal_board]
+    window_start_md: '11-15'
+    window_end_md: '12-15'
+    typical_term_start_md: '12-01'
+    defer_until_md: '12-05'
+    election_parity: annual
+    citation: 'T.C.A. § 6-3-102'
+    notes: 'Municipal officials elected in November swear in post-certification.'
+
+  # --- Texas (TX) ---
+  - id: tx-jan-state-county
+    state: TX
+    season: january
+    office_kinds: [federal, statewide, legislature, county_board, county_office, judicial]
+    window_start_md: '12-20'
+    window_end_md: '01-20'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'Tex. Const. art. XVI, § 30; Tex. Elec. Code § 67.016'
+    notes: 'Texas county commissioners, county officers, and judges begin January 1; state executives third Tuesday in January.'
+  - id: tx-may-local-boards
+    state: TX
+    season: spring
+    office_kinds: [municipal_board, school_board, special_district_board, party_precinct_committee]
+    window_start_md: '05-10'
+    window_end_md: '06-15'
+    typical_term_start_md: '05-20'
+    defer_until_md: '05-25'
+    election_parity: annual
+    citation: 'Tex. Elec. Code § 41.001; § 171.022; Tex. Educ. Code § 11.0581; Tex. Water Code § 49.103'
+    notes: 'Texas May uniform election seats cities, ISDs, MUDs, and ESDs upon canvass; precinct chairs begin 20th day after runoff.'
+
+  # --- Utah (UT) ---
+  - id: ut-jan-state-county-local
+    state: UT
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        school_board,
+        special_district_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-04'
+    defer_until_md: '01-08'
+    election_parity: annual
+    citation: 'Utah Code § 10-3-201; § 17-53-101; § 20A-14-203'
+    notes: 'State, county, municipal, school, and special district officers take office first Monday in January.'
+
+  # --- Vermont (VT) ---
+  - id: vt-jan-state-county
+    state: VT
+    season: january
+    office_kinds: [federal, statewide, legislature, county_board, county_office]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-06'
+    defer_until_md: '01-10'
+    election_parity: even
+    citation: 'Vt. Const. ch. II, § 43; 24 V.S.A. § 131'
+    notes: 'General Assembly and Governor take office in January; county officers February 1.'
+  - id: vt-mar-town-meetings
+    state: VT
+    season: spring
+    office_kinds: [township_board, municipal_board, school_board, special_district_board]
+    window_start_md: '03-01'
+    window_end_md: '03-31'
+    typical_term_start_md: '03-05'
+    defer_until_md: '03-10'
+    election_parity: annual
+    citation: '17 V.S.A. § 2640; § 2646'
+    notes: 'Vermont Town Meeting Day (first Tuesday in March) elects selectboards and school directors.'
+
+  # --- Virginia (VA) ---
+  - id: va-jan-state-county-local
+    state: VA
+    season: january
+    office_kinds:
+      [federal, statewide, legislature, county_board, county_office, municipal_board, school_board]
+    window_start_md: '01-01'
+    window_end_md: '01-20'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-08'
+    election_parity: annual
+    citation: 'Va. Const. art. V, § 1; Va. Code § 24.2-200; § 15.2-1400'
+    notes: 'County supervisors, constitutional officers, and November-elected cities/schools begin January 1; Governor Saturday after second Wednesday.'
+  - id: va-jul-school-municipal
+    state: VA
+    season: mid_year
+    office_kinds: [school_board, municipal_board]
+    window_start_md: '07-01'
+    window_end_md: '07-15'
+    typical_term_start_md: '07-01'
+    defer_until_md: '07-05'
+    election_parity: even
+    citation: 'Va. Code § 22.1-57.3; § 15.2-1400'
+    notes: 'Virginia fiscal-year school boards and town councils commencing July 1.'
+
+  # --- Washington (WA) ---
+  - id: wa-jan-state-county-local
+    state: WA
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        school_board,
+        special_district_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-08'
+    election_parity: annual
+    citation: 'RCW 29A.60.280; Wash. Const. art. III, § 4'
+    notes: 'County, city, and special district officers take office January 1; state executives second Wednesday in January.'
+  - id: wa-dec-pco-post-canvass
+    state: WA
+    season: post_election
+    office_kinds: [party_precinct_committee, school_board]
+    window_start_md: '11-25'
+    window_end_md: '12-15'
+    typical_term_start_md: '12-01'
+    defer_until_md: '12-05'
+    election_parity: annual
+    citation: 'RCW 29A.80.051; RCW 28A.343.360'
+    notes: 'Washington Precinct Committee Officers begin two-year terms December 1; school directors swear in post-canvass.'
+
+  # --- West Virginia (WV) ---
+  - id: wv-jan-state-county
+    state: WV
+    season: january
+    office_kinds: [federal, statewide, legislature, county_board, county_office, judicial]
+    window_start_md: '01-01'
+    window_end_md: '01-20'
+    typical_term_start_md: '01-01'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'W. Va. Const. art. VII, § 1; W. Va. Code § 7-1-1'
+    notes: 'County officers and judges take office January 1; Governor first Monday after second Wednesday in January.'
+  - id: wv-jul-school-municipal
+    state: WV
+    season: mid_year
+    office_kinds: [school_board, municipal_board]
+    window_start_md: '07-01'
+    window_end_md: '07-15'
+    typical_term_start_md: '07-01'
+    defer_until_md: '07-05'
+    election_parity: even
+    citation: 'W. Va. Code § 18-5-1b; § 8-5-7'
+    notes: 'West Virginia county school board members and spring-elected municipalities begin July 1.'
+
+  # --- Wisconsin (WI) ---
+  - id: wi-jan-state-county
+    state: WI
+    season: january
+    office_kinds: [federal, statewide, legislature, county_office]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-04'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'Wis. Const. art. V, § 1; Wis. Stat. § 59.20'
+    notes: 'State executives, legislature, and county constitutional officers take office first Monday in January.'
+  - id: wi-apr-municipal-school-judicial
+    state: WI
+    season: spring
+    office_kinds: [county_board, municipal_board, township_board, school_board, judicial]
+    window_start_md: '04-15'
+    window_end_md: '05-05'
+    typical_term_start_md: '04-21'
+    defer_until_md: '04-28'
+    election_parity: annual
+    citation: 'Wis. Stat. § 59.10; § 62.09; § 120.06; § 757.02'
+    notes: 'Wisconsin spring election: county boards and municipalities seat third Tuesday in April; school boards fourth Monday in April.'
+
+  # --- Wyoming (WY) ---
+  - id: wy-jan-state-county-municipal
+    state: WY
+    season: january
+    office_kinds:
+      [
+        federal,
+        statewide,
+        legislature,
+        county_board,
+        county_office,
+        municipal_board,
+        special_district_board,
+        judicial,
+      ]
+    window_start_md: '01-01'
+    window_end_md: '01-15'
+    typical_term_start_md: '01-04'
+    defer_until_md: '01-08'
+    election_parity: even
+    citation: 'Wyo. Stat. § 22-2-104; § 15-11-103'
+    notes: 'State, county, and municipal officers take office first Monday in January.'
+  - id: wy-dec-school-boards
+    state: WY
+    season: post_election
+    office_kinds: [school_board]
+    window_start_md: '12-01'
+    window_end_md: '12-15'
+    typical_term_start_md: '12-01'
+    defer_until_md: '12-05'
+    election_parity: even
+    citation: 'Wyo. Stat. § 22-22-102'
+    notes: 'Wyoming school board trustees take office December 1 following the general election.'
