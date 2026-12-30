@@ -1,0 +1,150 @@
+import { act } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { writeMeToCache } from '@/features/system';
+import type { DeviceState } from '@/lib/protected-chats';
+import { resetShareHandoff } from '@/lib/share-handoff';
+import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
+import { queryClient } from '@/platform/query-client';
+import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import { privateChat, privateChats } from '@/test/private-chats';
+import { renderHookWithClient } from '@/test/render-hook';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
+
+import type { ChatThread } from '../data/chat-types';
+
+import type { InboxReady, InboxRouteInput, InboxViewModel } from './inbox.types';
+import { forgetFilterForTests } from './kept-filter';
+import { useSealedInboxViewModel } from './use-sealed-inbox-view-model';
+
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+vi.mock('expo-constants', () => ({
+  default: { expoConfig: { extra: { variant: 'development' } } },
+}));
+
+const CHAT_ID = '01890000-0000-7000-8000-0000000065a1';
+const OTHER_ID = '01890000-0000-7000-8000-0000000065a2';
+const THREAD: ChatThread = {
+  kind: 'dm',
+  id: CHAT_ID,
+  title: 'Dana Okafor',
+  subtitle: null,
+  photo: null,
+  activityAt: '2026-11-16T12:00:00.000Z',
+  preview: null,
+  unread: false,
+  muted: false,
+  subject: null,
+};
+const INBOX: InboxRouteInput = {
+  box: 'inbox',
+  selectedId: null,
+  selectedKind: null,
+  share: false,
+};
+const KNOWN = privateChat({ chat: 'c', conversation: CHAT_ID, other: OTHER_ID });
+
+function said(body: string) {
+  const content = { t: 'text', body, files: [] } as const;
+  return { message: body, from: OTHER_ID, isOwn: false, time: 1_795_000_000, content, state: null };
+}
+async function flush(): Promise<void> {
+  for (let round = 0; round < 6; round += 1) {
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
+  }
+}
+function ready(vm: InboxViewModel): InboxReady {
+  if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);
+  return vm.data;
+}
+async function render(open: ReturnType<typeof privateChats>) {
+  writeMeToCache(queryClient.get(), fixtureMe());
+  const hook = renderHookWithClient(() => useSealedInboxViewModel(INBOX, open));
+  await flush();
+  return () => ready(hook.result.current);
+}
+
+beforeEach(() => {
+  forgetFilterForTests();
+  resetShareHandoff();
+  installApiStub([
+    {
+      method: 'GET',
+      path: '/v1/conversations',
+      reply: json(200, { items: [], nextCursor: null }),
+    },
+    {
+      method: 'GET',
+      path: '/v1/chats',
+      reply: json(200, {
+        threads: [THREAD],
+        nextCursor: null,
+        asOf: '2026-11-16T12:30:00.000Z',
+        headChanged: false,
+        joinsOpen: true,
+        addedByFollowsAt: null,
+        refreshSeconds: 60,
+      }),
+    },
+    {
+      method: 'GET',
+      path: '/v1/chats/unread',
+      reply: json(200, { unread: 0, requests: 0, refreshSeconds: 60 }),
+    },
+  ]);
+  configureTestApiClient();
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  resetRouterMock();
+});
+
+describe('the chats with what this device holds', () => {
+  it('draws a new text as soon as it is stored', async () => {
+    const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...KNOWN, last: said('Hello') }] });
+    const data = await render(open);
+    expect(data().chats.list.items[0]?.thread.preview).toMatchObject({ text: 'Hello' });
+    open.now.chats = [{ ...KNOWN, last: said('Are you there?'), unread: 1 }];
+    act(() => {
+      open.tell();
+    });
+    await flush();
+    expect(data().chats.list.items[0]?.thread).toMatchObject({
+      preview: { text: 'Are you there?' },
+      unread: true,
+    });
+  });
+
+  it.each<[DeviceState, boolean, string | null]>([
+    ['active', false, null],
+    ['waiting', true, null],
+    ['replaced', false, 'replaced'],
+  ])('a device that is %s: chats still come %s, line over the list %s', async (state, ...says) => {
+    const open = privateChats(FIXTURE_USER_ID);
+    open.now.device = { ...open.now.device, state };
+    const data = await render(open);
+    expect([data().seal?.arriving, data().seal?.card?.kind ?? null]).toEqual(says);
+  });
+
+  it('leads to the account from that line, and closes it', async () => {
+    const open = privateChats(FIXTURE_USER_ID);
+    open.now.device = { ...open.now.device, state: 'replaced' };
+    const data = await render(open);
+    act(() => data().seal?.card?.onGo());
+    expect(routerCalls).toEqual([{ op: 'push', path: '/settings/account' }]);
+    act(() => data().seal?.card?.onClose());
+    expect(data().seal?.card).toBeNull();
+  });
+});
