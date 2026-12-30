@@ -83840,3 +83840,63 @@
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
+
+- id: mo-nwmorcog-municipal-directory
+  kind: crawl_host
+  name: 'Northwest Missouri Regional Council of Governments Municipal Officials Directory'
+  publisher: 'Northwest Missouri Regional Council of Governments'
+  url: https://www.nwmorcog.org/resources
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Missouri regional planning commission Public Officials Directory PDF covering Atchison, Gentry, Holt, Nodaway, and Worth counties; emits only printed municipal Mayors, Council Members, Aldermen, and Trustees and strips staff and contact details.'
+  licence_spdx: null
+  attribution: 'Northwest Missouri Regional Council of Governments'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  county_geoid: '29147'
+  hosts: [www.nwmorcog.org, nwmorcog.org]
+  fetch_class: adapter
+  notes: 'NWMORCOG Public Officials Directory PDF across 5 Northwest Missouri counties; held on 2027-04-06.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-marktwaincog-municipal-directory
+  kind: crawl_host
+  name: 'Mark Twain Regional Council of Governments Municipal Officials Directory'
+  publisher: 'Mark Twain Regional Council of Governments'
+  url: https://www.marktwaincog.com/member-counties
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Missouri regional planning commission local-officials HTML pages across Audrain, Macon, Marion, Monroe, Pike, Ralls, Randolph, and Shelby counties; emits only printed municipal Mayors and village Chairmen and excludes county officers, clerks, and contacts.'
+  licence_spdx: null
+  attribution: 'Mark Twain Regional Council of Governments'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  county_geoid: '29127'
+  hosts: [www.marktwaincog.com, marktwaincog.com]
+  fetch_class: adapter
+  notes: 'Mark Twain COG 8-county municipal officials HTML directory; held on 2027-04-06.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-ofrpc-municipal-directory
+  kind: crawl_host
+  name: 'Ozark Foothills Regional Planning Commission Municipal Directory'
+  publisher: 'Ozark Foothills Regional Planning Commission'
+  url: https://www.ofrpc.org/cities.php
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Missouri regional planning commission HTML directory of 16 member cities across Butler, Carter, Reynolds, Ripley, and Wayne counties; emits only printed Mayors and strips clerks, treasurers, and contact details.'
+  licence_spdx: null
+  attribution: 'Ozark Foothills Regional Planning Commission'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  county_geoid: '29023'
+  hosts: [www.ofrpc.org, ofrpc.org]
+  fetch_class: adapter
+  notes: 'OFRPC regional cities index and detail pages across 5 Southeast Missouri counties; held on 2027-04-06.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

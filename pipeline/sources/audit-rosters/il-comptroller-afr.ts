@@ -99,6 +99,7 @@ export function classifyIlUnitKind(unitName: string, rawType?: string | null): D
   if (/\bcity\b/u.test(combined)) return 'city';
   if (/\bcounty\b/u.test((rawType ?? '').toLowerCase())) return 'county';
   if (/\btown\b/u.test(combined)) return 'town';
+  if (/\bmunicipal(?:ity)?\b/u.test(combined)) return 'municipality';
   return 'special_district';
 }
 
@@ -130,6 +131,13 @@ export function classifyIlAfrTitle(
   if (/\btownship\s+collector\b/iu.test(title)) {
     return { officeTitle: 'Collector', bodyName: null, role: null };
   }
+  if (/\b(?:mayor\s+pro\s*tem(?:pore)?|vice\s+mayor)\b/iu.test(title)) {
+    return {
+      officeTitle: unitKind === 'village' ? 'Trustee' : 'Alderperson',
+      bodyName: unitKind === 'village' ? 'Board of Trustees' : 'City Council',
+      role: /\bvice\b/iu.test(title) ? 'Vice Mayor' : 'Mayor Pro Tem',
+    };
+  }
   if (/\bmayor\b/iu.test(title)) {
     return {
       officeTitle: unitKind === 'village' ? 'Village President' : 'Mayor',
@@ -137,11 +145,17 @@ export function classifyIlAfrTitle(
       role: unitKind === 'village' ? 'President' : 'Mayor',
     };
   }
-  if (/\bvillage\s+(?:board\s+)?president\b/iu.test(title)) {
-    return { officeTitle: 'Village President', bodyName: 'Board of Trustees', role: 'President' };
+  if (/\b(?:village|town)\s+(?:board\s+)?president\b/iu.test(title)) {
+    return {
+      officeTitle: unitKind === 'town' ? 'Town President' : 'Village President',
+      bodyName: 'Board of Trustees',
+      role: 'President',
+    };
   }
   if (
-    /\b(?:alderman|alderwoman|alderperson|council\s*(?:member|man|woman|person))\b/iu.test(title)
+    /\b(?:alderman|alderwoman|alderperson|council\s*(?:member|man|woman|person)|councilmember|council(?:l)?or)\b/iu.test(
+      title,
+    )
   ) {
     return { officeTitle: 'Alderperson', bodyName: 'City Council', role: null };
   }
