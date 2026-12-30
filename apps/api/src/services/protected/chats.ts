@@ -504,7 +504,8 @@ export async function readChatPeople(
   if ((await readQueueOfDevice(deps.db, input)) === null) {
     throw new ApiError('not_found');
   }
-  const answer = await readPeople(deps.db, queueId, known ?? null);
+  const asked = { viewer: viewer.userId, now: deps.clock.now() };
+  const answer = await readPeople(deps.db, queueId, known ?? null, asked);
   if (answer === null) {
     return null;
   }

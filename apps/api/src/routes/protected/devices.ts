@@ -135,7 +135,7 @@ const giveChatPackagesRoute = protectedRoute({
   bodyLimitBytes: 256 * 1024,
   body: wire.ProtectedPackagesBodySchema,
   answer: wire.ProtectedPackagesLeftSchema,
-  errors: ['signature_invalid', 'device_not_active', 'daily_limit_reached'],
+  errors: ['signature_invalid', 'clock_wrong', 'device_not_active', 'daily_limit_reached'],
 });
 
 const giveChatPackagesHandler =

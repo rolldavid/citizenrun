@@ -3,6 +3,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import type { Tx } from '../client.ts';
 import {
+  chatPeople,
   chatQueues,
   follows,
   people,
@@ -1178,6 +1179,32 @@ describe('the private chat of a group', () => {
     await since(people.guest, 'member', 4);
     expect(await ownerAfter(people.admin)).toBe(people.guest);
   });
+
+  it('goes to whom the keys name, whatever the times of the room say', async () => {
+    const { id, people } = await group();
+    const [queue] = await db().select().from(chatQueues).where(eq(chatQueues.roomId, id));
+    // The room made an admin of one of them, and no change of the keys says so yet.
+    await db()
+      .insert(chatPeople)
+      .values(
+        (
+          [
+            ['owner', 'owner', 1],
+            ['admin', 'member', 3],
+            ['member', 'member', 2],
+          ] as const
+        ).map(([who, role, since]) => ({
+          ...{ queueId: queue?.id ?? '', accountId: people[who], role, since },
+        })),
+      );
+    await db().transaction((tx) => handOnOneGroup(tx, people.owner, NOW));
+    const [owner] = await db()
+      .select()
+      .from(roomMembers)
+      .where(and(eq(roomMembers.roomId, id), eq(roomMembers.role, 'owner')));
+    expect(owner?.userId).toBe(people.member);
+  });
+
   const insertGroupMember = (roomId: string, userId: string) =>
     db().transaction(async (tx) => {
       await tx.insert(roomMembers).values({ roomId, userId, entry: 'invite' });

@@ -182,10 +182,10 @@ export async function givePackages(
     async (tx, now) => {
       const stored = await protectedOf(deps).storePackages(tx, {
         device: await requireDevice(tx, viewer),
-        packages: packages.map(({ package: bytes, lastResort, expiresAt }) => ({
+        // How long one is good stands in the package itself, whatever is said beside it.
+        packages: packages.map(({ package: bytes, lastResort }) => ({
           package: bytesOf(bytes),
           lastResort,
-          expiresAt: new Date(expiresAt * 1000),
         })),
         now,
       });

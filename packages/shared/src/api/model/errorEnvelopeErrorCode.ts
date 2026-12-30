@@ -137,6 +137,7 @@ export const ErrorEnvelopeErrorCode = {
   members_changed: 'members_changed',
   list_changed: 'list_changed',
   list_ahead: 'list_ahead',
+  clock_wrong: 'clock_wrong',
   list_full: 'list_full',
   state_old: 'state_old',
   tree_missing: 'tree_missing',

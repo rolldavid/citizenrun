@@ -4565,6 +4565,7 @@
                   "members_changed",
                   "list_changed",
                   "list_ahead",
+                  "clock_wrong",
                   "list_full",
                   "state_old",
                   "tree_missing",
@@ -19982,6 +19983,15 @@
           },
           "isRenewal": {
             "type": "boolean"
+          },
+          "roster": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 131072,
+            "pattern": "^[A-Za-z0-9_-]*$"
           }
         },
         "required": [
@@ -20172,6 +20182,9 @@
           "handleProof": {
             "$ref": "#/components/schemas/ProtectedLogProof"
           },
+          "provenHandle": {
+            "type": "string"
+          },
           "devices": {
             "type": "array",
             "items": {
@@ -20327,6 +20340,26 @@
                         "type": [
                           "string",
                           "null"
+                        ]
+                      },
+                      "sender": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "account": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "device": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "required": [
+                          "account",
+                          "device"
                         ]
                       },
                       "createdAt": {
@@ -21022,6 +21055,16 @@
                 },
                 "isClosed": {
                   "type": "boolean"
+                },
+                "isSuspended": {
+                  "type": "boolean"
+                },
+                "since": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
                 }
               },
               "required": [
@@ -21145,6 +21188,14 @@
           },
           "period": {
             "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "nextPeriod": {
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 1,
             "maximum": 2147483647
           },
@@ -21393,6 +21444,15 @@
           },
           "invitation": {
             "$ref": "#/components/schemas/ProtectedInvitationBody"
+          },
+          "roster": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 131072,
+            "pattern": "^[A-Za-z0-9_-]*$"
           },
           "text": {
             "$ref": "#/components/schemas/ProtectedTextBody"
@@ -32382,6 +32442,7 @@
           "account_suspended",
           "payload_too_large",
           "signature_invalid",
+          "clock_wrong",
           "device_not_active",
           "daily_limit_reached"
         ],
@@ -32436,6 +32497,16 @@
           },
           "403": {
             "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "One of: clock_wrong.",
             "content": {
               "application/json": {
                 "schema": {

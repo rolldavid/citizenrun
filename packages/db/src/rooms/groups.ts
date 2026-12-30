@@ -7,7 +7,7 @@ import {
   INVITATION_REST_DAYS,
   newId,
 } from '@citizenrun/shared';
-import { noteRoomMoved } from '@citizenrun/messaging/server/protected';
+import { followerByKeys, noteRoomMoved } from '@citizenrun/messaging/server/protected';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -364,13 +364,16 @@ export async function passOnGroup(
   input: { roomId: string; ownerId: string; status: 'left' | 'removed'; now: Date },
 ): Promise<void> {
   const { roomId, ownerId, status, now } = input;
-  // index: room_members_room
+  // The devices of a private group name the next owner by its keys, and here it has to be the same one.
+  const byKeys = await followerByKeys(tx, { roomId, ownerId });
+  // index: room_members_room, room_members_pkey
   const [next] = await tx.execute<{ userId: string }>(
     sql`select m.user_id as "userId" from room_members m
         join users u on u.id = m.user_id and u.status in ('active', 'suspended')
         where m.room_id = ${roomId}::uuid and m.status = 'active'
           and m.user_id <> ${ownerId}::uuid
-        order by m.role = 'admin' desc, m.role_since, m.user_id
+        order by m.user_id is not distinct from ${byKeys}::uuid desc,
+                 m.role = 'admin' desc, m.role_since, m.user_id
         limit 1`,
     'objects',
   );

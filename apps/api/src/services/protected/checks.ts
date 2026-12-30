@@ -11,4 +11,5 @@ export const signatureChecks: SignatureChecks = {
   checkNext: built.checkNext,
   checkProof: built.checkProof,
   checkPackage: built.checkPackage,
+  readRoster: built.readRoster,
 };

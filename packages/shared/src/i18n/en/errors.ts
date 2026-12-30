@@ -139,6 +139,8 @@ export const errors = {
   list_changed: 'Devices in this chat have changed. It is sent again by itself.',
   list_ahead:
     'The clock of this device seems to be wrong. Check its date and time, then try again.',
+  clock_wrong:
+    'The clock of this device seems to be wrong. Check its date and time, then try again.',
   list_full:
     'This account has changed its devices too often. You can still remove devices, or set up private chats again.',
   state_old: 'This device has an older copy of this chat. Open it on another device.',

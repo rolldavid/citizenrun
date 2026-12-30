@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { insertBlock } from '@citizenrun/db/testing';
+import { getTestDb, insertBlock } from '@citizenrun/db/testing';
 import { databaseProblems } from '@citizenrun/messaging/server/store';
 import { PROTECTED_STORE_TABLES } from '@citizenrun/messaging/server/protected';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -56,6 +57,20 @@ describe('devices', () => {
       }),
       'signature_invalid',
     );
+  });
+
+  it('keep a package as long as it says itself, and take none that is over', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const said = ann.packages(1, 40);
+    const longer = said.packages.map((one) => ({ ...one, expiresAt: one.expiresAt + 30 * 86_400 }));
+    await ann.took(await ann.post('/chat-devices/packages', { packages: longer }));
+    const kept = await getTestDb().execute<{ days: number }>(
+      sql`select extract(epoch from expires_at)::float8 as days from chat_key_packages
+          where device_id = ${ann.device}::uuid and last_resort`,
+      'objects',
+    );
+    expect(kept).toEqual([{ days: said.packages[0]?.expiresAt }]);
+    await refused(await ann.post('/chat-devices/packages', ann.packages(1, -1)), 'clock_wrong');
   });
 
   it('come onto the list by a code, together with their place in the own chat', async () => {

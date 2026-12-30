@@ -788,6 +788,7 @@ export * from './protectedEnvelopes.ts';
 export * from './protectedEnvelopesQueuesItem.ts';
 export * from './protectedEnvelopesQueuesItemEnvelopesItem.ts';
 export * from './protectedEnvelopesQueuesItemEnvelopesItemKind.ts';
+export * from './protectedEnvelopesQueuesItemEnvelopesItemSender.ts';
 export * from './protectedFetchBody.ts';
 export * from './protectedFetchBodyQueuesItem.ts';
 export * from './protectedFetchedBody.ts';

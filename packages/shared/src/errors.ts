@@ -159,6 +159,7 @@ export const ERROR_CODES = {
   members_changed: { status: 409, message: 'A change of the group has to go first.' },
   list_changed: { status: 409, message: 'A device list changed since this was made.' },
   list_ahead: { status: 409, message: 'The entry is dated ahead of the server.' },
+  clock_wrong: { status: 409, message: 'The keys are not good now by the clock of the server.' },
   list_full: { status: 409, message: 'The list of devices has all the entries it can have.' },
   state_old: { status: 409, message: 'The device sent something newer before.' },
   tree_missing: { status: 409, message: 'Pieces of the tree have to be sent as well.' },

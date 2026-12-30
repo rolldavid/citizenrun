@@ -24,10 +24,10 @@ import {
   PERIODS_PER_DAY,
   WRITTEN_KB_PER_DAY,
 } from '../../services/protected/limits.ts';
-import { fakeBytes, fakeHash, fakePackage } from '../../testing/fakes/signature-checks.ts';
+import { fakeBytes, fakeHash } from '../../testing/fakes/signature-checks.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import { asking, chatting as chattingOf } from '../../testing/protected-chats.ts';
-import { TestPhone, hashOfText, some, wire } from '../../testing/protected-phone.ts';
+import { TestPhone, hashOfText, some } from '../../testing/protected-phone.ts';
 import type { TestResponse } from '../../testing/request.ts';
 
 // What somebody could try against protected chats with an account of their own, over the real routes.
@@ -563,7 +563,7 @@ describe('a request that nobody has answered', () => {
         .length;
     };
     expect(await heard()).toBe(1);
-    const again = () => ({ package: wire(fakePackage(eve.device, randomUUID())) });
+    const again = () => ({ package: eve.onePackage() });
     const path = `/chat-queues/${chat}`;
     for (let n = 0; n < 10; n += 1) {
       await refused(await eve.post(`${path}/rejoin`, again()), 'awaiting_reply');
@@ -828,7 +828,7 @@ describe('bytes that nobody can read', () => {
     const { ada, ben, chat } = await chatting();
     await counted(inChatKey(ada, chat, 'change'), CHANGES_PER_DAY - 1);
     const rejoin = async (epoch: number, sendNumber: number) => {
-      const again = { package: wire(fakePackage(ben.device, randomUUID())) };
+      const again = { package: ben.onePackage() };
       await ben.took(await ben.post(`/chat-queues/${chat}/rejoin`, again));
       const { invitation } = ada.startOf([ben]);
       const removed = [{ account: ben.account, device: ben.device }];
@@ -1161,7 +1161,7 @@ describe('somebody who was turned away', () => {
     const devices = [{ account: ben.account, device: ben.device }];
     const people = [{ account: ben.account, known: 0, identity: null }];
     const tries = async () => {
-      const again = { package: wire(fakePackage(ada.device, randomUUID())) };
+      const again = { package: ada.onePackage() };
       const lists = await ada.took<{ lists: unknown[] }>(
         await ada.post('/chat-identities', { people, handles: false }),
       );

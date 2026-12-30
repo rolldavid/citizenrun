@@ -61,6 +61,10 @@ async function invitationIn(
   };
 }
 
+/** The roster of a group that comes without an invitation; an older app says nothing of it. */
+const rosterIn = (roster: string | null | undefined): Buffer | null =>
+  roster == null ? null : bytesOf(roster);
+
 export async function changeIn(
   tx: Tx,
   deps: Deps,
@@ -68,7 +72,7 @@ export async function changeIn(
   now: Date,
 ): Promise<ChangeIn> {
   const invitation = await invitationIn(tx, deps, body.invitation, now);
-  return { ...body, change: bytesOf(body.change), invitation };
+  return { ...body, change: bytesOf(body.change), invitation, roster: rosterIn(body.roster) };
 }
 
 export async function startIn(
@@ -83,5 +87,6 @@ export async function startIn(
     throw refused('epoch_over', now);
   }
   const invitation = await invitationIn(tx, deps, body.invitation, now);
-  return { ...body, invitation, text: body.text === null ? null : textIn(body.text) };
+  const text = body.text === null ? null : textIn(body.text);
+  return { ...body, invitation, text, roster: rosterIn(body.roster) };
 }

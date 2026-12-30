@@ -27,7 +27,8 @@ const read = (bytes: Uint8Array): unknown => JSON.parse(Buffer.from(bytes).toStr
 /** The signature of a sign-in, and a package, of a device. */
 export const fakeProof = (device: string, session: string, value: string): Buffer =>
   fakeBytes({ device, session, value });
-export const fakePackage = (device: string, salt: string): Buffer => fakeBytes({ device, salt });
+export const fakePackage = (device: string, salt: string, expiresAt: number): Buffer =>
+  fakeBytes({ device, salt, expiresAt });
 
 function refuse(): never {
   throw new Error('This is not signed as it has to be.');
@@ -122,7 +123,14 @@ export const fakeSignatureChecks: SignatureChecks = {
   checkProof: ({ device }, session, value, signature) => {
     sameAs(read(signature), { device, session, value: Buffer.from(value).toString('base64url') });
   },
-  checkPackage: ({ device }, bytes) => {
-    sameAs(read(bytes), { device });
+  checkPackage: ({ device }, bytes, now) => {
+    const found = read(bytes);
+    sameAs(found, { device });
+    const { expiresAt } = found as { expiresAt: number }; // made by the helper above
+    if (expiresAt <= now) {
+      throw Object.assign(new Error('This is over.'), { code: 'clock_wrong' });
+    }
+    return { expiresAt };
   },
+  readRoster: (bytes) => read(bytes) as ReturnType<SignatureChecks['readRoster']>,
 };
