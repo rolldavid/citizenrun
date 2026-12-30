@@ -80,6 +80,7 @@ import {
 } from './filings/run.ts';
 import { localOnlySources } from './filings/local-only.ts';
 import { openWindows } from './filings/windows.ts';
+import { runSpecialWatchChecks } from './filings/special-watch-runner.ts';
 import { FilingsSeedError, SeedManifestSchema, seedFilings } from './filings/seed.ts';
 import type { FilingAdapter } from './filings/types.ts';
 import { localFormsContext, recoveryStates } from './forms/recovery.ts';
@@ -2188,6 +2189,8 @@ const wavesCommand: Command = {
 const FILINGS_USAGE =
   'filings [--source <id[,id]>] [--state <ST,ST|all>] [--from-archive] [--no-publish | --artifact-dir <dir>] [--dry-run] | filings [--state <ST,ST|all>] [--due] --plan-out <path> [--dry-run]';
 const FILINGS_PUBLISH_USAGE = 'filings publish --run <run id> [--artifact-dir <dir>] [--dry-run]';
+const FILINGS_SPECIAL_WATCH_USAGE =
+  'filings special-watch [--state <ST,ST|all>] [--out <path>] [--dry-run]';
 const NO_PUBLISH = 'no-publish';
 const HOURLY = 'hourly';
 /** `records-documents --if-changed`: a scope runs only when one of its sources changed (D-945). */
@@ -2570,6 +2573,39 @@ const filingsPublishCommand: Command = {
       await writeFilingsArtifact(ctx, { version: result.publication.version, dir });
     }
     return result.exitCode;
+  },
+};
+
+/**
+ * `filings special-watch`: runs the daily per-order check over `data/filings/special-watch-list.yaml`,
+ * tracking permitted publisher, last comparable check, signed-order status, and carrying overdue
+ * expired watches into explicit review without ever creating vacancies or elections by itself.
+ */
+const filingsSpecialWatchCommand: Command = {
+  name: 'filings special-watch',
+  usage: FILINGS_SPECIAL_WATCH_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if ([...args.flags.keys()].some((flag) => flag !== 'out')) {
+      console.error(`usage: pnpm run pipeline ${FILINGS_SPECIAL_WATCH_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const result = await runSpecialWatchChecks(ctx, {
+      states: args.states === 'all' || args.states === null ? null : args.states,
+    });
+    const out = args.flags.get('out');
+    if (out !== undefined) {
+      const target = isAbsolute(out) ? out : resolve(repoRoot(), out);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, `${JSON.stringify(result, null, 2)}\n`);
+    }
+    console.log(
+      `${args.dryRun ? 'dry run ' : ''}filings special-watch: ${String(result.totalWatches)} watches, ${String(result.checkedCount)} checked, ${String(result.manualReviewCount)} manual review, ${String(result.expiredInReviewCount)} expired in review`,
+    );
+    return 0;
   },
 };
 
@@ -7200,6 +7236,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     contestsMeasureCommand,
     filingsCommand(deps),
     filingsPublishCommand,
+    filingsSpecialWatchCommand,
     replayCommand(deps),
     filingsSeedCommand(deps),
     coverageCommand,

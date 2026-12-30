@@ -14,7 +14,9 @@ import {
   collectFetchEvidence,
   formatTopStaleFamilyLines,
   freshnessRow,
+  isSourceWindowOpen,
   notePolls,
+  openWindowStates,
   runFreshness,
   scheduleBelowTarget,
   sourceStatus,
@@ -117,6 +119,61 @@ describe('sourceStatus', () => {
     expect(sourceStatus(entry, ago(3), NOW, true)).toBe('stale');
     expect(sourceStatus(entry, ago(1.5), NOW, true)).toBe('fresh');
     expect(sourceStatus(entry, ago(3), NOW, false)).toBe('fresh');
+  });
+
+  it('rejects implausible future timestamps (never returns fresh) and unifies open-window vs closed-window evaluation for a 3-hour-old observation', () => {
+    const entry: Entry = { cadence: 'hourly_in_filing_window', schedule: HOURLY_JOB };
+    const threeHoursAgo = new Date(NOW.getTime() - 3 * 3_600_000).toISOString();
+    expect(sourceStatus(entry, threeHoursAgo, NOW, true)).toBe('stale');
+    expect(sourceStatus(entry, threeHoursAgo, NOW, false)).toBe('fresh');
+
+    const futureOneMinute = new Date(NOW.getTime() + 60_000).toISOString();
+    const futureOneDay = new Date(NOW.getTime() + 24 * 3_600_000).toISOString();
+    expect(sourceStatus(entry, futureOneMinute, NOW, false)).toBe('future_timestamp');
+    expect(sourceStatus(entry, futureOneDay, NOW, true)).toBe('future_timestamp');
+    expect(
+      sourceStatus({ cadence: 'daily', schedule: DAILY_JOB }, futureOneMinute, NOW, false),
+    ).toBe('future_timestamp');
+    expect(sourceStatus({ cadence: 'daily', schedule: DAILY_JOB }, 'not-a-date', NOW, false)).toBe(
+      'stale',
+    );
+
+    // Future checked_at on field families also fails freshness rather than counting current.
+    const futureField = freshnessRow('officeholders', 'ZZ', {
+      field_meta: {
+        since: { checked_at: futureOneDay, source_url: 'https://example.invalid/roster' },
+      },
+    });
+    expect(staleFieldCounts([futureField], NOW, { windowOpenStates: new Set() })).toEqual([
+      {
+        state: 'ZZ',
+        family: 'holders',
+        fields: 1,
+        past_target: 1,
+        oldest_checked_at: futureOneDay,
+      },
+    ]);
+  });
+
+  it('uses the unified jurisdiction-aware filing window clock (respecting season windows, lead, and grace)', async () => {
+    // On 2027-01-11 (inside KY post-close grace & follow-up in season-2027.yaml), KY is open in
+    // the shared clock even when stage 5 outputs are empty.
+    const bucket = createMemoryBucket();
+    const jan11 = new Date('2027-01-11T15:00:00.000Z');
+    const openStates = await openWindowStates(filingsRunContext({ bucket, now: jan11 }), jan11);
+    expect(openStates.has('KY')).toBe(true);
+
+    // County-scoped source checks its county jurisdiction rather than another county's open window.
+    const clock = {
+      open: { states: new Set<string>(), jurisdictions: new Set<string>(['county:48141']) },
+      openStates: new Set<string>(['TX']),
+    };
+    expect(
+      isSourceWindowOpen({ id: 'tx-el-paso', state: 'TX', county_geoid: '48141' }, [], clock),
+    ).toBe(true);
+    expect(
+      isSourceWindowOpen({ id: 'tx-travis', state: 'TX', county_geoid: '48453' }, [], clock),
+    ).toBe(false);
   });
 
   it('intraday: fetched 2 hours ago is fresh, 4 hours ago stale', () => {

@@ -18,7 +18,8 @@ import { PageIndexRowSchema } from '../extract/stage6-files.ts';
 import { PAY_FILES, StatutePageRowSchema } from '../pay/schema.ts';
 import { CAMPAIGN_LINKS_STAGE } from '../campaign/stage.ts';
 import { FinancePageRowSchema, S05_FINANCE_FILES } from '../stages/s05-finance-reports.ts';
-import { openWindowStates } from '../stages/s06-crawl.ts';
+import { openWindowStateClock, openWindowStates } from '../filings/windows.ts';
+import type { EvaluatedFilingWindows } from '../filings/windows.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
 import { QuoteRowSchema, S03_FILES } from '../templates/output.ts';
 import { BucketJsonError, RECORDS_PREFIXES, bucketKeys } from './bucket.ts';
@@ -44,12 +45,15 @@ import {
 import type { RunContext, StageId } from './runner.ts';
 import { PIPELINE_STATES } from './states.ts';
 
+export { openWindowStates };
+
 export const SOURCE_STATUSES = [
   'fresh',
   'stale',
   'never_fetched',
   'unscheduled',
   'schedule_below_target',
+  'future_timestamp',
 ] as const;
 export type SourceStatus = (typeof SOURCE_STATUSES)[number];
 
@@ -84,6 +88,7 @@ export const FreshnessReportSchema = z.strictObject({
     unscheduled: count,
     schedule_below_target: count,
     past_target: count,
+    future_timestamp: count.optional(),
   }),
 });
 export type FreshnessReport = z.infer<typeof FreshnessReportSchema>;
@@ -232,7 +237,10 @@ export function scheduleBelowTarget(
   );
 }
 
-/** A source's status at `now` from its last fetch (PIPE-freshness "Source status"). */
+/**
+ * A source's status at `now` from its last fetch. Rejects unparseable and future timestamps so an
+ * implausible future observation can never report as `fresh`.
+ */
 export function sourceStatus(
   entry: Pick<SourceEntry, 'cadence' | 'schedule' | 'publication'>,
   lastFetch: string | null,
@@ -249,7 +257,14 @@ export function sourceStatus(
   if (lastFetch === null) {
     return 'never_fetched';
   }
-  const age = now.getTime() - Date.parse(lastFetch);
+  const parsed = Date.parse(lastFetch);
+  if (Number.isNaN(parsed)) {
+    return 'stale';
+  }
+  const age = now.getTime() - parsed;
+  if (age < 0) {
+    return 'future_timestamp';
+  }
   const window = cadenceWindowMs(cadence, entry.publication?.every_days ?? null, windowOpen);
   return age <= window ? 'fresh' : 'stale';
 }
@@ -500,12 +515,40 @@ export async function lastFetch(
 
 const STATE_CODES: ReadonlySet<string> = new Set(PIPELINE_STATES.map((row) => row.code));
 
-/** The state a source serves: its snapshot entry's, else its id's `<st>-` prefix; null when national. */
+/**
+ * The state a source serves: its explicit `state` field, else its snapshot entry's state, else its
+ * id's `<st>-` prefix; null when national.
+ */
 function sourceState(entry: SourceEntry, snapshots: readonly SnapshotSource[]): string | null {
+  if (entry.state !== undefined) {
+    return entry.state === 'US' ? null : entry.state;
+  }
   const snapshot = snapshots.find((row) => row.source === entry.id);
   if (snapshot !== undefined) return snapshot.state;
   const prefix = /^([a-z]{2})-/.exec(entry.id)?.[1]?.toUpperCase();
   return prefix !== undefined && STATE_CODES.has(prefix) ? prefix : null;
+}
+
+/**
+ * Evaluates whether a source's filing window is open using the unified jurisdiction-aware filing
+ * window clock: county-scoped sources match their county jurisdiction or statewide window;
+ * statewide sources match their state's open filing windows.
+ */
+export function isSourceWindowOpen(
+  entry: Pick<SourceEntry, 'id' | 'state' | 'county_geoid'>,
+  snapshots: readonly SnapshotSource[],
+  clock: Pick<EvaluatedFilingWindows, 'open' | 'openStates'>,
+): boolean {
+  if (entry.county_geoid !== undefined) {
+    const countyKey = `county:${entry.county_geoid}`;
+    if (clock.open.jurisdictions.has(countyKey)) {
+      return true;
+    }
+    const state = sourceState(entry as SourceEntry, snapshots);
+    return state !== null && clock.open.states.has(state);
+  }
+  const state = sourceState(entry as SourceEntry, snapshots);
+  return state !== null && clock.openStates.has(state);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -618,7 +661,12 @@ export function staleFieldCounts(
     const base = { windowOpen: ctx.windowOpenStates.has(row.state), inSession };
     for (const [column, meta] of Object.entries(row.fieldMeta)) {
       const family = fieldFamily(row.table, column);
-      add(row.state, family, meta.checked_at, isPastTarget(family, meta.checked_at, now, base));
+      const checkedMs = Date.parse(meta.checked_at);
+      const past =
+        Number.isNaN(checkedMs) ||
+        checkedMs > now.getTime() ||
+        isPastTarget(family, meta.checked_at, now, base);
+      add(row.state, family, meta.checked_at, past);
     }
     if (row.table === 'results' && row.checkedAt !== undefined) {
       const resultCtx = {
@@ -626,13 +674,12 @@ export function staleFieldCounts(
         ...(row.certified === undefined ? {} : { certified: row.certified }),
         ...(row.electionDate === undefined ? {} : { electionDate: row.electionDate }),
       };
-      // A result with no check date is past target wherever a target applies to it.
-      add(
-        row.state,
-        'results',
-        row.checkedAt,
-        isPastTarget('results', row.checkedAt ?? '', now, resultCtx),
-      );
+      const checkedMs = row.checkedAt === null ? Number.NaN : Date.parse(row.checkedAt);
+      const past =
+        (!Number.isNaN(checkedMs) && checkedMs > now.getTime()) ||
+        isPastTarget('results', row.checkedAt ?? '', now, resultCtx);
+      // A result with no check date or a future timestamp is past target wherever a target applies.
+      add(row.state, 'results', row.checkedAt, past);
     }
   }
   const out: FamilyRow[] = [];
@@ -812,19 +859,30 @@ export async function runFreshness(
   const entries = register.filter((entry) => named === null || named.has(entry.id));
   const snapshots = await loadSnapshotSources();
   const evidence = await collectFetchEvidence(ctx);
-  const windows = await openWindowStates(ctx);
+  const windowClock = await openWindowStateClock(ctx, ctx.now);
+  const windows = windowClock.openStates;
+  if (windowClock.anomalies.length > 0 || windowClock.provisionalSearches.length > 0) {
+    ctx.log.warn('freshness.window_anomalies', {
+      anomalies: windowClock.anomalies.length,
+      provisionalSearches: windowClock.provisionalSearches.length,
+    });
+  }
 
   const sources: FreshnessReport['sources'] = [];
   for (const entry of entries) {
     const fetched = await lastFetch(ctx, entry, evidence);
-    const state = sourceState(entry, snapshots);
     sources.push({
       id: entry.id,
       kind: entry.kind,
       cadence: entry.cadence,
       schedule: entry.schedule,
       last_fetch: fetched,
-      status: sourceStatus(entry, fetched, ctx.now, state !== null && windows.has(state)),
+      status: sourceStatus(
+        entry,
+        fetched,
+        ctx.now,
+        isSourceWindowOpen(entry, snapshots, windowClock),
+      ),
     });
   }
 
@@ -850,6 +908,7 @@ export async function runFreshness(
   }
 
   const tally = (status: SourceStatus) => sources.filter((row) => row.status === status).length;
+  const futureTimestamps = tally('future_timestamp');
   const report = FreshnessReportSchema.parse({
     version: 1,
     generated_at: ctx.now.toISOString(),
@@ -861,6 +920,7 @@ export async function runFreshness(
       unscheduled: tally('unscheduled'),
       schedule_below_target: tally('schedule_below_target'),
       past_target: families.reduce((sum, row) => sum + row.past_target, 0),
+      ...(futureTimestamps > 0 ? { future_timestamp: futureTimestamps } : {}),
     },
   });
   await ctx.bucket.putJson(bucketKeys.freshnessReport(ctx.today), report, FreshnessReportSchema);
