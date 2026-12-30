@@ -342,8 +342,8 @@ export function listedNotificationSql(viewerId: string, reader: NoticeReader): S
         then ${newsStands(holderNewsStands(OWN_NEWS))}
       when n.type = 'claim_prompt'
         then ${officeLive(targetId('office_id'))} and ${personLive(targetId('id'))}
-          and exists (select 1 from candidacies lst_cl
-                      where lst_cl.id = ${targetId('candidacy_id')} and ${IS_FILED})
+          and not exists (select 1 from candidacies lst_cl
+                          where lst_cl.id = ${targetId('candidacy_id')} and not (${IS_FILED}))
       when n.type = 'claim_decision' then ${personLive(targetId('person_id'))}
       when n.type = 'new_registration'
         then ${officeLive(targetId('office_id'))} and ${personLive(targetId('person_id'))}
