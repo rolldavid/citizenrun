@@ -31,7 +31,7 @@ function lineOf(fields: Partial<PersonCandidacyView>): string | null {
         disputed: false,
         sourceUrl: null,
       },
-      nextElection: { value: null, proof: null },
+      nextElection: { value: null, proof: null, kind: null, isTheirs: null },
     },
     seats: [],
     roles: [],
