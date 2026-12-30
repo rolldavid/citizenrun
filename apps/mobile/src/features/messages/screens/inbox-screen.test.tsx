@@ -641,6 +641,7 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(screen.getByTestId('messages.added').textContent).toContain(
       'Discussions of offices and people you follow are now in Chats.',
     );
+    expect(screen.getByTestId('messages.added-close').textContent).toBe('OK');
     fireEvent.click(screen.getByTestId('messages.added-close'));
     expect(onClose).toHaveBeenCalledTimes(1);
     drawView(<InboxScreenView vm={fixture('inboxReady')} />);
