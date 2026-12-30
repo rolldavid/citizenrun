@@ -615,13 +615,13 @@ function landingHeroRules(): string[] {
   };
   const white = 'background:var(--on-hero);color:var(--hero-ink)';
   /** A way in: small and white in a narrow window, its target higher than what is drawn. */
-  const pill = `position:relative;display:inline-flex;align-items:center;min-height:${px(size.buttonSmall)};padding:0 ${px(space.x3)};border:${px(rule.control)} solid transparent;border-radius:${px(radius.control)};${white};font:${cssFont('label')}`;
+  const pill = `position:relative;display:inline-flex;align-items:center;min-height:${px(size.buttonSmall)};padding:${px(space.x2)} ${px(space.x3)};border:${px(rule.control)} solid transparent;border-radius:${px(radius.control)};${white};font:${cssFont('label')}`;
   const reach = (size.buttonSmall - size.target) / 2;
   /** The office under the words, as wide as the room the app leaves under them. */
   const cardUnder = (ends: number, most: number): string =>
     `width:min(${px(most)},calc((100vh - ${px(ends + landingFirst.room)})/${String(landingFirst.aspect)}))`;
   const { compact: endCompact, medium: endMedium } = landingFirst.ends;
-  const go = `display:flex;align-items:center;justify-content:center;min-height:${px(size.buttonLarge)};padding:0 ${px(space.x6)};border-radius:${px(radius.control)};background:var(--on-hero);color:var(--hero-ink);font:${cssFont('bodyStrong')}`;
+  const go = `display:flex;align-items:center;justify-content:center;min-height:${px(size.buttonLarge)};padding:${px(space.x2)} ${px(space.x6)};border-radius:${px(radius.control)};background:var(--on-hero);color:var(--hero-ink);font:${cssFont('bodyStrong')}`;
   return [
     `:root{${tileProperties('light')}}`,
     `@media (prefers-color-scheme:dark){:root{${tileProperties('dark')}}}`,

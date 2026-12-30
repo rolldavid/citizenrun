@@ -13,6 +13,7 @@ import {
   SHELL_CSS,
   tokensCss,
 } from './css.ts';
+import { px } from './css-values.ts';
 import { issue } from './issues.ts';
 import { landingNight } from './landing.ts';
 import { level } from './levels.ts';
@@ -726,6 +727,17 @@ describe('server CSS from tokens', () => {
     for (const css of [EXPLORE_HERO_CSS, LANDING_HERO_CSS, SIGN_IN_HERO_CSS, PAGE_HERO_CSS]) {
       const view = css.split('\n').find((line) => line.startsWith('#os-hero{box-sizing'));
       expect(declarationValue(view ?? '', 'white-space')).toBe('pre-wrap');
+    }
+  });
+
+  it('the buttons of the landing keep room over and under larger words, as the app has it', () => {
+    const rules = LANDING_HERO_CSS.replace(/\}/gu, '}\n').split('\n');
+    for (const [start, sides] of [
+      ['.os-landing__nav a{', space.x3],
+      ['.os-landing__go{', space.x6],
+    ] as const) {
+      const button = rules.find((line) => line.startsWith(start));
+      expect(declarationValue(button ?? '', 'padding')).toBe(`${px(space.x2)} ${px(sides)}`);
     }
   });
 
