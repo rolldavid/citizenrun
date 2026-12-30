@@ -14,7 +14,7 @@ describe('website-hygiene', () => {
     expect(data.parkedHosts.length).toBeGreaterThanOrEqual(600);
     expect(data.govReplacements.length).toBe(147);
     expect(data.movedAddresses.length).toBe(576);
-    expect(data.heldMovedHosts.length).toBe(54);
+    expect(data.heldMovedHosts.length).toBe(59);
   });
 
   it('holds verified wrong municipal targets and removes them from moved addresses', () => {
@@ -242,6 +242,39 @@ describe('website-hygiene', () => {
     ).toEqual({
       action: 'clear_parked',
       previousHost: 'claycity.net',
+      reason: 'held_other_owner',
+      needsDiscovery: true,
+    });
+  });
+
+  it('blocks hijacked NH town and school domains and clears Northwood police URL for census:170079', () => {
+    for (const host of [
+      'www.newportnh.net',
+      'www.pittsfieldnh.com',
+      'www.windhamnewhampshire.com',
+      'agawampublicschools.org',
+      'plymouthschools.com',
+    ]) {
+      const bare = host.replace(/^www\./u, '');
+      expect(isKnownParkedHost(host), host).toBe(true);
+      expect(resolveWebsiteHygiene({ webAddress: `https://${host}/` }), host).toEqual({
+        action: 'clear_parked',
+        previousHost: bare,
+        reason: 'held_other_owner',
+        needsDiscovery: true,
+      });
+    }
+
+    expect(
+      resolveWebsiteHygiene({
+        webAddress: 'https://northwoodpolice.org/',
+        unitId: 'census:170079',
+        state: 'NH',
+        kind: 'town',
+      }),
+    ).toEqual({
+      action: 'clear_parked',
+      previousHost: 'northwoodpolice.org',
       reason: 'held_other_owner',
       needsDiscovery: true,
     });

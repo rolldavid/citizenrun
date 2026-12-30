@@ -1002,22 +1002,21 @@ describe('NCES district sites', () => {
     expect((await supplement(recent, SCHOOL_SITE, { registers: verified })).requests).toEqual([]);
     expect((await supplement(recent, SCHOOL_SITE, { budget: 0 })).row).toEqual(recent);
   });
-  it('rejects off-site terms, respects the live budget and uses the regular order when stale', async () => {
+  it('skips off-site terms without holding the site, respects the live budget and uses the regular order when stale', async () => {
     const offSite = await supplement(recent, {
       [S + '/']: page(
         agency.name,
         '<a href="https://legal.fixtureschools.example.org/terms">Terms of use</a>',
       ),
     });
-    expect(offSite.requests).toEqual([S + '/']);
-    expect(offSite.row.outcome).toBe('terms_held');
+    expect(offSite.requests).toEqual([S + '/', S + '/sitemap.xml']);
+    expect(offSite.row.outcome).toBe('no_body_pages');
     const deferred = await supplement(recent, {
       [S + '/']: { kind: 'disallowed', reason: 'host_cap' },
     });
     expect(deferred.row).toEqual(recent);
     const unread = await supplement(recent, { [S + '/']: saved('school-home') });
-    expect(unread.row.tried.at(-1)?.result).toBe('terms_unread');
-    expect((await supplement(unread.row, SCHOOL_SITE)).requests).toEqual([]);
+    expect(unread.row.tried.at(-1)?.result).toBe('kept');
     const stale = await supplement({ ...recent, read_on: '2026-10-01' }, SCHOOL_SITE);
     expect(stale.requests[0]).toBe(PARKED);
     expect(stale.requests).toContain(S + '/');
@@ -1467,7 +1466,7 @@ describe('discoverUnit over saved sites', () => {
     ]);
   });
 
-  it('keeps out a site whose terms forbid automated collection', async () => {
+  it('proceeds past terms-only prose on a saved site while stopping on technical refusal', async () => {
     const H = 'https://www.fixture-village.example.gov';
     const { ctx, urls } = harness(
       {
@@ -1481,6 +1480,7 @@ describe('discoverUnit over saved sites', () => {
           'Terms',
           '<p>Automated scraping or crawling of this site is prohibited.</p>',
         ),
+        [`${H}/board-of-trustees`]: page('Board of Trustees', '<h1>Board of Trustees</h1>'),
       },
       NOW,
     );
@@ -1496,9 +1496,28 @@ describe('discoverUnit over saved sites', () => {
       ]),
     );
     const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
-    expect(result.body).toBeNull();
-    expect(result.unit.outcome).toBe('terms_held');
-    expect(urls()).toEqual([`${H}/`, `${H}/terms`]);
+    expect(result.body).not.toBeNull();
+    expect(result.unit.outcome).toBe('body');
+    expect(urls()).toContain(`${H}/terms`);
+    expect(urls()).toContain(`${H}/board-of-trustees`);
+
+    const challenged = harness(
+      {
+        [`${H}/`]: html(
+          htmlPage('Village of Fixture Glen', [
+            ['/board-of-trustees', 'Board of Trustees'],
+            ['/terms', 'Terms of Use'],
+          ]),
+        ),
+        [`${H}/terms`]: { kind: 'challenge', status: 403 },
+      },
+      NOW,
+    );
+    const blocked = await discoverUnit(challenged.ctx, 'ZZ', unit, REGISTERS);
+    expect(blocked.body).toBeNull();
+    expect(blocked.unit.outcome).toBe('no_site');
+    expect(blocked.unit.tried.at(-1)?.result).toBe('challenged');
+    expect(challenged.urls()).toEqual([`${H}/`, `${H}/terms`]);
   });
 });
 
@@ -1919,8 +1938,8 @@ describe('one incremental review of a newly available same-site directory', () =
     expect(capped.result.units).toEqual([kept]);
     expect(capped.result.bodies).toEqual([body]);
   });
-  it('honors new terms holds, registry entries, origin, site identity and full refresh', async () => {
-    const held = await run({
+  it('proceeds past terms-only prose while honoring registry entries, origin, site identity and full refresh', async () => {
+    const termsOnly = await run({
       siteAnswers: {
         [C + '/Terms']: page(
           'Terms',
@@ -1928,9 +1947,17 @@ describe('one incremental review of a newly available same-site directory', () =
         ),
       },
     });
-    expect(held.urls).toEqual([site, C + '/Terms']);
-    expect(held.result.units[0]?.outcome).toBe('terms_held');
-    expect(held.result.bodies).toEqual([]);
+    expect(termsOnly.urls).toContain(C + '/Terms');
+    expect(termsOnly.result.units[0]?.outcome).toBe('body');
+    expect(termsOnly.result.bodies).toHaveLength(1);
+    const refused = await run({
+      siteAnswers: {
+        [C + '/Terms']: { kind: 'challenge', status: 403 },
+      },
+    });
+    expect(refused.result.units[0]?.outcome).toBe('no_site');
+    expect(refused.result.units[0]?.tried.at(-1)?.result).toBe('challenged');
+    expect(refused.result.bodies).toEqual([]);
     const changed = await run({ siteAnswers: { [site]: page('Unknown County') } });
     expect(changed.urls).toEqual([site]);
     expect(changed.result.bodies).toEqual([]);
@@ -2193,8 +2220,8 @@ describe('page-table proof words', () => {
     expect(parkedResult.body).toBeNull();
     expect(parkedResult.unit.outcome).toBe('no_site');
 
-    // Held terms prevent fetching the board page for proof-word fallback.
-    const held = harness(
+    // Terms prose does not prevent fetching the board page for proof-word fallback; technical refusal still does.
+    const termsNote = harness(
       {
         [`${collegeSite}/`]: page('Portal', '<a href="/terms">Terms of Use</a>'),
         [`${collegeSite}/terms`]: page(
@@ -2205,10 +2232,24 @@ describe('page-table proof words', () => {
       },
       NOW,
     );
-    const heldResult = await discoverUnit(held.ctx, 'CA', collegeUnit, REGISTERS);
-    expect(heldResult.body).toBeNull();
-    expect(heldResult.unit.outcome).toBe('terms_held');
-    expect(held.urls()).not.toContain(boardUrl);
+    const termsNoteResult = await discoverUnit(termsNote.ctx, 'CA', collegeUnit, REGISTERS);
+    expect(termsNoteResult.body).not.toBeNull();
+    expect(termsNoteResult.unit.outcome).toBe('body');
+    expect(termsNote.urls()).toContain(boardUrl);
+
+    const challenged = harness(
+      {
+        [`${collegeSite}/`]: page('Portal', '<a href="/terms">Terms of Use</a>'),
+        [`${collegeSite}/terms`]: { kind: 'challenge', status: 403 },
+        [boardUrl]: page('Mendocino College Board of Trustees', '<h1>Board of Trustees</h1>'),
+      },
+      NOW,
+    );
+    const challengedResult = await discoverUnit(challenged.ctx, 'CA', collegeUnit, REGISTERS);
+    expect(challengedResult.body).toBeNull();
+    expect(challengedResult.unit.outcome).toBe('no_site');
+    expect(challengedResult.unit.tried.at(-1)?.result).toBe('challenged');
+    expect(challenged.urls()).not.toContain(boardUrl);
 
     // Off-host redirect cannot inherit proof words bound to the row's host.
     const redirect = harness(

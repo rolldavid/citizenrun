@@ -6762,11 +6762,15 @@ function collectArgs(args: ParsedArgs): CollectArgs | null {
 
 /** The plan's inputs: the register's rows and rules, the hosts' recorded modes and the recipes. */
 async function collectInputs(ctx: RunContext, rows: readonly SourceEntry[]): Promise<PlanInputs> {
+  const registries = await loadCrawlRegistries();
   return {
     rows,
     rules: sourceHostRules(rows).modeRules ?? NO_MODE_RULES,
     hostModes: await readRecordedHostModes(ctx.bucket),
     recipes: recipesById(COLLECT_RECIPES),
+    termsDecisions: new Map(
+      registries.termsDecisions.map((entry) => [entry.host, entry.decision] as const),
+    ),
   };
 }
 

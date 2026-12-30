@@ -806,4 +806,89 @@ describe('expanded generic CMS roster patterns and zero-yield eliminators', () =
     </main>`;
     expect(read(inlinePiiHtml).members).toEqual([]);
   });
+
+  it('joins split first/last name boxes (with and without middle initials) and rejects trailing single-letter names', () => {
+    const splitCardHtml = `<main>
+      <h1>County Legislature</h1>
+      <article class="card">
+        <div class="first-name">Jordan K.</div>
+        <div class="last-name">Vance</div>
+        <p class="district">District 1</p>
+      </article>
+      <article class="card">
+        <div class="first-name">Avery</div>
+        <div class="last-name">Quill</div>
+        <p class="district">District 2</p>
+      </article>
+      <article class="card">
+        <div class="first-name">Morgan R</div>
+        <div class="last-name">Blake Jr.</div>
+        <p class="district">District 3</p>
+      </article>
+      <article class="card">
+        <div class="first-name">Taylor</div>
+        <div class="last-name">Reed III</div>
+        <p class="district">District 4</p>
+      </article>
+      <article class="card">
+        <div class="first-name">Casey M.</div>
+        <div class="last-name">Stone IV</div>
+        <p class="district">District 5</p>
+      </article>
+      <article class="card">
+        <div class="first-name">Devon</div>
+        <div class="last-name">Brooks Sr.</div>
+        <p class="district">District 6</p>
+      </article>
+    </main>`;
+    const splitCards = read(splitCardHtml);
+    expect(splitCards.members.map((m) => [m.name.full, m.seat])).toEqual([
+      ['Jordan K. Vance', 'District 1'],
+      ['Avery Quill', 'District 2'],
+      ['Morgan R Blake Jr.', 'District 3'],
+      ['Taylor Reed III', 'District 4'],
+      ['Casey M. Stone IV', 'District 5'],
+      ['Devon Brooks Sr.', 'District 6'],
+    ]);
+    expectCleanAndGrounded(splitCards, splitCardHtml);
+
+    // Tables with separate First Name and Last Name columns join cleanly.
+    const splitTableHtml = `<main>
+      <h1>County Board</h1>
+      <table>
+        <thead><tr><th>First Name</th><th>Last Name</th><th>District</th></tr></thead>
+        <tbody>
+          <tr><td>Jordan K.</td><td>Vance</td><td>District 1</td></tr>
+          <tr><td>Avery</td><td>Quill</td><td>District 2</td></tr>
+          <tr><td>Morgan</td><td>Blake II</td><td>District 3</td></tr>
+        </tbody>
+      </table>
+    </main>`;
+    const splitTable = read(splitTableHtml);
+    expect(splitTable.family).toBe('table');
+    expect(splitTable.members.map((m) => [m.name.full, m.seat])).toEqual([
+      ['Jordan K. Vance', 'District 1'],
+      ['Avery Quill', 'District 2'],
+      ['Morgan Blake II', 'District 3'],
+    ]);
+    expectCleanAndGrounded(splitTable, splitTableHtml);
+
+    // Broken names whose last token is a single letter (with or without period) are always rejected.
+    const brokenSingleLetterHtml = `<main>
+      <h1>County Legislature</h1>
+      <article class="card">
+        <h3>Jordan K.</h3>
+        <p>Legislator, District 1</p>
+      </article>
+      <article class="card">
+        <h3>Avery M</h3>
+        <p>Legislator, District 2</p>
+      </article>
+      <article class="card">
+        <h3>Morgan R. Jr.</h3>
+        <p>Legislator, District 3</p>
+      </article>
+    </main>`;
+    expect(read(brokenSingleLetterHtml).members).toEqual([]);
+  });
 });

@@ -44,11 +44,11 @@ export const IN_ENR_SCHOOL_BOARDS: DirectorySource = {
   form: 'csv',
   cadence: 'on_publication',
   terms: {
-    decision: 'refuse',
+    decision: 'allow',
     url: 'https://www.in.gov/core/terms_of_use.html',
     sentence:
-      'in.gov terms of use restrict automated collection; parses verified saved or archived certified AllOfficeResults.csv packages gated on Certified=T.',
-    readOn: '2026-12-24',
+      'in.gov terms note automated-collection restrictions; public official Indiana election records are collected with the terms sentence recorded as a note.',
+    readOn: '2026-12-30',
   },
   fields: [
     'officeTitle',
