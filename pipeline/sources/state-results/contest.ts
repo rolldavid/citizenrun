@@ -979,7 +979,7 @@ function officeOf(
                 unit.kind === 'county' &&
                 (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
               ) {
-                return office.slug;
+                return { officeSlug: office.slug, seatLabel: null };
               }
             }
           }
