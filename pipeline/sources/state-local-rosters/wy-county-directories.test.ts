@@ -715,4 +715,160 @@ describe('Wyoming per-county parsers (10 counties)', () => {
       ['Niobrara Senior Citizens Service District', 'Tom Current', '2028-11'],
     ]);
   });
+
+  it('holds seats up in last_election_date while preserving staggered 2028 seats across Carbon, Park, Teton, Sheridan, and Converse', () => {
+    const carbonPages: PdfLine[][] = [
+      [line(760, [[100, 'CARBON COUNTY DIRECTORY']]), line(740, [[100, 'Updated January 2026']])],
+      [
+        line(653, [[251, 'CITIES & TOWNS']]),
+        line(613, [[239, 'CITY OF SAMPLE']]),
+        line(570, [[147, 'Mayor .... Outgoing Sample (01/27)']]),
+        line(540, [[147, 'City Council .... Staggered Sample (12/28)']]),
+      ],
+    ];
+    expect(
+      parseWyCarbonDirectoryPages(carbonPages, {
+        directory: 'wy-carbon-local-directory',
+        county: 'Carbon',
+        sourceUrl: 'https://www.carboncountywy.gov/sample.pdf',
+        readOn: '2026-10-15',
+        editionDate: '2026-01',
+        lastElectionDate: '2026-11-03',
+      }).map((r) => r.holder?.full),
+    ).toEqual(['Staggered Sample']);
+
+    const parkPages: PdfLine[][] = [
+      [
+        line(953, [[205, 'Park County Elected Officials']]),
+        line(928, [[192, 'Updated 03/30/2026']]),
+        line(919, [
+          [90, 'Office'],
+          [222, 'Official'],
+          [286, 'Party'],
+          [333, 'Term'],
+          [372, 'Expires'],
+          [411, 'Phone'],
+          [443, 'Email'],
+        ]),
+        line(880, [
+          [8, 'Sample Fire District #2 Director 1'],
+          [192, 'Outgoing Park'],
+          [276, 'Non-partisan'],
+          [330, '4 Years'],
+          [377, '2026'],
+          [402, '307-555-0100'],
+        ]),
+        line(860, [
+          [8, 'Sample Fire District #2 Director 2'],
+          [192, 'Staggered Park'],
+          [276, 'Non-partisan'],
+          [330, '4 Years'],
+          [377, '2028'],
+          [402, '307-555-0101'],
+        ]),
+      ],
+    ];
+    expect(
+      parseWyParkDirectoryPages(parkPages, {
+        directory: 'wy-park-local-directory',
+        county: 'Park',
+        sourceUrl: 'https://parkcounty-wy.gov/sample.pdf',
+        readOn: '2026-10-15',
+        editionDate: '2026-03-30',
+        lastElectionDate: '2026-11-03',
+      }).map((r) => r.holder?.full),
+    ).toEqual(['Staggered Park']);
+
+    const tetonPages: PdfLine[][] = [
+      [
+        line(600, [
+          [78, 'Sample Water Improvement District'],
+          [418, 'Outgoing Teton (2026)'],
+        ]),
+        line(580, [
+          [78, '100 Main St'],
+          [418, 'Staggered Teton (2028)'],
+        ]),
+      ],
+    ];
+    expect(
+      parseWyTetonDirectoryPages(tetonPages, {
+        directory: 'wy-teton-local-directory',
+        county: 'Teton',
+        sourceUrl: 'https://tetoncountywy.gov/sample.pdf',
+        readOn: '2026-10-15',
+        editionDate: '2026-03-09',
+        lastElectionDate: '2026-11-03',
+      }).map((r) => r.holder?.full),
+    ).toEqual(['Staggered Teton']);
+
+    const sheridanPages: PdfLine[][] = [
+      [
+        line(763, [
+          [33, 'SHERIDAN COUNTY, WYOMING'],
+          [287, 'ELECTED OFFICIALS'],
+          [568, '6/12/2026'],
+        ]),
+        line(730, [
+          [34, 'Office'],
+          [156, 'Position'],
+          [300, 'Term'],
+          [372, '2026'],
+          [446, '2028'],
+        ]),
+        line(431, [
+          [34, 'City of Sheridan Officials'],
+          [156, 'Mayor'],
+          [290, '4 year term'],
+          [345, 'Outgoing Sheridan'],
+          [415, 'Staggered Sheridan'],
+        ]),
+      ],
+    ];
+    expect(
+      parseWySheridanDirectoryPages(sheridanPages, {
+        directory: 'wy-sheridan-local-directory',
+        county: 'Sheridan',
+        sourceUrl: 'https://cms2.revize.com/revize/sheridan/sample.pdf',
+        readOn: '2026-10-15',
+        editionDate: '2026-06-12',
+        lastElectionDate: '2026-11-03',
+      }).map((r) => r.holder?.full),
+    ).toEqual(['Staggered Sheridan']);
+
+    const conversePages: PdfLine[][] = [
+      [
+        line(760, [[50, 'Sample Hospital District']]),
+        line(740, [[50, 'List of Directors current as of April 30, 2026']]),
+        line(710, [
+          [40, 'NAME'],
+          [200, 'ELECTED'],
+          [380, 'EXPIRATION'],
+          [550, 'ADDRESS'],
+        ]),
+        line(685, [
+          [40, 'Outgoing Converse'],
+          [200, '11/2022'],
+          [380, '11/2026'],
+          [550, '100 Main St'],
+        ]),
+        line(665, [
+          [40, 'Staggered Converse'],
+          [200, '11/2024'],
+          [380, '11/2028'],
+          [550, '200 Oak St'],
+        ]),
+      ],
+    ];
+    expect(
+      parseWyConverseDistrictPages(conversePages, {
+        directory: 'wy-converse-local-directory',
+        county: 'Converse',
+        sourceUrl: 'https://conversecountywy.gov/sample-2026.pdf',
+        readOn: '2026-10-15',
+        editionDate: '2026-04-30',
+        lastElectionDate: '2026-11-03',
+      }).map((r) => r.holder?.full),
+    ).toEqual(['Staggered Converse']);
+  });
 });

@@ -175,12 +175,17 @@ export function readerTermFloorDate(readOn: string): string {
  * year before `readOn`. Roster readers drop only rows older than this one-year floor so stage 9
  * decides the 60-day past-term hold and turnover placement for recently ended terms.
  */
-export function isTermEndBeyondReaderFloor(termEnd: string | null, readOn: string): boolean {
-  if (termEnd === null) return false;
+export function isTermEndBeyondReaderFloor(
+  termEnd: string | null | undefined,
+  readOn: string,
+): boolean {
+  if (termEnd === null || termEnd === undefined) return false;
+  const trimmed = termEnd.trim();
+  if (trimmed === '' || !/^\d{4}-\d{2}-\d{2}$/u.test(readOn)) return false;
   const floor = readerTermFloorDate(readOn);
-  if (termEnd.length === 10) return termEnd < floor;
-  if (termEnd.length === 7) return termEnd < floor.slice(0, 7);
-  if (termEnd.length === 4) return termEnd < floor.slice(0, 4);
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(trimmed)) return trimmed < floor;
+  if (/^\d{4}-\d{2}$/u.test(trimmed)) return trimmed < floor.slice(0, 7);
+  if (/^\d{4}$/u.test(trimmed)) return trimmed < floor.slice(0, 4);
   return false;
 }
 

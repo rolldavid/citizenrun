@@ -930,6 +930,33 @@ function officeOf(
             }
           }
         }
+        if (state === 'NJ' && county !== null && source.id === 'clarity-enr') {
+          const map = CONTEST_MAPS['NJ'];
+          if (map !== undefined) {
+            const placed = resolveWithHeadingVariants(
+              state,
+              tally,
+              electionDate,
+              sourceUrl,
+              parse,
+              map,
+            );
+            if (placed !== null) {
+              const office = parse.offices.find((o) => o.slug === placed && !o.placeholder);
+              if (office !== undefined && office.jurisdictionKey !== 'state:NJ') {
+                const unit = inventory.units.find(
+                  (u) => u.key === office.jurisdictionKey && u.active,
+                );
+                if (
+                  unit !== undefined &&
+                  (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
+                ) {
+                  return office.slug;
+                }
+              }
+            }
+          }
+        }
         // Illinois county-scoped local sources (Clarity county ENR, Kane County pages,
         // ElectionStats CSV, county canvass PDFs, Platinum) can also resolve local municipal,
         // township, school, and special-district contests through the Illinois contest map when

@@ -112,7 +112,9 @@ describe('county registers with township and city sections or two election calen
       expect(jan2.kind === 'ok' && jan2.rows.length).toBe(s === norman ? 120 : 40);
       // On March 9, 2027, the 2028/2029 supervisors and 2028 clerk stay while 2027 seats expire.
       const mar9 = parseTownshipPages(book, s, '2027-03-09');
-      expect(mar9.kind === 'ok' && mar9.rows.length).toBe(s === norman ? 72 : 24);
+      expect(
+        mar9.kind === 'ok' && mar9.rows.every((r) => r.termEnd !== '2027') && mar9.rows.length,
+      ).toBe(s === norman ? 72 : 24);
       // On March 14, 2028, only the 2029 chair remains active.
       const mar14 = parseTownshipPages(book, s, '2028-03-14');
       expect(mar14.kind === 'ok' && mar14.rows.length).toBe(s === norman ? 24 : 8);
@@ -126,11 +128,12 @@ describe('county registers with township and city sections or two election calen
     if (moved) shifted[0] = shifted[0]?.filter((i) => i !== moved) ?? [];
     // Missing one supervisor drops only that row, keeping the other 4 clear Town A officers.
     expect(read(shifted, norman)).toHaveLength(119);
-    // November-schedule (01/2028) or Appointed on one supervisor drops only that supervisor.
-    for (const str of ['End of Term: 01/2028', 'Appointed']) {
+    // November-schedule (01/2028) or Appointed on one supervisor drops only that supervisor, while
+    // two supervisors sharing the same valid March end year (03/2029) are both kept.
+    for (const str of ['End of Term: 01/2028', 'Appointed', 'End of Term: 03/2029']) {
       const book = normanBook();
       book[0] = book[0]?.map((i) => (i.y === 599 ? { ...i, str } : i)) ?? [];
-      expect(read(book, norman).filter((r) => r.unit_name === 'Town A')).toHaveLength(4);
+      expect(read(book, norman)).toHaveLength(str === 'End of Term: 03/2029' ? 120 : 119);
     }
     // November-election town marker in Polk still drops the whole November town.
     for (const change of [line(483, { 52: 'November' }), line(474, { 52: 'Election' })]) {
@@ -144,7 +147,7 @@ describe('county registers with township and city sections or two election calen
       book[0]?.push(...line(476, { 403: 'Other Person - Supervisor', 538: '2029' }));
       expect(read(book, polk)).toHaveLength(37);
     }
-    // Ambiguous/colliding Clerk or Treasurer cell drops only that officer.
+    // Single bad officer line drops only that officer (40 - 1 = 39), keeping the rest of the town.
     for (const change of [line(500, { 100: 'Interim Clerk' }), line(500, { 368: 'Appointed' })]) {
       const book = polkBook();
       book[0]?.push(...change);
@@ -197,6 +200,17 @@ describe('county registers with township and city sections or two election calen
         { rows: rows.map((r) => ({ ...r, source_url: 'https://wrong.example/' })) },
       ])
         expect(placeDirectoryRows({ ...f, ...patch }).holdings).toHaveLength(0);
+      // Two supervisors sharing the same valid end year are permitted on a complete board.
+      expect(
+        placeDirectoryRows({
+          ...f,
+          rows: rows.map((r) => ({
+            ...r,
+            quote: r.quote.replace(/2029$/, '2027'),
+            term_end: r.term_end === '2029' ? '2027' : r.term_end,
+          })),
+        }).holdings,
+      ).toHaveLength(3);
     }
   });
 });

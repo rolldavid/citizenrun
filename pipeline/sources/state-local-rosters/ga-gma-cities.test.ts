@@ -4,7 +4,6 @@ import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
 import { leagueFallback } from '../../stages/local/municipal-mayors.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { GA_PEACHFILE_PORTAL_URL, parseGaLocalFilingsCsv } from './ga-ethics-local-filings.ts';
 import {
   GA_GMA_BASE_URL,
   GA_GMA_CITIES,
@@ -385,104 +384,27 @@ describe('Georgia Municipal Association title & boundary parsing guards', () => 
   });
 });
 
-describe('readGaGmaCities end-to-end streaming & PeachFile corroboration', () => {
-  it('streams pages strictly in memory, holds oversized cities, dates matched rows with PeachFile, and never adds uncorroborated filers', async () => {
+describe('readGaGmaCities disabled compliance guard', () => {
+  it('returns an empty ok read immediately without making any network request', async () => {
     const atlanta = cityEntry('04000');
     const savannah = cityEntry('69000');
-    const barwick = cityEntry('05708');
-
-    const pages: Record<string, StubPageResponse> = {
-      [atlanta.url]: {
-        html: gmaPageHtml('Atlanta', [
-          ['Mayor', 'Andre Dickens'],
-          ['Mayor', 'Andre Dickens'],
-          ['City Council President', 'Doug Shipman'],
-          ['Councilmember District 1', 'Jason Winston'],
-        ]),
-      },
-      [savannah.url]: {
-        html: gmaPageHtml('Savannah', [
-          ['Mayor', 'Van Johnson'],
-          ['Mayor Pro Tem', 'Carolyn Bell'],
-          ['Alderman District 1', 'Bernetta Lanier'],
-        ]),
-      },
-      [barwick.url]: {
-        html: gmaPageHtml('Barwick', [
-          ['Mayor', 'One Person'],
-          ['Councilmember', 'Two Person'],
-          ['Councilmember', 'Three Person'],
-          ['Councilmember', 'Four Person'],
-          ['Councilmember', 'Five Person'],
-          ['Councilmember', 'Six Person'],
-          ['Councilmember', 'Seven Person'],
-        ]),
-      },
-    };
-
-    const peachFileCsv = [
-      'Georgia State Ethics Commission - Local Filings Export',
-      'Filer Name,Document Type,Local Filing Office Name,Date Received,Home Address',
-      'Andre Dickens,PFDS,City of Atlanta,04/15/2026,100 Peachtree St',
-      'Nonexistent Challenger,PFDS,City of Atlanta,05/01/2026,200 Peachtree St',
-    ].join('\n');
-    const parsedPeachFile = parseGaLocalFilingsCsv(peachFileCsv, {
-      sourceUrl: GA_PEACHFILE_PORTAL_URL,
-      readOn: '2026-12-27',
-      filingYear: 2026,
-    });
-    expect(parsedPeachFile).not.toBeNull();
-    if (!parsedPeachFile) return;
-    expect(parsedPeachFile.proofs).toHaveLength(2);
 
     const bucket = createMemoryBucket();
-    const fetcher = streamByUrlFetcher(bucket, pages);
-    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-27T12:00:00Z') });
-
-    const result = await readGaGmaCities(ctx, {
-      cities: [atlanta, savannah, barwick],
-      peachFileProofs: parsedPeachFile.proofs,
+    const fetcher = streamByUrlFetcher(bucket, {
+      [atlanta.url]: { html: gmaPageHtml('Atlanta', [['Mayor', 'Alice Mercer']]) },
+      [savannah.url]: { html: gmaPageHtml('Savannah', [['Mayor', 'Bob Carter']]) },
     });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-29T12:00:00Z') });
 
+    expect(GA_GMA_CITIES.terms.decision).toBe('refuse');
+
+    const result = await readGaGmaCities(ctx, { cities: [atlanta, savannah] });
     expect(result.kind).toBe('ok');
     if (result.kind !== 'ok') return;
 
     expect(result.directory).toBe(GA_GMA_CITIES.key);
-    expect(result.counts.documents).toBe(3);
-    // Atlanta (3) + Savannah (3), Barwick held (0). PeachFile-only challenger NEVER added.
-    expect(result.rows).toHaveLength(6);
-    expect(
-      result.rows.map((r) => [r.unit.name, r.officeTitle, r.role, r.seat, r.holder?.full, r.asOf]),
-    ).toEqual([
-      ['Atlanta', 'Mayor', null, null, 'Andre Dickens', '2026-04-15'],
-      ['Atlanta', 'Council Member', 'Council President', null, 'Doug Shipman', null],
-      ['Atlanta', 'Council Member', null, 'District 1', 'Jason Winston', null],
-      ['Savannah', 'Mayor', null, null, 'Van Johnson', null],
-      ['Savannah', 'Council Member', 'Mayor Pro Tem', null, 'Carolyn Bell', null],
-      ['Savannah', 'Council Member', null, 'District 1', 'Bernetta Lanier', null],
-    ]);
-    expect(JSON.stringify(result.rows)).not.toContain('Nonexistent Challenger');
-    expect(result.unreadLines.some((line) => line.includes('Barwick'))).toBe(true);
-
-    // Every request streamed strictly in memory with zero bucket writes.
-    expect(fetcher.streamRequests.every((req) => req.transientStream === true)).toBe(true);
-    const keys: string[] = [];
-    for await (const entry of bucket.list('')) keys.push(entry.key);
-    expect(keys).toEqual([]);
-  });
-
-  it('stops immediately and returns refused on a host challenge', async () => {
-    const atlanta = cityEntry('04000');
-    const savannah = cityEntry('69000');
-    const bucket = createMemoryBucket();
-    const fetcher = streamByUrlFetcher(bucket, {
-      [atlanta.url]: 'challenge',
-      [savannah.url]: { html: gmaPageHtml('Savannah', [['Mayor', 'Van Johnson']]) },
-    });
-    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-27T12:00:00Z') });
-
-    const result = await readGaGmaCities(ctx, { cities: [atlanta, savannah] });
-    expect(result.kind).toBe('refused');
-    expect(fetcher.streamRequests).toHaveLength(1);
+    expect(result.rows).toEqual([]);
+    expect(result.counts.documents).toBe(0);
+    expect(fetcher.streamRequests).toHaveLength(0);
   });
 });

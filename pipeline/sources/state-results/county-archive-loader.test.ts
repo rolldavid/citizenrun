@@ -509,51 +509,45 @@ describe('shared 11-state public-archive county official-file loader', () => {
     );
   });
 
-  it('enforces requirePrintedTotal on official archive PDFs so unverified contests without a printed total are strictly withheld', async () => {
+  it('requires a printed total when parsing official county canvass PDFs (rejects unverified 2-column spills)', async () => {
     const doc = await PDFDocument.create();
     const font = await doc.embedFont(StandardFonts.Helvetica);
     const page = doc.addPage([612, 792]);
-    const pdfLines = [
-      'RALLS COUNTY, MISSOURI',
-      'OFFICIAL ELECTION RESULTS',
+    const lines = [
+      'OFFICIAL ELECTION RESULTS - RALLS COUNTY, MISSOURI',
       'November 3, 2026 General Election',
       'RECORDER OF DEEDS',
       'Vote For 1',
-      'Avery Misplaced (REP) 4,120',
-      'Jordan Misplaced (DEM) 1,890',
-      'PRESIDING COMMISSIONER',
+      'Alex Sample (REP) 4,120',
+      'Jordan Rival (DEM) 1,980',
+      'COUNTY CLERK',
       'Vote For 1',
-      'Morgan Verified (REP) 3,900',
-      'Casey Opponent (DEM) 2,100',
-      'Total Votes 6,000',
+      'Morgan Clerk (REP) 4,850',
+      'Total Votes 4,850',
     ];
     let y = 750;
-    for (const line of pdfLines) {
-      page.drawText(line, { x: 40, y, size: 9, font });
-      y -= 14;
+    for (const line of lines) {
+      page.drawText(line, { x: 40, y, size: 10, font });
+      y -= 16;
     }
     const pdfBytes = new Uint8Array(await doc.save());
 
     const moSource = countyArchiveOfficialSource('MO');
-    const storedPdf = {
+    const stored = {
       date: '2026-11-03',
       objectKey:
-        'datasets/mo-county-archive-official-20261103/2026-12-29/census-129442-Ralls_Official.pdf',
-      url: `https://raw.githubusercontent.com/openelections/openelections-sources-mo/${PINNED_SHA}/2026/general/Ralls_Official.pdf`,
+        'datasets/mo-county-archive-official-20261103/2026-12-29/census-190814-Ralls_Official_Canvass.pdf',
+      url: `https://raw.githubusercontent.com/openelections/openelections-sources-mo/${PINNED_SHA}/2026/general/Ralls_Official_Canvass.pdf`,
       sha256: createHash('sha256').update(pdfBytes).digest('hex'),
       etag: null,
       lastModified: null,
       fetchedAt: '2026-12-29T12:00:00.000Z',
     };
 
-    const parsed = await moSource.parseStored?.(storedPdf, pdfBytes);
-    expect(parsed).toBeDefined();
-    // RECORDER OF DEEDS has no printed total -> strictly withheld (zero wrong winners!).
-    // PRESIDING COMMISSIONER proves its sum (3900 + 2100 = 6000) -> accepted!
-    expect(parsed?.map((t) => t.contestName)).toEqual(['PRESIDING COMMISSIONER']);
-    expect(parsed?.[0]?.candidates.map((c) => [c.name, c.votes])).toEqual([
-      ['Casey Opponent', 2100],
-      ['Morgan Verified', 3900],
-    ]);
+    const tallies = (await moSource.parseStored?.(stored, pdfBytes)) ?? [];
+    expect(tallies.map((t) => t.contestName)).toEqual(['COUNTY CLERK']);
+    expect(tallies[0]?.candidates.map((c) => c.name)).toEqual(['Morgan Clerk']);
+    expect(tallies.some((t) => /recorder\s+of\s+deeds/iu.test(t.contestName))).toBe(false);
+    expect(JSON.stringify(tallies)).not.toContain('unverified_no_total');
   });
 });

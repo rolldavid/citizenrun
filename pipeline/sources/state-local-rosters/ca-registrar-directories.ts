@@ -20,7 +20,11 @@
 import { load } from 'cheerio';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
-import { resolveBareYearTermEndIso } from '../../stages/local/roster-retention.ts';
+import {
+  filterRowsForStaleDirectoryEdition,
+  isDirectoryEditionCurrent,
+  resolveBareYearTermEndIso,
+} from '../../stages/local/roster-retention.ts';
 import {
   cleanHolder,
   finalizeDirectoryRead,
@@ -1281,6 +1285,8 @@ export function parseSonomaSpecialDistrictRoster(
     readonly directory: string;
     readonly readOn: string;
     readonly sourceUrl: string;
+    readonly editionDate?: string | null;
+    readonly lastElectionDate?: string | null;
   },
 ): readonly DirectoryRow[] {
   // Cover page edition date ("Updated March 2026")
@@ -1395,7 +1401,17 @@ export function parseSonomaSpecialDistrictRoster(
     }
   }
 
-  return cleanRows(rows).rows;
+  const cleanedRows = cleanRows(rows).rows;
+  const effectiveEdition = asOf ?? opts.editionDate ?? null;
+  const lastElection = opts.lastElectionDate ?? null;
+  if (
+    effectiveEdition !== null &&
+    lastElection !== null &&
+    !isDirectoryEditionCurrent(effectiveEdition, lastElection)
+  ) {
+    return filterRowsForStaleDirectoryEdition(cleanedRows, effectiveEdition, lastElection);
+  }
+  return cleanedRows;
 }
 
 // ============================================================================
@@ -1580,6 +1596,8 @@ async function readSonomaSpecialDistrictDirectory(
     directory: entry.directory,
     readOn,
     sourceUrl: fetched.finalUrl,
+    editionDate: entry.edition_date,
+    lastElectionDate: entry.last_election_date,
   });
 
   return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, 1);

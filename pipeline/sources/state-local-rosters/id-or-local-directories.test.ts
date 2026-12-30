@@ -761,4 +761,62 @@ describe('Idaho & Oregon directory registry and dispatch', () => {
     expect(result.rows).toHaveLength(1);
     expect(result.rows[0]?.holder?.full).toBe('Jason Hills');
   });
+
+  it('holds seats up in last_election_date while preserving staggered terms for Idaho County and Power County', () => {
+    const idahoPages: readonly (readonly PdfLine[])[] = [
+      [
+        pdfLine([
+          [20, 'District'],
+          [80, 'Name'],
+          [175, 'Expires'],
+          [200, 'Address'],
+        ]),
+        pdfLine([
+          [20, 'Sample City'],
+          [80, 'Hired Clerk'],
+        ]),
+        pdfLine([
+          [20, 'Mayor'],
+          [80, 'Outgoing Idaho'],
+          [175, '2025'],
+          [200, '100 Main St'],
+        ]),
+        pdfLine([
+          [20, 'Council'],
+          [80, 'Staggered Idaho'],
+          [175, '2027'],
+          [200, '200 Main St'],
+        ]),
+      ],
+    ];
+    const idahoRows = parseIdahoCountyDistrictsPdf(idahoPages, {
+      ...makeCtx('ID', 'id-idaho-county-local-directory', 'Idaho', '2025-10-15'),
+      editionDate: '2025-07',
+      lastElectionDate: '2025-11-04',
+    });
+    expect(idahoRows.map((r) => r.holder?.full)).toEqual(['Staggered Idaho']);
+
+    const powerPages: readonly (readonly PdfLine[])[] = [
+      [
+        pdfLine([
+          [30, 'City of Sample'],
+          [440, '(4 Year Terms)'],
+        ]),
+        pdfLine([
+          [30, 'Mayor - Outgoing Power'],
+          [440, 'November, 2025'],
+        ]),
+        pdfLine([
+          [30, 'Council - Staggered Power'],
+          [440, 'November, 2027'],
+        ]),
+      ],
+    ];
+    const powerRows = parsePowerCountyOfficersPdf(powerPages, {
+      ...makeCtx('ID', 'id-power-county-local-directory', 'Power', '2025-10-15'),
+      editionDate: '2024-03-27',
+      lastElectionDate: '2025-11-04',
+    });
+    expect(powerRows.map((r) => r.holder?.full)).toEqual(['Staggered Power']);
+  });
 });
