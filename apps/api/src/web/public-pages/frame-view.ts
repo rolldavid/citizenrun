@@ -50,9 +50,11 @@ function place(
   t: TFunction,
 ): string {
   const drawn = icon === 'exploreFilled' && !here ? 'explore' : icon;
+  const word = escapeHtml(t(label));
+  // The narrow rail shows the icon alone, so the name stands on the link itself.
   return (
-    `<a class="os-frame__place${here ? ' os-frame__place--here' : ''}" href="${path}"${here ? ' aria-current="page"' : ''}>` +
-    `<i>${serverIcon(drawn, size.icon.standard)}</i><span class="os-frame__word">${escapeHtml(t(label))}</span></a>`
+    `<a class="os-frame__place${here ? ' os-frame__place--here' : ''}" href="${path}" aria-label="${word}"${here ? ' aria-current="page"' : ''}>` +
+    `<i>${serverIcon(drawn, size.icon.standard)}</i><span class="os-frame__word">${word}</span></a>`
   );
 }
 
