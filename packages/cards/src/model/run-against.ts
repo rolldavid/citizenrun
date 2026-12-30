@@ -17,7 +17,13 @@ import { CANVAS } from '../canvas.ts';
 import type { CardContext, FeedCanvasOptions } from '../feed.ts';
 import { measureText } from '../layout-text.ts';
 import { electoralVotesIn, moneyText, payUpTo } from './figures.ts';
-import { filingCount, isFarDeadline, officeFigures, officePay } from './office-facts.ts';
+import {
+  isFarDeadline,
+  officeFigures,
+  officePay,
+  pictureFiling,
+  pictureVote,
+} from './office-facts.ts';
 import {
   electionLineText,
   featuredTermIsOver,
@@ -186,7 +192,7 @@ export function buildRunAgainstModel(
       place: placeText(office, t),
       // Said once: not here where its day stands in the big slot.
       electionLine:
-        office.nextElection?.kind === 'general' && electionLeads
+        pictureVote(office, ctx)?.election.kind === 'general' && electionLeads
           ? ''
           : electionLineText(office, t, ctx),
       holder: holderModel(data, t, ctx),
@@ -349,7 +355,7 @@ function votesSentence(office: OfficeSummary, t: TFunction): string | null {
  * before filing opens both of its days.
  */
 export function deadlineAltSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
-  const filing = filingCount(office, ctx);
+  const filing = pictureFiling(office, ctx);
   switch (filing.kind) {
     case 'countable':
       if (isFarDeadline(filing.days)) {
@@ -392,7 +398,7 @@ function knownDeadlineSentence(
   t: TFunction,
   ctx: CardContext,
 ): string | null {
-  const { kind } = filingCount(office, ctx);
+  const { kind } = pictureFiling(office, ctx);
   return kind === 'noElection' || kind === 'unknown' ? null : deadlineAltSentence(office, t, ctx);
 }
 

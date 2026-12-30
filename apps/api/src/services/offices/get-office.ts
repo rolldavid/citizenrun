@@ -259,7 +259,7 @@ async function readIssueRelevance(
 }
 
 /** The office's next 10 non-retired elections from `today`, and the next fileable one, as ElectionView. */
-async function readElections(
+export async function readElections(
   db: Db,
   input: {
     officeId: string;

@@ -750,12 +750,22 @@ describe('the candidate page', () => {
     expect(once.split(words)).toHaveLength(2);
   });
 
+  /** A page states the day of the election. */
+  const DAY_STATED = {
+    election_date: {
+      source_url: 'https://example.test/calendar',
+      quote: 'The county votes on this day.',
+      confidence: 'high',
+      checked_at: '2026-06-01T00:00:00.000Z',
+    },
+  };
+
   it('a page starts with the first screen the app draws, from what its office and its seat say', async () => {
     const db = testApp.deps.db;
     const office = await countyOffice();
     const election = await insertElection(
       db,
-      { officeId: office.id, electionDate: day(60) },
+      { officeId: office.id, electionDate: day(60), fieldMeta: DAY_STATED },
       ctx(),
     );
     const person = await insertPerson(db);
@@ -768,7 +778,11 @@ describe('the candidate page', () => {
     const data = dataOf(html);
     expect(data).toMatchObject({
       route: 'person',
-      seat: { slug: office.slug, nextElection: { id: election.id } },
+      seat: {
+        slug: office.slug,
+        nextElection: { id: election.id },
+        nextVote: { electionDate: election.electionDate, isTheirs: true },
+      },
       place: { slug: office.slug },
     });
     // A person with a session gets the frame of one, and nothing about them.
@@ -779,6 +793,48 @@ describe('the candidate page', () => {
     expect(theirs.html).toContain('content="account"');
     expect(theirs.html).not.toContain(user.id);
     expect(theirs.html).not.toContain(user.handle ?? 'no handle');
+  });
+
+  it('dates the page of a holder by the next vote, as theirs only where their seat is in it', async () => {
+    const db = testApp.deps.db;
+    const office = await countyOffice({ seats: 5, bodySize: 5 });
+    // People can file for the later election; the next one is voted on before.
+    const soon = await insertElection(
+      db,
+      {
+        officeId: office.id,
+        electionDate: day(40),
+        filingDeadline: day(-20),
+        fieldMeta: DAY_STATED,
+      },
+      ctx(),
+    );
+    await insertElection(
+      db,
+      {
+        officeId: office.id,
+        electionDate: day(400),
+        filingDeadline: day(300),
+        fieldMeta: DAY_STATED,
+      },
+      ctx(),
+    );
+    const viewOf = async (seatUpNext: boolean | null) => {
+      const person = await insertPerson(db);
+      await insertOfficeholder(db, { personId: person.id, officeId: office.id, seatUpNext });
+      const { html } = await page(`/c/${person.slug}`);
+      expect(html).toContain('"nextElectionDetail"');
+      return heroOf(html).slice(0, -summaryOf(html).length);
+    };
+    const date = formatDate(soon.electionDate, 'en', 'weekdayMedium');
+    const theirs = await viewOf(true);
+    expect(theirs).toContain('Next election');
+    expect(theirs).toContain(date);
+    const unknown = await viewOf(null);
+    expect(unknown).toContain('Next vote for this office');
+    expect(unknown).toContain(date);
+    expect(unknown).not.toContain('Next election');
+    expect(await viewOf(false)).not.toContain('os-page__date');
   });
 
   it('a credited photo shows in the hero, not the preview', async () => {

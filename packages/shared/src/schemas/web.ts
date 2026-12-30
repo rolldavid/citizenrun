@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { IsoDateSchema } from '../bundle/value-shapes.ts';
+import { ElectionKindSchema, IsoDateSchema } from '../bundle/value-shapes.ts';
 import { PAGE_DESCRIPTION_MAX } from '../constants/form-choices.ts';
 import { OfficeDetailSchema, OfficeSummarySchema, PersonDetailSchema } from './civic.ts';
 import type { OFFICE_USER_CONTENT_KEYS, PERSON_USER_CONTENT_KEYS } from './civic.ts';
@@ -103,6 +103,16 @@ export const PublicPageDataSchema = z.discriminatedUnion('route', [
         nextElectionDetail: z
           .object({ id: z.uuid(), electionDateMeta: FieldMetaSchema.nullable() })
           .nullable(),
+        /** The next vote of that office; `isTheirs` null where nothing says whose seat is in it. */
+        nextVote: z
+          .object({
+            electionDate: IsoDateSchema,
+            electionDateMeta: FieldMetaSchema.nullable(),
+            kind: ElectionKindSchema,
+            isTheirs: z.boolean().nullable(),
+          })
+          .nullable()
+          .optional(),
       })
       .nullable()
       .optional(),

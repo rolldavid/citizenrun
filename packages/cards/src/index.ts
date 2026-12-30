@@ -49,7 +49,13 @@ export { ThumbnailCanvas } from './templates/thumbnail.tsx';
 export { CandidateThumbnailCanvas } from './templates/thumbnail-candidate.tsx';
 export type { CandidateThumbnailCanvasProps } from './templates/thumbnail-candidate.tsx';
 export { openSeatLines } from './model/office-text.ts';
-export { buildOfficeThumb, nextVoteText, openSeatText, orderValueText } from './model/thumbnail.ts';
+export {
+  buildOfficeThumb,
+  filedVoteText,
+  nextVoteText,
+  openSeatText,
+  orderValueText,
+} from './model/thumbnail.ts';
 export { orderValueOf } from './model/order-value.ts';
 export type { OrderValue } from './model/order-value.ts';
 export { buildCandidateThumb } from './model/thumbnail-candidate.ts';

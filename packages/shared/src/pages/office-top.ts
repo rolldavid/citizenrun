@@ -7,9 +7,9 @@ import {
   comingVoteDay,
   comingVoteKind,
   comingVoteLine,
-  raceVoteOf,
   whereToVoteUrl,
 } from '../office/coming-votes.ts';
+import { whatComesNext } from '../office/what-comes-next.ts';
 import type { ElectionView, OfficeDetail } from '../schemas/index.ts';
 import { noDateText } from '../text/no-date.ts';
 import { partyLabel } from '../text/party-label.ts';
@@ -127,10 +127,14 @@ export function presentNextDate(office: OfficeDetail, t: TFunction, ctx: PageCtx
   const votes = officeComingVotes(office, ctx.now);
   const filed = office.nextElectionDetail;
   const { days, state, date, day, time } = closingOf(office, t, ctx);
-  const race = filed === null ? null : raceVoteOf(votes, filed);
-  const sooner = race?.before ?? null;
+  const comes = whatComesNext({
+    votes,
+    filed,
+    filingDay: state === 'closed' || state === 'none' ? null : day,
+  });
   // A vote of another race that comes before the day to file is the next date, with its own window.
-  if (sooner !== null && (day === null || day >= sooner.election.electionDate)) {
+  if (comes.next === 'vote' && !comes.isFiled) {
+    const sooner = comes.vote;
     const own = windowOf(sooner.election, office, t, ctx);
     return {
       label: comingVoteKind(sooner, t),
@@ -140,7 +144,7 @@ export function presentNextDate(office: OfficeDetail, t: TFunction, ctx: PageCtx
       testID: OFFICE_TEST_IDS.nextDate,
     };
   }
-  const vote = race === null ? votes[0] : (race.vote ?? undefined);
+  const vote = comes.next === 'nothing' ? undefined : (comes.vote ?? undefined);
   const notKnown = closingDayNotKnown(office, ctx.now);
   const voteLine = vote === undefined ? null : comingVoteLine(vote, t, ctx.locale, 'medium');
   if (date !== null && (state === 'open' || state === 'closes' || state === 'opens')) {
