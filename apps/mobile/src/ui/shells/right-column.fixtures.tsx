@@ -113,7 +113,7 @@ export const STATES = {
         />
         <Module
           label={RESULTS}
-          rows={['General election, Nov 3']}
+          rows={['General election, Tue, Nov 3']}
           testID="gallery.right-column-three-modules-results"
         />
       </>
@@ -145,7 +145,7 @@ export const STATES = {
         />
         <Module
           label={RESULTS}
-          rows={['General election, Nov 3']}
+          rows={['General election, Tue, Nov 3']}
           testID="gallery.right-column-empty-module-results"
         />
       </>
