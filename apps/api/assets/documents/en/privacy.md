@@ -6,7 +6,7 @@ description: How {{appName}} collects, uses, shares and deletes your data.
 
 ## Who we are
 
-{{appName}} is an open-source, non-commercial service at {{publicUrl}}. It helps people find the elected offices on their ballot and decide whether to run for one. This policy explains what we collect, why, who receives it, how long we keep it and what you can do about it. You can reach us here:
+{{appName}} is a non-commercial service at {{publicUrl}}. It helps people find the elected offices on their ballot and decide whether to run for one. This policy explains what we collect, why, who receives it, how long we keep it and what you can do about it. You can reach us here:
 
 - Email: {{supportEmail}}
 - Postal address: {{postalAddress}}
@@ -78,7 +78,7 @@ These are the only outside parties that receive data from the service, what they
 - **Google's device backup**, on Android phones that support it, can keep a random sign-in key, encrypted, so that you stay signed in when you move to a new phone. The key carries no email, handle or account id. We accept a new key only in the first 24 hours of a session. We keep only its public half, until the session that made it ends. After that the key no longer works.
 - **OpenFreeMap**, through **Cloudflare**, serves the map. Your device fetches the map directly, so they receive your device's network address and the map area you view. OpenFreeMap's normal logs hold neither; a failed request may be logged with both. It deletes these logs after 7 days, and keeps logs of an incident for at most 30 days.
 - **Expo's update service** hears from your phone when the app checks for an update. It receives your device's network address, platform and app version, a random identifier made for each install of the app, the ids of the update in use, of the one built into the app and of any that recently failed to start and, after a crash, up to 1,024 characters of the last error. Expo keeps this for the period Expo's terms set.
-- **GitHub** runs our open-source code and data jobs. It receives pseudonymous files for training the models that rank feeds and searches, searches that were typed at least five times, and exports of reports about wrong data, all without a user id. Its machines also process the public filings we read.
+- **GitHub** runs our code checks and data jobs. It receives pseudonymous files for training the models that rank feeds and searches, searches that were typed at least five times, and exports of reports about wrong data, all without a user id. Its machines also process the public filings we read.
 - **The app stores** supply the age signal for your account, through your phone; they receive nothing from us.
 - **NCMEC** and **law enforcement** receive reports where the law requires it, such as reports of child sexual abuse material.
 
