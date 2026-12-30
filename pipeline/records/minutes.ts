@@ -42,6 +42,7 @@ import type { DirectoryRead, DirectoryUnitKind } from '../sources/state-local-ro
 import { loadStageRows } from '../stages/shared/stage-io.ts';
 import type { TagJob } from './label-queue.ts';
 import { assembleMinutes } from './minutes-assemble.ts';
+import { seedMinutesBodiesFromDiscovered } from './minutes-discovered.ts';
 import {
   classifyIndexLinks,
   discoverMinutesBodies,
@@ -1108,6 +1109,8 @@ export type MinutesDiscoveryOptions = {
   readonly files?: LoadedRecordsFiles;
   /** When false, skips Open Data Works minutes-index seeding before site discovery. */
   readonly seedFromOdw?: boolean;
+  /** When false, skips seeding verified council/board minutes URLs from `data/discovered/council-minutes-urls.json`. */
+  readonly seedFromDiscovered?: boolean;
 };
 
 const OdwMinutesIndexStateSchema = z.strictObject({
@@ -1264,6 +1267,13 @@ export async function runMinutesDiscovery(
 ): Promise<DiscoveryResult[]> {
   if (opts.seedFromOdw !== false) {
     await seedMinutesBodiesFromOdw(ctx, { states: opts.states });
+  }
+  if (opts.seedFromDiscovered !== false) {
+    try {
+      await seedMinutesBodiesFromDiscovered(ctx, { states: opts.states });
+    } catch {
+      // Optional discovered council-minutes registry cannot break isolated discovery fixtures.
+    }
   }
   const files = opts.files ?? loadRecordsFiles(repoRoot());
   const named =

@@ -83845,6 +83845,130 @@
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
 
+- id: mo-nwmorcog-municipal-directory
+  kind: crawl_host
+  name: 'Northwest Missouri Regional Council of Governments Municipal Officials Directory'
+  publisher: 'Northwest Missouri Regional Council of Governments'
+  url: https://www.nwmorcog.org/resources
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Missouri regional planning commission Public Officials Directory PDF covering Atchison, Gentry, Holt, Nodaway, and Worth counties; emits only printed municipal Mayors, Council Members, Aldermen, and Trustees and strips staff and contact details.'
+  licence_spdx: null
+  attribution: 'Northwest Missouri Regional Council of Governments'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  county_geoid: '29147'
+  hosts: [www.nwmorcog.org, nwmorcog.org]
+  fetch_class: adapter
+  notes: 'NWMORCOG Public Officials Directory PDF across 5 Northwest Missouri counties; held on 2027-04-06.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-marktwaincog-municipal-directory
+  kind: crawl_host
+  name: 'Mark Twain Regional Council of Governments Municipal Officials Directory'
+  publisher: 'Mark Twain Regional Council of Governments'
+  url: https://www.marktwaincog.com/member-counties
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Missouri regional planning commission local-officials HTML pages across Audrain, Macon, Marion, Monroe, Pike, Ralls, Randolph, and Shelby counties; emits only printed municipal Mayors and village Chairmen and excludes county officers, clerks, and contacts.'
+  licence_spdx: null
+  attribution: 'Mark Twain Regional Council of Governments'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  county_geoid: '29127'
+  hosts: [www.marktwaincog.com, marktwaincog.com]
+  fetch_class: adapter
+  notes: 'Mark Twain COG 8-county municipal officials HTML directory; held on 2027-04-06.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-ofrpc-municipal-directory
+  kind: crawl_host
+  name: 'Ozark Foothills Regional Planning Commission Municipal Directory'
+  publisher: 'Ozark Foothills Regional Planning Commission'
+  url: https://www.ofrpc.org/cities.php
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Missouri regional planning commission HTML directory of 16 member cities across Butler, Carter, Reynolds, Ripley, and Wayne counties; emits only printed Mayors and strips clerks, treasurers, and contact details.'
+  licence_spdx: null
+  attribution: 'Ozark Foothills Regional Planning Commission'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  county_geoid: '29023'
+  hosts: [www.ofrpc.org, ofrpc.org]
+  fetch_class: adapter
+  notes: 'OFRPC regional cities index and detail pages across 5 Southeast Missouri counties; held on 2027-04-06.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: county-local-vote-papers
+  kind: crawl_host
+  name: 'County Official Local Election Vote Summary Papers'
+  publisher: 'County Clerks and County Boards of Elections (IL, MO, NY, WI)'
+  url: https://jacksoncounty-il.gov/DocumentCenter/View/1140/Consolidated-Election-Cumulative-Results---4-1-2025
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Verified open official county election result summaries and canvass PDFs/HTML pages published directly by county clerks and boards of elections across Illinois, Missouri, New York, and Wisconsin. Enforces county-in-header verification and refuses unofficial election-night tallies and excluded wrong-county or refusing hosts.'
+  licence_spdx: null
+  attribution: 'County Clerks and Boards of Elections'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: US
+  hosts:
+    - jacksoncounty-il.gov
+    - www.jerseycountyclerk-il.com
+    - www.menardcountyil.gov
+    - richlandcounty.illinois.gov
+    - www.starkco.illinois.gov
+    - www.whitesidecountyil.gov
+    - woodfordcountyil.gov
+    - www.cortlandcountyny.gov
+    - www.schuylercountyny.gov
+    - www.waynecountyny.gov
+    - elections.countyofdane.com
+    - www.douglascountywi.gov
+    - www.co.lincoln.wi.us
+    - co.taylor.wi.us
+  results_host: true
+  fetch_class: adapter
+  notes: 'Reads verified official open county local-vote papers listed in data/discovered/county-local-vote-papers.json after enforcing county-in-header verification and rejecting unofficial election-night counts, wrong-county links, and refusing clerks.'
+  cadence: weekly
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+
+- id: ca-lafco-districts
+  kind: crawl_host
+  name: 'California County LAFCO Special District Directories (Websites)'
+  publisher: 'California County Local Agency Formation Commissions (LAFCO)'
+  url: https://www.kernlafco.org/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public special-district directory link lists published by California county Local Agency Formation Commissions (LAFCO), starting with Kern, Mendocino, Lassen, Trinity, and Modoc counties. Reads only elected special-district names, counties, and official website URLs; strictly excludes appointed districts, mailing addresses, phone numbers, emails, and personal names.'
+  licence_spdx: null
+  attribution: 'California County Local Agency Formation Commissions'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts:
+    - www.kernlafco.org
+    - www.mendolafco.org
+    - www.lassenlafco.org
+    - www.trinitylafco.org
+    - www.modoclafco.org
+    - www.calaveraslafco.org
+    - www.delnortelafco.org
+    - humboldtlafco.org
+    - www.lakelafco.org
+    - www.sjlafco.org
+    - www.solanolafco.gov
+  fetch_class: adapter
+  notes: 'Monthly link-list reader for California county LAFCO special-district directories keeping special-district websites automatically linked as URLs change while filtering out appointed districts and all contact data.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ct-stamford-board-of-reps
   kind: crawl_host
   name: 'Stamford Board of Representatives District Listing'

@@ -9,7 +9,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 0,
-      "open_seats_reached": 0
+      "open_seats_reached": 0,
+      "exclusion_reason": "wrong_county_link",
+      "county_header_verified": false,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "IL",
@@ -19,7 +23,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 1,
-      "open_seats_reached": 0
+      "open_seats_reached": 0,
+      "exclusion_reason": "wrong_county_link",
+      "county_header_verified": false,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "IL",
@@ -29,7 +37,11 @@
       "opened": true,
       "paper_year": 2025,
       "bodies_named": 43,
-      "open_seats_reached": 148
+      "open_seats_reached": 148,
+      "exclusion_reason": "clerk_refused",
+      "county_header_verified": false,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "IL",
@@ -39,7 +51,11 @@
       "opened": true,
       "paper_year": 2027,
       "bodies_named": 16,
-      "open_seats_reached": 1
+      "open_seats_reached": 1,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "IL",
@@ -49,7 +65,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 13,
-      "open_seats_reached": 0
+      "open_seats_reached": 0,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "IL",
@@ -59,7 +79,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 1,
-      "open_seats_reached": 0
+      "open_seats_reached": 0,
+      "exclusion_reason": "wrong_county_link",
+      "county_header_verified": false,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "IL",
@@ -69,7 +93,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 37,
-      "open_seats_reached": 75
+      "open_seats_reached": 75,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "IL",
@@ -79,7 +107,11 @@
       "opened": true,
       "paper_year": 2025,
       "bodies_named": 16,
-      "open_seats_reached": 56
+      "open_seats_reached": 56,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "IL",
@@ -89,7 +121,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 3,
-      "open_seats_reached": 0
+      "open_seats_reached": 0,
+      "exclusion_reason": "wrong_county_link",
+      "county_header_verified": false,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "IL",
@@ -99,7 +135,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 1,
-      "open_seats_reached": 0
+      "open_seats_reached": 0,
+      "exclusion_reason": "wrong_county_link",
+      "county_header_verified": false,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "IL",
@@ -109,7 +149,11 @@
       "opened": true,
       "paper_year": 2025,
       "bodies_named": 7,
-      "open_seats_reached": 8
+      "open_seats_reached": 8,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "IL",
@@ -119,7 +163,11 @@
       "opened": true,
       "paper_year": 2025,
       "bodies_named": 0,
-      "open_seats_reached": 0
+      "open_seats_reached": 0,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "IL",
@@ -129,7 +177,11 @@
       "opened": true,
       "paper_year": 2027,
       "bodies_named": 16,
-      "open_seats_reached": 14
+      "open_seats_reached": 14,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "IL",
@@ -139,7 +191,11 @@
       "opened": true,
       "paper_year": 2025,
       "bodies_named": 49,
-      "open_seats_reached": 38
+      "open_seats_reached": 38,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "IL",
@@ -149,7 +205,11 @@
       "opened": true,
       "paper_year": 2027,
       "bodies_named": 57,
-      "open_seats_reached": 70
+      "open_seats_reached": 70,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "MO",
@@ -159,7 +219,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 5,
-      "open_seats_reached": 4
+      "open_seats_reached": 4,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "MO",
@@ -169,7 +233,11 @@
       "opened": false,
       "paper_year": null,
       "bodies_named": null,
-      "open_seats_reached": null
+      "open_seats_reached": null,
+      "exclusion_reason": "did_not_open",
+      "county_header_verified": false,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "MO",
@@ -179,7 +247,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 16,
-      "open_seats_reached": 8
+      "open_seats_reached": 8,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "MO",
@@ -189,7 +261,11 @@
       "opened": false,
       "paper_year": null,
       "bodies_named": null,
-      "open_seats_reached": null
+      "open_seats_reached": null,
+      "exclusion_reason": "did_not_open",
+      "county_header_verified": false,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "MO",
@@ -199,7 +275,11 @@
       "opened": false,
       "paper_year": null,
       "bodies_named": null,
-      "open_seats_reached": null
+      "open_seats_reached": null,
+      "exclusion_reason": "did_not_open",
+      "county_header_verified": false,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "MO",
@@ -209,7 +289,11 @@
       "opened": false,
       "paper_year": null,
       "bodies_named": null,
-      "open_seats_reached": null
+      "open_seats_reached": null,
+      "exclusion_reason": "did_not_open",
+      "county_header_verified": false,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "MO",
@@ -219,7 +303,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 13,
-      "open_seats_reached": 14
+      "open_seats_reached": 14,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "MO",
@@ -229,7 +317,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 2,
-      "open_seats_reached": 1
+      "open_seats_reached": 1,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "MO",
@@ -239,7 +331,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 4,
-      "open_seats_reached": 12
+      "open_seats_reached": 12,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "MO",
@@ -249,7 +345,11 @@
       "opened": false,
       "paper_year": null,
       "bodies_named": null,
-      "open_seats_reached": null
+      "open_seats_reached": null,
+      "exclusion_reason": "did_not_open",
+      "county_header_verified": false,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "NY",
@@ -259,7 +359,11 @@
       "opened": false,
       "paper_year": null,
       "bodies_named": null,
-      "open_seats_reached": null
+      "open_seats_reached": null,
+      "exclusion_reason": "did_not_open",
+      "county_header_verified": false,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-11"]
     },
     {
       "state": "NY",
@@ -269,7 +373,11 @@
       "opened": true,
       "paper_year": 2027,
       "bodies_named": 20,
-      "open_seats_reached": 53
+      "open_seats_reached": 53,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-11"]
     },
     {
       "state": "NY",
@@ -279,7 +387,11 @@
       "opened": false,
       "paper_year": null,
       "bodies_named": null,
-      "open_seats_reached": null
+      "open_seats_reached": null,
+      "exclusion_reason": "did_not_open",
+      "county_header_verified": false,
+      "is_unofficial": true,
+      "watch_next_elections": ["2027-11"]
     },
     {
       "state": "NY",
@@ -289,7 +401,11 @@
       "opened": false,
       "paper_year": null,
       "bodies_named": null,
-      "open_seats_reached": null
+      "open_seats_reached": null,
+      "exclusion_reason": "did_not_open",
+      "county_header_verified": false,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-11"]
     },
     {
       "state": "NY",
@@ -299,7 +415,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 0,
-      "open_seats_reached": 0
+      "open_seats_reached": 0,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-11"]
     },
     {
       "state": "NY",
@@ -309,7 +429,11 @@
       "opened": true,
       "paper_year": 2025,
       "bodies_named": 26,
-      "open_seats_reached": 39
+      "open_seats_reached": 39,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-11"]
     },
     {
       "state": "PA",
@@ -319,7 +443,11 @@
       "opened": false,
       "paper_year": null,
       "bodies_named": null,
-      "open_seats_reached": null
+      "open_seats_reached": null,
+      "exclusion_reason": "did_not_open",
+      "county_header_verified": false,
+      "is_unofficial": true,
+      "watch_next_elections": ["2027-11"]
     },
     {
       "state": "WI",
@@ -329,7 +457,11 @@
       "opened": true,
       "paper_year": 2027,
       "bodies_named": 54,
-      "open_seats_reached": 8
+      "open_seats_reached": 8,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "WI",
@@ -339,7 +471,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 21,
-      "open_seats_reached": 41
+      "open_seats_reached": 41,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "WI",
@@ -349,7 +485,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 8,
-      "open_seats_reached": 5
+      "open_seats_reached": 5,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": true,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "WI",
@@ -359,7 +499,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 4,
-      "open_seats_reached": 0
+      "open_seats_reached": 0,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "WI",
@@ -369,7 +513,11 @@
       "opened": true,
       "paper_year": 2026,
       "bodies_named": 39,
-      "open_seats_reached": 25
+      "open_seats_reached": 25,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": true,
+      "watch_next_elections": ["2027-04", "2027-11"]
     },
     {
       "state": "WI",
@@ -379,7 +527,11 @@
       "opened": true,
       "paper_year": null,
       "bodies_named": 0,
-      "open_seats_reached": 0
+      "open_seats_reached": 0,
+      "exclusion_reason": null,
+      "county_header_verified": true,
+      "is_unofficial": false,
+      "watch_next_elections": ["2027-04", "2027-11"]
     }
   ],
   "multi_board_directories": [

@@ -86,6 +86,14 @@ import {
   readRuralWaterImpactBoards,
 } from '../../../sources/state-local-rosters/rural-water-impact.ts';
 import {
+  MO_MARKTWAINCOG_DIRECTORY,
+  MO_NWMORCOG_DIRECTORY,
+  MO_OFRPC_DIRECTORY,
+  readMoMarkTwainCogDirectory,
+  readMoNwmorcogDirectory,
+  readMoOfrpcDirectory,
+} from '../../../sources/state-local-rosters/mo-rpc-municipal-directories.ts';
+import {
   MO_SPECIAL_DISTRICTS,
   readMoSpecialDistricts,
 } from '../../../sources/state-local-rosters/mo-special-districts.ts';
@@ -130,12 +138,16 @@ export const READERS: readonly DirectoryReader[] = [
       readMoAuditorAfrs(ctx, {
         districtSubtypes: ['e911'],
         enforceElectedE911Guard: true,
+        includeMunicipalities: true,
       }),
   ],
   [MO_ST_CHARLES_REPUBLICAN_COMMITTEE.key, (ctx) => readMoStCharlesRepublicanCommittee(ctx)],
   [MO_ST_CHARLES_DEMOCRATIC_COMMITTEE.key, (ctx) => readMoStCharlesDemocraticCommittee(ctx)],
   [MO_EXTENSION_COUNCILS.key, (ctx) => readMoExtensionCouncils(ctx)],
   [RURAL_WATER_IMPACT_SOURCE.key, (ctx) => readRuralWaterImpactBoards(ctx, 'MO')],
+  [MO_NWMORCOG_DIRECTORY.key, (ctx) => readMoNwmorcogDirectory(ctx)],
+  [MO_MARKTWAINCOG_DIRECTORY.key, (ctx) => readMoMarkTwainCogDirectory(ctx)],
+  [MO_OFRPC_DIRECTORY.key, (ctx) => readMoOfrpcDirectory(ctx)],
   [MO_SPECIAL_DISTRICTS.key, (ctx) => readMoSpecialDistricts(ctx)],
 ];
 

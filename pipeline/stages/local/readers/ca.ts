@@ -142,6 +142,10 @@ import {
   readCaCacttcCountyWebsites,
 } from '../../../sources/state-local-rosters/ca-cacttc-county-websites.ts';
 import {
+  CA_LAFCO_DISTRICTS,
+  readCaLafcoDistricts,
+} from '../../../sources/state-local-rosters/ca-lafco-districts.ts';
+import {
   CA_BOE_OFFICERS,
   readCaBoeOfficers,
 } from '../../../sources/state-local-rosters/ca-boe-officers.ts';
@@ -265,6 +269,7 @@ export const READERS: readonly DirectoryReader[] = [
   [CA_CDAA_ATTORNEYS.key, readCaCdaaAttorneys],
   [CA_CAA_OFFICERS.key, readCaCaaOfficers],
   [CA_CACTTC_COUNTY_WEBSITES.key, readCaCacttcCountyWebsites],
+  [CA_LAFCO_DISTRICTS.key, (ctx) => readCaLafcoDistricts(ctx)],
   [CA_LA_DEMOCRATIC_CENTRAL_COMMITTEE.key, (ctx) => readLaDemocraticCentralCommittee(ctx)],
   [CA_SF_DEMOCRATIC_CENTRAL_COMMITTEE.key, (ctx) => readSfDemocraticCentralCommittee(ctx)],
   [
