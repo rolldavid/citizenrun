@@ -48,6 +48,88 @@ function isAllowedListPath(pathname: string): boolean {
   return pathname.startsWith(VA_MEDIA_LIST_PATH) && XLSX_PATH.test(pathname);
 }
 
+/**
+ * Election years whose November general local candidate lists print a usable ballot party column
+ * for county constitutional officers.
+ * - 2021 has no party column and is excluded.
+ * - 2022 leaves party blank on 1,030 council/mayor rows and is excluded.
+ * - November 2025 local list returns 404 (city officers elected in 2025 remain open), and June
+ *   2025 primary lists name nominees rather than winners, so 2025 is excluded.
+ */
+export const VA_LOCAL_PARTY_YEARS: ReadonlySet<number> = new Set([2023, 2024, 2026]);
+
+const NOVEMBER_WORD = /\b(?:november|nov)\b/iu;
+const PRIMARY_WORD = /\bprimary\b/iu;
+const LOCAL_LIST_WORD = /\b(?:local|all\s+offices?)\b/iu;
+
+function isAllowedPreviousLocalPartyPath(pathname: string): boolean {
+  if (pathname.startsWith(VA_PREVIOUS_LIST_PATH) && pathname !== VA_PREVIOUS_LIST_PATH) {
+    return true;
+  }
+  return isAllowedListPath(pathname);
+}
+
+/**
+ * Discovers Virginia November general local candidate list URLs from the previous-candidate-lists
+ * archive or current index page for ballot party extraction of county constitutional officers.
+ *
+ * Strictly enforces:
+ * - Only November general local/all-office lists from 2023, 2024, and 2026.
+ * - Never includes 2021 or 2022 lists (no party column / blank rows).
+ * - Never includes primary lists (such as June 2025 primaries: nominees are not winners).
+ * - Never includes 2025 lists (Nov 2025 local list returns 404).
+ */
+export function listPreviousLocalPartyPageUrls(
+  indexHtml: string,
+  indexUrl: string = VA_PREVIOUS_INDEX_URL,
+): readonly { readonly url: string; readonly label: string; readonly year: number }[] {
+  const $ = load(indexHtml);
+  const pages = new Map<string, { readonly label: string; readonly year: number }>();
+
+  for (const element of $('a[href]').toArray()) {
+    const href = $(element).attr('href');
+    if (href === undefined) continue;
+    let url: URL;
+    try {
+      url = new URL(href.trim(), indexUrl);
+    } catch {
+      continue;
+    }
+    if (
+      url.protocol !== 'https:' ||
+      url.hostname.toLowerCase() !== VA_HOST ||
+      !isAllowedPreviousLocalPartyPath(url.pathname) ||
+      EXCLUDED.path.test(url.pathname) ||
+      EXCLUDED.query.test(url.search.slice(1)) ||
+      BALLOT_QUESTION.test(url.pathname)
+    ) {
+      continue;
+    }
+    url.hash = '';
+    const label = $(element).text().replace(/\s+/gu, ' ').trim();
+    const combined = `${label} ${url.pathname}`;
+    if (BALLOT_QUESTION.test(combined) || PRIMARY_WORD.test(combined)) {
+      continue;
+    }
+    if (!NOVEMBER_WORD.test(combined) || !LOCAL_LIST_WORD.test(combined)) {
+      continue;
+    }
+    const matchedYears = [...combined.matchAll(YEAR)].map((m) => Number(m[1]));
+    const allowedYears = [...new Set(matchedYears)].filter((y) => VA_LOCAL_PARTY_YEARS.has(y));
+    const [year] = allowedYears;
+    if (allowedYears.length !== 1 || year === undefined) {
+      continue;
+    }
+    if (!pages.has(url.href)) {
+      pages.set(url.href, { label, year });
+    }
+  }
+
+  return [...pages]
+    .map(([url, info]) => ({ url, label: info.label, year: info.year }))
+    .sort((a, b) => byteOrder(a.url, b.url));
+}
+
 /** Pure. The list pages and `.xlsx` spreadsheets linked from an index page: on www.elections.virginia.gov, https, under /casting-a-ballot/candidate-list/ or `.xlsx` under /media/castyourballot/candidatelist/, excluding non-xlsx data files and download queries; whose link text names an election of the year of `today` or the next and neither text nor path names a ballot question/referendum; sorted by URL. */
 export function listPageUrls(
   indexHtml: string,

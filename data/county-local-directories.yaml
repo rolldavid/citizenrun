@@ -19024,3 +19024,264 @@
   name_order: first_last
   max_bytes: 15000000
   notes: 'Coke County TX Tax Rate page hearing notices (2025) naming East Coke County Hospital District and West Coke County Hospital District directors via FOR/AGAINST/ABSENT roll-call lines; stops for the day at first platform refusal.'
+- directory: wi-douglas-town-pages
+  state: WI
+  county: Douglas
+  county_geoid: '55031'
+  publisher: Douglas County
+  landing_url: https://www.douglascountywi.gov/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.douglascountywi.gov/
+    pick: direct
+  format: html
+  shape: county_town_pages
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - township
+    - village
+  column_split: false
+  name_order: first_last
+  notes: 'Douglas County WI county-hosted per-town pages (19 municipalities); strips shared county site-frame names and enforces the April 20, 2027 Wisconsin spring turnover hold.'
+- directory: wi-buffalo-town-pages
+  state: WI
+  county: Buffalo
+  county_geoid: '55011'
+  publisher: Buffalo County
+  landing_url: https://www.buffalocountywi.gov/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.buffalocountywi.gov/
+    pick: direct
+  format: html
+  shape: county_town_pages
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - township
+    - village
+    - city
+  column_split: false
+  name_order: first_last
+  notes: 'Buffalo County WI county-hosted per-town municipal pages (19 municipalities); strips shared site-frame names and enforces the April 20, 2027 Wisconsin spring turnover hold.'
+- directory: wi-sawyer-town-pages
+  state: WI
+  county: Sawyer
+  county_geoid: '55113'
+  publisher: Sawyer County
+  landing_url: https://www.sawyercounty.gov/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.sawyercounty.gov/
+    pick: direct
+  format: html
+  shape: county_town_pages
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - township
+    - village
+  column_split: false
+  name_order: first_last
+  notes: 'Sawyer County WI county-hosted per-town pages (10 towns); strips shared site-frame names and enforces the April 20, 2027 Wisconsin spring turnover hold.'
+- directory: wi-iron-town-pages
+  state: WI
+  county: Iron
+  county_geoid: '55051'
+  publisher: Iron County
+  landing_url: https://www.co.iron.wi.gov/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.iron.wi.gov/
+    pick: direct
+  format: html
+  shape: county_town_pages
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: null
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: 'Iron County WI county-hosted per-town pages covering Kimball, Knight, Mercer, Sherman, and sibling towns; strips site-frame names and enforces the April 20, 2027 Wisconsin spring turnover hold.'
+- directory: wi-green-local-directory
+  state: WI
+  county: Green
+  county_geoid: '55045'
+  publisher: Green County Clerk
+  landing_url: https://www.greencountywi.org/DocumentCenter/View/334/2026-2027-Green-County-Directory-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.greencountywi.org/DocumentCenter/View/334/2026-2027-Green-County-Directory-PDF
+    pick: direct
+  format: pdf
+  shape: wi_green_directory_pdf
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: '2027-04-20'
+  edition_date: '2026'
+  last_election_date: '2026-04-07'
+  effective_from: null
+  expected_kinds:
+    - town
+    - village
+    - city
+  county_board:
+    expected_districts: 31
+    term_end: '2028-04'
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Green County WI 2026-2027 single PDF directory replacing 24 single pages; preserves District 24 across page breaks, drops street addresses and phones, and holds municipal rows on 2027-04-20 while keeping county supervisors through April 2028.'
+- directory: ar-crittenden-town-pages
+  state: AR
+  county: Crittenden
+  county_geoid: '05035'
+  publisher: Crittenden County
+  landing_url: https://www.crittendencountyar.org/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.crittendencountyar.org/
+    pick: direct
+  format: html
+  shape: county_town_pages
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-28'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+  column_split: false
+  name_order: first_last
+  notes: 'Crittenden County AR county-hosted municipal pages (13 cities and towns); strips shared site-frame names and personal contact details.'
+- directory: il-warren-town-pages
+  state: IL
+  county: Warren
+  county_geoid: '17187'
+  publisher: Warren County
+  landing_url: https://warrencountyil.gov/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://warrencountyil.gov/
+    pick: direct
+  format: html
+  shape: county_town_pages
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-05-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: 'Warren County IL county-hosted per-township pages (18 townships); extracts elected township supervisors, clerks, assessors, highway commissioners, and trustees while stripping site-frame names and contact PII.'
+- directory: mi-osceola-town-pages
+  state: MI
+  county: Osceola
+  county_geoid: '26133'
+  publisher: Osceola County
+  landing_url: https://www.osceola-county.org/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.osceola-county.org/
+    pick: direct
+  format: html
+  shape: county_town_pages
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-28'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: 'Osceola County MI county-hosted township pages (15 townships); corroborating fallback county directory when the state township association removes names.'
+- directory: mi-missaukee-town-pages
+  state: MI
+  county: Missaukee
+  county_geoid: '26113'
+  publisher: Missaukee County
+  landing_url: https://www.missaukee.org/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.missaukee.org/
+    pick: direct
+  format: html
+  shape: county_town_pages
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-28'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: 'Missaukee County MI county-hosted township pages (16 townships); corroborating fallback county directory when the state township association removes names.'
+- directory: mi-sanilac-town-pages
+  state: MI
+  county: Sanilac
+  county_geoid: '26151'
+  publisher: Sanilac County
+  landing_url: https://www.sanilaccounty.gov/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.sanilaccounty.gov/
+    pick: direct
+  format: html
+  shape: county_town_pages
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-28'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2024-11-05'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: 'Sanilac County MI county-hosted township pages (19 townships); corroborating fallback county directory when the state township association removes names.'

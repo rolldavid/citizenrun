@@ -2997,6 +2997,8 @@ export const COUNTY_DIRECTORY_SHAPES = [
   'wy_county_directory',
   'pa_county_directory',
   'tx_county_tax_directory',
+  'county_town_pages',
+  'wi_green_directory_pdf',
 ] as const;
 export type CountyDirectoryShape = (typeof COUNTY_DIRECTORY_SHAPES)[number];
 

@@ -8,9 +8,13 @@ import {
   checkRightGovernment,
   evaluateSingleOfficerPages,
   extractBodyLines,
+  extractMultiBoardBlocks,
   extractRosterRows,
+  extractTownAllElectedOffices,
   hasStreetOrHomeAddress,
+  isExcludedIntermediaryBoardHeading,
   isTemplateFillerPage,
+  isTermPastMarch2027,
   readGroupedSchoolCommittee,
   readMultiJudgeCourt,
   routeAndCheckPages,
@@ -588,6 +592,105 @@ describe('four content checks (without date check)', () => {
     ]) {
       expect(result.kept.some((r) => r.person.join(' ') === excluded)).toBe(false);
     }
+  });
+
+  it('splits multi-board school and fire-district pages block by block, excludes BOCES, and enforces the March 2027 turnover guard', () => {
+    expect(isExcludedIntermediaryBoardHeading('Erie 2-Chautauqua-Cattaraugus BOCES')).toBe(true);
+    expect(isTermPastMarch2027('Term expires 2028')).toBe(true);
+    expect(isTermPastMarch2027('May 2027')).toBe(true);
+    expect(isTermPastMarch2027('March 9, 2027')).toBe(false);
+    expect(isTermPastMarch2027('Term expires 2027')).toBe(false);
+    expect(isTermPastMarch2027(null)).toBe(false);
+
+    const html = `<!doctype html><html><body>
+      <main>
+        <h2>Erie 2-Chautauqua-Cattaraugus BOCES</h2>
+        <p>Morgan Intermediary - Board Member (Term expires 2029)</p>
+        <h2>Campton School District</h2>
+        <p>Avery Pine - Chair, 123 Birch Rd, Campton, NH 03223 (Term expires 2028)</p>
+        <p>Blair Cedar - Member (Term expires 2029)</p>
+        <p>Casey Expiring - Member (Term expires March 2027)</p>
+        <p>Dana Staff - Superintendent</p>
+        <h2>Plymouth School District</h2>
+        <p>Ellis Brook - Member (Term expires 2028)</p>
+        <p>Finley Undated - Member</p>
+      </main>
+    </body></html>`;
+
+    const targets = [
+      {
+        unitKey: 'census:900001',
+        name: 'Campton School District',
+        kind: 'school_district' as const,
+        state: 'NH',
+      },
+      {
+        unitKey: 'census:900002',
+        name: 'Plymouth School District',
+        kind: 'school_district' as const,
+        state: 'NH',
+      },
+    ];
+
+    const res = extractMultiBoardBlocks(html, targets);
+    expect(res.skippedBlocks).toContainEqual({
+      heading: 'Erie 2-Chautauqua-Cattaraugus BOCES',
+      reason: 'intermediary_or_unmodeled',
+    });
+    // Casey Expiring (March 2027) and Finley Undated are held by the March 2027 NH turnover guard.
+    expect(res.heldForMarchTurnover).toBe(2);
+    expect(res.members.map((m) => [m.unitKey, m.person.join(' '), m.termEnd])).toEqual([
+      ['census:900001', 'blair cedar', '2029-03-31'],
+      ['census:900002', 'ellis brook', '2028-03-31'],
+    ]);
+    // Avery Pine's line carried a street address so stripAddressLines dropped it before extraction.
+    expect(res.members.some((m) => m.person.join(' ') === 'avery pine')).toBe(false);
+    expect(res.members.some((m) => m.person.join(' ') === 'morgan intermediary')).toBe(false);
+    expect(res.members.some((m) => m.person.join(' ') === 'dana staff')).toBe(false);
+  });
+
+  it('reads New England all-elected-offices town pages, drops unmodeled boards, deduplicates delegates, and enforces March 2027 turnover', () => {
+    const unit: RouterUnit = {
+      name: 'Sample Town',
+      kind: 'township',
+      state: 'NH',
+    };
+    const html = `<!doctype html><html><body>
+      <main>
+        <h2>Selectboard</h2>
+        <p>Avery Summit - Chair (Term expires 2028)</p>
+        <p>Blair Summit - Member (Term expires 2029)</p>
+        <p>Casey Ending - Member (Term expires 2027)</p>
+        <h2>Supervisors of the Checklist</h2>
+        <p>Dana Meadow (Term expires 2028)</p>
+        <h2>Trustees of Trust Funds</h2>
+        <p>Avery Summit - Selectboard Representative (Term expires 2028)</p>
+        <p>Ellis Carver (Term expires 2028)</p>
+        <h2>Library Trustees</h2>
+        <p>Finley Library (Term expires 2029)</p>
+        <h2>Cemetery Commissioners</h2>
+        <p>Harper Cemetery (Term expires 2029)</p>
+        <h2>Budget Committee</h2>
+        <p>Jordan Budget (Term expires 2029)</p>
+        <h2>Town Moderator</h2>
+        <p>Kendall Ridge (Term expires 2028)</p>
+      </main>
+    </body></html>`;
+
+    const res = extractTownAllElectedOffices(html, unit);
+    expect(res.rows.map((r) => [r.officeKey, r.person.join(' ')])).toEqual([
+      ['selectboard', 'avery summit'],
+      ['selectboard', 'blair summit'],
+      ['supervisors-of-the-checklist', 'dana meadow'],
+      ['trustees-of-trust-funds', 'ellis carver'],
+      ['moderator', 'kendall ridge'],
+    ]);
+    // Avery Summit counted only once under Selectboard (skipped as delegate under Trustees of Trust Funds).
+    expect(res.skippedDelegates).toBe(1);
+    // Library, Cemetery, and Budget Committee headings dropped.
+    expect(res.skippedUnmodeled).toBe(3);
+    // Casey Ending (2027) held by March 2027 turnover guard.
+    expect(res.heldForMarchTurnover).toBe(1);
   });
 });
 
