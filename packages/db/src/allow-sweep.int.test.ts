@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import { expect, it } from 'vitest';
 import { allowSweep } from './allow-sweep.ts';
 import { createEnqueue } from './queue/enqueue.ts';
@@ -10,8 +10,8 @@ it('allowing a sweep queues one run for one place, with its audit row, and never
   const enqueue = createEnqueue(boss);
   const db = getTestDb();
   const adminId = (await insertUser(db)).id;
-  const allow = (place: 'chats' | 'incoming') =>
-    db.transaction((tx) => allowSweep(tx, { adminId, enqueue }, { place, objects: 501 }));
+  const allow = (place: 'chats' | 'incoming', note?: string) =>
+    db.transaction((tx) => allowSweep(tx, { adminId, enqueue }, { place, objects: 501 }, note));
 
   expect(await allow('incoming')).toBe('queued');
   expect(await allow('incoming')).toBe('already_queued');
@@ -27,8 +27,15 @@ it('allowing a sweep queues one run for one place, with its audit row, and never
     },
   ]);
 
-  // The other place waits for nobody.
-  expect(await allow('chats')).toBe('queued');
+  // The other place waits for nobody. What the admin wrote is in the row alone, not in the job.
+  expect(await allow('chats', 'Counted by hand.')).toBe('queued');
+  const [, chats] = await db
+    .select()
+    .from(adminActions)
+    .where(eq(adminActions.adminId, adminId))
+    .orderBy(asc(adminActions.id));
+  expect(chats?.target).toMatchObject({ id: 'chats', objects: 501, note: 'Counted by hand.' });
+  expect(JSON.stringify(await boss.findJobs('cleanup.retention'))).not.toContain('Counted by hand');
 });
 
 it('a sweep that cannot be queued leaves no audit row', async () => {

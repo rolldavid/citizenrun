@@ -1,14 +1,15 @@
 import { newId } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { clearReportContexts } from '../message-body.ts';
 import {
   purgeRoomMessages,
   selectPurgeableRoomMessages,
   selectReportedRoomMessages,
   selectStillPurgeable,
 } from '../room-body-end.ts';
-import { attachRoomReportContext } from '../room-body-review.ts';
+import { attachRoomReportContext, readRoomReportContext } from '../room-body-review.ts';
 import { chatAttachments, reports, roomMessages, users } from '../schema/index.ts';
 import {
   getTestDb,
@@ -19,7 +20,7 @@ import {
   insertUser,
 } from '../testing/index.ts';
 import { selectLeftOriginals } from './attachment-end.ts';
-import { readCopiedAttachments } from './report-copies.ts';
+import { copiedByRoomReport, readCopiedAttachments, shownByRoomReport } from './report-copies.ts';
 import { lockRoom } from './send.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -162,6 +163,56 @@ describe('a report on a whole chat', () => {
       .set({ status: 'dismissed', decidedAt: NOW })
       .where(eq(reports.id, reportId));
     expect(await selectReportedRoomMessages(db(), author, NOW)).toEqual([]);
+  });
+});
+
+describe('a copy that is cleared', () => {
+  /** The reports that showed a message, and those that keep its file. */
+  async function reportsOf(messageId: string): Promise<{ showed: string[]; keep: string[] }> {
+    const rows = await db().execute<{ id: string; showed: boolean; keep: boolean }>(
+      sql`select r.id, ${shownByRoomReport(sql`r`, sql`m`)} as showed,
+                 ${copiedByRoomReport(sql`r`, sql`m`)} as keep
+          from reports r cross join room_messages m
+          where m.id = ${messageId}::uuid order by r.id`,
+      'objects',
+    );
+    return {
+      showed: rows.filter(({ showed }) => showed).map(({ id }) => id),
+      keep: rows.filter(({ keep }) => keep).map(({ id }) => id),
+    };
+  }
+
+  it('of child abuse on a whole chat still says which messages it showed, and nothing else', async () => {
+    const sent = await photo();
+    const words = await insertRoomMessageRow(db(), {
+      roomId,
+      senderId: author,
+      body: `Words ${marker()}`,
+    });
+    const abuse = await reportChat('child_safety', daysAgo(91));
+    const other = await reportChat('harassment', daysAgo(91));
+    const young = await reportChat('child_safety', daysAgo(89));
+    const later = await photo();
+    expect(await reportsOf(sent.id)).toEqual({
+      showed: [abuse, young].sort(),
+      keep: [abuse, young].sort(),
+    });
+
+    const clear = () =>
+      db().transaction((tx) => clearReportContexts(tx, { decidedBefore: daysAgo(90) }));
+    expect(await clear()).toBe(2);
+    expect(await clear()).toBe(0);
+
+    const stored = await db().select({ id: reports.id, context: reports.context }).from(reports);
+    const contexts = new Map(stored.map(({ id, context }) => [id, context]));
+    expect(contexts.get(abuse)).toEqual({ messages: [{ id: sent.id }, { id: words.id }] });
+    expect(contexts.get(other)).toBeNull();
+    expect(await reportsOf(sent.id)).toEqual({ showed: [abuse, young].sort(), keep: [young] });
+    expect(await reportsOf(later.id)).toEqual({ showed: [], keep: [] });
+    // Nobody reads them as a copy.
+    expect(await readRoomReportContext(db(), abuse)).toBeNull();
+    expect(await readRoomReportContext(db(), other)).toBeNull();
+    expect((await readRoomReportContext(db(), young))?.messages).toHaveLength(2);
   });
 });
 

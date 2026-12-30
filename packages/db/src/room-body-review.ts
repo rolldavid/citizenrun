@@ -100,7 +100,7 @@ export async function attachRoomReportContext(
   }
 }
 
-/** The messages copied into a report on a room; null when there are none or they are gone by now. */
+/** The messages copied into a report on a room; null when there are none or they are cleared by now. */
 export async function readRoomReportContext(
   db: Db | Tx,
   reportId: string,
@@ -108,7 +108,8 @@ export async function readRoomReportContext(
   // index: reports_pkey
   const [row] = await db.execute<{ context: unknown }>(
     sql`select context from reports
-        where id = ${reportId}::uuid and target_type in ('room_message', 'room')`,
+        where id = ${reportId}::uuid and target_type in ('room_message', 'room')
+          and context_cleared_at is null`,
     'objects',
   );
   return row == null || row.context === null ? null : RoomReportContextSchema.parse(row.context);
