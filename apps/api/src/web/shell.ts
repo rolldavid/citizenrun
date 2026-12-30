@@ -104,7 +104,14 @@ function replaceOnce(text: string, marker: string, replacement: string): string 
   return at === -1 ? text : text.slice(0, at) + replacement + text.slice(at + marker.length);
 }
 
+const INDEX_META = '<meta name="robots" content="index">';
 const NOINDEX_META = '<meta name="robots" content="noindex">';
+
+/** A rendered head for a site closed to robots: its robots meta says `noindex`, whatever the page asked. */
+export function closeHeadToRobots(head: string): string {
+  const open = replaceOnce(head, INDEX_META, '');
+  return open.includes(NOINDEX_META) ? open : `${open}\n${NOINDEX_META}`;
+}
 
 /**
  * One shell response (L-web-shell): the head marker becomes the escaped `<title>`, followed by the
