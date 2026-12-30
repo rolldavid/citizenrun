@@ -3963,4 +3963,60 @@ describe('verified board sizes', () => {
     expect(merged.officeholders.filter((h) => h.office_key === ocDemSlug)).toHaveLength(54);
     expect(merged.officeholders.filter((h) => h.office_key === ocRepSlug)).toHaveLength(0);
   });
+
+  it('overrides the 3-seat default to 5 seats for the 7 five-seat Wisconsin towns', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const wi = verifiedBoardSizesForState(file, 'WI');
+    const fiveSeatTowns = [
+      'census:115185',
+      'census:177677',
+      'census:177680',
+      'census:177735',
+      'census:209865',
+      'census:209867',
+      'census:209912',
+    ];
+    for (const unitKey of fiveSeatTowns) {
+      const entry = wi.sizes.get(`${unitKey}|township-board`);
+      expect(entry?.seats, unitKey).toBe(5);
+      expect(entry?.replacesDefault, unitKey).toBe(true);
+    }
+
+    const harmony = sampleOffice({
+      source_key: 'wi-harmony-town-board',
+      slug: 'wi-harmony-town-board',
+      jurisdiction_key: 'census:209912',
+      district_key: 'tiger:cousub:5510532750',
+      office_type_id: 'township-board',
+      title: 'Harmony town Board Supervisor',
+      placeholder: false,
+      seats: 3,
+      body_size: 3,
+    });
+    const harmonyRef = sampleRef({
+      slug: harmony.slug,
+      identity: `${harmony.jurisdiction_key}|wi-muni-town-board|${harmony.district_key}`,
+      jurisdiction_key: harmony.jurisdiction_key,
+      jurisdiction_kind: 'township',
+      office_type_id: 'township-board',
+      district_key: harmony.district_key,
+      county_geoid: '55105',
+      template_key: 'wi-muni-town-board',
+      seats: 3,
+      body_size: 3,
+      term_years: 2,
+      schedule: 'wi_muni_town',
+    });
+    const out = applyVerifiedBoardSizes({
+      data: wi,
+      checkedAt: '2026-12-28T12:00:00.000Z',
+      offices: [harmony],
+      officeRefs: [harmonyRef],
+      officePowers: [],
+    });
+    expect(out.sized).toBe(1);
+    expect(out.offices[0]?.seats).toBe(5);
+    expect(out.offices[0]?.body_size).toBe(5);
+    expect(out.officeRefs[0]?.seats).toBe(5);
+  });
 });

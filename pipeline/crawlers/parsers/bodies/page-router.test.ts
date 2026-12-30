@@ -7,6 +7,7 @@ import {
   checkRightBoard,
   checkRightGovernment,
   evaluateSingleOfficerPages,
+  extractBoardPageBlocks,
   extractBodyLines,
   extractMultiBoardBlocks,
   extractRosterRows,
@@ -1087,5 +1088,79 @@ describe('grouped regional school committees and multi-judge courts', () => {
       reason: '2 judges extracted; page states 2; model has 1',
     });
     expect(result.reviewStatus).toBe('hold_for_review');
+  });
+});
+
+describe('municipal board-page block rules (Town Web, WordPress, Wix, CivicPlus)', () => {
+  it('extracts Town Web role-heading cards while excluding Plan Commission and staff', () => {
+    const unit: RouterUnit = {
+      name: 'Primrose town',
+      kind: 'township',
+      state: 'WI',
+      county: 'Dane County',
+    };
+    const html = `<html><head><title>Town Officials &amp; Staff | Town of Primrose</title></head><body>
+      <h1>Town Officials &amp; Staff</h1>
+      <h4>Chairman - Board</h4><p>Alex Mercer</p><p>123 Main St, Primrose, WI 53508</p><p>555-0101</p>
+      <h4>Supervisor I</h4><p>Jamie Novak</p><p>chair@primrose.example.invalid</p>
+      <h4>Supervisor II</h4><p>Morgan Reid</p>
+      <h4>Clerk</h4><p>Pat Jordan</p>
+      <h4>Chair - Plan Commission</h4><p>Robin Dale</p>
+    </body></html>`;
+    const members = extractBoardPageBlocks(html, unit);
+    expect(members.map((m) => m.fullName)).toEqual(['Alex Mercer', 'Jamie Novak', 'Morgan Reid']);
+    expect(members.every((m) => m.blockKind === 'role_heading_card')).toBe(true);
+  });
+
+  it('extracts WordPress inline role pairs, Wix comma roles, and skips Board of Appeals', () => {
+    const unit: RouterUnit = {
+      name: 'Hammond village',
+      kind: 'city',
+      state: 'WI',
+      county: 'St. Croix County',
+    };
+    const html = `<html><head><title>Village Government | Village of Hammond</title></head><body>
+      <h1>Village Government</h1>
+      <p>VILLAGE PRESIDENT:</p><p>Casey Quinn</p>
+      <p>Taylor Brooks, Trustee</p>
+      <p>Jordan Ellis, Trustee</p>
+      <h3>Trustee / Utility, Recycling &amp; Waste</h3><p>Avery Shaw</p>
+      <h3>Board of Appeals</h3>
+      <p>Riley Parker - Chair</p>
+    </body></html>`;
+    const members = extractBoardPageBlocks(html, unit);
+    expect(members.map((m) => m.fullName)).toEqual([
+      'Casey Quinn',
+      'Taylor Brooks',
+      'Jordan Ellis',
+      'Avery Shaw',
+    ]);
+  });
+
+  it('routes and checks Wisconsin village trustees and town board cards through routeAndCheckPages', () => {
+    const villageUnit: RouterUnit = {
+      name: 'Lomira village',
+      kind: 'city',
+      state: 'WI',
+      county: 'Dodge County',
+    };
+    const homeHtml = `<html><head><title>Village of Lomira, Wisconsin</title></head><body><p>Lomira, WI 53048</p></body></html>`;
+    const boardHtml = `<html><head><title>Village Board | Village of Lomira</title></head><body>
+      <h1>Village Board</h1>
+      <p>Casey Quinn, President</p>
+      <p>Taylor Brooks, Trustee</p>
+      <p>Jordan Ellis, Trustee</p>
+      <p>Avery Shaw, Trustee</p>
+    </body></html>`;
+    const res = routeAndCheckPages(villageUnit, [
+      { url: 'https://www.villageoflomira.gov/', html: homeHtml },
+      { url: 'https://www.villageoflomira.gov/board', html: boardHtml },
+    ]);
+    expect(res.kept.map((r) => r.person.join(' '))).toEqual([
+      'casey quinn',
+      'taylor brooks',
+      'jordan ellis',
+      'avery shaw',
+    ]);
   });
 });

@@ -16,13 +16,21 @@ import {
 } from './__fixtures__/minutes/zz-minutes.ts';
 import { checkMinutesBody } from './minutes.ts';
 import {
+  buildJanuaryOrgProbeUrls,
   classifyIndexLinks,
+  classifyJanuaryOrgLinks,
   crawlUnit,
   discoverMinutesBodies,
+  extractStrictJanuaryDate,
+  isEligibleForJanuaryOrgRound,
+  isJanuaryOrgRoundDate,
+  januaryOrgRoundWindow,
+  logJanuaryOrgDiscovery,
   minutesBodyIdentity,
   MinutesBodySchema,
   newIndexRow,
   pageLinks,
+  publicationLagDays,
   readMinutesBodies,
 } from './minutes-index.ts';
 import type { MinutesBody, MinutesUnit } from './minutes-index.ts';
@@ -281,5 +289,174 @@ describe('the daily check', () => {
     const out = classifyIndexLinks(links, INDEX_URL, { from: '2024-03-01', today: '2026-03-01' });
     expect(out.documents).toEqual([{ url: `${SITE}/minutes/2026-01-13.pdf`, date: '2026-01-13' }]);
     expect(out.offSite).toBe(1);
+  });
+});
+
+describe('January organization-meeting discovery round', () => {
+  it('enforces the Jan 18 to Mar 31 look window and excludes PA boroughs/cities in odd years', () => {
+    expect(januaryOrgRoundWindow(2027)).toEqual({
+      year: 2027,
+      firstLookOn: '2027-01-18',
+      lastLookOn: '2027-03-31',
+      meetingFrom: '2027-01-01',
+      meetingTo: '2027-01-31',
+    });
+    expect(isJanuaryOrgRoundDate('2027-01-17')).toBe(false);
+    expect(isJanuaryOrgRoundDate('2027-01-18')).toBe(true);
+    expect(isJanuaryOrgRoundDate('2027-03-31')).toBe(true);
+    expect(isJanuaryOrgRoundDate('2027-04-01')).toBe(false);
+
+    // PA townships organize every year; PA boroughs/cities only in even years (8 Pa.C.S. 1001).
+    const paTwp = {
+      state: 'PA',
+      name: 'Perry township',
+      kind: 'township',
+      website: 'https://perrytwp.example.gov/',
+    };
+    const paBoro = {
+      state: 'PA',
+      name: 'Sample borough',
+      kind: 'borough',
+      website: 'https://sampleboro.example.gov/',
+    };
+    const paCity = {
+      state: 'PA',
+      name: 'Sample city',
+      kind: 'city',
+      website: 'https://samplecity.example.gov/',
+    };
+    expect(isEligibleForJanuaryOrgRound(paTwp, 2027)).toBe(true);
+    expect(isEligibleForJanuaryOrgRound(paBoro, 2027)).toBe(false);
+    expect(isEligibleForJanuaryOrgRound(paCity, 2027)).toBe(false);
+    expect(isEligibleForJanuaryOrgRound(paBoro, 2028)).toBe(true);
+    expect(isEligibleForJanuaryOrgRound(paCity, 2028)).toBe(true);
+
+    // NY targets towns only (not villages or cities); NJ and OH include municipalities & townships.
+    expect(
+      isEligibleForJanuaryOrgRound(
+        {
+          state: 'NY',
+          name: 'Oakfield town',
+          kind: 'township',
+          website: 'https://oakfield.example.gov/',
+        },
+        2027,
+      ),
+    ).toBe(true);
+    expect(
+      isEligibleForJanuaryOrgRound(
+        {
+          state: 'NY',
+          name: 'Oakfield village',
+          kind: 'village',
+          website: 'https://oakfieldv.example.gov/',
+        },
+        2027,
+      ),
+    ).toBe(false);
+    expect(
+      isEligibleForJanuaryOrgRound(
+        {
+          state: 'NJ',
+          name: 'Cedar township',
+          kind: 'township',
+          website: 'https://cedar.example.gov/',
+        },
+        2027,
+      ),
+    ).toBe(true);
+    expect(
+      isEligibleForJanuaryOrgRound(
+        {
+          state: 'OH',
+          name: 'Maple township',
+          kind: 'township',
+          website: 'https://maple.example.gov/',
+        },
+        2027,
+      ),
+    ).toBe(true);
+  });
+
+  it('builds CivicPlus AgendaCenter and WordPress Jan-Mar upload probe URLs and enforces strict January dates', () => {
+    const probes = buildJanuaryOrgProbeUrls('https://www.perrytwp.example.gov/', 2027);
+    expect(probes).toEqual({
+      civicPlusSearchUrl:
+        'https://www.perrytwp.example.gov/AgendaCenter/Search/?term=&CIDs=all,&startDate=01/01/2027&endDate=01/31/2027&dateRange=&dateSelector=',
+      wordPressUploadUrls: [
+        'https://www.perrytwp.example.gov/wp-content/uploads/2027/01/',
+        'https://www.perrytwp.example.gov/wp-content/uploads/2027/02/',
+        'https://www.perrytwp.example.gov/wp-content/uploads/2027/03/',
+      ],
+    });
+
+    // Strict January date parsing: 11-19-2026 MUST NEVER match January!
+    expect(extractStrictJanuaryDate('11-19-2026 Board Minutes', 2026)).toBeNull();
+    expect(
+      extractStrictJanuaryDate('/wp-content/uploads/2026/01/minutes-11-19-2026.pdf', 2026),
+    ).toBeNull();
+    expect(
+      extractStrictJanuaryDate('/AgendaCenter/ViewFile/Minutes/_11192026-412', 2026),
+    ).toBeNull();
+    expect(extractStrictJanuaryDate('/AgendaCenter/ViewFile/Minutes/_01052026-409', 2026)).toBe(
+      '2026-01-05',
+    );
+    expect(extractStrictJanuaryDate('Organizational Meeting Minutes January 6, 2026', 2026)).toBe(
+      '2026-01-06',
+    );
+    expect(publicationLagDays('2026-01-05', '2026-01-19')).toBe(14);
+  });
+
+  it('classifies January organizational minutes vs agenda signals and logs publication lag days', () => {
+    const indexUrl = 'https://www.perrytwp.example.gov/AgendaCenter';
+    const links = pageLinks(
+      `<a href="/AgendaCenter/ViewFile/Minutes/_01052026-409">Reorganization Meeting Minutes</a>
+       <a href="/AgendaCenter/ViewFile/Agenda/_01052026-409">Reorganization Meeting Agenda</a>
+       <a href="/wp-content/uploads/2026/02/2026-01-06-organizational-minutes.pdf">Organizational Minutes Jan 6, 2026</a>
+       <a href="/wp-content/uploads/2026/01/minutes-11-19-2026.pdf">Minutes 11-19-2026</a>`,
+      indexUrl,
+    );
+    const classified = classifyJanuaryOrgLinks(links, indexUrl, 2026, '2026-01-20');
+    expect(classified.minutesDocuments).toHaveLength(2);
+    expect(
+      classified.minutesDocuments.every((d) => d.kind === 'minutes' && d.isOrganizational),
+    ).toBe(true);
+    expect(
+      classified.minutesDocuments.map((d) => [d.meetingDate, d.addressRule, d.publicationLagDays]),
+    ).toEqual([
+      ['2026-01-06', 'wordpress', 14],
+      ['2026-01-05', 'civicplus', 15],
+    ]);
+    expect(classified.agendaSignals).toHaveLength(1);
+    expect(classified.agendaSignals[0]?.kind).toBe('agenda');
+    expect(classified.skippedNonJanuary).toBe(1);
+
+    const logged: Record<string, unknown>[] = [];
+    logJanuaryOrgDiscovery(
+      {
+        today: '2026-01-20',
+        log: {
+          info: (_event: string, data?: Record<string, unknown>) => {
+            if (data) logged.push(data);
+          },
+        } as unknown as Parameters<typeof logJanuaryOrgDiscovery>[0]['log'],
+      },
+      {
+        state: 'PA',
+        jurisdictionKey: 'census:999001',
+        year: 2026,
+        classification: classified,
+      },
+    );
+    expect(logged).toHaveLength(1);
+    expect(logged[0]).toMatchObject({
+      state: 'PA',
+      minutesCount: 2,
+      organizationalMinutesCount: 2,
+      agendaSignalCount: 1,
+      publicationLagDays: [14, 15],
+      minPublicationLagDays: 14,
+      maxPublicationLagDays: 15,
+    });
   });
 });

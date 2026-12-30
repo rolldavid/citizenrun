@@ -644,4 +644,49 @@ describe('navigation paths for active government sites', () => {
       'harquahala valley fire district',
     ]);
   });
+
+  it('includes all 34 verified Wisconsin official .gov board pages in data/official-body-paths.json', () => {
+    const raw = JSON.parse(readFileSync(join(dataDir(), 'official-body-paths.json'), 'utf8'));
+    const index = directoryIndex(raw);
+    expect(directoryPath('https://shorewoodhillswi.gov/bot')).toBe(true);
+    const wiKeys = [
+      'WI:census:115057',
+      'WI:census:115082',
+      'WI:census:115167',
+      'WI:census:115171',
+      'WI:census:115185',
+      'WI:census:115191',
+      'WI:census:115261',
+      'WI:census:115262',
+      'WI:census:177116',
+      'WI:census:177127',
+      'WI:census:177144',
+      'WI:census:177152',
+      'WI:census:177230',
+      'WI:census:177466',
+      'WI:census:177556',
+      'WI:census:177588',
+      'WI:census:177677',
+      'WI:census:177680',
+      'WI:census:177735',
+      'WI:census:184093',
+      'WI:census:184098',
+      'WI:census:188013',
+      'WI:census:202815',
+      'WI:census:202834',
+      'WI:census:205653',
+      'WI:census:205662',
+      'WI:census:205697',
+      'WI:census:209809',
+      'WI:census:209865',
+      'WI:census:209867',
+      'WI:census:209912',
+      'WI:census:209927',
+      'WI:census:217659',
+      'WI:census:225760',
+    ];
+    for (const key of wiKeys) {
+      expect(index.has(key), key).toBe(true);
+    }
+  });
 });

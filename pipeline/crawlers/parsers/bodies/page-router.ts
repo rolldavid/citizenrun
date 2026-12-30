@@ -2910,6 +2910,10 @@ export function extractRosterRows(
       continue;
     }
 
+    const isRoleCardHeading =
+      ROLE_CARD_HEADING.test(strippedHeading) &&
+      !STAFF_HEADING.test(strippedHeading) &&
+      (!OTHER_BODY.test(strippedHeading) || /^trustee\s*\//i.test(strippedHeading));
     if (isMarkdownHeading) {
       const isTownGroup =
         unit?.kind === 'school_district' &&
@@ -2923,7 +2927,7 @@ export function extractRosterRows(
         continue;
       }
       // Preserve enclosing section heading when each person's name is styled as its own heading.
-      if (!headingHasPeople || headingHasBodyOrOther) {
+      if (!isRoleCardHeading && (!headingHasPeople || headingHasBodyOrOther)) {
         heading = strippedHeading;
         headingLevelNum = level;
         realHeading = true;
@@ -2940,7 +2944,7 @@ export function extractRosterRows(
     ) {
       currentGroupLabel = line.replace(/[:\s]+$/, '').trim();
       continue;
-    } else if (line.length <= 60 && headingHasBodyOrOther && !headingHasPeople) {
+    } else if (line.length <= 60 && headingHasBodyOrOther && !headingHasPeople && !isRoleCardHeading) {
       heading = strippedHeading;
       headingLevelNum = 0;
       realHeading = false;
@@ -4636,4 +4640,196 @@ export function extractTownAllElectedOffices(
   }
 
   return { rows, skippedDelegates, skippedUnmodeled, heldForMarchTurnover };
+}
+
+// --- Structured Board-Page Block Rules (Town Web, WordPress, CivicPlus, Catalis, Wix, Revize) ---
+
+export type BoardPageBlockKind =
+  'role_heading_card' | 'inline_role_pair' | 'table_directory' | 'generic_block';
+
+export type BoardPageBlockMember = {
+  readonly person: readonly [string, string];
+  readonly fullName: string;
+  readonly role: string;
+  readonly heading: string;
+  readonly blockKind: BoardPageBlockKind;
+};
+
+const INLINE_EMAIL_STRIP = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/giu;
+const INLINE_PHONE_STRIP =
+  /(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}(?:\s*(?:ext\.?|x)\s*\d{1,5})?/giu;
+
+const BOARD_MEMBER_ROLE_BLOCK_RE =
+  /\b(?:(?:village|town)\s+president|(?:vice|deputy)\s+president|mayor(?:\s+pro\s+tem(?:pore)?)?|(?:vice|deputy)\s+mayor|(?:town\s+)?(?:board\s+)?chair(?:man|woman|person)?|(?:\d+(?:st|nd|rd|th)\s+)?(?:town\s+)?(?:board\s+)?supervisor(?:\s+(?:i{1,3}|iv|v|[1-5]|#\d+))?|(?:village|town|township)?\s*trustee(?:\s+#?\d+)?|alder(?:man|woman|person)(?:\s+(?:district|ward)\s+\d+)?|council\s*(?:member|man|woman|person)|council(?:l)?or|select(?:man|woman|person))\b/iu;
+
+const BLOCK_OTHER_BODY_SECTION_RE =
+  /\b(?:plan(?:ning)?\s+(?:commission|board|&\s*zoning)|board\s+of\s+(?:appeals|review|adjustment)|zoning\s+board|library\s+board|park(?:s)?\s+(?:board|commission)|police\s+(?:commission|department)|fire\s+(?:commission|department)|housing\s+authority|utility\s+commission|cemetery\s+board|committee\s+members?)\b/iu;
+
+const BLOCK_NON_BOARD_ROLE_RE =
+  /\b(?:clerk(?:\s*[-/]\s*treasurer)?|treasurer|assessor|building\s+inspector|zoning\s+administrator|administrator|manager|attorney|solicitor|engineer|public\s+works|road\s+supervisor|highway|patrolman|police\s+chief|fire\s+chief|constable|municipal\s+judge|court\s+clerk|librarian|superintendent|secretary|foreman|operator|animal\s+control|inspector|staff)\b/iu;
+
+function cleanBlockLine(raw: string): string {
+  return raw
+    .replace(INLINE_EMAIL_STRIP, ' ')
+    .replace(INLINE_PHONE_STRIP, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function isGoverningRoleBlock(roleText: string): boolean {
+  if (roleText === '' || roleText.length > 140) return false;
+  if (HARD_STAFF_ROLE.test(roleText) || FORMER_V2.test(roleText)) return false;
+  if (BLOCK_OTHER_BODY_SECTION_RE.test(roleText)) return false;
+  if (
+    BLOCK_NON_BOARD_ROLE_RE.test(roleText) &&
+    !/\b(?:president|trustee|supervisor|chair(?:man|woman|person)?|mayor|alder|council)\b/iu.test(
+      roleText,
+    )
+  ) {
+    return false;
+  }
+  if (
+    /\b(?:road|highway|water|sewer|streets?|parks?|maintenance)\s+supervisor\b/iu.test(roleText)
+  ) {
+    return false;
+  }
+  if (
+    /\b(?:plan(?:ning)?|zoning|appeals|review|library|park|ethics|housing)\b/iu.test(roleText) &&
+    /\bchair/iu.test(roleText)
+  ) {
+    return false;
+  }
+  return BOARD_MEMBER_ROLE_BLOCK_RE.test(roleText);
+}
+
+/**
+ * Extracts governing-body members from official municipal board pages across common CMS block
+ * layouts (Town Web role-heading cards, WordPress inline `Role – Name` / `Name, Role` blocks,
+ * CivicPlus directory tables, Catalis/eGov, Wix, GoDaddy, and Revize pages). Strips street
+ * addresses, emails, and phones in memory, skips secondary boards (Plan Commission, Board of
+ * Appeals, Board of Review) and staff/clerk/treasurer rows, and deduplicates by person.
+ */
+export function extractBoardPageBlocks(
+  html: string,
+  unit: RouterUnit,
+): readonly BoardPageBlockMember[] {
+  const lines = stripAddressLines(extractStructuredLines(html));
+  const ownWords = ownWordsOf(`${unit.name} ${unit.county ?? ''}`);
+  const out = new Map<string, BoardPageBlockMember>();
+
+  let sectionHeading = '';
+  let inOtherBody = false;
+
+  const recordMember = (
+    pair: readonly [string, string],
+    role: string,
+    blockKind: BoardPageBlockKind,
+  ): void => {
+    const key = `${pair[0]}|${pair[1]}`;
+    if (out.has(key)) return;
+    const cap = (s: string) =>
+      s
+        .split(/([-'])/u)
+        .map((part) =>
+          part === '-' || part === "'" || part === ''
+            ? part
+            : (part[0]?.toUpperCase() ?? '') + part.slice(1),
+        )
+        .join('');
+    out.set(key, {
+      person: pair,
+      fullName: `${cap(pair[0])} ${cap(pair[1])}`,
+      role: role
+        .replace(/^#+ ?/u, '')
+        .replace(/[:|]+$/u, '')
+        .trim()
+        .slice(0, 120),
+      heading: sectionHeading.slice(0, 80),
+      blockKind,
+    });
+  };
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const rawLine = lines[i] ?? '';
+    const isHeading = /^#{1,6} /u.test(rawLine);
+    const clean = cleanBlockLine(rawLine.replace(/^#+ ?/u, ''));
+    if (clean === '') continue;
+
+    // Detect section switches into non-governing boards (Plan Commission, Board of Appeals, etc.).
+    if (isHeading || clean.length <= 70) {
+      if (BLOCK_OTHER_BODY_SECTION_RE.test(clean) && !STRONG_HEADING.test(clean)) {
+        inOtherBody = true;
+        sectionHeading = clean;
+        continue;
+      }
+      if (
+        STRONG_HEADING.test(clean) ||
+        /^(?:village|town|city)\s+(?:officials|board|government|council)\b/iu.test(clean) ||
+        /^common\s+council$/iu.test(clean) ||
+        /^officials$/iu.test(clean)
+      ) {
+        inOtherBody = false;
+        sectionHeading = clean;
+        if (extractPersons(clean, ownWords).length === 0) continue;
+      }
+    }
+    if (inOtherBody) continue;
+
+    // 1. Role-heading / label card: current line holds a single governing-body role (with no person),
+    //    and one of the next two lines holds the member's name.
+    const linePeople = extractPersons(clean, ownWords);
+    if (linePeople.length === 0 && isGoverningRoleBlock(clean) && clean.length <= 90) {
+      for (let offset = 1; offset <= 2 && i + offset < lines.length; offset += 1) {
+        const nextRaw = lines[i + offset] ?? '';
+        if (
+          /^#{1,6} /u.test(nextRaw) &&
+          isGoverningRoleBlock(cleanBlockLine(nextRaw.replace(/^#+ ?/u, '')))
+        ) {
+          break;
+        }
+        const nextClean = cleanBlockLine(nextRaw.replace(/^#+ ?/u, ''));
+        if (BLOCK_OTHER_BODY_SECTION_RE.test(nextClean)) break;
+        const nextPeople = extractPersons(nextClean, ownWords);
+        if (nextPeople.length === 1 && nextPeople[0] !== undefined) {
+          recordMember(nextPeople[0], clean, isHeading ? 'role_heading_card' : 'generic_block');
+          break;
+        }
+      }
+      continue;
+    }
+
+    // 2. Table directory row (`Name | Role | ...` or `Role | Name | ...`).
+    if (clean.includes('|') && linePeople.length > 0 && isGoverningRoleBlock(clean)) {
+      const cells = clean
+        .split('|')
+        .map((c) => c.trim())
+        .filter(Boolean);
+      const roleCell =
+        cells.find((c) => isGoverningRoleBlock(c) && extractPersons(c, ownWords).length === 0) ??
+        clean;
+      for (const pair of linePeople) {
+        recordMember(pair, roleCell, 'table_directory');
+      }
+      continue;
+    }
+
+    // 3. Inline `Role – Name` / `Name, Role` / `Name - Role` pair on one line.
+    if (linePeople.length > 0 && isGoverningRoleBlock(clean)) {
+      for (const pair of linePeople) {
+        recordMember(pair, clean, 'inline_role_pair');
+      }
+      continue;
+    }
+
+    // 4. Name line followed immediately by a role line (`Name\nTrustee` or `Name\nAlderman District 1`).
+    if (linePeople.length === 1 && linePeople[0] !== undefined && i + 1 < lines.length) {
+      const nextRaw = lines[i + 1] ?? '';
+      const nextClean = cleanBlockLine(nextRaw.replace(/^#+ ?/u, ''));
+      if (extractPersons(nextClean, ownWords).length === 0 && isGoverningRoleBlock(nextClean)) {
+        recordMember(linePeople[0], nextClean, 'generic_block');
+      }
+    }
+  }
+
+  return [...out.values()];
 }
