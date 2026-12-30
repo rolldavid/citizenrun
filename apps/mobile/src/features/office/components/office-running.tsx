@@ -1,3 +1,4 @@
+import { candidatePartyOf } from '@citizenrun/shared/pages/office-running';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -13,7 +14,7 @@ import { noSnippet } from '@/ui/web-attrs';
 import type { OfficeBlockProps } from './office-block';
 import { ROWS } from './office-facts';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { candidatePartyOf, presentRunning } from './present-office';
+import { presentRunning } from './present-office';
 
 const SHOW_ALL: ViewStyle = { alignItems: 'flex-start', marginTop: space.x2 };
 // The people who say they are running stand apart from the people who filed.

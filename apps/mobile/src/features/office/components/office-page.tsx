@@ -1,6 +1,7 @@
 import { candidatesExpected, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSectionAddress } from '@citizenrun/shared';
 import { presentAbout } from '@citizenrun/shared/pages/office-about';
+import type { OfficeDetailId } from '@citizenrun/shared/pages/office-parts';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -19,7 +20,7 @@ import { OfficeRunning } from '@/features/office/components/office-running';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
 import { OfficeWhere } from '@/features/office/components/office-where';
 import { discussSubjectOf, presentActions } from '@/features/office/components/present-office';
-import type { OfficeBlockId, OfficeDetailId } from '@/features/office/components/present-office';
+import type { OfficeBlockId } from '@/features/office/components/present-office';
 import { PAGE_TOP, useOfficeFrame } from '@/features/office/components/use-office-frame';
 import { useOfficeT } from '@/features/office/components/use-office-t';
 import {
