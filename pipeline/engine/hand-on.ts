@@ -1,5 +1,6 @@
 // Starts the next part of a chain of runs. While the engine is off GitHub refuses to start it: then
-// a note is left in the data bucket, and the valve starts that part when the engine is on again.
+// a note is left in the data bucket, and the valve starts that part when the engine is on again. A
+// workflow that somebody else turned off is no reason for a note: nobody would come back to it.
 //   pnpm run engine:hand-on <workflow file> <input>=<value> ...
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -7,15 +8,15 @@ import { createLogger } from '@citizenrun/shared';
 import { loadEnv } from '../env.ts';
 import { createDataBucket, dataBucketConfig } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
-import { CUT_CHAINS_PREFIX } from './files.ts';
+import { CUT_CHAINS_PREFIX, VALVE_STATE_KEY } from './files.ts';
 import { GitHubError, createGitHub } from './github.ts';
 import type { GitHub } from './github.ts';
-import { CutChainSchema } from './plan.ts';
+import { CutChainSchema, ValveStateSchema } from './plan.ts';
 
 /** Starts `file` with `inputs`, or leaves the note. Throws when GitHub refuses for another reason. */
 export async function handOn(input: {
   readonly github: Pick<GitHub, 'start' | 'states'>;
-  readonly bucket: Pick<DataBucket, 'putJson'>;
+  readonly bucket: Pick<DataBucket, 'getJson' | 'putJson'>;
   readonly file: string;
   readonly inputs: Readonly<Record<string, string>>;
   readonly now: Date;
@@ -27,7 +28,9 @@ export async function handOn(input: {
     if (!(error instanceof GitHubError)) {
       throw error;
     }
-    if ((await input.github.states()).get(input.file) !== 'disabled_manually') {
+    const remembered = await input.bucket.getJson(VALVE_STATE_KEY, ValveStateSchema);
+    const byTheValve = remembered?.turned_off.some(({ file }) => file === input.file) === true;
+    if (!byTheValve || (await input.github.states()).get(input.file) !== 'disabled_manually') {
       throw error;
     }
     await input.bucket.putJson(
