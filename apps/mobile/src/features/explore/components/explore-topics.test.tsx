@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import type { JSX } from 'react';
+import { View } from 'react-native';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -119,6 +120,32 @@ describe('the line round a chosen topic', () => {
       // "All issues" is one control: it is shaded whole.
       expect(drawn(label('all')).borderTopRightRadius).toBe(of.borderTopLeftRadius);
     }
+  });
+});
+
+describe('the line over the topics of a phone', () => {
+  // The room between the gutters of a window 360 wide is 328.
+  const drawAt = (widths: readonly [number, number]): string | null => {
+    setViewport(360, 740);
+    const width = vi
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.querySelector('[data-testid^="end-"]') === null ? widths[0] : widths[1];
+      });
+    renderWithProviders(
+      <ExploreTopics
+        data={DATA}
+        end={(short) => <View testID={short ? 'end-short' : 'end-whole'} />}
+      />,
+    );
+    width.mockRestore();
+    return screen.getByTestId(/^end-/).getAttribute('data-testid');
+  };
+
+  it('asks what stands at its end to be short only where the words leave no room for it', () => {
+    expect(drawAt([42, 274])).toBe('end-whole');
+    cleanup();
+    expect(drawAt([42, 275])).toBe('end-short');
   });
 });
 

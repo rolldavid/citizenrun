@@ -349,7 +349,10 @@ function PhoneBody({
         >
           {/* The chips scroll sideways from edge to edge. */}
           <View style={[bleed, TOPICS_OVER_LIST]}>
-            <ExploreTopics data={data} end={<ExploreModeSwitch data={data} />} />
+            <ExploreTopics
+              data={data}
+              end={(short) => <ExploreModeSwitch data={data} short={short} />}
+            />
           </View>
           <ExploreHeading data={data} headingRef={headingRef} />
         </MeasuredRow>

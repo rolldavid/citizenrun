@@ -7,7 +7,7 @@ import { Button, QUIET_EDGE } from '@/ui/components/button';
 import { Text } from '@/ui/components/text';
 import { motion } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { size, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 import type { ExploreReadyData } from '../view-models/explore.types';
 
@@ -16,19 +16,10 @@ import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { ALL_TOPICS_ID, presentTopics } from './present-topics';
 import type { Topic } from './present-topics';
 import { FittedTopics, ScrollingTopics } from './topic-row';
+import { TopicsHead } from './topics-head';
 import { TopicsNotice } from './topics-notice';
 import { useExploreT } from './use-explore-t';
 
-const HEAD: ViewStyle = {
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: space.x3,
-  minHeight: size.target,
-  marginBottom: space.x2,
-};
-// The panel's button, then what the screen puts at the end of the line.
-const HEAD_END: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x4 };
 const LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
 const TOPICS: ViewStyle = { flex: 1, minWidth: 0 };
 const UNDER: ViewStyle = { paddingTop: space.x2 };
@@ -101,8 +92,8 @@ export function ExploreTopics({
   coveredEnd?: number;
   /** The panel's button where the caller draws it. */
   button?: { ref: React.RefObject<ViewInstance | null>; open: boolean; onClose: () => void };
-  /** What a phone has at the end of the heading's line. */
-  end?: ReactNode;
+  /** What a phone has at the end of the heading's line, which is short where the words leave no room. */
+  end?: (short: boolean) => ReactNode;
 }): JSX.Element {
   const { t } = useExploreT();
   const { breakpoint, gutter } = useBreakpoint();
@@ -209,17 +200,7 @@ export function ExploreTopics({
   if (compact) {
     return (
       <View>
-        {floats ? null : (
-          <View style={[HEAD, { paddingHorizontal: gutter }]}>
-            <Text role="label" heading={2}>
-              {t('explore:topics.label')}
-            </Text>
-            <View style={HEAD_END}>
-              {openButton}
-              {end}
-            </View>
-          </View>
-        )}
+        {floats ? null : <TopicsHead button={openButton} end={end} />}
         {data.issuesFailed ? null : <ScrollingTopics {...row} coveredEnd={coveredEnd} />}
         {floats && notice.text === null ? null : under}
         {panel}
