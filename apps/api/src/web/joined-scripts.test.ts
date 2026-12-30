@@ -64,17 +64,16 @@ describe('joinedPageAt', () => {
   });
 });
 
-it('asks for the library behind the joined file, after the code the page waits for', () => {
+it('names the joined file and the library after it, and has the browser fetch neither yet', () => {
   expect(withJoinedScript(ENTRY, SCRIPT, [LIBRARY])).toBe(
-    `${ENTRY}<script src="${SCRIPT}" defer data-os-joined></script>` +
-      `<link rel="preload" as="script" href="${LIBRARY}" fetchpriority="low">`,
+    `${ENTRY}<template data-os-joined="${SCRIPT}" data-os-soon="${LIBRARY}"></template>`,
   );
 });
 
 it('names the joined file behind the last script of the app, and nowhere without the app', () => {
   const other = '<script src="/other.js"></script>';
   expect(withJoinedScript(`<body>${ENTRY}${ENTRY}${other}</body>`, SCRIPT)).toBe(
-    `<body>${ENTRY}${ENTRY}<script src="${SCRIPT}" defer data-os-joined></script>${other}</body>`,
+    `<body>${ENTRY}${ENTRY}<template data-os-joined="${SCRIPT}"></template>${other}</body>`,
   );
   expect(withJoinedScript(`<body>${other}</body>`, SCRIPT)).toBe(`<body>${other}</body>`);
 });

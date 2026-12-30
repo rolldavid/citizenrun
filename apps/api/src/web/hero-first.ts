@@ -10,9 +10,6 @@ const PAINT_ALLOWANCE_MS = 300;
 const APP_SCRIPT =
   /<script\b(?=[^>]*\sdefer(?:[\s=>]))[^>]*?\ssrc="(\/_expo\/static\/[^"]+)"[^>]*><\/script>/gi;
 
-/** The page's joined file, which the app's first file waits for by this mark. */
-const JOINED = /\sdata-os-joined(?=[\s=>])/i;
-
 /**
  * Adds the held scripts, in their order, once the hero's image is painted: at the browser's own
  * report of that paint, or a moment after the image is decoded. They are added at once when the
@@ -21,7 +18,7 @@ const JOINED = /\sdata-os-joined(?=[\s=>])/i;
  */
 export const HERO_FIRST_JS =
   "(function(){var d=document,links=d.querySelectorAll('link[data-os-app]'),done=false;" +
-  "var start=function(){if(done){return;}done=true;for(var i=0;i<links.length;i+=1){var s=d.createElement('script');s.src=links[i].href;s.async=false;if(links[i].hasAttribute('data-os-joined')){s.setAttribute('data-os-joined','');}d.body.appendChild(s);}};" +
+  "var start=function(){if(done){return;}done=true;for(var i=0;i<links.length;i+=1){var s=d.createElement('script');s.src=links[i].href;s.async=false;d.body.appendChild(s);}};" +
   "var img=d.querySelector('#os-hero img');" +
   "if(!img||!img.decode||d.visibilityState==='hidden'){start();return;}" +
   `setTimeout(start,${String(HERO_FIRST_LIMIT_MS)});` +
@@ -37,8 +34,8 @@ export const HERO_FIRST_JS =
 export function holdAppScripts(html: string): string {
   const held = html.replace(
     APP_SCRIPT,
-    (element, src: string) =>
-      `<link rel="preload" as="script" href="${src}" fetchpriority="low" data-os-app${JOINED.test(element) ? ' data-os-joined' : ''}>`,
+    (_element, src: string) =>
+      `<link rel="preload" as="script" href="${src}" fetchpriority="low" data-os-app>`,
   );
   const end = held.lastIndexOf('</body>');
   return held === html || end === -1

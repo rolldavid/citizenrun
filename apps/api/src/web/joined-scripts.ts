@@ -6,8 +6,7 @@ import type { Deps } from '../deps.ts';
 import { errorClassOf } from '../lib/process-errors.ts';
 
 // The code of the pages people open first, as the export holds it: one file per page beside the
-// chunks it is made of. The page names its file, so that code comes beside the app's first file and
-// not after it.
+// chunks it is made of. The page names its file, and the app's first file fetches it as it runs.
 
 const LIST_FILE = '_expo/static/js/first/pages.json';
 
@@ -59,10 +58,10 @@ export function joinedPageAt<Page extends Pick<JoinedPages[number], 'paths' | 'q
 }
 
 /**
- * The page with one more script behind the app's own, marked for the app's first file, which runs
- * before it and waits for it. Behind it stand the chunks of a library the page needs soon: they are
- * fetched when the app's code is on its way, and nothing waits for them. A page that loads no app
- * stays as it is.
+ * The page with the name of its joined file behind the app's own scripts, and of the chunks of a
+ * library it needs soon after. The browser fetches neither by itself: on a slow line they would take
+ * from the app's first file, and nothing is drawn before that one has run. It reads the names and
+ * fetches the file, then the library. A page that loads no app stays as it is.
  */
 export function withJoinedScript(
   indexHtml: string,
@@ -74,8 +73,6 @@ export function withJoinedScript(
     return indexHtml;
   }
   const at = last.index + last[0].length;
-  const soon = preload.map(
-    (href) => `<link rel="preload" as="script" href="${href}" fetchpriority="low">`,
-  );
-  return `${indexHtml.slice(0, at)}<script src="${script}" defer data-os-joined></script>${soon.join('')}${indexHtml.slice(at)}`;
+  const soon = preload.length === 0 ? '' : ` data-os-soon="${preload.join(' ')}"`;
+  return `${indexHtml.slice(0, at)}<template data-os-joined="${script}"${soon}></template>${indexHtml.slice(at)}`;
 }
