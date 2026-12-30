@@ -43,6 +43,12 @@ export function arEnrPageUrl(date: string): string | null {
   return `https://${AR_ENR_SITE_HOST}/#election=${AR_ENR_ELECTIONS[date] ?? ''}`;
 }
 
+/** The direct JSON export URL for an Arkansas Tally ENR election; null when unrecorded. */
+export function arEnrDownloadUrl(date: string): string | null {
+  if (!Object.hasOwn(AR_ENR_ELECTIONS, date)) return null;
+  return `https://results.tally-enr.com/results/arkansas/${AR_ENR_ELECTIONS[date] ?? ''}/FullDataFile.json`;
+}
+
 /**
  * Arkansas Tally ENR party UUIDs mapped to standard party codes (null for nonpartisan choices and
  * ballot-measure FOR/AGAINST choices).
@@ -320,9 +326,16 @@ export function createArResults(deps: NdEnrDeps = AR_ENR_LIVE_DEPS): StateResult
         return downloadExport(ctx, source, { date, url: workbook.url, fileName, previous });
       }
       const pageUrl = arEnrPageUrl(date);
+      const downloadUrl = arEnrDownloadUrl(date);
       const electionId = AR_ENR_ELECTIONS[date];
       if (pageUrl === null || electionId === undefined) return null;
-      return fetchTallyEnrExport(ctx, source, deps, { date, electionId, pageUrl, previous });
+      return fetchTallyEnrExport(ctx, source, deps, {
+        date,
+        electionId,
+        pageUrl,
+        downloadUrl,
+        previous,
+      });
     },
 
     parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {

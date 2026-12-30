@@ -93,6 +93,7 @@ export const links: Links = {
   readPublicPageData: () => null,
   pageViewer: () => null,
   removePublicHero: () => undefined,
+  hasPublicHero: () => false,
   keepAddress: () => () => undefined,
   sendBeacon: () => undefined,
   viewTransitionsSupported: false,

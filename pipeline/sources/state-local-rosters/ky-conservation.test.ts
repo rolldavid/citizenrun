@@ -13,6 +13,7 @@ import { KY_COURTS } from './ky-courts.ts';
 import { KY_KACO_OFFICIALS } from './ky-kaco-officials.ts';
 import { KY_DOR_PVA } from './ky-dor-pva.ts';
 import { KY_COUNTY_WEBSITES } from './ky-websites.ts';
+import { KY_DLG_CITIES } from './ky-dlg-cities.ts';
 import { kySources } from './ky.ts';
 import { OPEN_DATA_WORKS_OFFICIALS } from './open-data-works.ts';
 import {
@@ -348,6 +349,7 @@ describe('Kentucky conservation district supervisors', () => {
         KY_COUNTY_WEBSITES.key,
         KY_DOR_PVA.key,
         KY_KACO_OFFICIALS.key,
+        KY_DLG_CITIES.key,
         OPEN_DATA_WORKS_OFFICIALS.key,
         ...countyLocalDirectoryReaders('KY').map(([key]) => key),
       ]),

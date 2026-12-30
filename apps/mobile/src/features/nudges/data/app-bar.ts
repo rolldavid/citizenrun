@@ -5,7 +5,7 @@ import { storage } from '@/platform/storage';
 import { readStored } from './storage-read';
 import { notifyVisit, visit } from './visit-state';
 
-/** The page data routes whose page keeps the place of a closed bar; the landing page does not. */
+/** The page data routes whose page keeps the place of a closed bar, with or without a view of the server. */
 const TAKEN_OVER_ROUTES: ReadonlySet<string> = new Set(['office', 'person', 'user', 'post']);
 
 function hydrated(): boolean {
@@ -33,10 +33,12 @@ function fixBarAtLoad(pathname: string): void {
   if (bar.closedAtLoad === null) {
     bar.closedAtLoad = !isAppBarShowing();
     bar.firstPath = pathname;
+    bar.hadView = links.hasPublicHero();
   }
 }
 
-/** True on the first path of a taken-over public page whose bar was closed before this load. Where the
+/** True on the first path of a page the server drew, whose bar was closed before this load; the landing
+ *  has no place for one. Where the
  *  app is not offered the server's page has no place for a bar, so none is kept (PC6B-37). */
 export function appBarReserveSlot(pathname: string): boolean {
   if (!hydrated()) {
@@ -49,8 +51,8 @@ export function appBarReserveSlot(pathname: string): boolean {
     links.appPromotionSupported &&
     links.appOffered &&
     bar.closedAtLoad === true &&
-    route !== null &&
-    TAKEN_OVER_ROUTES.has(route) &&
+    route !== 'landing' &&
+    (bar.hadView || (route !== null && TAKEN_OVER_ROUTES.has(route))) &&
     !bar.reserveSpent &&
     pathname === bar.firstPath
   );

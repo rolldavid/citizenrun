@@ -94,6 +94,22 @@ export async function compressBytes(bytes: Uint8Array): Promise<Copies> {
 }
 
 /**
+ * The same with the smallest Brotli copy there is. It takes many times as long, which the image build
+ * has and a start does not. The highest quality is not the smallest for every file, so both are made.
+ */
+export async function compressSmallest(bytes: Uint8Array): Promise<Copies> {
+  const [copies, strongest] = await Promise.all([
+    compressBytes(bytes),
+    brotliAsync(bytes, {
+      params: { [zlibConstants.BROTLI_PARAM_QUALITY]: zlibConstants.BROTLI_MAX_QUALITY },
+    }),
+  ]);
+  return strongest.byteLength < copies.br.byteLength
+    ? { gzip: copies.gzip, br: new Uint8Array(strongest) }
+    : copies;
+}
+
+/**
  * Writes the list and the copies of the export at `root` into `packDir`, replacing what was there.
  * Rejects with `ExportIncompleteError` when the page or a chunk asks for a chunk that is not there.
  */
@@ -119,7 +135,7 @@ export async function packExport(root: string, packDir: string): Promise<{ files
         }
       }
     }
-    const copies = isCompressedPath(path) ? await compressBytes(bytes) : null;
+    const copies = isCompressedPath(path) ? await compressSmallest(bytes) : null;
     files.push({
       path,
       bytes: bytes.byteLength,

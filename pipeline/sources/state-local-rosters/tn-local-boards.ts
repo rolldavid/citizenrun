@@ -526,3 +526,67 @@ export async function readTnLocalSource(
     unreadLines: parsed.unreadLines,
   };
 }
+
+/**
+ * Reads verified Tennessee county local-results sources (`TN_LOCAL_SOURCES`), combining
+ * certified official rows across counties while keeping unofficial sources out of seated
+ * officeholder promotion.
+ */
+export async function readTnLocalBoards(
+  ctx: RunContext,
+  opts?: {
+    readonly sources?: readonly TnLocalSourceSpec[];
+    readonly termStartDate?: string | null;
+  },
+): Promise<DirectoryRead> {
+  const sources = (opts?.sources ?? TN_LOCAL_SOURCES).filter(
+    (spec) => spec.officialStatus === 'official',
+  );
+  const allRows: DirectoryRow[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+  const unreadLines: string[] = [];
+  let documents = 0;
+  let droppedContact = 0;
+
+  for (const spec of sources) {
+    const read = await readTnLocalSource(ctx, spec, {
+      ...(opts?.termStartDate !== undefined ? { termStartDate: opts.termStartDate } : {}),
+    });
+    if (read.kind !== 'ok') {
+      if (read.kind === 'refused') refused.push(spec.url);
+      else failed.push(spec.url);
+      continue;
+    }
+    documents += read.counts.documents;
+    droppedContact += read.counts.droppedContact;
+    allRows.push(...read.rows);
+    refused.push(...read.refused);
+    failed.push(...read.failed);
+    unreadLines.push(...read.unreadLines);
+  }
+
+  if (documents === 0 && failed.length > 0 && refused.length === 0) {
+    return readFailure(TN_LOCAL_BOARDS.key, {
+      kind: 'fetch_error',
+      url: sources[0]?.url ?? TN_LOCAL_BOARDS.url,
+    });
+  }
+
+  const cleaned = cleanRows(allRows);
+  const safeUnread = withoutContact(unreadLines);
+  return {
+    kind: 'ok',
+    directory: TN_LOCAL_BOARDS.key,
+    rows: cleaned.rows,
+    counts: countsOf(
+      cleaned.rows,
+      documents,
+      droppedContact + cleaned.droppedContact,
+      safeUnread.length,
+    ),
+    refused,
+    failed,
+    unreadLines: safeUnread,
+  };
+}

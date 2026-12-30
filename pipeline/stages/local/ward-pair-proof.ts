@@ -408,11 +408,17 @@ function readAfterWard(lines: readonly string[], today: string): ReadingResult {
 
 function readUnderHeading(lines: readonly string[], today: string): ReadingResult {
   const byWard = new Map<number, RawSlot[]>();
+  const seenWardHeadings = new Set<number>();
   let currentWard: number | null = null;
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i] ?? '';
     const ward = parseWardNumber(line);
     if (ward !== null && isPureWardHeading(line)) {
+      // Repeated identical ward labels indicate per-card labels rather than section headings.
+      if (seenWardHeadings.has(ward)) {
+        return { strategy: 'under_heading', byWard: new Map() };
+      }
+      seenWardHeadings.add(ward);
       currentWard = ward;
       continue;
     }

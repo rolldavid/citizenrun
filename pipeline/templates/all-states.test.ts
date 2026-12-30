@@ -113,8 +113,7 @@ function uncitableHosts(
   const forbidden = rows.filter((row) => row.forbidden);
   const ownerSaved = (row: (typeof forbidden)[number]): boolean =>
     row.mode === 'manual' && row.owner_item !== undefined;
-  const hostsOf = (row: (typeof forbidden)[number]): readonly string[] =>
-    sourceHosts(row as SourceEntry);
+  const hostsOf = (row: (typeof forbidden)[number]): readonly string[] => sourceHosts(row);
   const refused = new Set(forbidden.filter((row) => !ownerSaved(row)).flatMap(hostsOf));
   return [...refused];
 }

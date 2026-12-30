@@ -7,6 +7,8 @@ import type { ThemeColors } from './tokens';
 export type TextTone =
   | 'primary'
   | 'secondary'
+  /** Under 4.5:1 on most grounds: for a mark, or for words where the pair has been measured. */
+  | 'quiet'
   | 'inverse'
   | 'inverseSecondary'
   | 'onAccent'
@@ -34,6 +36,8 @@ export function toneColor(colors: ThemeColors, tone: ResolvedTone): string {
       return colors.text;
     case 'secondary':
       return colors.textSecondary;
+    case 'quiet':
+      return colors.rule;
     case 'inverse':
       return colors.inverseText;
     case 'inverseSecondary':

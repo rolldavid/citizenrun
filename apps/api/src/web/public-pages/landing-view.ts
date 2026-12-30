@@ -2,9 +2,10 @@
 // and every step in words, so a visitor reads it and goes on before the app has started, and all of it
 // without scripts. The app draws the same words in the same places and removes this block.
 import { MARK_BESIDE_NAME, WORDMARK } from '@citizenrun/cards';
-import { landingSteps, size, START_PATH } from '@citizenrun/shared';
+import { FIRST_VIEW, LANDING_CONTROLS, landingSteps, size, START_PATH } from '@citizenrun/shared';
 import type { LandingOpen, LandingStepId, TFunction } from '@citizenrun/shared';
 import { brandMark } from '../brand-header.ts';
+import { EARLY_PRESS } from '../early-press.ts';
 import { escapeHtml } from '../escape.ts';
 import type { PageContext } from './context.ts';
 import { serverIcon } from './explore-icons.ts';
@@ -27,6 +28,18 @@ function lockup(appName: string): string {
   );
 }
 
+/** The field for a ZIP code with its button. What is typed stays there until the app takes it. */
+function zipOf(t: TFunction): string {
+  const label = escapeHtml(t('common:ui.zip.label'));
+  const group = `${FIRST_VIEW.group}="place"`;
+  return (
+    `<div class="os-landing__zip"><label class="os-landing__code">${serverIcon('pin', size.icon.medium)}` +
+    `<span class="os-landing__entry"><input type="text" placeholder=" " aria-label="${label}" inputmode="numeric" autocomplete="postal-code" autocorrect="off" maxlength="10" enterkeyhint="go" ${FIRST_VIEW.control}="${LANDING_CONTROLS.zip}" ${group}>` +
+    `<span class="os-landing__empty" aria-hidden="true">${label}</span></span></label>` +
+    `<button type="button" class="os-landing__show" ${FIRST_VIEW.control}="${LANDING_CONTROLS.zipGo}" ${group}>${escapeHtml(t('landing:hero.showOffices'))}</button></div>`
+  );
+}
+
 /** The `#os-hero` block of `/`; `card` is the drawn office with its link, or nothing. */
 export function landingView(input: { open: LandingOpen; card: string }, ctx: PageContext): string {
   const { t, appName } = ctx;
@@ -41,14 +54,13 @@ export function landingView(input: { open: LandingOpen; card: string }, ctx: Pag
     )
     .join('');
   return (
-    '<div id="os-hero" class="os-landing"><div class="os-landing__sky os-landing__first">' +
+    `<div id="os-hero" class="os-landing">${EARLY_PRESS}<div class="os-landing__sky os-landing__first">` +
     `<div class="os-landing__bar">${lockup(appName)}<nav class="os-landing__nav" aria-label="${words('common:ui.nav.main')}">` +
     `<a href="/sign-in">${words('landing:nav.signIn')}</a><a class="os-landing__up" href="/welcome">${words('landing:nav.signUp')}</a>` +
     `<a class="os-landing__in" href="${START_PATH}">${words('landing:nav.explore')}</a></nav></div>` +
     `<div class="os-landing__words"><h1>${words('landing:hero.title')}</h1>` +
     `<p class="os-landing__claim">${words('landing:hero.line')}</p>${explore}` +
-    `<p class="os-landing__or" aria-hidden="true">${words('landing:hero.zip')}</p>` +
-    `<div class="os-landing__zip" aria-hidden="true">${serverIcon('pin', size.icon.medium)}<span>${words('common:ui.zip.label')}</span><b>${words('landing:hero.showOffices')}</b></div></div>` +
+    `<p class="os-landing__or">${words('landing:hero.zip')}</p>${zipOf(t)}</div>` +
     `${input.card}</div>${steps}` +
     `<section class="os-landing__sky os-landing__end"><h2>${words('landing:close.title')}</h2>${explore}</section></div>`
   );

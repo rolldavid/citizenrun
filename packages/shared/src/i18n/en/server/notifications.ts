@@ -312,6 +312,11 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] {{source}} not read completely for {{days}} days',
       body: 'No read of the {{source}} list of {{state}} was complete in the last {{days}} days. Rows of the last one that could not be read or used: {{badRows}} (0 means that a part of the list was missing). Until a read is complete nobody who leaves the list is shown as withdrawn.',
     },
+    resultsDarkStates: {
+      subject:
+        '[{{appName}} {{env}}] Results missing or low: {{darkCount}} dark, {{halfDarkCount}} half-dark',
+      body: 'Results health check on {{date}} found {{darkCount}} dark states ({{darkStates}}) and {{halfDarkCount}} half-dark states ({{halfDarkStates}}); {{newCount}} new since the last alert.',
+    },
     modelRejected: {
       subject: '[{{appName}} {{env}}] Model {{name}} {{version}} rejected',
       body: 'The model failed registration: {{reason}}.',

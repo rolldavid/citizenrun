@@ -78,6 +78,11 @@ import {
   WI_TYPE_A_SPRING_NOTICES,
   readWiSpringNotices,
 } from '../../../sources/state-local-rosters/wi-spring-notices.ts';
+import {
+  WI_WRDA_REGISTERS,
+  readWiWrdaRegisters,
+} from '../../../sources/state-local-rosters/wi-wrda-registers.ts';
+import { WI_TOWN_CAUCUS_KEY, readWiTownCaucus } from '../../../sources/wi-town-caucus.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
@@ -109,6 +114,8 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readStatePartyBatch19(ctx, 'wi-democratic-congressional-chairs'),
   ],
   ...WI_BATCH23_READERS,
+  [WI_WRDA_REGISTERS.key, (ctx) => readWiWrdaRegisters(ctx)],
+  [WI_TOWN_CAUCUS_KEY, (ctx) => readWiTownCaucus(ctx)],
   ...countyLocalDirectoryReaders('WI'),
   [WI_TYPE_A_SPRING_NOTICES.key, (ctx) => readWiSpringNotices(ctx)],
 ];

@@ -1,17 +1,13 @@
 import {
-  MAP_WEB_CSS,
   OVERLAY_SOURCE_ID,
   WEB_MERCATOR_WORLD_M,
   mapThemeTokens,
-  mapWebCssVariables,
   mercatorBoundsToLngLat,
   outlineToGeoJson,
-  typeRoles,
 } from '@citizenrun/shared';
 import type { OutlineInput } from '@citizenrun/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
-import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { map } from '@/platform/map';
 import type {
@@ -132,7 +128,6 @@ export function DistrictMap({
   onStateChange,
 }: DistrictMapProps): JSX.Element {
   const theme = useTheme();
-  const { t } = useTranslation(['explore']);
   const surface = useRef<MapHandle>(null);
   // The style alone is no map yet, its tiles are on their way. What the first whole view holds decides,
   // once: a map that stands does not go again for a tile that fails later.
@@ -151,14 +146,6 @@ export function DistrictMap({
     [theme.name, sources, state, wholeState],
   );
   const padding = box === null ? null : roomAround(box, outline.bbox, cornerTaken);
-  const attributionShort = t('explore:map.attributionShort');
-  const webStyle = useMemo(
-    () => ({
-      css: MAP_WEB_CSS,
-      cssVariables: mapWebCssVariables(theme.color, typeRoles.meta, attributionShort),
-    }),
-    [theme.color, attributionShort],
-  );
   useEffect(() => {
     if (data === null) onStateChange('error');
   }, [data, onStateChange]);
@@ -200,7 +187,7 @@ export function DistrictMap({
           attributionCompact={false}
           focusable={false}
           attributionButton={false}
-          webStyle={webStyle}
+          webStyle={null}
           renderMode="composited"
           accessibilityLabel={accessibilityLabel}
           testID={testID}

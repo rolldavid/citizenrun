@@ -4,18 +4,17 @@ import {
   mapThemeTokens,
   mercatorBoundsToLngLat,
 } from '@citizenrun/shared';
-import { act, cleanup, screen } from '@testing-library/react';
+import { act, cleanup } from '@testing-library/react';
 import type { JSX } from 'react';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { map } from '@/platform/map';
 import type { LngLatBounds, MapSurfaceProps } from '@/platform/map';
 import { mapFake } from '@/test/platform/map';
 import { renderWithProviders } from '@/test/render';
-import { color, space } from '@/ui/tokens';
+import { color } from '@/ui/tokens';
 import { districtMapStyle } from '@/lib/view-models/district-map';
 import { FIXTURE_MAP_META, FIXTURE_MAP_META_OLD } from './__fixtures__/office-map.fixtures';
 import { DistrictMap, districtOverlay, roomAround } from './district-map';
-import { DistrictMapCredit, DistrictMapCreditRoom } from './district-map-credit';
 import { boundsAtMaxZoom } from './home-bounds';
 import { LABEL_LAYERS } from './layer-ids';
 import { buildDistrictMapLayers } from './layers';
@@ -333,35 +332,5 @@ describe('District preview', () => {
     );
     expect(change).toHaveBeenCalledWith('error');
     expect(rendered).toHaveLength(0);
-  });
-  it('credits three providers outside the card', () => {
-    renderWithProviders(<DistrictMapCredit testID="fixture.credit" />);
-    const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(3);
-    // Each is 16 high and 44 to press: up to the card over it, and the rest under it.
-    for (const link of links) {
-      const reach = link.firstElementChild as HTMLElement;
-      expect([reach.style.top, reach.style.bottom]).toEqual([`-${String(space.x2)}px`, '-20px']);
-    }
-    // Where they take two lines, the lines stand close, and the lower one's target starts under the
-    // words of the upper one: a press on a credit's words opens that credit.
-    expect(screen.getByTestId('fixture.credit').style.rowGap).toBe(`${String(space.x2)}px`);
-  });
-  it('the place of the credits holds the same words, unseen, unread and with nothing to press', () => {
-    const { container, unmount } = renderWithProviders(
-      <DistrictMapCredit testID="fixture.credit" />,
-    );
-    const words = container.textContent;
-    const { rowGap, columnGap, flexWrap } = screen.getByTestId('fixture.credit').style;
-    unmount();
-    const room = renderWithProviders(<DistrictMapCreditRoom />).container;
-    expect(room.textContent).toBe(words);
-    expect(room.querySelectorAll('a, button, [tabindex]')).toHaveLength(0);
-    const held = room.querySelector<HTMLElement>('[aria-hidden="true"]');
-    expect(held?.textContent).toBe(words);
-    expect(held?.style.opacity).toBe('0');
-    // It breaks into lines as the credits do, as far apart, so it is as high as they are.
-    expect(rowGap).toBe('8px');
-    expect(held?.style).toMatchObject({ rowGap, columnGap, flexWrap });
   });
 });

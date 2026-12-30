@@ -17,10 +17,38 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Re-enable every scheduled workflow
+      - name: Re-enable authorized inactive scheduled workflows
         env:
           GH_TOKEN: ${{ github.token }}
+          PAUSE_REGISTRY: data/workflow-pauses.yaml
         run: |
+          set -euo pipefail
+          paused_list=""
+          if [ -f "$PAUSE_REGISTRY" ]; then
+            paused_list=$(awk '/^[[:space:]]*-?[[:space:]]*workflow:[[:space:]]*/ { sub(/^[[:space:]]*-?[[:space:]]*workflow:[[:space:]]*/, ""); sub(/[[:space:]]*(#.*)?$/, ""); gsub(/^['\''"]|['\''"]$/, ""); if ($0 != "") print $0 }' "$PAUSE_REGISTRY")
+          fi
+          is_paused() {
+            printf '%s\n' "$paused_list" | grep -Fxq "$1"
+          }
           for file in $(grep -l '^  schedule:' .github/workflows/*.yml); do
-            gh workflow enable "$(basename "$file")" --repo "$GITHUB_REPOSITORY"
+            wf="$(basename "$file")"
+            if is_paused "$wf"; then
+              echo "Skipping deliberately paused workflow: $wf"
+              continue
+            fi
+            state="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf" --jq '.state' 2>/dev/null || echo 'missing')"
+            case "$state" in
+              disabled_inactivity)
+                echo "Re-enabling inactive workflow: $wf"
+                gh workflow enable "$wf" --repo "$GITHUB_REPOSITORY"
+                ;;
+              disabled_manually)
+                echo "::warning::Skipping manually disabled workflow (not inactivity): $wf"
+                ;;
+              active)
+                ;;
+              *)
+                echo "::warning::Skipping workflow with unexpected state ($state): $wf"
+                ;;
+            esac
           done

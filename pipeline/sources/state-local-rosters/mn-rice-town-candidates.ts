@@ -9,9 +9,19 @@
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
-import { fetchBody, hasUnsafeComma, holderName, words } from './types.ts';
+import {
+  countsOf,
+  fetchBody,
+  hasUnsafeComma,
+  holderName,
+  readFailure,
+  withoutContact,
+  words,
+} from './types.ts';
+import type { DirectoryRead } from './types.ts';
 
 export const SOURCE_IDS = ['mn-rice-town-candidates'] as const;
+export const MN_RICE_TOWN_CANDIDATES_KEY = SOURCE_IDS[0];
 
 export const SOUTHERN_MINN_CANDIDATE_SEARCH_URL =
   'https://www.southernminn.com/search/?f=json&q=township+slate+of+candidates&t=article&s=start_time&sd=desc&l=10';
@@ -403,5 +413,42 @@ export async function readMnRiceTownCandidates(
     storyUrl: newest.url,
     publishedDate: newest.publishedDate,
     contests,
+  };
+}
+
+/**
+ * Directory-registry wrapper for `readMnRiceTownCandidates`. Active only Jan 13–31 and NEVER
+ * emits candidate filings as seated officeholders (`rows: []`).
+ */
+export async function readMnRiceTownCandidatesDirectory(ctx: RunContext): Promise<DirectoryRead> {
+  const result = await readMnRiceTownCandidates(ctx);
+  if (result.kind === 'inactive' || result.kind === 'not_found') {
+    return {
+      kind: 'ok',
+      directory: MN_RICE_TOWN_CANDIDATES_KEY,
+      rows: [],
+      counts: countsOf([], 0, 0, 0),
+      refused: [],
+      failed: [],
+      unreadLines: [],
+    };
+  }
+  if (result.kind === 'fetch_error') {
+    return readFailure(MN_RICE_TOWN_CANDIDATES_KEY, {
+      kind: 'fetch_error',
+      url: result.url,
+    });
+  }
+  const summary = withoutContact([
+    `Rice County candidate story ${result.publishedDate} for ${result.electionDate}: ${String(result.contests.length)} contests`,
+  ]);
+  return {
+    kind: 'ok',
+    directory: MN_RICE_TOWN_CANDIDATES_KEY,
+    rows: [],
+    counts: countsOf([], 1, 0, summary.length),
+    refused: [],
+    failed: [],
+    unreadLines: summary,
   };
 }

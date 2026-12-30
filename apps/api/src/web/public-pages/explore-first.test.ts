@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Deps } from '../../deps.ts';
 import type * as ExploreGrid from '../../services/explore/explore-grid.ts';
+import type * as ListIssues from '../../services/reference/list-issues.ts';
 import { testApiEnv } from '../../testing/env.ts';
 import {
   EXPLORE_FIRST_KEEP_MS,
@@ -16,6 +17,8 @@ vi.mock('../../services/explore/explore-grid.ts', async (original) => ({
   ...(await original<typeof ExploreGrid>()),
   exploreGrid,
 }));
+const listIssues = vi.hoisted(() => vi.fn<typeof ListIssues.listIssues>());
+vi.mock('../../services/reference/list-issues.ts', () => ({ listIssues }));
 vi.mock('../og.ts', () => ({
   previewImageMeta: () => Promise.resolve({ hash: '0123456789abcdef' }),
 }));
@@ -30,6 +33,8 @@ function newDeps(): Deps {
   return { logger: { warn } } as unknown as Deps;
 }
 
+const ISSUES = [{ id: 'rent-housing', name: 'Housing and rent', icon: 'rent', sort: 1 }];
+
 /** A page that is told apart by its cursor. */
 function answer(nextCursor: string): Awaited<ReturnType<typeof ExploreGrid.exploreGrid>> {
   return { items: [], nextCursor };
@@ -37,6 +42,8 @@ function answer(nextCursor: string): Awaited<ReturnType<typeof ExploreGrid.explo
 
 beforeEach(() => {
   exploreGrid.mockReset();
+  listIssues.mockReset();
+  listIssues.mockResolvedValue(ISSUES);
   warn.mockReset();
 });
 
@@ -73,6 +80,19 @@ describe('exploreFirstSource', () => {
       scope: null,
       state: null,
       cursor: null,
+    });
+  });
+
+  it('keeps the topics with the list, and hands out neither where one cannot be read', async () => {
+    exploreGrid.mockResolvedValue(answer('one'));
+    const source = exploreFirstSource(newDeps(), ENV);
+    expect(await source.get(at(0))).toMatchObject({ page: { nextCursor: 'one' }, issues: ISSUES });
+    await source.get(at(1));
+    expect(listIssues).toHaveBeenCalledTimes(1);
+    listIssues.mockRejectedValue(new Error('no answer'));
+    expect(await exploreFirstSource(newDeps(), ENV).get(at(0))).toMatchObject({
+      page: null,
+      issues: null,
     });
   });
 
@@ -186,6 +206,7 @@ describe('exploreFirstSource', () => {
     await visit;
     expect(answered).toHaveBeenCalledWith({
       page: null,
+      issues: null,
       image: expect.objectContaining({ hash: '0123456789abcdef' }) as unknown,
       readAt: at(0),
     });
