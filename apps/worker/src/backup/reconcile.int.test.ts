@@ -529,6 +529,79 @@ describe('restore reconciliation', () => {
     expect(await postRow(post.id)).toBeUndefined();
   });
 
+  // The reason decides how long the identity stays banned, and only that of age ends.
+  it.each(['active', 'suspended', 'deleting'] as const)(
+    'an under-18 suspension keeps the reason of the one before it when the backup has the account as %s',
+    async (status) => {
+      const fixture = await buildFixture();
+      const inBackup = new Date(fixture.since.getTime() - MINUTE_MS);
+      const first = status === 'active' ? new Date(atAfter(fixture, 1)) : inBackup;
+      if (status === 'active') {
+        await writeModeration(suspension(fixture.c, 'spam', first.toISOString()));
+      } else {
+        await getTestDb()
+          .update(users)
+          .set({
+            status,
+            suspendedAt: first,
+            suspendedReason: 'spam',
+            ...(status === 'deleting' ? { deletionRequestedAt: first } : {}),
+          })
+          .where(eq(users.id, fixture.c));
+      }
+      await writeModeration({
+        ...suspension(fixture.c, 'under_18', atAfter(fixture, 2)),
+        under13: true,
+      });
+
+      const report = await reconcile(fixture);
+
+      expect(report.moderation).toMatchObject({ unchanged: 0, targetMissing: 0 });
+      expect(await userRow(fixture.c)).toMatchObject({
+        status: 'deleting',
+        deletionRequestedAt: status === 'deleting' ? first : new Date(atAfter(fixture, 2)),
+        suspendedAt: first,
+        suspendedReason: 'spam',
+        under13: true,
+      });
+      expect((await peekQueue('account.delete')).map((job) => job.data)).toEqual([
+        { userId: fixture.c, skipDeferral: true },
+      ]);
+      expect((await reconcile(fixture)).moderation.applied).toBe(0);
+      expect(await userRow(fixture.c)).toMatchObject({
+        suspendedAt: first,
+        suspendedReason: 'spam',
+      });
+    },
+  );
+
+  it('an under-18 suspension takes the place of a late ban, and a later reason that of it', async () => {
+    const fixture = await buildFixture();
+    const late = new Date(atAfter(fixture, 1));
+    await writeModeration({
+      ...suspension(fixture.c, 'spam', late.toISOString()),
+      lateBan: true,
+    });
+    const at = atAfter(fixture, 2);
+    await writeModeration(suspension(fixture.c, 'under_18', at));
+
+    await reconcile(fixture);
+
+    expect(await userRow(fixture.c)).toMatchObject({
+      status: 'deleting',
+      suspendedAt: new Date(at),
+      suspendedReason: 'under_18',
+    });
+    await writeModeration(suspension(fixture.c, 'spam', atAfter(fixture, 3)));
+    for (let run = 0; run < 2; run += 1) {
+      await reconcile(fixture);
+      expect(await userRow(fixture.c)).toMatchObject({
+        suspendedAt: new Date(atAfter(fixture, 3)),
+        suspendedReason: 'spam',
+      });
+    }
+  });
+
   // The newer account can be another person's: it comes back suspended, never deleted.
   it.each(['active', 'suspended', 'deleting'] as const)(
     'a late ban for under_18 only suspends an account the backup has as %s',
