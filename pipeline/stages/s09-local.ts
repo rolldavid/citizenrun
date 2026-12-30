@@ -250,6 +250,7 @@ import {
   type ArCertified2026CountyBallot,
 } from './local/arkansas.ts';
 import { okCounties, okCurrent } from '../sources/state-local-rosters/ok.ts';
+import { txTmlFallback } from '../sources/state-local-rosters/tx-tml.ts';
 import { COUNTY_LOCAL_DIRECTORY_KEYS } from '../sources/state-local-rosters/county-local-directories.ts';
 import {
   preferWyBudgetFormDirectoryHolders,
@@ -12435,7 +12436,7 @@ async function runRosters(
     state === 'WA'
       ? waElectionFallback(stateHoldings, officeholders, input.vacancies)
       : txResolvedHoldings !== null
-        ? txResolvedHoldings
+        ? txTmlFallback(txResolvedHoldings, officeholders, input.vacancies)
         : wyBudgetResolved !== null
           ? wyBudgetResolved.holdings
           : stateHoldings;

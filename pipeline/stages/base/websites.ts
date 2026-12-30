@@ -5,7 +5,7 @@
 import type { FieldMetaRow } from '@citizenrun/shared';
 import {
   canonicalDistrictKey,
-  confirmSiteIdentity,
+  evaluateSiteIdentity,
   namesUnit,
   normalizeLocalAbbreviations,
   unitNameKey,
@@ -62,6 +62,12 @@ export type DiscoveryUnit = {
    * directory gives a web address: never discovered.
    */
   readonly listed: boolean;
+  /** Optional in-memory place/ZIP evidence for strict site confirmation; never persisted or logged. */
+  readonly city?: string | null;
+  readonly county?: string | null;
+  readonly zip?: string | null;
+  readonly address1?: string | null;
+  readonly address2?: string | null;
 };
 
 export type DiscoveredSite = { readonly url: string; readonly meta: FieldMetaRow };
@@ -93,6 +99,7 @@ export type DiscoveryInput = {
 type Candidate = {
   readonly address: string;
   readonly source: 'dotgov' | 'wikidata' | 'civicpatch' | 'ipeds';
+  readonly requireStrictIdentity?: boolean;
   readonly meta: (checkedAt: string) => FieldMetaRow;
 };
 
@@ -530,14 +537,6 @@ async function pool<T>(
   await Promise.all(runners);
 }
 
-/**
- * The discovered website of each unit with no listed address, candidates in order: the first one
- * that validates and whose home page names the unit is kept with its registry as the source. A
- * candidate that validates but does not name the unit counts `website_discovery_unconfirmed`. A
- * unit none of whose candidates reached a verdict (refused or deferred by the crawl policy, a
- * challenge, an unreadable home page, or a source that could not be read) keeps the website of the
- * state's last good output; otherwise it has none. Every unit with no listed address is in the map.
- */
 function resolveIdentityKind(unit: DiscoveryUnit): SiteIdentityUnitKind {
   if (unit.kind !== undefined) return unit.kind;
   if (unit.feature === null) {
@@ -578,6 +577,14 @@ export async function discoverWebsites(
         .map((u) => u.name.replace(/\b(?:county|parish|borough)\b/gi, '').trim())
         .filter((c) => c !== ''),
     );
+  const countiesByName = new Map<string, Set<string>>();
+  for (const unit of input.units) {
+    const key = normalizeLabel(unit.name);
+    if (key === '') continue;
+    const set = countiesByName.get(key) ?? new Set<string>();
+    set.add(unit.county ? normalizeLabel(unit.county) : unit.pid6);
+    countiesByName.set(key, set);
+  }
   const out = new Map<string, DiscoveredSite | null>();
   const units = input.units.filter((unit) => !unit.listed);
   await pool(units, DISCOVERY_CONCURRENCY, async (unit) => {
@@ -590,6 +597,7 @@ export async function discoverWebsites(
         ? ipedsAlternateNamesForEntry(ipedsEntry)
         : ipedsAlternateNamesForUnit(unit.pid6, input.state);
     const identityKind = resolveIdentityKind(unit);
+    const duplicateNameInState = (countiesByName.get(normalizeLabel(unit.name))?.size ?? 0) > 1;
     for (const candidate of candidates.get(unit.pid6) ?? []) {
       const verdict = await input.validate(candidate.address);
       if (verdict.kind === 'unchecked') {
@@ -597,13 +605,16 @@ export async function discoverWebsites(
         continue;
       }
       if (verdict.kind === 'invalid') continue;
-      const html = await input.fetchHome(candidate.address);
+      let html = await input.fetchHome(candidate.address);
+      if (html === null && verdict.website !== candidate.address) {
+        html = await input.fetchHome(verdict.website);
+      }
       if (html === null) {
         undecided = true;
         continue;
       }
       const nameOk = namesUnit(html, unit.name, alternateNames);
-      const identity = confirmSiteIdentity({
+      const identity = evaluateSiteIdentity({
         unit: {
           id: unit.pid6,
           name: unit.name,
@@ -612,17 +623,18 @@ export async function discoverWebsites(
           city: unit.city ?? null,
           county: unit.county ?? null,
           zip: unit.zip ?? null,
+          address1: unit.address1 ?? null,
+          address2: unit.address2 ?? null,
         },
         finalUrl: verdict.website,
         homeHtml: html,
         engineNameOk: nameOk,
         alternateNames,
+        duplicateNameInState,
         ...(derivedCounties.size > 0 ? { stateCounties: derivedCounties } : {}),
+        origin: candidate.requireStrictIdentity === true ? 'unverified_guess' : 'official_list',
       });
-      // For official-list candidates (CISA .gov, Wikidata, CivicPatch, IPEDS), reject any site
-      // flagged by strict identity refusals (wrong state/county/kind, guide, department, parked),
-      // and accept when either strict identity confirms (e.g. name+ZIP) or the name check passes.
-      if (identity.refused.length > 0 || (!identity.accept && !nameOk)) {
+      if (!identity.accept) {
         input.count('website_discovery_unconfirmed');
         continue;
       }

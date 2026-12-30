@@ -27,8 +27,13 @@ import {
 } from '../crawlers/discover.ts';
 import { routeContentPages } from '../crawlers/parsers/bodies/page-router.ts';
 import { decodeHtml } from '../crawlers/text-decode.ts';
-import { confirmSiteIdentity } from '../crawlers/website-confirm.ts';
-import { websiteRequestUrl } from '../crawlers/website-validate.ts';
+import { evaluateSiteIdentity } from '../crawlers/website-confirm.ts';
+import type { SiteIdentityUnit } from '../crawlers/website-confirm.ts';
+import {
+  fallbackRequestUrls,
+  isSameSiteHost,
+  websiteRequestUrl,
+} from '../crawlers/website-validate.ts';
 import { BucketKeyError } from '../lib/bucket.ts';
 import { loadLegistarDiscovery } from '../lib/data-files-local.ts';
 import type { LegistarDiscoveryClient } from '../lib/data-files-local.ts';
@@ -37,6 +42,7 @@ import type { SourceEntry } from '../lib/data-files.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
+import { officialSiteTableCandidatesForState } from '../lib/official-site-tables.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult, StateCode } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
@@ -184,9 +190,20 @@ export type SiteCandidate = {
   readonly directoryProofWords?: string;
   /** Pages the source names for the body; each joins a kept site's body when its host may. */
   readonly pages?: readonly CandidatePage[];
+  /**
+   * True when this address came from an unverified web guess (e.g. AI, domain-name guess, or
+   * filing mail domain) rather than an official curated list; requires strict `confirmSiteIdentity`.
+   */
+  readonly requireStrictIdentity?: boolean;
 };
 
 type SchoolSite = { readonly name: string; readonly url: string; readonly host: string };
+
+/** In-memory identity evidence for strict site verification; never persisted or logged. */
+export type BodyUnitIdentity = Pick<
+  SiteIdentityUnit,
+  'city' | 'county' | 'zip' | 'address1' | 'address2'
+>;
 
 /** A unit to discover. */
 export type BodyUnit = {
@@ -200,6 +217,9 @@ export type BodyUnit = {
   readonly population: number | null;
   readonly officeTypeIds: readonly string[];
   readonly school?: SchoolSite;
+  readonly duplicateNameInState?: boolean;
+  /** In-memory place/ZIP evidence for strict site confirmation; never persisted or logged. */
+  readonly identity?: BodyUnitIdentity;
   /** In the order they are tried. */
   readonly candidates: readonly SiteCandidate[];
   /** The pages of the unit's verified Legistar client, joined to any body found. */
@@ -217,6 +237,9 @@ export type ListingFacts = {
   readonly county?: string | null;
   readonly zip?: string | null;
   readonly school?: SchoolSite;
+  readonly city?: string | null;
+  readonly county?: string | null;
+  readonly zip?: string | null;
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -522,12 +545,19 @@ export function planBodyUnits(
     const gov = registered.get(unit.source_key);
     if (
       gov &&
-      unit.website === null &&
       candidates.length < TRIES_MAX &&
       !candidates.some((c) => onRegisteredHost(c.url, hostOf(gov)))
     ) {
       candidates.push({ url: gov, found_via: 'dotgov' });
     }
+    const identity: BodyUnitIdentity | undefined =
+      facts !== null && (facts.city != null || facts.county != null || facts.zip != null)
+        ? {
+            city: facts.city ?? null,
+            county: facts.county ?? null,
+            zip: facts.zip ?? null,
+          }
+        : undefined;
     units.push({
       key: unit.source_key,
       kind: unit.kind,
@@ -539,12 +569,27 @@ export function planBodyUnits(
       population: unit.population,
       officeTypeIds,
       ...(school ? { school } : {}),
+      ...(identity ? { identity } : {}),
       candidates,
       legistarPages,
       ...(directoryPages.length > 0 ? { directoryPages } : {}),
     });
   }
-  return units.sort((a, b) => byString(a.key, b.key));
+  const countiesByName = new Map<string, Set<string>>();
+  for (const u of units) {
+    const key = normalise(u.name).trim();
+    if (key === '') continue;
+    const set = countiesByName.get(key) ?? new Set<string>();
+    set.add(u.identity?.county ? normalise(u.identity.county).trim() : u.key);
+    countiesByName.set(key, set);
+  }
+  return units
+    .map((u) =>
+      (countiesByName.get(normalise(u.name).trim())?.size ?? 0) > 1
+        ? { ...u, duplicateNameInState: true }
+        : u,
+    )
+    .sort((a, b) => byString(a.key, b.key));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -581,13 +626,17 @@ const TRAILING_GENERAL = new Set([
 const TRAILING_SCHOOL = new Set([
   'school',
   'schools',
+  'sch',
+  'schl',
   'district',
   'dist',
   'system',
   'corporation',
   'corp',
   'unified',
+  'unif',
   'independent',
+  'ind',
   'consolidated',
   'community',
   'public',
@@ -604,11 +653,22 @@ const TRAILING_SCHOOL = new Set([
   'joint',
   'union',
   'elementary',
+  'elem',
   'high',
   'regional',
   'central',
+  'ctl',
+  'co',
+  'city',
+  'area',
+  'r',
+  'c',
+  're',
   'no',
+  'number',
 ]);
+const SCHOOL_CODE_WORD =
+  /^(?:\d+[a-z]{0,2}|(?:r|c|re|j|jt|k|u|s|d)\d+[a-z]?|i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii)$/;
 const TRAILING_SPECIAL = new Set(['district', 'dist', 'authority', 'no', 'number']);
 
 /** What a page must say to name the unit. */
@@ -620,10 +680,15 @@ export function unitNameRule(unit: {
   readonly name: string;
 }): NameRule {
   let words = normalise(unit.name).trim().replace(LEADING_KIND, '').split(' ');
-  const strip = (set: ReadonlySet<string>) => {
-    while (words.length > 1 && set.has(words[words.length - 1] ?? '')) words = words.slice(0, -1);
-    while (words.length > 1 && /^\d+$/.test(words[words.length - 1] ?? ''))
-      words = words.slice(0, -1);
+  const strip = (set: ReadonlySet<string>, codePattern: RegExp = /^\d+$/) => {
+    while (words.length > 1) {
+      const last = words[words.length - 1] ?? '';
+      if (set.has(last) || codePattern.test(last)) {
+        words = words.slice(0, -1);
+      } else {
+        break;
+      }
+    }
   };
   let needs: RegExp | null = null;
   switch (unit.kind) {
@@ -636,7 +701,7 @@ export function unitNameRule(unit: {
       strip(TRAILING_GENERAL);
       break;
     case 'school_district':
-      strip(TRAILING_SCHOOL);
+      strip(TRAILING_SCHOOL, SCHOOL_CODE_WORD);
       needs = /\b(?:school|schools|district|isd|usd|education|academy|board)\b/;
       break;
     case 'special_district':
@@ -1144,9 +1209,20 @@ type Answer =
       readonly bytes: Uint8Array | null;
       readonly contentType: string | null;
     }
-  | { readonly kind: 'refused'; readonly result: TryResult };
+  | { readonly kind: 'refused'; readonly result: TryResult; readonly recoverable?: boolean };
 
 const HTML_TYPE = /^(text\/html|application\/xhtml\+xml)\b/i;
+
+function isRecoverableFailure(result: Exclude<FetchResult, { kind: 'ok' }>): boolean {
+  if (result.kind === 'disallowed') return result.reason === 'not_https';
+  if (result.kind === 'error') {
+    return (
+      (result.status === null && (result.reason === 'network' || result.reason === 'timeout')) ||
+      result.status === 404
+    );
+  }
+  return false;
+}
 
 function refusal(result: Exclude<FetchResult, { kind: 'ok' }>): TryResult {
   switch (result.kind) {
@@ -1180,16 +1256,25 @@ async function request(
   state: string,
   url: string,
   follow: (url: string) => boolean,
+  allowHttpToHttpsRedirect?: true,
 ): Promise<Answer> {
   let result: FetchResult;
   try {
-    result = await ctx.fetcher.fetch({ url, class: 'crawl', state, followRedirect: follow });
+    result = await ctx.fetcher.fetch({
+      url,
+      class: 'crawl',
+      state,
+      followRedirect: follow,
+      ...(allowHttpToHttpsRedirect === true ? { allowHttpToHttpsRedirect: true as const } : {}),
+    });
   } catch (error) {
     if (error instanceof ForbiddenHostError) return { kind: 'refused', result: 'excluded' };
     if (error instanceof BucketKeyError) return { kind: 'refused', result: 'unreachable' };
     throw error;
   }
-  if (result.kind !== 'ok') return { kind: 'refused', result: refusal(result) };
+  if (result.kind !== 'ok') {
+    return { kind: 'refused', result: refusal(result), recoverable: isRecoverableFailure(result) };
+  }
   const bytes = await ctx.bucket.getBytes(result.cacheKey);
   const html =
     bytes !== null && HTML_TYPE.test(result.contentType?.trim() ?? '')
@@ -1735,7 +1820,70 @@ export async function discoverUnit(
         (schoolHost(url) === schoolSite.host &&
           !registers.excludedHosts.has(hostOf(url)) &&
           registers.termsDecisions.get(hostOf(url)) !== 'refuse'));
-    const answer = await request(ctx, state, candidate.url, homeFollow);
+    let answer = await request(ctx, state, candidate.url, homeFollow);
+    let recoveredViaFallback = false;
+    if (
+      !fromDirectory &&
+      !registry &&
+      !directoryOnly &&
+      ((answer.kind === 'refused' && answer.recoverable === true) ||
+        (answer.kind === 'page' && answer.status === 404))
+    ) {
+      for (const fallback of fallbackRequestUrls(candidate.url)) {
+        if (budget.remaining < 1) break;
+        const fbHost = hostOf(fallback.url);
+        if (
+          forbiddenPlatformOf(fbHost) !== null ||
+          registers.excludedHosts.has(fbHost) ||
+          registers.termsDecisions.get(fbHost) === 'refuse'
+        ) {
+          continue;
+        }
+        budget.remaining -= 1;
+        const fbFollow =
+          fallback.allowHttpToHttpsRedirect === true
+            ? (url: string): boolean => {
+                if (!homeFollow(url)) return false;
+                try {
+                  const parsed = new URL(url);
+                  return parsed.protocol === 'https:' && isSameSiteHost(host, parsed.hostname);
+                } catch {
+                  return false;
+                }
+              }
+            : homeFollow;
+        const probe = await request(
+          ctx,
+          state,
+          fallback.url,
+          fbFollow,
+          fallback.allowHttpToHttpsRedirect,
+        );
+        if (probe.kind === 'page') {
+          if (fallback.allowHttpToHttpsRedirect === true) {
+            try {
+              const finalParsed = new URL(probe.finalUrl);
+              if (
+                finalParsed.protocol !== 'https:' ||
+                !isSameSiteHost(host, finalParsed.hostname)
+              ) {
+                continue;
+              }
+            } catch {
+              continue;
+            }
+          }
+          if (probe.status !== 404 && probe.html !== null) {
+            answer = probe;
+            recoveredViaFallback = true;
+            break;
+          }
+        } else if (probe.result !== 'unreachable') {
+          answer = probe;
+          break;
+        }
+      }
+    }
     if (answer.kind === 'refused') {
       note(candidate, answer.result);
       continue;
@@ -1782,30 +1930,36 @@ export async function discoverUnit(
             proofWords: candidate.directoryProofWords,
           }
         : null;
-    const homeNamed =
-      !(fromDirectory && !agency) && namesUnit(answer.html, unit, agency, fromDirectory);
+    const nameOk = namesUnit(answer.html, unit, agency, fromDirectory);
+    const homeNamed = !(fromDirectory && !agency) && nameOk;
     const homeProved =
       !homeNamed && proofTarget !== null && matchesProofWords(answer.html, proofTarget.proofWords);
-    const strictConfirmed =
-      !fromDirectory &&
-      !homeNamed &&
-      !homeProved &&
-      unit.state !== undefined &&
-      confirmSiteIdentity({
-        unit: {
-          id: unit.key,
-          name: unit.name,
-          kind: unit.kind,
-          state: unit.state,
-          city: unit.city ?? null,
-          county: unit.county ?? null,
-          zip: unit.zip ?? null,
-        },
-        finalUrl,
-        homeHtml: answer.html,
-        engineNameOk: false,
-      }).accept;
-    if (!homeNamed && !homeProved && !strictConfirmed && proofTarget === null) {
+    const origin =
+      candidate.requireStrictIdentity === true || candidate.found_via === 'name_rule'
+        ? 'unverified_guess'
+        : 'official_list';
+    const identityVerdict = evaluateSiteIdentity({
+      unit: {
+        id: unit.key,
+        name: unit.name,
+        kind: unit.kind,
+        state: unit.state ?? state,
+        city: unit.identity?.city ?? unit.city ?? null,
+        county: unit.identity?.county ?? unit.county ?? null,
+        zip: unit.identity?.zip ?? unit.zip ?? null,
+        address1: unit.identity?.address1 ?? null,
+        address2: unit.identity?.address2 ?? null,
+      },
+      finalUrl,
+      homeHtml: answer.html,
+      engineNameOk: nameOk,
+      ...(unit.duplicateNameInState === true ? { duplicateNameInState: true } : {}),
+      origin,
+    });
+    const accepted = fromDirectory
+      ? homeNamed || homeProved || proofTarget !== null
+      : identityVerdict.accept || homeProved || proofTarget !== null;
+    if (!accepted) {
       note(candidate, 'not_unit');
       continue;
     }
@@ -1946,7 +2100,8 @@ export async function discoverUnit(
     const name =
       foundName ??
       (pages.some((p) => p.role === 'contact') ? DEFAULT_UNIT_BODY_NAME[unit.kind] : null);
-    const site = candidate.found_via === 'unit_website' ? candidate.url : finalUrl;
+    const site =
+      candidate.found_via === 'unit_website' && !recoveredViaFallback ? candidate.url : finalUrl;
     const row =
       name === null || pages.length === 0
         ? null
@@ -2523,6 +2678,23 @@ export async function stateListing(
   return out;
 }
 
+/** Merges two candidate maps by unit key without mutating either input. */
+export function mergeExtraCandidates(
+  primary: ReadonlyMap<string, readonly SiteCandidate[]>,
+  secondary: ReadonlyMap<string, readonly SiteCandidate[]>,
+): ReadonlyMap<string, readonly SiteCandidate[]> {
+  if (secondary.size === 0) return primary;
+  if (primary.size === 0) return secondary;
+  const merged = new Map<string, SiteCandidate[]>();
+  for (const [key, list] of primary) merged.set(key, [...list]);
+  for (const [key, list] of secondary) {
+    const existing = merged.get(key);
+    if (existing === undefined) merged.set(key, [...list]);
+    else existing.push(...list);
+  }
+  return merged;
+}
+
 export type BodiesStageOptions = {
   readonly registers?: () => Promise<BodiesRegisters>;
   /**
@@ -2534,6 +2706,11 @@ export type BodiesStageOptions = {
     ctx: RunContext,
     state: string,
   ) => Promise<ReadonlyMap<string, readonly SiteCandidate[]>>;
+  /**
+   * Independent official site-table candidates by state (stored outside stage 9's `site_candidates`
+   * so stage 9 refreshes never overwrite them). Defaults to `data/official-site-tables.json`.
+   */
+  readonly officialSiteTables?: (state: string) => ReadonlyMap<string, readonly SiteCandidate[]>;
   readonly budgetMinutes?: number | null;
   readonly unitsInFlight?: number;
   readonly refreshDays?: number;
@@ -2565,10 +2742,14 @@ export function bodiesDiscoverStage(options: BodiesStageOptions = {}): StageModu
       }
       const registers = await (options.registers ?? loadBodiesRegisters)();
       const listing = await stateListing(ctx, state);
-      const extra =
+      const fromExtra =
         options.extraCandidates === undefined
           ? new Map<string, readonly SiteCandidate[]>()
           : await options.extraCandidates(ctx, state);
+      const fromSiteTables = (options.officialSiteTables ?? officialSiteTableCandidatesForState)(
+        state,
+      );
+      const extra = mergeExtraCandidates(fromExtra, fromSiteTables);
       const directory = await storedUnitDomains(ctx);
       const registered = directory
         ? unitDomains(state, jurisdictions, directory.rows)

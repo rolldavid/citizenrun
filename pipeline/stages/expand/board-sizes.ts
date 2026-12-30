@@ -20,10 +20,12 @@ import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
 import { checkSeats } from '../../lib/plausibility.ts';
 import { parseYamlWith } from '../../lib/yaml.ts';
+import type { TemplateOutput } from '../../templates/output.ts';
 import type { StaggerGroup } from '../../templates/schema.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { indexTemplateEntries, templateEntryTerm } from './offices.ts';
 
 export const VerifiedBoardSourceSchema = z.strictObject({
   url: SafeUrlSchema,
@@ -484,6 +486,8 @@ export type ApplyVerifiedBoardSizesInput = {
   readonly today?: string | undefined;
   /** Units where an official election result or explicit override names a mayor contest. */
   readonly electedMayorUnits?: ReadonlySet<string> | undefined;
+  /** State template output used to restore cited `term_years` when graduating placeholder offices. */
+  readonly template?: TemplateOutput | undefined;
 };
 
 export type ApplyVerifiedBoardSizesOutput = {
@@ -620,6 +624,8 @@ export function applyVerifiedBoardSizes(
   }
 
   const refBySlug = new Map<string, OfficeRefRow>(input.officeRefs.map((ref) => [ref.slug, ref]));
+  const templateEntries =
+    input.template === undefined ? null : indexTemplateEntries(input.template);
   const removedSlugs = new Set<string>();
   const updatedSlugs = new Set<string>();
   const refPatchBySlug = new Map<string, RefPatch>();
@@ -855,6 +861,15 @@ export function applyVerifiedBoardSizes(
           nextOffices.push(office);
           continue;
         }
+        const inheritedTerm =
+          entry.termYears === undefined &&
+          office.term_years === null &&
+          input.template !== undefined &&
+          templateEntries !== null
+            ? templateEntryTerm(input.template, templateEntries, officeRef?.template_key)
+            : null;
+        const resolvedTermYears = entry.termYears ?? inheritedTerm?.value;
+        const resolvedTermMeta = planMeta ?? inheritedTerm?.meta ?? null;
         const rest = { ...office };
         delete rest.seats_known;
         delete rest.seat_count_known;
@@ -862,7 +877,7 @@ export function applyVerifiedBoardSizes(
           ...office.field_meta,
           seats: sizeMeta,
           body_size: sizeMeta,
-          ...(planMeta !== null ? { term_years: planMeta } : {}),
+          ...(resolvedTermMeta !== null ? { term_years: resolvedTermMeta } : {}),
         };
         if (staggerInvalidated) {
           delete fieldMeta.seats_up_next;
@@ -874,7 +889,7 @@ export function applyVerifiedBoardSizes(
           seats: targetSeats,
           body_size: targetBodySize,
           seats_up_next: nextSeatsUpNext,
-          ...(entry.termYears !== undefined ? { term_years: entry.termYears } : {}),
+          ...(resolvedTermYears !== undefined ? { term_years: resolvedTermYears } : {}),
           field_meta: fieldMeta,
         });
         if (!parsed.success) {
@@ -895,7 +910,7 @@ export function applyVerifiedBoardSizes(
           ...(appliedGroups !== undefined ? { stagger: appliedGroups } : {}),
           ...(entry.schedule !== undefined ? { schedule: entry.schedule } : {}),
           ...(entry.trackSet !== undefined ? { track_set: entry.trackSet } : {}),
-          ...(entry.termYears !== undefined ? { term_years: entry.termYears } : {}),
+          ...(resolvedTermYears !== undefined ? { term_years: resolvedTermYears } : {}),
         });
         updatedSlugs.add(next.slug);
         nextOffices.push(next);

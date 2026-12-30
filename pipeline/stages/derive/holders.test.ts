@@ -15,6 +15,9 @@ import {
   comparePageHolderToResult,
   deriveHolders,
   isCertifiedRetained,
+  newestGeneral,
+  newestGenerals,
+  resultSeatKey,
   requiresArkansasLocalRunoff,
   requiresGeorgiaMayNonpartisanRunoff,
   seatClaim,
@@ -5335,6 +5338,220 @@ describe('derived holders', () => {
         since: '2027-01-06',
         term_end: '2029-01-03',
       }),
+    ]);
+  });
+
+  it('seats all seven distinct winners of a seven-seat board with seven separate seat-labelled contests on one date (and emits all seven elects before handover)', () => {
+    const SPOTSYLVANIA = 'va-spotsylvania-county-board-of-supervisors';
+    const board = office(SPOTSYLVANIA, {
+      jurisdiction_key: 'census:114530',
+      office_type_id: 'county-commission',
+      title: 'Spotsylvania County Board of Supervisors',
+      seats: 7,
+      term_years: 4,
+    });
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const districts = [
+      ['battlefield', 'Alice Mercer'],
+      ['berkeley', 'Brian Carter'],
+      ['chancellor', 'Carla Hayes'],
+      ['courtland', 'David Morales'],
+      ['lee-hill', 'Elena Brooks'],
+      ['livingston', 'Frank Foster'],
+      ['salem', 'Grace Kim'],
+    ] as const;
+    const districtResults = districts.map(([district, winner]) =>
+      result(SPOTSYLVANIA, '2023-11-07', {
+        source_key: `${SPOTSYLVANIA}|2023-11-07|general||${district}`,
+        candidates: [
+          { name: winner, party: null, votes: 4200, winner: true },
+          { name: `${winner} Opponent`, party: null, votes: 3100, winner: false },
+        ],
+        checked_at: '2023-12-10T00:00:00.000Z',
+      }),
+    );
+
+    expect(resultSeatKey(`${SPOTSYLVANIA}|2023-11-07|general||chancellor`)).toBe('chancellor');
+    expect(resultSeatKey(`${SPOTSYLVANIA}|2023-11-07|general|`)).toBeNull();
+    expect(newestGeneral(districtResults)?.election_date).toBe('2023-11-07');
+    expect(newestGenerals(districtResults)).toHaveLength(7);
+
+    // Before handover (2023-12-20): all 7 distinct winners are held as pending elects.
+    const pendingOut = deriveHolders(
+      input({
+        today: '2023-12-20',
+        state: 'VA',
+        offices: [board],
+        results: districtResults,
+        termStarts: new Map([[SPOTSYLVANIA, jan1]]),
+      }),
+    );
+    expect(pendingOut.officeholders).toEqual([]);
+    expect(pendingOut.elects.map((e) => e.name).sort()).toEqual(
+      districts.map(([, winner]) => winner).sort(),
+    );
+    expect(pendingOut.counts).toEqual({ derived_elected: 7 });
+
+    // On/after handover (2026-12-26): all 7 distinct winners are seated with zero collisions or drops.
+    const seatedOut = deriveHolders(
+      input({
+        today: '2026-12-26',
+        state: 'VA',
+        offices: [board],
+        results: districtResults,
+        termStarts: new Map([[SPOTSYLVANIA, jan1]]),
+      }),
+    );
+    expect(seatedOut.elects).toEqual([]);
+    expect(seatedOut.people.map((p) => p.name).sort()).toEqual(
+      districts.map(([, winner]) => winner).sort(),
+    );
+    expect(seatedOut.officeholders).toHaveLength(7);
+    expect(seatedOut.counts).toEqual({ derived_holders: 7 });
+    // Each derived holder's proof points to its own seat-labelled result key.
+    const proofInputs = seatedOut.officeholders
+      .flatMap((h) => h.field_meta['person']?.derived?.inputs ?? [])
+      .sort();
+    expect(proofInputs).toEqual(districtResults.map((r) => r.source_key).sort());
+  });
+
+  it('preserves staggered multi-cycle seat-labelled boards, isolates seat-specific specials and runoffs, and excludes short-term seats from full-term derivation', () => {
+    const BOARD = 'zz-metro-city-council';
+    const board = office(BOARD, {
+      office_type_id: 'city-council',
+      seats: 5,
+      term_years: 4,
+    });
+    const termStarts = new Map([[BOARD, FIRST_MONDAY_OF_JANUARY]]);
+
+    // 2023 cycle elected Ward 1, Ward 2, Ward 3; 2025 cycle elected Ward 4, At-Large, plus a
+    // short-term contest on the same date (must NOT receive a 4-year term or drop the others).
+    const r2023 = (
+      [
+        ['ward-1', 'Alice Mercer'],
+        ['ward-2', 'Brian Carter'],
+        ['ward-3', 'Carla Hayes'],
+      ] as const
+    ).map(([seat, name]) =>
+      result(BOARD, '2023-11-07', {
+        source_key: `${BOARD}|2023-11-07|general||${seat}`,
+        candidates: [{ name, party: null, votes: 1200, winner: true }],
+      }),
+    );
+    const r2025 = [
+      result(BOARD, '2025-11-04', {
+        source_key: `${BOARD}|2025-11-04|general||ward-4`,
+        candidates: [{ name: 'David Morales', party: null, votes: 1400, winner: true }],
+      }),
+      result(BOARD, '2025-11-04', {
+        source_key: `${BOARD}|2025-11-04|general||at-large`,
+        candidates: [{ name: 'Elena Brooks', party: null, votes: 1500, winner: true }],
+      }),
+      result(BOARD, '2025-11-04', {
+        source_key: `${BOARD}|2025-11-04|general||at-large-short-term`,
+        candidates: [{ name: 'Short Term Winner', party: null, votes: 900, winner: true }],
+      }),
+    ];
+
+    // All 5 regular winners seat across the two staggered cycles; same-date at-large short-term
+    // is not seated for a full 4-year term and does not quarantine the 2023 ward seats.
+    const staggered = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [board],
+        results: [...r2023, ...r2025],
+        termStarts,
+      }),
+    );
+    expect(staggered.people.map((p) => p.name).sort()).toEqual([
+      'Alice Mercer',
+      'Brian Carter',
+      'Carla Hayes',
+      'David Morales',
+      'Elena Brooks',
+    ]);
+
+    // An unlabelled 2025 short-term contest conservatively quarantines the earlier 2023 cycle
+    // (cannot tell which 2023 ward resigned) while keeping same-date 2025 regular winners seated.
+    const unlabelledShort2025 = result(BOARD, '2025-11-04', {
+      source_key: `${BOARD}|2025-11-04|general||short-term`,
+      candidates: [{ name: 'Unlabelled Short Winner', party: null, votes: 850, winner: true }],
+    });
+    const afterUnlabelledShort = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [board],
+        results: [...r2023, ...r2025.slice(0, 2), unlabelledShort2025],
+        termStarts,
+      }),
+    );
+    expect(afterUnlabelledShort.people.map((p) => p.name).sort()).toEqual([
+      'David Morales',
+      'Elena Brooks',
+    ]);
+
+    // A later seat-specific special on ward-2 quarantines ONLY ward-2, keeping ward-1, ward-3, ward-4, at-large.
+    const specialWard2 = result(BOARD, '2025-11-04', {
+      source_key: `${BOARD}|2025-11-04|special||ward-2-short-term`,
+      kind: 'special',
+      candidates: [{ name: 'Replacement Ward Two', party: null, votes: 800, winner: true }],
+    });
+    const afterSpecial = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [board],
+        results: [...r2023, ...r2025.slice(0, 2), specialWard2],
+        termStarts,
+      }),
+    );
+    expect(afterSpecial.people.map((p) => p.name).sort()).toEqual([
+      'Alice Mercer',
+      'Carla Hayes',
+      'David Morales',
+      'Elena Brooks',
+    ]);
+
+    // A same-cycle runoff on ward-4 supersedes ONLY ward-4, leaving at-large from November seated.
+    const runoffWard4 = result(BOARD, '2025-12-02', {
+      source_key: `${BOARD}|2025-12-02|general_runoff||ward-4`,
+      kind: 'general_runoff',
+      candidates: [{ name: 'Runoff Winner', party: null, votes: 1600, winner: true }],
+    });
+    const withRunoff = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [board],
+        results: [...r2023, ...r2025.slice(0, 2), runoffWard4],
+        termStarts,
+      }),
+    );
+    expect(withRunoff.people.map((p) => p.name).sort()).toEqual([
+      'Alice Mercer',
+      'Brian Carter',
+      'Carla Hayes',
+      'Elena Brooks',
+      'Runoff Winner',
+    ]);
+
+    // A newer regular election for ward-1 supersedes the older ward-1 winner instead of over-seating the board.
+    const ward1Reelected = result(BOARD, '2025-11-04', {
+      source_key: `${BOARD}|2025-11-04|general||ward-1`,
+      candidates: [{ name: 'Zoe Lin', party: null, votes: 1700, winner: true }],
+    });
+    const supersededSeat = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [board],
+        results: [...r2023, ...r2025.slice(0, 2), ward1Reelected],
+        termStarts,
+      }),
+    );
+    expect(supersededSeat.people.map((p) => p.name).sort()).toEqual([
+      'Brian Carter',
+      'Carla Hayes',
+      'David Morales',
+      'Elena Brooks',
+      'Zoe Lin',
     ]);
   });
 });

@@ -4,7 +4,7 @@ import { bodyOfficeOf } from '../../stages/local/bodies.ts';
 import { iowaCountyConflicts } from '../../stages/local/iowa.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { iowaDirectories, parseIowaOfficials } from './ia.ts';
-import { countyRule } from './ia-county.ts';
+import { countyRule, iowaTownshipTerm } from './ia-county.ts';
 
 const day = '2026-12-21',
   checkedAt = day + 'T02:30:00Z';
@@ -314,4 +314,372 @@ it('maps a full dated soil and water board only to its single independently iden
     { outcomes: { [source.key]: 'refused' } },
   ])
     expect(placeDirectoryRows({ ...input, ...changes }).holdings).toEqual([]);
+});
+
+describe('Iowa county township sections', () => {
+  function townshipDir(fips = '19001') {
+    const found = iowaDirectories.find((d) => d.kind === 'township' && d.fips === fips);
+    if (!found) throw Error('missing fixture township directory: ' + fips);
+    return found;
+  }
+
+  function twpRow(
+    person: string,
+    role: string,
+    term: string,
+    opts?: {
+      infoClass?: 'offInfo' | 'offInfo4x';
+      contact?: string;
+      note?: string;
+      useHeading?: boolean;
+    },
+  ) {
+    const cls = opts?.infoClass ?? 'offInfo';
+    const contact =
+      opts?.contact ?? '1234 Rural Route 2, Greenfield, IA 50849 · 641-555-0199 · user@example.net';
+    return (
+      '<div class="offRow"><div class="' +
+      cls +
+      '"><div class="offName">' +
+      (opts?.useHeading ? '' : '<b>' + role + '</b><br>') +
+      person +
+      (opts?.note ? '<br>' + opts.note : '') +
+      '</div><div class="offContact">' +
+      contact +
+      '</div></div><div class="offTerm">' +
+      (term ? 'Term Ends: ' + term : '') +
+      '<a class="termLengthInfo">i</a><div class="termLengthDescription">Term Length: 4 Years</div></div></div>'
+    );
+  }
+
+  function twpPage(
+    sections: string,
+    s = townshipDir('19001'),
+    opts?: { intro?: string; h1?: string },
+  ) {
+    return (
+      '<title>' +
+      s.title +
+      '</title><body><h1>' +
+      (opts?.h1 ?? 'Elected Officials Township') +
+      '</h1>' +
+      (opts?.intro ? '<p class="intro">' + opts.intro + '</p>' : '') +
+      sections +
+      '</body>'
+    );
+  }
+
+  it('enables all 39 verified township directories including the five new hosts and excludes Delaware', () => {
+    const townshipDirs = iowaDirectories.filter((d) => d.kind === 'township');
+    expect(townshipDirs).toHaveLength(39);
+    for (const [fips, url] of [
+      ['19011', 'https://elections.bentoncountyia.gov/elected_officials/township/'],
+      ['19047', 'https://www.crawfordcounty.iowa.gov/about/elected_officials/township/'],
+      ['19123', 'https://elections.mahaskacountyia.gov/elected_officials/township/'],
+      ['19165', 'https://shelbycounty.iowa.gov/about/elected_officials/township/'],
+      ['19189', 'https://winnebagocountyiowa.gov/about/elected_officials/township/'],
+    ] as const) {
+      expect(townshipDir(fips).url).toBe(url);
+    }
+    expect(iowaDirectories.some((d) => d.kind === 'township' && d.fips === '19055')).toBe(false);
+  });
+
+  it('enforces the January 2 odd-year turnover guard for 2026 and 2027-01-01 term ends', () => {
+    // Before and on January 1, 2027: 2026 / 2027-01-01 and 2028 / 2029-01-01 are current; 2030 is future.
+    expect(iowaTownshipTerm('2026', '2026-12-20')).toBe('2026');
+    expect(iowaTownshipTerm('2026', '2027-01-01')).toBe('2026');
+    expect(iowaTownshipTerm('2027-01-01', '2026-12-20')).toBe('2027-01-01');
+    expect(iowaTownshipTerm('01/01/2027', '2027-01-01')).toBe('2027-01-01');
+    expect(iowaTownshipTerm('January 1, 2027', '2026-12-20')).toBe('2027-01-01');
+    expect(iowaTownshipTerm('12/31/2026', '2026-12-20')).toBe('2026-12-31');
+    expect(iowaTownshipTerm('2028', '2026-12-20')).toBe('2028');
+    expect(iowaTownshipTerm('2030', '2026-12-20')).toBeNull();
+    expect(iowaTownshipTerm('2030', '2027-01-01')).toBeNull();
+    expect(iowaTownshipTerm('2031-01-01', '2026-12-20')).toBeNull();
+
+    // From January 2, 2027 onward: 2026 and 2027-01-01 are expired; 2028 and 2030 / 2031-01-01 are current.
+    expect(iowaTownshipTerm('2026', '2027-01-02')).toBeNull();
+    expect(iowaTownshipTerm('2026-12-31', '2027-01-02')).toBeNull();
+    expect(iowaTownshipTerm('2027-01-01', '2027-01-02')).toBeNull();
+    expect(iowaTownshipTerm('01/01/2027', '2027-01-02')).toBeNull();
+    expect(iowaTownshipTerm('January 1, 2027', '2027-01-02')).toBeNull();
+    expect(iowaTownshipTerm('2028', '2027-01-02')).toBe('2028');
+    expect(iowaTownshipTerm('2029-01-01', '2027-01-02')).toBe('2029-01-01');
+    expect(iowaTownshipTerm('2030', '2027-01-02')).toBe('2030');
+    expect(iowaTownshipTerm('2031-01-01', '2027-01-02')).toBe('2031-01-01');
+
+    // Invalid / missing / odd-year ends are always rejected.
+    expect(iowaTownshipTerm(null, '2027-01-02')).toBeNull();
+    expect(iowaTownshipTerm('', '2027-01-02')).toBeNull();
+    expect(iowaTownshipTerm('2025', '2026-12-20')).toBeNull();
+    expect(iowaTownshipTerm('2027', '2027-01-02')).toBeNull();
+    expect(iowaTownshipTerm('2026-06-15', '2026-12-20')).toBeNull();
+  });
+
+  it('reads both offInfo and offInfo4x layouts, strips all home addresses/PII, and skips non-townships', () => {
+    const adair = townshipDir('19001');
+    const html = twpPage(
+      '<div class="filterDiv"><h2>Richland</h2>' +
+        twpRow('Alex First', 'Township Trustee', '2028', { infoClass: 'offInfo' }) +
+        twpRow('Casey Second', 'Trustee', '2028', { infoClass: 'offInfo4x' }) +
+        twpRow('Devin Third', 'Trustee', '2027-01-01', {
+          infoClass: 'offInfo4x',
+          note: 'Appointed to fill vacancy',
+        }) +
+        twpRow('Robin Fourth', 'Township Clerk', '2027-01-01', { infoClass: 'offInfo4x' }) +
+        '</div>' +
+        '<div class="filterDiv"><h2>Chickasaw Benefited Fire District</h2>' +
+        twpRow('Taylor Fire', 'Trustee', '2028') +
+        '</div>',
+      adair,
+    );
+
+    // Before turnover (2026-12-21): all 4 elected officers load; fire district is skipped; zero PII.
+    const pre = parseIowaOfficials(html, adair, '2026-12-21');
+    expect(pre.kind).toBe('ok');
+    if (pre.kind !== 'ok') return;
+    expect(pre.rows).toHaveLength(4);
+    expect(pre.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd])).toEqual([
+      ['Richland', 'Township Trustee', 'Alex First', '2028'],
+      ['Richland', 'Township Trustee', 'Casey Second', '2028'],
+      ['Richland', 'Township Trustee', 'Devin Third', '2027-01-01'],
+      ['Richland', 'Township Clerk', 'Robin Fourth', '2027-01-01'],
+    ]);
+    const serialized = JSON.stringify(pre.rows);
+    expect(serialized).not.toContain('1234 Rural Route');
+    expect(serialized).not.toContain('50849');
+    expect(serialized).not.toContain('641-555-0199');
+    expect(serialized).not.toContain('user@example.net');
+
+    // After turnover (2027-01-02): expired 2027-01-01 rows are withheld while 2028 incumbents remain.
+    const post = parseIowaOfficials(html, adair, '2027-01-02');
+    expect(post.kind).toBe('ok');
+    if (post.kind !== 'ok') return;
+    expect(post.rows.map((r) => [r.officeTitle, r.holder?.full, r.termEnd])).toEqual([
+      ['Township Trustee', 'Alex First', '2028'],
+      ['Township Trustee', 'Casey Second', '2028'],
+    ]);
+  });
+
+  it('drops any row whose text itself carries personal contact info', () => {
+    const allamakee = townshipDir('19005');
+    const html = twpPage(
+      '<div class="filterDiv"><h2>Center</h2>' +
+        twpRow('Jordan Clean', 'Trustee', '2028') +
+        twpRow('PO Box 100 Sample', 'Trustee', '2028') +
+        twpRow('Pat 555-123-4567', 'Trustee', '2028') +
+        twpRow('pat@example.org', 'Clerk', '2028') +
+        '</div>',
+      allamakee,
+    );
+    const out = parseIowaOfficials(html, allamakee, '2027-01-02');
+    expect(out.kind).toBe('ok');
+    if (out.kind !== 'ok') return;
+    expect(out.rows.map((r) => r.holder?.full)).toEqual(['Jordan Clean']);
+  });
+
+  it('excludes appointed-officer townships across all four on-page markers and the static registry', () => {
+    const adair = townshipDir('19001');
+    const allamakee = townshipDir('19005');
+
+    // 1. Page-level sentence ("All township officers in Adams County are appointed")
+    const adams = townshipDir('19003');
+    const pageLevel = twpPage(
+      '<div class="filterDiv"><h2>Carl</h2>' + twpRow('Alex One', 'Trustee', '2028') + '</div>',
+      adams,
+      { intro: 'All township officers in Adams County are appointed by the Board of Supervisors.' },
+    );
+    const r1 = parseIowaOfficials(pageLevel, adams, '2027-01-02');
+    expect(r1.kind === 'ok' ? r1.rows : null).toEqual([]);
+
+    // 2. Section heading ("Center - Appointed"), 3. Section note, 4. Row-level bare "Appointed"
+    const onPageMarkers = twpPage(
+      '<div class="filterDiv"><h2>Center (Appointed)</h2>' +
+        twpRow('Alex Heading', 'Trustee', '2028') +
+        '</div>' +
+        '<div class="filterDiv"><h2>Fairview</h2><p>Officers are appointed by county supervisors.</p>' +
+        twpRow('Alex Note', 'Trustee', '2028') +
+        '</div>' +
+        '<div class="filterDiv"><h2>Franklin</h2>' +
+        twpRow('Alex Row', 'Trustee', '2028', { note: 'Appointed' }) +
+        '</div>' +
+        '<div class="filterDiv"><h2>Hanover</h2>' +
+        twpRow('Alex Fillin', 'Trustee', '2028', { note: 'Appointed to fill vacancy' }) +
+        '</div>',
+      allamakee,
+    );
+    const r2 = parseIowaOfficials(onPageMarkers, allamakee, '2027-01-02');
+    expect(r2.kind).toBe('ok');
+    if (r2.kind === 'ok') {
+      // Only Hanover's "Appointed to fill vacancy" row is an elected seat.
+      expect(r2.rows.map((r) => [r.unit.name, r.holder?.full])).toEqual([
+        ['Hanover', 'Alex Fillin'],
+      ]);
+    }
+
+    // 5. Static registry excludes Adair's Eureka even when the HTML omits the word Appointed,
+    // while keeping Adair's elected Richland township.
+    const registryHtml = twpPage(
+      '<div class="filterDiv"><h2>Eureka</h2>' +
+        twpRow('Casey Mercer', 'Trustee', '2028') +
+        '</div>' +
+        '<div class="filterDiv"><h2>Richland</h2>' +
+        twpRow('Robin Sample', 'Trustee', '2028') +
+        '</div>',
+      adair,
+    );
+    const r3 = parseIowaOfficials(registryHtml, adair, '2027-01-02');
+    expect(r3.kind).toBe('ok');
+    if (r3.kind === 'ok') {
+      expect(r3.rows.map((r) => [r.unit.name, r.holder?.full])).toEqual([
+        ['Richland', 'Robin Sample'],
+      ]);
+    }
+  });
+
+  it('places elected township trustees and clerk on tiger:cousub units without cross-county collision', () => {
+    const adair = townshipDir('19001');
+    const blackHawk = townshipDir('19013');
+    const richlandKey = 'tiger:cousub:1900166810';
+    const eurekaKey = 'tiger:cousub:1900125950';
+    const bhLincolnKey = 'tiger:cousub:1901345300';
+    const adairLincolnKey = 'tiger:cousub:1900145300';
+
+    const richlandUnit = jurisdiction(richlandKey, {
+      name: 'Richland township',
+      kind: 'township',
+      state: 'IA',
+      census_id: null,
+      census_active: null,
+    });
+    const eurekaUnit = jurisdiction(eurekaKey, {
+      name: 'Eureka township',
+      kind: 'township',
+      state: 'IA',
+      census_id: null,
+      census_active: null,
+    });
+    const bhLincolnUnit = jurisdiction(bhLincolnKey, {
+      name: 'Lincoln township',
+      kind: 'township',
+      state: 'IA',
+      census_id: null,
+      census_active: null,
+    });
+    const adairLincolnUnit = jurisdiction(adairLincolnKey, {
+      name: 'Lincoln township',
+      kind: 'township',
+      state: 'IA',
+      census_id: null,
+      census_active: null,
+    });
+
+    const richlandTrustees = office('ia-adair-richland-township-board-of-trustees', {
+      jurisdiction_key: richlandKey,
+      office_type_id: 'township-board',
+      title: 'Richland township Board of Trustees',
+      district_key: richlandKey,
+      seats: 3,
+    });
+    const richlandClerk = office('ia-adair-richland-township-clerk', {
+      jurisdiction_key: richlandKey,
+      office_type_id: 'township-officer',
+      title: 'Richland township Clerk',
+      district_key: richlandKey,
+      seats: 1,
+    });
+    const bhLincolnTrustees = office('ia-black-hawk-lincoln-township-board-of-trustees', {
+      jurisdiction_key: bhLincolnKey,
+      office_type_id: 'township-board',
+      title: 'Lincoln township Board of Trustees',
+      district_key: bhLincolnKey,
+      seats: 3,
+    });
+
+    const refs = [
+      officeRef(richlandTrustees.slug, {
+        jurisdiction_kind: 'township',
+        jurisdiction_key: richlandKey,
+        district_key: richlandKey,
+        county_geoid: '19001',
+        office_type_id: 'township-board',
+        template_key: 'township-trustees',
+        seats: 3,
+      }),
+      officeRef(richlandClerk.slug, {
+        jurisdiction_kind: 'township',
+        jurisdiction_key: richlandKey,
+        district_key: richlandKey,
+        county_geoid: '19001',
+        office_type_id: 'township-officer',
+        template_key: 'township-clerk',
+        seats: 1,
+      }),
+      officeRef(bhLincolnTrustees.slug, {
+        jurisdiction_kind: 'township',
+        jurisdiction_key: bhLincolnKey,
+        district_key: bhLincolnKey,
+        county_geoid: '19013',
+        office_type_id: 'township-board',
+        template_key: 'township-trustees',
+        seats: 3,
+      }),
+    ];
+
+    const adairHtml = twpPage(
+      '<div class="filterDiv"><h2>Richland</h2>' +
+        twpRow('Alex First', 'Trustee', '2028') +
+        twpRow('Casey Second', 'Trustee', '2028', { infoClass: 'offInfo4x' }) +
+        twpRow('Devin Third', 'Trustee', '2030', { infoClass: 'offInfo4x' }) +
+        twpRow('Robin Fourth', 'Clerk', '2030', { infoClass: 'offInfo4x' }) +
+        '</div>' +
+        '<div class="filterDiv"><h2>Eureka</h2>' +
+        twpRow('Taylor Appointed', 'Trustee', '2028') +
+        '</div>',
+      adair,
+    );
+    const bhHtml = twpPage(
+      '<div class="filterDiv"><h2>Lincoln</h2>' +
+        twpRow('Morgan Blackhawk', 'Trustee', '2028') +
+        '</div>',
+      blackHawk,
+    );
+
+    const postDay = '2027-01-02';
+    const postCheckedAt = '2027-01-02T04:00:00.000Z';
+    const adairRead = parseIowaOfficials(adairHtml, adair, postDay);
+    const bhRead = parseIowaOfficials(bhHtml, blackHawk, postDay);
+    if (adairRead.kind !== 'ok' || bhRead.kind !== 'ok') throw Error('parse failed');
+
+    const rows = [...adairRead.rows, ...bhRead.rows]
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+
+    const placed = placeDirectoryRows({
+      rows,
+      checkedAt: postCheckedAt,
+      today: postDay,
+      units: [richlandUnit, eurekaUnit, bhLincolnUnit, adairLincolnUnit],
+      refs,
+      records: new Map([
+        [richlandTrustees.slug, richlandTrustees],
+        [richlandClerk.slug, richlandClerk],
+        [bhLincolnTrustees.slug, bhLincolnTrustees],
+      ]),
+      offices: [
+        bodyOfficeOf(richlandTrustees),
+        bodyOfficeOf(richlandClerk),
+        bodyOfficeOf(bhLincolnTrustees),
+      ],
+      outcomes: { [adair.key]: 'ok', [blackHawk.key]: 'ok' },
+    });
+
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      [richlandTrustees.slug, 'Alex First'],
+      [richlandTrustees.slug, 'Casey Second'],
+      [richlandTrustees.slug, 'Devin Third'],
+      [richlandClerk.slug, 'Robin Fourth'],
+      [bhLincolnTrustees.slug, 'Morgan Blackhawk'],
+    ]);
+  });
 });

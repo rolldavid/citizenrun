@@ -44,6 +44,12 @@ export type FetchRequest = {
    * kept in memory only, never logged, and stripped on any cross-host redirect.
    */
   readonly sessionCookie?: string;
+  /**
+   * When true for an `http://` URL, probe the `http://` endpoint without prematurely upgrading it
+   * and accept it ONLY if it responds with a 3xx redirect directly to `https://` on the same
+   * domain. Any plain-HTTP response or cross-domain/non-HTTPS redirect returns `not_https`.
+   */
+  readonly allowHttpToHttpsRedirect?: true;
 };
 
 export type FetchResult =
