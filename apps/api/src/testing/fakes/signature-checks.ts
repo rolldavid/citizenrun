@@ -33,12 +33,30 @@ function refuse(): never {
   throw new Error('This is not signed as it has to be.');
 }
 
-function checkList(account: string, entries: readonly Uint8Array[]): CheckedList {
-  let devices: CheckedList['devices'] = [];
-  let last: { entry: FakeEntry; hash: string } | null = null;
+/** As many entries as the real checks take. */
+const LIST_ENTRIES = 256;
+/** What the check of a list leaves for the next entry. */
+type Kept = { devices: CheckedList['devices']; last: { entry: FakeEntry; hash: string } | null };
+
+const checkList: SignatureChecks['checkList'] = (account, entries) =>
+  readOn(account, { devices: [], last: null }, entries);
+
+const checkNext: SignatureChecks['checkNext'] = (account, head, state, entries) => {
+  const kept = read(state) as Kept;
+  if (kept.last?.hash !== head.hash || kept.last.entry.number !== head.number) {
+    throw Object.assign(new Error('This is of another list.'), { code: 'state_old' });
+  }
+  return readOn(account, kept, entries);
+};
+
+function readOn(account: string, from: Kept, entries: readonly Uint8Array[]): CheckedList {
+  let { devices, last } = from;
   for (const bytes of entries) {
     const entry = read(bytes) as FakeEntry; // made by the helpers of a test
     const { device, deviceClass, action, number, previous, by } = entry;
+    if (number > LIST_ENTRIES) {
+      throw Object.assign(new Error('The list has its end.'), { code: 'list_full' });
+    }
     const follows =
       number === (last?.entry.number ?? 0) + 1 &&
       previous === (last?.hash ?? null) &&
@@ -64,7 +82,19 @@ function checkList(account: string, entries: readonly Uint8Array[]): CheckedList
     number,
     hash,
     devices,
-    newest: { number, hash, action, device, deviceClass, by, time, request, signatureKey },
+    newest: {
+      number,
+      hash,
+      action,
+      device,
+      deviceClass,
+      by,
+      gone: null,
+      time,
+      request,
+      signatureKey,
+    },
+    state: fakeBytes({ devices, last } satisfies Kept),
   };
 }
 
@@ -79,6 +109,7 @@ const sameAs = (given: unknown, wanted: object): void => {
 export const fakeSignatureChecks: SignatureChecks = {
   hashOf,
   checkList,
+  checkNext,
   checkProof: ({ device }, session, value, signature) => {
     sameAs(read(signature), { device, session, value: Buffer.from(value).toString('base64url') });
   },

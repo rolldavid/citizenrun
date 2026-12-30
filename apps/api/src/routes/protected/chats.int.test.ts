@@ -241,7 +241,7 @@ describe('a chat of two people', () => {
     ]);
     await refused(await ben.post(path, { message: randomUUID() }), 'id_out_of_window');
     await insertBlock(getTestDb(), { blockerId: ben.account, blockedId: ann.account });
-    expect(await ann.chats()).toMatchObject([{ otherRead: null }]);
+    expect([await ann.chats(), await ben.chats()]).toEqual([[], []]);
     await refused(await ben.post(path, body), 'not_found');
   });
 

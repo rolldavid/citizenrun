@@ -30,7 +30,8 @@ const IN_OUR_WORDS = {
 } as const satisfies Record<string, ErrorCode>;
 
 type OurWord = keyof typeof IN_OUR_WORDS;
-export type StoreRefusal = Exclude<WriteRefusal['code'], OurWord> | OurWord | 'proof_invalid';
+export type StoreRefusal =
+  Exclude<WriteRefusal['code'], OurWord> | OurWord | 'proof_invalid' | 'list_full';
 
 const isOurWord = (code: StoreRefusal): code is OurWord => Object.hasOwn(IN_OUR_WORDS, code);
 

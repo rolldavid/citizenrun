@@ -35,7 +35,11 @@ export function sayableChecks(
     heard?.(list);
     return list;
   };
-  return { ...checks, checkList: (...of) => sayable(checks.checkList(...of)) };
+  return {
+    ...checks,
+    checkList: (...of) => sayable(checks.checkList(...of)),
+    checkNext: (...of) => sayable(checks.checkNext(...of)),
+  };
 }
 
 type LeftOut = 'chat' | 'person' | 'device';

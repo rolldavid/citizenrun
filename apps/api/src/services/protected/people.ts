@@ -1,4 +1,4 @@
-import { users, visibleUser } from '@citizenrun/db';
+import { users, visibleTo, visibleUser } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import {
   claimPackages,
@@ -15,8 +15,9 @@ import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { textOf } from './bytes.ts';
 import { listAnswer, requireDevice } from './devices.ts';
+import { protectedOf } from './host.ts';
 import { countClaim } from './limits.ts';
-import { writeProtected } from './refusals.ts';
+import { refusedInChat, writeProtected } from './refusals.ts';
 import { sayable } from './sayable.ts';
 import type {
   ProtectedClaimBody,
@@ -104,7 +105,7 @@ export async function readIdentities(
   }
   const people = [...once.keys()];
   const open = await whoMayBeWrittenTo(deps.db, accountId, people);
-  const shared = await peopleShared(deps.db, { accountId, people });
+  const shared = await peopleShared(deps.db, { accountId, people, sees: visibleTo });
   const asked = [...once.values()].filter(
     ({ account }) => open.has(account) || shared.has(account),
   );
@@ -127,15 +128,19 @@ export async function readIdentities(
 /** Of these people those whose devices the viewer may bring into the chat, or into a new one. */
 async function whoMayBeAdded(
   tx: Tx,
-  viewerId: string,
-  queueId: string | null,
-  people: readonly string[],
+  deps: Deps,
+  asked: { viewerId: string; queueId: string | null; people: readonly string[]; now: Date },
 ): Promise<Set<string>> {
-  if (queueId !== null) {
-    const inside = new Set(await peopleAmong(tx, { queueId, people: [viewerId, ...people] }));
-    return inside.has(viewerId) ? inside : new Set();
+  const { viewerId, queueId, people, now } = asked;
+  if (queueId === null) {
+    return whoMayBeWrittenTo(tx, viewerId, people);
   }
-  return whoMayBeWrittenTo(tx, viewerId, people);
+  // Keys are for who may write there: neither for somebody blocked nor for who was not answered.
+  const may = await protectedOf(deps).mayWriteInto(tx, { queueId, accountId: viewerId, now });
+  if (!may.ok) {
+    throw refusedInChat(may.code, now);
+  }
+  return new Set(await peopleAmong(tx, { queueId, people }));
 }
 
 /** Of these people those the viewer is in an accepted chat with. */
@@ -165,7 +170,12 @@ export async function claim(
   const people = [...new Set(body.devices.map(({ account }) => account))];
   const claimed = await writeProtected(deps, async (tx, now) => {
     await requireDevice(tx, viewer);
-    const allowed = await whoMayBeAdded(tx, viewer.userId, body.chat, people);
+    const allowed = await whoMayBeAdded(tx, deps, {
+      viewerId: viewer.userId,
+      queueId: body.chat,
+      people,
+      now,
+    });
     if (!people.every((person) => allowed.has(person))) {
       throw new ApiError('not_found');
     }

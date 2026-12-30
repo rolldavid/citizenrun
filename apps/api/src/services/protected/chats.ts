@@ -455,7 +455,7 @@ export async function clearChat(
 ): Promise<void> {
   await writeProtected(deps, async (tx, now) => {
     await requireDevice(tx, viewer);
-    const input = { queueId: idOf(id), accountId: viewer.userId, place };
+    const input = { queueId: idOf(id), accountId: viewer.userId, place, now };
     const cleared = await protectedOf(deps).clearChat(tx, input);
     if (!cleared.ok) {
       throw refusedInChat(cleared.code, now);
@@ -546,7 +546,7 @@ export async function askAgain(
     deps,
     async (tx, now) => {
       const device = await requireDevice(tx, viewer);
-      const input = { queueId, device, package: bytesOf(body.package) };
+      const input = { queueId, device, package: bytesOf(body.package), now };
       const asked = await protectedOf(deps, viewer.userId).askAgain(tx, input);
       if (!asked.ok) {
         const people = [viewer.userId];

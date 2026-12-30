@@ -4,6 +4,7 @@ import {
   holdDeviceOfSession,
   issueProofValue,
   readDeviceList,
+  hasRecoveryKey,
   readDevices,
   readPairing,
 } from '@citizenrun/messaging/server/protected';
@@ -81,6 +82,7 @@ export async function readOwnDevices(deps: Deps, viewer: Viewer): Promise<Protec
     })),
     packagesLeft:
       own === undefined ? 0 : await countPackages(deps.db, own.device, deps.clock.now()),
+    hasRecoveryKey: await hasRecoveryKey(deps.db, accountId),
   };
 }
 

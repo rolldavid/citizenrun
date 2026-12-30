@@ -86,6 +86,10 @@ export const chatIdentities = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
     listNumber: integer('list_number').notNull(),
     listHash: bytea('list_hash').notNull(),
+    /** What the next entry of the list is checked against. It is given to nobody. */
+    listState: bytea('list_state'),
+    /** Whether a recovery key stands on the list. Only the account itself is told. */
+    hasRecoveryKey: boolean('has_recovery_key').notNull().default(false),
   },
   (table) => [
     foreignKey({

@@ -4564,6 +4564,7 @@
                   "period_over",
                   "members_changed",
                   "list_changed",
+                  "list_full",
                   "state_old",
                   "tree_missing",
                   "proof_invalid",
@@ -19865,7 +19866,8 @@
           },
           "epoch": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 2147483647
           },
           "change": {
             "type": "string",
@@ -20135,6 +20137,9 @@
           "packagesLeft": {
             "type": "integer",
             "minimum": 0
+          },
+          "hasRecoveryKey": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -20588,6 +20593,15 @@
             "minimum": 0,
             "maximum": 8640000000000
           },
+          "signer": {
+            "type": "string",
+            "minLength": 96,
+            "maxLength": 96,
+            "pattern": "^[0-9a-f]+$"
+          },
+          "signature": {
+            "type": "string"
+          },
           "bytes": {
             "type": "string"
           }
@@ -20596,6 +20610,8 @@
           "type",
           "state",
           "time",
+          "signer",
+          "signature",
           "bytes"
         ]
       },
@@ -21181,7 +21197,8 @@
           },
           "epoch": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 2147483647
           },
           "previousPlace": {
             "type": [
@@ -21223,7 +21240,8 @@
           },
           "epoch": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 2147483647
           },
           "envelope": {
             "type": "string",
@@ -21251,7 +21269,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "maxItems": 10
+            "maxItems": 20
           }
         },
         "required": [
@@ -32039,6 +32057,7 @@
           "payload_too_large",
           "signature_invalid",
           "list_changed",
+          "list_full",
           "device_not_active",
           "id_conflict",
           "daily_limit_reached"
@@ -32103,7 +32122,7 @@
             }
           },
           "409": {
-            "description": "One of: list_changed, id_conflict.",
+            "description": "One of: list_changed, list_full, id_conflict.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32553,6 +32572,7 @@
           "not_found",
           "signature_invalid",
           "list_changed",
+          "list_full",
           "device_not_active",
           "device_not_in_chat",
           "period_over",
@@ -32645,7 +32665,7 @@
             }
           },
           "409": {
-            "description": "One of: list_changed, period_over, epoch_over, members_changed, state_old, tree_missing, id_conflict.",
+            "description": "One of: list_changed, list_full, period_over, epoch_over, members_changed, state_old, tree_missing, id_conflict.",
             "content": {
               "application/json": {
                 "schema": {

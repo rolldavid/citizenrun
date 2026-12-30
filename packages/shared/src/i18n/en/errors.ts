@@ -137,6 +137,8 @@ export const errors = {
   period_over: 'This chat has moved on. It is sent again by itself.',
   members_changed: 'This chat has changed. It is sent again by itself.',
   list_changed: 'Devices in this chat have changed. It is sent again by itself.',
+  list_full:
+    'This account has changed its devices too often. You can still remove devices, or set up private chats again.',
   state_old: 'This device has an older copy of this chat. Open it on another device.',
   tree_missing: "That couldn't be sent. Try again.",
   proof_invalid: 'This device could not be confirmed. Try again.',

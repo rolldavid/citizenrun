@@ -32,11 +32,15 @@ const isOn = (key: 'protected_chats' | 'dms_open'): SQL =>
   // index: app_flags_pkey
   sql`exists (select 1 from app_flags where key = ${key} and enabled)`;
 
-/** One switch opens it all; the switch of private messages stops starting and sending too. */
+/**
+ * One switch opens it all; the switch of private messages stops starting and sending too, but not the
+ * change that takes a lost device out.
+ */
 function isOpen(part: Part): SQL {
   switch (part) {
     case 'protected_only':
     case 'protected_devices_open':
+    case 'protected_changes_open':
       return isOn('protected_chats');
     case 'protected_start_open':
     case 'protected_send_open':

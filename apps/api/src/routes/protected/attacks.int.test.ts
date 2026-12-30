@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { getTestDb, idAt, insertConversation } from '@citizenrun/db/testing';
+import { getTestDb, idAt, insertBlock, insertConversation } from '@citizenrun/db/testing';
 import { ERROR_CODES } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { keyedHash } from '@citizenrun/shared/crypto';
@@ -17,7 +17,7 @@ import {
   PERIODS_PER_DAY,
   WRITTEN_KB_PER_DAY,
 } from '../../services/protected/limits.ts';
-import { fakePackage } from '../../testing/fakes/signature-checks.ts';
+import { fakeBytes, fakeHash, fakePackage } from '../../testing/fakes/signature-checks.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import { asking, chatting as chattingOf } from '../../testing/protected-chats.ts';
 import { TestPhone, hashOfText, some, wire } from '../../testing/protected-phone.ts';
@@ -684,6 +684,24 @@ describe('the devices of others', () => {
     await eve.took(await take(cid));
   });
 
+  it('have a recovery key or not, and only their owner is told', async () => {
+    const [ada, ben] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
+    const own = async () => ada.took<{ hasRecoveryKey?: boolean }>(await ada.get('/chat-devices'));
+    expect(await own()).toMatchObject({ hasRecoveryKey: false });
+    // No route takes such an entry before recovery is open.
+    await testApp.deps.db.execute(
+      sql`update chat_identities set has_recovery_key = true
+          where account_id = ${ada.account}::uuid`,
+    );
+    expect(await own()).toMatchObject({ hasRecoveryKey: true });
+    const people = [{ account: ada.account, known: 0, identity: null }];
+    const { lists } = await ben.took<{ lists: object[] }>(
+      await ben.post('/chat-identities', { people, handles: false }),
+    );
+    expect(lists).toHaveLength(1);
+    expect(JSON.stringify(lists)).not.toContain('hasRecoveryKey');
+  });
+
   /** Makes the entry after the first one of somebody's list, which was signed just now. */
   const nextOn = (one: TestPhone) => {
     const previous = hashOfText(one.firstEntry().entry);
@@ -731,6 +749,110 @@ describe('the devices of others', () => {
     const phone = await ada.another();
     const anew = phone.entry({ identity: hashOfText(some()) });
     await phone.took(await phone.post('/chat-devices/reset', { entry: anew }));
+  });
+});
+
+describe('somebody who was turned away', () => {
+  it('and is blocked sees no device, takes no keys, stirs nothing and finds no chat', async () => {
+    const { ada, ben, chat } = await chatting();
+    const devices = [{ account: ben.account, device: ben.device }];
+    const people = [{ account: ben.account, known: 0, identity: null }];
+    const tries = async () => {
+      const again = { package: wire(fakePackage(ada.device, randomUUID())) };
+      const lists = await ada.took<{ lists: unknown[] }>(
+        await ada.post('/chat-identities', { people, handles: false }),
+      );
+      return {
+        lists: lists.lists.length,
+        chats: (await ada.chats()).length,
+        keys: (await ada.post('/chat-packages', { chat, devices })).status,
+        people: (await ada.get(`/chat-queues/${chat}/people`)).status,
+        rejoin: (await ada.post(`/chat-queues/${chat}/rejoin`, again)).status,
+      };
+    };
+    const open = { lists: 1, chats: 1, keys: 200, people: 200, rejoin: 204 };
+    expect(await tries()).toEqual(open);
+    const { db } = testApp.deps;
+    await insertBlock(db, { blockerId: ben.account, blockedId: ada.account });
+    expect(await tries()).toEqual({ lists: 0, chats: 0, keys: 404, people: 404, rejoin: 404 });
+    await db.execute(sql`delete from blocks where blocker_id = ${ben.account}::uuid`);
+    expect(await tries()).toEqual(open);
+  });
+
+  it('by a decline finds everything as with one who has not answered', async () => {
+    const eve = await TestPhone.ready(testApp);
+    const asked = async () => {
+      const other = await TestPhone.ready(testApp);
+      const { chat, conversationId, status } = await eve.took<Record<string, string>>(
+        await eve.post('/protected-chats', eve.chatWith(other).chat),
+      );
+      return { other, chat: chat ?? '', conversationId: conversationId ?? '', status };
+    };
+    const tries = async ({ other, chat }: Awaited<ReturnType<typeof asked>>) => {
+      const first = eve.text();
+      const answers = [
+        await eve.post(`/chat-queues/${chat}/texts`, first.body),
+        await eve.post(`/chat-queues/${chat}/texts`, eve.text().body),
+        await eve.post(`/chat-queues/${chat}/texts`, eve.text().body),
+        await eve.post(`/chat-queues/${chat}/changes`, changeOf(90)),
+        await eve.post('/protected-chats', eve.chatWith(other).chat),
+      ];
+      const codes = await Promise.all(
+        answers.map(async (answer) => {
+          const body = await answer.json<{ error?: { code: string } }>();
+          return `${String(answer.status)} ${body.error?.code ?? ''}`;
+        }),
+      );
+      const state = await eve.took<{ stored: boolean }>(
+        await eve.get(`/messages/${first.body.message}/state`),
+      );
+      const [shown] = (await eve.chats()).filter((one) => one.chat === chat);
+      const same = { ...shown, chat: '', conversationId: '', person: '' };
+      return { codes, stored: state.stored, same };
+    };
+    const [waits, declined] = [await asked(), await asked()];
+    const { other, conversationId } = declined;
+    await other.took(await other.post(`/conversations/${conversationId}/decline`));
+    const answer = await tries(waits);
+    expect(await tries(declined)).toEqual(answer);
+    expect(answer.codes).toContain('422 awaiting_reply');
+  });
+});
+
+describe('a lost device', () => {
+  it('leaves its chats also while private messages are stopped', async () => {
+    const { ada, chat } = await chatting();
+    await getTestDb().execute(sql`update app_flags set enabled = false where key = 'dms_open'`);
+    try {
+      await refused(
+        await ada.post(`/chat-queues/${chat}/texts`, ada.text().body),
+        'protected_paused',
+      );
+      await ada.took(await ada.post(`/chat-queues/${chat}/changes`, changeOf(9)));
+    } finally {
+      await getTestDb().execute(sql`update app_flags set enabled = true where key = 'dms_open'`);
+    }
+  });
+
+  it('is told apart from a list that has all its entries', async () => {
+    const ada = await TestPhone.ready(testApp);
+    const hash = fakeHash('entry 256');
+    const [row] = await testApp.deps.db.execute<{ identity: string }>(
+      sql`select encode(identity, 'hex') as identity from chat_identities
+          where account_id = ${ada.account}::uuid`,
+      'objects',
+    );
+    const entry = { number: 256, identity: row?.identity };
+    const state = fakeBytes({ devices: [{ device: ada.device }], last: { entry, hash } });
+    await testApp.deps.db.execute(
+      sql`update chat_identities
+          set list_number = 256, list_hash = decode(${hash}, 'hex'),
+              list_state = decode(${state.toString('hex')}, 'hex')
+          where account_id = ${ada.account}::uuid`,
+    );
+    const next = ada.entry({ number: 257, previous: hash, action: 'remove' });
+    const body = { entry: next, expected: 256, device: null };
+    await refused(await ada.post('/chat-devices/entries', body), 'list_full');
   });
 });
 
