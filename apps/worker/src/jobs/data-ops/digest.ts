@@ -1,11 +1,12 @@
-import { dataDigestFacts, listScheduleRuns, newestSnapshot } from '@citizenrun/db';
-import type { DataOpsRunRow, DigestBlocker } from '@citizenrun/db';
+import { dataDigestFacts, listScheduleRuns, newestSnapshot, readDataEngine } from '@citizenrun/db';
+import type { DataEngine, DataOpsRunRow, DigestBlocker } from '@citizenrun/db';
 import { CronFieldError, nextCronFire } from '@citizenrun/shared';
 import type { OpsSnapshot } from '@citizenrun/shared';
 import type { JobContext } from '../../context.ts';
 import { DATA_DIGEST_LINES } from '../../lib/email/ops-alert.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
+import { engineValues } from './engine-line.ts';
 
 // J-data-ops.digest: the week's data collection in one ops alert to every admin address (D-986):
 // failed and missed runs, new and cleared blockers, files received and the owner's items. Values
@@ -107,6 +108,10 @@ function missedFires(
   return missed;
 }
 
+// What did not run since the engine was turned off, or before it was turned on again, was not missed.
+const isMissed = (event: JobEvent, engine: DataEngine): boolean =>
+  engine.on === event.at >= engine.changedAt.getTime();
+
 function numbered(prefix: string, lines: readonly string[]): Record<string, string> {
   const values: Record<string, string> = {};
   lines.slice(0, DATA_DIGEST_LINES).forEach((line, index) => {
@@ -120,6 +125,7 @@ async function digest(ctx: JobContext): Promise<void> {
   const since = new Date(now.getTime() - DIGEST_WINDOW_DAYS * DAY_MS);
   const snapshot = await newestSnapshot(ctx.db);
   const runs = await listScheduleRuns(ctx.db, since);
+  const engine = await readDataEngine(ctx.db);
   const facts = await dataDigestFacts(ctx.db, since, DATA_DIGEST_LINES);
 
   // Missed fires count only once scheduled runs report at all (E-ADM-62's `scheduledRunsSeen`);
@@ -128,7 +134,9 @@ async function digest(ctx: JobContext): Promise<void> {
   const events = [
     ...failedRuns(runs),
     ...(scheduledRunsSeen && snapshot !== null
-      ? missedFires(snapshot.body.schedules, runs, since, now)
+      ? missedFires(snapshot.body.schedules, runs, since, now).filter((event) =>
+          isMissed(event, engine),
+        )
       : []),
   ].sort((left, right) => right.at - left.at);
 
@@ -145,6 +153,7 @@ async function digest(ctx: JobContext): Promise<void> {
   }
 
   const values = {
+    ...engineValues(engine),
     since: utcDay(since),
     failures: events.length,
     newBlockers: facts.newBlockers.total,

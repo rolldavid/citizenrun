@@ -1,4 +1,10 @@
-import { ingestSnapshot, insertRunRecords, knownRunRecordIds } from '@citizenrun/db';
+import {
+  engineQuiet,
+  ingestSnapshot,
+  insertRunRecords,
+  knownRunRecordIds,
+  readDataEngine,
+} from '@citizenrun/db';
 import type { IngestSnapshotResult } from '@citizenrun/db';
 import {
   OPS_JOB_ALARMS_KEY,
@@ -95,6 +101,10 @@ async function ingestJobAlarms(ctx: JobContext): Promise<JobAlarmsOutcome> {
   if (!parsed.success) {
     invalid(ctx, OPS_JOB_ALARMS_KEY);
     return { outcome: 'invalid', queued: 0 };
+  }
+  // Jobs that did not run because the engine was off are no alarm.
+  if (engineQuiet(await readDataEngine(ctx.db), ctx.now())) {
+    return { outcome: 'ok', queued: 0 };
   }
   let queued = 0;
   for (const planned of planJobAlarmAlerts(parsed.data, ctx.now())) {

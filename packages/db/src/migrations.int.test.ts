@@ -2231,7 +2231,7 @@ describe('the migrations', () => {
     const flags = await rows<{ key: string; enabled: boolean }>(
       sql`select key, enabled from app_flags order by key`,
     );
-    expect(flags).toHaveLength(20);
+    expect(flags).toHaveLength(21);
     expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
       signups_open: true,
       room_joins_open: false,
@@ -2253,6 +2253,7 @@ describe('the migrations', () => {
       disclosures_on: false,
       lobbying_on: false,
       shares_open: false,
+      data_engine_on: true,
     });
   });
 
@@ -2709,6 +2710,7 @@ describe('the social and moderation tables', () => {
     // The other rows are switches that came later, each with the value its own migration gives it.
     expect(flags.filter((flag) => !(flag.key in LAUNCH_FLAGS))).toEqual([
       { key: 'activity_reader_on', enabled: false, message: null, updated_by: null },
+      { key: 'data_engine_on', enabled: true, message: null, updated_by: null },
       { key: 'disclosures_on', enabled: false, message: null, updated_by: null },
       { key: 'funding_on', enabled: false, message: null, updated_by: null },
       { key: 'lobbying_on', enabled: false, message: null, updated_by: null },

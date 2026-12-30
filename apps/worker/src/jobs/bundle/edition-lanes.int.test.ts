@@ -68,6 +68,31 @@ beforeEach(async () => {
   await resetStorage();
 });
 
+describe('the alarm for an edition that is not written', () => {
+  it('waits while the data engine is off', async () => {
+    await insertDataBundle(getTestDb(), {
+      version: fixtureVersion(PUBLISHED, 'full'),
+      status: 'loaded',
+      loadedAt: new Date(PUBLISHED),
+      publishedAt: new Date(PUBLISHED),
+      stats: MATCHED,
+      lanes: LIVE,
+    });
+    const setEngine = (on: boolean) =>
+      getTestDb().execute(
+        sql`update app_flags set enabled = ${on}, updated_at = ${PUBLISHED}::timestamptz where key = 'data_engine_on'`,
+      );
+    await setEngine(false);
+    await poll(at(40));
+    expect(await laneAlerts()).toEqual([]);
+    await setEngine(true);
+    await poll(at(41));
+    expect(await laneAlerts()).toEqual([
+      expect.objectContaining({ singletonKey: 'lane_late:full:no_edition' }),
+    ]);
+  });
+});
+
 describe('the record of an edition', () => {
   it('says when it was published, when its load began and ended, and what its lanes bring', async () => {
     const version = fixtureVersion(PUBLISHED, 'full');
