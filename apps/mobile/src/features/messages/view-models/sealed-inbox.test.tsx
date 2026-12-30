@@ -72,6 +72,16 @@ describe('the list with private chats', () => {
     expect(second).toBe(rows[0]);
   });
 
+  it('says of a chat that could not be opened that it was not, until there are words of it', () => {
+    const chat = privateChat({ chat: 'c', conversation: 'a', other: 'dana', isNotOpened: true });
+    const [none] = withSealedRows([row({})], [chat], OPTIONS);
+    expect(none?.isNotOpened).toBe(true);
+    const some = { ...chat, last: last('2026-11-16T12:00:00.000Z', 'See you there') };
+    const [held] = withSealedRows([row({})], [some], OPTIONS);
+    expect(held?.isNotOpened).toBeUndefined();
+    expect(held?.thread.preview?.text).toBe('See you there');
+  });
+
   it('gives a row no words of a chat with somebody else, nor where nobody knows whom it is about', () => {
     const chat = privateChat({
       chat: 'c',

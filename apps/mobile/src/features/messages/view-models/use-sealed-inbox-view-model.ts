@@ -6,7 +6,12 @@ import type { OpenChats } from '@/lib/protected-chats';
 import { assertRouterPath } from '@/lib/router-path';
 import { recipientFor } from '@/lib/share-handoff';
 
-import { useSealedDevice, useSealedList, useSealedNews } from '../data/use-sealed-chats';
+import {
+  useSealedDevice,
+  useSealedList,
+  useSealedNews,
+  useSeenNames,
+} from '../data/use-sealed-chats';
 
 import type { InboxRouteInput, InboxViewModel } from './inbox.types';
 import { withSealedRequests, withSealedRows } from './sealed-inbox.build';
@@ -59,6 +64,8 @@ export function useSealedInboxViewModel(
       }),
     [rows, list, filter],
   );
+  const askers = useMemo(() => requests.map(({ conversation }) => conversation.other), [requests]);
+  useSeenNames(open, askers, null);
   const asked = useMemo(() => withSealedRequests(requests, list), [requests, list]);
   if (vm.status !== 'ready') return vm;
   const { data } = vm;

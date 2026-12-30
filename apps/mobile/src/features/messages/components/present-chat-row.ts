@@ -86,7 +86,7 @@ function kindOf({ kind, subtitle }: ChatThread, t: TFunction): string {
 }
 
 export function presentChatRow(
-  { thread, href }: ChatEntry,
+  { thread, href, isNotOpened = false }: ChatEntry,
   t: TFunction,
   ctx: RowCtx,
   selected: boolean,
@@ -95,7 +95,7 @@ export function presentChatRow(
     picture: pictureOf(thread),
     detail: kindOf(thread, t),
     title: thread.title,
-    preview: chatPreview(thread, t),
+    preview: isNotOpened ? t('sealed:line.notOpened') : chatPreview(thread, t),
     time: chatTime(thread.activityAt, t, ctx),
     // What is open is being read.
     unread: thread.unread && !selected,
@@ -125,14 +125,18 @@ function requestText(last: LastMessage, t: TFunction): string {
 
 /** A message request: the person who asks, with the handle, and the first words. */
 export function presentRequestRow(
-  { conversation, href }: ConversationEntry,
+  { conversation, href, isNotOpened = false }: ConversationEntry,
   t: TFunction,
   ctx: RowCtx,
   selected: boolean,
 ): ChatRowProps {
   const { other, lastMessage: last } = conversation;
   const handle = AT + other.handle;
-  const text = last === null ? t('common:ui.message.removed') : requestText(last, t);
+  const text = isNotOpened
+    ? t('sealed:line.notOpened')
+    : last === null
+      ? t('common:ui.message.removed')
+      : requestText(last, t);
   return {
     picture: {
       kind: 'person',

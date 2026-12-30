@@ -17,6 +17,14 @@ export type ChatNote = { key: string; after: string | null } &
   (
     | { kind: 'newDevice'; name: string; onCompare: () => void }
     | { kind: 'restarted' }
+    /** The person goes by another name now than when this device first saw them. */
+    | { kind: 'renamed'; from: string; to: string }
+    /** Two accounts are known here by one name. It is true for both, and says nothing against either. */
+    | { kind: 'alsoNamed'; handle: string; name: string; onCompare: () => void }
+    /** The first text came from a device that is not on the person's list any more. */
+    | { kind: 'formerDevice' }
+    /** Of the whole chat, so these stand under its newest message. */
+    | { kind: 'orderDiffers' | 'notOpened' | 'unreachable' }
     /** What stands above was written before the chat was private. */
     | { kind: 'old' }
     | { kind: 'missed'; from: string; to: string }
@@ -86,6 +94,8 @@ export type ChatSeal = {
     | { reason: 'notLinked'; onSync: () => void }
     | { reason: 'paused' | 'unsure' | 'notInChat' | 'stopped' | 'outdated' }
     | null;
+  /** Whether "Delete" is offered. Not while a chat cannot be opened: nothing would say up to where. */
+  canDelete: boolean;
   onDetails: () => void;
   report: AccountReport;
   /** Asks about the other person; about the group in a group. */

@@ -5,6 +5,7 @@ import type {
   UseInfiniteQueryResult,
   UseQueryResult,
 } from '@tanstack/react-query';
+import type { UserSummary } from '@citizenrun/shared';
 import { useEffect } from 'react';
 
 import type { ChatView, OpenChats, ThisDevice, ThreadView } from '@/lib/protected-chats';
@@ -77,4 +78,36 @@ export function useSealedThread(
     initialPageParam: null,
     getNextPageParam: (page) => (page?.hasBefore === true ? page.lines[0]?.order : undefined),
   });
+}
+
+/**
+ * Tells the device what the server calls these people on this screen, so that it can say when somebody
+ * goes by another name. `known` is what it holds of the one person of a chat already; undefined while
+ * that is being read.
+ */
+export function useSeenNames(
+  { chats }: OpenChats,
+  people: readonly Pick<UserSummary, 'id' | 'handle' | 'name'>[],
+  known: { handle: string; name: string } | null | undefined,
+): void {
+  const client = useQueryClient();
+  const isReading = known === undefined;
+  const now =
+    known === null || known === undefined ? '' : JSON.stringify([known.handle, known.name]);
+  // As one string: the lists are made anew with every answer, and seldom say anything new.
+  const shown = JSON.stringify(
+    people
+      .map(({ id, handle, name }) => ({ account: id, handle, name: name ?? '' }))
+      .filter((one) => JSON.stringify([one.handle, one.name]) !== now),
+  );
+  useEffect(() => {
+    const seen = JSON.parse(shown) as { account: string; handle: string; name: string }[];
+    if (isReading || seen.length === 0) return;
+    chats.sawNames({ people: seen }).then(
+      () => {
+        refreshSealed(client);
+      },
+      () => undefined,
+    );
+  }, [chats, client, isReading, shown]);
 }

@@ -285,6 +285,72 @@ describe('a private chat on this device', () => {
     expect(Object.values(data().seal?.standing ?? {})).toEqual(['waiting']);
   });
 
+  it('says of a person and of the chat what is to be known, each in one line', async () => {
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [{ ...known, orderDiffers: true, isNotOpened: true }],
+      lines: [
+        privateText({ message: FIRST, body: 'one', time: 1_000 }),
+        { key: 'former/2', order: 2, type: 'former_device', at: 1_000, by: OTHER_ID },
+        privateText({ message: SECOND, body: 'two', place: 3, time: 3_000 }),
+        own({ message: THIRD, body: 'three', place: null, waitsFor: 'lists_missing', time: 4_000 }),
+      ],
+      people: [
+        privatePerson(OTHER_ID, {
+          alsoNamed: true,
+          named: {
+            first: { handle: 'jo_before', name: 'Jo' },
+            now: { handle: OTHER.handle, name: OTHER.name ?? '' },
+            changedAt: 2_000,
+          },
+        }),
+      ],
+    });
+    const { data } = await render(open);
+    expect(data().seal?.notes.map(({ kind, after }) => [kind, after])).toEqual([
+      ['formerDevice', FIRST],
+      ['renamed', FIRST],
+      ['alsoNamed', THIRD],
+      ['orderDiffers', THIRD],
+      ['notOpened', THIRD],
+      ['unreachable', THIRD],
+    ]);
+    expect(data().seal?.notes).toContainEqual(
+      expect.objectContaining({ from: '@jo_before', to: `@${OTHER.handle}` }),
+    );
+    // It is what the device knows already.
+    expect(open.chats.sawNames).not.toHaveBeenCalled();
+    expect(data().seal?.canDelete).toBe(false);
+  });
+
+  it('tells the device once what the server calls the person', async () => {
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [known],
+      people: [privatePerson(OTHER_ID)],
+    });
+    const { data } = await render(open);
+    expect(open.chats.sawNames.mock.calls).toEqual([
+      [{ people: [{ account: OTHER_ID, handle: OTHER.handle, name: OTHER.name ?? '' }] }],
+    ]);
+    expect(data().seal?.notes).toEqual([]);
+    expect(data().seal?.canDelete).toBe(true);
+  });
+
+  it.each(['keys_later', 'paused'] as const)(
+    'one that waits for %s is never said to have failed, and can be sent again',
+    async (waitsFor) => {
+      const open = privateChats(FIXTURE_USER_ID, {
+        chats: [known],
+        lines: [own({ message: FIRST, body: 'old', place: null, state: 'ask_again', waitsFor })],
+      });
+      const { data } = await render(open);
+      const [entry] = data().messages.items;
+      expect(entry?.local).toBe('pending');
+      expect(data().seal?.standing).toEqual({ [FIRST]: 'waiting' });
+      await run(() => entry?.onRetry?.());
+      expect(open.chats.sendAgain).toHaveBeenCalledWith({ message: FIRST });
+    },
+  );
+
   it('asks again for one that was not sent, or drops it', async () => {
     const open = privateChats(FIXTURE_USER_ID, {
       chats: [known],

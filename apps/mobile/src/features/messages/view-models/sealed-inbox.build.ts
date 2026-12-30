@@ -68,7 +68,14 @@ export function withSealedRows(
     // Which conversation a chat belongs to is the server's word: the person has to be the same as well.
     const isTheirs =
       chat !== undefined && chat.other !== null && chat.other === row.thread.personId;
-    return !isTheirs ? row : { ...row, thread: withLast(row.thread, chat) };
+    if (!isTheirs) return row;
+    // The words of before, where there are any, say more than that the rest cannot be read.
+    const isNotOpened = chat.isNotOpened && chat.last === null;
+    return {
+      ...row,
+      thread: withLast(row.thread, chat),
+      ...(isNotOpened ? { isNotOpened } : {}),
+    };
   });
   const begun = !takesDms
     ? []
@@ -100,11 +107,13 @@ export function withSealedRequests(
   chats: readonly ChatView[],
 ): readonly ConversationEntry[] {
   return rows.map((row) => {
-    const last = chats.find(
+    const chat = chats.find(
       ({ conversation, other }) =>
         conversation === row.conversation.id && other === row.conversation.other.id,
-    )?.last;
-    if (last === null || last === undefined) return row;
+    );
+    if (chat === undefined) return row;
+    const { last } = chat;
+    if (last === null) return chat.isNotOpened ? { ...row, isNotOpened: true } : row;
     return {
       ...row,
       conversation: {

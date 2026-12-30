@@ -84,7 +84,7 @@ export function ConversationMenu({
             },
             report,
             block,
-            remove,
+            ...(seal?.canDelete === false ? [] : [remove]),
           ];
   }
 

@@ -60,6 +60,39 @@ describe('withNotes', () => {
     expect(keys(withNotes(ROWS, notes, idOf, false, CTX))[0]).toBe('note:0');
   });
 
+  it('says each line about a person and about the chat in its own words', () => {
+    const onCompare = vi.fn();
+    const at = { after: 'b' } as const;
+    const rows = withNotes(
+      ROWS,
+      [
+        { key: '1', ...at, kind: 'renamed', from: '@old', to: '@new' },
+        { key: '2', ...at, kind: 'alsoNamed', handle: 'ben', name: 'Ben', onCompare },
+        { key: '3', ...at, kind: 'formerDevice' },
+        { key: '4', ...at, kind: 'orderDiffers' },
+        { key: '5', ...at, kind: 'notOpened' },
+        { key: '6', ...at, kind: 'unreachable' },
+      ],
+      idOf,
+      false,
+      CTX,
+    );
+    const notes = rows.slice(-6) as NoteRow[];
+    expect(notes.map(({ text }) => text)).toEqual([
+      '@old is now @new.',
+      'More than one account has gone by @ben here. Compare to be sure who this is.',
+      'This came from a device that is no longer connected to their account.',
+      'Messages may be in a different order for the other person.',
+      'This chat could not be opened.',
+      'This contact cannot be reached privately at the moment.',
+    ]);
+    expect(notes.map(({ compare }) => compare?.label ?? null)).toEqual([
+      null,
+      'Compare with Ben',
+      ...Array.from({ length: 4 }, () => null),
+    ]);
+  });
+
   it('names the days of a gap', () => {
     const notes = [
       {

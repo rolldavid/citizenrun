@@ -13,6 +13,18 @@ function noteText(note: ChatNote, ctx: StampCtx): string {
   switch (note.kind) {
     case 'newDevice':
       return t('sealed:line.newDevice', { name: note.name });
+    case 'renamed':
+      return t('sealed:line.renamed', { from: note.from, to: note.to });
+    case 'alsoNamed':
+      return t('sealed:line.alsoNamed', { handle: note.handle });
+    case 'formerDevice':
+      return t('sealed:line.formerDevice');
+    case 'orderDiffers':
+      return t('sealed:line.orderDiffers');
+    case 'notOpened':
+      return t('sealed:line.notOpened');
+    case 'unreachable':
+      return t('sealed:line.unreachable');
     case 'old':
       return t('sealed:line.old');
     case 'restarted':
@@ -62,7 +74,7 @@ export function withNotes<Row extends { kind: string; key: string }>(
         key: `note:${note.key}`,
         text: noteText(note, ctx),
         compare:
-          note.kind === 'newDevice'
+          note.kind === 'newDevice' || note.kind === 'alsoNamed'
             ? {
                 label: ctx.t('sealed:line.compareNamed', { name: note.name }),
                 onPress: note.onCompare,

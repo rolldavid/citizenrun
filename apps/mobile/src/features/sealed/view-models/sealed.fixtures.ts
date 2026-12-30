@@ -66,6 +66,7 @@ const SEAL: ChatSeal = {
   notes: [],
   standing: {},
   shut: null,
+  canDelete: true,
   onDetails: noop,
   report: { target: null, status: 'idle', onConfirm: noop, onClose: noop },
   onReport: noop,

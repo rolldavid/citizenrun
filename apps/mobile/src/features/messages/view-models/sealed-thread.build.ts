@@ -6,6 +6,7 @@ import type { ChatNote, SendStanding } from '@/features/sealed';
 import type {
   ChatView,
   LineView,
+  PersonView,
   ProtectedContent,
   ThisDevice,
   ThreadView,
@@ -187,11 +188,15 @@ function textEntry(
   const body = removed ? null : wordsOf(content);
   const page = !removed && content.t === 'shared' ? content : null;
   const isUnreadable = !removed && body === null && page === null;
-  const sent =
-    isOwn && !removed && state !== 'read' && state !== 'blocked'
-      ? outgoingOf(state)
-      : { local: null, standing: null };
+  const isOutgoing = isOwn && !removed && state !== 'read' && state !== 'blocked';
+  // Nobody has refused it: it waits for a later day, or for private chats to go on, until it is asked for.
+  const isHeld =
+    state === 'ask_again' && (line.waitsFor === 'keys_later' || line.waitsFor === 'paused');
+  const sent = isOutgoing
+    ? outgoingOf(isHeld ? 'waiting' : state)
+    : { local: null, standing: null };
   const hasFailed = sent.local === 'failed';
+  const canAnswer = hasFailed || (isOutgoing && isHeld);
   const isNew = isOwn ? input.sentHere.has(message) : place !== null && order > input.openedAt;
   return {
     entry: {
@@ -206,12 +211,12 @@ function textEntry(
       local: sent.local === 'sending' ? 'pending' : sent.local,
       failureCode: hasFailed ? refusalCode(line.refusal) : null,
       enter: isNew && !hasFailed ? (isOwn ? 'sent' : 'incoming') : null,
-      onRetry: hasFailed
+      onRetry: canAnswer
         ? () => {
             bind.retry(message);
           }
         : null,
-      onDiscard: hasFailed
+      onDiscard: canAnswer
         ? () => {
             bind.discard(message);
           }
@@ -286,8 +291,10 @@ export function sealedLines(input: Input): {
           to: isoOf(line.to),
         });
         break;
-      // Who came, left and named a group: of groups alone.
       case 'former_device':
+        notes.push({ key: line.key, after, kind: 'formerDevice' });
+        break;
+      // Who came, left and named a group: of groups alone.
       case 'people':
       case 'named':
       case 'left':
@@ -295,6 +302,53 @@ export function sealedLines(input: Input): {
     }
   }
   return { messages, standing, notes };
+}
+
+/** What a person is called: by handle where that is another one, else by name. */
+function renamed({ named }: PersonView): { from: string; to: string } | null {
+  if (named === null) return null;
+  const { first, now } = named;
+  if (first.handle !== now.handle) return { from: `@${first.handle}`, to: `@${now.handle}` };
+  return first.name === now.name || first.name === '' || now.name === ''
+    ? null
+    : { from: first.name, to: now.name };
+}
+
+/**
+ * The quiet lines about the other person and about the chat as a whole. A new name stands where it was
+ * first seen, and the rest under the newest message.
+ */
+export function standingNotes({
+  chat,
+  lines,
+  person,
+  other,
+}: {
+  chat: ChatView | null;
+  lines: readonly LineView[];
+  person: PersonView | null;
+  other: { handle: string; name: string; onCompare: () => void } | null;
+}): ChatNote[] {
+  if (chat === null) return [];
+  const texts = lines.filter((line) => line.type === 'text');
+  const after = texts.at(-1)?.message ?? null;
+  const notes: ChatNote[] = [];
+  const changedAt = person?.named?.changedAt ?? null;
+  const names = person === null ? null : renamed(person);
+  if (names !== null && changedAt !== null) {
+    const before = texts.findLast(({ time }) => time <= changedAt);
+    notes.push({ key: 'renamed', after: before?.message ?? null, kind: 'renamed', ...names });
+  }
+  if (person?.alsoNamed === true && other !== null) {
+    notes.push({ key: 'alsoNamed', after, kind: 'alsoNamed', ...other });
+  }
+  if (chat.orderDiffers) notes.push({ key: 'orderDiffers', after, kind: 'orderDiffers' });
+  if (chat.isNotOpened) notes.push({ key: 'notOpened', after, kind: 'notOpened' });
+  const isUnreachable =
+    chat.waitsFor.some(({ reason }) => reason === 'lists_missing') ||
+    texts.at(-1)?.waitsFor === 'lists_missing';
+  if (isUnreachable) notes.push({ key: 'unreachable', after, kind: 'unreachable' });
+  return notes;
 }
 
 /**

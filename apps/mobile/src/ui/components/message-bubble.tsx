@@ -539,33 +539,35 @@ export function MessageBubble({
         </View>
       ),
     });
-    if (onRetry !== undefined || onDiscard !== undefined) {
-      parts.push({
-        key: 'failed-buttons',
-        part: (
-          <View style={BUTTONS}>
-            {onRetry === undefined ? null : (
-              <Button
-                variant="secondary"
-                size="sm"
-                label={t('ui.message.retry')}
-                testID={`${testID}-retry`}
-                onPress={onRetry}
-              />
-            )}
-            {onDiscard === undefined ? null : (
-              <Button
-                variant="quiet"
-                size="sm"
-                label={t('ui.message.discard')}
-                testID={`${testID}-discard`}
-                onPress={onDiscard}
-              />
-            )}
-          </View>
-        ),
-      });
-    }
+  }
+  // One that waits has them as well where it does not go by itself any more.
+  const isAnswerable = state === 'failed' || state === 'pending';
+  if (isAnswerable && (onRetry !== undefined || onDiscard !== undefined)) {
+    parts.push({
+      key: 'failed-buttons',
+      part: (
+        <View style={BUTTONS}>
+          {onRetry === undefined ? null : (
+            <Button
+              variant="secondary"
+              size="sm"
+              label={t('ui.message.retry')}
+              testID={`${testID}-retry`}
+              onPress={onRetry}
+            />
+          )}
+          {onDiscard === undefined ? null : (
+            <Button
+              variant="quiet"
+              size="sm"
+              label={t('ui.message.discard')}
+              testID={`${testID}-discard`}
+              onPress={onDiscard}
+            />
+          )}
+        </View>
+      ),
+    });
   }
 
   // The more button is always a Tab stop. It is drawn only under a pointer or with the keyboard on
@@ -591,10 +593,10 @@ export function MessageBubble({
     );
 
   const actions: Action[] = [
-    ...(state === 'failed' && onRetry !== undefined
+    ...(isAnswerable && onRetry !== undefined
       ? [{ name: 'retry', label: t('ui.message.retry'), run: onRetry }]
       : []),
-    ...((state === 'failed' || state === 'blocked') && onDiscard !== undefined
+    ...((isAnswerable || state === 'blocked') && onDiscard !== undefined
       ? [{ name: 'discard', label: t('ui.message.discard'), run: onDiscard }]
       : []),
     ...(state === 'collapsed' && onReveal !== undefined

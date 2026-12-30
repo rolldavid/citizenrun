@@ -41,6 +41,7 @@ import {
   useSealedList,
   useSealedNews,
   useSealedThread,
+  useSeenNames,
 } from '../data/use-sealed-chats';
 import { useConversation } from '../data/use-thread';
 
@@ -55,6 +56,7 @@ import {
   shutHere,
   sealedLines,
   seenText,
+  standingNotes,
   withOld,
 } from './sealed-thread.build';
 import type { SealedBinders } from './sealed-thread.build';
@@ -219,6 +221,12 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     () => pages?.[0]?.people.find(({ account }) => account === otherId) ?? null,
     [pages, otherId],
   );
+  // What the server calls this person now. The device keeps what it was told before.
+  useSeenNames(
+    open,
+    other === null || isUnsure ? [] : [other],
+    pages === undefined ? undefined : (person?.named?.now ?? null),
+  );
   const openBlock = block.onOpen;
   const onBlock = useCallback(() => {
     if (other !== null) openBlock({ userId: other.id, handle: other.handle });
@@ -289,6 +297,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   }, [router]);
   const seal: ChatSeal = {
     notes: drawn.notes,
+    canDelete: chat?.isNotOpened !== true,
     standing: drawn.standing,
     shut: shut === null ? null : shut === 'notLinked' ? { reason: shut, onSync } : { reason: shut },
     onDetails,
@@ -488,10 +497,19 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   }, [fetchNextPage, isAtOld, retryOlder]);
   const { items: oldItems } = old;
   const newestOld = oldItems.at(-1)?.message.id ?? null;
-  const notes = useMemo(
-    () => (!isAtOld || newestOld === null ? drawn.notes : withOld(drawn.notes, newestOld)),
-    [drawn.notes, isAtOld, newestOld],
-  );
+  const otherHandle = other?.handle ?? '';
+  const notes = useMemo(() => {
+    const all = [
+      ...drawn.notes,
+      ...standingNotes({
+        chat,
+        lines,
+        person,
+        other: { handle: otherHandle, name: otherName, onCompare },
+      }),
+    ];
+    return !isAtOld || newestOld === null ? all : withOld(all, newestOld);
+  }, [drawn.notes, chat, lines, person, otherHandle, otherName, onCompare, isAtOld, newestOld]);
 
   if (route.kind === 'invalid') return { status: 'error', code: 'not_found', onRetry: nothing };
   const sources: QuerySource[] = [

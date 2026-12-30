@@ -11,10 +11,20 @@ import type { SheetToast } from './new-chat.types';
 export type { ChatKind, ChatThread, ChatsFilter };
 
 // SCR-messages, SCR-messages-requests
-export type ConversationEntry = { conversation: ConversationView; href: Href }; // '/chats/dm/<id>'
+export type ConversationEntry = {
+  conversation: ConversationView;
+  href: Href; // '/chats/dm/<id>'
+  /** As in the inbox. */
+  isNotOpened?: boolean;
+};
 
 /** One row of the inbox: a direct message, a group or a discussion. */
-export type ChatEntry = { thread: ChatThread; href: Href };
+export type ChatEntry = {
+  thread: ChatThread;
+  href: Href;
+  /** This device cannot open the chat, and holds no text of it. */
+  isNotOpened?: boolean;
+};
 
 export type InboxToast = { seq: number; code: ErrorCode }; // a new seq is a new toast: the screen shows errors:<code> once for it
 
