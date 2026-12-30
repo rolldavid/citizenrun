@@ -198,7 +198,7 @@ describe('the arrow', () => {
   });
 });
 
-describe('the bar that takes the place of one that sent', () => {
+describe('the bar that takes the place of the one a first message was sent from', () => {
   /** A bar that another takes the place of, as the page of a new conversation does. */
   function Places(given: MessageBarProps): JSX.Element {
     const [place, setPlace] = useState(1);
@@ -214,10 +214,10 @@ describe('the bar that takes the place of one that sent', () => {
       </>
     );
   }
-  function sendAndMove({ fine = false, sends = true, writing = true } = {}): void {
+  function sendAndMove({ fine = false, sends = true, writing = true, isFirst = true } = {}): void {
     linksFake.setFinePointer(fine);
     cleanup();
-    renderWithProviders(<Places {...props()} />);
+    renderWithProviders(<Places {...props({ isFirst })} />);
     act(() => {
       field().focus();
     });
@@ -240,6 +240,18 @@ describe('the bar that takes the place of one that sent', () => {
     sendAndMove({ writing: false });
     expect(document.activeElement).not.toBe(field());
     sendAndMove({ sends: false });
+    expect(document.activeElement).not.toBe(field());
+  });
+
+  it('takes no focus in another chat after a message in one that was there before', () => {
+    sendAndMove({ isFirst: false });
+    expect(document.activeElement).not.toBe(field());
+    // The bar of every other kind of chat says nothing of it.
+    draw({ draft: 'Fixture ping.' });
+    field().focus();
+    linksFake.setFinePointer(false);
+    fireEvent.click(screen.getByTestId('messages.send'));
+    draw();
     expect(document.activeElement).not.toBe(field());
   });
 

@@ -223,6 +223,7 @@ export function ReadyThread({
   const foot = (
     <ThreadComposer
       composer={composer}
+      isFirst={vm.data.conversation === null}
       stale={vm.stale}
       readyFor={fieldTakesFocus ? otherName : null}
       onSent={() => {

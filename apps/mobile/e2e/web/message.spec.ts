@@ -497,6 +497,11 @@ test('a thread is drawn with the code that came with the inbox', async ({ browse
   await member.context.close();
 });
 
+/** The field of the chat in view; on a phone the page under it is kept, out of sight. */
+function fieldInView(page: Page): Locator {
+  return page.getByTestId(messages.composer).filter({ visible: true });
+}
+
 test('who sends with the arrow goes on writing, also after the first message of a chat', async ({
   browser,
 }) => {
@@ -533,6 +538,21 @@ test('who sends with the arrow goes on writing, also after the first message of 
   await expect(bubbles(page, 'Third')).toHaveCount(1);
   const isMouse = await page.evaluate(() => matchMedia('(pointer: fine)').matches);
   await (isMouse ? expect(field) : expect(field).not).toBeFocused();
+
+  // Sent in a chat that was there before, it brings no keyboard up in the next one that is opened.
+  await other.page.goto('/chats');
+  const rows = other.page.getByTestId(messages.row);
+  await rows.filter({ hasText: 'Third' }).click();
+  await fieldInView(other.page).click();
+  await other.page.keyboard.type('Fourth');
+  await other.page.getByTestId(messages.send).filter({ visible: true }).click();
+  await expect(bubbles(other.page, 'Fourth')).toHaveCount(1);
+  if (!isMouse) {
+    await other.page.goBack();
+    await rows.filter({ hasNotText: 'Fourth' }).first().click();
+    await expect(fieldInView(other.page)).toBeVisible();
+    await expect(fieldInView(other.page)).not.toBeFocused();
+  }
   await writer.context.close();
   await other.context.close();
 });

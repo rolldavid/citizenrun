@@ -36,6 +36,8 @@ export type MessageBarProps = {
   placeholder: string;
   /** The field takes the focus as the bar is drawn. */
   takesFocus: boolean;
+  /** The first message of a pair is written here: it makes their conversation, which opens in place of this. */
+  isFirst?: boolean;
   /** The most characters of a message, as the server counts them. */
   most: number;
   /** What can be sent here besides words; empty where a thread takes words alone. */
@@ -257,6 +259,7 @@ export function MessageBar({
   onDraftChange,
   placeholder,
   takesFocus,
+  isFirst = false,
   most,
   attach,
   onAttach,
@@ -295,12 +298,12 @@ export function MessageBar({
     if (stopGoingOn() || takes) field.current?.focus();
   }, [takes]);
 
-  const hasSent = useRef(false);
+  const movesOn = useRef(false);
   useLayoutEffect(() => {
     const handle = field.current;
     return () => {
       stopGoingOn();
-      if (hasSent.current && handle?.isFocused() === true) {
+      if (movesOn.current && handle?.isFocused() === true) {
         goesOn = setTimeout(stopGoingOn, GOES_ON_MS);
       }
     };
@@ -366,7 +369,7 @@ export function MessageBar({
     playHaptic('light');
     onSend(hasMeaning(written.current) ? written.current : '');
     write('');
-    hasSent.current = true;
+    movesOn.current = isFirst;
     // The arrow leaves with what it sent, and the press left the focus in the field. Where the arrow
     // had it, the next words begin in the field; a phone's keyboard comes up for nobody who had put
     // it away.
