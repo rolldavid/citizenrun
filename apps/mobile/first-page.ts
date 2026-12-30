@@ -1,8 +1,9 @@
 // It sets up what fetches the web build's chunks: before it no import() below would work.
 import 'expo';
 
+import { loadLiveUpdates } from '@/lib/realtime/live-code';
 import { waitForJoinedScripts } from '@/platform/links/joined-scripts';
-import { openedPath } from '@/platform/links/opened-path';
+import { isOpenedForAccount, openedPath } from '@/platform/links/opened-path';
 
 /** One that does not come, or cannot be asked for yet, is asked for again where it is needed. */
 async function ahead(fetchCode: () => Promise<unknown>): Promise<void> {
@@ -12,6 +13,10 @@ async function ahead(fetchCode: () => Promise<unknown>): Promise<void> {
     // The app starts without it.
   }
 }
+
+// Only somebody who is signed in has a live connection. Its code leaves before everything else, so that
+// it is here when the account is.
+if (isOpenedForAccount()) void ahead(loadLiveUpdates);
 
 // The server names the code of most pages in the page itself: it comes beside this file.
 waitForJoinedScripts();

@@ -3,7 +3,7 @@ import { onlineManager } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
-import { noteStorageHydrated, useGetAppBar } from '@/features/nudges/root';
+import { noteStorageHydrated, useAppBarPlace } from '@/features/nudges/root';
 import { reportClientError } from '@/lib/client-errors';
 import { watchDailyLimit } from '@/lib/daily-limit';
 import {
@@ -23,8 +23,6 @@ import {
 import type { GuardSession } from '@/lib/navigation';
 import { reportOptimisticFailure } from '@/lib/optimistic-failures';
 import { followVisitorPath, setPendingActionResult } from '@/lib/pending-action';
-import { usePushWiring } from '@/lib/push-wiring';
-import { useLiveUpdates } from '@/lib/realtime';
 import { holdSession } from '@/lib/session-generation';
 import {
   getSessionPresence,
@@ -37,6 +35,7 @@ import { setViewerPresence } from '@/lib/viewer';
 import type { ViewerPresence } from '@/lib/viewer';
 import { clearVisitorZip } from '@/lib/visitor-zip';
 import { links } from '@/platform/links';
+import { usePushWiring } from '@/platform/push/wiring';
 import { queryClient } from '@/platform/query-client';
 import { session } from '@/platform/session';
 import { storage } from '@/platform/storage';
@@ -65,8 +64,6 @@ import { markContinued } from './suspension-visit';
 
 /** The root layout's values: boot, theme, fonts, the system screen and the shell (SCR-root-layout). */
 export function useRootViewModel(): RootViewModel {
-  // One live connection per signed-in client (L-realtime-client).
-  useLiveUpdates();
   const client = queryClient.get();
   useStartup();
   const boot = useBoot();
@@ -159,7 +156,7 @@ export function useRootViewModel(): RootViewModel {
   );
   // The announcement bar: on the web, not on dev routes, not over the update screen; a closed bar keeps
   // the top bar only for its reserved slot on a taken-over public page.
-  const bar = useGetAppBar();
+  const bar = useAppBarPlace();
   const showGetAppBar =
     boot === 'ready' &&
     links.appPromotionSupported &&

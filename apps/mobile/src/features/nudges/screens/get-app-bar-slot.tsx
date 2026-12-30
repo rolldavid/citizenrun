@@ -6,12 +6,12 @@ import type { ViewStyle } from 'react-native';
 import { useTheme } from '@/ui/theme';
 import { size } from '@/ui/tokens';
 
-import { useGetAppBar } from '../view-models/use-get-app-bar';
+import { useAppBarPlace } from '../view-models/use-app-bar-place';
 
-// The bar's drawing, its QR popover and the store badges load on demand, so they stay off every
+// The bar's words, its drawing, its QR popover and the store badges load on demand, so they stay off every
 // route's first load (D-1058); the band below holds the bar's place until they arrive.
-const HostView = lazy(() =>
-  import('./get-app-bar-host').then((host) => ({ default: host.GetAppBarHostView })),
+const Host = lazy(() =>
+  import('./get-app-bar-host').then((host) => ({ default: host.GetAppBarHost })),
 );
 
 const BAND: ViewStyle = { height: size.getAppBar };
@@ -31,13 +31,13 @@ function Band(): JSX.Element {
 
 /** What the root layout hands the shell as its top bar on the web: GetAppBarHost, drawn on demand. */
 export function GetAppBarSlot(): JSX.Element | null {
-  const vm = useGetAppBar();
-  if (!vm.showing && !vm.reserveSlot) {
+  const place = useAppBarPlace();
+  if (!place.showing && !place.reserveSlot) {
     return null;
   }
   return (
     <Suspense fallback={<Band />}>
-      <HostView vm={vm} />
+      <Host />
     </Suspense>
   );
 }

@@ -45,6 +45,7 @@ import {
 } from '@/lib/hero-push';
 import { getI18n } from '@/lib/i18n';
 import { RootErrorBoundary } from '@/lib/root-error-boundary';
+import { LiveSlot } from '@/lib/realtime';
 import { assertRouterPath } from '@/lib/router-path';
 import { useScreenRestart } from '@/lib/screen-restart';
 import { useSessionEnds } from '@/lib/session-generation';
@@ -125,57 +126,61 @@ export default function RootLayout() {
       <SuspendedBanner onAppeal={vm.suspendedScreen?.onAppeal ?? null} />
     );
   return (
-    <RootErrorBoundary
-      route={route}
-      fallback={({ onRetry }) => <ErrorFallback onRetry={onRetry} />}
-    >
-      <I18nextProvider i18n={i18n}>
-        <QueryClientProvider client={queryClient.get()}>
-          <ThemeProvider choice={vm.themeChoice}>
-            <head.FocusSource />
-            <FontsProvider ready={vm.fontsReady}>
-              <ShortcutProvider subscribeKeyDown={subscribeKeyDown}>
-                <SearchShortcutDefault onSearch={vm.onSearch} enabled={vm.shell.searchKey} />
-                <HeroTransitionProvider
-                  push={heroPush}
-                  release={releaseHeroPush}
-                  preload={preloadHeroRoute}
-                  subscribeHistoryStep={links.subscribeHistoryStep}
-                  pathname={pathname}
-                  viewTransitionsSupported={links.viewTransitionsSupported}
-                  runViewTransition={links.runViewTransition}
-                >
-                  <ToastHost>
-                    <RootLayoutScreenView
-                      vm={vm}
-                      systemScreen={systemScreen}
-                      overlay={overlay}
-                      topBar={vm.shell.showGetAppBar ? <GetAppBarSlot /> : null}
-                      banner={banner}
-                    >
-                      <NavigationGuard />
-                      {/* What a person wrote or chose on a screen that stays mounted goes with
+    <>
+      {/* One live connection per signed-in client (L-realtime-client), whatever a screen comes to. */}
+      <LiveSlot />
+      <RootErrorBoundary
+        route={route}
+        fallback={({ onRetry }) => <ErrorFallback onRetry={onRetry} />}
+      >
+        <I18nextProvider i18n={i18n}>
+          <QueryClientProvider client={queryClient.get()}>
+            <ThemeProvider choice={vm.themeChoice}>
+              <head.FocusSource />
+              <FontsProvider ready={vm.fontsReady}>
+                <ShortcutProvider subscribeKeyDown={subscribeKeyDown}>
+                  <SearchShortcutDefault onSearch={vm.onSearch} enabled={vm.shell.searchKey} />
+                  <HeroTransitionProvider
+                    push={heroPush}
+                    release={releaseHeroPush}
+                    preload={preloadHeroRoute}
+                    subscribeHistoryStep={links.subscribeHistoryStep}
+                    pathname={pathname}
+                    viewTransitionsSupported={links.viewTransitionsSupported}
+                    runViewTransition={links.runViewTransition}
+                  >
+                    <ToastHost>
+                      <RootLayoutScreenView
+                        vm={vm}
+                        systemScreen={systemScreen}
+                        overlay={overlay}
+                        topBar={vm.shell.showGetAppBar ? <GetAppBarSlot /> : null}
+                        banner={banner}
+                      >
+                        <NavigationGuard />
+                        {/* What a person wrote or chose on a screen that stays mounted goes with
                           their session: the screens start new for whoever is next. */}
-                      <Fragment key={ends}>
-                        <RootStack />
-                      </Fragment>
-                      <SignUpHost />
-                      <FollowNotices />
-                      <RetiredPageNotice />
-                      <ShareHost />
-                      <FinishedActionSlot />
-                    </RootLayoutScreenView>
-                    {/* Beside the shell and not in it: the celebration stands over the rail too. */}
-                    {vm.system === null ? <RunHost /> : null}
-                  </ToastHost>
-                </HeroTransitionProvider>
-                <ShortcutListSlot />
-              </ShortcutProvider>
-            </FontsProvider>
-          </ThemeProvider>
-        </QueryClientProvider>
-      </I18nextProvider>
-    </RootErrorBoundary>
+                        <Fragment key={ends}>
+                          <RootStack />
+                        </Fragment>
+                        <SignUpHost />
+                        <FollowNotices />
+                        <RetiredPageNotice />
+                        <ShareHost />
+                        <FinishedActionSlot />
+                      </RootLayoutScreenView>
+                      {/* Beside the shell and not in it: the celebration stands over the rail too. */}
+                      {vm.system === null ? <RunHost /> : null}
+                    </ToastHost>
+                  </HeroTransitionProvider>
+                  <ShortcutListSlot />
+                </ShortcutProvider>
+              </FontsProvider>
+            </ThemeProvider>
+          </QueryClientProvider>
+        </I18nextProvider>
+      </RootErrorBoundary>
+    </>
   );
 }
 
