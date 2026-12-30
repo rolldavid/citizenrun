@@ -251,16 +251,15 @@ describe('loadEnv', () => {
   it('has a key log with both of its secrets, none without them, and refuses a half or a bad one', () => {
     const secret = (byte: number): string => Buffer.alloc(32, byte).toString('base64');
     const [names, signing] = [secret(1), secret(2)];
+    const pair = { KEY_LOG_NAME_SECRET: names, KEY_LOG_SIGNING_KEY: signing };
+    // A database of its own, on the server of the application and, on a developer's machine, with the same
+    // account.
+    expect(loadEnv(infra('local', pair)).keyLog).toEqual({
+      databaseUrl: 'postgresql://fixture:fixture@localhost:5432/keylog',
+      ...{ nameSecret: names, signingKey: signing },
+    });
     for (const make of [infra.bind(null, 'local'), deployed.bind(null, 'staging')]) {
       expect(loadEnv(make()).keyLog).toBeNull();
-      const { keyLog } = loadEnv(
-        make({ KEY_LOG_NAME_SECRET: names, KEY_LOG_SIGNING_KEY: signing }),
-      );
-      // A database of its own, on the server of the application and with the same account.
-      expect(keyLog).toEqual({
-        databaseUrl: 'postgresql://fixture:fixture@localhost:5432/keylog',
-        ...{ nameSecret: names, signingKey: signing },
-      });
       for (const [left, right, wrong] of [
         [names, undefined, ['KEY_LOG_SIGNING_KEY']],
         [undefined, signing, ['KEY_LOG_NAME_SECRET']],
@@ -287,6 +286,11 @@ describe('loadEnv', () => {
       `postgresql://keylog_writer:${password}@localhost:5432/keylog`,
     );
     expect(env.DATABASE_URL).not.toContain('keylog');
+    // Deployed without it the log is missing like one without secrets, and the job says so: the login of the
+    // application would write there where the script for the roles was never run.
+    for (const where of ['staging', 'production'] as const) {
+      expect(loadEnv(deployed(where, pair)).keyLog).toBeNull();
+    }
     // Alone it makes no log, and one that would not stand in a URL as it is gets refused.
     expect(loadEnv(deployed('staging', { KEY_LOG_DB_PASSWORD: password })).keyLog).toBeNull();
     const error = refusal(deployed('staging', { ...pair, KEY_LOG_DB_PASSWORD: 'p@ss/word' }));
