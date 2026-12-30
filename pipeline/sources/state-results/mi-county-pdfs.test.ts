@@ -13,6 +13,7 @@ import {
   MI_ODD_YEAR_MUNICIPAL_PDFS,
   MI_RESULTS_SITE_COUNTIES,
   MI_SUPPLEMENTAL_COUNTY_RESULT_FILES,
+  MI_TUSCOLA_ELECTED_LIBRARIES,
   MiMultiCountySchoolAggregator,
   findMiCountyPdfEntry,
   miCountyPdfResults,
@@ -22,7 +23,11 @@ import {
   parseMarquetteArchiveHtml,
   parseMiCountyCanvassLines,
   parseMiCountyCanvassPdf,
+  parseMiPartyVoteLeaderLines,
+  reconcileMiTownshipPartialTerms,
+  reconcileTuscolaCountySplits,
   selectContestWinners,
+  splitMiCandidatePartyLabel,
   verifiedMiCountyFiles,
 } from './mi-county-pdfs.ts';
 
@@ -1079,6 +1084,305 @@ describe('mi-county-pdfs catalog and readers', () => {
         inventory,
       );
       expect(resolvedWexford?.officeSlug).toBe('mi-wexford-liberty-clerk');
+    });
+  });
+
+  describe('party-labeled township vote leaders, NPA preservation, and partial-term holds', () => {
+    it('registers Houghton 2026 official summary in the catalog and preserves NPA distinctly from NP and write-in W', () => {
+      const houghton = findMiCountyPdfEntry('houghton');
+      expect(houghton?.files['2026']?.url).toBe(
+        'https://www.houghtoncounty.net/docs/election_summary_11-03-26.pdf',
+      );
+      expect(houghton?.files['2026']?.verified).toBe(true);
+
+      expect(splitMiCandidatePartyLabel('Jordan Avery (NPA)')).toEqual({
+        name: 'Jordan Avery',
+        rawPartyCode: 'NPA',
+        writeIn: false,
+      });
+      expect(splitMiCandidatePartyLabel('Morgan Patel, NPA')).toEqual({
+        name: 'Morgan Patel',
+        rawPartyCode: 'NPA',
+        writeIn: false,
+      });
+      expect(splitMiCandidatePartyLabel('Samira Vance, REP')).toEqual({
+        name: 'Samira Vance',
+        rawPartyCode: 'REP',
+        writeIn: false,
+      });
+      expect(splitMiCandidatePartyLabel('Casey Rowan W')).toEqual({
+        name: 'Casey Rowan',
+        rawPartyCode: 'W',
+        writeIn: true,
+      });
+    });
+
+    it('derives Clinton-style precinct townships, skips turnout overflow pages, and handles Houghton vs Alpena write-in total modes', () => {
+      const clintonLines = [
+        'Registered Voters 4,200',
+        'Ballots Cast 3,150',
+        'Trustee',
+        'Vote For 2',
+        'Bath Charter Township Precinct 1',
+        'Bath Charter Township Precinct 2',
+        'Alice Mercer, REP       1,850',
+        'Brian Holloway (NPA)    1,420',
+        'Claire Morales, DEM       980',
+        'Unresolved Write-Ins       15',
+        'Cast Votes              4,265',
+        'Supervisor',
+        'Bath Charter Township Precinct 1',
+        'DeWitt Charter Township Precinct 1',
+        'David Park, REP           500',
+        'Cast Votes                500',
+      ];
+
+      const clinton = parseMiPartyVoteLeaderLines(clintonLines, {
+        county: 'Clinton County',
+        electionDate: '2024-11-05',
+      });
+      expect(clinton.skippedOverflowPages).toBe(2);
+      expect(clinton.contests).toHaveLength(1);
+      expect(clinton.contests[0]).toMatchObject({
+        township: 'Bath Charter Township',
+        role: 'trustee',
+        magnitude: 2,
+        printedTotalVotes: 4265,
+        totalIncludesWriteIns: true,
+        verification: 'verified',
+      });
+      expect(
+        clinton.contests[0]?.candidates.map((c) => [c.name, c.rawPartyCode, c.isLeader]),
+      ).toEqual([
+        ['Alice Mercer', 'REP', true],
+        ['Brian Holloway', 'NPA', true],
+        ['Claire Morales', 'DEM', false],
+      ]);
+      // Multi-township block under generic heading is held as ambiguous.
+      expect(clinton.withheld).toHaveLength(1);
+      expect(clinton.withheld[0]?.verification).toBe('held_ambiguous_township');
+
+      // Houghton Portage Clerk convention: printed total excludes write-ins and write-in row repeats.
+      const houghtonLines = [
+        'Portage Charter Township Clerk',
+        'Vote For 1',
+        'Elena Vance (DEM)       1,170',
+        'Write-Ins                  28',
+        'Total Votes             1,170',
+        'Write-Ins                  28',
+      ];
+      const houghton = parseMiPartyVoteLeaderLines(houghtonLines, {
+        county: 'Houghton County',
+        electionDate: '2024-11-05',
+      });
+      expect(houghton.contests).toHaveLength(1);
+      expect(houghton.contests[0]).toMatchObject({
+        township: 'Portage Charter Township',
+        role: 'clerk',
+        printedTotalVotes: 1170,
+        unresolvedWriteIns: 28,
+        totalIncludesWriteIns: false,
+        verification: 'verified',
+      });
+    });
+
+    it('holds prior trustee boards on later partial-term elections and records single-seat party shifts as winner replacements', () => {
+      const regular = parseMiPartyVoteLeaderLines(
+        [
+          'DeWitt Charter Township Supervisor',
+          'Vote For 1',
+          'Alice Mercer, REP    4,100',
+          'Total Votes          4,100',
+          'Bath Charter Township Trustee',
+          'Vote For 4',
+          'Brian Holloway, REP  2,200',
+          'Claire Park, REP     2,100',
+          'David Solis, DEM     1,950',
+          'Elena Lin, NPA       1,800',
+          'Total Votes          8,050',
+        ],
+        { county: 'Clinton County', electionDate: '2024-11-05' },
+      );
+
+      const partial = parseMiPartyVoteLeaderLines(
+        [
+          'DeWitt Charter Township Supervisor - Partial Term Ending 12/01/2028',
+          'Vote For 1',
+          'Frank Rivera, DEM    3,900',
+          'Total Votes          3,900',
+          'Bath Charter Township Trustee - Partial Term Ending 12/01/2028',
+          'Vote For 1',
+          'Grace Patel, REP     2,050',
+          'Total Votes          2,050',
+        ],
+        { county: 'Clinton County', electionDate: '2026-11-03' },
+      );
+
+      const reconciled = reconcileMiTownshipPartialTerms(regular.contests, partial.contests);
+      const supervisor = reconciled.find((r) => r.role === 'supervisor');
+      expect(supervisor).toMatchObject({
+        status: 'replaced_by_partial_winner',
+        partialTermEnd: '2028-12-01',
+        partyChangedByReplacement: true,
+      });
+
+      const trustees = reconciled.find((r) => r.role === 'trustee');
+      expect(trustees).toMatchObject({
+        status: 'held_subsequent_partial_term',
+        partialTermEnd: '2028-12-01',
+        partyChangedByReplacement: false,
+      });
+      expect(trustees?.regularLeaders).toHaveLength(4);
+      expect(trustees?.partialLeaders).toHaveLength(1);
+    });
+  });
+
+  describe('Tuscola County elected district libraries and combined multi-county certificate slices', () => {
+    it('documents both Tuscola elected district libraries with distinct January start rules', () => {
+      expect(MI_TUSCOLA_ELECTED_LIBRARIES).toEqual([
+        expect.objectContaining({
+          censusKey: 'census:217058',
+          boardSize: 7,
+          termYears: 4,
+          termStartRule: 'january_organizational_meeting',
+          autoPromoteJan1: false,
+        }),
+        expect.objectContaining({
+          censusKey: 'census:195492',
+          boardSize: 7,
+          termYears: 4,
+          termStartRule: 'january_1',
+          autoPromoteJan1: true,
+          partialTermEnd: '2028-12-31',
+        }),
+      ]);
+    });
+
+    it('reconciles multi-county splits with explicit zeros, holds cross-file disagreements, and handles no-filer vs declared write-in contests', () => {
+      // Explicit zero in Lapeer proves scope (not missing).
+      const kingston = reconcileTuscolaCountySplits({
+        contestKey: 'kingston-school-full',
+        jurisdictionName: 'Kingston Community Schools',
+        officeRole: 'School Board Member',
+        electionDate: '2026-11-03',
+        certificationDate: '2026-11-12',
+        observedDate: '2026-12-30',
+        filenameDate: '2026-12-28',
+        isPartialTerm: false,
+        partialTermEnd: null,
+        voteFor: 2,
+        expectedCounties: ['Tuscola', 'Lapeer'],
+        candidates: [
+          {
+            name: 'Alice Mercer',
+            writeIn: false,
+            countyVotes: { Tuscola: 920, Lapeer: 0 },
+            combinedVotes: 920,
+          },
+          {
+            name: 'Brian Holloway',
+            writeIn: false,
+            countyVotes: { Tuscola: 845, Lapeer: 0 },
+            combinedVotes: 845,
+          },
+        ],
+        unresolvedWriteIns: 12,
+        printedTotalVotes: 1777,
+      });
+      expect(kingston.status).toBe('verified');
+      expect(kingston.partisan).toBe(false);
+      expect(kingston.missingCounties).toEqual([]);
+      expect(kingston.zeroVoteCounties).toEqual(['Lapeer']);
+      expect(kingston.winners.map((w) => w.name)).toEqual(['Alice Mercer', 'Brian Holloway']);
+
+      // Millington-Arbela pattern: two official files disagree even though both close internally -> HOLD!
+      const libraryDisagreement = reconcileTuscolaCountySplits({
+        contestKey: 'millington-arbela-library-full',
+        jurisdictionName: 'Millington-Arbela District Library',
+        officeRole: 'Library Board Trustee',
+        electionDate: '2026-11-03',
+        certificationDate: '2026-11-12',
+        observedDate: '2026-12-30',
+        filenameDate: null,
+        isPartialTerm: false,
+        partialTermEnd: null,
+        voteFor: 4,
+        expectedCounties: ['Tuscola'],
+        candidates: [
+          {
+            name: 'Claire Park',
+            writeIn: false,
+            countyVotes: { Tuscola: 1963 },
+            combinedVotes: 1963,
+          },
+          {
+            name: 'David Solis',
+            writeIn: false,
+            countyVotes: { Tuscola: 1818 },
+            combinedVotes: 1818,
+          },
+          { name: 'Elena Lin', writeIn: true, countyVotes: { Tuscola: 92 }, combinedVotes: 92 },
+          { name: 'Frank Rivera', writeIn: true, countyVotes: { Tuscola: 22 }, combinedVotes: 22 },
+        ],
+        unresolvedWriteIns: null,
+        printedTotalVotes: 3895,
+        alternateOfficialTotals: {
+          'Claire Park': 1963,
+          'David Solis': 1817,
+          'Elena Lin': 92,
+          'Frank Rivera': 28,
+        },
+      });
+      expect(libraryDisagreement.status).toBe('held_source_disagreement');
+      expect(libraryDisagreement.disagreements).toEqual([
+        { candidate: 'David Solis', primaryVotes: 1818, alternateVotes: 1817 },
+        { candidate: 'Frank Rivera', primaryVotes: 22, alternateVotes: 28 },
+      ]);
+      expect(libraryDisagreement.winners).toEqual([]);
+
+      // Reese Village President pattern: zero regular filers + 59 unresolved write-in marks -> HOLD!
+      const noFilerUnresolved = reconcileTuscolaCountySplits({
+        contestKey: 'reese-village-president',
+        jurisdictionName: 'Village of Reese',
+        officeRole: 'Village President',
+        electionDate: '2026-11-03',
+        certificationDate: '2026-11-12',
+        observedDate: '2026-12-30',
+        filenameDate: null,
+        isPartialTerm: false,
+        partialTermEnd: null,
+        voteFor: 1,
+        expectedCounties: ['Tuscola'],
+        candidates: [],
+        unresolvedWriteIns: 59,
+        printedTotalVotes: 59,
+      });
+      expect(noFilerUnresolved.status).toBe('held_no_regular_filer_unresolved');
+      expect(noFilerUnresolved.winners).toEqual([]);
+
+      // Partial village trustee with zero regular filers + 1 declared named write-in -> verified!
+      const declaredWriteInPartial = reconcileTuscolaCountySplits({
+        contestKey: 'reese-village-trustee-partial',
+        jurisdictionName: 'Village of Reese',
+        officeRole: 'Village Trustee',
+        electionDate: '2026-11-03',
+        certificationDate: '2026-11-12',
+        observedDate: '2026-12-30',
+        filenameDate: null,
+        isPartialTerm: true,
+        partialTermEnd: '2028-11-20',
+        voteFor: 1,
+        expectedCounties: ['Tuscola'],
+        candidates: [
+          { name: 'Grace Patel', writeIn: true, countyVotes: { Tuscola: 4 }, combinedVotes: 4 },
+        ],
+        unresolvedWriteIns: 0,
+        printedTotalVotes: 4,
+      });
+      expect(declaredWriteInPartial.status).toBe('verified');
+      expect(declaredWriteInPartial.winners).toEqual([
+        { name: 'Grace Patel', votes: 4, writeIn: true },
+      ]);
     });
   });
 });
