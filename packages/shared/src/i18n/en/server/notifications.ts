@@ -436,5 +436,9 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] No recent backup of the key log',
       body: 'The newest dump of the key log is older than 36 hours or missing. Age in hours: {{hoursSinceNewest}}. Until there is one, no page of its journal is deleted, so nothing is lost. The line backup.failed with of key_log in the log of the backup service says which step failed.',
     },
+    protectedGroupsApart: {
+      subject: '[{{appName}} {{env}}] Private groups whose keys and members differ',
+      body: 'In {{count}} private groups somebody has been a member for more than three days whom a change of the keys took out. Either they said that they leave and are still in the group, or somebody sent a false change. Nothing is lost, and whoever leads the group can start its encryption again. When the number grows, look at who sends many changes.',
+    },
   },
 } as const;

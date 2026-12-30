@@ -4,6 +4,7 @@ import type { SQL } from 'drizzle-orm';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
 import { checkChatGrowth, pgChatSize } from './chat-growth.ts';
+import { checkGroupsApart } from './groups-apart.ts';
 import type { ChatSizeReader } from './chat-growth.ts';
 
 /** The database volume in bytes: 100,000 MB read as decimal megabytes, so percentages err early. */
@@ -132,6 +133,7 @@ export function createDbSizeCheckJob(
       }
       ctx.log.info('db.size.checked', { bytes: size, pct });
       await checkChatGrowth(ctx, chatSize);
+      await checkGroupsApart(ctx);
     },
   };
 }
