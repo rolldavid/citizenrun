@@ -9,6 +9,10 @@ import {
   WA_LEGACY_DATES,
   WA_RESULTS_COLUMNS,
   allCountiesCsvUrl,
+  evaluateWaCountyTitleGuard,
+  extractExplicitWaCounties,
+  extractWaCommissionerNumbers,
+  isAmbiguousWaCommissionerHeading,
   parseWaEnhancedData,
   parseWaJurisdiction,
   parseWaText,
@@ -223,5 +227,103 @@ describe('wa-results Enhanced Voting (2026+)', () => {
     expect(await waResults.certifiedStored?.(stored, bytes('20250805_AllCounties.csv'))).toBe(
       false,
     );
+  });
+});
+
+describe('WA commissioner collision and cross-county title guards', () => {
+  it('fails closed on generic authority-absent commissioner headings that collide with PUD races', () => {
+    expect(isAmbiguousWaCommissionerHeading('Commissioner District 1')).toBe(true);
+    expect(isAmbiguousWaCommissionerHeading('Commissioner #1')).toBe(true);
+    expect(isAmbiguousWaCommissionerHeading('Commissioner Pos. 2')).toBe(true);
+    expect(isAmbiguousWaCommissionerHeading('Comm. Dist. 3')).toBe(true);
+
+    // Explicit county or utility authority is unambiguous.
+    expect(isAmbiguousWaCommissionerHeading('Cowlitz County Commissioner District 3')).toBe(false);
+    expect(
+      isAmbiguousWaCommissionerHeading(
+        'Cowlitz County Public Utility District 1 Commissioner District 1',
+      ),
+    ).toBe(false);
+    expect(isAmbiguousWaCommissionerHeading('County Commissioner District 1')).toBe(false);
+
+    expect(evaluateWaCountyTitleGuard('Commissioner District 1', 'Cowlitz County')).toEqual({
+      ok: false,
+      reason: 'ambiguous_commissioner_authority',
+    });
+    expect(evaluateWaCountyTitleGuard('Commissioner #1', 'Wahkiakum County')).toEqual({
+      ok: false,
+      reason: 'ambiguous_commissioner_authority',
+    });
+    expect(evaluateWaCountyTitleGuard('Commissioner Pos. 2', 'Benton County')).toEqual({
+      ok: false,
+      reason: 'ambiguous_commissioner_authority',
+    });
+  });
+
+  it('rejects cross-county headings, conflicting commissioner district numbers, and unsupported prosecutor scopes', () => {
+    expect(extractExplicitWaCounties('Cowlitz County Assessor Clark County')).toEqual([
+      'cowlitz county',
+      'clark county',
+    ]);
+    expect(evaluateWaCountyTitleGuard('Clark County Assessor', 'Cowlitz County')).toEqual({
+      ok: false,
+      reason: 'cross_county_conflict',
+    });
+    expect(evaluateWaCountyTitleGuard('Assessor Clark County', 'Cowlitz County')).toEqual({
+      ok: false,
+      reason: 'cross_county_conflict',
+    });
+    expect(
+      evaluateWaCountyTitleGuard('Cowlitz County Assessor Clark County', 'Cowlitz County'),
+    ).toEqual({
+      ok: false,
+      reason: 'cross_county_conflict',
+    });
+
+    expect(
+      extractWaCommissionerNumbers('Kitsap County Commissioner District 3 Comm Dist 2'),
+    ).toEqual([2, 3]);
+    expect(
+      evaluateWaCountyTitleGuard(
+        'Kitsap County Commissioner District 3 Comm Dist 2',
+        'Kitsap County',
+      ),
+    ).toEqual({
+      ok: false,
+      reason: 'conflicting_commissioner_district',
+    });
+    expect(
+      evaluateWaCountyTitleGuard(
+        'Kitsap County Commissioner District 3 Comm Dist 3',
+        'Kitsap County',
+      ),
+    ).toEqual({
+      ok: true,
+      combinedTerm: false,
+      commissionerDistrict: 3,
+    });
+
+    expect(
+      evaluateWaCountyTitleGuard('Prosecuting Attorney (King County)', 'Pierce County'),
+    ).toEqual({
+      ok: false,
+      reason: 'cross_county_conflict',
+    });
+    expect(
+      evaluateWaCountyTitleGuard('Prosecuting Attorney (Non-County Scope)', 'Pierce County'),
+    ).toEqual({
+      ok: false,
+      reason: 'unsupported_prosecutor_scope',
+    });
+    expect(
+      evaluateWaCountyTitleGuard(
+        'Klickitat County Prosecuting Attorney (Short & Full Term)',
+        'Klickitat County',
+      ),
+    ).toEqual({
+      ok: true,
+      combinedTerm: true,
+      commissionerDistrict: null,
+    });
   });
 });

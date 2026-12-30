@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  accountContests,
   auditCanvassParseResult,
   auditResultFileAccounting,
   computeStateLocalMatchReport,
@@ -143,9 +144,17 @@ describe('result-file contest accounting', () => {
       'Total Votes 300 150 50 500 100.00%',
     ];
     const parsed = parseCountyCanvassLines(canvassLines, {
+      state: 'MI',
+      sourceId: 'mi-county-pdfs',
       jurisdictionText: 'Example County',
       requirePrintedTotal: true,
     });
+    expect(parsed.accounting?.status).toBe('ok');
+    expect(parsed.accounting?.needsRepair).toBe(false);
+    expect(parsed.accounting?.printed).toBe(2);
+    expect(parsed.accounting?.read).toBe(2);
+    expect(parsed.accounting?.missingTitles).toEqual([]);
+
     const accounting = auditCanvassParseResult(canvassLines, parsed, {
       state: 'MI',
       county: 'Example County',
@@ -156,6 +165,26 @@ describe('result-file contest accounting', () => {
     expect(accounting.read).toBe(2);
     expect(accounting.held).toBe(0);
     expect(accounting.missingTitles).toEqual([]);
+
+    // Does not trigger false alarms when term subtitles are normalized or extra non-Vote-for contests are parsed.
+    const noFalseAlarm = accountContests({
+      state: 'MI',
+      county: 'Example County',
+      sourceId: 'mi-county-pdfs',
+      layout: 'dominion',
+      lines: [
+        'Cedar Grove Schools Board Member',
+        '6 Year Term',
+        'Vote for 2',
+        'Clara Vance 420 60.00%',
+        'Total Votes 700',
+      ],
+      readTitles: ['Cedar Grove Schools Board Member', 'County Clerk'],
+      heldTitles: [],
+    });
+    expect(noFalseAlarm.status).toBe('ok');
+    expect(noFalseAlarm.needsRepair).toBe(false);
+    expect(noFalseAlarm.missingTitles).toEqual([]);
   });
 
   it('excludes ballot questions, judicial retentions, and state/federal contests from local match rate and reports top 20 unmatched local titles', () => {

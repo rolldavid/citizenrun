@@ -3860,6 +3860,7 @@ describe('pipeline-ops.yml', () => {
     });
     expect(Object.keys(ops.jobs)).toEqual([
       'ops',
+      'daily-exception-report',
       'coverage-diff',
       'office-coverage',
       'results-rekey',
@@ -3867,7 +3868,7 @@ describe('pipeline-ops.yml', () => {
     ]);
     const entry = ops.jobs.ops;
     expect(entry?.if).toBe(
-      "vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')",
+      "vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'daily-exception-report' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')",
     );
     expect(entry?.environment).toBe('staging');
     expect(entry?.['runs-on']).toBe('ubuntu-24.04');
@@ -3880,6 +3881,7 @@ describe('pipeline-ops.yml', () => {
       'pnpm run pipeline owner-saves load --from bucket',
       'pnpm run pipeline ops-snapshot',
       'pnpm run pipeline ops-reconcile',
+      'pnpm run pipeline daily-exception-report --summary',
     ]);
     expect(steps[3]?.env).toEqual({
       GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}',
@@ -3908,6 +3910,7 @@ describe('pipeline-ops.yml', () => {
         options: [
           'ops-snapshot',
           'ops-reconcile',
+          'daily-exception-report',
           'coverage-diff',
           'office-coverage',
           'results-rekey',
@@ -3991,6 +3994,34 @@ describe('pipeline-ops.yml', () => {
     };
     expect(holds(diffIf, notReady)).toBe(false);
     expect(holds(snapshotIf, { 'github.event_name': 'schedule' })).toBe(false);
+    // Daily exception report runs alone on dispatch and inside ops on schedule.
+    const exceptionIf = ops.jobs['daily-exception-report']?.if ?? '';
+    expect(holds(exceptionIf, SCHEDULE)).toBe(false);
+    expect(holds(exceptionIf, dispatch({ 'inputs.command': 'daily-exception-report' }))).toBe(true);
+    expect(holds(snapshotIf, dispatch({ 'inputs.command': 'daily-exception-report' }))).toBe(false);
+  });
+
+  it('site-health.yml runs nightly DNS checks against repo hosts with staging bucket snapshot persistence', () => {
+    const siteHealthBody = text('site-health.yml');
+    const siteHealth = WorkflowSchema.parse(parse(siteHealthBody));
+    expect(siteHealth.name).toBe('site-health');
+    expect(siteHealth.on.schedule).toEqual([{ cron: '27 4 * * *' }]);
+    const entry = siteHealth.jobs['site-health'];
+    expect(entry?.environment).toBe('staging');
+    expect(entry?.['runs-on']).toBe('ubuntu-24.04');
+    expect(entry?.['timeout-minutes']).toBe(45);
+    expect(entry?.if).toBe("vars.RAILWAY_STAGING_READY == 'true'");
+    expect(entry?.env).toMatchObject({
+      DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
+      DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
+      DATA_REGION: '${{ vars.DATA_REGION }}',
+      DATA_ACCESS_KEY_ID: '${{ secrets.DATA_ACCESS_KEY_ID }}',
+      DATA_SECRET_ACCESS_KEY: '${{ secrets.DATA_SECRET_ACCESS_KEY }}',
+      S3_FORCE_PATH_STYLE: 'false',
+    });
+    const runStep = (entry?.steps ?? []).find((s) => s.run?.includes('site-health-cli.ts'));
+    expect(runStep?.run).toContain('--from-repo --bucket --rate 6');
+    expect(siteHealthBody).not.toContain('upload-artifact');
   });
 
   it('results-rekey runs the one-time move of the shared results exports on staging', () => {

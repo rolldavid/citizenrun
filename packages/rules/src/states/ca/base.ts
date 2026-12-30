@@ -91,6 +91,8 @@ const COUNTY_PRESIDENTIAL = 'ca_county_presidential';
 const SUPERVISOR = 'ca_supervisor';
 const LOCAL_GENERAL = 'ca_local_general';
 const UDEL_ODD = 'ca_udel_odd';
+export const CA_UDEL_EVEN_SCHEDULE = 'ca_udel_even';
+const UDEL_EVEN = CA_UDEL_EVEN_SCHEDULE;
 const JUDICIAL = 'ca_judicial';
 const PENSION_BOARD = 'ca_pension_board';
 
@@ -339,12 +341,57 @@ const SCHOOL_BOARD_DAY = statute(
   '(a)Except as provided in subdivision (b), the regular election to select governing board members in any school district, community college district, or county board of education shall be held on the first Tuesday after the first Monday in November of each odd-numbered year.',
   '1996-09-30',
 );
+const SCHOOL_BOARD_EVEN_DAY = statute(
+  'ELEC',
+  '1302(b)',
+  '(b)Notwithstanding any other law, a governing body of a school district, community college district, or county board of education may, by resolution, move its election to the same day as the statewide general election, subject to approval by the county board of supervisors.',
+  '1996-09-30',
+);
 const DISTRICT_DAY = statute(
   'ELEC',
   '1303(a)',
   '(a)Unless the principal act of a district provides that an election shall be held on one of the other dates specified in Chapter 1 (commencing with Section 1000) of Division 1, or except as provided in Section 1500, or except as provided in subdivision (b), a general district election to elect members of the governing board shall be held in each special district subject to Division 10 (commencing with Section 10000) on the first Tuesday following the first Monday in November of each odd-numbered year.',
   '2004-01-01',
 );
+const DISTRICT_EVEN_DAY = statute(
+  'ELEC',
+  '1303(b)',
+  '(b)Notwithstanding any other law, a governing body of a district may, by resolution, move its general district election to the same day as the statewide general election, subject to approval by the county board of supervisors.',
+  '2004-01-01',
+);
+
+/**
+ * Evidence-backed county board of supervisors consolidation order moving a California school
+ * board, community college board, county board of education, or special district onto the
+ * even-year November statewide general election (`ca_udel_even`). Scoped strictly by county
+ * order (`countyGeoid`), body (`templateKey` or `officeTypeId`), stagger class, and effective date.
+ */
+export type CaUdelEvenOrder = {
+  readonly countyGeoid: string;
+  readonly body: string;
+  readonly staggerClass: string | null;
+  readonly effectiveDate: IsoDate;
+  readonly citation: Citation;
+};
+
+/**
+ * True only when a county consolidation order applies to `office` for an election on `electionDate`:
+ * requires matching county FIPS, matching governing body, matching stagger class (when verified),
+ * and an election date on or after `effectiveDate`. Fails closed on missing/mismatched scope.
+ */
+export function isCaUdelEvenOrderApplicable(
+  order: CaUdelEvenOrder,
+  office: OfficeRef,
+  electionDate: IsoDate,
+): boolean {
+  if (office.countyGeoid === null || office.countyGeoid !== order.countyGeoid) return false;
+  if (office.templateKey !== order.body && office.officeTypeId !== order.body) return false;
+  if (electionDate < order.effectiveDate) return false;
+  if (order.staggerClass !== null) {
+    return office.staggerGroup === order.staggerClass;
+  }
+  return office.staggerGroup === null;
+}
 const APPELLATE_RETENTION_DAY: Citation = {
   citation: 'Cal. Const. art. VI, § 16(a)',
   sourceUrl: constitutionUrl('VI', '16'),
@@ -431,7 +478,28 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
           novemberElectionDay(year),
           'general',
           null,
-          office.jurisdictionKind === 'school_district' ? SCHOOL_BOARD_DAY : DISTRICT_DAY,
+          office.jurisdictionKind === 'school_district' ||
+            office.officeTypeId === 'school-board' ||
+            office.officeTypeId === 'community-college-board'
+            ? SCHOOL_BOARD_DAY
+            : DISTRICT_DAY,
+          false,
+        ),
+      ];
+    case UDEL_EVEN:
+      if (year % 2 !== 0 || !electedOnCycle(office, year)) {
+        return [];
+      }
+      return [
+        contest(
+          novemberElectionDay(year),
+          'general',
+          null,
+          office.jurisdictionKind === 'school_district' ||
+            office.officeTypeId === 'school-board' ||
+            office.officeTypeId === 'community-college-board'
+            ? SCHOOL_BOARD_EVEN_DAY
+            : DISTRICT_EVEN_DAY,
           false,
         ),
       ];
@@ -1133,7 +1201,11 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
         if (office.jurisdictionKind === 'special_district') {
           return [districtWindow(contest), writeIn(office, contest)];
         }
-        if (office.jurisdictionKind === 'school_district') {
+        if (
+          office.jurisdictionKind === 'school_district' ||
+          office.officeTypeId === 'school-board' ||
+          office.officeTypeId === 'community-college-board'
+        ) {
           return [schoolWindow(contest), writeIn(office, contest)];
         }
         if (office.jurisdictionKind === 'city') {
@@ -1684,6 +1756,7 @@ export const caBaseRules: StateRules = {
     SUPERVISOR,
     LOCAL_GENERAL,
     UDEL_ODD,
+    UDEL_EVEN,
     JUDICIAL,
     PENSION_BOARD,
   ],

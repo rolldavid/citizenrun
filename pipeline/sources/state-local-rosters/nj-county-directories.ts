@@ -103,11 +103,189 @@ const MUNI_HEADING_SUFFIX_RE =
   /^([A-Za-z][A-Za-z.' -]{1,50}?)\s+(City|Borough|Boro\.?|Township|Twp\.?|Town|Village)$/iu;
 
 const NJ_PARTY_TOKEN_RE =
-  /\((D|R|I|NP|U|Dem|Rep|Democratic|Republican|Independent|Nonpartisan)\)|\b(DEM|REP|IND|NON|NOP|D|R)\b/u;
+  /\((D|R|I|NP|U|Dem|Rep|Democratic|Democrat|Republican|Independent|Nonpartisan)\)|\b(DEM|REP|IND|NON|NOP|D|R|Democratic|Democrat|Republican|Independent|Nonpartisan)\b/iu;
 
+const NJ_PARTY_STRICT_CELL_RE =
+  /^\(?(D|R|I|NP|U|DEM|REP|IND|NON|NOP|Dem|Rep|Democratic|Democrat|Republican|Independent|Nonpartisan)\)?$/iu;
+
+const NJ_MONTH_NUM: Readonly<Record<string, string>> = Object.freeze({
+  jan: '01',
+  january: '01',
+  feb: '02',
+  february: '02',
+  mar: '03',
+  march: '03',
+  apr: '04',
+  april: '04',
+  may: '05',
+  jun: '06',
+  june: '06',
+  jul: '07',
+  july: '07',
+  aug: '08',
+  august: '08',
+  sep: '09',
+  sept: '09',
+  september: '09',
+  oct: '10',
+  october: '10',
+  nov: '11',
+  november: '11',
+  dec: '12',
+  december: '12',
+});
+
+const TERM_MDY_RE = /\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(20[2-3]\d)\b/u;
+const TERM_ISO_RE = /\b(20[2-3]\d)-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/u;
+const TERM_MONTH_DAY_YEAR_RE =
+  /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+(\d{1,2}),?\s+(20[2-3]\d)\b/iu;
 const TERM_YEAR_RE =
   /\b(?:term\s*(?:ends?|exp(?:ires?)?\.?)?\s*[:-]?\s*)?(?:12\/31\/|Dec(?:ember)?\.?\s*31,?\s*|12\/)?(20[2-3]\d)\b/iu;
 const TERM_RANGE_RE = /\b(20[1-3]\d)\s*[-–—]\s*(20[2-3]\d)\b/u;
+
+/** Verified Ocean County 33 municipalities for bare all-caps heading recognition. */
+const OCEAN_COUNTY_MUNICIPALITIES: Readonly<
+  Record<string, { readonly name: string; readonly kind: DirectoryUnitKind }>
+> = Object.freeze({
+  barnegat: { name: 'Barnegat', kind: 'township' },
+  'barnegat light': { name: 'Barnegat Light', kind: 'borough' },
+  'bay head': { name: 'Bay Head', kind: 'borough' },
+  'beach haven': { name: 'Beach Haven', kind: 'borough' },
+  beachwood: { name: 'Beachwood', kind: 'borough' },
+  berkeley: { name: 'Berkeley', kind: 'township' },
+  brick: { name: 'Brick', kind: 'township' },
+  eagleswood: { name: 'Eagleswood', kind: 'township' },
+  'harvey cedars': { name: 'Harvey Cedars', kind: 'borough' },
+  'island heights': { name: 'Island Heights', kind: 'borough' },
+  jackson: { name: 'Jackson', kind: 'township' },
+  lacey: { name: 'Lacey', kind: 'township' },
+  lakehurst: { name: 'Lakehurst', kind: 'borough' },
+  lakewood: { name: 'Lakewood', kind: 'township' },
+  lavallette: { name: 'Lavallette', kind: 'borough' },
+  'little egg harbor': { name: 'Little Egg Harbor', kind: 'township' },
+  'long beach': { name: 'Long Beach', kind: 'township' },
+  manchester: { name: 'Manchester', kind: 'township' },
+  mantoloking: { name: 'Mantoloking', kind: 'borough' },
+  ocean: { name: 'Ocean', kind: 'township' },
+  'ocean gate': { name: 'Ocean Gate', kind: 'borough' },
+  'pine beach': { name: 'Pine Beach', kind: 'borough' },
+  plumsted: { name: 'Plumsted', kind: 'township' },
+  'point pleasant': { name: 'Point Pleasant', kind: 'borough' },
+  'point pleasant beach': { name: 'Point Pleasant Beach', kind: 'borough' },
+  'seaside heights': { name: 'Seaside Heights', kind: 'borough' },
+  'seaside park': { name: 'Seaside Park', kind: 'borough' },
+  'ship bottom': { name: 'Ship Bottom', kind: 'borough' },
+  'south toms river': { name: 'South Toms River', kind: 'borough' },
+  stafford: { name: 'Stafford', kind: 'township' },
+  'surf city': { name: 'Surf City', kind: 'borough' },
+  'toms river': { name: 'Toms River', kind: 'township' },
+  tuckerton: { name: 'Tuckerton', kind: 'borough' },
+});
+
+/** Verified Bergen County 70 municipalities for bare all-caps / per-town page heading recognition. */
+const BERGEN_COUNTY_MUNICIPALITIES: Readonly<
+  Record<string, { readonly name: string; readonly kind: DirectoryUnitKind }>
+> = Object.freeze({
+  allendale: { name: 'Allendale', kind: 'borough' },
+  alpine: { name: 'Alpine', kind: 'borough' },
+  bergenfield: { name: 'Bergenfield', kind: 'borough' },
+  bogota: { name: 'Bogota', kind: 'borough' },
+  carlstadt: { name: 'Carlstadt', kind: 'borough' },
+  'cliffside park': { name: 'Cliffside Park', kind: 'borough' },
+  closter: { name: 'Closter', kind: 'borough' },
+  cresskill: { name: 'Cresskill', kind: 'borough' },
+  demarest: { name: 'Demarest', kind: 'borough' },
+  dumont: { name: 'Dumont', kind: 'borough' },
+  'east rutherford': { name: 'East Rutherford', kind: 'borough' },
+  edgewater: { name: 'Edgewater', kind: 'borough' },
+  'elmwood park': { name: 'Elmwood Park', kind: 'borough' },
+  emerson: { name: 'Emerson', kind: 'borough' },
+  englewood: { name: 'Englewood', kind: 'city' },
+  'englewood cliffs': { name: 'Englewood Cliffs', kind: 'borough' },
+  'fair lawn': { name: 'Fair Lawn', kind: 'borough' },
+  fairview: { name: 'Fairview', kind: 'borough' },
+  'fort lee': { name: 'Fort Lee', kind: 'borough' },
+  'franklin lakes': { name: 'Franklin Lakes', kind: 'borough' },
+  garfield: { name: 'Garfield', kind: 'city' },
+  'glen rock': { name: 'Glen Rock', kind: 'borough' },
+  hackensack: { name: 'Hackensack', kind: 'city' },
+  'harrington park': { name: 'Harrington Park', kind: 'borough' },
+  'hasbrouck heights': { name: 'Hasbrouck Heights', kind: 'borough' },
+  haworth: { name: 'Haworth', kind: 'borough' },
+  hillsdale: { name: 'Hillsdale', kind: 'borough' },
+  'ho-ho-kus': { name: 'Ho-Ho-Kus', kind: 'borough' },
+  leonia: { name: 'Leonia', kind: 'borough' },
+  'little ferry': { name: 'Little Ferry', kind: 'borough' },
+  lodi: { name: 'Lodi', kind: 'borough' },
+  lyndhurst: { name: 'Lyndhurst', kind: 'township' },
+  mahwah: { name: 'Mahwah', kind: 'township' },
+  maywood: { name: 'Maywood', kind: 'borough' },
+  'midland park': { name: 'Midland Park', kind: 'borough' },
+  montvale: { name: 'Montvale', kind: 'borough' },
+  moonachie: { name: 'Moonachie', kind: 'borough' },
+  'new milford': { name: 'New Milford', kind: 'borough' },
+  'north arlington': { name: 'North Arlington', kind: 'borough' },
+  northvale: { name: 'Northvale', kind: 'borough' },
+  norwood: { name: 'Norwood', kind: 'borough' },
+  oakland: { name: 'Oakland', kind: 'borough' },
+  'old tappan': { name: 'Old Tappan', kind: 'borough' },
+  oradell: { name: 'Oradell', kind: 'borough' },
+  'palisades park': { name: 'Palisades Park', kind: 'borough' },
+  paramus: { name: 'Paramus', kind: 'borough' },
+  'park ridge': { name: 'Park Ridge', kind: 'borough' },
+  ramsey: { name: 'Ramsey', kind: 'borough' },
+  ridgefield: { name: 'Ridgefield', kind: 'borough' },
+  'ridgefield park': { name: 'Ridgefield Park', kind: 'village' },
+  ridgewood: { name: 'Ridgewood', kind: 'village' },
+  'river edge': { name: 'River Edge', kind: 'borough' },
+  'river vale': { name: 'River Vale', kind: 'township' },
+  'rochelle park': { name: 'Rochelle Park', kind: 'township' },
+  rockleigh: { name: 'Rockleigh', kind: 'borough' },
+  rutherford: { name: 'Rutherford', kind: 'borough' },
+  'saddle brook': { name: 'Saddle Brook', kind: 'township' },
+  'saddle river': { name: 'Saddle River', kind: 'borough' },
+  'south hackensack': { name: 'South Hackensack', kind: 'township' },
+  teaneck: { name: 'Teaneck', kind: 'township' },
+  tenafly: { name: 'Tenafly', kind: 'borough' },
+  teterboro: { name: 'Teterboro', kind: 'borough' },
+  'upper saddle river': { name: 'Upper Saddle River', kind: 'borough' },
+  waldwick: { name: 'Waldwick', kind: 'borough' },
+  wallington: { name: 'Wallington', kind: 'borough' },
+  washington: { name: 'Washington', kind: 'township' },
+  westwood: { name: 'Westwood', kind: 'borough' },
+  woodcliff: { name: 'Woodcliff Lake', kind: 'borough' },
+  'woodcliff lake': { name: 'Woodcliff Lake', kind: 'borough' },
+  'wood-ridge': { name: 'Wood-Ridge', kind: 'borough' },
+  wyckoff: { name: 'Wyckoff', kind: 'township' },
+});
+
+/** Verified Cape May County 16 municipalities for bare / starred heading recognition. */
+const CAPE_MAY_COUNTY_MUNICIPALITIES: Readonly<
+  Record<string, { readonly name: string; readonly kind: DirectoryUnitKind }>
+> = Object.freeze({
+  avalon: { name: 'Avalon', kind: 'borough' },
+  'cape may': { name: 'Cape May', kind: 'city' },
+  'cape may point': { name: 'Cape May Point', kind: 'borough' },
+  dennis: { name: 'Dennis', kind: 'township' },
+  lower: { name: 'Lower', kind: 'township' },
+  middle: { name: 'Middle', kind: 'township' },
+  'north wildwood': { name: 'North Wildwood', kind: 'city' },
+  'ocean city': { name: 'Ocean City', kind: 'city' },
+  'sea isle city': { name: 'Sea Isle City', kind: 'city' },
+  'stone harbor': { name: 'Stone Harbor', kind: 'borough' },
+  upper: { name: 'Upper', kind: 'township' },
+  'west cape may': { name: 'West Cape May', kind: 'borough' },
+  'west wildwood': { name: 'West Wildwood', kind: 'borough' },
+  wildwood: { name: 'Wildwood', kind: 'city' },
+  'wildwood crest': { name: 'Wildwood Crest', kind: 'borough' },
+  woodbine: { name: 'Woodbine', kind: 'borough' },
+});
+
+const MEETINGS_STOP_RE =
+  /\b(?:meetings?(?:\s+location|\s+schedule)?|regular\s+meetings?|council\s+meetings?|municipal\s+building|borough\s+hall|township\s+hall|city\s+hall|town\s+hall|office\s+hours)\b/iu;
+
+const NON_PERSON_NJ_WORD_RE =
+  /\b(?:meetings?|location|schedule|hall|building|republican|democrat(?:ic)?|nonpartisan|independent|municipal|borough|township|committee|council|mayor|commissioner|officials|directory|state\s+committee)\b/iu;
 
 const WARD_RE = /\b(?:(\d{1,2})(?:st|nd|rd|th)\s+Ward|Ward\s+(\d{1,2}|[A-F])|(At[- ]Large))\b/iu;
 
@@ -135,36 +313,91 @@ function unitKindFromWord(word: string): DirectoryUnitKind {
   return 'city';
 }
 
-/** Parses a New Jersey municipality heading into `{ name, kind }`, or null if not a municipality. */
+/**
+ * Parses a New Jersey municipality heading into `{ name, kind }`, or null if not a municipality.
+ * Handles trailing `*` footnote markers (Cape May), `Township of Westfield` -> `Westfield` town
+ * alias (Union), and bare all-caps single-cell town headings (Ocean, Bergen, Cape May).
+ */
 export function parseNjMunicipalityHeading(
   raw: string,
+  options: { readonly county?: string; readonly allowBareAllCaps?: boolean } = {},
 ): { readonly name: string; readonly kind: DirectoryUnitKind } | null {
   const cleaned = words(raw)
+    .replace(/\s*\*+\s*$/u, '')
     .replace(/\s*\(\d{4}[^)]*\)\s*$/u, '')
+    .replace(/\s*\*+\s*$/u, '')
     .replace(/[:–—-]+$/u, '')
     .trim();
   if (cleaned === '' || cleaned.length > 65 || /\d/u.test(cleaned)) return null;
   if (STREET_OR_CONTACT_LINE_RE.test(cleaned) || looksPersonal(cleaned)) return null;
   if (
-    /\b(?:county|district|school|board\s+of|committee|council|mayor|commissioner|officials|directory|elected|municipalities|page|telephone|fax|meetings|clerk|attorney|engineer|senate|assembly|congress)\b/iu.test(
+    /\b(?:county|district|school|board\s+of|committee|council|mayor|commissioner|officials|directory|elected|municipalities|page|telephone|fax|meetings|clerk|attorney|engineer|senate|assembly|congress|republican|democrat(?:ic)?|nonpartisan|location|hall|building|state\s+committee)\b/iu.test(
       cleaned,
     )
   ) {
     return null;
   }
 
+  const countyLower = (options.county ?? '').trim().toLowerCase();
+
   const prefix = MUNI_HEADING_PREFIX_RE.exec(cleaned);
   if (prefix?.[1] !== undefined && prefix[2] !== undefined) {
     const rawName = prefix[2].trim();
     const formatted = rawName === rawName.toUpperCase() ? normalizeCase(rawName) : rawName;
-    return { name: formatted, kind: unitKindFromWord(prefix[1]) };
+    let kind = unitKindFromWord(prefix[1]);
+    // Union County's webpage prints Westfield as a township, whereas Westfield is incorporated
+    // and modeled as a town (matched via `town` kind in directory-match).
+    if (countyLower === 'union' && formatted.toLowerCase() === 'westfield') {
+      kind = 'town';
+    }
+    return { name: formatted, kind };
   }
 
   const suffix = MUNI_HEADING_SUFFIX_RE.exec(cleaned);
   if (suffix?.[1] !== undefined && suffix[2] !== undefined) {
     const rawName = suffix[1].trim();
     const formatted = rawName === rawName.toUpperCase() ? normalizeCase(rawName) : rawName;
-    return { name: formatted, kind: unitKindFromWord(suffix[2]) };
+    // Preserve multi-word proper names like `Surf City` (a borough in Ocean County) and
+    // `Ocean City` / `Sea Isle City` (cities in Cape May County).
+    const fullLower = cleaned.toLowerCase();
+    if (countyLower === 'ocean' && OCEAN_COUNTY_MUNICIPALITIES[fullLower] !== undefined) {
+      return OCEAN_COUNTY_MUNICIPALITIES[fullLower] ?? null;
+    }
+    if (countyLower === 'cape may' && CAPE_MAY_COUNTY_MUNICIPALITIES[fullLower] !== undefined) {
+      return CAPE_MAY_COUNTY_MUNICIPALITIES[fullLower] ?? null;
+    }
+    let kind = unitKindFromWord(suffix[2]);
+    if (countyLower === 'union' && formatted.toLowerCase() === 'westfield') {
+      kind = 'town';
+    }
+    return { name: formatted, kind };
+  }
+
+  // Known county municipality lookup (handles bare ALL-CAPS headings in Ocean, Bergen, Cape May,
+  // e.g. `TOMS RIVER`, `TUCKERTON`, `SURF CITY`, `OCEAN CITY*`, `WEST WILDWOOD*`, `ALLENDALE`).
+  const key = cleaned.toLowerCase();
+  if (countyLower === 'ocean' && OCEAN_COUNTY_MUNICIPALITIES[key] !== undefined) {
+    return OCEAN_COUNTY_MUNICIPALITIES[key] ?? null;
+  }
+  if (countyLower === 'cape may' && CAPE_MAY_COUNTY_MUNICIPALITIES[key] !== undefined) {
+    return CAPE_MAY_COUNTY_MUNICIPALITIES[key] ?? null;
+  }
+  if (countyLower === 'bergen' && BERGEN_COUNTY_MUNICIPALITIES[key] !== undefined) {
+    return BERGEN_COUNTY_MUNICIPALITIES[key] ?? null;
+  }
+  if (countyLower === 'union' && key === 'westfield') {
+    return { name: 'Westfield', kind: 'town' };
+  }
+
+  // Generic bare ALL-CAPS single-cell town heading (Ocean / Bergen fallback for synthetic/unlisted towns).
+  if (
+    options.allowBareAllCaps === true &&
+    /^[A-Z][A-Z.' -]{2,34}$/u.test(cleaned) &&
+    cleaned === cleaned.toUpperCase() &&
+    !/\s{2,}/u.test(cleaned) &&
+    cleaned.split(/\s+/u).length <= 4
+  ) {
+    return { name: normalizeCase(cleaned), kind: 'town' };
   }
 
   return null;
@@ -240,7 +473,13 @@ export function parseNjPersonName(raw: string): HolderName | null {
     .trim();
 
   if (text === '' || text.length < 4 || text.length > 75) return null;
-  if (VACANT_RE.test(text) || APPOINTED_OR_NON_MUNICIPAL_ROLE_RE.test(text)) return null;
+  if (
+    VACANT_RE.test(text) ||
+    APPOINTED_OR_NON_MUNICIPAL_ROLE_RE.test(text) ||
+    NON_PERSON_NJ_WORD_RE.test(text)
+  ) {
+    return null;
+  }
   if (STREET_OR_CONTACT_LINE_RE.test(text) || looksPersonal(text)) return null;
   if (/\d|@|https?:\/\/|www\./iu.test(text)) return null;
 
@@ -265,6 +504,21 @@ export function parseNjPersonName(raw: string): HolderName | null {
 }
 
 function extractNjTermEnd(raw: string): string | null {
+  const iso = TERM_ISO_RE.exec(raw);
+  if (iso?.[1] !== undefined && iso[2] !== undefined && iso[3] !== undefined) {
+    return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  }
+  const mdy = TERM_MDY_RE.exec(raw);
+  if (mdy?.[1] !== undefined && mdy[2] !== undefined && mdy[3] !== undefined) {
+    return `${mdy[3]}-${mdy[1].padStart(2, '0')}-${mdy[2].padStart(2, '0')}`;
+  }
+  const named = TERM_MONTH_DAY_YEAR_RE.exec(raw);
+  if (named?.[1] !== undefined && named[2] !== undefined && named[3] !== undefined) {
+    const mm = NJ_MONTH_NUM[named[1].toLowerCase()];
+    if (mm !== undefined) {
+      return `${named[3]}-${mm}-${named[2].padStart(2, '0')}`;
+    }
+  }
   const range = TERM_RANGE_RE.exec(raw);
   if (range?.[2] !== undefined) return `${range[2]}-12-31`;
   const single = TERM_YEAR_RE.exec(raw);
@@ -272,18 +526,30 @@ function extractNjTermEnd(raw: string): string | null {
   return null;
 }
 
-function extractNjParty(raw: string): string | null {
-  const match = NJ_PARTY_TOKEN_RE.exec(raw);
-  const tok = match?.[1] ?? match?.[2] ?? null;
-  if (tok === null) return null;
+function normalizeNjPartyToken(tok: string): string | null {
   const upper = tok.toUpperCase();
-  if (upper === 'D' || upper === 'DEM' || upper === 'DEMOCRATIC') return 'DEM';
+  if (upper === 'D' || upper === 'DEM' || upper === 'DEMOCRAT' || upper === 'DEMOCRATIC') {
+    return 'DEM';
+  }
   if (upper === 'R' || upper === 'REP' || upper === 'REPUBLICAN') return 'REP';
   if (upper === 'I' || upper === 'IND' || upper === 'INDEPENDENT') return 'IND';
   if (upper === 'NP' || upper === 'NON' || upper === 'NOP' || upper === 'NONPARTISAN') {
     return 'Nonpartisan';
   }
   return normalizeParty(tok);
+}
+
+function extractNjParty(raw: string): string | null {
+  const match = NJ_PARTY_TOKEN_RE.exec(raw);
+  const tok = match?.[1] ?? match?.[2] ?? null;
+  return tok === null ? null : normalizeNjPartyToken(tok);
+}
+
+function extractNjPartyFromDedicatedCell(raw: string): string | null {
+  const trimmed = words(raw);
+  if (trimmed === '') return null;
+  const match = NJ_PARTY_STRICT_CELL_RE.exec(trimmed);
+  return match?.[1] !== undefined ? normalizeNjPartyToken(match[1]) : null;
 }
 
 function makeSafeNjQuote(fields: {
@@ -387,15 +653,18 @@ export function parseUnionCountyOfficialsHtml(
     const tag = el.tagName.toLowerCase();
     if (tag !== 'table') {
       const text = words($(el).text());
-      const parsedMuni = parseNjMunicipalityHeading(text);
-      if (parsedMuni !== null) {
-        currentMuni = parsedMuni;
-      }
+      if (text === '') continue;
+      const parsedMuni = parseNjMunicipalityHeading(text, { county: ctx.county });
+      // Every non-municipal heading (such as `State Committee Members` or county/legislative
+      // sections) ends the preceding municipality so non-municipal rows never bleed onto it.
+      currentMuni = parsedMuni;
       continue;
     }
 
     const captionText = words($(el).find('caption').first().text());
-    const captionMuni = captionText ? parseNjMunicipalityHeading(captionText) : null;
+    const captionMuni = captionText
+      ? parseNjMunicipalityHeading(captionText, { county: ctx.county })
+      : null;
     const tableMuni = captionMuni ?? currentMuni;
     if (tableMuni === null) continue;
 
@@ -411,7 +680,14 @@ export function parseUnionCountyOfficialsHtml(
     const officeIdx = idxOf(/\b(?:office|title|position)\b/u);
     const nameIdx = idxOf(/\b(?:name|official|member|incumbent)\b/u);
     const partyIdx = idxOf(/\bparty\b/u);
-    const termIdx = idxOf(/\b(?:term|expir|ends?)\b/u);
+    // Prefer `Term Expires` / `Expires` / `Ends` over `Term by Year` (which holds term length).
+    const termIdx = (() => {
+      const expiresIdx = idxOf(/\bterm\s+expir|\bexpir|\bterm\s+ends?|\bends?\b/u);
+      if (expiresIdx >= 0) return expiresIdx;
+      return headers.findIndex(
+        (h) => /\bterm\b/u.test(h) && !/\bterm\s+(?:by\s+year|length|years?)\b/u.test(h),
+      );
+    })();
 
     $(el)
       .find('tbody tr, tr')
@@ -426,22 +702,25 @@ export function parseUnionCountyOfficialsHtml(
           officeIdx >= 0 && officeIdx < cells.length ? (cells[officeIdx] ?? '') : (cells[0] ?? '');
         const nameRaw =
           nameIdx >= 0 && nameIdx < cells.length ? (cells[nameIdx] ?? '') : (cells[1] ?? '');
+        // Read party strictly from the dedicated Party column (never from middle initials in Name).
         const partyRaw =
           partyIdx >= 0 && partyIdx < cells.length
             ? (cells[partyIdx] ?? '')
-            : (cells.find((c) =>
-                /^\(?(?:D|R|I|Dem|Rep|Democratic|Republican|Nonpartisan|NP)\)?$/iu.test(c),
-              ) ?? '');
+            : headers.length === 0
+              ? (cells.find((c, i) => i !== 0 && i !== 1 && NJ_PARTY_STRICT_CELL_RE.test(c)) ?? '')
+              : '';
         const termRaw =
           termIdx >= 0 && termIdx < cells.length
             ? (cells[termIdx] ?? '')
-            : (cells.find((c) => /\b20[2-3]\d\b/u.test(c)) ?? '');
+            : headers.length === 0
+              ? (cells.find((c) => /\b20[2-3]\d\b/u.test(c)) ?? '')
+              : '';
 
         const office = classifyNjMunicipalOffice(officeRaw, tableMuni.kind);
         if (office === null) return;
         const holder = parseNjPersonName(nameRaw);
         if (holder === null) return;
-        const party = extractNjParty(partyRaw) ?? extractNjParty(nameRaw);
+        const party = extractNjPartyFromDedicatedCell(partyRaw);
         const termEnd = extractNjTermEnd(termRaw) ?? extractNjTermEnd(officeRaw);
 
         pushNjRow(rows, seen, ctx, {
@@ -472,12 +751,15 @@ const NAME_THEN_ROLE_LINE_RE =
   /^(?<name>[A-Z][A-Za-z.' -]{2,55}?)(?:\s*\((?<party>D|R|I|NP|Dem|Rep)\))?\s*[-–—,|]\s*(?<role>(?:Mayor|Deputy\s+Mayor|Vice\s+Mayor|(?:Borough|City|Town|Township|Common)?\s*Council(?:man|woman|member|person)?|Township\s+Committee(?:man|woman|member|person)?|Committeem(?:an|ember)|Committeewoman|Commissioner)[^|]*?)(?:\s*[-–—,|]\s*(?<tail>.*))?$/iu;
 
 const SECTION_ROLE_HEADING_RE =
-  /^(?:Mayor|Borough\s+Council|City\s+Council|Town\s+Council|Township\s+Council|Common\s+Council|Township\s+Committee|Board\s+of\s+Commissioners|Commissioners|Council\s+Members?)(?:\s*[:-])?$/iu;
+  /^(?:(?:members?\s+of\s+(?:the\s+)?)?(?:mayor|borough\s+council|city\s+council|town\s+council|township\s+council|common\s+council|municipal\s+council|council|township\s+committee|board\s+of\s+commissioners|commissioners|board\s+of\s+trustees)|council\s+members?)(?:\s*[:-])?$/iu;
+
+const STRIP_NJ_PARTY_WORDS_RE =
+  /\b(?:DEM|REP|IND|NON|NOP|D|R|Democratic|Democrat|Republican|Independent|Nonpartisan)\b(?=\s|$)/giu;
 
 /**
  * Parses municipality-grouped lines from New Jersey county clerk directories (Ocean, Cape May,
  * Gloucester, Bergen), reading ONLY municipality, office/seat, person name, party, and term-end
- * year while discarding all street/home addresses, phones, emails, and appointed staff lines.
+ * year while discarding all street/home addresses, phones, emails, meetings lines, and staff.
  */
 export function parseNjCountyDirectoryLines(
   lines: readonly string[],
@@ -485,6 +767,8 @@ export function parseNjCountyDirectoryLines(
 ): readonly DirectoryRow[] {
   const rows: DirectoryRow[] = [];
   const seen = new Set<string>();
+  const allowBareAllCaps =
+    ctx.directory === 'nj-ocean-local-directory' || ctx.directory === 'nj-bergen-local-directory';
 
   let currentMuni: { readonly name: string; readonly kind: DirectoryUnitKind } | null = null;
   let currentRoleHeading: string | null = null;
@@ -494,7 +778,10 @@ export function parseNjCountyDirectoryLines(
     if (trimmed === '') continue;
 
     // Municipality heading check runs before address scrubbing so town names remain intact.
-    const muni = parseNjMunicipalityHeading(trimmed);
+    const muni = parseNjMunicipalityHeading(trimmed, {
+      county: ctx.county,
+      allowBareAllCaps,
+    });
     if (muni !== null) {
       currentMuni = muni;
       currentRoleHeading = null;
@@ -503,15 +790,25 @@ export function parseNjCountyDirectoryLines(
 
     if (currentMuni === null) continue;
 
+    // Stop any open role section when reaching a meetings/hall/location block (e.g. Gloucester's
+    // `COUNCIL MEETINGS LOCATION`) so headings/locations are never read as board members.
+    if (MEETINGS_STOP_RE.test(trimmed)) {
+      currentRoleHeading = null;
+      continue;
+    }
+
     // Skip pure contact/address lines (street address, PO box, city/NJ/ZIP, phone, email).
     if (STREET_OR_CONTACT_LINE_RE.test(trimmed)) {
       // Only proceed if the line ALSO starts with an explicit elected office prefix (inline format).
       if (!ROLE_PREFIX_LINE_RE.test(trimmed)) continue;
     }
 
-    // Standalone section role headings (`Mayor`, `Township Committee`, `Borough Council`).
+    // Standalone section role headings (`Mayor`, `MEMBERS OF TOWNSHIP COUNCIL`, `Township Committee`).
     if (SECTION_ROLE_HEADING_RE.test(trimmed)) {
-      currentRoleHeading = trimmed.replace(/[:-]+$/u, '').trim();
+      currentRoleHeading = trimmed
+        .replace(/^members?\s+of\s+(?:the\s+)?/iu, '')
+        .replace(/[:-]+$/u, '')
+        .trim();
       continue;
     }
 
@@ -539,13 +836,16 @@ export function parseNjCountyDirectoryLines(
         const party = extractNjParty(rest);
         const termEnd = extractNjTermEnd(rest);
         const nameChunk = rest
+          .replace(TERM_ISO_RE, ' ')
+          .replace(TERM_MDY_RE, ' ')
+          .replace(TERM_MONTH_DAY_YEAR_RE, ' ')
           .replace(TERM_RANGE_RE, ' ')
           .replace(TERM_YEAR_RE, ' ')
           .replace(
-            /\((?:D|R|I|NP|U|Dem|Rep|Democratic|Republican|Independent|Nonpartisan)\)/giu,
+            /\((?:D|R|I|NP|U|Dem|Rep|Democratic|Democrat|Republican|Independent|Nonpartisan)\)/giu,
             ' ',
           )
-          .replace(/\b(?:DEM|REP|IND|NON|NOP|D|R)\b(?=\s|$)/gu, ' ')
+          .replace(STRIP_NJ_PARTY_WORDS_RE, ' ')
           .replace(/\b(?:Term|Expires?|Exp\.?|Ending|Ends?)\b.*$/iu, ' ')
           .replace(/[-–—,|]+$/u, '')
           .trim();
@@ -604,10 +904,16 @@ export function parseNjCountyDirectoryLines(
       const termEnd = extractNjTermEnd(scrubbed);
       const nameChunk = scrubbed
         .replace(WARD_RE, ' ')
+        .replace(TERM_ISO_RE, ' ')
+        .replace(TERM_MDY_RE, ' ')
+        .replace(TERM_MONTH_DAY_YEAR_RE, ' ')
         .replace(TERM_RANGE_RE, ' ')
         .replace(TERM_YEAR_RE, ' ')
-        .replace(/\((?:D|R|I|NP|U|Dem|Rep|Democratic|Republican|Independent|Nonpartisan)\)/giu, ' ')
-        .replace(/\b(?:DEM|REP|IND|NON|NOP|D|R)\b(?=\s|$)/gu, ' ')
+        .replace(
+          /\((?:D|R|I|NP|U|Dem|Rep|Democratic|Democrat|Republican|Independent|Nonpartisan)\)/giu,
+          ' ',
+        )
+        .replace(STRIP_NJ_PARTY_WORDS_RE, ' ')
         .replace(/\b(?:Term|Expires?|Exp\.?|Ending|Ends?)\b.*$/iu, ' ')
         .replace(/[-–—,|]+$/u, '')
         .trim();
@@ -828,7 +1134,67 @@ export function splitBergenFourColumnPage(
   return orderedLines;
 }
 
-/** Parses Bergen County's 4-column side-by-side PDF pages into clean `DirectoryRow` records. */
+/**
+ * Detects whether a Bergen County PDF page uses a side-by-side multi-town layout (multiple
+ * distinct municipalities positioned across horizontal X columns) vs a single-town 4-column
+ * tabular layout (`Title/Role | Name | Party/Address | Term`).
+ */
+function hasSideBySideTownColumns(pageLines: readonly PdfLine[]): boolean {
+  const seenTowns = new Set<string>();
+  for (const line of pageLines.slice(0, 6)) {
+    for (const item of line) {
+      const muni = parseNjMunicipalityHeading(item.str, {
+        county: 'Bergen',
+        allowBareAllCaps: true,
+      });
+      if (muni !== null) seenTowns.add(muni.name.toLowerCase());
+    }
+  }
+  return seenTowns.size >= 2;
+}
+
+/**
+ * Extracts per-town rows from a Bergen County 4-column town page where each horizontal Y-row
+ * carries cells across 4 columns (e.g. `Office | Name | Party/Contact | Term Expires`).
+ */
+function parseBergenSingleTownFourColumnPage(pageLines: readonly PdfLine[]): readonly string[] {
+  const lines: string[] = [];
+  for (const line of pageLines) {
+    const sorted = [...line].sort((a, b) => a.x - b.x);
+    const cells = sorted.map((it) => words(it.str)).filter((s) => s !== '');
+    if (cells.length === 0) continue;
+    if (cells.length === 1) {
+      lines.push(cells[0] ?? '');
+      continue;
+    }
+    const first = cells[0] ?? '';
+    const joined = words(cells.join(' '));
+    // If the entire row is a municipality heading split across adjacent items, keep it joined.
+    if (parseNjMunicipalityHeading(joined, { county: 'Bergen', allowBareAllCaps: true }) !== null) {
+      lines.push(joined);
+      continue;
+    }
+    // Otherwise join cells with space (preserving role-first `Office: Name Party Term` format)
+    // when cell 0 is an office title and cell 1 is a person name.
+    if (
+      /^(?:Mayor|Deputy\s+Mayor|Vice\s+Mayor|Council\s+President|(?:Borough|City|Town|Township|Common|Municipal)?\s*Council(?:man|woman|member|person)?|Township\s+Committee(?:man|woman|member|person)?|Committeem(?:an|ember)|Committeewoman|Commissioner)/iu.test(
+        first,
+      )
+    ) {
+      const rest = cells.slice(1).join(' ');
+      lines.push(`${first}: ${rest}`);
+      continue;
+    }
+    lines.push(joined);
+  }
+  return lines;
+}
+
+/**
+ * Parses Bergen County's directory PDF pages into clean `DirectoryRow` records, handling both
+ * 4-column side-by-side multi-town pages and 4-column per-town tabular pages (`Office | Name |
+ * Contact/Party | Term`).
+ */
 export function parseBergenFourColumnPages(
   pages: readonly (readonly PdfLine[])[],
   ctx: NjCountyParseContext,
@@ -836,7 +1202,11 @@ export function parseBergenFourColumnPages(
 ): readonly DirectoryRow[] {
   const allLines: string[] = [];
   for (const page of pages) {
-    allLines.push(...splitBergenFourColumnPage(page, columnBoundaries));
+    if (columnBoundaries !== undefined || hasSideBySideTownColumns(page)) {
+      allLines.push(...splitBergenFourColumnPage(page, columnBoundaries));
+    } else {
+      allLines.push(...parseBergenSingleTownFourColumnPage(page));
+    }
   }
   return parseNjCountyDirectoryLines(allLines, ctx);
 }
@@ -936,11 +1306,10 @@ export function reconcileNjCountyWithWinners(input: {
 
 /** Reads one of the five configured New Jersey county elected-officials directories. */
 export function readNjCountyDirectory(
-  _ctx: RunContext,
+  ctx: RunContext,
   entry: CountyLocalDirectoryEntry,
 ): Promise<DirectoryRead> {
-  // Deferred until town-heading parsers are verified against each county's multi-town layout.
-  return Promise.resolve({ kind: 'deferred', directory: entry.directory });
+  return readNjCountyDirectoryLive(ctx, entry);
 }
 
 /** Networked reader implementation for New Jersey county directories (gated behind `readNjCountyDirectory`). */

@@ -414,7 +414,7 @@ describe('or-county-results', () => {
       countyFips: '41047',
       form: 'pdf_text',
       requirePrintedTotal: false,
-      excludeTwoYearTerms: false,
+      excludeTwoYearTerms: true,
     });
     expect(await orCountyResults.certifiedStored?.(stored, officialPdf)).toBe(true);
     expect(await orCountyResults.certifiedStored?.(stored, unofficialPdf)).toBe(false);
@@ -957,5 +957,63 @@ describe('or-county-results', () => {
         newerElectionDate: null,
       }),
     ).toBe(true);
+  });
+
+  it('defaults excludeTwoYearTerms to true for Marion 2023 and all 2023 county exports while keeping 2025 2-year seats', async () => {
+    const marion2023 = OR_COUNTY_RESULT_FILES.find(
+      (f) => f.county === 'Marion' && f.date === '2023-05-16',
+    );
+    const marion2025 = OR_COUNTY_RESULT_FILES.find(
+      (f) => f.county === 'Marion' && f.date === '2025-05-20',
+    );
+    expect(marion2023).toBeDefined();
+    expect(marion2025).toBeDefined();
+    if (!marion2023 || !marion2025) return;
+
+    const stored2023: StoredExport = {
+      date: '2023-05-16',
+      objectKey: 'datasets/or-county-results-20230516/2026-12-29/41047-marion-2023-05-16.pdf',
+      url: marion2023.url,
+      sha256: 'a'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-29T12:00:00.000Z',
+    };
+    const stored2025: StoredExport = {
+      date: '2025-05-20',
+      objectKey: 'datasets/or-county-results-20250520/2026-12-29/41047-marion-2025-05-20.pdf',
+      url: marion2025.url,
+      sha256: 'b'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-29T12:00:00.000Z',
+    };
+
+    expect(orCountyMetaFromStored(stored2023)?.excludeTwoYearTerms).toBe(true);
+    expect(orCountyMetaFromStored(stored2025)?.excludeTwoYearTerms).toBe(false);
+    // Fallback lookup by FIPS objectKey also excludes 2-year terms for 2023 exports.
+    expect(
+      orCountyMetaFromStored({
+        ...stored2023,
+        url: 'https://www.co.marion.or.us/fallback-2023.pdf',
+      })?.excludeTwoYearTerms,
+    ).toBe(true);
+
+    // End-to-end parseStored on a Marion 2023 PDF drops the expired 2-year seat and keeps the 4-year seat.
+    const pdf = await buildSyntheticPdf([
+      'Official Cumulative Results',
+      'Stayton Rural Fire Protection District, Position 1, 4 Year Term',
+      'Vote for 1',
+      'Morgan Ellis 612',
+      'Total Votes 612',
+      'Stayton Rural Fire Protection District, Position 2, 2 Year Unexpired Term',
+      'Vote for 1',
+      'Jordan Rivera 540',
+      'Total Votes 540',
+    ]);
+    const tallies = (await orCountyResults.parseStored?.(stored2023, pdf)) ?? [];
+    expect(tallies.map((t) => t.contestName)).toEqual([
+      'Stayton Rural Fire Protection District, Position 1, 4 Year Term',
+    ]);
   });
 });

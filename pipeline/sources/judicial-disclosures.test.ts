@@ -652,9 +652,10 @@ describe('the reader table', () => {
     expect(DOCUMENT_SCOPES).toEqual(expect.arrayContaining(['TX', 'CA']));
     expect(STATE_READERS.TX.judicial).toBe(TX_JUDICIAL_READERS.judicial);
     expect(STATE_READERS.TX.ethics?.id).toBe('tx-ethics-orders');
-    expect(STATE_READERS.CA).toBe(CA_JUDICIAL_READERS);
+    expect(STATE_READERS.CA.judicial).toBe(CA_JUDICIAL_READERS.judicial);
+    expect(STATE_READERS.CA.statements?.id).toBe('ca-fppc-form700');
     expect(SCOPE_STATES.TX).toEqual(['tx-ethics-orders', 'tx-scjc-sanctions']);
-    expect(SCOPE_STATES.CA).toEqual(['ca-cjp-decisions']);
+    expect(SCOPE_STATES.CA).toEqual(['ca-cjp-decisions', 'ca-fppc-form700']);
     expect(SCOPE_STATES.US).toContain(CL_FD_SOURCE);
     expect([...SOURCE_IDS]).toEqual(['courtlistener-fd', 'tx-scjc-sanctions', 'ca-cjp-decisions']);
   });
@@ -683,6 +684,31 @@ describe('the documents stage reads the judicial conduct orders', () => {
           ),
         aliases: (state) => aliases[state] ?? [],
         text: (ctx, sha) => storedText(ctx, sha),
+        stateReaders: {
+          CA: {
+            ...CA_JUDICIAL_READERS,
+            statements: {
+              id: 'ca-fppc-form700',
+              read: (readCtx) =>
+                Promise.resolve({
+                  statements: [],
+                  listings: [
+                    {
+                      url: 'https://www.fppc.ca.gov/transparency/form-700-filed-by-public-officials.html',
+                      etag: null,
+                      lastModified: null,
+                      textSha256: '0'.repeat(64),
+                      rawKey: null,
+                      checkedAt: readCtx.now.toISOString(),
+                    },
+                  ],
+                  changed: false,
+                  counts: { pages: 1, statements: 0, statementsSkipped: 0 },
+                  faults: [],
+                }),
+            },
+          },
+        },
       },
     });
     const ctx = fixtureContext({ bucket, fetcher, now: NOW });

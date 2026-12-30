@@ -1,5 +1,6 @@
 # Nightly DNS check of listed local-government hosts: detects dead, sold, and moved domains
-# without making HTTP page requests. Logs counts only and uploads no artifacts.
+# without making HTTP page requests. Persists yesterday's and today's snapshots in the staging
+# data bucket, logs counts only, and uploads no artifacts.
 name: site-health
 
 on:
@@ -21,8 +22,17 @@ concurrency:
 
 jobs:
   site-health:
+    if: vars.RAILWAY_STAGING_READY == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    environment: staging
+    timeout-minutes: 45
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      S3_FORCE_PATH_STYLE: 'false'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -30,7 +40,7 @@ jobs:
           INCLUDE_NS: ${{ inputs.include_ns == true && '--include-ns' || '' }}
         run: |
           if [ -n "$INCLUDE_NS" ]; then
-            pnpm exec tsx pipeline/ops/collection/site-health-cli.ts --rate 4 --include-ns
+            pnpm exec tsx pipeline/ops/collection/site-health-cli.ts --from-repo --bucket --rate 6 --include-ns
           else
-            pnpm exec tsx pipeline/ops/collection/site-health-cli.ts --rate 4
+            pnpm exec tsx pipeline/ops/collection/site-health-cli.ts --from-repo --bucket --rate 6
           fi

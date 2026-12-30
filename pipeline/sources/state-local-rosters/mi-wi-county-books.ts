@@ -3526,11 +3526,135 @@ export function parseMiMuskegonDepartmentHtml(
 
 // --- 18. Wayne County MI RESA 2026-2027 Schools Directory PDF ---
 
+export type MiStaggeredSchoolHoldOptions = {
+  /**
+   * Optional per-district expiring-member names (normalized or raw) identified from the November
+   * 2026 school board canvass so only seats actually up in 2026 are held on 2027-01-01 while
+   * continuing staggered board members stay visible.
+   */
+  readonly expiringMembersByDistrict?: ReadonlyMap<string, ReadonlySet<string>>;
+  /**
+   * Optional per-district November 2026 certified canvass winners (normalized or raw). When
+   * supplied alongside `expiringMembersByDistrict`, re-elected incumbents matching a certified
+   * winner are retained instead of held.
+   */
+  readonly canvassWinnersByDistrict?: ReadonlyMap<string, ReadonlySet<string>>;
+};
+
+function normMiSchoolKey(value: string): string {
+  return words(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+}
+
+function setMatchesName(set: ReadonlySet<string> | undefined, name: string): boolean {
+  if (set === undefined || set.size === 0) return false;
+  const target = normMiSchoolKey(name);
+  if (target === '') return false;
+  for (const item of set) {
+    if (normMiSchoolKey(item) === target) return true;
+  }
+  return false;
+}
+
+function extractMiSchoolNameAndTermEnd(raw: string): {
+  readonly nameText: string;
+  readonly termEnd: string | null;
+} {
+  const termEnd = parseMiWiTermEnd(raw, 'MI');
+  if (termEnd === null) return { nameText: raw, termEnd: null };
+  const stripped = words(
+    raw
+      .replace(
+        /\(?\s*(?:term(?:\s+ends?|\s+expir(?:es|ing))?\s*[:#-]?\s*)?(?:\d{1,2}\/\d{1,2}\/20\d{2}|20\d{2}-\d{2}-\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z.]*\s+\d{1,2},?\s+20\d{2}|20\d{2}\s*[-–—]\s*20\d{2}|20[2-3]\d)\s*\)?/giu,
+        ' ',
+      )
+      .replace(/[-–—:,]+\s*$/u, ''),
+  );
+  return { nameText: stripped === '' ? raw : stripped, termEnd };
+}
+
+function isExpiringMiSchoolSeatHeld(input: {
+  readonly districtName: string;
+  readonly holderFull: string;
+  readonly readOn: string;
+  readonly options?: MiStaggeredSchoolHoldOptions | undefined;
+}): boolean {
+  if (input.readOn < MI_SCHOOL_HANDOVER_DATE) return false;
+  const expMap = input.options?.expiringMembersByDistrict;
+  if (expMap === undefined || expMap.size === 0) return false;
+  const districtKey = normMiSchoolKey(input.districtName);
+  let expiring: ReadonlySet<string> | undefined;
+  for (const [k, v] of expMap) {
+    if (normMiSchoolKey(k) === districtKey) {
+      expiring = v;
+      break;
+    }
+  }
+  if (!setMatchesName(expiring, input.holderFull)) return false;
+  const winMap = input.options?.canvassWinnersByDistrict;
+  if (winMap !== undefined) {
+    for (const [k, v] of winMap) {
+      if (normMiSchoolKey(k) === districtKey && setMatchesName(v, input.holderFull)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/**
+ * Holds ONLY the expiring/voted seats on a staggered Michigan school board on or after 2027-01-01
+ * (matching expiring term ends or November 2026 canvass seats) while retaining all continuing
+ * staggered board members and re-elected incumbents.
+ */
+export function filterMiStaggeredSchoolRows(
+  rows: readonly DirectoryRow[],
+  input: {
+    readonly readOn: string;
+    readonly expiringMembersByDistrict?: ReadonlyMap<string, ReadonlySet<string>>;
+    readonly canvassWinnersByDistrict?: ReadonlyMap<string, ReadonlySet<string>>;
+  },
+): { readonly kept: readonly DirectoryRow[]; readonly held: readonly DirectoryRow[] } {
+  const kept: DirectoryRow[] = [];
+  const held: DirectoryRow[] = [];
+  for (const row of rows) {
+    const expiredByPrintedTerm =
+      input.readOn >= MI_SCHOOL_HANDOVER_DATE &&
+      row.termEnd !== null &&
+      (normalizeTermEndIso(row.termEnd, { state: 'MI', unitKind: 'school_district' }) ??
+        row.termEnd) <= MI_SCHOOL_HANDOVER_CUTOFF;
+    const heldByExpiringSeat =
+      row.holder !== null &&
+      isExpiringMiSchoolSeatHeld({
+        districtName: row.unit.name,
+        holderFull: row.holder.full,
+        readOn: input.readOn,
+        options: {
+          ...(input.expiringMembersByDistrict !== undefined
+            ? { expiringMembersByDistrict: input.expiringMembersByDistrict }
+            : {}),
+          ...(input.canvassWinnersByDistrict !== undefined
+            ? { canvassWinnersByDistrict: input.canvassWinnersByDistrict }
+            : {}),
+        },
+      });
+    if (expiredByPrintedTerm || heldByExpiringSeat) {
+      held.push(row);
+    } else {
+      kept.push(row);
+    }
+  }
+  return { kept, held };
+}
+
 export function parseMiWayneResaPages(
   pages: readonly (readonly PdfLine[])[],
   entry: CountyLocalDirectoryEntry,
   sourceUrl: string,
   readOn: string,
+  options?: MiStaggeredSchoolHoldOptions,
 ): MiWiBookParseResult {
   const ctx = makeEmitContext(entry, sourceUrl, readOn, entry.edition_date ?? '2026-09-01');
   let currentDistrict: string | null = null;
@@ -3601,30 +3725,56 @@ export function parseMiWayneResaPages(
             : /^Secretary\b/iu.test(lbl)
               ? 'Secretary'
               : normalizeCase(lbl.replace(/-/gu, ' '));
-        const holder = parsePersonName(labeled[2]);
+        const { nameText, termEnd } = extractMiSchoolNameAndTermEnd(labeled[2]);
+        const holder = parsePersonName(nameText);
         if (holder !== null) {
-          emitRow(ctx, {
-            unitName: currentDistrict,
-            unitKind: 'school_district',
-            officeTitle: 'Board Member',
-            bodyName: 'Board of Education',
-            role,
-            holder,
-          });
+          if (
+            isExpiringMiSchoolSeatHeld({
+              districtName: currentDistrict,
+              holderFull: holder.full,
+              readOn,
+              options,
+            })
+          ) {
+            ctx.heldTurnoverRows += 1;
+          } else {
+            emitRow(ctx, {
+              unitName: currentDistrict,
+              unitKind: 'school_district',
+              officeTitle: 'Board Member',
+              bodyName: 'Board of Education',
+              role,
+              holder,
+              termEnd,
+            });
+          }
         }
         continue;
       }
 
       if (inTrustees) {
-        const holder = parsePersonName(left);
+        const { nameText, termEnd } = extractMiSchoolNameAndTermEnd(left);
+        const holder = parsePersonName(nameText);
         if (holder !== null) {
-          emitRow(ctx, {
-            unitName: currentDistrict,
-            unitKind: 'school_district',
-            officeTitle: 'Board Member',
-            bodyName: 'Board of Education',
-            holder,
-          });
+          if (
+            isExpiringMiSchoolSeatHeld({
+              districtName: currentDistrict,
+              holderFull: holder.full,
+              readOn,
+              options,
+            })
+          ) {
+            ctx.heldTurnoverRows += 1;
+          } else {
+            emitRow(ctx, {
+              unitName: currentDistrict,
+              unitKind: 'school_district',
+              officeTitle: 'Board Member',
+              bodyName: 'Board of Education',
+              holder,
+              termEnd,
+            });
+          }
         }
       }
     }
@@ -3640,6 +3790,7 @@ export function parseMiMaresaPages(
   entry: CountyLocalDirectoryEntry,
   sourceUrl: string,
   readOn: string,
+  options?: MiStaggeredSchoolHoldOptions,
 ): MiWiBookParseResult {
   const ctx = makeEmitContext(entry, sourceUrl, readOn, entry.edition_date ?? '2025-10-02');
 
@@ -3679,17 +3830,30 @@ export function parseMiMaresaPages(
         const role = /^Trustee$/iu.test(m[1]) ? null : normalizeCase(m[1].replace(/-/gu, ' '));
         // Strip street address after comma or digits (`Molly Carmody, P.O. Box 478...` or `Joseph Routhier 752 Mather Ave...`).
         const namePart = m[2].replace(/,.*$/u, '').replace(/\s+\d{1,5}\s+.*$/u, '');
-        const holder = parsePersonName(namePart);
+        const { nameText, termEnd } = extractMiSchoolNameAndTermEnd(namePart);
+        const holder = parsePersonName(nameText);
         if (holder !== null) {
-          emitRow(ctx, {
-            unitName: districtName,
-            unitKind: 'school_district',
-            county,
-            officeTitle: 'Board Member',
-            bodyName: 'Board of Education',
-            role,
-            holder,
-          });
+          if (
+            isExpiringMiSchoolSeatHeld({
+              districtName,
+              holderFull: holder.full,
+              readOn,
+              options,
+            })
+          ) {
+            ctx.heldTurnoverRows += 1;
+          } else {
+            emitRow(ctx, {
+              unitName: districtName,
+              unitKind: 'school_district',
+              county,
+              officeTitle: 'Board Member',
+              bodyName: 'Board of Education',
+              role,
+              holder,
+              termEnd,
+            });
+          }
         }
       }
     }

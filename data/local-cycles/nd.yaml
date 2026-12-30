@@ -1,0 +1,61 @@
+# Verified statutory local election cycles for ND (N.D.C.C. §§ 40-21-02, 16.1-13-01).
+- state: ND
+  unit_key: census:184081
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-06-13
+  status: held
+  citation: N.D.C.C. § 40-21-02
+  source_url: https://ndlegis.gov/cencode/t40c21.pdf
+  quote: Biennial municipal elections must be held on the second Tuesday in June in each even-numbered year.
+  read_on: 2026-12-30
+- state: ND
+  unit_key: census:171375
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-06-13
+  status: held
+  citation: N.D.C.C. § 40-21-02
+  source_url: https://ndlegis.gov/cencode/t40c21.pdf
+  quote: Biennial municipal elections must be held on the second Tuesday in June in each even-numbered year.
+  read_on: 2026-12-30
+- state: ND
+  unit_key: census:205098
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-06-13
+  status: held
+  citation: N.D.C.C. § 40-21-02
+  source_url: https://ndlegis.gov/cencode/t40c21.pdf
+  quote: Biennial municipal elections must be held on the second Tuesday in June in each even-numbered year.
+  read_on: 2026-12-30
+- state: ND
+  unit_key: census:205110
+  office_type_id: special-district-other
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-06-13
+  status: held
+  citation: N.D.C.C. § 40-21-02
+  source_url: https://ndlegis.gov/cencode/t40c21.pdf
+  quote: Biennial municipal elections must be held on the second Tuesday in June in each even-numbered year.
+  read_on: 2026-12-30
+- state: ND
+  unit_key: census:191069
+  office_type_id: county-commission
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: N.D.C.C. § 16.1-13-01
+  source_url: https://ndlegis.gov/cencode/t16-1c13.pdf
+  quote: The general election must be held in all the election districts of this state on the first Tuesday after the first Monday in November of each even-numbered year.
+  read_on: 2026-12-30

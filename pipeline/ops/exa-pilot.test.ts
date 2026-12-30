@@ -139,7 +139,12 @@ describe('evaluateCandidateUrl', () => {
     ).toEqual({ accepted: false, reason: 'forbidden_platform' });
     expect(
       evaluateCandidateUrl('https://fixturenc.portal.civicclerk.com/', 'missing_site', HOST_RULES),
-    ).toEqual({ accepted: false, reason: 'forbidden_platform' });
+    ).toEqual({
+      accepted: true,
+      normalizedUrl: 'https://fixturenc.portal.civicclerk.com/',
+      crawlable: true,
+      portalOnly: false,
+    });
     expect(
       evaluateCandidateUrl(
         'https://fixturenc.portal.civicclerk.com/',
@@ -149,8 +154,8 @@ describe('evaluateCandidateUrl', () => {
     ).toEqual({
       accepted: true,
       normalizedUrl: 'https://fixturenc.portal.civicclerk.com/',
-      crawlable: false,
-      portalOnly: true,
+      crawlable: true,
+      portalOnly: false,
     });
     expect(
       evaluateCandidateUrl('https://sedoparking.com/fixture', 'missing_site', HOST_RULES),
@@ -298,6 +303,11 @@ describe('runExaPilot', () => {
         contentType: 'application/pdf',
         body: '%PDF-1.4 fixture cancel',
       },
+      'https://fixturenc.portal.civicclerk.com/': {
+        status: 200,
+        contentType: 'text/html; charset=utf-8',
+        body: '<html><head><title>Fixture CivicClerk Portal</title></head><body><h1>Fixture City Council Meetings</h1></body></html>',
+      },
       'https://gis.fixture-county.gov/arcgis/rest/services/Districts/FeatureServer/0': {
         status: 200,
         contentType: 'application/json',
@@ -372,8 +382,8 @@ describe('runExaPilot', () => {
 
     const civicClerkLead = out.leads.find((l) => l.host === 'fixturenc.portal.civicclerk.com');
     expect(civicClerkLead).toMatchObject({
-      crawlable: false,
-      verification: 'portal_metadata_only',
+      crawlable: true,
+      verification: 'live_verified',
     });
 
     // Stored report and leads validate cleanly against schemas.

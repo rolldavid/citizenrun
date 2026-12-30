@@ -139,6 +139,7 @@ import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { loadSeatVotes } from './shared/seat-votes.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
+import { isDynamicPrintedDate } from './shared/turnover.ts';
 import type { EvidenceDateInput } from './shared/turnover.ts';
 import { appendAll } from '../lib/arrays.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -640,7 +641,9 @@ async function loadTurnoverEvidence(
       cur !== undefined && hParts !== null
         ? cur.rows.find((row) => row.parts !== null && samePersonByKnownNickname(hParts, row.parts))
         : undefined;
-    const printedDate = matchedCurrentRow?.printedDate ?? cur?.printedDate ?? null;
+    const rawPrintedDate = matchedCurrentRow?.printedDate ?? cur?.printedDate ?? null;
+    const rowReadOn = matchedCurrentRow?.readOn ?? cur?.readOn ?? null;
+    const printedDate = isDynamicPrintedDate(rawPrintedDate, rowReadOn) ? null : rawPrintedDate;
     const unchanged = base !== undefined && cur !== undefined && base.hash === cur.hash;
     const changedToNewPerson =
       base !== undefined && cur !== undefined && base.hash !== cur.hash && !inBaseline;
@@ -653,6 +656,7 @@ async function loadTurnoverEvidence(
     if (base !== undefined || printedDate !== null) {
       turnoverEvidence.set(holder.source_key, {
         printedDate,
+        readOn: rowReadOn,
         textChangedOn,
         baselineTextHash: base?.hash ?? null,
         currentTextHash: cur?.hash ?? null,
@@ -1061,9 +1065,12 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       for (const row of listDays) {
         const existing = mergedTurnoverEvidence.get(row.holder_key);
         if (existing === undefined) {
-          mergedTurnoverEvidence.set(row.holder_key, { printedDate: row.listed_on });
-        } else if (existing.printedDate === null || existing.printedDate === undefined) {
-          mergedTurnoverEvidence.set(row.holder_key, { ...existing, printedDate: row.listed_on });
+          mergedTurnoverEvidence.set(row.holder_key, { textChangedOn: row.listed_on });
+        } else if (existing.textChangedOn === null || existing.textChangedOn === undefined) {
+          mergedTurnoverEvidence.set(row.holder_key, {
+            ...existing,
+            textChangedOn: row.listed_on,
+          });
         }
       }
 
@@ -1107,6 +1114,20 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         ...(contestTerms.size > 0 ? { contestTerms } : {}),
       };
       const holders = deriveHoldersWithOpenSeats(holdersInput, laterVotes);
+      if (holders.unresolvedPartialBoards.length > 0) {
+        ctx.log.warn('derive.partial_board_unresolved', {
+          state,
+          count: holders.unresolvedPartialBoards.length,
+          boards: holders.unresolvedPartialBoards.map((board) => ({
+            office_key: board.officeKey,
+            office_title: board.officeTitle,
+            seats: board.seats,
+            winner_count: board.winnerCount,
+            sitting_count: board.sittingCount,
+            reason: board.reason,
+          })),
+        });
+      }
       const mergedChanges = mergeVerifiedHolderPlacements({
         today: ctx.today,
         placements: preparedChanges.activePlacements,
@@ -1280,6 +1301,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       const facts = sortFacts([
         ...holders.partyFacts,
         ...holders.termEndFacts,
+        ...holders.termEndedFacts,
         ...holders.untilFacts,
         ...running.facts,
         ...limited.facts,
@@ -1370,6 +1392,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           filled_without_route_offices: shadowGeneration.dueSummary.filled_without_route_offices,
           duplicate_watch_keys: shadowGeneration.audit.summary.duplicate_watch_keys,
           slots_balanced: shadowGeneration.audit.summary.slots_balanced,
+          dependency_rechecks: shadowGeneration.dependencyPlans?.length ?? 0,
           audit_passed: shadowGeneration.audit.passed,
         });
       }

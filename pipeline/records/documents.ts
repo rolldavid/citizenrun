@@ -48,6 +48,15 @@ import {
   VT_READERS,
 } from '../sources/ethics-batch3.ts';
 import {
+  CA_FPPC_STATEMENT_READER,
+  FL_ETHICS_SEI_STATEMENT_READER,
+  MA_SEI_READERS,
+  NJ_ELEC_PFDS_STATEMENT_READER,
+  OH_SEI_READERS,
+  PA_SEI_READERS,
+  VA_SEI_READERS,
+} from '../sources/ethics-batch4.ts';
+import {
   CA_JUDICIAL_READERS,
   CL_FD_SOURCE,
   TX_JUDICIAL_READERS,
@@ -115,6 +124,10 @@ export const DOCUMENT_SCOPES = [
   'MN',
   'CT',
   'NJ',
+  'OH',
+  'PA',
+  'MA',
+  'VA',
 ] as const;
 export type DocumentScope = (typeof DOCUMENT_SCOPES)[number];
 
@@ -138,13 +151,17 @@ export const SCOPE_STATES: Readonly<Record<DocumentScope, readonly string[]>> = 
   DC: ['dc-ethics-orders'],
   VT: ['vt-ethics-fds'],
   TX: ['tx-ethics-orders', 'tx-scjc-sanctions'],
-  CA: ['ca-cjp-decisions'],
-  FL: ['fl-ethics-orders'],
+  CA: ['ca-cjp-decisions', 'ca-fppc-form700'],
+  FL: ['fl-ethics-orders', 'fl-ethics-sei'],
   GA: ['ga-ethics-orders'],
   IL: ['il-ethics-decisions'],
   MN: ['mn-ethics-enforcement'],
   CT: ['ct-ethics-enforcement'],
-  NJ: ['nj-dca-fds', 'nj-doe-school-ethics'],
+  NJ: ['nj-dca-fds', 'nj-doe-school-ethics', 'nj-elec-pfds'],
+  OH: ['oh-ethics-fds'],
+  PA: ['pa-ethics-sfi'],
+  MA: ['ma-ethics-sfi'],
+  VA: ['va-coia-sei'],
 };
 
 /** The states whose readers share one shape: an ethics reader, a statement reader, or both. */
@@ -169,13 +186,20 @@ export const STATE_READERS: Readonly<Record<StateReaderScope, StateReaderRow>> =
   DC: DC_READERS,
   VT: VT_READERS,
   TX: { ...TX_JUDICIAL_READERS, ...batch1Row('TX') },
-  CA: CA_JUDICIAL_READERS,
-  FL: batch1Row('FL'),
+  CA: { ...CA_JUDICIAL_READERS, statements: CA_FPPC_STATEMENT_READER },
+  FL: { ...batch1Row('FL'), statements: FL_ETHICS_SEI_STATEMENT_READER },
   GA: batch1Row('GA'),
   IL: batch1Row('IL'),
   MN: batch1Row('MN'),
   CT: batch1Row('CT'),
-  NJ: NJ_READERS,
+  NJ: {
+    ...NJ_READERS,
+    extraStatements: [...(NJ_READERS.extraStatements ?? []), NJ_ELEC_PFDS_STATEMENT_READER],
+  },
+  OH: OH_SEI_READERS,
+  PA: PA_SEI_READERS,
+  MA: MA_SEI_READERS,
+  VA: VA_SEI_READERS,
 });
 
 // ---- Kinds -------------------------------------------------------------------------------------
@@ -892,7 +916,11 @@ export async function changeTest(
     case 'IL':
     case 'MN':
     case 'CT':
-    case 'NJ': {
+    case 'NJ':
+    case 'OH':
+    case 'PA':
+    case 'MA':
+    case 'VA': {
       const readers = readersOf(deps, scope);
       for (const reader of readers.judicial ?? []) {
         const judicial = await reader.read(ctx, {
