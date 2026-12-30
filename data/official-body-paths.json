@@ -16141,6 +16141,317 @@
       "school_district",
       "Eastpointe Community Schools",
       "https://www.eastpointeschools.org/board-of-education/"
+    ],
+    ["WI", "census:115238", "township", "Wilton town", "https://www.townofwiltonwi.com/town-board"],
+    [
+      "WI",
+      "census:115245",
+      "township",
+      "Ellington town",
+      "https://www.townofellington.wi.gov/board"
+    ],
+    [
+      "WI",
+      "census:136536",
+      "city",
+      "Eden village",
+      "https://www.villageofeden.com/boardmembers.html"
+    ],
+    [
+      "WI",
+      "census:136556",
+      "city",
+      "Gratiot village",
+      "https://www.gratiot.us/residents/village-board"
+    ],
+    ["WI", "census:136592", "city", "Waldo village", "https://www.villageofwaldo.com/board"],
+    [
+      "WI",
+      "census:136652",
+      "township",
+      "Oak Grove town",
+      "https://www.tn.oakgrove.wi.gov/electedofficials"
+    ],
+    [
+      "WI",
+      "census:136708",
+      "township",
+      "Bradley town",
+      "https://www.townofbradley.org/pg/electedofficers/"
+    ],
+    ["WI", "census:136710", "township", "Schley town", "https://townofschley.com/town-members"],
+    [
+      "WI",
+      "census:136783",
+      "township",
+      "Mitchell town",
+      "https://www.townofmitchell.com/town-board.html"
+    ],
+    ["WI", "census:136784", "township", "Russell town", "https://townrussell.com/officials.php"],
+    ["WI", "census:136811", "township", "Dakota town", "https://townofdakota.org/town-board"],
+    [
+      "WI",
+      "census:177145",
+      "city",
+      "Mount Calvary village",
+      "https://villageofmtcalvary.com/officials.php"
+    ],
+    ["WI", "census:177170", "city", "Rockland village", "https://www.villageofrockland.org/board"],
+    ["WI", "census:177442", "township", "Metomen town", "https://www.townofmetomen.com/town-board"],
+    ["WI", "census:177537", "township", "Corning town", "https://tn.corning.wi.gov/officials.php"],
+    [
+      "WI",
+      "census:177538",
+      "township",
+      "Rock Falls town",
+      "https://townofrockfalls.com/about-rock-falls/board-members/"
+    ],
+    [
+      "WI",
+      "census:177552",
+      "township",
+      "Bevent town",
+      "https://townofbevent.com/government/board-members.php"
+    ],
+    ["WI", "census:177616", "township", "Dale town", "https://townofdale.org/town-board/"],
+    [
+      "WI",
+      "census:177736",
+      "township",
+      "Plymouth town",
+      "https://www.townofplymouth.wi.gov/townofficials"
+    ],
+    [
+      "WI",
+      "census:183499",
+      "school_district",
+      "Beaver Dam School District",
+      "https://www.bdusd.org/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
+      "census:183509",
+      "school_district",
+      "North Fond du Lac School District",
+      "https://www.nfdlschools.org/district/board.cfm"
+    ],
+    [
+      "WI",
+      "census:188625",
+      "school_district",
+      "Mineral Point School District",
+      "https://mineralpointschools.org/mpsd/board-members/"
+    ],
+    [
+      "WI",
+      "census:188630",
+      "school_district",
+      "Shiocton School District",
+      "https://www.shiocton.k12.wi.us/district/school_board.cfm"
+    ],
+    ["WI", "census:194255", "township", "Adrian town", "https://adriantownshipwi.gov/town-board"],
+    [
+      "WI",
+      "census:202838",
+      "township",
+      "Russell town",
+      "https://www.townofrussellwi.com/pg/town-board/"
+    ],
+    [
+      "WI",
+      "census:211149",
+      "school_district",
+      "Hustisford School District",
+      "https://www.hustisford.k12.wi.us/district/board-meetings.cfm"
+    ],
+    ["WI", "census:212147", "city", "Medford city", "https://medfordwi.gov/city-mayor"],
+    [
+      "WI",
+      "census:225865",
+      "city",
+      "Hatley village",
+      "https://villageofhatley.org/government/village-board/"
+    ],
+    ["WI", "census:248856", "city", "Raymond village", "https://www.raymondwi.com/board"],
+    [
+      "OK",
+      "census:244272",
+      "city",
+      "Carlton Landing town",
+      "https://www.carltonlandingok.gov/Government/Government-Home",
+      "2026-12-29",
+      "carlton landing"
+    ],
+    [
+      "OR",
+      "census:111734",
+      "special_district",
+      "Lyons Mehama Water District",
+      "https://lyons-mehamawaterdistrict.com/about-us/",
+      "2026-12-29",
+      "lyons mehama water district"
+    ],
+    [
+      "OR",
+      "census:111751",
+      "special_district",
+      "Port of Morrow",
+      "https://www.portofmorrow.com/port-commission",
+      "2026-12-29",
+      "port of morrow"
+    ],
+    [
+      "OR",
+      "census:154740",
+      "special_district",
+      "Winston Dillard Water District",
+      "https://www.wdwd.us/board-of-commissioners-",
+      "2026-12-29",
+      "winston dillard water district"
+    ],
+    [
+      "OR",
+      "census:154912",
+      "special_district",
+      "Lincoln County Soil and Water Conservation District",
+      "https://www.lincolnswcd.org/who-we-are/board-of-directors/",
+      "2026-12-29",
+      "lincoln soil water conservation district"
+    ],
+    [
+      "OR",
+      "census:154927",
+      "special_district",
+      "Lyons Rural Fire Protection District",
+      "https://www.lyonsrfd.org/board-information.html",
+      "2026-12-29",
+      "lyons rural fire protection district"
+    ],
+    [
+      "OR",
+      "census:154928",
+      "special_district",
+      "Scio Rural Fire Protection District",
+      "https://www.sciofire.org/about-us",
+      "2026-12-29",
+      "scio rural fire protection district"
+    ],
+    [
+      "OR",
+      "census:154929",
+      "special_district",
+      "Sweet Home Fire and Ambulance District",
+      "https://sweethomefireor.gov/board-of-directors/",
+      "2026-12-29",
+      "sweet home fire ambulance district"
+    ],
+    [
+      "OR",
+      "census:191316",
+      "special_district",
+      "Stayton Rural Fire Protection District",
+      "https://staytonfire.org/board-of-directors/",
+      "2026-12-29",
+      "stayton rural fire protection district"
+    ],
+    [
+      "OR",
+      "census:192865",
+      "special_district",
+      "Winchester Bay Sanitary District",
+      "https://winchesterbaysd.com/board-members/",
+      "2026-12-29",
+      "winchester bay sanitary district"
+    ],
+    [
+      "OR",
+      "census:198780",
+      "special_district",
+      "Central Oregon Coast Fire and Rescue District",
+      "https://centraloregoncoastfire.gov/board-of-directors/",
+      "2026-12-29",
+      "central oregon coast fire rescue"
+    ],
+    [
+      "OR",
+      "census:202449",
+      "special_district",
+      "Central Lincoln Peoples Utility District",
+      "https://clpud.org/about-us/board-information/board-of-directors/",
+      "2026-12-29",
+      "central lincoln peoples utility district"
+    ],
+    [
+      "OR",
+      "census:202450",
+      "special_district",
+      "Southwest Lincoln County Water People's Utility District",
+      "https://swlcwpud.org/directors-%26-commissioners",
+      "2026-12-29",
+      "southwest lincoln county water"
+    ],
+    [
+      "OR",
+      "census:205232",
+      "special_district",
+      "Lower Umpqua Hospital District",
+      "https://www.lowerumpquahospital.org/lower-umpqua-hospital-district-board-of-directors/",
+      "2026-12-29",
+      "lower umpqua hospital district"
+    ],
+    [
+      "OR",
+      "census:207079",
+      "special_district",
+      "Harney County Health District",
+      "https://harneydh.com/about/board/",
+      "2026-12-29",
+      "harney county health district"
+    ],
+    [
+      "OR",
+      "census:212895",
+      "special_district",
+      "Lebanon Rural Fire Protection District",
+      "https://www.lebanonfireoregon.gov/284/Board-of-Directors",
+      "2026-12-29",
+      "lebanon fire district"
+    ],
+    [
+      "OR",
+      "census:249963",
+      "special_district",
+      "Greater Toledo Pool and Recreation District",
+      "https://greatertoledopool.org/board/",
+      "2026-12-29",
+      "greater toledo pool recreation district"
+    ],
+    [
+      "OR",
+      "census:249965",
+      "special_district",
+      "Lower Umpqua Library District",
+      "https://www.luld.org/library-board",
+      "2026-12-29",
+      "lower umpqua library district"
+    ],
+    [
+      "OR",
+      "census:249968",
+      "special_district",
+      "North Douglas Library District",
+      "https://www.ndld.org/board",
+      "2026-12-29",
+      "north douglas library district"
+    ],
+    [
+      "OR",
+      "census:249984",
+      "special_district",
+      "Lake Chinook Fire & Rescue Protection District",
+      "https://lakechinookfireandrescue.org/board-of-directors-bod",
+      "2026-12-29",
+      "lake chinook fire rescue"
     ]
   ]
 }

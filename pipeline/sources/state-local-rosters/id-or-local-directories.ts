@@ -21,6 +21,10 @@ import { getDocumentProxy } from 'unpdf';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  filterRowsForStaleDirectoryEdition,
+  isDirectoryEditionCurrent,
+} from '../../stages/local/roster-retention.ts';
+import {
   cleanHolder,
   finalizeDirectoryRead,
   isPdfBytes,
@@ -52,7 +56,22 @@ export type IdOrParseContext = {
   readonly county: string;
   readonly sourceUrl: string;
   readonly readOn: string;
+  readonly editionDate?: string | null;
+  readonly lastElectionDate?: string | null;
 };
+
+function applyIdOrStaleEditionGuard(
+  rows: readonly DirectoryRow[],
+  editionDate: string | null | undefined,
+  lastElectionDate: string | null | undefined,
+): readonly DirectoryRow[] {
+  const ed = editionDate ?? null;
+  const lastEl = lastElectionDate ?? null;
+  if (ed === null || lastEl === null || isDirectoryEditionCurrent(ed, lastEl)) {
+    return rows;
+  }
+  return filterRowsForStaleDirectoryEdition(rows, ed, lastEl);
+}
 
 /** Visual row extracted from a rotated or standard PDF page. */
 export type VisualPdfItem = {
@@ -1062,7 +1081,7 @@ export function parseIdahoCountyDistrictsPdf(
     }
   }
 
-  return dedupeRows(rows);
+  return applyIdOrStaleEditionGuard(dedupeRows(rows), ctx.editionDate, ctx.lastElectionDate);
 }
 
 // ============================================================================
@@ -1200,7 +1219,7 @@ export function parsePowerCountyOfficersPdf(
     }
   }
 
-  return dedupeRows(rows);
+  return applyIdOrStaleEditionGuard(dedupeRows(rows), ctx.editionDate, ctx.lastElectionDate);
 }
 
 // ============================================================================
@@ -1784,6 +1803,8 @@ export async function readIdOrLocalDirectory(
     county: entry.county,
     sourceUrl: fetched.finalUrl,
     readOn: ctx.today,
+    editionDate: entry.edition_date,
+    lastElectionDate: entry.last_election_date,
   };
 
   let rows: readonly DirectoryRow[];
@@ -1812,8 +1833,21 @@ export async function readIdOrLocalDirectory(
       return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
   }
 
-  if (rows.length === 0) {
+  const staleEdition =
+    entry.edition_date !== null &&
+    entry.last_election_date !== null &&
+    !isDirectoryEditionCurrent(entry.edition_date, entry.last_election_date);
+  const filteredRows = applyIdOrStaleEditionGuard(
+    rows,
+    entry.edition_date,
+    entry.last_election_date,
+  );
+
+  if (filteredRows.length === 0) {
+    if (staleEdition) {
+      return finalizeDirectoryRead(entry.directory, fetched.finalUrl, [], documents);
+    }
     return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
   }
-  return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, documents);
+  return finalizeDirectoryRead(entry.directory, fetched.finalUrl, filteredRows, documents);
 }

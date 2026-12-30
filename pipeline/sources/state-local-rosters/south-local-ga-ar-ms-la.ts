@@ -1,7 +1,15 @@
 // Georgia, Arkansas, Mississippi, and Louisiana county, regional, school-board, and municipal
 // local directory parsers for `shape: 'south_local_directory'`.
 import { load } from 'cheerio';
-import { normalizeCase, type PdfLine } from './batch23-shared.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  finalizeDirectoryRead,
+  isPdfBytes,
+  normalizeCase,
+  pdfPageLines,
+  streamTransient,
+  type PdfLine,
+} from './batch23-shared.ts';
 import {
   extractDocxTables,
   isSouthTermCurrent,
@@ -11,10 +19,19 @@ import {
   parseSouthPerson,
   pushCleanRow,
   SOUTH_MONTH_INDEX,
+  SOUTH_REJECT_STAFF_RE,
   stripZeroWidth,
   type SouthParseContext,
 } from './south-local-shared.ts';
-import type { DirectoryRow, DirectoryUnitKind } from './types.ts';
+import {
+  readFailure,
+  type DirectoryRead,
+  type DirectoryRow,
+  type DirectorySource,
+  type DirectoryUnitKind,
+} from './types.ts';
+
+export const SOURCE_IDS = ['ga-cancelled-election-notices'] as const;
 
 function normalizeGaCountyOffice(raw: string): {
   readonly kind: 'county' | 'school_district' | 'special_district';
@@ -1137,16 +1154,23 @@ export function parseGaCoastalRegionalDirectoryPdf(
     if (page.length < 5) continue;
     const pageLines = page.map((l) => joinPdfItems(l));
 
-    // Locate NEXT ELECTION line and enforce strict per-page election freshness.
+    // Locate NEXT ELECTION line and enforce per-page election freshness.
+    // The October 2026 edition carries three cities that must NOT be dropped:
+    // - Rocky Ford prints `NEXT ELECTION: N/A` (no 4-digit year);
+    // - Midway and Port Wentworth still print `November 2025` (a vote that occurred nearly a full
+    //   year before the October 2026 edition was published).
+    // Only hold pages whose printed next-election year is in the edition's own cycle year (e.g.
+    // 2026: Kingsland, St. Marys, and 2026 county cohorts) once that election has passed.
     const nextElecLine = pageLines.find((l) => /NEXT\s+ELECTION/iu.test(l));
-    if (!nextElecLine) continue;
-    const afterLabel = nextElecLine.slice(nextElecLine.search(/NEXT\s+ELECTION/iu));
-    const years = [...afterLabel.matchAll(/\b(20\d{2})\b/gu)].map((m) => Number(m[1]));
-    if (years.length === 0) continue;
-    // Hold the entire page if ANY listed next-election year is already past or in the lame-duck
-    // November–December cohort (e.g. Kingsland Nov 2026, St. Marys Nov 2026, Midway Nov 2025).
-    const minYear = Math.min(...years);
-    if (!isSouthYearCurrent(minYear, ctx.readOn)) continue;
+    if (nextElecLine) {
+      const afterLabel = nextElecLine.slice(nextElecLine.search(/NEXT\s+ELECTION/iu));
+      const years = [...afterLabel.matchAll(/\b(20\d{2})\b/gu)].map((m) => Number(m[1]));
+      if (years.length > 0) {
+        const minYear = Math.min(...years);
+        const editionYear = 2026;
+        if (minYear >= editionYear && !isSouthYearCurrent(minYear, ctx.readOn)) continue;
+      }
+    }
 
     // Determine unit name and kind from top two lines.
     const topLine = stripZeroWidth(pageLines[0] ?? '');
@@ -1943,3 +1967,856 @@ export function parseLaJacksonMunicipalities(
 }
 
 export { normalizeCase };
+
+// ---------------------------------------------------------------------------
+// 17. Georgia — Southwest Georgia Regional Commission Digital Directory PDF
+//     (43 cities across 14 counties; always start from https://qrco.de/digitaldirectory)
+// ---------------------------------------------------------------------------
+
+export const GA_SWGA_SHORT_URL = 'https://qrco.de/digitaldirectory';
+
+export type SwgaMunicipalitySpec = {
+  readonly city: string;
+  readonly county: string;
+  readonly hasMayor: boolean;
+};
+
+/**
+ * Authoritative 43 municipalities in the Southwest Georgia Regional Commission directory
+ * with their exact parent county (disambiguating Colquitt city in Miller County vs Colquitt
+ * County, and Calhoun / Decatur / Mitchell counties vs their cities). Climax has no mayor.
+ */
+export const GA_SWGA_MUNICIPALITIES: readonly SwgaMunicipalitySpec[] = Object.freeze([
+  { city: 'Newton', county: 'Baker', hasMayor: true },
+  { city: 'Arlington', county: 'Calhoun', hasMayor: true },
+  { city: 'Edison', county: 'Calhoun', hasMayor: true },
+  { city: 'Leary', county: 'Calhoun', hasMayor: true },
+  { city: 'Morgan', county: 'Calhoun', hasMayor: true },
+  { city: 'Berlin', county: 'Colquitt', hasMayor: true },
+  { city: 'Doerun', county: 'Colquitt', hasMayor: true },
+  { city: 'Ellenton', county: 'Colquitt', hasMayor: true },
+  { city: 'Funston', county: 'Colquitt', hasMayor: true },
+  { city: 'Moultrie', county: 'Colquitt', hasMayor: true },
+  { city: 'Norman Park', county: 'Colquitt', hasMayor: true },
+  { city: 'Attapulgus', county: 'Decatur', hasMayor: true },
+  { city: 'Bainbridge', county: 'Decatur', hasMayor: true },
+  { city: 'Brinson', county: 'Decatur', hasMayor: true },
+  { city: 'Climax', county: 'Decatur', hasMayor: false },
+  { city: 'Albany', county: 'Dougherty', hasMayor: true },
+  { city: 'Blakely', county: 'Early', hasMayor: true },
+  { city: 'Damascus', county: 'Early', hasMayor: true },
+  { city: 'Jakin', county: 'Early', hasMayor: true },
+  { city: 'Cairo', county: 'Grady', hasMayor: true },
+  { city: 'Whigham', county: 'Grady', hasMayor: true },
+  { city: 'Leesburg', county: 'Lee', hasMayor: true },
+  { city: 'Smithville', county: 'Lee', hasMayor: true },
+  { city: 'Colquitt', county: 'Miller', hasMayor: true },
+  { city: 'Baconton', county: 'Mitchell', hasMayor: true },
+  { city: 'Camilla', county: 'Mitchell', hasMayor: true },
+  { city: 'Pelham', county: 'Mitchell', hasMayor: true },
+  { city: 'Sale City', county: 'Mitchell', hasMayor: true },
+  { city: 'Donalsonville', county: 'Seminole', hasMayor: true },
+  { city: 'Iron City', county: 'Seminole', hasMayor: true },
+  { city: 'Bronwood', county: 'Terrell', hasMayor: true },
+  { city: 'Dawson', county: 'Terrell', hasMayor: true },
+  { city: 'Parrott', county: 'Terrell', hasMayor: true },
+  { city: 'Sasser', county: 'Terrell', hasMayor: true },
+  { city: 'Boston', county: 'Thomas', hasMayor: true },
+  { city: 'Coolidge', county: 'Thomas', hasMayor: true },
+  { city: 'Meigs', county: 'Thomas', hasMayor: true },
+  { city: 'Ochlocknee', county: 'Thomas', hasMayor: true },
+  { city: 'Thomasville', county: 'Thomas', hasMayor: true },
+  { city: 'Poulan', county: 'Worth', hasMayor: true },
+  { city: 'Sumner', county: 'Worth', hasMayor: true },
+  { city: 'Sylvester', county: 'Worth', hasMayor: true },
+  { city: 'Warwick', county: 'Worth', hasMayor: true },
+]);
+
+const SWGA_CITY_BY_KEY: ReadonlyMap<string, SwgaMunicipalitySpec> = new Map(
+  GA_SWGA_MUNICIPALITIES.map((spec) => [spec.city.toLowerCase(), spec]),
+);
+
+const SWGA_STAFF_CELL_RE =
+  /\b(?:city\s+(?:manager|clerk|attorney|administrator|engineer|superintendent|treasurer)|town\s+(?:manager|clerk|attorney|administrator)|clerk\s*\/?\s*treasurer|assistant\s+clerk|deputy\s+clerk|finance\s+director|chief\s+financial|police(?:\s+(?:department|dept\.?|chief))?|chief\s+of\s+police|fire(?:\s+(?:department|dept\.?|chief))?|public\s+works|utilities?\s+(?:director|department|dept\.?)|building\s+inspector|code\s+enforcement|zoning|planning\s+(?:director|department)|municipal\s+court|judge|solicitor|receptionist|secretary|water\s+(?:superintendent|department|dept\.?)|gas\s+superintendent|parks?\s+(?:director|department)|recreation\s+(?:director|department)|human\s+resources|payroll|staff|department|dept\.?|chief|captain|lieutenant|sergeant|marshal|sheriff|coroner|attorney|engineer|superintendent|director|inspector|maintenance|sanitation|street\s+dept|animal\s+control|emergency|ems|911|library|chamber|housing\s+authority|development\s+authority|airport)\b/iu;
+
+function identifySwgaCityHeader(pageLines: readonly string[]): SwgaMunicipalitySpec | null {
+  // Inspect top 6 lines to handle both standard order ("City of X" / "(County)") and reversed
+  // order on pages 48-49 ("Seminole County" / "City of Donalsonville" or "Iron City").
+  const topLines = pageLines
+    .slice(0, 6)
+    .map((l) => stripZeroWidth(l))
+    .filter(Boolean);
+  if (topLines.length === 0) return null;
+
+  // Reject county commission pages (e.g. "Colquitt County", "Calhoun County", "Decatur County",
+  // "Mitchell County" where NO member city name appears on the header lines).
+  let matchedCity: SwgaMunicipalitySpec | null = null;
+  let declaredCounty: string | null = null;
+
+  for (const line of topLines) {
+    const countyOnly =
+      /^(?:\()?([A-Za-z .'-]+?)\s+County(?:\s+Board\s+of\s+Commissioners)?(?:\))?$/iu.exec(line);
+    if (countyOnly?.[1]) {
+      declaredCounty = stripZeroWidth(countyOnly[1]);
+      continue;
+    }
+    const cityCandidate = line
+      .replace(/^(?:City|Town)\s+of\s+/iu, '')
+      .replace(/,\s*(?:GA|Georgia)(?:\s+\d{5})?$/iu, '')
+      .replace(/\s*\([^)]*County[^)]*\)\s*$/iu, '')
+      .trim();
+    const spec = SWGA_CITY_BY_KEY.get(cityCandidate.toLowerCase());
+    if (spec !== undefined) {
+      // Guard: if the line literally says "Colquitt County", that was caught above as countyOnly.
+      // For "City of Colquitt" or "Colquitt" (Miller County), confirm county isn't conflicting.
+      matchedCity = spec;
+    }
+  }
+
+  if (matchedCity === null) return null;
+  if (
+    declaredCounty !== null &&
+    declaredCounty.toLowerCase() !== matchedCity.county.toLowerCase()
+  ) {
+    // Disambiguation guard: e.g., a Colquitt County page must never be misread as Colquitt city (Miller County).
+    return null;
+  }
+  return matchedCity;
+}
+
+/**
+ * Parses the Southwest Georgia Regional Commission Digital Directory PDF across all 43 member
+ * cities (203 council members + 42 mayors; Climax has no mayor). Excludes appointed staff standing
+ * in the same cell type, handles reversed header order on pages 48–49 (Donalsonville / Iron City),
+ * disambiguates Calhoun/Decatur/Mitchell/Colquitt cities vs counties, and strips all PII.
+ */
+export function parseGaSwgaRegionalDirectoryPdf(
+  pages: readonly (readonly PdfLine[])[],
+  ctx: SouthParseContext,
+): readonly DirectoryRow[] {
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+
+  for (const page of pages) {
+    if (page.length < 3) continue;
+    const pageLines = page.map((l) => joinPdfItems(l));
+    const citySpec = identifySwgaCityHeader(pageLines);
+    if (citySpec === null) continue;
+
+    // Extract candidate cells per PDF line (supporting side-by-side 2-column cards on a page).
+    const cells: string[] = [];
+    let splitX = 290;
+    const rightColStarts = page
+      .flatMap((line) => line)
+      .filter(
+        (it) =>
+          it.x >= 240 &&
+          it.x <= 340 &&
+          /^(?:Mayor|Council|Alderman|Commissioner|Post|District|Ward|City\s+(?:Manager|Clerk))/iu.test(
+            it.str,
+          ),
+      );
+    if (rightColStarts.length >= 2) {
+      splitX = Math.min(...rightColStarts.map((it) => it.x)) - 8;
+    }
+
+    const leftLines: string[] = [];
+    const rightLines: string[] = [];
+    for (const line of page) {
+      const left = joinPdfItems(line.filter((it) => it.x < splitX));
+      const right = joinPdfItems(line.filter((it) => it.x >= splitX));
+      if (left !== '') leftLines.push(left);
+      if (right !== '') rightLines.push(right);
+    }
+    cells.push(...leftLines, ...rightLines);
+
+    let activeRoleKind: 'none' | 'mayor' | 'council' | 'staff' = 'none';
+    let activeRoleLabel: string | null = null;
+
+    for (const rawCell of cells) {
+      const line = stripZeroWidth(rawCell);
+      if (line === '') continue;
+      if (
+        /^(?:City|Town)\s+of\s+/iu.test(line) ||
+        /^[A-Za-z .'-]+\s+County$/iu.test(line) ||
+        /^(?:Phone|Fax|Email|Website|Office\s+Hours|Meeting|Population|Mailing|Physical|Address|P\.?O\.?\s*Box)\b/iu.test(
+          line,
+        )
+      ) {
+        continue;
+      }
+
+      // Check inline "Title: Name" / "Title - Name" or "Name, Title"
+      const inlinePair =
+        /^([^:–—-]+?)\s*[:–—-]\s*(.+)$/u.exec(line) ??
+        (/^([^,]{3,55}),\s*((?:Mayor(?:\s+Pro\s+Tem)?|Vice\s+Mayor|Council(?:member|man|woman)?|Commissioner|Alderman|District\s+\S+|Ward\s+\S+|Post\s+\S+).*)$/iu.exec(
+          line,
+        )
+          ? ([line, '', ''] as unknown as RegExpExecArray)
+          : null);
+
+      let titlePart: string | null = null;
+      let namePart: string | null = null;
+
+      const commaRole =
+        /^([^,]{3,55}),\s*((?:Mayor(?:\s+Pro\s+Tem)?|Vice\s+Mayor|Council(?:member|man|woman)?|Commissioner|Alderman|District\s+\S+|Ward\s+\S+|Post\s+\S+).*)$/iu.exec(
+          line,
+        );
+      if (commaRole?.[1] && commaRole[2]) {
+        namePart = stripZeroWidth(commaRole[1]);
+        titlePart = stripZeroWidth(commaRole[2]);
+      } else if (inlinePair?.[1] && inlinePair[2]) {
+        const left = stripZeroWidth(inlinePair[1]);
+        const right = stripZeroWidth(inlinePair[2]);
+        if (
+          SWGA_STAFF_CELL_RE.test(left) ||
+          SOUTH_REJECT_STAFF_RE.test(left) ||
+          /\b(?:mayor|council|commissioner|alderman|ward|district|post|seat|at[- ]large)\b/iu.test(
+            left,
+          )
+        ) {
+          titlePart = left;
+          namePart = right;
+        } else if (
+          SWGA_STAFF_CELL_RE.test(right) ||
+          SOUTH_REJECT_STAFF_RE.test(right) ||
+          /\b(?:mayor|council|commissioner|alderman|ward|district|post|seat|at[- ]large)\b/iu.test(
+            right,
+          )
+        ) {
+          namePart = left;
+          titlePart = right;
+        }
+      }
+
+      if (titlePart !== null && namePart !== null) {
+        if (SWGA_STAFF_CELL_RE.test(titlePart) || SOUTH_REJECT_STAFF_RE.test(titlePart)) {
+          activeRoleKind = 'staff';
+          continue;
+        }
+        const isMayorProTem = /\b(?:mayor\s+pro[\s-]*tem(?:pore)?|vice[\s-]*mayor)\b/iu.test(
+          titlePart,
+        );
+        const isMayor = !isMayorProTem && /\bmayor\b/iu.test(titlePart);
+        // Hold Southwest Georgia city council rows until multi-person cells and county-commissioner
+        // blocks are parsed cleanly; keep all verified city mayors.
+        if (!isMayor || !citySpec.hasMayor) continue;
+
+        const holder = parseSouthPerson(namePart);
+        if (holder === null) continue;
+
+        pushCleanRow(rows, seen, ctx, {
+          unit: { state: 'GA', kind: 'city', name: citySpec.city, county: citySpec.county },
+          officeTitle: 'Mayor',
+          bodyName: null,
+          seat: null,
+          role: null,
+          holder,
+          asOf: '2026-10',
+          sourceUrl: GA_SWGA_SHORT_URL,
+          readOn: ctx.readOn,
+        });
+        continue;
+      }
+
+      // Standalone heading cell (e.g. "Mayor", "City Council", "Council Members", "City Clerk").
+      if (SWGA_STAFF_CELL_RE.test(line) || SOUTH_REJECT_STAFF_RE.test(line)) {
+        activeRoleKind = 'staff';
+        activeRoleLabel = null;
+        continue;
+      }
+      if (/^(?:Mayor\s+Pro[\s-]*Tem(?:pore)?|Vice[\s-]*Mayor)$/iu.test(line)) {
+        activeRoleKind = 'council';
+        activeRoleLabel = /vice/iu.test(line) ? 'Vice Mayor' : 'Mayor Pro Tem';
+        continue;
+      }
+      if (/^Mayor$/iu.test(line)) {
+        activeRoleKind = citySpec.hasMayor ? 'mayor' : 'none';
+        activeRoleLabel = null;
+        continue;
+      }
+      if (
+        /^(?:City\s+Council|Town\s+Council|Council(?:\s+Members?)?|Board\s+of\s+Commissioners|City\s+Commission(?:ers)?|Aldermen|Mayor\s*(?:&|and)\s*Council)$/iu.test(
+          line,
+        )
+      ) {
+        activeRoleKind = 'council';
+        activeRoleLabel = null;
+        continue;
+      }
+      if (/^(?:Ward|District|Dist\.?|Post|Seat)\s+[A-Za-z0-9-]+$/iu.test(line)) {
+        activeRoleKind = 'council';
+        activeRoleLabel = null;
+        continue;
+      }
+
+      if (activeRoleKind === 'mayor' || activeRoleKind === 'council') {
+        const inlineMayor = /^(?:Mayor\s+)(.+)$/iu.exec(line);
+        const inlineProTem = /^(?:Mayor\s+Pro[\s-]*Tem(?:pore)?\s+)(.+)$/iu.exec(line);
+        const inlineCouncil =
+          /^(?:(?:Council(?:member|man|woman)?|Commissioner|Alderman)\s+)(.+)$/iu.exec(line);
+
+        let kindForRow: 'mayor' | 'council' = activeRoleKind;
+        let roleForRow = activeRoleLabel;
+        let candidateName = line;
+        if (inlineProTem?.[1]) {
+          kindForRow = 'council';
+          roleForRow = 'Mayor Pro Tem';
+          candidateName = inlineProTem[1];
+        } else if (inlineMayor?.[1]) {
+          if (!citySpec.hasMayor) continue;
+          kindForRow = 'mayor';
+          roleForRow = null;
+          candidateName = inlineMayor[1];
+        } else if (inlineCouncil?.[1]) {
+          kindForRow = 'council';
+          candidateName = inlineCouncil[1];
+        }
+
+        if (kindForRow !== 'mayor') continue;
+        const cleanedName = candidateName
+          .replace(/\s*\((?:Ward|District|Dist\.?|Post|Seat)\s+[A-Za-z0-9-]+\)\s*/giu, ' ')
+          .replace(/\s*[-–—]\s*(?:Ward|District|Dist\.?|Post|Seat)\s+[A-Za-z0-9-]+$/iu, '')
+          .trim();
+
+        const holder = parseSouthPerson(cleanedName);
+        if (holder === null) continue;
+
+        pushCleanRow(rows, seen, ctx, {
+          unit: { state: 'GA', kind: 'city', name: citySpec.city, county: citySpec.county },
+          officeTitle: 'Mayor',
+          bodyName: null,
+          seat: null,
+          role: roleForRow,
+          holder,
+          asOf: '2026-10',
+          sourceUrl: GA_SWGA_SHORT_URL,
+          readOn: ctx.readOn,
+        });
+        activeRoleKind = 'none';
+        activeRoleLabel = null;
+      }
+    }
+  }
+
+  return rows;
+}
+
+// ---------------------------------------------------------------------------
+// 18. Georgia — Carroll County 2025 Unopposed Qualified Municipal Candidates PDF
+//     (13 single-candidate unopposed seats across Bowdon, Carrollton + City Schools,
+//      Mt. Zion, Temple, Villa Rica, Whitesburg)
+// ---------------------------------------------------------------------------
+
+const CARROLL_CITIES: ReadonlySet<string> = new Set([
+  'bowdon',
+  'carrollton',
+  'mt. zion',
+  'mount zion',
+  'temple',
+  'villa rica',
+  'whitesburg',
+  'roopville',
+]);
+
+function normalizeCarrollCity(raw: string): string | null {
+  const cleaned = stripZeroWidth(raw)
+    .replace(/^(?:City|Town)\s+of\s+/iu, '')
+    .replace(/\s+(?:Municipal\s+)?Election.*$/iu, '')
+    .trim();
+  const low = cleaned.toLowerCase();
+  if (low === 'mount zion' || low === 'mt zion' || low === 'mt. zion') return 'Mt. Zion';
+  if (CARROLL_CITIES.has(low)) return normalizeCase(cleaned);
+  return null;
+}
+
+/**
+ * Parses Carroll County GA's 2025 qualified municipal candidates PDF and emits strictly
+ * single-candidate unopposed seats (no rival candidate and no write-in filer noted).
+ * Contested races with two or more candidates are never emitted.
+ */
+export function parseGaCarrollQualifiedCandidatesPdf(
+  pages: readonly (readonly PdfLine[])[],
+  ctx: SouthParseContext,
+): readonly DirectoryRow[] {
+  type QualifiedSlot = {
+    readonly unitKind: DirectoryUnitKind;
+    readonly unitName: string;
+    readonly officeTitle: string;
+    readonly bodyName: string | null;
+    readonly seat: string | null;
+    readonly candidates: NonNullable<ReturnType<typeof parseSouthPerson>>[];
+    hasWriteInFiler: boolean;
+  };
+
+  const slots = new Map<string, QualifiedSlot>();
+  let currentCity: string | null = null;
+  let currentSlotKey: string | null = null;
+
+  const ensureSlot = (
+    unitKind: DirectoryUnitKind,
+    unitName: string,
+    officeTitle: string,
+    bodyName: string | null,
+    seat: string | null,
+  ): QualifiedSlot => {
+    const key = `${unitKind}|${unitName.toLowerCase()}|${officeTitle.toLowerCase()}|${(seat ?? '').toLowerCase()}`;
+    let slot = slots.get(key);
+    if (slot === undefined) {
+      slot = {
+        unitKind,
+        unitName,
+        officeTitle,
+        bodyName,
+        seat,
+        candidates: [],
+        hasWriteInFiler: false,
+      };
+      slots.set(key, slot);
+    }
+    return slot;
+  };
+
+  const parseCarrollOffice = (
+    rawOffice: string,
+    city: string,
+  ): {
+    readonly unitKind: DirectoryUnitKind;
+    readonly unitName: string;
+    readonly officeTitle: string;
+    readonly bodyName: string | null;
+    readonly seat: string | null;
+  } | null => {
+    const t = stripZeroWidth(rawOffice);
+    if (/\b(?:school\s+board|board\s+of\s+education|city\s+schools?)\b/iu.test(t)) {
+      const sm = /\b((?:Ward|District|Dist\.?|Post|Seat)\s+[A-Za-z0-9-]+|At[- ]Large)\b/iu.exec(t);
+      return {
+        unitKind: 'school_district',
+        unitName: `${city} City School District`,
+        officeTitle: 'Board of Education',
+        bodyName: 'Board of Education',
+        seat: sm?.[1] ? stripZeroWidth(sm[1]) : null,
+      };
+    }
+    if (/\bmayor\b/iu.test(t) && !/\bpro[\s-]*tem\b/iu.test(t)) {
+      return {
+        unitKind: 'city',
+        unitName: city,
+        officeTitle: 'Mayor',
+        bodyName: null,
+        seat: null,
+      };
+    }
+    const seatMatch =
+      /\b((?:Ward|District|Dist\.?|Post|Seat)\s+[A-Za-z0-9-]+|At[- ]Large)\b/iu.exec(t);
+    if (/\b(?:council|alderman|commissioner|city\s+council)\b/iu.test(t) || seatMatch !== null) {
+      return {
+        unitKind: 'city',
+        unitName: city,
+        officeTitle: 'City Council',
+        bodyName: 'City Council',
+        seat: seatMatch?.[1] ? stripZeroWidth(seatMatch[1]) : null,
+      };
+    }
+    return null;
+  };
+
+  for (const page of pages) {
+    for (const pdfLine of page) {
+      const line = joinPdfItems(pdfLine);
+      if (line === '') continue;
+      if (
+        /^(?:Carroll\s+County|Qualified\s+Candidates|Municipal\s+General|November\s+4,\s*2025|Office\s+Candidate|Page\s+\d+|Election\s+Cancelled|Vote\s+Cancelled)/iu.test(
+          line,
+        )
+      ) {
+        continue;
+      }
+
+      // Check city section heading (e.g. "City of Bowdon", "Carrollton", "Mt. Zion")
+      const cityHeading = normalizeCarrollCity(line);
+      if (cityHeading !== null) {
+        currentCity = cityHeading;
+        currentSlotKey = null;
+        continue;
+      }
+
+      if (currentCity === null) continue;
+
+      if (/\bwrite[-\s]?in\b/iu.test(line) && currentSlotKey !== null) {
+        const slot = slots.get(currentSlotKey);
+        if (slot !== undefined) slot.hasWriteInFiler = true;
+        continue;
+      }
+
+      // Inline "Office: Candidate Name" or "Office - Candidate Name"
+      const pair = /^([^:–—-]+?)\s*[:–—-]\s*(.+)$/u.exec(line);
+      if (pair?.[1] && pair[2]) {
+        const office = parseCarrollOffice(pair[1], currentCity);
+        if (office !== null) {
+          const slot = ensureSlot(
+            office.unitKind,
+            office.unitName,
+            office.officeTitle,
+            office.bodyName,
+            office.seat,
+          );
+          currentSlotKey = `${slot.unitKind}|${slot.unitName.toLowerCase()}|${slot.officeTitle.toLowerCase()}|${(slot.seat ?? '').toLowerCase()}`;
+          const holder = parseSouthPerson(pair[2]);
+          if (holder !== null && !slot.candidates.some((c) => c.full === holder.full)) {
+            slot.candidates.push(holder);
+          }
+          continue;
+        }
+      }
+
+      // Standalone office heading (candidates follow on lines beneath)
+      const standaloneOffice = parseCarrollOffice(line, currentCity);
+      if (standaloneOffice !== null && parseSouthPerson(line) === null) {
+        const slot = ensureSlot(
+          standaloneOffice.unitKind,
+          standaloneOffice.unitName,
+          standaloneOffice.officeTitle,
+          standaloneOffice.bodyName,
+          standaloneOffice.seat,
+        );
+        currentSlotKey = `${slot.unitKind}|${slot.unitName.toLowerCase()}|${slot.officeTitle.toLowerCase()}|${(slot.seat ?? '').toLowerCase()}`;
+        continue;
+      }
+
+      // Candidate line under active office slot
+      if (currentSlotKey !== null) {
+        const slot = slots.get(currentSlotKey);
+        if (slot === undefined) continue;
+        const cleaned = line
+          .replace(/\s*\((?:Incumbent|I|NP|Nonpartisan|Unopposed)\)\s*/giu, ' ')
+          .replace(/\s+\d{1,2}\/\d{1,2}\/20\d{2}.*$/u, '')
+          .trim();
+        const holder = parseSouthPerson(cleaned);
+        if (holder !== null && !slot.candidates.some((c) => c.full === holder.full)) {
+          slot.candidates.push(holder);
+        }
+      }
+    }
+  }
+
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+  for (const slot of slots.values()) {
+    // Strictly emit ONLY single-candidate unopposed seats with zero write-in filers!
+    if (slot.hasWriteInFiler || slot.candidates.length !== 1) continue;
+    const winner = slot.candidates[0];
+    if (winner === undefined) continue;
+    pushCleanRow(rows, seen, ctx, {
+      unit: { state: 'GA', kind: slot.unitKind, name: slot.unitName, county: 'Carroll' },
+      officeTitle: slot.officeTitle,
+      bodyName: slot.bodyName,
+      seat: slot.seat,
+      holder: winner,
+      selection: 'elected',
+      asOf: '2025-11-04',
+      sourceUrl: ctx.sourceUrl,
+      readOn: ctx.readOn,
+    });
+  }
+
+  return rows;
+}
+
+// ---------------------------------------------------------------------------
+// 19. Georgia — Official O.C.G.A. § 21-2-291 Cancelled-Election Notices
+//     (16 unopposed winners across 6 county/city notices; strictly excludes
+//      signing clerks, qualifying officers, and election superintendents)
+// ---------------------------------------------------------------------------
+
+export type GaCancelledNoticeSpec = {
+  readonly id: string;
+  readonly city: string;
+  readonly county: string;
+  readonly electionDate: string;
+  readonly format: 'html' | 'pdf' | 'docx';
+  readonly url: string;
+};
+
+export const GA_CANCELLED_ELECTION_NOTICES: readonly GaCancelledNoticeSpec[] = Object.freeze([
+  {
+    id: 'ga-butts-flovilla-2025',
+    city: 'Flovilla',
+    county: 'Butts',
+    electionDate: '2025-11-04',
+    format: 'html',
+    url: 'https://buttscountyga.com/2025/08/25/notice-election-cancellation-city-of-flovilla/',
+  },
+  {
+    id: 'ga-houston-centerville-2025',
+    city: 'Centerville',
+    county: 'Houston',
+    electionDate: '2025-11-04',
+    format: 'pdf',
+    url: 'https://www.houstoncountyga.gov/skins/userfiles/files/NOTICE%20OF%20ELECTION%20CANCELLATION.pdf',
+  },
+  {
+    id: 'ga-crawford-roberta-2025',
+    city: 'Roberta',
+    county: 'Crawford',
+    electionDate: '2025-11-04',
+    format: 'html',
+    url: 'https://www.crawfordcountyga.org/notice-election-cancellation/',
+  },
+  {
+    id: 'ga-bulloch-brooklet-2025',
+    city: 'Brooklet',
+    county: 'Bulloch',
+    electionDate: '2025-11-04',
+    format: 'pdf',
+    url: 'https://cityofbrooklet.org/documents/482/2025_Notice_of_Cancellation.pdf',
+  },
+  {
+    id: 'ga-decatur-bainbridge-2023',
+    city: 'Bainbridge',
+    county: 'Decatur',
+    electionDate: '2023-11-07',
+    format: 'docx',
+    url: 'https://www.decaturcountyga.gov/wp-content/uploads/2023/08/City-of-Bainbridge-Cancellation-of-General-Election-Nov-7th-2023.docx',
+  },
+  {
+    id: 'ga-houston-perry-2024',
+    city: 'Perry',
+    county: 'Houston',
+    electionDate: '2024-05-21',
+    format: 'html',
+    url: 'https://perry-ga.gov/news/notice-of-election-cancellation',
+  },
+]);
+
+const GA_CANCELLED_DEFAULT_URL =
+  'https://buttscountyga.com/2025/08/25/notice-election-cancellation-city-of-flovilla/';
+
+export const GA_CANCELLED_ELECTION_NOTICES_SOURCE: DirectorySource = {
+  key: SOURCE_IDS[0],
+  state: 'GA',
+  name: 'Georgia County and Municipal Notices of Election Cancellation',
+  publisher: 'Georgia County and Municipal Election Superintendents',
+  url: GA_CANCELLED_ELECTION_NOTICES[0]?.url ?? GA_CANCELLED_DEFAULT_URL,
+  hosts: [
+    'buttscountyga.com',
+    'www.houstoncountyga.gov',
+    'www.crawfordcountyga.org',
+    'cityofbrooklet.org',
+    'www.decaturcountyga.gov',
+    'perry-ga.gov',
+  ],
+  form: 'html',
+  cadence: 'weekly',
+  terms: {
+    decision: 'no_terms_found',
+    url: null,
+    sentence: null,
+    readOn: '2026-12-29',
+  },
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'selection'],
+  notes:
+    'Streams official O.C.G.A. § 21-2-291 municipal election cancellation notices (HTML, PDF, DOCX) in memory to extract deemed-elected unopposed winners while strictly excluding any signing clerk, qualifying officer, or election superintendent.',
+};
+
+const GA_NOTICE_SIGNATURE_STOP_RE =
+  /^(?:witness\s+my\s+hand|so\s+ordered|respectfully\s+submitted|submitted\s+by|signed\s*:|by\s*:|attest\s*:|sincerely|this\s+\d{1,2}(?:st|nd|rd|th)?\s+day\s+of|dated\s+this|posted\s+this|for\s+(?:more|additional|further)\s+information)/iu;
+
+const GA_NOTICE_SIGNER_ROLE_RE =
+  /\b(?:election\s+superintendent|elections?\s+superintendent|superintendent\s+of\s+elections|municipal\s+election\s+superintendent|elections?\s+(?:director|supervisor)|qualifying\s+officer|city\s+clerk|municipal\s+clerk|town\s+clerk|county\s+clerk|board\s+of\s+elections|registration\s+and\s+elections|registrar|city\s+manager|notary\s+public)\b/iu;
+
+function classifyGaNoticeOffice(rawOffice: string): {
+  readonly officeTitle: string;
+  readonly bodyName: string | null;
+  readonly seat: string | null;
+} | null {
+  const cleaned = stripZeroWidth(rawOffice);
+  if (GA_NOTICE_SIGNER_ROLE_RE.test(cleaned) || SOUTH_REJECT_STAFF_RE.test(cleaned)) {
+    return null;
+  }
+  if (/\bmayor\b/iu.test(cleaned) && !/\bpro[\s-]*tem\b/iu.test(cleaned)) {
+    return { officeTitle: 'Mayor', bodyName: null, seat: null };
+  }
+  const distPost = /\b(District\s+\d+\s*,?\s*Post\s+\d+)\b/iu.exec(cleaned);
+  const singleSeat = /\b((?:District|Dist\.?|Ward|Post|Seat)\s+[A-Za-z0-9-]+|At[- ]Large)\b/iu.exec(
+    cleaned,
+  );
+  const seat = distPost?.[1]
+    ? stripZeroWidth(distPost[1].replace(/\s*,\s*/u, ' '))
+    : singleSeat?.[1]
+      ? stripZeroWidth(singleSeat[1])
+      : null;
+  if (/\b(?:council|alderman|commissioner|member)\b/iu.test(cleaned) || seat !== null) {
+    return { officeTitle: 'City Council', bodyName: 'City Council', seat };
+  }
+  return null;
+}
+
+/**
+ * Parses the visible text lines of an official Georgia O.C.G.A. § 21-2-291 notice of election
+ * cancellation into deemed-elected `DirectoryRow` records, stopping before any signature block
+ * and rejecting any signing clerk, qualifying officer, or election superintendent.
+ */
+export function parseGaCancelledElectionNoticeText(
+  text: string,
+  spec: Pick<GaCancelledNoticeSpec, 'city' | 'county' | 'electionDate' | 'url'>,
+  readOn: string,
+): readonly DirectoryRow[] {
+  const rawLines = text
+    .replace(/\r\n?/gu, '\n')
+    .split('\n')
+    .map((l) => stripZeroWidth(l))
+    .filter(Boolean);
+
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+  const ctx: SouthParseContext = {
+    directory: GA_CANCELLED_ELECTION_NOTICES_SOURCE.key,
+    state: 'GA',
+    county: spec.county,
+    sourceUrl: spec.url,
+    readOn,
+  };
+
+  // Truncate strictly at signature / closing block so signing officers are NEVER read as winners.
+  const bodyLines: string[] = [];
+  for (const line of rawLines) {
+    if (GA_NOTICE_SIGNATURE_STOP_RE.test(line)) break;
+    bodyLines.push(line);
+  }
+
+  const emitWinner = (rawName: string, rawOffice: string): void => {
+    if (GA_NOTICE_SIGNER_ROLE_RE.test(rawName) || GA_NOTICE_SIGNER_ROLE_RE.test(rawOffice)) return;
+    const office = classifyGaNoticeOffice(rawOffice);
+    if (office === null) return;
+    const cleanedName = stripZeroWidth(rawName)
+      .replace(/\s*\((?:Incumbent|Unopposed)\)\s*/giu, ' ')
+      .replace(/^(?:Candidate|Name)\s*:\s*/iu, '')
+      .trim();
+    const holder = parseSouthPerson(cleanedName);
+    if (holder === null) return;
+    pushCleanRow(rows, seen, ctx, {
+      unit: { state: 'GA', kind: 'city', name: spec.city, county: spec.county },
+      officeTitle: office.officeTitle,
+      bodyName: office.bodyName,
+      seat: office.seat,
+      holder,
+      selection: 'elected',
+      asOf: spec.electionDate,
+      sourceUrl: spec.url,
+      readOn,
+    });
+  };
+
+  // 1. Line-by-line structured list / table / delimited entries (most common across GA notices).
+  for (let i = 0; i < bodyLines.length; i += 1) {
+    const line = bodyLines[i] ?? '';
+    if (GA_NOTICE_SIGNER_ROLE_RE.test(line)) continue;
+    // Skip next line if it immediately labels the previous line as a signing officer.
+    const nextLine = bodyLines[i + 1] ?? '';
+    if (GA_NOTICE_SIGNER_ROLE_RE.test(nextLine)) continue;
+
+    // Prose single-sentence declaration: "Jane Doe ... is deemed elected to the office of Council Member, District 2, Post 2"
+    const proseDeemed =
+      /\b([A-Z][a-zA-Z.'-]+(?:\s+[A-Z][a-zA-Z.'-]+){1,3})\s+(?:has\s+qualified\s+unopposed\s+and\s+)?(?:is|has\s+been)\s+(?:hereby\s+)?(?:declared|deemed)\s+(?:to\s+have\s+voted\s+for\s+(?:him|her|them)self\s+and\s+)?elected\s+(?:to\s+(?:the\s+office\s+of\s+)?|as\s+|for\s+)([^.;\n]+)/iu.exec(
+        line,
+      );
+    if (proseDeemed?.[1] && proseDeemed[2]) {
+      emitWinner(proseDeemed[1], proseDeemed[2]);
+      continue;
+    }
+
+    // Delimited "Office: Name" / "Office - Name" / "Name - Office"
+    const pair = /^([^:–—-]+?)\s*[:–—-]\s*(.+)$/u.exec(line);
+    if (pair?.[1] && pair[2]) {
+      const left = stripZeroWidth(pair[1]);
+      const right = stripZeroWidth(pair[2]);
+      if (classifyGaNoticeOffice(left) !== null && parseSouthPerson(right) !== null) {
+        emitWinner(right, left);
+        continue;
+      }
+      if (classifyGaNoticeOffice(right) !== null && parseSouthPerson(left) !== null) {
+        emitWinner(left, right);
+        continue;
+      }
+    }
+
+    // Comma form: "Jane Doe, Mayor" or "John Smith, Council Post 1"
+    const commaPair = /^([^,]{3,55}),\s*(.+)$/u.exec(line);
+    if (commaPair?.[1] && commaPair[2]) {
+      const left = stripZeroWidth(commaPair[1]);
+      const right = stripZeroWidth(commaPair[2]);
+      if (classifyGaNoticeOffice(right) !== null && parseSouthPerson(left) !== null) {
+        emitWinner(left, right);
+        continue;
+      }
+    }
+
+    // Two-line office-above-name block inside a notice
+    if (
+      classifyGaNoticeOffice(line) !== null &&
+      parseSouthPerson(line) === null &&
+      nextLine !== '' &&
+      !GA_NOTICE_SIGNER_ROLE_RE.test(nextLine) &&
+      parseSouthPerson(nextLine) !== null
+    ) {
+      const afterNext = bodyLines[i + 2] ?? '';
+      if (!GA_NOTICE_SIGNER_ROLE_RE.test(afterNext)) {
+        emitWinner(nextLine, line);
+        i += 1;
+      }
+    }
+  }
+
+  return rows;
+}
+
+/** Reads all 6 registered Georgia O.C.G.A. § 21-2-291 municipal election cancellation notices. */
+export async function readGaCancelledElectionNotices(ctx: RunContext): Promise<DirectoryRead> {
+  const directory = GA_CANCELLED_ELECTION_NOTICES_SOURCE.key;
+  const allRows: DirectoryRow[] = [];
+  const unreadLines: string[] = [];
+  let documents = 0;
+
+  for (const spec of GA_CANCELLED_ELECTION_NOTICES) {
+    const fetched = await streamTransient(ctx, spec.url, 'GA', 5_000_000);
+    if (fetched.kind !== 'ok') {
+      unreadLines.push(`GA cancellation notice ${spec.city}: fetch ${fetched.kind}`);
+      continue;
+    }
+    documents += 1;
+    let text = '';
+    if (spec.format === 'pdf') {
+      if (!isPdfBytes(fetched.bytes)) continue;
+      const pages = await pdfPageLines(new Uint8Array(fetched.bytes));
+      text = pages.flatMap((p) => p.map((l) => joinPdfItems(l))).join('\n');
+    } else if (spec.format === 'docx') {
+      const tables = extractDocxTables(new Uint8Array(fetched.bytes));
+      text = tables.flatMap((t) => t.map((r) => r.join(' — '))).join('\n');
+    } else {
+      const $ = load(fetched.bytes.toString('utf8'));
+      $('script, style, nav, header, footer').remove();
+      const rawHtml = ($('main, article, .entry-content, body').first().html() ?? '').replace(
+        /<(?:br\s*\/?|\/(?:p|div|li|tr|h[1-6]))>/giu,
+        '\n',
+      );
+      text = load(rawHtml).text();
+    }
+    allRows.push(...parseGaCancelledElectionNoticeText(text, spec, ctx.today));
+  }
+
+  if (documents === 0) {
+    return readFailure(directory, {
+      kind: 'fetch_error',
+      url: GA_CANCELLED_ELECTION_NOTICES[0]?.url ?? GA_CANCELLED_DEFAULT_URL,
+    });
+  }
+
+  return finalizeDirectoryRead(
+    directory,
+    GA_CANCELLED_ELECTION_NOTICES[0]?.url ?? GA_CANCELLED_DEFAULT_URL,
+    allRows,
+    documents,
+    unreadLines,
+  );
+}

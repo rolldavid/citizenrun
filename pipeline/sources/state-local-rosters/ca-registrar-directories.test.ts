@@ -403,6 +403,37 @@ describe('ca-registrar-directories', () => {
       expect(rows[1]?.termEnd).toBe('2026-12-04');
       expect(rows[2]?.holder?.full).toBe('Casey Reed');
       expect(rows[2]?.termEnd).toBe('2029-12-07');
+
+      // When edition predates last_election_date (2026-03 < 2026-11-03), seats up in Dec 2026
+      // are held even before Dec 2026 expires, while staggered 2028/2029 seats stay intact.
+      const stalePages: PdfLine[][] = [
+        [pdfLine(700, [[100, 'Updated March 2026']])],
+        [],
+        [],
+        [
+          pdfLine(720, [[150, 'Cloverdale Fire Protection District']]),
+          pdfLine(680, [
+            [150, 'DIRECTOR NAME'],
+            [400, 'TERM EXPIRES'],
+          ]),
+          pdfLine(650, [
+            [150, 'Outgoing Sonoma'],
+            [400, 'December 2026'],
+          ]),
+          pdfLine(630, [
+            [150, 'Staggered Sonoma'],
+            [400, 'December 2028'],
+          ]),
+        ],
+      ];
+      const filtered = parseSonomaSpecialDistrictRoster(stalePages, {
+        directory: 'ca-sonoma-special-district-directory',
+        readOn: '2026-10-15',
+        sourceUrl: 'https://sonomacounty.gov/sample.pdf',
+        editionDate: '2026-03',
+        lastElectionDate: '2026-11-03',
+      });
+      expect(filtered.map((r) => r.holder?.full)).toEqual(['Staggered Sonoma']);
     });
   });
 

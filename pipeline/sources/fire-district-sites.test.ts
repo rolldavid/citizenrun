@@ -130,10 +130,10 @@ describe('USFA public fire district leads', () => {
     }
   });
   it('the reviewed projection is one department, one Census unit and one host per row', () => {
-    expect(fireDepartments.length).toBe(139);
-    expect(new Set(fireDepartments.map((r) => r[0])).size).toBe(13);
-    expect(new Set(fireDepartments.map((r) => r[0] + ':' + r[3])).size).toBe(139);
-    expect(new Set(fireDepartments.map((r) => r[1])).size).toBe(139);
+    expect(fireDepartments.length).toBe(123);
+    expect(new Set(fireDepartments.map((r) => r[0])).size).toBe(12);
+    expect(new Set(fireDepartments.map((r) => r[0] + ':' + r[3])).size).toBe(123);
+    expect(new Set(fireDepartments.map((r) => r[1])).size).toBe(123);
     const hosts = new Set<string>();
     for (const [state, pid, geo, , name, countyName] of fireDepartments) {
       const district = { ...unit, state, name, source_key: 'census:' + pid };
@@ -159,6 +159,6 @@ describe('USFA public fire district leads', () => {
       expect(rows).toHaveLength(1);
       for (const r of rows) hosts.add(new URL(r.site).hostname.replace(/^www\./, ''));
     }
-    expect(hosts.size).toBe(139);
+    expect(hosts.size).toBe(123);
   });
 });

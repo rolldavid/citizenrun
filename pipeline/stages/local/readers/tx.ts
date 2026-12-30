@@ -192,6 +192,10 @@ import {
   TX_APPRAISAL_OPENELECTIONS,
   readTxAppraisalOpenElections,
 } from '../../../sources/state-local-rosters/tx-appraisal-openelections.ts';
+import {
+  TX_CANCELLED_ELECTIONS,
+  readTxCancelledElections,
+} from '../../../sources/state-local-rosters/tx-cancelled-elections.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [TX_DEMOCRATIC_CHAIRS.key, readTexasDemocraticChairs],
@@ -258,6 +262,7 @@ export const READERS: readonly DirectoryReader[] = [
   [TX_CENSUS_DISTRICT_SITES.key, (ctx) => readTxCensusDistrictSites(ctx)],
   [TX_APPRAISAL_DIRECTORS.key, (ctx) => readTxAppraisalDirectors(ctx)],
   [TX_APPRAISAL_OPENELECTIONS.key, (ctx) => readTxAppraisalOpenElections(ctx)],
+  [TX_CANCELLED_ELECTIONS.key, (ctx) => readTxCancelledElections(ctx)],
   ...countyLocalDirectoryReaders('TX'),
   civicPatchVerifiedReader('TX'),
 ];

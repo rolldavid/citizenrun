@@ -461,4 +461,32 @@ describe('the donor category sources', () => {
     expect(cadence('fec-raw')).toBe('daily');
     expect(cadence('fec-rss')).toBe('daily');
   });
+
+  it('keeps Georgia GMA and Nebraska LONM switched off and forbidden at the host level', async () => {
+    const sources = await loadSources();
+    const rules = sourceHostRules(sources);
+    for (const [id, hosts] of [
+      ['ga-gma-cities', ['www.gacities.com', 'gacities.com', 'gmanet.com', 'www.gmanet.com']],
+      ['ne-lonm-municipal-websites', ['www.lonm.org', 'lonm.org']],
+    ] as const) {
+      const entry = sources.find((candidate) => candidate.id === id);
+      expect(entry, id).toBeDefined();
+      expect(entry?.forbidden, id).toBe(true);
+      expect(entry !== undefined && isReadSource(entry), id).toBe(false);
+      for (const host of hosts) {
+        expect(isForbiddenHost(host, rules), `${id} ${host}`).toBe(true);
+      }
+    }
+
+    for (const id of [
+      'ga-swga-rc-regional-directory',
+      'ga-cancelled-election-notices',
+      'ga-carroll-unopposed-2025',
+    ]) {
+      const entry = sources.find((candidate) => candidate.id === id);
+      expect(entry, id).toBeDefined();
+      expect(entry?.forbidden, id).toBe(false);
+      expect(entry !== undefined && isReadSource(entry), id).toBe(true);
+    }
+  });
 });
