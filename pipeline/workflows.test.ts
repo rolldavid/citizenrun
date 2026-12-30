@@ -5722,7 +5722,7 @@ describe('pipeline-crawl-daily.yml', () => {
 
   it('reground runs daily law watch plus Missouri and Minnesota filing notice collectors', () => {
     expect(runs(daily, 'reground')).toEqual([
-      'pnpm run pipeline templates-reground --state all --since "$(date -u -d yesterday +%F)"',
+      'pnpm run pipeline templates-reground --state all --since "$(pnpm -s run engine:look-back since 1)"',
       'pnpm run pipeline law-watch',
       'pnpm run pipeline mo-filing-notices',
       'pnpm run pipeline mn-filing-notices',
