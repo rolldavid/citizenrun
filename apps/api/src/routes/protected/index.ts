@@ -4,6 +4,7 @@ import { registerRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv, RouteContext } from '../../router.ts';
 import { chatsRoutes } from './chats.ts';
 import { devicesRoutes } from './devices.ts';
+import { reportsRoutes } from './reports.ts';
 
 /** Attaches the routes of protected chats to the `/v1` router. */
 export function registerProtectedRoutes(
@@ -11,7 +12,7 @@ export function registerProtectedRoutes(
   deps: Deps,
   ctx: RouteContext,
 ): void {
-  for (const [route, handler] of [...devicesRoutes, ...chatsRoutes]) {
+  for (const [route, handler] of [...devicesRoutes, ...chatsRoutes, ...reportsRoutes]) {
     registerRoute(router, route, handler(deps), ctx);
   }
 }

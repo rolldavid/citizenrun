@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { conversations } from '@citizenrun/db';
+import { conversations, reports } from '@citizenrun/db';
 import {
   captureOsEvents,
   getTestDb,
@@ -445,5 +445,75 @@ describe('a chat of two people', () => {
     expect(await getTestDb().$count(conversations, eq(conversations.userA, gone.id))).toBe(0);
     const group = { ...chat, kind: 'group', person: null, room: randomUUID() };
     await refused(await ann.post('/protected-chats', group), 'protected_paused');
+  });
+});
+
+describe('a report', () => {
+  const report = (from: TestPhone, person: string) =>
+    from.post('/protected-reports', { id: randomUUID(), person });
+
+  it('says which account it is about, once, and nothing of the chat', async () => {
+    const { ann, ben, chat } = await chatting();
+    for (let time = 0; time < 2; time += 1) {
+      expect(await ben.took(await report(ben, ann.account))).toEqual({ received: true });
+    }
+    const stored = await getTestDb().select().from(reports);
+    expect(stored).toMatchObject([
+      {
+        reporterId: ben.account,
+        targetType: 'user',
+        targetId: ann.account,
+        reason: 'other',
+        note: null,
+        context: null,
+        reporterAddrHash: null,
+        status: 'open',
+      },
+    ]);
+    expect(JSON.stringify(stored)).not.toContain(chat);
+    for (const more of [{ chat }, { note: 'words' }]) {
+      const body = { id: randomUUID(), person: ann.account, ...more };
+      await refused(await ben.post('/protected-reports', body), 'invalid_request');
+    }
+  });
+
+  it('is taken after a block too, and only about somebody one has a chat with', async () => {
+    const { ann, ben } = await chatting();
+    await insertBlock(testApp.deps.db, { blockerId: ben.account, blockedId: ann.account });
+    expect((await report(ben, ann.account)).status).toBe(200);
+    const cat = await TestPhone.ready(testApp);
+    await refused(await report(cat, ann.account), 'not_found');
+    await refused(await report(ann, ann.account), 'cannot_report_self');
+    expect(await getTestDb().$count(reports)).toBe(1);
+  });
+
+  it('counts with declines and blocks: after three in a day a person begins no new chat', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const { deps } = testApp;
+    const writeTo = async (other: TestPhone) =>
+      ann.post('/protected-chats', ann.chatWith(other).chat);
+    const [ben, cat, dan, eve] = [
+      await TestPhone.ready(testApp),
+      await TestPhone.ready(testApp),
+      await TestPhone.ready(testApp),
+      await TestPhone.ready(testApp),
+    ];
+    const first = await ann.took<{ conversationId: string }>(await writeTo(ben));
+    await ben.took(await ben.post(`/conversations/${first.conversationId}/decline`));
+    await ann.took(await writeTo(cat));
+    await insertBlock(deps.db, {
+      blockerId: cat.account,
+      blockedId: ann.account,
+      createdAt: deps.clock.now(),
+    });
+    // Two of them: a third is still written to.
+    await ann.took(await writeTo(dan));
+    await ann.took(await writeTo(dan));
+    expect((await report(dan, ann.account)).status).toBe(200);
+    const refusal = await writeTo(eve);
+    expect(Number(refusal.headers.get('retry-after'))).toBeGreaterThan(80_000);
+    await refused(refusal, 'daily_limit_reached');
+    // The others write to whom they like.
+    expect((await dan.post('/protected-chats', dan.chatWith(eve).chat)).status).toBe(200);
   });
 });

@@ -25,6 +25,7 @@ import { bytesOf, changeIn, idOf, startIn, textIn, textOf } from './bytes.ts';
 import { deviceIdOf, requireDevice } from './devices.ts';
 import { protectedOf } from './host.ts';
 import { refused, writeProtected } from './refusals.ts';
+import { refuseTurnedAway } from './reports.ts';
 import type {
   ProtectedChangeBody,
   ProtectedChatBody,
@@ -131,7 +132,10 @@ async function chatOf(
     person,
     mode,
     inTurn: () => countInTurn(tx, viewerId),
-    mayStart: () => decideNewPair(tx, { viewer, facts: { policy, recipientFollowsSender }, now }),
+    mayStart: async () => {
+      await refuseTurnedAway(tx, viewerId, now);
+      return decideNewPair(tx, { viewer, facts: { policy, recipientFollowsSender }, now });
+    },
   };
 }
 
