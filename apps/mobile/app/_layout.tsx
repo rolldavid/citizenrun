@@ -21,7 +21,6 @@ import { officeUnderPlanOptions } from '@/features/run/data/run-plan-presentatio
 import { RunHost } from '@/features/run/root';
 import {
   AdultsOnlyScreen,
-  AgreementsHost,
   FollowNotices,
   RetiredPageNotice,
   RootLayoutScreenView,
@@ -30,6 +29,7 @@ import {
   SuspendedBanner,
   SuspendedScreenView,
   SystemUpdateScreen,
+  useAgreementsGate,
   useNavigationGuard,
   useRootViewModel,
 } from '@/features/system';
@@ -58,7 +58,7 @@ import { ToastHost } from '@/ui/components/toast';
 import { FontsProvider } from '@/ui/fonts';
 import { useNavigatorTheme } from '@/ui/shells/navigator-theme';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { ShortcutListSlot } from '@/ui/shortcut-list-host';
+import { ShortcutListSlot } from '@/ui/shortcut-list-slot';
 import { ShortcutProvider, useDefaultShortcut } from '@/ui/shortcuts';
 import { ThemeProvider } from '@/ui/theme';
 import { HeroTransitionProvider } from '@/ui/transition';
@@ -110,6 +110,7 @@ export default function RootLayout() {
     [router],
   );
   // One system screen at a time: three take the navigator's place, and the fourth is a sheet over it.
+  const agreements = useAgreementsGate(vm.system === 'agreements');
   const systemScreen =
     vm.system === 'update' ? (
       <SystemUpdateScreen />
@@ -117,9 +118,10 @@ export default function RootLayout() {
       <AdultsOnlyScreen />
     ) : vm.system === 'suspended' && vm.suspendedScreen !== null ? (
       <SuspendedScreenView vm={vm.suspendedScreen} />
-    ) : null;
+    ) : (
+      agreements.screen
+    );
   useStartViewRemoval(pathname, systemScreen !== null);
-  const overlay = vm.system === 'agreements' ? <AgreementsHost /> : null;
   // The shell's banner while the account is suspended; it appeals where SCR-system-suspended does.
   const banner =
     vm.shell.suspended === null ? null : (
@@ -153,7 +155,7 @@ export default function RootLayout() {
                       <RootLayoutScreenView
                         vm={vm}
                         systemScreen={systemScreen}
-                        overlay={overlay}
+                        overlay={agreements.overlay}
                         topBar={vm.shell.showGetAppBar ? <GetAppBarSlot /> : null}
                         banner={banner}
                       >
