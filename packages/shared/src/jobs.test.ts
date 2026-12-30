@@ -395,11 +395,12 @@ describe('the job list', () => {
     const at = kinds.indexOf('push_credentials');
     expect(at).toBeGreaterThanOrEqual(0);
     expect(kinds[at + 1]).toBe('cost_projection');
-    expect(kinds.slice(-4)).toEqual([
+    expect(kinds.slice(-5)).toEqual([
       'moderation_digest',
       'stuck_items',
       'data_digest',
       'protected_chats_growing',
+      'protected_answer_left_out',
     ]);
     expect(
       JOB_PAYLOADS['ops.alert'].safeParse({ kind: 'push_credentials', values: {} }).success,

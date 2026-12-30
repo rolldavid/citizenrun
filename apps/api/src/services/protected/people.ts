@@ -6,6 +6,7 @@ import {
   peopleShared,
   readDeviceList,
 } from '@citizenrun/messaging/server/protected';
+import * as wire from '@citizenrun/messaging/schemas/protected';
 import { ApiError, startMode } from '@citizenrun/shared';
 import type { DmPolicy } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -16,6 +17,7 @@ import { textOf } from './bytes.ts';
 import { listAnswer, requireDevice } from './devices.ts';
 import { countClaim } from './limits.ts';
 import { writeProtected } from './refusals.ts';
+import { sayable } from './sayable.ts';
 import type {
   ProtectedClaimBody,
   ProtectedClaimed,
@@ -119,7 +121,7 @@ export async function readIdentities(
       lists.push(listAnswer(list));
     }
   }
-  return { lists };
+  return { lists: await sayable(deps, 'person', wire.ProtectedDeviceListSchema, lists) };
 }
 
 /** Of these people those whose devices the viewer may bring into the chat, or into a new one. */
@@ -143,7 +145,7 @@ export async function claim(
   body: ProtectedClaimBody,
 ): Promise<ProtectedClaimed> {
   const people = [...new Set(body.devices.map(({ account }) => account))];
-  return writeProtected(deps, async (tx, now) => {
+  const claimed = await writeProtected(deps, async (tx, now) => {
     await requireDevice(tx, viewer);
     const allowed = await whoMayBeAdded(tx, viewer.userId, body.chat, people);
     if (!people.every((person) => allowed.has(person))) {
@@ -153,7 +155,9 @@ export async function claim(
     for (const to of people.filter((person) => person !== viewer.userId).sort()) {
       await countClaim(tx, deps.keyRing, { from: viewer.userId, to }, now);
     }
-    const packages = await claimPackages(tx, { devices: body.devices, now });
-    return { packages: packages.map((one) => ({ ...one, package: textOf(one.package) })) };
+    return claimPackages(tx, { devices: body.devices, now });
   });
+  const packages = claimed.map((one) => ({ ...one, package: textOf(one.package) }));
+  const { element } = wire.ProtectedClaimedSchema.shape.packages;
+  return { packages: await sayable(deps, 'device', element, packages) };
 }

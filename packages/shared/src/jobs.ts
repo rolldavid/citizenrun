@@ -189,6 +189,7 @@ export const OpsAlertKindSchema = z.enum([
   'stuck_items',
   'data_digest',
   'protected_chats_growing',
+  'protected_answer_left_out',
 ]);
 export type OpsAlertKind = z.infer<typeof OpsAlertKindSchema>;
 

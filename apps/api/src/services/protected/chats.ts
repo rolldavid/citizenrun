@@ -31,6 +31,7 @@ import { countInChat } from './limits.ts';
 import { protectedOf } from './host.ts';
 import { refusedInChat, writeProtected } from './refusals.ts';
 import { refuseTurnedAway } from './reports.ts';
+import { sayable } from './sayable.ts';
 import type {
   ProtectedChangeBody,
   ProtectedChatBody,
@@ -77,22 +78,27 @@ function queueAnswer(queue: QueueOfDevice): ProtectedQueue {
   };
 }
 
+const QueueSchema = wire.ProtectedQueueSchema;
+const PeopleSchema = wire.ProtectedPeopleSchema.unwrap();
+
 /**
- * Of these chats those the API can say. One row that breaks the shape of the answer would otherwise take
- * every other chat of the page with it, on each try. It is named in the log, and nobody with it.
+ * Of these chats those the API can say. A device that asks to be let in again is left out by itself, so
+ * that nobody makes a chat go from the other one's list by asking.
  */
-function sayable<T extends { chat: string }>(
+async function sayableQueues(
   deps: Deps,
-  schema: z.ZodType<T>,
-  chats: readonly T[],
-): T[] {
-  return chats.filter((one) => {
-    const isSayable = schema.safeParse(one).success;
-    if (!isSayable) {
-      deps.logger.error('protected.chat_left_out', { chat: one.chat });
-    }
-    return isSayable;
-  });
+  queues: readonly ProtectedQueue[],
+): Promise<ProtectedQueue[]> {
+  const chats: ProtectedQueue[] = [];
+  for (const queue of queues) {
+    const { chat, rejoins } = queue;
+    const { element } = QueueSchema.shape.rejoins;
+    chats.push({
+      ...queue,
+      rejoins: await sayable(deps, 'device', element, rejoins, () => chat),
+    });
+  }
+  return sayable(deps, 'chat', QueueSchema, chats, ({ chat }) => chat);
 }
 
 export async function listQueues(
@@ -111,7 +117,7 @@ export async function listQueues(
     sees: visibleTo,
   });
   return {
-    queues: sayable(deps, wire.ProtectedQueueSchema, queues.map(queueAnswer)),
+    queues: await sayableQueues(deps, queues.map(queueAnswer)),
     nextCursor: next === null ? null : encodeCursor(PageCursorSchema, { after: next }),
   };
 }
@@ -346,7 +352,8 @@ export async function readWaiting(
     })),
   }));
   const { element } = wire.ProtectedEnvelopesSchema.shape.queues;
-  return { queues: sayable(deps, element, chats), more: waiting.more };
+  const queuesSaid = await sayable(deps, 'chat', element, chats, ({ chat }) => chat);
+  return { queues: queuesSaid, more: waiting.more };
 }
 
 /**
@@ -444,7 +451,22 @@ export async function readChatPeople(
   if ((await readQueueOfDevice(deps.db, input)) === null) {
     throw new ApiError('not_found');
   }
-  return readPeople(deps.db, queueId, known ?? null);
+  const answer = await readPeople(deps.db, queueId, known ?? null);
+  if (answer === null) {
+    return null;
+  }
+  const { element } = PeopleSchema.shape.people;
+  const people: typeof answer.people = [];
+  for (const person of answer.people) {
+    const devicesOf = (ids: readonly string[]): Promise<string[]> =>
+      sayable(deps, 'device', element.shape.devices.element, ids, () => queueId);
+    people.push({
+      ...person,
+      devices: await devicesOf(person.devices),
+      absent: await devicesOf(person.absent),
+    });
+  }
+  return { ...answer, people: await sayable(deps, 'person', element, people, () => queueId) };
 }
 
 export async function readOwnInvitation(

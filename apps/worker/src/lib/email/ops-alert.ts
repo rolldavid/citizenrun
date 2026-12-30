@@ -50,7 +50,8 @@ type OpsAlertName =
   | 'pipelineJobAlarm'
   | 'moderationDigest'
   | 'stuckItems'
-  | 'protectedChatsGrowing';
+  | 'protectedChatsGrowing'
+  | 'protectedAnswerLeftOut';
 type CostLineBody =
   | 'bodyStorage'
   | 'bodyUploadGrowth'
@@ -232,6 +233,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.protectedChatsGrowing.subject', options),
         body: t('notifications:opsAlert.protectedChatsGrowing.body', options),
+      };
+    case 'protected_answer_left_out':
+      return {
+        subject: t('notifications:opsAlert.protectedAnswerLeftOut.subject', options),
+        body: t('notifications:opsAlert.protectedAnswerLeftOut.body', options),
       };
     default:
       return assertNever(kind);

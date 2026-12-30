@@ -401,5 +401,9 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] The tables of protected chats grow fast',
       body: 'The tables of protected chats gained {{gained}} MB since the last hourly check and now take {{total}} MB. Somebody may be using them as a store. What is in them cannot be read, so look at which accounts write the most: the counters named protected_kb in rate_limits.',
     },
+    protectedAnswerLeftOut: {
+      subject: '[{{appName}} {{env}}] An answer of protected chats left something out',
+      body: 'An answer about protected chats could not say {{count}} stored rows and left them out ({{what}}). Nobody else is hurt, but a value got into the database that should have been refused. Look for protected.left_out in the logs of the API: it names the chat.',
+    },
   },
 } as const;

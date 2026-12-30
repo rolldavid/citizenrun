@@ -99,6 +99,7 @@ const SAMPLES = {
     link: 'https://admin.example.test/admin/data',
   },
   protected_chats_growing: { gained: 620, total: 4100 },
+  protected_answer_left_out: { what: 'device', count: 1 },
 } as const satisfies Record<OpsAlertKind, Readonly<Record<string, string | number | null>>>;
 
 class RejectingMailer extends CaptureMailer {

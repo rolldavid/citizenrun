@@ -18,6 +18,7 @@ import type { SQL } from 'drizzle-orm';
 import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { deleteSession } from '../auth/sessions.ts';
+import { sayableChecks } from './sayable.ts';
 
 // What the store of protected chats asks of this application. Nothing here logs.
 
@@ -60,7 +61,7 @@ async function wakePerson(deps: Deps, tx: Tx, userId: string): Promise<void> {
 
 function hostOf(deps: Deps, by: string | undefined): ProtectedHost {
   return {
-    checks: deps.signatureChecks,
+    checks: sayableChecks(deps.signatureChecks),
     newId: () => randomUUID(),
     isOpen,
     emit: (tx, note) => {
