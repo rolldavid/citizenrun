@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import {
+  MT_CANDIDATE_NAME_MAX,
   MT_COUNTIES,
   MT_DEFAULT_URL,
   MT_RESULT_CATEGORIES,
+  MT_SPARSE_COUNTY_RESULT_CODES,
   SOURCE,
   SOURCE_IDS,
   aggregateMtCountyDateExports,
+  isMtBallotMeasureOptions,
+  isMtSparseCountyResultPage,
   mtCategoryUrl,
   mtCountyNameFromStored,
   MT_JUDICIAL_DISTRICT_COUNTIES,
@@ -18,6 +22,7 @@ import {
   parseMtCountyHtml,
   parseMtElectionDate,
   parseMtHtml,
+  parseMtHtmlWithReport,
   splitMtJoinedCountyTitle,
 } from './mt.ts';
 import { ResultsFormatError } from './types.ts';
@@ -109,7 +114,7 @@ describe('mt-results', () => {
       resolver: 'inventory',
       certifiedLabel: null,
       severalPerDate: true,
-      parserVersion: 3,
+      parserVersion: 4,
     });
     expect(mtCountyResults).toMatchObject({
       id: 'mt-county-results',
@@ -118,6 +123,7 @@ describe('mt-results', () => {
       resolver: 'inventory',
       severalPerDate: true,
       countyScoped: true,
+      parserVersion: 3,
     });
   });
 
@@ -288,7 +294,7 @@ describe('mt-results', () => {
       );
       expect(tally.candidates[0]?.name).toBe('CANDIDATE JOINT');
     }
-    expect(mtCountyResults.parserVersion).toBe(2);
+    expect(mtCountyResults.parserVersion).toBe(3);
   });
 
   it('parses Montana judicial retention headings and district judge seat numbers cleanly', () => {
@@ -520,5 +526,55 @@ describe('mt-results', () => {
     expect(
       allTallies.find((t) => t.retentionCandidate === 'RICK SCHOENING')?.jurisdictionText,
     ).toBe('Lake County');
+  });
+
+  it('flags Meagher, Petroleum, and Roosevelt as sparse county result pages so omitted races are not treated as empty seats', () => {
+    expect([...MT_SPARSE_COUNTY_RESULT_CODES].sort()).toEqual(['30', '35', '43']);
+    expect(isMtSparseCountyResultPage('30')).toBe(true);
+    expect(isMtSparseCountyResultPage('Meagher County')).toBe(true);
+    expect(isMtSparseCountyResultPage('Petroleum')).toBe(true);
+    expect(isMtSparseCountyResultPage('Roosevelt County')).toBe(true);
+    expect(isMtSparseCountyResultPage('Missoula County')).toBe(false);
+    expect(isMtSparseCountyResultPage('32')).toBe(false);
+  });
+
+  it('omits Montana ballot questions with >300-char or referendum option text without truncating them into candidate names', () => {
+    const longOption = `FOR fire services to operate as a unified system under county authority, ${'including career and volunteer departments '.repeat(8)}as proposed by the local study commission.`;
+    expect(longOption.length).toBeGreaterThan(MT_CANDIDATE_NAME_MAX);
+    expect(isMtBallotMeasureOptions([longOption, 'FOR separate volunteer fire districts.'])).toBe(
+      true,
+    );
+    expect(isMtBallotMeasureOptions(['Forrest A. Grant', 'Nora B. Vance'])).toBe(false);
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<body>
+  <input type="hidden" id="hidElectionType" value="General" />
+  <input type="hidden" id="hidElectionDate" value="11/3/2026" />
+  <div class="header-title"><h1>2026</h1><h2>General Election - November 3, 2026</h2></div>
+  <div class="display-results-box-wrapper"><div class="display-results-box-a"><h1>COUNTY COMMISSIONER DISTRICT 2</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>ALEX MERCER</h1><h2>Non-Partisan</h2></div><div class="col display-results-box-f"><h1>12,400</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>JORDAN HALE</h1><h2>Non-Partisan</h2></div><div class="col display-results-box-f"><h1>10,900</h1></div></div>
+  <div class="display-results-box-wrapper"><div class="display-results-box-a"><h1>REVISED FIRE SERVICES (SUB-OPTION 5)</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>${longOption}</h1><h2>Non-Partisan</h2></div><div class="col display-results-box-f"><h1>8,100</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>FOR all volunteer fire departments and rural fire districts to operate independently under state statute.</h1><h2>Non-Partisan</h2></div><div class="col display-results-box-f"><h1>6,200</h1></div></div>
+  <div class="display-results-box-wrapper"><div class="display-results-box-a"><h1>NEIGHBORHOOD COUNCILS</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>FOR maintaining the existing Charter language regarding Community Councils.</h1><h2>Non-Partisan</h2></div><div class="col display-results-box-f"><h1>7,500</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>FOR authorizing formal policies and procedures for Neighborhood Councils.</h1><h2>Non-Partisan</h2></div><div class="col display-results-box-f"><h1>6,800</h1></div></div>
+</body>
+</html>`;
+
+    const report = parseMtHtmlWithReport(html, { countyName: 'Silver Bow County' });
+    expect(report.skippedBallotQuestions).toBe(2);
+    expect(report.skippedLongOptions).toBe(1);
+    expect(report.tallies).toHaveLength(1);
+    expect(report.tallies[0]?.contestName).toBe('COUNTY COMMISSIONER DISTRICT 2');
+    expect(report.tallies[0]?.candidates.map((c) => c.name)).toEqual([
+      'ALEX MERCER',
+      'JORDAN HALE',
+    ]);
+
+    // County helper also leaves out both ballot questions cleanly.
+    expect(parseMtCountyHtml(html, 'Silver Bow County')).toHaveLength(1);
   });
 });

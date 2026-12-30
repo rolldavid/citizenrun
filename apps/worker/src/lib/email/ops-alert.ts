@@ -42,6 +42,7 @@ type OpsAlertName =
   | 'filingsWithdrawalGate'
   | 'filingsMissing'
   | 'filingsIncomplete'
+  | 'resultsDarkStates'
   | 'modelRejected'
   | 'pushCredentials'
   | 'costProjection'
@@ -168,6 +169,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.filingsIncomplete.subject', options),
         body: t('notifications:opsAlert.filingsIncomplete.body', options),
+      };
+    case 'results_dark_states':
+      return {
+        subject: t('notifications:opsAlert.resultsDarkStates.subject', options),
+        body: t('notifications:opsAlert.resultsDarkStates.body', options),
       };
     case 'model_rejected':
       return {

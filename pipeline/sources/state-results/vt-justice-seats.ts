@@ -13,18 +13,16 @@
 //   15 (>=5,000). This ceiling is strictly a validation check, never a derived seat size: when
 //   census populations are supplied, any town whose ballot `vf` exceeds its constitutional cap
 //   is placed in `heldAboveCap` rather than `accepted`.
-import {
-  VT_OPEN_RESULTS_2026_GENERAL_URL,
-  VT_OPEN_RESULTS_ORIGIN,
-  canonicalVtMunicipality,
-} from './vt-open-results.ts';
+import { canonicalVtMunicipality } from './vt-open-results.ts';
 import type { VtOpenContestRow } from './vt-open-results.ts';
 
 /** Expected number of Vermont municipalities (237 towns + 10 cities) electing Justices of the Peace. */
 export const VT_EXPECTED_JUSTICE_TOWNS = 247;
 
-export const VT_JUSTICE_BALLOT_INDEX_URL = VT_OPEN_RESULTS_2026_GENERAL_URL;
-export const VT_JUSTICE_BALLOT_TOWN_SHARD_URL = `${VT_OPEN_RESULTS_ORIGIN}/elections/68d61e96-1d28-4210-8c1d-8e90512ae105-t-20261117185828.json`;
+export const VT_JUSTICE_BALLOT_INDEX_URL =
+  'https://static.electionresults.vermont.gov/elections/68d61e96-1d28-4210-8c1d-8e90512ae105.json';
+export const VT_JUSTICE_BALLOT_TOWN_SHARD_URL =
+  'https://static.electionresults.vermont.gov/elections/68d61e96-1d28-4210-8c1d-8e90512ae105-t-20261117185828.json';
 
 /**
  * Constitutional maximum number of Justices of the Peace for a Vermont town or city under

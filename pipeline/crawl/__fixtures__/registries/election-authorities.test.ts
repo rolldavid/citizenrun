@@ -14,10 +14,10 @@ const STATES_AND_DC: readonly string[] = STATE_CODES.slice(0, 51);
 
 /**
  * States whose state election office has no entry because every site of that office links terms
- * that forbid automated collection (D-331 rule 6): Nebraska's offices link the state portal's
- * policies, which forbid any robot, spider or scraper to monitor or copy the site's pages.
+ * that forbid automated collection. Nebraska's Secretary of State host is allowed under
+ * terms-decisions.yaml and listed in election-authorities.yaml, leaving zero exceptions.
  */
-const TERMS_REFUSED_STATE_OFFICES: readonly string[] = ['NE'];
+const TERMS_REFUSED_STATE_OFFICES: readonly string[] = [];
 
 const STATE_OFFICE_KEY = /^([a-z]{2})-state-election-office$/;
 

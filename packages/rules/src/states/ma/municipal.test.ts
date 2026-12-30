@@ -15,6 +15,7 @@ import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
+  MA_CONFIRMED_TOWN_ELECTIONS,
   MA_MUNI_CITY_CHARTER,
   MA_MUNI_CITY_NOMINATION,
   MA_MUNI_RUN_PLAN_FROM,
@@ -119,9 +120,9 @@ describe('Massachusetts municipal family', () => {
     }
   });
 
-  it('town annual elections are left to the town', () => {
+  it('town annual elections are left to the town unless confirmed by place key', () => {
     // A town's annual meeting falls in February to June on the day its by-law sets (c. 39, § 9);
-    // a city's election is its charter's (D-330): no contest in any year.
+    // a city's election is its charter's (D-330): no contest in any year for unconfirmed places.
     for (const target of OFFICES) {
       for (let year = 2024; year <= 2030; year += 1) {
         expect(
@@ -130,6 +131,70 @@ describe('Massachusetts municipal family', () => {
         ).toEqual([]);
       }
     }
+  });
+
+  it('emits confirmed 2027 town elections for Burlington and Needham with verified nomination dates', () => {
+    expect(MA_CONFIRMED_TOWN_ELECTIONS.get('census:208267')?.[0]).toMatchObject({
+      town: 'Burlington',
+      date: '2027-04-03',
+      papersOpenOn: '2027-01-04',
+      papersDueOn: null,
+    });
+    expect(MA_CONFIRMED_TOWN_ELECTIONS.get('census:204629')?.[0]).toMatchObject({
+      town: 'Needham',
+      date: '2027-04-13',
+      papersOpenOn: '2027-01-04',
+      papersDueOn: '2027-02-23',
+    });
+
+    const burlington = office({
+      templateKey: 'town-select-board',
+      officeTypeId: 'township-board',
+      jurisdictionKey: 'census:208267',
+    });
+    const burlingtonContests = rules.contests({ office: burlington, year: 2027 });
+    expect(burlingtonContests).toHaveLength(1);
+    expect(burlingtonContests[0]).toMatchObject({
+      date: '2027-04-03',
+      kind: 'general',
+      party: null,
+      electsOutright: false,
+    });
+    // Closing day of Burlington is not printed: leave filing track empty in rules rather than guessing.
+    expect(
+      rules.filingTracks({
+        office: burlington,
+        contest: { date: '2027-04-03', kind: 'general', party: null },
+      }),
+    ).toEqual([]);
+    expect(rules.contests({ office: burlington, year: 2026 })).toEqual([]);
+
+    const needham = office({
+      templateKey: 'town-select-board',
+      officeTypeId: 'township-board',
+      jurisdictionKey: 'census:204629',
+    });
+    const needhamContests = rules.contests({ office: needham, year: 2027 });
+    expect(needhamContests).toHaveLength(1);
+    expect(needhamContests[0]).toMatchObject({
+      date: '2027-04-13',
+      kind: 'general',
+      party: null,
+      electsOutright: false,
+    });
+    const needhamTracks = rules.filingTracks({
+      office: needham,
+      contest: { date: '2027-04-13', kind: 'general', party: null },
+    });
+    expect(needhamTracks).toHaveLength(1);
+    expect(needhamTracks[0]).toMatchObject({
+      track: 'nonpartisan',
+      opensOn: { value: '2027-01-04' },
+      closesOn: { value: '2027-02-23' },
+      petitionOpens: { value: '2027-01-04' },
+      petitionDue: { value: '2027-02-23' },
+      whereToFile: { value: 'Town Clerk, Town of Needham' },
+    });
   });
 
   it('one track of each kind', () => {

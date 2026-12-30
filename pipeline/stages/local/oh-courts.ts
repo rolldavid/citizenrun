@@ -7,6 +7,7 @@ import {
   ohCodeTermEnd,
   ohCourtHoldPeriod,
   ohJudge,
+  ohVacant,
 } from '../../sources/state-local-rosters/oh-courts.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import type { RosterHolding } from '../s09-local.ts';
@@ -25,19 +26,8 @@ type Input = {
   priorRows?: readonly DirectoryHolder[];
 };
 
-function verified(row: DirectoryHolder, day: string) {
-  const fact = ohJudge(row.unit_name, row.office_title ?? '', row.role ?? '', row.name ?? '', day);
-  const p = fact?.holder;
-  if (
-    !p ||
-    row.unit_kind !== 'county' ||
-    row.source_url !== fact.sourceUrl ||
-    row.quote !== fact.quote ||
-    row.read_on !== day ||
-    row.first !== p.first ||
-    row.middle !== p.middle ||
-    row.last !== p.last ||
-    row.suffix !== p.suffix ||
+function hasNoUnexpectedFields(row: DirectoryHolder): boolean {
+  return !(
     row.term_start ||
     row.term_end ||
     row.term_years ||
@@ -51,14 +41,65 @@ function verified(row: DirectoryHolder, day: string) {
     row.council_term ||
     row.unit_site ||
     row.meeting_schedule
+  );
+}
+
+function verifiedVacant(row: DirectoryHolder, day: string): boolean {
+  if (row.vacant !== true || row.name !== null || row.first !== null || row.last !== null) {
+    return false;
+  }
+  const rawVacant = row.quote.split(' … ')[0] ?? '';
+  const fact = ohVacant(row.unit_name, row.office_title ?? '', row.role ?? '', rawVacant, day);
+  return (
+    fact !== null &&
+    row.unit_kind === 'county' &&
+    row.source_url === fact.sourceUrl &&
+    row.quote === fact.quote &&
+    row.read_on === day &&
+    row.middle === null &&
+    row.suffix === null &&
+    hasNoUnexpectedFields(row)
+  );
+}
+
+function verified(row: DirectoryHolder, day: string) {
+  const fact = ohJudge(row.unit_name, row.office_title ?? '', row.role ?? '', row.name ?? '', day);
+  const p = fact?.holder;
+  if (
+    !p ||
+    row.vacant === true ||
+    row.unit_kind !== 'county' ||
+    row.source_url !== fact.sourceUrl ||
+    row.quote !== fact.quote ||
+    row.read_on !== day ||
+    row.first !== p.first ||
+    row.middle !== p.middle ||
+    row.last !== p.last ||
+    row.suffix !== p.suffix ||
+    !hasNoUnexpectedFields(row)
   )
     return null;
   return nameKey(p.first, p.last);
 }
 
-// The directory separates Common Pleas, Juvenile, Domestic Relations and Probate.
-// Never split Probate/Juvenile, Family Court or a combined division across offices.
-function target(r: OfficeRefRow, input: Input, counties: Map<string, string>) {
+type OhCourtTarget = {
+  readonly court: string;
+  readonly matchesCourt: (officeTitle: string) => boolean;
+  readonly code: RegExp;
+  readonly counties: readonly string[];
+};
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+}
+
+// Combined divisions (P2 Probate/Juvenile, DR2 Domestic Relations/Juvenile, P3 Family Court)
+// each map to ONE combined office; never split a combined division across two offices.
+function target(
+  r: OfficeRefRow,
+  input: Input,
+  counties: Map<string, string>,
+): OhCourtTarget | null {
   const o = input.records.get(r.slug);
   if (
     !o ||
@@ -104,8 +145,10 @@ function target(r: OfficeRefRow, input: Input, counties: Map<string, string>) {
       area.name !== ordinal + ' Appellate District'
     )
       return null;
+    const courtName = ordinal + ' District Court of Appeals';
     return {
-      court: ordinal + ' District Court of Appeals',
+      court: courtName,
+      matchesCourt: (officeTitle) => officeTitle === courtName,
       code: /^CA$/,
       counties: area.counties.map((f) => counties.get(f)).filter((c): c is string => !!c),
     };
@@ -128,7 +171,16 @@ function target(r: OfficeRefRow, input: Input, counties: Map<string, string>) {
   )
     return null;
   const base = county.replace(/ County$/, ' Co.');
-  const local = (name: string, code: RegExp) => ({ court: name, code, counties: [county] });
+  const local = (
+    name: string,
+    code: RegExp,
+    matcher?: (officeTitle: string) => boolean,
+  ): OhCourtTarget => ({
+    court: name,
+    matchesCourt: matcher ?? ((officeTitle) => officeTitle === name),
+    code,
+    counties: [county],
+  });
   const template = r.template_key ?? '';
   if (
     r.schedule === 'oh_municipal_general' &&
@@ -136,18 +188,26 @@ function target(r: OfficeRefRow, input: Input, counties: Map<string, string>) {
     /^(?:county-)?municipal-court-judge-/.test(template) &&
     o.title.endsWith(' Municipal Court Judge')
   ) {
-    return local(
-      o.title.slice(0, -6).replace(/ County Municipal Court$/, ' Co. Municipal Court'),
-      /^MC$/,
+    const mcBase = o.title.slice(0, -6).replace(/ County Municipal Court$/, ' Co. Municipal Court');
+    const mcFull = o.title.slice(0, -6);
+    const mcRe = new RegExp(
+      `^(?:${escapeRegExp(mcBase)}|${escapeRegExp(mcFull)})(?:\\s*[-–—,]\\s*[A-Za-z0-9 #&/.-]+)?$`,
+      'u',
     );
+    return local(mcBase, /^MC$/, (officeTitle) => mcRe.test(officeTitle));
   }
   if (
     r.schedule === 'oh_court_county' &&
     r.track_set === 'oh_nonpartisan' &&
     template.startsWith('county-court-judge-') &&
     o.title === county + ' County Court Judge'
-  )
-    return local(county + ' Court', /^CC$/);
+  ) {
+    const ccRe = new RegExp(
+      `^(?:${escapeRegExp(county)}|${escapeRegExp(base)})\\s+(?:County\\s+)?(?:Court(?:\\s*#\\d+)?|Area\\s*#?\\d+(?:\\s+Court)?)(?:\\s*[-–—,]\\s*[A-Za-z0-9 #&/.-]+)?$`,
+      'u',
+    );
+    return local(county + ' Court', /^CC$/, (officeTitle) => ccRe.test(officeTitle));
+  }
   if (r.schedule !== 'oh_judicial' || r.track_set !== 'oh_judicial') return null;
   const title = county + ' Court of Common Pleas';
   if (/^common-pleas-(?:general-)?judge-/.test(template)) {
@@ -155,13 +215,49 @@ function target(r: OfficeRefRow, input: Input, counties: Map<string, string>) {
     if (o.title === title + ', General Division Judge')
       return local(base + ' Common Pleas Court', /^CP1$/);
   }
-  if (/^probate-judge(?:-|$)/.test(template) && o.title === title + ', Probate Division Judge')
-    return local(base + ' Probate Court', /^P1$/);
+  if (/^probate-judge(?:-|$)/.test(template) && o.title === title + ', Probate Division Judge') {
+    const probateNames = new Set([
+      base + ' Probate Court',
+      base + ' Probate/Juvenile Court',
+      base + ' Probate & Juvenile Court',
+      base + ' Probate and Juvenile Court',
+      base + ' Juvenile/Probate Court',
+      base + ' Juvenile & Probate Court',
+    ]);
+    return local(base + ' Probate Court', /^P[12]$/, (officeTitle) =>
+      probateNames.has(officeTitle),
+    );
+  }
   if (
     template.startsWith('common-pleas-domestic-relations-judge-') &&
     o.title === title + ', Domestic Relations Division Judge'
-  )
-    return local(base + ' Domestic Relations Court', /^DR1$/);
+  ) {
+    const drNames = new Set([
+      base + ' Domestic Relations Court',
+      base + ' Domestic Relations/Juvenile Court',
+      base + ' Domestic Relations & Juvenile Court',
+      base + ' Domestic Relations and Juvenile Court',
+      base + ' Dom. Rel./Juvenile Court',
+    ]);
+    return local(base + ' Domestic Relations Court', /^DR[12]$/, (officeTitle) =>
+      drNames.has(officeTitle),
+    );
+  }
+  if (
+    (template.startsWith('common-pleas-family-court-judge-') &&
+      o.title === title + ', Family Court Division Judge') ||
+    (template.startsWith('common-pleas-domestic-relations-juvenile-probate-judge-') &&
+      o.title === title + ', Domestic Relations-Juvenile-Probate Division Judge')
+  ) {
+    const familyNames = new Set([
+      base + ' Family Court',
+      base + ' Common Pleas Court - Family Court',
+      base + ' Domestic Relations/Juvenile/Probate Court',
+      base + ' Domestic Relations-Juvenile-Probate Court',
+      base + ' Probate/Juvenile/Domestic Relations Court',
+    ]);
+    return local(base + ' Family Court', /^P3$/, (officeTitle) => familyNames.has(officeTitle));
+  }
   if (
     /^common-pleas-juvenile-(?:court-)?judge-/.test(template) &&
     [title + ', Juvenile Division Judge', title + ', Juvenile Court Division Judge'].includes(
@@ -189,7 +285,7 @@ export function ohOfficeTermEnd(r: OfficeRefRow, code: string): string | null {
     return fallback;
   };
 
-  if (code === 'P1') {
+  if (code === 'P1' || code === 'P2') {
     if (r.stagger.length > 0 && !r.stagger.every((g) => (2026 - g.first) % g.every === 0)) {
       return null;
     }
@@ -203,7 +299,7 @@ export function ohOfficeTermEnd(r: OfficeRefRow, code: string): string | null {
     return null;
   }
 
-  if (/^(?:CP[1-5]|DR1|J1)$/.test(code)) {
+  if (/^(?:CP[1-5]|DR[12]|J1|P3)$/.test(code)) {
     const baseKey = templateKey.replace(
       /-(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d+.*$/,
       '',
@@ -273,11 +369,15 @@ export function ohSeats(input: Input): RosterHolding[] {
       courtSeen.set(id, row.read_on);
     }
   }
-  const byCourt = new Map<string, DirectoryHolder[]>(),
-    seen = new Set<string>(),
-    bad = new Set<string>();
-  for (const row of payload.rows) {
-    if (row.directory !== key || !row.office_title) continue;
+
+  // First pass: detect cross-court same-name collisions so only the two colliding judges are held,
+  // while same-court duplicates mark that court invalid.
+  const ohRows = payload.rows.filter((row) => row.directory === key && row.office_title);
+  const courtsByJudgeId = new Map<string, Set<string>>();
+  const bad = new Set<string>();
+  const validRows: DirectoryHolder[] = [];
+  for (const row of ohRows) {
+    const courtTitle = row.office_title ?? '';
     const codeTermEnd = ohCodeTermEnd(row.role ?? '');
     if (
       codeTermEnd !== null &&
@@ -285,24 +385,51 @@ export function ohSeats(input: Input): RosterHolding[] {
       evaluateLocalTermHold(codeTermEnd, today).status === 'expired'
     )
       continue;
+    if (row.vacant === true) {
+      if (!verifiedVacant(row, day)) {
+        bad.add(courtTitle);
+        continue;
+      }
+      validRows.push(row);
+      continue;
+    }
     const id = verified(row, day);
-    if (!id) bad.add(row.office_title);
-    else if (seen.has(id)) return [];
-    else seen.add(id);
-    const group = byCourt.get(row.office_title) ?? [];
-    group.push(row);
-    byCourt.set(row.office_title, group);
+    if (!id) {
+      bad.add(courtTitle);
+      continue;
+    }
+    let courts = courtsByJudgeId.get(id);
+    if (courts === undefined) {
+      courts = new Set<string>();
+      courtsByJudgeId.set(id, courts);
+    } else if (courts.has(courtTitle)) {
+      bad.add(courtTitle);
+      continue;
+    }
+    courts.add(courtTitle);
+    validRows.push(row);
   }
+  const collidingIds = new Set<string>();
+  for (const [id, courts] of courtsByJudgeId) {
+    if (courts.size > 1) collidingIds.add(id);
+  }
+
   const targets = input.refs.flatMap((r) => {
     const t = target(r, input, counties);
     return t ? [{ r, t }] : [];
   });
   const out: RosterHolding[] = [];
   for (const { r, t } of targets) {
-    const group = byCourt.get(t.court);
+    const group = validRows.filter(
+      (row) =>
+        row.office_title !== null &&
+        t.matchesCourt(row.office_title) &&
+        t.counties.includes(row.unit_name),
+    );
+    const hasBadCourt = group.some((row) => row.office_title !== null && bad.has(row.office_title));
     if (
-      !group ||
       group.length !== r.seats ||
+      hasBadCourt ||
       bad.has(t.court) ||
       input.blocked.has(r.slug) ||
       targets.filter((x) => x.t.court === t.court || x.r.slug === r.slug).length !== 1 ||
@@ -311,10 +438,15 @@ export function ohSeats(input: Input): RosterHolding[] {
       continue;
     const termEnd = ohOfficeTermEnd(r, group[0]?.role ?? '');
     const hold = evaluateLocalTermHold(termEnd, today);
-    const priorCourt = priorSeenByCourt.get(t.court);
     for (const row of group) {
-      if (!row.name) continue;
+      // Leave explicitly vacant seats empty without dropping the seated judges on the court.
+      if (row.vacant === true || !row.name) continue;
       const id = nameKey(row.first, row.last);
+      // Hold ONLY the colliding judge row on cross-court same-name collisions.
+      if (id && collidingIds.has(id)) continue;
+      const priorCourt =
+        (row.office_title ? priorSeenByCourt.get(row.office_title) : undefined) ??
+        priorSeenByCourt.get(t.court);
       const priorSeenOn = id ? priorCourt?.get(id) : undefined;
       const seenBeforeHandover =
         termEnd !== null && priorSeenOn !== undefined && priorSeenOn <= termEnd;
