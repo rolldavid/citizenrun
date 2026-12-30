@@ -62,6 +62,7 @@ import {
   parseTnJohnsonLocalDirectory,
   parseTnMonroeLocalDirectoryPdf,
   parseTnMontgomeryLocalDirectoryPdf,
+  parseTnPickettLocalDirectoryPdf,
   parseTnScottLocalDirectory,
   parseTnScottSchoolBoard,
   parseTnSullivanLocalDirectory,
@@ -167,6 +168,9 @@ export async function readSouthLocalDirectory(
           sourceUrl: fetched.finalUrl,
           readOn: ctx.today,
         });
+        break;
+      case 'tn-pickett-local-directory':
+        rows = parseTnPickettLocalDirectoryPdf(pages, parseCtx);
         break;
       default:
         return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };

@@ -199,6 +199,8 @@ import type { DroppedKeys, HeldRow, HeldScope } from './row-hold.ts';
 import { addCuts, rowCutsCheck } from './row-repair.ts';
 import type { RowCuts } from './row-repair.ts';
 import { soundRows } from './row-values.ts';
+import { checkWriterRevisionParity, evaluateReplacementFile } from './replacement-guard.ts';
+import type { ReplacementFileName, ReplacementReadiness } from './replacement-guard.ts';
 
 export { versionStamp } from './publish.ts';
 
@@ -916,6 +918,8 @@ export async function runBundle(
     readonly expectedTurnoverStates?: ReadonlySet<string>;
     /** Override the calendar switch for unexplained holder-drop fallback (defaults to active from Feb 1). */
     readonly enforceHolderDropFallback?: boolean;
+    /** Explicit readiness overrides for optional replacement files; unready or failed files are omitted. */
+    readonly replacementStates?: Partial<Record<ReplacementFileName, ReplacementReadiness>>;
   },
   deps: BundleDeps,
 ): Promise<BundleRunResult> {
@@ -2145,6 +2149,41 @@ export async function runBundle(
     const clearRowTable = (key: keyof AssembledRows): void => {
       (rows as unknown as Record<string, unknown>)[key] = [];
     };
+    const hasOfficeNoDate = rows.offices.some((office) => office.no_date !== undefined);
+    const omittedOrFailedReplacements: ReplacementFileName[] = [];
+    const shouldEmitReplacement = (
+      name: ReplacementFileName,
+      rowsCount: number,
+      options: {
+        readonly readiness?: ReplacementReadiness;
+        readonly incompleteStates?: readonly string[];
+        readonly allowConfirmedEmpty?: boolean;
+      } = {},
+    ): boolean => {
+      const decision = evaluateReplacementFile({
+        name,
+        writerRevision: deps.writerRevision,
+        readiness: opts.replacementStates?.[name] ?? options.readiness ?? 'ready',
+        rowsCount,
+        ...(options.incompleteStates !== undefined
+          ? { incompleteStates: options.incompleteStates }
+          : {}),
+        ...(options.allowConfirmedEmpty !== undefined
+          ? { allowConfirmedEmpty: options.allowConfirmedEmpty }
+          : {}),
+      });
+      if (decision.emit) return true;
+      if (decision.reason !== 'below_writer_revision') {
+        omittedOrFailedReplacements.push(name);
+        if (decision.check !== null) checks.push(decision.check);
+        ctx.log.warn('bundle.replacement_file_omitted', {
+          file: name,
+          reason: decision.reason,
+          rows: rowsCount,
+        });
+      }
+      return false;
+    };
     const files: BundleManifest['files'] = [];
     for (const name of fullFiles) {
       const encoded = await encodeFileAsync(
@@ -2176,7 +2215,10 @@ export async function runBundle(
       fileRows[name] = encoded.rows;
     }
     // Every carried source's rows in one file, after the files of revision 2 (B-filings).
-    if (withFilings) {
+    if (
+      withFilings &&
+      shouldEmitReplacement('filings', filingRows.length, { allowConfirmedEmpty: true })
+    ) {
       const encoded = await encodeFileAsync(filingRows, BFilingSchema, 'filings');
       const path = 'filings.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
@@ -2190,10 +2232,17 @@ export async function runBundle(
         rows: encoded.rows,
       });
       fileRows['filings'] = encoded.rows;
+    } else {
+      filingRows = [];
     }
     // From revision 5, the reports this bundle resolves (B-field_report_resolutions), after
     // filings: every report whose values the merged rows hold; with no state file it has no row.
-    if (withResolutions) {
+    if (
+      withResolutions &&
+      shouldEmitReplacement('field_report_resolutions', resolutions.length, {
+        allowConfirmedEmpty: true,
+      })
+    ) {
       const encoded = await encodeFileAsync(
         resolutions,
         BFieldReportResolutionSchema,
@@ -2211,9 +2260,14 @@ export async function runBundle(
         rows: encoded.rows,
       });
       fileRows['field_report_resolutions'] = encoded.rows;
+    } else {
+      resolutions = [];
     }
     // From revision 8, the party names (B-parties), after the resolutions.
-    if (withParties) {
+    if (
+      withParties &&
+      shouldEmitReplacement('parties', parties.parties.length, { allowConfirmedEmpty: true })
+    ) {
       const encoded = await encodeFileAsync(parties.parties, BPartySchema, 'parties');
       const path = 'parties.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
@@ -2227,9 +2281,16 @@ export async function runBundle(
         rows: encoded.rows,
       });
       fileRows['parties'] = encoded.rows;
+    } else {
+      parties = { parties: [], missing: [] };
     }
     // From revision 9, the nation's elector contests (B-elector_contests), after the resolutions.
-    if (withElectorContests) {
+    if (
+      withElectorContests &&
+      shouldEmitReplacement('elector_contests', electorContests.contests.length, {
+        allowConfirmedEmpty: true,
+      })
+    ) {
       const encoded = await encodeFileAsync(
         electorContests.contests,
         BElectorContestSchema,
@@ -2247,9 +2308,16 @@ export async function runBundle(
         rows: encoded.rows,
       });
       fileRows['elector_contests'] = encoded.rows;
+    } else {
+      electorContests = { contests: [], dropped: 0 };
     }
     // From revision 11, the registered voters of the districts (B-district_registrations).
-    if (withRegistrations) {
+    if (
+      withRegistrations &&
+      shouldEmitReplacement('district_registrations', (rows.district_registrations ?? []).length, {
+        allowConfirmedEmpty: true,
+      })
+    ) {
       const encoded = await encodeFileAsync(
         rows.district_registrations ?? [],
         BDistrictRegistrationSchema,
@@ -2267,6 +2335,8 @@ export async function runBundle(
         rows: encoded.rows,
       });
       fileRows['district_registrations'] = encoded.rows;
+    } else {
+      clearRowTable('district_registrations');
     }
     // From revision 15, the report deadlines and the campaign links (B-finance_report_deadlines,
     // B-campaign_links), after the registered voters.
@@ -2279,6 +2349,10 @@ export async function runBundle(
         ],
         ['campaign_links', rows.campaign_links ?? [], BCampaignLinkSchema],
       ] as const) {
+        if (!shouldEmitReplacement(name, list.length, { allowConfirmedEmpty: true })) {
+          clearRowTable(name);
+          continue;
+        }
         const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
         const path = `${name}.ndjson.gz`;
         await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
@@ -2300,6 +2374,10 @@ export async function runBundle(
         ['legislative_committees', rows.legislative_committees ?? [], BLegislativeCommitteeSchema],
         ['committee_memberships', rows.committee_memberships ?? [], BCommitteeMembershipSchema],
       ] as const) {
+        if (!shouldEmitReplacement(name, list.length, { allowConfirmedEmpty: true })) {
+          clearRowTable(name);
+          continue;
+        }
         const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
         const path = `${name}.ndjson.gz`;
         await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
@@ -2315,7 +2393,14 @@ export async function runBundle(
         fileRows[name] = encoded.rows;
       }
     }
-    if (withHistory) {
+    if (
+      wantsHistory &&
+      shouldEmitReplacement('office_pay_years', rows.office_pay_years.length, {
+        readiness: withHistory ? 'ready' : 'partial_input',
+        incompleteStates: assemblyMeta.missingHistoryStates,
+        allowConfirmedEmpty: true,
+      })
+    ) {
       const name = 'office_pay_years';
       const encoded = await encodeFileAsync(rows.office_pay_years, BOfficePayYearSchema, name);
       const path = 'office_pay_years.ndjson.gz';
@@ -2330,11 +2415,16 @@ export async function runBundle(
         rows: encoded.rows,
       });
       fileRows[name] = encoded.rows;
+    } else {
+      clearRowTable('office_pay_years');
     }
-    // From revision 35, official contact points; omit cleanly when no rows exist so an empty file
-    // is never written (an empty contact_points file triggers a loader hold).
+    // From revision 35, official contact points; omit cleanly when no rows exist or unready so an
+    // empty file is never written.
     const contactPoints = rows.contact_points ?? [];
-    if (wantsContactPoints && contactPoints.length > 0) {
+    if (
+      wantsContactPoints &&
+      shouldEmitReplacement('contact_points', contactPoints.length, { allowConfirmedEmpty: false })
+    ) {
       const name = 'contact_points';
       const encoded = await encodeFileAsync(contactPoints, BContactPointSchema, name);
       const path = 'contact_points.ndjson.gz';
@@ -2349,6 +2439,17 @@ export async function runBundle(
         rows: encoded.rows,
       });
       fileRows[name] = encoded.rows;
+    } else {
+      clearRowTable('contact_points');
+    }
+    const revisionParity = checkWriterRevisionParity({
+      writerRevision: deps.writerRevision,
+      emittedFiles: files.map((file) => ({ name: file.name, rows: file.rows })),
+      hasOfficeNoDate,
+      omittedOrFailedReplacements,
+    });
+    if (!revisionParity.compatible) {
+      return stop('checks_failed', ['writer_revision_parity']);
     }
     // From revision 42, proof-gated person merges; omit cleanly when no verified pairs exist.
     const personMerges = rows.person_merges ?? [];

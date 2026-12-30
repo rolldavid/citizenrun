@@ -1756,4 +1756,64 @@ describe('bundle writer lightweight metadata extraction and early memory release
       expect(emittedPeopleKeys.has(merge.new_key)).toBe(true);
     }
   }, 60_000);
+
+  it('omits failed replacement files rather than emitting empty files while keeping intact valid replacements', async () => {
+    const { bucket, templatesDir } = await setupRevision1Bucket();
+    const revision = FILE_FIRST_REVISION.district_registrations;
+    await bucket.putBytes(
+      bucketKeys.loaderInfo(),
+      Buffer.from(
+        JSON.stringify({
+          schema_version: 1,
+          schema_revision: revision,
+          updated_at: '2026-12-21T14:00:00.000Z',
+        }),
+      ),
+      'application/json',
+    );
+    const ctx = await zzContext(bucket, new Date(PROCESS_START), 'zz-replacement-guard');
+    const { log, lines } = captureLogger();
+    const deps = zzBundleDeps(templatesDir, { writerRevision: revision });
+
+    const outcome = await runBundle(
+      { ...ctx, log },
+      {
+        kind: 'full',
+        dryRun: false,
+        states: [],
+        replacementStates: { district_registrations: 'failed', parties: 'ready' },
+      },
+      deps,
+    );
+    expect(outcome).toMatchObject({ status: 'published', fullVersion: EXPECTED_VERSION });
+
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(EXPECTED_VERSION, 'manifest.json'),
+      BundleManifestSchema,
+    );
+    expect(manifest?.files.some((file) => file.name === 'district_registrations')).toBe(false);
+    expect(
+      await bucket.getBytes(
+        bucketKeys.bundleFile(EXPECTED_VERSION, 'district_registrations.ndjson.gz'),
+      ),
+    ).toBeNull();
+    expect(manifest?.files.some((file) => file.name === 'parties')).toBe(true);
+    expect(manifest?.checks).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: 'replacement_omitted:district_registrations',
+          passed: true,
+          detail: 'reason=job_failed',
+        }),
+      ]),
+    );
+    expect(
+      lines.some(
+        (line) =>
+          line.parsed.event === 'bundle.replacement_file_omitted' &&
+          line.parsed.file === 'district_registrations' &&
+          line.parsed.reason === 'job_failed',
+      ),
+    ).toBe(true);
+  }, 60_000);
 });

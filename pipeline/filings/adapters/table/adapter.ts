@@ -5,26 +5,14 @@
 // contact columns (D-084); only a page that links to the list goes through the cache.
 import { decodeHtml } from '../../../crawlers/text-decode.ts';
 import { bucketKeys } from '../../../lib/bucket.ts';
-import type { Fetcher, FetchResult } from '../../../lib/fetch/types.ts';
+import type { Fetcher } from '../../../lib/fetch/types.ts';
 import { chooseListLink } from '../../../lib/reachability.ts';
+import { assertHostAvailable, recordHostFailure } from '../../host-guard.ts';
 import { FilingSidecarSchema, recordRawSnapshot } from '../../raw-snapshot.ts';
 import { FilingFetchError } from '../../types.ts';
 import type { AdapterContext, FilingAdapter, RawSnapshot } from '../../types.ts';
 import type { TableAdapterConfig } from './config.ts';
 import { parseTable } from './parse.ts';
-
-/** The FilingFetchError of a refused or failed request. */
-function fetchError(result: Exclude<FetchResult, { kind: 'ok' }>): FilingFetchError {
-  switch (result.kind) {
-    case 'disallowed':
-      return new FilingFetchError('disallowed');
-    case 'challenge':
-      return new FilingFetchError('challenge');
-    case 'error':
-    case 'not_modified':
-      return new FilingFetchError('fetch_failed');
-  }
-}
 
 /** The list's address: the configured `url`, or the newest https link on `page` that `link_pattern` matches. */
 async function listUrl(
@@ -38,9 +26,12 @@ async function listUrl(
   if (config.page === undefined || config.link_pattern === undefined) {
     throw new FilingFetchError('fetch_failed', 'the configuration names no list');
   }
+  assertHostAvailable(ctx.run, config.page);
   const page = await fetcher.fetch({ url: config.page, class: 'adapter', state: config.state });
   if (page.kind !== 'ok') {
-    throw fetchError(page);
+    throw page.kind === 'not_modified'
+      ? new FilingFetchError('fetch_failed')
+      : recordHostFailure(ctx.run, config.page, page);
   }
   const html = await ctx.run.bucket.getBytes(page.cacheKey);
   if (html === null) {
@@ -79,6 +70,7 @@ export async function fetchTable(
   const day = now.toISOString().slice(0, 10);
   const hhmmss = now.toISOString().slice(11, 19).replaceAll(':', '');
   const bodyKey = bucketKeys.rawFilings(config.state, day, config.source, hhmmss, config.format);
+  assertHostAvailable(ctx.run, url);
   const result = await fetcher.download(
     {
       url,
@@ -93,7 +85,7 @@ export async function fetchTable(
     return null;
   }
   if (result.kind !== 'ok') {
-    throw fetchError(result);
+    throw recordHostFailure(ctx.run, url, result);
   }
   const fetchedAt = now.toISOString();
   if (previous !== null && previous.sha256 === result.sha256) {

@@ -4,7 +4,9 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { bucketKeys } from '../../lib/bucket.ts';
 import { prepare } from './engine.ts';
 import { ORDER_KEY, OrderSchema, attachEndedTerms, orderFor, workload } from './work-order.ts';
+import { buildDispatchAttemptSpec, summarizeAttemptTracking } from './work-order.ts';
 import type { Work } from './work-order.ts';
+import { allocateDispatchBudget, orderWorkBySchedule } from './dispatch.ts';
 
 const version = '20261217T050000Z-full',
   day = '2026-12-17';
@@ -160,4 +162,115 @@ it('attaches ended-term office keys and prioritizes states with ended terms ahea
     { ...base, state: 'WA', deadlines: [day] },
   ]);
   expect(await orderFor(ctx, 'local', states, new Set(['KY']))).toEqual(['WA', 'NC', 'WI', 'KY']);
+});
+
+it('preserves schedule priority rank end-to-end across orderWorkBySchedule -> index -> orderFor and falls back on expired index', async () => {
+  const equalRows: Work[] = [
+    { lane: 'local', state: 'AK', deadlines: [], loss: 0, gap: 10 },
+    { lane: 'local', state: 'VT', deadlines: [], loss: 0, gap: 10 },
+  ];
+  const schedule = allocateDispatchBudget(
+    [
+      {
+        state: 'VT',
+        lane: 'pipeline-local',
+        method: 'body-page',
+        field: 'sourcedRoster',
+        scope: 'local',
+        due: 5,
+        overdue: 5,
+        unitsDue: 5,
+        oldest: '2026-11-01',
+      },
+      {
+        state: 'AK',
+        lane: 'pipeline-local',
+        method: 'body-page',
+        field: 'sourcedRoster',
+        scope: 'local',
+        due: 5,
+        overdue: 1,
+        unitsDue: 5,
+        oldest: '2026-12-16',
+      },
+    ],
+    { day, budget: 20 },
+  );
+  const ordered = orderWorkBySchedule(equalRows, schedule);
+  expect(ordered.map((r) => r.state)).toEqual(['VT', 'AK']);
+  expect(ordered[0]?.scheduleRank).toBe(0);
+  expect(ordered[1]?.scheduleRank).toBe(1);
+
+  // Write the scheduled order into ORDER_KEY and read back via orderFor with reversed input ['AK', 'VT'].
+  const ctx = await fixture(ordered);
+  expect(await orderFor(ctx, 'local', ['AK', 'VT'])).toEqual(['VT', 'AK']);
+
+  // Expired index (> 2 days old) falls back cleanly to caller input order ['AK', 'VT'].
+  expect(await orderFor({ ...ctx, today: '2026-12-21' }, 'local', ['AK', 'VT'])).toEqual([
+    'AK',
+    'VT',
+  ]);
+});
+
+it('tracks planned, dispatched, attempted, observed, placed, held, loaded, and verified attempt stages separately', () => {
+  const specA = buildDispatchAttemptSpec({
+    state: 'VT',
+    unit: 'census:500101',
+    lane: 'pipeline-local',
+    method: 'body-page',
+    field: 'sourcedRoster',
+    reason: 'starved-oldest',
+    generation: version,
+    sequence: 0,
+  });
+  const specB = buildDispatchAttemptSpec({
+    state: 'AK',
+    unit: 'census:020101',
+    lane: 'pipeline-local',
+    method: 'roster-page',
+    field: 'sourcedRoster',
+    reason: 'priority-backlog',
+    generation: version,
+    sequence: 1,
+  });
+  expect(specA.attemptId).not.toBe(specB.attemptId);
+
+  const summary = summarizeAttemptTracking([
+    {
+      spec: specA,
+      counts: {
+        planned: 10,
+        dispatched: 8,
+        attempted: 7,
+        observed: 6,
+        placed: 4,
+        held: 2,
+        loaded: 3,
+        verified: 3,
+      },
+    },
+    {
+      spec: specB,
+      counts: {
+        planned: 5,
+        dispatched: 5,
+        attempted: 4,
+        observed: 3,
+        placed: 2,
+        held: 1,
+        loaded: 1,
+        verified: 0,
+      },
+    },
+  ]);
+  expect(summary).toEqual({
+    planned: 15,
+    dispatched: 13,
+    attempted: 11,
+    observed: 9,
+    placed: 6,
+    held: 3,
+    loaded: 4,
+    verified: 3,
+  });
 });

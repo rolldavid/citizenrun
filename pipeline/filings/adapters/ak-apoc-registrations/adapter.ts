@@ -10,6 +10,7 @@ import { novemberElectionDay } from '@citizenrun/rules';
 import { looksPersonal } from '@citizenrun/shared';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
 import type { Fetcher, FetchResult } from '../../../lib/fetch/types.ts';
+import { assertHostAvailable, recordHostFailure } from '../../host-guard.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
 import { rawSnapshotKey, recordRawSnapshot } from '../../raw-snapshot.ts';
@@ -285,16 +286,11 @@ export function parseAkApocRegistrations(
 }
 
 function fetchError(
+  run: AdapterContext['run'],
+  url: string,
   result: Exclude<FetchResult, { kind: 'ok' | 'not_modified' }>,
 ): FilingFetchError {
-  switch (result.kind) {
-    case 'disallowed':
-      return new FilingFetchError('disallowed');
-    case 'challenge':
-      return new FilingFetchError('challenge');
-    case 'error':
-      return new FilingFetchError('fetch_failed');
-  }
+  return recordHostFailure(run, url, result);
 }
 
 function sha256Hex(bytes: Uint8Array): string {
@@ -310,6 +306,7 @@ export async function fetchAkApocRegistrations(
   ctx: AdapterContext,
   fetcher: Fetcher,
 ): Promise<RawSnapshot | null> {
+  assertHostAvailable(ctx.run, AK_APOC_RELEASE_API);
   const release = await fetcher.fetch({
     url: AK_APOC_RELEASE_API,
     class: 'api',
@@ -317,7 +314,7 @@ export async function fetchAkApocRegistrations(
   });
   if (release.kind !== 'ok') {
     if (release.kind === 'not_modified') return null;
-    throw fetchError(release);
+    throw fetchError(ctx.run, AK_APOC_RELEASE_API, release);
   }
   const releaseBytes = await ctx.run.bucket.getBytes(release.cacheKey);
   if (releaseBytes === null) {
@@ -350,6 +347,7 @@ export async function fetchAkApocRegistrations(
   // Stream into a temporary key only to read, immediately strip to 6 non-PII columns, and delete
   // the raw key if downloaded — or fetch via transient bytes when available.
   const tempKey = `${rawSnapshotKey(AK_APOC_STATE, AK_APOC_REGISTRATIONS_SOURCE_ID, ctx.run.now, 'csv')}.tmp`;
+  assertHostAvailable(ctx.run, assetUrl);
   const download = await fetcher.download(
     {
       url: assetUrl,
@@ -363,7 +361,7 @@ export async function fetchAkApocRegistrations(
     return null;
   }
   if (download.kind !== 'ok') {
-    throw fetchError(download);
+    throw fetchError(ctx.run, assetUrl, download);
   }
 
   let stripped: Uint8Array;

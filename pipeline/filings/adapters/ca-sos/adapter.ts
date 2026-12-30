@@ -5,6 +5,7 @@
 // that leaves `parse` (D-084), and the separate contact lists are never requested.
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
 import { bucketKeys } from '../../../lib/bucket.ts';
+import { assertHostAvailable, recordHostFailure } from '../../host-guard.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
 import { putRawSnapshot, readRawBody, recordRawSnapshot } from '../../raw-snapshot.ts';
@@ -282,6 +283,7 @@ export async function fetchCaSos(
     const started = new Date(Math.max(deps.clock().getTime(), last + 1000));
     last = started.getTime();
     const bodyKey = partKey(started);
+    assertHostAvailable(ctx.run, part.url);
     const result = await fetcher.download(
       {
         url: part.url,
@@ -296,7 +298,9 @@ export async function fetchCaSos(
       continue;
     }
     if (result.kind !== 'ok') {
-      throw caSosFetchError(result.kind);
+      throw result.kind === 'not_modified'
+        ? caSosFetchError(result.kind)
+        : recordHostFailure(ctx.run, part.url, result);
     }
     await recordRawSnapshot(ctx.run.bucket, {
       bodyKey,

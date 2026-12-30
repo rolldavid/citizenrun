@@ -28,6 +28,10 @@ export const S10_DERIVE_FILES = {
   seatStates: 'seat_states',
   turnoverEvidence: 'turnover_evidence',
   promotedReview: 'promoted_review',
+  officeWatch: 'office_watch',
+  officeWatchMigrations: 'office_watch_migrations',
+  officeWatchDueChecks: 'office_watch_due_checks',
+  officeWatchMeta: 'office_watch_meta',
 } as const;
 
 /** The counters of PIPE-derived's outputs, in the order the `derive` check lists them. */

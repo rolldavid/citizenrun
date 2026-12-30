@@ -6312,3 +6312,78 @@
   strip_words: [district, dist]
   district_from: none
   title: 'Board of Supervisors'
+
+# --- TN (tn-county-canvass: county general election school, municipal, and constable contests) ---
+- state: TN
+  source: tn-county-canvass
+  office_pattern: "^(?i:(?<unit>[a-z][a-z .'-]+?) special school(?: district)? (?:board(?: member)?|trustee)(?: .*)?)$"
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: [special school district, special school, school district]
+  district_from: none
+  title: 'Board of Education'
+- state: TN
+  source: tn-county-canvass
+  office_pattern: '^(?i:(?<unit>[a-z][a-z .''-]+?) city (?:school board|board of education)(?: member)?(?: (?:district|zone|ward) (?<seat>\d{1,2}))?)$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: [city school district, city schools, school district, city]
+  district_from: seat
+  title: 'Board of Education'
+- state: TN
+  source: tn-county-canvass
+  office_pattern: '^(?i:(?:(?:[a-z .''-]+? )?county )?(?:school board|board of education)(?: member)?(?: (?:district|dist\.?|zone) (?<seat>\d{1,2})(?:,? seat [a-z0-9]+)?)?(?: - general| \(unexpired term\))?)$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: jurisdiction_name
+  strip_words: [county school district, county schools, school district, county]
+  district_from: seat
+  title: 'Board of Education'
+- state: TN
+  source: tn-county-canvass
+  office_pattern: '^(?i:(?:(?:city|town) of )?(?<unit>[a-z][a-z .''-]+?) (?:board of )?(?:alderm(?:an|en)|city council(?:\s*m(?:an|en|ember))?|council(?:\s*m(?:an|en|ember))?)(?: (?:ward|district|position) \d{1,2})?)$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: none
+  title: 'Governing Body'
+- state: TN
+  source: tn-county-canvass
+  office_pattern: '^(?i:(?:board of )?(?:alderm(?:an|en)|city council(?:\s*m(?:an|en|ember))?|council(?:\s*m(?:an|en|ember))?)(?: (?:ward|district|position) \d{1,2})?(?: (?:city|town) of | - | -|-)(?<unit>[a-z][a-z .''-]+))$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: none
+  title: 'Governing Body'
+- state: TN
+  source: tn-county-canvass
+  office_pattern: "^(?i:mayor(?:,)? (?:city|town) of (?<unit>[a-z][a-z .'-]+))$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: none
+  title: 'Mayor'
+- state: TN
+  source: tn-county-canvass
+  office_pattern: "^(?i:(?<unit>[a-z][a-z .'-]+?) city judge)$"
+  office_type_id: trial-judge
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: none
+  title: 'City Judge'
+- state: TN
+  source: tn-county-canvass
+  office_pattern: '^(?i:(?:(?:[a-z .''-]+? )?county )?constable(?: (?:district|dist\.?) (?<seat>\d{1,2})(?:(?:-|\s+and\s+)\d{1,2})?(?: (?:seat|position) [a-z0-9]+)?)?)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: seat
+  title: 'Constable'
+  match_title: true
