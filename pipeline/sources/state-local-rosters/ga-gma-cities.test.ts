@@ -433,7 +433,7 @@ describe('readGaGmaCities end-to-end streaming & PeachFile corroboration', () =>
     });
     expect(parsedPeachFile).not.toBeNull();
     if (!parsedPeachFile) return;
-    expect(parsedPeachFile.rows).toEqual([]);
+    expect(parsedPeachFile.proofs).toHaveLength(2);
 
     const bucket = createMemoryBucket();
     const fetcher = streamByUrlFetcher(bucket, pages);
