@@ -115,7 +115,6 @@ export const sealed = {
     protect: 'Protect',
   },
   settings: {
-    intro: 'Only the people in a private chat can read the messages and files.',
     thisDevice: 'This device · added {{date}}',
     usedToday: 'Used today · added {{date}}',
     lastUsed: 'Last used {{seen}} · added {{date}}',

@@ -131,7 +131,6 @@ export function DevicesPage({ data, stale }: { data: DevicesReady; stale: boolea
 
   return (
     <View style={PAGE}>
-      <Text role="body">{t('sealed:settings.intro')}</Text>
       <View style={PART}>
         {data.isUnsure ? (
           <Notice kind="warning" text={t('sealed:settings.unsure')} testID="sealed.unsure" />
