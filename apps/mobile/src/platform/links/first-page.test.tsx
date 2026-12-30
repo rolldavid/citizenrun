@@ -30,6 +30,9 @@ async function openAt(openedAt: string | null, forAccount = false): Promise<stri
       return asked.comes ? Promise.resolve({}) : Promise.reject(new Error('it did not come'));
     },
   }));
+  vi.doMock('@/platform/links/side-code', () => ({
+    loadSideNavigation: () => asked.codes.push('side navigation'),
+  }));
   vi.doMock('@/platform/links/joined-scripts', () => ({
     loadJoinedScript: () => asked.codes.push('joined file'),
   }));
@@ -37,7 +40,9 @@ async function openAt(openedAt: string | null, forAccount = false): Promise<stri
   vi.doMock('../../features/explore/components/explore-ready', code('what draws it'));
   await import('../../../first-page');
   await new Promise((resolve) => setTimeout(resolve, 20));
-  return asked.codes.filter((name) => name !== 'joined file' || forAccount);
+  return asked.codes.filter(
+    (name) => (name !== 'joined file' && name !== 'side navigation') || forAccount,
+  );
 }
 
 beforeEach(() => {
@@ -57,7 +62,7 @@ describe('the code of the opened page', () => {
   });
 
   it('begins with the live connection where somebody is signed in, before the joined file', async () => {
-    const both = ['live connection', 'joined file'];
+    const both = ['live connection', 'side navigation', 'joined file'];
     await expect(openAt('/office/fixture-alder-school-board', true)).resolves.toEqual(both);
     asked.comes = false;
     await expect(openAt('/office/fixture-alder-school-board', true)).resolves.toEqual(both);

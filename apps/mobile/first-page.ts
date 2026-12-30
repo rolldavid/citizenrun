@@ -4,6 +4,7 @@ import 'expo';
 import { loadLiveUpdates } from '@/lib/realtime/live-code';
 import { loadJoinedScript } from '@/platform/links/joined-scripts';
 import { isOpenedForAccount, openedPath } from '@/platform/links/opened-path';
+import { loadSideNavigation } from '@/platform/links/side-code';
 
 /** One that does not come, or cannot be asked for yet, is asked for again where it is needed. */
 async function ahead(fetchCode: () => Promise<unknown>): Promise<void> {
@@ -17,6 +18,9 @@ async function ahead(fetchCode: () => Promise<unknown>): Promise<void> {
 // Only somebody who is signed in has a live connection. Its code leaves before everything else, so that
 // it is here when the account is.
 if (isOpenedForAccount()) void ahead(loadLiveUpdates);
+
+// A wide window has the navigation at its side, which stands with the page.
+loadSideNavigation();
 
 // The server names the file with the code of most pages in the page itself.
 loadJoinedScript();
