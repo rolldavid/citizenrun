@@ -3,7 +3,8 @@
 // Chromium opens the list (/explore) and the map (/explore?view=map), each time with nothing kept from
 // before, and every number is the middle one of the loads. A phone is a phone's window with Lighthouse's
 // slow network and processor; a computer has neither. The time counts from the start of the navigation:
-// the list is usable once an office in view can be pressed, the map once it answers to a press.
+// the list is usable once an office in view can be pressed, be it a link the server wrote or a cell of
+// the app, and the map once it answers to a press. When the app's own list is there stands beside it.
 // Without --email only a visitor is measured; with it the account is one of the measurement accounts and
 // PERF_REVIEW_CODE signs it in. Nothing here prints an account, a token or an address of a request.
 // Importing this file runs nothing.
@@ -80,6 +81,8 @@ export type Load = {
   /** Bytes of script as they came over the network, packed, without the headers. */
   scriptBytes: number;
   listMs: number | null;
+  /** The app's own list, which also answers to its filters and its search. */
+  appMs: number | null;
   mapMs: number | null;
 };
 
@@ -108,6 +111,7 @@ export function exploreMarkdown(rows: readonly Row[]): string {
     'Script, kB',
     'Usable after, s',
     'Quickest to slowest, s',
+    "App's own list after, s",
     'Failed requests',
   ];
   return [
@@ -125,6 +129,7 @@ export function exploreMarkdown(rows: readonly Row[]): string {
         known.length === 0
           ? '-'
           : `${inSeconds(Math.min(...known))} to ${inSeconds(Math.max(...known))}`,
+        page === 'list' ? inSeconds(middle(loads.map(({ appMs }) => appMs))) : '-',
         String(loads.reduce((sum, { failed }) => sum + failed, 0)),
       ]);
     }),
@@ -178,7 +183,7 @@ const SCRIPT_BYTES = `performance.getEntriesByType('resource')
 // Runs in the page from its first moment and notes when the list and the map became usable.
 const WATCH = `(() => {
   performance.setResourceTimingBufferSize(5000);
-  const seen = { list: null, map: null };
+  const seen = { list: null, app: null, map: null };
   window.__firstUsable = seen;
   const office = /^explore\\.grid-[0-9a-f]{8}-[0-9a-f-]{27}$/;
   const canPress = (element) => {
@@ -191,21 +196,26 @@ const WATCH = `(() => {
   };
   const look = () => {
     if (seen.list === null) {
+      const links = document.querySelectorAll('#os-hero a[href^="/office/"], #os-hero a[href^="/c/"]');
+      if ([...links].some(canPress)) seen.list = performance.now();
+    }
+    if (seen.app === null) {
       const cells = document.querySelectorAll('[data-testid^="explore.grid-"]');
       if ([...cells].some((cell) => office.test(cell.dataset.testid) && canPress(cell))) {
-        seen.list = performance.now();
+        seen.app = performance.now();
+        seen.list ??= seen.app;
       }
     }
     if (seen.map === null) {
       const map = document.querySelector('[data-testid="explore.map"][data-map-state="ready"]');
       if (map !== null && canPress(map)) seen.map = performance.now();
     }
-    if (seen.list === null || seen.map === null) requestAnimationFrame(look);
+    if (seen.app === null || seen.map === null) requestAnimationFrame(look);
   };
   requestAnimationFrame(look);
 })()`;
 
-function timeOf(value: unknown, key: 'list' | 'map'): number | null {
+function timeOf(value: unknown, key: 'list' | 'app' | 'map'): number | null {
   const at: unknown = typeof value === 'object' && value !== null ? Reflect.get(value, key) : null;
   return typeof at === 'number' ? Math.round(at) : null;
 }
@@ -248,6 +258,7 @@ async function loadOnce(
       failed: 0,
       scriptBytes: 0,
       listMs: null,
+      appMs: null,
       mapMs: null,
     };
     const onItsWay = new Set<Request>();
@@ -286,8 +297,9 @@ async function loadOnce(
       await sleep(POLL_MS);
       const seen = await page.evaluate('window.__firstUsable');
       load.listMs = timeOf(seen, 'list');
+      load.appMs = timeOf(seen, 'app');
       load.mapMs = timeOf(seen, 'map');
-      const isUsable = (input.page === 'list' ? load.listMs : load.mapMs) !== null;
+      const isUsable = (input.page === 'list' ? load.appMs : load.mapMs) !== null;
       if (isUsable && onItsWay.size === 0 && performance.now() - movedAt >= QUIET_MS) {
         break;
       }
@@ -361,7 +373,7 @@ async function main(): Promise<number> {
     console.log(exploreMarkdown(rows));
     // A page that never became usable is no measurement.
     const isWhole = rows.every(({ page, loads }) =>
-      loads.every(({ listMs, mapMs }) => (page === 'list' ? listMs : mapMs) !== null),
+      loads.every(({ appMs, mapMs }) => (page === 'list' ? appMs : mapMs) !== null),
     );
     return isWhole ? 0 : 1;
   } catch (error) {

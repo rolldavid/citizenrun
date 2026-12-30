@@ -40,6 +40,7 @@ it('writes the middle of each number, the span of the times and every failed req
     failed: n === 1 ? 2 : 0,
     scriptBytes: 500_000,
     listMs: n * 1_000,
+    appMs: n * 2_000,
     mapMs: null,
   });
   const loads = [load(3), load(1), load(2)];
@@ -47,6 +48,6 @@ it('writes the middle of each number, the span of the times and every failed req
     { who: 'visitor', device: 'phone', page: 'list', loads },
     { who: 'visitor', device: 'phone', page: 'map', loads },
   ]).split('\n');
-  expect(table[2]).toBe('| visitor, phone | list | 42 (9) | 500 | 2.0 | 1.0 to 3.0 | 2 |');
-  expect(table[3]).toBe('| visitor, phone | map | 42 (9) | 500 | - | - | 2 |');
+  expect(table[2]).toBe('| visitor, phone | list | 42 (9) | 500 | 2.0 | 1.0 to 3.0 | 4.0 | 2 |');
+  expect(table[3]).toBe('| visitor, phone | map | 42 (9) | 500 | - | - | - | 2 |');
 });
