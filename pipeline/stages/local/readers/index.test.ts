@@ -228,6 +228,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ca-san-diego-elections',
     'ca-solano-disclosure-boards',
     'ca-humboldt-disclosure-boards',
+    'ca-streamline-districts',
+    'rural-water-impact-boards',
     ...countyLocalDirectoryReaders('CA').map(([key]) => key),
     'civicpatch-verified-ca',
   ],
@@ -593,6 +595,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'il-macoupin-clerk-feed',
     'il-county-boards',
     'il-iaccr-clerks',
+    'il-icmea-coroners',
     ...countyLocalDirectoryReaders('IL').map(([key]) => key),
   ],
   IN: [
@@ -666,6 +669,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ky-dor-pva',
     'ky-kaco-officials',
     'ky-dlg-cities',
+    'ky-kref-conservation',
   ],
   LA: [
     'la-sos-sheriff',
@@ -869,6 +873,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mo-auditor-afr',
     'mo-st-charles-republican-committee',
     'mo-st-charles-democratic-committee',
+    'mo-extension-councils',
+    'rural-water-impact-boards',
   ],
   MS: [
     'ms-sos-county-officials',
@@ -1434,6 +1440,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'tx-appraisal-directors',
     'tx-appraisal-openelections',
     'tx-cancelled-elections',
+    'rural-water-impact-boards',
     ...countyLocalDirectoryReaders('TX').map(([key]) => key),
     'civicpatch-verified-tx',
   ],

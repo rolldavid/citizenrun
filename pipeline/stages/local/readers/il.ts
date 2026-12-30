@@ -160,6 +160,10 @@ import {
   IL_COUNTY_BOARDS,
   readIlCountyBoards,
 } from '../../../sources/state-local-rosters/il-county-boards.ts';
+import {
+  IL_CORONERS_ROSTER,
+  readIlCoronersRoster,
+} from '../../../sources/state-local-rosters/il-coroners.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...illinoisTownships.map((s): DirectoryReader => [s.key, (ctx) => readIllinoisTownships(ctx, s)]),
@@ -248,6 +252,7 @@ export const READERS: readonly DirectoryReader[] = [
   ...IL_CLERK_FEED_READERS,
   [IL_COUNTY_BOARDS.key, (ctx) => readIlCountyBoards(ctx)],
   [IL_IACCR_CLERKS.key, (ctx) => readIlIaccrClerks(ctx)],
+  [IL_CORONERS_ROSTER.key, (ctx) => readIlCoronersRoster(ctx)],
   ...countyLocalDirectoryReaders('IL'),
 ];
 

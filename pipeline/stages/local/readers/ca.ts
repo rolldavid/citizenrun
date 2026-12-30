@@ -1,4 +1,12 @@
 import type { DirectoryReader } from './types.ts';
+import {
+  CA_STREAMLINE_DISTRICTS,
+  readCaStreamlineDistricts,
+} from '../../../sources/state-local-rosters/ca-streamline-districts.ts';
+import {
+  RURAL_WATER_IMPACT_SOURCE,
+  readRuralWaterImpactBoards,
+} from '../../../sources/state-local-rosters/rural-water-impact.ts';
 import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   CA_LA_COUNTY_ELECTIONS,
@@ -319,6 +327,8 @@ export const READERS: readonly DirectoryReader[] = [
   [CA_SAN_DIEGO_ELECTIONS.key, (ctx) => readCaSanDiegoElections(ctx)],
   [CA_SOLANO_DISCLOSURE_BOARDS.key, (ctx) => readCaSolanoDisclosureBoards(ctx)],
   [CA_HUMBOLDT_DISCLOSURE_BOARDS.key, (ctx) => readCaHumboldtDisclosureBoards(ctx)],
+  [CA_STREAMLINE_DISTRICTS.key, (ctx) => readCaStreamlineDistricts(ctx)],
+  [RURAL_WATER_IMPACT_SOURCE.key, (ctx) => readRuralWaterImpactBoards(ctx, 'CA')],
   ...countyLocalDirectoryReaders('CA'),
   civicPatchVerifiedReader('CA'),
 ];

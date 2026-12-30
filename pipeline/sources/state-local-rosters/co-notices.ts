@@ -190,6 +190,7 @@ export const NoticeEvidence = z
       .max(10)
       .refine((v) => dateOf(v) !== null),
     signedOn: z.iso.date().optional(),
+    datedUnsure: z.boolean().optional(),
     election: z
       .string()
       .max(10)
@@ -212,8 +213,9 @@ export const NoticeEvidence = z
   );
 export type NoticeEvidence = z.infer<typeof NoticeEvidence>;
 
-/** Returns the ISO signing date (`YYYY-MM-DD`) of a Colorado SDA notice as its content day. */
+/** Returns the ISO signing date (`YYYY-MM-DD`) of a Colorado SDA notice, or null when unsure. */
 export function noticeSigningDay(n: NoticeEvidence): string | null {
+  if (n.datedUnsure === true) return null;
   return n.signedOn ?? dateOf(n.dated);
 }
 
@@ -260,17 +262,36 @@ export type NoticeSeatHold =
 /**
  * Resolves the notice's filing date, upcoming regular election date, and the following biennial
  * regular election date (two years later, e.g. 2027-05-04 -> 2029-05-08), or null when invalid.
+ *
+ * Also recognizes a January typed-old-year slip (e.g. clerk signs in January 2026 and types
+ * `01/14/2025` while correctly naming the next regular election `05/04/2027`): returns the
+ * valid election dates with `datedUnsure: true` so the board names are kept without trusting
+ * the printed signing year.
  */
 export function noticeElectionDates(n: NoticeEvidence): {
   readonly written: string;
   readonly election: string;
   readonly followingElection: string;
+  readonly datedUnsure: boolean;
 } | null {
   const written = dateOf(n.dated);
   const election = dateOf(n.election);
-  if (!written || !election || nextRegular(written) !== election) return null;
-  const followingElection = regularSpecialDistrictElection(Number(election.slice(0, 4)) + 2);
-  return { written, election, followingElection };
+  if (!written || !election) return null;
+  const electionYear = Number(election.slice(0, 4));
+  if (electionYear % 2 !== 1 || regularSpecialDistrictElection(electionYear) !== election) {
+    return null;
+  }
+  const followingElection = regularSpecialDistrictElection(electionYear + 2);
+  if (nextRegular(written) === election) {
+    return { written, election, followingElection, datedUnsure: n.datedUnsure === true };
+  }
+  if (written.slice(5, 7) === '01') {
+    const writtenPlusOne = `${String(Number(written.slice(0, 4)) + 1)}${written.slice(4)}`;
+    if (nextRegular(writtenPlusOne) === election) {
+      return { written, election, followingElection, datedUnsure: true };
+    }
+  }
+  return null;
 }
 
 /**
@@ -317,6 +338,15 @@ export function noticeSeatHold(
 export function isCurrentNotice(n: NoticeEvidence, link: NoticeLink, county: string, day: string) {
   const dates = noticeElectionDates(n);
   if (!dates || dates.written > day) return false;
+  // A January typed-old-year slip only applies to a current/upcoming election cycle (or its
+  // 60-day turnover hold); notices pointing to a past election cycle (e.g. May 2023 or May 2025)
+  // are truly old and must not be accepted via the year-slip rule.
+  if (dates.datedUnsure && nextRegular(dates.written) !== dates.election && day > dates.election) {
+    const elapsed =
+      (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${dates.election}T00:00:00.000Z`)) /
+      86_400_000;
+    if (elapsed > CO_NOTICE_HOLD_DAYS) return false;
+  }
   if (!n.members.some((member) => noticeSeatHold(n, member, day).status !== 'expired')) {
     return false;
   }
@@ -405,12 +435,20 @@ export function parseCoNotice(
   }
   if (members.length === 0) return { kind: 'identity' };
   const signedOn = dateOf(dated);
+  const electionDay = dateOf(election);
+  const isJanuaryOldYearSlip =
+    signedOn !== null &&
+    electionDay !== null &&
+    nextRegular(signedOn) !== electionDay &&
+    signedOn.slice(5, 7) === '01' &&
+    nextRegular(`${String(Number(signedOn.slice(0, 4)) + 1)}${signedOn.slice(4)}`) === electionDay;
   const meeting = extractCoNoticeMeeting($);
   const row = NoticeEvidence.safeParse({
     district,
     county: location,
     dated,
-    ...(signedOn ? { signedOn } : {}),
+    ...(signedOn && !isJanuaryOldYearSlip ? { signedOn } : {}),
+    ...(isJanuaryOldYearSlip ? { datedUnsure: true } : {}),
     election,
     members,
     vacancies,

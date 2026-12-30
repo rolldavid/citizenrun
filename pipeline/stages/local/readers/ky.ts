@@ -18,6 +18,10 @@ import {
   KY_DLG_CITIES,
   readKyDlgCities,
 } from '../../../sources/state-local-rosters/ky-dlg-cities.ts';
+import {
+  KY_KREF_CONSERVATION,
+  readKyKrefConservation,
+} from '../../../sources/state-local-rosters/ky-kref-conservation.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
@@ -27,6 +31,7 @@ export const READERS: readonly DirectoryReader[] = [
   [KY_DOR_PVA.key, (ctx) => readKyDorPva(ctx)],
   [KY_KACO_OFFICIALS.key, readKyKacoOfficials],
   [KY_DLG_CITIES.key, (ctx) => readKyDlgCities(ctx)],
+  [KY_KREF_CONSERVATION.key, (ctx) => readKyKrefConservation(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [...kySources.map((s) => s.key), KY_COURTS.key];

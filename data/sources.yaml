@@ -82728,3 +82728,98 @@
   notes: 'Walks A-Z letter index pages and individual member pages, keeping Town of X entries as listed by the association with date, disambiguating duplicate NY town names by county, and yielding to official November 2025 and 2026 election results.'
   cadence: monthly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-streamline-districts
+  kind: crawl_host
+  name: 'California Special District Streamline Board Pages'
+  publisher: 'California special districts (Streamline)'
+  url: https://www.specialdistrict.org/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public board-of-directors pages hosted by California special districts on Streamline (<host>.specialdistrict.org/board-members). Name-bearing hosts verify title on /board-members; acronym hosts verify title and California footer on the home page first. Excludes staff and drops contact fields.'
+  licence_spdx: null
+  attribution: 'California special districts (Streamline)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [specialdistrict.org]
+  fetch_class: crawl
+  notes: 'Candidate registry of 324 vendor host pairs across 229 California special districts without another source; supports both card and cardless table/list layouts and holds expired terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: rural-water-impact-boards
+  kind: crawl_host
+  name: 'Rural Water Impact / MunicipalImpact District Board Pages'
+  publisher: 'Special districts (Rural Water Impact / MunicipalImpact)'
+  url: https://www.myruralwater.com/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public /board-members pages hosted by elected special districts on Rural Water Impact and MunicipalImpact. Verifies page title and footer state/ZIP against the target unit, excludes staff and appointed persons, counts explicit vacancies, and drops the Contact column.'
+  licence_spdx: null
+  attribution: 'Special districts (Rural Water Impact / MunicipalImpact)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: US
+  hosts: [myruralwater.com, municipalimpact.com]
+  fetch_class: crawl
+  notes: 'Reads verified elected water, sewer, utility, and community services district boards across TX, CA, MO, MT, ID, NM, WY, and NC at /board-members.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-extension-councils
+  kind: crawl_host
+  name: 'Missouri County University Extension Council Election Notices'
+  publisher: 'University of Missouri Extension'
+  url: https://extension.missouri.edu/counties/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public county university extension council January election notices published under RSMo 262.550 to 262.620. Reads January voting windows, printed district/seat counts, and elected-seat nominees while excluding appointed farm-group, municipal, and county-commission members.'
+  licence_spdx: null
+  attribution: 'University of Missouri Extension'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  hosts: [extension.missouri.edu]
+  fetch_class: crawl
+  notes: 'Tracks January extension council elections (4-29 January) across Missouri counties; leaves seat/district counts null whenever a notice omits them.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-icmea-coroners
+  kind: crawl_host
+  name: 'Illinois Coroners and Medical Examiners Association Roster'
+  publisher: 'Illinois Coroners and Medical Examiners Association'
+  url: https://coronersillinois.org/roster/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public association roster of sitting elected Illinois county coroners (Ill. Const. art. VII, § 4(c); Cook County appointed Medical Examiner excluded). Reads only the coroner name and county title line; addresses, phones, emails, and District Member labels are discarded. County pages and election results take precedence.'
+  licence_spdx: null
+  attribution: 'Illinois Coroners and Medical Examiners Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: IL
+  hosts: [coronersillinois.org]
+  fetch_class: adapter
+  notes: 'Association fallback source for Illinois county coroners with 85-county minimum guard and duplicate-county conflict refusal.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-kref-conservation
+  kind: adapter
+  name: 'Kentucky Registry of Election Finance Unopposed Soil Conservation Supervisors'
+  publisher: 'Kentucky Registry of Election Finance'
+  url: https://secure.kentucky.gov/kref/publicsearch/ExportSearch
+  terms_url: https://secure.kentucky.gov/kref/publicsearch/CandidateSearch
+  terms_read_on: 2026-12-30
+  basis: 'Public candidate search export published by the Kentucky Registry of Election Finance for SOIL CONSERVATION OFFICER (3)/(4) filings under KRS 262.240. Reads only candidate name, office sought, county, and election date/type and drops all money and contact columns. Seats unopposed supervisors only when candidate count <= open seats and no county soil contest exists.'
+  licence_spdx: null
+  attribution: 'Kentucky Registry of Election Finance'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: KY
+  hosts: [secure.kentucky.gov]
+  fetch_class: adapter
+  notes: 'Fills unopposed staggered soil conservation district supervisor seats (term starting 4 January following November general election; Logan County excluded).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
