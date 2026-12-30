@@ -328,21 +328,26 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     [canSend, chatId, chats, client, otherId, showFailure],
   );
 
-  const ordinary = refusedSends(useLocalSends({ conversationId, recipientId: otherId }));
-  const unsent = ordinary.map((send) =>
-    refusedEntry(send, {
-      viewerId: me?.id ?? '',
-      conversationId: conversationId ?? '',
-      retry: canSend
-        ? ({ variables: { input } }) => {
-            discardRefused(client, input.id);
-            onSend(input.body ?? '');
-          }
-        : null,
-      discard: (message) => {
-        discardRefused(client, message);
-      },
-    }),
+  const sends = useLocalSends({ conversationId, recipientId: otherId });
+  const viewerId = me?.id ?? '';
+  const unsent = useMemo(
+    () =>
+      refusedSends(sends).map((send) =>
+        refusedEntry(send, {
+          viewerId,
+          conversationId: conversationId ?? '',
+          retry: canSend
+            ? ({ variables: { input } }) => {
+                discardRefused(client, input.id);
+                onSend(input.body ?? '');
+              }
+            : null,
+          discard: (message) => {
+            discardRefused(client, message);
+          },
+        }),
+      ),
+    [sends, viewerId, conversationId, canSend, client, onSend],
   );
 
   const onAccept = useCallback(() => {

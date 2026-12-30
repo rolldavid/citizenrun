@@ -16,14 +16,15 @@ import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
+import { authFake } from '@/test/platform/auth';
 import { privateCoreFake } from '@/test/platform/private-core';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 
 import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 
-import { LiveInbox } from './live-chats';
-import { ThreadScreen } from './thread-screen';
+import { LiveInbox } from '../screens/live-chats';
+import { ThreadScreen } from '../screens/thread-screen';
 
 vi.mock('expo-router', async () => {
   const { routerModule } = await import('@/test/router-mock');
@@ -86,6 +87,7 @@ beforeEach(() => {
   stub = installApiStub([]);
   configureTestApiClient();
   privateCoreFake.reset();
+  authFake.reset();
   readSessionPersonWith(() => ({
     id: fixtureMe().id,
     signedInAt: '2026-11-16T12:00:00.000Z',
@@ -192,6 +194,19 @@ it.each([
   await waitFor(() => {
     expect(text()).toContain(PAUSED);
   });
+  expect(screen.queryByTestId('messages.composer')).toBeNull();
+});
+
+it('opens nothing in a page that holds the scripts of a sign-in, which is loaded anew', async () => {
+  privateCoreFake.keep(fixtureMe().id);
+  authFake.putScripts();
+  begun(true);
+  answerThread();
+  await draw(<ThreadScreen routeId={ID} />);
+  await waitFor(() => {
+    expect(authFake.calls).toEqual([{ op: 'leaveScripts' }]);
+  });
+  expect(privateCoreFake.opened).toEqual([]);
   expect(screen.queryByTestId('messages.composer')).toBeNull();
 });
 

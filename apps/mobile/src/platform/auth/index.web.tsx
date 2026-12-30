@@ -317,6 +317,14 @@ export const auth: Auth = {
   },
   AppleSignInButton,
   GoogleSignInButton,
+  leaveScripts: () => {
+    if (scripts.size === 0) return false;
+    // Once the address of the page the person came to stands in the browser.
+    setTimeout(() => {
+      window.location.reload();
+    }, 0);
+    return true;
+  },
   clearProviderState: () => {
     try {
       window.google?.accounts.id.disableAutoSelect();

@@ -91,4 +91,7 @@ export interface Auth {
   GoogleSignInButton: ComponentType<GoogleSignInButtonProps>;
   /** Forgets the provider's remembered account, so the next sign-in asks again. Never rejects. Called by session.endLocal(). */
   clearProviderState(): Promise<void>;
+  /** Web: loads the page anew where a provider's script is in it, which could read all that the page then
+   *  shows, and answers true; what calls it goes no further. False where none is. Phones: false. */
+  leaveScripts(): boolean;
 }

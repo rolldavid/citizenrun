@@ -398,6 +398,7 @@ export const auth: Auth = {
   },
   AppleSignInButton,
   GoogleSignInButton,
+  leaveScripts: () => false,
   clearProviderState: async () => {
     if (!googleReady) {
       return;

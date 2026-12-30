@@ -24,7 +24,7 @@ import {
 import type { GuardSession } from '@/lib/navigation';
 import { reportOptimisticFailure } from '@/lib/optimistic-failures';
 import { followVisitorPath, setPendingActionResult } from '@/lib/pending-action';
-import { followPrivateStanding } from '@/lib/protected-chats';
+import { followPrivateStanding, privateStandingOf } from '@/lib/protected-chats';
 import { usePushWiring } from '@/lib/push-wiring';
 import { useLiveUpdates } from '@/lib/realtime';
 import { holdSession } from '@/lib/session-generation';
@@ -39,6 +39,7 @@ import { setViewerPresence } from '@/lib/viewer';
 import type { ViewerPresence } from '@/lib/viewer';
 import { askWithPress } from '@/lib/visitor-press';
 import { clearVisitorZip } from '@/lib/visitor-zip';
+import { auth } from '@/platform/auth';
 import { links } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
 import { session } from '@/platform/session';
@@ -139,8 +140,18 @@ export function useRootViewModel(): RootViewModel {
   }, [routeClass]);
 
   // What the person pressed before they had an account runs once, now that they have one (D-1088).
+  // Where private chats may follow, first in a page without the scripts of the sign-in.
+  const hasLeft = useRef(false);
   useEffect(() => {
-    if (isReady && landed) void runPendingAction(me, client);
+    if (!isReady || !landed) {
+      hasLeft.current = false;
+      return;
+    }
+    if (!hasLeft.current) {
+      if (privateStandingOf(me) !== 'none' && auth.leaveScripts()) return;
+      hasLeft.current = true;
+    }
+    void runPendingAction(me, client);
   }, [isReady, landed, me, client]);
 
   const system = systemScreenFor({

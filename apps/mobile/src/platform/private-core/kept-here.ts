@@ -32,18 +32,14 @@ async function dropDatabase(name: string): Promise<void> {
 
 async function dropKey(account: string): Promise<void> {
   const opening = globalThis.indexedDB.open(KEYS_DATABASE);
-  let isNone = false;
   // There was none: the opening is taken back, and none is made.
-  opening.onupgradeneeded = () => {
-    isNone = true;
-    opening.transaction?.abort();
-  };
-  try {
-    await done(opening);
-  } catch (error) {
-    if (isNone) return;
-    throw error;
-  }
+  const isNone = new Promise<true>((resolve) => {
+    opening.onupgradeneeded = () => {
+      opening.transaction?.abort();
+      resolve(true);
+    };
+  });
+  if ((await Promise.race([isNone, done(opening)])) === true) return;
   const database = opening.result;
   try {
     if (database.objectStoreNames.contains(KEYS_TABLE)) {

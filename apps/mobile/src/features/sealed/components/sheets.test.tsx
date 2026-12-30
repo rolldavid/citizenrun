@@ -271,7 +271,7 @@ describe('the small parts', () => {
     const [onKeep, onClose] = [vi.fn(), vi.fn()];
     await draw(<ChatsCardRow card={{ kind: 'keep', onKeep, onClose }} />);
     expect(text()).toContain('Get private messages in this browser');
-    expect(text()).toContain('removed when you close the browser');
+    expect(text()).toContain('only for now');
     press('sealed.card-keep-trusted');
     press('sealed.card-keep-session');
     press('sealed.card-close');
@@ -285,7 +285,7 @@ describe('the small parts', () => {
     for (const said of [
       'Keep your private chats in this browser?',
       'Until you sign out.',
-      "Removed when you close the browser. They can't be brought back.",
+      'Removed when you sign out or close the browser. Some browsers bring closed tabs back.',
     ]) {
       expect(text()).toContain(said);
     }

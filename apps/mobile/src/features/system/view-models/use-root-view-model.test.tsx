@@ -32,6 +32,7 @@ import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubRoute } from '@/test/api-stub';
 import { ageAssuranceFake } from '@/test/platform/age-assurance';
+import { authFake } from '@/test/platform/auth';
 import { linksFake } from '@/test/platform/links';
 import { pushFake } from '@/test/platform/push';
 import { queryClientFake } from '@/test/platform/query-client';
@@ -296,6 +297,36 @@ describe('useRootViewModel', () => {
     rerender();
     await settle();
     expect(requestsTo('POST', path)).toHaveLength(1);
+  });
+
+  it('loads the page anew after a sign-in where private chats may follow, before anything else is done', async () => {
+    const path = '/v1/offices/01890000-0000-7000-8000-000000009901/bookmark';
+    const me = fixtureMe();
+    const flags = { ...me.flags, protectedChats: { enabled: true, message: null } };
+    storageFake.seed({
+      'action.pending': {
+        action: {
+          kind: 'bookmark_office',
+          officeId: '01890000-0000-7000-8000-000000009901',
+          slug: 'wren-county-clerk',
+        },
+        from: 'page',
+        savedAt: new Date().toISOString(),
+      },
+    });
+    authFake.putScripts();
+    setRoute('/');
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute({ ...me, flags }), { method: 'POST', path, reply: json(200, {}) }]);
+    await readyHook();
+    await waitFor(() => {
+      expect(authFake.calls).toContainEqual({ op: 'leaveScripts' });
+    });
+    await settle();
+    // The press waits in the tab for the page that comes.
+    expect(requestsTo('POST', path)).toEqual([]);
+    expect(storage.get('action.pending')).not.toBeNull();
+    authFake.reset();
   });
 
   it('a read past the daily limit is known to every screen', async () => {

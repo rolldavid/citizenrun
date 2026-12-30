@@ -9,6 +9,7 @@ import {
   usePrivateStanding,
 } from '@/lib/protected-chats';
 import type { PrivateChats } from '@/lib/protected-chats';
+import { auth } from '@/platform/auth';
 
 const code = onDemand(() => import('../data/open-private-chats'));
 
@@ -21,6 +22,8 @@ let wasPaused = false;
 function open(account: string, isPaused: boolean): void {
   wasPaused = isPaused;
   showPrivateChats(OPENING);
+  // They open in a page of their own code alone.
+  if (auth.leaveScripts()) return;
   code.load().then(
     ({ openPrivateChats }) => {
       // Two may have asked meanwhile; the last one knows how they stand.

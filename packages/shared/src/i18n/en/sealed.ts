@@ -133,19 +133,21 @@ export const sealed = {
     recoveryFailed: "That didn't work. Your chats stay on this device.",
     browser: 'This browser',
     session: 'Use for this session',
-    sessionBody: 'Removed when you close the browser.',
+    sessionBody: 'Removed when you sign out or close the browser.',
     trust: 'Trust this browser',
-    trustBody: 'Stays until you sign out.',
+    trustBody:
+      'Stays until you sign out. If your sign-in runs out, your chats wait 30 days for you.',
     browserNote: 'In a browser, protection also depends on our server.',
   },
   keep: {
     title: 'Keep your private chats in this browser?',
     card: 'Get private messages in this browser',
-    cardBody: 'Kept until you sign out, or removed when you close the browser.',
+    cardBody: 'Kept until you sign out, or only for now.',
     here: 'Keep them here',
-    hereBody: 'Until you sign out.',
+    hereBody: 'Until you sign out. If your sign-in runs out, they wait 30 days for you.',
     now: 'Only for now',
-    nowBody: "Removed when you close the browser. They can't be brought back.",
+    nowBody:
+      'Removed when you sign out or close the browser. Some browsers bring closed tabs back.',
   },
   signOut: {
     browserTitle: 'Sign out?',

@@ -39,6 +39,8 @@ const pause = (ms: number): Promise<void> =>
     setTimeout(resolve, ms);
   });
 
+const inChats = (): boolean => isInChats;
+
 /** The question that has not been sent yet: all who ask meanwhile share it. */
 let asking: Promise<void> | null = null;
 let askedAt = -Infinity;
@@ -55,7 +57,7 @@ function ask(client: QueryClient): Promise<void> {
     const queryKey = liveKeys.chatsUnread();
     await client.refetchQueries({ queryKey, type: 'active' });
     const state = client.getQueryState<ChatsUnread>(queryKey);
-    if (state === undefined || state.dataUpdatedAt < askedAt || isInChats) return;
+    if (state === undefined || state.dataUpdatedAt < askedAt || inChats()) return;
     // An older server does not say it.
     const counts: Partial<ChatsUnread> | undefined = state.data;
     if (counts?.waiting === true) set(true);
