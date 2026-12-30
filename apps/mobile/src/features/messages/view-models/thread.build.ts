@@ -236,6 +236,16 @@ export function sharedHrefFor(shared: SharedItem | null): Href | null {
   }
 }
 
+/**
+ * An own message with the photo as the device that sent it still holds it: the server has none until
+ * its check is over, and nothing is loaded again after it.
+ */
+function withHeldPhoto(message: MessageView, held: LocalAttachment | null): MessageView {
+  if (held?.kind !== 'photo' || message.removed || message.status === 'blocked') return message;
+  const media = localPhoto(message.id, held);
+  return { ...message, photo: { thumb: media, full: media } };
+}
+
 function confirmedEntry(
   message: MessageView,
   input: { initialNewestId: string; revealed: ReadonlySet<string>; bind: ThreadBinders },
@@ -244,9 +254,10 @@ function confirmedEntry(
   const id = message.id;
   const isRevealed = revealed.has(id);
   const arrivedNow = id > initialNewestId;
+  const held = message.isOwn ? localFileOf(id) : null;
   return {
-    message,
-    localAttachment: message.isOwn ? localFileOf(id) : null,
+    message: withHeldPhoto(message, held),
+    localAttachment: held,
     local: null,
     failureCode: null,
     revealed: isRevealed,

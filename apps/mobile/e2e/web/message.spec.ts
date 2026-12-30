@@ -238,13 +238,15 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     await threadReady(bInbox);
     await expect(bubbles(bInbox, HELLO).last()).toBeVisible();
     const seen = a.page.getByTestId(messages.seen);
-    await expect(seen).toBeVisible({ timeout: LIVE_MS });
-    const seenBox = await seen.boundingBox();
-    const newestHello = await lowest(hello);
-    if (seenBox === null || newestHello === null) {
-      throw new Error('"Seen" or the message is not drawn');
-    }
-    expect(seenBox.y).toBeGreaterThanOrEqual(newestHello.bottom - 1);
+    // It may stand under an older message until B has read this one.
+    await expect(async () => {
+      const seenBox = await seen.boundingBox();
+      const newestHello = await lowest(hello);
+      if (seenBox === null || newestHello === null) {
+        throw new Error('"Seen" or the message is not drawn');
+      }
+      expect(seenBox.y).toBeGreaterThanOrEqual(newestHello.bottom - 1);
+    }).toPass({ timeout: LIVE_MS });
     await expectNoA11yViolations(a.page);
     await shot(a.page, 'messages-thread', { mask: timeMasks(a.page) });
     const replies = bubbles(a.page, REPLY);
@@ -282,7 +284,8 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     const requestsRow = bInbox.getByTestId(messages.requestsRow);
     await expect(requestsRow).toContainText(/[1-9]/);
     await requestsRow.click();
-    const rows = bInbox.getByTestId(messages.row);
+    // The inbox stays in the document behind the requests of a phone, with older requests of these words.
+    const rows = bInbox.getByTestId(messages.row).filter({ visible: true });
     const requestRow = rows
       .filter({ hasText: REQUESTS[2] })
       .or(rows.filter({ hasText: c.handle }))
@@ -344,7 +347,10 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     await a.page.bringToFront();
     const [chooser] = await Promise.all([
       a.page.waitForEvent('filechooser'),
-      a.page.getByTestId(messages.attach).click(),
+      a.page
+        .getByTestId(messages.attach)
+        .click()
+        .then(() => a.page.getByRole('menuitem', { name: t('messages:composer.photo') }).click()),
     ]);
     await chooser.setFiles(PHOTO);
     const photoAnswered = a.page.waitForResponse((r) => isSend(r.request()));
@@ -355,15 +361,11 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     // The photo is the newest message of the thread on both pages: the bubble drawn lowest.
     const newestOfA = (): Promise<Drawn | null> => lowest(a.page.getByTestId(messages.bubble));
     const newestOfB = (): Promise<Drawn | null> => lowest(bInbox.getByTestId(messages.bubble));
-    await expect
-      .poll(async () => (await newestOfA())?.text ?? '', {
-        message: "A's photo is being processed",
-      })
-      .toContain(t('common:ui.message.processing'));
+    // A sees their own copy at once, while the photo is processed.
     await expect
       .poll(async () => (await newestOfA())?.photo ?? false, {
         message: "A's newest bubble shows the photo",
-        timeout: PROCESSED_MS,
+        timeout: LIVE_MS,
       })
       .toBe(true);
     await expect

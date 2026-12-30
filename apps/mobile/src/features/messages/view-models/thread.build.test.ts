@@ -11,6 +11,7 @@ import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixturePost, fixtureUser } from '@/lib/view-models/__fixtures__/social';
 
 import type { LocalAttachment } from '../data/chat-types';
+import { keepLocalFile, noteSent, releaseLocalFile } from '../data/local-files';
 import type { LocalSend, LocalSendState } from '../data/use-send-message';
 import type { MessagePage } from '../data/use-thread';
 
@@ -422,6 +423,28 @@ describe('thread rules', () => {
       sizeBytes: 184_000,
     });
     expect(bare.shared).toBeNull();
+  });
+
+  it("one's own photo goes on being drawn from the device once it is stored", () => {
+    const photoOf = (fields: Partial<MessageView>) =>
+      thread([message(5, { body: null, ...fields })])[0]?.message.photo ?? null;
+    const drawn = localMessageView(
+      send(5, { local: { attachment: LOCAL_PHOTO, sharing: null } }),
+      VIEWER,
+      CONVERSATION,
+    ).photo;
+    const served = { ...drawn?.full, key: 'media/served', url: 'https://media.example.test/5' };
+    const photo = { thumb: served, full: served } as MessageView['photo'];
+    keepLocalFile(idAt(5), LOCAL_PHOTO, []);
+    noteSent(idAt(5));
+    expect(photoOf({ status: 'processing' })).toEqual(drawn);
+    expect(photoOf({ photo })).toEqual(drawn);
+    // One that did not pass, or was removed, is not drawn.
+    expect(photoOf({ status: 'blocked' })).toBeNull();
+    expect(photoOf({ removed: true })).toBeNull();
+    releaseLocalFile(idAt(5));
+    expect(photoOf({ status: 'processing' })).toBeNull();
+    expect(photoOf({ photo })).toEqual(photo);
   });
 
   it('thread order and dedupe', () => {
