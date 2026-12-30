@@ -155,6 +155,7 @@ const ME: Json = {
     webVideoOpen: open,
     dmsOpen: open,
     sharesOpen: open,
+    protectedChats: { enabled: false, message: null },
   },
   personalize: true,
   dmPolicy: 'everyone',

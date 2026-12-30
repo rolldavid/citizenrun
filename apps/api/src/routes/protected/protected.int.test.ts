@@ -387,7 +387,10 @@ describe('a chat of two people', () => {
       await ann.post('/protected-chats', ann.chatWith(ann).chat),
       'cannot_message_self',
     );
-    const gone = await insertUser(testApp.deps.db, { status: 'suspended' });
+    const gone = await insertUser(testApp.deps.db, {
+      status: 'suspended',
+      suspendedAt: testApp.deps.clock.now(),
+    });
     const { chat } = ann.chatWith(ben);
     await refused(await ann.post('/protected-chats', { ...chat, person: gone.id }), 'not_found');
     expect(await getTestDb().$count(conversations, eq(conversations.userA, gone.id))).toBe(0);

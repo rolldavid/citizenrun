@@ -58,6 +58,7 @@ type FlagKey =
   | 'shares_open'
   | 'uploads_open'
   | 'web_video_open'
+  | 'protected_chats'
   | 'ai_screening_on';
 
 // Each request comes from an address of its own (TEST-NET-3), so no per-address window is shared.
@@ -129,6 +130,14 @@ async function createShare(testApp: TestApp, viewer: Member): Promise<TestRespon
     client: IOS,
     ip: freshIp(),
     body: { id: idAt(testApp.deps.clock.now()), type: 'office', key: office.id },
+  });
+}
+
+function listDevices(testApp: TestApp, viewer: Member): Promise<TestResponse> {
+  return testApp.request.get('/v1/chat-devices', {
+    auth: viewer.auth,
+    client: IOS,
+    ip: freshIp(),
   });
 }
 
@@ -271,6 +280,17 @@ function switchCases(testApp: TestApp, postId: string): SwitchCase[] {
       },
     },
     {
+      key: 'protected_chats',
+      meKey: 'protectedChats',
+      whileOff: async (viewer) => {
+        await expectRefused(await listDevices(testApp, viewer), 'protected_paused');
+      },
+      whenOn: async (viewer) => {
+        // Open: there is only no list of devices yet.
+        await expectRefused(await listDevices(testApp, viewer), 'not_found');
+      },
+    },
+    {
       key: 'uploads_open',
       meKey: 'uploadsOpen',
       whileOff: async (viewer) => {
@@ -332,6 +352,7 @@ function switchCases(testApp: TestApp, postId: string): SwitchCase[] {
 const ME_KEYS = [
   'dmsOpen',
   'postingOpen',
+  'protectedChats',
   'sharesOpen',
   'signupsOpen',
   'uploadsOpen',
@@ -345,8 +366,9 @@ describe('the kill switches', () => {
     const admin = await insertUser(db, { role: 'admin' });
     const viewer = await member(testApp);
     const post = await insertPost(db, { caption: 'Fixture post.' });
-    // The one switch the database starts with off.
+    // The two switches the database starts with off.
     await setFlag(testApp, admin.id, 'shares_open', true, null);
+    await setFlag(testApp, admin.id, 'protected_chats', true, null);
 
     for (const entry of switchCases(testApp, post.id)) {
       const message = `Fixture pause of ${entry.key}.`;
