@@ -40,7 +40,11 @@ const NOW = new Date('2027-01-15T12:00:00.000Z');
 const HOUR = 3_600_000;
 const OFFICE = fixtureOfficeSummary();
 const RUN: PendingAction = { kind: 'run', officeId: OFFICE.id, slug: OFFICE.slug };
-const HIGHLIGHTS: LandingHighlights = { offices: [OFFICE], strip: [] };
+const HIGHLIGHTS: LandingHighlights = {
+  offices: [OFFICE],
+  strip: [],
+  open: { dms: true, rooms: true, activity: true },
+};
 const WAITING = 'auth.waiting';
 const TOO_OLD = 'auth.waiting-too-old';
 
@@ -203,7 +207,15 @@ describe('AuthHalves', () => {
     view.unmount();
     queryClient.get().clear();
     stub.use([
-      { method: 'GET', path: '/v1/landing', reply: json(200, { offices: [], strip: [] }) },
+      {
+        method: 'GET',
+        path: '/v1/landing',
+        reply: json(200, {
+          offices: [],
+          strip: [],
+          open: { dms: true, rooms: true, activity: true },
+        }),
+      },
     ]);
     draw();
     await waitFor(() => {
@@ -241,7 +253,15 @@ describe('AuthHalves', () => {
     setViewport(1440, 900);
     const board = fixtureOfficeSummary({ officeTypeId: 'school-board', title: 'Fixture Trustee' });
     stub.use([
-      { method: 'GET', path: '/v1/landing', reply: json(200, { offices: [board], strip: [] }) },
+      {
+        method: 'GET',
+        path: '/v1/landing',
+        reply: json(200, {
+          offices: [board],
+          strip: [],
+          open: { dms: true, rooms: true, activity: true },
+        }),
+      },
     ]);
     draw();
     const half = screen.getByTestId('auth.hero-half');
@@ -339,7 +359,17 @@ describe('AuthHalves', () => {
     });
 
     const highlights = (...offices: OfficeSummary[]): void => {
-      stub.use([{ method: 'GET', path: '/v1/landing', reply: json(200, { offices, strip: [] }) }]);
+      stub.use([
+        {
+          method: 'GET',
+          path: '/v1/landing',
+          reply: json(200, {
+            offices,
+            strip: [],
+            open: { dms: true, rooms: true, activity: true },
+          }),
+        },
+      ]);
     };
 
     it('an office on a phone says its place, and its pay where there is room for that too', async () => {

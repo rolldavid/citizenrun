@@ -1,6 +1,7 @@
 import {
   BRAND,
   brandVariant,
+  LANDING_PATH,
   movedPath,
   RETIRED_CREATE_PATH,
   routeClassOf,
@@ -31,7 +32,8 @@ export type Breakpoint = 'compact' | 'medium' | 'expanded';
 export type GuardSystemScreen = 'update';
 export type GuardSession =
   | { kind: 'none' } // no session
-  | { kind: 'pending' } // a session may exist; Me not loaded
+  // A session may exist; Me not loaded. `held`: the device holds one.
+  | { kind: 'pending'; held?: true }
   | { kind: 'ready'; onboardingStep: OnboardingStep; role: 'user' | 'admin' };
 export type GuardInput = {
   path: string; // the target's path, no query string, no hash
@@ -126,8 +128,8 @@ function redirect(to: Href): GuardResult {
 
 /** Where the page the guard is asked about is now; null for one that stayed. */
 function movedTarget({ path, query = '', next }: GuardInput): string | null {
-  if (path === '/') {
-    return movedPath(next === null ? '/' : `/?next=${encodeURIComponent(next)}`);
+  if (path === LANDING_PATH) {
+    return movedPath(next === null ? LANDING_PATH : `/?next=${encodeURIComponent(next)}`);
   }
   return movedPath(`${path}${query}`);
 }
@@ -149,6 +151,15 @@ export function resolveGuard(input: GuardInput): GuardResult {
   if (moved !== null) {
     const there = resolveGuard({ ...input, path: moved, query: '', next: null });
     return there.kind === 'stay' ? redirect(moved) : there;
+  }
+
+  // The landing is a visitor's (D-1184); who has a session goes to Explore, or to what stands before it.
+  if (
+    input.path === LANDING_PATH &&
+    (current.kind === 'ready' || (current.kind === 'pending' && current.held === true))
+  ) {
+    const there = resolveGuard({ ...input, path: START_PATH, query: '', next: null });
+    return there.kind === 'stay' ? redirect(START_PATH) : there;
   }
 
   if (current.kind === 'none') {
@@ -343,18 +354,18 @@ export function dismissTo(path: string): void {
 let leftPath: string | null = null;
 
 /**
- * Opens Explore for a person whose session ends here and dismisses the pages over it: Back would lead the
+ * Opens the landing for a person whose session ends here and dismisses the pages over it: Back would lead the
  * next person to their addresses. Tabs opened twice, as a wide window can, keep the lower ones. Nobody is
  * asked to sign in for the page they leave.
  */
 export function leaveForStart(): void {
   leftPath = currentPath();
-  dismissTo(START_PATH);
+  dismissTo(LANDING_PATH);
 }
 
 /** Whether the app still shows the page `leaveForStart` is leaving: the router goes a moment later. */
 export function isLeaving(path: string): boolean {
-  if (path === START_PATH || path !== leftPath) leftPath = null;
+  if (path === LANDING_PATH || path !== leftPath) leftPath = null;
   return leftPath !== null;
 }
 

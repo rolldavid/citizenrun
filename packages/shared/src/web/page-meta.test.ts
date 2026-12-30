@@ -10,6 +10,7 @@ import {
   cutAtSentenceEnd,
   cutAtWord,
   explorePageMeta,
+  landingPageMeta,
   measurePageMeta,
   methodPageMeta,
   notFoundPageMeta,
@@ -568,6 +569,18 @@ describe('the public page heads', () => {
     });
     expect(meta.robots).toBe('index');
     expect(meta.ogType).toBe('website');
+    expect(PublicPageMetaSchema.parse(meta)).toEqual(meta);
+  });
+
+  it('landing meta: the words of the start, at the address of the site', () => {
+    const meta = landingPageMeta(ctx({ image: { hash: HASH, alt: 'Fixture alt' } }));
+    expect(meta.title).toBe('Fixture App: see who represents you');
+    expect(meta.description).toBe(
+      'Find the public offices around you, who holds them and who is running, and follow the ones you care about.',
+    );
+    expect(meta.canonicalUrl).toBe('https://app.example.test/');
+    expect(meta.image?.url).toBe(`https://app.example.test/og/default/site.png?v=${HASH}`);
+    expect(meta.robots).toBe('index');
     expect(PublicPageMetaSchema.parse(meta)).toEqual(meta);
   });
 

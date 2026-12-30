@@ -89,7 +89,7 @@ const LANDING_PAGE: PublicPageData = {
   route: 'landing',
   params: {},
   mode: 'initial',
-  data: { offices: [fixtureOfficeSummary()] },
+  data: { open: { dms: true, rooms: true, activity: true }, offices: [fixtureOfficeSummary()] },
 };
 
 function closeBarNow(): void {

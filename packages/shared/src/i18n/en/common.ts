@@ -486,6 +486,7 @@ export const common = {
       button: '{{name}}, account menu',
     },
     visitor: {
+      start: '{{appName}}, the start page',
       prompt: 'Follow races, save offices, start a run plan.',
       signUp: 'Sign up',
       logIn: 'Sign in',

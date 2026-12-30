@@ -650,6 +650,70 @@ function exploreHeroRules(): string[] {
   ];
 }
 
+/**
+ * The rules of the landing's first view as the server writes it, one per line: the top bar, the
+ * headline with the ways in, one office, then the steps and the end in words. It scrolls in its own
+ * box, as the app's page does, until the app takes its place.
+ */
+function landingHeroRules(): string[] {
+  const from = (width: number, rules: string): string =>
+    `@media (min-width:${px(width)}){${rules}}`;
+  const { side, header, text, field, fieldHeight } = size.landing;
+  const sky =
+    'background:var(--glow-coral) 78% -34vw/120vw 120vw no-repeat,var(--gradient-hero);background-color:var(--brand)';
+  const pill = `display:inline-flex;align-items:center;min-height:${px(size.target)};padding:0 ${px(space.x3)};font:${cssFont('label')}`;
+  const go = `display:flex;align-items:center;justify-content:center;min-height:${px(size.buttonLarge)};padding:0 ${px(space.x6)};border-radius:${px(radius.control)};background:var(--on-hero);color:var(--hero-ink);font:${cssFont('leadCompactStrong')};box-shadow:var(--shadow-overlay)`;
+  return [
+    `:root{${tileProperties('light')}}`,
+    `@media (prefers-color-scheme:dark){:root{${tileProperties('dark')}}}`,
+    `#os-hero{box-sizing:border-box;margin:0;height:100vh;overflow-x:hidden;overflow-y:auto;padding-top:var(--bar);background:var(--bg);color:var(--text);font:${cssFont('body')};--bar:0px;--side:${px(side.compact)}}`,
+    `#os-hero[data-app-bar]{--bar:${px(size.getAppBar)}}`,
+    ':where(#os-hero *){box-sizing:border-box;margin:0}',
+    ':where(#os-hero a){color:inherit;text-decoration:none}',
+    `#os-hero a:focus-visible{outline:${px(rule.focus)} solid var(--on-hero);outline-offset:${px(rule.focusGap)}}`,
+    ':where(#os-hero svg){display:block;flex:none}',
+    `.os-landing__sky{${sky};color:var(--on-hero)}`,
+    `.os-landing__first{min-height:calc(100vh - var(--bar));padding-bottom:${px(space.x8)}}`,
+    `.os-landing__bar{display:flex;align-items:center;justify-content:space-between;min-height:${px(header.compact)};padding:0 var(--side)}`,
+    `.os-landing__name{display:flex;align-items:center;gap:${px(space.x2)};fill:currentColor}`,
+    '.os-landing__name path{fill:currentColor}',
+    `.os-landing__name svg+svg{height:${px(size.wordmarkCap.appBar)};width:auto}`,
+    `.os-landing__nav{display:flex;align-items:center;gap:${px(space.x1)}}.os-landing__nav a{${pill}}.os-landing__nav .os-landing__up{display:none}`,
+    `.os-landing__nav .os-landing__in{border-radius:${px(radius.control)};background:var(--on-hero);color:var(--hero-ink)}`,
+    `.os-landing__words{max-width:${px(text + 2 * side.medium)};padding:${px(space.x6)} var(--side) 0}`,
+    `.os-landing__words h1{${cssRole('displayHeroMedium')}}`,
+    `.os-landing__claim{margin-top:${px(space.x4)};${cssRole('leadStrong')}}`,
+    `.os-landing__go{${go}}.os-landing__words .os-landing__go{margin-top:${px(space.x6)};max-width:${px(field)}}`,
+    `.os-landing__or{margin:${px(space.x3)} 0 ${px(space.x2)};color:var(--on-hero-secondary);font:${cssFont('label')}}`,
+    // Only the app reads a ZIP code, so its field is no control yet.
+    `.os-landing__zip{display:flex;align-items:center;gap:${px(space.x2)};max-width:${px(field)};min-height:${px(fieldHeight)};padding:0 ${px(space.x2)} 0 ${px(space.x4)};border-radius:${px(radius.row)};background:var(--surface);color:var(--text-secondary)}`,
+    `.os-landing__zip span{flex:1}.os-landing__zip b{display:flex;align-items:center;min-height:${px(size.target)};padding:0 ${px(space.x4)};border-radius:${px(radius.control)};background:var(--well);font:${cssFont('bodyStrong')}}`,
+    '@media (scripting:none){.os-landing__or,.os-landing__zip{display:none}}',
+    `.os-landing__card{display:block;width:${px(size.landing.scene.tile.compact)};margin:${px(space.x8)} auto 0;border-radius:${px(radius.row)};overflow:hidden;box-shadow:var(--shadow-overlay);background:var(--surface)}.os-landing__card svg{width:100%;height:auto}.os-landing__card text{font-family:var(--font-sans)}`,
+    `.os-landing__step{max-width:${px(size.landingMax.base)};margin:0 auto;padding:${px(2 * space.x12)} var(--side) 0}`,
+    `.os-landing__step h2{margin:${px(space.x3)} 0;${cssRole('display')}}`,
+    `.os-landing__label{color:var(--brand-text);text-transform:uppercase;${cssRole('eyebrow')}}`,
+    `.os-landing__line{color:var(--text-secondary);${cssRole('leadCompact')}}`,
+    `.os-landing__end{display:grid;justify-items:center;gap:${px(space.x6)};margin-top:${px(2 * space.x12)};padding:${px(3 * space.x12)} var(--side);border-radius:${px(radius.hero)} ${px(radius.hero)} 0 0;text-align:center}`,
+    `.os-landing__end h2{${cssRole('displayHero')}}`,
+    from(
+      breakpoints.medium,
+      `#os-hero{--side:${px(side.medium)}}.os-landing__nav .os-landing__up{display:inline-flex}.os-landing__words h1,.os-landing__step h2{${cssRole('posterMedium')}}`,
+    ),
+    from(
+      breakpoints.expanded,
+      `#os-hero{--side:${px(side.expanded)}}.os-landing__bar{min-height:${px(header.wide)}}.os-landing__first{position:relative}.os-landing__words{max-width:none}.os-landing__words h1{max-width:9em;${cssRole('posterWide')}}.os-landing__claim{max-width:${px(text)}}` +
+        `.os-landing__card{position:absolute;right:var(--side);top:25%;width:${px(size.landing.scene.tile.expanded)};margin:0}.os-landing__end h2{${cssRole('posterEnd')}}`,
+    ),
+    ...TAKE_OVER_RULES,
+    '#os-hero~#root{visibility:hidden}',
+    '@media (scripting:none){#os-hero{height:auto;overflow:visible}}',
+  ];
+}
+
+/** The stylesheet of the server-written #os-hero on the landing (DS-css). */
+export const LANDING_HERO_CSS: string = tokensCss() + '\n' + landingHeroRules().join('\n');
+
 /** The stylesheet of the server-written #os-hero on Explore (DS-css). */
 export const EXPLORE_HERO_CSS: string = tokensCss() + '\n' + exploreHeroRules().join('\n');
 

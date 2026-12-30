@@ -865,7 +865,7 @@ describe('useRootViewModel', () => {
       expect(result.current.shell.viewer).toBe('visitor');
     });
     await waitFor(() => {
-      expect(routerCalls).toContainEqual({ op: 'dismissTo', path: '/explore' });
+      expect(routerCalls).toContainEqual({ op: 'dismissTo', path: '/' });
     });
     expect(requestsTo('POST', '/v1/auth/logout')).toHaveLength(1);
   });
@@ -1122,18 +1122,21 @@ describe('useRootViewModel', () => {
     expect(peekRememberedNext()).toBe('/settings');
   });
 
-  it('a visitor starts in Explore, on a phone as on the web', async () => {
+  it('a visitor starts on the landing, on a phone as on the web', async () => {
     for (const web of [false, true]) {
       sessionFake.scriptPresence('absent');
       linksFake.appPromotionSupported = web;
       setRoute('/');
-      const { unmount } = renderHookWithClient(() => {
+      const { result, unmount } = renderHookWithClient(() => {
         useNavigationGuard();
         return useRootViewModel();
       });
       await waitFor(() => {
-        expect(routerCalls, String(web)).toEqual([{ op: 'replace', path: '/explore' }]);
+        expect(result.current.shell.viewer, String(web)).toBe('visitor');
       });
+      await settle();
+      expect(result.current.shell.mode).toBe('bare');
+      expect(routerCalls, String(web)).toEqual([]);
       unmount();
       resetRouterMock();
       resetNavigationState();

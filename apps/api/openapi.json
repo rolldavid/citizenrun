@@ -7799,11 +7799,34 @@
               "$ref": "#/components/schemas/LandingStripItem"
             },
             "maxItems": 8
+          },
+          "open": {
+            "$ref": "#/components/schemas/LandingOpen"
           }
         },
         "required": [
           "offices",
-          "strip"
+          "strip",
+          "open"
+        ]
+      },
+      "LandingOpen": {
+        "type": "object",
+        "properties": {
+          "dms": {
+            "type": "boolean"
+          },
+          "rooms": {
+            "type": "boolean"
+          },
+          "activity": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dms",
+          "rooms",
+          "activity"
         ]
       },
       "LandingStripItem": {
@@ -35215,7 +35238,7 @@
         ],
         "responses": {
           "200": {
-            "description": "At most four offices whose filing closes soon and at most eight public posts or candidates; either list may be empty.",
+            "description": "At most four offices whose filing closes soon and at most eight public posts or candidates; either list may be empty; and what is open today.",
             "content": {
               "application/json": {
                 "schema": {

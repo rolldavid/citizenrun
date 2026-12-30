@@ -4,7 +4,10 @@ import { routeClassOf } from './route-classes.ts';
 import type { RouteClass } from './route-classes.ts';
 import { safeInternalPath } from './sign-in-path.ts';
 
-/** The first page of the app, for everyone. */
+/** The start of the site: the landing for a visitor, Explore for a person who is signed in (D-1184). */
+export const LANDING_PATH = '/';
+
+/** The first page of the app. */
 export const START_PATH = '/explore';
 
 /** The pages that have another address now; `:id` is one segment, which is kept. */
@@ -52,15 +55,15 @@ function movedPage(page: string): string | null {
   return row === undefined ? null : row.to.replace(':id', id);
 }
 
-/** Where an old start address leads: the page its `next` names, where that is one of the site. */
-function fromStart(next: string | null): string {
+/** Where an old start address leads: the page its `next` names; null where that is none of the site. */
+function fromStart(next: string | null): string | null {
   const target = safeInternalPath(next);
   if (MAP_LINK.test(target)) {
     return target;
   }
   const { page } = split(target);
-  if (page === '/' || NEVER_NEXT.has(routeClassOf(page))) {
-    return START_PATH;
+  if (page === LANDING_PATH || NEVER_NEXT.has(routeClassOf(page))) {
+    return null;
   }
   return movedPage(page) ?? page;
 }
@@ -71,7 +74,7 @@ export function movedPath(path: string): string | null {
     return null;
   }
   const { page, rest } = split(path);
-  if (page === '/') {
+  if (page === LANDING_PATH) {
     return fromStart(queryOf(rest).get('next'));
   }
   if (page === '/profile' && queryOf(rest).get('list') === FOLLOWING_LIST) {

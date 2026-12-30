@@ -1,14 +1,15 @@
+import type { LandingOpen, LandingStepId, OfficeSummary } from '@citizenrun/shared';
+
 import type { Href } from '@/lib/view-models/common.types';
 
-export type LandingStepId = 'explore' | 'offices' | 'campaigns' | 'chats' | 'activity';
-
-/** What the server has open today: a step shows nothing a visitor could not find after signing up. */
-export type LandingOpen = { chats: boolean; discussions: boolean; activity: boolean };
+export type { LandingOpen, LandingStepId };
 
 export type LandingViewModel = {
   steps: readonly LandingStepId[];
-  /** Whether the words and the pictures may speak of community discussions. */
-  hasDiscussions: boolean;
+  /** What the words and the pictures may speak of: nothing a visitor would not find after signing up. */
+  open: LandingOpen;
+  /** The office on the first screen; null until one is there, and where there is none. */
+  office: OfficeSummary | null;
   signInHref: Href;
   signUpHref: Href;
   /** Opens Explore for the whole country, at once. */

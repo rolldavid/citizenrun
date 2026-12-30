@@ -119,7 +119,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
         style={[STEPS, { paddingHorizontal: side, paddingVertical: space.x12, gap: space.x12 }]}
       >
         {vm.steps.map((id) => (
-          <LandingStep key={id} id={id} hasDiscussions={vm.hasDiscussions} />
+          <LandingStep key={id} id={id} open={vm.open} />
         ))}
       </View>
       <GradientSurface gradient="hero" glows={['coral', 'sky']} radius="heroBlock">

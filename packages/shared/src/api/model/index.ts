@@ -324,6 +324,7 @@ export * from './jurisdictionRef.ts';
 export * from './killSwitches.ts';
 export * from './labelMethod.ts';
 export * from './landingHighlights.ts';
+export * from './landingOpen.ts';
 export * from './landingStripItem.ts';
 export * from './leanBasis.ts';
 export * from './leftRoom.ts';

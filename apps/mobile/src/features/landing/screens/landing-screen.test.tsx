@@ -27,7 +27,8 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 const VM: LandingViewModel = {
   steps: ['explore', 'offices', 'campaigns', 'chats', 'activity'],
-  hasDiscussions: true,
+  open: { dms: true, rooms: true, activity: true },
+  office: null,
   signInHref: '/sign-in',
   signUpHref: '/welcome',
   onExplore: () => undefined,
@@ -49,10 +50,10 @@ describe('the landing in words', () => {
     ]);
   });
 
-  it('says nothing of discussions while they are closed', () => {
-    renderWithProviders(<LandingScreenView vm={{ ...VM, hasDiscussions: false }} />);
+  it('says nothing of groups and discussions while they are closed', () => {
+    renderWithProviders(<LandingScreenView vm={{ ...VM, open: { ...VM.open, rooms: false } }} />);
     expect(screen.queryByText(/community discussion/)).toBeNull();
-    expect(screen.getByText('Message a neighbor or start a group.')).toBeTruthy();
+    expect(screen.getByText('Message a neighbor.')).toBeTruthy();
   });
 
   it('opens Explore from the bar, the hero and the end', () => {

@@ -8,7 +8,7 @@ import { Text } from '@/ui/components/text';
 import type { IconName } from '@/ui/icons';
 import { space } from '@/ui/tokens';
 
-import type { LandingStepId } from '../view-models/landing.types';
+import type { LandingOpen, LandingStepId } from '../view-models/landing.types';
 
 const STEP: ViewStyle = { gap: space.x3 };
 const LABEL: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
@@ -22,13 +22,7 @@ const ICONS: Record<LandingStepId, IconName> = {
 };
 
 /** One step in words: its label, a real heading and one sentence. The pictures stand beside it. */
-export function LandingStep({
-  id,
-  hasDiscussions,
-}: {
-  id: LandingStepId;
-  hasDiscussions: boolean;
-}): JSX.Element {
+export function LandingStep({ id, open }: { id: LandingStepId; open: LandingOpen }): JSX.Element {
   const { t } = useTranslation('landing');
   const words = {
     explore: {
@@ -49,7 +43,11 @@ export function LandingStep({
     chats: {
       label: t('steps.chats.label'),
       title: t('steps.chats.title'),
-      line: hasDiscussions ? t('steps.chats.line') : t('steps.chats.lineWithoutDiscussions'),
+      line: !open.rooms
+        ? t('steps.chats.lineDmsOnly')
+        : open.dms
+          ? t('steps.chats.line')
+          : t('steps.chats.lineRoomsOnly'),
     },
     activity: {
       label: t('steps.activity.label'),

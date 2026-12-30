@@ -688,6 +688,10 @@ export const size = {
     fiveFrom: 1200, // the window from which the row holds five tiles; four under it
     people: 400, // the words and the people beside the pictures
     tile: { compact: 180, medium: 200 }, // a tile of the row that scrolls sideways
+    // The moving scene of the landing.
+    scene: {
+      tile: { compact: 206, medium: 260, expanded: 310 }, // the office in the hero, at most
+    },
   },
   dialogMax: 480,
   emptyLine: 384, // the line under the title of an empty state

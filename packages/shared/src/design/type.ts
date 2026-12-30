@@ -54,7 +54,10 @@ export type TypeRole =
   | 'lead'
   | 'leadStrong'
   | 'leadCompact'
-  | 'leadCompactStrong';
+  | 'leadCompactStrong'
+  | 'posterMedium'
+  | 'posterWide'
+  | 'posterEnd';
 
 export type TypeRoleSpec = {
   face: FontFace;
@@ -245,6 +248,32 @@ export const typeRoles: Readonly<Record<TypeRole, TypeRoleSpec>> = {
     tracking: 0,
     uppercase: false,
     capped: false,
+  },
+  // The landing's words where the window has room for them: its headline and its steps on a tablet
+  // and beside the pictures, its headline on a wide window, and its last words there.
+  posterMedium: {
+    face: 'bold',
+    size: 72,
+    lineHeight: 72,
+    tracking: -0.035,
+    uppercase: false,
+    capped: true,
+  },
+  posterWide: {
+    face: 'bold',
+    size: 104,
+    lineHeight: 98,
+    tracking: -0.045,
+    uppercase: false,
+    capped: true,
+  },
+  posterEnd: {
+    face: 'bold',
+    size: 150,
+    lineHeight: 140,
+    tracking: -0.055,
+    uppercase: false,
+    capped: true,
   },
 };
 

@@ -1,3 +1,4 @@
+import { LANDING_PATH } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -13,7 +14,8 @@ import { IconButton } from '@/ui/components/icon-button';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import { Tooltip } from '@/ui/components/tooltip';
-import { Lockup } from '@/ui/components/lockup';
+import { Link } from '@/ui/components/link';
+import { Lockup, lockupSize } from '@/ui/components/lockup';
 import { playHaptic } from '@/ui/haptic';
 import type { IconName } from '@/ui/icons';
 import { elevationStyle } from '@/ui/elevation';
@@ -458,7 +460,22 @@ export function Rail({
     >
       <View style={[EDGE, { backgroundColor: theme.color.ruleSoft }]} pointerEvents="none" />
       <View style={labeled ? MARK_LABELED : MARK_ICONS}>
-        <Lockup form={labeled ? 'full' : 'mark'} capHeight={size.wordmarkCap.rail} />
+        {viewer.kind === 'visitor' ? (
+          <Link
+            href={LANDING_PATH}
+            variant="bare"
+            label={t('common:ui.visitor.start')}
+            drawn={lockupSize({
+              form: labeled ? 'full' : 'mark',
+              capHeight: size.wordmarkCap.rail,
+            })}
+            testID="shell.rail-home"
+          >
+            <Lockup form={labeled ? 'full' : 'mark'} capHeight={size.wordmarkCap.rail} />
+          </Link>
+        ) : (
+          <Lockup form={labeled ? 'full' : 'mark'} capHeight={size.wordmarkCap.rail} />
+        )}
       </View>
       <View style={labeled ? SEARCH_ROOM : SEARCH_ROOM_ICONS}>
         {search === null ? null : <SearchControl variant={variant} search={search} />}

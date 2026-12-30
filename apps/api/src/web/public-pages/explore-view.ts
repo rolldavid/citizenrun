@@ -123,6 +123,19 @@ export function exploreCells(
   return cells;
 }
 
+/** The first office of the list alone, as a link named by its tile's alt text; '' where there is none. */
+export function landingCard(office: OfficeSummary | null, { t }: PageContext, now: Date): string {
+  if (office === null) {
+    return '';
+  }
+  const { model, href, alt } = tileOf({ kind: 'office', office }, t, { locale: 'en', now });
+  const drawn = renderTiles([model], exploreTileColors(), {
+    width: size.landing.scene.tile.expanded,
+    prefix: 'os-first',
+  });
+  return `<a class="os-landing__card" href="${escapeHtml(href)}" aria-label="${escapeHtml(alt)}">${drawn[0] ?? ''}</a>`;
+}
+
 const SMALL = size.icon.small;
 const MEDIUM = size.icon.medium;
 const STANDARD = size.icon.standard;

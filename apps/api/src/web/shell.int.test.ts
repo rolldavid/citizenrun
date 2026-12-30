@@ -740,23 +740,38 @@ describe('logged-out redirects and route classes', () => {
     await expectShell(await send(testApp, 'GET', '/sign-in'));
   });
 
-  it('/ leads everyone to /explore, and an old link through it to its page', async () => {
+  it('/ is the landing for a visitor, leads an account to /explore, and an old link to its page', async () => {
     const testApp = await createTestApp();
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'cookie');
+    const starts = [
+      '/',
+      '/?utm_source=mail',
+      '/?next=%2Fwelcome',
+      '/?next=%2F%2Fevil.example',
+      '/?next=https%3A%2F%2Fevil.example',
+      '/?next=%2F%3Fnext%3D%2F',
+    ];
+    const pages = new Set<string>();
+    for (const start of starts) {
+      expectRedirect(await send(testApp, 'GET', start, cookieHeader(auth.token)), '/explore');
+      const page = await send(testApp, 'GET', start);
+      expect(page.status, start).toBe(200);
+      expect(page.headers.get('vary')).toContain('Cookie');
+      pages.add(await page.text());
+    }
+    expect(pages.size).toBe(1);
+    const [page = ''] = pages;
+    expect(page).toContain('<link rel="canonical" href="https://app.example.test/">');
+    expect(page).toContain('<h1>See who represents you.</h1>');
+    expect(page).toContain('<meta id="os-viewer" name="os-viewer" content="visitor">');
+    expect(page).not.toContain('evil.example');
     for (const headers of [{}, cookieHeader(auth.token)]) {
-      for (const [from, to] of [
-        ['/', '/explore'],
-        ['/?utm_source=mail', '/explore'],
-        ['/?next=%2Factivity', '/activity'],
-        ['/?next=%2Fmessages%2Fm1', '/chats/dm/m1'],
-        ['/?next=%2Fwelcome', '/explore'],
-        ['/?next=%2F%2Fevil.example', '/explore'],
-        ['/?next=https%3A%2F%2Fevil.example', '/explore'],
-        ['/?next=%2F%3Fnext%3D%2F', '/explore'],
-      ] as const) {
-        expectRedirect(await send(testApp, 'GET', from, headers), to);
-      }
+      expectRedirect(await send(testApp, 'GET', '/?next=%2Factivity', headers), '/activity');
+      expectRedirect(
+        await send(testApp, 'GET', '/?next=%2Fmessages%2Fm1', headers),
+        '/chats/dm/m1',
+      );
     }
     // A public path other than those is its page: no such office is the not-found shell.
     await expectNotFoundShell(await send(testApp, 'GET', '/office/fixture-office'));

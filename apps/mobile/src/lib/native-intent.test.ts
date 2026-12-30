@@ -17,10 +17,6 @@ describe('rewriteSystemPath', () => {
 
   it('an old address opens where its page is now, from every kind of link', () => {
     for (const [link, target] of [
-      ['/', '/explore'],
-      ['fixture-scheme://', '/explore'],
-      ['fixture-scheme:///', '/explore'],
-      ['https://example.test/', '/explore'],
       ['/messages', '/chats'],
       ['/messages/requests', '/chats/requests'],
       ['https://example.test/messages/5d2c9b1e', '/chats/dm/5d2c9b1e'],
@@ -35,6 +31,11 @@ describe('rewriteSystemPath', () => {
 
   it('other paths are unchanged', () => {
     for (const path of [
+      // The start decides by who is here, so its links are not led on.
+      '/',
+      'fixture-scheme://',
+      'fixture-scheme:///',
+      'https://example.test/',
       '/settings',
       'fixture-scheme://office/x',
       '/authority',

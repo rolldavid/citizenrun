@@ -822,7 +822,8 @@ describe('Rail', () => {
     const rail = drawRail({ ...STATES.labeledVisitor, viewer });
     expect(
       [...rail.querySelectorAll('[data-testid]')].map((part) => part.getAttribute('data-testid')),
-    ).toEqual(['shell.rail-explore', 'shell.rail-sign-up', 'shell.rail-log-in']);
+    ).toEqual(['shell.rail-home', 'shell.rail-explore', 'shell.rail-sign-up', 'shell.rail-log-in']);
+    expect(screen.getByTestId('shell.rail-home').getAttribute('href')).toBe('/');
     expect(item('explore').getAttribute('aria-current')).toBe('page');
     expect(screen.queryByTestId('shell.account')).toBeNull();
     fireEvent.click(screen.getByTestId('shell.rail-sign-up'));

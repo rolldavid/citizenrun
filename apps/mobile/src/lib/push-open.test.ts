@@ -29,9 +29,7 @@ describe('pushTarget', () => {
       '/office/x/run',
     );
     // The schema refuses "//" but not "/\", which a browser reads as another host.
-    expect(pushTarget({ url: '/\\evil.example', nid: null, t: 'deadline_changed' })).toBe(
-      '/explore',
-    );
+    expect(pushTarget({ url: '/\\evil.example', nid: null, t: 'deadline_changed' })).toBe('/');
   });
 
   it('a conversation opens at its new address, whichever one the server wrote', () => {

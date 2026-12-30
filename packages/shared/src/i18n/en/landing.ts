@@ -1,4 +1,9 @@
 export const landing = {
+  page: {
+    title: '{{appName}}: see who represents you',
+    description:
+      'Find the public offices around you, who holds them and who is running, and follow the ones you care about.',
+  },
   hero: {
     title: 'See who represents you.',
     line: '{{appName}} is the most comprehensive source for public offices.',
@@ -26,7 +31,8 @@ export const landing = {
       label: 'Chats',
       title: 'Talk it over in Chats.',
       line: 'Message a neighbor, start a group or join a community discussion.',
-      lineWithoutDiscussions: 'Message a neighbor or start a group.',
+      lineDmsOnly: 'Message a neighbor.',
+      lineRoomsOnly: 'Start a group or join a community discussion.',
     },
     activity: {
       label: 'Activity',

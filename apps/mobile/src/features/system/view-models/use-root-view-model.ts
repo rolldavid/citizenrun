@@ -144,7 +144,7 @@ export function useRootViewModel(): RootViewModel {
   });
 
   // D-195: the splash goes once the app has started and stands on the page the person will see.
-  const splashDone = boot === 'ready' && !movedPageHoldsSplash({ path, system });
+  const splashDone = boot === 'ready' && !movedPageHoldsSplash({ path, system, guard: g.result });
   useEffect(() => {
     if (splashDone) void SplashScreen.hideAsync();
   }, [splashDone]);

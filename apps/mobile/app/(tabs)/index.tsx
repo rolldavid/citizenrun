@@ -1,4 +1,15 @@
-/** The start of the site leads to Explore (D-1175): the guard moves on, and nothing is drawn or read here. */
+import { Suspense } from 'react';
+
+import { LandingScreen } from '@/features/landing';
+
+import { useFramePresence } from '@/lib/session-state';
+
+/** The start of the site (D-1184): the landing for a visitor. The guard leads everyone else to Explore. */
 export default function StartRoute() {
-  return null;
+  if (useFramePresence() !== 'absent') return null;
+  return (
+    <Suspense fallback={null}>
+      <LandingScreen />
+    </Suspense>
+  );
 }

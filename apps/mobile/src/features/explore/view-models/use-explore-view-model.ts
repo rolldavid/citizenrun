@@ -44,7 +44,6 @@ import {
   useIsOnline,
   viewStateOf,
 } from '@/lib/view-models/query';
-import { findVisitorNear } from '@/lib/visitor-near';
 import type { VisitorNearOutcome } from '@/lib/visitor-near';
 import { clearVisitorZip, setVisitorZip, useVisitorZip } from '@/lib/visitor-zip';
 import { location } from '@/platform/location';
@@ -347,6 +346,16 @@ async function readNearMe(onLocating: () => void): Promise<NearMeInput> {
   }
   onLocating();
   return location.getCurrentPosition();
+}
+
+/** Asks where a visitor is; the code comes with the press. */
+async function visitorNear(onLocating: () => void): Promise<VisitorNearOutcome> {
+  try {
+    const { findVisitorNear } = await import('@/lib/visitor-near');
+    return await findVisitorNear(onLocating);
+  } catch {
+    return { kind: 'failed' };
+  }
 }
 
 /** Why no place was found for a visitor who asked for the offices around them; null when one was. */
@@ -1100,7 +1109,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     if (live.nearMeBusy || !online) return;
     live.nearMeBusy = true;
     update({ nearMe: { status: 'asking', failure: null } });
-    void findVisitorNear(() => {
+    void visitorNear(() => {
       if (live.mounted) update({ nearMe: { status: 'locating', failure: null } });
     }).then((outcome) => {
       live.nearMeBusy = false;

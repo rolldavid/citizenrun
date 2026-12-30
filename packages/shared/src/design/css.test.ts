@@ -4,6 +4,7 @@ import {
   DOCUMENT_PAGE_CSS,
   EMAIL_STYLES,
   EXPLORE_HERO_CSS,
+  LANDING_HERO_CSS,
   FONT_FACE_CSS,
   NO_SCROLLBAR_CSS,
   PUBLIC_HERO_CSS,
@@ -382,6 +383,7 @@ describe('server CSS from tokens', () => {
       DOCUMENT_PAGE_CSS,
       PUBLIC_HERO_CSS,
       EXPLORE_HERO_CSS,
+      LANDING_HERO_CSS,
       ...Object.values(EMAIL_STYLES),
     ];
     let seen = 0;

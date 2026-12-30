@@ -1,4 +1,4 @@
-import { movedPath, routeClassOf } from '@citizenrun/shared';
+import { LANDING_PATH, movedPath, routeClassOf } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 
 import { activeItemFor, shellModeFor } from '@/lib/navigation';
@@ -22,7 +22,7 @@ export function guardSessionOf(presence: SessionPresence, me: Me | null): GuardS
   if (me !== null) {
     return { kind: 'ready', onboardingStep: me.onboardingStep, role: me.role };
   }
-  return { kind: 'pending' };
+  return presence === 'present' ? { kind: 'pending', held: true } : { kind: 'pending' };
 }
 
 // SCR-system-agreements
@@ -68,8 +68,12 @@ export function systemReplacesNavigator(system: SystemScreenId | null): boolean 
 export function movedPageHoldsSplash(input: {
   path: string;
   system: SystemScreenId | null;
+  guard: GuardResult;
 }): boolean {
-  return movedPath(input.path) !== null && !systemReplacesNavigator(input.system);
+  const leads =
+    movedPath(input.path) !== null ||
+    (input.path === LANDING_PATH && input.guard.kind === 'redirect');
+  return leads && !systemReplacesNavigator(input.system);
 }
 
 /** The shell's banner: Me.suspension while the account is suspended. */
@@ -123,11 +127,13 @@ export function buildShell(input: {
   const viewer = viewerOf(input.presence, input.session);
   // The not-found page keeps the shell, so there is always a way on.
   const lost = routeClassOf(input.path) === 'unknown';
-  const mode = replacesNavigator
-    ? 'bare'
-    : lost
-      ? 'app'
-      : shellModeFor(input.path, replacesNavigator);
+  // The landing brings its own bar.
+  const mode =
+    replacesNavigator || (input.path === LANDING_PATH && viewer !== 'account')
+      ? 'bare'
+      : lost
+        ? 'app'
+        : shellModeFor(input.path, replacesNavigator);
   const page = pageOf(input.path);
   const active = activeItemFor(input.path);
   return {

@@ -348,7 +348,7 @@ describe('usePushWiring', () => {
       pushFake.emitOpen({ url: '/\\evil.example', nid: null, t: 'deadline_changed' });
     });
     await settle();
-    expect(routerCalls).toEqual([{ op: 'push', path: '/explore' }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: '/' }]);
   });
 
   it('the cold-start tap waits for the navigator', async () => {
