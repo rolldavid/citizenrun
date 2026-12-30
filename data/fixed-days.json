@@ -3201,6 +3201,30 @@
       "state": "US",
       "status": "law",
       "notes": "Second Wednesday of January 2027: Illinois (Ill. Const. art. IV, sec. 5(a)), Michigan (Mich. Const. art. IV, sec. 13) and other 2027 regular legislative sessions convene."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-30",
+      "target": "packages/shared/src/legal/versions.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "The day the current terms, content policy and privacy policy took effect. It names a version; nothing stops on it."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-19",
+      "target": "pipeline/records/session-calendar.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Third Tuesday of January 2027: the Alaska Legislature convenes (AS 24.05.090)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-20",
+      "target": "pipeline/records/session-calendar.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Third Wednesday of January 2027: the Hawaii Legislature convenes (Haw. Const. art. III, sec. 10)."
     }
   ]
 }

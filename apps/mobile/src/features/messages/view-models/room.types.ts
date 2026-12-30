@@ -157,4 +157,12 @@ export type RoomReady = (RoomMember | RoomOutside) & {
   onRefresh: () => void;
 };
 
-export type RoomViewModel = ViewState<RoomReady>;
+/** A group that this device has shown as its member's own, and that is closed to them now. */
+export type RoomNoAccess = {
+  status: 'error';
+  code: 'not_found';
+  onRetry: () => void;
+  wasMember: true;
+};
+
+export type RoomViewModel = ViewState<RoomReady> | RoomNoAccess;

@@ -256,7 +256,8 @@ export function MessageBubble({
       <View style={[QUOTE, { borderLeftColor: yours ? theme.color.onBrand : theme.color.brand }]}>
         {quote.author === null ? null : (
           <Text role="meta" tone={yours ? 'onBrand' : 'primary'} numberOfLines={1}>
-            {quote.author}
+            {/* The space keeps the name and the text apart where they are read as one line. */}
+            {`${quote.author} `}
           </Text>
         )}
         <Text role="caption" tone={yours ? 'onBrand' : 'secondary'} numberOfLines={QUOTED_LINES}>

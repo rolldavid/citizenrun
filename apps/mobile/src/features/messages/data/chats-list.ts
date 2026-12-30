@@ -74,6 +74,33 @@ export function withThread(
   return { ...list, threads: list.threads.map((each) => (each === row ? next : each)) };
 }
 
+/**
+ * The list once the newest words of a chat are known: they stand in its row, and it goes to the place
+ * of their time, before the rows of the same time. A row's time never goes back: a photo is there only
+ * once it is checked.
+ */
+export function withNewest(
+  list: ChatsList,
+  kind: ChatKind,
+  id: string,
+  { preview, activityAt }: Pick<ChatThread, 'preview' | 'activityAt'>,
+): ChatsList {
+  const at = list.threads.findIndex((each) => each.kind === kind && each.id === id);
+  const row = list.threads[at];
+  if (row === undefined) return list;
+  if (activityAt <= row.activityAt) {
+    const next = { ...row, preview };
+    return { ...list, threads: list.threads.map((each) => (each === row ? next : each)) };
+  }
+  const others = list.threads.filter((each) => each !== row);
+  const below = others.findIndex((each) => each.activityAt <= activityAt);
+  const to = below === -1 ? others.length : below;
+  return {
+    ...list,
+    threads: [...others.slice(0, to), { ...row, preview, activityAt }, ...others.slice(to)],
+  };
+}
+
 export function without(list: ChatsList, kind: ChatKind, id: string): ChatsList {
   const threads = list.threads.filter((row) => row.kind !== kind || row.id !== id);
   return threads.length === list.threads.length ? list : { ...list, threads };

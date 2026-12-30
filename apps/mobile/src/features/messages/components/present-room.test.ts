@@ -155,7 +155,7 @@ describe('one message of a room', () => {
     });
     expect(presentRoomMessage(entry(1, 0), false, context()).author).toBeNull();
     expect(presentRoomMessage(entry(1, 0, { author: MORGAN }), true, context()).author?.name).toBe(
-      'morgan.vale',
+      '@morgan.vale',
     );
     expect(presentRoomMessage(entry(1, 0, { author: null }), true, context()).author).toEqual({
       name: 'gone',
@@ -250,7 +250,7 @@ describe('one message of a room', () => {
     const label = (message: Partial<RoomMessageView>): string =>
       presentRoomMessage(entry(9, 0, message), true, context()).accessibilityLabel;
     expect(label({ replyTo: reply })).toBe(
-      'labelTheirs|Lee Fixture|10:00 AM|answers|morgan.vale words',
+      'labelTheirs|Lee Fixture|10:00 AM|answers|@morgan.vale words',
     );
     expect(
       label({ replyTo: { ...reply, position: null, author: null, text: null, attachment: null } }),

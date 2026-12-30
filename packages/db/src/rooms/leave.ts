@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { emitEvent } from '../realtime.ts';
 import { uuidArray } from './subjects.ts';
 
 // The ways out of a room. A seat is freed exactly with the change from `active`, under the row of the
@@ -13,7 +14,7 @@ export type LeaveOutcome =
 
 /**
  * Ends a person's own membership of a discussion; a group is left by its own rules. `epoch` is the entry
- * they saw when they asked.
+ * they saw when they asked. Their own open apps are told, and nobody else.
  */
 export async function leaveDiscussion(
   tx: Tx,
@@ -45,6 +46,7 @@ export async function leaveDiscussion(
     await tx.execute<never>(
       sql`update room_seats set active_count = active_count - 1 where room_id = ${roomId}::uuid`,
     );
+    await emitEvent(tx, { u: userId, t: 'room_out', r: roomId });
   }
   return { outcome: 'left', epoch };
 }

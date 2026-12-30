@@ -163,7 +163,7 @@ async function threadsOfRooms(
         last === undefined
           ? null
           : {
-              author: own ? null : (author?.name ?? author?.handle ?? null),
+              author: own || author === undefined ? null : (author.name ?? `@${author.handle}`),
               own,
               text: last.text,
               attachment: last.attachment,

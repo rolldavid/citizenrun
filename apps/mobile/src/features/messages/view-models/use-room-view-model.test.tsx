@@ -195,6 +195,8 @@ describe('a room as it opens', () => {
     server.instead[`GET ${PATH}`] = apiError(404, 'not_found');
     const gone = await open('group');
     expect(gone.vm()).toMatchObject({ status: 'error', code: 'not_found' });
+    // Nothing says that there is such a group.
+    expect(gone.vm()).not.toHaveProperty('wasMember');
     gone.unmount();
     writeMeToCache(queryClient.get(), fixtureMe());
     const bad = renderHookWithClient(() => useRoomViewModel('group', 'not-a-room'));
@@ -287,6 +289,28 @@ describe('a room as it is read', () => {
     server.put(roomMessage(61));
     await advance(10_000);
     expect(entering()).toEqual([61]);
+  });
+
+  it('writes the last words that came into its row of the list', async () => {
+    start(20);
+    const { member } = await open();
+    queryClient.get().setQueryData(chatsKeys.list('all'), listOf({ id: ROOM_ID, unread: false }));
+    const row = () =>
+      queryClient.get().getQueryData<ChatsList>(chatsKeys.list('all'))?.threads[0] ?? null;
+    server.put(roomMessage(21, { author: { ...MORGAN, name: null }, body: 'On Thursday.' }));
+    await advance(10_000);
+    expect(places(member().entries).at(-1)).toBe(21);
+    expect(row()?.preview).toEqual({
+      author: `@${MORGAN.handle}`,
+      own: false,
+      text: 'On Thursday.',
+      attachment: null,
+      shared: false,
+    });
+    // One that is changed further up says nothing of the last.
+    server.put(roomMessage(5, { body: 'Another word.' }));
+    await advance(10_000);
+    expect(row()?.preview?.text).toBe('On Thursday.');
   });
 
   it('hears what has changed every ten seconds, and reads no page again', async () => {
@@ -534,7 +558,7 @@ describe('a room as it is read', () => {
     server.member = false;
     server.instead[`GET ${PATH}`] = apiError(404, 'not_found');
     await advance(10_000);
-    expect(vm()).toMatchObject({ status: 'error', code: 'not_found' });
+    expect(vm()).toMatchObject({ status: 'error', code: 'not_found', wasMember: true });
     expect(client.getQueryData(groupKeys.members(ROOM_ID))).toBeUndefined();
     expect(client.getQueryData(groupKeys.sent(ROOM_ID))).toBeUndefined();
     expect(storage.get(DRAFT)).toBeNull();

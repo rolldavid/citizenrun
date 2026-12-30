@@ -1,17 +1,20 @@
 import { ApiError } from '@citizenrun/shared';
-import type { RoomView } from '@citizenrun/shared';
+import type { RoomAccess, RoomMessageView, RoomView } from '@citizenrun/shared';
+import { ROOM_REPLY_PREVIEW_MAX } from '@citizenrun/shared/rooms';
 import type { QueryClient } from '@tanstack/react-query';
 
 import { isAppFocused } from '@/lib/app-activity';
 import { holdLive } from '@/lib/realtime/live-session';
 import { whenFree } from '@/lib/when-free';
 
+import { withNewest } from './chats-list';
+import type { ChatsList } from './chats-list';
 import { roomRequests } from './room-requests';
 import type { RoomPart } from './room-requests';
 import { changeWindow, loseRoom, roomKeys } from './room-store';
 import { newestOf, oldestOf, windowOf, withChanges, withNewer, withOlder } from './room-window';
 import type { RoomWindow } from './room-window';
-import { pauseLeft } from './use-chats';
+import { chatsKeys, pauseLeft } from './use-chats';
 import { forgetArrived } from './use-room-sends';
 
 /** Pages of changes read one after the other; what is left waits for the next time. */
@@ -22,6 +25,8 @@ const PAGE_PAUSE_MS = 1_000;
 /** The pause after questions that came to nothing: it grows, and half of it is chance. */
 const REST_MS = 10_000;
 const REST_MOST_MS = 5 * 60_000;
+/** A handle as it is written. */
+const AT = '@';
 
 export type Edge = 'idle' | 'loading' | 'error';
 export type Edges = { older: Edge; newer: Edge };
@@ -51,6 +56,32 @@ export type RoomLive = {
   begin: () => void;
   stop: () => void;
 };
+
+/** The list beside an open room has its last words as they come, and does not wait for its own turn. */
+function tellList(client: QueryClient, roomId: string, changed: readonly RoomMessageView[]): void {
+  const window = client.getQueryData<RoomWindow>(roomKeys.messages(roomId));
+  const access = client.getQueryData<RoomAccess>(roomKeys.access(roomId));
+  const last = window?.hasAfter === false ? window.messages.at(-1) : undefined;
+  if (last?.status !== 'sent' || access?.access !== 'member') return;
+  if (!changed.some(({ id }) => id === last.id)) return;
+  const { author, own, body, attachment, shared, sentAt } = last;
+  const preview = {
+    author: own || author === null ? null : (author.name ?? AT + author.handle),
+    own,
+    // As the server shortens it: whole characters, on one line.
+    text:
+      body === null
+        ? null
+        : Array.from(body.replace(/\s+/gu, ' ')).slice(0, ROOM_REPLY_PREVIEW_MAX).join(''),
+    attachment: attachment?.kind ?? null,
+    shared: shared !== null,
+  };
+  client.setQueriesData<ChatsList>({ queryKey: chatsKeys.lists() }, (list) =>
+    list === undefined
+      ? list
+      : withNewest(list, access.room.kind, roomId, { preview, activityAt: sentAt }),
+  );
+}
 
 /**
  * Reads one open room: further in both directions, and what changes in it. No page is read twice:
@@ -176,6 +207,7 @@ export function createRoomLive(
       }
       failures = 0;
       changeWindow(client, roomId, (now) => withChanges(now, answer, reader));
+      tellList(client, roomId, answer.changed);
       forgetArrived(client, answer.changed);
       if (!answer.more) return;
     }
