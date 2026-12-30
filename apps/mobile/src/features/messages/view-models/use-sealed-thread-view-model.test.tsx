@@ -257,6 +257,38 @@ describe('a private chat on this device', () => {
     expect(routerCalls[0]).toEqual({ op: 'replace', path: `/chats/dm/${ID}` });
   });
 
+  it('goes to the address of the two as soon as the first text is there, with what was typed since', async () => {
+    rememberRecipient(OTHER);
+    const open = privateChats(FIXTURE_USER_ID);
+    const { data, unmount } = await render(open, `to-${OTHER_ID}`);
+    stub.use([
+      {
+        method: 'GET',
+        path: `/v1/conversations/with/${OTHER_ID}`,
+        reply: json(200, { conversation: conversation(), startMode: null }),
+      },
+      { method: 'GET', path: `/v1/conversations/${ID}`, reply: json(200, conversation()) },
+    ]);
+    const asked = (): number => stub.requests.filter(({ path }) => path.includes('/with/')).length;
+    const before = asked();
+    // Still on its way: the server knows of nothing.
+    await run(() => {
+      open.now.lines = [own({ message: FIRST, body: 'Hello', place: null, state: 'waiting' })];
+      open.tell();
+    });
+    expect(asked()).toBe(before);
+    await run(() => {
+      data().composer.onDraftChange('and one mo');
+      open.now.lines = [own({ message: FIRST, body: 'Hello', place: 2 })];
+      open.tell();
+    });
+    expect(asked()).toBe(before + 1);
+    expect(routerCalls).toEqual([{ op: 'replace', path: `/chats/dm/${ID}` }]);
+    unmount();
+    const there = await render(open);
+    expect(there.data().composer.readDraft()).toBe('and one mo');
+  });
+
   it('says that another account has this name before the first text, and asks the server nothing for it', async () => {
     rememberRecipient(OTHER);
     const open = privateChats(FIXTURE_USER_ID, {

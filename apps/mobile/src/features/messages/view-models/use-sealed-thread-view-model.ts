@@ -207,8 +207,14 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     if (foundId === null || newPairUserId === null) return;
     // The new address names nobody.
     heldPrivately().meant.set(foundId, newPairUserId);
+    // What was typed since the first message goes along.
+    const typed = privateDraft(routeId);
+    if (typed !== '') {
+      keepPrivateDraft(foundId, typed);
+      keepPrivateDraft(routeId, '');
+    }
     replaceWith(router, dmPath(foundId));
-  }, [foundId, newPairUserId, router]);
+  }, [foundId, newPairUserId, routeId, router]);
 
   const showToast = useCallback((toast: FilesNotice) => {
     setLocal((now) => ({ ...now, toast: { ...toast, seq: (now.toast?.seq ?? 0) + 1 } }));
@@ -263,6 +269,16 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
 
   const pages = thread.data?.pages;
   const lines = useMemo(() => linesOf(pages), [pages]);
+  // With the first message the server has a conversation of the two: it can be muted and deleted, and has
+  // an address. The device itself would hear of it at some later time, in the middle of the next words.
+  const { refetch: refetchLookup } = lookup;
+  const hasBegun =
+    newPairUserId !== null &&
+    known === null &&
+    lines.some((line) => line.type === 'text' && line.isOwn && line.place !== null);
+  useEffect(() => {
+    if (hasBegun) void refetchLookup();
+  }, [hasBegun, refetchLookup]);
   const person = useMemo(
     () => pages?.[0]?.people.find(({ account }) => account === otherId) ?? null,
     [pages, otherId],
@@ -534,7 +550,6 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   }, [chats, conversationId, deleteConversation, leave, onDraftChange, showFailure]);
 
   const { refetch: refetchConversation } = conversationQuery;
-  const { refetch: refetchLookup } = lookup;
   const onRefresh = useCallback(() => {
     void (conversationId === null ? refetchLookup() : refetchConversation());
     chats
