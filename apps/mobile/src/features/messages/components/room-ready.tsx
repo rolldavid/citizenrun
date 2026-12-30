@@ -4,6 +4,7 @@ import { AccessibilityInfo, View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
 import { SafetyOverlays } from '@/features/safety';
+import { DetailsLayer, ReportDialog } from '@/features/sealed';
 import { useNow } from '@/lib/now';
 import { hasFinePointer } from '@/lib/pointer';
 import { MessageBubble } from '@/ui/components/message-bubble';
@@ -23,6 +24,7 @@ import type { RoomBubbleCtx } from './present-room';
 import { AudienceStrip, roomAppBarProps } from './room-bar';
 import { RoomComposerBar } from './room-composer';
 import { RoomList } from './room-list';
+import { withNotes } from './seal-rows';
 import { RoomBubbleMenu, RoomMenu } from './room-menus';
 import { OutsideRoom } from './room-outside';
 import { THREAD_COLUMN } from './thread-column';
@@ -39,6 +41,8 @@ const EMPTY: ViewStyle = { paddingTop: space.x4 };
 // What stands at the foot draws a hairline over itself: it lies on the foot's own, which runs the
 // width of the pane.
 const FOOT_COLUMN: ViewStyle = { ...THREAD_COLUMN, marginTop: -rule.hairline };
+
+const NO_NOTES: NonNullable<RoomMember['seal']>['notes'] = [];
 
 type Shown = { data: RoomReady; stale: boolean };
 
@@ -88,7 +92,9 @@ function MemberRoom({
     onRetry,
     onDiscard,
     onRemove,
+    seal,
   } = vm;
+  const notes = seal?.notes ?? NO_NOTES;
 
   const menuAnchor = useRef<HostInstance | null>(null);
   const noAnchor = useRef<HostInstance | null>(null);
@@ -112,8 +118,15 @@ function MemberRoom({
 
   const hasOlder = vm.older !== 'end';
   const rows = useMemo(
-    () => roomRows(entries, newFrom, { t, locale, now, zone }, hasOlder),
-    [entries, newFrom, hasOlder, t, locale, now, zone],
+    () =>
+      withNotes(
+        roomRows(entries, newFrom, { t, locale, now, zone }, hasOlder),
+        notes,
+        (row) => (row.kind === 'bubble' ? row.entry.message.id : null),
+        hasOlder,
+        { t, locale, now, zone },
+      ),
+    [notes, entries, newFrom, hasOlder, t, locale, now, zone],
   );
   const openBubbleMenu = useCallback((key: string): void => {
     setMenuKey(key);
@@ -127,6 +140,7 @@ function MemberRoom({
       now,
       zone,
       linksAllowed,
+      standing: seal?.standing,
       links: attachments.links,
       onOpenMenu: openBubbleMenu,
       onQuote,
@@ -157,6 +171,7 @@ function MemberRoom({
       now,
       zone,
       linksAllowed,
+      seal?.standing,
       attachments,
       openBubbleMenu,
       onQuote,
@@ -287,6 +302,8 @@ function MemberRoom({
           if (removeId !== null) vm.onRemove(removeId);
         }}
       />
+      {seal?.details == null ? null : <DetailsLayer vm={seal.details} />}
+      {seal == null ? null : <ReportDialog report={seal.report} />}
       <SafetyOverlays report={vm.report} block={vm.block} />
     </>
   );

@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { ReauthSheet } from '@/features/auth';
+import { ExportBlock } from '@/features/sealed';
 import { errorText } from '@/features/settings/components/error-text';
 import { exportState } from '@/features/settings/components/export-state';
 import type { ExportScreenState } from '@/features/settings/components/export-state';
@@ -138,6 +139,11 @@ export function SettingsExportScreenView({ vm }: { vm: SettingsExportViewModel }
           <>
             <Text role="body">{t('settings:export.body')}</Text>
             {block === null ? null : <View style={BLOCK}>{block}</View>}
+            {data.own === undefined ? null : (
+              <View style={BLOCK}>
+                <ExportBlock vm={data.own} />
+              </View>
+            )}
             <ReauthSheet vm={data.reauth} />
           </>
         );

@@ -16,6 +16,7 @@ import {
   sharedPerson,
   sharedVote,
 } from '@/ui/present/shared-thing.fixtures';
+import { sealedFixtures } from '@/features/sealed/fixtures';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
@@ -890,3 +891,83 @@ export const threadHelpCandidate: ThreadViewModel = ready(
     [HELP_INCOMING],
   ),
 );
+
+const SEALED_DATA: ThreadReady = { ...ACTIVE_DATA, seal: sealedFixtures.sealIn() };
+const [FIRST_ACTIVE, SECOND_ACTIVE] = ACTIVE_MESSAGES.map(({ id }) => id);
+
+/** A protected chat looks as any other. */
+export const threadSealed: ThreadViewModel = ready(SEALED_DATA);
+
+/** Its quiet lines, and every word a message of it may have. */
+export const threadSealedLines: ThreadViewModel = ready({
+  ...SEALED_DATA,
+  seenMessageId: null,
+  seal: sealedFixtures.sealIn({
+    notes: [
+      {
+        key: 'missed',
+        after: FIRST_ACTIVE ?? null,
+        kind: 'missed',
+        from: '2026-05-03T10:00:00.000Z',
+        to: '2026-06-09T10:00:00.000Z',
+      },
+      {
+        key: 'device',
+        after: SECOND_ACTIVE ?? null,
+        kind: 'newDevice',
+        name: 'Dana Okafor',
+        onCompare: noop,
+      },
+      { key: 'restarted', after: SECOND_ACTIVE ?? null, kind: 'restarted' },
+    ],
+    standing: Object.fromEntries([
+      ...ACTIVE_MESSAGES.filter(({ senderId }) => senderId === DANA.id)
+        .slice(-1)
+        .map(({ id }) => [id, 'unreadable'] as const),
+      ...ACTIVE_MESSAGES.filter(({ senderId }) => senderId !== DANA.id)
+        .slice(-1)
+        .map(({ id }) => [id, 'waiting'] as const),
+    ]),
+  }),
+});
+
+function sealedDetails(
+  details: ReturnType<typeof sealedFixtures.sealIn>['details'],
+): ThreadViewModel {
+  return ready({ ...SEALED_DATA, seal: sealedFixtures.sealIn({ details }) });
+}
+export const threadSealedDetails = sealedDetails(sealedFixtures.details.never);
+export const threadSealedDetailsBrowser = sealedDetails(sealedFixtures.details.same);
+export const threadSealedDetailsChanged = sealedDetails(sealedFixtures.details.changed);
+export const threadSealedCompare = sealedDetails(sealedFixtures.details.compare);
+export const threadSealedCompareScan = sealedDetails(sealedFixtures.details.compareScan);
+export const threadSealedComparing = sealedDetails(sealedFixtures.details.comparing);
+export const threadSealedDiffers = sealedDetails(sealedFixtures.details.differs);
+
+export const threadSealedNotLinked: ThreadViewModel = ready({
+  ...SEALED_DATA,
+  seal: sealedFixtures.sealIn({ shut: { reason: 'notLinked', onSync: noop } }),
+});
+export const threadSealedStopped: ThreadViewModel = ready({
+  ...SEALED_DATA,
+  seal: sealedFixtures.sealIn({ shut: { reason: 'stopped' } }),
+});
+export const threadSealedOutdated: ThreadViewModel = ready({
+  ...SEALED_DATA,
+  seal: sealedFixtures.sealIn({ shut: { reason: 'outdated' } }),
+});
+
+export const threadSealedReport: ThreadViewModel = ready({
+  ...SEALED_DATA,
+  seal: sealedFixtures.sealIn({ report: sealedFixtures.reports.person }),
+});
+export const threadSealedReportFailed: ThreadViewModel = ready({
+  ...SEALED_DATA,
+  seal: sealedFixtures.sealIn({ report: sealedFixtures.reports.failed }),
+});
+
+/** The first message of somebody unknown. */
+export const threadSealedRequest: ThreadViewModel =
+  threadRequestIncoming.status === 'ready'
+    ? ready({ ...threadRequestIncoming.data, seal: sealedFixtures.sealIn() })
+    : threadRequestIncoming;

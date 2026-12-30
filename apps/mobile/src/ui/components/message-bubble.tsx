@@ -65,7 +65,10 @@ export type MessageBubbleProps = {
   inside?: readonly { name: string; label: string; run: () => void }[];
   /** False inside a request: nothing in the text can be pressed. */
   linksClickable: boolean;
-  /** The sentence of a failed, a blocked, a removed and a collapsed message. */
+  /**
+   * The sentence of a failed, a blocked, a removed and a collapsed message; under one on its way what
+   * stands in place of "Sending".
+   */
   statusText: string | null;
   onRetry?: () => void;
   onDiscard?: () => void;
@@ -507,7 +510,7 @@ export function MessageBubble({
       key: 'sending',
       part: (
         <Text role="meta" tone="secondary">
-          {t('ui.message.sending')}
+          {statusText ?? t('ui.message.sending')}
         </Text>
       ),
     });

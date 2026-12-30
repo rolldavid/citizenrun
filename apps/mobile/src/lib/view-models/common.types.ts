@@ -100,6 +100,11 @@ export type BlockFlow = {
   // BlockFlow 'done': E-USR-07 answered 200; target is null again and the overlay shows the block
   // toast once; onClose returns it to 'idle'
   status: 'idle' | 'sending' | 'error' | 'done';
+  /**
+   * The two are in private groups together, where a block changes nothing for the other. `leave` offers
+   * to leave with it, where one group is meant.
+   */
+  groups?: { leave: { on: boolean; onChange: (on: boolean) => void } | null };
   onOpen: (target: { userId: string; handle: string }) => void;
   onConfirm: () => void; // E-USR-07
   onClose: () => void;

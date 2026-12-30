@@ -1,6 +1,7 @@
 import type { DataExportStatus, DataExportView } from '@citizenrun/shared';
 
 import type { ReauthViewModel } from '@/features/auth';
+import { sealedFixtures } from '@/features/sealed/fixtures';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 
 import type { SettingsExportViewModel } from './settings-export.types';
@@ -107,3 +108,19 @@ export const exportOffline = {
 } satisfies SettingsExportViewModel;
 
 export const exportStale = readyWith(NONE, {}, true) satisfies SettingsExportViewModel;
+
+export const exportOwn = readyWith(NONE, {
+  own: sealedFixtures.ownExports.idle,
+}) satisfies SettingsExportViewModel;
+
+export const exportOwnMaking = readyWith(NONE, {
+  own: sealedFixtures.ownExports.making,
+}) satisfies SettingsExportViewModel;
+
+export const exportOwnReady = readyWith(NONE, {
+  own: sealedFixtures.ownExports.ready,
+}) satisfies SettingsExportViewModel;
+
+export const exportOwnFailed = readyWith(NONE, {
+  own: sealedFixtures.ownExports.failed,
+}) satisfies SettingsExportViewModel;

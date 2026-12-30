@@ -1,15 +1,15 @@
 import { useRef } from 'react';
 import type { JSX } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { TextInstance, ViewStyle } from 'react-native';
 
-import { Button } from '@/ui/components/button';
-import { IconButton } from '@/ui/components/icon-button';
-import { Text } from '@/ui/components/text';
 import { useCountedHeading, useFocusOnMount } from '@/ui/focus';
 import { size, space } from '@/ui/tokens';
 
-import { useInboxT } from './inbox-t';
+import { Button } from './button';
+import { IconButton } from './icon-button';
+import { Text } from './text';
 
 const HEAD: ViewStyle = {
   flexDirection: 'row',
@@ -62,14 +62,14 @@ export function SheetHead({
   closeLabel?: string;
   testID: string;
 }): JSX.Element {
-  const { t } = useInboxT();
+  const { t } = useTranslation();
   return (
     <View style={HEAD}>
       {onBack === null ? null : (
         <View style={BACK}>
           <IconButton
             icon="back"
-            label={t('common:ui.nav.back')}
+            label={t('ui.nav.back')}
             onPress={onBack}
             testID={`${testID}-back`}
           />
@@ -84,7 +84,7 @@ export function SheetHead({
           <Button
             variant="quiet"
             size="sm"
-            label={closeLabel ?? t('common:cancel')}
+            label={closeLabel ?? t('cancel')}
             onPress={onClose}
             testID={`${testID}-cancel`}
           />

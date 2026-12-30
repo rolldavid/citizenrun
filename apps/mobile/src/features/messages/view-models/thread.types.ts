@@ -6,6 +6,7 @@ import type {
   SharedItem,
 } from '@citizenrun/shared';
 
+import type { ChatSeal } from '@/features/sealed';
 import type { ViewState } from '@/lib/view-state';
 import type { BlockFlow, Href, Paged, ReportFlow, UserEntry } from '@/lib/view-models/common.types';
 
@@ -86,6 +87,7 @@ export type ThreadViewModel = ViewState<{
     answering: 'accept' | 'decline' | null; // the answer to a request while its call is in flight: that button is busy and neither can be pressed
     pausedMessage: string | null; // Me.flags.dmsOpen.message: the closed line when closedReason is 'dms_paused'; null draws errors:dms_paused
   };
+  seal?: ChatSeal; // what a private chat adds; without it nothing is said of it
   muted: boolean;
   unverifiedCandidate: boolean; // ConversationView.unverifiedCandidate; false for a pair with no conversation
   zone: string; // the device's time zone, read once from push.deviceTimezone() (PM-push); the thread's stamps are formatted in it

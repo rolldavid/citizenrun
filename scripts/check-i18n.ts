@@ -85,6 +85,7 @@ const ON_DEMAND_READERS = [
   'apps/mobile/src/features/messages/components/room-menus.tsx',
   'apps/mobile/src/features/messages/components/room-outside.tsx',
   'apps/mobile/src/features/messages/components/room-ready.tsx',
+  'apps/mobile/src/features/messages/components/sealed-request.tsx',
   'apps/mobile/src/features/messages/components/thread-app-bar.tsx',
   'apps/mobile/src/features/messages/components/thread-composer.tsx',
   'apps/mobile/src/features/messages/components/thread-dialogs.tsx',

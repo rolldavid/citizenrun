@@ -1,6 +1,7 @@
 import type { DataExportStatus, ErrorCode } from '@citizenrun/shared';
 
 import type { ReauthViewModel } from '@/features/auth';
+import type { OwnExport } from '@/features/sealed';
 import type { ViewState } from '@/lib/view-state';
 
 // SCR-settings-export
@@ -12,4 +13,6 @@ export type SettingsExportViewModel = ViewState<{
   reauth: ReauthViewModel;
   onRequest: () => void;
   onDownload: () => void;
+  /** The private messages, which this device puts into a file of their own; without it nothing is said. */
+  own?: OwnExport;
 }>;

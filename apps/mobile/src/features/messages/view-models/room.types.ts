@@ -7,6 +7,7 @@ import type {
   SharedItem,
 } from '@citizenrun/shared';
 
+import type { ChatSeal } from '@/features/sealed';
 import type { BlockFlow, Href, ReportFlow } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
@@ -105,6 +106,8 @@ export type RoomMember = {
   toEnd: number;
   /** The reader stands at the newest message. */
   atEnd: boolean;
+  /** What a private group adds. A discussion has none, and nothing is said of it. */
+  seal?: ChatSeal;
   attachments: AttachmentAccess;
   onNewest: () => void;
   /** The profile of somebody who wrote here. */

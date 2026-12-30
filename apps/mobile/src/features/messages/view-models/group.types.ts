@@ -46,6 +46,8 @@ export type GroupViewModel = {
   onRetry: () => void;
   onPerson: (ref: string) => void;
   onProfile: () => void;
+  /** Asks about the person of the step; in a private group alone. */
+  onReport?: () => void;
   onSetAdmin: (isAdmin: boolean) => void;
   onAsk: (question: Exclude<GroupQuestion, 'handOver'>) => void;
   onConfirm: () => void;

@@ -25,8 +25,18 @@ export function RoomMenu({
   onAskLeave: () => void;
 }): JSX.Element {
   const { t } = useInboxT();
-  const { room } = vm;
+  const { room, seal } = vm;
   const items: Item[] = [
+    ...(seal === undefined
+      ? []
+      : [
+          {
+            id: 'encrypted',
+            label: t('sealed:encrypted'),
+            icon: 'lock',
+            onSelect: seal.onDetails,
+          } as const,
+        ]),
     ...(vm.onOpenGroup === null
       ? []
       : [
@@ -47,7 +57,7 @@ export function RoomMenu({
       id: 'report',
       label: t('messages:room.report'),
       icon: 'report',
-      onSelect: vm.onReportRoom,
+      onSelect: seal?.onReport ?? vm.onReportRoom,
     },
     {
       id: 'leave',
@@ -127,14 +137,17 @@ export function RoomBubbleMenu({
       });
     }
     if (!own) {
-      items.push({
-        id: 'report',
-        label: t('messages:bubbleMenu.report'),
-        icon: 'report',
-        onSelect: () => {
-          vm.onReportMessage(id);
-        },
-      });
+      // No single message of a private group can be reported.
+      if (vm.seal === undefined) {
+        items.push({
+          id: 'report',
+          label: t('messages:bubbleMenu.report'),
+          icon: 'report',
+          onSelect: () => {
+            vm.onReportMessage(id);
+          },
+        });
+      }
       if (author !== null) {
         items.push({
           id: 'block',

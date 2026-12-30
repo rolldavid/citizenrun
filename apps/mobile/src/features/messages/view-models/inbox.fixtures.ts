@@ -1,5 +1,6 @@
 import type { ConversationLastMessage, ConversationView, UserSummary } from '@citizenrun/shared';
 
+import { sealedFixtures } from '@/features/sealed/fixtures';
 import type { Paged } from '@/lib/view-models/common.types';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
@@ -467,3 +468,30 @@ export const requestsError: InboxViewModel = { status: 'error', code: 'internal'
 export const requestsOffline: InboxViewModel = { status: 'offline', onRetry: noop };
 
 export const requestsStale: InboxViewModel = ready(REQUESTS_DATA, true);
+
+function withSeal(seal: InboxReady['seal']): InboxViewModel {
+  return ready(seal === undefined ? READY_DATA : { ...READY_DATA, seal });
+}
+export const inboxSealSync = withSeal(sealedFixtures.over.sync);
+export const inboxSealAdded = withSeal(sealedFixtures.over.added);
+export const inboxSealReplaced = withSeal(sealedFixtures.over.replaced);
+export const inboxSealArriving = withSeal(sealedFixtures.over.arriving);
+export const inboxSealArrivingFirst = ready({
+  ...READY_DATA,
+  chats: inbox([], 'all'),
+  seal: sealedFixtures.over.arriving,
+});
+export const inboxSealRecovery = withSeal(sealedFixtures.over.recovery);
+export const inboxSyncCode = withSeal(sealedFixtures.syncing(sealedFixtures.sync.code));
+export const inboxSyncCodePasskey = withSeal(
+  sealedFixtures.syncing(sealedFixtures.sync.codePasskey),
+);
+export const inboxSyncCodeMaking = withSeal(sealedFixtures.syncing(sealedFixtures.sync.codeMaking));
+export const inboxSyncRefused = withSeal(sealedFixtures.syncing(sealedFixtures.sync.refused));
+export const inboxSyncBroken = withSeal(sealedFixtures.syncing(sealedFixtures.sync.broken));
+export const inboxSyncConnected = withSeal(sealedFixtures.syncing(sealedFixtures.sync.connected));
+export const inboxSyncConnectedBrowser = withSeal(
+  sealedFixtures.syncing(sealedFixtures.sync.connectedBrowser),
+);
+export const inboxSyncFresh = withSeal(sealedFixtures.syncing(sealedFixtures.sync.fresh));
+export const inboxSyncFreshBusy = withSeal(sealedFixtures.syncing(sealedFixtures.sync.freshBusy));

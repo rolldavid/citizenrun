@@ -32,6 +32,18 @@ export function ConversationMenu({
   const { t } = useInboxT();
   const { conversation, other } = vm;
 
+  const seal = vm.seal ?? null;
+  const encrypted: Item[] =
+    seal === null
+      ? []
+      : [
+          {
+            id: 'encrypted',
+            label: t('sealed:encrypted'),
+            icon: 'lock',
+            onSelect: seal.onDetails,
+          },
+        ];
   const block: Item = {
     id: 'block',
     label: t('common:block', { handle: other.user.handle }),
@@ -47,7 +59,8 @@ export function ConversationMenu({
       label: t('messages:menu.report'),
       icon: 'report',
       onSelect: () => {
-        vm.report.onOpen({ type: 'conversation', id: conversation.id });
+        if (seal === null) vm.report.onOpen({ type: 'conversation', id: conversation.id });
+        else seal.onReport();
       },
     };
     items =
@@ -77,7 +90,7 @@ export function ConversationMenu({
       open={open}
       onClose={onClose}
       anchor={anchor}
-      items={items}
+      items={[...encrypted, ...items]}
       label={t('messages:menu.open')}
       testID="messages.menu-list"
     />
@@ -90,11 +103,14 @@ export function ConversationMenu({
  */
 export function BubbleMenu({
   message,
+  isSealed,
   open,
   onClose,
   anchor,
   onAskRemove,
 }: {
+  /** No single message of a private chat can be reported. */
+  isSealed: boolean;
   /** Null before a menu was ever opened. A menu that is closing keeps its message. */
   message: ThreadMessage | null;
   open: boolean;
@@ -104,7 +120,7 @@ export function BubbleMenu({
 }): JSX.Element {
   const { t } = useInboxT();
   const items: Item[] = [];
-  const onReport = message?.onReport ?? null;
+  const onReport = isSealed ? null : (message?.onReport ?? null);
   if (onReport !== null) {
     items.push({
       id: 'report',

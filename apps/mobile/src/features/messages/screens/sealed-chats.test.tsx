@@ -1,0 +1,235 @@
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { loadSealedParts } from '@/features/sealed';
+import { sealedFixtures } from '@/features/sealed/fixtures';
+import { NowOverrideContext } from '@/lib/now';
+import { renderWithProviders, setViewport } from '@/test/render';
+
+import { GroupSheet } from '../components/group-sheet';
+import { loadChatParts, loadInboxParts } from '../components/ready-parts';
+import * as groups from '../view-models/group.fixtures';
+import * as inboxes from '../view-models/inbox.fixtures';
+import * as rooms from '../view-models/room.fixtures';
+import type { RoomMember, RoomViewModel } from '../view-models/room.types';
+import * as threads from '../view-models/thread.fixtures';
+import type { ThreadReady, ThreadViewModel } from '../view-models/thread.types';
+
+import { InboxScreenView } from './inbox-screen';
+import { RoomScreenView } from './room-screen';
+import { ThreadScreenView } from './thread-screen';
+
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+vi.mock('expo-image', () => ({ Image: (): ReactElement => <div /> }));
+
+const NOW = new Date('2026-11-16T17:00:00.000Z');
+
+async function draw(view: ReactElement): Promise<void> {
+  cleanup();
+  setViewport(390, 844);
+  renderWithProviders(
+    <NowOverrideContext.Provider value={NOW}>{view}</NowOverrideContext.Provider>,
+  );
+  await act(async () => {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
+  });
+}
+const text = (): string => document.body.textContent;
+const press = (id: string): void => {
+  fireEvent.click(screen.getByTestId(id));
+};
+function threadData(vm: ThreadViewModel): ThreadReady {
+  if (vm.status !== 'ready') throw new Error('not ready');
+  return vm.data;
+}
+const thread = (vm: ThreadViewModel, more: Partial<ThreadReady> = {}): ReactElement => (
+  <ThreadScreenView
+    vm={{ status: 'ready', data: { ...threadData(vm), ...more }, refreshing: false, stale: false }}
+  />
+);
+
+beforeAll(async () => {
+  await Promise.all([loadChatParts(), loadInboxParts(), loadSealedParts()]);
+});
+
+describe('a private chat of two', () => {
+  it('looks as any other, with its lock first in the menu', async () => {
+    const onDetails = vi.fn();
+    await draw(thread(threads.threadActive));
+    await screen.findAllByTestId('messages.bubble');
+    const plain = text();
+    await draw(thread(threads.threadSealed, { seal: sealedFixtures.sealIn({ onDetails }) }));
+    await screen.findAllByTestId('messages.bubble');
+    expect(text()).toBe(plain);
+    press('messages.menu');
+    const items = screen.getAllByRole('menuitem');
+    expect(items[0]?.textContent).toBe('End-to-end encrypted');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'End-to-end encrypted' }));
+    await act(async () => Promise.resolve());
+    await vi.waitFor(() => {
+      expect(onDetails).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('says nothing of it where the chat is none', async () => {
+    await draw(thread(threads.threadActive));
+    press('messages.menu');
+    expect(text()).not.toContain('End-to-end encrypted');
+  });
+
+  it('leads from the line of a new device to comparing', async () => {
+    const onCompare = vi.fn();
+    await draw(
+      thread(threads.threadSealed, {
+        seal: sealedFixtures.sealIn({
+          notes: [{ key: 'a', after: null, kind: 'newDevice', name: 'Dana', onCompare }],
+        }),
+      }),
+    );
+    expect(text()).toContain('Dana set up private chats on a new device.');
+    const button = screen.getByRole('button', { name: 'Compare with Dana' });
+    fireEvent.click(button);
+    expect(onCompare).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives each message its word', async () => {
+    await draw(thread(threads.threadSealedLines));
+    for (const said of [
+      'Waiting to send',
+      "This message can't be shown on this device.",
+      'Encryption restarted',
+    ]) {
+      expect(text()).toContain(said);
+    }
+  });
+
+  it('gives way to a line where this device cannot take part', async () => {
+    await draw(<ThreadScreenView vm={threads.threadSealedNotLinked} />);
+    expect(screen.queryByTestId('messages.composer')).toBeNull();
+    expect(screen.getByTestId('messages.sync').textContent).toBe('Sync');
+    await draw(<ThreadScreenView vm={threads.threadSealedStopped} />);
+    expect(text()).toContain('This chat has stopped.');
+  });
+
+  it('answers a first message with Accept, Block or Report', async () => {
+    const onReport = vi.fn();
+    const onOpen = vi.fn();
+    const data = threadData(threads.threadSealedRequest);
+    await draw(
+      thread(threads.threadSealedRequest, {
+        seal: sealedFixtures.sealIn({ onReport }),
+        block: { ...data.block, onOpen },
+      }),
+    );
+    expect(screen.queryByTestId('messages.request-decline')).toBeNull();
+    press('messages.request-report');
+    press('messages.request-block');
+    expect(onReport).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenCalledWith({
+      userId: data.other.user.id,
+      handle: data.other.user.handle,
+    });
+  });
+
+  it('reports the account from the menu, and never opens the sheet with reasons', async () => {
+    const onReport = vi.fn();
+    const onOpen = vi.fn();
+    const data = threadData(threads.threadSealed);
+    await draw(
+      thread(threads.threadSealed, {
+        seal: sealedFixtures.sealIn({ onReport }),
+        report: { ...data.report, onOpen },
+      }),
+    );
+    press('messages.menu');
+    fireEvent.click(screen.getByRole('menuitem', { name: /Report/ }));
+    await vi.waitFor(() => {
+      expect(onReport).toHaveBeenCalledTimes(1);
+    });
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('asks once, and says what is told and what is not', async () => {
+    await draw(<ThreadScreenView vm={threads.threadSealedReport} />);
+    expect(text()).toContain('Report Dana Okafor?');
+    expect(text()).toContain(
+      'We are told which account you reported, never what was written. Dana Okafor is blocked as well.',
+    );
+    expect(screen.getByTestId('sealed.report-confirm').textContent).toBe('Report and block');
+    expect(screen.queryByRole('radio')).toBeNull();
+  });
+});
+
+describe('a private group', () => {
+  const member = (seal: RoomMember['seal']): RoomViewModel => {
+    const vm = rooms.roomSealed;
+    if (vm.status !== 'ready' || !('entries' in vm.data)) throw new Error('not a member');
+    return { ...vm, data: { ...vm.data, ...(seal === undefined ? {} : { seal }) } };
+  };
+
+  it('has its lock and its lines', async () => {
+    await draw(<RoomScreenView vm={rooms.roomSealed} />);
+    expect(text()).toContain('Waiting to send');
+    expect(screen.getByTestId('messages.note-compare')).toBeTruthy();
+    press('messages.menu');
+    expect(screen.getAllByRole('menuitem')[0]?.textContent).toBe('End-to-end encrypted');
+  });
+
+  it('is reported as a group, and left', async () => {
+    const onReport = vi.fn();
+    await draw(<RoomScreenView vm={member(sealedFixtures.sealIn({ onReport }))} />);
+    press('messages.menu');
+    fireEvent.click(screen.getByRole('menuitem', { name: /Report/ }));
+    await vi.waitFor(() => {
+      expect(onReport).toHaveBeenCalledTimes(1);
+    });
+    await draw(<RoomScreenView vm={rooms.roomSealedReport} />);
+    expect(text()).toContain('Report Neighbors for Cedar Bend?');
+    expect(screen.getByTestId('sealed.report-confirm').textContent).toBe('Report and leave');
+  });
+
+  it('offers to report one member, and only where the group is private', async () => {
+    await draw(<GroupSheet vm={groups.groupSealedPerson} />);
+    expect(screen.getByTestId('messages.member-report')).toBeTruthy();
+    await draw(<GroupSheet vm={groups.groupPerson} />);
+    expect(screen.queryByTestId('messages.member-report')).toBeNull();
+  });
+});
+
+describe('the list of chats', () => {
+  it.each([
+    ['sync', inboxes.inboxSealSync],
+    ['added', inboxes.inboxSealAdded],
+    ['replaced', inboxes.inboxSealReplaced],
+    ['recovery', inboxes.inboxSealRecovery],
+  ])('has one line at a time for %s', async (_name, vm) => {
+    await draw(<InboxScreenView vm={vm} />);
+    expect(screen.getAllByTestId('sealed.card')).toHaveLength(1);
+  });
+
+  it('says that the chats are on their way, and never that there are none', async () => {
+    await draw(<InboxScreenView vm={inboxes.inboxSealArriving} />);
+    expect(screen.getByTestId('messages.arriving').textContent).toBe(
+      'Getting your chats from your other device',
+    );
+    await draw(<InboxScreenView vm={inboxes.inboxSealArrivingFirst} />);
+    expect(text()).toContain('Getting your chats from your other device');
+    expect(text()).not.toMatch(/No chats/i);
+  });
+
+  it('says nothing where private chats add nothing', async () => {
+    await draw(<InboxScreenView vm={inboxes.inboxReady} />);
+    expect(screen.queryByTestId('sealed.card')).toBeNull();
+  });
+});

@@ -1,14 +1,19 @@
-import type { JSX, ReactNode } from 'react';
+import { useState } from 'react';
+import type { JSX, ReactElement, ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { SEALED } from '@/lib/private-chats';
 import { Button } from '@/ui/components/button';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Icon } from '@/ui/components/icon';
 import type { IconProps } from '@/ui/components/icon';
+import { List } from '@/ui/components/list';
 import { ListRow } from '@/ui/components/list-row';
 import { ROW_ROOM } from '@/ui/components/row-room';
+import { SearchField } from '@/ui/components/search-field';
 import { Sheet } from '@/ui/components/sheet';
+import { SheetHead } from '@/ui/components/sheet-head';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
 import { useKeptForm } from '@/ui/components/use-kept-form';
@@ -17,12 +22,12 @@ import { size, space } from '@/ui/tokens';
 import type { GroupPerson, GroupViewModel } from '../view-models/group.types';
 
 import { ChosenFoot } from './chosen-foot';
+import { findMembers } from './find-members';
 import { useInboxT } from './inbox-t';
 import { GroupNameField } from './name-field';
 import { DIALOG_BODY, SHEET_BODY } from './new-chat-sheet';
 import { PeoplePicker } from './people-picker';
 import { PersonLine, personFace, personWords } from './person-line';
-import { SheetHead } from './sheet-head';
 import { useSheetToast } from './use-sheet-toast';
 
 const FULL = ['full'] as const;
@@ -33,6 +38,9 @@ const ROWS: ViewStyle = { ...ROW_ROOM.area, ...ROW_ROOM.content, paddingBottom: 
 const MARK: ViewStyle = { width: size.avatar.sm, alignItems: 'center' };
 const WHY: ViewStyle = { paddingBottom: space.x3 };
 const PART: ViewStyle = { paddingTop: space.x4 };
+const FILL: ViewStyle = { flex: 1, minHeight: 0 };
+const MANY: ViewStyle = { ...FILL, ...ROW_ROOM.area, marginTop: space.x3 };
+const BESIDE: ViewStyle = { paddingHorizontal: ROW_ROOM.content.paddingHorizontal };
 const STEP: ViewStyle = { gap: space.x4, paddingBottom: space.x4 };
 const ANSWERS: ViewStyle = { gap: space.x2 };
 
@@ -105,65 +113,130 @@ function Members({ vm }: { vm: GroupViewModel }): JSX.Element {
       />
     );
   }
+  const top = choosing ? (
+    <View style={WHY}>
+      <Text role="body" tone="secondary">
+        {t('messages:members.successorBody')}
+      </Text>
+    </View>
+  ) : vm.runs ? (
+    <>
+      <ListRow
+        leading={<Mark icon="plus" />}
+        title={t('messages:newChat.people')}
+        onPress={vm.onInvite}
+        trailing={{ kind: 'chevron' }}
+        testID="messages.group-invite"
+      />
+      <ListRow
+        leading={<Mark icon="edit" />}
+        title={t('messages:members.rename')}
+        onPress={vm.onRename}
+        trailing={{ kind: 'chevron' }}
+        testID="messages.group-rename"
+      />
+    </>
+  ) : null;
+  const invited = choosing || vm.invited.length === 0 ? null : <Invited vm={vm} />;
+  if (vm.status === 'ready' && people.length > SEALED.searchFrom) {
+    return <ManyMembers vm={vm} people={people} top={top} end={invited} />;
+  }
   return (
     <ScrollView showsVerticalScrollIndicator={false}>
       <View style={ROWS}>
-        {choosing ? (
-          <View style={WHY}>
-            <Text role="body" tone="secondary">
-              {t('messages:members.successorBody')}
-            </Text>
-          </View>
-        ) : vm.runs ? (
-          <>
-            <ListRow
-              leading={<Mark icon="plus" />}
-              title={t('messages:newChat.people')}
-              onPress={vm.onInvite}
-              trailing={{ kind: 'chevron' }}
-              testID="messages.group-invite"
-            />
-            <ListRow
-              leading={<Mark icon="edit" />}
-              title={t('messages:members.rename')}
-              onPress={vm.onRename}
-              trailing={{ kind: 'chevron' }}
-              testID="messages.group-rename"
-            />
-          </>
-        ) : null}
+        {top}
         {choosing && vm.status === 'ready' && people.length === 0 ? (
           <Text role="body">{t('messages:members.successorNone')}</Text>
         ) : null}
         {vm.status === 'loading'
           ? WAITING.map((row) => <Skeleton key={row} shape="row" />)
           : people.map((person) => <Member key={person.ref} person={person} vm={vm} />)}
-        {choosing || vm.invited.length === 0 ? null : (
-          <View style={PART}>
-            <Text role="label" heading={3}>
-              {t('messages:newChat.invited')}
-            </Text>
-            {vm.invited.map(({ id, user }) => (
-              <PersonLine key={id} user={user} testID="messages.sent-invitation">
-                <Button
-                  variant="quiet"
-                  size="sm"
-                  label={t('messages:members.takeBack')}
-                  accessibilityLabel={t('messages:members.takeBackFrom', {
-                    name: user === null ? t('messages:members.hidden') : (user.name ?? user.handle),
-                  })}
-                  disabled={vm.busy}
-                  onPress={() => {
-                    vm.onTakeBack(id);
-                  }}
-                  testID="messages.take-back"
-                />
-              </PersonLine>
-            ))}
-          </View>
-        )}
+        {invited}
       </View>
     </ScrollView>
+  );
+}
+
+/** Who was invited and has not answered yet. */
+function Invited({ vm }: { vm: GroupViewModel }): JSX.Element {
+  const { t } = useInboxT();
+  return (
+    <View style={PART}>
+      <Text role="label" heading={3}>
+        {t('messages:newChat.invited')}
+      </Text>
+      {vm.invited.map(({ id, user }) => (
+        <PersonLine key={id} user={user} testID="messages.sent-invitation">
+          <Button
+            variant="quiet"
+            size="sm"
+            label={t('messages:members.takeBack')}
+            accessibilityLabel={t('messages:members.takeBackFrom', {
+              name: user === null ? t('messages:members.hidden') : (user.name ?? user.handle),
+            })}
+            disabled={vm.busy}
+            onPress={() => {
+              vm.onTakeBack(id);
+            }}
+            testID="messages.take-back"
+          />
+        </PersonLine>
+      ))}
+    </View>
+  );
+}
+
+/** The members of a large group: found by name, and drawn as they come into view. */
+function ManyMembers({
+  vm,
+  people,
+  top,
+  end,
+}: {
+  vm: GroupViewModel;
+  people: readonly GroupPerson[];
+  top: ReactElement | null;
+  end: ReactElement | null;
+}): JSX.Element {
+  const { t } = useInboxT();
+  const [text, setText] = useState('');
+  const found = findMembers(people, text);
+  const isSearching = text.trim() !== '';
+  const beside = (part: ReactElement | null): ReactElement | null =>
+    part === null || isSearching ? null : <View style={ROW_ROOM.content}>{part}</View>;
+  return (
+    <View style={FILL}>
+      <SearchField
+        label={t('sealed:group.search')}
+        placeholder={t('sealed:group.search')}
+        value={text}
+        onChangeText={setText}
+        testID="messages.members-search"
+      />
+      <View style={MANY}>
+        <List<GroupPerson>
+          items={found}
+          renderItem={(person) => (
+            <View style={BESIDE}>
+              <Member person={person} vm={vm} />
+            </View>
+          )}
+          keyOf={({ ref }) => ref}
+          inset={ROW_ROOM.content.paddingHorizontal}
+          status={found.length === 0 ? 'ready' : 'end'}
+          header={beside(top)}
+          end={beside(end)}
+          empty={
+            <View style={ROW_ROOM.content}>
+              <Text role="caption" tone="secondary" testID="messages.members-none">
+                {t('sealed:group.nobody')}
+              </Text>
+            </View>
+          }
+          testID="messages.members-list"
+        />
+      </View>
+    </View>
   );
 }
 
@@ -213,6 +286,13 @@ function Person({ vm, person }: { vm: GroupViewModel; person: GroupPerson }): JS
             testID="messages.member-owner"
           />
         ) : null}
+        {vm.onReport === undefined || person.user === null || person.isViewer ? null : (
+          <ListRow
+            title={t('sealed:report.report')}
+            onPress={vm.onReport}
+            testID="messages.member-report"
+          />
+        )}
         {person.can.remove ? (
           <ListRow
             title={t('messages:members.remove')}

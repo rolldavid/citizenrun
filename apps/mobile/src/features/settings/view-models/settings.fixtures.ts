@@ -43,6 +43,10 @@ export const settingsLoggingOut = readyWith({
   logoutStatus: 'sending',
 }) satisfies SettingsViewModel;
 
+export const settingsLosing = readyWith({
+  loses: { open: true, onCancel: noop, onConfirm: noop },
+}) satisfies SettingsViewModel;
+
 const LOCATION_SET: Me['location'] = {
   isSet: true,
   precision: 'exact',

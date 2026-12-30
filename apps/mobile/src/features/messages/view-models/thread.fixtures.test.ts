@@ -50,6 +50,21 @@ const NAMES = [
   'threadHelpWaiting',
   'threadHelpReplied',
   'threadHelpCandidate',
+  'threadSealed',
+  'threadSealedLines',
+  'threadSealedDetails',
+  'threadSealedDetailsBrowser',
+  'threadSealedDetailsChanged',
+  'threadSealedCompare',
+  'threadSealedCompareScan',
+  'threadSealedComparing',
+  'threadSealedDiffers',
+  'threadSealedNotLinked',
+  'threadSealedStopped',
+  'threadSealedOutdated',
+  'threadSealedReport',
+  'threadSealedReportFailed',
+  'threadSealedRequest',
 ];
 
 // Every key of the API's shapes is present, null where nothing is known.

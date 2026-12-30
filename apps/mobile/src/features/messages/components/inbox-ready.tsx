@@ -5,6 +5,7 @@ import type { ViewStyle } from 'react-native';
 
 import { CHATS_PATH, CHAT_REQUESTS_PATH } from '@/lib/chat-paths';
 import { NudgeSlot } from '@/features/nudges';
+import { ChatsCardRow, ChatsSealLayer } from '@/features/sealed';
 import { useNow } from '@/lib/now';
 import { Banner } from '@/ui/components/banner';
 import { Button } from '@/ui/components/button';
@@ -102,12 +103,18 @@ function NoChats({ data, pane }: { data: InboxReady; pane: boolean }): JSX.Eleme
   const body = isOpen ? openBody : soon[filter];
   // Beside the list, the pane that waits for a conversation holds New chat.
   const startNewChat = useContext(NewChatContext);
+  // No claim that there are none, while they are on their way.
+  const isArriving = data.seal?.arriving === true && filter !== 'discussion';
   const startsHere =
     filter !== 'discussion' && (isOpen || filter !== 'group') && startNewChat !== null && !pane;
   const explores = filter === 'discussion' || (filter === 'all' && isOpen);
   return (
     <>
-      <EmptyState art="none" title={title} body={body} />
+      {isArriving ? (
+        <EmptyState art="none" title={t('sealed:card.arriving')} />
+      ) : (
+        <EmptyState art="none" title={title} body={body} />
+      )}
       <EmptyButtons>
         {startsHere ? (
           <Button
@@ -218,9 +225,21 @@ function Loaded({
               />
             </View>
           )}
+          {data.seal?.arriving !== true || chats.list.items.length === 0 ? null : (
+            <View style={[cell, UNDER_BANNER]} role="status" aria-live="polite">
+              <Text role="caption" tone="secondary" testID="messages.arriving">
+                {t('sealed:card.arriving')}
+              </Text>
+            </View>
+          )}
           {chats.filter === 'all' ? (
             <View style={[cell, OVER_ROWS]}>
-              <NudgeSlot slot="messages_inbox" eligible={true} />
+              {/* One line at a time: what private chats say comes before any other. */}
+              {data.seal?.card == null ? (
+                <NudgeSlot slot="messages_inbox" eligible={true} />
+              ) : (
+                <ChatsCardRow card={data.seal.card} />
+              )}
               {/* Stands for the first row: it takes no room, and the gap falls between the nudge and it. */}
               <View />
             </View>
@@ -340,6 +359,7 @@ function Loaded({
           />
         )}
       </View>
+      {data.seal === undefined ? null : <ChatsSealLayer seal={data.seal} />}
     </View>
   );
 }

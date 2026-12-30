@@ -20,6 +20,8 @@ import type { BubbleRefs } from './bubble-anchor';
 import { keepClips } from './clips';
 import { useInboxT } from './inbox-t';
 import type { RoomRow } from './present-room';
+import type { NoteRow } from './seal-rows';
+import { SealedNote } from './sealed-note';
 import { THREAD_COLUMN } from './thread-column';
 import { OlderMessagesSkeleton } from './thread-skeleton';
 
@@ -42,10 +44,12 @@ const DOWN: ViewStyle = {
   justifyContent: 'center',
   zIndex: z.sticky,
 };
-function keyOf(row: RoomRow): string {
+type Row = RoomRow | NoteRow;
+
+function keyOf(row: Row): string {
   return row.key;
 }
-function typeOf(row: RoomRow): string {
+function typeOf(row: Row): string {
   return row.kind;
 }
 
@@ -101,7 +105,7 @@ export function RoomList({
   gutter,
 }: {
   vm: RoomMember;
-  rows: readonly RoomRow[];
+  rows: readonly Row[];
   renderBubble: (entry: RoomEntry, showsAuthor: boolean) => ReactElement;
   /** Drawn in place of a room with no message. */
   empty: ReactElement;
@@ -123,12 +127,18 @@ export function RoomList({
     [onVisible, bubbles],
   );
   const renderItem = useCallback(
-    (row: RoomRow): ReactElement => {
+    (row: Row): ReactElement => {
       switch (row.kind) {
         case 'stamp':
           return (
             <View style={THREAD_COLUMN}>
               <ThreadStamp text={row.text} align="center" testID="messages.stamp-live" />
+            </View>
+          );
+        case 'note':
+          return (
+            <View style={THREAD_COLUMN}>
+              <SealedNote row={row} />
             </View>
           );
         case 'new':
@@ -168,7 +178,7 @@ export function RoomList({
 
   return (
     <View style={FILL}>
-      <List<RoomRow>
+      <List<Row>
         anchor="bottom"
         items={rows}
         renderItem={renderItem}

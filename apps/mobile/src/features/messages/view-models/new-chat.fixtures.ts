@@ -93,6 +93,10 @@ export const newChatFull: NewChatViewModel = {
   ...CHOSEN,
   chosen: { ...CHOSEN.chosen, isFull: true },
 };
+export const newChatGroupFull: NewChatViewModel = {
+  ...CHOSEN,
+  chosen: { ...CHOSEN.chosen, isFull: true, groupIsFull: true },
+};
 export const newChatName = NAME;
 export const newChatNameRefused: NewChatViewModel = { ...NAME, name: '  ', nameError: 'required' };
 export const newChatCreating: NewChatViewModel = { ...NAME, creating: true };

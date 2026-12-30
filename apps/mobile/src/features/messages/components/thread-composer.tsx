@@ -2,6 +2,7 @@ import { MESSAGE_BODY_MAX_CODE_POINTS } from '@citizenrun/shared';
 import { useState } from 'react';
 import type { JSX } from 'react';
 
+import type { ChatSeal } from '@/features/sealed';
 import { useNow } from '@/lib/now';
 
 import type { ChatAttachmentKind, ThreadReady } from '../view-models/thread.types';
@@ -11,6 +12,8 @@ import { useInboxT } from './inbox-t';
 import { ClosedBar, MessageBar } from './message-bar';
 import { presentSharedItem } from './present-shared-item';
 import { RequestFooter } from './request-footer';
+import { SealedBar } from './sealed-bar';
+import { SealedRequest } from './sealed-request';
 
 type Composer = ThreadReady['composer'];
 
@@ -96,11 +99,18 @@ function OpenBar({
  */
 export function ThreadComposer({
   composer,
+  seal,
+  onBlock,
+  otherName,
   stale,
   readyFor,
   onSent,
 }: {
   composer: Composer;
+  /** What a private chat adds; null where there is none. */
+  seal: ChatSeal | null;
+  onBlock: () => void;
+  otherName: string;
   stale: boolean;
   /**
    * Whom the thread is with, where its field takes the focus as the thread opens; null where it waits
@@ -109,9 +119,21 @@ export function ThreadComposer({
   readyFor: string | null;
   onSent: () => void;
 }): JSX.Element {
+  if (seal !== null && seal.shut !== null) {
+    return <SealedBar shut={seal.shut} otherName={otherName} />;
+  }
   switch (composer.mode) {
     case 'request':
-      return <RequestFooter composer={composer} stale={stale} />;
+      return seal === null ? (
+        <RequestFooter composer={composer} stale={stale} />
+      ) : (
+        <SealedRequest
+          composer={composer}
+          stale={stale}
+          onBlock={onBlock}
+          onReport={seal.onReport}
+        />
+      );
     case 'closed':
       return <ClosedComposer composer={composer} />;
     case 'open':

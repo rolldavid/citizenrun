@@ -16,7 +16,15 @@ const REPORT = [
   'reportError',
   'reportRateLimited',
 ] as const;
-const BLOCK = ['blockClosed', 'blockOpen', 'blockSending', 'blockError', 'blockDone'] as const;
+const BLOCK = [
+  'blockClosed',
+  'blockOpen',
+  'blockSending',
+  'blockError',
+  'blockDone',
+  'blockShared',
+  'blockSharedLeave',
+] as const;
 const SHARE = [
   'shareClosed',
   'shareOpenPhone',
@@ -55,6 +63,8 @@ describe('safety fixtures', () => {
       'sending',
       'error',
       'done',
+      'idle',
+      'idle',
     ]);
     expect(blocks.blockOpen.target?.handle).toBe('test_bell');
     expect(blocks.blockClosed.target).toBeNull();
