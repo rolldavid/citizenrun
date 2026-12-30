@@ -18,7 +18,7 @@ import { clientAddress, newRunId } from './helpers/run-id.ts';
 // server. They are switched on for the whole stack, so this is a project of its own
 // (playwright.config.ts). Everybody here is new.
 
-const { auth, messages, profile, sealed, settings } = SELECTORS;
+const { auth, messages, profile, sealed, settings, shell } = SELECTORS;
 
 const ROOT = resolve(import.meta.dirname, '../../../..');
 /** The server keeps its switches for 30 seconds. */
@@ -39,9 +39,11 @@ const HELLO = 'The keys are under the blue pot.';
 const ANSWER = 'Found them, thank you.';
 const OFFLINE = 'Written on the train.';
 const WHILE_AWAY = 'Said while you were away.';
+const ELSEWHERE = 'Are you still there?';
+const CLOSED = 'Then until tomorrow.';
 const AGAIN = 'A new start.';
 const AFTER = 'Reached you again.';
-const WORDS = [HELLO, ANSWER, OFFLINE, WHILE_AWAY, AGAIN, AFTER];
+const WORDS = [HELLO, ANSWER, OFFLINE, WHILE_AWAY, ELSEWHERE, CLOSED, AGAIN, AFTER];
 
 type Person = {
   id: string;
@@ -96,6 +98,11 @@ async function signIn(page: Page, email: string): Promise<void> {
 /** On a phone a page under the one in view is kept, out of sight. */
 function seen(page: Page, testId: string): Locator {
   return page.getByTestId(testId).filter({ visible: true });
+}
+
+/** Whether the menu stands beside the page, and not under it. */
+function isWide(page: Page): boolean {
+  return (page.viewportSize()?.width ?? 0) >= SIZES.desktop.viewport.width;
 }
 
 function bubble(page: Page, text: string): Locator {
@@ -211,6 +218,42 @@ async function journey(browser: Browser): Promise<void> {
     await expect(a.page.getByText(t('sealed:sending.waiting'))).toHaveCount(0);
   });
 
+  await test.step('on another page Chats says that something is new, and not once they were opened', async () => {
+    const item = (name: 'chats' | 'explore'): Locator =>
+      seen(a.page, (isWide(a.page) ? shell.rail : shell.tab).id(name));
+    const badge = seen(a.page, messages.unreadBadge);
+    const chats = t('common:ui.nav.chats');
+    const isNew = t('common:ui.nav.itemNew', { item: chats });
+    const toChats = async (text: string): Promise<void> => {
+      await item('chats').click();
+      await expect(seen(a.page, messages.row)).toContainText(text, { timeout: OPENED_MS });
+      await expect(badge).toHaveCount(0);
+    };
+
+    // The chats of this device still run, and are not to take the text before anybody was told.
+    await a.page.goto('/chats');
+    await expect(seen(a.page, messages.row)).toBeVisible({ timeout: OPENED_MS });
+    await item('explore').click();
+    await expect(a.page).toHaveURL(/\/explore/u);
+    await expect(badge).toHaveCount(0);
+    await say(b.page, ELSEWHERE);
+    await expect(badge).toBeVisible({ timeout: LIVE_MS });
+    await expect(badge).toHaveText('');
+    await expect(item('chats')).toHaveAccessibleName(isNew);
+    await expectNoA11yViolations(a.page);
+    await toChats(ELSEWHERE);
+
+    // Written while the app was closed, and nothing of the chats is loaded by the page it opens with.
+    await a.page.goto('about:blank');
+    await say(b.page, CLOSED);
+    await a.page.goto('/explore');
+    await expect(badge).toBeVisible({ timeout: OPENED_MS });
+    await expect(item('chats')).toHaveAccessibleName(isNew);
+    await toChats(CLOSED);
+    await seen(a.page, messages.row).click();
+    await expect(bubble(a.page, CLOSED)).toBeVisible();
+  });
+
   await test.step('a deleted chat is gone here, and comes back with a new message alone', async () => {
     await openMenuItem(a.page, t('messages:menu.delete'));
     await a.page.getByTestId(messages.deleteConfirm).click();
@@ -294,6 +337,58 @@ async function sessions(browser: Browser): Promise<void> {
   for (const { context } of [a, b, c]) await context.close();
 }
 
+/** Somebody lost the browser their chats were in, and begins anew in another one. */
+async function freshStart(browser: Browser): Promise<void> {
+  const a = await somebody(browser, []);
+  const b = await somebody(browser, []);
+  const other = await browser.newContext();
+  const page = await other.newPage();
+
+  await openHere(b.page);
+  await openHere(a.page);
+  await writeTo(a.page, b);
+  await say(a.page, HELLO);
+  await b.page.goto('/chats/requests');
+  await seen(b.page, messages.row).click();
+  await seen(b.page, messages.requestAccept).click();
+  await say(b.page, ANSWER);
+
+  await test.step('another browser says where the chats are, and never takes them by itself', async () => {
+    await signIn(page, a.email);
+    await expect(seen(page, sealed.card)).toContainText(t('sealed:card.sync'));
+    await expect(page.getByText(ANSWER)).toHaveCount(0);
+    await expectNoA11yViolations(page);
+  });
+
+  await test.step('a fresh start brings nothing back, and new messages arrive', async () => {
+    await seen(page, sealed.card)
+      .getByRole('button', { name: t('sealed:sync') })
+      .click();
+    await expectNoA11yViolations(page);
+    await page.getByTestId(sealed.fresh).click();
+    const sheet = page.getByTestId(sealed.keepSheet);
+    await sheet.getByRole('button', { name: t('sealed:keep.here') }).click();
+    await expect(sheet).toHaveCount(0, { timeout: OPENED_MS });
+    await say(b.page, AFTER);
+    const row = seen(page, messages.row);
+    await expect(row).toContainText(AFTER, { timeout: OPENED_MS });
+    await row.click();
+    await expect(bubble(page, AFTER)).toBeVisible();
+    await expect(seen(page, messages.bubble)).toHaveCount(1);
+    await say(page, AGAIN);
+    await expect(bubble(b.page, AGAIN)).toBeVisible({ timeout: LIVE_MS });
+  });
+
+  await test.step('the browser from before says that its chats were started fresh elsewhere', async () => {
+    await a.page.goto('/chats');
+    await expect(seen(a.page, sealed.card)).toContainText(t('sealed:card.account'), {
+      timeout: OPENED_MS,
+    });
+    await expect(a.page.getByText(AGAIN)).toHaveCount(0);
+  });
+  for (const context of [a.context, b.context, other]) await context.close();
+}
+
 test.beforeAll(() => {
   test.setTimeout(SWITCHING_MS);
   privateChats();
@@ -320,4 +415,11 @@ test('private chats stay with the person whose session ran out, and go with one 
 }) => {
   test.setTimeout(JOURNEY_MS);
   await sessions(browser);
+});
+
+test('who has no other device any more starts fresh, and everybody is told', async ({
+  browser,
+}) => {
+  test.setTimeout(JOURNEY_MS);
+  await freshStart(browser);
 });
