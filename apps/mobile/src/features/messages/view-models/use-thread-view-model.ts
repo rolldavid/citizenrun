@@ -115,6 +115,8 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     conversationId,
     conversation,
     actions,
+    // The server alone says here who has accepted whom.
+    mayLearn: true,
     onReport: report.onOpen,
     onNotice: showToast,
     onFailed: showFailure,

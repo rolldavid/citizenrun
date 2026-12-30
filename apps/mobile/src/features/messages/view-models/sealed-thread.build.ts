@@ -45,6 +45,15 @@ export function chatFor(
   return { chat: isUnsure ? null : (own ?? null), isUnsure };
 }
 
+/**
+ * May this chat learn something about me? Whatever goes out by itself, with nobody pressing anything,
+ * asks here first: what was read, pictures that load, and links that can be followed. Nothing does
+ * before the person has answered a request.
+ */
+export function mayLearnOfMe(chat: Pick<ChatView, 'isRequest'> | null): boolean {
+  return chat?.isRequest !== true;
+}
+
 /** The lines read so far, each once, oldest first (pages come newest first). */
 export function linesOf(pages: readonly (ThreadView | null)[] | undefined): LineView[] {
   const seen = new Set<string>();
@@ -429,7 +438,7 @@ export function placeToMark(
   lines: readonly LineView[],
   visible: ReadonlySet<string>,
 ): number | null {
-  if (chat === null) return null;
+  if (chat === null || !mayLearnOfMe(chat)) return null;
   const seen = lines.findLast(
     (line) =>
       line.type === 'text' && !line.isOwn && line.place !== null && visible.has(line.message),

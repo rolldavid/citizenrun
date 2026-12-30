@@ -24,6 +24,7 @@ type Latest = {
   conversation: ConversationView | null;
   confirmed: readonly MessageView[];
   isAppInFront: boolean;
+  mayLearn: boolean;
 };
 
 export type OldMessages = {
@@ -45,6 +46,7 @@ export function useOldMessages({
   conversationId,
   conversation,
   actions,
+  mayLearn,
   onReport,
   onNotice,
   onFailed,
@@ -53,6 +55,8 @@ export function useOldMessages({
   conversationId: string | null;
   conversation: ConversationView | null;
   actions: ConversationActions;
+  /** Whether anything may go out by itself: that these were read, and that their pictures are asked for. */
+  mayLearn: boolean;
   onReport: (target: { type: 'message'; id: string }) => void;
   onNotice: (notice: FilesNotice) => void;
   onFailed: (error: unknown) => void;
@@ -66,9 +70,9 @@ export function useOldMessages({
   const { onSeen, access } = useChatPictures(onNotice);
 
   // The values the callbacks read; written after each render.
-  const latest = useRef<Latest>({ conversation, confirmed, isAppInFront });
+  const latest = useRef<Latest>({ conversation, confirmed, isAppInFront, mayLearn });
   useEffect(() => {
-    latest.current = { conversation, confirmed, isAppInFront };
+    latest.current = { conversation, confirmed, isAppInFront, mayLearn };
   });
 
   // The read marker (E-MSG-09): the newest message of the other member, once it is on screen while
@@ -79,7 +83,7 @@ export function useOldMessages({
   const { markRead, removeMessage } = actions;
   const maybeMarkRead = useCallback(() => {
     const current = latest.current;
-    if (!current.isAppInFront || !isScreenInFront.current) return;
+    if (!current.mayLearn || !current.isAppInFront || !isScreenInFront.current) return;
     const candidate = readCandidate(current.conversation, current.confirmed, visibleIds.current);
     if (candidate === null || candidate === lastReadSent.current) return;
     lastReadSent.current = candidate;
@@ -89,7 +93,7 @@ export function useOldMessages({
   }, [markRead]);
   useEffect(() => {
     maybeMarkRead();
-  }, [confirmed, conversation, isAppInFront, maybeMarkRead]);
+  }, [confirmed, conversation, isAppInFront, mayLearn, maybeMarkRead]);
   useFocusEffect(
     useCallback(() => {
       isScreenInFront.current = true;
@@ -101,6 +105,7 @@ export function useOldMessages({
   );
 
   const showPictures = useCallback(() => {
+    if (!latest.current.mayLearn) return;
     const entries = latest.current.confirmed.map(({ id, attachment = null }) => ({
       key: id,
       picture: pictureOf(attachment, null),
@@ -109,7 +114,7 @@ export function useOldMessages({
   }, [onSeen]);
   useEffect(() => {
     showPictures();
-  }, [confirmed, showPictures]);
+  }, [confirmed, mayLearn, showPictures]);
 
   const shownId = useRef(conversationId);
   useEffect(() => {

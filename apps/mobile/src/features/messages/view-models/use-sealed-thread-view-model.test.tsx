@@ -399,6 +399,24 @@ describe('a private chat on this device', () => {
     expect(open.chats.markRead.mock.calls).toEqual([[{ chat: CHAT, place: 2 }]]);
   });
 
+  it('lets nothing out by itself before a request is answered: no reading, no links', async () => {
+    const lines = [privateText({ message: FIRST, body: 'see https://example.org' })];
+    const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...known, isRequest: true }], lines });
+    const { data } = await render(open);
+    await run(() => {
+      data().onVisibleChange([FIRST]);
+    });
+    expect(open.chats.markRead).not.toHaveBeenCalled();
+    expect(data().composer.linksAllowed).toBe(false);
+    // Once it is accepted, what is on screen counts as read.
+    await run(() => {
+      open.now.chats = [known];
+      open.tell();
+    });
+    expect(open.chats.markRead.mock.calls).toEqual([[{ chat: CHAT, place: 1 }]]);
+    expect(data().composer.linksAllowed).toBe(true);
+  });
+
   it('says "Seen" under the last text that was read, until an answer comes', async () => {
     const open = privateChats(FIXTURE_USER_ID, {
       chats: [{ ...known, otherReadPlace: 1 }],

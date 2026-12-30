@@ -50,6 +50,7 @@ import {
   chatFor,
   contentsOf,
   linesOf,
+  mayLearnOfMe,
   placeToMark,
   refusalCode,
   refusedFor,
@@ -204,6 +205,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     conversationId: hasOld ? conversationId : null,
     conversation,
     actions,
+    mayLearn: mayLearnOfMe(chat),
     onReport: reportFlow.onOpen,
     onNotice: showToast,
     onFailed: showFailure,
@@ -538,6 +540,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     seenMessageId: seenText(chat, lines),
     composer: {
       ...composer,
+      linksAllowed: composer.linksAllowed && mayLearnOfMe(chat),
       readDraft,
       attachment: null,
       dragging: false,
