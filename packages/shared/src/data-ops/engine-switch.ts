@@ -66,6 +66,10 @@ export const EngineReportSchema = z.object({
   turned_off: total,
   /** What still runs, or still collects, although the engine is off. */
   finishing: jobs,
+  /** While the engine is on: what GitHub has turned off, but neither this switch nor a pause did. */
+  off_elsewhere: jobs,
+  /** When the valve found that it had forgotten what it had turned off; null while it knows. */
+  memory_lost_at: IsoInstantSchema.nullable(),
   /** What was missed: how much is waiting, running, done, and what did not work. */
   catch_up: z.object({ total, done: total, waiting: jobs, running: jobs, failed: jobs }),
 });

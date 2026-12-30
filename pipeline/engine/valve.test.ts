@@ -12,10 +12,11 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { CUT_CHAINS_PREFIX, VALVE_STATE_KEY } from './files.ts';
 import { CutChainSchema, ValveStateSchema } from './plan.ts';
+import type { ValveState } from './plan.ts';
 import type { FakeRun } from './testing.ts';
 import { FakeGitHub } from './testing.ts';
-import { runValve } from './valve.ts';
-import type { ValveResult } from './valve.ts';
+import { runCommand, runValve } from './valve.ts';
+import type { ValveInput, ValveResult } from './valve.ts';
 import { readEngineWorkflows } from './workflows.ts';
 import type { EngineWorkflow, Timer } from './workflows.ts';
 
@@ -64,16 +65,27 @@ class Engine {
     );
   }
 
-  look(): Promise<ValveResult> {
-    return runValve({
+  parts(): Omit<ValveInput, 'dryRun' | 'asIf'> {
+    return {
       bucket: this.bucket,
       github: this.github,
       readWorkflows: () => Promise.resolve({ workflows: this.github.workflows, problems: [] }),
       readPaused: () => Promise.resolve(this.paused),
       now: () => this.github.now,
-      dryRun: this.dryRun,
       say: (line) => this.said.push(line),
-    });
+    };
+  }
+
+  look(): Promise<ValveResult> {
+    return runValve({ ...this.parts(), dryRun: this.dryRun });
+  }
+
+  async state(): Promise<ValveState> {
+    const state = await this.bucket.getJson(VALVE_STATE_KEY, ValveStateSchema);
+    if (state === null) {
+      throw new Error('no state');
+    }
+    return state;
   }
 
   /** Lets time pass with a look every quarter of an hour. */
@@ -277,6 +289,37 @@ describe('turning the engine off and on', () => {
     expect(engine.caughtUp().map((run) => run.file)).not.toContain(rare.file);
   });
 
+  it('turns on only what is off the way it turned it off', async () => {
+    const engine = new Engine([daily, weekly], '2026-12-01T00:00');
+    await engine.set(false);
+    await engine.look();
+    engine.github.state.set(weekly.file, 'disabled_inactivity');
+    await engine.set(true);
+    await engine.look();
+    expect(engine.off()).toEqual([weekly.file]);
+  });
+
+  it('leaves the waiting runs alone of a workflow it does not cover', async () => {
+    const other = workflow('other.yml', [timer('0 6 * * *')]);
+    const engine = new Engine([daily, other], '2026-12-01T05:30');
+    const parts = engine.parts();
+    engine.parts = () => ({
+      ...parts,
+      readWorkflows: () => Promise.resolve({ workflows: [daily], problems: [] }),
+    });
+    engine.github.add(other.file, 'workflow_dispatch', '', {});
+    engine.github.advance(at('2026-12-01T06:00'));
+    await engine.set(false);
+    await engine.look();
+    expect(engine.off()).toEqual([daily.file]);
+    await engine.until('2026-12-01T08:00');
+    expect(engine.github.runs.map((run) => run.conclusion)).toEqual([
+      'success',
+      'success',
+      'success',
+    ]);
+  });
+
   it('turns off again what somebody turned on meanwhile', async () => {
     const engine = new Engine([daily], '2026-12-01T00:00');
     await engine.set(false);
@@ -288,13 +331,13 @@ describe('turning the engine off and on', () => {
 });
 
 describe('what runs or waits when the engine is turned off', () => {
-  const busy = workflow('pipeline-busy.yml', [timer('0 6 * * *'), timer('10 6 * * *')]);
+  const busy = workflow('pipeline-busy.yml', [timer('0 6 * * *'), timer('0 7 * * *')]);
 
   it('lets a run finish, cancels one that only waits, and counts that as missed', async () => {
     const engine = new Engine([busy], '2026-12-01T05:00');
     engine.github.minutes = () => 120;
     await engine.set(true);
-    engine.github.advance(at('2026-12-01T06:15'));
+    engine.github.advance(at('2026-12-01T07:15'));
     await engine.set(false);
     await engine.look();
     expect(engine.github.runs.map((run) => run.conclusion)).toEqual([null, 'cancelled']);
@@ -304,7 +347,7 @@ describe('what runs or waits when the engine is turned off', () => {
     expect((await engine.report()).finishing).toEqual([]);
     await engine.set(true);
     await engine.until('2026-12-01T12:00');
-    expect(engine.caughtUp().map((run) => run.cron)).toEqual(['10 6 * * *']);
+    expect(engine.caughtUp().map((run) => run.cron)).toEqual(['0 7 * * *']);
   });
 
   it('leaves a waiting run that a person started', async () => {
@@ -312,6 +355,7 @@ describe('what runs or waits when the engine is turned off', () => {
     engine.github.minutes = () => 60;
     engine.github.advance(at('2026-12-01T06:05'));
     engine.github.add('pipeline-busy.yml', 'workflow_dispatch', '', { states: 'WA' });
+    engine.github.advance(at('2026-12-01T07:05'));
     await engine.set(false);
     await engine.until('2026-12-01T09:00');
     expect(engine.github.runs.map((run) => [run.event, run.conclusion])).toEqual([
@@ -422,6 +466,28 @@ describe('catching up', () => {
     ]);
   });
 
+  it('starts three at once and no more, and looks again while something waits', async () => {
+    const engine = await missed(
+      ['a', 'b', 'c', 'd', 'e'].map((name) => workflow(`${name}.yml`, [timer('0 4 * * 1')])),
+    );
+    engine.github.minutes = () => 60;
+    await engine.look();
+    expect(engine.caughtUp()).toHaveLength(3);
+    expect((await engine.state()).look_again_at).toBe('2026-12-08T00:00:00.000Z');
+    await engine.until('2026-12-08T00:45');
+    expect(engine.caughtUp()).toHaveLength(3);
+    await engine.until('2026-12-08T03:00');
+    expect(engine.caughtUp()).toHaveLength(5);
+    expect((await engine.state()).look_again_at).toBe('2026-12-09T03:00:00.000Z');
+  });
+
+  it('does not start a workflow that cannot stand in for its timer, and says so', async () => {
+    const engine = await missed([{ ...money, takesCatchUp: false }, sources]);
+    await engine.until('2026-12-08T04:00');
+    expect(engine.caughtUp().map((run) => run.file)).toEqual(['a-sources.yml']);
+    expect((await engine.report()).catch_up.failed).toEqual([{ name: 'b-money', every: 'week' }]);
+  });
+
   it('lets a regular run take the place of a caught-up one', async () => {
     const engine = new Engine([daily], '2026-12-01T07:00');
     await engine.set(false);
@@ -501,9 +567,286 @@ describe('catching up', () => {
     expect(engine.caughtUp()).toHaveLength(3);
     expect(engine.bucket.keys().filter((key) => key.startsWith(CUT_CHAINS_PREFIX))).toEqual([]);
   });
+
+  it('has the next part of a chain in its memory before the note is deleted', async () => {
+    const engine = await missed([sources]);
+    await engine.bucket.putJson(
+      `${CUT_CHAINS_PREFIX}a-sources.yml.json`,
+      { version: 1, file: sources.file, inputs: { from: 'raw' }, at: '2026-12-05T03:00:00.000Z' },
+      CutChainSchema,
+    );
+    const remove = engine.bucket.delete.bind(engine.bucket);
+    engine.bucket.delete = async (keys) => {
+      await remove(keys);
+      throw new Error('the machine was lost');
+    };
+    await expect(engine.look()).rejects.toThrow('the machine was lost');
+    engine.bucket.delete = remove;
+    await engine.until('2026-12-08T04:00');
+    expect(engine.caughtUp().map((run) => run.inputs)).toContainEqual({ from: 'raw' });
+  });
+});
+
+describe('GitHub makes a scheduled run some minutes after its time', () => {
+  const quarterly = workflow('pipeline-quarterly.yml', [timer('41 12 2 1,4,7,10 *')]);
+  const runsOf = (engine: Engine): string[] =>
+    engine.github.runs
+      .filter((run) => run.conclusion === 'success')
+      .map((run) => `${run.event} ${run.cron}`);
+
+  it('counts a time as missed whose run was not made yet when the workflow went off', async () => {
+    const engine = new Engine([quarterly], '2027-01-02T12:00');
+    engine.github.late = () => 14;
+    await engine.set(true);
+    await engine.look();
+    engine.github.advance(at('2027-01-02T12:52'));
+    await engine.set(false);
+    await engine.look();
+    expect(engine.off()).toEqual([quarterly.file]);
+    await engine.until('2027-01-02T20:00');
+    await engine.set(true);
+    await engine.until('2027-01-02T23:00');
+    expect(runsOf(engine)).toEqual(['workflow_dispatch 41 12 2 1,4,7,10 *']);
+    expect(engine.caughtUp()[0]?.inputs.missed_since).toBe('2026-10-02T12:41:00.000Z');
+  });
+
+  it('but not one whose run was made, late or not', async () => {
+    const engine = new Engine([quarterly], '2027-01-02T12:00');
+    engine.github.late = () => 14;
+    engine.github.minutes = () => 90;
+    engine.github.advance(at('2027-01-02T12:56'));
+    await engine.set(false);
+    await engine.until('2027-01-02T20:00');
+    await engine.set(true);
+    await engine.until('2027-01-02T23:00');
+    expect(runsOf(engine)).toEqual(['schedule 41 12 2 1,4,7,10 *']);
+  });
+
+  it('does not run a time twice that was due just before the engine went on again', async () => {
+    for (const minutes of [14, 40]) {
+      const engine = new Engine([quarterly], '2027-01-01T00:00');
+      engine.github.late = () => minutes;
+      await engine.set(false);
+      await engine.look();
+      await engine.until('2027-01-02T12:45');
+      await engine.set(true);
+      await engine.look();
+      await engine.until('2027-01-02T16:00');
+      expect(runsOf(engine)).toEqual(['schedule 41 12 2 1,4,7,10 *']);
+      expect(await engine.report()).toMatchObject({ state: 'on', catch_up: { total: 1, done: 1 } });
+    }
+  });
+
+  it('catches up the time all the same when no run follows', async () => {
+    const engine = new Engine([quarterly], '2027-01-01T00:00');
+    engine.github.late = () => 2;
+    await engine.set(false);
+    await engine.look();
+    await engine.until('2027-01-02T12:45');
+    await engine.set(true);
+    await engine.until('2027-01-02T16:00');
+    expect(runsOf(engine)).toEqual(['workflow_dispatch 41 12 2 1,4,7,10 *']);
+  });
+
+  it('does not lose a time between the start of a look and the moment it turns a workflow on', async () => {
+    const engine = new Engine([quarterly], '2027-01-01T00:00');
+    await engine.set(false);
+    await engine.look();
+    engine.github.advance(at('2027-01-02T12:40'));
+    await engine.set(true);
+    const enable = engine.github.enable.bind(engine.github);
+    engine.github.enable = (file) => {
+      engine.github.advance(at('2027-01-02T12:42'));
+      return enable(file);
+    };
+    await engine.look();
+    await engine.until('2027-01-02T16:00');
+    expect(runsOf(engine)).toEqual(['workflow_dispatch 41 12 2 1,4,7,10 *']);
+  });
+
+  it('leaves a waiting run alone when it may belong to either of two timers', async () => {
+    const money = workflow('pipeline-money.yml', [
+      timer('41 12 2 1,4,7,10 *'),
+      timer('47 */6 * * *'),
+    ]);
+    const engine = new Engine([money], '2027-01-02T12:20');
+    engine.github.minutes = (run) => (run.cron === '' ? 300 : 30);
+    engine.github.late = (_file, cron) => (cron.startsWith('41') ? 14 : 20);
+    await engine.set(true);
+    await engine.look();
+    engine.github.add(money.file, 'workflow_dispatch', '', {});
+    engine.github.advance(at('2027-01-02T12:56'));
+    await engine.set(false);
+    // Which of the two was made is not known yet, so the workflow stays on for the other one.
+    await engine.look();
+    expect(engine.off()).toEqual([]);
+    await engine.until('2027-01-02T14:00');
+    expect(engine.off()).toEqual([money.file]);
+    await engine.until('2027-01-02T20:00');
+    await engine.set(true);
+    await engine.until('2027-01-03T00:00');
+    const ran = runsOf(engine).filter((run) => run.includes('41 12'));
+    expect(ran).toEqual(['schedule 41 12 2 1,4,7,10 *']);
+    expect(engine.github.runs.map((run) => run.conclusion)).not.toContain('cancelled');
+  });
+});
+
+describe('a second pause during the catch-up', () => {
+  it('gives nothing up that waited while the engine was off', async () => {
+    const first = workflow('a-first.yml', [timer('0 3 * * 5', { step: 'sources' })]);
+    const monthly = workflow('b-monthly.yml', [timer('13 4 1 * *', { step: 'money' })]);
+    const engine = new Engine([first, monthly], '2026-12-31T22:00');
+    engine.github.minutes = () => 240;
+    await engine.set(false);
+    await engine.until('2027-01-02T20:00');
+    await engine.set(true);
+    await engine.until('2027-01-02T21:00');
+    expect((await engine.report()).catch_up.waiting).toEqual([
+      { name: 'b-monthly', every: 'month' },
+    ]);
+    await engine.set(false);
+    await engine.until('2027-01-07T20:00');
+    await engine.set(true);
+    await engine.until('2027-01-08T08:00');
+    expect((await engine.report()).catch_up.failed).toEqual([]);
+    expect(engine.caughtUp().map((run) => run.file)).toContain(monthly.file);
+  });
+
+  it('counts the time without a place from the moment its step had its turn', async () => {
+    const hangs = workflow('a-hangs.yml', [timer('0 3 * * 1', { step: 'sources' })]);
+    const waits = workflow('b-waits.yml', [timer('0 4 * * 1', { step: 'money' })], {
+      keepsWaiting: false,
+    });
+    const engine = new Engine([hangs, waits], '2026-12-06T00:00');
+    // Its step has its turn after eight hours; its own group is free after four days and four hours,
+    // because a person starts one run each day.
+    engine.github.minutes = (run) =>
+      run.file === hangs.file ? 100_000 : run.cron === '' ? 25 * 60 : 30;
+    await engine.set(false);
+    await engine.look();
+    engine.github.now = at('2026-12-08T00:00');
+    await engine.set(true);
+    for (const day of ['08', '09', '10', '11']) {
+      await engine.until(`2026-12-${day}T00:00`);
+      engine.github.add(waits.file, 'workflow_dispatch', '', { states: 'WA' });
+      await engine.look();
+    }
+    await engine.until('2026-12-12T03:00');
+    expect((await engine.report()).catch_up.waiting).toEqual([{ name: 'b-waits', every: 'week' }]);
+    await engine.until('2026-12-12T06:00');
+    expect(
+      engine
+        .caughtUp()
+        .filter((run) => run.cron !== '')
+        .map((run) => run.file),
+    ).toEqual([hangs.file, waits.file]);
+  });
+});
+
+describe('what the engine began and still has to finish', () => {
+  const submit = workflow('pipeline-submit.yml', [timer('0 6 * * *')]);
+  const collect = workflow('pipeline-collect.yml', [timer('17 * * * *', { catchUp: 'none' })], {
+    finishes: 'ai-batches/open/',
+  });
+
+  it('collects what a run opens after the engine went off', async () => {
+    const engine = new Engine([submit, collect], '2026-12-01T05:30');
+    engine.github.minutes = (run) => (run.file === submit.file ? 300 : 4);
+    await engine.set(true);
+    await engine.until('2026-12-01T06:10');
+    await engine.set(false);
+    await engine.until('2026-12-01T10:30');
+    expect(engine.off()).toEqual([submit.file]);
+    expect((await engine.report()).finishing).toContainEqual({ name: 'collect', every: null });
+    await engine.bucket.putBytes('ai-batches/open/one.json', new Uint8Array([1]), 'text/plain');
+    await engine.until('2026-12-02T06:00');
+    expect(engine.off()).toEqual([submit.file]);
+    await engine.bucket.delete(['ai-batches/open/one.json']);
+    await engine.until('2026-12-02T09:00');
+    expect(engine.off()).toEqual([submit.file, collect.file]);
+  });
+
+  it('stays on for one more round after the last run has ended', async () => {
+    const engine = new Engine([submit, collect], '2026-12-01T05:30');
+    engine.github.minutes = (run) => (run.file === submit.file ? 60 : 4);
+    await engine.set(true);
+    await engine.until('2026-12-01T06:10');
+    await engine.set(false);
+    await engine.until('2026-12-01T07:15');
+    const before = engine.github.runs.filter((run) => run.file === collect.file).length;
+    expect(engine.off()).toEqual([submit.file]);
+    await engine.until('2026-12-01T10:00');
+    expect(engine.off()).toHaveLength(2);
+    expect(engine.github.runs.filter((run) => run.file === collect.file).length).toBeGreaterThan(
+      before,
+    );
+  });
 });
 
 describe('when something does not work', () => {
+  it('has written down what it turns off before the first one is off', async () => {
+    const engine = new Engine([daily, weekly], '2026-12-01T00:00');
+    await engine.set(false);
+    const disable = engine.github.disable.bind(engine.github);
+    engine.github.disable = async (file) => {
+      await disable(file);
+      throw new Error('the machine was lost');
+    };
+    await expect(engine.look()).rejects.toThrow('the machine was lost');
+    expect(engine.off()).toEqual([daily.file]);
+    engine.github.disable = disable;
+    engine.github.advance(at('2026-12-02T10:00'));
+    await engine.set(true);
+    await engine.until('2026-12-02T12:00');
+    expect(engine.off()).toEqual([]);
+    expect(engine.caughtUp().map((run) => run.file)).toEqual([daily.file]);
+  });
+
+  it('says so when its memory is gone, and names what is off without turning it on', async () => {
+    const paused = workflow('pipeline-paused.yml', [timer('0 9 * * *')]);
+    const engine = new Engine([daily, weekly, paused], '2026-12-01T00:00');
+    engine.paused = [paused.file];
+    await engine.set(true);
+    await engine.look();
+    expect(await engine.report()).toMatchObject({ off_elsewhere: [], memory_lost_at: null });
+    await engine.set(false);
+    await engine.look();
+    await engine.bucket.delete([VALVE_STATE_KEY]);
+    engine.github.advance(at('2026-12-02T00:00'));
+    await engine.look();
+    expect(await engine.report()).toMatchObject({ memory_lost_at: '2026-12-02T00:00:00.000Z' });
+    await engine.set(true);
+    await engine.until('2026-12-03T00:00');
+    expect(engine.off()).toHaveLength(3);
+    expect(await engine.report()).toMatchObject({
+      state: 'on',
+      memory_lost_at: '2026-12-02T00:00:00.000Z',
+      off_elsewhere: [
+        { name: 'daily', every: null },
+        { name: 'weekly', every: null },
+      ],
+    });
+    // Somebody turned them on on GitHub: there is nothing left to say.
+    engine.github.state.set(daily.file, 'active');
+    engine.github.state.set(weekly.file, 'active');
+    await engine.until('2026-12-04T00:30');
+    expect(await engine.report()).toMatchObject({ off_elsewhere: [], memory_lost_at: null });
+  });
+
+  it('starts a caught-up run again that was deleted on GitHub', async () => {
+    const engine = new Engine([weekly], '2026-12-06T00:00');
+    await engine.set(false);
+    await engine.look();
+    engine.github.now = at('2026-12-08T00:00');
+    await engine.set(true);
+    await engine.look();
+    expect(engine.caughtUp()).toHaveLength(1);
+    engine.github.runs.length = 0;
+    await engine.until('2026-12-08T03:00');
+    expect(engine.caughtUp()).toHaveLength(1);
+    expect(await engine.report()).toMatchObject({ state: 'on', catch_up: { done: 1 } });
+  });
+
   it('changes nothing without a switch, and nothing when GitHub cannot be read', async () => {
     const engine = new Engine([daily], '2026-12-01T00:00');
     expect(await engine.look()).toBe('no_switch');
@@ -613,6 +956,133 @@ describe('when something does not work', () => {
     expect(engine.off()).toEqual([]);
     expect(engine.bucket.keys()).toEqual([ENGINE_SWITCH_KEY]);
     expect(engine.said).toContain('Would turn off pipeline-daily.yml.');
+  });
+});
+
+describe('the command of the valve', () => {
+  async function command(
+    engine: Engine,
+    args: readonly string[],
+    branch: string | undefined,
+  ): Promise<{ code: number; complaints: string[]; trials: boolean[] }> {
+    const complaints: string[] = [];
+    const trials: boolean[] = [];
+    const code = await runCommand({
+      args,
+      branch,
+      parts: (dryRun) => {
+        trials.push(dryRun);
+        return engine.parts();
+      },
+      complain: (line) => complaints.push(line),
+    });
+    return { code, complaints, trials };
+  }
+
+  it('does it on main, and only says it on another branch or when it is told to', async () => {
+    const engine = new Engine([daily], '2026-12-01T00:00');
+    await engine.set(false);
+    for (const [args, branch] of [
+      [[], 'feature/a'],
+      [[], undefined],
+      [['--dry-run'], 'main'],
+      [['--as-if=off'], 'main'],
+      [['--dry-run', '--as-if=off'], 'main'],
+    ] as const) {
+      expect(await command(engine, args, branch)).toMatchObject({ code: 0, trials: [true] });
+      expect(engine.off()).toEqual([]);
+      expect(engine.bucket.keys()).toEqual([ENGINE_SWITCH_KEY]);
+    }
+    expect(await command(engine, [], 'main')).toMatchObject({ code: 0, trials: [false] });
+    expect(engine.off()).toEqual([daily.file]);
+    expect(await engine.bucket.getJson(ENGINE_LOOK_KEY, EngineLookFileSchema)).toMatchObject({
+      switch_on: false,
+      problem: null,
+    });
+  });
+
+  it('does nothing when it does not understand what it is told', async () => {
+    const engine = new Engine([daily], '2026-12-01T00:00');
+    await engine.set(false);
+    for (const args of [
+      ['--as-if=maybe'],
+      ['--as-if='],
+      ['--dryrun'],
+      ['--as-if=off', '--as-if=on'],
+    ]) {
+      expect(await command(engine, args, 'main')).toMatchObject({ code: 2, trials: [] });
+    }
+    expect(engine.off()).toEqual([]);
+  });
+
+  it('writes down that GitHub did not answer, but not in a trial', async () => {
+    const engine = new Engine([daily], '2026-12-01T00:00');
+    await engine.set(false);
+    engine.github.refuse = () => true;
+    expect((await command(engine, ['--dry-run'], 'main')).code).toBe(1);
+    expect(engine.bucket.keys()).toEqual([ENGINE_SWITCH_KEY]);
+    expect((await command(engine, [], 'main')).code).toBe(1);
+    expect(await engine.bucket.getJson(ENGINE_LOOK_KEY, EngineLookFileSchema)).toMatchObject({
+      problem: 'github',
+    });
+  });
+
+  it('says what off and on would do now, and changes nothing, not even its memory', async () => {
+    const hourly = workflow('pipeline-hourly.yml', [timer('0 * * * *')]);
+    const engine = new Engine([daily, weekly, hourly], '2026-12-01T04:55');
+    engine.github.minutes = () => 90;
+    engine.github.late = (file) => (file === daily.file ? 20 : 0);
+    await engine.set(true);
+    await engine.look();
+    engine.github.advance(at('2026-12-01T06:10'));
+    const files = async () => ({
+      off: engine.off(),
+      open: engine.github.runs.map((run) => run.conclusion),
+      kept: await Promise.all(
+        engine.bucket.keys().map(async (key) => [key, String(await engine.bucket.getBytes(key))]),
+      ),
+    });
+    let before = await files();
+    engine.said.length = 0;
+    expect(await command(engine, ['--as-if=off'], 'main')).toMatchObject({ code: 0 });
+    expect(engine.said).toEqual([
+      'A trial, as if the engine were turned off now: nothing is changed.',
+      'Would note as missed: pipeline-daily.yml for 0 6 * * *, due at 2026-12-01T06:00:00.000Z.',
+      'Would note as missed: pipeline-hourly.yml for 0 * * * *, due at 2026-12-01T06:00:00.000Z.',
+      'Would turn off pipeline-daily.yml.',
+      'Would turn off pipeline-weekly.yml.',
+      'Would turn off pipeline-hourly.yml.',
+      'Would cancel run 2 of pipeline-hourly.yml, which only waits.',
+      expect.stringContaining('The engine is off. Turned off: 3.'),
+    ]);
+    expect(await files()).toEqual(before);
+
+    await engine.set(false);
+    await engine.until('2026-12-08T10:00');
+    before = await files();
+    engine.said.length = 0;
+    expect(await command(engine, ['--as-if=on'], 'main')).toMatchObject({ code: 0 });
+    expect(engine.said).toEqual([
+      'A trial, as if the engine were turned on now: nothing is changed.',
+      'Would turn on pipeline-daily.yml.',
+      'Would turn on pipeline-weekly.yml.',
+      'Would turn on pipeline-hourly.yml.',
+      expect.stringMatching(/^Would note as missed: pipeline-daily.yml for 0 6 \* \* \*, 7 times/),
+      expect.stringMatching(/^Would note as missed: pipeline-weekly.yml for 0 7 \* \* 1, once/),
+      expect.stringMatching(/^Would note as missed: pipeline-hourly.yml/),
+      expect.stringMatching(/^Would start pipeline-daily.yml for 0 6 \* \* \*/),
+      expect.stringMatching(/^Would start pipeline-weekly.yml for 0 7 \* \* 1/),
+      expect.stringContaining('The engine is on.'),
+    ]);
+    expect(await files()).toEqual(before);
+  });
+
+  it('takes the switch for something else only in a trial', async () => {
+    const engine = new Engine([daily], '2026-12-01T00:00');
+    await engine.set(true);
+    const input = { ...engine.parts(), dryRun: false, asIf: 'off' as const };
+    await expect(runValve(input)).rejects.toThrow('only taken for something else in a trial');
+    expect(engine.off()).toEqual([]);
   });
 });
 

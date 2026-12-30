@@ -1,12 +1,15 @@
-// A small GitHub for the valve's tests: it fires the timers of the workflows that are on, holds the
+// A small GitHub for the valve's tests: it fires the timers of the workflows that are on, late if a
+// test wants that, holds the
 // runs of a group back as GitHub does, lets them finish, and counts what ran for which timer.
-import { cronFiresBetween } from '@citizenrun/shared';
+import { nextCronFire } from '@citizenrun/shared';
 import { GitHubError } from './github.ts';
 import type { GitHub } from './github.ts';
 import type { Run } from './plan.ts';
 import type { EngineWorkflow } from './workflows.ts';
 
 const MINUTE_MS = 60_000;
+/** A cron without a fire in 400 days is asked again after this long. */
+const NO_FIRE_MS = 300 * 24 * 60 * MINUTE_MS;
 
 export type FakeRun = {
   id: number;
@@ -18,8 +21,14 @@ export type FakeRun = {
   conclusion: string | null;
   /** The timer it runs for; empty for one started by hand. */
   cron: string;
+  /** The time it was due, which GitHub does not tell; null for one that was started. */
+  due: Date | null;
+  /** The newer run of its group that took its place while it waited. */
+  replacedBy: FakeRun | null;
   inputs: Readonly<Record<string, string>>;
 };
+
+type Due = { file: string; cron: string; due: Date; at: number };
 
 export class FakeGitHub implements GitHub {
   readonly runs: FakeRun[] = [];
@@ -27,6 +36,8 @@ export class FakeGitHub implements GitHub {
   /** How long a run of a file takes, in minutes. */
   minutes: (run: FakeRun) => number = () => 30;
   conclusion: (run: FakeRun) => string = () => 'success';
+  /** How many minutes after its time a scheduled run is made, if its workflow is on by then. */
+  late: (file: string, cron: string, due: Date) => number = () => 0;
   /** Makes a request fail: by its name and the file it is about. */
   refuse: (what: string, file: string) => boolean = () => false;
   /** Whether a start tells the id of its run. */
@@ -44,34 +55,67 @@ export class FakeGitHub implements GitHub {
     }
   }
 
-  /** Lets time pass, minute by minute. */
+  /** Lets time pass, from one thing that happens to the next. */
   advance(until: Date): void {
     while (this.now < until) {
+      const next = Math.min(
+        until.getTime(),
+        ...this.coming.map(({ at }) => at),
+        ...this.open().map((run) => this.endOf(run)),
+        ...this.timers().map(({ cron, timezone }) => this.nextFire(cron, timezone)),
+      );
       const from = this.now;
-      this.now = new Date(from.getTime() + MINUTE_MS);
-      for (const run of this.runs) {
-        const minutes = this.minutes(run);
-        if (
-          run.begunAt !== null &&
-          run.endedAt === null &&
-          this.now.getTime() - run.begunAt.getTime() >= minutes * MINUTE_MS
-        ) {
+      this.now = new Date(Math.max(next, from.getTime()));
+      for (const run of this.open()) {
+        if (this.endOf(run) <= this.now.getTime()) {
           run.endedAt = this.now;
           run.conclusion = this.conclusion(run);
         }
       }
-      for (const { file, timers } of this.workflows) {
-        for (const { cron, timezone } of timers) {
-          if (
-            this.state.get(file) === 'active' &&
-            cronFiresBetween(cron, from, this.now, timezone).count > 0
-          ) {
-            this.add(file, 'schedule', cron, {});
-          }
+      for (const { file, cron, timezone } of this.timers()) {
+        if (this.nextFire(cron, timezone, from) === this.now.getTime()) {
+          const at = this.now.getTime() + this.late(file, cron, this.now) * MINUTE_MS;
+          this.coming.push({ file, cron, due: this.now, at });
+        }
+      }
+      const made = this.coming.filter(({ at }) => at <= this.now.getTime());
+      this.coming = this.coming.filter(({ at }) => at > this.now.getTime());
+      for (const { file, cron, due } of made) {
+        if (this.state.get(file) === 'active') {
+          this.add(file, 'schedule', cron, {}, due);
         }
       }
       this.begin();
     }
+  }
+
+  private coming: Due[] = [];
+  private readonly fires = new Map<string, { from: number; at: number }>();
+
+  private timers(): { file: string; cron: string; timezone: string | null }[] {
+    return this.workflows.flatMap(({ file, timers }) =>
+      timers.map(({ cron, timezone }) => ({ file, cron, timezone })),
+    );
+  }
+
+  private nextFire(cron: string, timezone: string | null, after = this.now): number {
+    const key = `${cron} ${timezone ?? ''}`;
+    const known = this.fires.get(key);
+    const from = after.getTime();
+    if (known !== undefined && known.from <= from && from < known.at) {
+      if (known.at !== Infinity || from < known.from + NO_FIRE_MS) {
+        return known.at;
+      }
+    }
+    const at = nextCronFire(cron, after, timezone)?.getTime() ?? Infinity;
+    this.fires.set(key, { from, at });
+    return at;
+  }
+
+  private endOf(run: FakeRun): number {
+    return run.begunAt === null
+      ? Infinity
+      : Math.max(run.begunAt.getTime() + this.minutes(run) * MINUTE_MS, this.now.getTime());
   }
 
   add(
@@ -79,6 +123,7 @@ export class FakeGitHub implements GitHub {
     event: FakeRun['event'],
     cron: string,
     inputs: Readonly<Record<string, string>>,
+    due: Date | null = null,
   ): FakeRun {
     const run: FakeRun = {
       id: this.runs.length + 1,
@@ -89,6 +134,8 @@ export class FakeGitHub implements GitHub {
       endedAt: null,
       conclusion: null,
       cron,
+      due,
+      replacedBy: null,
       inputs,
     };
     const workflow = this.workflows.find((one) => one.file === file);
@@ -99,6 +146,7 @@ export class FakeGitHub implements GitHub {
       for (const old of waiting) {
         old.endedAt = this.now;
         old.conclusion = 'cancelled';
+        old.replacedBy = run;
         this.replaced += 1;
       }
     }
@@ -111,8 +159,15 @@ export class FakeGitHub implements GitHub {
     return this.workflows.find((one) => one.file === run.file)?.group ?? run.file;
   }
 
+  // Runs end in about the order they were made in: what is before `ended` has ended.
+  private ended = 0;
+
   private open(): FakeRun[] {
-    return this.runs.filter((run) => run.endedAt === null);
+    this.ended = Math.min(this.ended, this.runs.length);
+    while (this.ended < this.runs.length && this.runs[this.ended]?.endedAt !== null) {
+      this.ended += 1;
+    }
+    return this.runs.slice(this.ended).filter((run) => run.endedAt === null);
   }
 
   private begin(): void {

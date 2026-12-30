@@ -32,6 +32,8 @@ const report = (more: Partial<EngineReport> = {}): EngineReport => ({
   since: OFF_AT.toISOString(),
   turned_off: 19,
   finishing: [{ name: 'money', every: null }],
+  off_elsewhere: [],
+  memory_lost_at: null,
   catch_up: { total: 0, done: 0, waiting: [], running: [], failed: [] },
   ...more,
 });
