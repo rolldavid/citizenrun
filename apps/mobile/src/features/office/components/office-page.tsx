@@ -20,7 +20,7 @@ import { OfficeNow } from '@/features/office/components/office-now';
 import { partBodies } from '@/features/office/components/office-part-bodies-loader';
 import { OfficeRunning } from '@/features/office/components/office-running';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
-import { OfficeWhere } from '@/features/office/components/office-where';
+import { RailWhere } from '@/features/office/components/rail-where';
 import { discussSubjectOf, presentActions } from '@/features/office/components/present-office';
 import type { OfficeBlockId } from '@/features/office/components/present-office';
 import { PAGE_TOP, useOfficeFrame } from '@/features/office/components/use-office-frame';
@@ -253,7 +253,7 @@ function WholeOffice({
         }}
       >
         <OfficeActionCard data={data} discuss={discuss} t={t} />
-        <OfficeWhere data={data} t={t} />
+        <RailWhere {...block} />
         {nudge}
       </View>
     </View>

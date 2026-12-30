@@ -9,6 +9,7 @@ import type * as OnDemand from '@/lib/on-demand';
 import { askedCodeSettles, forgetLoadedCode } from '@/test/on-demand';
 import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
+import { size } from '@/ui/tokens';
 
 import { OfficeScreenView } from './office-screen';
 
@@ -150,5 +151,67 @@ describe('what stands behind the section links of an office', () => {
     await come();
     expect(screen.queryByTestId('office.loading')).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Try again' }).length).toBeGreaterThan(0);
+  });
+});
+
+describe('the map card beside a wide page', () => {
+  const card = (): HTMLElement | null => screen.queryByTestId('office.mini-map');
+  const rail = (): HTMLElement => screen.getByTestId('office.part-body-where');
+  /** The heights of what keeps the card's place. */
+  const kept = (): number[] =>
+    within(rail())
+      .queryAllByRole('progressbar')
+      .flatMap((waiting) => [waiting, ...waiting.querySelectorAll<HTMLElement>('*')])
+      .map((part) => Number.parseFloat(part.style.height))
+      .filter((height) => height > 0);
+
+  /** Tells the hero its size, by which the rail finds its place, as a browser does. */
+  function givePlace(): void {
+    let part: Element | null = screen.getByTestId('office.hero');
+    while (part !== null && typeof Reflect.get(part, '__reactLayoutHandler') !== 'function') {
+      part = part.parentElement;
+    }
+    const handler: unknown = part === null ? null : Reflect.get(part, '__reactLayoutHandler');
+    if (typeof handler !== 'function') throw new Error('the hero does not read its layout');
+    const layout = { x: 0, y: 0, width: 656, height: 260 };
+    act(() => {
+      Reflect.apply(handler, part, [{ nativeEvent: { layout } }]);
+    });
+  }
+
+  beforeEach(() => {
+    setViewport(1440, 900);
+  });
+
+  it('comes with the page, and a block as high as the card keeps its place until then', async () => {
+    renderWithProviders(<OfficeScreenView vm={fixtures.officeReady} />);
+    givePlace();
+    expect(bodies.asked).toBe(1);
+    expect(card()).toBeNull();
+    // Under the actions, where the server's view has left its room.
+    expect(
+      screen.getByTestId('office.action-card').compareDocumentPosition(rail()) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(kept()).toContain(size.mapCardWide + size.target);
+    await come();
+    expect(card()).toBeTruthy();
+    expect(rail().contains(card())).toBe(true);
+    expect(kept()).toEqual([]);
+  });
+
+  it('says in its place that it did not come, keeps the focus, and is drawn after another try', async () => {
+    bodies.fails = true;
+    renderWithProviders(<OfficeScreenView vm={fixtures.officeReady} />);
+    givePlace();
+    await come();
+    const retry = within(rail()).getByRole('button', { name: 'Try again' });
+    bodies.fails = false;
+    hold();
+    fireEvent.click(retry);
+    expect(rail().contains(document.activeElement)).toBe(true);
+    await come();
+    expect(card()).toBeTruthy();
+    expect(within(rail()).queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 });
