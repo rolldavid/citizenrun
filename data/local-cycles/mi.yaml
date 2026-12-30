@@ -1,0 +1,73 @@
+# Verified statutory local election cycles for MI (MCL 168.642(1)(a), 168.358(1), 46.410(2), 168.642c).
+- state: MI
+  unit_key: census:166644
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: MCL 168.642(1)(a)
+  source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-642
+  quote: (a) A city shall hold its regular election for a city office at the odd year general election.
+  read_on: 2026-12-30
+- state: MI
+  unit_key: census:166728
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: MCL 168.642(1)(a)
+  source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-642
+  quote: (a) A city shall hold its regular election for a city office at the odd year general election.
+  read_on: 2026-12-30
+- state: MI
+  unit_key: census:106518
+  office_type_id: township-board
+  seat_label: null
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  status: held
+  citation: MCL 168.358(1)
+  source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-358
+  quote: 'At the 1980 general November election, there shall be elected by ballot all of the following township officers: (a) A supervisor. (b) A clerk. (c) A treasurer. (d) Two trustees.'
+  read_on: 2026-12-30
+- state: MI
+  unit_key: census:167125
+  office_type_id: township-board
+  seat_label: null
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  status: held
+  citation: MCL 168.358(1)
+  source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-358
+  quote: 'At the 1980 general November election, there shall be elected by ballot all of the following township officers: (a) A supervisor. (b) A clerk. (c) A treasurer. (d) Two trustees.'
+  read_on: 2026-12-30
+- state: MI
+  unit_key: census:106259
+  office_type_id: county-commission
+  seat_label: null
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  status: held
+  citation: MCL 46.410(2)
+  source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-410
+  quote: The term of office of each commissioner elected at or after the 2024 general November election is 4 years.
+  read_on: 2026-12-30
+- state: MI
+  unit_key: census:106641
+  office_type_id: school-board
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: MCL 168.642c
+  source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-642c
+  quote: A school district shall hold its regular election for the office of school board member at the general November election.
+  read_on: 2026-12-30
