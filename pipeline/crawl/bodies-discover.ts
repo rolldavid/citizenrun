@@ -55,11 +55,21 @@ import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import { officialSiteTableCandidatesForState } from '../lib/official-site-tables.ts';
 import { loadHeldDiscoveriesSync, type HeldDiscoveriesIndex } from '../lib/held-discoveries.ts';
+import {
+  loadNewEnglandBoardPagesSync,
+  newEnglandElectedBoardKindsForState,
+  type NewEnglandBoardPagesFile,
+} from '../lib/new-england-boards.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult, StateCode } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readDiscovery } from '../ops/collection/discovery.ts';
-import { extractBoardSitemapUrls } from '../ops/collection/site-vendor.ts';
+import {
+  NEW_ENGLAND_TOWN_STATES,
+  extractBoardSitemapUrls,
+  extractSitemapIndexUrls,
+  isBrowserChallengeHtml,
+} from '../ops/collection/site-vendor.ts';
 import { prioritizeBodies } from '../ops/office-priority.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import { DatasetFileMissingError, datasetEntry } from '../sources/dataset.ts';
@@ -239,6 +249,8 @@ export type BodyUnit = {
   readonly legistarPages: readonly CandidatePage[];
   /** Official body pages named by state/county directories, joined when on the kept site. */
   readonly directoryPages?: readonly CandidatePage[];
+  /** Verified elected board kinds for New England town sitemap discovery (never guessed). */
+  readonly electedBoardKinds?: readonly string[];
 };
 
 /** The listing columns discovery reads. */
@@ -601,6 +613,9 @@ export function planBodyUnits(
   registered: ReadonlyMap<string, string> = new Map(),
 ): readonly BodyUnit[] {
   const paths = activeDirectoryEntries(state, jurisdictions);
+  const newEnglandElectedKinds = NEW_ENGLAND_TOWN_STATES.has(state.toUpperCase())
+    ? newEnglandElectedBoardKindsForState(state)
+    : new Map<string, readonly string[]>();
   const clients = new Map<string, string>();
   for (const client of legistar) {
     if (client.state === state && client.answer === 'ok' && !clients.has(client.jurisdiction)) {
@@ -765,6 +780,7 @@ export function planBodyUnits(
             zip: facts.zip ?? null,
           }
         : undefined;
+    const electedBoardKinds = newEnglandElectedKinds.get(unit.source_key);
     units.push({
       key: unit.source_key,
       kind: unit.kind,
@@ -780,6 +796,7 @@ export function planBodyUnits(
       candidates,
       legistarPages,
       ...(directoryPages.length > 0 ? { directoryPages } : {}),
+      ...(electedBoardKinds !== undefined ? { electedBoardKinds } : {}),
     });
   }
   const countiesByName = new Map<string, Set<string>>();
@@ -1667,6 +1684,7 @@ async function walkSite(
   directoryOnly = false,
   unitKind?: BodyUnitKind,
   prefetchedDirectory?: { readonly url: string; readonly html: string },
+  electedBoardKinds?: readonly string[],
 ): Promise<{
   readonly directoryReviewed: boolean;
   readonly pages: readonly FoundPage[];
@@ -1724,6 +1742,10 @@ async function walkSite(
       return null;
     }
     if (answer.html === null) return null;
+    if (isBrowserChallengeHtml(answer.html)) {
+      walk.stopped = true;
+      return null;
+    }
     const finalUrl = safeHttpsUrl(answer.finalUrl) ?? link.url;
     pages.push({
       url: finalUrl,
@@ -1814,14 +1836,19 @@ async function walkSite(
       evaluateDirectoryHtml(directory, found.html);
     }
   }
-  // When the ordinary HTML walk found no members page (and no explicit directory hint was
-  // provided), try sitemap board-page discovery using spare budget strictly within site bounds.
+  // When the ordinary HTML walk found no members page (or for New England towns with verified
+  // elected board lists, even after finding the select board), run sitemap board-page discovery
+  // using spare budget strictly within site bounds. Supports one child sitemap when `/sitemap.xml`
+  // is a `<sitemapindex>` and lifts the 3-page cap for New England elected boards.
+  const hasNewEnglandElectedBoards =
+    NEW_ENGLAND_TOWN_STATES.has(state.toUpperCase()) && (electedBoardKinds?.length ?? 0) > 0;
   if (
-    directory === undefined &&
+    (directory === undefined || hasNewEnglandElectedBoards) &&
     !directoryOnly &&
     !walk.stopped &&
     budget.remaining >= 2 &&
-    !pages.some((p) => classifyPage(p, unitKind)?.role === 'members')
+    (!pages.some((p) => classifyPage(p, unitKind)?.role === 'members') ||
+      hasNewEnglandElectedBoards)
   ) {
     let sitemapUrl: string | null = null;
     try {
@@ -1843,26 +1870,64 @@ async function walkSite(
         sitemapAnswer.status === 200 &&
         sitemapAnswer.bytes !== null
       ) {
-        const xml = new TextDecoder('utf-8', { fatal: false }).decode(sitemapAnswer.bytes);
-        const sitemapCandidates = extractBoardSitemapUrls(xml, hostOf(home.url));
-        let openedFromSitemap = 0;
-        const isWalkStopped = (): boolean => walk.stopped;
-        for (const candidate of sitemapCandidates) {
-          if (budget.remaining < 1 || isWalkStopped() || openedFromSitemap >= 3) break;
-          const safeUrl = safeHttpsUrl(candidate.url);
-          if (
-            safeUrl === null ||
-            seen.has(safeUrl) ||
-            attempted.has(safeUrl) ||
-            !follow(safeUrl) ||
-            !crawlable(safeUrl) ||
-            looksLikePdf(safeUrl)
-          ) {
-            continue;
+        let xml = new TextDecoder('utf-8', { fatal: false }).decode(sitemapAnswer.bytes);
+        if (!isBrowserChallengeHtml(xml)) {
+          const indexChildren = extractSitemapIndexUrls(xml, hostOf(home.url));
+          if (indexChildren.length > 0 && budget.remaining >= 2) {
+            const childSitemap = indexChildren[0];
+            if (
+              childSitemap !== undefined &&
+              !attempted.has(childSitemap) &&
+              follow(childSitemap) &&
+              crawlable(childSitemap)
+            ) {
+              budget.remaining -= 1;
+              attempted.add(childSitemap);
+              const childAnswer = await request(ctx, state, childSitemap, follow);
+              if (
+                childAnswer.kind === 'page' &&
+                childAnswer.status === 200 &&
+                childAnswer.bytes !== null
+              ) {
+                const childXml = new TextDecoder('utf-8', { fatal: false }).decode(
+                  childAnswer.bytes,
+                );
+                if (!isBrowserChallengeHtml(childXml)) {
+                  xml = childXml;
+                }
+              }
+            }
           }
-          seen.add(safeUrl);
-          openedFromSitemap += 1;
-          await open({ url: safeUrl, anchor: '', depth: 1 });
+          const sitemapCandidates = extractBoardSitemapUrls(
+            xml,
+            hostOf(home.url),
+            null,
+            hasNewEnglandElectedBoards && electedBoardKinds !== undefined
+              ? { electedBoardKinds }
+              : undefined,
+          );
+          const maxSitemapOpens = hasNewEnglandElectedBoards ? 12 : 3;
+          let openedFromSitemap = 0;
+          const isWalkStopped = (): boolean => walk.stopped;
+          for (const candidate of sitemapCandidates) {
+            if (budget.remaining < 1 || isWalkStopped() || openedFromSitemap >= maxSitemapOpens) {
+              break;
+            }
+            const safeUrl = safeHttpsUrl(candidate.url);
+            if (
+              safeUrl === null ||
+              seen.has(safeUrl) ||
+              attempted.has(safeUrl) ||
+              !follow(safeUrl) ||
+              !crawlable(safeUrl) ||
+              looksLikePdf(safeUrl)
+            ) {
+              continue;
+            }
+            seen.add(safeUrl);
+            openedFromSitemap += 1;
+            await open({ url: safeUrl, anchor: '', depth: 1 });
+          }
         }
       }
     }
@@ -2346,6 +2411,7 @@ export async function discoverUnit(
             directoryOnly,
             unit.kind,
             prefetchedDirectory,
+            unit.electedBoardKinds,
           );
     const sameSiteDirectoryPages = (unit.directoryPages ?? []).filter((page) => {
       const pageHost = safeHttpsUrl(page.url) === null ? null : hostOf(page.url);
@@ -2994,6 +3060,7 @@ export function mergeExtraCandidates(
 export function heldDiscoveryCandidatesForState(
   state: string,
   index: HeldDiscoveriesIndex = loadHeldDiscoveriesSync(),
+  newEnglandBoards: NewEnglandBoardPagesFile = loadNewEnglandBoardPagesSync(),
 ): ReadonlyMap<string, readonly SiteCandidate[]> {
   const upper = state.trim().toUpperCase();
   const byUnit = new Map<string, SiteCandidate[]>();
@@ -3038,6 +3105,30 @@ export function heldDiscoveryCandidatesForState(
   for (const entry of index.otherLanes.entries) {
     if (entry.state === upper && /^census:\d{6}$/u.test(entry.unit_key)) {
       addCandidate(entry.unit_key, entry.url);
+    }
+  }
+  for (const entry of newEnglandBoards.school_boards) {
+    if (entry.state === upper) {
+      const safe = safeHttpsUrl(entry.url);
+      if (safe !== null) {
+        addCandidate(entry.unit_key, safe, [{ url: safe, role: 'members' }]);
+      }
+    }
+  }
+  for (const entry of newEnglandBoards.town_officer_pages) {
+    if (entry.state === upper) {
+      const safe = safeHttpsUrl(entry.url);
+      if (safe !== null) {
+        addCandidate(entry.unit_key, safe, [{ url: safe, role: 'members' }]);
+      }
+    }
+  }
+  for (const entry of newEnglandBoards.elected_board_pages) {
+    if (entry.state === upper && entry.unit_key !== undefined) {
+      const safe = safeHttpsUrl(entry.url);
+      if (safe !== null) {
+        addCandidate(entry.unit_key, safe, [{ url: safe, role: 'members' }]);
+      }
     }
   }
   return byUnit;

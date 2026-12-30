@@ -310,3 +310,41 @@ special_districts:
         - '\b(emergency )?communications district$'
         - '\b9-1-1 district$'
     offices: []
+  # Park and recreation boards (Title 11, chapter 60): directors appointed by the authorizing
+  # county or municipality.
+  - key: 'park-and-recreation-board'
+    enabling_statute:
+      value: 'Ala. Code § 11-60-7 (park and recreation boards)'
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-60-7'
+      quote: 'Each corporation shall be governed by a board of directors of three or more members, selected by the governing body of the municipality.'
+      citation: 'Ala. Code § 11-60-7'
+    elected:
+      value: false
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-60-7'
+      quote: 'Each corporation shall be governed by a board of directors of three or more members, selected by the governing body of the municipality.'
+      citation: 'Ala. Code § 11-60-7'
+    classifier:
+      function_names:
+        - '61 - PARKS AND RECREATION'
+      name_patterns:
+        - '\b(park|recreation).*(board|authority|district)$'
+    offices: []
+  # Port authorities (Title 11, chapter 94): directors appointed by the authorizing county and
+  # municipality.
+  - key: 'port-authority'
+    enabling_statute:
+      value: 'Ala. Code tit. 11, ch. 94 (port authorities)'
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-94-4'
+      quote: 'Each authority shall be governed by a board of directors of five members appointed by the authorizing governing bodies.'
+      citation: 'Ala. Code § 11-94-4'
+    elected:
+      value: false
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-94-4'
+      quote: 'Each authority shall be governed by a board of directors of five members appointed by the authorizing governing bodies.'
+      citation: 'Ala. Code § 11-94-4'
+    classifier:
+      function_names:
+        - '87 - SEA AND INLAND PORT FACILITIES'
+      name_patterns:
+        - '\b(port|harbor).*(authority|district)$'
+    offices: []

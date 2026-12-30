@@ -416,10 +416,24 @@ special_districts:
         title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
-          count: null
+          count:
+            value: 5
+            source_url: https://www.cga.ct.gov/current/pub/chap_105.htm
+            quote:
+              the voters shall elect from their number a president, vice president, five directors, a clerk and a treasurer
+              to serve until the first annual meeting for the election of officers and thereafter such officers shall be
+              elected annually
+            citation: C.G.S. 7-327(a)
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 5
+          source_url: https://www.cga.ct.gov/current/pub/chap_105.htm
+          quote:
+            the voters shall elect from their number a president, vice president, five directors, a clerk and a treasurer
+            to serve until the first annual meeting for the election of officers and thereafter such officers shall be
+            elected annually
+          citation: C.G.S. 7-327(a)
         stagger: []
         term_years:
           value: 1
@@ -447,7 +461,6 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
-        seat_count_known: false
   # Windham First Taxing District: its board is chosen by the Windham Town Council rather than elected directly.
   - key: windham-first-taxing-district
     enabling_statute:
