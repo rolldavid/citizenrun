@@ -515,12 +515,19 @@ async function mixedUp(browser: Browser): Promise<void> {
         json: { ...said, handle: b.handle, name: b.handle },
       });
     });
+    // The page comes with the profile written into it, so it says the same.
+    const written = `**/u/${c.handle}`;
+    await page.route(written, async (route) => {
+      const answer = await route.fetch();
+      const body = (await answer.text()).replaceAll(c.handle, b.handle);
+      await route.fulfill({ response: answer, body });
+    });
     await writeTo(page, c);
     await expect(seen(page, messages.composer)).toBeVisible({ timeout: OPENED_MS });
     await expect(page.getByText(t('sealed:line.alsoNamed', { handle: b.handle }))).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/chats/dm/to-${c.id}$`, 'u'));
     await expect(seen(page, messages.bubble)).toHaveCount(0);
-    await page.unroute(theirs);
+    for (const lie of [theirs, written]) await page.unroute(lie);
   });
 
   await test.step('a Me that names somebody who did not sign in opens no field', async () => {
