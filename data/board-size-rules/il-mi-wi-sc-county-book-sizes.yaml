@@ -1,0 +1,418 @@
+# Verified municipal council, village trustee, town board, and township trustee counts
+# established from official county handbooks (Effingham IL, Oakland/Shiawassee/Oceana MI,
+# Jefferson/Pepin WI) and corresponding official municipal council pages.
+schema_version: 1
+sources:
+  - url: https://effinghamcountyil.gov/wp-content/uploads/2026/06/2026-Website-Reference-Book-2.pdf
+    quote: 'Effingham County 2026 Website Reference Book listing six elected trustees for the Town of Mason beside its elected president.'
+  - url: https://cdn.oaklandcountymi.gov/oakland-sitefinity-prod/docs/default-source/county-executive/county-executive/2026-oakland-county-directory-web-optimized.pdf
+    quote: 'Oakland County 2026 County Directory listing sitting municipal council members and township trustees across Oakland County cities and townships.'
+  - url: https://shiawassee.net/wp-content/uploads/2026/06/2026-Directory-6-30-2026.pdf
+    quote: 'Shiawassee County 2026 Official Directory listing sitting township trustees and municipal council members.'
+  - url: https://oceana.mi.us/wp-content/uploads/2025/11/2025-2026-Directory-11-17-25.pdf
+    quote: 'Oceana County 2025-2026 Official Directory listing municipal and township officials.'
+  - url: https://www.jeffersoncountywi.gov/County%20Clerk/JeffersonCountyDirectory.pdf
+    quote: 'Jefferson County Official Directory listing five-member town boards, village trustees, and city common councils.'
+  - url: https://www.co.pepin.wi.us/uploads/dm/11493/Pepin_County_Directory__7242026
+    quote: 'Pepin County 2026 Official Directory listing five-member town boards and the City of Durand Common Council.'
+  - url: https://www.ci.owosso.mi.us/Government/City-Council
+    quote: 'The Owosso City Council is a 7-member, non-partisan elected board.'
+  - url: https://www.laingsburg.us/council-members/
+    quote: 'City of Laingsburg official council members page listing six council seats beside the mayor.'
+  - url: https://perry.mi.us/officials/city-officials/
+    quote: 'City of Perry official city officials page listing six council seats beside the mayor.'
+  - url: https://www.cityofhart.org/city-council
+    quote: 'City of Hart official city council page listing six council seats beside the mayor.'
+  - url: https://www.fortatkinsonwi.gov/government/city_council.php
+    quote: 'The City Council consists of five members elected at large, who serve for terms of two years.'
+  - url: https://jeffersonwis.com/government/your-city-council/
+    quote: 'City of Jefferson official council page listing eight alderpersons (two per district, mayor separate).'
+sizes:
+  - state: IL
+    unit_key: census:102676
+    office_type_id: city-council
+    seats: 6
+    body_size: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Mason town (Effingham County): 2026 Effingham County Reference Book lists 6 trustees on the town board beside the elected president.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:166758
+    office_type_id: city-council
+    seats: 6
+    body_size: 6
+    basis: official_source
+    source: 1
+    derived_from: 'Berkley city (Oakland County): 2026 Oakland County Directory lists 6 council members beside the directly elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:204665
+    office_type_id: city-council
+    seats: 4
+    body_size: 4
+    basis: official_source
+    source: 1
+    derived_from: 'Ferndale city (Oakland County): 2026 Oakland County Directory lists 4 council members beside the directly elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:166760
+    office_type_id: city-council
+    seats: 4
+    body_size: 4
+    basis: official_source
+    source: 1
+    derived_from: 'Hazel Park city (Oakland County): 2026 Oakland County Directory lists 4 council members beside the directly elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:166761
+    office_type_id: city-council
+    seats: 4
+    body_size: 4
+    basis: official_source
+    source: 1
+    derived_from: 'Huntington Woods city (Oakland County): 2026 Oakland County Directory lists 4 commissioners beside the directly elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128326
+    office_type_id: city-council
+    seats: 4
+    body_size: 4
+    basis: official_source
+    source: 1
+    derived_from: 'Lake Angelus city (Oakland County): 2026 Oakland County Directory lists 4 council members beside the mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:194792
+    office_type_id: city-council
+    seats: 6
+    body_size: 6
+    basis: official_source
+    source: 1
+    derived_from: 'Madison Heights city (Oakland County): 2026 Oakland County Directory lists 6 council members beside the directly elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128352
+    office_type_id: city-council
+    seats: 4
+    body_size: 4
+    basis: official_source
+    source: 1
+    derived_from: 'Northville city (Oakland County): 2026 Oakland County Directory lists 4 council members beside the directly elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:106387
+    office_type_id: city-council
+    seats: 6
+    body_size: 6
+    basis: official_source
+    source: 1
+    derived_from: 'Novi city (Oakland County): 2026 Oakland County Directory lists 6 council members beside the directly elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:166764
+    office_type_id: city-council
+    seats: 4
+    body_size: 4
+    basis: official_source
+    source: 1
+    derived_from: 'Oak Park city (Oakland County): 2026 Oakland County Directory lists 4 council members beside the directly elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:166765
+    office_type_id: city-council
+    seats: 6
+    body_size: 6
+    basis: official_source
+    source: 1
+    derived_from: 'Orchard Lake Village city (Oakland County): 2026 Oakland County Directory lists 6 council members beside the mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:194785
+    office_type_id: city-council
+    seats: 4
+    body_size: 4
+    basis: official_source
+    source: 1
+    derived_from: 'Pleasant Ridge city (Oakland County): 2026 Oakland County Directory lists 4 commissioners beside the directly elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:166767
+    office_type_id: city-council
+    seats: 6
+    body_size: 6
+    basis: official_source
+    source: 1
+    derived_from: 'Royal Oak city (Oakland County): 2026 Oakland County Directory lists 6 commissioners beside the directly elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:106386
+    office_type_id: city-council
+    seats: 6
+    body_size: 6
+    basis: official_source
+    source: 1
+    derived_from: 'Walled Lake city (Oakland County): 2026 Oakland County Directory lists 6 council members beside the directly elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:204666
+    office_type_id: city-council
+    seats: 6
+    body_size: 6
+    basis: official_source
+    source: 1
+    derived_from: 'Wixom city (Oakland County): 2026 Oakland County Directory lists 6 council members beside the directly elected mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128508
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 1
+    derived_from: 'Addison township (Oakland County): 2026 Oakland County Directory lists 4 elected trustees on a 7-member township board.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167206
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 1
+    derived_from: 'Groveland township (Oakland County): 2026 Oakland County Directory lists 2 elected trustees on a 5-member township board.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128512
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 1
+    derived_from: 'Rose township (Oakland County): 2026 Oakland County Directory lists 2 elected trustees on a 5-member township board.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128546
+    office_type_id: township-board
+    template_key: mi-muni-township-trustees
+    seats: 4
+    body_size: 7
+    replaces_default: true
+    basis: official_source
+    source: 2
+    derived_from: 'Owosso township (Shiawassee County): 2026 Shiawassee County Directory lists 4 elected trustees on a 7-member township board.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128339
+    office_type_id: city-council
+    seats: 5
+    body_size: 5
+    basis: official_source
+    source: 2
+    derived_from: 'Durand city (Shiawassee County): 2026 Shiawassee County Directory lists 5 council members across precincts and at-large seats.'
+    arrangement: mixed
+    grade: A
+  - state: MI
+    unit_key: census:208324
+    office_type_id: city-council
+    seats: 6
+    body_size: 6
+    basis: official_source
+    source: 7
+    derived_from: 'Laingsburg city (Shiawassee County): official municipal council page lists 6 council members beside the mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:201924
+    office_type_id: city-council
+    seats: 7
+    body_size: 7
+    basis: charter_or_official_record
+    source: 6
+    derived_from: 'Owosso city (Shiawassee County): official city council page states a 7-member non-partisan elected board.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:208325
+    office_type_id: city-council
+    seats: 6
+    body_size: 6
+    basis: official_source
+    source: 8
+    derived_from: 'Perry city (Shiawassee County): official city officials page lists 6 council members beside the mayor.'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128330
+    office_type_id: city-council
+    seats: 6
+    body_size: 6
+    basis: official_source
+    source: 9
+    derived_from: 'Hart city (Oceana County): official city council page lists 6 council members beside the mayor.'
+    arrangement: at_large
+    grade: A
+  - state: WI
+    unit_key: census:209884
+    office_type_id: township-board
+    template_key: wi-muni-town-board
+    seats: 5
+    body_size: 5
+    replaces_default: true
+    basis: official_source
+    source: 4
+    derived_from: 'Jefferson town (Jefferson County): Jefferson County Directory lists a 5-member town board (chair and 4 supervisors under Wis. Stat. 60.21).'
+    arrangement: at_large
+    grade: A
+  - state: WI
+    unit_key: census:115206
+    office_type_id: township-board
+    template_key: wi-muni-town-board
+    seats: 5
+    body_size: 5
+    replaces_default: true
+    basis: official_source
+    source: 4
+    derived_from: 'Oakland town (Jefferson County): Jefferson County Directory lists a 5-member town board (chair and 4 supervisors under Wis. Stat. 60.21).'
+    arrangement: at_large
+    grade: A
+  - state: WI
+    unit_key: census:177269
+    office_type_id: city-council
+    template_key: wi-muni-village-trustees-small
+    seats: 4
+    body_size: 5
+    replaces_default: true
+    basis: official_source
+    source: 4
+    derived_from: 'Lac La Belle village (Jefferson County): Jefferson County Directory lists 4 village trustees beside the village president.'
+    arrangement: at_large
+    grade: A
+  - state: WI
+    unit_key: census:177158
+    office_type_id: city-council
+    seats: 5
+    body_size: 5
+    basis: charter_or_official_record
+    source: 10
+    derived_from: 'Fort Atkinson city (Jefferson County): official city council page and Jefferson County Directory confirm 5 at-large council members.'
+    arrangement: at_large
+    grade: A
+  - state: WI
+    unit_key: census:202816
+    office_type_id: city-council
+    seats: 8
+    body_size: 8
+    basis: charter_or_official_record
+    source: 11
+    derived_from: 'Jefferson city (Jefferson County): official council page and Jefferson County Directory confirm 8 alderpersons beside the mayor.'
+    arrangement: district
+    grade: A
+  - state: WI
+    unit_key: census:209795
+    office_type_id: city-council
+    seats: 5
+    body_size: 5
+    basis: official_source
+    source: 4
+    derived_from: 'Lake Mills city (Jefferson County): Jefferson County Directory lists 5 common council members.'
+    arrangement: mixed
+    grade: A
+  - state: WI
+    unit_key: census:194221
+    office_type_id: city-council
+    seats: 7
+    body_size: 7
+    basis: official_source
+    source: 4
+    derived_from: 'Waterloo city (Jefferson County): Jefferson County Directory lists 7 common council members beside the mayor.'
+    arrangement: mixed
+    grade: A
+  - state: WI
+    unit_key: census:177159
+    office_type_id: city-council
+    seats: 7
+    body_size: 7
+    basis: official_source
+    source: 4
+    derived_from: 'Watertown city (Jefferson County): Jefferson County Directory lists 7 common council members beside the mayor.'
+    arrangement: district
+    grade: A
+  - state: WI
+    unit_key: census:177262
+    office_type_id: city-council
+    seats: 7
+    body_size: 7
+    basis: official_source
+    source: 4
+    derived_from: 'Whitewater city (Jefferson County): Jefferson County Directory lists 7 common council members (5 districts and 2 at-large).'
+    arrangement: mixed
+    grade: A
+  - state: WI
+    unit_key: census:177626
+    office_type_id: township-board
+    template_key: wi-muni-town-board
+    seats: 5
+    body_size: 5
+    replaces_default: true
+    basis: official_source
+    source: 5
+    derived_from: 'Frankfort town (Pepin County): Pepin County 2026 Directory lists a 5-member town board (chair and 4 supervisors under Wis. Stat. 60.21).'
+    arrangement: at_large
+    grade: A
+  - state: WI
+    unit_key: census:188045
+    office_type_id: township-board
+    template_key: wi-muni-town-board
+    seats: 5
+    body_size: 5
+    replaces_default: true
+    basis: official_source
+    source: 5
+    derived_from: 'Pepin town (Pepin County): Pepin County 2026 Directory lists a 5-member town board (chair and 4 supervisors under Wis. Stat. 60.21).'
+    arrangement: at_large
+    grade: A
+  - state: WI
+    unit_key: census:177627
+    office_type_id: township-board
+    template_key: wi-muni-town-board
+    seats: 5
+    body_size: 5
+    replaces_default: true
+    basis: official_source
+    source: 5
+    derived_from: 'Stockholm town (Pepin County): Pepin County 2026 Directory lists a 5-member town board (chair and 4 supervisors under Wis. Stat. 60.21).'
+    arrangement: at_large
+    grade: A
+  - state: WI
+    unit_key: census:115093
+    office_type_id: city-council
+    seats: 6
+    body_size: 6
+    basis: official_source
+    source: 5
+    derived_from: 'Durand city (Pepin County): Pepin County 2026 Directory lists 6 common council alderpersons beside the mayor.'
+    arrangement: district
+    grade: A
+removals: []

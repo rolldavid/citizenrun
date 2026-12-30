@@ -37,6 +37,10 @@ import { dryRunShard, makeDayPlan, reportTotals, runShard, writeDayPlan } from '
 import { SHARD_MINUTES } from './crawl/plan.ts';
 import { crawlRegistry } from './crawl/registry-read.ts';
 import { bodiesDiscoverStage } from './crawl/bodies-discover.ts';
+import { runClarityDiscover } from './sources/clarity-discover.ts';
+import { fetchNjNonpartisanCalendar } from './sources/nj-elec-municipal.ts';
+import { readFacSingleAudits } from './sources/audit-rosters/fac-single-audits.ts';
+import { readWeeklyTribalLeadership } from './sources/bia-tribal-leaders.ts';
 import { CRAWL_CATEGORIES, loadCrawlRegistries } from './crawl/registry-schema.ts';
 import type { CrawlCategory } from './crawl/registry-schema.ts';
 import { SHARD_BUDGET_MINUTES, gatherSizingInput, sizeCrawl } from './crawl/sizing.ts';
@@ -7303,6 +7307,84 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     localBodiesCommand(stages['local-bodies']),
     bodiesDiscoverCommand(),
     resultsCommand(stages.results, deps.resultsForDate),
+    {
+      name: 'clarity-discover',
+      usage: 'clarity-discover [--state <ST,ST|all>] [--dry-run]',
+      needsFetcher: () => true,
+      async run(ctx, args) {
+        if (args.flags.size > 0) {
+          console.error(
+            'usage: pnpm run pipeline clarity-discover [--state <ST,ST|all>] [--dry-run]',
+          );
+          return 2;
+        }
+        const states = args.states === null || args.states === 'all' ? 'all' : args.states;
+        const result = await runClarityDiscover(ctx, { states, dryRun: args.dryRun });
+        console.log(
+          `clarity-discover: ${String(result.total)} total (${String(result.added)} added), ${String(result.problems.length)} problems`,
+        );
+        return 0;
+      },
+    },
+    {
+      name: 'nj-nonpartisan-calendar',
+      usage: 'nj-nonpartisan-calendar [--dry-run]',
+      needsFetcher: () => true,
+      async run(ctx, args) {
+        if (args.states !== null || args.flags.size > 0) {
+          console.error('usage: pnpm run pipeline nj-nonpartisan-calendar [--dry-run]');
+          return 2;
+        }
+        const result = await fetchNjNonpartisanCalendar(ctx);
+        console.log(
+          `nj-nonpartisan-calendar: ${String(result.may.length)} may, ${String(result.november.length)} november, ${String(result.held.length)} held`,
+        );
+        return 0;
+      },
+    },
+    {
+      name: 'fac-audits',
+      usage: 'fac-audits [--state <ST,ST|all>] [--dry-run]',
+      needsFetcher: () => true,
+      async run(ctx, args) {
+        if (args.flags.size > 0) {
+          console.error('usage: pnpm run pipeline fac-audits [--state <ST,ST|all>] [--dry-run]');
+          return 2;
+        }
+        const state =
+          args.states !== null && args.states !== 'all' && args.states.length === 1
+            ? args.states[0]
+            : undefined;
+        const result = await readFacSingleAudits(ctx, {
+          ...(state !== undefined ? { state } : {}),
+          resolveLastElectionDate: () => null,
+        });
+        console.log(
+          result.kind === 'ok'
+            ? `fac-audits: ${String(result.rows.length)} rows from ${String(result.counts.documents)} reports`
+            : `fac-audits: ${result.kind}`,
+        );
+        return result.kind === 'ok' ? 0 : 1;
+      },
+    },
+    {
+      name: 'tribal-leaders',
+      usage: 'tribal-leaders [--dry-run]',
+      needsFetcher: () => true,
+      async run(ctx, args) {
+        if (args.states !== null || args.flags.size > 0) {
+          console.error('usage: pnpm run pipeline tribal-leaders [--dry-run]');
+          return 2;
+        }
+        const result = await readWeeklyTribalLeadership(ctx);
+        console.log(
+          result.kind === 'ok'
+            ? `tribal-leaders: ${String(result.nations.length)} nations, ${String(result.councilsProvenCount)} proven councils`
+            : `tribal-leaders: ${result.kind}`,
+        );
+        return result.kind === 'ok' ? 0 : 1;
+      },
+    },
     wardsDiscoverCommand(deps),
     moneyCommand(stages.money, deps.moneyDue ?? s07MoneyDue),
     stageCommand({

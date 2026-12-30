@@ -10,6 +10,42 @@
 // June 1 for assessors).
 import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
 import { TUESDAY, nthWeekdayOfMonth } from '@citizenrun/rules';
+import type { RunContext } from '../lib/runner.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  fetchBody,
+  holderName,
+  readFailure,
+  withoutContact,
+  words,
+} from './state-local-rosters/types.ts';
+import type { DirectoryRead, DirectoryRow } from './state-local-rosters/types.ts';
+
+export const SOURCE_IDS = ['wi-town-notices'] as const;
+export const WI_TOWN_CAUCUS_KEY = SOURCE_IDS[0];
+
+export type WiTownCaucusPageSpec = {
+  readonly url: string;
+  readonly expectedUnit: {
+    readonly kind: 'town' | 'village';
+    readonly name: string;
+    readonly county: string;
+  };
+};
+
+/** Verified Wisconsin town notice pages registered under `wi-town-notices` in `data/sources.yaml`. */
+export const WI_TOWN_CAUCUS_PAGES: readonly WiTownCaucusPageSpec[] = Object.freeze([
+  {
+    url: 'https://tn.siren.wi.gov/elections/',
+    expectedUnit: { kind: 'town', name: 'Siren', county: 'Burnett' },
+  },
+  {
+    url: 'https://townofnevawi.gov/elections/',
+    expectedUnit: { kind: 'town', name: 'Neva', county: 'Langlade' },
+  },
+]);
 
 /** Statutory caucus establishment window for a Wisconsin spring election (Wis. Stat. 8.05(1)(a)). */
 export type WisconsinCaucusWindow = {
@@ -1024,7 +1060,7 @@ export function extractWisconsinCaucusMinutes(input: {
 
     // Inline prose: "Alex Fixture was nominated for Town Board Chairperson"
     const proseMatch =
-      /^([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){1,3})\s+(?:was\s+)?nominated\s+(?:for|as)\s+(.+)$/iu.exec(
+      /^([A-Z][A-Za-z'.-]+(?:\s+(?!was\b|nominated\b)[A-Z][A-Za-z'.-]+){1,3})\s+(?:was\s+)?nominated\s+(?:for|as)\s+(.+)$/iu.exec(
         line,
       );
     if (proseMatch?.[1] !== undefined && proseMatch[2] !== undefined) {
@@ -1341,4 +1377,177 @@ export function wiCaucusCheckAction(input: {
   }
 
   return { action: 'idle' };
+}
+
+function wiCaucusTargetYear(today: string): number {
+  const year = Number(today.slice(0, 4));
+  const mmdd = today.slice(5, 10);
+  return mmdd >= '12-28' ? year + 1 : year;
+}
+
+const MAX_WI_CAUCUS_PAGE_BYTES = 2_000_000;
+
+/**
+ * Reads verified Wisconsin town caucus notices, caucus minutes, and April spring election results
+ * during the statutory windows (Dec 28 – Jan 28 for caucus notices/minutes; Apr 7 – May 10 for
+ * canvassed April results).
+ *
+ * Safety rules enforced strictly:
+ * - Caucus nominees are candidates for the April ballot and are NEVER emitted as seated
+ *   officeholders (`DirectoryRow` holders).
+ * - April winners are emitted as seated `DirectoryRow` holders ONLY when `isCanvassed` is true
+ *   and `ctx.today >= row.termStartDate` (`row.seatNow === true`).
+ * - Contact PII is scrubbed in memory through `cleanRows` and `withoutContact`.
+ */
+export async function readWiTownCaucus(
+  ctx: RunContext,
+  opts: {
+    readonly pages?: readonly WiTownCaucusPageSpec[];
+    readonly targetYear?: number;
+  } = {},
+): Promise<DirectoryRead> {
+  const pages = opts.pages ?? WI_TOWN_CAUCUS_PAGES;
+  const targetYear = opts.targetYear ?? wiCaucusTargetYear(ctx.today);
+  const w = wiCaucusMonitoringWindows(targetYear);
+  const inNoticeOrMinutesWindow =
+    ctx.today >= w.noticeCheckOpensOn && ctx.today <= w.minutesCheckClosesOn;
+  const inAprilWindow =
+    ctx.today >= w.aprilResultsOpensOn && ctx.today <= `${String(targetYear)}-05-10`;
+
+  if (!inNoticeOrMinutesWindow && !inAprilWindow) {
+    return {
+      kind: 'ok',
+      directory: WI_TOWN_CAUCUS_KEY,
+      rows: [],
+      counts: countsOf([], 0, 0, 0),
+      refused: [],
+      failed: [],
+      unreadLines: [],
+    };
+  }
+
+  const allRows: DirectoryRow[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+  const unreadLines: string[] = [];
+  let documents = 0;
+  let droppedPii = 0;
+
+  for (const page of pages) {
+    const res = await fetchBody(ctx, page.url, {
+      class: 'adapter',
+      state: 'WI',
+      maxBytes: MAX_WI_CAUCUS_PAGE_BYTES,
+    });
+    if (res.kind !== 'ok') {
+      if (res.kind === 'refused') refused.push(page.url);
+      else failed.push(page.url);
+      continue;
+    }
+
+    documents += 1;
+    const text = Buffer.from(res.bytes).toString('utf8');
+
+    if (inNoticeOrMinutesWindow) {
+      const notice = extractWisconsinCaucusNotice({
+        text,
+        url: res.finalUrl,
+        targetYear,
+        expectedUnit: page.expectedUnit,
+      });
+      const minutes =
+        ctx.today >= w.opensOn
+          ? extractWisconsinCaucusMinutes({
+              text,
+              url: res.finalUrl,
+              targetYear,
+              expectedUnit: page.expectedUnit,
+            })
+          : null;
+      if (minutes !== null) droppedPii += minutes.rejectedPiiCount;
+
+      const nextAction = wiCaucusCheckAction({
+        today: ctx.today,
+        targetYear,
+        hasCaucusNotice: notice.status === 'found',
+        hasCaucusMinutes: minutes !== null && minutes.status === 'found',
+        hasAprilResult: false,
+        countyResultHasTownContests: false,
+      });
+      const unitLabel = `${page.expectedUnit.name} ${page.expectedUnit.kind} (${page.expectedUnit.county} County)`;
+      if (notice.status === 'found' && notice.caucusDate !== null) {
+        unreadLines.push(
+          `${unitLabel}: caucus notice ${notice.caucusDate} (${String(notice.officesUp.length)} offices, ${String(minutes?.nominees.length ?? 0)} filed nominees, action=${nextAction.action})`,
+        );
+      } else {
+        unreadLines.push(`${unitLabel}: ${notice.status} (${nextAction.action})`);
+      }
+      continue;
+    }
+
+    if (inAprilWindow) {
+      const spring = extractWisconsinTownSpringResults({
+        text,
+        url: res.finalUrl,
+        targetYear,
+        checkedOn: ctx.today,
+        expectedUnit: page.expectedUnit,
+      });
+      droppedPii += spring.rejectedPiiCount;
+      if (spring.unit === null || spring.unit.ambiguousWithoutCounty) continue;
+
+      for (const row of spring.results) {
+        if (!row.seatNow) continue;
+        const holder = holderName(row.candidateName);
+        if (holder === null || holder.first === null || holder.last === null) continue;
+        allRows.push(
+          directoryRow({
+            directory: WI_TOWN_CAUCUS_KEY,
+            unit: {
+              state: 'WI',
+              kind: spring.unit.kind === 'town' ? 'township' : 'city',
+              name:
+                spring.unit.kind === 'town'
+                  ? `${spring.unit.name} town`
+                  : `${spring.unit.name} village`,
+              county: spring.unit.county,
+            },
+            officeTitle: row.office,
+            holder,
+            termStart: row.termStartDate,
+            selection: 'elected',
+            electionMonth: 4,
+            sourceUrl: res.finalUrl,
+            quote: words(`${spring.unit.name} | ${row.office} | ${holder.full}`),
+            readOn: ctx.today,
+            asOf: row.termStartDate,
+          }),
+        );
+      }
+    }
+  }
+
+  if (documents === 0 && failed.length > 0 && refused.length === 0) {
+    return readFailure(WI_TOWN_CAUCUS_KEY, {
+      kind: 'fetch_error',
+      url: pages[0]?.url ?? 'https://tn.siren.wi.gov/elections/',
+    });
+  }
+
+  const cleaned = cleanRows(allRows);
+  const safeUnread = withoutContact(unreadLines);
+  return {
+    kind: 'ok',
+    directory: WI_TOWN_CAUCUS_KEY,
+    rows: cleaned.rows,
+    counts: countsOf(
+      cleaned.rows,
+      documents,
+      droppedPii + cleaned.droppedContact,
+      safeUnread.length,
+    ),
+    refused,
+    failed,
+    unreadLines: safeUnread,
+  };
 }

@@ -1,19 +1,25 @@
+import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { loadUnopposedRules } from '../../lib/data-files.ts';
 import {
+  NEZ_PERCE_UNOPPOSED_PAST_RESULTS_URL,
+  NEZ_PERCE_UNOPPOSED_RECENT_CYCLES,
   buildUtahPmnSearchQueries,
   computeUtahStatutoryTermEnd,
   containsPii,
   deriveUnopposedBySetSubtraction,
   isPiiColumnHeader,
+  mergeNezPerceUnopposedPapers,
   parseCaCfmr009Report,
   parseCancellationNotice,
   parseExplicitUnopposedReport,
   parseFlUnopposedCsv,
   parseLaUnopposedCsv,
+  parseNezPerceUnopposedLines,
+  parseNezPerceUnopposedPdf,
   parseSanDiegoUnopposedCsv,
   parseSloSufficientCandidatesNotice,
   resolveUnopposedRule,
@@ -1169,5 +1175,119 @@ describe('State rule table resolution and municipal Class C write-in hold', () =
     });
     expect(rDraft.winners).toEqual([]);
     expect(rDraft.rejected[0]?.reason).toBe('missing_cancellation_order');
+  });
+
+  it('parses Nez Perce County 3-column odd-year unopposed PDFs, merges newer cycles over older ones, preserves holdovers on No candidate filed, and caps board size', async () => {
+    expect(NEZ_PERCE_UNOPPOSED_PAST_RESULTS_URL).toBe(
+      'https://nezpercecountyelections.gov/past-election-results/',
+    );
+    expect(NEZ_PERCE_UNOPPOSED_RECENT_CYCLES).toEqual([
+      '2025-11-04',
+      '2025-05-20',
+      '2023-11-07',
+      '2023-05-16',
+    ]);
+
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const page = doc.addPage([792, 612]);
+    const col1 = [
+      'Wheatland Fire Protection District',
+      'Subdistrict 1: Avery Sample',
+      'Subdistrict 2: No candidate filed',
+      'Subdistrict 1: Avery Sample',
+    ];
+    const col2 = [
+      'Genesee Cemetery Maintenance District',
+      'Zone 1: Blake Holder',
+      'Zone 2: Casey Newcomer (4-Year Term)',
+    ];
+    const col3 = [
+      'Culdesac Joint School District 342',
+      'Trustee Zone 3: Devon Trustee',
+      'Trustee Zone 4: Ellis Candidate (208) 555-0199',
+    ];
+    for (const [x, lines] of [
+      [30, col1],
+      [250, col2],
+      [480, col3],
+    ] as const) {
+      let y = 560;
+      for (const line of lines) {
+        page.drawText(line, { x, y, size: 9, font });
+        y -= 14;
+      }
+    }
+    const pdf2025 = new Uint8Array(await doc.save());
+
+    const nov2025 = await parseNezPerceUnopposedPdf(pdf2025, {
+      electionDate: '2025-11-04',
+      sourceUrl: 'https://nezpercecountyelections.gov/wp-content/uploads/2025/11/unopposed.pdf',
+      columns: [0, 220, 450],
+    });
+    expect(nov2025.winners.map((w) => [w.jurisdiction, w.seat, w.candidateName])).toEqual([
+      ['Wheatland Fire Protection District', 'Subdistrict 1', 'Avery Sample'],
+      ['Genesee Cemetery Maintenance District', 'Zone 1', 'Blake Holder'],
+      ['Genesee Cemetery Maintenance District', 'Zone 2', 'Casey Newcomer'],
+      ['Culdesac Joint School District 342', 'Trustee Zone 3', 'Devon Trustee'],
+      ['Culdesac Joint School District 342', 'Trustee Zone 4', 'Ellis Candidate'],
+    ]);
+    expect(nov2025.vacancies).toHaveLength(1);
+    expect(nov2025.vacancies[0]).toMatchObject({
+      jurisdiction: 'Wheatland Fire Protection District',
+      seat: 'Subdistrict 2',
+      reason: 'no_qualified_candidates',
+    });
+    expect(nov2025.strippedPiiCount).toBeGreaterThanOrEqual(1);
+    assertZeroPiiOutput(nov2025, ['555-0199']);
+
+    const nov2023 = parseNezPerceUnopposedLines(
+      [
+        'Wheatland Fire Protection District',
+        'Subdistrict 1: Prior Older',
+        'Subdistrict 2: Morgan Incumbent',
+        'Subdistrict 3: Quinn Third',
+        'Subdistrict 4: Overflow Extra',
+      ],
+      {
+        electionDate: '2023-11-07',
+        sourceUrl: 'https://nezpercecountyelections.gov/wp-content/uploads/2023/11/unopposed.pdf',
+      },
+    );
+
+    const merged = mergeNezPerceUnopposedPapers(
+      [
+        { electionDate: '2023-11-07', result: nov2023 },
+        { electionDate: '2025-11-04', result: nov2025 },
+      ],
+      {
+        maxSeatsByBoard: new Map([['wheatland fire protection district', 3]]),
+      },
+    );
+
+    const wheatland = merged.winners.filter(
+      (w) => w.jurisdiction === 'Wheatland Fire Protection District',
+    );
+    expect(wheatland).toHaveLength(3);
+    expect(wheatland.map((w) => [w.seat, w.candidateName, w.electionDate])).toEqual([
+      ['Subdistrict 1', 'Avery Sample', '2025-11-04'],
+      ['Subdistrict 2', 'Morgan Incumbent', '2023-11-07'],
+      ['Subdistrict 3', 'Quinn Third', '2023-11-07'],
+    ]);
+
+    const viaPathC = parseCancellationNotice(
+      'id-nez-perce-unopposed',
+      [
+        'Nez Perce County Unopposed Candidates Elected Without Election',
+        'Wheatland Fire Protection District',
+        'Subdistrict 1: Avery Sample',
+      ].join('\n'),
+      {
+        electionDate: '2025-11-04',
+        sourceUrl: NEZ_PERCE_UNOPPOSED_PAST_RESULTS_URL,
+      },
+    );
+    expect(viaPathC.winners).toHaveLength(1);
+    expect(viaPathC.winners[0]?.candidateName).toBe('Avery Sample');
   });
 });
