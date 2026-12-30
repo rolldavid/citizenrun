@@ -11,13 +11,14 @@ import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { signUpThroughApi } from './helpers/accounts.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
 import { t } from './helpers/catalog.ts';
+import { readCode } from './helpers/mailbox.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
 
 // Private chats of two people, encrypted in their browsers by the files the app ships, on the real
 // server. They are switched on for the whole stack, so this is a project of its own
 // (playwright.config.ts). Everybody here is new.
 
-const { messages, profile, sealed, settings } = SELECTORS;
+const { auth, messages, profile, sealed, settings } = SELECTORS;
 
 const ROOT = resolve(import.meta.dirname, '../../../..');
 /** The server keeps its switches for 30 seconds. */
@@ -42,7 +43,13 @@ const AGAIN = 'A new start.';
 const AFTER = 'Reached you again.';
 const WORDS = [HELLO, ANSWER, OFFLINE, WHILE_AWAY, AGAIN, AFTER];
 
-type Person = { id: string; handle: string; context: BrowserContext; page: Page };
+type Person = {
+  id: string;
+  handle: string;
+  email: string;
+  context: BrowserContext;
+  page: Page;
+};
 
 function privateChats(...args: readonly string[]): void {
   const done = spawnSync('pnpm', ['exec', 'tsx', 'scripts/e2e-protected-chats.ts', ...args], {
@@ -63,15 +70,27 @@ async function me(page: Page) {
 async function somebody(browser: Browser, sent: string[]): Promise<Person> {
   const runId = newRunId();
   const handle = `seal${runId}`;
+  const email = `${handle}@example.test`;
   const address = clientAddress(runId);
   const context = await browser.newContext({ extraHTTPHeaders: { 'x-real-ip': address } });
-  await signUpThroughApi(context, { email: `${handle}@example.test`, handle, address });
+  await signUpThroughApi(context, { email, handle, address });
   const page = context.pages()[0] ?? (await context.newPage());
   context.on('request', (request) => sent.push(request.postData() ?? ''));
   await expect
     .poll(async () => (await me(page)).flags.protectedChats.enabled, { timeout: SWITCHED_MS })
     .toBe(true);
-  return { id: (await me(page)).id, handle, context, page };
+  return { id: (await me(page)).id, handle, email, context, page };
+}
+
+/** Signs in as a person does, on the way to the chats. */
+async function signIn(page: Page, email: string): Promise<void> {
+  await page.goto('/sign-in?next=/chats');
+  await page.getByTestId(auth.emailField).fill(email);
+  await page.getByTestId(auth.emailContinue).click();
+  await expect(page.getByTestId(auth.codeField)).toBeVisible();
+  await page.getByTestId(auth.codeField).fill(await readCode(page.request, email));
+  await expect(page.getByTestId(auth.codeField)).toHaveCount(0);
+  await expect(page).toHaveURL(/\/chats$/u);
 }
 
 /** On a phone a page under the one in view is kept, out of sight. */
@@ -227,6 +246,54 @@ async function journey(browser: Browser): Promise<void> {
   for (const context of [a.context, b.context]) await context.close();
 }
 
+async function sessions(browser: Browser): Promise<void> {
+  const a = await somebody(browser, []);
+  const b = await somebody(browser, []);
+  const c = await somebody(browser, []);
+  const kept = { databases: [`private-chats/${a.id}`], keys: 1 };
+
+  await test.step('a session that ran out leaves the chats closed, and the next person sees nothing', async () => {
+    await openHere(b.page);
+    await openHere(a.page);
+    await writeTo(a.page, b);
+    await say(a.page, HELLO);
+    await a.context.clearCookies();
+    await a.page.goto('/chats');
+    await expect(a.page).toHaveURL(/\/sign-in/u);
+    expect(await leftIn(a.page)).toMatchObject(kept);
+
+    await signIn(a.page, c.email);
+    await expect(seen(a.page, sealed.card)).toBeVisible();
+    await expect(seen(a.page, messages.row)).toHaveCount(0);
+    for (const word of [HELLO, b.handle]) await expect(a.page.getByText(word)).toHaveCount(0);
+    expect(await leftIn(a.page)).toMatchObject(kept);
+    await a.context.clearCookies();
+  });
+
+  await test.step('the same person finds them again, without a question', async () => {
+    await signIn(a.page, a.email);
+    await expect(seen(a.page, messages.row)).toContainText(HELLO, { timeout: OPENED_MS });
+    await expect(a.page.getByTestId(sealed.card)).toHaveCount(0);
+  });
+
+  await test.step('logged out everywhere from another browser, this one keeps nothing', async () => {
+    await a.page.close();
+    const other = await browser.newContext();
+    const there = await other.newPage();
+    await signIn(there, a.email);
+    const ended = await there.request.post(operationPath('logoutAll'), {
+      headers: await apiHeaders(there),
+    });
+    expect(ended.status()).toBe(204);
+    // The next time the app runs here, on whatever page.
+    const page = await a.context.newPage();
+    await page.goto('/');
+    await expect.poll(() => leftIn(page)).toEqual({ databases: [], keys: 0, tab: [] });
+    await other.close();
+  });
+  for (const { context } of [a, b, c]) await context.close();
+}
+
 test.beforeAll(() => {
   test.setTimeout(SWITCHING_MS);
   privateChats();
@@ -247,3 +314,10 @@ for (const [name, size] of Object.entries(SIZES)) {
     });
   });
 }
+
+test('private chats stay with the person whose session ran out, and go with one that was closed', async ({
+  browser,
+}) => {
+  test.setTimeout(JOURNEY_MS);
+  await sessions(browser);
+});
