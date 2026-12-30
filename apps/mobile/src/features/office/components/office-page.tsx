@@ -17,9 +17,10 @@ import { OfficeHolders, hasHolders } from '@/features/office/components/office-h
 import { OfficeLastBallot } from '@/features/office/components/office-last-ballot';
 import { OfficeNotices } from '@/features/office/components/office-notices';
 import { OfficeNow } from '@/features/office/components/office-now';
+import { partBodies } from '@/features/office/components/office-part-bodies-loader';
 import { OfficeRunning } from '@/features/office/components/office-running';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
-import { OfficeWhere } from '@/features/office/components/office-where';
+import { RailWhere } from '@/features/office/components/rail-where';
 import { discussSubjectOf, presentActions } from '@/features/office/components/present-office';
 import type { OfficeBlockId } from '@/features/office/components/present-office';
 import { PAGE_TOP, useOfficeFrame } from '@/features/office/components/use-office-frame';
@@ -30,7 +31,7 @@ import {
 } from '@/features/office/components/use-section-landing';
 import { completeOffice } from '@/features/office/view-models/office.build';
 import type { OfficeAnswer, OfficeViewModel } from '@/features/office/view-models/office.types';
-import { NudgeSlot } from '@/features/nudges';
+import { LateNudgeSlot } from '@/features/nudges';
 import { ShareMenu } from '@/features/safety';
 import { SeatLine, useSeatOffer } from '@/features/share';
 import type { DiscussForm, DiscussSlot } from '@/lib/discuss-slot';
@@ -187,6 +188,7 @@ function WholeOffice({
   const { wide, spare, heroRef } = frame;
   const about = presentAbout(office, t, ctx, data.depth);
   const parts = officeParts(block, wide);
+  partBodies.useAhead(parts.length > 0);
   // While the last vote has no result, its ballot is the newest fact: it stands in the open.
   const hasLastBallot = sentOrNull(office.lastBallot) !== null;
   const landsOn = hasLastBallot
@@ -214,7 +216,7 @@ function WholeOffice({
     data.publicPage !== null || seat === 'empty' ? null : seat === 'line' ? (
       <SeatLine office={office} />
     ) : (
-      <NudgeSlot slot="after_follow_office" eligible={true} />
+      <LateNudgeSlot slot="after_follow_office" eligible={true} />
     );
   // Under the page: the bar of actions, where no action card stands beside it. The nudge and the
   // buttons keep the content's place, and the bar runs edge to edge. It stands under the scroll
@@ -251,7 +253,7 @@ function WholeOffice({
         }}
       >
         <OfficeActionCard data={data} discuss={discuss} t={t} />
-        <OfficeWhere data={data} t={t} />
+        <RailWhere {...block} />
         {nudge}
       </View>
     </View>

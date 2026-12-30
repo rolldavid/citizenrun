@@ -5,6 +5,7 @@ import type { JSX, ReactNode } from 'react';
 import { OfficeDocumentTitle } from '@/features/office/components/office-document-title';
 import { OfficeLoading } from '@/features/office/components/office-loading';
 import { useOfficePage } from '@/features/office/components/office-page-loader';
+import { partBodies } from '@/features/office/components/office-part-bodies-loader';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
 import { errorSentence, useOfficeT } from '@/features/office/components/use-office-t';
 import { useTakeOver } from '@/features/office/components/use-take-over';
@@ -97,12 +98,16 @@ function OfficeStates({
   const back = useHeroBack(heroKey, leave) ?? leave;
   // What draws a loaded office arrives on demand, asked for while the office is on the way.
   const page = useOfficePage();
+  // An address that names a part opens the page at it, so what stands in it comes with the page:
+  // it is long enough to be moved to the part. One that did not come is said in the part itself.
+  const inside = partBodies.useParts(section !== null);
+  const parts = section === null || inside.parts !== null || inside.failed ? page.parts : null;
   // The server's #os-hero stays while the loading blocks stand under it, and leaves in the commit
   // that first draws the office, or the sentence that says its code could not be fetched.
   useTakeOver(
     vm.status === 'ready' ? vm.data.publicPage : null,
-    vm.status === 'ready' && (page.parts !== null || page.failed),
-    page.parts === null ? undefined : OFFICE_TEST_IDS.screen,
+    vm.status === 'ready' && (parts !== null || page.failed),
+    parts === null ? undefined : OFFICE_TEST_IDS.screen,
   );
   switch (vm.status) {
     case 'loading':
@@ -159,9 +164,9 @@ function OfficeStates({
         </StateFrame>
       );
     case 'ready':
-      if (page.parts !== null) {
+      if (parts !== null) {
         return (
-          <page.parts.OfficePage
+          <parts.OfficePage
             vm={vm}
             heroKey={heroKey}
             section={section}

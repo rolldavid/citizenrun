@@ -9,6 +9,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { loadTrackRecordParts } from '@/features/track-record';
 import { OfficeDocumentTitle } from '@/features/office/components/office-document-title';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
+import { partBodies } from '@/features/office/components/office-part-bodies-loader';
 import { requestNudge } from '@/features/nudges';
 import { useSectionLanding } from '@/features/office/components/use-section-landing';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
@@ -26,11 +27,12 @@ import { NowOverrideContext } from '@/lib/now';
 import { setViewerPresence } from '@/lib/viewer';
 import { fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
 import { officeDepthOf } from '@/lib/view-models/depth';
-import { resetNudgeVisitForTests } from '@/test/nudges';
+import { nudgeSlotCode, resetNudgeVisitForTests } from '@/test/nudges';
 import { headFake } from '@/test/platform/head';
 import { emptySections } from '@/test/empty-sections';
 import { linksFake } from '@/test/platform/links';
 import { storageFake } from '@/test/platform/storage';
+import { shareMenuCode } from '@/test/share-menu';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setCanGoBack, setRoute } from '@/test/router-mock';
@@ -242,7 +244,13 @@ function follows(earlier: Element, later: Element): boolean {
 // What draws a loaded office arrives on demand: loaded first, every case draws the page at once.
 beforeAll(async () => {
   // The parts a person's rows load for themselves, so every case draws the whole page.
-  await Promise.all([loadOfficePage(), loadTrackRecordParts()]);
+  await Promise.all([
+    loadOfficePage(),
+    partBodies.load(),
+    nudgeSlotCode.load(),
+    shareMenuCode.load(),
+    loadTrackRecordParts(),
+  ]);
 });
 
 describe('OfficeScreenView', () => {

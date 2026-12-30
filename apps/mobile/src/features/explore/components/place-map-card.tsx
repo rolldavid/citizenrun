@@ -6,7 +6,8 @@ import { View } from 'react-native';
 
 import { useScreenFocused } from '@/lib/navigation';
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
-import { MapCard, mapCardText, useMapCardFullHeight } from '@/ui/components/map-card';
+import { MapCard, mapCardText } from '@/ui/components/map-card';
+import { useMapCardFullHeight } from '@/ui/components/map-card-height';
 import { PlacePicture } from '@/ui/components/place-picture';
 import { Skeleton } from '@/ui/components/skeleton';
 import { useTheme } from '@/ui/theme';

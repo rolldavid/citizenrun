@@ -59,12 +59,13 @@ function moduleFlags(): ShareMenuFlags {
 
 type Menu = {
   open: boolean;
+  opening: boolean;
   items: readonly ShareMenuItemId[];
   extras: ShareMenuExtras | null;
 };
 type Phase = 'closed' | 'opening' | 'open';
 
-const CLOSED: Menu = { open: false, items: [], extras: null };
+const CLOSED: Menu = { open: false, opening: false, items: [], extras: null };
 
 /** The link request of a share: an office's page link travels beside its image. */
 function linkRequestOf(request: ShareRequest): ShareRequest {
@@ -129,11 +130,13 @@ export function useShareMenu(): {
       opening.current += 1;
       const ticket = opening.current;
       phase.current = 'opening';
+      setMenu({ ...CLOSED, opening: true });
       const current = (): boolean => opening.current === ticket && mounted.current;
       const show = (madeImage: PreparedShare | null): void => {
         phase.current = 'open';
         setMenu({
           open: true,
+          opening: false,
           items: shareMenuItemIds(madeImage, flags),
           extras: options?.extras ?? null,
         });
@@ -178,6 +181,7 @@ export function useShareMenu(): {
         () => {
           if (!current()) return;
           phase.current = 'closed';
+          setMenu(CLOSED);
           raise('failed');
         },
       );
@@ -266,6 +270,7 @@ export function useShareMenu(): {
   const vm = useMemo<ShareMenuViewModel>(
     () => ({
       open: menu.open,
+      opening: menu.opening,
       items: menu.items,
       extraItems,
       notice,

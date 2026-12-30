@@ -55,6 +55,11 @@ export function requestNudge(id: AfterNudgeId, path: string): void {
   notifyVisit();
 }
 
+/** Whether an action has asked for this nudge and no slot has shown it yet. */
+export function isNudgeAsked(id: AfterNudgeId): boolean {
+  return visit().pending.has(id);
+}
+
 /** Rule 3: a dismissed id stays quiet while its key is present; nothing shows before the store has loaded. */
 function dismissedOrUnknown(id: InlineNudgeId): boolean {
   const read = readStored(`nudge:dismissed:${id}`);
