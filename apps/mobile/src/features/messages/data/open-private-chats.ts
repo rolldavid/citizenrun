@@ -24,6 +24,7 @@ import { getI18n } from '@/lib/i18n';
 import { showPrivateChats } from '@/lib/protected-chats';
 import type { OpenChats, ProtectedChats, ThisDevice } from '@/lib/protected-chats';
 import { isCount, isId } from '@/lib/realtime/frame';
+import { chatsMark } from '@/lib/realtime/chats-mark';
 import { liveRooms } from '@/lib/realtime/live-rooms';
 import { liveThread } from '@/lib/realtime/live-thread';
 import { liveKeys } from '@/lib/realtime/query-keys';
@@ -118,19 +119,28 @@ function refreshRequestOnScreen(): void {
   if (held !== undefined && held.state !== 'active') refreshConversation(client, id);
 }
 
+/** On a page outside of Chats the mark in the menu asks first whether something waits. */
+async function fetching(fetch: () => Promise<null>): Promise<null> {
+  await chatsMark.beforeFetch(queryClient.get()).catch(nothing);
+  return fetch();
+}
+
 /** A frame about private chats. It is a hint: what counts is what the engine then reads. */
 function take(raw: unknown, chats: ProtectedChats): void {
   if (typeof raw !== 'object' || raw === null) return;
   const frame: Readonly<Record<string, unknown>> = { ...raw };
-  const { type, chat, head, message, isOwn, place } = frame;
+  const { type, chat, head, own, message, isOwn, place } = frame;
   const tell = (told: Promise<null>): void => {
     told.catch(nothing);
   };
   switch (type) {
     case 'chat_queue':
       if (!isId(chat) || !isCount(head, Number.MAX_SAFE_INTEGER)) return;
-      tell(chats.heard({ chat, head }));
-      refreshConversationLists(queryClient.get(), null);
+      // The own doing of the person counts nowhere: nothing is asked for it.
+      tell(
+        own === true ? chats.heard({ chat, head }) : fetching(() => chats.heard({ chat, head })),
+      );
+      refreshConversationLists(queryClient.get(), null, own !== true && chatsMark.isInChats());
       refreshRequestOnScreen();
       return;
     case 'chat_devices':
@@ -167,7 +177,13 @@ function chatsElsewhere(
   const refuse = (): Promise<never> => Promise.reject(new AskedError('device_not_active'));
   return {
     device: () =>
-      Promise.resolve({ account, state, hasOthers: state === 'new', hasCodeFailed: false, round: 'ready' as const }),
+      Promise.resolve({
+        account,
+        state,
+        hasOthers: state === 'new',
+        hasCodeFailed: false,
+        round: 'ready' as const,
+      }),
     list: () => Promise.resolve([]),
     thread: () => Promise.resolve(null),
     sync: () => Promise.resolve(null),
@@ -289,7 +305,7 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
     if (device !== null && device.state !== 'new') show();
   };
   const sync = (): void => {
-    chats.sync(null).catch(nothing);
+    fetching(() => chats.sync(null)).catch(nothing);
     blockedPeople()
       .then((people) => chats.setBlocked({ people }))
       .catch(nothing);

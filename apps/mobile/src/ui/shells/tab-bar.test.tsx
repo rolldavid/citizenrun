@@ -316,6 +316,13 @@ describe('TabBar', () => {
     expect(basis()).toBe('0%');
   });
 
+  it('says that something is new in Chats where there is no number', () => {
+    drawBar({ unread: { chats: 'some', activity: 0 } });
+    const chats = screen.getByRole('link', { name: 'Chats, something new' });
+    expect(chats).toBe(tab('chats'));
+    expect(within(cellOf(chats)).getByTestId('messages.unread-badge').textContent).toBe('');
+  });
+
   it('names an unread count', () => {
     drawState('activityUnread');
     const unread = screen.getByRole('link', { name: 'Activity, 3 unread' });

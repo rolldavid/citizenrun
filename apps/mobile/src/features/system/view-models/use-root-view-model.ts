@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { noteStorageHydrated, useGetAppBar } from '@/features/nudges/root';
+import { CHATS_PATH } from '@/lib/chat-paths';
 import { reportClientError } from '@/lib/client-errors';
 import { watchDailyLimit } from '@/lib/daily-limit';
 import {
@@ -157,6 +158,7 @@ export function useRootViewModel(): RootViewModel {
   // The counts answer 403 until onboarding is done.
   const unreadChats = useChatsUnread(
     guardSession.kind === 'ready' && guardSession.onboardingStep === 'done',
+    path === CHATS_PATH || path.startsWith(`${CHATS_PATH}/`),
   );
   // The announcement bar: on the web, not on dev routes, not over the update screen; a closed bar keeps
   // the top bar only for its reserved slot on a taken-over public page.

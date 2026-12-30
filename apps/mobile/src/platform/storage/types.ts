@@ -102,6 +102,10 @@ export interface AppStorage {
   /** Web: `listener` runs once when another tab has changed the session, at once or, in a tab that slept,
    *  as it is shown again. Phones: never. */
   onSessionChangedElsewhere(listener: () => void): Unsubscribe;
+  /** Web: tells the other tabs that the person has been in Chats. Nothing of it is kept. Phones: does nothing. */
+  announceChatsSeen(): void;
+  /** Web: `listener` runs each time another tab says so. Phones: never. */
+  onChatsSeenElsewhere(listener: () => void): Unsubscribe;
   /** Resolves when every write so far is on the device; rejects with 'storage.write_failed' when the last write failed. */
   flush(): Promise<void>;
   /** True when the key's value is held by the device store and not in memory only, so it outlives a reload of

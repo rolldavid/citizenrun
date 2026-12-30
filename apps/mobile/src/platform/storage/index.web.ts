@@ -141,6 +141,29 @@ function onSessionChangedElsewhere(listener: () => void): Unsubscribe {
   return stop;
 }
 
+/** Written and removed at once: the write itself is the word to the other tabs. */
+const CHATS_SEEN = WEB_KEY_PREFIX + 'chats.seen';
+
+function announceChatsSeen(): void {
+  try {
+    const area = browserArea('persistent');
+    area?.setItem(CHATS_SEEN, newMark());
+    area?.removeItem(CHATS_SEEN);
+  } catch {
+    // dropped: the other tabs keep their mark until Chats is opened there
+  }
+}
+
+function onChatsSeenElsewhere(listener: () => void): Unsubscribe {
+  const hear = ({ key, newValue }: StorageEvent): void => {
+    if (key === CHATS_SEEN && newValue !== null) listener();
+  };
+  window.addEventListener('storage', hear);
+  return () => {
+    window.removeEventListener('storage', hear);
+  };
+}
+
 function hydrateScope(scope: StorageScope, now: Date): void {
   const area = areaOf(scope);
   if (area === null) {
@@ -271,6 +294,8 @@ export const storage: AppStorage = {
     if (!isSessionElsewhere()) storage.set(EPOCH_KEY, { ...storedEpoch(), owner });
   },
   privateChatsOf: () => storedEpoch().owner ?? null,
+  announceChatsSeen,
+  onChatsSeenElsewhere,
   onSessionChangedElsewhere,
   flush: () => (lastWriteError === null ? Promise.resolve() : Promise.reject(lastWriteError)),
   isPersisted: (key) => onDevice.has(key),

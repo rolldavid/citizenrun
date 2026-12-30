@@ -177,6 +177,8 @@ export const storage: AppStorage = {
   lastSignIn: () => null,
   notePrivateChatsOf: () => undefined,
   privateChatsOf: () => null,
+  announceChatsSeen: () => undefined,
+  onChatsSeenElsewhere: () => () => undefined,
   onSessionChangedElsewhere: () => () => undefined,
   flush: async () => {
     await Promise.resolve(); // lets a write scheduled in this tick join the chain

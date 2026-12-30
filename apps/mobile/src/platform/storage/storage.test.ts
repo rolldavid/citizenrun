@@ -1096,4 +1096,29 @@ describe('what a person wrote is theirs', () => {
     expect(heard).toHaveBeenCalledTimes(1);
     expect(own).not.toHaveBeenCalled();
   });
+
+  it('a tab hears each time that another one has been in Chats, and nothing of it is kept', async () => {
+    const page = new EventTarget();
+    vi.stubGlobal('window', page);
+    const first = await freshWeb();
+    await first.hydrate();
+    const before = globalThis.localStorage.length;
+    const written = vi.spyOn(globalThis.localStorage, 'setItem');
+    first.announceChatsSeen();
+    const key = written.mock.calls[0]?.[0];
+    expect(globalThis.localStorage.length).toBe(before);
+    const heard = vi.fn();
+    const stop = first.onChatsSeenElsewhere(heard);
+    const say = (event: { key: string | undefined; newValue: string | null }): void => {
+      page.dispatchEvent(Object.assign(new Event('storage'), event));
+    };
+    say({ key, newValue: 'x' });
+    say({ key, newValue: null });
+    say({ key: 's1:another', newValue: 'x' });
+    say({ key, newValue: 'y' });
+    expect(heard).toHaveBeenCalledTimes(2);
+    stop();
+    say({ key, newValue: 'z' });
+    expect(heard).toHaveBeenCalledTimes(2);
+  });
 });
