@@ -47,8 +47,8 @@ export function chatFor(
 
 /**
  * May this chat learn something about me? Whatever goes out by itself, with nobody pressing anything,
- * asks here first: what was read, pictures that load, and links that can be followed. Nothing does
- * before the person has answered a request.
+ * asks here first: earlier messages that were read, pictures that load, and links that can be followed.
+ * Nothing does before the person has answered a request.
  */
 export function mayLearnOfMe(chat: Pick<ChatView, 'isRequest'> | null): boolean {
   return chat?.isRequest !== true;
@@ -432,13 +432,16 @@ export function seenText(chat: ChatView | null, lines: readonly LineView[]): str
   return after.some((line) => line.type === 'text' && !line.isOwn) ? null : seen.message;
 }
 
-/** The furthest place on screen that the person has not read before; null where there is none. */
+/**
+ * The furthest place on screen that the person has not read before; null where there is none. In a
+ * request too: that it was looked at is this person's own note, and the engine tells nobody.
+ */
 export function placeToMark(
   chat: ChatView | null,
   lines: readonly LineView[],
   visible: ReadonlySet<string>,
 ): number | null {
-  if (chat === null || !mayLearnOfMe(chat)) return null;
+  if (chat === null) return null;
   const seen = lines.findLast(
     (line) =>
       line.type === 'text' && !line.isOwn && line.place !== null && visible.has(line.message),

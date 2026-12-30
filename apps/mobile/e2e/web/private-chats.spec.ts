@@ -45,6 +45,8 @@ const ELSEWHERE = 'Are you still there?';
 const CLOSED = 'Then until tomorrow.';
 const AGAIN = 'A new start.';
 const AFTER = 'Reached you again.';
+/** How the name of a row in the list begins while something in it is new. */
+const UNREAD = new RegExp(`^${t('common:ui.row.unread', { label: '' }).trim()}`, 'u');
 const WORDS = [HELLO, ANSWER, SHARED, OFFLINE, WHILE_AWAY, ELSEWHERE, CLOSED, AGAIN, AFTER];
 
 type Person = {
@@ -188,11 +190,26 @@ async function journey(browser: Browser): Promise<void> {
     const row = seen(b.page, messages.row);
     await expect(row).toContainText(HELLO, { timeout: LIVE_MS });
     await expectNoA11yViolations(b.page);
+    await expect(row).toHaveAccessibleName(UNREAD);
+    const told: string[] = [];
+    b.context.on('request', (request) => {
+      if (/\/read$/u.test(new URL(request.url()).pathname)) told.push(request.url());
+    });
     await row.click();
     await expect(bubble(b.page, HELLO)).toBeVisible();
     await expect(seen(b.page, messages.composer)).toHaveCount(0);
+    // Looked at, it is not new any more on this device, and who wrote it hears nothing of that.
+    await b.page.goBack();
+    await expect(b.page).toHaveURL(/\/chats\/requests$/u);
+    await expect(row).toContainText(HELLO, { timeout: OPENED_MS });
+    await expect(row).not.toHaveAccessibleName(UNREAD);
+    await row.click();
+    await expect(bubble(b.page, HELLO)).toBeVisible();
+    await expect(seen(a.page, messages.seen)).toHaveCount(0);
+    expect(told).toEqual([]);
     await seen(b.page, messages.requestAccept).click();
     await expect(seen(b.page, messages.composer)).toBeVisible();
+    await expect.poll(() => told.length, { timeout: LIVE_MS }).toBeGreaterThan(0);
   });
 
   await test.step('the answer is there without a reload, and both see what was read', async () => {
