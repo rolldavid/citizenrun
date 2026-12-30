@@ -111,6 +111,18 @@ describe('the ways from the landing into Explore', () => {
     });
   });
 
+  it('opens Explore on its map where the words say so', async () => {
+    const { result } = renderHookWithClient(() => useLandingViewModel());
+    expect(result.current.explore.href).toBe('/explore');
+    expect(result.current.map.href).toBe('/explore?view=map');
+    act(() => {
+      result.current.map.onPress();
+    });
+    await waitFor(() => {
+      expect(calls).toEqual(['open /explore?view=map', 'ask']);
+    });
+  });
+
   it('opens it as fast with its code there, under a page that fades', async () => {
     explore.isLoaded = true;
     const run = vi.spyOn(links, 'runViewTransition');

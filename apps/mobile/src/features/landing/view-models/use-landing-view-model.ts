@@ -1,4 +1,4 @@
-import { landingSteps, motion, START_PATH } from '@citizenrun/shared';
+import { EXPLORE_MAP_PATH, landingSteps, motion, START_PATH } from '@citizenrun/shared';
 import type { LandingHighlights } from '@citizenrun/shared';
 import { useGetLanding } from '@citizenrun/shared/api';
 import { useIsFocused } from 'expo-router';
@@ -108,6 +108,7 @@ export function useLandingViewModel(): LandingViewModel {
     signInHref: '/sign-in',
     signUpHref: welcomeHref(null),
     explore: wayTo(START_PATH),
+    map: wayTo(EXPLORE_MAP_PATH),
     onNearExplore: () => {
       void askExploreAhead();
     },

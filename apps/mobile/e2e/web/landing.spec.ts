@@ -214,8 +214,11 @@ test('a press opens Explore at once and asks where, and Back leads to the same p
   const before = await placeOf(page);
   expect(before).toBeGreaterThan(1);
   await page.getByTestId(landing.closeExplore).click();
-  await expect(page).toHaveURL((url) => url.pathname === '/explore', { timeout: OPENS_MS });
-  await expect(page.getByTestId(explore.gridList)).toBeVisible();
+  // "Explore the map" says the map, so that is what opens, on every width.
+  await expect(page).toHaveURL((url) => url.pathname === '/explore' && url.search === '?view=map', {
+    timeout: OPENS_MS,
+  });
+  await expect(page.getByTestId(explore.map)).toBeVisible();
   await expect.poll(questions).toBe(1);
   await page.goBack();
   await expect(page).toHaveURL((url) => url.pathname === '/');

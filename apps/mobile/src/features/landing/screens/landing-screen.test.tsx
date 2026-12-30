@@ -36,6 +36,7 @@ const VM: LandingViewModel = {
   signUpHref: '/welcome',
   startsAt: null,
   explore: { href: '/explore', onPress: () => undefined },
+  map: { href: '/explore?view=map', onPress: () => undefined },
   onNearExplore: () => undefined,
   onZip: () => true,
 };
@@ -67,8 +68,8 @@ describe('the landing in words', () => {
 
   it.each([
     ['landing.nav-explore', 'explore'],
-    ['landing.explore', 'explore'],
-    ['landing.close-explore', 'explore'],
+    ['landing.explore', 'map'],
+    ['landing.close-explore', 'map'],
   ] as const)(
     'leads from %s to Explore by a link, and with a plain press its own way',
     (id, way) => {

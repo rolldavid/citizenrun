@@ -377,7 +377,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
             stage={stage}
             frame={wideFrame}
             isOnScene={widePlan !== null}
-            explore={vm.explore}
+            map={vm.map}
             onNearExplore={vm.onNearExplore}
             picture={
               scene === null || laid === null ? null : (

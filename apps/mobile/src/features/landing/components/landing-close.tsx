@@ -54,7 +54,7 @@ export function LandingClose({
   stage,
   frame,
   isOnScene,
-  explore,
+  map,
   onNearExplore,
 }: {
   width: number;
@@ -67,8 +67,8 @@ export function LandingClose({
   frame: SharedValue<WideFrame | null>;
   /** True: the wide scene behind the page has the ground of these words. */
   isOnScene: boolean;
-  /** The way into Explore. */
-  explore: LandingWay;
+  /** The way into Explore's map. */
+  map: LandingWay;
   onNearExplore: () => void;
 }): JSX.Element {
   const { t } = useTranslation('landing');
@@ -100,7 +100,7 @@ export function LandingClose({
         </Text>
       </TextGrow>
       <WayIn
-        way={explore}
+        way={map}
         onNear={onNearExplore}
         style={MIDDLE}
         size="lg"

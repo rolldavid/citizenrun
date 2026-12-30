@@ -208,7 +208,7 @@ export function LandingHero({
         </View>
         <View style={[WAYS, stage === null ? null : { maxWidth: landingWide.field }]}>
           <WayIn
-            way={vm.explore}
+            way={vm.map}
             onNear={vm.onNearExplore}
             size="lg"
             fullWidth
