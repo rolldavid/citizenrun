@@ -14,6 +14,7 @@ import {
   percent,
   px,
   rgba,
+  WRAPS_AS_THE_APP,
 } from './css-values.ts';
 import { EMAIL_MARK_STYLES } from './email-mark.ts';
 import { issue } from './issues.ts';
@@ -65,10 +66,10 @@ const FACES = ['regular', 'semibold', 'bold', 'extrabold'] as const satisfies re
 /** The family of the metric-matched fallback: the second name in the sans stack. */
 const FALLBACK_FAMILY = `${FONT_CSS.regular.family} Fallback`;
 
-/** The local faces the metric overrides are measured against; the two heavy faces ask for the bold cut first. */
+/** The local faces the metric overrides are measured against; the three heavy faces ask for the bold cut first. */
 const FALLBACK_LOCALS: Readonly<Record<FontFace, readonly string[]>> = {
   regular: ['Arial'],
-  semibold: ['Arial'],
+  semibold: ['Arial Bold', 'Arial'],
   bold: ['Arial Bold', 'Arial'],
   extrabold: ['Arial Bold', 'Arial'],
 };
@@ -448,7 +449,7 @@ function exploreHeroRules(): string[] {
   return [
     `:root{${tileProperties('light')};${issueTints('light')}}`,
     `@media (prefers-color-scheme:dark){:root{${tileProperties('dark')};${issueTints('dark')}}}`,
-    `#os-hero{box-sizing:border-box;margin:0;display:flex;flex-direction:column;height:100vh;overflow:hidden;padding-top:var(--bar);background:var(--bg);color:var(--text);font:${cssFont('body')};--bar:0px;--side:${px(gutter.narrow)}}`,
+    `#os-hero{box-sizing:border-box;margin:0;display:flex;flex-direction:column;height:100vh;overflow:hidden;padding-top:var(--bar);background:var(--bg);color:var(--text);font:${cssFont('body')};${WRAPS_AS_THE_APP};--bar:0px;--side:${px(gutter.narrow)}}`,
     `#os-hero[data-app-bar]{--bar:${px(size.getAppBar)}}`,
     // The ground every rule below may change: `:where` weighs nothing.
     ':where(#os-hero *){box-sizing:border-box;margin:0}',
@@ -624,7 +625,7 @@ function landingHeroRules(): string[] {
   return [
     `:root{${tileProperties('light')}}`,
     `@media (prefers-color-scheme:dark){:root{${tileProperties('dark')}}}`,
-    `#os-hero{box-sizing:border-box;margin:0;height:100vh;overflow-x:hidden;overflow-y:auto;background:var(--bg);color:var(--text);font:${cssFont('body')};--side:${px(side.compact)}}`,
+    `#os-hero{box-sizing:border-box;margin:0;height:100vh;overflow-x:hidden;overflow-y:auto;background:var(--bg);color:var(--text);font:${cssFont('body')};${WRAPS_AS_THE_APP};--side:${px(side.compact)}}`,
     ':where(#os-hero *){box-sizing:border-box;margin:0}',
     ':where(#os-hero a){color:inherit;text-decoration:none}',
     `#os-hero a:focus-visible{outline:${px(rule.focus)} solid var(--on-hero);outline-offset:${px(rule.focusGap)}}`,
@@ -734,7 +735,7 @@ function signInHeroRules(): string[] {
   return [
     `:root{${colors('light')}}`,
     `@media (prefers-color-scheme:dark){:root{${colors('dark')}}}`,
-    `#os-hero{box-sizing:border-box;margin:0;display:flex;flex-direction:column;height:100vh;overflow-x:hidden;overflow-y:auto;padding-top:var(--bar);background:var(--bg);color:var(--text);font:${cssFont('body')};--bar:0px;--side:${px(gutter.narrow)};--w:(100vw - ${px(2 * space.x3)})}`,
+    `#os-hero{box-sizing:border-box;margin:0;display:flex;flex-direction:column;height:100vh;overflow-x:hidden;overflow-y:auto;padding-top:var(--bar);background:var(--bg);color:var(--text);font:${cssFont('body')};${WRAPS_AS_THE_APP};--bar:0px;--side:${px(gutter.narrow)};--w:(100vw - ${px(2 * space.x3)})}`,
     `#os-hero[data-app-bar]{--bar:${px(size.getAppBar)}}`,
     ':where(#os-hero *){box-sizing:border-box;margin:0}',
     ':where(#os-hero a){color:inherit;text-decoration:none}',

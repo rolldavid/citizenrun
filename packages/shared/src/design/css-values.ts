@@ -57,3 +57,9 @@ const HERO_PAINTED = `${String(100 * gradient.light.hero.size)}%`;
 
 /** The `background` of a hero: the gradient under its two lights. Its element says how wide it is in `--w`. */
 export const HERO_GROUND = `${heroLight('coral')},${heroLight('sky')},var(--gradient-hero) 0 50%/${HERO_PAINTED} ${HERO_PAINTED}`;
+
+/**
+ * How the texts of a view the app takes over wrap: a space at the end of a line keeps its place, as
+ * in every text of the app, so both are painted at the same size.
+ */
+export const WRAPS_AS_THE_APP = 'white-space:pre-wrap';
