@@ -4,7 +4,7 @@ This page is for people who run websites that CitizenRun reads, and for anyone w
 
 ## What CitizenRun collects and why
 
-CitizenRun is an open-source, non-commercial app that helps people find the elected offices on their ballot and learn what it takes to run for one. To do that it collects public records about elected offices: who holds them, when they are up for election, filing deadlines and requirements, and candidate lists. It collects them from government websites and from public datasets.
+CitizenRun is a non-commercial app that helps people find the elected offices on their ballot and learn what it takes to run for one. To do that it collects public records about elected offices: who holds them, when they are up for election, filing deadlines and requirements, and candidate lists. It collects them from government websites and from public datasets.
 
 ## How to recognise our crawler
 
