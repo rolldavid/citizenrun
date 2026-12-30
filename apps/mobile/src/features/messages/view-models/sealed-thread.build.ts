@@ -199,6 +199,9 @@ function textEntry(
     : { local: null, standing: null };
   const hasFailed = sent.local === 'failed';
   const canAnswer = hasFailed || (isOutgoing && isHeld);
+  const mayBeUnread = isOutgoing && line.mayBeUnread;
+  // Nothing makes these words whole: they can only be dropped.
+  const isBroken = state === 'refused' && line.refusal === 'malformed';
   const isNew = isOwn ? input.sentHere.has(message) : place !== null && order > input.openedAt;
   return {
     entry: {
@@ -213,24 +216,25 @@ function textEntry(
       local: sent.local === 'sending' ? 'pending' : sent.local,
       failureCode: hasFailed ? refusalCode(line.refusal) : null,
       enter: isNew && !hasFailed ? (isOwn ? 'sent' : 'incoming') : null,
-      onRetry: canAnswer
-        ? () => {
-            bind.retry(message);
-          }
-        : null,
+      onRetry:
+        (canAnswer && !isBroken) || mayBeUnread
+          ? () => {
+              bind.retry(message);
+            }
+          : null,
       onDiscard: canAnswer
         ? () => {
             bind.discard(message);
           }
         : null,
       onRemove:
-        isOwn && place !== null && !removed
+        isOwn && (place !== null || mayBeUnread) && !removed
           ? () => {
               bind.remove(message);
             }
           : null,
     },
-    standing: isUnreadable ? 'unreadable' : sent.standing,
+    standing: isUnreadable ? 'unreadable' : mayBeUnread ? 'maybeUnread' : sent.standing,
   };
 }
 
@@ -296,6 +300,17 @@ export function sealedLines(input: Input): {
       case 'former_device':
         notes.push({ key: line.key, after, kind: 'formerDevice' });
         break;
+      case 'set_aside': {
+        const isTheirs = line.by === input.other?.id;
+        notes.push({
+          key: line.key,
+          after,
+          kind: 'setAside',
+          name: input.other?.name ?? '',
+          onCompare: isTheirs ? (input.other?.onCompare ?? null) : null,
+        });
+        break;
+      }
       // Who came, left and named a group: of groups alone.
       case 'people':
       case 'named':
@@ -325,11 +340,17 @@ export function standingNotes({
   lines,
   person,
   other,
+  isClockWrong,
+  hasWaitedLong,
 }: {
   chat: ChatView | null;
   lines: readonly LineView[];
   person: PersonView | null;
-  other: { handle: string; name: string; onCompare: () => void } | null;
+  other: { id: string; handle: string; name: string; onCompare: () => void } | null;
+  /** The time of this device cannot be right. */
+  isClockWrong: boolean;
+  /** For so long nothing could be confirmed, with a connection, that asking in person is the advice. */
+  hasWaitedLong: boolean;
 }): ChatNote[] {
   if (chat === null) return [];
   const texts = lines.filter((line) => line.type === 'text');
@@ -342,14 +363,29 @@ export function standingNotes({
     notes.push({ key: 'renamed', after: before?.message ?? null, kind: 'renamed', ...names });
   }
   if (person?.alsoNamed === true && other !== null) {
-    notes.push({ key: 'alsoNamed', after, kind: 'alsoNamed', ...other });
+    const { handle, name, onCompare } = other;
+    notes.push({ key: 'alsoNamed', after, kind: 'alsoNamed', handle, name, onCompare });
   }
   if (chat.orderDiffers) notes.push({ key: 'orderDiffers', after, kind: 'orderDiffers' });
-  if (chat.isNotOpened) notes.push({ key: 'notOpened', after, kind: 'notOpened' });
-  const isUnreachable =
-    chat.waitsFor.some(({ reason }) => reason === 'lists_missing') ||
-    texts.at(-1)?.waitsFor === 'lists_missing';
-  if (isUnreachable) notes.push({ key: 'unreachable', after, kind: 'unreachable' });
+  if (chat.isNotOpened) {
+    notes.push({ key: 'notOpened', after, kind: chat.isRequest ? 'notOpened' : 'notOpenedNow' });
+  }
+  if (chat.isRequest && chat.hasEnded) notes.push({ key: 'ended', after, kind: 'ended' });
+  const { unconfirmed } = chat;
+  if (isClockWrong || unconfirmed?.reason === 'clock_wrong') {
+    notes.push({ key: 'clock', after, kind: 'clock' });
+  }
+  const ofOther = (account: string | null): boolean => account === null || account === other?.id;
+  const isUnconfirmed = unconfirmed?.reason === 'lists_missing' && ofOther(unconfirmed.account);
+  if (isUnconfirmed && hasWaitedLong && other !== null) {
+    notes.push({ key: 'unreachable', after, kind: 'askInPerson', name: other.name });
+  } else if (
+    isUnconfirmed ||
+    chat.waitsFor.some(({ reason, account }) => reason === 'lists_missing' && ofOther(account)) ||
+    (unconfirmed === null && texts.at(-1)?.waitsFor === 'lists_missing')
+  ) {
+    notes.push({ key: 'unreachable', after, kind: 'unreachable' });
+  }
   return notes;
 }
 
@@ -416,6 +452,7 @@ export function seenText(chat: ChatView | null, lines: readonly LineView[]): str
       line.type === 'text' &&
       line.isOwn &&
       line.state === 'sent' &&
+      !line.mayBeUnread &&
       line.removal !== 'waiting' &&
       line.place !== null &&
       line.place <= upTo,

@@ -38,11 +38,13 @@ export function SealedBar({
             ? t('sealed:shut.paused')
             : shut.reason === 'unsure'
               ? t('sealed:shut.unsure')
-              : shut.reason === 'notInChat'
-                ? t('sealed:shut.notInChat')
-                : otherName === null
-                  ? t('sealed:shut.stoppedGroup')
-                  : t('sealed:shut.stopped', { name: otherName })
+              : shut.reason === 'replaced'
+                ? t('sealed:shut.replaced')
+                : shut.reason === 'notInChat'
+                  ? t('sealed:shut.notInChat')
+                  : otherName === null
+                    ? t('sealed:shut.stoppedGroup')
+                    : t('sealed:shut.stopped', { name: otherName })
       }
       testID="messages.composer-closed"
     />

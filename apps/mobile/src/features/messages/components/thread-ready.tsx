@@ -66,6 +66,7 @@ export function ReadyThread({
   const { conversation, other, composer, messages, attachments, block, toast, zone } = data;
   const seal = data.seal ?? null;
   const notes = seal?.notes ?? NO_NOTES;
+  const removing = seal?.removing ?? null;
   const otherName = other.user.name ?? other.user.handle;
   const panes = useMessagePanes();
   const theme = useTheme();
@@ -330,14 +331,16 @@ export function ReadyThread({
         }}
       />
       <RemoveMessageDialog
-        open={removeOpen}
+        open={removeOpen || removing !== null}
         sealedWith={seal === null ? null : otherName}
         onCancel={() => {
           setRemoveOpen(false);
+          removing?.onClose();
         }}
         onConfirm={() => {
           setRemoveOpen(false);
-          byId(removeId)?.onRemove?.();
+          if (removing === null) byId(removeId)?.onRemove?.();
+          else removing.onConfirm();
         }}
       />
       {seal?.details == null ? null : <DetailsLayer vm={seal.details} />}

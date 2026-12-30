@@ -9,7 +9,7 @@ import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
-import type { OpenChats } from '@/lib/protected-chats';
+import type { ChatView, OpenChats } from '@/lib/protected-chats';
 import { endSession } from '@/lib/session-generation';
 import {
   addressPendingShare,
@@ -474,7 +474,7 @@ describe('a private chat on this device', () => {
       ['renamed', FIRST],
       ['alsoNamed', THIRD],
       ['orderDiffers', THIRD],
-      ['notOpened', THIRD],
+      ['notOpenedNow', THIRD],
       ['unreachable', THIRD],
     ]);
     expect(data().seal?.notes).toContainEqual(
@@ -528,6 +528,139 @@ describe('a private chat on this device', () => {
     expect(open.chats.discard).toHaveBeenCalledWith({ message: FIRST });
   });
 
+  it('says of a sent one that it may not have been read, and sends it again or takes it back', async () => {
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [{ ...known, otherReadPlace: 2 }],
+      lines: [
+        own({ message: FIRST, body: 'one' }),
+        own({ message: SECOND, body: 'two', place: 2, mayBeUnread: true }),
+        own({ message: THIRD, body: 'three', place: null, mayBeUnread: true }),
+      ],
+    });
+    const { data } = await render(open);
+    expect(data().seal?.standing).toEqual({ [SECOND]: 'maybeUnread', [THIRD]: 'maybeUnread' });
+    expect(data().seenMessageId).toBe(FIRST);
+    const [first, second, third] = data().messages.items;
+    expect([first?.onRetry, second?.local, second?.onDiscard]).toEqual([null, null, null]);
+    await run(() => second?.onRetry?.());
+    expect(open.chats.sendAgain).toHaveBeenCalledWith({ message: SECOND });
+    await run(() => third?.onRemove?.());
+    expect(open.chats.remove).toHaveBeenCalledWith({ chat: CHAT, message: THIRD });
+    // It goes away again by itself.
+    await run(() => {
+      open.now.lines = [own({ message: SECOND, body: 'two', place: 2 })];
+      open.tell();
+    });
+    expect(data().seal?.standing).toEqual({});
+  });
+
+  it('asks whether to delete for both what cannot be discarded any more', async () => {
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [known],
+      lines: [own({ message: FIRST, body: 'old', place: null, state: 'ask_again' })],
+    });
+    open.chats.discard.mockResolvedValue(false);
+    const { data } = await render(open);
+    const discard = () => run(() => data().messages.items[0]?.onDiscard?.());
+    expect(data().seal?.removing).toBeNull();
+    await discard();
+    await run(() => data().seal?.removing?.onClose());
+    expect(data().seal?.removing).toBeNull();
+    expect(open.chats.remove).not.toHaveBeenCalled();
+    await discard();
+    await run(() => data().seal?.removing?.onConfirm());
+    expect(open.chats.remove).toHaveBeenCalledWith({ chat: CHAT, message: FIRST });
+    expect(data().seal?.removing).toBeNull();
+  });
+
+  it('leaves the words in the bar where they cannot be sent as they are', async () => {
+    const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
+    const { data } = await render(open);
+    let refuse = (): void => undefined;
+    open.chats.send.mockReturnValueOnce(
+      new Promise((_resolve, reject) => {
+        refuse = () => {
+          reject(Object.assign(new Error('refused'), { code: 'content_invalid' }));
+        };
+      }),
+    );
+    await run(() => {
+      data().composer.onSend('Half a character');
+      data().composer.onDraftChange('and more');
+    });
+    expect(data().composer.returned).toBe(0);
+    await run(refuse);
+    expect(data().composer.returned).toBe(1);
+    expect(data().composer.readDraft()).toBe('Half a character\nand more');
+    expect(data().toast?.kind).toBe('unsendable');
+  });
+
+  it('can only drop a text that nothing makes whole', async () => {
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [known],
+      lines: [
+        own({ message: FIRST, body: 'x', place: null, state: 'refused', refusal: 'malformed' }),
+      ],
+    });
+    const { data } = await render(open);
+    const [entry] = data().messages.items;
+    expect([entry?.local, entry?.onRetry]).toEqual(['failed', null]);
+    expect(entry?.onDiscard).not.toBeNull();
+  });
+
+  it('never leaves out that something came from a device it does not take', async () => {
+    const at = { type: 'set_aside', at: 1_000 } as const;
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [known],
+      lines: [
+        privateText({ message: FIRST, body: 'one' }),
+        { key: 'aside/2', order: 2, by: OTHER_ID, ...at },
+        { key: 'aside/3', order: 3, by: FIXTURE_USER_ID, ...at },
+      ],
+    });
+    const { data } = await render(open);
+    const notes = (data().seal?.notes ?? []).filter((note) => note.kind === 'setAside');
+    expect(notes.map(({ after }) => after)).toEqual([FIRST, FIRST]);
+    // Only their numbers can be compared.
+    expect(notes.map(({ onCompare }) => onCompare !== null)).toEqual([true, false]);
+  });
+
+  it('says why texts wait: the time of this device, or devices nobody can confirm', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: 1_795_000_000_000 });
+    try {
+      const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
+      const { data } = await render(open);
+      const kindsOf = async (fields: Partial<ChatView>, isClockWrong = false) => {
+        await run(() => {
+          open.now.chats = [{ ...known, ...fields }];
+          open.now.device = { ...open.now.device, isClockWrong };
+          open.tell();
+        });
+        return data().seal?.notes.map(({ kind }) => kind);
+      };
+      const since = 1_795_000_000 - 60;
+      const missing = { reason: 'lists_missing', account: OTHER_ID } as const;
+      expect(await kindsOf({}, true)).toEqual(['clock']);
+      expect(
+        await kindsOf({ unconfirmed: { reason: 'clock_wrong', account: null, since } }, true),
+      ).toEqual(['clock']);
+      expect(await kindsOf({ unconfirmed: { ...missing, since } })).toEqual(['unreachable']);
+      expect(await kindsOf({ unconfirmed: { ...missing, since: since - 3_600 } })).toEqual([
+        'askInPerson',
+      ]);
+      // Of the own list it says nothing about the other person.
+      expect(
+        await kindsOf({ unconfirmed: { ...missing, account: FIXTURE_USER_ID, since } }),
+      ).toEqual([]);
+      queryClientFake.setOnline(false);
+      expect(await kindsOf({ unconfirmed: { ...missing, since: since - 3_600 } })).toEqual([
+        'unreachable',
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('takes an own message away here at once', async () => {
     const open = privateChats(FIXTURE_USER_ID, {
       chats: [known],
@@ -579,6 +712,35 @@ describe('a private chat on this device', () => {
       open.tell();
     });
     expect(data().composer.linksAllowed).toBe(true);
+  });
+
+  it('stays a request for as long as this device says so, whatever the server says', async () => {
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [{ ...known, isRequest: true, isNotOpened: true }],
+    });
+    for (const row of [conversation(), conversation({ canSend: false })]) {
+      answer(row);
+      queryClient.get().clear();
+      const { data, unmount } = await render(open);
+      expect(data().composer).toMatchObject({ mode: 'request', closedReason: null });
+      expect(data().seal).toMatchObject({ isRequest: true, canDelete: true });
+      expect(data().seal?.notes.map(({ kind }) => kind)).toEqual(['notOpened']);
+      unmount();
+    }
+    const { data } = await render(open);
+    await run(() => {
+      open.now.chats = [{ ...known, isRequest: true, hasEnded: true }];
+      open.tell();
+    });
+    expect(data().seal?.notes.map(({ kind }) => kind)).toEqual(['ended']);
+    expect(data().composer.mode).toBe('request');
+    // The server still calls it one after this person's yes.
+    answer(conversation({ state: 'request_incoming', canSend: false }));
+    queryClient.get().clear();
+    open.now.chats = [known];
+    const { data: after } = await render(open);
+    expect(after().composer.mode).toBe('open');
+    expect(after().seal?.isRequest).toBe(false);
   });
 
   it('says "Seen" under the last text that was read, until an answer comes', async () => {

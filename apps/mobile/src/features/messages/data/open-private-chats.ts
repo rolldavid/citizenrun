@@ -8,7 +8,7 @@ import {
   oneOfMany,
 } from '@citizenrun/messaging/protected/client';
 import type { HttpPostHost, PostRequest } from '@citizenrun/messaging/protected/client';
-import { ApiError, apiFetch, newId } from '@citizenrun/shared';
+import { ApiError, apiFetch, newId, readingBodyWith } from '@citizenrun/shared';
 import type { ConversationView, Me } from '@citizenrun/shared';
 import {
   acceptConversation,
@@ -42,6 +42,8 @@ import type { Keep, PrivateParts } from '@/platform/private-core';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 
+import { readAtMost } from './read-at-most';
+
 // Runs the private chats of the person who is signed in: the engine of the messaging package, with the
 // app's own requests, clock and socket. One runs for an account in a browser, whatever the tabs.
 
@@ -62,15 +64,21 @@ function heardPaused(): void {
   if (me !== undefined && privateStandingOf(me) === 'open') readAgain(client, liveKeys.me());
 }
 
-async function request({ method, path, query, body }: PostRequest): Promise<unknown> {
+async function request({ method, path, query, body, mostBytes }: PostRequest): Promise<unknown> {
   const asked = new URLSearchParams(query).toString();
+  const init: RequestInit = {
+    method,
+    ...(method === 'GET'
+      ? {}
+      : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  };
   try {
-    return await apiFetch<unknown>(`/v1${path}${asked === '' ? '' : `?${asked}`}`, {
-      method,
-      ...(method === 'GET'
-        ? {}
-        : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
-    });
+    return await apiFetch<unknown>(
+      `/v1${path}${asked === '' ? '' : `?${asked}`}`,
+      readingBodyWith(init, async (answer): Promise<unknown> =>
+        JSON.parse(new TextDecoder().decode(await readAtMost(answer, mostBytes))),
+      ),
+    );
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
     if (isPrivateOnly(error)) heardPaused();
@@ -89,10 +97,10 @@ const connection: HttpPostHost = {
   request,
   now: seconds,
   later,
-  download: async (url) => {
+  download: async (url, mostBytes) => {
     const answer = await fetch(url, { credentials: 'omit' });
     if (!answer.ok) throw new Error('no_answer');
-    return new Uint8Array(await answer.arrayBuffer());
+    return readAtMost(answer, mostBytes);
   },
   accept: async (conversation) => {
     // Without its conversation the server has not heard of it: it is not accepted.
@@ -232,6 +240,9 @@ function chatsElsewhere(
         hasReader: false,
         hasPasskey: null,
         listEntries: 0,
+        isClockWrong: false,
+        isListForged: false,
+        listChangedAt: null,
         hasCodeFailed: false,
         round: 'ready' as const,
       }),

@@ -59,6 +59,7 @@ export type ThreadMessage = {
 export type ThreadToast =
   | { seq: number; kind: 'attachment'; notice: AttachmentNotice } // what could not be taken into the bar
   | { seq: number; kind: 'notSaved' } // a file did not reach the device
+  | { seq: number; kind: 'unsendable' } // the words cannot go as they are, and stand in the bar again
   | { seq: number; kind: 'error'; code: ErrorCode }; // errors:<code>
 
 // SCR-messages-id
@@ -84,6 +85,7 @@ export type ThreadViewModel = ViewState<{
     onRetryAttachment: () => void; // what was stopped or did not go up, once more
     onRemoveAttachment: () => void; // stops what is on its way, takes off anything else
     onSend: (text: string) => void;
+    returned?: number; // how often words that were sent came back into the draft: the bar is drawn anew with them
     onAccept: () => void; // E-MSG-07
     answering: 'accept' | null; // the answer to a request while its call is in flight: that button is busy and none can be pressed
     pausedMessage: string | null; // Me.flags.dmsOpen.message: the closed line when closedReason is 'dms_paused'; null draws errors:dms_paused

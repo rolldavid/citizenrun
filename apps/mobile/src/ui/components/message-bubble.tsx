@@ -71,6 +71,8 @@ export type MessageBubbleProps = {
    */
   statusText: string | null;
   onRetry?: () => void;
+  /** What the button says, where "Retry" would be wrong: the message was sent. */
+  retryLabel?: string;
   onDiscard?: () => void;
   onReveal?: () => void;
   onBlock?: () => void;
@@ -183,6 +185,7 @@ export function MessageBubble({
   linksClickable,
   statusText,
   onRetry,
+  retryLabel,
   onDiscard,
   onReveal,
   onBlock,
@@ -541,7 +544,9 @@ export function MessageBubble({
     });
   }
   // One that waits has them as well where it does not go by itself any more.
-  const isAnswerable = state === 'failed' || state === 'pending';
+  // So has one that was sent, and may not have been read.
+  const isAnswerable = state === 'failed' || state === 'pending' || state === 'sent';
+  const again = retryLabel ?? t('ui.message.retry');
   if (isAnswerable && (onRetry !== undefined || onDiscard !== undefined)) {
     parts.push({
       key: 'failed-buttons',
@@ -551,7 +556,7 @@ export function MessageBubble({
             <Button
               variant="secondary"
               size="sm"
-              label={t('ui.message.retry')}
+              label={again}
               testID={`${testID}-retry`}
               onPress={onRetry}
             />
@@ -594,7 +599,7 @@ export function MessageBubble({
 
   const actions: Action[] = [
     ...(isAnswerable && onRetry !== undefined
-      ? [{ name: 'retry', label: t('ui.message.retry'), run: onRetry }]
+      ? [{ name: 'retry', label: again, run: onRetry }]
       : []),
     ...((isAnswerable || state === 'blocked') && onDiscard !== undefined
       ? [{ name: 'discard', label: t('ui.message.discard'), run: onDiscard }]

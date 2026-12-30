@@ -23,6 +23,8 @@ function toastOf(toast: RoomToast, t: TFunction): Said {
       return { kind: 'warning', text: noticeText(toast.notice, t) };
     case 'notSaved':
       return { kind: 'error', text: t('messages:attachment.notSaved') };
+    case 'unsendable':
+      return { kind: 'error', text: t('sealed:sending.invalid') };
     case 'error':
       return { kind: 'error', text: errorSentence(toast.code, t) };
     default:

@@ -3,6 +3,7 @@ import { ApiError, ERROR_STATUSES, FIELD_CODES } from '../errors.ts';
 import { ErrorEnvelopeSchema } from '../schemas/common.ts';
 import {
   acrossSessionsInit,
+  readingBodyWith,
   ApiResponseBodyError,
   apiFetch,
   apiResponseStatus,
@@ -461,6 +462,22 @@ describe('an answer of a session that is over', () => {
     fakeFetch({ status: 401, body: envelope('unauthenticated') });
     await rejection(apiFetch('/v1/declarations/a', acrossSessionsInit({ method: 'DELETE' })));
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads an answer the way the caller asks, and tells it what that threw', async () => {
+    const tooMuch = new Error('fixture: too much');
+    const read = vi.fn((response: Response): Promise<unknown> => response.json());
+    const init = readingBodyWith({ method: 'GET' }, read);
+    fakeFetch({ status: 200, body: '{"id":"a"}' }, { status: 200, body: '{"id":"a"}' });
+    expect(await apiFetch('/v1/me', init)).toEqual({ id: 'a' });
+    read.mockRejectedValueOnce(tooMuch);
+    await expect(apiFetch('/v1/me', init)).rejects.toBe(tooMuch);
+    // An answer that is a refusal stays one, whatever can be read of it.
+    fakeFetch({ status: 404, body: envelope('not_found') }, { status: 500, body: '' });
+    expect((await rejection(apiFetch('/v1/me', init))).code).toBe('not_found');
+    read.mockRejectedValueOnce(tooMuch);
+    expect((await rejection(apiFetch('/v1/me', init))).code).toBe('internal');
+    expect(read).toHaveBeenCalledTimes(4);
   });
 
   it('a path that must go without the cookie does', async () => {

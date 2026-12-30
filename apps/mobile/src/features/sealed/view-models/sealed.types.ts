@@ -24,7 +24,11 @@ export type ChatNote = { key: string; after: string | null } &
     /** The first text came from a device that is not on the person's list any more. */
     | { kind: 'formerDevice' }
     /** Of the whole chat, so these stand under its newest message. */
-    | { kind: 'orderDiffers' | 'notOpened' | 'unreachable' }
+    | { kind: 'orderDiffers' | 'notOpened' | 'notOpenedNow' | 'ended' | 'unreachable' | 'clock' }
+    /** Their devices could not be confirmed for an hour and more. */
+    | { kind: 'askInPerson'; name: string }
+    /** Something was written from a device this one does not take. `onCompare` leads on, where it is theirs. */
+    | { kind: 'setAside'; name: string; onCompare: (() => void) | null }
     /** What stands above was written before the chat was private. */
     | { kind: 'old' }
     | { kind: 'missed'; from: string; to: string }
@@ -33,7 +37,8 @@ export type ChatNote = { key: string; after: string | null } &
 /** How one message stands, where that is more than sent, on its way or failed. */
 export type SendStanding =
   | 'waiting' // it has not left, for whatever reason, and goes by itself
-  | 'unreadable'; // it reached this device, and cannot be opened
+  | 'unreadable' // it reached this device, and cannot be opened
+  | 'maybeUnread'; // it was sent, for keys that may not be theirs any more
 
 export type DetailsViewModel = {
   open: boolean;
@@ -92,10 +97,14 @@ export type ChatSeal = {
   /** Why the bar gives way to a line; null where one may write. */
   shut:
     | { reason: 'notLinked'; onSync: () => void }
-    | { reason: 'paused' | 'unsure' | 'notInChat' | 'stopped' | 'outdated' }
+    | { reason: 'paused' | 'unsure' | 'notInChat' | 'replaced' | 'stopped' | 'outdated' }
     | null;
-  /** Whether "Delete" is offered. Not while a chat cannot be opened: nothing would say up to where. */
+  /** Somebody new has written, and nobody has answered yet. Null: this device has no chat to say it of. */
+  isRequest: boolean | null;
+  /** Whether "Delete" is offered. Not in a known chat that cannot be opened: its history would go. */
   canDelete: boolean;
+  /** A message that could not be discarded, for it may have been had: whether to delete it for both. */
+  removing: { onConfirm: () => void; onClose: () => void } | null;
   onDetails: () => void;
   report: AccountReport;
   /** Asks about the other person; about the group in a group. */
@@ -119,7 +128,8 @@ export type SyncViewModel = {
     | { kind: 'code'; code: CodeMatrix | null }
     /** `keep` is null on a phone. */
     | { kind: 'connected'; keep: BrowserKeep | null }
-    | { kind: 'fresh'; busy: boolean };
+    /** `isHere`: this device has private chats and keeps what it has read. */
+    | { kind: 'fresh'; busy: boolean; isHere: boolean };
   /** Why the last try linked nothing, said over the code. */
   problem: LinkProblem | null;
   /** Null where recovery was never set up, or this device cannot use it. */
@@ -195,7 +205,8 @@ export type ChatsCard = (
   | ((
       | { kind: 'sync' }
       | { kind: 'added'; device: DeviceName }
-      | { kind: 'replaced' }
+      /** 'twoLists': of the own devices. 'wasReplaced': it is over, and was not this person. */
+      | { kind: 'replaced' | 'twoLists' | 'wasReplaced' }
       | { kind: 'recovery' }
     ) & { onGo: () => void })
   /** A browser without private chats: what it is to keep of them. */

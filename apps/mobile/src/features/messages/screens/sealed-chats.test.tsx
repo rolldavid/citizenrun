@@ -154,6 +154,74 @@ describe('a private chat of two', () => {
     }
   });
 
+  it('offers to send again what may not have been read, in place of a retry', async () => {
+    const data = threadData(threads.threadSealed);
+    const mine = data.messages.items.find(({ message }) => message.isOwn);
+    if (mine === undefined) throw new Error('fixture: no own message');
+    const onRetry = vi.fn();
+    await draw(
+      thread(threads.threadSealed, {
+        messages: { ...data.messages, items: [{ ...mine, onRetry }] },
+        seal: sealedFixtures.sealIn({ standing: { [mine.message.id]: 'maybeUnread' } }),
+      }),
+    );
+    expect(text()).toContain('May not have been read');
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Send again' }));
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it('says each quiet line in plain words', async () => {
+    const note = { after: null, name: 'Dana', onCompare: null };
+    await draw(
+      thread(threads.threadSealed, {
+        seal: sealedFixtures.sealIn({
+          notes: [
+            { ...note, key: 'a', kind: 'notOpenedNow' },
+            { ...note, key: 'b', kind: 'ended' },
+            { ...note, key: 'c', kind: 'setAside' },
+            { ...note, key: 'd', kind: 'clock' },
+            { ...note, key: 'e', kind: 'askInPerson' },
+          ],
+        }),
+      }),
+    );
+    for (const said of [
+      "New messages can't be opened right now.",
+      'This request has ended.',
+      "A message from a device that can't be confirmed is not shown.",
+      'The time on this device may be wrong.',
+      "Dana's devices can't be confirmed. Ask them in person.",
+    ]) {
+      expect(text()).toContain(said);
+    }
+  });
+
+  it('asks before it deletes for both what could not be discarded', async () => {
+    const removing = { onConfirm: vi.fn(), onClose: vi.fn() };
+    await draw(thread(threads.threadSealed, { seal: sealedFixtures.sealIn({ removing }) }));
+    press('messages.dialog-cancel');
+    expect(removing.onClose).toHaveBeenCalledOnce();
+    press('messages.remove-confirm');
+    expect(removing.onConfirm).toHaveBeenCalledOnce();
+  });
+
+  it('has the menu of a request by what this device knows', async () => {
+    const itemsOf = async (isRequest: boolean, more: Partial<ThreadReady> = {}) => {
+      await draw(
+        thread(threads.threadSealed, { seal: sealedFixtures.sealIn({ isRequest }), ...more }),
+      );
+      press('messages.menu');
+      return screen.getAllByRole('menuitem').map(({ textContent }) => textContent);
+    };
+    expect(await itemsOf(false)).toContain('Mute');
+    expect(await itemsOf(true)).not.toContain('Mute');
+    // Also while the server names no conversation for it.
+    const items = await itemsOf(true, { conversation: null });
+    expect(items).toContain('Report');
+    expect(items).toContain('Delete conversation');
+  });
+
   it('gives way to a line where this device cannot take part', async () => {
     await draw(<ThreadScreenView vm={threads.threadSealedNotLinked} />);
     expect(screen.queryByTestId('messages.composer')).toBeNull();

@@ -160,16 +160,40 @@ describe('the chats with what this device holds', () => {
     await flush();
     expect(data().seal?.card?.kind).toBe('sync');
     press(data);
-    expect(onSync).toHaveBeenCalledOnce();
+    expect(onSync.mock.calls).toEqual([[false]]);
   });
 
-  it('leads to the account from that line, and closes it', async () => {
+  it.each([
+    ['replaced', { state: 'replaced' }],
+    ['twoLists', { isListForged: true }],
+  ] as const)('offers a fresh start where the own list is not right: %s', async (kind, fields) => {
     const open = privateChats(FIXTURE_USER_ID);
-    open.now.device = { ...open.now.device, state: 'replaced' };
+    open.now.device = { ...open.now.device, ...fields };
     const data = await render(open);
+    expect(data().seal?.card?.kind).toBe(kind);
+    press(data);
+    expect(onSync.mock.calls).toEqual([[true]]);
+    act(() => data().seal?.card?.onClose());
+    expect(data().seal?.card).toBeNull();
+  });
+
+  it('tells once that other devices were named for the account, when it is over', async () => {
+    const open = privateChats(FIXTURE_USER_ID);
+    open.now.device = { ...open.now.device, listChangedAt: 1_795_000_000 };
+    const data = await render(open);
+    expect(data().seal?.card?.kind).toBe('wasReplaced');
     press(data);
     expect(routerCalls).toEqual([{ op: 'push', path: '/settings/account' }]);
     act(() => data().seal?.card?.onClose());
     expect(data().seal?.card).toBeNull();
+    const later = await render(open);
+    expect(later().seal?.card).toBeNull();
+    // It happened again.
+    open.now.device = { ...open.now.device, listChangedAt: 1_795_000_900 };
+    act(() => {
+      open.tell();
+    });
+    await flush();
+    expect(later().seal?.card?.kind).toBe('wasReplaced');
   });
 });

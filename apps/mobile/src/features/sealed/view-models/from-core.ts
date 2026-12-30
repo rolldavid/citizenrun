@@ -65,11 +65,11 @@ export function shutOf({
   chat: { state: CoreChatState; waitsFor: readonly { reason: string }[] } | null;
   /** This app cannot read what others send. */
   isTooOld: boolean;
-}): 'notLinked' | 'notInChat' | 'stopped' | 'outdated' | null {
+}): 'notLinked' | 'notInChat' | 'replaced' | 'stopped' | 'outdated' | null {
   if (isTooOld) return 'outdated';
-  if (device === 'new' || device === 'linking' || device === 'removed' || device === 'replaced') {
-    return 'notLinked';
-  }
+  // It can end by itself, and nobody is to add a device meanwhile.
+  if (device === 'replaced') return device;
+  if (device === 'new' || device === 'linking' || device === 'removed') return 'notLinked';
   if (chat === null) return null;
   // A device of the person that this chat does not know yet, or no more: another one takes it in.
   if (chat.state === 'out') return 'notInChat';

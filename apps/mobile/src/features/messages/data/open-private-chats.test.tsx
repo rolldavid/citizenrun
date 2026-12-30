@@ -1,4 +1,4 @@
-import { httpPost } from '@citizenrun/messaging/protected/client';
+import { AnswerTooLarge, httpPost } from '@citizenrun/messaging/protected/client';
 import type * as clientPackage from '@citizenrun/messaging/protected/client';
 import { newId } from '@citizenrun/shared';
 import { act } from '@testing-library/react';
@@ -355,7 +355,13 @@ describe('opening the private chats', () => {
         code: 'closed',
       });
       await expect(
-        host.request({ method: 'GET', path: '/v1/chat-devices', query: {}, body: null }),
+        host.request({
+          method: 'GET',
+          path: '/chat-devices',
+          query: {},
+          body: null,
+          mostBytes: 1_000,
+        }),
       ).rejects.toMatchObject({ code: 'closed' });
       expect(stub.requests).toHaveLength(asked);
       // It happens while the request is on its way: the answer is of somebody else.
@@ -365,6 +371,38 @@ describe('opening the private chats', () => {
       isElsewhere.mockRestore();
     }
     await expect(host.block(OTHER_ID, true)).resolves.not.toThrow();
+  });
+
+  it('reads no more of an answer than the client allows', async () => {
+    privateCoreFake.keep(FIXTURE_USER_ID);
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    const [host] = vi.mocked(httpPost).mock.lastCall ?? [];
+    if (host === undefined) throw new Error('fixture: no connection');
+    const ask = (mostBytes: number) =>
+      host.request({ method: 'GET', path: '/chat-queues', query: {}, body: null, mostBytes });
+    const answered = { queues: ['é'.repeat(50)] };
+    const size = new TextEncoder().encode(JSON.stringify(answered)).length;
+    stub.use([{ method: 'GET', path: '/v1/chat-queues', reply: json(200, answered) }]);
+    expect(await ask(size)).toEqual(answered);
+    await expect(ask(size - 1)).rejects.toBeInstanceOf(AnswerTooLarge);
+
+    // It stops where the limit is, and leaves the rest where it was.
+    const cancel = vi.fn();
+    let sent = 0;
+    const endless = new ReadableStream<Uint8Array>({
+      pull: (to) => {
+        sent += 1;
+        to.enqueue(new Uint8Array(10));
+      },
+      cancel,
+    });
+    vi.stubGlobal('fetch', () => Promise.resolve(new Response(endless)));
+    await expect(host.download('https://files.test/a', 25)).rejects.toBeInstanceOf(AnswerTooLarge);
+    expect(sent).toBeLessThan(6);
+    expect(cancel).toHaveBeenCalledOnce();
+    vi.stubGlobal('fetch', () => Promise.resolve(new Response(new Uint8Array([1, 2, 3]))));
+    expect(await host.download('https://files.test/a', 3)).toEqual(new Uint8Array([1, 2, 3]));
   });
 
   it('opens nothing for somebody who has left meanwhile', () => {

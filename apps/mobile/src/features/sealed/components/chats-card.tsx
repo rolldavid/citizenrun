@@ -19,7 +19,11 @@ function wordsOf(card: LineCard, t: ReturnType<typeof useSealedT>['t']): [string
     case 'added':
       return [t('sealed:card.added', { device: deviceText(card.device, t) }), t('sealed:card.see')];
     case 'replaced':
-      return [t('sealed:card.replaced'), t('sealed:card.account')];
+      return [t('sealed:card.replaced'), t('sealed:link.freshConfirm')];
+    case 'twoLists':
+      return [t('sealed:card.twoLists'), t('sealed:link.freshConfirm')];
+    case 'wasReplaced':
+      return [t('sealed:card.wasReplaced'), t('sealed:card.account')];
     case 'recovery':
       return [t('sealed:card.recovery'), t('sealed:card.protect')];
   }

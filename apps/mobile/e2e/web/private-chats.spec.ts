@@ -25,12 +25,15 @@ const { auth, messages, office, profile, sealed, settings, share, shell } = SELE
 const ROOT = resolve(import.meta.dirname, '../../../..');
 /** The build of the encryption the app ships, as its package is named. */
 const BUILD =
-  /messaging-[\d.]+-(preview\.\d+)\.tgz/u.exec(
+  /messaging-[\d.]+-(preview\.\d+)[\d.]*\.tgz/u.exec(
     readFileSync(resolve(ROOT, 'apps/mobile/package.json'), 'utf8'),
   )?.[1] ?? null;
 /** What these builds cannot do yet. A step that needs it runs by itself once another build is in. */
 const NO_REPAIR = ['preview.5'];
 const NO_LIST_NAME = ['preview.5', 'preview.6'];
+/** The words of that warning, which come into the app with it. */
+const STARTED_FRESH =
+  "Your private chats were started fresh. If that wasn't you, check how you sign in.";
 /** The server keeps its switches for 30 seconds. */
 const SWITCHED_MS = 45_000;
 /** What somebody else does is here without a reload. */
@@ -573,11 +576,11 @@ async function freshStart(browser: Browser): Promise<void> {
 
   await stepBeyond(NO_LIST_NAME, 'it says once that the chats were started fresh', async () => {
     const card = seen(a.page, sealed.card);
-    await expect(card).toContainText(t('sealed:card.replaced'));
+    await expect(card).toContainText(STARTED_FRESH);
     await card.getByRole('button', { name: t('common:ui.close') }).click();
     await a.page.reload();
     await expect(card).toContainText(t('sealed:card.sync'), { timeout: OPENED_MS });
-    await expect(a.page.getByText(t('sealed:card.replaced'))).toHaveCount(0);
+    await expect(a.page.getByText(STARTED_FRESH)).toHaveCount(0);
   });
   for (const context of [a.context, b.context, other]) await context.close();
 }

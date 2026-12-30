@@ -7,6 +7,14 @@ import type { StampCtx } from './present-message-rows';
 
 // What a private chat adds to the lines of a chat: a quiet line of its own, and how a message stands.
 
+/** Where a line leads to comparing, and with whom. */
+function compareOf(note: ChatNote): { name: string; onCompare: () => void } | null {
+  if (note.kind === 'newDevice' || note.kind === 'alsoNamed') return note;
+  return note.kind === 'setAside' && note.onCompare !== null
+    ? { name: note.name, onCompare: note.onCompare }
+    : null;
+}
+
 /** The words of a quiet line between two messages. */
 function noteText(note: ChatNote, ctx: StampCtx): string {
   const { t } = ctx;
@@ -23,8 +31,18 @@ function noteText(note: ChatNote, ctx: StampCtx): string {
       return t('sealed:line.orderDiffers');
     case 'notOpened':
       return t('sealed:line.notOpened');
+    case 'notOpenedNow':
+      return t('sealed:line.notOpenedNow');
+    case 'ended':
+      return t('sealed:line.ended');
+    case 'clock':
+      return t('sealed:line.clock');
+    case 'setAside':
+      return t('sealed:line.setAside');
     case 'unreachable':
       return t('sealed:line.unreachable');
+    case 'askInPerson':
+      return t('sealed:line.askInPerson', { name: note.name });
     case 'old':
       return t('sealed:line.old');
     case 'restarted':
@@ -45,6 +63,8 @@ function standingText(standing: SendStanding, t: TFunction): string {
       return t('sealed:sending.waiting');
     case 'unreadable':
       return t('sealed:sending.unreadable');
+    case 'maybeUnread':
+      return t('sealed:sending.maybeUnread');
   }
 }
 
@@ -73,18 +93,21 @@ export function withNotes<Row extends { kind: string; key: string }>(
   const drawn = (after: string | null): NoteRow[] =>
     notes
       .filter((note) => note.after === after)
-      .map((note) => ({
-        kind: 'note',
-        key: `note:${note.key}`,
-        text: noteText(note, ctx),
-        compare:
-          note.kind === 'newDevice' || note.kind === 'alsoNamed'
-            ? {
-                label: ctx.t('sealed:line.compareNamed', { name: note.name }),
-                onPress: note.onCompare,
-              }
-            : null,
-      }));
+      .map((note) => {
+        const way = compareOf(note);
+        return {
+          kind: 'note',
+          key: `note:${note.key}`,
+          text: noteText(note, ctx),
+          compare:
+            way === null
+              ? null
+              : {
+                  label: ctx.t('sealed:line.compareNamed', { name: way.name }),
+                  onPress: way.onCompare,
+                },
+        };
+      });
   const out: (Row | NoteRow)[] = hasOlder ? [] : drawn(null);
   let waiting: NoteRow[] = [];
   for (const row of rows) {
@@ -112,6 +135,8 @@ export function sealedState(
       return null;
     case 'unreadable':
       return { state: 'removed', text: standingText(standing, t) };
+    case 'maybeUnread':
+      return state === 'sent' ? { state, text: standingText(standing, t) } : null;
     case 'waiting':
       // One that failed or was removed since says that.
       return state === 'sent' || state === 'pending'

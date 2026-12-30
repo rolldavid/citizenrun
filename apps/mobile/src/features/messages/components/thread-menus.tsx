@@ -33,6 +33,8 @@ export function ConversationMenu({
   const { conversation, other } = vm;
 
   const seal = vm.seal ?? null;
+  // Whether it is a request is what this device knows. Without a chat of its own the server says it.
+  const isRequest = seal?.isRequest ?? conversation?.state === 'request_incoming';
   const encrypted: Item[] =
     seal === null
       ? []
@@ -53,15 +55,17 @@ export function ConversationMenu({
     },
   };
   let items: Item[] = [block];
-  if (conversation !== null) {
+  if (conversation !== null || isRequest) {
     const report: Item = {
       id: 'report',
       // A private chat is reported by its person, never by what is in it.
       label: seal === null ? t('messages:menu.report') : t('sealed:report.report'),
       icon: 'report',
       onSelect: () => {
-        if (seal === null) vm.report.onOpen({ type: 'conversation', id: conversation.id });
-        else seal.onReport();
+        if (seal !== null) seal.onReport();
+        else if (conversation !== null) {
+          vm.report.onOpen({ type: 'conversation', id: conversation.id });
+        }
       },
     };
     const remove: Item = {
@@ -71,21 +75,20 @@ export function ConversationMenu({
       destructive: true,
       onSelect: onAskDelete,
     };
-    items =
-      conversation.state === 'request_incoming'
-        ? // Who asked is not told that a request was deleted.
-          [report, block, remove]
-        : [
-            {
-              id: 'mute',
-              label: vm.muted ? t('messages:menu.unmute') : t('messages:menu.mute'),
-              icon: 'mute',
-              onSelect: vm.onToggleMute,
-            },
-            report,
-            block,
-            ...(seal?.canDelete === false ? [] : [remove]),
-          ];
+    items = isRequest
+      ? // Who asked is not told that a request was deleted.
+        [report, block, remove]
+      : [
+          {
+            id: 'mute',
+            label: vm.muted ? t('messages:menu.unmute') : t('messages:menu.mute'),
+            icon: 'mute',
+            onSelect: vm.onToggleMute,
+          },
+          report,
+          block,
+          ...(seal?.canDelete === false ? [] : [remove]),
+        ];
   }
 
   return (

@@ -14,6 +14,7 @@ import { heldPrivately, privateStandingOf } from '@/lib/protected-chats';
 import type { ChatView, LineView, OpenChats } from '@/lib/protected-chats';
 import { publicPageUrl } from '@/lib/navigation';
 import type { PublicPagePath } from '@/lib/navigation';
+import { useNow } from '@/lib/now';
 import { liveThread } from '@/lib/realtime';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { assertRouterPath } from '@/lib/router-path';
@@ -83,6 +84,10 @@ type Local = {
   /** What is to go with the next words. */
   sharing: SharedItem | null;
   begun: Begun | null;
+  /** The message that could not be discarded, while it is asked whether to delete it for both. */
+  removing: string | null;
+  /** How often words came back into the bar. */
+  returned: number;
 };
 const FRESH: Local = {
   openedAt: null,
@@ -92,6 +97,8 @@ const FRESH: Local = {
   toast: null,
   sharing: null,
   begun: null,
+  removing: null,
+  returned: 0,
 };
 
 type Latest = {
@@ -120,6 +127,19 @@ function codeOf(error: unknown): ErrorCode {
 function replaceWith(router: ReturnType<typeof useRouter>, path: string): void {
   assertRouterPath(path);
   router.replace(path);
+}
+
+/** So long after nothing could be confirmed the person is told to ask the other one. */
+const ASK_AFTER_MS = 3_600_000;
+
+function useWaitedLong(since: number | null): boolean {
+  const at = since === null ? null : since * 1_000 + ASK_AFTER_MS;
+  const nextChange = useCallback(
+    (now: Date) => (at === null || at <= now.getTime() ? null : new Date(at)),
+    [at],
+  );
+  const now = useNow(nextChange);
+  return at !== null && at <= now.getTime();
 }
 
 /** A chat with somebody that was begun on this device; `chat` is null where it could not be. */
@@ -221,7 +241,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     replaceWith(router, dmPath(foundId));
   }, [foundId, newPairUserId, routeId, router]);
 
-  const showToast = useCallback((toast: FilesNotice) => {
+  const showToast = useCallback((toast: FilesNotice | { kind: 'unsendable' }) => {
     setLocal((now) => ({ ...now, toast: { ...toast, seq: (now.toast?.seq ?? 0) + 1 } }));
   }, []);
   const showFailure = useCallback(
@@ -319,7 +339,13 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
         chats.sendAgain({ message }).catch(showFailure);
       },
       discard: (message) => {
-        chats.discard({ message }).catch(showFailure);
+        chats
+          .discard({ message })
+          .then((isGone) => {
+            // It may have been had: then it can only be deleted for both.
+            if (!isGone) setLocal((now) => ({ ...now, removing: message }));
+          })
+          .catch(showFailure);
       },
       remove: (message) => {
         if (chatId !== null) chats.remove({ chat: chatId, message }).catch(showFailure);
@@ -368,9 +394,24 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     assertRouterPath(path);
     router.push(path);
   }, [router]);
+  const { removing } = local;
+  const onRemovingClose = useCallback(() => {
+    setLocal((now) => ({ ...now, removing: null }));
+  }, []);
   const seal: ChatSeal = {
     notes: drawn.notes,
-    canDelete: chat?.isNotOpened !== true,
+    isRequest: chat?.isRequest ?? null,
+    canDelete: chat === null || chat.isRequest || !chat.isNotOpened,
+    removing:
+      removing === null
+        ? null
+        : {
+            onConfirm: () => {
+              onRemovingClose();
+              bind.remove(removing);
+            },
+            onClose: onRemovingClose,
+          },
     standing: drawn.standing,
     shut: shut === null ? null : shut === 'notLinked' ? { reason: shut, onSync } : { reason: shut },
     onDetails,
@@ -390,11 +431,12 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     refusal: refusedFor(lines),
   });
   // Whether it is a request is what this device knows: the server's answer may still be the one before.
+  const isShutForAll = plain.closedReason === 'suspended' || plain.closedReason === 'dms_paused';
   const composer: typeof plain =
-    plain.mode === 'closed'
-      ? plain
-      : chat?.isRequest === true
-        ? { ...plain, mode: 'request' }
+    chat?.isRequest === true && !isShutForAll
+      ? { ...plain, mode: 'request', closedReason: null }
+      : plain.mode === 'closed'
+        ? plain
         : { ...plain, mode: plain.mode === 'request' && chat !== null ? 'open' : plain.mode };
 
   useEffect(() => {
@@ -469,9 +511,19 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
         }
         void refreshSealed(client);
       };
-      send().catch(showFailure);
+      send().catch((error: unknown) => {
+        if ((error as { code?: unknown }).code !== 'content_invalid') {
+          showFailure(error);
+          return;
+        }
+        // Nothing was stored: the words stand in the bar again, before what was typed since.
+        const typed = privateDraft(routeId);
+        keepPrivateDraft(routeId, typed === '' ? text : `${text}\n${typed}`);
+        setLocal((now) => ({ ...now, sharing, returned: now.returned + 1 }));
+        showToast({ kind: 'unsendable' });
+      });
     },
-    [canSend, chatId, chats, client, otherId, sharing, showFailure],
+    [canSend, chatId, chats, client, otherId, routeId, sharing, showFailure, showToast],
   );
 
   const { accept: acceptOld, setMuted, deleteConversation } = actions;
@@ -588,6 +640,8 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const { items: oldItems } = old;
   const newestOld = oldItems.at(-1)?.message.id ?? null;
   const otherHandle = other?.handle ?? '';
+  const isClockWrong = device.data?.isClockWrong === true;
+  const hasWaitedLong = useWaitedLong(chat?.unconfirmed?.since ?? null) && online;
   const notes = useMemo(() => {
     const all = [
       ...drawn.notes,
@@ -595,7 +649,12 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
         chat: chat ?? pages?.[0]?.chat ?? null,
         lines,
         person,
-        other: { handle: otherHandle, name: otherName, onCompare },
+        other:
+          otherId === null
+            ? null
+            : { id: otherId, handle: otherHandle, name: otherName, onCompare },
+        isClockWrong,
+        hasWaitedLong,
       }),
     ];
     return !isAtOld || newestOld === null ? all : withOld(all, newestOld);
@@ -605,9 +664,12 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     pages,
     lines,
     person,
+    otherId,
     otherHandle,
     otherName,
     onCompare,
+    isClockWrong,
+    hasWaitedLong,
     isAtOld,
     newestOld,
   ]);
@@ -649,6 +711,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
       onRetryAttachment: nothing,
       onRemoveAttachment: onDropShare,
       onSend,
+      returned: local.returned,
       onAccept,
       answering: local.answering,
     },

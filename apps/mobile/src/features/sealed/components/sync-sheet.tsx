@@ -69,7 +69,11 @@ export function SyncSheet({ vm }: { vm: SyncViewModel }): JSX.Element {
           </>
         );
       case 'fresh':
-        return <Text role="body">{t('sealed:link.freshBody')}</Text>;
+        return (
+          <Text role="body">
+            {step.isHere ? t('sealed:link.freshHere') : t('sealed:link.freshBody')}
+          </Text>
+        );
     }
   };
 

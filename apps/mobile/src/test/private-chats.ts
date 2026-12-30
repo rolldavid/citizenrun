@@ -38,6 +38,9 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
       hasReader: false,
       hasPasskey: null,
       listEntries: 1,
+      isClockWrong: false,
+      isListForged: false,
+      listChangedAt: null,
       hasCodeFailed: false,
       round: 'ready',
     },
@@ -49,7 +52,7 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
   const chats = {
     device: vi.fn(() => Promise.resolve(now.device)),
     list: vi.fn(() => Promise.resolve(listed())),
-    thread: vi.fn(
+    thread: vi.fn<OpenChats['chats']['thread']>(
       ({ chat, before, limit }: { chat: string; before: number | null; limit: number }) => {
         const view = now.chats.find((one) => one.chat === chat) ?? begun.get(chat);
         if (view === undefined || isBlocked(view)) return Promise.resolve(null);
@@ -162,6 +165,8 @@ export function privateChat(
     people: [],
     state: 'active',
     isNotOpened: false,
+    unconfirmed: null,
+    hasEnded: false,
     orderDiffers: false,
     waitsFor: [],
     isTooOld: false,
@@ -191,6 +196,7 @@ export function privateText(
     content: body === null ? null : { t: 'text', body, files: [] },
     state: rest.isOwn === true ? 'sent' : 'read',
     replyTo: null,
+    mayBeUnread: false,
     waitsFor: null,
     refusal: null,
     removal: null,

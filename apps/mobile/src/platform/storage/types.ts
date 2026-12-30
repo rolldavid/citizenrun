@@ -60,6 +60,7 @@ export type StorageEntries = {
   [key: `draft:message:${string}`]: DraftText; // PM-storage; user data; the suffix is a conversation id
   'appBar.closedAt': string; // ISO instant
   'privateChats.askedAt': string; // web; when the line that asks what this browser keeps was closed, an ISO instant
+  'privateChats.listSeen': string; // user data; when other devices were named for the account, as last told here, an ISO instant
   [key: `privateChats:of:${string}`]: PrivateChatsNote; // the suffix is a person's id
   'chats.addedSeen': string; // user data; the newest filling of Chats from follows that was told, an ISO instant
   'session.epoch': SessionEpoch; // who signed in here last; on the web, what the other tabs hear a change of the session by

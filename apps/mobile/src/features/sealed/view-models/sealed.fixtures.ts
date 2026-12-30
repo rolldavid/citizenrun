@@ -66,7 +66,9 @@ const SEAL: ChatSeal = {
   notes: [],
   standing: {},
   shut: null,
+  isRequest: null,
   canDelete: true,
+  removing: null,
   onDetails: noop,
   report: { target: null, status: 'idle', onConfirm: noop, onClose: noop },
   onReport: noop,
@@ -107,8 +109,8 @@ export const sync = {
   broken: { ...SYNC, problem: 'broken' },
   connected: { ...SYNC, step: { kind: 'connected', keep: null } },
   connectedBrowser: { ...SYNC, step: { kind: 'connected', keep: 'session' } },
-  fresh: { ...SYNC, step: { kind: 'fresh', busy: false } },
-  freshBusy: { ...SYNC, step: { kind: 'fresh', busy: true } },
+  fresh: { ...SYNC, step: { kind: 'fresh', busy: false, isHere: false } },
+  freshBusy: { ...SYNC, step: { kind: 'fresh', busy: true, isHere: false } },
 } satisfies Record<string, SyncViewModel>;
 
 const ON_CARD = { onGo: noop, onClose: noop };

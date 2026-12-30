@@ -91,6 +91,21 @@ export function lastRequestId(): string | null {
   return requestId;
 }
 
+// Kept the same way.
+const bodyReader = Symbol('bodyReader');
+type BodyReader = (response: Response) => Promise<unknown>;
+
+/**
+ * The same request options for a request whose answer is read by `read` in place of `response.json()`,
+ * an answer of an error included. What it throws on a success reaches the caller unchanged.
+ */
+export function readingBodyWith(init: RequestInit, read: BodyReader): RequestInit {
+  return { ...init, [bodyReader]: read } as RequestInit; // RequestInit names no symbol
+}
+
+const readerOf = (init: RequestInit): BodyReader | undefined =>
+  (init as { [bodyReader]?: BodyReader })[bodyReader];
+
 const WHOLE_SECONDS = /^\d+$/;
 // One `/` and then neither `/` nor `\`: the path stays on the configured origin. On the web the
 // origin is empty, and `//host` or `/\host` would name another host.
@@ -138,10 +153,10 @@ export function envelopeParts(body: unknown): ErrorParts | null {
     : null;
 }
 
-async function errorPartsOf(response: Response): Promise<ErrorParts> {
+async function errorPartsOf(response: Response, read: BodyReader | undefined): Promise<ErrorParts> {
   let body: unknown;
   try {
-    body = await response.json();
+    body = await (read === undefined ? response.json() : read(response));
   } catch {
     body = undefined;
   }
@@ -183,6 +198,7 @@ export async function apiFetch<T>(url: string, init: RequestInit): Promise<T> {
     headers.set('Authorization', authorization);
   }
 
+  const read = readerOf(init);
   const generation = config.sessionGeneration?.();
   const isSameSession = (): boolean => config.sessionGeneration?.() === generation;
   const isBound = isOwnSession && !Object.hasOwn(init, acrossSessions);
@@ -210,9 +226,10 @@ export async function apiFetch<T>(url: string, init: RequestInit): Promise<T> {
     }
     let body: unknown;
     try {
-      body = await response.json();
-    } catch {
+      body = await (read === undefined ? response.json() : read(response));
+    } catch (error) {
       checkSession();
+      if (read !== undefined) throw error;
       // Retrying a write here can duplicate it. Keep payloads out of errors.
       throw new ApiResponseBodyError();
     }
@@ -223,7 +240,7 @@ export async function apiFetch<T>(url: string, init: RequestInit): Promise<T> {
     return body as T;
   }
 
-  const { code, fields } = await errorPartsOf(response);
+  const { code, fields } = await errorPartsOf(response, read);
   // The version is the app's and not the session's: a late 426 counts too.
   if (response.status === 426) {
     config.onUpgradeRequired();

@@ -156,6 +156,15 @@ export function ThreadComposer({
         />
       );
     case 'open':
-      return <OpenBar composer={composer} isFirst={isFirst} readyFor={readyFor} onSent={onSent} />;
+      return (
+        <OpenBar
+          // Words that could not be taken stand in it again.
+          key={composer.returned ?? 0}
+          composer={composer}
+          isFirst={isFirst}
+          readyFor={readyFor}
+          onSent={onSent}
+        />
+      );
   }
 }

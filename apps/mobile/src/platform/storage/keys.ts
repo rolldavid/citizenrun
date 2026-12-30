@@ -338,6 +338,13 @@ export const STORAGE_KEY_RULES = {
     isExpired: expiresAfterDays(KEEP_RETURN_DAYS),
     normalize: asIs,
   },
+  'privateChats.listSeen': {
+    scope: 'persistent',
+    userData: true,
+    isValid: isIsoInstant,
+    isExpired: neverExpires,
+    normalize: asIs,
+  },
   'appBar.closedAt': {
     scope: 'persistent',
     userData: false,

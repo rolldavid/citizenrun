@@ -55,9 +55,11 @@ describe('shutOf', () => {
   ) => shutOf({ device, chat, isTooOld: false });
 
   it('leads a device that is on no list to linking', () => {
-    for (const state of ['new', 'linking', 'removed', 'replaced'] as const) {
+    for (const state of ['new', 'linking', 'removed'] as const) {
       expect(of(state)).toBe('notLinked');
     }
+    // Other devices are named for the account: that can end by itself.
+    expect(of('replaced')).toBe('replaced');
   });
 
   it('sends a device that is on the list, and not in the chat, to the other one', () => {

@@ -6,8 +6,8 @@ import type { ChatsSeal } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import type { OpenChats } from '@/lib/protected-chats';
 
-type State = { open: boolean; busy: boolean; isBroken: boolean };
-const SHUT: State = { open: false, busy: false, isBroken: false };
+type State = { open: boolean; busy: boolean; isBroken: boolean; isHere: boolean };
+const SHUT: State = { open: false, busy: false, isBroken: false, isHere: false };
 
 const nothing = (): void => undefined;
 
@@ -22,30 +22,32 @@ function needsSignIn(error: unknown): boolean {
 export function useFreshStart({ chats }: OpenChats): {
   sync: ChatsSeal['sync'];
   reauth: ReauthViewModel;
-  onSync: () => void;
+  /** `isHere`: this device has private chats and keeps them. */
+  onSync: (isHere: boolean) => void;
 } {
   const { me } = useMe();
   const reauth = useReauth();
   const [state, setState] = useState<State | null>(null);
   const { run, openFor } = reauth;
+  const isHere = state?.isHere === true;
   const begin = (): void => {
-    setState({ open: true, busy: true, isBroken: false });
+    setState({ open: true, busy: true, isBroken: false, isHere });
     chats.startFresh(null).then(
       () => {
         setState(SHUT);
       },
       (error: unknown) => {
         const asksAgain = needsSignIn(error);
-        setState({ open: true, busy: false, isBroken: !asksAgain });
+        setState({ open: true, busy: false, isBroken: !asksAgain, isHere });
         if (asksAgain) openFor(begin);
       },
     );
   };
-  const onSync = useCallback(() => {
-    setState({ ...SHUT, open: true });
+  const onSync = useCallback((hasThemHere: boolean) => {
+    setState({ ...SHUT, open: true, isHere: hasThemHere });
   }, []);
   const onClose = useCallback(() => {
-    setState((was) => (was === null ? was : SHUT));
+    setState((was) => (was === null ? was : { ...was, open: false, busy: false }));
   }, []);
   return {
     onSync,
@@ -56,7 +58,7 @@ export function useFreshStart({ chats }: OpenChats): {
         : {
             // One sheet at a time: this one comes back once the sign-in has closed.
             open: state.open && !reauth.vm.open,
-            step: { kind: 'fresh', busy: state.busy },
+            step: { kind: 'fresh', busy: state.busy, isHere: state.isHere },
             problem: state.isBroken ? 'broken' : null,
             onPasskey: null,
             onNoOther: nothing,

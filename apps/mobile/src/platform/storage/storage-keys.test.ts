@@ -44,6 +44,7 @@ describe('storage keys', () => {
       'emoji.recent',
       'nudge:dismissed:<nudge id>',
       'privateChats.askedAt',
+      'privateChats.listSeen',
       'privateChats:of:<uuid>',
       'reload.chunkReloaded',
       'reload.personReloaded',
@@ -66,6 +67,7 @@ describe('storage keys', () => {
       | 'appBar.closedAt'
       | 'chats.addedSeen'
       | 'privateChats.askedAt'
+      | 'privateChats.listSeen'
       | 'session.epoch'
       | 'session.ending'
     >();
@@ -141,6 +143,14 @@ describe('storage keys', () => {
     expect(rule.isExpired(daysAgo(KEEP_RETURN_DAYS + 1), NOW)).toBe(true);
   });
 
+  it('what was told of the own devices goes with the person', () => {
+    const rule = STORAGE_KEY_RULES['privateChats.listSeen'];
+    expect(rule).toMatchObject({ scope: 'persistent', userData: true });
+    expect(rule.isValid(NOW.toISOString())).toBe(true);
+    expect(rule.isValid('soon')).toBe(false);
+    expect(rule.isExpired()).toBe(false);
+  });
+
   it('the note on private chats names one person, and until when they stay', () => {
     const rule = ruleFor(`privateChats:of:${CONVERSATION_ID}`);
     expect(rule).toMatchObject({ scope: 'persistent', userData: false });
@@ -195,7 +205,13 @@ describe('storage keys', () => {
     const userData = Object.entries(STORAGE_KEY_RULES)
       .filter(([, rule]) => rule.userData)
       .map(([key]) => key);
-    expect(userData).toEqual(['draft:post', 'emoji.recent', 'action.pending', 'chats.addedSeen']);
+    expect(userData).toEqual([
+      'draft:post',
+      'emoji.recent',
+      'action.pending',
+      'chats.addedSeen',
+      'privateChats.listSeen',
+    ]);
     expect(STORAGE_KEY_RULES['action.pending'].scope).toBe('visit');
   });
 

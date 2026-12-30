@@ -205,7 +205,7 @@ export function presentMessage(m: ThreadMessage, ctx: BubbleCtx): MessageBubbleP
   const standing =
     state === 'pending'
       ? (statusText ?? t('common:ui.message.sending'))
-      : state === 'failed'
+      : state === 'failed' || state === 'sent'
         ? statusText
         : null;
 
@@ -233,6 +233,7 @@ export function presentMessage(m: ThreadMessage, ctx: BubbleCtx): MessageBubbleP
     linksClickable: ctx.linksAllowed,
     statusText,
     ...(m.onRetry === null ? {} : { onRetry: m.onRetry }),
+    ...(state === 'sent' && m.onRetry !== null ? { retryLabel: t('sealed:sending.again') } : {}),
     ...(m.onDiscard !== null
       ? { onDiscard: m.onDiscard }
       : state === 'blocked' && m.onRemove !== null
