@@ -11,6 +11,7 @@ import {
   chatDeviceProofs,
   chatDevices,
   chatEnvelopes,
+  chatQueues,
   chatSealedFiles,
   chatInvitations,
   chatTreePieces,
@@ -107,7 +108,7 @@ import type { S3Client, ServiceInputTypes, ServiceOutputTypes } from '@aws-sdk/c
 import { BUNDLE_SCHEMA_VERSION, BundleManifestSchema, newId } from '@citizenrun/shared';
 import { exportAttemptKey, exportKey, sealedFileKey } from '@citizenrun/shared/storage';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
-import { eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { deleteKeys, listKeys } from '../../lib/bucket-ops.ts';
 import { lockAttachment, refuseAttachment } from '../../lib/media/chat-attachment.ts';
@@ -3716,6 +3717,51 @@ describe('J-cleanup.retention', () => {
     expect(left).toEqual([{ chat: chat.id, place: 4 }]);
     expect(await db.$count(chatDeviceProofs, eq(chatDeviceProofs.accountId, ann.id))).toBe(1);
     expect(ruleRows()['H14']).toBe(3 + 3 + 1);
+  });
+
+  it('H14 a request in a protected chat waits for its answer, thirty days and no longer', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const db = getTestDb();
+    const ann = await insertUser(db);
+    const hers = await insertChatDevice(db, { userId: ann.id, now });
+    const asked = async (status: 'request' | 'active', ageMs: number): Promise<string> => {
+      const ben = await insertUser(db);
+      const his = await insertChatDevice(db, { userId: ben.id, now });
+      const between = await insertConversation(db, {
+        users: [ann.id, ben.id],
+        status,
+        requestedBy: ann.id,
+      });
+      const chat = await insertChatQueue(db, {
+        of: { conversationId: between.id },
+        devices: [
+          { id: hers, fetched: 2 },
+          { id: his, fetched: 2 },
+        ],
+        texts: 1,
+        now: shift(now, -ageMs),
+      });
+      return chat.id;
+    };
+    const waiting = await asked('request', 30 * DAY_MS - 1);
+    const answered = await asked('active', 30 * DAY_MS + 1);
+    const over = await asked('request', 30 * DAY_MS + 1);
+
+    await runScope('hourly', clock);
+
+    const chats = [waiting, answered, over];
+    const texts = await db
+      .select({ chat: chatEnvelopes.queueId })
+      .from(chatEnvelopes)
+      .where(and(inArray(chatEnvelopes.queueId, chats), eq(chatEnvelopes.kind, 'text')));
+    // Both devices have it. It stays all the same until the person who was asked has answered.
+    expect(texts).toEqual([{ chat: waiting }]);
+    const left = await db
+      .select({ id: chatQueues.id })
+      .from(chatQueues)
+      .where(inArray(chatQueues.id, chats));
+    expect(left.map(({ id }) => id).sort()).toEqual([waiting, answered].sort());
   });
 
   it('H14 the encrypted files that were taken back, never sent, or are out of reach', async () => {
