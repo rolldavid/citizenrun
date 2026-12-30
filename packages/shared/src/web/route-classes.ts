@@ -102,6 +102,12 @@ function matches(pattern: CompiledPattern, segments: readonly string[]): boolean
   );
 }
 
+/** Whether a path, without its query, is one of the pattern's; one trailing slash is ignored. */
+export function matchesRoutePattern(pattern: string, path: string): boolean {
+  const bare = path !== '/' && path.endsWith('/') ? path.slice(0, -1) : path;
+  return bare.startsWith('/') && matches(compilePattern(pattern), splitPath(bare));
+}
+
 /** The class of a URL path; 'unknown' for any path no row matches, a path without a leading '/' included. */
 export function routeClassOf(path: string): RouteClass {
   const cut = QUERY_OR_FRAGMENT.exec(path);

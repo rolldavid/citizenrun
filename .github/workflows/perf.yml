@@ -175,12 +175,13 @@ jobs:
           path: ${{ runner.temp }}/perf-lighthouse.json
           retention-days: 30
 
-  # One discussion with nearly 100,000 members that thousands have open while it is written in. The
+  # One discussion with nearly 100,000 members that thousands have open while it is written in; then all
+  # sockets lost at once, lists of 2,000 chats, four crowded rooms together and 5,000 joins at once. The
   # database keeps its own settings, so a write waits for the disk as it does in life.
   rooms:
     if: inputs.run == 'rooms'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 180
     services:
       postgres:
         image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60

@@ -63,6 +63,7 @@ const state: {
   fontsReady: boolean;
   appTarget: ScriptedAppTarget;
   publicPageData: PublicPageData | null;
+  publicHero: boolean;
   pageViewer: PageViewer | null;
   viewTransitionsSupported: boolean;
   newestLink: string | null;
@@ -80,6 +81,7 @@ const state: {
   fontsReady: true,
   appTarget: null,
   publicPageData: null,
+  publicHero: false,
   pageViewer: null,
   viewTransitionsSupported: false,
   newestLink: null,
@@ -167,6 +169,7 @@ export const links: Links = {
   removePublicHero: (list) => {
     calls.push({ op: 'removePublicHero', ...(list === undefined ? {} : { list }) });
   },
+  hasPublicHero: () => state.publicHero,
   keepAddress: () => {
     calls.push({ op: 'keepAddress' });
     return () => {
@@ -300,6 +303,10 @@ export const linksFake = {
   scriptPublicPageData: (answer: PublicPageData | null): void => {
     state.publicPageData = answer;
   },
+  /** Whether a view the server drew stands on the page (default false). */
+  scriptPublicHero: (stands: boolean): void => {
+    state.publicHero = stands;
+  },
   /** The answer of pageViewer (default null). */
   scriptPageViewer: (answer: PageViewer | null): void => {
     state.pageViewer = answer;
@@ -351,6 +358,7 @@ export const linksFake = {
     state.fontsReady = true;
     state.appTarget = null;
     state.publicPageData = null;
+    state.publicHero = false;
     state.pageViewer = null;
     state.viewTransitionsSupported = false;
     state.newestLink = null;

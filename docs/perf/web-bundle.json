@@ -401,6 +401,26 @@
       "question": "D-822"
     }
   },
+  "coldLoad": {
+    "note": "Everything a cold load of the page downloads, in gzipped bytes: the measured page and one percent. This is a second watch beside the limits above. It raises none of them, and a ceiling only goes down.",
+    "ceilings": {
+      "index": 540537,
+      "(tabs)/explore?view|office": 1229051,
+      "(tabs)/explore": 788325,
+      "office/[slug]/index": 735818,
+      "c/[slug]/index": 678861,
+      "u/[handle]": 563531,
+      "(tabs)/campaigns": 605785,
+      "(tabs)/activity": 614135,
+      "(tabs)/profile": 711208,
+      "chats/index": 650573,
+      "chats/discussion/[id]": 750787,
+      "chats/dm/[id]": 742743,
+      "chats/group/[id]": 750785,
+      "(auth)/sign-in": 665911,
+      "(auth)/welcome": 666038
+    }
+  },
   "baseline": {
     "index": {
       "entry": 503682,

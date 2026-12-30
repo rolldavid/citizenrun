@@ -1,10 +1,5 @@
-import {
-  MAP_WEB_CSS,
-  mapThemeTokens,
-  mercatorBoundsToLngLat,
-  outlineToGeoJson,
-} from '@citizenrun/shared';
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { mapThemeTokens, mercatorBoundsToLngLat, outlineToGeoJson } from '@citizenrun/shared';
+import { act, cleanup, screen } from '@testing-library/react';
 import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,7 +13,7 @@ import type {
 import { mapFake } from '@/test/platform/map';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { size, rule, space } from '@/ui/tokens';
+import { rule, space } from '@/ui/tokens';
 
 import {
   FIXTURE_REVEAL_CITY,
@@ -249,21 +244,18 @@ describe('DistrictRevealMap', () => {
     expect(last?.onKeyCommand).toBeUndefined();
     expect(last?.onCameraIdle).toBeUndefined();
 
-    const top = screen.getByTestId(`${TEST_ID}-cover-top`);
-    const bottom = screen.getByTestId(`${TEST_ID}-cover-bottom`);
-    const target = `${String(size.target)}px`;
-    // The first covers all but a strip one target high along the bottom.
-    expect(top.style.position).toBe('absolute');
-    expect([top.style.top, top.style.right, top.style.left]).toEqual(['0px', '0px', '0px']);
-    expect(top.style.bottom).toBe(target);
-    // The second covers that strip but its last square, where the credit is.
-    expect(bottom.style.position).toBe('absolute');
-    expect([bottom.style.bottom, bottom.style.left]).toEqual(['0px', '0px']);
-    expect(bottom.style.height).toBe(target);
-    expect(bottom.style.right).toBe(target);
-    // Both take the pointer, lie over the map, not inside it, and are nothing to a screen reader.
+    // One view covers all of the map; the credit stands over it.
+    const over = screen.getByTestId(`${TEST_ID}-cover`);
+    expect(over.style).toMatchObject({
+      position: 'absolute',
+      top: '0px',
+      right: '0px',
+      bottom: '0px',
+      left: '0px',
+    });
+    // It takes the pointer, lies over the map, not inside it, and is nothing to a screen reader.
     const surface = screen.getByTestId(TEST_ID);
-    for (const cover of [top, bottom]) {
+    for (const cover of [over]) {
       expect(getComputedStyle(cover).pointerEvents).not.toBe('none');
       expect(surface.contains(cover)).toBe(false);
       expect(
@@ -572,32 +564,20 @@ describe('DistrictRevealMap', () => {
     expect(screen.queryByTestId(ringId)).toBeNull();
   });
 
-  it('attribution', () => {
+  it('credits the streets itself once they are drawn, clear of the rounded corner', () => {
     draw();
-    expect(mapFake.lastProps()?.attributionPosition).toBe('bottom-right');
-    expect(mapFake.lastProps()?.attributionCompact).toBe(true);
-    expect(mapFake.lastProps()?.webStyle?.css).toBe(MAP_WEB_CSS);
-    expect(mapFake.lastProps()?.webStyle?.cssVariables['--cr-map-attrib-label']).toBe('"Map data"');
-    mapFake.reset();
-    draw({}, { size: [700, 875] });
-    expect(mapFake.lastProps()?.attributionCompact).toBe(false);
-    mapFake.reset();
-    draw({}, { size: [600, 750] });
-    expect(mapFake.lastProps()?.attributionCompact).toBe(false);
-  });
-
-  it("keeps the library's credit where the library's can take the tokens", () => {
-    draw();
-    expect(mapFake.lastSurfaceProps()?.attributionButton).toBe(true);
-    expect(screen.queryByTestId('explore.map-attribution')).toBeNull();
-  });
-
-  it("draws its own credit button, clear of the rounded corner, where the library's cannot", () => {
-    mapFake.setSupport({ hover: false, keyboard: false, ownAttribution: true });
-    draw();
+    // The library draws no credit of its own beside it.
     expect(mapFake.lastSurfaceProps()?.attributionButton).toBe(false);
-    fireEvent.click(screen.getByTestId('explore.map-attribution'));
-    expect(screen.getByTestId('explore.map-credit-openstreetmap')).toBeTruthy();
+    expect(mapFake.lastProps()?.webStyle).toBeNull();
+    expect(screen.queryByTestId(`${TEST_ID}-credit`)).toBeNull();
+    act(() => {
+      mapFake.emitStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
+    });
+    const credit = screen.getByTestId(`${TEST_ID}-credit`);
+    expect(credit.textContent).toBe('© OpenMapTiles© OpenStreetMap');
+    // Over the view that keeps every press off the map.
+    const cover = screen.getByTestId(`${TEST_ID}-cover`);
+    expect(cover.compareDocumentPosition(credit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('nothing to draw', () => {
@@ -620,7 +600,7 @@ describe('DistrictRevealMap', () => {
   it('fills the box it is put in where asked, and is 4:5 otherwise', () => {
     const boxOf = (fills: boolean): HTMLElement => {
       const view = renderWithProviders(<DistrictRevealMap {...revealProps({ fills })} />);
-      const box = screen.getByTestId(`${TEST_ID}-cover-top`).parentElement as HTMLElement;
+      const box = screen.getByTestId(`${TEST_ID}-cover`).parentElement as HTMLElement;
       const style = box.cloneNode() as HTMLElement;
       view.unmount();
       return style;

@@ -12,10 +12,14 @@ import {
   bundleProblems,
   bundleReport,
   bundleTable,
+  coldLoadProblems,
+  coldLoadTable,
   entryChunkNames,
   groupChunks,
   lazyPatternsFor,
+  loweredCeilings,
   measureBundle,
+  measureColdLoads,
   normaliseSource,
   parseChunk,
   parseModuleDefinition,
@@ -27,6 +31,8 @@ import {
   writeBaseline,
   writeReport,
 } from './check-bundle.ts';
+import { completionOf, JOINED_DIR, JOINED_LIST } from './lib/joined-files.ts';
+import type { JoinedPage } from './lib/joined-files.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 const CHUNK_DIR = '_expo/static/js/web';
@@ -169,6 +175,21 @@ function writeFixtureExport(options: { smallShared?: readonly string[] } = {}): 
 
 function gzipped(name: string): number {
   return gzipSync(readFileSync(join(distDir, CHUNK_DIR, name)), { level: 9 }).length;
+}
+
+/** A joined file that holds the chunks named, with more code of its own behind them. */
+function writeJoined(name: string, held: readonly string[], more = ''): string {
+  const parts = held.map((chunkName) => {
+    const text = readFileSync(join(distDir, CHUNK_DIR, chunkName), 'utf8');
+    return `${text.split('\n')[0] ?? ''}\n${completionOf(`/${CHUNK_DIR}/${chunkName}`)}`;
+  });
+  mkdirSync(join(distDir, JOINED_DIR), { recursive: true });
+  writeFileSync(join(distDir, JOINED_DIR, name), [...parts, more].join('\n'));
+  return `/${JOINED_DIR}${name}`;
+}
+
+function writeJoinedList(pages: readonly JoinedPage[]): void {
+  writeFileSync(join(distDir, JOINED_LIST), JSON.stringify({ version: 1, pages }));
 }
 
 function sum(names: readonly string[]): number {
@@ -579,6 +600,112 @@ describe('check-bundle', () => {
     expect(bundleProblems(measures, config.limitBytes)).toEqual([
       'route elsewhere: no chunk holds apps/mobile/app/elsewhere.tsx, apps/mobile/app/elsewhere.ts, apps/mobile/app/elsewhere.jsx, apps/mobile/app/elsewhere.js',
     ]);
+  });
+
+  describe('the cold load of a first page', () => {
+    const HELD = ['_layout-ccc.js', '__shared-root.js', 'index-ddd.js', '__shared-big.js'];
+    const INDEX = { paths: ['/'], route: 'index' };
+    const weigh = (script: string): number =>
+      gzipSync(readFileSync(join(distDir, script)), { level: 9 }).length;
+    const entry = (): number => sum(['entry-bbb.js', 'runtime-aaa.js']);
+
+    it('counts the joined file and what it does not hold, and no chunk it replaces', () => {
+      writeFixtureExport();
+      const script = writeJoined('index-1.js', HELD);
+      writeJoinedList([{ ...INDEX, script }]);
+      const outside = gzipped('__shared-small.js');
+      const joined = weigh(script);
+      expect(measureColdLoads(distDir, root)).toEqual([
+        { name: 'index', entry: entry(), joined, outside, total: entry() + joined + outside },
+      ]);
+    });
+
+    it('fails once the joined file grows past its ceiling, though no chunk has grown', () => {
+      writeFixtureExport();
+      writeJoinedList([{ ...INDEX, script: writeJoined('index-1.js', HELD) }]);
+      const before = measureBundle(distDir, root, CONFIG);
+      const ceilings = { index: measureColdLoads(distDir, root)[0]?.total ?? 0 };
+      expect(coldLoadProblems(measureColdLoads(distDir, root), ceilings)).toEqual([]);
+
+      writeJoined('index-1.js', HELD, 'var more="something else that came along";');
+      const grown = measureColdLoads(distDir, root);
+      expect(coldLoadProblems(grown, ceilings)).toEqual([
+        `cold load of index: ${String(grown[0]?.total)} gzipped bytes, its ceiling is ${String(ceilings.index)}`,
+      ]);
+      // The first watch does not see the file at all: it has limits of its own.
+      expect(measureBundle(distDir, root, CONFIG)).toEqual(before);
+    });
+
+    it('the first watch still fails where late code becomes early, joined file or not', () => {
+      writeFixtureExport({ smallShared: [`/${MAPLIBRE_MODULE}`] });
+      const all = [...HELD, '__shared-small.js'];
+      writeJoinedList([{ ...INDEX, script: writeJoined('index-1.js', all) }]);
+      expect(bundleProblems(measureBundle(distDir, root, CONFIG), CONFIG.limitBytes)).toEqual([
+        `route index: the lazy module ${MAPLIBRE_MODULE} is in the route's entry, common or route chunk (D-164)`,
+      ]);
+    });
+
+    it('weighs a page opened by a query by itself, with the library it asks for early', () => {
+      writeFixtureExport();
+      const script = writeJoined('index-1.js', HELD);
+      const opened = writeJoined('index-map-1.js', [
+        ...HELD,
+        '__shared-small.js',
+        'gallery-fff.js',
+      ]);
+      const preload = [`/${CHUNK_DIR}/map-ggg.js`];
+      writeJoinedList([
+        { ...INDEX, query: ['view', 'office'], script: opened, preload },
+        { ...INDEX, script },
+      ]);
+      const [map, plain] = measureColdLoads(distDir, root);
+      expect(map).toMatchObject({
+        name: 'index?view|office',
+        joined: weigh(opened),
+        outside: gzipped('map-ggg.js'),
+      });
+      expect(plain).toMatchObject({ name: 'index', joined: weigh(script) });
+    });
+
+    it('wants a ceiling for each page and a page for each ceiling', () => {
+      const load = { name: 'index', entry: 1, joined: 2, outside: 3, total: 6 };
+      expect(coldLoadProblems([load], {})).toEqual([
+        'cold load of index: 6 gzipped bytes and no ceiling for it',
+      ]);
+      expect(coldLoadProblems([load], { index: 6, gone: 9 })).toEqual([
+        'cold load of gone: the page is not measured, remove its ceiling',
+      ]);
+      expect(coldLoadTable([load], { index: 7 }).split('\n')[2]?.split(/\s+/)).toEqual([
+        'index',
+        '1',
+        '2',
+        '3',
+        '6',
+        '7',
+      ]);
+    });
+
+    it('an update sets a ceiling one percent over its page and never raises one', () => {
+      const load = (name: string, total: number) => ({
+        name,
+        entry: total,
+        joined: 0,
+        outside: 0,
+        total,
+      });
+      const loads = [load('new', 1000), load('lighter', 1000), load('heavier', 1000)];
+      expect(loweredCeilings(loads, { lighter: 2000, heavier: 900, gone: 5 })).toEqual({
+        new: 1010,
+        lighter: 1010,
+        heavier: 900,
+      });
+    });
+
+    it('refuses a joined file that names no chunk', () => {
+      writeFixtureExport();
+      writeJoinedList([{ ...INDEX, script: writeJoined('index-1.js', []) }]);
+      expect(() => measureColdLoads(distDir, root)).toThrow(/does not say which chunks/);
+    });
   });
 
   it('prints one row per route with entry, common, route chunk and total', () => {

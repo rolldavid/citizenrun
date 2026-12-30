@@ -16,7 +16,12 @@ export type VisitState = {
   claimedPaths: Map<AfterNudgeId, string>; // the path a displayed "after" id's button opens, once taken from pending
   followRequested: boolean; // the visit's first office follow has asked for its nudge
   cardShownRecorded: boolean; // nudge_shown for right_rail sent this visit
-  bar: { closedAtLoad: boolean | null; firstPath: string | null; reserveSpent: boolean };
+  bar: {
+    closedAtLoad: boolean | null;
+    firstPath: string | null;
+    hadView: boolean; // the page stood as the server drew it, with the bar's place
+    reserveSpent: boolean;
+  };
 };
 
 function freshVisit(): VisitState {
@@ -28,7 +33,7 @@ function freshVisit(): VisitState {
     claimedPaths: new Map(),
     followRequested: false,
     cardShownRecorded: false,
-    bar: { closedAtLoad: null, firstPath: null, reserveSpent: false },
+    bar: { closedAtLoad: null, firstPath: null, hadView: false, reserveSpent: false },
   };
 }
 

@@ -957,6 +957,83 @@ describe('KY results contest map', () => {
     ).toBeNull();
   });
 
+  it('resolves all 14 Kentucky cities whose names end in City or use Ft./Mt. abbreviations for both mayor and council', () => {
+    const fourteenSpecs = [
+      ['calvert-city', 'Calvert City city', 'Calvert City'],
+      ['cave-city', 'Cave City city', 'Cave City'],
+      ['central-city', 'Central City city', 'Central City'],
+      ['clay-city', 'Clay City city', 'Clay City'],
+      ['elkhorn-city', 'Elkhorn City city', 'Elkhorn City'],
+      ['junction-city', 'Junction City city', 'Junction City'],
+      ['park-city', 'Park City city', 'Park City'],
+      ['fort-mitchell', 'Fort Mitchell city', 'Ft. Mitchell'],
+      ['fort-thomas', 'Fort Thomas city', 'Ft. Thomas'],
+      ['fort-wright', 'Fort Wright city', 'Ft. Wright'],
+      ['mount-olivet', 'Mount Olivet city', 'Mt. Olivet'],
+      ['mount-sterling', 'Mount Sterling city', 'Mt. Sterling'],
+      ['mount-vernon', 'Mount Vernon city', 'Mt. Vernon'],
+      ['mount-washington', 'Mount Washington city', 'Mt. Washington'],
+    ] as const;
+
+    const jurisdictions: ContestJurisdiction[] = [
+      ...JURISDICTIONS,
+      ...fourteenSpecs.map(([, name], idx) => ({
+        key: `census:219${String(idx).padStart(3, '0')}`,
+        kind: 'city' as const,
+        name,
+        parentKey: null,
+      })),
+    ];
+    const offices: ContestOffice[] = [
+      ...OFFICES,
+      ...fourteenSpecs.flatMap(([slug, name], idx) => {
+        const jKey = `census:219${String(idx).padStart(3, '0')}`;
+        return [
+          {
+            slug: `ky-${slug}-mayor`,
+            title: `${name} Mayor`,
+            jurisdictionKey: jKey,
+            districtKey: jKey,
+            officeTypeId: 'mayor',
+            seats: 1,
+            placeholder: false,
+          },
+          {
+            slug: `ky-${slug}-council`,
+            title: `${name} City Legislative Body`,
+            jurisdictionKey: jKey,
+            districtKey: jKey,
+            officeTypeId: 'city-council',
+            seats: 6,
+            placeholder: false,
+          },
+        ];
+      }),
+    ];
+    const withFourteen: ParseContext = { ...PARSE, jurisdictions, offices };
+
+    for (const [slug, , ballotName] of fourteenSpecs) {
+      expect(resolveOffice(row(`Mayor, ${ballotName}`), withFourteen), `Mayor, ${ballotName}`).toBe(
+        `ky-${slug}-mayor`,
+      );
+      expect(resolveOffice(row(`${ballotName} Mayor`), withFourteen), `${ballotName} Mayor`).toBe(
+        `ky-${slug}-mayor`,
+      );
+      expect(
+        resolveOffice(row(`City Council, ${ballotName}`), withFourteen),
+        `City Council, ${ballotName}`,
+      ).toBe(`ky-${slug}-council`);
+      expect(
+        resolveOffice(row(`${ballotName} Council`), withFourteen),
+        `${ballotName} Council`,
+      ).toBe(`ky-${slug}-council`);
+      expect(
+        resolveOffice(row(`${ballotName} City Council`), withFourteen),
+        `${ballotName} City Council`,
+      ).toBe(`ky-${slug}-council`);
+    }
+  });
+
   it('rejects presidential, unnumbered constables, amendments, and wrong state', () => {
     expect(resolveOffice(row('President and Vice President'), PARSE)).toBeNull();
     expect(resolveOffice(row('Constable'), PARSE)).toBeNull();

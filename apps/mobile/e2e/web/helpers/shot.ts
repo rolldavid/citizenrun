@@ -71,6 +71,10 @@ function markOutOfSight(elements: Element[], attribute: string): void {
   }
 }
 
+/** The words of a map's credit, which fold after five seconds in view. */
+const CREDIT_WORDS = '[data-testid$="-credit-openmaptiles"]';
+const CREDIT_FOLDS_MS = 8_000;
+
 /** The `-live` elements and the shot's own masks, less what is out of sight. */
 async function masksInSight(
   page: Page,
@@ -90,7 +94,8 @@ async function masksInSight(
  * current time carries a testID ending in `-live` and is masked, with any selector `options.mask`
  * adds, where a person can see it: what an open sheet, a dialog or another screen covers keeps no
  * mask, which would hide what stands in front of it. The pointer leaves the page first, so the
- * control a step last clicked is drawn at rest, not in its hover state. The tolerance, the animation
+ * control a step last clicked is drawn at rest, not in its hover state. A map's credit is drawn
+ * folded, as it is left after its first seconds. The tolerance, the animation
  * setting and the snapshot path come from the configuration.
  *
  * The comparison is soft (D-1039): a differing or missing picture is recorded as a failure and the
@@ -103,6 +108,19 @@ export async function shot(page: Page, name: string, options: ShotOptions = {}):
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
+  // One under the window's edge never folds, and is the same in every picture: only one in sight is
+  // waited for.
+  const folds = await page.locator(CREDIT_WORDS).evaluateAll((all) =>
+    all.some((words) => {
+      const { top, bottom, height } = words.getBoundingClientRect();
+      return height > 0 && top >= 0 && bottom <= window.innerHeight;
+    }),
+  );
+  if (folds) {
+    await expect(page.locator(CREDIT_WORDS))
+      .toHaveCount(0, { timeout: CREDIT_FOLDS_MS })
+      .catch(() => undefined);
+  }
   await expect.soft(page).toHaveScreenshot(`${name}.png`, {
     fullPage: true,
     mask: await masksInSight(page, options.mask ?? []),

@@ -327,7 +327,7 @@ export const SourceEntrySchema = z.strictObject({
   robots_checked_on: IsoDateSchema.nullable(),
   ci_status: z.enum(['reachable', 'blocked', 'unknown']),
   notes: text(2000).nullable(),
-  hosts: z.array(HostnameSchema).min(1).max(10).optional(),
+  hosts: z.array(HostnameSchema).min(1).max(25).optional(),
   forbidden: z.boolean().default(false),
   results_host: z.boolean().default(false),
   /** The text an export or its page prints to mark the certified canvass (PIPE-results-state rule 3). */
@@ -1024,12 +1024,13 @@ export const UnitOverrideSchema = z
       row.fips_state !== undefined ||
       row.fips_county !== undefined ||
       row.extra_fips_counties !== undefined ||
+      row.county_area_name !== undefined ||
       row.fips_place !== undefined ||
       row.add !== undefined ||
       row.exclude !== undefined ||
       row.active !== undefined ||
       row.ended_on !== undefined,
-    'an override sets website, name, fips_state, fips_county, extra_fips_counties, fips_place, add, exclude, active or ended_on',
+    'an override sets website, name, fips_state, fips_county, extra_fips_counties, county_area_name, fips_place, add, exclude, active or ended_on',
   )
   .refine(
     (row) => !(row.add === true && row.exclude === true),
@@ -2991,6 +2992,7 @@ export const COUNTY_DIRECTORY_SHAPES = [
   'waseca_directory',
   'oh_county_book',
   'midwest_local_book',
+  'cell_book',
   'mo_local_book',
   'ca_voter_feed',
   'ca_registrar_directory',
@@ -3260,6 +3262,63 @@ export function loadCountyDirectoryUnitAliasesSync(
   }
   const raw = readFileSync(path, 'utf8');
   const rows = parseYamlWith(raw, dataFileLabel(path), CountyDirectoryUnitAliasesFileSchema);
+  return deepFreeze(rows);
+}
+
+// --- data/expected-directory-losses.yaml ---
+
+export const EXPECTED_DIRECTORY_LOSSES_FILE = 'expected-directory-losses.yaml';
+
+export const ExpectedDirectoryLossEntrySchema = z.strictObject({
+  list: z.string().min(1).max(120),
+  title: text(160),
+  reason: z.string().min(1).max(60),
+  reviewed_on: IsoDateSchema,
+  notes: text(500).nullable().default(null),
+});
+export type ExpectedDirectoryLossEntry = z.infer<typeof ExpectedDirectoryLossEntrySchema>;
+
+export const ExpectedDirectoryLossesFileSchema = z
+  .array(ExpectedDirectoryLossEntrySchema)
+  .max(5000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      const key = `${row.list.trim().toLowerCase()}|${row.title.trim().toLowerCase()}|${row.reason.trim().toLowerCase()}`;
+      if (seen.has(key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'title'],
+          message: 'duplicate expected directory loss entry for list, title, and reason',
+        });
+      }
+      seen.add(key);
+    });
+  });
+export type ExpectedDirectoryLossesFile = z.infer<typeof ExpectedDirectoryLossesFileSchema>;
+
+/** Loads `<dir>/expected-directory-losses.yaml`, or an empty list when absent. */
+export async function loadExpectedDirectoryLosses(
+  dir: string = dataDir(),
+): Promise<readonly ExpectedDirectoryLossEntry[]> {
+  const path = join(dir, EXPECTED_DIRECTORY_LOSSES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, ExpectedDirectoryLossesFileSchema);
+  return deepFreeze(rows);
+}
+
+/** Synchronous loader for `<dir>/expected-directory-losses.yaml`. */
+export function loadExpectedDirectoryLossesSync(
+  dir: string = dataDir(),
+): readonly ExpectedDirectoryLossEntry[] {
+  const path = join(dir, EXPECTED_DIRECTORY_LOSSES_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const raw = readFileSync(path, 'utf8');
+  const rows = parseYamlWith(raw, dataFileLabel(path), ExpectedDirectoryLossesFileSchema);
   return deepFreeze(rows);
 }
 
@@ -3545,6 +3604,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     precinctMaps: loadPrecinctMaps,
     countyLocalDirectories: loadCountyLocalDirectories,
     countyDirectoryUnitAliases: loadCountyDirectoryUnitAliases,
+    expectedDirectoryLosses: loadExpectedDirectoryLosses,
 
     voteDesk: loadVoteDesk,
     seasonFilings: loadSeasonFilings,

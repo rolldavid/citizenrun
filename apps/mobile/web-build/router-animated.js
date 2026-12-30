@@ -6,7 +6,8 @@ import View from 'react-native-web/dist/exports/View';
 // `Animated` as the router and react-native-screens read it on the web. No navigator of the app
 // animates a tab, so nothing here moves: a value takes its new number at once and an animation is
 // over as it starts, as one of no duration is. The whole of it is about 15 KB gzipped of every
-// page's first load. The app's own motion is Reanimated's, and the list package keeps the real one.
+// page's first load. The app's own motion is Reanimated's, and what the list package reads is in
+// list-animated.cjs.
 // scripts/metro-config.test.ts checks that this holds what the two packages read.
 
 class Value {
@@ -72,7 +73,7 @@ function plain(style) {
 }
 
 /** The component itself, given a style without Values. */
-function createAnimatedComponent(Component) {
+export function createAnimatedComponent(Component) {
   return function Drawn({ style, ...props }) {
     return createElement(Component, { ...props, style: plain(style) });
   };

@@ -80,6 +80,7 @@ export type MapFakeSurfaceProps = Omit<
   | 'onHover'
   | 'onMoveStart'
   | 'onDrag'
+  | 'onTouched'
   | 'onCameraIdle'
   | 'onSettled'
   | 'onKeyCommand'
@@ -194,6 +195,7 @@ const CALLBACK_PROPS: ReadonlySet<string> = new Set([
   'onHover',
   'onMoveStart',
   'onDrag',
+  'onTouched',
   'onCameraIdle',
   'onSettled',
   'onKeyCommand',
@@ -305,6 +307,10 @@ export const mapFake = {
   /** Calls the mounted surface's onDrag; nothing when no surface is mounted. */
   emitDrag: (by: ScreenPoint): void => {
     state.mounted?.onDrag?.(by);
+  },
+  /** Calls the mounted surface's onTouched; nothing when no surface is mounted. */
+  emitTouched(): void {
+    state.mounted?.onTouched?.();
   },
   /** Calls the mounted surface's onCameraIdle; nothing when no surface is mounted. */
   emitCameraIdle: (camera: MapCamera): void => {

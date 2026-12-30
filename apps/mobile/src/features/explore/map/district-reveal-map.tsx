@@ -2,14 +2,7 @@
 // and the mask, each district in the color and line of its level, the camera stepping out to all that
 // is drawn and settling on the person's own districts, and no gesture. It fetches nothing; the districts stay in memory and nothing about
 // them is stored or logged (MAP-privacy).
-import {
-  MAP_WEB_CSS,
-  OVERLAY_SOURCE_ID,
-  mapThemeTokens,
-  mapWebCssVariables,
-  outlineToGeoJson,
-  typeRoles,
-} from '@citizenrun/shared';
+import { OVERLAY_SOURCE_ID, mapThemeTokens, outlineToGeoJson } from '@citizenrun/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -29,13 +22,13 @@ import type {
 } from '@/platform/map';
 import { usePulse } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { mapStyle, radius, rule, size } from '@/ui/tokens';
+import { mapStyle, radius, rule } from '@/ui/tokens';
 
-import { AttributionButton } from './controls/attribution-button';
 import { boundsAtMaxZoom } from './home-bounds';
 import { REVEAL_STATEWIDE, buildRevealLayers } from './layers';
 import { mapLevelTokens } from './level-tokens';
-import { ATTRIBUTION_FULL_FROM, AUTO_MAX_ZOOM, MAX_ZOOM, MIN_ZOOM } from './map-constants';
+import { MapCredit } from './map-credit';
+import { AUTO_MAX_ZOOM, MAX_ZOOM, MIN_ZOOM } from './map-constants';
 import type { MapViewerDistrict } from './office-map.types';
 import { outlinePolygons } from './outline-polygons';
 import { REVEAL_PADDING, revealFit, revealTarget, statewideIds } from './use-district-reveal';
@@ -71,27 +64,13 @@ const BOX: ViewStyle = {
 /** The box is rounded by what it fills. */
 const FILLS: ViewStyle = { width: FULL, height: FULL, overflow: 'hidden' };
 const COVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
-// PC7B-38: the two views that keep every touch, wheel and drag off the map. Between them they
-// leave one square open at the bottom right, where the credit is (D-207).
-const COVER_TOP: ViewStyle = {
-  position: 'absolute',
-  top: 0,
-  right: 0,
-  bottom: size.target,
-  left: 0,
-};
-const COVER_BOTTOM: ViewStyle = {
-  position: 'absolute',
-  right: size.target,
-  bottom: 0,
-  left: 0,
-  height: size.target,
-};
 /** Clear of the box's rounded corner, which would cut a button set closer. */
 const CREDIT_CORNER: ViewStyle = {
   position: 'absolute',
+  left: mapStyle.controlInset,
   right: mapStyle.controlInset,
   bottom: mapStyle.controlInset,
+  alignItems: 'flex-end',
 };
 const NO_LAYERS: readonly string[] = [];
 const MAP_RENDER_MODE: MapSurfaceProps['renderMode'] = 'default'; // D-203
@@ -157,14 +136,6 @@ export function DistrictRevealMap({
   const layers = useMemo(
     () => buildRevealLayers(shown, mapThemeTokens(theme.name), mapLevelTokens(theme.name)),
     [shown, theme.name],
-  );
-  const attributionShort = t('explore:map.attributionShort');
-  const webStyle = useMemo(
-    () => ({
-      css: MAP_WEB_CSS,
-      cssVariables: mapWebCssVariables(theme.color, typeRoles.meta, attributionShort),
-    }),
-    [theme.color, attributionShort],
   );
   // Where a surface created now opens: on every outline drawn so far, before the first is drawn on
   // that first one, so drawing it needs no move, and once settled on the last frame.
@@ -254,10 +225,10 @@ export function DistrictRevealMap({
             maxZoom={MAX_ZOOM}
             interactiveLayerIds={NO_LAYERS}
             attributionPosition="bottom-right"
-            attributionCompact={boxSize.width < ATTRIBUTION_FULL_FROM}
+            attributionCompact={false}
             focusable={true}
-            attributionButton={!map.ownAttribution}
-            webStyle={webStyle}
+            attributionButton={false}
+            webStyle={null}
             renderMode={MAP_RENDER_MODE}
             accessibilityLabel={t('explore:map.label')}
             testID={testID}
@@ -267,31 +238,25 @@ export function DistrictRevealMap({
           />
         </View>
       )}
+      {/* PC7B-38: keeps every touch, wheel and drag off the map. */}
       <View
-        testID={`${testID}-cover-top`}
-        style={COVER_TOP}
+        testID={`${testID}-cover`}
+        style={COVER}
         pointerEvents="auto"
         accessible={false}
         collapsable={false}
       />
-      <View
-        testID={`${testID}-cover-bottom`}
-        style={COVER_BOTTOM}
-        pointerEvents="auto"
-        accessible={false}
-        collapsable={false}
-      />
-      {map.ownAttribution ? (
-        <View style={CREDIT_CORNER}>
-          <AttributionButton />
-        </View>
-      ) : null}
       {ready ? null : (
         <Animated.View
           testID={`${testID}-loading`}
           style={[COVER, { backgroundColor: theme.color.well }, pulse]}
         />
       )}
+      {ready ? (
+        <View style={CREDIT_CORNER} pointerEvents="box-none">
+          <MapCredit testID={`${testID}-credit`} />
+        </View>
+      ) : null}
       {focus.focused && focus.keyboard ? (
         <View
           testID={`${testID}-focus-ring`}

@@ -13,6 +13,7 @@ import { ContestAccumulator, fetchPage, parseJsonPayload, sortTallies } from './
 import { ExportSidecarSchema, exportKey, storedFileName } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
+import { extractVtBallotJusticeSeatCounts } from './vt-justice-seats.ts';
 
 export const SOURCE_ID: ResultsSourceId = 'vt-sos-open-results';
 export const SOURCE_IDS = [SOURCE_ID] as const;
@@ -462,41 +463,56 @@ export function parseVtOpenResultsBundle(raw: Uint8Array): readonly ContestTally
   // 4. Town Justice of the Peace contests: skip ballot questions and empty contested towns.
   //    Honor explicit state winner marks (`isWinner === true`); if a town reports candidates with
   //    explicit winner-mark metadata where 0 candidates are marked winner, hold winners so low-vote
-  //    unmarked write-ins never get crowned.
-  for (const group of bundle.town?.d ?? []) {
-    for (const contest of group.o ?? []) {
-      const officeRaw = candidateNameOf(contest.on);
-      if (contest.bq != null || !/^JUSTICE OF THE PEACE\b/iu.test(officeRaw)) {
-        continue;
-      }
-      const townRaw = candidateNameOf(contest.tn);
-      if (townRaw === '') continue;
-      const slices = contest.cs ?? [];
-      const hasCandidateRows = slices.some(
-        (slice) =>
-          !isVtSummaryRow(slice.tn) &&
-          [...(slice.rc ?? []), ...(slice.wc ?? [])].some((row) => {
-            const name = candidateNameOf(row.cn);
-            return name !== '' && !AGGREGATE_WRITE_IN_RE.test(name);
-          }),
-      );
-      if (!hasCandidateRows) continue;
-      const municipality = canonicalVtMunicipality(townRaw);
-      const magnitude =
-        typeof contest.vf === 'number' && Number.isInteger(contest.vf) && contest.vf > 0
-          ? contest.vf
-          : null;
-      tallies.push(
-        sumContestSlices('Justice of the Peace', slices, {
-          districtText: municipality.name,
-          jurisdictionText: municipality.name,
-          partyText: null,
-          electionLabel: label,
-          magnitude,
-          preserveWinnerFlag: true,
-        }),
-      );
+  //    unmarked write-ins never get crowned. Validate town `vf` seat counts through
+  //    `extractVtBallotJusticeSeatCounts`.
+  const townJpContests = (bundle.town?.d ?? []).flatMap((group) =>
+    (group.o ?? []).filter(
+      (contest) =>
+        contest.bq == null && /^JUSTICE OF THE PEACE\b/iu.test(candidateNameOf(contest.on)),
+    ),
+  );
+  const validatedJpSeats =
+    bundle.town != null && townJpContests.length > 0
+      ? extractVtBallotJusticeSeatCounts(bundle.town, {
+          expectedTowns: townJpContests.length,
+        })
+      : null;
+  const jpSeatByTown = new Map<string, number>();
+  if (validatedJpSeats?.ok === true) {
+    for (const entry of validatedJpSeats.accepted) {
+      jpSeatByTown.set(entry.name.toLowerCase(), entry.seats);
     }
+  }
+  for (const contest of townJpContests) {
+    const townRaw = candidateNameOf(contest.tn);
+    if (townRaw === '') continue;
+    const slices = contest.cs ?? [];
+    const hasCandidateRows = slices.some(
+      (slice) =>
+        !isVtSummaryRow(slice.tn) &&
+        [...(slice.rc ?? []), ...(slice.wc ?? [])].some((row) => {
+          const name = candidateNameOf(row.cn);
+          return name !== '' && !AGGREGATE_WRITE_IN_RE.test(name);
+        }),
+    );
+    if (!hasCandidateRows) continue;
+    const municipality = canonicalVtMunicipality(townRaw);
+    const validatedSeats = jpSeatByTown.get(municipality.name.toLowerCase());
+    const magnitude =
+      validatedSeats ??
+      (typeof contest.vf === 'number' && Number.isInteger(contest.vf) && contest.vf > 0
+        ? contest.vf
+        : null);
+    tallies.push(
+      sumContestSlices('Justice of the Peace', slices, {
+        districtText: municipality.name,
+        jurisdictionText: municipality.name,
+        partyText: null,
+        electionLabel: label,
+        magnitude,
+        preserveWinnerFlag: true,
+      }),
+    );
   }
 
   return sortTallies(tallies);

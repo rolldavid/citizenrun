@@ -1,6 +1,42 @@
 schema_version: 1
 state: IN
 government_types:
+  - key: gary-community-school-corporation
+    kind: school_district
+    unit_type_codes: null
+    school_levels:
+      - 03 - ELEMENTARY AND SECONDARY
+    name_pattern: '^gary community school'
+    elected:
+      value: false
+      source_url: https://iga.in.gov/laws/2026/ic/titles/20
+      quote: The governing body consists of five (5) members appointed as follows
+      citation: IC 20-23-12.1-2
+    offices: []
+  - key: muncie-community-schools
+    kind: school_district
+    unit_type_codes: null
+    school_levels:
+      - 03 - ELEMENTARY AND SECONDARY
+    name_pattern: '^muncie community schools?$'
+    elected:
+      value: false
+      source_url: https://iga.in.gov/laws/2026/ic/titles/20
+      quote: The Ball State University board of trustees shall appoint five (5) members
+      citation: IC 20-23-18-6
+    offices: []
+  - key: greencastle-community-school-corporation
+    kind: school_district
+    unit_type_codes: null
+    school_levels:
+      - 03 - ELEMENTARY AND SECONDARY
+    name_pattern: '^greencastle community school'
+    elected:
+      value: false
+      source_url: https://cityofgreencastle.com/167/Greencastle-Community-Schools
+      quote: The Greencastle City Council appoints two school board members, the Greencastle Township Advisory Board appoints two, Madison Township Advisory Board appoints one.
+      citation: Greencastle Community Schools Board Reorganization Plan (IC 20-23-4-27)
+    offices: []
   - key: school-corporation
     kind: school_district
     unit_type_codes: null
