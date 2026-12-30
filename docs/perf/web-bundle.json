@@ -341,9 +341,10 @@
       "question": "D-822"
     },
     "settings/account": {
-      "bytes": 650000,
-      "date": "2026-12-29",
-      "question": "D-822"
+      "bytes": 666000,
+      "date": "2026-12-30",
+      "question": "D-822",
+      "note": "grew with added official source-cadences URLs"
     },
     "settings/appearance": {
       "bytes": 547000,
@@ -361,14 +362,16 @@
       "question": "D-822"
     },
     "settings/delete-account": {
-      "bytes": 643000,
-      "date": "2026-12-29",
-      "question": "D-822"
+      "bytes": 659000,
+      "date": "2026-12-30",
+      "question": "D-822",
+      "note": "grew with added official source-cadences URLs"
     },
     "settings/export": {
-      "bytes": 644000,
-      "date": "2026-12-29",
-      "question": "D-822"
+      "bytes": 660000,
+      "date": "2026-12-30",
+      "question": "D-822",
+      "note": "grew with added official source-cadences URLs"
     },
     "settings/index": {
       "bytes": 581000,
