@@ -8,6 +8,7 @@ import type { WriteRefusal } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
+import { sqlStateOf } from '../../lib/sql-state.ts';
 import { countWritten } from './limits.ts';
 
 // What the store of protected chats refuses, as an error of the API.
@@ -57,6 +58,9 @@ export function refusedInChat(code: StoreRefusal, now: Date): ApiError {
 
 /** Two who begin at once: the second finds what the first has made. */
 const RACE_ATTEMPTS = 3;
+/** SQLSTATE of two transactions that waited for each other, of which the server ended this one. */
+const DEADLOCK = '40P01';
+const DEADLOCK_ATTEMPTS = 2;
 
 /**
  * One transaction of the store: `run` throws to refuse, so that nothing of it stays. `written`: whose
@@ -83,7 +87,13 @@ export async function writeProtected<T>(
       if (error instanceof DeviceIdTakenError) {
         throw new ApiError('id_conflict');
       }
-      if (!(error instanceof ChatRaceError) || attempt === RACE_ATTEMPTS) {
+      const attempts =
+        error instanceof ChatRaceError
+          ? RACE_ATTEMPTS
+          : sqlStateOf(error) === DEADLOCK
+            ? DEADLOCK_ATTEMPTS
+            : 1;
+      if (attempt >= attempts) {
         throw error;
       }
     }
