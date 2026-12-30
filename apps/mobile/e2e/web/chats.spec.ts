@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Page, Route, WebSocketRoute } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
+import { storeOrigin } from '../store-origin.ts';
 
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 
@@ -87,6 +88,7 @@ function chat(n: number): Json {
     unread: n % 5 === 1,
     muted: false,
     subject: kind === 'discussion' ? SUBJECT : null,
+    personId: kind === 'dm' ? idOf(8003, n) : null,
   };
 }
 
@@ -155,6 +157,9 @@ const ME: Json = {
     webVideoOpen: open,
     dmsOpen: open,
     sharesOpen: open,
+    protectedChats: { enabled: false, message: null },
+    protectedFiles: { enabled: false, message: null },
+    protectedOnly: { enabled: false, message: null },
   },
   personalize: true,
   dmPolicy: 'everyone',
@@ -180,7 +185,7 @@ function members(): Json[] {
 const INVITATION = idOf(8005, 1);
 const FILE_UPLOAD = idOf(8008, 1);
 /** The stack's own object store: the page's policy lets a browser send a file to no other. */
-const BUCKET = new URL(process.env.TEST_S3_ENDPOINT || 'http://localhost:8333').origin;
+const BUCKET = storeOrigin(process.env.TEST_S3_ENDPOINT);
 /** Where a file is saved from: the app opens an address of a store only over https, or on this machine. */
 const FILES = 'https://files.example.test';
 const AGENDA: Json = {
@@ -788,19 +793,16 @@ async function inView(page: Page): Promise<{ position: number; top: number }[]> 
   );
 }
 
-test('while discussions and groups are closed, direct messages work and one line says the rest', async ({
+test('while discussions and groups are closed, direct messages work and a discussion says so', async ({
   page,
 }) => {
   const server = await serve(page);
   server.joinsOpen = false;
   await page.goto('/chats');
   await expect(page.getByTestId(messages.row).first()).toBeVisible();
-  await expect(page.getByTestId(messages.roomsSoon)).toHaveText(
-    'Discussions and groups open soon.',
-  );
   await expectNoA11yViolations(page);
   await page.getByTestId(messages.filterGroup).click();
-  await expect(page.getByText('Groups open soon.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No groups yet.' })).toBeVisible();
 
   await page.goto(`/chats/discussion/office-${OFFICE}`);
   await expect(page.getByTestId(messages.outsideSentence)).toHaveText(

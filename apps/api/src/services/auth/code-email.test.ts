@@ -44,7 +44,11 @@ describe('renderCodeEmail', () => {
       `Your sign-in code is ${CODE}. It expires in 10 minutes. If you did not ask for this code, you can ignore this email.`,
     );
     expect(email.html).toContain(`>${CODE}</p>`);
-    expect(email.html).toContain(`<p style="${EMAIL_STYLES.paragraph}">${email.text}</p>`);
+    // Once in the page, large, and near enough to its top for the line under the subject.
+    expect(email.html.split(CODE)).toHaveLength(2);
+    expect(email.html).toContain(
+      `>${CODE}</p><p style="${EMAIL_STYLES.paragraph}">It expires in 10 minutes. If you did not ask for this code, you can ignore this email.</p>`,
+    );
   });
 
   it('the html escapes every value', () => {

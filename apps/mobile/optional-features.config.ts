@@ -3,7 +3,7 @@ import { withAndroidManifest } from 'expo/config-plugins';
 
 type Manifest = AndroidConfig.Manifest.AndroidManifest;
 
-// What Google Play reads as required out of the camera, microphone and location permissions:
+// What Google Play reads as required out of camera, microphone and location permissions, a library's too:
 // https://developer.android.com/guide/topics/manifest/uses-feature-element#permissions
 const FEATURES = [
   'android.hardware.camera',

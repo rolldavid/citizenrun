@@ -10,6 +10,7 @@ import {
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { testApiEnv } from '../testing/env.ts';
+import { APP_BAR_JS } from '../web/app-bar.ts';
 import { EARLY_PRESS_JS } from '../web/early-press.ts';
 import { KEPT_PRESS_JS } from '../web/kept-press.ts';
 import { HERO_FIRST_JS } from '../web/hero-first.ts';
@@ -44,6 +45,7 @@ const EXPLORE_STYLE_HASH = `'sha256-${createHash('sha256').update(EXPLORE_HERO_C
 const UNSUBSCRIBE_SCRIPT_HASH = `'sha256-${createHash('sha256').update(UNSUBSCRIBE_PAGE_JS, 'utf8').digest('base64')}'`;
 const HERO_FIRST_HASH = `'sha256-${createHash('sha256').update(HERO_FIRST_JS, 'utf8').digest('base64')}'`;
 const EARLY_PRESS_HASH = `'sha256-${createHash('sha256').update(EARLY_PRESS_JS, 'utf8').digest('base64')}'`;
+const APP_BAR_HASH = `'sha256-${createHash('sha256').update(APP_BAR_JS, 'utf8').digest('base64')}'`;
 const KEPT_PRESS_HASH = `'sha256-${createHash('sha256').update(KEPT_PRESS_JS, 'utf8').digest('base64')}'`;
 
 function directive(policy: string, name: string): string | undefined {
@@ -54,7 +56,7 @@ describe('content security policy', () => {
   it('the shell policy for a fixture input is exactly this string', () => {
     expect(buildShellCsp(FIXTURE_INPUTS)).toBe(
       "default-src 'self'; " +
-        `script-src 'self' https://appleid.cdn-apple.com https://accounts.google.com/gsi/client 'sha256-c2NyaXB0Zml4dHVyZQ==' ${UNSUBSCRIBE_SCRIPT_HASH} ${HERO_FIRST_HASH} ${EARLY_PRESS_HASH} ${KEPT_PRESS_HASH}; ` +
+        `script-src 'self' https://appleid.cdn-apple.com https://accounts.google.com/gsi/client 'sha256-c2NyaXB0Zml4dHVyZQ==' ${UNSUBSCRIBE_SCRIPT_HASH} ${HERO_FIRST_HASH} ${EARLY_PRESS_HASH} ${KEPT_PRESS_HASH} ${APP_BAR_HASH}; ` +
         "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; " +
         "img-src 'self' data: blob: https://media-x.t3.example.test; " +
         "media-src 'self' blob: https://media-x.t3.example.test; " +
@@ -80,7 +82,13 @@ describe('content security policy', () => {
         sha256Source(SIGN_IN_HERO_CSS),
         DOCUMENT_STYLE_HASH,
       ],
-      scripts: [UNSUBSCRIBE_SCRIPT_HASH, HERO_FIRST_HASH, EARLY_PRESS_HASH, KEPT_PRESS_HASH],
+      scripts: [
+        UNSUBSCRIBE_SCRIPT_HASH,
+        HERO_FIRST_HASH,
+        EARLY_PRESS_HASH,
+        KEPT_PRESS_HASH,
+        APP_BAR_HASH,
+      ],
     });
   });
 
@@ -118,6 +126,7 @@ describe('content security policy', () => {
       HERO_FIRST_HASH,
       EARLY_PRESS_HASH,
       KEPT_PRESS_HASH,
+      APP_BAR_HASH,
     ]);
     for (const inputs of [
       FIXTURE_INPUTS,
@@ -128,6 +137,7 @@ describe('content security policy', () => {
       expect(scriptSrc.split(' ')).toContain(HERO_FIRST_HASH);
       expect(scriptSrc.split(' ')).toContain(EARLY_PRESS_HASH);
       expect(scriptSrc.split(' ')).toContain(KEPT_PRESS_HASH);
+      expect(scriptSrc.split(' ')).toContain(APP_BAR_HASH);
       expect(directive(buildShellCsp(inputs), 'style-src')).not.toContain(UNSUBSCRIBE_SCRIPT_HASH);
     }
   });
@@ -274,7 +284,7 @@ describe('the enforced policy for a deployed configuration', () => {
     const scripts = FIXTURE_SCRIPT_HASHES.join(' ');
     expect(fixturePolicy().split('; ')).toEqual([
       "default-src 'self'",
-      `script-src 'self' https://appleid.cdn-apple.com https://accounts.google.com/gsi/client ${scripts} ${UNSUBSCRIBE_SCRIPT_HASH} ${HERO_FIRST_HASH} ${EARLY_PRESS_HASH} ${KEPT_PRESS_HASH}`,
+      `script-src 'self' https://appleid.cdn-apple.com https://accounts.google.com/gsi/client ${scripts} ${UNSUBSCRIBE_SCRIPT_HASH} ${HERO_FIRST_HASH} ${EARLY_PRESS_HASH} ${KEPT_PRESS_HASH} ${APP_BAR_HASH}`,
       "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
       "img-src 'self' data: blob: https://media.s3.example.test",
       "media-src 'self' blob: https://media.s3.example.test",

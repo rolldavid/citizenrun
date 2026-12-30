@@ -217,7 +217,7 @@ describe('motion hooks', () => {
     clearOncePerItem();
     const firstItem: { id: string | undefined } = { id: 'fixture-1' };
     const { result, rerender } = renderHook(
-      ({ id }: { id: string | undefined }) => useOncePerItem('meters', id),
+      ({ id }: { id: string | undefined }) => useOncePerItem('fill', id),
       { initialProps: firstItem },
     );
     expect(result.current.shouldPlay).toBe(true);

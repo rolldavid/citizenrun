@@ -43,7 +43,6 @@ export type PickOutcome =
   | { kind: 'invalid_selection'; reason: 'mixed' | 'several_videos' } // PM-upload-post-media: up to 10 photos or one video
   | { kind: 'cancelled' }
   | { kind: 'denied'; state: PermissionState }
-  | { kind: 'unsupported' } // PM-upload-post-media: capture on the web
   | { kind: 'failed'; code: UploadErrorCode };
 
 /** A crop in source pixels, after orientation. */
@@ -120,13 +119,8 @@ export interface UploadModule {
   pickFile(contentTypes: readonly string[]): Promise<PickFileOutcome>;
 
   // PM-upload-post-media
-  readonly captureSupported: boolean; // phones true: camera capture is app-only
   readonly dropSupported: boolean; // web true: drag-and-drop on desktop
   readonly videoCompressionSupported: boolean; // phones true; the web sends video as it is
-  /** Up to 10 photos, or one video (D-175). */
-  pickPostMedia(): Promise<PickOutcome>;
-  /** The camera, for one photo or one video of at most 60 seconds. */
-  capture(mode: 'photo' | 'video'): Promise<PickOutcome>;
   getCameraPermission(): Promise<PermissionState>;
   requestCameraPermission(): Promise<PermissionState>;
   /** Checks the 60-second limit and, on phones, compresses to 720p (D-176). */
@@ -135,7 +129,7 @@ export interface UploadModule {
     opts: { onProgress: (fraction: number) => void; signal: AbortSignal },
   ): Promise<PrepareOutcome>;
   /**
-   * Web: files dropped anywhere on the page while `enabled`, classified like pickPostMedia. With
+   * Web: files dropped anywhere on the page while `enabled`, up to 10 photos or one video. With
    * `pastes`, files pasted without any text with them come the same way; a paste that has text is the
    * field's. With `guards`, a file dropped while not `enabled` goes nowhere, where a browser would
    * leave the page to show it. Phones: never calls.

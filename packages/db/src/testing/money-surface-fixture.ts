@@ -132,9 +132,12 @@ async function insertFundedPerson(
 /**
  * Inserts the fixture with the funding factories and turns `funding_on` on. The calling test
  * empties its own record context cache and advances its clock by 30,000 ms, so the flag helper
- * reads the switch again.
+ * reads the switch again. Outside a test run `reported` names who reported and with what words.
  */
-export async function insertMoneySurfaceFixture(db: Db): Promise<MoneySurfaceFixture> {
+export async function insertMoneySurfaceFixture(
+  db: Db,
+  reported: { reporterId?: string; note?: string } = {},
+): Promise<MoneySurfaceFixture> {
   await insertMoneyScope(db, {
     cycles: [2024, CYCLE],
     currentCycle: CYCLE,
@@ -325,6 +328,7 @@ export async function insertMoneySurfaceFixture(db: Db): Promise<MoneySurfaceFix
   });
 
   const report = await insertRecordReport(db, {
+    ...reported,
     targetType: 'money_row',
     targetKey: heldRowKey,
     targetId: heldRow.id,

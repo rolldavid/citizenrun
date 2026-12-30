@@ -15,12 +15,13 @@ export const notifications = {
     pushMany_one: 'New replies to you in {{count, number}} chat.',
     pushMany_other: 'New replies to you in {{count, number}} chats.',
   },
+  // Of a protected chat: neither from whom nor what.
+  waiting: 'New message',
   groupActive: {
     single: 'New messages in {{group}}.',
     generic: 'New messages in a group chat.',
   },
   email: {
-    footerOps: 'Operational alert for the {{appName}} {{env}} environment.',
     footerAddress: '{{appName}}, {{postalAddress}}',
     footerUnsubscribe: 'Unsubscribe from these emails',
     footerSettings: 'Manage notifications in Settings',
@@ -111,42 +112,33 @@ export const notifications = {
     grouped_other: 'New campaign money reports for {{count}} people.',
   },
   resultCertified: {
-    title: 'Results are in',
-    single: 'The {{date}} election for {{office}} has certified results.',
-  },
-  holderChanged: {
-    title: 'New in office',
-    single: '{{person}}, {{office}}.',
-    more_one: '{{person}} and {{count}} more person, {{office}}.',
-    more_other: '{{person}} and {{count}} more people, {{office}}.',
+    single: 'The results of the {{date}} election are certified.',
   },
   claimPrompt: {
     generic: "Someone filed for an office you're running for. Is this you?",
   },
+  // Under the name of the office, which is the title of the push; a generic form names none.
   deadlineReminder: {
-    title: 'Filing deadline',
-    body_one: 'Filing for {{office}} closes in {{count}} day.',
-    body_other: 'Filing for {{office}} closes in {{count}} days.',
-    bodyToday: 'Filing for {{office}} closes today.',
+    body_one: 'Filing closes in {{count}} day.',
+    body_other: 'Filing closes in {{count}} days.',
+    bodyToday: 'Filing closes today.',
     generic_one: "A filing deadline for an office you're running for is in {{count}} day.",
     generic_other: "A filing deadline for an office you're running for is in {{count}} days.",
     genericToday: "A filing deadline for an office you're running for is today.",
     genericAfterRun_one: 'A filing deadline for one of your offices is in {{count}} day.',
     genericAfterRun_other: 'A filing deadline for one of your offices is in {{count}} days.',
     genericAfterRunToday: 'A filing deadline for one of your offices is today.',
-    unsettled:
-      'The filing day for {{office}} is not settled. Ask the election office before you plan.',
+    unsettled: 'The filing day is not settled. Ask the election office before you plan.',
     genericUnsettled:
       "The filing day for an office you're running for is not settled. Ask the election office before you plan.",
   },
   deadlineChanged: {
-    title: 'Filing details changed',
+    single: 'The filing details changed. Check your run plan.',
     generic: "Filing details changed for an office you're running for. Check your run plan.",
   },
   governmentEnds: {
-    title: 'A government ends',
-    ends: 'The government of {{office}} ends on {{date}}. No later election will be held.',
-    ended: 'The government of {{office}} ended on {{date}}. No one can run for this office.',
+    ends: 'This government ends on {{date}}. No later election will be held.',
+    ended: 'This government ended on {{date}}. No one can run for this office.',
     generic: "The government of an office you're running for has an end date. Check your run plan.",
   },
   accountNotice: {
@@ -188,7 +180,6 @@ export const notifications = {
   },
   emailAccountDeleted: {
     subject: 'Your {{appName}} account has been deleted',
-    body: 'Your account, posts, messages and other data have been deleted.',
     retained:
       'We keep only what the law or our policy requires: reports you filed with your name removed, moderation records, and material preserved under a legal hold. Backups age out within 27 days.',
   },
@@ -200,20 +191,16 @@ export const notifications = {
     subjectGeneric_other: "A filing deadline for an office you're running for is in {{count}} days",
     subjectUnsettled: 'The filing day for {{office}} is not settled',
     subjectUnsettledGeneric: "The filing day for an office you're running for is not settled",
-    unsettledBody:
-      'The filing day for this office is not settled. Ask the election office before you plan.',
+    unsettledBody: 'Ask the election office before you plan.',
     date: 'The filing deadline is {{date}}.',
     time: 'Filing closes at {{time}}.',
     timeUnknown: 'The closing time is not known yet.',
-    genericBody: 'Open {{appName}} to see the deadline.',
     cta: 'Open your run plan',
-    why: "You get this email because you turned on deadline emails for offices you're running for.",
+    why: 'You get this because you turned on deadline emails.',
   },
   emailDeadlineChanged: {
     subject: 'The filing details for {{office}} changed',
     subjectGeneric: "Filing details changed for an office you're running for",
-    intro: 'The filing details for {{office}} changed.',
-    introGeneric: "The filing details for an office you're running for changed.",
     changedElectionDate: 'The election date changed.',
     changedOpensOn: 'The date filing opens changed.',
     changedClosesOn: 'The filing deadline changed.',
@@ -226,15 +213,16 @@ export const notifications = {
     changedEligibility: 'The eligibility rules changed.',
     changedFormStatus: 'A filing form changed.',
     cta: 'See what changed',
-    why: "You get this email because you're running for this office.",
+    why: "You get this because you're running for this office.",
   },
   emailGovernmentEnds: {
     subjectEnds: 'The government of {{office}} ends on {{date}}',
     subjectEnded: 'The government of {{office}} ended on {{date}}',
     subjectGeneric: "The government of an office you're running for has an end date",
-    genericBody: 'Open {{appName}} to see the date and your run plan.',
+    ends: 'No later election will be held.',
+    ended: 'No one can run for this office.',
     cta: 'Open your run plan',
-    why: "You get this email because you're running for this office.",
+    why: "You get this because you're running for this office.",
   },
   emailAccountNotice: {
     subjectSuspended: 'Your {{appName}} account is suspended',
@@ -267,7 +255,7 @@ export const notifications = {
       body: 'The database is {{gb}} GB, {{pct}} of the volume.',
     },
     dbLoggingPaused: {
-      subject: '[{{appName}} {{env}}] Feed logging paused: {{flag}}',
+      subject: '[{{appName}} {{env}}] Logging paused: {{flag}}',
       body: 'The database reached {{pct}} of the volume, so {{flag}} was turned off. Turn it back on in the admin app-flags screen once space is freed.',
     },
     partitionMissing: {
@@ -363,7 +351,7 @@ export const notifications = {
       bodyLastGood:
         'In {{minutes}} minutes of today (UTC) the database was too busy to answer a public list of offices, so visitors got its last answer, up to an hour old. This alert is sent at {{threshold}} minutes. Check whether a data load is running or a query has become slow. The log line is read.last_good.',
       bodyLanding:
-        'In {{minutes}} minutes of today (UTC) a part of the landing page could not be read, so its offices may be old and its strip of posts empty. This alert is sent at {{threshold}} minutes. Check whether a data load is running or a query has become slow. The log line is explore.landing_failed.',
+        'In {{minutes}} minutes of today (UTC) a part of the landing page could not be read, so its offices may be old. This alert is sent at {{threshold}} minutes. Check whether a data load is running or a query has become slow. The log line is explore.landing_failed.',
     },
     // `place` is the folder of the store the sweep read: chats or incoming.
     sweepStopped: {
@@ -405,6 +393,34 @@ export const notifications = {
       more: '- and {{more}} more',
       none: 'Nothing new.',
       link: 'Everything is on the Data page: {{link}}',
+    },
+    protectedChatsGrowing: {
+      subject: '[{{appName}} {{env}}] The tables of protected chats grow fast',
+      body: 'The tables of protected chats gained {{gained}} MB since the last hourly check and now take {{total}} MB. Somebody may be using them as a store. What is in them cannot be read, so look at which accounts write the most: the counters named protected_kb in rate_limits.',
+    },
+    protectedAnswerLeftOut: {
+      subject: '[{{appName}} {{env}}] An answer of protected chats left something out',
+      body: 'An answer about protected chats could not say {{count}} stored rows and left them out ({{what}}). Nobody else is hurt, but a value got into the database that should have been refused. Look for protected.left_out in the logs of the API: it names the chat.',
+    },
+    keyLogUnset: {
+      subject: '[{{appName}} {{env}}] The key log is switched on without its secrets',
+      body: 'The switch protected_key_log is on, but the worker or the API does not have its secrets: the worker needs KEY_LOG_NAME_SECRET, KEY_LOG_SIGNING_KEY and KEY_LOG_DB_PASSWORD, the API the same KEY_LOG_NAME_SECRET. Until they are set nobody can begin a private chat with somebody new; the chats that stand go on. Take them from the password manager and never make new ones. Turning the switch off does not help.',
+    },
+    keyLogStopped: {
+      subject: '[{{appName}} {{env}}] The key log stands still ({{why}})',
+      body: 'The key log stopped and gives out nothing ({{why}}). A person has to look at it; except for a split it goes on by itself once what is wrong is put right. Until it runs again nobody can begin a private chat with somebody new; the chats that stand go on. Nothing is lost, the changes wait. Do not make new secrets and do not empty its database: read the runbook of the key log first.',
+    },
+    keyLogLate: {
+      subject: '[{{appName}} {{env}}] The key log is behind',
+      body: '{{waiting}} names wait for the key log, the oldest for {{minutes}} minutes, and its newest state was signed {{signedMinutes}} minutes ago. After six hours phones no longer take that state as new, and then nobody can begin a private chat with somebody new. Look at the job keylog.run in the logs of the worker.',
+    },
+    keyLogRefused: {
+      subject: '[{{appName}} {{env}}] The key log knows more than the database',
+      body: 'For {{count}} names the key log did not take what the database says, because it has something newer or other. After a restore from a backup that is expected, and it ends when the devices of these people have handed their lists back. Without a restore it means that somebody changed the tables of devices by hand. Look at chat_log_names where refused is set.',
+    },
+    keyLogDumpStale: {
+      subject: '[{{appName}} {{env}}] No recent backup of the key log',
+      body: 'The newest dump of the key log is older than 36 hours or missing. Age in hours: {{hoursSinceNewest}}. Until there is one, no page of its journal is deleted, so nothing is lost. The line backup.failed with of key_log in the log of the backup service says which step failed.',
     },
   },
 } as const;

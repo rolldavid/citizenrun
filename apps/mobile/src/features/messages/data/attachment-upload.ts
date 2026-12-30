@@ -352,7 +352,6 @@ export function createAttachmentUpload(isRoom: boolean): AttachmentUpload {
         onNotice('onlyOne');
         return;
       case 'failed':
-      case 'unsupported':
         onNotice('unreadable');
         return;
       case 'picked':

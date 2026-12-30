@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { ChatsPageSchema } from '@citizenrun/shared';
@@ -14,6 +15,7 @@ import { t } from './helpers/catalog.ts';
 import { readCode } from './helpers/mailbox.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
 import { readSeedFacts } from './helpers/seed-facts.ts';
+import { expectKeptPress, signUpAfterPress } from './helpers/sign-up.ts';
 
 // Discussions and groups with the real app on the real server: two people, one of them in two browsers,
 // and a third who takes over a browser. The chats are opened with the tool that opens them on staging,
@@ -23,13 +25,24 @@ const { auth, campaigns, messages, office, settings } = SELECTORS;
 
 const ROOT = resolve(import.meta.dirname, '../../../..');
 const PHOTO = resolve(import.meta.dirname, '../fixtures/photo-1600x2000.jpg');
+const VIDEO = resolve(ROOT, 'packages/db/src/seed/media/seed-video-720p-6s.mp4');
+const DOCUMENT = {
+  name: 'Agenda.pdf',
+  mimeType: 'application/pdf',
+  buffer: Buffer.from(
+    '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n' +
+      '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n' +
+      '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]>>endobj\n' +
+      'trailer<</Root 1 0 R/Size 4>>\n%%EOF\n',
+  ),
+};
 /** The server keeps its switches for 30 seconds. */
 const SWITCHED_MS = 45_000;
 /** What somebody else does is here without a reload. */
 const LIVE_MS = 6_000;
 /** The same for a list alone, which reads itself at most every five seconds; by itself after 24. */
 const LISTED_MS = 10_000;
-/** A photo is delivered once it is checked. */
+/** A photo, a video and a file are delivered once they are checked. */
 const CHECKED_MS = 60_000;
 const JOURNEY_MS = 240_000;
 const SWITCHING_MS = 120_000;
@@ -41,6 +54,8 @@ const SIZES = {
 
 const GROUP = 'Library hours';
 const HELLO = 'Here is the hall.';
+const FILMED = 'The hall, filmed.';
+const PAPER = 'What we talk about.';
 const THANKS = 'Thank you, see you there.';
 
 type Person = {
@@ -93,6 +108,27 @@ async function say(page: Page, text: string): Promise<void> {
   await seen(page, messages.composer).fill(text);
   await seen(page, messages.send).click();
   await expect(bubble(page, text)).toBeVisible();
+}
+
+/** Chooses a file through the "+" of the bar. */
+async function attach(
+  page: Page,
+  kind: 'photo' | 'video' | 'file',
+  file: string | typeof DOCUMENT,
+): Promise<void> {
+  const chooser = page.waitForEvent('filechooser');
+  await seen(page, messages.attach).click();
+  await page.getByRole('menuitem', { name: t(`messages:composer.${kind}`) }).click();
+  await (await chooser).setFiles(file);
+  await expect(seen(page, messages.attachment)).toBeVisible();
+}
+
+/** Whether the first picture of a message is drawn. */
+async function expectPicture(message: Locator): Promise<void> {
+  const picture = message.locator('img').first();
+  await expect
+    .poll(() => picture.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
 }
 
 /** Whether the list of chats stands beside the open one. */
@@ -173,6 +209,12 @@ async function journey(browser: Browser): Promise<void> {
     await seen(b.page, campaigns.discuss).click();
     await expect(seen(b.page, messages.composer)).toBeVisible();
     await expect.poll(() => pathOf(b.page)).toBe(roomPath);
+    // Back is the page the press was made on, not the list of chats.
+    await b.page.goBack();
+    await expect.poll(() => pathOf(b.page)).toBe('/campaigns');
+    await expect(seen(b.page, campaigns.row)).toHaveCount(1);
+    await b.page.goForward();
+    await expect(seen(b.page, messages.composer)).toBeVisible();
   });
 
   await test.step('what one writes is there for the other, and in every browser', async () => {
@@ -212,25 +254,50 @@ async function journey(browser: Browser): Promise<void> {
   });
 
   await test.step('a photo reaches the other member once it is checked', async () => {
-    const chooser = a.page.waitForEvent('filechooser');
-    await seen(a.page, messages.attach).click();
-    await a.page.getByRole('menuitem', { name: t('messages:composer.photo') }).click();
-    await (await chooser).setFiles(PHOTO);
-    await expect(seen(a.page, messages.attachment)).toBeVisible();
+    await attach(a.page, 'photo', PHOTO);
     await say(a.page, HELLO);
     const arrived = bubble(b.page, HELLO);
     await expect(arrived).toBeVisible({ timeout: CHECKED_MS });
-    const picture = arrived.locator('img').first();
-    await expect
-      .poll(() => picture.evaluate((image) => (image as HTMLImageElement).naturalWidth))
-      .toBeGreaterThan(0);
+    await expectPicture(arrived);
     await expectNoA11yViolations(b.page);
+  });
+
+  await test.step('a video arrives with its picture, and plays from its own address', async () => {
+    await attach(a.page, 'video', VIDEO);
+    await say(a.page, FILMED);
+    const arrived = bubble(b.page, FILMED);
+    await expect(arrived).toBeVisible({ timeout: CHECKED_MS });
+    await expectPicture(arrived);
+    const play = arrived.getByTestId('messages.video-play');
+    await expect(play).toHaveAccessibleName(new RegExp(`^${t('common:ui.video.play')}`));
+    const [answer] = await Promise.all([
+      b.page.waitForResponse((each) => each.request().resourceType() === 'media'),
+      play.click(),
+    ]);
+    // The test browser cannot decode it, so what is looked at is what it is given.
+    expect([200, 206]).toContain(answer.status());
+    expect(answer.headers()['content-type']).toBe('video/mp4');
+  });
+
+  await test.step('a document arrives by its name, and is saved as it was sent', async () => {
+    await attach(a.page, 'file', DOCUMENT);
+    await say(a.page, PAPER);
+    const arrived = bubble(b.page, PAPER);
+    await expect(arrived).toBeVisible({ timeout: CHECKED_MS });
+    const file = arrived.getByTestId(messages.file);
+    await expect(file).toContainText(DOCUMENT.name);
+    await expectNoA11yViolations(b.page);
+    const [saved] = await Promise.all([b.page.waitForEvent('download'), file.click()]);
+    expect(saved.suggestedFilename()).toBe(DOCUMENT.name);
+    expect(readFileSync(await saved.path()).equals(DOCUMENT.buffer)).toBe(true);
+    // The chat itself stays where it was.
+    await expect(seen(b.page, messages.composer)).toBeVisible();
   });
 
   await test.step('a list alone changes as somebody writes in a group', async () => {
     await a2.goto('/chats');
     const row = seen(a2, messages.row).filter({ hasText: GROUP });
-    await expect(row).toContainText(HELLO);
+    await expect(row).toContainText(PAPER);
     await say(b.page, THANKS);
     await expect(row).toContainText(THANKS, { timeout: LISTED_MS });
   });
@@ -285,13 +352,89 @@ async function journey(browser: Browser): Promise<void> {
     await expect(seen(b.page, messages.emptyExplore)).toBeVisible();
     await expect(seen(b.page, messages.row)).toHaveCount(0);
     const kept = await keptBy(b.page);
-    for (const word of [question, answer, GROUP, HELLO, THANKS, a.handle, b.handle]) {
+    for (const word of [
+      question,
+      answer,
+      GROUP,
+      HELLO,
+      FILMED,
+      PAPER,
+      THANKS,
+      a.handle,
+      b.handle,
+    ]) {
       expect(kept).not.toContain(word);
     }
     await c.context.close();
   });
 
   for (const context of [a.context, secondBrowser, b.context]) await context.close();
+}
+
+/** A visitor presses Discuss: the press waits through sign-up and opens the chat at its end. */
+async function discussAfterSignUp(browser: Browser): Promise<void> {
+  const slug = readSeedFacts().officeWithDeadline;
+  const runId = newRunId();
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+    extraHTTPHeaders: { 'x-real-ip': clientAddress(runId) },
+  });
+  const page = await context.newPage();
+  await page.goto(`/office/${slug}`);
+  const title = await page.getByRole('heading', { level: 1 }).innerText();
+  await page.getByRole('button', { name: /^Discuss/u }).click();
+  await signUpAfterPress(
+    page,
+    { email: `e2e_discuss_${runId}@example.test`, handle: `dis${runId}` },
+    async (step) => {
+      await expectKeptPress(page, title, t('common:ui.pending.discussion'));
+      if (step === 'email') await expectNoA11yViolations(page);
+    },
+  );
+
+  await expect(page).toHaveURL(/\/chats\/discussion\/[^/]+$/u);
+  await expect(seen(page, messages.composer)).toBeVisible();
+  // Nobody has written for them, and to discuss an office is not to follow it.
+  await expect(seen(page, messages.composer)).toHaveValue('');
+  const room = pathOf(page);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`/office/${slug}$`));
+  await expect(seen(page, office.followButton)).toHaveText(t('common:ui.actions.follow'));
+
+  // Done once: the page opened again leads nowhere, and the chat is in the list.
+  await page.goto(`/office/${slug}`);
+  await expect(seen(page, office.followButton)).toBeVisible();
+  await page.goto('/chats');
+  await expect(seen(page, messages.row)).toHaveCount(1);
+  await seen(page, messages.row).click();
+  await expect.poll(() => pathOf(page)).toBe(room);
+  await context.close();
+}
+
+/** Follow pressed on the page of an office: who has signed up is told of the chat they are in by it. */
+async function followAfterSignUp(browser: Browser): Promise<void> {
+  const slug = readSeedFacts().officeWithDeadline;
+  const runId = newRunId();
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+    extraHTTPHeaders: { 'x-real-ip': clientAddress(runId) },
+  });
+  const page = await context.newPage();
+  await page.goto(`/office/${slug}`);
+  const title = await page.getByRole('heading', { level: 1 }).innerText();
+  await seen(page, office.followButton).click();
+  await signUpAfterPress(
+    page,
+    { email: `e2e_follow_chat_${runId}@example.test`, handle: `fch${runId}` },
+    () => expectKeptPress(page, t('common:ui.pending.followOffice', { office: title })),
+  );
+
+  await expect(page).toHaveURL(new RegExp(`/office/${slug}$`));
+  await expect(page.getByTestId('follow-notice')).toContainText('Discussion added to Chats');
+  await page.getByTestId('follow-notice.open-chat').click();
+  await expect(page).toHaveURL(/\/chats\/discussion\/[^/]+$/u);
+  await expect(seen(page, messages.composer)).toBeVisible();
+  await context.close();
 }
 
 test.beforeAll(() => {
@@ -314,3 +457,19 @@ for (const [name, size] of Object.entries(SIZES)) {
     });
   });
 }
+
+test.describe('a visitor', () => {
+  test.use(SIZES.phone);
+  test('Discuss, pressed before there is an account, opens the chat after sign-up', async ({
+    browser,
+  }) => {
+    test.setTimeout(JOURNEY_MS);
+    await discussAfterSignUp(browser);
+  });
+  test('Follow, pressed before there is an account, says after sign-up that the chat is there', async ({
+    browser,
+  }) => {
+    test.setTimeout(JOURNEY_MS);
+    await followAfterSignUp(browser);
+  });
+});

@@ -1,15 +1,16 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import type { JSX } from 'react';
+import { View } from 'react-native';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
+import { InteractionPreview } from '@/ui/components/pressable';
 
 import {
   exploreGrid,
   exploreHeartFailed,
   exploreTopicsFailed,
-  exploreTopicsHint,
 } from '../view-models/explore.fixtures';
 import type { ExploreReadyData } from '../view-models/explore.types';
 
@@ -86,6 +87,66 @@ function draw(
   setViewport(width, height);
   renderWithProviders(<Live data={data} {...(onFilter === undefined ? {} : { onFilter })} />);
 }
+
+/** An element of the page as it is drawn. */
+const drawn = (element: Element | null | undefined): CSSStyleDeclaration => {
+  if (element === null || element === undefined) throw new Error('nothing is drawn there');
+  return getComputedStyle(element);
+};
+
+describe('the line round a chosen topic', () => {
+  it('lies over what a pointer shades, whose two parts meet in a straight edge', () => {
+    for (const viewport of [...PHONES, ...WIDE]) {
+      cleanup();
+      setViewport(viewport[0], viewport[1]);
+      renderWithProviders(
+        <InteractionPreview state={{ hovered: true }}>
+          <ExploreTopics data={{ ...DATA, selectedIssueId: 'climate' }} />
+        </InteractionPreview>,
+      );
+      const line = label('climate').parentElement?.parentElement?.lastElementChild;
+      expect(line?.contains(heart('climate'))).toBe(false);
+      expect(drawn(line).borderTopWidth).not.toBe('0px');
+      expect(drawn(line).pointerEvents).toBe('none');
+      // Neither control draws a corner of its own inside the chip.
+      const [of, saves] = [drawn(label('climate')), drawn(heart('climate'))];
+      expect(of.backgroundColor).not.toBe('');
+      expect(saves.backgroundColor).toBe(of.backgroundColor);
+      expect([of.borderTopRightRadius, of.borderBottomRightRadius]).toEqual(['0px', '0px']);
+      expect([saves.borderTopLeftRadius, saves.borderBottomLeftRadius]).toEqual(['0px', '0px']);
+      expect(of.borderTopLeftRadius).toBe(drawn(line).borderTopLeftRadius);
+      expect(saves.borderTopRightRadius).toBe(drawn(line).borderTopRightRadius);
+      // "All issues" is one control: it is shaded whole.
+      expect(drawn(label('all')).borderTopRightRadius).toBe(of.borderTopLeftRadius);
+    }
+  });
+});
+
+describe('the line over the topics of a phone', () => {
+  // The room between the gutters of a window 360 wide is 328.
+  const drawAt = (widths: readonly [number, number]): string | null => {
+    setViewport(360, 740);
+    const width = vi
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.querySelector('[data-testid^="end-"]') === null ? widths[0] : widths[1];
+      });
+    renderWithProviders(
+      <ExploreTopics
+        data={DATA}
+        end={(short) => <View testID={short ? 'end-short' : 'end-whole'} />}
+      />,
+    );
+    width.mockRestore();
+    return screen.getByTestId(/^end-/).getAttribute('data-testid');
+  };
+
+  it('asks what stands at its end to be short only where the words leave no room for it', () => {
+    expect(drawAt([42, 274])).toBe('end-whole');
+    cleanup();
+    expect(drawAt([42, 275])).toBe('end-short');
+  });
+});
 
 function openPanel(): HTMLElement {
   fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.topicsOpen));
@@ -309,13 +370,6 @@ describe('the topics', () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-
-  it('says what the two controls do until a heart has been pressed', () => {
-    draw(exploreTopicsHint.data);
-    expect(screen.getByText('Tap a topic to filter. Use its heart to save it.')).toBeTruthy();
-    draw();
-    expect(screen.queryByText('Tap a topic to filter. Use its heart to save it.')).toBeNull();
   });
 
   it('says in one line which heart was not saved, and tries again', () => {

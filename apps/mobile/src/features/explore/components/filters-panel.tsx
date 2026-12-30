@@ -502,13 +502,8 @@ function sectionsOf(
             }}
             testID={EXPLORE_TEST_IDS.filterVote}
           />
-          {filters.voteWithin === null ? null : (
-            <View style={NOTE}>
-              <Text role="caption" tone="secondary">
-                {t('explore:filters.voteNote')}
-              </Text>
-            </View>
-          )}
+          {/* Said once: with a least pay too, it stands there. */}
+          {filters.voteWithin === null || filters.minPayCents !== null ? null : <UnknownNote />}
         </View>
       ),
     },
@@ -516,27 +511,18 @@ function sectionsOf(
       id: 'openSeat',
       label: labels.openSeat,
       content: (
-        <View>
-          <StepChoice
-            label={labels.openSeat}
-            choices={OPEN_STEPS.map(({ id, value }) => ({
-              id,
-              label: value ? t('explore:filterOption.openSeatOnly') : t('explore:filterOption.any'),
-            }))}
-            selectedId={stepIdOf(OPEN_STEPS, filters.openSeat)}
-            onSelect={(id) => {
-              setStep(OPEN_STEPS, id, (openSeat) => ({ ...filters, openSeat }));
-            }}
-            testID={EXPLORE_TEST_IDS.filterOpenSeat}
-          />
-          {filters.openSeat ? (
-            <View style={NOTE}>
-              <Text role="caption" tone="secondary">
-                {t('explore:filters.openSeatNote')}
-              </Text>
-            </View>
-          ) : null}
-        </View>
+        <StepChoice
+          label={labels.openSeat}
+          choices={OPEN_STEPS.map(({ id, value }) => ({
+            id,
+            label: value ? t('explore:filterOption.openSeatOnly') : t('explore:filterOption.any'),
+          }))}
+          selectedId={stepIdOf(OPEN_STEPS, filters.openSeat)}
+          onSelect={(id) => {
+            setStep(OPEN_STEPS, id, (openSeat) => ({ ...filters, openSeat }));
+          }}
+          testID={EXPLORE_TEST_IDS.filterOpenSeat}
+        />
       ),
     },
     ...levelSection,

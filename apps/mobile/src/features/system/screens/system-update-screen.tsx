@@ -24,7 +24,6 @@ export function SystemUpdateScreenView({ vm }: { vm: SystemUpdateViewModel }): J
     <SystemScreen
       testID="system.update"
       title={t('system:update.title')}
-      body={t('system:update.body')}
       action={{
         label: t('system:update.action'),
         onPress: vm.onOpenStore,

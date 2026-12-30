@@ -298,7 +298,7 @@ describe.each(OWN)('a push of %s', (_, rowOf) => {
     const other = await write(open, await rowOf(open));
     await setRun(open.own.id, { isPublic: true });
     const [message] = await push(single(other));
-    expect(message?.body).toContain(TITLE);
+    expect(`${message?.title ?? ''} ${message?.body ?? ''}`).toContain(TITLE);
     expect(message?.data.url).not.toBe('/profile');
   });
 });
@@ -337,7 +337,7 @@ describe('a filing reminder to a follower', () => {
     await getTestDb().delete(declarations).where(eq(declarations.id, s.own.id));
     await follow(s);
     const messages = await sent(s);
-    expect(messages[0]?.body).toBe(`Filing for ${TITLE} closes in 14 days.`);
+    expect(messages[0]).toMatchObject({ title: TITLE, body: 'Filing closes in 14 days.' });
     expect(messages[0]?.data.url).toBe(`/office/${s.office.slug}`);
   });
 

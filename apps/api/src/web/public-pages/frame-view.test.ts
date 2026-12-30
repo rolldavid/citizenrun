@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { pageTranslator } from './context.ts';
 import type { PageContext } from './context.ts';
 import { serverIcon } from './explore-icons.ts';
-import { frameRail } from './frame-view.ts';
+import { frameRail, PLACES } from './frame-view.ts';
 
 const CTX: PageContext = {
   t: pageTranslator('The app'),
@@ -16,7 +16,7 @@ const PAGES = ['/office/clerk-abc123', '/c/anna-example-abc123'];
 const hereOf = (html: string): string[] =>
   [
     ...html.matchAll(
-      /<a class="os-frame__place os-frame__place--here" href="([^"]+)" aria-current="page">/g,
+      /<a class="os-frame__place os-frame__place--here" href="([^"]+)" aria-label="[^"]+" aria-current="page">/g,
     ),
   ].map((match) => match[1] ?? '');
 /** The path of an icon's drawing, with how it is filled. */
@@ -37,6 +37,17 @@ describe('the side navigation as the server writes it', () => {
     for (const path of PAGES) {
       expect(hereOf(frameRail('visitor', path, CTX)), path).toEqual([START_PATH]);
     }
+  });
+
+  it('names every place on its link, because the narrow rail hides the word', () => {
+    const rail = frameRail('account', '/office/clerk-abc123', CTX);
+    const named = [
+      ...rail.matchAll(
+        /<a class="os-frame__place" href="[^"]+" aria-label="([^"]+)">[\s\S]*?<span class="os-frame__word">([^<]+)<\/span>/g,
+      ),
+    ];
+    expect(named.map((match) => match[1])).toEqual(PLACES.map(({ label }) => CTX.t(label)));
+    expect(named.map((match) => match[2])).toEqual(named.map((match) => match[1]));
   });
 
   it('marks nothing for a person with an account on a page that is none of the destinations', () => {

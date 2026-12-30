@@ -94,16 +94,21 @@ describe('session cookie', () => {
   });
 
   it('the public options are the public cookie', () => {
+    // `tellsClosed`: a session that was ended on purpose is refused with a code of its own, so that the
+    // device can erase its protected chats. Only this service says so; the options of another leave it out.
+    const tellsClosed = true;
     expect(PUBLIC_SESSION_OPTIONS).toEqual({
       cookieBase: 'os_session',
       sameSite: 'Lax',
       acceptBearer: true,
+      tellsClosed,
     });
     expect(publicSessionOptions('https://app.example.test')).toEqual({
       cookieBase: 'os_session',
       sameSite: 'Lax',
       cookieOrigin: 'https://app.example.test',
       acceptBearer: true,
+      tellsClosed,
     });
     expect(isHttpsOrigin('https://app.example.test')).toBe(true);
     expect(isHttpsOrigin('http://localhost:8081')).toBe(false);

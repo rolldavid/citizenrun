@@ -553,8 +553,10 @@ describe('GET /v1/me notifications', () => {
   itWithFeedOpen('a flag turned off shows enabled false with its message', async () => {
     const { auth } = await newUser();
     const on = { enabled: true, message: null };
-    // Sharing starts switched off.
+    // Sharing, protected chats and their files start switched off.
     const sharesOpen = { enabled: false, message: null };
+    // Not a switch: whether protected chats are the only private ones, which nobody can turn back.
+    const noSwitch = { protectedOnly: { enabled: false, message: null } };
     expect((await readMe(auth)).flags).toEqual({
       signupsOpen: on,
       postingOpen: on,
@@ -562,6 +564,9 @@ describe('GET /v1/me notifications', () => {
       webVideoOpen: on,
       dmsOpen: on,
       sharesOpen,
+      protectedChats: sharesOpen,
+      protectedFiles: sharesOpen,
+      ...noSwitch,
     });
     await testApp.deps.db.execute(
       sql`update app_flags set enabled = false, message = 'Fixture pause message.'
@@ -576,10 +581,13 @@ describe('GET /v1/me notifications', () => {
       webVideoOpen: off,
       dmsOpen: on,
       sharesOpen,
+      protectedChats: sharesOpen,
+      protectedFiles: sharesOpen,
+      ...noSwitch,
     });
   });
 
-  it('the six user-facing flags are present and ai_screening_on is not', async () => {
+  it('the eight user-facing switches and protectedOnly are present, and ai_screening_on is not', async () => {
     const { auth } = await newUser();
     const hidden = 'Fixture message of a switch never sent';
     await testApp.deps.db.execute(
@@ -593,13 +601,18 @@ describe('GET /v1/me notifications', () => {
     const text = await response.text();
     const body = JSON.parse(text) as { flags: Record<string, unknown> }; // checked against the schema below
     MeSchema.parse(body);
-    expect(Object.keys(body.flags)).toEqual([
+    // `protectedOnly` has no switch behind it: it says that somebody has a protected chat already.
+    const { protectedOnly, ...switches } = body.flags;
+    expect(protectedOnly).toEqual({ enabled: false, message: null });
+    expect(Object.keys(switches)).toEqual([
       'signupsOpen',
       'postingOpen',
       'uploadsOpen',
       'webVideoOpen',
       'dmsOpen',
       'sharesOpen',
+      'protectedChats',
+      'protectedFiles',
     ]);
     expect(text).not.toContain(hidden);
     expect(text).not.toMatch(/ai_?screening/i);

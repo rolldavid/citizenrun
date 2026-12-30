@@ -39,13 +39,17 @@ const ROOT: ViewStyle = {
   minHeight: size.chip,
   borderRadius: radius.control,
 };
-const LABEL: ViewStyle = { flexShrink: 1, justifyContent: 'center' };
+// The label and the heart meet in a straight edge.
+const SQUARE_END = { borderTopRightRadius: 0, borderBottomRightRadius: 0 } as const;
+const SQUARE_START = { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 } as const;
+const LABEL: ViewStyle = { flexShrink: 1 };
 const FILLS: ViewStyle = { flexGrow: 1 };
 const INSET = (size.chip - size.chipSmall) / 2;
 const FACE: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
   gap: space.x2,
+  flexGrow: 1,
   minHeight: size.chip,
   paddingVertical: space.x1,
   paddingLeft: INSET,
@@ -59,10 +63,10 @@ const GLYPH: ViewStyle = {
 // In the row no column of tiles has to be kept: the sign stands as near to its words as a tile does.
 const GLYPH_IN_ROW: ViewStyle = { paddingLeft: space.x3 - INSET };
 const NAME: ViewStyle = { flexShrink: 1 };
-const HEART_ZONE: ViewStyle = { justifyContent: 'center' };
 const HEART: ViewStyle = {
+  flexGrow: 1,
   width: size.target,
-  height: size.target,
+  minHeight: size.target,
   alignItems: 'center',
   justifyContent: 'center',
 };
@@ -70,7 +74,9 @@ const HEART: ViewStyle = {
 /**
  * One topic with its two controls, side by side and never one in the other: the label filters, the
  * heart saves. The chosen topic stands on the blue tint in a cobalt line and keeps its heart as it is,
- * so what is shown and what is liked are read apart. "All issues" has no heart.
+ * so what is shown and what is liked are read apart. "All issues" has no heart. Under a pointer each
+ * control shades its own part of the chip, up to a straight edge between the two, and the line lies
+ * over both.
  */
 export function TopicChip({
   topic,
@@ -101,12 +107,7 @@ export function TopicChip({
       <Animated.View
         style={[
           COVER,
-          {
-            borderRadius: radius.control,
-            borderWidth: rule.tab,
-            borderColor: theme.color.brandText,
-            backgroundColor: theme.color.tintBlue,
-          },
+          { borderRadius: radius.control, backgroundColor: theme.color.tintBlue },
           chosen,
         ]}
         pointerEvents="none"
@@ -120,6 +121,8 @@ export function TopicChip({
           hover="fill"
           feedback="fill"
           radius={radius.control}
+          {...(heart === null ? {} : { joins: SQUARE_END })}
+          stretch={true}
           within={fills}
           focusable={filterFocusable}
           testID={`${EXPLORE_TEST_IDS.chips}-${topic.id}`}
@@ -144,7 +147,7 @@ export function TopicChip({
         </Pressable>
       </View>
       {heart === null ? null : (
-        <View style={HEART_ZONE}>
+        <View>
           <Pressable
             role="button"
             label={heart.label}
@@ -152,6 +155,8 @@ export function TopicChip({
             hover="fill"
             pressScale="icon"
             radius={radius.control}
+            joins={SQUARE_START}
+            stretch={true}
             focusable={heartFocusable}
             testID={`${EXPLORE_TEST_IDS.heart}-${topic.id}`}
             onPress={onHeart}
@@ -168,6 +173,18 @@ export function TopicChip({
           </Pressable>
         </View>
       )}
+      <Animated.View
+        style={[
+          COVER,
+          {
+            borderRadius: radius.control,
+            borderWidth: rule.tab,
+            borderColor: theme.color.brandText,
+          },
+          chosen,
+        ]}
+        pointerEvents="none"
+      />
     </View>
   );
 }

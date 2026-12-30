@@ -1,5 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -10,7 +10,6 @@ import { DistrictRows } from '@/features/settings/components/district-rows';
 import { SettingsFrame, SettingsGroup } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
 import type { SettingsT } from '@/features/settings/components/settings-translation';
-import { useToastOn } from '@/features/settings/components/use-toast-on';
 import type { SettingsLocationViewModel } from '@/features/settings/view-models/settings-location.types';
 import { useSettingsLocationViewModel } from '@/features/settings/view-models/use-settings-location-view-model';
 import { UnavailableInStateScreenView } from '@/features/system';
@@ -22,6 +21,7 @@ import { Notice } from '@/ui/components/notice';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
+import { useAnnouncer } from '@/ui/use-announcer';
 
 type LocationData = Extract<SettingsLocationViewModel, { status: 'ready' }>['data'];
 type Territory = Extract<LocationData['result'], { kind: 'notCoveredYet' }>['territory'];
@@ -104,133 +104,139 @@ export function SettingsLocationScreenView({ vm }: { vm: SettingsLocationViewMod
 
   const running =
     data !== null && (data.device.status !== 'idle' || data.submit.status === 'sending');
-  // Each saved place says so once: a request on its way ends the saying of the one before.
-  useToastOn(data?.result?.kind === 'saved' && !running, {
-    kind: 'success',
-    text: t('settings:location.saved'),
-  });
-  useToastOn(removeStatus === 'removed', {
-    kind: 'success',
-    text: t('settings:location.removed'),
-  });
+  // The page shows what a change came to. Who does not see it is told once for each: a request on its
+  // way ends the saying of the one before.
+  const { announce, region } = useAnnouncer('settings.location-said');
+  const said =
+    data?.result?.kind === 'saved' && !running
+      ? t('settings:location.saved')
+      : removeStatus === 'removed'
+        ? t('settings:location.removed')
+        : null;
+  useEffect(() => {
+    if (said !== null) announce(said);
+  }, [said, announce]);
 
   if (data?.result?.kind === 'stateUnavailable') {
     return <UnavailableInStateScreenView vm={data.result.view} />;
   }
 
   return (
-    <SettingsFrame
-      state={vm}
-      title={t('settings:location.title')}
-      parentHref="/settings"
-      firstGroup={t('settings:location.current')}
-      testID="settings.location"
-    >
-      {(ready, stale) => {
-        const { location, result, submit, onRemove } = ready;
-        const refusal = refusalOf(submit.errorCode, t);
-        const removing = removeStatus === 'sending';
-        return (
-          <>
-            <SettingsGroup label={t('settings:location.current')} first={true}>
-              {location.isSet ? (
-                <FactRow
-                  label={t('settings:location.districtsLabel')}
-                  value={{
-                    text: t('settings:location.districts', { count: location.districtCount }),
-                    about: false,
-                  }}
-                />
-              ) : (
-                <View style={SENTENCE}>
-                  <Text role="body">{t('settings:location.none')}</Text>
-                </View>
-              )}
-            </SettingsGroup>
-            {location.isSet && location.precision === 'approx' ? (
-              <View style={NOTICE}>
-                <Notice kind="info" text={t('common:device.location.approximate')} />
-              </View>
-            ) : null}
-            {location.isSet && location.needsConfirmation ? (
-              <View style={NOTICE}>
-                <Notice kind="warning" text={t('settings:location.confirm')} />
-              </View>
-            ) : null}
-            {result?.kind === 'notCoveredYet' ? (
-              <View style={NOTICE}>
-                <Notice
-                  kind="info"
-                  text={t('onboarding:location.notCovered', {
-                    territory: territoryName(result.territory, t),
-                  })}
-                />
-              </View>
-            ) : null}
-            <View style={GROUP}>
-              <SectionHeader label={t('settings:location.change')} level={2} />
-              <View style={UNDER_HEAD}>
-                <LocationControlsView
-                  flow={ready}
-                  disabled={stale || removing}
-                  testIDs={CONTROL_IDS}
-                />
-              </View>
-              {refusal === null ? null : (
+    <>
+      {region}
+      <SettingsFrame
+        state={vm}
+        title={t('settings:location.title')}
+        parentHref="/settings"
+        firstGroup={t('settings:location.current')}
+        testID="settings.location"
+      >
+        {(ready, stale) => {
+          const { location, result, submit, onRemove } = ready;
+          const refusal = refusalOf(submit.errorCode, t);
+          const removing = removeStatus === 'sending';
+          return (
+            <>
+              <SettingsGroup label={t('settings:location.current')} first={true}>
+                {location.isSet ? (
+                  <FactRow
+                    label={t('settings:location.districtsLabel')}
+                    value={{
+                      text: t('settings:location.districts', { count: location.districtCount }),
+                      about: false,
+                    }}
+                  />
+                ) : (
+                  <View style={SENTENCE}>
+                    <Text role="body">{t('settings:location.none')}</Text>
+                  </View>
+                )}
+              </SettingsGroup>
+              {location.isSet && location.precision === 'approx' ? (
                 <View style={NOTICE}>
-                  <Notice kind={refusal.kind} text={refusal.text} />
+                  <Notice kind="info" text={t('common:device.location.approximate')} />
                 </View>
-              )}
-            </View>
-            {result?.kind === 'saved' ? (
+              ) : null}
+              {location.isSet && location.needsConfirmation ? (
+                <View style={NOTICE}>
+                  <Notice kind="warning" text={t('settings:location.confirm')} />
+                </View>
+              ) : null}
+              {result?.kind === 'notCoveredYet' ? (
+                <View style={NOTICE}>
+                  <Notice
+                    kind="info"
+                    text={t('onboarding:location.notCovered', {
+                      territory: territoryName(result.territory, t),
+                    })}
+                  />
+                </View>
+              ) : null}
               <View style={GROUP}>
-                <DistrictRows districts={result.districts} />
+                <SectionHeader label={t('settings:location.change')} level={2} />
+                <View style={UNDER_HEAD}>
+                  <LocationControlsView
+                    flow={ready}
+                    disabled={stale || removing}
+                    testIDs={CONTROL_IDS}
+                  />
+                </View>
+                {refusal === null ? null : (
+                  <View style={NOTICE}>
+                    <Notice kind={refusal.kind} text={refusal.text} />
+                  </View>
+                )}
               </View>
-            ) : null}
-            {location.isSet ? (
-              <View style={WAY_OUT}>
-                <Button
-                  variant="quiet"
-                  label={stale ? t('common:states.offlineAction') : t('settings:location.remove')}
-                  onPress={() => {
-                    setConfirming(true);
-                  }}
-                  disabled={stale || running}
-                  testID="settings.location-remove"
-                />
-              </View>
-            ) : null}
-            <Dialog
-              open={confirming}
-              onClose={() => {
-                setConfirming(false);
-              }}
-              size="sm"
-              title={t('settings:location.removeTitle')}
-              body={t('settings:location.removeBody')}
-              actions={[
-                {
-                  label: t('common:cancel'),
-                  variant: 'quiet',
-                  onPress: () => {
-                    setConfirming(false);
+              {result?.kind === 'saved' ? (
+                <View style={GROUP}>
+                  <DistrictRows districts={result.districts} />
+                </View>
+              ) : null}
+              {location.isSet ? (
+                <View style={WAY_OUT}>
+                  <Button
+                    variant="quiet"
+                    label={stale ? t('common:states.offlineAction') : t('settings:location.remove')}
+                    onPress={() => {
+                      setConfirming(true);
+                    }}
+                    disabled={stale || running}
+                    testID="settings.location-remove"
+                  />
+                </View>
+              ) : null}
+              <Dialog
+                open={confirming}
+                onClose={() => {
+                  setConfirming(false);
+                }}
+                size="sm"
+                title={t('settings:location.removeTitle')}
+                body={t('settings:location.removeBody')}
+                actions={[
+                  {
+                    label: t('common:cancel'),
+                    variant: 'quiet',
+                    onPress: () => {
+                      setConfirming(false);
+                    },
+                    testID: 'settings.location-remove-cancel',
                   },
-                  testID: 'settings.location-remove-cancel',
-                },
-                {
-                  label: t('settings:location.removeConfirm'),
-                  variant: 'destructive',
-                  onPress: onRemove,
-                  busy: removing,
-                  testID: 'settings.location-remove-confirm',
-                },
-              ]}
-              testID="settings.location-remove-dialog"
-            />
-          </>
-        );
-      }}
-    </SettingsFrame>
+                  {
+                    label: t('settings:location.removeConfirm'),
+                    variant: 'destructive',
+                    onPress: onRemove,
+                    busy: removing,
+                    testID: 'settings.location-remove-confirm',
+                  },
+                ]}
+                testID="settings.location-remove-dialog"
+              />
+            </>
+          );
+        }}
+      </SettingsFrame>
+    </>
   );
 }
 

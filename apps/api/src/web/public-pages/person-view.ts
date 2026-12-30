@@ -131,7 +131,7 @@ function parts({ facts, place, now, zone }: PersonViewInput, { t }: PageContext)
   return closedParts(t('profile:person.more'), heads, PERSON_CONTROLS.part);
 }
 
-/** Follow and Discuss, with the line that says what Discuss is. */
+/** Follow and Discuss. */
 function actions(person: PersonDetail, viewer: FrameViewer, { t }: PageContext): string {
   const { name } = person;
   // Whether somebody follows the person already is theirs: their button keeps its place until the app says it.
@@ -139,12 +139,9 @@ function actions(person: PersonDetail, viewer: FrameViewer, { t }: PageContext):
     viewer === 'account'
       ? '<i class="os-page__follow"></i>'
       : `<button type="button" class="os-page__follow" ${control(PERSON_CONTROLS.follow, 'act')} aria-label="${escapeHtml(t('common:ui.actions.followSubject', { name }))}">${escapeHtml(t('common:ui.actions.follow'))}</button>`;
-  const notes = (['profile:person.discussShort', 'profile:person.discussFull'] as const).map(
-    (key) => `<p class="os-page__note">${escapeHtml(t(key))}</p>`,
-  );
   return (
     `<div class="os-page__act"><div class="os-page__pair">${follow}` +
-    `<button type="button" class="os-page__discuss" ${control(PERSON_CONTROLS.discuss, 'act')} aria-label="${escapeHtml(t('campaigns:discussName', { name }))}">${escapeHtml(t('campaigns:discuss'))}</button></div>${notes.join('')}</div>`
+    `<button type="button" class="os-page__discuss" ${control(PERSON_CONTROLS.discuss, 'act')} aria-label="${escapeHtml(t('campaigns:discussName', { name }))}">${escapeHtml(t('campaigns:discuss'))}</button></div></div>`
   );
 }
 

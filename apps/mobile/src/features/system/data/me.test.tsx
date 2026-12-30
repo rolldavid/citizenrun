@@ -1,3 +1,4 @@
+import type { QueryClient } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -191,6 +192,84 @@ describe('the Me cache', () => {
 
     writeConsentsToCache(client, consents);
     expect(readMeFromCache(client)).toEqual({ ...me, consents });
+  });
+});
+
+describe('a Me written while an older one is on its way', () => {
+  const BEFORE = fixtureMe({ onboardingStep: 'photo' });
+  const AFTER = fixtureMe({ onboardingStep: 'handle' });
+  const CONSENTS = { ...BEFORE.consents, needed: ['terms' as const] };
+
+  it.each([
+    [
+      'a changed Me',
+      AFTER,
+      (client: QueryClient) => {
+        writeMeToCache(client, AFTER);
+      },
+    ],
+    [
+      'changed consents',
+      { ...BEFORE, consents: CONSENTS },
+      (client: QueryClient) => {
+        writeConsentsToCache(client, CONSENTS);
+      },
+    ],
+  ] as const)(
+    '%s is not undone by it, and Me is asked for again',
+    async (_what, written, write) => {
+      let land = (): void => {};
+      const ready = new Promise<void>((resolve) => {
+        land = resolve;
+      });
+      stub = installApiStub([
+        {
+          method: 'GET',
+          path: '/v1/me',
+          reply: (_request, call) =>
+            call === 0 ? { kind: 'held', ready, reply: json(200, BEFORE) } : json(200, written),
+        },
+      ]);
+      const client = queryClient.get();
+      adoptMe(client, BEFORE);
+      setBoot('ready');
+      const { result } = renderHookWithClient(() => useMe());
+      const seen: unknown[] = [];
+      act(() => {
+        void client.refetchQueries({ queryKey: meQueryKey() }, { cancelRefetch: false });
+      });
+      await waitFor(() => {
+        expect(stub.requests).toHaveLength(1);
+      });
+
+      act(() => {
+        write(client);
+      });
+      const stop = client.getQueryCache().subscribe(() => {
+        seen.push(readMeFromCache(client));
+      });
+      await act(async () => {
+        land();
+        await Promise.resolve();
+      });
+      await waitFor(() => {
+        expect(stub.requests).toHaveLength(2);
+      });
+      await waitFor(() => {
+        expect(client.isFetching({ queryKey: meQueryKey() })).toBe(0);
+      });
+      stop();
+      expect(result.current.me).toEqual(written);
+      for (const me of seen) expect(me).toEqual(written);
+    },
+  );
+
+  it('asks for nothing when no answer is on its way', async () => {
+    const client = queryClient.get();
+    adoptMe(client, BEFORE);
+    writeMeToCache(client, AFTER);
+    await settle();
+    expect(stub.requests).toEqual([]);
   });
 });
 

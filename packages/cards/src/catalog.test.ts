@@ -387,14 +387,13 @@ const FACES: readonly FaceRow[] = [
 ];
 
 /**
- * The `cards` keys no canvas draws: alt text, the card header, the title page's button, the line
- * over a repost, the deal line and the native deadline labels.
+ * The `cards` keys no canvas draws: alt text, the card header, the title page's button, the deal
+ * line and the native deadline labels.
  */
 const NOT_DRAWN: KeySet = [
   'cards:alt.*',
   'cards:header.*',
   'cards:action.*',
-  'cards:repost.*',
   'cards:deal.*',
   'cards:payMinimum.*',
   'cards:deadline.unknown',

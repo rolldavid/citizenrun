@@ -151,6 +151,7 @@ describe('chatEntries', () => {
       unread: false,
       muted: false,
       subject: null,
+      personId: null,
     }));
     const entries = chatEntries({
       threads,

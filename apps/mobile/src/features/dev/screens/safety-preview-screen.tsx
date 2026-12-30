@@ -29,7 +29,7 @@ const CLOSED = {
 
 /** One overlay open in each, and the other two closed. */
 export const safetyPreviewFixtures = {
-  reportChoosing: { ...CLOSED, report: safetyFixtures.reportChoosingPost },
+  reportChoosing: { ...CLOSED, report: safetyFixtures.reportChoosingMessage },
   reportSent: { ...CLOSED, report: safetyFixtures.reportSent },
   reportError: { ...CLOSED, report: safetyFixtures.reportError },
   blockOpen: { ...CLOSED, block: safetyFixtures.blockOpen },

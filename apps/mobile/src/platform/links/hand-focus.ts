@@ -1,9 +1,9 @@
-import { carryOut, hasControlsFor, pressesOn } from './early-presses';
+import { carryOut, hasBarOf, hasControlsFor, pressesOn } from './early-presses';
 
 /** How long a control the app has not drawn yet is waited for. */
 const WAIT_MS = 1_000;
 const STEP_MS = 50;
-/** How long a view somebody has used stays for the app's own controls. */
+/** How long a view stays for the app's own controls somebody has used, and for its announcement bar. */
 const HOLD_MS = 5_000;
 
 const FOCUSABLE = 'a[href],button,input,[tabindex="0"]';
@@ -24,7 +24,7 @@ function linkIn(place: ParentNode | null, href: string): boolean {
 /**
  * Takes the server's view off the page. With `list` the page the view stands for is there: what was
  * pressed and typed on the view is then done on the app's own controls, and a view that was used stays
- * until they are drawn. Without it the person gets something else, and the view goes as it is.
+ * until they are drawn, as any does until the bar over it is. Without it the person gets something else, and the view goes as it is.
  */
 export function removeView(view: HTMLElement, list: string | undefined): void {
   if (list === undefined) {
@@ -35,7 +35,7 @@ export function removeView(view: HTMLElement, list: string | undefined): void {
   const go = (): void => {
     if (!view.isConnected) return;
     const presses = pressesOn(view);
-    if (!hasControlsFor(presses) && Date.now() < until) {
+    if (!(hasControlsFor(presses) && hasBarOf(view)) && Date.now() < until) {
       setTimeout(go, STEP_MS);
       return;
     }

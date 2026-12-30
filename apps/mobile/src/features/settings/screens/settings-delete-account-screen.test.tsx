@@ -31,7 +31,7 @@ const FIXTURES: Readonly<Record<string, SettingsDeleteViewModel>> = fixtures;
 type Ready = Extract<SettingsDeleteViewModel, { status: 'ready' }>;
 
 const PARAGRAPHS = [
-  'Deleting your account removes your profile, posts, comments, follows, runs and messages.',
+  'Deleting your account removes your profile, follows, runs and messages.',
   'It finishes within 24 hours.',
   'It cannot be undone.',
   'The other person in each of your conversations loses the conversation too.',

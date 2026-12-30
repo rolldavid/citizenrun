@@ -224,9 +224,7 @@ describe('NewChatSheet', () => {
     fireEvent.change(field, { target: { value: 'Neighbors' } });
     expect(onName).toHaveBeenLastCalledWith('Neighbors');
     expect(screen.getAllByTestId('messages.invited')).toHaveLength(2);
-    expect(sheet().textContent).toContain(
-      'People can read new messages once they accept your invitation.',
-    );
+    expect(sheet().textContent).not.toMatch(/once they accept|you invite sees this name/);
     fireEvent.click(screen.getByTestId('messages.new-create'));
     expect(onCreate).toHaveBeenCalledTimes(1);
     draw(fixtures.newChatNameRefused);

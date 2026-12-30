@@ -4,6 +4,11 @@ export interface FirstView {
    * before the app stands; null at its top. Phones: null.
    */
   partRead(): string | null;
+  /**
+   * Web: calls `closed` once if a person closes the announcement bar on that view, or has done so
+   * since the page was read. Returns the way to stop. Phones: never calls it.
+   */
+  onBarClosed(closed: () => void): () => void;
 }
 
 export interface ShownCardProps {

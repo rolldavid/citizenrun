@@ -12,7 +12,13 @@ import { z } from 'zod';
 
 const GZIP_LEVEL = 9; // E-WEB-04
 const BROTLI_QUALITY = 9; // E-WEB-04
-const COMPRESSED_EXTENSIONS: ReadonlySet<string> = new Set(['.js', '.css', '.json', '.svg']);
+const COMPRESSED_EXTENSIONS: ReadonlySet<string> = new Set([
+  '.js',
+  '.css',
+  '.json',
+  '.svg',
+  '.wasm',
+]);
 const INDEX_PATH = '/index.html';
 const LIST_FILE = 'list.json';
 const COPIES_FILE = 'copies.bin';

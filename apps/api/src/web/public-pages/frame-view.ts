@@ -50,9 +50,11 @@ function place(
   t: TFunction,
 ): string {
   const drawn = icon === 'exploreFilled' && !here ? 'explore' : icon;
+  const word = escapeHtml(t(label));
+  // The narrow rail shows the icon alone, so the name stands on the link itself.
   return (
-    `<a class="os-frame__place${here ? ' os-frame__place--here' : ''}" href="${path}"${here ? ' aria-current="page"' : ''}>` +
-    `<i>${serverIcon(drawn, size.icon.standard)}</i><span class="os-frame__word">${escapeHtml(t(label))}</span></a>`
+    `<a class="os-frame__place${here ? ' os-frame__place--here' : ''}" href="${path}" aria-label="${word}"${here ? ' aria-current="page"' : ''}>` +
+    `<i>${serverIcon(drawn, size.icon.standard)}</i><span class="os-frame__word">${word}</span></a>`
   );
 }
 
@@ -78,7 +80,7 @@ export function frameRail(viewer: FrameViewer, path: string, { t, appName }: Pag
     `<div class="os-frame__places">${places.map((one) => place(one, one.path === at, t)).join('')}</div>` +
     (visitor
       ? `<a class="os-frame__enter" href="${escapeHtml(signInPath(path))}" aria-label="${escapeHtml(t('common:ui.visitor.signUp'))}">${serverIcon('profile', size.icon.standard)}</a>` +
-        `<div class="os-frame__card"><p>${escapeHtml(t('common:ui.visitor.prompt'))}</p>${ways(t, path, ['sign-up', 'sign-in'])}</div>`
+        `<div class="os-frame__card">${ways(t, path, ['sign-up', 'sign-in'])}</div>`
       : '') +
     '</nav>'
   );

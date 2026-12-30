@@ -1,6 +1,5 @@
-import { conversations, helpOffers } from '@citizenrun/db';
+import { helpOffers } from '@citizenrun/db';
 import {
-  idAt,
   insertBlock,
   insertCandidacy,
   insertConversation,
@@ -18,10 +17,8 @@ import {
   ERROR_CODES,
   ErrorEnvelopeSchema,
   LIMITS,
-  NEW_CONVERSATIONS_PER_DAY_NEW_ACCOUNT,
   OfferHelpResponseSchema,
   PersonDetailSchema,
-  startMode,
 } from '@citizenrun/shared';
 import type { DmPolicy, ErrorCode, OfferHelpResponse } from '@citizenrun/shared';
 import { and, eq, sql } from 'drizzle-orm';
@@ -147,15 +144,16 @@ async function pairRow(a: string, b: string) {
   return row ?? null;
 }
 
-/** The ids and statuses of a sender's messages in a conversation; never the text. */
-async function messagesBy(conversationId: string, senderId: string) {
-  return testApp.deps.db.execute<{ id: string; status: string }>(
-    sql`select id, status from messages
-        where conversation_id = ${conversationId}::uuid and sender_id = ${senderId}::uuid
-        order by id`,
+/** Everything an offer could have written into a chat of two people. */
+async function chatRows() {
+  const [row] = await testApp.deps.db.execute<{ messages: number; conversations: number }>(
+    sql`select (select count(*)::int from messages) as messages,
+               (select count(*)::int from conversations) as conversations`,
     'objects',
   );
+  return row;
 }
+const NONE = { messages: 0, conversations: 0 };
 
 /** The help_offer notices queued for the pair. */
 async function notices(userId: string, candidateUserId: string): Promise<unknown[]> {
@@ -173,13 +171,6 @@ async function notices(userId: string, candidateUserId: string): Promise<unknown
         'candidateUserId' in data &&
         data.candidateUserId === candidateUserId,
     );
-}
-
-function sendMessage(conversationId: string, auth: TestAuth): Promise<TestResponse> {
-  return testApp.request.post(`/v1/conversations/${conversationId}/messages`, {
-    auth,
-    body: { id: idAt(now()), body: 'Fixture hello' },
-  });
 }
 
 async function turnOffDms(): Promise<void> {
@@ -201,24 +192,17 @@ async function priorOffers(userId: string, count: number, oldest: Date): Promise
 
 describe('POST /v1/users/:id/help', () => {
   it('ok', async () => {
-    // An offer to an eligible claimed candidate records the row, opens an active conversation
-    // with the fixed message and enqueues one notice.
+    // An offer to an eligible claimed candidate records the row and enqueues one notice. It writes no
+    // message and opens no conversation, also while private messages are open and not encrypted.
     const viewer = await member();
     const target = await candidate();
     const answer = await offered(target.id, viewer.auth);
-    expect(answer.offered).toBe(true);
-    expect(answer.conversationId).toMatch(UUID_PATTERN);
+    expect(answer).toEqual({ offered: true, conversationId: null });
     const row = await offerRow(viewer.id, target.id);
     expect(row?.withdrawnAt).toBeNull();
     expect(row?.createdAt.toISOString()).toBe(now().toISOString());
     expect(row?.notifiedAt?.toISOString()).toBe(now().toISOString());
-    expect(await pairRow(viewer.id, target.id)).toEqual({
-      id: answer.conversationId,
-      status: 'active',
-      requestedBy: viewer.id,
-    });
-    const sent = await messagesBy(answer.conversationId ?? '', viewer.id);
-    expect(sent.map((message) => message.status)).toEqual(['sent']);
+    expect(await chatRows()).toEqual(NONE);
     expect(await notices(viewer.id, target.id)).toHaveLength(1);
   });
 
@@ -335,7 +319,7 @@ describe('POST /v1/users/:id/help', () => {
       expect(await offered(target.id, viewer.auth)).toEqual(first);
     }
     expect(await offerRows(viewer.id)).toHaveLength(1);
-    expect(await messagesBy(first.conversationId ?? '', viewer.id)).toHaveLength(1);
+    expect(await chatRows()).toEqual(NONE);
     expect(await notices(viewer.id, target.id)).toHaveLength(1);
   });
 
@@ -368,17 +352,7 @@ describe('POST /v1/users/:id/help', () => {
     expect(await offerRow(viewer.id, target.id)).toBeDefined();
   });
 
-  it('dm_policy none records the offer without a thread', async () => {
-    const viewer = await member();
-    const target = await candidate({ dmPolicy: 'none' });
-    expect(await offered(target.id, viewer.auth)).toEqual({ offered: true, conversationId: null });
-    expect(await offerRow(viewer.id, target.id)).toBeDefined();
-    expect(await pairRow(viewer.id, target.id)).toBeNull();
-    // The notice still goes.
-    expect(await notices(viewer.id, target.id)).toHaveLength(1);
-  });
-
-  it('the dm_policy matrix', async () => {
+  it('stands whoever may write to the candidate', async () => {
     for (const policy of ['everyone', 'following', 'none'] as const satisfies DmPolicy[]) {
       for (const follows of [true, false]) {
         const label = `${policy}, ${follows ? 'following' : 'not following'}`;
@@ -392,48 +366,37 @@ describe('POST /v1/users/:id/help', () => {
           });
         }
         const answer = await offered(target.id, viewer.auth);
-        const expectThread = startMode(policy, follows) !== 'not_allowed';
-        expect(answer.conversationId !== null, label).toBe(expectThread);
-        const pair = await pairRow(viewer.id, target.id);
-        expect(pair?.status ?? null, label).toBe(expectThread ? 'active' : null);
+        expect(answer, label).toEqual({ offered: true, conversationId: null });
         expect(await offerRow(viewer.id, target.id), label).toBeDefined();
+        expect(await notices(viewer.id, target.id), label).toHaveLength(1);
       }
     }
-  });
-
-  it('the offerer cannot send a second message before a reply', async () => {
-    const viewer = await member();
-    const target = await candidate();
-    const { conversationId } = await offered(target.id, viewer.auth);
-    const id = conversationId ?? '';
-    await expectEnvelope(await sendMessage(id, viewer.auth), 'awaiting_reply');
-    expect((await sendMessage(id, target.auth)).status).toBe(201);
-    expect((await sendMessage(id, viewer.auth)).status).toBe(201);
+    expect(await chatRows()).toEqual(NONE);
   });
 
   it('re-offering within 30 days sends no new notification', async () => {
     const viewer = await member();
     const target = await candidate();
-    const { conversationId } = await offered(target.id, viewer.auth);
+    await offered(target.id, viewer.auth);
     expect((await withdraw(target.id, viewer.auth)).status).toBe(200);
-    expect(await offered(target.id, viewer.auth)).toEqual({ offered: true, conversationId });
+    expect((await offered(target.id, viewer.auth)).offered).toBe(true);
     expect(await notices(viewer.id, target.id)).toHaveLength(1);
-    expect(await messagesBy(conversationId ?? '', viewer.id)).toHaveLength(1);
+    expect(await chatRows()).toEqual(NONE);
     expect((await offerRow(viewer.id, target.id))?.withdrawnAt).toBeNull();
   });
 
-  it('an offer 31 days after the last notice notifies again and posts the message again', async () => {
+  it('an offer 31 days after the last notice notifies again', async () => {
     const viewer = await member();
     const target = await candidate();
-    const { conversationId } = await offered(target.id, viewer.auth);
+    await offered(target.id, viewer.auth);
     expect((await withdraw(target.id, viewer.auth)).status).toBe(200);
     await testApp.deps.db
       .update(helpOffers)
       .set({ notifiedAt: ago(31 * DAY_MS) })
       .where(and(eq(helpOffers.userId, viewer.id), eq(helpOffers.candidateUserId, target.id)));
-    expect(await offered(target.id, viewer.auth)).toEqual({ offered: true, conversationId });
+    expect((await offered(target.id, viewer.auth)).offered).toBe(true);
     expect(await notices(viewer.id, target.id)).toHaveLength(2);
-    expect(await messagesBy(conversationId ?? '', viewer.id)).toHaveLength(2);
+    expect(await chatRows()).toEqual(NONE);
     expect((await offerRow(viewer.id, target.id))?.notifiedAt?.toISOString()).toBe(
       now().toISOString(),
     );
@@ -495,66 +458,46 @@ describe('POST /v1/users/:id/help', () => {
     expect(await offerRows(self.id)).toHaveLength(0);
   });
 
-  it('with dms_open off the offer is recorded and no thread is made', async () => {
-    const viewer = await member();
+  it('stands while private messages are paused, and while they are encrypted', async () => {
     const target = await candidate();
     await turnOffDms();
-    expect(await offered(target.id, viewer.auth)).toEqual({ offered: true, conversationId: null });
-    expect(await offerRow(viewer.id, target.id)).toBeDefined();
-    expect(await pairRow(viewer.id, target.id)).toBeNull();
-    expect(await notices(viewer.id, target.id)).toHaveLength(1);
-  });
-
-  it('a new offerer at the new-conversation limit gets the offer and no thread', async () => {
-    const viewer = await member({ createdAt: ago(DAY_MS), onboardedAt: ago(DAY_MS) });
-    for (let index = 0; index < NEW_CONVERSATIONS_PER_DAY_NEW_ACCOUNT; index += 1) {
-      await insertConversation(testApp.deps.db, {
-        users: [viewer.id, (await insertUser(testApp.deps.db)).id],
-        requestedBy: viewer.id,
-        createdAt: ago((index + 1) * MINUTE_MS),
-      });
+    const first = await member();
+    expect(await offered(target.id, first.auth)).toEqual({ offered: true, conversationId: null });
+    await testApp.deps.db.execute(
+      sql`update app_flags set enabled = true where key in ('dms_open', 'protected_chats')`,
+    );
+    const second = await member();
+    expect(await offered(target.id, second.auth)).toEqual({ offered: true, conversationId: null });
+    for (const one of [first, second]) {
+      expect(await offerRow(one.id, target.id)).toBeDefined();
+      expect(await notices(one.id, target.id)).toHaveLength(1);
     }
-    const target = await candidate();
-    expect(await offered(target.id, viewer.auth)).toEqual({ offered: true, conversationId: null });
-    expect(await offerRow(viewer.id, target.id)).toBeDefined();
-    expect(await pairRow(viewer.id, target.id)).toBeNull();
+    expect(await chatRows()).toEqual(NONE);
   });
 
-  it('an existing request from the candidate becomes active with the fixed message', async () => {
-    const viewer = await member();
-    const target = await candidate();
-    const request = await insertConversation(testApp.deps.db, {
-      users: [target.id, viewer.id],
-      status: 'request',
-      requestedBy: target.id,
-    });
-    expect(await offered(target.id, viewer.auth)).toEqual({
-      offered: true,
-      conversationId: request.id,
-    });
-    expect((await pairRow(viewer.id, target.id))?.status).toBe('active');
-    expect(await messagesBy(request.id, viewer.id)).toHaveLength(1);
+  it('leaves a chat of the two as it is, and says which one it is', async () => {
+    for (const status of ['active', 'request', 'declined'] as const) {
+      const viewer = await member();
+      const target = await candidate();
+      const chat = await insertConversation(testApp.deps.db, {
+        users: [target.id, viewer.id],
+        status,
+        requestedBy: target.id,
+        ...(status === 'declined' ? { declinedAt: ago(DAY_MS) } : {}),
+      });
+      const before = await chatRows();
+      const { conversationId } = await offered(target.id, viewer.auth);
+      expect(conversationId, status).toBe(status === 'declined' ? null : chat.id);
+      expect(await pairRow(viewer.id, target.id), status).toMatchObject({ status });
+      expect(await chatRows(), status).toEqual(before);
+      expect(await offerRow(viewer.id, target.id), status).toBeDefined();
+    }
   });
 
-  it('a pair the offerer had declined gets no thread', async () => {
+  it('enqueues no push job itself', async () => {
     const viewer = await member();
     const target = await candidate();
-    const declined = await insertConversation(testApp.deps.db, {
-      users: [target.id, viewer.id],
-      status: 'declined',
-      requestedBy: target.id,
-      declinedAt: ago(DAY_MS),
-    });
-    expect(await offered(target.id, viewer.auth)).toEqual({ offered: true, conversationId: null });
-    expect((await pairRow(viewer.id, target.id))?.status).toBe('declined');
-    expect(await messagesBy(declined.id, viewer.id)).toHaveLength(0);
-    expect(await offerRow(viewer.id, target.id)).toBeDefined();
-  });
-
-  it('the fixed message enqueues no push job', async () => {
-    const viewer = await member();
-    const target = await candidate();
-    expect((await offered(target.id, viewer.auth)).conversationId).not.toBeNull();
+    await offered(target.id, viewer.auth);
     expect(await queuedJobs(testApp.deps.db, 'notify.push')).toEqual([]);
   });
 
@@ -579,21 +522,5 @@ describe('POST /v1/users/:id/help', () => {
     const detail = PersonDetailSchema.parse(await response.json());
     expect(detail.donateUrl).toBeNull();
     expect(detail.volunteerUrl).toBeNull();
-  });
-
-  it('conversations are untouched by a repeat while the offer stands', async () => {
-    const viewer = await member();
-    const target = await candidate();
-    const { conversationId } = await offered(target.id, viewer.auth);
-    const [before] = await testApp.deps.db
-      .select({ lastMessageId: conversations.lastMessageId })
-      .from(conversations)
-      .where(eq(conversations.id, conversationId ?? ''));
-    await offered(target.id, viewer.auth);
-    const [after] = await testApp.deps.db
-      .select({ lastMessageId: conversations.lastMessageId })
-      .from(conversations)
-      .where(eq(conversations.id, conversationId ?? ''));
-    expect(after).toEqual(before);
   });
 });

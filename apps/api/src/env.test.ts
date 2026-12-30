@@ -617,6 +617,12 @@ describe('loadEnv', () => {
       production: load(deployed('production')),
     };
     expect(Object.values(envs).map((env) => env.isIndexable)).toEqual([false, false, false, true]);
+    expect(Object.values(envs).map((env) => env.closedToRobots)).toEqual([
+      false,
+      false,
+      true,
+      false,
+    ]);
     expect(Object.values(envs).map((env) => env.mapUrlsFromRequestOrigin)).toEqual([
       true,
       false,
@@ -975,6 +981,34 @@ describe('map hosts', () => {
     expect(load(infra('ci')).mapUrlsFromRequestOrigin).toBe(false);
     expect(load(deployed('staging')).mapUrlsFromRequestOrigin).toBe(false);
     expect(load(deployed('production')).mapUrlsFromRequestOrigin).toBe(false);
+  });
+});
+
+describe('the key log', () => {
+  const secret = Buffer.alloc(32, 7).toString('base64');
+
+  it('is none without its secret, and beside the database of the application with it', () => {
+    for (const make of [infra.bind(null, 'local'), deployed.bind(null, 'production')]) {
+      expect(load(make()).keyLog).toBeNull();
+      const { keyLog, DATABASE_URL } = load(make({ KEY_LOG_NAME_SECRET: secret }));
+      expect(keyLog?.nameSecret).toBe(secret);
+      const [log, app] = [new URL(keyLog?.databaseUrl ?? ''), new URL(DATABASE_URL)];
+      expect(log.pathname).toBe('/keylog');
+      expect([log.host, log.username]).toEqual([app.host, app.username]);
+    }
+  });
+
+  it('stops the start with a secret that is none, and never shows it', () => {
+    for (const wrong of [
+      `${secret}\n`,
+      'short',
+      '0'.repeat(64),
+      Buffer.alloc(31).toString('base64'),
+    ]) {
+      const error = refusal(infra('local', { KEY_LOG_NAME_SECRET: wrong }));
+      expect(error.variables).toEqual(['KEY_LOG_NAME_SECRET']);
+      expect(error.message).not.toContain(wrong);
+    }
   });
 });
 

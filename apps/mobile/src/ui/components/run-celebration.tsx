@@ -29,7 +29,7 @@ export type RunCelebrationProps = {
   /** It goes: after its time, at a press or at a key. Called once for each time it opens. */
   onEnd: () => void;
   office: { title: string; place: string; illustration: string | null };
-  /** What comes next, in one line. */
+  /** What comes next, in one line, for a screen reader: who sees the plan open needs no words. */
   next: string;
   /** Calls back at any key until the function it answers is called. Left out, only a press ends it. */
   onAnyKey?: (onKey: () => void) => () => void;
@@ -65,7 +65,6 @@ const PLATE: ViewStyle = {
 };
 const TITLE: ViewStyle = { marginTop: space.x6 };
 const OFFICE: ViewStyle = { marginTop: space.x3 };
-const NEXT: ViewStyle = { marginTop: space.x4 };
 // On the plate the drawing keeps its light colors in both themes, as on a page's hero.
 const PLATE_ROLES = {
   ink: color.light.artStart,
@@ -194,7 +193,6 @@ export function RunCelebration({
         <Celebration
           shown={shown}
           office={office}
-          next={next}
           testID={testID}
           onPress={() => {
             if (hears) onEnd();
@@ -208,13 +206,11 @@ export function RunCelebration({
 function Celebration({
   shown,
   office,
-  next,
   testID,
   onPress,
 }: {
   shown: boolean;
   office: RunCelebrationProps['office'];
-  next: string;
   testID: string;
   onPress: () => void;
 }): JSX.Element {
@@ -259,11 +255,6 @@ function Celebration({
               </Text>
               <Text role="body" tone="onHeroSecondary" align="center">
                 {office.place}
-              </Text>
-            </View>
-            <View style={NEXT}>
-              <Text role="body" tone="onHero" align="center">
-                {next}
               </Text>
             </View>
           </View>

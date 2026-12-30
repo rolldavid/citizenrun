@@ -173,10 +173,30 @@ const COVERED: readonly string[] = [
   // An empty place without an author stays of each message.
   'room_messages',
   'chat_attachments',
+  // The protected chats go with the user row, and what is between two people for both.
+  'chat_devices',
+  'chat_identities',
+  'chat_device_lists',
+  'chat_key_packages',
+  'chat_pairings',
+  'chat_device_proofs',
+  'chat_queues',
+  'chat_envelopes',
+  'chat_cursors',
+  'chat_people',
+  'chat_invitations',
+  'chat_welcomes',
+  // Stays only until the key log has given the name up.
+  'chat_log_names',
+  // Names nobody once it was sent.
+  'chat_sealed_files',
 ];
 
 // The tables that hold no user's data, each with the reason.
 const NOT_USER_DATA: Readonly<Record<string, string>> = {
+  closed_sessions: 'hashes of the tokens of closed sessions, with no account',
+  chat_tree_pieces: 'public keys of groups, by their hash, with no account',
+  chat_log_seen: 'the number and hash of the newest state of the key log, which is public',
   issues: 'the issue list a migration loads',
   powers: 'the list of powers a migration loads',
   issue_powers: 'issue links a migration loads',

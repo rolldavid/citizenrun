@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { eq, sql } from 'drizzle-orm';
 import {
@@ -42,6 +42,11 @@ import {
   registerScanValue,
 } from '@citizenrun/db/testing';
 import type { MoneySurfaceFixture, RecordSurfaceFixture } from '@citizenrun/db/testing';
+import {
+  ProtectedChatBodySchema,
+  ProtectedRemovalBodySchema,
+  ProtectedTextBodySchema,
+} from '@citizenrun/messaging/schemas/protected';
 import { addDays } from '@citizenrun/rules';
 import {
   AnswerFiledSurveyBodySchema,
@@ -128,6 +133,7 @@ import { FIXTURE_APPLE, FakeIdentityProviders } from './testing/fakes/identity.t
 import { FIXTURE_CERT_FINGERPRINT, FakeRestoreKey } from './testing/fakes/restore-key.ts';
 import { postSnapshotItem, runAgainstSnapshotItem } from './testing/feed-items.ts';
 import { findTextInTables } from './testing/find-in-tables.ts';
+import { TestPhone, hashOfText, some, wire } from './testing/protected-phone.ts';
 import {
   DEFAULT_FIXTURE_POINT,
   FIXTURE_ADDRESS,
@@ -570,6 +576,34 @@ function pointTexts(): string[] {
 function markedNote(): string {
   return `Fixture note ${marker()}`;
 }
+
+/** Sealed bytes as they come from a device; here they are the marked note, so that a trace of them is found. */
+const sealedNote = (): string => wire(Buffer.from(markedNote(), 'utf8'));
+
+/** Two people with a device each, and the chat between them with its first text. */
+async function protectedPair() {
+  const testApp = await createTestApp();
+  await testApp.deps.db.execute(
+    sql`update app_flags set enabled = true where key = 'protected_chats'`,
+  );
+  const [ann, ben] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
+  const { chat, text, token } = ann.chatWith(ben);
+  const body = { ...chat, start: { ...chat.start, text: { ...text, envelope: sealedNote() } } };
+  const begin = (): Promise<TestResponse> => ann.post('/protected-chats', body);
+  return { testApp, ann, ben, body, token, begin };
+}
+
+/** A sealed text with bytes that mean nothing. */
+const unmarkedText = () => ({
+  message: newId(),
+  period: 1,
+  epoch: 1,
+  envelope: some(),
+  sendNumber: 1,
+  lists: 1,
+  removeHash: hashOfText(some(32)),
+  files: [],
+});
 
 /** A group, open for sending, with one signed-in member, whose email holds no marker. */
 async function groupMember(
@@ -2644,6 +2678,80 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       return { testApp, response, secrets: [] };
     },
   },
+  startProtectedChat: {
+    path: '/v1/protected-chats',
+    fields: ['start.text.envelope'],
+    validBody: () => ({
+      chat: randomUUID(),
+      kind: 'dm',
+      person: UNKNOWN_ID,
+      room: null,
+      start: { period: 1, epoch: 0, previousPlace: null, invitation: null, text: unmarkedText() },
+    }),
+    isValid: (body) => ProtectedChatBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 200,
+    success: async () => {
+      const { testApp, ann, ben, body, token, begin } = await protectedPair();
+      const response = await begin();
+      return { testApp, response, secrets: [token, ann.device, ben.device, body.chat] };
+    },
+    // A period that a new chat cannot have: refused, nothing written.
+    failInside: async () => {
+      const { testApp, ann, body, token } = await protectedPair();
+      const late = { ...body, start: { ...body.start, period: 7 } };
+      const response = await ann.post('/protected-chats', late);
+      await expectEnvelope(response, 'period_over');
+      return { testApp, response, secrets: [token, ann.device, body.chat] };
+    },
+  },
+  sendChatText: {
+    path: `/v1/chat-queues/${UNKNOWN_ID}/texts`,
+    fields: ['envelope', 'removeHash'],
+    validBody: unmarkedText,
+    isValid: (body) => ProtectedTextBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 200,
+    success: async () => {
+      const { testApp, ann, body, begin } = await protectedPair();
+      await ann.took(await begin());
+      const text = { ...ann.text().body, envelope: sealedNote() };
+      const response = await ann.post(`/chat-queues/${body.chat}/texts`, text);
+      return { testApp, response, secrets: [text.message, text.removeHash, body.chat, ann.device] };
+    },
+    failInside: async () => {
+      const { testApp, ann, body, begin } = await protectedPair();
+      await ann.took(await begin());
+      const text = { ...ann.text().body, envelope: sealedNote(), epoch: 7 };
+      const response = await ann.post(`/chat-queues/${body.chat}/texts`, text);
+      await expectEnvelope(response, 'epoch_over');
+      return { testApp, response, secrets: [text.message, text.removeHash, body.chat, ann.device] };
+    },
+  },
+  removeChatText: {
+    path: `/v1/chat-queues/${UNKNOWN_ID}/removals`,
+    fields: ['token'],
+    validBody: () => ({ message: newId(), token: some(32) }),
+    isValid: (body) => ProtectedRemovalBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 204,
+    success: async () => {
+      const { testApp, ann, body, token, begin } = await protectedPair();
+      await ann.took(await begin());
+      const { message } = body.start.text;
+      const response = await ann.post(`/chat-queues/${body.chat}/removals`, { message, token });
+      return { testApp, response, secrets: [token, message, body.chat] };
+    },
+    // From a session that belongs to no device.
+    failInside: async () => {
+      const { testApp, ann, body, token } = await protectedPair();
+      const { message } = body.start.text;
+      const other = await ann.another();
+      const response = await other.post(`/chat-queues/${body.chat}/removals`, { message, token });
+      await expectEnvelope(response, 'device_not_active');
+      return { testApp, response, secrets: [token, message, body.chat] };
+    },
+  },
   sendRoomMessage: {
     path: `/v1/rooms/${UNKNOWN_ID}/messages`,
     fields: ['body', 'fileName'],
@@ -2957,6 +3065,27 @@ function otherSortCursor(): string {
 const NO_USER_TEXT: Readonly<Record<string, string>> = {
   setIssues: 'Issue ids from the reference list and starred flags.',
   listChats: 'An enumerated filter and an opaque cursor the server made.',
+  addChatDeviceEntry: 'A signed entry with ids, public keys and times, and a number.',
+  resetChatIdentity: 'A signed entry with ids, public keys and times.',
+  giveChatPackages: 'Public keys and times.',
+  openChatPairing: 'A random id and the public half of an exchange.',
+  answerChatPairing: 'A signed entry, bytes sealed for the new device, and numbers.',
+  answerChatDeviceValue: 'A random id, a value the server gave and a signature that is good once.',
+  readChatIdentities: 'User ids, hashes and numbers.',
+  readChatLogState: 'The number of an epoch.',
+  followChatLog: 'The numbers of two epochs.',
+  readOwnChatLog: 'How many entries a device knows.',
+  claimChatPackages: 'Ids of a chat, of people and of devices.',
+  listChatQueues: 'An opaque cursor the server made.',
+  readChatEnvelopes: 'Ids of chats, and places.',
+  markChatFetched: 'Ids of chats, and places.',
+  markChatRead: 'The id of a message.',
+  createChatFile: 'The id of a chat and a size.',
+  linkChatFiles: 'Ids of files.',
+  askChatRejoin: 'Public keys.',
+  changeChatGroup: 'A sealed change of the keys and bytes sealed for devices; no text is in one.',
+  startChatPeriod: 'The start of a group; the text it may carry is the one of startProtectedChat.',
+  reportFromProtectedChat: 'A random id and a user id.',
   listInvitations: 'An opaque cursor the server made.',
   inviteToGroup: 'User ids only.',
   setGroupRole: 'An enumerated role.',

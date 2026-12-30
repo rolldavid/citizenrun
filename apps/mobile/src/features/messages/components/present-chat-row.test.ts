@@ -40,6 +40,7 @@ function thread(fields: Partial<ChatThread> = {}): ChatThread {
     unread: true,
     muted: false,
     subject: null,
+    personId: null,
     ...fields,
   };
 }

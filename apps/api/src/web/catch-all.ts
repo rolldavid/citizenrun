@@ -26,13 +26,14 @@ import type { Viewer } from '../middleware/session.ts';
 import { readSessionCookie } from '../middleware/session-cookie.ts';
 import type { ApiEnv as RouterEnv } from '../router.ts';
 import { landingOpen } from '../services/explore/landing-open.ts';
+import { appBar } from './app-bar.ts';
 import { webAssetsFor } from './assets.ts';
 import type { WebAssets } from './assets.ts';
 import {
   buildPublicPageData,
   renderDataBlock,
   renderHeadTags,
-  withAppBarPlace,
+  withAppBar,
   withViewer,
 } from './inject.ts';
 import type { PublicPageResult } from './inject.ts';
@@ -53,7 +54,13 @@ import { postPage } from './public-pages/post.ts';
 import { signInHead, signInView } from './public-pages/sign-in-view.ts';
 import { userPage } from './public-pages/user.ts';
 import { resolveRecordPage } from './record-pages.ts';
-import { fillShell, fillShellParts, pageDataBlock, renderPageHead } from './shell.ts';
+import {
+  closeHeadToRobots,
+  fillShell,
+  fillShellParts,
+  pageDataBlock,
+  renderPageHead,
+} from './shell.ts';
 
 const PLAIN_TEXT = 'text/plain; charset=utf-8';
 const HTML = 'text/html; charset=utf-8';
@@ -105,14 +112,19 @@ function shellFor(viewer: Viewer | null, html: string): string {
   return withViewer(html, viewer === null ? 'visitor' : 'account');
 }
 
-/** A public page's body for this visitor: with the announcement bar's height where the app is offered. */
+/** A page's head as this environment sends it: `noindex` where the site is closed to robots. */
+function headFor(env: Deps['env'], head: string): string {
+  return env.closedToRobots ? closeHeadToRobots(head) : head;
+}
+
+/** A public page's body for this visitor: with the announcement bar where the app is offered. */
 function bodyFor(c: Context<RouterEnv>, env: Deps['env'], body: string): string {
   const offered = appOfferedTo(classifyUserAgent(c.req.header('user-agent')), {
     host: brandVariant(env.variant).host,
     appStoreUrl: env.APP_STORE_URL,
     playStoreUrl: env.PLAY_STORE_URL,
   });
-  return offered ? withAppBarPlace(body) : body;
+  return offered ? withAppBar(body, appBar(pageContextOf(env))) : body;
 }
 
 /** The `unknown` class's answer: the shell with status 404, the not-found title and `noindex`. */
@@ -171,7 +183,7 @@ async function recordPageShell(
   }
   const html = fillShellParts(
     assets.shellAt(c.req.path),
-    renderPageHead(result.meta, appName, origin),
+    headFor(deps.env, renderPageHead(result.meta, appName, origin)),
     pageDataBlock(result.data),
   );
   return shellResponse(c, assets, shellFor(viewer, html), 200);
@@ -287,7 +299,7 @@ function publicPageResponse(
           viewer,
           fillShellParts(
             assets.shellAt(c.req.path),
-            result.head,
+            headFor(deps.env, result.head),
             bodyFor(c, deps.env, result.body),
             result.heroImage,
           ),
@@ -350,7 +362,10 @@ async function exploreShell(
   return shellResponse(
     c,
     assets,
-    shellFor(viewer, fillShellParts(assets.shellAt(c.req.path, query), head, body)),
+    shellFor(
+      viewer,
+      fillShellParts(assets.shellAt(c.req.path, query), headFor(deps.env, head), body),
+    ),
     200,
   );
 }
@@ -384,7 +399,11 @@ async function landingShell(
   });
   const body = landingView({ open, card: landingCard(first, ctx, readAt) }, ctx);
   // No place for the announcement bar: the app shows none over the landing.
-  const html = fillShellParts(assets.shellAt(LANDING_PATH), head, body + renderDataBlock(data));
+  const html = fillShellParts(
+    assets.shellAt(LANDING_PATH),
+    headFor(deps.env, head),
+    body + renderDataBlock(data),
+  );
   return shellResponse(c, assets, shellFor(null, html), 200);
 }
 

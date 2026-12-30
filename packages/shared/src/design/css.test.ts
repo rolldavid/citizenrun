@@ -14,6 +14,7 @@ import {
   SHELL_CSS,
   tokensCss,
 } from './css.ts';
+import { appBarRules } from './css-frame.ts';
 import { px } from './css-values.ts';
 import { issue } from './issues.ts';
 import { landingNight } from './landing.ts';
@@ -180,9 +181,12 @@ const PUBLIC_HERO_SELECTORS = [
   '.os-hero__note',
 ];
 
-/** The hero stylesheet after its custom properties. */
+/** What stands between the custom properties and the hero's own rules: the bar over it, and the app under it. */
+const OVER_PUBLIC_HERO = [...appBarRules({ states: true }), '#os-hero~#root{visibility:hidden}'];
+
+/** The hero stylesheet after its custom properties and the bar over it. */
 function publicHeroRules(): string {
-  return PUBLIC_HERO_CSS.slice(`${tokensCss()}\n`.length);
+  return PUBLIC_HERO_CSS.slice([tokensCss(), ...OVER_PUBLIC_HERO, ''].join('\n').length);
 }
 
 /** Every stop color of every linear gradient, in both themes. */
@@ -512,6 +516,33 @@ describe('server CSS from tokens', () => {
     expect(rules).toContain(`#os-hero[data-app-bar]{--bar:${String(size.getAppBar)}px}`);
   });
 
+  it('every page that keeps the announcement bar its place draws it there, and the landing does not', () => {
+    const sheets = [
+      EXPLORE_HERO_CSS,
+      SIGN_IN_HERO_CSS,
+      PAGE_HERO_CSS,
+      OFFICE_HERO_CSS,
+      PUBLIC_HERO_CSS,
+    ];
+    const rules = appBarRules().join('\n');
+    const bar = rules.split('\n').find((line) => line.startsWith('.os-app-bar{')) ?? '';
+    expect(declarationValue(bar, 'height')).toBe(px(size.getAppBar));
+    expect(declarationValue(bar, 'position')).toBe('fixed');
+    for (const sheet of sheets) {
+      expect(sheet).toContain('#os-hero[data-app-bar]{');
+      expect(sheet).toContain(rules);
+      for (const [, name] of rules.matchAll(/var\((--[\w-]+)\)/g)) {
+        expect(sheet, name).toContain(`${name ?? ''}:`);
+      }
+      // The app's own bar is there under the view: it is read once.
+      expect(sheet).toContain('#os-hero~#root{visibility:hidden}');
+    }
+    expect(LANDING_HERO_CSS).not.toContain('.os-app-bar');
+    // Closed, and without scripts, it is not there, whatever else says how it is laid out.
+    expect(rules).toContain('.os-app-bar[hidden]{display:none}');
+    expect(rules).toContain('@media (scripting:none){.os-app-bar{display:none}}');
+  });
+
   it('PUBLIC_HERO_CSS starts with the token properties', () => {
     expect(PUBLIC_HERO_CSS.startsWith(tokensCss())).toBe(true);
     expect(PUBLIC_HERO_CSS.split('\n').slice(0, TOKENS_CSS_LINES.length)).toEqual(TOKENS_CSS_LINES);
@@ -525,7 +556,9 @@ describe('server CSS from tokens', () => {
     expect(PUBLIC_HERO_RULE_LINES.length).toBe(41);
     expect(publicHeroRules().split('\n')).toEqual(PUBLIC_HERO_RULE_LINES);
     // Joined as the document page joins its parts: one line feed between the properties and each rule.
-    expect(PUBLIC_HERO_CSS).toBe([tokensCss(), ...PUBLIC_HERO_RULE_LINES].join('\n'));
+    expect(PUBLIC_HERO_CSS).toBe(
+      [tokensCss(), ...OVER_PUBLIC_HERO, ...PUBLIC_HERO_RULE_LINES].join('\n'),
+    );
     expect(DOCUMENT_PAGE_CSS).toBe(
       [FONT_FACE_CSS, tokensCss(), ...DOCUMENT_PAGE_RULE_LINES].join('\n'),
     );

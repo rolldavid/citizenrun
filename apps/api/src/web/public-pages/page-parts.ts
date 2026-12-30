@@ -42,9 +42,10 @@ export function closedParts(heading: string, heads: readonly PartHead[], group: 
   }
   const rows = heads.map(({ id, title, line }) => {
     const said = line === null ? title : `${title}. ${line}`;
+    // The space between the two is not seen; without it the words shown are not the words of the name.
     return (
       `<h3${id === 'where' ? ' class="os-page__part--where"' : ''}><button type="button" class="os-page__part" ${control(`${group}-${id}`)} aria-expanded="false" aria-label="${escapeHtml(said)}">` +
-      `<span class="os-page__said"><b>${escapeHtml(title)}</b>${line === null ? '' : `<span>${escapeHtml(line)}</span>`}</span>${serverIcon('chevronDown', size.icon.medium)}</button></h3>`
+      `<span class="os-page__said"><b>${escapeHtml(title)}</b>${line === null ? '' : ` <span>${escapeHtml(line)}</span>`}</span>${serverIcon('chevronDown', size.icon.medium)}</button></h3>`
     );
   });
   // Beside a wide page the place stands on its map, so it is no part of the page there.

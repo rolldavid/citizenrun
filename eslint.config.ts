@@ -25,6 +25,7 @@ export default defineConfig([
     '**/node_modules/**',
     '**/dist/**',
     '**/.expo/**',
+    'vendor/**',
     'apps/mobile/ios/**',
     'apps/mobile/android/**',
     'apps/mobile/public/**',

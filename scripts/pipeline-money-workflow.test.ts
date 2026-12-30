@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { withoutTwins } from '../pipeline/engine/twins.ts';
+import { MONEY_BULK_DATASETS } from '../pipeline/money/bulk.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 // PIPE-wf-money: the weekly build, the state stage, the daily state lobbying run (D-945), the
@@ -1188,8 +1189,7 @@ describe('pipeline-money.yml and a campaign own spending (D-945)', () => {
     }
   });
 
-  it('the weekly money-bulk reads fec-oppexp', async () => {
-    const { MONEY_BULK_DATASETS } = await import('../pipeline/money/bulk.ts');
+  it('the weekly money-bulk reads fec-oppexp', () => {
     expect(MONEY_BULK_DATASETS).toContain('fec-oppexp');
     // The Monday chain bulk phase names no --datasets, so it reads every dataset of the list.
     const dispatchRun = runOf(steps(job('dispatch')).find((step) => step.id === 'run') ?? {});

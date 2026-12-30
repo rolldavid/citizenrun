@@ -9,7 +9,8 @@ import {
 /** One rule of a rate-limit policy (L-rate-limit-memory, L-rate-limit-db). */
 export type RateLimitRule = {
   // 'user' rules apply only when a viewer exists; 'network' is the /48 of an IPv6 address
-  subject: 'user' | 'ip' | 'network';
+  // and 'session' counts each session of that viewer for itself
+  subject: 'user' | 'session' | 'ip' | 'network';
   action: string; // the action segment of the key, lower snake_case
   limit: number; // requests allowed per window
   window: '1m' | '1h' | '1d';
@@ -333,6 +334,49 @@ export const RATE_LIMIT_POLICIES = {
   'rooms.join': [{ subject: 'user', action: 'roomj', limit: 30, window: '1m', store: 'db' }],
   'rooms.send': [{ subject: 'user', action: 'rooms', limit: 30, window: '1m', store: 'db' }],
   'rooms.write': [{ subject: 'user', action: 'roomw', limit: 120, window: '1m', store: 'db' }],
+  // Protected chats. A person with two devices online reads twice for each text. For each session, so
+  // that one without a device takes nothing from the others.
+  'protected.read': [{ subject: 'session', action: 'pcr', limit: 240, window: '1m', store: 'db' }],
+  // Reads of requests that wait for this person, which strangers send.
+  'protected.requests': [
+    { subject: 'session', action: 'pcq', limit: 60, window: '1m', store: 'db' },
+  ],
+  // The routes that read one chat or some. The service counts them under one of the two above once it
+  // knows which; this one only ends a flood before that.
+  'protected.chatRead': [
+    { subject: 'session', action: 'pcc', limit: 1_200, window: '1m', store: 'db' },
+  ],
+  'protected.send': [{ subject: 'user', action: 'pcs', limit: 60, window: '1m', store: 'db' }],
+  'protected.write': [{ subject: 'user', action: 'pcw', limit: 240, window: '1m', store: 'db' }],
+  'protected.devices': [{ subject: 'user', action: 'pcd', limit: 30, window: '1m', store: 'db' }],
+  // What changes the signed list of the own devices. For each session, so that whoever has another one
+  // cannot keep the owner from taking a device off. By the day the service counts what was signed.
+  'protected.entries': [
+    { subject: 'session', action: 'pce', limit: 10, window: '1m', store: 'db' },
+  ],
+  // Each answer uses up packages of the devices it names: forty bring in the largest group.
+  'protected.packages': [
+    { subject: 'user', action: 'pcp', limit: 40, window: '1m', store: 'db' },
+    { subject: 'user', action: 'pcp_day', limit: 500, window: '1d', store: 'db' },
+  ],
+  // Encrypted files of protected chats: a text has ten, each with a small picture of its own.
+  'protected.files': [{ subject: 'user', action: 'pcf', limit: 60, window: '1m', store: 'db' }],
+  // The state of the key log and what lies between two, for whoever watches it. Without a sign-in, so for
+  // each address, and for the visitors of one IPv6 /48 together.
+  'keyLog.state': [
+    { subject: 'ip', action: 'keylog_state', limit: 600, window: '1h', store: 'memory' },
+    { subject: 'network', action: 'keylog_state', limit: 6000, window: '1h', store: 'memory' },
+  ],
+  // One answer holds up to 500 epochs and a megabyte.
+  'keyLog.follow': [
+    { subject: 'ip', action: 'keylog_follow', limit: 60, window: '1h', store: 'memory' },
+    { subject: 'network', action: 'keylog_follow', limit: 600, window: '1h', store: 'memory' },
+  ],
+  // A device asks once a day, and when its own list or handle changed.
+  'keyLog.own': [
+    { subject: 'session', action: 'keylog_own', limit: 20, window: '1h', store: 'db' },
+    { subject: 'user', action: 'keylog_own', limit: 60, window: '1h', store: 'db' },
+  ],
   'chats.read': [{ subject: 'user', action: 'chatr', limit: 120, window: '1m', store: 'db' }],
   'chats.links': [{ subject: 'user', action: 'chatl', limit: 120, window: '1m', store: 'db' }],
   // As many as the list: the app reads the two together at each message.

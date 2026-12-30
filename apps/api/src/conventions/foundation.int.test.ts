@@ -29,6 +29,8 @@ const CLIENT_HEADER_EXEMPT_OPERATIONS: readonly string[] = [
   'getCalendarFeed',
   'getOpenApiDocument',
   'receiveResendWebhook',
+  'readChatLogState',
+  'followChatLog',
 ];
 const HSTS = 'max-age=31536000; includeSubDomains';
 const STATIC_FILE = '/favicon.ico';

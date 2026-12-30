@@ -83,7 +83,27 @@ describe('presentResultsHead', () => {
     expect(presentResultsHead({ ...FILTERED, total: null }, t, 'en')).toEqual({
       title: 'Offices in your districts',
       count: null,
+      isSeen: true,
     });
+  });
+
+  it("is on the screen only where it says more than the whole country's offices", () => {
+    const seen = (data: ExploreReadyData, place: string | null = null): boolean =>
+      presentResultsHead(data, t, 'en', place).isSeen;
+    const scoped = (scope: 'mine' | 'state' | 'nation'): ExploreReadyData => ({
+      ...FILTERED,
+      filters: { ...FILTERED.filters, scope },
+    });
+    expect(seen(exploreVisitor.data)).toBe(false);
+    expect(seen({ ...exploreVisitor.data, selectedIssueId: 'rent-housing' })).toBe(false);
+    expect(seen(scoped('nation'))).toBe(false);
+    expect(seen(exploreVisitorZip.data)).toBe(true);
+    expect(seen(scoped('mine'))).toBe(true);
+    expect(seen(scoped('state'))).toBe(true);
+    expect(seen(exploreVisitor.data, 'Fixture County')).toBe(true);
+    const show = { office: false, candidate: true };
+    const { data } = exploreVisitor;
+    expect(seen({ ...data, filters: { ...data.filters, show } })).toBe(true);
   });
 
   it("says nothing of the districts over offices that are everyone's", () => {
@@ -113,19 +133,6 @@ describe('presentResultsHead', () => {
   it('a visitor reads their ZIP code, or the country without one', () => {
     expect(headOf(exploreVisitorZip.data)).toBe('Offices near 00000\u00a0·\u00a038');
     expect(headOf(exploreVisitor.data)).toBe('Offices across the country');
-  });
-
-  it('follows the part of the list that is being read, with no count of another part', () => {
-    const [first] = MIXED.grid.items;
-    if (first === undefined) throw new Error('the fixture has no item');
-    const items = (['mine', 'nation'] as const).map((phase) => ({ ...first, phase }));
-    const data = { ...MIXED, total: 38, grid: { ...MIXED.grid, items } };
-    const reading = (part: ExplorePhase | null) => presentResultsHead(data, t, 'en', null, part);
-    expect(reading(null)).toEqual({ title: 'Offices in your districts', count: '\u00a0·\u00a038' });
-    expect(reading('nation')).toEqual({ title: 'Offices across the country', count: null });
-    expect(reading('mine')).toEqual(reading(null));
-    // The list was read again and has no such part now.
-    expect(reading('state')).toEqual(reading(null));
   });
 
   it("never says the country over a person's own offices", () => {
@@ -199,7 +206,7 @@ describe('presentPhaseHeadings', () => {
     },
   });
 
-  it('names each part of the list where it begins', () => {
+  it('names each part of the list where it begins, but for the whole country', () => {
     const data = phased(['mine', 'mine', 'state', 'state', 'nation', 'nation']);
     expect(headOf(data)).toBe('Offices in your districts\u00a0·\u00a04');
     expect(presentPhaseHeadings(data, t)).toEqual([
@@ -207,7 +214,8 @@ describe('presentPhaseHeadings', () => {
       null,
       'More offices in North Carolina',
       null,
-      'Offices across the country',
+      // The offices of the whole country go on with no line before them.
+      null,
       null,
     ]);
   });
@@ -217,18 +225,15 @@ describe('presentPhaseHeadings', () => {
     expect(presentPhaseHeadings(data, t)).toEqual([
       null,
       'More offices in North Carolina that touch Rent',
-      'Offices across the country that touch Rent',
+      null,
     ]);
   });
 
   it('a part with nothing in it has no heading, and the list begins with the first that has', () => {
-    expect(presentPhaseHeadings(phased(['mine', 'nation']), t)).toEqual([
-      null,
-      'Offices across the country',
-    ]);
+    expect(presentPhaseHeadings(phased(['mine', 'nation']), t)).toEqual([null, null]);
     const none = phased(['state', 'nation'], { total: 0 });
     expect(headOf(none)).toBe('Offices in North Carolina');
-    expect(presentPhaseHeadings(none, t)).toEqual([null, 'Offices across the country']);
+    expect(presentPhaseHeadings(none, t)).toEqual([null, null]);
   });
 
   it('says where the own districts begin after the offices that stood in for them', () => {
@@ -278,7 +283,9 @@ describe('presentSortOption', () => {
 
   it('says that the pay per hour is an estimate before it is chosen', () => {
     expect(presentSortHelp('pay_hourly', t)).toBe('An estimate, from the hours a week');
-    expect(presentSortHelp('deadline', t)).toBeNull();
+    for (const sort of ['overall', 'pay_term', 'deadline'] as const) {
+      expect(presentSortHelp(sort, t), sort).toBeNull();
+    }
   });
 });
 

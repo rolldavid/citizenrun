@@ -19,7 +19,8 @@ import { BLOCK_PAIR, seedPosts } from './050-posts.ts';
 import type { SeedPost } from './050-posts.ts';
 
 // Seed step 070-reposts-conversations (TEST-seed-social): the message settings, 34 reposts with
-// their counters, 10 office shares, 10 conversations with 90 messages and one repost notification,
+// their counters, 10 office shares, 10 conversations with 90 messages (test data of a local stack: none
+// where `withoutChats` is set) and one repost notification,
 // all dated from the anchor. Message text is written only through the message-body module. Every
 // object is deleted and written before the first row write. Logs carry counts only.
 
@@ -352,8 +353,11 @@ async function seedSocialStep(tx: Tx, ctx: SeedContext): Promise<void> {
   const photoMessageId = messageId(photoConversation, 6);
   const photoKeys = messageMediaKeys(photoConversationId, photoMessageId);
   const dhash = await seedPhotoDhash(image.w1080);
-  await putJpeg(ctx, photoKeys.full, image.w1080);
-  await putJpeg(ctx, photoKeys.thumb, image.w320);
+  const written = ctx.withoutChats === true ? [] : conversationList;
+  if (written.length > 0) {
+    await putJpeg(ctx, photoKeys.full, image.w1080);
+    await putJpeg(ctx, photoKeys.thumb, image.w320);
+  }
 
   // Row writes start here.
   // 1. The reposts' counters, then the reposts and shares, the conversations and the notification.
@@ -422,7 +426,7 @@ async function seedSocialStep(tx: Tx, ctx: SeedContext): Promise<void> {
 
   // 6. Conversations, their members and messages, then the read markers.
   let messageCount = 0;
-  for (const conversation of conversationList) {
+  for (const conversation of written) {
     const id = conversationId(conversation);
     const first = conversation.messages[0];
     if (first === undefined) {
@@ -545,7 +549,7 @@ async function seedSocialStep(tx: Tx, ctx: SeedContext): Promise<void> {
     step: '070-reposts-conversations',
     reposts: reposts.length,
     shares: SEED_SHARES,
-    conversations: conversationList.length,
+    conversations: written.length,
     messages: messageCount,
     notifications: 1,
   });

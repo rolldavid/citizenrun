@@ -199,23 +199,25 @@ describe('a file in a message', () => {
     );
     renderWithProviders(part(AGENDA, { onSaveFile }));
     const card = screen.getByTestId('messages.file');
-    expect(card.textContent).toBe('Meeting agenda.pdfPDF · 184 KB');
-    expect(card.getAttribute('aria-label')).toBe('Save Meeting agenda.pdf');
+    expect(card.textContent).toBe('Meeting agenda.pdf PDF · 184 KB');
+    // The name holds what the card shows, so whoever speaks to the page can say what they see.
+    expect(card.getAttribute('aria-label')).toBe('Save Meeting agenda.pdf, PDF · 184 KB');
     fireEvent.click(card);
-    expect(card.textContent).toBe('Meeting agenda.pdfSaving');
+    expect(card.textContent).toBe('Meeting agenda.pdf Saving');
+    expect(card.getAttribute('aria-label')).toBe('Save Meeting agenda.pdf, Saving');
     fireEvent.click(card);
     expect(onSaveFile.mock.calls).toEqual([[AGENDA]]);
     await act(async () => {
       done();
       await Promise.resolve();
     });
-    expect(card.textContent).toBe('Meeting agenda.pdfPDF · 184 KB');
+    expect(card.textContent).toBe('Meeting agenda.pdf PDF · 184 KB');
   });
 
   it('is no button while it is on its way', () => {
     renderWithProviders(part(AGENDA, {}, { isSent: false }));
     expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.getByTestId('messages.file').textContent).toBe('Meeting agenda.pdfPDF · 184 KB');
+    expect(screen.getByTestId('messages.file').textContent).toBe('Meeting agenda.pdf PDF · 184 KB');
   });
 });
 
