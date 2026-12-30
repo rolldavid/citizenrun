@@ -1,7 +1,7 @@
 // Regression tests for non-elected special districts, inactive local offices, Illinois small
 // township assessor statutory removal (35 ILCS 200/2-5), Texas constable source citations, and
 // live-ballot precedence guards.
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BOfficeSchema } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
@@ -136,9 +136,9 @@ describe('non-elected special districts and inactive local offices', () => {
         .flatMap((row) => sourceHosts(row)),
     );
 
-    expect(file.removals.length).toBeGreaterThanOrEqual(5500);
-    expect(file.removals.filter((r) => r.reason === 'landowners_or_members').length).toBe(556);
-    expect(file.removals.filter((r) => r.reason === 'unverified_electorate').length).toBe(29);
+    expect(file.removals.length).toBeGreaterThanOrEqual(4900);
+    expect(file.removals.filter((r) => r.reason === 'landowners_or_members').length).toBe(0);
+    expect(file.removals.filter((r) => r.reason === 'unverified_electorate').length).toBe(0);
     expect(
       file.removals.filter((r) => r.reason === 'office_not_elected').length,
     ).toBeGreaterThanOrEqual(2840);
@@ -248,9 +248,9 @@ describe('non-elected special districts and inactive local offices', () => {
   it('gives confirmed 2027 ballots precedence over both special-district and targeted local office removals', async () => {
     const file = await loadVerifiedBoardSizes();
 
-    // Pick a real FL landowner-chosen special district removal and a real OH village-clerk removal.
+    // Pick a real FL appointed special district removal and a real OH village-clerk removal.
     const flRemoval = file.removals.find(
-      (r) => r.state === 'FL' && r.reason === 'landowners_or_members',
+      (r) => r.state === 'FL' && r.reason === 'appointed_not_elected',
     );
     const ohRemoval = file.removals.find(
       (r) =>
@@ -262,21 +262,21 @@ describe('non-elected special districts and inactive local offices', () => {
 
     const flData = verifiedBoardSizesForState(file, 'FL');
     const flOffice = sampleOffice({
-      source_key: 'fl-test-cdd',
-      slug: 'fl-test-cdd',
+      source_key: 'fl-test-appointed-sd',
+      slug: 'fl-test-appointed-sd',
       jurisdiction_key: flRemoval.unit_key,
       district_key: flRemoval.unit_key,
       office_type_id: 'special-district-board',
-      title: 'Test CDD Board',
+      title: 'Test Appointed Special District Board',
     });
     const flRef = sampleRef({
-      slug: 'fl-test-cdd',
+      slug: 'fl-test-appointed-sd',
       jurisdiction_key: flRemoval.unit_key,
       district_key: flRemoval.unit_key,
       office_type_id: 'special-district-board',
     });
 
-    // Without 2027 ballot proof, the landowner district blank is removed.
+    // Without 2027 ballot proof, the appointed special district blank is removed.
     const flWithoutBallot = applyVerifiedBoardSizes({
       data: flData,
       checkedAt: '2026-12-30T00:00:00.000Z',
@@ -380,5 +380,44 @@ describe('non-elected special districts and inactive local offices', () => {
     expect(township).toBeDefined();
     expect(township?.offices.some((o) => o.key === 'township-assessor-small')).toBe(false);
     expect(township?.offices.some((o) => o.key === 'township-assessor')).toBe(true);
+  });
+
+  it('keeps landowner-elected, unverified-electorate, and dated-ballot special districts off the removal list', async () => {
+    const text = await readFile(
+      join(repoRoot(), 'data/board-size-rules/non-elected-special-districts.yaml'),
+      'utf8',
+    );
+    const doc = parse(text) as {
+      removals: readonly { state: string; unit_key: string; reason: string }[];
+    };
+
+    const retainedReasons = new Set(['landowners_or_members', 'unverified_electorate']);
+    const badReasons = doc.removals.filter((r) => retainedReasons.has(r.reason));
+    expect(badReasons, 'landowner-elected and unverified districts must remain active').toEqual([]);
+
+    const confirmedElected = new Set([
+      'census:207053',
+      'census:218201',
+      'census:251557',
+      'census:113860',
+    ]);
+    const badUnits = doc.removals.filter((r) => confirmedElected.has(r.unit_key));
+    expect(badUnits, 'confirmed voter-elected boards must not be removed').toEqual([]);
+
+    const cyclesDir = join(repoRoot(), 'data/local-cycles');
+    const cycleFiles = (await readdir(cyclesDir)).filter((f) => f.endsWith('.yaml'));
+    const datedUnits = new Set<string>();
+    for (const fileName of cycleFiles) {
+      const cycleText = await readFile(join(cyclesDir, fileName), 'utf8');
+      for (const match of cycleText.matchAll(/\b(census:\d+)\b/g)) {
+        const key = match[1];
+        if (key !== undefined) datedUnits.add(key);
+      }
+    }
+    const datedRemovals = doc.removals.filter((r) => datedUnits.has(r.unit_key));
+    expect(
+      datedRemovals,
+      'removed special districts must not have dated local election cycles',
+    ).toEqual([]);
   });
 });
