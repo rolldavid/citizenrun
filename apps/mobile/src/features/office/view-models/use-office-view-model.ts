@@ -17,7 +17,8 @@ import type { ItemMenu } from '@/lib/view-models/common.types';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
 
-import { officeSignUpSubject } from '../components/office-page-loader';
+import { officeSignUpSubject, useOfficePage } from '../components/office-page-loader';
+import { OFFICE_TEST_IDS } from '../components/office-test-ids';
 import { officePlaceholderFromPage } from '../data/office-page-data';
 import { useOffice } from '../data/use-office';
 import { useOfficeCandidatePages } from '../data/use-office-candidate-pages';
@@ -235,10 +236,13 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
     // The page's placeholder is shown while its request runs.
     vm = { ...view, data: view.data, refreshing: view.refreshing || office.isPlaceholderData };
   }
+  // The server's view stands until what draws the page is here: loading blocks never replace it.
+  const page = useOfficePage();
   usePublicHeroRemoval({
     tookPageData: answer !== null,
     chromeShown: publicPage !== null,
-    ready: vm.status === 'ready',
+    ...(page.parts === null ? {} : { list: OFFICE_TEST_IDS.screen }),
+    ready: vm.status === 'ready' && (page.parts !== null || page.failed),
   });
   return vm;
 }

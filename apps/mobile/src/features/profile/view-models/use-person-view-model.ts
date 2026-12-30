@@ -21,6 +21,8 @@ import type { ViewerIssue } from '@/lib/view-models/win.types';
 import { useViewerPresence } from '@/lib/viewer';
 import { links } from '@/platform/links';
 
+import { usePersonPage } from '../components/person-page-loader';
+import { PERSON_TEST_IDS } from '../components/person-test-ids';
 import { useMapStyle } from '../data/use-map-style';
 import { useClaimPerson } from '../data/use-claim-person';
 import { useHelpOffer } from '../data/use-help-offer';
@@ -317,7 +319,7 @@ export function usePersonViewModel(slug: string, { answer, person }: PersonFirst
                 ? {
                     seatMap: {
                       office: mapOffice.data ?? null,
-                      name: answer?.place?.slug === mapSlug ? (answer.place?.name ?? null) : null,
+                      name: answer?.place?.slug === mapSlug ? answer.place.name : null,
                       meta: mapStyle.data,
                       open: openExploreOnOffice,
                     },
@@ -355,10 +357,13 @@ export function usePersonViewModel(slug: string, { answer, person }: PersonFirst
     // The page's placeholder is shown while its request runs.
     vm = { ...view, data: view.data, refreshing: view.refreshing || person.isPlaceholderData };
   }
+  // The server's view stands until what draws the page is here: loading blocks never replace it.
+  const page = usePersonPage();
   usePublicHeroRemoval({
     tookPageData: answer !== null,
     chromeShown: publicPage !== null,
-    ready: vm.status === 'ready',
+    ...(page.parts === null ? {} : { list: PERSON_TEST_IDS.screen }),
+    ready: vm.status === 'ready' && (page.parts !== null || page.failed),
   });
   return vm;
 }
