@@ -88,7 +88,7 @@ jobs:
     # Runs once staging exists: it reads the staging Environment's data bucket (D-561).
     # Logs print counts only, and the job uploads no artifact (D-116).
     # Runs on the daily 10:43 schedule or ops-snapshot/ops-reconcile dispatch (not the hourly alarm cron).
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '43 10 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command != 'job-alarms' && inputs.command != 'daily-exception-report' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')))
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '43 10 * * *' || inputs.catch_up == '43 10 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command != 'job-alarms' && inputs.command != 'daily-exception-report' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')))
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -147,7 +147,7 @@ jobs:
   # Lightweight hourly job-alarms check at minute 13: looks back 3 hours, reports root/blocking
   # failures first, and writes reports/ops/job-alarms.json for operator alerting.
   job-alarms:
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '13 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'job-alarms'))
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '13 * * * *' || inputs.catch_up == '13 * * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'job-alarms'))
     runs-on: ubuntu-24.04
     permissions:
       contents: read
