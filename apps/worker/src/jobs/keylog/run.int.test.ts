@@ -100,6 +100,23 @@ describe('J-keylog.run', () => {
     }
   });
 
+  it('is idempotent', async () => {
+    const id = await person();
+    await run();
+    const log = new KeyLog(keyLog);
+    const first = await log.state();
+    await run();
+    // As if the run had ended between the log and the note that it is done.
+    await db().execute(
+      sql`update chat_log_names set wanted = nextval('chat_log_names_order'), wanted_at = now()`,
+    );
+    const again = await run();
+    expect(lines(again, 'keylog.done')).toMatchObject([{ epochs: 0, entries: 0, waiting: 0 }]);
+    expect(await log.state()).toEqual(first);
+    expect(await log.lookup({ type: 'account', account: id })).not.toBeNull();
+    expect(await alerts()).toEqual([]);
+  });
+
   it('signs again every hour without a change, so that a state is never old', async () => {
     await run();
     clock.advance(50 * 60_000);
