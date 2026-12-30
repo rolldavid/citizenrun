@@ -83754,3 +83754,159 @@
   cadence: monthly
   schedule: { workflow: pipeline-bundle.yml, job: base, cron: '17 9 * * 0' }
   credit: false
+
+- id: pa-warren-local-directory
+  kind: crawl_host
+  name: 'Warren County Officials Handbook'
+  publisher: 'Warren County Government'
+  url: https://warrencountypa.gov/DocumentCenter/View/3431/2026-Officials-Handbook
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official annual Officials Handbook PDF published by Warren County, Pennsylvania. Streamed transiently in memory; drops address, phone, and email fields and keeps township supervisors and tax collectors with printed terms.'
+  licence_spdx: null
+  attribution: 'Warren County Government'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [warrencountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://warrencountypa.gov/DocumentCenter/View/3431/2026-Officials-Handbook',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Table-driven PA county local directory reader for Warren County township supervisors and tax collectors (no auditors printed).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-wayne-local-directory
+  kind: crawl_host
+  name: 'Wayne County Planning Office Municipal Index'
+  publisher: 'Wayne County Department of Planning'
+  url: https://planning.waynecountypa.gov/DocumentCenter/View/8058/Municipal-Index
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Municipal Index PDF published by the Wayne County Department of Planning. Streamed transiently in memory; drops contact PII and retains township supervisors and tax collectors (undated; confirm with November 2025 results).'
+  licence_spdx: null
+  attribution: 'Wayne County Department of Planning'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [planning.waynecountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://planning.waynecountypa.gov/DocumentCenter/View/8058/Municipal-Index',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Table-driven PA county local directory reader for Wayne County township supervisors and tax collectors (no auditors printed).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-potter-local-directory
+  kind: crawl_host
+  name: 'Potter County Municipal Pages'
+  publisher: 'Potter County Government'
+  url: https://pottercountypa.gov/business_detail_T15_R22.php
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official per-township municipal pages published by Potter County, Pennsylvania. Streamed transiently in memory; drops contact PII and keeps supervisors, auditors, and tax collectors (undated; confirm with November 2025 results).'
+  licence_spdx: null
+  attribution: 'Potter County Government'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [pottercountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://pottercountypa.gov/business_detail_T15_R22.php',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Table-driven PA county local directory reader for Potter County per-township pages (business_detail_T15_R*.php).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-northumberland-local-directory
+  kind: crawl_host
+  name: 'Northumberland County Municipal Directory'
+  publisher: 'Northumberland County Government'
+  url: https://northumberlandcountypa.gov/category/municipality/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official paginated municipal directory published by Northumberland County, Pennsylvania. Streamed transiently in memory; drops contact PII and keeps township supervisors, auditors, and tax collectors.'
+  licence_spdx: null
+  attribution: 'Northumberland County Government'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [northumberlandcountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://northumberlandcountypa.gov/category/municipality/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Table-driven PA county local directory reader for Northumberland County paginated municipal pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-fulton-local-directory
+  kind: crawl_host
+  name: 'Fulton County Township Pages'
+  publisher: 'Fulton County Government'
+  url: https://www.co.fulton.pa.us/municipalities-wells-township.php
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official per-township pages published by Fulton County, Pennsylvania. Streamed transiently in memory; skips site-wide county commissioner header and drops contact PII while retaining township supervisors, auditors, and tax collectors.'
+  licence_spdx: null
+  attribution: 'Fulton County Government'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [www.co.fulton.pa.us]
+  robots_decisions:
+    - {
+        url: 'https://www.co.fulton.pa.us/municipalities-wells-township.php',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Table-driven PA county local directory reader for Fulton County per-township pages (municipalities-<name>-township.php).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-luzerne-lwv-directory
+  kind: crawl_host
+  name: 'League of Women Voters of the Wilkes-Barre Area 2026 Directory'
+  publisher: 'League of Women Voters of the Wilkes-Barre Area'
+  url: https://www.lwvwba.org/Docs/2026_Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Private civic directory published by the League of Women Voters of the Wilkes-Barre Area. Second source only (disabled for primary ingestion); confirm all names on official township sites.'
+  licence_spdx: null
+  attribution: 'League of Women Voters of the Wilkes-Barre Area'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [www.lwvwba.org]
+  robots_decisions:
+    - {
+        url: 'https://www.lwvwba.org/Docs/2026_Directory.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Second-source-only PA county directory reference for Luzerne County townships (disabled in county-local-directories.yaml; prints supervisors and tax collectors, no auditors).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

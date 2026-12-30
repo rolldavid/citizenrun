@@ -22,6 +22,7 @@ import {
   parsePaArmstrongDirectoryPages,
   parsePaBeaverDirectoryPages,
   parsePaCentreDirectoryPages,
+  parsePaCountyTownshipPageHtml,
   parsePaCumberlandMuniHtml,
   parsePaErieDirectoryPages,
   parsePaJuniataDirectoryPages,
@@ -30,6 +31,7 @@ import {
   parsePaMonroeMunicipalitiesHtml,
   parsePaPikeDirectoryPages,
   parsePaSnyderDirectoryPages,
+  parsePaTownshipDirectoryPdfPages,
   parsePaVenangoTaxCollectorsHtml,
   parsePaWyomingTaxCollectorsPages,
 } from './pa-nj-county-directories.ts';
@@ -953,5 +955,78 @@ describe('New Jersey fallback municipal and school directory parsers', () => {
       ['nj-barnegat-boe', 'Primary Member'],
       ['nj-missed-boe', 'Fallback Fill'],
     ]);
+  });
+
+  it('parses Warren/Wayne PDF township directories with terms and strips contact PII', () => {
+    const entry = entryFor('pa-warren-local-directory');
+    const pages = [
+      [
+        [{ x: 72, y: 740, width: 90, str: 'Columbus Township' }],
+        [{ x: 72, y: 720, width: 60, str: 'Supervisors' }],
+        [{ x: 72, y: 705, width: 160, str: 'Jordan Maple 2029 (555) 010-1234' }],
+        [{ x: 72, y: 690, width: 160, str: 'Morgan Birch 2027 jordan@example.invalid' }],
+        [
+          {
+            x: 72,
+            y: 670,
+            width: 180,
+            str: 'Tax Collector: Taylor Cedar 2029 P.O. Box 100 Example',
+          },
+        ],
+        [{ x: 72, y: 650, width: 100, str: 'Secretary: Avery Pine' }],
+      ],
+    ];
+    const rows = parsePaTownshipDirectoryPdfPages(
+      pages,
+      entry,
+      'https://warrencountypa.gov/DocumentCenter/View/3431/2026-Officials-Handbook',
+      '2026-12-30',
+    );
+    expect(rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd])).toEqual([
+      ['Columbus township', 'Township Supervisor', 'Jordan Maple', '2029'],
+      ['Columbus township', 'Township Supervisor', 'Morgan Birch', '2027'],
+      ['Columbus township', 'Tax Collector', 'Taylor Cedar', '2029'],
+    ]);
+    for (const row of rows) {
+      expect(row.holder?.full ?? '').not.toMatch(PII_RE);
+      expect(row.quote).not.toMatch(PII_RE);
+    }
+  });
+
+  it('parses Fulton township HTML while skipping site header county commissioners', () => {
+    const entry = entryFor('pa-fulton-local-directory');
+    const html = `<!doctype html><html><body>
+      <header><p>County Commissioners: Casey Header, Riley Header</p></header>
+      <main>
+        <h1>Wells Township</h1>
+        <p>County Commissioners: Casey Header</p>
+        <h3>Supervisors</h3>
+        <ul>
+          <li>Jordan Maple</li>
+          <li>Morgan Birch</li>
+        </ul>
+        <h3>Auditors</h3>
+        <ul><li>Taylor Cedar</li></ul>
+        <p>Tax Collector: Avery Pine</p>
+      </main>
+    </body></html>`;
+    const rows = parsePaCountyTownshipPageHtml(
+      html,
+      entry,
+      'https://www.co.fulton.pa.us/municipalities-wells-township.php',
+      '2026-12-30',
+    );
+    expect(rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Wells township', 'Township Supervisor', 'Jordan Maple'],
+      ['Wells township', 'Township Supervisor', 'Morgan Birch'],
+      ['Wells township', 'Township Auditor', 'Taylor Cedar'],
+      ['Wells township', 'Tax Collector', 'Avery Pine'],
+    ]);
+  });
+
+  it('keeps Luzerne LWV directory disabled as second-source-only', () => {
+    const entry = entryFor('pa-luzerne-lwv-directory');
+    expect(entry.enabled).toBe(false);
+    expect(entry.notes).toMatch(/second source only/iu);
   });
 });

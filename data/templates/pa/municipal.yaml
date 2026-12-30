@@ -1225,6 +1225,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+          quote: In boroughs providing for three elected auditors, one auditor shall be elected at each municipal election for a term of six years.
+          citation: 8 Pa.C.S. § 806(a)(3)(i)
       - key: borough-controller
         office_type: city-officer
         applies_to:

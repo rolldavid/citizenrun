@@ -23,6 +23,11 @@ import { allCrawlStates } from '../crawl/daily.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { loadSeasonFilings } from '../lib/data-files.ts';
 import type { SeasonFilingEntry } from '../lib/data-files.ts';
+import {
+  evaluatePaCountyNoticeAlarms,
+  readPaLycomingOfficesNotice,
+} from '../sources/pa-lycoming-offices-notice.ts';
+export { evaluatePaCountyNoticeAlarms, readPaLycomingOfficesNotice };
 import type { RunContext, StateCode } from '../lib/runner.ts';
 import { loadTimezoneRegister } from '../lib/timezones.ts';
 import type { OfficeCoverageRecord } from './office-coverage.ts';
