@@ -10,6 +10,7 @@ import {
   addIsoDays,
   diffIsoDays,
   evaluateExaSeatClock,
+  unreadHeldUrls,
 } from './exa-clock.ts';
 import type { ExaSeatClockInput } from './exa-clock.ts';
 
@@ -561,5 +562,64 @@ describe('Clock 7: annual_structural', () => {
     });
     expect(alreadyDone.fire).toBe(false);
     if (!alreadyDone.fire) expect(alreadyDone.skipReason).toBe('already_completed_cycle');
+  });
+});
+
+describe('Held-address-first hard gate in evaluateExaSeatClock', () => {
+  it('refuses paid Exa search (held_address_unread) until every held URL from input or registry is read', () => {
+    const held = [
+      'https://www.fixture-county.gov/elected-officials/',
+      'https://www.fixture-county.gov/directory.pdf',
+    ];
+
+    expect(unreadHeldUrls(held, [])).toEqual([
+      'https://www.fixture-county.gov/elected-officials',
+      'https://www.fixture-county.gov/directory.pdf',
+    ]);
+
+    // 1. Unread heldUrls blocks firing even inside an open window.
+    const blocked = evaluateExaSeatClock({
+      lane: 'seat_flip_handover',
+      today: '2027-01-12',
+      termStart: '2027-01-01',
+      holderMissingOrExpired: true,
+      heldUrls: held,
+      readUrls: ['https://www.fixture-county.gov/elected-officials'],
+    });
+    expect(blocked).toMatchObject({
+      fire: false,
+      skipReason: 'held_address_unread',
+      clockReason: 'seat_flip_handover:skip:held_address_unread',
+    });
+
+    // 2. Registry lookup via unitKey/geoid also blocks until all discovered addresses are read.
+    const blockedByLookup = evaluateExaSeatClock({
+      lane: 'post_certification',
+      today: '2026-12-10',
+      certificationDeadline: '2026-12-01',
+      hasCertifiedResult: false,
+      geoid: '37183',
+      heldAddressLookup: (key) =>
+        key === '37183' ? ['https://www.wake.gov/elections/results.pdf'] : [],
+      readUrls: [],
+    });
+    expect(blockedByLookup).toMatchObject({
+      fire: false,
+      skipReason: 'held_address_unread',
+    });
+
+    // 3. Once every held address has been read, the clock permits Exa to fire.
+    const allowed = evaluateExaSeatClock({
+      lane: 'seat_flip_handover',
+      today: '2027-01-12',
+      termStart: '2027-01-01',
+      holderMissingOrExpired: true,
+      heldUrls: held,
+      readUrls: new Set([
+        'https://www.fixture-county.gov/elected-officials',
+        'https://www.fixture-county.gov/directory.pdf',
+      ]),
+    });
+    expect(allowed.fire).toBe(true);
   });
 });

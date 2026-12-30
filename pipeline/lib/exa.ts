@@ -32,6 +32,7 @@ import {
 import type { PipelineEnv } from '../env.ts';
 import { bucketKeys } from './bucket.ts';
 import type { DataBucket } from './bucket.ts';
+import { unreadHeldUrls } from './exa-clock.ts';
 
 /** 30-day cache TTL for non-empty Exa search hits. */
 export const EXA_CACHE_HIT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -39,6 +40,69 @@ export const EXA_CACHE_HIT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 export const EXA_CACHE_MISS_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 /** Minimum spacing between live outbound Exa requests (<= 5 QPS). */
 export const EXA_MIN_REQUEST_SPACING_MS = 200;
+
+/**
+ * Soft-200 bot-challenge HTML marker regex (Cloudflare, Akamai, WAF).
+ * Checked even on HTTP 200 responses so challenge interstitials are never accepted or re-paid for.
+ */
+export const SOFT_200_BOT_CHALLENGE_RE =
+  /Just a moment|Client Challenge|cf-browser-verification|Access Denied|Checking your browser|Verify you are human/i;
+
+/**
+ * Inspects an HTML snippet (even on HTTP 200) for bot-challenge interstitials.
+ * Returns the matched challenge phrase, or `null` when clean.
+ */
+export function detectSoft200BotChallenge(htmlSnippet: string): string | null {
+  const match = SOFT_200_BOT_CHALLENGE_RE.exec(htmlSnippet.slice(0, 32_768));
+  return match === null ? null : match[0];
+}
+
+function normalizeHostKey(hostOrUrl: string): string | null {
+  const trimmed = hostOrUrl.trim().toLowerCase();
+  if (trimmed === '') return null;
+  if (trimmed.includes('://')) {
+    try {
+      return new URL(trimmed).hostname.toLowerCase().replace(/\.+$/u, '');
+    } catch {
+      return null;
+    }
+  }
+  const bare = (trimmed.split(/[/?#]/u, 1)[0] ?? '').replace(/:\d+$/u, '').replace(/\.+$/u, '');
+  return bare.includes('.') ? bare : null;
+}
+
+export type Soft200VerificationResult =
+  | { readonly ok: true }
+  | {
+      readonly ok: false;
+      readonly reason: 'bot_blocked';
+      readonly host: string;
+      readonly marker: string;
+    };
+
+/**
+ * Verifies an HTML response snippet (even on HTTP 200) against the soft-200 bot-challenge guard
+ * and marks the host as bot-blocked on the supplied tracker when detected.
+ */
+export function verifyExaHtmlNotBotBlocked(
+  url: string,
+  _status: number,
+  htmlSnippet: string,
+  tracker?: Pick<PipelineExa, 'markBotBlockedHost' | 'isBotBlockedHost'>,
+): Soft200VerificationResult {
+  const host = normalizeHostKey(url) ?? '';
+  if (host !== '' && tracker?.isBotBlockedHost(host) === true) {
+    return { ok: false, reason: 'bot_blocked', host, marker: 'previously_bot_blocked' };
+  }
+  const marker = detectSoft200BotChallenge(htmlSnippet);
+  if (marker !== null) {
+    if (host !== '') {
+      tracker?.markBotBlockedHost(host);
+    }
+    return { ok: false, reason: 'bot_blocked', host, marker };
+  }
+  return { ok: true };
+}
 
 const ExaCachedResultSchema = z.strictObject({
   id: z.string().nullable(),
@@ -118,6 +182,8 @@ export const ExaRunAuditSchema = z.strictObject({
 export type ExaRunAudit = z.infer<typeof ExaRunAuditSchema>;
 
 export type ExaBlockReason =
+  | 'held_address_unread'
+  | 'bot_blocked_host'
   | 'no_api_key'
   | 'stopped_file'
   | 'circuit_open'
@@ -129,6 +195,17 @@ export type ExaBlockReason =
   | 'auth_failed'
   | 'rate_limited'
   | 'provider_error';
+
+export type ExaSearchGuardOptions = {
+  /** Free/discovered held URLs for this body/unit; Exa refuses paid search while any remain unread. */
+  readonly heldUrls?: readonly string[];
+  /** Held URLs already read/attempted for free. */
+  readonly readUrls?: ReadonlySet<string> | readonly string[];
+  /** Optional unitKey or 5-digit county GEOID to look up held URLs via `heldAddressLookup`. */
+  readonly unitKey?: string;
+  /** Optional target host being queried; refused immediately if marked bot-blocked. */
+  readonly targetHost?: string;
+};
 
 export type ExaSearchOutcome =
   | {
@@ -179,12 +256,19 @@ export type PipelineExaOptions = {
   readonly maxDollarsPerRun?: number;
   /** Injectable Exa client for tests; created from env.EXA_API_KEY when omitted. */
   readonly client?: ExaClient | null;
+  /** Optional held-address registry lookup (`data/discovered/exa-*.json`) for held-address-first gating. */
+  readonly heldAddressLookup?: (key: string) => readonly string[];
+  /** Optional pre-seeded set of hosts already known to serve soft-200 bot challenges. */
+  readonly initialBotBlockedHosts?: readonly string[];
   readonly now?: () => Date;
   readonly sleep?: (ms: number) => Promise<unknown>;
 };
 
 export interface PipelineExa {
-  search(request: ExaSearchRequest): Promise<ExaSearchOutcome>;
+  search(request: ExaSearchRequest, guard?: ExaSearchGuardOptions): Promise<ExaSearchOutcome>;
+  markBotBlockedHost(hostOrUrl: string): void;
+  isBotBlockedHost(hostOrUrl: string): boolean;
+  botBlockedHosts(): readonly string[];
   stats(): ExaBudgetStats;
   flushAudit(): Promise<void>;
 }
@@ -277,6 +361,26 @@ export function createPipelineExa(opts: PipelineExaOptions): PipelineExa {
   let stoppedReason: ExaBlockReason | null = null;
   let lastRequestAtMs = 0;
   const auditEntries: ExaRunAuditEntry[] = [];
+  const botBlockedHostSet = new Set<string>();
+  if (opts.initialBotBlockedHosts !== undefined) {
+    for (const h of opts.initialBotBlockedHosts) {
+      const norm = normalizeHostKey(h);
+      if (norm !== null) botBlockedHostSet.add(norm);
+    }
+  }
+
+  function markBotBlockedHost(hostOrUrl: string): void {
+    const norm = normalizeHostKey(hostOrUrl);
+    if (norm !== null) {
+      botBlockedHostSet.add(norm);
+    }
+  }
+
+  function isBotBlockedHost(hostOrUrl: string): boolean {
+    const norm = normalizeHostKey(hostOrUrl);
+    if (norm === null) return false;
+    return botBlockedHostSet.has(norm);
+  }
 
   async function writeStopFile(
     month: string,
@@ -343,11 +447,94 @@ export function createPipelineExa(opts: PipelineExaOptions): PipelineExa {
   }
 
   return {
-    async search(request) {
+    async search(request, guard) {
       const startMs = now().getTime();
       const queryHash = hashExaQuery(request);
       const worstCaseMicroUsd = estimateExaSearchCostMicroUsd(request);
       const at = now();
+
+      // Hard Gate 1 (Held-address-first): refuse paid Exa search until every free/held address is read.
+      const combinedHeld: string[] = [];
+      if (guard?.heldUrls !== undefined) combinedHeld.push(...guard.heldUrls);
+      if (
+        guard?.unitKey !== undefined &&
+        guard.unitKey !== '' &&
+        opts.heldAddressLookup !== undefined
+      ) {
+        combinedHeld.push(...opts.heldAddressLookup(guard.unitKey));
+      }
+      if (unreadHeldUrls(combinedHeld, guard?.readUrls).length > 0) {
+        blocked += 1;
+        const durationMs = Math.max(0, now().getTime() - startMs);
+        recordAudit({
+          at: at.toISOString(),
+          query_hash: queryHash,
+          endpoint: 'search',
+          search_type: request.type,
+          cached: false,
+          dry_run: opts.dryRun,
+          status: null,
+          result_count: 0,
+          cost_micro_usd: 0,
+          duration_ms: durationMs,
+          outcome: 'blocked',
+          reason: 'held_address_unread',
+        });
+        opts.log.warn('exa.search_blocked', {
+          queryHash,
+          searchType: request.type,
+          reason: 'held_address_unread',
+          durationMs,
+        });
+        return {
+          ok: false,
+          blocked: true,
+          reason: 'held_address_unread',
+          queryHash,
+          costMicroUsd: 0,
+          results: [],
+        };
+      }
+
+      // Hard Gate 2 (Bot-blocked host guard): never re-pay Exa for a host marked bot-blocked.
+      const explicitHostBlocked =
+        guard?.targetHost !== undefined && isBotBlockedHost(guard.targetHost);
+      const allIncludedDomainsBlocked =
+        request.includeDomains !== undefined &&
+        request.includeDomains.length > 0 &&
+        request.includeDomains.every((domain) => isBotBlockedHost(domain));
+      if (explicitHostBlocked || allIncludedDomainsBlocked) {
+        blocked += 1;
+        const durationMs = Math.max(0, now().getTime() - startMs);
+        recordAudit({
+          at: at.toISOString(),
+          query_hash: queryHash,
+          endpoint: 'search',
+          search_type: request.type,
+          cached: false,
+          dry_run: opts.dryRun,
+          status: null,
+          result_count: 0,
+          cost_micro_usd: 0,
+          duration_ms: durationMs,
+          outcome: 'blocked',
+          reason: 'bot_blocked_host',
+        });
+        opts.log.warn('exa.search_blocked', {
+          queryHash,
+          searchType: request.type,
+          reason: 'bot_blocked_host',
+          durationMs,
+        });
+        return {
+          ok: false,
+          blocked: true,
+          reason: 'bot_blocked_host',
+          queryHash,
+          costMicroUsd: 0,
+          results: [],
+        };
+      }
 
       // Layer 3: Persistent R2 SHA-256 query cache (free on hit, even in dry-run).
       const cached = await readFreshCache(queryHash, at);
@@ -711,6 +898,14 @@ export function createPipelineExa(opts: PipelineExaOptions): PipelineExa {
           results: [],
         };
       }
+    },
+
+    markBotBlockedHost,
+
+    isBotBlockedHost,
+
+    botBlockedHosts() {
+      return [...botBlockedHostSet].sort();
     },
 
     stats() {

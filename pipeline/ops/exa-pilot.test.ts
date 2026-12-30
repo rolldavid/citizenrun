@@ -578,4 +578,65 @@ describe('runExaPilot', () => {
     expect(out.leads).toHaveLength(1);
     expect(out.leads[0]?.clock_reason).toBe('off_ballot_cancel:class_a_unopposed');
   });
+
+  it('rejects soft-200 bot-challenge HTML during live verification and marks the host bot-blocked', async () => {
+    const bucket = createMemoryBucket();
+    const { log } = captureLogger();
+    const now = new Date('2026-12-30T12:00:00.000Z');
+    const env = makeEnv();
+
+    const fetcher = makeFakeFetcher(bucket, {
+      'https://waf-county.nc.gov/elections/results': {
+        status: 200,
+        contentType: 'text/html; charset=utf-8',
+        body: '<html><head><title>Just a moment...</title></head><body>Verify you are human</body></html>',
+      },
+      'https://waf-county.nc.gov/elections/other': {
+        status: 200,
+        contentType: 'text/html; charset=utf-8',
+        body: '<html><body>Clean page on already-blocked host</body></html>',
+      },
+    });
+
+    const client = makeFakeExaClient({
+      'NC soft200 test': [
+        { url: 'https://waf-county.nc.gov/elections/results', title: 'Results' },
+        { url: 'https://waf-county.nc.gov/elections/other', title: 'Other' },
+      ],
+    });
+    const ctx = createRunContext({ env, now, bucket, fetcher, log });
+    const exa = createPipelineExa({
+      bucket,
+      env,
+      log,
+      runId: ctx.runId,
+      dryRun: false,
+      client,
+      now: () => now,
+      sleep: () => Promise.resolve(),
+    });
+
+    const out = await runExaPilot(ctx, {
+      states: ['NC'],
+      gapClasses: ['canvass_filing'],
+      verifyLive: true,
+      dryRun: false,
+      targets: [
+        {
+          id: 'soft-200-target',
+          gapClass: 'canvass_filing',
+          state: 'NC',
+          label: 'NC soft-200 WAF check',
+          query: 'NC soft200 test',
+          searchType: 'auto',
+        },
+      ],
+      exa,
+      hostRules: HOST_RULES,
+    });
+
+    expect(out.leads).toHaveLength(0);
+    expect(exa.isBotBlockedHost('waf-county.nc.gov')).toBe(true);
+    expect(out.report.by_class[0]?.verification_rejected).toBe(2);
+  });
 });

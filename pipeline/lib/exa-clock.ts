@@ -72,6 +72,7 @@ export type ExaClockScope = 'county' | 'unit' | 'state' | 'registry';
 
 export type ExaClockSkipReason =
   | 'free_already_updated'
+  | 'held_address_unread'
   | 'invalid_date'
   | 'outside_window'
   | 'election_too_far'
@@ -92,7 +93,61 @@ export type ExaSeatClockBase = {
   readonly today: string;
   /** True when free/public sources already updated this target; unconditionally skips Exa. */
   readonly freeAlreadyUpdated?: boolean;
+  /** Free/discovered addresses already held for this body/unit (from data/discovered/ or caller). */
+  readonly heldUrls?: readonly string[];
+  /** Held addresses that have already been read/attempted for free. */
+  readonly readUrls?: ReadonlySet<string> | readonly string[];
+  /** Optional unitKey or 5-digit county GEOID used with `heldAddressLookup`. */
+  readonly unitKey?: string;
+  readonly geoid?: string;
+  /** Optional lookup into committed `data/discovered/exa-*.json` registries. */
+  readonly heldAddressLookup?: (key: string) => readonly string[];
 };
+
+/** Normalizes a held URL for read-tracking comparison (https, lowercase host, no fragment or trailing slash). */
+export function normalizeHeldUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (trimmed === '') return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:') parsed.protocol = 'https:';
+    if (parsed.protocol !== 'https:') return null;
+    parsed.hash = '';
+    if (parsed.pathname.length > 1 && parsed.pathname.endsWith('/')) {
+      parsed.pathname = parsed.pathname.replace(/\/+$/u, '');
+    }
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Returns every normalized held URL that has not yet been read.
+ * Used by the held-address-first Exa gate to refuse paid searches until all free/held addresses are read.
+ */
+export function unreadHeldUrls(
+  heldUrls: readonly string[] | undefined,
+  readUrls: ReadonlySet<string> | readonly string[] | undefined,
+): readonly string[] {
+  if (heldUrls === undefined || heldUrls.length === 0) return [];
+  const readSet = new Set<string>();
+  if (readUrls !== undefined) {
+    for (const raw of readUrls) {
+      const norm = normalizeHeldUrl(raw);
+      if (norm !== null) readSet.add(norm);
+    }
+  }
+  const unread: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of heldUrls) {
+    const norm = normalizeHeldUrl(raw);
+    if (norm === null || seen.has(norm)) continue;
+    seen.add(norm);
+    if (!readSet.has(norm)) unread.push(norm);
+  }
+  return unread;
+}
 
 export type FilingWindowClockInput = ExaSeatClockBase & {
   readonly lane: 'filing_window';
@@ -262,6 +317,21 @@ function skipDecision(
 export function evaluateExaSeatClock(input: ExaSeatClockInput): ExaSeatClockDecision {
   if (input.freeAlreadyUpdated === true) {
     return skipDecision(input.lane, 'free_already_updated');
+  }
+
+  // Held-address-first hard gate: refuse paid Exa search until every free/held address has been read.
+  const combinedHeld: string[] = [];
+  if (input.heldUrls !== undefined) combinedHeld.push(...input.heldUrls);
+  if (input.heldAddressLookup !== undefined) {
+    if (input.unitKey !== undefined && input.unitKey !== '') {
+      combinedHeld.push(...input.heldAddressLookup(input.unitKey));
+    }
+    if (input.geoid !== undefined && input.geoid !== '') {
+      combinedHeld.push(...input.heldAddressLookup(input.geoid));
+    }
+  }
+  if (unreadHeldUrls(combinedHeld, input.readUrls).length > 0) {
+    return skipDecision(input.lane, 'held_address_unread');
   }
 
   const todayMs = parseIsoDateUtcMs(input.today);

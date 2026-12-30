@@ -1302,9 +1302,9 @@ export type BodiesRegisters = {
   readonly verifiedUnits: ReadonlySet<string>;
   /** `data/legistar-discovery.yaml`'s clients. */
   readonly legistarClients: readonly LegistarDiscoveryClient[];
-  /** Live-verified meeting portals from `data/discovered/meeting-portals.json`. */
+  /** Live-verified vendor mirrors & portals from `data/discovered/exa-vendor-mirrors-and-portals.json`. */
   readonly discoveredPortals?: readonly DiscoveredMeetingPortal[];
-  /** Live-verified county directories from `data/discovered/county-directories.json`. */
+  /** Live-verified county directories from `data/discovered/exa-county-directories.json`. */
   readonly discoveredCountyDirectories?: readonly DiscoveredCountyDirectory[];
 };
 
@@ -1313,7 +1313,7 @@ function isLinkOnly(entry: SourceEntry): boolean {
 }
 
 /**
- * Returns crawlable discovered meeting portal URLs (PrimeGov / eScribe) matching a state hint.
+ * Returns crawlable discovered meeting portal URLs matching a state code.
  * CivicClerk portals are metadata-only (`crawlable: false`) and are never returned as crawl targets.
  */
 export function discoveredCrawlablePortalsForState(
@@ -1321,7 +1321,7 @@ export function discoveredCrawlablePortalsForState(
   portals: readonly DiscoveredMeetingPortal[],
 ): readonly DiscoveredMeetingPortal[] {
   const code = state.toUpperCase();
-  return portals.filter((portal) => portal.crawlable && portal.state_hint === code);
+  return portals.filter((portal) => portal.crawlable && portal.state === code);
 }
 
 /** The registers from `data/`. */

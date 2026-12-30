@@ -13,6 +13,8 @@ import {
   ExaRunAuditSchema,
   ExaStoppedSchema,
   createPipelineExa,
+  detectSoft200BotChallenge,
+  verifyExaHtmlNotBotBlocked,
 } from './exa.ts';
 
 function fakeClient(
@@ -392,5 +394,136 @@ describe('createPipelineExa', () => {
       expect(stopFile).toMatchObject({ month: '2026-12', reason: 'http_402', run_id: 'run-402' });
       expect(fakeFetch).toHaveBeenCalledTimes(1);
     }
+  });
+
+  it('enforces the held-address-first hard gate (refuses paid Exa search until every held address is read)', async () => {
+    const bucket = createMemoryBucket();
+    const { log } = captureLogger();
+    const client = fakeClient(() =>
+      Promise.resolve({
+        requestId: 'req-after-read',
+        results: [],
+        costMicroUsd: 4_000,
+        costEstimated: false,
+        status: 200,
+      }),
+    );
+
+    const exa = createPipelineExa({
+      bucket,
+      env: BASE_ENV,
+      log,
+      runId: 'run-held-gate',
+      dryRun: false,
+      client,
+      heldAddressLookup: (key) =>
+        key === 'census:194726' ? ['https://www.charlottenc.gov/City-Council'] : [],
+      now: () => new Date('2026-12-30T10:00:00.000Z'),
+      sleep: () => Promise.resolve(),
+    });
+
+    // Unread held URL from explicit heldUrls refuses search with 0 API calls and $0 spend.
+    const blockedDirect = await exa.search(
+      { query: 'City of Fixture council', type: 'lite' },
+      { heldUrls: ['https://www.fixture.gov/council/'], readUrls: [] },
+    );
+    expect(blockedDirect).toMatchObject({
+      ok: false,
+      blocked: true,
+      reason: 'held_address_unread',
+      costMicroUsd: 0,
+    });
+
+    // Unread held URL from registry lookup via unitKey also refuses search.
+    const blockedLookup = await exa.search(
+      { query: 'Charlotte NC city council', type: 'lite' },
+      { unitKey: 'census:194726', readUrls: [] },
+    );
+    expect(blockedLookup).toMatchObject({
+      ok: false,
+      blocked: true,
+      reason: 'held_address_unread',
+      costMicroUsd: 0,
+    });
+    expect(client.calls).toHaveLength(0);
+
+    // Once the held URL has been read, paid search is allowed.
+    const allowed = await exa.search(
+      { query: 'Charlotte NC city council', type: 'lite' },
+      { unitKey: 'census:194726', readUrls: ['https://www.charlottenc.gov/City-Council/'] },
+    );
+    expect(allowed.ok).toBe(true);
+    expect(client.calls).toHaveLength(1);
+  });
+
+  it('enforces the soft-200 bot-challenge guard and never accepts or re-pays for a bot-blocked host', async () => {
+    const samples = [
+      '<html><head><title>Just a moment...</title></head><body></body></html>',
+      '<html><body>Client Challenge required</body></html>',
+      '<div id="cf-browser-verification">Checking...</div>',
+      '<h1>Access Denied</h1><p>Reference #18.abc</p>',
+      '<p>Checking your browser before accessing this site.</p>',
+      '<title>Verify you are human</title>',
+    ];
+    for (const html of samples) {
+      expect(detectSoft200BotChallenge(html)).not.toBeNull();
+    }
+    expect(
+      detectSoft200BotChallenge('<html><body><h1>City Council Members</h1></body></html>'),
+    ).toBeNull();
+
+    const bucket = createMemoryBucket();
+    const { log } = captureLogger();
+    const client = fakeClient(() => Promise.reject(new Error('must not pay for bot-blocked host')));
+    const exa = createPipelineExa({
+      bucket,
+      env: BASE_ENV,
+      log,
+      runId: 'run-soft-200',
+      dryRun: false,
+      client,
+      now: () => new Date('2026-12-30T10:00:00.000Z'),
+    });
+
+    // Even on HTTP 200, a Cloudflare/WAF interstitial marks the host bot-blocked.
+    const check1 = verifyExaHtmlNotBotBlocked(
+      'https://blocked-county.example.gov/officials',
+      200,
+      '<html><title>Just a moment...</title></html>',
+      exa,
+    );
+    expect(check1).toMatchObject({
+      ok: false,
+      reason: 'bot_blocked',
+      host: 'blocked-county.example.gov',
+    });
+    expect(exa.isBotBlockedHost('blocked-county.example.gov')).toBe(true);
+    expect(exa.botBlockedHosts()).toEqual(['blocked-county.example.gov']);
+
+    // Subsequent verification on the same host is immediately rejected even if clean HTML is passed.
+    const check2 = verifyExaHtmlNotBotBlocked(
+      'https://blocked-county.example.gov/other-page',
+      200,
+      '<html><body>Clean page</body></html>',
+      exa,
+    );
+    expect(check2).toMatchObject({ ok: false, reason: 'bot_blocked' });
+
+    // Paid Exa search targeting the bot-blocked host is refused with 0 API calls.
+    const refused = await exa.search(
+      {
+        query: 'Blocked County elected officials',
+        type: 'auto',
+        includeDomains: ['blocked-county.example.gov'],
+      },
+      { targetHost: 'blocked-county.example.gov' },
+    );
+    expect(refused).toMatchObject({
+      ok: false,
+      blocked: true,
+      reason: 'bot_blocked_host',
+      costMicroUsd: 0,
+    });
+    expect(client.calls).toHaveLength(0);
   });
 });

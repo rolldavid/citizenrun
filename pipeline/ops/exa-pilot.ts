@@ -30,7 +30,7 @@ import { loadSources, sourceHostRules } from '../lib/data-files.ts';
 import { isForbiddenHost } from '../lib/fetch/hosts.ts';
 import type { SourceHostRules } from '../lib/fetch/hosts.ts';
 import type { Fetcher } from '../lib/fetch/types.ts';
-import { createPipelineExa } from '../lib/exa.ts';
+import { createPipelineExa, verifyExaHtmlNotBotBlocked } from '../lib/exa.ts';
 import type { ExaBlockReason, PipelineExa } from '../lib/exa.ts';
 import { ExaClockReasonSchema, evaluateExaSeatClock } from '../lib/exa-clock.ts';
 import type { ExaSeatClockInput } from '../lib/exa-clock.ts';
@@ -92,6 +92,12 @@ export type ExaPilotTarget = {
   readonly clock?: ExaSeatClockInput;
   /** Resolved seat-flip clock reason carried onto emitted leads. */
   readonly clockReason?: string;
+  /** Free/discovered held URLs for this body/unit (enforces held-address-first gate). */
+  readonly heldUrls?: readonly string[];
+  /** Held URLs already read/attempted for free. */
+  readonly readUrls?: ReadonlySet<string> | readonly string[];
+  /** Optional unitKey or county GEOID for held-address registry lookup. */
+  readonly unitKey?: string;
 };
 
 export type GuardDecision =
@@ -529,16 +535,24 @@ async function verifyCandidateLive(
   target: ExaPilotTarget,
   candidateUrl: string,
   hostRules: SourceHostRules,
+  exa: PipelineExa,
 ): Promise<
   | { readonly ok: true; readonly finalUrl: string; readonly verification: ExaLeadVerification }
   | { readonly ok: false; readonly reason: string }
 > {
+  if (exa.isBotBlockedHost(candidateUrl)) {
+    return { ok: false, reason: 'bot_blocked' };
+  }
+
   if (target.gapClass === 'missing_site') {
     const verdict = await validateWebsite(fetcher, candidateUrl, target.state, {
       bucket: ctx.bucket,
     });
     if (verdict.kind !== 'valid') {
       return { ok: false, reason: verdict.kind === 'unchecked' ? verdict.reason : 'invalid_site' };
+    }
+    if (exa.isBotBlockedHost(verdict.website)) {
+      return { ok: false, reason: 'bot_blocked' };
     }
     if (target.unit !== undefined) {
       const fetched = await fetcher.fetch({
@@ -550,6 +564,10 @@ async function verifyCandidateLive(
         const bytes = await ctx.bucket.getBytes(fetched.cacheKey);
         if (bytes !== null) {
           const html = decodeHtml(bytes, fetched.contentType);
+          const botCheck = verifyExaHtmlNotBotBlocked(verdict.website, fetched.status, html, exa);
+          if (!botCheck.ok) {
+            return { ok: false, reason: 'bot_blocked' };
+          }
           const identity = confirmSiteIdentity({
             unit: target.unit,
             finalUrl: verdict.website,
@@ -584,6 +602,21 @@ async function verifyCandidateLive(
     !ALLOWED_LIVE_CONTENT_TYPE.test(fetched.contentType)
   ) {
     return { ok: false, reason: 'unexpected_content_type' };
+  }
+  // Soft-200 bot-challenge guard: inspect HTML even on HTTP 200 and mark bot-blocked hosts.
+  if (
+    fetched.contentType === null ||
+    fetched.contentType === '' ||
+    /html/i.test(fetched.contentType)
+  ) {
+    const bytes = await ctx.bucket.getBytes(fetched.cacheKey);
+    if (bytes !== null) {
+      const html = decodeHtml(bytes, fetched.contentType);
+      const botCheck = verifyExaHtmlNotBotBlocked(fetched.finalUrl, fetched.status, html, exa);
+      if (!botCheck.ok) {
+        return { ok: false, reason: 'bot_blocked' };
+      }
+    }
   }
   const finalGuard = evaluateCandidateUrl(fetched.finalUrl, target.gapClass, hostRules);
   if (!finalGuard.accepted || !finalGuard.crawlable) {
@@ -816,10 +849,18 @@ export async function runExaPilot(
     if (summary === undefined) continue;
 
     summary.queries_attempted += 1;
-    const outcome = await exa.search(toExaSearchRequest(target, ctx.now));
+    const outcome = await exa.search(toExaSearchRequest(target, ctx.now), {
+      ...(target.heldUrls !== undefined ? { heldUrls: target.heldUrls } : {}),
+      ...(target.readUrls !== undefined ? { readUrls: target.readUrls } : {}),
+      ...(target.unitKey !== undefined ? { unitKey: target.unitKey } : {}),
+    });
     if (!outcome.ok) {
       summary.cost_micro_usd += outcome.costMicroUsd;
-      if (outcome.blocked) {
+      if (
+        outcome.blocked &&
+        outcome.reason !== 'held_address_unread' &&
+        outcome.reason !== 'bot_blocked_host'
+      ) {
         stoppedReason = outcome.reason;
         break;
       }
@@ -858,6 +899,7 @@ export async function runExaPilot(
           target,
           decision.normalizedUrl,
           hostRules,
+          exa,
         );
         if (!verified.ok) {
           summary.verification_rejected += 1;
