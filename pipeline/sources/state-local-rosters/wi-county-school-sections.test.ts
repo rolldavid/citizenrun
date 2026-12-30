@@ -133,14 +133,14 @@ describe('Wisconsin Clark, Kewaunee county boards and Waukesha school section', 
     expect(serialized).not.toContain('Robin Staff');
     expect(serialized).not.toContain('100 Oak St');
 
-    // On April 20, 2027 (municipal turnover), school rows remain active until April 26, 2027.
+    // On April 20, 2027 (municipal turnover), Menomonee Falls school rows remain active until April 26, 2027.
     const onApril20 = parseCountyLocalDirectory({
       entry: { ...waukesha, county_board: null },
       lines,
       sourceUrl: waukesha.edition_link.direct_url,
       readOn: '2027-04-20',
     });
-    expect(onApril20.rows.filter((r) => r.unit.kind === 'school_district')).toHaveLength(10);
+    expect(onApril20.rows.filter((r) => r.unit.kind === 'school_district')).toHaveLength(7);
 
     // On April 26, 2027 (school turnover), unrefreshed 2026 school rows stop.
     const onApril26 = parseWaukeshaSchoolSection({
