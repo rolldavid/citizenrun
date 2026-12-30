@@ -104,11 +104,43 @@ const connection: HttpPostHost = {
   },
 };
 
-async function blockedPeople(): Promise<string[]> {
+type OnlyHere = <Asked extends unknown[], Answer>(
+  ask: (...asked: Asked) => Promise<Answer>,
+) => (...asked: Asked) => Promise<Answer>;
+
+/**
+ * Asks the server only while the person of these chats is here. Another tab may have signed somebody
+ * else in, and it is their cookie that would go with it.
+ */
+function onlyWhile(isStillHere: () => boolean): OnlyHere {
+  const check = (): void => {
+    if (!isStillHere()) throw new AskedError('closed');
+  };
+  return (ask) =>
+    async (...asked) => {
+      check();
+      const answer = await ask(...asked);
+      check();
+      return answer;
+    };
+}
+
+function connectionOf(onlyHere: OnlyHere): HttpPostHost {
+  return {
+    ...connection,
+    request: onlyHere(connection.request),
+    download: onlyHere(connection.download),
+    accept: onlyHere(connection.accept),
+    block: onlyHere(connection.block),
+  };
+}
+
+async function blockedPeople(onlyHere: OnlyHere): Promise<string[]> {
   const people: string[] = [];
+  const read = onlyHere(listMyBlocks);
   let cursor: string | undefined;
   do {
-    const page = await listMyBlocks({
+    const page = await read({
       limit: BLOCKS_PER_PAGE,
       ...(cursor === undefined ? {} : { cursor }),
     });
@@ -254,6 +286,8 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
   let isShown = false;
   // This page may be the next to run them just as another one signs out: nothing is begun again then.
   const isStillHere = (): boolean => !isOver && !storage.isSessionElsewhere();
+  const onlyHere = onlyWhile(isStillHere);
+  const post = connectionOf(onlyHere);
 
   const pages = oneOfMany({
     host: { locks: parts.locks, openChannel: parts.openChannel, newId },
@@ -271,7 +305,7 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
           {
             openCore: parts.openCore,
             store,
-            openPost: (device) => httpPost(connection, device),
+            openPost: (device) => httpPost(post, device),
             now: seconds,
             later,
             newId,
@@ -327,7 +361,7 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
   };
   const sync = (): void => {
     fetching(() => chats.sync(null)).catch(nothing);
-    blockedPeople()
+    blockedPeople(onlyHere)
       .then((people) => chats.setBlocked({ people }))
       .catch(nothing);
   };
@@ -364,6 +398,7 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
 
 /** Asks what this browser is to keep for a fresh start; closing the question opens nothing. */
 function askForFresh(account: string, onClose: () => void): void {
+  if (sessionOwner() !== account) return;
   showPrivateChats({
     status: 'asking',
     isWanted: true,
@@ -376,6 +411,8 @@ function askForFresh(account: string, onClose: () => void): void {
 
 /** The account has them on other devices: from here one can only start fresh. */
 function showElsewhere(account: string): void {
+  // The question of an earlier session may close, or be pressed, in the next one.
+  if (sessionOwner() !== account) return;
   const startFresh = (): Promise<null> => {
     askForFresh(account, () => {
       showElsewhere(account);
@@ -433,7 +470,8 @@ export function openPrivateChats(account: string, isPaused = false): void {
       if (isHere()) showNowhere(account);
       return;
     }
-    const hasDevices = await hasOwnDevices();
+    const onlyHere = onlyWhile(() => isHere() && !storage.isSessionElsewhere());
+    const hasDevices = await onlyHere(hasOwnDevices)();
     if (!isHere()) return;
     if (hasDevices) showElsewhere(account);
     else askFirst(account);

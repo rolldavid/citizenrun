@@ -17,6 +17,7 @@ import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { privateCoreFake } from '@/test/platform/private-core';
+import { privateChats } from '@/test/private-chats';
 
 import { openPrivateChats } from './open-private-chats';
 
@@ -274,6 +275,68 @@ describe('opening the private chats', () => {
     expect(privateChatsNow().status).toBe('closed');
     expect(privateCoreFake.opened).toEqual([]);
     expect(storage.privateChatsNotes()).toEqual([]);
+  });
+
+  it('takes nothing of the next person by a question that closes late', async () => {
+    answer(devices(['an-entry']));
+    openPrivateChats(FIXTURE_USER_ID);
+    await (await opened()).chats.startFresh(null);
+    const asked = await until('asking');
+    act(() => {
+      endSession();
+    });
+    readSessionPersonWith(() => ({ id: OTHER_ID, signedInAt: '2026-11-17T12:00:00.000Z' }));
+    const theirs = { status: 'open', open: privateChats(OTHER_ID) } as const;
+    showPrivateChats(theirs);
+    asked.onClose();
+    expect(privateChatsNow()).toBe(theirs);
+  });
+
+  it('asks nothing for the person of before by a press that comes late', async () => {
+    answer(devices(['an-entry']));
+    openPrivateChats(FIXTURE_USER_ID);
+    const { chats } = await opened();
+    act(() => {
+      endSession();
+    });
+    readSessionPersonWith(() => ({ id: OTHER_ID, signedInAt: '2026-11-17T12:00:00.000Z' }));
+    const theirs = { status: 'open', open: privateChats(OTHER_ID) } as const;
+    showPrivateChats(theirs);
+    await chats.startFresh(null);
+    expect(privateChatsNow()).toBe(theirs);
+  });
+
+  it('asks the server nothing once another tab has signed somebody else in', async () => {
+    privateCoreFake.keep(FIXTURE_USER_ID);
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    const [host] = vi.mocked(httpPost).mock.lastCall ?? [];
+    if (host === undefined) throw new Error('fixture: no connection');
+    stub.use([
+      {
+        method: 'POST',
+        path: `/v1/users/${OTHER_ID}/block`,
+        reply: { kind: 'empty', status: 204 },
+      },
+    ]);
+    const isElsewhere = vi.spyOn(storage, 'isSessionElsewhere').mockReturnValue(true);
+    try {
+      const asked = stub.requests.length;
+      await expect(host.block(OTHER_ID, true)).rejects.toMatchObject({ code: 'closed' });
+      await expect(host.accept(CONVERSATION_ID, OTHER_ID)).rejects.toMatchObject({
+        code: 'closed',
+      });
+      await expect(
+        host.request({ method: 'GET', path: '/v1/chat-devices', query: {}, body: null }),
+      ).rejects.toMatchObject({ code: 'closed' });
+      expect(stub.requests).toHaveLength(asked);
+      // It happens while the request is on its way: the answer is of somebody else.
+      isElsewhere.mockReset().mockReturnValueOnce(false).mockReturnValue(true);
+      await expect(host.block(OTHER_ID, true)).rejects.toMatchObject({ code: 'closed' });
+    } finally {
+      isElsewhere.mockRestore();
+    }
+    await expect(host.block(OTHER_ID, true)).resolves.not.toThrow();
   });
 
   it('opens nothing for somebody who has left meanwhile', () => {
