@@ -45,7 +45,8 @@ export const startConversationRoute = defineRoute({
     },
     404: { description: 'No user the viewer may message has that id.', content: ERROR_RESPONSE },
     409: {
-      description: 'The id belongs to another message, or the request must be accepted first.',
+      description:
+        'The id belongs to another message, the request must be accepted first, or private messages are taken encrypted only.',
       content: ERROR_RESPONSE,
     },
     422: {
@@ -58,6 +59,7 @@ export const startConversationRoute = defineRoute({
       description: 'The daily new-conversation limit is reached, or too many messages.',
       content: ERROR_RESPONSE,
     },
+    503: { description: 'Encrypted private messages are paused.', content: ERROR_RESPONSE },
   },
   meta: { auth: 'onboarded', rateLimit: 'messages.send' },
   errors: [
@@ -68,6 +70,8 @@ export const startConversationRoute = defineRoute({
     'origin_rejected',
     'account_suspended',
     'dms_paused',
+    'chat_protected',
+    'protected_paused',
     'messages_not_allowed',
     'not_found',
     'id_conflict',

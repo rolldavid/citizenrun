@@ -17,6 +17,7 @@ export const ERROR_CODES = {
   unavailable: { status: 503, message: 'A dependency is unavailable.' },
   signature_invalid: { status: 400, message: 'Signature or token does not verify.' },
   unauthenticated: { status: 401, message: 'Sign-in required.' },
+  session_closed: { status: 401, message: 'The session was closed.' },
   forbidden: { status: 403, message: 'Not allowed.' },
   origin_rejected: { status: 403, message: 'Origin check failed.' },
   account_suspended: { status: 403, message: 'Account is suspended.' },
@@ -151,6 +152,23 @@ export const ERROR_CODES = {
   room_restricted: { status: 403, message: 'The member may not write in this room.' },
   slow_mode: { status: 429, message: 'The room has a pause between messages.' },
   room_paused: { status: 503, message: 'Chats are paused.' },
+  chat_protected: { status: 409, message: 'Private messages are taken encrypted only.' },
+  protected_paused: { status: 503, message: 'Encrypted chats are paused.' },
+  epoch_over: { status: 409, message: 'The group moved on since this was made.' },
+  period_over: { status: 409, message: 'The chat has another period.' },
+  members_changed: { status: 409, message: 'A change of the group has to go first.' },
+  list_changed: { status: 409, message: 'A device list changed since this was made.' },
+  list_full: { status: 409, message: 'The list of devices has all the entries it can have.' },
+  state_old: { status: 409, message: 'The device sent something newer before.' },
+  tree_missing: { status: 409, message: 'Pieces of the tree have to be sent as well.' },
+  proof_invalid: { status: 403, message: 'The signature does not verify.' },
+  device_not_active: { status: 403, message: 'The session belongs to no active device.' },
+  device_not_in_chat: {
+    status: 403,
+    message: 'Another device has to take this one into the chat.',
+  },
+  too_many_changes: { status: 429, message: 'Too many changes of the group.' },
+  later: { status: 429, message: 'The keys were renewed often enough today.' },
   snapshot_expired: {
     status: 409,
     message: "The feed snapshot is gone, expired or not the caller's.",
@@ -215,6 +233,11 @@ export const ERROR_CODES = {
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
+
+/** Whether an answer says that there is no session any more, ended on purpose or not. */
+export function isSignedOutCode(code: string): boolean {
+  return code === 'unauthenticated' || code === 'session_closed';
+}
 
 /** Field-level codes in the `fields` map of an error envelope (ErrorEnvelope). */
 export const FIELD_CODES = [

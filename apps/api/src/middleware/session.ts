@@ -1,5 +1,5 @@
 import type { MiddlewareHandler } from 'hono';
-import { sessions, users } from '@citizenrun/db';
+import { isSessionClosed, sessions, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { ApiError, OnboardingStepSchema, SESSION_ABSOLUTE_MAX_MS } from '@citizenrun/shared';
 import { sha256Hex } from '@citizenrun/shared/crypto';
@@ -51,6 +51,7 @@ export const PUBLIC_SESSION_OPTIONS = {
   cookieBase: SESSION_COOKIE_BASE,
   sameSite: 'Lax',
   acceptBearer: true,
+  tellsClosed: true,
 } as const satisfies Omit<SessionOptions, 'cookieOrigin'>;
 
 /** The public API's session options over its `PUBLIC_URL`, the default of `sessionMiddleware`. */
@@ -146,6 +147,20 @@ export async function resolveSession(db: Db, token: string, now: Date): Promise<
   return (await lookupSession(db, token, now))?.viewer ?? null;
 }
 
+/** Why a token without a session is refused: `session_closed` where somebody ended it on purpose. */
+export async function refusalOf(
+  db: Db,
+  token: string,
+  now: Date,
+  { tellsClosed }: { tellsClosed?: true },
+): Promise<'session_closed' | 'unauthenticated'> {
+  return tellsClosed === true &&
+    SESSION_TOKEN_PATTERN.test(token) &&
+    (await isSessionClosed(db, sha256Hex(token), now))
+    ? 'session_closed'
+    : 'unauthenticated';
+}
+
 /**
  * L-session-middleware for `/v1`: resolves the viewer from a bearer token (a failing one is 401,
  * never a fallback to the cookie) or else from the session cookie (a failing one gives no viewer
@@ -153,6 +168,11 @@ export async function resolveSession(db: Db, token: string, now: Date): Promise<
  * ended is not shown what a block hides from them as if they were a visitor, D-1088), then extends
  * the session at most once a day and its last-seen time at most once an hour in one statement. A
  * route of level `none`, and a request no route's metadata matches, reads no session.
+ *
+ * The token of a session that was ended on purpose is refused with `session_closed`, so that the app
+ * removes what it kept for that session. A route that would answer without a viewer does so, and
+ * leaves the cookie: it is cleared only with the answer that carries the code. The memory is asked only
+ * after no session was found, and the answer is the same for a deleted account.
  */
 export function sessionMiddleware(
   deps: Deps,
@@ -181,7 +201,7 @@ export function sessionMiddleware(
       token = authorization.slice(BEARER_PREFIX.length);
       resolved = await lookupSession(deps.db, token, now);
       if (resolved === null) {
-        throw new ApiError('unauthenticated');
+        throw new ApiError(await refusalOf(deps.db, token, now, sessionOptions));
       }
     } else {
       const cookie = readSessionCookie(c, sessionOptions);
@@ -190,9 +210,18 @@ export function sessionMiddleware(
         source = 'cookie';
         resolved = await lookupSession(deps.db, cookie, now);
         if (resolved === null) {
-          clearSessionCookie(c, sessionOptions);
-          if (meta.staleSession === 'refuse') {
-            throw new ApiError('unauthenticated');
+          const refusal = await refusalOf(deps.db, cookie, now, sessionOptions);
+          const isRefused = meta.staleSession === 'refuse';
+          if (refusal === 'session_closed') {
+            if (isRefused || meta.auth !== 'optional') {
+              clearSessionCookie(c, sessionOptions);
+              throw new ApiError(refusal);
+            }
+          } else {
+            clearSessionCookie(c, sessionOptions);
+            if (isRefused) {
+              throw new ApiError(refusal);
+            }
           }
         }
       }

@@ -1,6 +1,6 @@
 import { BRAND, CandidacyNewsSchema, SuspendedReasonSchema, createI18n } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { renderGroupActivePush } from './chats.ts';
+import { renderGroupActivePush, renderWaitingPush } from './chats.ts';
 import { renderPush } from './render.ts';
 import type { PushOfficeFacts, PushRow, RenderedPush } from './render.ts';
 
@@ -1305,20 +1305,21 @@ function linksNotice(
 }
 
 describe('renderPush, candidates', () => {
-  it('one help offer names the offerer and opens the profile', () => {
+  it('one help offer names the offerer and opens their profile', () => {
     const row = helpOffer('a');
     expect(renderPush([row], ctx)).toEqual({
       ...SOCIAL_DELIVERY,
       body: '@test_a offered to help your campaign.',
-      data: { url: '/profile', nid: row.id, t: 'help_offer' },
+      data: { url: '/u/test_a', nid: row.id, t: 'help_offer' },
       collapseId: 'n:help_offer',
     });
   });
 
   it('several help offers are grouped by the distinct other offerers', () => {
-    expect(renderPush([helpOffer('c'), helpOffer('b')], ctx).body).toBe(
-      '@test_c and 1 other person offered to help your campaign.',
-    );
+    const two = renderPush([helpOffer('c'), helpOffer('b')], ctx);
+    expect(two.body).toBe('@test_c and 1 other person offered to help your campaign.');
+    // The own profile has the list of them all.
+    expect(two.data.url).toBe('/profile');
     expect(renderPush([helpOffer('c'), helpOffer('b'), helpOffer('a')], ctx).body).toBe(
       '@test_c and 2 other people offered to help your campaign.',
     );
@@ -1489,5 +1490,18 @@ describe('renderPush, chats', () => {
     expect(renderGroupActivePush({ roomId: ROOM, name: null }, ctx.t).body).toBe(
       'New messages in a group chat.',
     );
+  });
+
+  it('something in a protected chat says that there is a message and nothing else', () => {
+    expect(renderWaitingPush(ctx.t)).toEqual({
+      title: null,
+      body: 'New message',
+      data: { url: '/messages', nid: null, t: 'message' },
+      ttl: 3_600,
+      priority: 'high',
+      collapseId: 'waiting',
+      channelId: 'messages',
+      sound: 'default',
+    });
   });
 });

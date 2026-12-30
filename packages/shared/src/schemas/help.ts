@@ -31,7 +31,7 @@ export const WithdrawHelpParamsSchema = z
 
 export type WithdrawHelpParams = z.infer<typeof WithdrawHelpParamsSchema>;
 
-/** The answer of E-HELP-01: the offer stands, with the pair's conversation when one was opened. */
+/** The answer of E-HELP-01: the offer stands, with the conversation the pair has already, if any. */
 export const OfferHelpResponseSchema = z
   .object({ offered: z.literal(true), conversationId: z.uuid().nullable() })
   .meta({ id: 'OfferHelpResponse' });

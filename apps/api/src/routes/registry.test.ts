@@ -14,9 +14,11 @@ const REGISTRATION_EXEMPT_PATHS: readonly string[] = ['/v1/ws'];
 // The operations marked `clientHeader: 'exempt'`; each is in L-client-version's list of exempt routes.
 const CLIENT_HEADER_EXEMPT_OPERATIONS: readonly string[] = [
   'appleSignInCallback',
+  'followChatLog',
   'getCalendarFeed',
   'getDeclarationCalendar',
   'getOpenApiDocument',
+  'readChatLogState',
   'receiveAppleNotification',
   'receiveResendWebhook',
 ];

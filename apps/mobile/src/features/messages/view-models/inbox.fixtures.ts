@@ -119,6 +119,7 @@ function chat(
       unread: false,
       muted: false,
       subject: null,
+      personId: kind === 'dm' ? fixtureId(300 + n) : null,
       ...fields,
     },
     href: chatPath(kind, id),

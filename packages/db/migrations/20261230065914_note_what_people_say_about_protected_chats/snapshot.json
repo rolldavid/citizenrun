@@ -1,0 +1,293 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c030e792-9328-461a-b181-13dbf56faba1",
+  "prevIds": [
+    "8ba60386-7abc-44de-abc8-473fbf14861c"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_people"
+      ],
+      "writes": [
+        "s|tbl|public.chat_people",
+        "n|tbl|public.chat_people",
+        "e|tbl|public.chat_people",
+        "n|rel|public.chat_people",
+        "n|type|public.chat_people",
+        "n|rel|public.chat_people_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_queues",
+        "last_text"
+      ],
+      "writes": [
+        "s|col|public.chat_queues.last_text",
+        "n|col|public.chat_queues.last_text",
+        "e|col|public.chat_queues.last_text"
+      ],
+      "reads": [
+        "n|tbl|public.chat_queues",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_people",
+        "chat_people_account"
+      ],
+      "writes": [
+        "s|idx|public.chat_people_account",
+        "n|idx|public.chat_people_account",
+        "e|idx|public.chat_people_account",
+        "n|rel|public.chat_people_account"
+      ],
+      "reads": [
+        "n|tbl|public.chat_people",
+        "n|sch|public",
+        "n|col|public.chat_people.account_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_people"
+      ],
+      "writes": [
+        "s|fk|public.chat_people.chat_people_queue_id_fkey",
+        "n|fk|public.chat_people.chat_people_queue_id_fkey",
+        "e|fk|public.chat_people.chat_people_queue_id_fkey",
+        "n|con|public.chat_people.chat_people_queue_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.chat_people",
+        "n|sch|public",
+        "n|tbl|public.chat_queues",
+        "n|sch|public",
+        "n|col|public.chat_people.queue_id",
+        "n|col|public.chat_queues.id",
+        "e|uniqueness|public.chat_queues.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_people"
+      ],
+      "writes": [
+        "s|fk|public.chat_people.chat_people_account_id_fkey",
+        "n|fk|public.chat_people.chat_people_account_id_fkey",
+        "e|fk|public.chat_people.chat_people_account_id_fkey",
+        "n|con|public.chat_people.chat_people_account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.chat_people",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.chat_people.account_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "chat_people",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "queue_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "read_message",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "cleared_place",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_queues",
+        "name": "last_text",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "chat_people_account",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "account_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "chat_people_queue_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "queue_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "chat_queues",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "chat_people_account_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "account_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "chat_people_pkey",
+        "columns": [
+          "queue_id",
+          "account_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "chat_people_cleared_check",
+        "value": "\"cleared_place\" >= 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

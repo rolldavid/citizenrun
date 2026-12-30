@@ -18,4 +18,6 @@ export interface ChatThread {
   unread: boolean;
   muted: boolean;
   subject: ChatThreadSubject;
+  /** @nullable */
+  personId: string | null;
 }

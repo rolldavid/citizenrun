@@ -21,6 +21,7 @@ const STARTING_CODES = [
 const ACCOUNT_CODE_STATUSES: Record<string, number> = {
   signature_invalid: 400,
   unauthenticated: 401,
+  session_closed: 401,
   forbidden: 403,
   origin_rejected: 403,
   account_suspended: 403,
@@ -200,6 +201,20 @@ const ROOM_CODE_STATUSES: Record<string, number> = {
   room_restricted: 403,
   slow_mode: 429,
   room_paused: 503,
+  chat_protected: 409,
+  protected_paused: 503,
+  epoch_over: 409,
+  period_over: 409,
+  members_changed: 409,
+  list_changed: 409,
+  list_full: 409,
+  state_old: 409,
+  tree_missing: 409,
+  proof_invalid: 403,
+  device_not_active: 403,
+  device_not_in_chat: 403,
+  too_many_changes: 429,
+  later: 429,
 };
 
 // The repost and message codes: status, developer message and `errors:` text, written out by hand.
@@ -723,7 +738,7 @@ describe('error registry', () => {
       ]),
     );
     expect(registered).toEqual(ACCOUNT_CODE_STATUSES);
-    expect(Object.keys(ACCOUNT_CODE_STATUSES)).toHaveLength(34);
+    expect(Object.keys(ACCOUNT_CODE_STATUSES)).toHaveLength(35);
   });
 
   it('the candidate, claim and help codes have their statuses and messages', () => {

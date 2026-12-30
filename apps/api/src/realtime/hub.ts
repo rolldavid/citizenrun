@@ -16,6 +16,7 @@ import {
 import type { Logger, OsEvent, WsClientFrame, WsAnyServerFrame } from '@citizenrun/shared';
 import { WebSocket } from 'ws';
 import type { RawData } from 'ws';
+import { peopleAmong } from '@citizenrun/messaging/server/protected';
 import { errorClassOf } from '../lib/process-errors.ts';
 import { countUnreadMessages } from '../services/messages/unread.ts';
 import { countUnreadNotifications } from '../services/notifications/unread.ts';
@@ -240,6 +241,23 @@ export function createHub(deps: {
     socketsOf: (userId) => registry.get(userId) ?? [],
   });
 
+  /** Tells the people of a protected chat who are connected here. Those of a group are looked up. */
+  async function sendQueue(event: Extract<OsEvent, { t: 'chat_queue' }>): Promise<void> {
+    let people: readonly string[] | null = event.u;
+    if (people === null && registry.size > 0) {
+      try {
+        people = await peopleAmong(db, { queueId: event.q, people: [...registry.keys()] });
+      } catch (error) {
+        // Whoever missed it reads the chat with the next one, or with the next look at the list.
+        logger.warn('realtime.chat_lookup_failed', { errorClass: errorClassOf(error) });
+      }
+    }
+    for (const userId of people ?? []) {
+      const own = userId === event.o ? { own: true as const } : {};
+      sendToUser(userId, { type: 'chat_queue', chat: event.q, head: event.h, ...own });
+    }
+  }
+
   function pingTick(): void {
     for (const entry of allEntries()) {
       if (!entry.isAlive) {
@@ -351,6 +369,10 @@ export function createHub(deps: {
         rooms.shut(event.r);
         return;
       }
+      if (event.t === 'chat_queue') {
+        void sendQueue(event);
+        return;
+      }
       if (!registry.has(event.u)) {
         return;
       }
@@ -387,6 +409,23 @@ export function createHub(deps: {
           return;
         case 'rooms_reset':
           rooms.reset(event.u);
+          return;
+        case 'chat_devices':
+          sendToUser(event.u, { type: 'chat_devices' });
+          return;
+        case 'chat_out':
+          sendToUser(event.u, { type: 'chat_out', chat: event.q });
+          return;
+        case 'chat_read':
+          sendToUser(event.u, {
+            type: 'chat_read',
+            chat: event.q,
+            message: event.m,
+            isOwn: event.o,
+          });
+          return;
+        case 'chat_cleared':
+          sendToUser(event.u, { type: 'chat_cleared', chat: event.q, place: event.h });
           return;
         default:
           return assertNever(event);

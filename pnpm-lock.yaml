@@ -340,6 +340,15 @@ importers:
       '@citizenrun/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@citizenrun/key-log':
+        specifier: file:../../vendor/citizenrun-key-log-0.1.4.tgz
+        version: file:vendor/citizenrun-key-log-0.1.4.tgz
+      '@citizenrun/messaging':
+        specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.5.tgz
+        version: file:vendor/citizenrun-messaging-0.2.0-preview.5.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
+      '@citizenrun/messaging-checks':
+        specifier: file:../../vendor/citizenrun-messaging-checks-0.2.1.tgz
+        version: file:vendor/citizenrun-messaging-checks-0.2.1.tgz
       '@citizenrun/rules':
         specifier: workspace:*
         version: link:../../packages/rules
@@ -618,6 +627,12 @@ importers:
       '@citizenrun/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@citizenrun/key-log':
+        specifier: file:../../vendor/citizenrun-key-log-0.1.4.tgz
+        version: file:vendor/citizenrun-key-log-0.1.4.tgz
+      '@citizenrun/messaging':
+        specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.5.tgz
+        version: file:vendor/citizenrun-messaging-0.2.0-preview.5.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
       '@citizenrun/rules':
         specifier: workspace:*
         version: link:../../packages/rules
@@ -726,6 +741,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@citizenrun/messaging':
+        specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.5.tgz
+        version: file:vendor/citizenrun-messaging-0.2.0-preview.5.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
       '@citizenrun/shared':
         specifier: workspace:*
         version: link:../shared
@@ -791,6 +809,9 @@ importers:
       '@cantoo/pdf-lib':
         specifier: 2.11.1
         version: 2.11.1(html-entities@2.6.0)
+      '@citizenrun/messaging':
+        specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.5.tgz
+        version: file:vendor/citizenrun-messaging-0.2.0-preview.5.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
       '@pdf-lib/fontkit':
         specifier: 1.1.1
         version: 1.1.1
@@ -1390,6 +1411,21 @@ packages:
     resolution: {integrity: sha512-lYuRJFfXgoP8WVE8HYSeoLfDcnSXmjMLmdZS7YvmYHngbcZfiqDOruHrZBqjYizkrNa4ad1yW4WCrPYyb26T3Q==}
     peerDependencies:
       html-entities: '>=2.3.2'
+
+  '@citizenrun/key-log@file:vendor/citizenrun-key-log-0.1.4.tgz':
+    resolution: {integrity: sha512-s5bthR1Y7cQzUkzbIWRquE0eKKQad/NZgqTGe70BbTi93g/QyyqL42bkUrgdeFWjuSlqlocbzeGuGUJ9Cs5jtA==, tarball: file:vendor/citizenrun-key-log-0.1.4.tgz}
+    version: 0.1.4
+
+  '@citizenrun/messaging-checks@file:vendor/citizenrun-messaging-checks-0.2.1.tgz':
+    resolution: {integrity: sha512-G8/ltw/+rFUHuOoq5mQW7rAhszf5T64YuS5E3H25E0Kiodc4aaWSfX+VtpBYPG1vSPRPzEgCO2IdsN4J53JV8w==, tarball: file:vendor/citizenrun-messaging-checks-0.2.1.tgz}
+    version: 0.2.1
+
+  '@citizenrun/messaging@file:vendor/citizenrun-messaging-0.2.0-preview.5.tgz':
+    resolution: {integrity: sha512-cwIvJtbYcfFRa0E5BEfdLXYSPpyo/E9udq1Qk/hFxtKObB2IwtvP8Tpl3qgdFBvGAP5ZosLXdTWqW9BVqnqCLQ==, tarball: file:vendor/citizenrun-messaging-0.2.0-preview.5.tgz}
+    version: 0.2.0-preview.5
+    peerDependencies:
+      drizzle-orm: 1.0.0-rc.5
+      zod: ^4.6.7
 
   '@commander-js/extra-typings@15.1.0':
     resolution: {integrity: sha512-FsI7l5tFON52RyyDKyCkvwFl+peHZuP5TZ7AhxbDFGo/5T6KQd4+KE48aJ8jrDSSAQDvZ8hYKX47fmwZ5bGFNw==}
@@ -9215,6 +9251,15 @@ snapshots:
       html-entities: 2.6.0
       node-html-better-parser: 1.5.9
       tslib: 2.9.1
+
+  '@citizenrun/key-log@file:vendor/citizenrun-key-log-0.1.4.tgz': {}
+
+  '@citizenrun/messaging-checks@file:vendor/citizenrun-messaging-checks-0.2.1.tgz': {}
+
+  '@citizenrun/messaging@file:vendor/citizenrun-messaging-0.2.0-preview.5.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)':
+    dependencies:
+      drizzle-orm: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7)
+      zod: 4.6.7
 
   '@commander-js/extra-typings@15.1.0(commander@15.1.0)':
     dependencies:

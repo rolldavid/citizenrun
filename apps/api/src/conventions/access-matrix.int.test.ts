@@ -246,8 +246,10 @@ const EXPLORE_IP_RULE: RateLimitRule = { ...CIVIC_IP_RULE, action: 'explore', li
 const SEARCH_IP_RULE: RateLimitRule = { ...CIVIC_IP_RULE, action: 'search', limit: 120 };
 const ZIP_IP_RULE: RateLimitRule = { ...CIVIC_IP_RULE, action: 'geo_zip', limit: 60 };
 // The reads outside the shared hour: the reference lists, the map's own files, a feed held by its
-// token, the document, and a room's link, which names one public record.
+// token, the document, a room's link, which names one public record, and the key log, whose watcher
+// has hours of its own.
 const OUTSIDE_VISITOR_HOUR: ReadonlySet<string> = new Set([
+  'followChatLog',
   'getCalendarFeed',
   'getCoverage',
   'getMapMeta',
@@ -255,6 +257,7 @@ const OUTSIDE_VISITOR_HOUR: ReadonlySet<string> = new Set([
   'getRoom',
   'listIssues',
   'listOfficeTypes',
+  'readChatLogState',
 ]);
 const EXACT_IP_RULES: Readonly<Record<string, RateLimitRule>> = {
   listOffices: EXPLORE_IP_RULE,

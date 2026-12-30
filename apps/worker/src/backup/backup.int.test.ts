@@ -9,19 +9,36 @@ import { promisify } from 'node:util';
 import {
   getTestBucket,
   getTestDatabaseUrl,
+  getTestDb,
   getTestObject,
+  insertChatDevice,
+  insertUser,
+  KeyLogDatabases,
   listTestKeys,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
+import {
+  checkFollow,
+  KeyLog,
+  NameSecret,
+  newSecrets,
+  publicKeyOf,
+  runLog,
+  StateSigner,
+} from '@citizenrun/key-log';
 import { createLogger } from '@citizenrun/shared';
 import pg from 'pg';
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { deleteKeys } from '../lib/bucket-ops.ts';
+import { openKeyLog } from '../lib/key-log.ts';
+import type { WorkerKeyLog } from '../lib/key-log.ts';
 import { pgDumpVersion, runDump, verifyDump } from './dump.ts';
 import { decryptFile, publicKeyFingerprint } from './envelope.ts';
 import type { BackupEnv } from './env.ts';
-import { readDatabaseFacts } from './facts.ts';
+import { readDatabaseFacts, readKeyLogFacts } from './facts.ts';
 import { BackupManifestSchema } from './manifest.ts';
+import { compareNames } from './reconcile-key-log.ts';
 import { runBackup } from './run.ts';
 
 const generate = promisify(generateKeyPair);
@@ -72,6 +89,9 @@ function run(command: string, args: readonly string[], cwd = REPO_ROOT): Promise
   });
 }
 
+const logDatabases = new KeyLogDatabases();
+afterAll(() => logDatabases.end());
+
 function stampOf(at: Date): string {
   return `${at.toISOString().slice(0, 19).replace(/[-:]/g, '')}Z`;
 }
@@ -91,6 +111,7 @@ async function backup(options: {
   now: Date;
   keep?: number;
   databaseUrl?: string;
+  keyLog?: string;
 }): Promise<{ code: number; workDir: string }> {
   const { client, bucket } = await getTestBucket('backups');
   const env: BackupEnv = {
@@ -126,6 +147,7 @@ async function backup(options: {
     verifyDump,
     pgDumpVersion,
     readDatabaseFacts,
+    readKeyLogFacts: (databaseUrl) => readKeyLogFacts(databaseUrl, options.keyLog ?? 'not_there'),
   });
   return { code, workDir };
 }
@@ -308,6 +330,94 @@ describe('the backup job against the local stack', () => {
     );
     expect(extra.code).toBe(2);
     expect(existsSync(join(dir, 'x.dump'))).toBe(false);
+  });
+
+  it('brings the key log back from its dump and its journal, root for root', async () => {
+    const secrets = newSecrets();
+    const backups = await getTestBucket('backups');
+    const clock = { now: BASE_TIME };
+    const now = () => new Date(clock.now);
+    const logOn = (pool: WorkerKeyLog['pool']): WorkerKeyLog => ({
+      ...{ pool, names: new NameSecret(secrets.names), signer: new StateSigner(secrets.signer) },
+      end: () => Promise.resolve(),
+    });
+    const lost = await logDatabases.make();
+    const before = logOn(lost.pool);
+    const person = async (handle: string): Promise<void> => {
+      const { id } = await insertUser(getTestDb(), { handle });
+      await insertChatDevice(getTestDb(), { userId: id, now: now() });
+      clock.now += 60_000;
+      const { end } = await runLog(await openKeyLog(before, { db: getTestDb(), backups, now }));
+      expect(end).toBe('quiet');
+    };
+    await person('ann');
+    await person('ben');
+
+    // The night: what it dumps is found by asking the server, and holds two epochs.
+    const night = now();
+    expect((await backup({ now: night, keyLog: lost.name })).code).toBe(0);
+    const [dumpKey, manifestKey] = dumpKeys(stampOf(night)).map((key) =>
+      key.replace('pg/', 'pg-keylog/'),
+    ) as [string, string];
+    expect(await listTestKeys('backups', 'pg-keylog/')).toEqual([dumpKey, manifestKey]);
+    const manifest = BackupManifestSchema.parse(
+      JSON.parse(Buffer.from((await getTestObject('backups', manifestKey)) ?? []).toString('utf8')),
+    );
+    expect(manifest).toMatchObject({ keyLogEpoch: 2, migrationHead: null });
+
+    // After it the log goes on, and is seen. The pages the dump holds are gone by then.
+    clock.now += 1000;
+    const since = now();
+    await person('cat');
+    await person('dan');
+    const seen = [0, 1, 2, 3, 4].map(
+      async (epoch) => (await new KeyLog(before).state(epoch))?.state,
+    );
+    const shown = await Promise.all(seen);
+    await deleteKeys(
+      backups,
+      [1, 2].map((epoch) => `key-log/epoch-${String(999_999_999_999 - epoch)}`),
+    );
+
+    // The database is lost, and made again from the dump, as the runbook does it.
+    const encrypted = join(dir, 'log.dump.enc');
+    const plain = join(dir, 'log.dump');
+    await download(dumpKey, encrypted);
+    await decryptFile(encrypted, plain, first.privateKey);
+    const { url, pool } = await logDatabases.make();
+    const restored = await run('pg_restore', [
+      '--exit-on-error',
+      '--no-owner',
+      '--dbname',
+      url,
+      plain,
+    ]);
+    expect(restored).toMatchObject({ code: 0, errors: '' });
+    const after = logOn(pool);
+    expect((await new KeyLog(after).state())?.state).toEqual(shown[2]);
+
+    const options = { since, target: 'live', apply: true } as const;
+    const compared = await compareNames({ db: getTestDb(), keyLog: after, backups, now }, options);
+    // Two people with an account and a handle each; the tables of the application lost nothing.
+    expect(compared).toEqual({ changed: 4, caughtUp: 2, behind: 0, refused: 0 });
+    const log = new KeyLog(after);
+    for (const [epoch, state] of shown.entries()) {
+      expect((await log.state(epoch))?.state).toEqual(state);
+    }
+    const [zero, , , , newest] = shown;
+    if (zero === undefined || newest === undefined) throw new Error('A state is missing.');
+    const keys = {
+      ...{ vrf: await publicKeyOf(after.names), first: zero },
+      signers: [after.signer.publicKey],
+    };
+    expect(await checkFollow(keys, zero, await log.follow(0, 4))).toEqual(newest);
+  });
+
+  it('dumps no key log where there is none, or an empty database', async () => {
+    const empty = await logDatabases.make();
+    expect((await backup({ now: nextNow(), keyLog: empty.name })).code).toBe(0);
+    expect((await backup({ now: nextNow() })).code).toBe(0);
+    expect(await listTestKeys('backups', 'pg-keylog/')).toEqual([]);
   });
 
   it('prunes to BACKUP_KEEP', async () => {

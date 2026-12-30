@@ -21,6 +21,13 @@ export const CSP_ENFORCED: boolean = true; // D-232
 /** The policy of every `/v1` response (L-security-headers, D-446). */
 export const V1_CSP = "default-src 'none'; frame-ancestors 'none'"; // L-security-headers, D-446
 
+/**
+ * The policy of the files that encrypt private messages, which run in a worker of their own: they may
+ * compile their module and ask this address alone. No page may do the former.
+ */
+export const PROTECTED_CORE_CSP =
+  "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'";
+
 /** A CSP hash source: `'sha256-` + base64 of the SHA-256 of the UTF-8 text + `'`. */
 export function sha256Source(text: string): string {
   return `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;

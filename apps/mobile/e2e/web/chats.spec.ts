@@ -88,6 +88,7 @@ function chat(n: number): Json {
     unread: n % 5 === 1,
     muted: false,
     subject: kind === 'discussion' ? SUBJECT : null,
+    personId: kind === 'dm' ? idOf(8003, n) : null,
   };
 }
 
@@ -156,6 +157,9 @@ const ME: Json = {
     webVideoOpen: open,
     dmsOpen: open,
     sharesOpen: open,
+    protectedChats: { enabled: false, message: null },
+    protectedFiles: { enabled: false, message: null },
+    protectedOnly: { enabled: false, message: null },
   },
   personalize: true,
   dmPolicy: 'everyone',

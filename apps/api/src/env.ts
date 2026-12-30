@@ -1,3 +1,4 @@
+import { KEY_LOG_SECRET_PATTERN, keyLogDatabaseUrl } from '@citizenrun/db';
 import { isAbsolute } from 'node:path';
 import {
   BrandValueMissingError,
@@ -85,6 +86,11 @@ export type ApiEnv = Readonly<{
   APP_SECRET: string;
   /** The secret in force before the last rotation, or null (no rotation). */
   APP_SECRET_PREVIOUS: string | null;
+  /**
+   * The key log of protected chats, which the API only reads: the URL of its own database and the
+   * secret that hides its names. Null while KEY_LOG_NAME_SECRET is not set.
+   */
+  keyLog: Readonly<{ databaseUrl: string; nameSecret: string }> | null;
   CLIENT_IP_HEADER: string | null;
   RESEND_API_KEY: string | null;
   EMAIL_FROM: string | null;
@@ -734,6 +740,11 @@ export function loadEnv(
   const geoProvider = parseGeoProvider(values.GEO_PROVIDER, problems, reasons);
   const owner = parseOwnerInputs(appEnv, values, problems);
   const variant = variantForAppEnv(appEnv);
+  const nameSecret = values.KEY_LOG_NAME_SECRET;
+  // Refused in every environment: a log under a wrong secret would be another log.
+  if (nameSecret !== undefined && !KEY_LOG_SECRET_PATTERN.test(nameSecret)) {
+    problems.add('KEY_LOG_NAME_SECRET');
+  }
 
   if (infra !== null) {
     if (infra.ENABLE_DEV_ROUTES && appEnv === 'production') {
@@ -767,9 +778,14 @@ export function loadEnv(
     throw reasons.size > 0 ? new ApiEnvError(names, [...reasons]) : new EnvError(names);
   }
 
+  const keyLogUrl = nameSecret === undefined ? null : keyLogDatabaseUrl(infra.DATABASE_URL);
   const https = infra.PUBLIC_URL.startsWith('https://');
   return Object.freeze({
     ...infra,
+    keyLog:
+      nameSecret === undefined || keyLogUrl === null
+        ? null
+        : Object.freeze({ databaseUrl: keyLogUrl, nameSecret }),
     APP_ENV: appEnv,
     RESEND_API_KEY: owner.RESEND_API_KEY,
     EMAIL_FROM: owner.EMAIL_FROM,

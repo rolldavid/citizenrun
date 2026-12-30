@@ -372,7 +372,7 @@ export const aiWorkerCostLine: CostLine = {
   },
 };
 
-/** The `chat_storage` line: the bytes of every attachment of the chats. */
+/** The `chat_storage` line: the bytes of every attachment and encrypted file of the chats. */
 export const chatStorageCostLine: CostLine = {
   line: 'chat_storage',
   async compute(ctx) {

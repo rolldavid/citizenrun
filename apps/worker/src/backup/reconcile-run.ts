@@ -1,6 +1,7 @@
 import type { Logger } from '@citizenrun/shared';
 import { keyedHashCandidates } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
+import type { ComparedNames } from './reconcile-key-log.ts';
 import { mediaTrashDatePrefix } from '../lib/media-delete.ts';
 import { DeletionReplayEntrySchema, ModerationReplayEntrySchema } from '../lib/replay.ts';
 import type { DeletionReplayEntry, ModerationReplayEntry } from '../lib/replay.ts';
@@ -153,6 +154,8 @@ export type ReconcileDeps = {
   store: ReconcileStore;
   objects: ReconcileObjects;
   keys: KeyRing;
+  /** Compares the names of the key log with the restored database; null without a key log. */
+  compareNames: (options: ReconcileOptions) => Promise<ComparedNames | null>;
   log: Logger;
   now: () => Date;
 };
@@ -172,6 +175,7 @@ export type ReconcileReport = {
     copyBackSkipped: number;
     postsRemoved: number;
   };
+  keyLog: ComparedNames | null;
   invalidEntries: number;
 };
 
@@ -362,6 +366,7 @@ function emptyReport(options: ReconcileOptions): ReconcileReport {
       copyBackSkipped: 0,
       postsRemoved: 0,
     },
+    keyLog: null,
     invalidEntries: 0,
   };
 }
@@ -538,6 +543,14 @@ export async function runReconcile(
     await replayLog(deps, options, report, setStep);
     setStep(4);
     await checkMedia(deps, options, report);
+    // Last: what is true of a name is what the steps before it left.
+    setStep(8);
+    report.keyLog = await deps.compareNames(options);
+    deps.log.info('reconcile.step', {
+      step: 8,
+      hasKeyLog: report.keyLog !== null,
+      ...report.keyLog,
+    });
   } catch (error) {
     throw new ReconcileStepError(step, errorClassOf(error));
   }

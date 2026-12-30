@@ -55,6 +55,18 @@ const CASES: Case[] = [
     fails: false,
   },
   {
+    row: 'shared',
+    file: 'packages/shared/src/ids.ts',
+    code: "import '@citizenrun/db';",
+    fails: true,
+  },
+  {
+    row: 'shared',
+    file: 'packages/shared/src/schemas/x.ts',
+    code: "import type { ProtectedFrame } from '@citizenrun/messaging/protected';",
+    fails: false,
+  },
+  {
     row: 'shared-aws',
     file: 'packages/shared/src/ids.ts',
     code: "import '@aws-sdk/client-s3';",
@@ -259,6 +271,18 @@ const CASES: Case[] = [
     fails: true,
   },
   { row: 'db', file: 'packages/db/src/x.ts', code: "import '@citizenrun/shared';", fails: false },
+  {
+    row: 'db',
+    file: 'packages/db/src/x.ts',
+    code: "import '@citizenrun/messaging/server/protected';",
+    fails: false,
+  },
+  {
+    row: 'db',
+    file: 'packages/db/src/x.ts',
+    code: "import '@citizenrun/messaging-checks';",
+    fails: true,
+  },
   { row: 'ai', file: 'packages/ai/src/x.ts', code: "import '@citizenrun/db';", fails: true },
   { row: 'ai', file: 'packages/ai/src/x.ts', code: "import '@citizenrun/shared';", fails: false },
   {

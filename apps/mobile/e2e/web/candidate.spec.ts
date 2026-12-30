@@ -15,18 +15,16 @@ import { shot } from './helpers/shot.ts';
 
 // TEST-e2e-candidate: as seed user 16, who made no help offer in the seed, the claimed person's
 // page shows the status tag, the website and, under Filings, the filing timeline; Donate and
-// Volunteer each name the site they lead to, then open a new tab with no opener; "I'll help" records the offer and opens the thread. An unclaimed person
+// Volunteer each name the site they lead to, then open a new tab with no opener; "I'll help" records the offer and writes to nobody. An unclaimed person
 // created from filings says so. Every value comes from the seed facts and the API.
 
-const { person, messages } = SELECTORS;
+const { person } = SELECTORS;
 
 const JOURNEY_TIMEOUT_MS = 90_000;
 const USER = seedUser('seed_user_16');
 const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 /** The seeded stack's facts (TC-33), written at each start of the stack. */
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
-/** A thread's route: `/chats/dm/<conversation id>`. */
-const THREAD_URL = /\/chats\/dm\/([0-9a-f-]{36})$/;
 
 type CandidateFacts = { claimedPerson: string | null; unclaimedPerson: string | null };
 
@@ -246,26 +244,28 @@ test("a claimed profile shows the candidate's tools", async ({ browser }, testIn
       await expectNoA11yViolations(page);
     });
 
-    await test.step('"I\'ll help" records the offer and opens the thread', async () => {
+    await test.step('"I\'ll help" records the offer, and writes to nobody', async () => {
       await page.getByTestId(person.helpButton).click();
-      await page.waitForURL(THREAD_URL);
-      await expect(page.getByTestId(messages.thread)).toBeVisible();
-      await expectNoA11yViolations(page);
-      const conversationId = THREAD_URL.exec(new URL(page.url()).pathname)?.[1];
+      await expect
+        .poll(async () => {
+          const now = await apiGet<PersonDetail>(page, `/v1/people/${claimed}`, client);
+          return now.help?.offered;
+        })
+        .toBe(true);
       const made = await apiGet<ApiPage<HelpOfferView>>(
         page,
         '/v1/me/help-offers?direction=made',
         client,
       );
       expect(
-        made.items.some((item) => item.user.id === owner && item.conversationId === conversationId),
-        'the offer is recorded with the thread it opened',
+        made.items.some((item) => item.user.id === owner && item.conversationId === null),
+        'the offer is recorded, and no conversation was opened',
       ).toBe(true);
     });
 
-    await test.step('back on the profile, the offer stands', async () => {
-      await page.goBack();
-      await page.waitForURL((url) => url.pathname === profilePath);
+    await test.step('the page stays, and the offer stands after a new load', async () => {
+      expect(new URL(page.url()).pathname).toBe(profilePath);
+      await page.reload();
       await expect(page.getByTestId(person.screen)).toBeVisible();
       const after = await apiGet<PersonDetail>(page, `/v1/people/${claimed}`, client);
       expect(after.help?.offered, 'the person shows the offer as made').toBe(true);

@@ -244,14 +244,17 @@ describe('runPendingAction', () => {
     expect(stub.requests).toHaveLength(2);
   });
 
-  it('a session that ended while it ran shows nothing', async () => {
-    answer(`/v1/offices/${ID}/bookmark`, () => {
-      setSessionPresence('absent');
-      return apiError(401, 'unauthenticated');
-    });
-    await press({ kind: 'bookmark_office', ...OFFICE }, `/office/${OFFICE.slug}`);
-    expect(pendingActionResult()).toBeNull();
-  });
+  it.each(['unauthenticated', 'session_closed'] as const)(
+    'a session that ended while it ran shows nothing (%s)',
+    async (code) => {
+      answer(`/v1/offices/${ID}/bookmark`, () => {
+        setSessionPresence('absent');
+        return apiError(401, code);
+      });
+      await press({ kind: 'bookmark_office', ...OFFICE }, `/office/${OFFICE.slug}`);
+      expect(pendingActionResult()).toBeNull();
+    },
+  );
 
   it.each(['like_post', 'comment'])(
     'a press about a post that the version before kept (%s) is thrown away unread',

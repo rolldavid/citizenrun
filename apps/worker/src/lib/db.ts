@@ -18,7 +18,8 @@ const WORKER_CONNECTION_CHECK_MS = 10_000;
 /** The worker's app pool on `DATABASE_URL`. Opens no connection itself. */
 export function createWorkerPool(env: WorkerEnv): Pool {
   return createPool(env.DATABASE_URL, {
-    max: WORKER_POOL_MAX,
+    // The key log's one connection to its own database comes out of these.
+    max: env.keyLog === null ? WORKER_POOL_MAX : WORKER_POOL_MAX - 1,
     applicationName: WORKER_APPLICATION_NAME,
     connectionCheckMs: WORKER_CONNECTION_CHECK_MS,
   });

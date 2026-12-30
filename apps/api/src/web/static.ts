@@ -2,6 +2,8 @@ import { stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
 import type { Context, MiddlewareHandler } from 'hono';
+import { PROTECTED_CORE_URL_BASE } from '@citizenrun/shared';
+import { PROTECTED_CORE_CSP } from '../config/csp.ts';
 import type { Deps } from '../deps.ts';
 import { isV1Path } from '../middleware/route-meta.ts';
 import { checkRateLimitPolicy } from '../middleware/rate-limit.ts';
@@ -15,6 +17,7 @@ const PARENT_SEGMENT = /(?:^|[/\\])\.\.(?:[/\\]|$)/;
 const INDEX_PATH = '/index.html';
 // Content-hashed, immutable chunks of the export: not counted by web_static (D-935).
 const HASHED_CHUNK_PREFIX = '/_expo/static/';
+const PROTECTED_CORE_PREFIX = `${PROTECTED_CORE_URL_BASE}/`;
 
 type Encoding = 'br' | 'gzip';
 
@@ -100,6 +103,7 @@ export function staticFiles(deps: Deps): MiddlewareHandler<RouterEnv> {
         onNotFound: (_path, c) => {
           c.header('Cache-Control', undefined);
           c.header('Vary', undefined);
+          c.header('Content-Security-Policy', undefined);
         },
       });
       servers.set(root, server);
@@ -146,6 +150,9 @@ export function staticFiles(deps: Deps): MiddlewareHandler<RouterEnv> {
         'Content-Type': PLAIN_TEXT,
         'Retry-After': String(result.retryAfterSeconds),
       });
+    }
+    if (path.startsWith(PROTECTED_CORE_PREFIX)) {
+      c.header('Content-Security-Policy', PROTECTED_CORE_CSP);
     }
     if (compressed !== undefined) {
       const encoding = preferredEncoding(c.req.header('Accept-Encoding'));
