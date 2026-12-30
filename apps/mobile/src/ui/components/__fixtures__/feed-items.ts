@@ -5,10 +5,7 @@ import type {
   FilingTrack,
   OfficeSummary,
   PersonSummary,
-  PostView,
-  RepostEntry,
   ResultView,
-  UserSummary,
 } from '@citizenrun/shared';
 
 import { fixtureOffice } from './fixture-canvas';
@@ -122,60 +119,6 @@ const CONTESTED_RESULT: ResultView = {
   retention: null,
 };
 
-/** Dana Okafor, one of the invented people of the reference mockups. */
-export const FIXTURE_DANA: UserSummary = {
-  id: fixtureUuid(101),
-  handle: 'test_dana_okafor',
-  name: 'Dana Okafor',
-  avatar: null,
-  claimedPerson: null,
-  viewer: { following: true },
-};
-
-/** Renee Castillo, who reposts in the fixtures. */
-export const FIXTURE_RENEE: UserSummary = {
-  ...FIXTURE_DANA,
-  id: fixtureUuid(102),
-  handle: 'test_renee_castillo',
-  name: 'Renee Castillo',
-};
-
-/** A name as long as one may be: 60 characters. */
-export const FIXTURE_LONG_NAME = 'Alexandrina Montgomery-Fitzgerald of the Riverbend Neighbors';
-
-/** A person whose name is as long as one may be. */
-export const FIXTURE_LONG_NAMED: UserSummary = {
-  ...FIXTURE_DANA,
-  id: fixtureUuid(103),
-  handle: 'test_alexandrina_montgomery',
-  name: FIXTURE_LONG_NAME,
-};
-
-/** One repost by `author`, with no note. */
-function repostBy(author: UserSummary, number: number): RepostEntry {
-  return { id: fixtureUuid(number), author, note: null, createdAt: '2026-11-15T01:00:00Z' };
-}
-
-/** The reposts a repost item shows, newest first: Renee Castillo's, then Dana Okafor's. */
-export const FIXTURE_REPOSTS: readonly RepostEntry[] = [
-  repostBy(FIXTURE_RENEE, 301),
-  repostBy(FIXTURE_DANA, 302),
-];
-
-/** The same when the newest is by the person with the long name. */
-export const FIXTURE_LONG_NAME_REPOSTS: readonly RepostEntry[] = [
-  repostBy(FIXTURE_LONG_NAMED, 303),
-  repostBy(FIXTURE_DANA, 302),
-];
-
-/** What Dana Okafor wrote over the office she shared: two lines under a card. */
-export const FIXTURE_SHARE_NOTE =
-  'Nobody ran for this seat last time. Filing closes Fri, Nov 27, and the fee is $50.';
-
-/** A note as long as one may be: 280 characters. */
-export const FIXTURE_LONG_NOTE =
-  'Nobody ran for this seat in 2023, so one person has decided how the county bills and collects every property tax since. Filing closes Fri, Nov 27 and the fee is $50. If you have ever wondered who checks the numbers on your tax bills, this is that office, and it is open to us all.';
-
 /**
  * The English strings the fixtures of the feed's cards show. The lines of a header and a title
  * page's button are built by the card builders in each fixtures file; the tests read them here.
@@ -186,29 +129,8 @@ export const FIXTURE_STRINGS = {
   useMyLocation: 'Use my location',
   confirmLocation: 'Confirm your location',
   typeAddress: 'Type an address',
-  repostedOne: 'Reposted by Renee Castillo',
-  repostedTwo: 'Reposted by Renee Castillo and Dana Okafor',
-  repostedMore: 'Reposted by Renee Castillo and 2 others',
-  sharedOffice: 'Dana Okafor shared an office',
   position: '2 of 6',
 } as const;
-
-/** Dana Okafor's share of the fixture office, with her note. */
-export const FIXTURE_OFFICE_SHARE_POST: PostView = {
-  id: fixtureUuid(202),
-  kind: 'office_share',
-  author: FIXTURE_DANA,
-  caption: FIXTURE_SHARE_NOTE,
-  media: [],
-  mediaCount: 0,
-  tags: [],
-  status: 'live',
-  counts: { likes: 0, comments: 0, reposts: 0 },
-  createdAt: '2026-11-14T18:00:00Z',
-  repostOf: null,
-  sharedOffice: { ...KNOWN_OFFICE, id: fixtureUuid(2) },
-  viewer: { liked: false, reposted: false, isAuthor: false },
-};
 
 /** A sleeper win: nobody ran for the office last time. */
 export const sleeperWin: FeedItem = {
@@ -225,17 +147,6 @@ export const results: FeedItem = {
   type: 'results',
   office: FIXTURE_POSTER_OFFICE,
   result: CONTESTED_RESULT,
-};
-
-/** An office a person the viewer follows shared, with a two-line note. */
-export const officeShare: FeedItem = {
-  ...fixtureItemCommon(2, `share:${FIXTURE_OFFICE_SHARE_POST.id}`, {
-    code: 'follow',
-    labelKey: 'feed:why.followUser',
-    params: { ...NO_PARAMS, name: FIXTURE_DANA.name },
-  }),
-  type: 'office_share',
-  post: FIXTURE_OFFICE_SHARE_POST,
 };
 
 // The items of the feed's other cards: a filing deadline, a new filing, the three sets and the two

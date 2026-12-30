@@ -1,6 +1,6 @@
 import { runAgainstAltText } from '@citizenrun/cards';
 import type { TFunction } from '@citizenrun/shared';
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getI18n } from '@/lib/i18n';
@@ -10,13 +10,7 @@ import { clearOncePerItem } from '@/ui/motion';
 import { color, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
-import {
-  FIXTURE_LONG_NOTE,
-  FIXTURE_SHARE_NOTE,
-  officeShare,
-  results,
-  sleeperWin,
-} from './__fixtures__/feed-items';
+import { results, sleeperWin } from './__fixtures__/feed-items';
 import {
   FIXTURE_ALT_TEXT,
   FIXTURE_NOW,
@@ -47,15 +41,8 @@ vi.mock('expo-router', async () => {
   return { Link: FollowingLink };
 });
 
-/** The states a feed card adds: the two posters, a shared office and a page of a set. */
-const FEED_STATE_NAMES = [
-  'sleeperWin',
-  'results',
-  'officeShare',
-  'officeShareNoNote',
-  'officeShareLongNote',
-  'withPosition',
-] as const;
+/** The states a feed card adds: the two posters and a page of a set. */
+const FEED_STATE_NAMES = ['sleeperWin', 'results', 'withPosition'] as const;
 
 type FeedStateName = (typeof FEED_STATE_NAMES)[number];
 
@@ -101,12 +88,6 @@ const OFFICE_PAGE = '/office/fixture-county-treasurer';
 const REASON = 'In your county';
 const MATCH = 'Matches Property taxes';
 const CLOSING = 'Filing closes Fri, Nov 27. Confirm with your election office.';
-const SHARED = 'Dana Okafor shared an office';
-const SHARER = 'test_dana_okafor';
-const SHARER_PAGE = `/u/${SHARER}`;
-/** Three lines of body text, and a note far longer than that. */
-const THREE_LINES = 66;
-const WHOLE = 200;
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
 function written(value: string): string {
@@ -150,28 +131,6 @@ function canvasOf(testID: string): HTMLElement {
 /** True when `first` comes before `second` in the page. */
 function before(first: HTMLElement, second: HTMLElement): boolean {
   return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-}
-
-/**
- * Tells a box its height, as the page does once it is laid out. jsdom lays nothing out, so the
- * handler the page keeps on the element is called directly:
- * https://github.com/necolas/react-native-web/blob/0.21.2/packages/react-native-web/src/modules/useElementLayout/index.js
- */
-function layOut(testID: string, height: number): void {
-  const box = screen.getByTestId(testID);
-  const handler: unknown = Reflect.get(box, '__reactLayoutHandler');
-  if (typeof handler !== 'function') {
-    throw new Error(`the box ${testID} listens for no layout`);
-  }
-  act(() => {
-    Reflect.apply(handler, box, [{ nativeEvent: { layout: { x: 0, y: 0, width: 320, height } } }]);
-  });
-}
-
-/** Lays a sharer's note out: the cut text at one height and the whole text at another. */
-function measureNote(card: string, cut: number, whole: number): void {
-  layOut(`${card}-note-lines`, cut);
-  layOut(`${card}-note-whole`, whole);
 }
 
 afterEach(() => {
@@ -262,15 +221,6 @@ describe('OfficeCard', () => {
     expect(STATES.sleeperWin.altText).toContain('County Treasurer');
     expect(STATES.results.altText).toContain('County Treasurer');
     expect(STATES.results.altText).not.toBe(STATES.sleeperWin.altText);
-    // A shared office: the sharer's line, which goes to her page, over the office's own card.
-    for (const state of ['officeShare', 'officeShareNoNote', 'officeShareLongNote'] as const) {
-      expect(STATES[state].repost, state).toEqual({ text: SHARED, href: SHARER_PAGE });
-      expect(STATES[state].altText, state).toBe(fixtureAltText(officeShare, 0));
-    }
-    expect(STATES.officeShare.note).toEqual({ handle: SHARER, text: FIXTURE_SHARE_NOTE });
-    expect(STATES.officeShareNoNote.note).toBeNull();
-    expect(STATES.officeShareLongNote.note.text).toBe(FIXTURE_LONG_NOTE);
-    expect(FIXTURE_LONG_NOTE).toHaveLength(280);
     expect(STATES.withPosition.header).toMatchObject({ position: '2 of 6', match: MATCH });
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.office-card-${kebab(state)}`);
@@ -782,77 +732,9 @@ describe('OfficeCard', () => {
       expect(before(closing, result), state).toBe(true);
       expect(before(result, cost), state).toBe(true);
       expect(before(cost, source), state).toBe(true);
-      // No line above the header, and no note.
+      // No line above the header.
       expect(card.firstElementChild, state).toBe(headerOf(card));
-      expect(screen.queryByTestId(`${props.testID}-note`), state).toBeNull();
     }
-  });
-
-  it('office share draws the note as the first meta row', () => {
-    const scored = {
-      ease: { name: 'Ease', score: 72, phrase: 'Easier than most', onPress: () => undefined },
-      impact: { name: 'Impact', score: 45, phrase: 'Medium', onPress: () => undefined },
-    };
-    const card = draw({ ...STATES.officeShare, ...scored });
-    const id = 'gallery.office-card-office-share';
-    // The sharer's line stands above the header and goes to her page.
-    const line = screen.getByRole('link', { name: SHARED });
-    expect(line.getAttribute('href')).toBe(SHARER_PAGE);
-    expect(line.getAttribute('data-testid')).toBe(`${id}-repost`);
-    expect(card.firstElementChild?.contains(line)).toBe(true);
-    expect(before(line, headerOf(card))).toBe(true);
-    // The note reads as a post's caption does: the handle in `bodyStrong`, a space, the words in `body`.
-    const note = screen.getByTestId(`${id}-note`);
-    expect(note.textContent).toBe(`@${SHARER} ${FIXTURE_SHARE_NOTE}`);
-    const handle = note.firstElementChild;
-    expect(handle?.textContent).toBe(`@${SHARER}`);
-    expect(handle instanceof HTMLElement ? parseFloat(handle.style.fontSize) : null).toBe(
-      typography.bodyStrong.style.fontSize,
-    );
-    expect(handle instanceof HTMLElement ? handle.style.fontFamily : null).toBe(
-      typography.bodyStrong.style.fontFamily,
-    );
-    expect(parseFloat(note.style.fontSize)).toBe(typography.body.style.fontSize);
-    expect(note.style.color).toBe(written(color.light.text));
-    // It is the first row of the meta block, before the meters and the office's other rows.
-    const meta = card.lastElementChild;
-    expect(meta?.firstElementChild?.contains(note)).toBe(true);
-    expect(before(screen.getByTestId(STATES.officeShare.actions.testID), note)).toBe(true);
-    expect(before(note, screen.getByTestId(`${id}-ease`))).toBe(true);
-    expect(before(note, screen.getByTestId(`${id}-closing`))).toBe(true);
-    expect(meta?.children).toHaveLength(5);
-    // A short note says nothing of more.
-    measureNote(id, THREE_LINES, THREE_LINES);
-    expect(screen.queryByRole('button', { name: 'more' })).toBeNull();
-
-    // With no note the meta block starts with the office's own rows, under the same line.
-    const bare = draw(STATES.officeShareNoNote);
-    expect(screen.queryByTestId('gallery.office-card-office-share-no-note-note')).toBeNull();
-    expect(screen.getByRole('link', { name: SHARED })).toBeTruthy();
-    expect(bare.lastElementChild?.firstElementChild).toBe(
-      screen.getByTestId('gallery.office-card-office-share-no-note-closing'),
-    );
-    // A card that is no share has neither.
-    const plain = draw(STATES.known);
-    expect(plain.firstElementChild).toBe(headerOf(plain));
-    expect(screen.queryByRole('link', { name: SHARED })).toBeNull();
-  });
-
-  it('a long note is cut at three lines with more', () => {
-    draw(STATES.officeShareLongNote);
-    const id = 'gallery.office-card-office-share-long-note';
-    // Nothing says there is more until the note is laid out.
-    expect(screen.queryByTestId(`${id}-note-more`)).toBeNull();
-    measureNote(id, THREE_LINES, WHOLE);
-    const more = screen.getByRole('button', { name: 'more' });
-    expect(more).toBe(screen.getByTestId(`${id}-note-more`));
-    // The note is cut: the whole of it is laid out unseen, for its height alone.
-    expect(screen.getByTestId(`${id}-note-whole`).getAttribute('aria-hidden')).toBe('true');
-    fireEvent.click(more);
-    // The whole note in place: the cut and the word are gone, and so is the copy it was measured with.
-    expect(screen.queryByTestId(`${id}-note-more`)).toBeNull();
-    expect(screen.queryByTestId(`${id}-note-whole`)).toBeNull();
-    expect(screen.getByTestId(`${id}-note`).textContent).toBe(`@${SHARER} ${FIXTURE_LONG_NOTE}`);
   });
 
   it('passes onOpen to the box', () => {
@@ -865,16 +747,6 @@ describe('OfficeCard', () => {
     fireEvent.click(screen.getByTestId('gallery.office-card-known-box'));
     // The screen is told once, before the office page is opened.
     expect(pressOrder).toEqual(['onOpen', `follow ${OFFICE_PAGE}`]);
-    // The sharer's line is no part of the box: it opens her page and tells the screen nothing.
-    pressOrder.length = 0;
-    draw({
-      ...STATES.officeShare,
-      onOpen: () => {
-        pressOrder.push('onOpen');
-      },
-    });
-    fireEvent.click(screen.getByRole('link', { name: SHARED }));
-    expect(pressOrder).toEqual([`follow ${SHARER_PAGE}`]);
     // Without the callback the box opens the page all the same.
     pressOrder.length = 0;
     draw(STATES.known);

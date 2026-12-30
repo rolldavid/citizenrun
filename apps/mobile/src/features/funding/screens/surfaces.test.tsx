@@ -63,8 +63,6 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
     'winLine',
     'costLine',
     'source',
-    'repost',
-    'note',
     'onOpenMenu',
     'itemKey',
     'testID',

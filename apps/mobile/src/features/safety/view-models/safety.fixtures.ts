@@ -1,10 +1,5 @@
 import { noop } from '@/lib/view-models/__fixtures__/common';
-import {
-  FIXTURE_BELL_ID,
-  FIXTURE_COMMENT_ID,
-  FIXTURE_CRUZ_PERSON_ID,
-  FIXTURE_POST_ID,
-} from '@/lib/view-models/__fixtures__/social';
+import { FIXTURE_BELL_ID, FIXTURE_CRUZ_PERSON_ID } from '@/lib/view-models/__fixtures__/social';
 import type {
   BlockFlow,
   ReportFlow,
@@ -17,7 +12,9 @@ import type {
 
 const FIXTURE_DECLARATION_ID = '01890000-0000-7000-8000-000000000731';
 
-const POST_TARGET: ReportTarget = { type: 'post', id: FIXTURE_POST_ID };
+const FIXTURE_MESSAGE_ID = '01890000-0000-7000-8000-000000000732';
+
+const MESSAGE_TARGET: ReportTarget = { type: 'message', id: FIXTURE_MESSAGE_ID };
 const BELL = { userId: FIXTURE_BELL_ID, handle: 'test_bell' };
 
 const REPORT_CALLBACKS = { onOpen: noop, onSubmit: noop, onClose: noop };
@@ -31,15 +28,8 @@ export const reportClosed = {
   ...REPORT_CALLBACKS,
 } satisfies ReportFlow;
 
-export const reportChoosingPost = {
-  target: POST_TARGET,
-  status: 'idle',
-  errorCode: null,
-  ...REPORT_CALLBACKS,
-} satisfies ReportFlow;
-
-export const reportChoosingComment = {
-  target: { type: 'comment', id: FIXTURE_COMMENT_ID },
+export const reportChoosingMessage = {
+  target: MESSAGE_TARGET,
   status: 'idle',
   errorCode: null,
   ...REPORT_CALLBACKS,
@@ -67,28 +57,28 @@ export const reportChoosingDeclaration = {
 } satisfies ReportFlow;
 
 export const reportSending = {
-  target: POST_TARGET,
+  target: MESSAGE_TARGET,
   status: 'sending',
   errorCode: null,
   ...REPORT_CALLBACKS,
 } satisfies ReportFlow;
 
 export const reportSent = {
-  target: POST_TARGET,
+  target: MESSAGE_TARGET,
   status: 'sent',
   errorCode: null,
   ...REPORT_CALLBACKS,
 } satisfies ReportFlow;
 
 export const reportError = {
-  target: POST_TARGET,
+  target: MESSAGE_TARGET,
   status: 'error',
   errorCode: 'unavailable',
   ...REPORT_CALLBACKS,
 } satisfies ReportFlow;
 
 export const reportRateLimited = {
-  target: POST_TARGET,
+  target: MESSAGE_TARGET,
   status: 'error',
   errorCode: 'rate_limited',
   ...REPORT_CALLBACKS,

@@ -122,8 +122,8 @@ const STATE_NAMES = [
 /** The states whose box holds media. */
 const MEDIA_STATE_NAMES = ['mediaBox', 'mediaBoxNoLink'] as const;
 
-/** The states a feed card adds: the repost line, the open callback, the header's link, the pager box. */
-const FEED_STATE_NAMES = ['withRepost', 'withOnOpen', 'withTitleHref', 'pagerBox'] as const;
+/** The states a feed card adds: the open callback, the header's link, the pager box. */
+const FEED_STATE_NAMES = ['withOnOpen', 'withTitleHref', 'pagerBox'] as const;
 
 type StateName = (typeof STATE_NAMES)[number];
 type CanvasShellProps = CardShellProps & { box: { kind: 'canvas' } };
@@ -137,7 +137,6 @@ const MATCH = 'Matches Property taxes';
 const CLOSING = 'Filing closes Fri, Nov 27. Confirm with your election office.';
 const POST_PAGE = '/p/fixture-1';
 const AUTHOR_PAGE = '/u/dana.okafor';
-const REPOSTED = 'Reposted by Renee Castillo and 2 others';
 const MEDIA_CARD = 'probe.card';
 const PICTURE = 'probe.picture';
 const PHONE = { width: 390, height: 844 } as const;
@@ -309,8 +308,6 @@ describe('CardShell', () => {
     for (const state of FEED_STATE_NAMES) {
       expect(STATES[state].testID, state).toBe(`gallery.card-shell-${kebab(state)}`);
     }
-    expect(STATES.withRepost.repost).toEqual({ text: REPOSTED });
-    expect(STATES.withRepost.box.kind).toBe('media');
     expect(STATES.withOnOpen.box.kind).toBe('canvas');
     expect(STATES.withOnOpen.href).toBe(OFFICE_PAGE);
     expect(STATES.withOnOpen.onOpen).toBeTypeOf('function');
@@ -571,47 +568,6 @@ describe('CardShell', () => {
     expect(warnings).not.toHaveBeenCalled();
     errors.mockRestore();
     warnings.mockRestore();
-  });
-
-  it('draws the repost header above the header row', () => {
-    const card = draw(STATES.withRepost);
-    const line = within(card).getByText(REPOSTED);
-    const title = within(card).getByText('Dana Okafor');
-    // The line comes before the header's title, as it is read.
-    expect(line.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // It is the card's first part, at the card's own padding, above the header row.
-    const [first, second] = [...card.children];
-    expect(first?.contains(line)).toBe(true);
-    expect(first instanceof HTMLElement && first.style.paddingLeft).toBe(
-      `${String(space.cardPadding)}px`,
-    );
-    expect(second).toBe(headerOf(card));
-    // One caption line in the secondary color, beside the small repost icon; no link of its own.
-    expect(line.style.color).toBe(written(color.light.textSecondary));
-    expect(parseFloat(line.style.fontSize)).toBe(typography.caption.style.fontSize);
-    const row = screen.getByTestId('gallery.card-shell-with-repost-repost');
-    expect(row.contains(line)).toBe(true);
-    expect(row.querySelector('svg')?.getAttribute('width')).toBe(String(size.icon.small));
-    expect(row.getAttribute('role')).toBeNull();
-    expect(line.closest('[role="link"]')).toBeNull();
-    // The card under it is the original: its header, box and meta, unchanged.
-    expect(card.children).toHaveLength(4);
-    // A line that goes somewhere is a link under the id its caller names.
-    draw({
-      ...STATES.withRepost,
-      repost: { text: REPOSTED, href: AUTHOR_PAGE, testID: 'feed.repost-header' },
-    });
-    const link = screen.getByTestId('feed.repost-header');
-    expect(link.getAttribute('role')).toBe('link');
-    expect(link.getAttribute('href')).toBe(AUTHOR_PAGE);
-    expect(link.getAttribute('aria-label')).toBe(REPOSTED);
-    // Without one, and with null, the card starts at its header.
-    expect(draw(STATES.mediaBox).firstElementChild).toBe(
-      headerOf(screen.getByTestId('gallery.card-shell-media-box')),
-    );
-    const none = draw({ ...STATES.withRepost, repost: null });
-    expect(none.firstElementChild).toBe(headerOf(none));
-    expect(within(none).queryByText(REPOSTED)).toBeNull();
   });
 
   it('calls onOpen before following href', () => {

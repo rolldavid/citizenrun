@@ -66,7 +66,6 @@ vi.mock('expo-image', () => {
 });
 
 type OfficeRowProps = Extract<ActionRowProps, { kind: 'office' }>;
-type PostRowProps = Extract<ActionRowProps, { kind: 'post' }>;
 
 const SELECTION: HapticsFakeCall = { method: 'selection' };
 const LIGHT: HapticsFakeCall = { method: 'impact', weight: 'light' };
@@ -120,33 +119,6 @@ function HeldOffice({
       onToggleBookmark={() => {
         heard('bookmark');
         setBookmarked(!bookmarked);
-      }}
-    />
-  );
-}
-
-/** A post's row held as a screen holds it: Like and Repost turn over. */
-function HeldPost({
-  fixture,
-  heard,
-}: {
-  fixture: PostRowProps;
-  heard: (part: 'like' | 'repost') => void;
-}): JSX.Element {
-  const [liked, setLiked] = useState(fixture.liked);
-  const [reposted, setReposted] = useState(fixture.reposted);
-  return (
-    <ActionRow
-      {...fixture}
-      liked={liked}
-      reposted={reposted}
-      onToggleLike={() => {
-        heard('like');
-        setLiked(!liked);
-      }}
-      onToggleRepost={() => {
-        heard('repost');
-        setReposted(!reposted);
       }}
     />
   );
@@ -295,41 +267,6 @@ describe('the haptics table', () => {
       expect(heard.mock.calls).toEqual([['follow']]);
       expect(follow().getAttribute('aria-pressed')).toBe('false');
       expect(hapticsFake.calls).toEqual([]);
-    });
-  });
-
-  describe("a post's actions", () => {
-    it('Like plays light', () => {
-      const heard = vi.fn();
-      const fixture = ACTION_ROW.postIdle;
-      draw(<HeldPost fixture={fixture} heard={heard} />);
-      press(`${fixture.testID}-like`);
-      expect(heard.mock.calls).toEqual([['like']]);
-      expect(hapticsFake.calls).toEqual([LIGHT]);
-    });
-
-    it('unlike plays nothing', () => {
-      const heard = vi.fn();
-      const fixture = ACTION_ROW.postLiked;
-      draw(<HeldPost fixture={fixture} heard={heard} />);
-      const like = (): HTMLElement => screen.getByTestId(`${fixture.testID}-like`);
-      expect(like().getAttribute('aria-pressed')).toBe('true');
-      press(`${fixture.testID}-like`);
-      // The press was heard and the like is gone; nothing was felt.
-      expect(heard.mock.calls).toEqual([['like']]);
-      expect(like().getAttribute('aria-pressed')).toBe('false');
-      expect(hapticsFake.calls).toEqual([]);
-    });
-
-    it('Repost plays medium', () => {
-      const heard = vi.fn();
-      // A post the viewer may repost and has not.
-      const fixture = { ...ACTION_ROW.postReposted, reposted: false, repostCount: 0 };
-      draw(<HeldPost fixture={fixture} heard={heard} />);
-      expect(hapticsFake.calls).toEqual([]);
-      press(`${fixture.testID}-repost`);
-      expect(heard.mock.calls).toEqual([['repost']]);
-      expect(hapticsFake.calls).toEqual([MEDIUM]);
     });
   });
 

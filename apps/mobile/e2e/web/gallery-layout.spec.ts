@@ -31,7 +31,7 @@ const PAIRS: readonly { before: string; after: string; parts: readonly Part[] }[
   },
 ];
 /** The last row of the section: when it is drawn, every row is. */
-const LAST_ROW = 'gallery.action-row-post-repost-disabled';
+const LAST_ROW = 'gallery.action-row-location';
 /** How far a part may be from its twin, in CSS pixels. */
 const TOLERANCE = 1;
 

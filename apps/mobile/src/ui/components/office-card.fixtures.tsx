@@ -1,17 +1,12 @@
-import { carouselHeaderLine, officeShareHeaderLine } from '@citizenrun/cards';
+import { carouselHeaderLine } from '@citizenrun/cards';
 import type { FeedItem, OfficeSummary } from '@citizenrun/shared';
 
 import { OFFICE_DEPTH_FIXTURES } from '@/ui/present/office-summary.fixtures';
 import type { ColorToken } from '@/ui/tokens';
 
 import {
-  FIXTURE_DANA,
   FIXTURE_DISTRICT_REASON,
-  FIXTURE_LONG_NOTE,
-  FIXTURE_OFFICE_SHARE_POST,
-  FIXTURE_SHARE_NOTE,
   fixtureItemCommon,
-  officeShare,
   results,
   sleeperWin,
 } from './__fixtures__/feed-items';
@@ -54,18 +49,6 @@ const KNOWN = {
   source: { confidence: 'medium', text: 'wrencounty.example. Checked Mon, Nov 9.', onPress: press },
   onOpenMenu: press,
   itemKey: 'fixture-office-1',
-} as const;
-
-/** The share of that office by Dana Okafor: her line above the header, which goes to her page. */
-const SHARED = {
-  ...KNOWN,
-  header: { ...KNOWN.header, reason: 'You follow Dana Okafor' },
-  canvas: <FixtureCanvas item={officeShare} pageIndex={0} />,
-  altText: fixtureAltText(officeShare, 0),
-  repost: {
-    text: officeShareHeaderLine(FIXTURE_OFFICE_SHARE_POST, fixtureT()),
-    href: `/u/${FIXTURE_DANA.handle}`,
-  },
 } as const;
 
 /** An office as the feed item of its office card, so the fixture draws the canvas the feed builds. */
@@ -205,26 +188,6 @@ export const STATES = {
     winLine: 'Won by 3.2 points (312 votes) in 2026.',
     actions: actions('gallery.office-card-results-actions'),
     testID: 'gallery.office-card-results',
-  },
-  // A shared office: the sharer's line above the header and her note as the first meta row.
-  officeShare: {
-    ...SHARED,
-    note: { handle: FIXTURE_DANA.handle, text: FIXTURE_SHARE_NOTE },
-    actions: actions('gallery.office-card-office-share-actions'),
-    testID: 'gallery.office-card-office-share',
-  },
-  officeShareNoNote: {
-    ...SHARED,
-    note: null,
-    actions: actions('gallery.office-card-office-share-no-note-actions'),
-    testID: 'gallery.office-card-office-share-no-note',
-  },
-  // A note of 280 characters: cut at three lines, with the word that draws the rest.
-  officeShareLongNote: {
-    ...SHARED,
-    note: { handle: FIXTURE_DANA.handle, text: FIXTURE_LONG_NOTE },
-    actions: actions('gallery.office-card-office-share-long-note-actions'),
-    testID: 'gallery.office-card-office-share-long-note',
   },
   // A page of a set: its position starts the second line, before the match.
   withPosition: {

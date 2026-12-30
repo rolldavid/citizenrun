@@ -248,8 +248,7 @@ const SAFETY_CLOSED = {
 /** Every state of the report and block flows and the share menu, each drawn by the safety preview. */
 const SAFETY_FLOW_FIXTURES = {
   reportClosed: SAFETY_CLOSED,
-  reportChoosingPost: { ...SAFETY_CLOSED, report: safetyFixtures.reportChoosingPost },
-  reportChoosingComment: { ...SAFETY_CLOSED, report: safetyFixtures.reportChoosingComment },
+  reportChoosingMessage: { ...SAFETY_CLOSED, report: safetyFixtures.reportChoosingMessage },
   reportChoosingUser: { ...SAFETY_CLOSED, report: safetyFixtures.reportChoosingUser },
   reportChoosingPerson: { ...SAFETY_CLOSED, report: safetyFixtures.reportChoosingPerson },
   reportChoosingDeclaration: {

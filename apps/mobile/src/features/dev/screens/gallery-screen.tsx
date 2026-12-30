@@ -134,7 +134,6 @@ import { PageDots } from '@/ui/components/page-dots';
 import { TopicMoneyLine } from '@/ui/components/topic-money-line';
 import { ReplyEditor } from '@/ui/components/reply-editor';
 import { ReplyBlock } from '@/ui/components/reply-block';
-import { RepostHeader } from '@/ui/components/repost-header';
 import { ReportSheet } from '@/ui/components/report-sheet';
 import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
@@ -356,7 +355,6 @@ import * as pageDotsFixtures from '@/ui/components/page-dots.fixtures';
 import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtures';
 import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
 import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
-import * as repostHeaderFixtures from '@/ui/components/repost-header.fixtures';
 import * as reportSheetFixtures from '@/ui/components/report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
@@ -1282,29 +1280,6 @@ function IssueChipSpecimen({ fixture }: { fixture: IssueChipProps }): JSX.Elemen
 }
 
 type OfficeRowProps = Extract<ActionRowProps, { kind: 'office' }>;
-type PostRowProps = Extract<ActionRowProps, { kind: 'post' }>;
-
-/**
- * A post's actions liked and reposted by their own presses, so the stamps, the four shapes and the
- * haptics can be seen and felt: each count follows its control.
- */
-function useLikedActions(fixture: PostRowProps): PostRowProps {
-  const [liked, setLiked] = useState(fixture.liked);
-  const [reposted, setReposted] = useState(fixture.reposted);
-  return {
-    ...fixture,
-    liked,
-    likeCount: fixture.likeCount + Number(liked) - Number(fixture.liked),
-    onToggleLike: () => {
-      setLiked(!liked);
-    },
-    reposted,
-    repostCount: fixture.repostCount + Number(reposted) - Number(fixture.reposted),
-    onToggleRepost: () => {
-      setReposted(!reposted);
-    },
-  };
-}
 
 /**
  * A row a card draws, at the width the product gives it: from edge to edge of the gallery's own
@@ -1322,16 +1297,6 @@ function CardRowFrame({ children }: { children: ReactNode }): JSX.Element {
     >
       {children}
     </View>
-  );
-}
-
-/** One state of a post's C-ActionRow, liked by its own presses, at the width a card gives it. */
-function PostActionRowSpecimen({ fixture }: { fixture: PostRowProps }): JSX.Element {
-  const actions = useLikedActions(fixture);
-  return (
-    <CardRowFrame>
-      <ActionRow {...actions} />
-    </CardRowFrame>
   );
 }
 
@@ -1457,9 +1422,6 @@ function actionRowSection(): GallerySection {
       'full',
       actionRowFixtures,
       (fixture, state) => {
-        if (fixture.kind === 'post') {
-          return <PostActionRowSpecimen fixture={fixture} />;
-        }
         // A title page's one button and a prompt's two hold no state of their own.
         if (fixture.kind === 'single' || fixture.kind === 'location') {
           return (
@@ -2531,7 +2493,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     officeCardFixtures,
     (fixture) => <OfficeCardSpecimen fixture={fixture} />,
   ),
-  section('C-RepostHeader', 'repost-header', 'wide', RepostHeader, repostHeaderFixtures),
   // The pill stands at the top of what holds it: each state is drawn in a frame of its own.
   section(
     'C-NewPostsPill',

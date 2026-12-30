@@ -19,14 +19,10 @@ import { IconButton } from './icon-button';
 import { OverTarget, printsInitials } from './list-row';
 import { MediaBoxContext } from './media-tap-layer';
 import { Pressable } from './pressable';
-import { RepostHeader } from './repost-header';
-import type { RepostHeaderProps } from './repost-header';
 import { Skeleton } from './skeleton';
 import { Text } from './text';
 
 export type CardShellProps = {
-  /** The line over a repost or a shared office, above the header row. */
-  repost?: RepostHeaderProps | null;
   header: {
     /** A C-Avatar of size sm for a post; a C-OfficeTile of size md for a generated card. */
     leading: ReactElement;
@@ -101,7 +97,6 @@ const HEADER_LINK: ViewStyle = {
   paddingHorizontal: space.x2,
 };
 // The line over the card's header, clear of the card's top edge.
-const REPOST: ViewStyle = { paddingTop: space.x2 };
 /** The words a node draws, in order: the header link's name holds every word it shows (WCAG 2.5.3). */
 function wordsOf(node: ReactNode): string {
   return Children.toArray(node)
@@ -196,14 +191,13 @@ function MediaBox({
  * stands the feed gap inside each screen edge. Its box is cut to its own edges, nothing is drawn
  * over it and no rule runs round it. A post's box holds media in place of a canvas, and is no
  * press target itself; neither is a carousel's, a group named by the position whose pages own
- * their presses. A repost or a shared office has its one line above the header. The box and the
+ * their presses. The box and the
  * header's link tell the screen they were opened before they go anywhere. The card is whole in its
  * first frame: nothing in it fades or rises as it arrives (MO-feed-enter). In a list that marks its
  * cards as sources, the canvas of a box that opens an office's page grows into that page's hero
  * (MO-card-to-page): the transition takes the press, and any other box navigates as it always has.
  */
 export function CardShell({
-  repost,
   header,
   box,
   href,
@@ -359,11 +353,6 @@ export function CardShell({
       role="group"
       testID={testID}
     >
-      {repost === undefined || repost === null ? null : (
-        <View style={[REPOST, { paddingHorizontal: sides }]}>
-          <RepostHeader {...repost} testID={repost.testID ?? `${testID}-repost`} />
-        </View>
-      )}
       <View style={[HEADER, { paddingHorizontal: sides }]}>
         {header.titleHref === undefined ? (
           <>

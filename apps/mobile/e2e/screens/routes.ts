@@ -871,12 +871,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-repost-header',
-    path: '/dev/gallery?only=repost-header',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-new-posts-pill',
     path: '/dev/gallery?only=new-posts-pill',
     auth: 'none',
@@ -1841,12 +1835,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-office-card-x130',
     path: '/dev/gallery?only=office-card&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-repost-header-x130',
-    path: '/dev/gallery?only=repost-header&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -6727,8 +6715,8 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'dev-safety-report-choosing-post-x130',
-    path: '/dev/screens/dev-safety/reportChoosingPost?textScale=1.3',
+    id: 'dev-safety-report-choosing-message-x130',
+    path: '/dev/screens/dev-safety/reportChoosingMessage?textScale=1.3',
     auth: 'none',
   },
   {
@@ -6804,13 +6792,8 @@ export const SCREENS: ScreenEntry[] = [
   // The report sheet, the block dialog and the share menu, one state of a flow in each.
   { id: 'dev-safety-report-closed', path: '/dev/screens/dev-safety/reportClosed', auth: 'none' },
   {
-    id: 'dev-safety-report-choosing-post',
-    path: '/dev/screens/dev-safety/reportChoosingPost',
-    auth: 'none',
-  },
-  {
-    id: 'dev-safety-report-choosing-comment',
-    path: '/dev/screens/dev-safety/reportChoosingComment',
+    id: 'dev-safety-report-choosing-message',
+    path: '/dev/screens/dev-safety/reportChoosingMessage',
     auth: 'none',
   },
   {

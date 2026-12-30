@@ -15,7 +15,6 @@ export const common = {
   yes: 'Yes',
   no: 'No',
   block: 'Block @{{handle}}',
-  delete: 'Delete',
   confirmBeforeFiling: 'Confirm with your election office.',
   notVerifiedTag: 'Not verified',
   impact: {
@@ -422,15 +421,8 @@ export const common = {
       unfollowHint: 'Press to stop following',
       bookmark: 'Bookmark',
       bookmarked: 'Bookmarked',
-      like_one: 'Like, {{count, number}} like',
-      like_other: 'Like, {{count, number}} likes',
-      comments_one: 'Comments, {{count, number}} comment',
-      comments_other: 'Comments, {{count, number}} comments',
-      repost_one: 'Repost, {{count, number}} repost',
-      repost_other: 'Repost, {{count, number}} reposts',
       share: 'Share',
     },
-    post: { more: 'more' },
     // Over Explore, for somebody who opened the old address of the page to make a post.
     retiredPosting: 'Posting is no longer part of {{appName}}.',
     // What a press on Follow or Following came to, and what it means for the discussion.

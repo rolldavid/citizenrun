@@ -1,5 +1,4 @@
 import type { JSX, ReactElement } from 'react';
-import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
@@ -9,19 +8,12 @@ import { ActionRow } from './action-row';
 import type { ActionRowProps } from './action-row';
 import { CardShell } from './card-shell';
 import { DeadlineLine } from './deadline-line';
-import { LinkifiedText } from './linkified-text';
 import { Meter } from './meter';
 import type { MeterProps } from './meter';
 import { OfficeTile } from './office-tile';
-import type { RepostHeaderProps } from './repost-header';
 import { SourceLink } from './source-link';
 import type { SourceLinkProps } from './source-link';
 import { Text } from './text';
-
-/** A handle as it is written. */
-const AT = '@';
-/** The lines a sharer's note shows before the word that draws the rest (PC6A-33). */
-const NOTE_LINES = 3;
 
 export type OfficeCardProps = {
   /**
@@ -57,10 +49,6 @@ export type OfficeCardProps = {
   /** What it costs, and the caution where no closing line says it. Null when nothing can be said. */
   costLine: string | null;
   source: Omit<SourceLinkProps, 'testID'>;
-  /** The line over a shared office, above the header. */
-  repost?: RepostHeaderProps | null;
-  /** A single sharer's note, drawn as the first meta row as a caption: the handle, then the words. */
-  note?: { handle: string; text: string } | null;
   onOpenMenu: (() => void) | null;
   itemKey: string;
   testID: string;
@@ -182,11 +170,9 @@ export function OfficeMeta({
 }
 
 /**
- * C-OfficeCard: an office with its canvas, in a sheet or under a share. One C-CardShell with the
+ * C-OfficeCard: an office with its canvas, in a sheet. One C-CardShell with the
  * office's canvas, the office action row and the office's meta rows. The header says why the office
- * is shown and never names it: the canvas does, whether it is the office's own card or a poster. A
- * shared office has its one line above the header, and a single sharer's note is the first meta
- * row: three lines, then the word that draws the rest.
+ * is shown and never names it: the canvas does, whether it is the office's own card or a poster.
  */
 export function OfficeCard({
   header,
@@ -201,17 +187,13 @@ export function OfficeCard({
   winLine,
   costLine,
   source,
-  repost,
-  note,
   onOpenMenu,
   itemKey,
   testID,
 }: OfficeCardProps): JSX.Element {
-  const { t } = useTranslation('common');
   const secondLine = secondLineOf(header);
   return (
     <CardShell
-      {...(repost === undefined ? {} : { repost })}
       header={{
         leading: <OfficeTile illustration={header.illustration} size="md" />,
         title: header.reason,
@@ -229,17 +211,6 @@ export function OfficeCard({
       actions={<ActionRow {...actions} />}
       meta={
         <>
-          {note === undefined || note === null ? null : (
-            <LinkifiedText
-              role="body"
-              prefix={<Text role="bodyStrong">{AT + note.handle}</Text>}
-              text={note.text}
-              numberOfLines={NOTE_LINES}
-              moreLabel={t('ui.post.more')}
-              resetKey={itemKey}
-              testID={`${testID}-note`}
-            />
-          )}
           <OfficeMeta
             ease={ease}
             impact={impact}

@@ -104,7 +104,6 @@ export type { ProgressCardProps } from './progress-card';
 // only the cards themselves reach `@/ui`.
 export { OfficeCard } from './office-card';
 export type { OfficeCardProps } from './office-card';
-export * from './repost-header';
 // The feed's chrome and the right column's modules: each file also exports the cap it draws to
 // for its own test; `@/ui` takes the components alone.
 export * from './new-posts-pill';

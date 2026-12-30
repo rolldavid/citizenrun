@@ -77,7 +77,6 @@ import * as partyTalliesFixtures from '@/ui/components/party-tallies.fixtures';
 import * as largerBillsFixtures from '@/ui/components/larger-bills.fixtures';
 import * as ownWordsFixtures from '@/ui/components/own-words.fixtures';
 import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
-import * as repostHeaderFixtures from '@/ui/components/repost-header.fixtures';
 import * as newPostsPillFixtures from '@/ui/components/new-posts-pill.fixtures';
 import * as getAppBarFixtures from '@/ui/components/get-app-bar.fixtures';
 import * as recordSectionFixtures from '@/ui/components/record-section.fixtures';
@@ -396,11 +395,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-ActionRow', slug: 'action-row', states: Object.keys(actionRowFixtures.STATES) },
   { id: 'C-FollowButton', slug: 'follow-button', states: Object.keys(followButtonFixtures.STATES) },
   { id: 'C-OfficeCard', slug: 'office-card', states: Object.keys(officeCardFixtures.STATES) },
-  {
-    id: 'C-RepostHeader',
-    slug: 'repost-header',
-    states: Object.keys(repostHeaderFixtures.STATES),
-  },
   {
     id: 'C-NewPostsPill',
     slug: 'new-posts-pill',
@@ -839,7 +833,6 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-ActionRow',
       'C-FollowButton',
       'C-OfficeCard',
-      'C-RepostHeader',
       'C-NewPostsPill',
       'C-VideoPlayer',
       'C-MediaGrid',

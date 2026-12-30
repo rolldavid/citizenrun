@@ -72,7 +72,6 @@ vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
 });
 
 type OfficeRowProps = Extract<ActionRowProps, { kind: 'office' }>;
-type PostRowProps = Extract<ActionRowProps, { kind: 'post' }>;
 
 /** The office states. */
 const STATE_NAMES = [
@@ -104,21 +103,9 @@ const DISCUSS_STATE_NAMES = [
   'stackedDiscuss',
 ] as const;
 
-const POST_STATE_NAMES = [
-  'postIdle',
-  'postLiked',
-  'postNoCounts',
-  'postLargeCounts',
-  'postPagePartIds',
-] as const;
-
 /** A title page's one button and a prompt's two. */
 const SINGLE_STATE_NAMES = ['single', 'singleStates', 'singleLong'] as const;
 const LOCATION_STATE_NAMES = ['location'] as const;
-/** The post states a repost adds. */
-const REPOST_STATE_NAMES = ['postReposted', 'postRepostDisabled'] as const;
-/** Every post state, in the order a loop draws them. */
-const EVERY_POST_STATE = [...POST_STATE_NAMES, ...REPOST_STATE_NAMES] as const;
 
 type StateName = (typeof STATE_NAMES)[number];
 type SingleRowProps = Extract<ActionRowProps, { kind: 'single' }>;
@@ -127,7 +114,6 @@ type LocationRowProps = Extract<ActionRowProps, { kind: 'location' }>;
 const ALL: Readonly<Record<StateName, OfficeRowProps>> = STATES;
 /** The office fixtures by a name built in a loop. */
 const FIXTURES: Readonly<Partial<Record<string, OfficeRowProps>>> = ALL;
-const POSTS: Readonly<Record<(typeof EVERY_POST_STATE)[number], PostRowProps>> = STATES;
 const SINGLES: Readonly<Record<(typeof SINGLE_STATE_NAMES)[number], SingleRowProps>> = STATES;
 const LOCATIONS: Readonly<Record<(typeof LOCATION_STATE_NAMES)[number], LocationRowProps>> = STATES;
 
@@ -344,100 +330,6 @@ function Live({ fixture }: { fixture: OfficeRowProps }): JSX.Element {
   );
 }
 
-/** A post's row that holds its own like, as a screen does. */
-function LivePost({
-  fixture,
-  onToggle,
-}: {
-  fixture: PostRowProps;
-  onToggle: () => void;
-}): JSX.Element {
-  const [liked, setLiked] = useState(fixture.liked);
-  return (
-    <ActionRow
-      {...fixture}
-      liked={liked}
-      likeCount={fixture.likeCount + Number(liked) - Number(fixture.liked)}
-      onToggleLike={() => {
-        onToggle();
-        setLiked(!liked);
-      }}
-    />
-  );
-}
-
-/** A post's row that holds its own repost, as a screen does. */
-function LiveRepost({
-  fixture,
-  onToggle,
-}: {
-  fixture: PostRowProps;
-  onToggle: () => void;
-}): JSX.Element {
-  const [reposted, setReposted] = useState(fixture.reposted);
-  return (
-    <ActionRow
-      {...fixture}
-      reposted={reposted}
-      repostCount={fixture.repostCount + Number(reposted) - Number(fixture.reposted)}
-      onToggleRepost={() => {
-        onToggle();
-        setReposted(!reposted);
-      }}
-    />
-  );
-}
-
-/** The brand block a reposted icon stands on, which the stamp lands; null while not reposted. */
-function repostBlock(repost: HTMLElement): HTMLElement | null {
-  return repost.querySelector<HTMLElement>(`[style*="width: ${String(size.repostBlock)}px"]`);
-}
-
-/** The scale the repost block is held at: 1 at rest, and where there is no block. */
-function repostScale(repost: HTMLElement): number {
-  const found = /^scale\(([0-9.]+)\)$/.exec(repostBlock(repost)?.style.transform ?? '');
-  return found?.[1] === undefined ? 1 : Number(found[1]);
-}
-
-/** The ids of a post row's four controls. */
-function postIds(props: PostRowProps): Record<'like' | 'comment' | 'repost' | 'share', string> {
-  return {
-    like: props.partTestIDs?.like ?? `${props.testID}-like`,
-    comment: props.partTestIDs?.comment ?? `${props.testID}-comment`,
-    repost: props.partTestIDs?.repost ?? `${props.testID}-repost`,
-    share: props.partTestIDs?.share ?? `${props.testID}-share`,
-  };
-}
-
-/** The view that stamps the heart: the nearest box round the icon that holds a scale or a fade. */
-function heartOf(like: HTMLElement): HTMLElement {
-  for (
-    let part = like.querySelector('svg')?.parentElement ?? null;
-    part !== null && part !== like;
-    part = part.parentElement
-  ) {
-    if (part.style.transform !== '' || part.style.opacity !== '') {
-      return part;
-    }
-  }
-  throw new Error('the heart stands in no view that stamps it');
-}
-
-/** The scale the heart is held at: 1 at rest. */
-function heartScale(like: HTMLElement): number {
-  const found = /^scale\(([0-9.]+)\)$/.exec(heartOf(like).style.transform);
-  return found?.[1] === undefined ? 1 : Number(found[1]);
-}
-
-/** The shapes a like sends out: small brand boxes over the row, out of its layout. */
-function burstShapes(like: HTMLElement): HTMLElement[] {
-  return [...like.querySelectorAll<HTMLElement>('*')].filter(
-    (part) =>
-      part.style.position === 'absolute' &&
-      part.style.backgroundColor === written(color.light.brand),
-  );
-}
-
 // A haptic is dropped when it follows another too closely, so each case starts a minute after the last.
 let clock = Date.UTC(2026, 0, 1);
 
@@ -493,15 +385,13 @@ describe('ActionRow', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the office states, the post states, then the states of a feed card', () => {
+  it('the fixtures hold the office states, then a title page and a prompt', () => {
     expect(Object.keys(STATES)).toEqual([
       ...STATE_NAMES.slice(0, -2),
       ...DISCUSS_STATE_NAMES,
       ...STATE_NAMES.slice(-2),
-      ...POST_STATE_NAMES,
       ...SINGLE_STATE_NAMES,
       ...LOCATION_STATE_NAMES,
-      ...REPOST_STATE_NAMES,
     ]);
     expect(STATES.single).toMatchObject({ kind: 'single', label: 'See the 5 offices' });
     expect(STATES.singleStates).toMatchObject({ kind: 'single', label: 'See the states' });
@@ -511,13 +401,7 @@ describe('ActionRow', () => {
       primaryLabel: 'Use my location',
       secondaryLabel: 'Type an address',
     });
-    expect(STATES.postReposted).toMatchObject({ kind: 'post', reposted: true, canRepost: true });
-    expect(STATES.postRepostDisabled).toMatchObject({ kind: 'post', canRepost: false });
-    for (const state of [
-      ...SINGLE_STATE_NAMES,
-      ...LOCATION_STATE_NAMES,
-      ...REPOST_STATE_NAMES,
-    ] as const) {
+    for (const state of [...SINGLE_STATE_NAMES, ...LOCATION_STATE_NAMES] as const) {
       expect(STATES[state].testID, state).toMatch(/^gallery\.action-row-[a-z0-9-]+$/);
     }
     for (const state of STATE_NAMES) {
@@ -1307,507 +1191,6 @@ describe('ActionRow', () => {
     }
   });
 
-  it('renders every post state', () => {
-    const errors = vi.spyOn(console, 'error');
-    const warnings = vi.spyOn(console, 'warn');
-    for (const theme of ['light', 'dark'] as const) {
-      for (const scale of [1, 1.3]) {
-        for (const state of EVERY_POST_STATE) {
-          const fixture = POSTS[state];
-          const root = draw(fixture, { theme, textScale: scale });
-          const name = `${state} ${theme} ${String(scale)}`;
-          const part = postIds(fixture);
-          // Like, comment, repost and share, left to right. Never a fifth control.
-          expect(within(root).getAllByRole('button'), name).toEqual(
-            [part.like, part.comment, part.repost, part.share].map((id) => screen.getByTestId(id)),
-          );
-          // The heart is filled once liked, in the text color.
-          const heart = screen.getByTestId(part.like).querySelector('path');
-          expect(heart?.getAttribute('stroke'), name).toBe(color[theme].text);
-          expect(heart?.getAttribute('fill') !== 'none', name).toBe(fixture.liked);
-          // The row is the card's: its height, its padding, and nothing drawn round it.
-          expect(root.style.minHeight, name).toBe(`${String(size.actionRow)}px`);
-          expect(root.style.paddingLeft, name).toBe(`${String(space.cardPadding)}px`);
-          expect(root.style.borderTopWidth, name).toBe('');
-        }
-      }
-    }
-    cleanup();
-    expect(errors).not.toHaveBeenCalled();
-    expect(warnings).not.toHaveBeenCalled();
-    errors.mockRestore();
-    warnings.mockRestore();
-  });
-
-  it('the post fixtures', () => {
-    for (const state of POST_STATE_NAMES) {
-      expect(POSTS[state].kind, state).toBe('post');
-      expect(POSTS[state].itemKey, state).toBe('fixture-post');
-      // Reposting cannot be taken yet.
-      expect(POSTS[state].canRepost, state).toBe(false);
-      expect(POSTS[state].reposted, state).toBe(false);
-    }
-    expect(STATES.postIdle).toMatchObject({ liked: false, likeCount: 48, commentCount: 12 });
-    expect(STATES.postIdle.repostCount).toBe(0);
-    expect(STATES.postLiked).toMatchObject({ liked: true, likeCount: 49 });
-    expect(STATES.postNoCounts).toMatchObject({ likeCount: 0, commentCount: 0, repostCount: 0 });
-    expect(STATES.postLargeCounts).toMatchObject({ likeCount: 12_400, commentCount: 10_250 });
-    expect(STATES.postPagePartIds.repostCount).toBe(3);
-    for (const state of ['postIdle', 'postLiked', 'postNoCounts', 'postLargeCounts'] as const) {
-      expect(STATES[state].testID, state).toMatch(TEST_ID);
-    }
-  });
-
-  it('post controls are named with their counts', () => {
-    draw(STATES.postIdle);
-    const part = postIds(STATES.postIdle);
-    const like = screen.getByRole('button', { name: 'Like, 48 likes' });
-    expect(like).toBe(screen.getByTestId(part.like));
-    expect(like.getAttribute('aria-pressed')).toBe('false');
-    expect(like.textContent).toBe('48');
-    expect(screen.getByRole('button', { name: 'Comments, 12 comments' })).toBe(
-      screen.getByTestId(part.comment),
-    );
-    expect(screen.getByTestId(part.comment).textContent).toBe('12');
-    // A count of 0 takes the plural form.
-    expect(screen.getByTestId(part.repost).getAttribute('aria-label')).toBe('Repost, 0 reposts');
-    expect(screen.getByRole('button', { name: 'Share' })).toBe(screen.getByTestId(part.share));
-    expect(screen.getByTestId(part.share).textContent).toBe('');
-    // Each control is a target of the smallest size at least, and the count is tabular.
-    for (const id of Object.values(part)) {
-      const box = screen.getByTestId(id).querySelector<HTMLElement>('[style*="min-height"]');
-      expect(box?.style.minHeight, id).toBe(`${String(size.target)}px`);
-    }
-    const count = within(like).getByText('48');
-    expect(count.style.fontVariant).toContain('tabular-nums');
-    expect(count.style.color).toBe(written(color.light.text));
-
-    // Liked: the same control says so, with its count.
-    draw(STATES.postLiked);
-    const liked = screen.getByRole('button', { name: 'Like, 49 likes' });
-    expect(liked.getAttribute('aria-pressed')).toBe('true');
-    // One of each reads the singular.
-    draw({ ...STATES.postIdle, likeCount: 1, commentCount: 1, repostCount: 1 });
-    expect(screen.getByTestId(part.like).getAttribute('aria-label')).toBe('Like, 1 like');
-    expect(screen.getByTestId(part.comment).getAttribute('aria-label')).toBe('Comments, 1 comment');
-    expect(screen.getByTestId(part.repost).getAttribute('aria-label')).toBe('Repost, 1 repost');
-  });
-
-  it('comment and share call their own handlers', () => {
-    const onOpenComments = vi.fn();
-    const onShare = vi.fn();
-    const onToggleLike = vi.fn();
-    draw({ ...STATES.postIdle, onOpenComments, onShare, onToggleLike });
-    const part = postIds(STATES.postIdle);
-    fireEvent.click(screen.getByTestId(part.comment));
-    fireEvent.click(screen.getByTestId(part.share));
-    expect(onOpenComments).toHaveBeenCalledTimes(1);
-    expect(onShare).toHaveBeenCalledTimes(1);
-    expect(onToggleLike).not.toHaveBeenCalled();
-    // Neither is felt.
-    expect(hapticsFake.calls).toEqual([]);
-  });
-
-  it('a count of 0 is not drawn', () => {
-    draw(STATES.postNoCounts);
-    const part = postIds(STATES.postNoCounts);
-    for (const id of Object.values(part)) {
-      expect(screen.getByTestId(id).textContent, id).toBe('');
-    }
-    expect(screen.queryByTestId('gallery.action-row-post-no-counts-repost-count')).toBeNull();
-    // The name still says the count.
-    expect(screen.getByTestId(part.like).getAttribute('aria-label')).toBe('Like, 0 likes');
-  });
-
-  it('large counts are compact', () => {
-    draw(STATES.postLargeCounts);
-    const part = postIds(STATES.postLargeCounts);
-    expect(screen.getByTestId(part.like).textContent).toBe('12.4K');
-    expect(screen.getByTestId(part.comment).textContent).toBe('10.3K');
-    // The name says the count as it is drawn, then the whole count.
-    const nameOf = (id: string): string | null => screen.getByTestId(id).getAttribute('aria-label');
-    expect(nameOf(part.like)).toBe('12.4K. Like, 12,400 likes');
-    expect(nameOf(part.comment)).toBe('10.3K. Comments, 10,250 comments');
-    // One short of ten thousand is written out, and the name holds it as written.
-    draw({ ...STATES.postIdle, likeCount: 9_999, commentCount: 10_000 });
-    expect(screen.getByTestId(postIds(STATES.postIdle).like).textContent).toBe('9,999');
-    expect(nameOf(postIds(STATES.postIdle).like)).toBe('Like, 9,999 likes');
-    expect(screen.getByTestId(postIds(STATES.postIdle).comment).textContent).toBe('10K');
-  });
-
-  it('a like stamps once, on the press that likes', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(clock);
-    cleanup();
-    const onToggle = vi.fn();
-    const part = postIds(STATES.postIdle);
-    const { rerender } = renderWithProviders(
-      <LivePost fixture={STATES.postIdle} onToggle={onToggle} />,
-    );
-    const like = (): HTMLElement => screen.getByTestId(part.like);
-    const scale = (): number => heartScale(like());
-    // A mount plays nothing.
-    expect(watch(SETTLED_MS, scale).every((value) => value === 1)).toBe(true);
-    expect(burstShapes(like())).toEqual([]);
-
-    // The press that likes: the filled heart lands from the like scale, four shapes leave it, and
-    // it is felt once.
-    fireEvent.click(like());
-    expect(onToggle).toHaveBeenCalledTimes(1);
-    expect(like().getAttribute('aria-label')).toBe('Like, 49 likes');
-    expect(like().querySelector('path')?.getAttribute('fill')).not.toBe('none');
-    expect(burstShapes(like())).toHaveLength(4);
-    expect(hapticsFake.calls).toEqual([{ method: 'impact', weight: 'light' }]);
-    const landing: number[] = [];
-    const shapes: number[] = [];
-    for (let elapsed = 0; elapsed < SETTLED_MS; elapsed += STEP_MS) {
-      act(() => {
-        vi.advanceTimersByTime(STEP_MS);
-      });
-      landing.push(scale());
-      shapes.push(burstShapes(like()).length);
-    }
-    expect(Math.max(...landing)).toBeGreaterThan(1);
-    expect(Math.max(...landing)).toBeLessThanOrEqual(motion.scale.like);
-    expect(landing.at(-1)).toBe(1);
-    // The four shapes travel together and are cut at the end of the burst.
-    const travelled = shapes.filter((count) => count > 0);
-    expect(travelled.every((count) => count === 4)).toBe(true);
-    expect(travelled.length * STEP_MS).toBeLessThan(motion.duration.burst);
-    expect(travelled.length * STEP_MS).toBeGreaterThanOrEqual(motion.duration.burst - 2 * STEP_MS);
-    expect(shapes.at(-1)).toBe(0);
-
-    // The press that takes the like back cuts to the outline: no stamp, no shape, no haptic.
-    fireEvent.click(like());
-    expect(onToggle).toHaveBeenCalledTimes(2);
-    expect(like().querySelector('path')?.getAttribute('fill')).toBe('none');
-    expect(burstShapes(like())).toEqual([]);
-    expect(watch(SETTLED_MS, scale).every((value) => value === 1)).toBe(true);
-    expect(hapticsFake.calls).toHaveLength(1);
-
-    // A like that arrives from data plays nothing: the same row told it is liked, and a row handed
-    // another post that is.
-    rerender(<ActionRow {...STATES.postIdle} liked={true} likeCount={49} />);
-    expect(burstShapes(like())).toEqual([]);
-    expect(watch(SETTLED_MS, scale).every((value) => value === 1)).toBe(true);
-    rerender(<ActionRow {...STATES.postLiked} itemKey="another-post" />);
-    const other = screen.getByTestId(postIds(STATES.postLiked).like);
-    expect(burstShapes(other)).toEqual([]);
-    expect(watch(SETTLED_MS, () => heartScale(other)).every((value) => value === 1)).toBe(true);
-    expect(hapticsFake.calls).toHaveLength(1);
-  });
-
-  it('the shapes leave toward the four corners', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(clock);
-    cleanup();
-    renderWithProviders(<LivePost fixture={STATES.postIdle} onToggle={() => undefined} />);
-    const like = screen.getByTestId(postIds(STATES.postIdle).like);
-    fireEvent.click(like);
-    act(() => {
-      vi.advanceTimersByTime(motion.duration.burst / 2);
-    });
-    const moves = burstShapes(like).map((shape) => {
-      const found = /^translateX\((-?[0-9.]+)px\) translateY\((-?[0-9.]+)px\)$/.exec(
-        shape.style.transform,
-      );
-      return found === null ? null : [Math.sign(Number(found[1])), Math.sign(Number(found[2]))];
-    });
-    // Top left, top right, bottom right, bottom left.
-    expect(moves).toEqual([
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, 1],
-    ]);
-    // No shape is larger than the burst shape, and none travels past the burst distance.
-    for (const shape of burstShapes(like)) {
-      expect(parseFloat(shape.style.width)).toBeLessThanOrEqual(size.burstShape);
-      expect(parseFloat(shape.style.height)).toBeLessThanOrEqual(size.burstShape);
-      const [x, y] = [...shape.style.transform.matchAll(/(-?[0-9.]+)px/g)].map((found) =>
-        Number(found[1]),
-      );
-      expect(Math.hypot(x ?? 0, y ?? 0)).toBeLessThanOrEqual(motion.distance.burst);
-      expect(Number(shape.style.opacity)).toBeLessThan(1);
-    }
-  });
-
-  it('no burst under reduced motion', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(clock);
-    cleanup();
-    renderWithProviders(<LivePost fixture={STATES.postIdle} onToggle={() => undefined} />, {
-      reducedMotion: true,
-    });
-    const root = screen.getByTestId(STATES.postIdle.testID);
-    const like = screen.getByTestId(postIds(STATES.postIdle).like);
-    fireEvent.click(like);
-    expect(burstShapes(like)).toEqual([]);
-    // The filled heart fades in where it stands over the one short fade.
-    const fades = watch(SETTLED_MS, () => Number(heartOf(like).style.opacity));
-    expect(Math.min(...fades)).toBeLessThan(1);
-    expect(fades.at(-1)).toBe(1);
-    expect((fades.findLastIndex((value) => value < 1) + 1) * STEP_MS).toBeLessThanOrEqual(
-      motion.duration.fade + 4 * STEP_MS,
-    );
-    expect(movedIn(root)).toEqual([]);
-    expect(burstShapes(like)).toEqual([]);
-    // The like is still felt.
-    expect(hapticsFake.calls).toEqual([{ method: 'impact', weight: 'light' }]);
-  });
-
-  it('repost keeps its place, drawn disabled, where it cannot be taken', () => {
-    const onToggleRepost = vi.fn();
-    draw({ ...STATES.postPagePartIds, onToggleRepost });
-    const repost = screen.getByTestId('gallery.post-repost-button');
-    expect(repost.getAttribute('aria-disabled')).toBe('true');
-    expect(repost.getAttribute('tabindex')).toBe('-1');
-    expect(repost.getAttribute('aria-label')).toBe('Repost, 3 reposts');
-    fireEvent.click(repost);
-    expect(onToggleRepost).not.toHaveBeenCalled();
-    // The icon and the count are in the disabled color.
-    expect(repost.querySelector('path')?.getAttribute('stroke')).toBe(color.light.disabledText);
-    const count = screen.getByTestId('gallery.post-repost-count');
-    expect(count.textContent).toBe('3');
-    expect(count.style.color).toBe(written(color.light.disabledText));
-    expect(nativeProps('gallery.post-repost-button')['disabled']).toBe(true);
-
-    // Where it can be taken it is a control like its neighbours, and a press toggles it.
-    draw({ ...STATES.postPagePartIds, canRepost: true, onToggleRepost });
-    const open = screen.getByTestId('gallery.post-repost-button');
-    expect(open.getAttribute('aria-disabled')).toBeNull();
-    expect(open.getAttribute('tabindex')).toBe('0');
-    expect(open.getAttribute('aria-pressed')).toBe('false');
-    fireEvent.click(open);
-    expect(onToggleRepost).toHaveBeenCalledTimes(1);
-    // The press asks for the repost; nothing is felt until the post turns reposted (MO-follow).
-    expect(hapticsFake.calls).toEqual([]);
-    expect(screen.getByTestId('gallery.post-repost-count').style.color).toBe(
-      written(color.light.text),
-    );
-
-    // Reposted: the icon in the color that reads on brand, on its brand block.
-    draw({ ...STATES.postPagePartIds, canRepost: true, reposted: true });
-    const done = screen.getByTestId('gallery.post-repost-button');
-    expect(done.getAttribute('aria-pressed')).toBe('true');
-    expect(done.querySelector('path')?.getAttribute('stroke')).toBe(color.light.onBrand);
-    const block = done.querySelector<HTMLElement>(
-      `[style*="width: ${String(size.repostBlock)}px"]`,
-    );
-    expect(block?.style.backgroundColor).toBe(written(color.light.brand));
-    expect(block?.style.height).toBe(`${String(size.repostBlock)}px`);
-  });
-
-  it('the end of the row holds the dots of a carousel, and the row keeps its height', () => {
-    const post = STATES.postIdle;
-    draw({ ...post, page: { count: 1, index: 0 } });
-    expect(screen.queryByTestId(`${post.testID}-dots`)).toBeNull();
-    draw({ ...post, page: { count: 10, index: 9 } });
-    // A phone has room for five: the last five, with the one in view among them.
-    const dots = screen.getByTestId(`${post.testID}-dots`);
-    expect(dots.getAttribute('aria-hidden')).toBe('true');
-    expect([...dots.children].map((dot) => (dot as HTMLElement).style.width)).toEqual([
-      ...Array.from({ length: 4 }, () => `${String(size.pageDot.rest)}px`),
-      `${String(size.pageDot.current)}px`,
-    ]);
-  });
-
-  it('no bookmark on posts', () => {
-    for (const state of EVERY_POST_STATE) {
-      const root = draw(POSTS[state]);
-      expect(screen.queryByTestId(`${POSTS[state].testID}-bookmark`), state).toBeNull();
-      expect(within(root).queryByLabelText('Bookmark'), state).toBeNull();
-      // The slot stays at the right edge, empty, as wide as a target.
-      const slot = root.lastElementChild;
-      expect(slot instanceof HTMLElement && slot.style.width, state).toBe(
-        `${String(size.target)}px`,
-      );
-      expect(slot?.childElementCount, state).toBe(0);
-      expect(root.childElementCount, state).toBe(2);
-    }
-  });
-
-  it('the row is the same whatever its state', () => {
-    // What places each control: the row's own box and each control's box, without their counts.
-    const shape = (props: PostRowProps): string[] => {
-      const root = draw(props);
-      const controls = root.firstElementChild;
-      return [
-        root.style.minHeight,
-        root.style.paddingLeft,
-        controls instanceof HTMLElement ? controls.style.marginLeft : '',
-        ...Object.values(postIds(props)).map((id) => {
-          const box = screen.getByTestId(id).querySelector<HTMLElement>('[style*="min-height"]');
-          return `${box?.style.minHeight ?? ''} ${box?.style.paddingLeft ?? ''} ${box?.style.columnGap ?? ''}`;
-        }),
-      ];
-    };
-    const idle = shape(STATES.postIdle);
-    expect(shape(STATES.postLiked)).toEqual(idle);
-    expect(shape(STATES.postNoCounts)).toEqual(idle);
-    expect(shape({ ...STATES.postIdle, canRepost: true, reposted: true })).toEqual(idle);
-  });
-
-  it('repost stamps only on the press that reposts', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(clock);
-    cleanup();
-    const onToggle = vi.fn();
-    const fixture = { ...STATES.postIdle, canRepost: true };
-    const part = postIds(fixture);
-    const { rerender } = renderWithProviders(<LiveRepost fixture={fixture} onToggle={onToggle} />);
-    const repost = (): HTMLElement => screen.getByTestId(part.repost);
-    const scale = (): number => repostScale(repost());
-    // A mount plays nothing, and nothing is on a block yet.
-    expect(repostBlock(repost())).toBeNull();
-    expect(watch(SETTLED_MS, scale).every((value) => value === 1)).toBe(true);
-    expect(hapticsFake.calls).toEqual([]);
-
-    // The press that reposts: the icon on its brand block lands from the done scale, once, and is
-    // felt once.
-    fireEvent.click(repost());
-    expect(onToggle).toHaveBeenCalledTimes(1);
-    expect(repost().getAttribute('aria-pressed')).toBe('true');
-    expect(repostBlock(repost())?.style.backgroundColor).toBe(written(color.light.brand));
-    expect(hapticsFake.calls).toEqual([{ method: 'impact', weight: 'medium' }]);
-    const landing = watch(SETTLED_MS, scale);
-    expect(Math.max(...landing)).toBeGreaterThan(1);
-    expect(Math.max(...landing)).toBeLessThanOrEqual(motion.scale.done);
-    expect(landing.at(-1)).toBe(1);
-    expect(watch(SETTLED_MS, scale).every((value) => value === 1)).toBe(true);
-    // Neither neighbour stamped with it, and the control is as wide as it was.
-    expect(heartScale(screen.getByTestId(part.like))).toBe(1);
-
-    // The press that takes the repost back cuts to the plain icon: no stamp, no haptic.
-    fireEvent.click(repost());
-    expect(onToggle).toHaveBeenCalledTimes(2);
-    expect(repost().getAttribute('aria-pressed')).toBe('false');
-    expect(repostBlock(repost())).toBeNull();
-    expect(watch(SETTLED_MS, scale).every((value) => value === 1)).toBe(true);
-    expect(hapticsFake.calls).toHaveLength(1);
-
-    // A repost that arrives from data plays nothing: the same row told it is reposted, and a row
-    // handed another post that is.
-    rerender(<ActionRow {...fixture} reposted={true} repostCount={1} />);
-    expect(repostBlock(repost())).not.toBeNull();
-    expect(watch(SETTLED_MS, scale).every((value) => value === 1)).toBe(true);
-    rerender(<ActionRow {...STATES.postReposted} itemKey="another-post" />);
-    const other = (): HTMLElement => screen.getByTestId(postIds(STATES.postReposted).repost);
-    expect(repostBlock(other())).not.toBeNull();
-    expect(watch(SETTLED_MS, () => repostScale(other())).every((value) => value === 1)).toBe(true);
-    expect(hapticsFake.calls).toHaveLength(1);
-
-    // In a cell handed another post, the first press that reposts stamps again, once.
-    rerender(<LiveRepost fixture={{ ...fixture, itemKey: 'a-third-post' }} onToggle={onToggle} />);
-    vi.advanceTimersByTime(HAPTIC_GAP_MS);
-    fireEvent.click(repost());
-    const again = watch(SETTLED_MS, scale);
-    expect(Math.max(...again)).toBeGreaterThan(1);
-    expect(again.at(-1)).toBe(1);
-    expect(hapticsFake.calls).toHaveLength(2);
-  });
-
-  it('the repost control is selected when reposted', () => {
-    draw({ ...STATES.postIdle, canRepost: true, reposted: true, repostCount: 12 });
-    const done = screen.getByTestId(postIds(STATES.postIdle).repost);
-    expect(done.getAttribute('aria-pressed')).toBe('true');
-    expect(done.getAttribute('aria-label')).toBe('Repost, 12 reposts');
-    expect(nativeProps(postIds(STATES.postIdle).repost)['accessibilityState']).toMatchObject({
-      selected: true,
-    });
-    draw({ ...STATES.postIdle, canRepost: true, reposted: false, repostCount: 12 });
-    const idle = screen.getByTestId(postIds(STATES.postIdle).repost);
-    expect(idle.getAttribute('aria-pressed')).toBe('false');
-    expect(nativeProps(postIds(STATES.postIdle).repost)['accessibilityState']).toMatchObject({
-      selected: false,
-    });
-  });
-
-  it('a repost confirmed in a dialog stamps when the post turns reposted, not at the press', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(clock);
-    cleanup();
-    const onToggleRepost = vi.fn();
-    const fixture = { ...STATES.postIdle, canRepost: true, onToggleRepost };
-    const part = postIds(fixture);
-    const { rerender } = renderWithProviders(<ActionRow {...fixture} />);
-    const repost = (): HTMLElement => screen.getByTestId(part.repost);
-    const scale = (): number => repostScale(repost());
-
-    // The press opens the dialog: the post is not reposted yet, so nothing lands and nothing is felt.
-    fireEvent.click(repost());
-    expect(onToggleRepost).toHaveBeenCalledTimes(1);
-    expect(repostBlock(repost())).toBeNull();
-    expect(watch(SETTLED_MS, scale).every((value) => value === 1)).toBe(true);
-    expect(hapticsFake.calls).toEqual([]);
-
-    // The dialog confirms: the block lands from the done scale, once, and is felt once.
-    rerender(<ActionRow {...fixture} reposted={true} repostCount={1} />);
-    expect(repost().getAttribute('aria-pressed')).toBe('true');
-    expect(repostBlock(repost())?.style.backgroundColor).toBe(written(color.light.brand));
-    expect(hapticsFake.calls).toEqual([{ method: 'impact', weight: 'medium' }]);
-    const landing = watch(SETTLED_MS, scale);
-    expect(Math.max(...landing)).toBeGreaterThan(1);
-    expect(Math.max(...landing)).toBeLessThanOrEqual(motion.scale.done);
-    expect(landing.at(-1)).toBe(1);
-
-    // A refusal puts the post back with no motion; the line sent again lands again.
-    rerender(<ActionRow {...fixture} reposted={false} repostCount={0} />);
-    expect(repostBlock(repost())).toBeNull();
-    expect(watch(SETTLED_MS, scale).every((value) => value === 1)).toBe(true);
-    expect(hapticsFake.calls).toHaveLength(1);
-    rerender(<ActionRow {...fixture} reposted={true} repostCount={1} />);
-    const again = watch(SETTLED_MS, scale);
-    expect(Math.max(...again)).toBeGreaterThan(1);
-    expect(again.at(-1)).toBe(1);
-    expect(hapticsFake.calls).toHaveLength(2);
-
-    // A cell handed another post that is reposted, with no press on it, plays nothing.
-    rerender(<ActionRow {...fixture} itemKey="another-post" reposted={false} repostCount={0} />);
-    rerender(<ActionRow {...fixture} itemKey="another-post" reposted={true} repostCount={1} />);
-    expect(repostBlock(repost())).not.toBeNull();
-    expect(watch(SETTLED_MS, scale).every((value) => value === 1)).toBe(true);
-    expect(hapticsFake.calls).toHaveLength(2);
-  });
-
-  it('repost under reduced motion fades', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(clock);
-    cleanup();
-    const fixture = { ...STATES.postIdle, canRepost: true };
-    renderWithProviders(<LiveRepost fixture={fixture} onToggle={() => undefined} />, {
-      reducedMotion: true,
-    });
-    const root = screen.getByTestId(fixture.testID);
-    const repost = screen.getByTestId(postIds(fixture).repost);
-    fireEvent.click(repost);
-    // The block fades in where it stands over the one short fade: nothing is scaled or moved.
-    const fades = watch(SETTLED_MS, () => Number(repostBlock(repost)?.style.opacity ?? '1'));
-    expect(Math.min(...fades)).toBeLessThan(1);
-    expect(fades.at(-1)).toBe(1);
-    expect((fades.findLastIndex((value) => value < 1) + 1) * STEP_MS).toBeLessThanOrEqual(
-      motion.duration.fade + 4 * STEP_MS,
-    );
-    expect(movedIn(root)).toEqual([]);
-    // The repost is still felt.
-    expect(hapticsFake.calls).toEqual([{ method: 'impact', weight: 'medium' }]);
-  });
-
-  it('a repost that cannot be taken is neither stamped nor felt', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(clock);
-    const onToggleRepost = vi.fn();
-    draw({ ...STATES.postRepostDisabled, onToggleRepost });
-    const repost = screen.getByTestId(postIds(STATES.postRepostDisabled).repost);
-    fireEvent.click(repost);
-    expect(onToggleRepost).not.toHaveBeenCalled();
-    expect(repostBlock(repost)).toBeNull();
-    expect(watch(SETTLED_MS, () => repostScale(repost)).every((value) => value === 1)).toBe(true);
-    expect(hapticsFake.calls).toEqual([]);
-    // Its count is drawn, in the disabled color, in its place.
-    expect(repost.textContent).toBe('3');
-  });
-
   it('renders the states of a title page and a prompt', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
@@ -1934,29 +1317,6 @@ describe('ActionRow', () => {
     expect(single[0]).toBe(office[0]);
     expect(single.slice(1)).toEqual([office[1], office[3]]);
   });
-
-  it('registry ids', () => {
-    const named = draw(STATES.postPagePartIds);
-    expect(within(named).getByTestId('gallery.post-like').getAttribute('aria-label')).toBe(
-      'Like, 48 likes',
-    );
-    expect(within(named).getByTestId('gallery.post-repost-button').getAttribute('aria-label')).toBe(
-      'Repost, 3 reposts',
-    );
-    expect(within(named).getByTestId('gallery.post-repost-count').textContent).toBe('3');
-    expect(screen.queryByTestId('gallery.action-row-post-page-part-ids-like')).toBeNull();
-    expect(screen.queryByTestId('gallery.action-row-post-page-part-ids-repost')).toBeNull();
-    // The parts a screen does not name take the row's id and their own name.
-    expect(
-      within(named).getByTestId('gallery.action-row-post-page-part-ids-comment'),
-    ).toBeDefined();
-    expect(within(named).getByTestId('gallery.action-row-post-page-part-ids-share')).toBeDefined();
-    // Without any, every part does.
-    const derived = draw({ ...STATES.postIdle, repostCount: 2 });
-    for (const part of ['like', 'comment', 'repost', 'share', 'repost-count'] as const) {
-      expect(within(derived).getByTestId(`gallery.action-row-post-idle-${part}`)).toBeDefined();
-    }
-  });
 });
 
 describe('the share control', () => {
@@ -1971,16 +1331,5 @@ describe('the share control', () => {
     expect(buttons.indexOf(share)).toBe(buttons.length - 2);
     fireEvent.click(share);
     expect(onShare).toHaveBeenCalledTimes(1);
-  });
-
-  it('keeps its place, disabled, where a post cannot be shared', () => {
-    const onShare = vi.fn<() => void>();
-    const post = Object.values(STATES).find((state) => state.kind === 'post');
-    if (post?.kind !== 'post') throw new Error('no post state');
-    const root = draw({ ...post, onShare, canShare: false });
-    const share = within(root).getByRole('button', { name: 'Share' });
-    expect(share.getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(share);
-    expect(onShare).not.toHaveBeenCalled();
   });
 });

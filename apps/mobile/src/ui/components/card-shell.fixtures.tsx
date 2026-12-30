@@ -1,10 +1,8 @@
-import { repostHeaderLine } from '@citizenrun/cards';
 import { Suspense, type JSX } from 'react';
 
 import type { ColorToken } from '@/ui/tokens';
 
-import { FIXTURE_REPOSTS } from './__fixtures__/feed-items';
-import { FIXTURE_ALT_TEXT, FixtureRunAgainstCanvas, fixtureT } from './__fixtures__/fixture-canvas';
+import { FIXTURE_ALT_TEXT, FixtureRunAgainstCanvas } from './__fixtures__/fixture-canvas';
 import { FIXTURE_PAGER_LABEL, FixturePager } from './__fixtures__/fixture-pager';
 import { FIXTURE_PHOTO_4X5 } from './__fixtures__/media';
 import { ActionRow } from './action-row';
@@ -165,16 +163,6 @@ export const STATES = {
     actions: null,
     meta: POST_META,
     testID: 'gallery.card-shell-media-box-no-link',
-  },
-  // A repost: its one line above the header, and the original under it, unchanged.
-  withRepost: {
-    repost: { text: repostHeaderLine({ reposts: FIXTURE_REPOSTS, repostCount: 3 }, fixtureT()) },
-    header: POST_HEADER,
-    box: { kind: 'media', media: photo('gallery.card-shell-with-repost-photos') },
-    href: POST_PAGE,
-    actions: null,
-    meta: POST_META,
-    testID: 'gallery.card-shell-with-repost',
   },
   // The box tells the screen it was opened before it goes to its page.
   withOnOpen: {
