@@ -86,23 +86,27 @@ export async function receiveAppleNotification(
     case 'account-deleted': {
       const deleteAccount = event.type === 'account-deleted';
       await deps.db.transaction(async (tx) => {
-        await deleteAllSessions(tx, userId);
+        // index: users_pkey
+        await tx
+          .select({ id: users.id })
+          .from(users)
+          .where(eq(users.id, userId))
+          .for('no key update');
         await tx
           .delete(authIdentities)
           .where(and(eq(authIdentities.provider, 'apple'), eq(authIdentities.subject, event.sub)));
-        if (!deleteAccount) {
-          return;
-        }
         // index: auth_identities_user
         const [left] = await tx
           .select({ userId: authIdentities.userId })
           .from(authIdentities)
           .where(eq(authIdentities.userId, userId))
           .limit(1);
-        if (left !== undefined) {
+        // No way in is left, so the account is deleted (CTL-15), and its sessions were closed for good.
+        const isGone = deleteAccount && left === undefined;
+        await deleteAllSessions(tx, userId, { isClosed: isGone });
+        if (!isGone) {
           return;
         }
-        // No way in is left, so the account is deleted (CTL-15).
         await markAccountDeleting(tx, userId, enqueueOf(deps));
         await enqueueOf(deps)('account.delete', { userId, skipDeferral: false }, { tx });
       });

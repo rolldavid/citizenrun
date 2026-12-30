@@ -4556,6 +4556,7 @@
                   "tree_missing",
                   "proof_invalid",
                   "device_not_active",
+                  "device_not_in_chat",
                   "too_many_changes",
                   "later",
                   "snapshot_expired",
@@ -32534,6 +32535,7 @@
           "signature_invalid",
           "list_changed",
           "device_not_active",
+          "device_not_in_chat",
           "period_over",
           "epoch_over",
           "members_changed",
@@ -32603,7 +32605,7 @@
             }
           },
           "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
+            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, device_not_in_chat.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33679,6 +33681,7 @@
           "account_suspended",
           "payload_too_large",
           "device_not_active",
+          "device_not_in_chat",
           "not_found",
           "period_over",
           "epoch_over",
@@ -33753,7 +33756,7 @@
             }
           },
           "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, room_restricted, messages_not_allowed.",
+            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, device_not_in_chat, room_restricted, messages_not_allowed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34403,6 +34406,7 @@
           "account_suspended",
           "payload_too_large",
           "device_not_active",
+          "device_not_in_chat",
           "not_found",
           "period_over",
           "epoch_over",
@@ -34477,7 +34481,7 @@
             }
           },
           "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, room_restricted, messages_not_allowed.",
+            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, device_not_in_chat, room_restricted, messages_not_allowed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34732,6 +34736,7 @@
           "payload_too_large",
           "signature_invalid",
           "device_not_active",
+          "device_not_in_chat",
           "not_found"
         ],
         "security": [
@@ -34787,7 +34792,7 @@
             }
           },
           "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
+            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, device_not_in_chat.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35010,6 +35015,7 @@
           "account_suspended",
           "payload_too_large",
           "device_not_active",
+          "device_not_in_chat",
           "not_found",
           "period_over",
           "epoch_over",
@@ -35083,7 +35089,7 @@
             }
           },
           "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, room_restricted, messages_not_allowed.",
+            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, device_not_in_chat, room_restricted, messages_not_allowed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -49197,6 +49203,7 @@
           "account_suspended",
           "payload_too_large",
           "device_not_active",
+          "device_not_in_chat",
           "not_found",
           "period_over",
           "epoch_over",
@@ -49263,7 +49270,7 @@
             }
           },
           "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, room_restricted, messages_not_allowed.",
+            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, device_not_in_chat, room_restricted, messages_not_allowed.",
             "content": {
               "application/json": {
                 "schema": {

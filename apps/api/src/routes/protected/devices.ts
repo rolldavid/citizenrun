@@ -222,6 +222,7 @@ const answerChatPairingRoute = protectedRoute({
     'signature_invalid',
     'list_changed',
     'device_not_active',
+    'device_not_in_chat',
     'period_over',
     'epoch_over',
     'members_changed',

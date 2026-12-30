@@ -4,6 +4,7 @@ import {
   noteDeviceSeen,
   noteFetched,
   noteInvitationTaken,
+  peopleAmong,
   readEnvelopes,
   readInvitation,
   readMessagePlace,
@@ -25,7 +26,7 @@ import { decideNewPair } from '../messages/start.ts';
 import { bytesOf, changeIn, idOf, startIn, textIn, textOf } from './bytes.ts';
 import { deviceIdOf, requireDevice } from './devices.ts';
 import { protectedOf } from './host.ts';
-import { refused, writeProtected } from './refusals.ts';
+import { refusedInChat, writeProtected } from './refusals.ts';
 import { refuseTurnedAway } from './reports.ts';
 import type {
   ProtectedChangeBody,
@@ -190,7 +191,7 @@ export async function startChat(
     const { chat } = body;
     const started = await protectedOf(deps).startChat(tx, { chat, of, device, start, now });
     if (!started.ok && started.code !== 'exists') {
-      throw refused(started.code, now);
+      throw refusedInChat(started.code, now);
     }
     await noteTextTime(tx, started.queue.id);
     return queueFor(tx, device, started.queue.id);
@@ -209,7 +210,7 @@ export async function startPeriod(
     const start = await startIn(tx, deps, body, now);
     const started = await protectedOf(deps).startPeriod(tx, { queueId, device, start, now });
     if (!started.ok) {
-      throw refused(started.code, now);
+      throw refusedInChat(started.code, now);
     }
     await noteTextTime(tx, queueId);
     return queueFor(tx, device, queueId);
@@ -228,7 +229,7 @@ export async function sendText(
     const text = textIn(body);
     const stored = await protectedOf(deps).storeText(tx, { queueId, device, text, now });
     if (!stored.ok) {
-      throw refused(stored.code, now);
+      throw refusedInChat(stored.code, now);
     }
     await noteTextTime(tx, queueId);
     return { place: stored.place, createdAt: stored.createdAt.toISOString() };
@@ -247,7 +248,7 @@ export async function sendChange(
     const change = await changeIn(tx, deps, body, now);
     const stored = await protectedOf(deps).storeChange(tx, { queueId, device, change, now });
     if (!stored.ok) {
-      throw refused(stored.code, now);
+      throw refusedInChat(stored.code, now);
     }
     return { place: stored.place };
   });
@@ -312,7 +313,7 @@ export async function markRead(
     const input = { queueId: idOf(id), accountId: viewer.userId, message, now };
     const noted = await protectedOf(deps).noteRead(tx, input);
     if (!noted.ok) {
-      throw refused(noted.code, now);
+      throw refusedInChat(noted.code, now);
     }
   });
 }
@@ -329,7 +330,7 @@ export async function clearChat(
     const input = { queueId: idOf(id), accountId: viewer.userId, place };
     const cleared = await protectedOf(deps).clearChat(tx, input);
     if (!cleared.ok) {
-      throw refused(cleared.code, now);
+      throw refusedInChat(cleared.code, now);
     }
     await noteClearedTime(tx, input.queueId, input.accountId);
   });
@@ -403,7 +404,12 @@ export async function askAgain(
     const input = { queueId, device, package: bytesOf(body.package) };
     const asked = await protectedOf(deps).askAgain(tx, input);
     if (!asked.ok) {
-      throw refused(asked.code, now);
+      const people = [viewer.userId];
+      // Of a chat of others nothing is told, and one that is not there answers the same.
+      if ((await peopleAmong(tx, { queueId, people })).length === 0) {
+        throw new ApiError('not_found');
+      }
+      throw refusedInChat(asked.code, now);
     }
   });
 }

@@ -37,6 +37,7 @@ const startProtectedChatRoute = protectedRoute({
   answer: wire.ProtectedQueueSchema,
   errors: [
     'device_not_active',
+    'device_not_in_chat',
     'not_found',
     'period_over',
     'epoch_over',
@@ -202,6 +203,7 @@ const sendChatTextRoute = protectedRoute({
   answer: wire.ProtectedTextTakenSchema,
   errors: [
     'device_not_active',
+    'device_not_in_chat',
     'not_found',
     'period_over',
     'epoch_over',
@@ -339,6 +341,7 @@ const changeChatGroupRoute = protectedRoute({
   answer: wire.ProtectedPlaceSchema,
   errors: [
     'device_not_active',
+    'device_not_in_chat',
     'not_found',
     'period_over',
     'epoch_over',
@@ -452,6 +455,7 @@ const startChatPeriodRoute = protectedRoute({
   answer: wire.ProtectedQueueSchema,
   errors: [
     'device_not_active',
+    'device_not_in_chat',
     'not_found',
     'period_over',
     'epoch_over',
@@ -495,7 +499,7 @@ const askChatRejoinRoute = protectedRoute({
   rateLimit: 'protected.write',
   params: wire.ProtectedIdParamsSchema,
   body: wire.ProtectedRejoinBodySchema,
-  errors: ['signature_invalid', 'device_not_active', 'not_found'],
+  errors: ['signature_invalid', 'device_not_active', 'device_not_in_chat', 'not_found'],
 });
 
 const askChatRejoinHandler =

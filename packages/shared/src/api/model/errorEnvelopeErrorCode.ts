@@ -140,6 +140,7 @@ export const ErrorEnvelopeErrorCode = {
   tree_missing: 'tree_missing',
   proof_invalid: 'proof_invalid',
   device_not_active: 'device_not_active',
+  device_not_in_chat: 'device_not_in_chat',
   too_many_changes: 'too_many_changes',
   later: 'later',
   snapshot_expired: 'snapshot_expired',

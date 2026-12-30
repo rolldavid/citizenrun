@@ -211,6 +211,7 @@ const ROOM_CODE_STATUSES: Record<string, number> = {
   tree_missing: 409,
   proof_invalid: 403,
   device_not_active: 403,
+  device_not_in_chat: 403,
   too_many_changes: 429,
   later: 429,
 };
