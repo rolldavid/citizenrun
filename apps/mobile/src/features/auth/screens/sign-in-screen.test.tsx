@@ -325,7 +325,7 @@ describe('SignInScreenView', () => {
     for (const vm of [fixtures.signInMethods, fixtures.signInCode, fixtures.signInAgreements]) {
       draw(vm);
       expect([shown(half), shown(band)]).toEqual([true, false]);
-      expect(button(half).textContent).toContain('See the offices you could run for.');
+      expect(button(half).textContent).toContain('See who represents you.');
     }
     // Its words are no heading: each step has its own.
     expect(within(button(half)).queryAllByRole('heading')).toEqual([]);

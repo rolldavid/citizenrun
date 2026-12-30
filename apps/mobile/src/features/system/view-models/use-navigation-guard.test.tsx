@@ -57,7 +57,7 @@ async function settle(): Promise<void> {
 
 describe('useNavigationGuard', () => {
   it('does nothing before the app and the navigator are ready', async () => {
-    setSessionPresence('absent');
+    signedIn();
     setNavigatorReady(false);
     renderHookWithClient(() => {
       useNavigationGuard();
@@ -85,7 +85,7 @@ describe('useNavigationGuard', () => {
       opened.push(`${url} after ${String(routerCalls.length)}`);
     });
     routeSystemLink('fixture-scheme://messages', false);
-    setSessionPresence('absent');
+    signedIn();
     renderHookWithClient(() => {
       useNavigationGuard();
     });
@@ -105,15 +105,47 @@ describe('useNavigationGuard', () => {
     act(() => {
       setRoute('/chats');
     });
+    await settle();
+    expect(routerCalls).toHaveLength(1);
+    expect(opened).toHaveLength(1);
+  });
+
+  it('opens a visitor’s link over the landing, and asks for an account for its page', async () => {
+    const opened: string[] = [];
+    keepLinkOpener((url) => {
+      opened.push(url);
+    });
+    routeSystemLink('fixture-scheme://messages', false);
+    setSessionPresence('absent');
+    setBoot('ready');
+    renderHookWithClient(() => {
+      useNavigationGuard();
+    });
     await waitFor(() => {
-      expect(routerCalls.at(-1)).toEqual({ op: 'replace', path: '/sign-in?next=%2Fchats' });
+      expect(opened).toEqual(['/chats']);
+    });
+    act(() => {
+      setRoute('/chats');
+    });
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/sign-in?next=%2Fchats' }]);
     });
     expect(opened).toHaveLength(1);
   });
 
-  it('sends a visitor with no session from / to Explore', async () => {
+  it('leaves a visitor on the landing', async () => {
     setBoot('ready');
     setSessionPresence('absent');
+    renderHookWithClient(() => {
+      useNavigationGuard();
+    });
+    await settle();
+    expect(routerCalls).toEqual([]);
+  });
+
+  it('sends a person with a session from / to Explore', async () => {
+    setBoot('ready');
+    signedIn();
     renderHookWithClient(() => {
       useNavigationGuard();
     });
@@ -173,7 +205,7 @@ describe('useNavigationGuard', () => {
 
   it('does not replace when already there', async () => {
     setBoot('ready');
-    setSessionPresence('absent');
+    signedIn();
     const { rerender } = renderHookWithClient(() => {
       useNavigationGuard();
     });

@@ -1069,4 +1069,76 @@ describe('NY results contest map', () => {
       wardOrDistrict: 'Ward 2',
     });
   });
+
+  it('keeps town clerk/tax collector contests off county clerk while preserving valid county clerk matches', () => {
+    const ontarioParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...JURISDICTIONS,
+        {
+          key: 'census:360690',
+          name: 'Ontario County',
+          kind: 'county',
+          parentKey: 'state:NY',
+        },
+        {
+          key: 'census:360691',
+          name: 'Bristol town',
+          kind: 'township',
+          parentKey: 'census:360690',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'ny-ontario-county-clerk',
+          title: 'Ontario County Clerk',
+          jurisdictionKey: 'census:360690',
+          districtKey: 'tiger:county:36069',
+          officeTypeId: 'county-clerk',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-bristol-clerk',
+          title: 'Bristol town Clerk',
+          jurisdictionKey: 'census:360691',
+          districtKey: 'census:360691',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(
+      resolveOffice(
+        row('Clerk/Tax Collector Town of Bristol', {
+          jurisdiction_text: 'Ontario County',
+          election_date: '2025-11-04',
+        }),
+        ontarioParse,
+      ),
+    ).toBe('ny-bristol-clerk');
+
+    expect(
+      resolveOffice(
+        row('Ontario County Clerk', {
+          jurisdiction_text: 'Ontario County',
+          election_date: '2025-11-04',
+        }),
+        ontarioParse,
+      ),
+    ).toBe('ny-ontario-county-clerk');
+
+    expect(
+      resolveOffice(
+        row('County Clerk', {
+          jurisdiction_text: 'Ontario County',
+          election_date: '2025-11-04',
+        }),
+        ontarioParse,
+      ),
+    ).toBe('ny-ontario-county-clerk');
+  });
 });

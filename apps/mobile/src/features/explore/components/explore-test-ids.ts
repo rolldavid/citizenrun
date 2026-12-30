@@ -31,6 +31,7 @@ export const EXPLORE_TEST_IDS = {
   locationOffSet: 'explore.location-off-set',
   zipCard: 'explore.zip-card',
   zipField: 'explore.zip-field',
+  zipNear: 'explore.zip-near',
   zipClear: 'explore.zip-clear',
   zipSignUp: 'explore.zip-sign-up',
   limit: 'explore.limit',

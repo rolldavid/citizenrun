@@ -59,6 +59,8 @@ const DEFAULT_VIEWPORT = { width: window.innerWidth, height: window.innerHeight 
 const constants = vi.hoisted(() => ({ extra: { variant: 'development' } }));
 const splash = vi.hoisted(() => ({ hidden: 0 }));
 
+const near = vi.hoisted(() => ({ ask: vi.fn() }));
+vi.mock('@/lib/visitor-press', () => ({ askWithPress: near.ask }));
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 // The root view-model reads the nudges feature, whose pieces import the module builds of the
 // safe-area and svg libraries; the test resolver would pick their CommonJS builds, which load the
@@ -420,7 +422,6 @@ describe('useRootViewModel', () => {
       account: null,
       page: null,
       searchKey: true,
-      searchControl: false,
       signedIn: false,
       showGetAppBar: false,
       suspended: null,
@@ -828,6 +829,45 @@ describe('useRootViewModel', () => {
     visitor.unmount();
   });
 
+  it('asks where a visitor is with their press on Explore, and at no other', async () => {
+    near.ask.mockClear();
+    sessionFake.scriptPresence('absent');
+    setRoute('/');
+    const visitor = await readyHook();
+    act(() => {
+      visitor.result.current.onNavigate('chats');
+      visitor.result.current.onSearch();
+    });
+    expect(near.ask).not.toHaveBeenCalled();
+    act(() => {
+      visitor.result.current.onNavigate('explore');
+    });
+    expect(near.ask).toHaveBeenCalledOnce();
+    expect(routerCalls.at(-1)?.path).toBe('/explore');
+    // From an office, whose row in the menu is Explore already.
+    act(() => {
+      visitor.result.current.onReselect('explore');
+    });
+    expect(near.ask).toHaveBeenCalledTimes(2);
+    visitor.unmount();
+
+    near.ask.mockClear();
+    resetSystemState();
+    resetSessionPresence();
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute()]);
+    setRoute('/activity');
+    const account = await readyHook();
+    await waitFor(() => {
+      expect(account.result.current.shell.signedIn).toBe(true);
+    });
+    act(() => {
+      account.result.current.onNavigate('explore');
+      account.result.current.onReselect('explore');
+    });
+    expect(near.ask).not.toHaveBeenCalled();
+  });
+
   it("asks nothing of the server for a visitor's rail", async () => {
     sessionFake.scriptPresence('absent');
     setViewport(1440, 900);
@@ -865,7 +905,7 @@ describe('useRootViewModel', () => {
       expect(result.current.shell.viewer).toBe('visitor');
     });
     await waitFor(() => {
-      expect(routerCalls).toContainEqual({ op: 'dismissTo', path: '/explore' });
+      expect(routerCalls).toContainEqual({ op: 'dismissTo', path: '/' });
     });
     expect(requestsTo('POST', '/v1/auth/logout')).toHaveLength(1);
   });
@@ -969,25 +1009,14 @@ describe('useRootViewModel', () => {
     expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fcampaigns' }]);
   });
 
-  it('shows the way to search where the page has no search field, and leads to the one of Explore', async () => {
+  it('the key of search leads to the field of Explore', async () => {
     sessionFake.scriptPresence('present');
     stub.use([meRoute()]);
-    const shown = new Map<string, boolean>();
-    setRoute('/explore');
+    setRoute('/chats');
     const { result } = await readyHook();
     await waitFor(() => {
       expect(result.current.shell.signedIn).toBe(true);
     });
-    for (const path of ['/explore', '/campaigns', '/chats', '/activity', '/profile', '/office/x']) {
-      act(() => {
-        setRoute(path);
-      });
-      shown.set(path, result.current.shell.searchControl);
-    }
-    expect([...shown].filter(([, there]) => !there).map(([path]) => path)).toEqual([
-      '/explore',
-      '/campaigns',
-    ]);
     act(() => {
       result.current.onSearch();
     });
@@ -1122,18 +1151,21 @@ describe('useRootViewModel', () => {
     expect(peekRememberedNext()).toBe('/settings');
   });
 
-  it('a visitor starts in Explore, on a phone as on the web', async () => {
+  it('a visitor starts on the landing, on a phone as on the web', async () => {
     for (const web of [false, true]) {
       sessionFake.scriptPresence('absent');
       linksFake.appPromotionSupported = web;
       setRoute('/');
-      const { unmount } = renderHookWithClient(() => {
+      const { result, unmount } = renderHookWithClient(() => {
         useNavigationGuard();
         return useRootViewModel();
       });
       await waitFor(() => {
-        expect(routerCalls, String(web)).toEqual([{ op: 'replace', path: '/explore' }]);
+        expect(result.current.shell.viewer, String(web)).toBe('visitor');
       });
+      await settle();
+      expect(result.current.shell.mode).toBe('bare');
+      expect(routerCalls, String(web)).toEqual([]);
       unmount();
       resetRouterMock();
       resetNavigationState();
@@ -1343,10 +1375,15 @@ describe('the announcement bar and the viewer presence', () => {
     resetViewerPresenceForTests();
   });
 
-  it('the bar host shows on the web', async () => {
+  it('the bar host shows on the web, and not over the landing', async () => {
     linksFake.appPromotionSupported = true;
+    setRoute('/explore');
     const { result } = await readyHook();
     expect(result.current.shell.showGetAppBar).toBe(true);
+    act(() => {
+      setRoute('/');
+    });
+    expect(result.current.shell.showGetAppBar).toBe(false);
   });
 
   it('a closed bar leaves no top bar', async () => {
@@ -1401,6 +1438,7 @@ describe('the announcement bar and the viewer presence', () => {
 
   it('no bar and no throw while booting', async () => {
     linksFake.appPromotionSupported = true;
+    setRoute('/explore');
     let release: () => void = () => undefined;
     const gate = new Promise<void>((resolve) => {
       release = resolve;

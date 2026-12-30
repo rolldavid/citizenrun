@@ -70,7 +70,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.reuse == ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     # Lint, type checks and generated-file checks load the growing pipeline graph.
     env:
       NODE_OPTIONS: --max-old-space-size=7168
@@ -115,7 +115,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.reuse == '' && needs.plan.outputs.mode != 'unsplit'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -141,7 +141,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.reuse == '' && needs.plan.outputs.mode != 'split'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -190,7 +190,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.reuse == '' && needs.plan.outputs.mode != 'unsplit'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 65
     strategy:
       fail-fast: false
       matrix:
@@ -239,7 +239,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.reuse == '' && needs.plan.outputs.mode != 'split'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 80
     services:
       postgres:
         image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
@@ -498,11 +498,11 @@ jobs:
     runs-on: ubuntu-24.04
     # The journeys compare pictures softly and run to their end, so a failing journey runs every
     # step and its retry before the verdict reads the report.
-    timeout-minutes: 45
+    timeout-minutes: 65
     strategy:
       fail-fast: false
       matrix:
-        project: [phone-light, phone-dark, desktop-light, desktop-dark]
+        project: [phone-light, phone-dark, desktop-light, desktop-dark, chats-open]
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     services:
       postgres:

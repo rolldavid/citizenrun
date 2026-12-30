@@ -12,7 +12,8 @@ import { useMyBookmarkPages } from '../data/my-bookmarks';
 import { useMyDeclarationPages } from '../data/my-declarations';
 import { useSupportersPage } from '../data/use-supporters';
 import { usePerson } from '../data/use-person';
-import { usePagedControls, useUserProfileQuery } from '../data/user-queries';
+import { usePagedControls } from '../data/user-queries';
+import { useUserProfileQuery } from '../data/use-user-profile';
 
 import {
   bookmarkEntry,

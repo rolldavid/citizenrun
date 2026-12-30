@@ -42,6 +42,7 @@ import { errorSentence, useExploreT } from './use-explore-t';
 import { useLeavingSheet } from './use-leaving-sheet';
 import type { useSearchFieldFocus } from './use-search-field-focus';
 import { useTopAway } from './use-top-away';
+import { useNearMeToast } from './use-near-me-toast';
 import type { TopAway } from './use-top-away';
 import { useWideMap } from './wide-map-session';
 
@@ -563,6 +564,7 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
   const ctx = useMemo<CardContext>(() => ({ locale, now }), [locale, now]);
   const { search } = vm.data;
   const { t } = useExploreT();
+  useNearMeToast(vm.data.map.nearMe.failure);
   const seq = vm.data.map.clearedSeq;
   const previousClear = useRef(seq);
   useEffect(() => {

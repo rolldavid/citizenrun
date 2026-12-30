@@ -1,7 +1,7 @@
 {
   "limitBytes": 500000,
   "routes": [
-    "(tabs)/index",
+    "index",
     "office/[slug]/index",
     "c/[slug]/index",
     "u/[handle]",
@@ -175,7 +175,7 @@
     }
   ],
   "settled": {
-    "(tabs)/index": {
+    "index": {
       "bytes": 510000,
       "date": "2026-12-29",
       "question": "D-822"
@@ -402,7 +402,7 @@
     }
   },
   "baseline": {
-    "(tabs)/index": {
+    "index": {
       "entry": 503682,
       "common": 0,
       "route": 445,

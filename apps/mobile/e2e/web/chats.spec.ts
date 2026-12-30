@@ -793,7 +793,6 @@ test('while discussions and groups are closed, direct messages work and one line
     'Discussions open soon. Following keeps your place.',
   );
   await expect(page.getByTestId(messages.join)).toHaveCount(0);
-  await expect(page.getByTestId(messages.reportDiscussion)).toHaveCount(0);
   await expectNoA11yViolations(page);
 
   // Once they are open the same address leads into the chat.
@@ -856,19 +855,6 @@ test('a file is chosen, goes up, is sent once and can be saved', async ({ page, 
   expect((await saved).suggestedFilename()).toBe('Agenda.pdf');
   // The chat itself stays where it was.
   await expect(page.getByTestId(messages.composer)).toBeVisible();
-});
-
-test('a discussion is reported by somebody who is not in it', async ({ page }) => {
-  const server = await serve(page);
-  server.member = false;
-  await page.goto(`/chats/discussion/${ROOM}`);
-  await page.getByTestId(messages.reportDiscussion).click();
-  await expect(page.getByRole('dialog', { name: 'Report this discussion' })).toBeVisible();
-  await expectNoA11yViolations(page);
-  await page.getByRole('radio').first().click();
-  await page.getByRole('button', { name: 'Send report' }).click();
-  await expect(page.getByText('We review reports within 24 hours.')).toBeVisible();
-  expect(server.asked).toContain(`POST /v1/discussions/office/${OFFICE}/report`);
 });
 
 test('a very long read keeps the reader in place, and tells only what was on screen', async ({

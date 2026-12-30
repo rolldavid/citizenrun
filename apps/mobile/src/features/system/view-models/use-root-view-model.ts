@@ -1,4 +1,4 @@
-import { BRAND, routeClassOf, START_PATH } from '@citizenrun/shared';
+import { BRAND, LANDING_PATH, routeClassOf, START_PATH } from '@citizenrun/shared';
 import { onlineManager } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
@@ -35,6 +35,7 @@ import {
 } from '@/lib/session-state';
 import { setViewerPresence } from '@/lib/viewer';
 import type { ViewerPresence } from '@/lib/viewer';
+import { askWithPress } from '@/lib/visitor-press';
 import { clearVisitorZip } from '@/lib/visitor-zip';
 import { links } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
@@ -144,7 +145,7 @@ export function useRootViewModel(): RootViewModel {
   });
 
   // D-195: the splash goes once the app has started and stands on the page the person will see.
-  const splashDone = boot === 'ready' && !movedPageHoldsSplash({ path, system });
+  const splashDone = boot === 'ready' && !movedPageHoldsSplash({ path, system, guard: g.result });
   useEffect(() => {
     if (splashDone) void SplashScreen.hideAsync();
   }, [splashDone]);
@@ -165,6 +166,7 @@ export function useRootViewModel(): RootViewModel {
     links.appPromotionSupported &&
     routeClass !== 'dev' &&
     system !== 'update' &&
+    path !== LANDING_PATH && // the landing says it itself, and starts at the top of the window
     (bar.showing || bar.reserveSlot);
   const shell = buildShell({
     path,
@@ -211,6 +213,11 @@ export function useRootViewModel(): RootViewModel {
           },
         });
 
+  /** A visitor's press on Explore in the menu, also from an office, whose row it is already. */
+  const pressed = (item: NavItem): void => {
+    if (item === 'explore' && shell.viewer === 'visitor') askWithPress();
+  };
+
   return {
     boot,
     themeChoice,
@@ -221,9 +228,11 @@ export function useRootViewModel(): RootViewModel {
     onNavigate: (item: NavItem) => {
       // Where the rail of an account stands before Me has come, its rows lead where they always do.
       openItem(item, shell.viewer === 'account');
+      pressed(item);
     },
     onReselect: (item: NavItem) => {
       dismissTo(tabRootFor(item));
+      pressed(item);
     },
     onSearch: () => {
       requestSearchFocus();

@@ -31,7 +31,7 @@ export function RoomScreenView({ vm }: { vm: RoomViewModel }): JSX.Element {
       {shown.status === 'ready' ? (
         <shown.parts.ReadyRoom vm={shown.vm} onBack={onBack} />
       ) : (
-        <ThreadStateView vm={shown} onBack={onBack} />
+        <ThreadStateView vm={shown} onBack={onBack} wasMember={'wasMember' in shown} />
       )}
     </>
   );

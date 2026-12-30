@@ -91,7 +91,7 @@ export function holdSecondsLeft(requestedAt: Date | null, now: Date): number {
  * nothing, nor does one on a declaration that is not public, which its decision never shows.
  */
 export async function findReportHold(
-  db: Db,
+  db: Db | Tx,
   userId: string,
   now: Date,
 ): Promise<ReportHold | null> {

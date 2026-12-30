@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   activeDirectoryEntries,
   activeDirectoryPaths,
+  checkedDirectoryPath,
   directoryIndex,
   directoryPath,
   directoryPathForKind,
@@ -643,5 +644,32 @@ describe('navigation paths for active government sites', () => {
       '2026-12-27',
       'harquahala valley fire district',
     ]);
+    // Verified Oregon special-district board pages (19 boards) and Carlton Landing, OK.
+    expect(parsed.index.get('OR:census:205232')?.[4]).toBe(
+      'https://www.lowerumpquahospital.org/lower-umpqua-hospital-district-board-of-directors/',
+    );
+    expect(parsed.index.get('OR:census:202450')?.[4]).toBe(
+      'https://swlcwpud.org/directors-%26-commissioners',
+    );
+    expect(parsed.index.get('OR:census:249984')?.[4]).toBe(
+      'https://lakechinookfireandrescue.org/board-of-directors-bod',
+    );
+    expect(parsed.index.get('OR:census:111751')?.[4]).toBe(
+      'https://www.portofmorrow.com/port-commission',
+    );
+    expect(parsed.index.get('OK:census:244272')).toEqual([
+      'OK',
+      'census:244272',
+      'city',
+      'Carlton Landing town',
+      'https://www.carltonlandingok.gov/Government/Government-Home',
+      '2026-12-29',
+      'carlton landing',
+    ]);
+    expect(
+      checkedDirectoryPath('https://www.carltonlandingok.gov/Government/Government-Home'),
+    ).toBe(true);
+    expect(checkedDirectoryPath('https://example.gov/council/jane-doe')).toBe(false);
+    expect(checkedDirectoryPath('https://example.gov/about-us/staff')).toBe(false);
   });
 });

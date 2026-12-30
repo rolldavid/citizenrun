@@ -6,7 +6,7 @@ description: How {{appName}} collects, uses, shares and deletes your data.
 
 ## Who we are
 
-{{appName}} is an open-source, non-commercial service at {{publicUrl}}. It helps people find the elected offices on their ballot and decide whether to run for one. This policy explains what we collect, why, who receives it, how long we keep it and what you can do about it. You can reach us here:
+{{appName}} is a non-commercial service at {{publicUrl}}. It helps people find the elected offices on their ballot and decide whether to run for one. This policy explains what we collect, why, who receives it, how long we keep it and what you can do about it. You can reach us here:
 
 - Email: {{supportEmail}}
 - Postal address: {{postalAddress}}
@@ -24,6 +24,7 @@ We collect only what the service needs to work:
 - **Agreements.** Which versions of these documents you agreed to and when.
 - **Issue picks.** The issues you choose in sign-up, in Explore or in settings. They help choose which offices and campaigns come first in Explore, and which votes you are told about.
 - **Districts and location precision.** The districts you live in and how precisely you set your location. If you let the app use your device's location, it is used once to find your districts and then discarded. If you type an address, the text is sent to Geoapify for suggestions and to the US Census Geocoder to find your districts, with no identifier attached, and it is not stored.
+- **Location without an account.** If you share your device's location without an account, your device rounds it to about a kilometer before it sends it. We use it once, to find the ZIP code near you, and do not store it. We use a ZIP code you type to show its offices and do not store it either.
 - **Your activity.** Follows, bookmarks, accounts you block and the offices you say you are running for ("Running"); reports you file; offers to help a candidate; and the posts, comments, likes and reposts you made while the service had them.
 - **Earlier posts.** The service no longer has posts, comments, likes and reposts, and takes no new ones. Those you made before are shown to no one else, except that the author of a post can still see its comments in an older version of the app. They are in your data export and are deleted with your account.
 - **Having one of them deleted sooner.** To have a post, a repost or a comment of yours deleted, write to {{supportEmail}} from the email address on your account. Tell us which one: its id or its link, or its date and its words. Your data export lists them. We keep one that was reported, or that we were asked to remove, until that is decided, and one the law requires us to preserve for as long as it does.
@@ -78,7 +79,7 @@ These are the only outside parties that receive data from the service, what they
 - **Google's device backup**, on Android phones that support it, can keep a random sign-in key, encrypted, so that you stay signed in when you move to a new phone. The key carries no email, handle or account id. We accept a new key only in the first 24 hours of a session. We keep only its public half, until the session that made it ends. After that the key no longer works.
 - **OpenFreeMap**, through **Cloudflare**, serves the map. Your device fetches the map directly, so they receive your device's network address and the map area you view. OpenFreeMap's normal logs hold neither; a failed request may be logged with both. It deletes these logs after 7 days, and keeps logs of an incident for at most 30 days.
 - **Expo's update service** hears from your phone when the app checks for an update. It receives your device's network address, platform and app version, a random identifier made for each install of the app, the ids of the update in use, of the one built into the app and of any that recently failed to start and, after a crash, up to 1,024 characters of the last error. Expo keeps this for the period Expo's terms set.
-- **GitHub** runs our open-source code and data jobs. It receives pseudonymous files for training the models that rank feeds and searches, searches that were typed at least five times, and exports of reports about wrong data, all without a user id. Its machines also process the public filings we read.
+- **GitHub** runs our code checks and data jobs. It receives pseudonymous files for training the models that rank feeds and searches, searches that were typed at least five times, and exports of reports about wrong data, all without a user id. Its machines also process the public filings we read.
 - **The app stores** supply the age signal for your account, through your phone; they receive nothing from us.
 - **NCMEC** and **law enforcement** receive reports where the law requires it, such as reports of child sexual abuse material.
 

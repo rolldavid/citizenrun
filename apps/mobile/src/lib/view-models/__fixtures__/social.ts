@@ -240,7 +240,6 @@ export function fixtureItemMenu(overrides: Partial<ItemMenu> = {}): ItemMenu {
     onShare: null,
     onWhy: null,
     onHide: null,
-    onReport: null,
     onBlock: null,
     onRemoveTag: null,
     onDelete: null,

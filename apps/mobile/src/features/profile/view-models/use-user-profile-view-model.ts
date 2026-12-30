@@ -2,7 +2,7 @@ import type { UserProfile } from '@citizenrun/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { usePublicPageChrome } from '@/features/nudges';
-import { useBlockFlow, useReportFlow, useUnblockUser } from '@/features/safety';
+import { useBlockFlow, useUnblockUser } from '@/features/safety';
 import { useMe } from '@/features/system';
 import { publicPageUrl, replaceWith } from '@/lib/navigation';
 import { askForAccount } from '@/lib/pending-action';
@@ -16,12 +16,12 @@ import { useHelpOffer } from '../data/use-help-offer';
 import { useMessageHref } from '../data/use-message-href';
 import { useUserPageAnswer } from '../data/use-user-page-answer';
 import { useUserFollowToggle } from '../data/user-follow';
-import { useUserProfileQuery } from '../data/user-queries';
+import { useUserProfileQuery } from '../data/use-user-profile';
 
 import { buildUserProfile, redirectFor } from './user-profile.build';
 import type { UserProfileViewModel } from './user-profile.types';
-import { userSubject } from './sign-up-subject';
 import { useFollowList } from './use-follow-list';
+import { userSubject } from './user-subject';
 
 type ReadyData = Extract<UserProfileViewModel, { status: 'ready' }>['data'];
 
@@ -46,7 +46,6 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
   const profile = useUserProfileQuery(handle, page);
   const { toggle } = useUserFollowToggle();
   const shareMenu = useShareMenu();
-  const report = useReportFlow();
   const { unblock } = useUnblockUser();
 
   // The last profile read, for the block's answer, which arrives outside a render.
@@ -158,7 +157,6 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
         onUnblock,
         share,
         shareMenu: shareMenu.vm,
-        report,
         block,
         followList: lists.followList,
         onOpenFollowers: lists.onOpenFollowers,

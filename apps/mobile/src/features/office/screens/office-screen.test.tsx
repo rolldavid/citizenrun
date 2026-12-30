@@ -24,7 +24,7 @@ import { getI18n } from '@/lib/i18n';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
 import { setViewerPresence } from '@/lib/viewer';
-import { fixtureReportFlow, fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
+import { fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
 import { officeDepthOf } from '@/lib/view-models/depth';
 import { resetNudgeVisitForTests } from '@/test/nudges';
 import { headFake } from '@/test/platform/head';
@@ -165,22 +165,6 @@ function wordsOf(text: string): string {
 /** What a screen reader calls an element: its label, or the words in it. */
 function nameOf(element: Element): string {
   return (element.getAttribute('aria-label') ?? element.textContent).trim();
-}
-
-/** The page with the report sheet open on the first person who says they are running. */
-function runnerReported(): OfficeViewModel {
-  const { data } = fixtures.officeDeclaredRunners as Extract<OfficeViewModel, { status: 'ready' }>;
-  const [runner] = data.declaredRunners.entries;
-  return {
-    ...fixtures.officeDeclaredRunners,
-    data: {
-      ...data,
-      report: fixtureReportFlow({
-        target: { type: 'declaration', id: runner?.declaration.id ?? '' },
-        status: 'idle',
-      }),
-    },
-  } as OfficeViewModel;
 }
 
 /** Opens every part of the page that stands behind its section link. */
@@ -347,10 +331,10 @@ describe('OfficeScreenView', () => {
 
   it('draws the answer of the hook, whose data the page builds, as it draws data that is whole', () => {
     setViewport(...COMPACT);
-    const { share, shareMenu, menu, report, block, ...data } = dataOf(fixtures.officeCouncilListed);
+    const { share, shareMenu, menu, ...data } = dataOf(fixtures.officeCouncilListed);
     const { office, signedIn, publicPage, actions } = data;
     const answered: OfficeAnsweredData = {
-      ...{ share, shareMenu, menu, report, block, office, publicPage },
+      ...{ share, shareMenu, menu, office, publicPage },
       input: {
         office,
         now: NOW,
@@ -592,89 +576,24 @@ describe('OfficeScreenView', () => {
     expect(runner.getAttribute('href')).toBe('/c/cruz-fixture');
   });
 
-  it('a declared runner can be reported when signed in', () => {
-    const onOpen = vi.fn();
+  it('a declared runner is a link and nothing else, signed in or not', () => {
     const data = dataOf(fixtures.officeDeclaredRunners);
-    const [first, second] = data.declaredRunners.entries;
-    if (first === undefined || second === undefined) throw new Error('two runners');
-    const vm: OfficeViewModel = {
-      status: 'ready',
-      data: { ...data, report: { ...data.report, onOpen } },
-      refreshing: false,
-      stale: false,
-    };
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
-      onOpen.mockClear();
-      draw(vm);
-      const declared = screen.getByTestId('office.declared-runners');
-      const menus = within(declared).getAllByTestId('office.runner-menu');
-      // One for each declared runner, named by the account, beside the row's link and not in it.
-      expect(menus.map(nameOf)).toEqual(['Options for @test_ames', 'Options for @test_bell']);
-      for (const [index, menu] of menus.entries()) {
-        expect(menu.getAttribute('role')).toBe('button');
-        const row = within(declared).getByTestId(`office.declared-runner-${String(index)}`);
-        expect(row.contains(menu)).toBe(false);
-        expect(follows(row, menu)).toBe(true);
+      for (const signedIn of [true, false]) {
+        draw({
+          status: 'ready',
+          data: { ...data, signedIn },
+          refreshing: false,
+          stale: false,
+        });
+        const declared = screen.getByTestId('office.declared-runners');
+        expect(within(declared).getAllByTestId(/^office\.declared-runner-\d+$/u)).toHaveLength(2);
+        expect(within(declared).queryAllByRole('button')).toEqual([]);
+        expect(within(declared).getAllByRole('link')).toHaveLength(2);
       }
-      // Closed, the menu draws no action.
-      expect(screen.queryByTestId('office.runner-menu-items-report')).toBeNull();
-      fireEvent.click(menus[1] ?? declared);
-      const report = screen.getByTestId('office.runner-menu-items-report');
-      expect(report.getAttribute('role')).toBe('menuitem');
-      expect(nameOf(report)).toBe('Report');
-      expect(screen.getAllByRole('menuitem')).toHaveLength(1);
-      expect(onOpen).not.toHaveBeenCalled();
-      fireEvent.click(report);
-      // The report is on that runner's declaration, and on nothing else.
-      expect(onOpen).toHaveBeenCalledTimes(1);
-      expect(onOpen).toHaveBeenLastCalledWith({ type: 'declaration', id: second.declaration.id });
-      expect(second.declaration.id).not.toBe(first.declaration.id);
     }
     setViewport(...COMPACT);
-
-    // A person who filed has no such menu: the office page with both kinds draws one, for the
-    // declared runner.
-    draw(fixtures.officeCandidatesAndDeclared);
-    const section = sectionOf(screen.getByRole('heading', { name: 'Who is running' }));
-    const all = within(section).getAllByTestId('office.runner-menu');
-    expect(all).toHaveLength(1);
-    expect(screen.getByTestId('office.declared-runners').contains(all[0] ?? null)).toBe(true);
-
-    // A report is a write: shown from the cache with no connection, the button waits.
-    draw({ ...vm, stale: true });
-    for (const menu of screen.getAllByTestId('office.runner-menu')) {
-      expect(nameOf(menu)).toBe('Needs a connection');
-      fireEvent.click(menu);
-    }
-    expect(screen.queryByTestId('office.runner-menu-items-report')).toBeNull();
-  });
-
-  it('the report sheet opens on the runner chosen', () => {
-    setViewport(...COMPACT);
-    draw(runnerReported());
-    // The sheet is the safety feature's own, drawn once by the page.
-    expect(screen.getAllByRole('dialog').length).toBeGreaterThan(0);
-    expect(screen.getByTestId('office.declared-runners')).toBeTruthy();
-    draw(fixtures.officeDeclaredRunners);
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('a visitor sees no runner menu', () => {
-    setViewport(...COMPACT);
-    const data = dataOf(fixtures.officeDeclaredRunners);
-    draw({
-      status: 'ready',
-      data: { ...data, signedIn: false },
-      refreshing: false,
-      stale: false,
-    });
-    const declared = screen.getByTestId('office.declared-runners');
-    expect(within(declared).getAllByTestId(/^office\.declared-runner-\d+$/u)).toHaveLength(2);
-    expect(screen.queryByTestId('office.runner-menu')).toBeNull();
-    expect(within(declared).queryAllByRole('button')).toEqual([]);
-    // The rows are still links.
-    expect(within(declared).getAllByRole('link')).toHaveLength(2);
   });
 
   it('renders every candidate fixture', { timeout: 15_000 }, () => {
@@ -3050,13 +2969,13 @@ describe('sharing from the office page', () => {
 describe('an office with little on file', () => {
   /** The page as a visitor reads it, built from the office alone. */
   function read(office: OfficeDetail): void {
-    const { share, shareMenu, menu, report, block, publicPage } = dataOf(fixtures.officeSignedOut);
+    const { share, shareMenu, menu, publicPage } = dataOf(fixtures.officeSignedOut);
     draw({
       status: 'ready',
       refreshing: false,
       stale: false,
       data: {
-        ...{ share, shareMenu, menu, report, block, office, publicPage },
+        ...{ share, shareMenu, menu, office, publicPage },
         input: {
           office,
           now: NOW,

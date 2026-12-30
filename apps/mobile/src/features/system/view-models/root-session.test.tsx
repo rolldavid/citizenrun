@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
@@ -54,6 +54,7 @@ vi.mock('expo-router', async () => {
     ...routerModule,
     DefaultTheme: { dark: false, colors: {}, fonts: {} },
     Stack,
+    Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
     ThemeProvider: ({ children }: { children: unknown }) => children,
     useRootNavigationState: () => ({
       key: 'root',
@@ -166,7 +167,7 @@ it('starts every kept screen new once a person has logged out, and for the next 
   expect(kept().value).toBe('');
 });
 
-it('goes to Explore and nowhere else, though the router takes a moment to leave the page', async () => {
+it('goes to the start and nowhere else, though the router takes a moment to leave the page', async () => {
   act(() => {
     setRoute('/settings');
   });
@@ -178,10 +179,10 @@ it('goes to Explore and nowhere else, though the router takes a moment to leave 
     asked.push(path);
   });
   await act(logout);
-  expect(asked).toEqual(['/explore']);
+  expect(asked).toEqual(['/']);
   router.mockRestore();
   act(() => {
-    setRoute('/explore');
+    setRoute('/');
   });
   // From here on a page that needs an account asks for one again.
   act(() => {

@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 
+import { readChats } from './chats-reads';
 import { pageReads } from './page-reads-holder';
 import { liveKeys } from './query-keys';
 import { readAgain, readAllAgain } from './read-again';
@@ -25,8 +26,19 @@ export function refreshThread(
   else parts.refreshThread(client, conversationId, messageId);
 }
 
-/** The first page of the inbox on screen, and its counts. */
-export function refreshChats(client: QueryClient): void {
+/** What the menu and the filters count, with what came within the last second. */
+export function refreshCounts(client: QueryClient, wait = 0): void {
+  readChats(client, liveKeys.chatsUnread(), wait);
+}
+
+/** The first page of the inbox on screen, and its counts, because of an event. */
+export function refreshChats(client: QueryClient, wait = 0): void {
+  readChats(client, liveKeys.chats(), wait);
+  refreshCounts(client, wait);
+}
+
+/** The same after a press of the person, who is not to wait for it. */
+export function refreshChatsNow(client: QueryClient): void {
   readAllAgain(client, [liveKeys.chats(), liveKeys.chatsUnread()]);
 }
 

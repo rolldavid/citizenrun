@@ -350,6 +350,8 @@ describe('a room', () => {
     press('messages.menu');
     await settle();
     expect(screen.queryByRole('menuitem', { name: 'Group members' })).toBeNull();
+    // A discussion is the place's own: a message in it is reported, never the discussion.
+    expect(screen.queryByRole('menuitem', { name: /report/iu })).toBeNull();
   });
 
   it('offers on a message of somebody else to reply, copy, report and block', async () => {
@@ -559,17 +561,24 @@ describe('a discussion for somebody who is not in it', () => {
     );
   });
 
-  it('lets somebody outside report the discussion', async () => {
-    const onReport = vi.fn();
-    await draw(outside(fixtures.roomOutside, { onReport }));
-    fireEvent.click(screen.getByRole('button', { name: 'Report this discussion' }));
-    expect(onReport).toHaveBeenCalledTimes(1);
+  it('offers nobody outside a report', async () => {
+    for (const state of [fixtures.roomOutside, fixtures.roomJoinsPaused]) {
+      await draw(state);
+      expect(screen.getByTestId('messages.record')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /report/iu })).toBeNull();
+    }
   });
 
-  it('offers nothing to report where nobody can write yet', async () => {
-    await draw(fixtures.roomJoinsPaused);
-    expect(screen.queryByTestId('messages.report-discussion')).toBeNull();
-    expect(screen.getByTestId('messages.record')).toBeTruthy();
+  it('says that a group is closed to who was in it, and to a stranger no more than of any address', async () => {
+    const drawn = await draw(fixtures.roomNoAccess);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'You no longer have access to this group.',
+    );
+    drawn.unmount();
+    await draw(fixtures.roomNotFound);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'This conversation is not available.',
+    );
   });
 
   it('goes back to the list of chats on a phone', async () => {

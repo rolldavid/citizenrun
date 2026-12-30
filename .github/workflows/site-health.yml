@@ -1,0 +1,36 @@
+# Nightly DNS check of listed local-government hosts: detects dead, sold, and moved domains
+# without making HTTP page requests. Logs counts only and uploads no artifacts.
+name: site-health
+
+on:
+  schedule:
+    - cron: '27 4 * * *'
+  workflow_dispatch:
+    inputs:
+      include_ns:
+        description: Force authoritative nameserver lookups regardless of weekly schedule
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-health
+  cancel-in-progress: false
+
+jobs:
+  site-health:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          INCLUDE_NS: ${{ inputs.include_ns == true && '--include-ns' || '' }}
+        run: |
+          if [ -n "$INCLUDE_NS" ]; then
+            pnpm exec tsx pipeline/ops/collection/site-health-cli.ts --rate 4 --include-ns
+          else
+            pnpm exec tsx pipeline/ops/collection/site-health-cli.ts --rate 4
+          fi

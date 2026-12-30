@@ -22,7 +22,6 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
 import { Rail } from './rail';
-import type { RailSearch } from './rail';
 import { emitReselect } from './reselect';
 import { CoverShellContext } from './shell-cover';
 import type { CoverShell } from './shell-cover';
@@ -47,8 +46,6 @@ export type AppShellProps = {
   unread: NavBadges;
   /** Whose shell it is: it decides the destinations, the rail's foot and a visitor's bar. */
   viewer: ShellViewer;
-  /** The rail's way to search; null, the default, where the page has a search field of its own. */
-  search?: RailSearch | null;
   /** Web only: the announcement bar element, or null. */
   topBar: ReactNode | null;
   /** The standing banner of a suspended account, or null. */
@@ -206,7 +203,6 @@ export function ShellLayout({
   onReselect,
   unread,
   viewer,
-  search = null,
   topBar,
   banner,
   breakpoint,
@@ -292,7 +288,6 @@ export function ShellLayout({
               active={active}
               unread={unread}
               viewer={viewer}
-              search={search}
               onNavigate={onNavigate}
               onReselect={(item) => {
                 // The signal first, so the screens of the item scroll before the route changes.

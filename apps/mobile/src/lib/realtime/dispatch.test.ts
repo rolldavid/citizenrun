@@ -7,7 +7,7 @@ import {
 } from '@citizenrun/shared/api';
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import type { QueryKey } from '@tanstack/react-query';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 
@@ -49,6 +49,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   for (const probe of probes.splice(0)) probe.unsubscribe();
   client.clear();
   liveThread.set(null);
@@ -86,6 +87,9 @@ describe('createDispatcher', () => {
   it('what moves a chat reads the inbox and its counts once, and a read mark reads neither', async () => {
     const lists = await active([...liveKeys.chats(), { filter: 'all' }]);
     const counts = await active(liveKeys.chatsUnread());
+    // What comes within a second is read together (chats-reads.test.ts): here each comes after it.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    const settle = () => vi.advanceTimersByTimeAsync(2_000);
     dispatcher.dispatch({ type: 'read', conversationId: 'c1', messageId: 'm1' });
     await settle();
     expect([lists.calls(), counts.calls()]).toEqual([1, 1]);

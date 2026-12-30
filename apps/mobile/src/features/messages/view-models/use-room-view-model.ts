@@ -449,11 +449,6 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
     openReport({ type: 'room', id: roomId });
   }, [openReport, roomId]);
 
-  const onReportOutside = useCallback(() => {
-    if (outside === null) return;
-    const type = outside.kind === 'office' ? 'office_discussion' : 'person_discussion';
-    openReport({ type, id: outside.id });
-  }, [openReport, outside]);
   // The server may have held the message back: it goes from this page at once.
   const hasReported = report.status === 'sent' && report.target?.type === 'room_message';
   useEffect(() => {
@@ -494,6 +489,10 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
     () => undefined,
     online,
   );
+  if (state.status === 'error' && state.code === 'not_found' && room?.kind === 'group') {
+    // The server says the same to everybody; that the person was in it is known here alone.
+    return { status: 'error', code: 'not_found', onRetry: nothing, wasMember: true };
+  }
   if (state.status !== 'ready') return state;
   const refreshing = accessQuery.isRefetching;
 
@@ -545,7 +544,7 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
       onCopy,
       onRemove,
       onReportMessage,
-      onReportRoom,
+      onReportRoom: room.kind === 'group' ? onReportRoom : null,
       onToggleMute,
       onLeave,
       leaving: busy === 'leaving',
@@ -575,9 +574,6 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
     justLeft,
     joining: busy === 'joining',
     onJoin,
-    onReport: onReportOutside,
-    report,
-    block,
   };
   return {
     status: 'ready',

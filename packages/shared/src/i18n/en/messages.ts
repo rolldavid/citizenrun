@@ -22,6 +22,7 @@ export const messages = {
     waiting: 'Waiting for them to accept.',
     closed: "You can't message this account.",
     notFound: 'This conversation is not available.',
+    noAccess: 'You no longer have access to this group.',
     announce: 'New message from {{name}}.',
     unverified: 'Not verified as a candidate.',
   },

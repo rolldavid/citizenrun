@@ -25,6 +25,7 @@
     "./funding": "./src/funding/index.ts",
     "./rooms": "./src/rooms/index.app.ts",
     "./slide": "./src/slide/index.ts",
+    "./landing": "./src/design/landing.ts",
     "./kinds": "./src/bundle/kinds.ts",
     "./data-ops": "./src/data-ops/index.ts"
   },

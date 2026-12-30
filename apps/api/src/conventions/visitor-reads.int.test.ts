@@ -151,6 +151,10 @@ describe('what a visitor reads', () => {
       ['the grid of a ZIP code', (o) => testApp.request.post('/v1/explore/query', o)],
       ['the offices of a ZIP code', (o) => testApp.request.post('/v1/offices/query', o)],
       ['a ZIP code', (o) => testApp.request.post('/v1/geo/zip', o)],
+      [
+        'the nearest code',
+        (o) => testApp.request.post('/v1/geo/near', { ...o, body: { lat: 30, lng: -40 } }),
+      ],
     ];
     for (const [name, read] of reads) {
       const body = name.includes('ZIP') ? { body: zip } : {};

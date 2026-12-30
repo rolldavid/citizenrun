@@ -13,7 +13,7 @@ import {
   useFollowerPages,
   useFollowingPages,
 } from './follow-list-queries';
-import { useUserProfileQuery } from './user-queries';
+import { useUserProfileQuery } from './use-user-profile';
 
 const HANDLE = 'test_ames';
 const PROFILE_PATH = `/v1/users/${HANDLE}`;

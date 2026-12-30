@@ -32,7 +32,7 @@ describe('guardSessionOf', () => {
     // A session that ended is gone even while its last Me is still cached.
     expect(guardSessionOf('absent', me)).toEqual({ kind: 'none' });
     expect(guardSessionOf('unknown', null)).toEqual({ kind: 'pending' });
-    expect(guardSessionOf('present', null)).toEqual({ kind: 'pending' });
+    expect(guardSessionOf('present', null)).toEqual({ kind: 'pending', held: true });
   });
 });
 
@@ -219,7 +219,6 @@ describe('buildShell', () => {
       account: null,
       page: null,
       searchKey: true,
-      searchControl: false,
       signedIn: true,
       showGetAppBar: false,
       suspended: null,
@@ -360,23 +359,15 @@ describe('buildShell', () => {
     expect(buildShell({ ...asAccount, path: '/explore' }).account).toBeNull();
   });
 
-  it('the start stands in the frame of Explore, whoever is here, so nothing moves on the way there', () => {
-    for (const who of [asVisitor, asAccount]) {
-      expect(buildShell({ ...who, path: '/' })).toMatchObject({ mode: 'app', active: 'explore' });
-    }
+  it('the start stands in the frame of Explore for an account, so nothing moves on the way there', () => {
+    expect(buildShell({ ...asAccount, path: '/' })).toMatchObject({
+      mode: 'app',
+      active: 'explore',
+    });
   });
 
-  it('shows the way to search on every page of the shell without a search field', () => {
-    for (const path of ['/chats', '/activity', '/profile', '/settings', '/office/x', '/nowhere']) {
-      expect(buildShell({ ...asAccount, path }).searchControl, path).toBe(true);
-    }
-    for (const path of ['/explore', '/campaigns', '/sign-in']) {
-      expect(buildShell({ ...asAccount, path }).searchControl, path).toBe(false);
-    }
-    expect(buildShell({ ...asVisitor, path: '/office/x' }).searchControl).toBe(true);
-    // No row comes and goes before it is known who is here.
-    const unknown = { ...input, presence: 'unknown', session: { kind: 'pending' } } as const;
-    expect(buildShell({ ...unknown, path: '/office/x' }).searchControl).toBe(false);
+  it('the landing brings its own bar', () => {
+    expect(buildShell({ ...asVisitor, path: '/' })).toMatchObject({ mode: 'bare', active: null });
   });
 
   it('a visitor is in Explore on every page that is no row of their own', () => {

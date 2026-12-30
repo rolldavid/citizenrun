@@ -49,6 +49,10 @@ import {
   CO_CCTPTA_TREASURERS,
   readCoCctptaTreasurers,
 } from '../../../sources/state-local-rosters/co-cctpta-treasurers.ts';
+import {
+  CO_MANAGEMENT_NOTICES,
+  readCoManagementNotices,
+} from '../../../sources/state-local-rosters/co-management-notices.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [CO_COURTS.key, readCoCourts],
@@ -64,6 +68,7 @@ export const READERS: readonly DirectoryReader[] = [
   ...CO_SPECIAL_DISTRICT_BOARD_READERS,
   [CO_DEMOCRATIC_COUNTY_CHAIRS.key, (ctx) => readCoDemocraticCountyChairs(ctx)],
   [CO_DEMOCRATIC_OFFICERS.key, (ctx) => readCoDemocraticOfficers(ctx)],
+  [CO_MANAGEMENT_NOTICES.key, (ctx) => readCoManagementNotices(ctx)],
   [
     CO_OSA_EXEMPTIONS.key,
     (ctx, _browser, units) =>

@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
+import { loadUnitOverrides } from '../../lib/data-files.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import { leagueFallback } from '../../stages/local/municipal-mayors.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
@@ -20,6 +21,8 @@ import {
   WY_AUDIT_ROOT_FOLDER_URL,
   WY_BUDGET_FORMS_DIRECTORY,
   WY_COUNTY_GEOIDS,
+  WY_DISSOLVED_SPECIAL_DISTRICTS,
+  WY_SUPPLEMENTAL_BUDGET_FORMS,
   deduplicateWyBudgetForms,
   driveFileDownloadUrl,
   driveFileViewUrl,
@@ -27,16 +30,19 @@ import {
   groupAndOrderWyBudgetFiles,
   inferWyDistrictBodySize,
   isAppointedOrExcludedWyDistrict,
+  isDissolvedWyDistrict,
   normalizeWyDistrictDisplayName,
   normalizeWyDistrictKey,
   parseDriveFolderEntries,
   parseWyBudgetFormPages,
   parseWyTermEnd,
+  pickFyFoldersWithFallback,
   pickNewestFyFolder,
   preferWyBudgetFormDirectoryHolders,
   preferWyBudgetFormHoldings,
   preferWyBudgetFormsOverCountyLists,
   readWyBudgetForms,
+  resolveWyBudgetDistrictAlias,
   resolveWyCountyName,
   type DriveFolderEntry,
 } from './wy-budget-forms.ts';
@@ -912,5 +918,165 @@ describe('Wyoming Department of Audit special-district budget forms', () => {
       [WY_BUDGET_FORMS_DIRECTORY, null],
       ['wy-platte-local-directory', 'Current Cemetery Trustee'],
     ]);
+  });
+
+  it('falls back up to 2 prior FY folders (2026, 2025), keeps only post-2026 terms on fallback forms, resolves 69 settled spelling pairs, blocks 17 dissolved districts, and includes Weston County Hospital Board', async () => {
+    const fyEntries: DriveFolderEntry[] = [
+      {
+        id: 'fy24',
+        title: 'FY 2024',
+        isFolder: true,
+        lastModified: 'Jul 1',
+        viewUrl: driveFolderUrl('fy24'),
+        downloadUrl: driveFileDownloadUrl('fy24'),
+      },
+      {
+        id: 'fy25',
+        title: 'FY 2025',
+        isFolder: true,
+        lastModified: 'Jul 1',
+        viewUrl: driveFolderUrl('fy25'),
+        downloadUrl: driveFileDownloadUrl('fy25'),
+      },
+      {
+        id: 'fy26',
+        title: 'FY 2026',
+        isFolder: true,
+        lastModified: 'Jul 1',
+        viewUrl: driveFolderUrl('fy26'),
+        downloadUrl: driveFileDownloadUrl('fy26'),
+      },
+      {
+        id: 'fy27',
+        title: 'FY 2027',
+        isFolder: true,
+        lastModified: 'Jul 1',
+        viewUrl: driveFolderUrl('fy27'),
+        downloadUrl: driveFileDownloadUrl('fy27'),
+      },
+    ];
+    // At most 2 prior years back from FY 2027 -> [2027, 2026, 2025] (excludes 2024)
+    expect(pickFyFoldersWithFallback(fyEntries).map((f) => f.fyYear)).toEqual([2027, 2026, 2025]);
+
+    // Prior-year FY 2026 fallback form keeps ONLY members whose printed term ends after 2026
+    // (drops both <= 2026-12-31 AND blank/undated rows!)
+    const fallbackPages = makeBudgetFormPages({
+      fyLine: 'FY 7/1/25-6/30/26',
+      districtTitle: 'Seven Mile Water and Sewer District',
+      countyLine: 'Albany County',
+      hearingDate: '7/16/2025',
+      boardRows: [
+        { name: 'Alice Prairie', term: '12/31/28', phone: '307-555-0111' },
+        { name: 'Brian Meadow', term: '6/30/27', phone: '307-555-0112' },
+        { name: 'Carol Expired', term: '12/31/26', phone: '307-555-0113' },
+        { name: 'David Past', term: '11/04/26', phone: '307-555-0114' },
+        { name: 'Elena Undated', phone: '307-555-0115' },
+      ],
+    });
+    const fallbackParsed = parseWyBudgetFormPages({
+      pages: fallbackPages,
+      directory: WY_BUDGET_FORMS_DIRECTORY,
+      folderCounty: 'Albany',
+      fallbackDistrictName: 'Seven Mile Water and Sewer District',
+      fallbackFyYear: 2026,
+      sourceUrl: driveFileViewUrl('fallback1'),
+      readOn: '2026-12-29',
+      requireTermEndAfterYear: 2026,
+    });
+    expect(fallbackParsed.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Alice Prairie', '2028-12-31'],
+      ['Brian Meadow', '2027-06-30'],
+    ]);
+
+    // Weston County Hospital District (7 members, no printed term ends on current FY 2027 form)
+    expect(WY_SUPPLEMENTAL_BUDGET_FORMS).toHaveLength(1);
+    expect(WY_SUPPLEMENTAL_BUDGET_FORMS[0]?.url).toBe(
+      'https://www.westongov.com/wp-content/uploads/2026/08/WC-Hospital-Dist-FY-26.27-Final.pdf',
+    );
+    const westonHospitalPages = makeBudgetFormPages({
+      districtTitle: 'Weston County Hospital District',
+      countyLine: 'Weston County',
+      boardRows: [
+        { name: 'Alice One' },
+        { name: 'Brian Two' },
+        { name: 'Carol Three' },
+        { name: 'David Four' },
+        { name: 'Elena Five' },
+        { name: 'Frank Six' },
+        { name: 'Grace Seven' },
+      ],
+    });
+    const westonForm = WY_SUPPLEMENTAL_BUDGET_FORMS[0];
+    if (westonForm === undefined) throw new Error('missing Weston supplemental form');
+    const westonParsed = parseWyBudgetFormPages({
+      pages: westonHospitalPages,
+      directory: WY_BUDGET_FORMS_DIRECTORY,
+      folderCounty: 'Weston',
+      fallbackDistrictName: 'Weston County Health Services',
+      sourceUrl: westonForm.url,
+      readOn: '2026-12-29',
+      fallbackAsOf: '2026-05-05',
+    });
+    expect(westonParsed.districtName).toBe('Weston County Health Services');
+    expect(westonParsed.bodySize).toBe(7);
+    expect(westonParsed.rows).toHaveLength(7);
+
+    // Settled spelling aliases resolve variant spellings to canonical Census unit names
+    expect(
+      resolveWyBudgetDistrictAlias('Laramie', 'Deike Estates Improvement and Service District'),
+    ).toEqual({
+      censusName: 'Dieke Estates Improvement and Service District',
+      censusUnitKey: 'census:160070',
+    });
+    expect(resolveWyBudgetDistrictAlias('Teton', 'SPSC Improvement and Service Dist')).toEqual({
+      censusName: 'South Park Service Center (spsc) Improvement & Service District',
+      censusUnitKey: 'census:250043',
+    });
+    expect(resolveWyBudgetDistrictAlias('Laramie', 'Laramie County Fire District No 5')).toEqual({
+      censusName: 'Pine Bluffs Fire District 5',
+      censusUnitKey: 'census:140996',
+    });
+    expect(
+      resolveWyBudgetDistrictAlias(
+        'Park',
+        'Park County Fire Protection District No 4 - Clark Fire Department',
+      ),
+    ).toEqual({
+      censusName: 'Clark Fire Protection District',
+      censusUnitKey: 'census:137041',
+    });
+
+    // 17 dissolved Wyoming districts are blocked from fallback resurrection and closed in unit-overrides.yaml
+    expect(WY_DISSOLVED_SPECIAL_DISTRICTS.size).toBe(17);
+    expect(isDissolvedWyDistrict('Campbell', 'South Douglas Highway Water & Sewer District')).toBe(
+      true,
+    );
+    const dissolvedAttempt = parseWyBudgetFormPages({
+      pages: makeBudgetFormPages({
+        fyLine: 'FY 7/1/24-6/30/25',
+        districtTitle: 'South Douglas Highway Water & Sewer District',
+        countyLine: 'Campbell County',
+        boardRows: [
+          { name: 'Alice One', term: '12/31/28' },
+          { name: 'Brian Two', term: '12/31/28' },
+          { name: 'Carol Three', term: '12/31/28' },
+        ],
+      }),
+      directory: WY_BUDGET_FORMS_DIRECTORY,
+      folderCounty: 'Campbell',
+      fallbackDistrictName: 'South Douglas Highway Water & Sewer District',
+      sourceUrl: driveFileViewUrl('dissolved1'),
+      readOn: '2026-12-29',
+    });
+    expect(dissolvedAttempt.rows).toEqual([]);
+
+    // Verify all 8 missing districts added and 17 dissolved districts closed in data/unit-overrides.yaml
+    const overrides = await loadUnitOverrides();
+    const wyAdded = overrides.filter((o) => o.add === true && o.fips_state === '56');
+    const wyDissolved = overrides.filter(
+      (o) => o.exclude === true && o.ended_on !== undefined && o.reason.includes('Wyoming'),
+    );
+    expect(wyAdded).toHaveLength(8);
+    expect(wyDissolved).toHaveLength(17);
   });
 });

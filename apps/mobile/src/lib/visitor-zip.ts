@@ -6,7 +6,8 @@ import { useSyncExternalStore } from 'react';
 let zip: string | null = null;
 const listeners = new Set<() => void>();
 
-function read(): string | null {
+/** The visitor's ZIP code now, outside a component. */
+export function visitorZip(): string | null {
   return zip;
 }
 
@@ -43,5 +44,5 @@ export function clearVisitorZip(): void {
 
 /** The visitor's ZIP code, or null when none was typed. */
 export function useVisitorZip(): string | null {
-  return useSyncExternalStore(subscribe, read, read);
+  return useSyncExternalStore(subscribe, visitorZip, visitorZip);
 }

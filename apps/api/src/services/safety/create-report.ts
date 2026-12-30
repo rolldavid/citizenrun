@@ -1,4 +1,4 @@
-import { attachReportContext, lockItem } from '@citizenrun/db';
+import { ReportTargetGoneError, attachReportContext, lockItem } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
 import type { ModeratedTextKind, ReportInput } from '@citizenrun/shared';
 import { enqueueOf } from '../../deps.ts';
@@ -52,7 +52,7 @@ function screenOf(
  * E-SAFE-01 for a message or conversation (L-report-context): the resolution, the repeat check,
  * the daily limit, the insert and the copy of the messages, all in one transaction, so a
  * concurrent clear cannot move the window between the check and the copy. Nothing is hidden and
- * nothing is screened; only the urgent alert is enqueued.
+ * nothing is screened; only the urgent alert is enqueued. 404 when the chat went meanwhile.
  */
 async function createMessageReport(
   deps: Deps,
@@ -62,7 +62,7 @@ async function createMessageReport(
   now: Date,
 ): Promise<ReportResult> {
   const note = normalizeSocialText(body.note);
-  return deps.db.transaction(async (tx) => {
+  const made = deps.db.transaction(async (tx) => {
     await countInTurn(tx, viewer.userId);
     const target = await resolveMessageReportTarget(tx, {
       reporterId: viewer.userId,
@@ -105,6 +105,9 @@ async function createMessageReport(
     });
     await enqueueUrgentAlert(deps, tx, body.reason, reportId);
     return { created: true, id: reportId };
+  });
+  return made.catch((error: unknown) => {
+    throw error instanceof ReportTargetGoneError ? new ApiError('not_found') : error;
   });
 }
 

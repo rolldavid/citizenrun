@@ -118,7 +118,8 @@ export type RoomMember = {
   onCopy: (messageId: string) => void;
   onRemove: (messageId: string) => void;
   onReportMessage: (messageId: string) => void;
-  onReportRoom: () => void;
+  /** Reports the group; null for a discussion, where a message is reported. */
+  onReportRoom: (() => void) | null;
   onToggleMute: () => void;
   onLeave: () => void;
   leaving: boolean;
@@ -145,10 +146,6 @@ export type RoomOutside = {
   justLeft: boolean;
   joining: boolean;
   onJoin: () => void;
-  /** Reports the discussion without joining it. */
-  onReport: () => void;
-  report: ReportFlow;
-  block: BlockFlow;
 };
 
 export type RoomReady = (RoomMember | RoomOutside) & {
@@ -157,4 +154,12 @@ export type RoomReady = (RoomMember | RoomOutside) & {
   onRefresh: () => void;
 };
 
-export type RoomViewModel = ViewState<RoomReady>;
+/** A group that this device has shown as its member's own, and that is closed to them now. */
+export type RoomNoAccess = {
+  status: 'error';
+  code: 'not_found';
+  onRetry: () => void;
+  wasMember: true;
+};
+
+export type RoomViewModel = ViewState<RoomReady> | RoomNoAccess;

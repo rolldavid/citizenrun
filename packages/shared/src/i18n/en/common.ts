@@ -14,7 +14,6 @@ export const common = {
   cancel: 'Cancel',
   yes: 'Yes',
   no: 'No',
-  report: 'Report',
   block: 'Block @{{handle}}',
   delete: 'Delete',
   confirmBeforeFiling: 'Confirm with your election office.',
@@ -85,11 +84,6 @@ export const common = {
     lost: 'Lost',
   },
   notFound: { title: 'Page not found | {{appName}}' },
-  landingPage: {
-    title: '{{appName}}: find an office you could run for',
-    description:
-      'See the elected offices you could run for: what each pays, the votes it takes to win and when filing closes.',
-  },
   states: {
     errorTitle: "This didn't load.",
     offlineTitle: 'No connection.',
@@ -476,7 +470,6 @@ export const common = {
       messages: 'Messages',
       activity: 'Activity',
       profile: 'Profile',
-      search: 'Search',
       back: 'Back',
       itemUnread_one: '{{item}}, {{count}} unread',
       itemUnread_other: '{{item}}, {{count}} unread',
@@ -486,6 +479,7 @@ export const common = {
       button: '{{name}}, account menu',
     },
     visitor: {
+      start: '{{appName}}, the start page',
       prompt: 'Follow races, save offices, start a run plan.',
       signUp: 'Sign up',
       logIn: 'Sign in',
@@ -555,7 +549,7 @@ export const common = {
       invalid: 'Enter a five-digit ZIP code.',
       unknown: 'We do not have ZIP {{zip}}. Here is the whole country.',
       failed: 'Could not load. Try again.',
-      prompt: 'Type a ZIP code to see offices near you.',
+      prompt: 'See the offices near you.',
       clear: 'Clear the ZIP code',
     },
     checklist: {

@@ -1,13 +1,7 @@
 import type { UserProfile, UserSummary } from '@citizenrun/shared';
 
 import type { PublicPageChrome } from '@/features/nudges';
-import type {
-  BlockFlow,
-  Href,
-  ItemMenu,
-  ReportFlow,
-  ShareMenuViewModel,
-} from '@/lib/view-models/common.types';
+import type { BlockFlow, Href, ItemMenu, ShareMenuViewModel } from '@/lib/view-models/common.types';
 
 import type { FollowListViewModel, UserProfileViewModel } from './user-profile.types';
 
@@ -20,7 +14,6 @@ export type UserProfileHandlers = {
   onUnblock: () => void;
   share: () => void;
   shareMenu: ShareMenuViewModel;
-  report: ReportFlow;
   block: BlockFlow;
   followList: FollowListViewModel | null;
   onOpenFollowers: (() => void) | null;
@@ -49,11 +42,6 @@ export function buildUserProfile(input: {
     onShare: handlers.share,
     onWhy: null,
     onHide: null,
-    onReport: other
-      ? () => {
-          handlers.report.onOpen({ type: 'user', id: profile.id });
-        }
-      : null,
     onBlock: other
       ? () => {
           handlers.block.onOpen({ userId: profile.id, handle: profile.handle });
@@ -87,7 +75,6 @@ export function buildUserProfile(input: {
     share: handlers.share,
     shareMenu: handlers.shareMenu,
     menu,
-    report: handlers.report,
     block: handlers.block,
     publicPage: input.publicPage,
     onRefresh: handlers.onRefresh,

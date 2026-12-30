@@ -16,6 +16,7 @@ import { degradedReadsOf } from '../usage/degraded-reads.ts';
 import { mixedCandidatePage } from './candidate-stream.ts';
 import { NO_HOME } from './home-districts.ts';
 import { officeToKeep } from './kept-office.ts';
+import { landingOpen } from './landing-open.ts';
 import { postStreamPage } from './post-stream.ts';
 
 // E-EXP-07 (D-1088): a few offices whose filing closes soon, and a strip of public posts, filled up
@@ -378,6 +379,7 @@ async function officesOf(deps: Deps, ids: readonly string[], now: Date): Promise
 
 /** E-EXP-07: the same for every caller, signed in or not; nothing in it depends on who asks. */
 export async function landingHighlights(deps: Deps, now: Date): Promise<LandingHighlights> {
+  const open = await landingOpen(deps);
   const { value: officeIds, known } = await landingOfficeIds(deps, now);
   // An empty list for want of an answer is shown once and never kept as the last good one.
   const offices = known
@@ -385,12 +387,12 @@ export async function landingHighlights(deps: Deps, now: Date): Promise<LandingH
     : [];
   try {
     const { value: strip } = await sourceOf(deps).strip.get(now);
-    return { offices, strip: await stripItems(deps, strip, now) };
+    return { offices, strip: await stripItems(deps, strip, now), open };
   } catch (error) {
     if (!isDatabaseBusy(error)) {
       throw error;
     }
     landingFailed(deps, 'strip', error, now);
-    return { offices, strip: [] };
+    return { offices, strip: [], open };
   }
 }

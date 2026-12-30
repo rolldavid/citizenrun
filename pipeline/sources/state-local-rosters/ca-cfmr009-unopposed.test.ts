@@ -15,6 +15,7 @@ import {
 import {
   containsPii,
   parseCaCfmr009Report,
+  parseOcAppointmentInLieuCertificate,
   parseSloSufficientCandidatesNotice,
 } from './unopposed-winners.ts';
 
@@ -386,5 +387,96 @@ describe('ca-cfmr009-unopposed directory reader', () => {
         '2030-12-13',
       ],
     ]);
+  });
+
+  it('parses Orange County registrar certificates (2026 & 2024) with *, **, DIST, OF ORANGE COUNTY, Santiago skip, and expired short-term skip', () => {
+    const oc2026Text = [
+      'EFFECTIVE SUPERVISORIAL',
+      'DISTRICT DATE DISTRICT______',
+      'SILVERADO-MODJESKA RECREATION AND PARK DIST, FULL TERM 12/04/26 3RD District',
+      'Maya Lin *',
+      'EMERALD BAY SERVICE DISTRICT, SHORT TERM 12/04/26 5TH District',
+      'Owen Reed **',
+      'I',
+      'RVINE RANCH WATER DISTRICT, DIVISON 2 12/04/26 2ND & 3RD District',
+      'Nora Vega *',
+      'MUNICIPAL WATER DISTRICT OF ORANGE COUNTY, DIVISION 1 12/04/26 1ST District',
+      'Liam Brooks *',
+      'SANTIAGO GEOLOGIC HAZARD ABATEMENT DISTRICT, FULL TERM 12/04/26 3RD District',
+      'Ignored Hazard *',
+      'SURFSIDE COLONY COMMUNITY SERVICES DISTRICT 12/04/26 1ST District',
+      'Clara Hayes (Four-year term)',
+      '*Incumbent',
+      '**Appointed Incumbent',
+    ].join('\n');
+
+    const oc2024Text = [
+      'EFFECTIVE SUPERVISORIAL',
+      'DISTRICT DATE DISTRICT',
+      'EMERALD BAY SERVICE DISTRICT, SHORT TERM 12/06/24 5th District',
+      'Expired ShortTerm *',
+      'MUNICIPAL WATER DISTRICT OF ORANGE COUNTY, DIVISION 7 12/06/24 3rd District',
+      'Hannah Park **',
+      'ROSSMOOR/LOS ALAMITOS AREA SEWER DISTRICT 12/06/24 1st District',
+      'Victor Cruz *',
+      'SANTIAGO GEOLOGIC HAZARD ABATEMENT DISTRICT, FULL TERM 12/06/24 3rd District',
+      'Ignored HazardTwo **',
+      'WITNESS my hand and Official Seal this 22nd day of October 2024.',
+    ].join('\n');
+
+    const ocSpecs = CA_CFMR009_REPORTS.filter((s) => s.format === 'oc-certificate');
+    expect(ocSpecs).toHaveLength(4);
+    const oc2026Spec = ocSpecs[0];
+    const oc2024Spec = ocSpecs[2];
+    if (oc2026Spec === undefined || oc2024Spec === undefined) {
+      throw new Error('Missing Orange County certificate specs');
+    }
+
+    const p2026 = parseOcAppointmentInLieuCertificate(oc2026Text, {
+      state: 'CA',
+      jurisdiction: 'Orange County',
+      electionDate: oc2026Spec.electionDate,
+      sourceUrl: oc2026Spec.url,
+    });
+    const p2024 = parseOcAppointmentInLieuCertificate(oc2024Text, {
+      state: 'CA',
+      jurisdiction: 'Orange County',
+      electionDate: oc2024Spec.electionDate,
+      sourceUrl: oc2024Spec.url,
+    });
+
+    expect(p2026.winners.map((w) => [w.candidateName, w.seat, w.statusFlag])).toEqual([
+      ['Maya Lin', null, 'Appointed in Lieu | Incumbent | Effective 2026-12-04'],
+      ['Owen Reed', null, 'Appointed in Lieu | Appointed Incumbent | Effective 2026-12-04'],
+      ['Nora Vega', 'Division 2', 'Appointed in Lieu | Incumbent | Effective 2026-12-04'],
+      ['Liam Brooks', 'Division 1', 'Appointed in Lieu | Incumbent | Effective 2026-12-04'],
+      ['Clara Hayes', null, 'Appointed in Lieu | Effective 2026-12-04'],
+    ]);
+    expect(p2024.winners.map((w) => [w.candidateName, w.seat, w.statusFlag])).toEqual([
+      [
+        'Hannah Park',
+        'Division 7',
+        'Appointed in Lieu | Appointed Incumbent | Effective 2024-12-06',
+      ],
+      ['Victor Cruz', null, 'Appointed in Lieu | Incumbent | Effective 2024-12-06'],
+    ]);
+
+    const converted = cfmr009WinnersToDirectoryRows(
+      [
+        { spec: oc2026Spec, winners: p2026.winners },
+        { spec: oc2024Spec, winners: p2024.winners },
+      ],
+      '2026-12-29',
+    );
+    expect(converted.rows.map((r) => [r.unit.name, r.seat, r.holder?.full, r.termEnd])).toEqual([
+      ['Silverado-Modjeska Recreation and Park District', null, 'Maya Lin', '2030-12-06'],
+      ['Emerald Bay Community Service District', null, 'Owen Reed', '2028-12-01'],
+      ['Irvine Ranch Water District', 'Division 2', 'Nora Vega', '2030-12-06'],
+      ['Orange County Municipal Water District', 'Division 1', 'Liam Brooks', '2030-12-06'],
+      ['Surfside Colony Community Services Tax District', null, 'Clara Hayes', '2030-12-06'],
+      ['Orange County Municipal Water District', 'Division 7', 'Hannah Park', '2028-12-01'],
+      ['Rossmoor-Los Alamitos Area Sewer District', null, 'Victor Cruz', '2028-12-01'],
+    ]);
+    expect(converted.rows.every((r) => !containsPii(r.quote))).toBe(true);
   });
 });

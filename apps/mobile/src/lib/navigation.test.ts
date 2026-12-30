@@ -142,8 +142,15 @@ describe('resolveGuard', () => {
     });
   });
 
-  it('/ leads everyone to Explore, also before it is known who is here', () => {
-    for (const session of [{ kind: 'none' }, { kind: 'pending' }, ready('done')] as const) {
+  it('/ stays for a visitor, and until it is known who is here', () => {
+    for (const session of [{ kind: 'none' }, { kind: 'pending' }] as const) {
+      expect(guard({ path: '/', session }), session.kind).toEqual(STAY);
+    }
+    expect(guard({ path: '/', next: '/sign-in' })).toEqual(STAY);
+  });
+
+  it('/ leads a person with a session to Explore, also before their account is loaded', () => {
+    for (const session of [{ kind: 'pending', held: true }, ready('done')] as const) {
       expect(guard({ path: '/', session }), session.kind).toEqual(to('/explore'));
     }
   });
@@ -399,22 +406,22 @@ describe('the router calls', () => {
     navigateTo('//evil.example');
     replaceWith('/settings');
     expect(routerCalls).toEqual([
-      { op: 'push', path: '/explore' },
+      { op: 'push', path: '/' },
       { op: 'replace', path: '/settings' },
     ]);
   });
 
   it('never passes through an old address', () => {
     markNavigationReady();
-    replaceWith('/');
+    replaceWith('/create');
     navigateTo('/messages/abc');
     dismissTo('/profile?list=following');
-    goBack('/');
+    goBack('/messages');
     expect(routerCalls).toEqual([
       { op: 'replace', path: '/explore' },
       { op: 'push', path: '/chats/dm/abc' },
       { op: 'dismissTo', path: '/campaigns' },
-      { op: 'replace', path: '/explore' },
+      { op: 'replace', path: '/chats' },
     ]);
   });
 

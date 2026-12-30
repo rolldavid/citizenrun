@@ -23,7 +23,6 @@ import { ExploreMapStandIn } from './explore-map-stand-in';
 import { presentSheet } from './present-explore';
 import { useExploreT } from './use-explore-t';
 import { useLeavingSheet } from './use-leaving-sheet';
-import { useNearMeToast } from './use-near-me-toast';
 
 export type ExploreMapPaneProps = {
   map: ExploreMap;
@@ -240,7 +239,6 @@ export function ExploreMapPane({
   );
   // The sheet's code is asked for as soon as the map is shown, so a first selection finds it.
   useGestureParts(true);
-  useNearMeToast(map.nearMe.failure);
 
   const { props } = map;
   const mounts = props !== null && map.status !== 'unsupported';

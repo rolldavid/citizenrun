@@ -4,20 +4,21 @@ import {
   earlyMedia,
   eraseComment,
   erasePost,
+  outlastsAgeFinding,
   postMedia,
   posts,
+  recordLateBan,
   recordSystemAdminAction,
   removeMessage,
   sessions,
   users,
 } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
-import type { JobPayload, SuspendedReason } from '@citizenrun/shared';
+import type { JobPayload } from '@citizenrun/shared';
 import { and, asc, eq, gt, inArray, ne, sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
 import type { PgBoss } from 'pg-boss';
 import { getObjectBytes, headObject, listKeys, listPrefixes } from '../lib/bucket-ops.ts';
-import { recordLateBan } from '../lib/late-ban.ts';
 import { MEDIA_TRASH_PREFIX } from '../lib/media-delete.ts';
 import { OUTBOUND_TIMEOUT_MS } from '../lib/outbound-fetch.ts';
 import type { ModerationReplayEntry } from '../lib/replay.ts';
@@ -93,8 +94,8 @@ async function moveCommentCounters(tx: Tx, commentId: string, delta: 1 | -1): Pr
   );
 }
 
-function sameInstant(a: Date | null, b: Date): boolean {
-  return a !== null && a.getTime() === b.getTime();
+function sameInstant(a: Date | null, b: Date | null): boolean {
+  return a?.getTime() === b?.getTime();
 }
 
 /** The Postgres implementation of ReconcileStore, through Drizzle with parameters. */
@@ -157,7 +158,7 @@ export function createReconcileStore(deps: {
     tx: Tx,
     userId: string,
     at: Date,
-    suspension: { at: Date; reason: SuspendedReason | null; under13: boolean } | null,
+    suspension: { at: Date | null; reason: string | null; under13: boolean } | null,
   ): Promise<void> {
     await tx
       .update(users)
@@ -349,9 +350,15 @@ export function createReconcileStore(deps: {
     if (row === undefined) {
       return 'target_missing';
     }
+    // A finding of age leaves the reason and the time of the suspension the account has already.
+    const stands =
+      reason === 'under_18' && !lateBan && (await outlastsAgeFinding(tx, { id: userId, ...row }));
+    const suspension = stands
+      ? { at: row.suspendedAt, reason: row.suspendedReason }
+      : { at, reason };
     const same =
-      sameInstant(row.suspendedAt, at) &&
-      row.suspendedReason === reason &&
+      sameInstant(row.suspendedAt, suspension.at) &&
+      row.suspendedReason === suspension.reason &&
       (row.under13 || !under13);
     if (row.status === 'deleting') {
       // CTL-65: never leaves deleting; only the suspension columns follow the entry, and an
@@ -364,8 +371,8 @@ export function createReconcileStore(deps: {
         await tx
           .update(users)
           .set({
-            suspendedAt: at,
-            suspendedReason: reason,
+            suspendedAt: suspension.at,
+            suspendedReason: suspension.reason,
             ...(under13 ? { under13 } : {}),
           })
           .where(eq(users.id, userId));
@@ -379,7 +386,10 @@ export function createReconcileStore(deps: {
     if (reason === 'under_18' && !lateBan) {
       // The suspension that also started a deletion (E-ME-12, E-ADM-21).
       if (apply) {
-        await startDeletion(tx, userId, at, { at, reason, under13: row.under13 || under13 });
+        await startDeletion(tx, userId, at, {
+          ...suspension,
+          under13: row.under13 || under13,
+        });
         await audit(tx, 'user', userId);
       }
       return 'applied';

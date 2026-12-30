@@ -361,6 +361,36 @@ export function isDirectoryEditionCurrent(
   return editionEnd >= electionIso;
 }
 
+const POST_ELECTION_HANDOVER_DAYS = 90;
+
+/**
+ * Filters directory rows when an edition predates `lastElectionDate`
+ * (`!isDirectoryEditionCurrent(editionDate, lastElectionDate)`):
+ * - Current editions pass all rows through unchanged.
+ * - Pre-election editions hold undated rows (`termEnd === null`) and seats whose `termEnd`
+ *   falls on/before `lastElectionDate` or within the 90-day post-election handover window
+ *   (covering November/December/January term transitions), while keeping staggered seats whose
+ *   explicit `termEnd` extends strictly past that handover window.
+ */
+export function filterRowsForStaleDirectoryEdition<T extends { readonly termEnd: string | null }>(
+  rows: readonly T[],
+  editionDate: string | null,
+  lastElectionDate: string | null,
+): readonly T[] {
+  if (isDirectoryEditionCurrent(editionDate, lastElectionDate)) {
+    return rows;
+  }
+  const electionIso = lastElectionDate !== null ? normalizeTermEndIso(lastElectionDate) : null;
+  if (electionIso === null) return [];
+  const handoverCutoff = addDaysIso(electionIso, POST_ELECTION_HANDOVER_DAYS);
+  return rows.filter((row) => {
+    if (row.termEnd === null) return false;
+    const termEndIso = normalizeTermEndIso(row.termEnd);
+    if (termEndIso === null) return false;
+    return termEndIso > handoverCutoff;
+  });
+}
+
 /**
  * True when an individual holder's printed term end (supporting `MM/YYYY` such as `11/2024`,
  * `M/D/YYYY`, and ISO dates) is neither expired before `today` nor ended at/before the office's

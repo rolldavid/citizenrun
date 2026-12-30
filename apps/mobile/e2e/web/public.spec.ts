@@ -17,11 +17,11 @@ import { anyNudge, boxOf, boxesIntersect, nudge, watchBeacons } from './helpers/
 import { readSeedFacts } from './helpers/seed-facts.ts';
 import { shot } from './helpers/shot.ts';
 
-// TEST-e2e-public: what a visitor with no session finds on the web, the start in Explore and the public
+// TEST-e2e-public: what a visitor with no session finds on the web, Explore and the public
 // pages, the announcement bar, the keyboard, and where "Open in app" leads; and
 // that the inbox's nudge shows once a visit to a member. In all four projects.
 
-const { appbar, explore, messages, office, person, profile, shell, system } = SELECTORS;
+const { appbar, explore, landing, messages, office, person, profile, shell, system } = SELECTORS;
 
 const CASE_TIMEOUT_MS = 180_000;
 /** The address a visitor with no session sends (TC-26). */
@@ -207,8 +207,8 @@ function waysIn(page: Page, testInfo: TestInfo): Locator {
   return page.getByTestId(isDesktop(testInfo) ? shell.railLogIn : shell.visitorLogIn);
 }
 
-test('the start', async ({ page }, testInfo) => {
-  await page.goto('/');
+test('Explore, for a visitor', async ({ page }, testInfo) => {
+  await page.goto('/explore');
   await expect(page).toHaveURL((url) => url.pathname === '/explore' && url.search === '');
   await expect(waysIn(page, testInfo)).toBeVisible();
   await expect(page.getByTestId(explore.gridList)).toBeVisible();
@@ -347,7 +347,7 @@ test('nudges', async ({ page, browser }, testInfo) => {
 
 test('content security policy', async ({ page }, testInfo) => {
   await page.goto('/');
-  await expect(waysIn(page, testInfo)).toBeVisible();
+  await expect(page.getByTestId(landing.signIn)).toBeVisible();
   await page.waitForLoadState('networkidle');
   await expectNoCspViolations(page, 'the start');
   for (const target of publicPages(testInfo)) {
