@@ -23,7 +23,8 @@ const SHOW_ALL: ViewStyle = { alignItems: 'flex-start', marginTop: space.x2 };
 const DECLARED: ViewStyle = { marginTop: space.x4 };
 const DECLARED_ROWS: ViewStyle = { ...ROWS, marginTop: space.x2 };
 
-// A loading row is as high as the row that takes its place, so nothing under it moves.
+// A loading row and the row that takes its place have the same room, so nothing under it moves: on a
+// phone also where a short name leaves its tag room beside it and the row would be lower.
 const AWAITED: ViewStyle = { justifyContent: 'center', minHeight: AWAITED_ROW.wider };
 const AWAITED_ON_PHONE: ViewStyle = { ...AWAITED, minHeight: AWAITED_ROW.compact };
 
@@ -119,7 +120,9 @@ export function OfficeRunning({ data, t, ctx }: OfficeBlockProps): JSX.Element {
             </Text>
             <View style={DECLARED_ROWS}>
               {declared.rows.map((row) => (
-                <PersonRow key={row.testID} {...row} />
+                <View key={row.testID} style={compact ? AWAITED_ON_PHONE : AWAITED}>
+                  <PersonRow {...row} />
+                </View>
               ))}
             </View>
             {declared.showAll === null ? null : (
