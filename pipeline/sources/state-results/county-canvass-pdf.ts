@@ -5,6 +5,8 @@
 // certification guard, a self-verifying arithmetic gate, city vote-for hold rules, and
 // cross-county district aggregation.
 import { getDocumentProxy } from 'unpdf';
+import { auditCanvassParseResult } from './contest-accounting.ts';
+import type { ResultFileAccounting } from './contest-accounting.ts';
 import {
   ContestAccumulator,
   cleanCanvassContestTitle as cleanSharedCanvassContestTitle,
@@ -93,9 +95,12 @@ export type CountyCanvassParseResult = {
   readonly skippedBallotQuestions: number;
   /** Contest titles where both/all slots printed "No Candidate" (vacant/empty seat, never a person). */
   readonly vacantContests?: readonly string[] | undefined;
+  /** Per-file printed-vs-accounted contest reconciliation produced by `contest-accounting.ts`. */
+  readonly accounting?: ResultFileAccounting | undefined;
 };
 
 export type CanvassParseOptions = {
+  readonly state?: string | undefined;
   readonly sourceId?: string | undefined;
   readonly jurisdictionText?: string | null | undefined;
   readonly electionLabel?: string | null | undefined;
@@ -2734,6 +2739,7 @@ function parseDominionSovDocument(
   rawLines: readonly string[],
   normalizedLines: readonly string[],
   options: {
+    readonly state?: string | undefined;
     readonly sourceId: string;
     readonly jurisdictionText: string | null;
     readonly electionLabel: string | null;
@@ -3374,6 +3380,22 @@ function parseDominionSovDocument(
       ? 'dominion'
       : detectCanvassVendor(normalizedLines);
 
+  const accounting = auditCanvassParseResult(
+    normalizedLines,
+    {
+      vendor,
+      contests: acceptedContests,
+      withheld,
+      skippedBallotQuestions,
+    },
+    {
+      state: options.state ?? 'US',
+      county: options.jurisdictionText,
+      sourceId: options.sourceId,
+      layout: vendor,
+    },
+  );
+
   return {
     vendor,
     certification,
@@ -3382,6 +3404,7 @@ function parseDominionSovDocument(
     contests: acceptedContests,
     withheld,
     skippedBallotQuestions,
+    accounting,
   };
 }
 
@@ -4650,6 +4673,22 @@ export function parseCountyCanvassLines(
     acceptedContests.push(record);
   }
 
+  const accounting = auditCanvassParseResult(
+    rawLines,
+    {
+      vendor,
+      contests: acceptedContests,
+      withheld,
+      skippedBallotQuestions,
+    },
+    {
+      state: options?.state ?? 'US',
+      county: options?.jurisdictionText ?? null,
+      sourceId: options?.sourceId ?? DEFAULT_SOURCE,
+      layout: vendor,
+    },
+  );
+
   return {
     vendor,
     certification,
@@ -4658,6 +4697,7 @@ export function parseCountyCanvassLines(
     contests: acceptedContests,
     withheld,
     skippedBallotQuestions,
+    accounting,
   };
 }
 

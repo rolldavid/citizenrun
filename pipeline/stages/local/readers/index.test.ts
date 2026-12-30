@@ -229,6 +229,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ca-solano-disclosure-boards',
     'ca-humboldt-disclosure-boards',
     'la-neighborhood-councils',
+    'ca-alameda-yolo-rosters',
+    'ca-coe-school-boards',
     ...countyLocalDirectoryReaders('CA').map(([key]) => key),
     'civicpatch-verified-ca',
   ],
@@ -605,6 +607,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'il-will-clerk-feed',
     'il-macoupin-clerk-feed',
     'il-county-boards',
+    'il-comptroller-afr',
+    'il-dor-ptax1175-assessors',
     'il-iaccr-clerks',
     ...countyLocalDirectoryReaders('IL').map(([key]) => key),
   ],
@@ -828,6 +832,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mi-monroe-precinct-delegates',
     'mi-clinton-officials',
     'mi-calhoun-precinct-delegates',
+    'mi-treasury-f65',
     ...countyLocalDirectoryReaders('MI')
       .map(([key]) => key)
       .filter((key) => !MI_TOWNSHIP_REBUILD_READERS.some(([existing]) => existing === key)),
@@ -863,6 +868,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mn-town-board-pages',
     'mn-goodhue-townships',
     'mn-st-louis-townships',
+    'mn-osa-local-roster',
     'mn-town-results',
     'mn-rice-town-candidates',
   ],
@@ -1057,6 +1063,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ny-syracuse-school-board',
     'ny-state-library-districts',
     'ny-fire-district-winners-2026',
+    'ny-taghkanic-roster',
     'nyc-education-councils',
     'ny-democratic-state-committee',
     'ny-democratic-county-chairs',
@@ -1071,6 +1078,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ny-cattaraugus-republican-committee',
     'ny-putnam-county-committee',
     'us-county-office-pages',
+    'ny-osc-local-officials',
+    'ny-boces-school-boards',
     ...countyLocalDirectoryReaders('NY').map(([key]) => key),
   ],
   OH: [
@@ -1186,6 +1195,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'oh-greene-officials',
     'oh-seneca-officials',
     'oh-columbiana-officials',
+    'oh-auditor-hinkle',
   ],
   OK: [
     'ok-okc-council',
@@ -1340,6 +1350,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'us-county-office-pages',
     ...countyLocalDirectoryReaders('PA').map(([key]) => key),
   ],
+  PR: ['pr-municipal-legislatures'],
   RI: [
     'ri-gov-municipal-websites',
     'ri-sos-municipal-officials',
@@ -1468,6 +1479,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'tx-appraisal-directors',
     'tx-appraisal-openelections',
     'tx-cancelled-elections',
+    'tx-esd-gcd-rosters',
     ...countyLocalDirectoryReaders('TX').map(([key]) => key),
     'civicpatch-verified-tx',
   ],
@@ -1613,6 +1625,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wi-town-notices',
     ...countyLocalDirectoryReaders('WI').map(([key]) => key),
     'wi-type-a-spring-notices',
+    'wi-cesa-school-boards',
   ],
   WV: [
     'wv-county-courts',
@@ -2507,7 +2520,7 @@ describe('local directory reader registry', () => {
   it('has no circular imports back to s09-local.ts', () => {
     const dir = dirname(fileURLToPath(import.meta.url));
     const files = readdirSync(dir).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'));
-    expect(files.length).toBe(53);
+    expect(files.length).toBe(54);
     for (const file of files) {
       const content = readFileSync(join(dir, file), 'utf8');
       expect(content, file).not.toMatch(/froms+['"][^'"]*s09-local/);

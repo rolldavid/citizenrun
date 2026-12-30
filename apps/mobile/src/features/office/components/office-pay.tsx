@@ -1,4 +1,5 @@
 import { sentOrNull } from '@citizenrun/shared';
+import type { Fact } from '@citizenrun/shared/pages/office-about';
 import type { JSX, RefObject } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance } from 'react-native';
@@ -10,7 +11,6 @@ import { LatePart } from './late-part';
 import type { OfficeBlockProps } from './office-block';
 import { FactGrid, UNDER } from './office-facts';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import type { Fact } from './present-office';
 
 /** The table of earlier years, which is loaded when the part is opened. */
 const payYears = onDemand(() => import('./office-pay-years'));

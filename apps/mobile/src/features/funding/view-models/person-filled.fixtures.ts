@@ -86,13 +86,12 @@ function named<T>(value: T): T {
 /** What the seat's own office says: when the seat is next voted on. */
 const SEAT_OFFICE: SeatOfficeFacts = {
   partisan: true,
-  nextElection: {
-    id: '01890000-0000-7000-8000-000000000104',
+  nextVote: {
     electionDate: '2028-11-07',
+    electionDateMeta: null,
     kind: 'general',
-    party: null,
+    isTheirs: true,
   },
-  nextElectionDetail: null,
 };
 
 function filled(): PersonViewModel {

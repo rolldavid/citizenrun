@@ -375,7 +375,20 @@ describe('presentExploreCell', () => {
     const base = entryOf(0);
     const entryWith = (nextVote: OfficeSummary['nextVote']): OfficeEntry => ({
       ...base,
-      office: { ...base.office, openSeat: 'vacant', nextVote },
+      office: {
+        ...base.office,
+        openSeat: 'vacant',
+        nextVote,
+        // One race: people file for the vote that comes next.
+        nextElection:
+          nextVote === null || base.office.nextElection === null
+            ? base.office.nextElection
+            : {
+                ...base.office.nextElection,
+                electionDate: nextVote.electionDate,
+                kind: nextVote.kind,
+              },
+      },
     });
     const vote = { electionDate: '2026-11-03', kind: 'general', expected: false } as const;
     const plain = presentExploreCell(entryWith(vote), t, ctx, colors);
@@ -398,6 +411,51 @@ describe('presentExploreCell', () => {
     const none = presentExploreCell(entryWith(null), t, ctx, colors, 'opportunity', true);
     expect(none.canvas.props).toMatchObject({ model: { date: null } });
     expect(none.altText).toBe(plain.altText);
+  });
+
+  it('says which election a filing day is for where it is not the vote of the list', () => {
+    const base = entryOf(0);
+    const filed = {
+      id: '01890000-0000-7000-8000-000000000909',
+      kind: 'general',
+      party: null,
+    } as const;
+    const april = { electionDate: '2027-04-06', kind: 'general', expected: false } as const;
+    const linesOf = (over: Partial<OfficeSummary>) =>
+      presentExploreCell(
+        { ...base, office: { ...base.office, openSeat: null, nextVote: april, ...over } },
+        t,
+        ctx,
+        colors,
+        'opportunity',
+        true,
+      ).row.lines.slice(1);
+    const closes = (date: string) => ({ date, time: null, timezone: 'America/Chicago' });
+    expect(
+      linesOf({
+        nextElection: { ...filed, electionDate: '2029-04-03' },
+        filingOpens: '2028-11-13',
+        filingDeadline: closes('2028-12-11'),
+        filingStatus: 'not_open_yet',
+      }),
+    ).toEqual(['Opens Nov 13, 2028', 'Votes Apr 6, 2027']);
+    expect(
+      linesOf({
+        nextElection: { ...filed, electionDate: '2027-11-02' },
+        filingOpens: '2026-10-01',
+        filingDeadline: closes('2027-01-08'),
+        filingStatus: 'open',
+      }),
+    ).toEqual(['Closes Jan 8, 2027 · Votes Nov 2, 2027', 'Votes Apr 6, 2027']);
+    // One race: the pair speaks for itself.
+    expect(
+      linesOf({
+        nextElection: { ...filed, electionDate: '2027-04-06' },
+        filingOpens: '2026-10-01',
+        filingDeadline: closes('2027-01-08'),
+        filingStatus: 'open',
+      }),
+    ).toEqual(['Closes Jan 8, 2027', 'Votes Apr 6']);
   });
 
   it('keeps the cell of an office it has seen', () => {

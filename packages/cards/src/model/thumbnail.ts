@@ -4,6 +4,7 @@ import {
   formatDate,
   OFFICE_FAMILY_TINT,
   OFFICE_ILLUSTRATION_FAMILY,
+  officeComesNext,
   openSeatCertainty,
 } from '@citizenrun/shared';
 import type { LevelId, OfficeSort, OfficeSummary, TFunction } from '@citizenrun/shared';
@@ -283,7 +284,7 @@ function footOf(
 ): Pick<OfficeThumbModel, 'figure' | 'fact'> {
   const figure = orderFigure(office, sort, t, ctx) ?? strongestFigure(office, t, ctx);
   if (figure !== null) return { figure, fact: null };
-  return { figure, fact: date === 'vote' ? null : fittingVote(office, TILE_MEASURE, t, ctx) };
+  return { figure, fact: date === 'vote' ? null : voteFact(office, t, ctx) };
 }
 
 /**
@@ -385,20 +386,58 @@ function voteWords(vote: NextVote, date: string, t: TFunction, short: boolean): 
   }
 }
 
-/** The day of a vote, with its year where it is most of a year away. */
-function voteDay(vote: NextVote, ctx: CardContext): string {
+/** The day of a vote, with its year where it is most of a year away or `dated`. */
+function voteDay(vote: NextVote, ctx: CardContext, dated: boolean): string {
   // The threshold is months away, so the zone of the office does not matter to it.
   const daysOff = daysUntil(vote.electionDate, null, ctx.now);
-  return formatDate(vote.electionDate, ctx.locale, daysOff >= YEAR_FROM_DAYS ? 'medium' : 'short');
+  return formatDate(
+    vote.electionDate,
+    ctx.locale,
+    dated || daysOff >= YEAR_FROM_DAYS ? 'medium' : 'short',
+  );
+}
+
+/** Whether people can file for another race than the one of the office's next vote. */
+function filesForAnother(office: OfficeSummary, ctx: CardContext): boolean {
+  if (office.nextVote === null) {
+    return false;
+  }
+  const comes = officeComesNext(office, ctx.now);
+  return comes.next === 'vote'
+    ? !comes.isFiled
+    : comes.next === 'filing' &&
+        comes.vote !== null &&
+        comes.vote.election.electionDate !== office.nextVote.electionDate;
 }
 
 /**
  * The day of the office's next vote, with the kind of vote where it is a primary or a runoff; said as
- * expected where the day is worked out. Null where none is known.
+ * expected where the day is worked out, and with its year beside the filing for another race. Null
+ * where none is known.
  */
 export function nextVoteText(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
   const vote = office.nextVote;
-  return vote === null ? null : voteWords(vote, voteDay(vote, ctx), t, false);
+  return vote === null
+    ? null
+    : voteWords(vote, voteDay(vote, ctx, filesForAnother(office, ctx)), t, false);
+}
+
+/**
+ * The vote that the days to file are for, with its year, where another race is voted on before it: a
+ * list of the votes to come says it beside the filing day. Null where the pair speaks for itself.
+ */
+export function filedVoteText(
+  office: OfficeSummary,
+  t: TFunction,
+  ctx: CardContext,
+): string | null {
+  const comes = officeComesNext(office, ctx.now);
+  if (comes.next !== 'filing' || comes.vote === null || !filesForAnother(office, ctx)) {
+    return null;
+  }
+  const { election, expected } = comes.vote;
+  const vote = { ...election, expected };
+  return voteWords(vote, voteDay(vote, ctx, true), t, false);
 }
 
 /**
@@ -406,21 +445,32 @@ export function nextVoteText(office: OfficeSummary, t: TFunction, ctx: CardConte
  * short ones with the month and the year. Null where no vote is known.
  */
 function fittingVote(
-  office: OfficeSummary,
+  vote: NextVote | null,
   width: number,
   t: TFunction,
   ctx: CardContext,
+  dated = false,
 ): string | null {
-  const vote = office.nextVote;
   if (vote === null) {
     return null;
   }
-  const day = voteDay(vote, ctx);
+  const day = voteDay(vote, ctx, dated);
   const month = voteWords(vote, formatDate(vote.electionDate, ctx.locale, 'monthYear'), t, true);
   const text = [voteWords(vote, day, t, false), voteWords(vote, day, t, true)].find(
     (words) => measureText(words, TILE_WORDS) <= width,
   );
   return text ?? month;
+}
+
+/** The vote under a pill with the filing day: the one the filing is for, or the next one with its year. */
+function voteFact(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
+  const comes = officeComesNext(office, ctx.now);
+  const another = filesForAnother(office, ctx);
+  const vote =
+    another && comes.next === 'filing' && comes.vote !== null
+      ? { ...comes.vote.election, expected: comes.vote.expected }
+      : office.nextVote;
+  return fittingVote(vote, TILE_MEASURE, t, ctx, another);
 }
 
 /** The pill of a list that is of the votes to come: the vote's day in place of the filing day. */
@@ -429,7 +479,7 @@ function voteDateOf(
   t: TFunction,
   ctx: CardContext,
 ): OfficeThumbModel['date'] {
-  const text = fittingVote(office, DATE_WIDTH, t, ctx);
+  const text = fittingVote(office.nextVote, DATE_WIDTH, t, ctx);
   return text === null ? null : { text, soon: false };
 }
 

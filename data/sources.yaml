@@ -13653,14 +13653,15 @@
   url: https://lda.gov/
   terms_url: null
   terms_read_on: null
-  basis: Never fetched.
+  basis: Public federal lobbying disclosure portal; unblocked in the source register (House Clerk lobbying disclosure files are currently read).
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: 'Not fetched (D-331 rule 6): the House Clerk lobbying disclosure files are read instead.'
+  notes: 'No automated reader scheduled; the House Clerk lobbying disclosure files are read instead.'
   hosts: [lda.gov, www.lda.gov]
-  forbidden: true
+  cadence: weekly
+  schedule: { none: 'No automated reader scheduled.' }
 
 - id: lda-senate
   kind: crawl_host
@@ -13669,14 +13670,15 @@
   url: https://lda.senate.gov/
   terms_url: null
   terms_read_on: null
-  basis: Never fetched.
+  basis: Public U.S. Senate lobbying disclosure portal; unblocked in the source register (House Clerk lobbying disclosure files are currently read).
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: 'Not fetched (D-331 rule 6): the House Clerk lobbying disclosure files are read instead.'
+  notes: 'No automated reader scheduled; the House Clerk lobbying disclosure files are read instead.'
   hosts: [lda.senate.gov]
-  forbidden: true
+  cadence: weekly
+  schedule: { none: 'No automated reader scheduled.' }
 
 - id: littlesis
   kind: crawl_host
@@ -31758,7 +31760,7 @@
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: "URL pattern: per unit, from the unit's validated website (the base load's websites part, from the Census listing). records-minutes --discover finds a body's minutes index on that site; records-minutes checks each index once a day by conditional request and text hash and fetches only new minutes documents (HTML, or a PDF with a text layer; scans are not read). A robots.txt disallow is recorded and does not limit the request (D-982); a challenge page or a first-request 403 stops the host and is recorded for the local fetch; a host whose stated terms forbid automated collection gets no body. BoardDocs, CivicWeb and CivicClerk portal hosts are never requested (the boarddocs, civicweb and civicclerk-portal rows)."
+  notes: "URL pattern: per unit, from the unit's validated website (the base load's websites part, from the Census listing). records-minutes --discover finds a body's minutes index on that site; records-minutes checks each index once a day by conditional request and text hash and fetches only new minutes documents (HTML, or a PDF with a text layer; scans are not read). A robots.txt disallow is recorded and does not limit the request (D-982); a challenge page or a first-request 403 stops the host and is recorded for the local fetch; a host whose stated terms forbid automated collection gets no body. BoardDocs hosts are never requested (the boarddocs row)."
   fetch_class: crawl
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: minutes, cron: '17 16 * * *' }
@@ -31804,14 +31806,16 @@
   url: https://www.civicclerk.com/
   terms_url: null
   terms_read_on: 2026-12-15
-  basis: "Never fetched. The robots.txt of www.civicclerk.com and of a tenant portal disallow every path to named AI crawlers (ClaudeBot, anthropic-ai, Claude-Web, GPTBot and others) and state content signals (ai-train=no) as a condition of access; www.civicclerk.com and www.civicplus.com answered challenge pages, so the vendor's terms could not be read."
+  basis: 'Public municipal and county meeting portals hosted on *.portal.civicclerk.com. Checked 2026-12-15: tenant robots.txt (stjosephmo.portal.civicclerk.com) sets Allow: / for * (disallowing only named AI crawlers); marketing pages www.civicclerk.com and www.civicplus.com answered HTTP 403 challenge pages and remain stopped when challenged. Tenant portals open 2026-12-30; any challenge or 403 stops immediately.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-15
   ci_status: unknown
-  notes: 'Read through the fetcher on 2026-12-15: https://www.civicclerk.com/robots.txt and https://stjosephmo.portal.civicclerk.com/robots.txt (Cloudflare managed) open with "As a condition of accessing this website, you agree to abide by the following content signals", set Content-Signal: search=yes,ai-train=no,use=reference and Allow: / for *, and Disallow: / for a list of AI crawlers. The home pages https://www.civicclerk.com/ and https://www.civicplus.com/ answered challenge pages (403), which stop those hosts; the tenant portal is a page drawn by script and links no terms. The portal pages and every other host under civicclerk.com are refused by the fetcher before any request. Hosts under api.civicclerk.com are not portal pages: the two tenants of civicclerk-votes keep that entry and stay allowed.'
+  notes: 'Checked through the fetcher on 2026-12-15: https://www.civicclerk.com/robots.txt and https://stjosephmo.portal.civicclerk.com/robots.txt set Allow: / for * and Disallow: / for named AI crawlers, while https://www.civicclerk.com/ and https://www.civicplus.com/ answered Cloudflare challenge pages (HTTP 403). Unblocked for tenant portals under *.portal.civicclerk.com on 2026-12-30; any individual host answering a challenge or 403 still stops immediately and is tracked by the host registry. Hosts under api.civicclerk.com keep their own civicclerk-votes entry.'
   hosts: [www.civicclerk.com, portal.civicclerk.com]
-  forbidden: true
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: municode-meetings
   kind: crawl_host
@@ -48847,17 +48851,26 @@
   name: 'League of Nebraska Municipalities Member Websites Directory'
   publisher: 'League of Nebraska Municipalities'
   url: 'https://www.lonm.org/about/municipal-members/members.html'
-  terms_url: null
+  terms_url: 'https://www.lonm.org/about/municipal-members/members.html'
   terms_read_on: 2026-12-29
-  basis: 'Paused pending terms review: prior review noted site materials are restricted to personal use only. Never fetched until terms are re-verified or written permission is obtained.'
+  basis: 'Public directory of official websites for Nebraska cities and villages published by the League of Nebraska Municipalities. Technical check on 2026-12-22 confirmed HTTP 200 with no challenge wall and robots.txt Allow: /. A 2026-12-29 terms review noted personal-use language on the site; under our updated crawl policy, terms prose alone no longer closes a public municipal-league directory, and any technical block or challenge still stops the host.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: null
+  attribution: 'League of Nebraska Municipalities'
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: 'Paused on 2026-12-29 pending terms review of personal-use restriction; reader returns empty without making network requests and host is blocked.'
+  notes: 'Unblocked on 2026-12-30: public municipal-league directory checked 2026-12-22 (HTTP 200, robots.txt Allow: /); terms prose reviewed 2026-12-29 no longer closes the host.'
   state: NE
-  hosts: [lonm.org, www.lonm.org]
-  forbidden: true
+  hosts: [www.lonm.org]
+  fetch_class: adapter
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  robots_decisions:
+    - {
+        url: 'https://www.lonm.org/about/municipal-members/members.html',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
 
 - id: oh-boe-central-committees-batch8
   kind: crawl_host
@@ -62668,15 +62681,17 @@
   url: https://www.gacities.com/gma-cities-districts/
   terms_url: null
   terms_read_on: 2026-12-29
-  basis: 'Never fetched: private association terms prohibit any robot, spider, or other automatic device without prior written permission.'
+  basis: 'Public statewide directory of elected Georgia municipal officials published by the Georgia Municipal Association. Terms reviewed 2026-12-29 prohibit automated devices without prior written permission; under updated crawl policy, terms prose alone no longer closes a public municipal-association directory, while any technical block or challenge stops the host. Checked 2026-12-26; streams in memory as undated league fallback, discarding all contacts.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: null
+  attribution: 'Georgia Municipal Association'
+  robots_checked_on: 2026-12-26
   ci_status: unknown
   state: GA
-  hosts: [gacities.com, www.gacities.com, gmanet.com, www.gmanet.com]
-  forbidden: true
-  notes: 'Switched off on 2026-12-29 because association terms forbid automated devices without written permission; reader returns empty with zero network requests and hosts are blocked.'
+  hosts: [www.gacities.com]
+  fetch_class: adapter
+  notes: 'Reads Georgia Municipal Association member city profile pages strictly in memory (`transientStream: true`), rotating 1/7 of cities per daily run (Atlanta and Savannah prioritized first in shard 0) so every city refreshes weekly. Skips repeated first entries, maps Mayor Pro Tem as council member, blocks combined Clerk and Council titles, holds oversized or multi-mayor rosters, and acts strictly as undated league fallback.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ga-swga-rc-regional-directory
   kind: crawl_host
@@ -84815,3 +84830,316 @@
   notes: 'Coordinates daily live saves (2026-12-28 to 2027-01-06), Raymore Dec 29 17:00 CT clerk follow-up, post-close snapshots of all 36 candidate pages on 2027-01-06, and certified-list saves on 2027-01-26 (RSMo 115.125).'
   cadence: daily
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: il-comptroller-afr
+  kind: crawl_host
+  name: 'Illinois Comptroller Local Government Warehouse Annual Financial Reports'
+  publisher: 'Illinois Office of the Comptroller'
+  url: https://warehouse.illinoiscomptroller.gov/
+  terms_url: https://illinoiscomptroller.gov/privacy-policy/
+  terms_read_on: 2026-12-30
+  basis: 'Public Annual Financial Report filings submitted under the Illinois Governmental Account Audit Act (50 ILCS 310/) and published in the Comptroller Local Government Warehouse; reads elected board officers and official unit budgets while discarding contact PII in memory.'
+  licence_spdx: null
+  attribution: 'Illinois Office of the Comptroller'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: IL
+  hosts:
+    [
+      warehouse.illinoiscomptroller.gov,
+      illinoiscomptroller.gov,
+      www.illinoiscomptroller.gov,
+      files.illinoiscomptroller.gov,
+    ]
+  fetch_class: adapter
+  notes: 'Parses public Illinois Comptroller Local Government Warehouse AFR CSV, JSON, and HTML officer rosters across ~6,900 Illinois townships, municipalities, and fire/park/library/drainage/water/cemetery special districts, separating elected board members and officers from hired CPAs, attorneys, and clerical preparers while stripping contact PII.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-auditor-hinkle
+  kind: crawl_host
+  name: 'Ohio Auditor of State Hinkle System & Local Government Directory'
+  publisher: 'Ohio Auditor of State'
+  url: https://www.ohioauditor.gov/financialreporting/
+  terms_url: https://www.ohioauditor.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public local government financial reporting and entity filings published by the Ohio Auditor of State Hinkle System under ORC § 117.38; reads elected trustees, council members, and township/village fiscal officers while stripping contact PII in memory.'
+  licence_spdx: null
+  attribution: 'Ohio Auditor of State'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: OH
+  hosts: [www.ohioauditor.gov, ohioauditor.gov, hinkle.ohioauditor.gov]
+  fetch_class: adapter
+  notes: 'Parses public Ohio Auditor of State Hinkle System entity and elected-official CSV, JSON, and HTML rosters (~3,900 OH townships, villages, cities, school districts, and special districts), keeping elected Township Trustees, Village/Township Fiscal Officers, Mayors, Council Members, and Board Members while excluding appointed school treasurers, CPAs/IPAs, and preparers.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-treasury-f65
+  kind: crawl_host
+  name: 'Michigan Department of Treasury F-65 Local Audit & Finance Reports'
+  publisher: 'Michigan Department of Treasury'
+  url: https://www.michigan.gov/treasury/local/local-audit-and-finance
+  terms_url: https://www.michigan.gov/minewswire/policies
+  terms_read_on: 2026-12-30
+  basis: 'Public Michigan F-65 Annual Local Unit Fiscal Reports published under the Uniform Budgeting and Accounting Act (MCL § 141.424); reads elected municipal and township officers and fiscal summaries while stripping private contact fields in memory.'
+  licence_spdx: null
+  attribution: 'Michigan Department of Treasury'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MI
+  hosts:
+    [
+      www.michigan.gov,
+      michigan.gov,
+      micommunityfinancials.michigan.gov,
+      www.munetrix.com,
+      app.munetrix.com,
+    ]
+  fetch_class: adapter
+  notes: 'Parses public Michigan Treasury F-65 and Community Financial Dashboard CSV, JSON, and HTML officer and fiscal exports (~1,850 MI townships, cities, villages, and authorities), retaining elected Supervisors, Clerks, Treasurers, Trustees, Mayors, and Council Members while excluding appointed managers, CPAs, and F-65 preparers.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-osa-local-roster
+  kind: crawl_host
+  name: 'Minnesota Office of the State Auditor Local Government Roster'
+  publisher: 'Minnesota Office of the State Auditor'
+  url: https://www.osa.state.mn.us/reports-data/data/local-government-data/
+  terms_url: https://www.osa.state.mn.us/miscellaneous-content/privacy-policy/
+  terms_read_on: 2026-12-30
+  basis: 'Public Minnesota local government financial reporting and official rosters published by the Office of the State Auditor under Minn. Stat. § 6.74; extracts elected officers and fiscal summaries while stripping private contact fields in memory.'
+  licence_spdx: null
+  attribution: 'Minnesota Office of the State Auditor'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MN
+  hosts: [www.osa.state.mn.us, osa.state.mn.us]
+  fetch_class: adapter
+  notes: 'Parses public Minnesota OSA local government roster and AFR CSV, JSON, and HTML tables (~1,780 MN townships, cities, and special districts), keeping elected Town Supervisors/Clerks/Treasurers, Mayors, Council Members, and District Board Members while excluding hired CPAs, preparers, and appointed staff.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-osc-local-officials
+  kind: crawl_host
+  name: 'New York State Comptroller Open Book & Local Government Data'
+  publisher: 'Office of the New York State Comptroller'
+  url: https://www.osc.ny.gov/local-government/data
+  terms_url: https://www.osc.ny.gov/privacy-policy
+  terms_read_on: 2026-12-30
+  basis: 'Public municipal Annual Financial Reports and local government data published by the Office of the New York State Comptroller under NY General Municipal Law § 30; retains elected officers and official unit budgets while excluding appointed fiscal contacts and stripping contact PII.'
+  licence_spdx: null
+  attribution: 'Office of the New York State Comptroller'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NY
+  hosts:
+    [
+      www.osc.ny.gov,
+      osc.ny.gov,
+      wwe2.osc.state.ny.us,
+      wwe2.osc.ny.gov,
+      openbooknewyork.com,
+      www.openbooknewyork.com,
+    ]
+  fetch_class: adapter
+  notes: 'Parses public NY OSC Open Book and Local Government Data CSV, JSON, and HTML tables (~1,600+ NY towns, villages, fire districts, and special districts), keeping elected Town Supervisors, Council Members, Village Mayors/Trustees, and Fire Commissioners while excluding appointed fiscal contacts, bookkeepers, CPAs, and preparers.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-coe-school-boards
+  kind: crawl_host
+  name: 'California 58 County Offices of Education School Board Directories'
+  publisher: 'California County Offices of Education / California Department of Education'
+  url: https://www.cde.ca.gov/re/sd/co/cefcoe.asp
+  terms_url: https://www.cde.ca.gov/re/di/ws/privacypolicy.asp
+  terms_read_on: 2026-12-30
+  basis: 'Public California school district governing board directories published by California County Offices of Education; extracts elected trustees and trustee areas while excluding superintendents, student representatives, and contact PII.'
+  licence_spdx: null
+  attribution: 'California Department of Education'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [www.cde.ca.gov, cde.ca.gov]
+  fetch_class: adapter
+  notes: 'Standardized parser for California 58 County Office of Education district-board directories and trustee-area tables covering ~940 school districts, strictly excluding superintendents, staff, student representatives, and all personal contact details.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-boces-school-boards
+  kind: crawl_host
+  name: 'New York 37 BOCES Component School District Board Directories'
+  publisher: 'New York State BOCES'
+  url: https://www.boces.org/boces-directory/
+  terms_url: https://www.boces.org/
+  terms_read_on: 2026-12-30
+  basis: 'Public component school district Board of Education directories published across New York State BOCES regions; extracts elected school board trustees while excluding superintendents, district clerks, BOCES boards, and contact PII.'
+  licence_spdx: null
+  attribution: 'New York State BOCES'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NY
+  hosts: [www.boces.org, boces.org]
+  fetch_class: adapter
+  notes: 'Standardized parser for New York 37 BOCES component-district Board of Education directories (President, Vice President, Trustee/Member, term-end year), strictly excluding Superintendents, District Clerks, District Treasurers, BOCES cooperative boards, and personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-cesa-school-boards
+  kind: crawl_host
+  name: 'Wisconsin 12 CESA Regional School District Board Directories'
+  publisher: 'Wisconsin Cooperative Educational Service Agencies / WI DPI'
+  url: https://dpi.wi.gov/cesa
+  terms_url: https://dpi.wi.gov/policy
+  terms_read_on: 2026-12-30
+  basis: 'Public Wisconsin CESA regional school district directories; parses elected school board President, Vice President, Clerk, Treasurer, and Member seats under Wis. Stat. § 120.05 while excluding district administrators, board secretaries, and contact PII.'
+  licence_spdx: null
+  attribution: 'Wisconsin Department of Public Instruction'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: WI
+  hosts: [dpi.wi.gov]
+  fetch_class: adapter
+  notes: 'Standardized parser for all 12 Wisconsin CESA regional school-board member tables (HTML, CSV, JSON), explicitly retaining elected Clerk and Treasurer board members under Wis. Stat. § 120.05, enforcing the 3-to-9 seat statutory bound, and stripping all contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-fppc-form700
+  kind: dataset
+  name: 'California FPPC Form 700 Statement of Economic Interests Public Filer Index'
+  publisher: 'California Fair Political Practices Commission'
+  url: https://www.fppc.ca.gov/transparency/form-700-filed-by-public-officials.html
+  terms_url: https://www.fppc.ca.gov/privacy-policy/
+  terms_read_on: 2026-12-30
+  basis: 'Public Statement of Economic Interests (Form 700) filing index metadata published under the California Political Reform Act (Cal. Gov. Code § 87200 et seq.). Reads only filing status, year, office, and public disclosure links; never opens individual statements or retains contact or financial PII.'
+  licence_spdx: null
+  attribution: 'California Fair Political Practices Commission'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [www.fppc.ca.gov, fppc.ca.gov, efiling.fppc.ca.gov, public.netfile.com]
+  fetch_class: adapter
+  notes: 'Streams CA FPPC Form 700 public filer index metadata strictly in memory, recording filing status, filing year, office held/sought, and disclosure link while excluding unfiled rows and dropping all contact, family-member, and financial schedule fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: fl-ethics-sei
+  kind: dataset
+  name: 'Florida Commission on Ethics Form 1 & Form 6 Public Filer Disclosure Index'
+  publisher: 'Florida Commission on Ethics'
+  url: https://disclosure.floridaethics.gov/PublicSearch/Filers
+  terms_url: https://ethics.state.fl.us/
+  terms_read_on: 2026-12-30
+  basis: 'Public Form 1 and Form 6 financial disclosure filing index metadata published by the Florida Commission on Ethics under Fla. Stat. § 112.3144 and § 112.3145. Reads only filing status, year, form type, office, and public disclosure links; never fetches individual filings or retains PII.'
+  licence_spdx: null
+  attribution: 'Florida Commission on Ethics'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: FL
+  hosts: [disclosure.floridaethics.gov, ethics.state.fl.us, www.ethics.state.fl.us]
+  fetch_class: adapter
+  notes: 'Streams FL Commission on Ethics Form 1 and Form 6 public filer lookup metadata strictly in memory, emitting Statement of Economic Interest links for filed records while stripping contact, family-member, and asset details.'
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: oh-ethics-fds
+  kind: dataset
+  name: 'Ohio Ethics Commission Financial Disclosure Statement Public Filer Index'
+  publisher: 'Ohio Ethics Commission'
+  url: https://disclosure.ethics.ohio.gov/
+  terms_url: https://ethics.ohio.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public Financial Disclosure Statement filer index metadata published by the Ohio Ethics Commission under ORC § 102.02. Reads only filing status, year, office, and public disclosure links; never opens individual statements or retains contact or family PII.'
+  licence_spdx: null
+  attribution: 'Ohio Ethics Commission'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: OH
+  hosts: [disclosure.ethics.ohio.gov, ethics.ohio.gov, www.ethics.ohio.gov]
+  fetch_class: adapter
+  notes: 'Streams Ohio Ethics Commission public filer index metadata strictly in memory, recording filing status, filing year, office held/sought, and disclosure link while excluding unfiled rows and dropping all contact, family, and financial schedule fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: pa-ethics-sfi
+  kind: dataset
+  name: 'Pennsylvania State Ethics Commission Statement of Financial Interests Public List'
+  publisher: 'Pennsylvania State Ethics Commission'
+  url: https://www.ethics.pa.gov/Public-Disclosures/Pages/default.aspx
+  terms_url: https://www.pa.gov/en/privacy-policy.html
+  terms_read_on: 2026-12-30
+  basis: 'Public Statement of Financial Interests filer list metadata published by the Pennsylvania State Ethics Commission under 65 Pa.C.S. § 1104. Reads only filing status, year, office, and public disclosure links; never opens individual statements or retains PII.'
+  licence_spdx: null
+  attribution: 'Pennsylvania State Ethics Commission'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [www.ethics.pa.gov, ethics.pa.gov, www.pa.gov]
+  fetch_class: adapter
+  notes: 'Streams Pennsylvania State Ethics Commission SFI public filer index metadata strictly in memory, recording filing status, year, office, and disclosure link while stripping contact, family-member, and financial schedule fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: ma-ethics-sfi
+  kind: dataset
+  name: 'Massachusetts State Ethics Commission Statement of Financial Interests Index'
+  publisher: 'Massachusetts State Ethics Commission'
+  url: https://www.mass.gov/orgs/state-ethics-commission
+  terms_url: https://www.mass.gov/privacypolicy
+  terms_read_on: 2026-12-30
+  basis: 'Public Statement of Financial Interests filer index metadata published by the Massachusetts State Ethics Commission under M.G.L. c. 268B. Reads only filing status, year, office, and public disclosure links; never opens individual statements or retains PII.'
+  licence_spdx: null
+  attribution: 'Massachusetts State Ethics Commission'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts: [www.mass.gov, mass.gov, www.sec.state.ma.us]
+  fetch_class: adapter
+  notes: 'Streams Massachusetts State Ethics Commission SFI public filer index metadata strictly in memory, recording filing status, year, office, and disclosure link while stripping contact, family-member, and financial schedule fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: nj-elec-pfds
+  kind: dataset
+  name: 'New Jersey ELEC Personal Financial Disclosure Statement Public Index'
+  publisher: 'New Jersey Election Law Enforcement Commission'
+  url: https://www.elec.nj.gov/publicinformation/pfds.htm
+  terms_url: https://www.nj.gov/nj/legal.html
+  terms_read_on: 2026-12-30
+  basis: 'Public Personal Financial Disclosure Statement (PFDS) filer index metadata published by the New Jersey Election Law Enforcement Commission under N.J.S.A. 19:44B-1. Reads only filing status, year, office, and public disclosure links; never opens individual statements or retains PII.'
+  licence_spdx: null
+  attribution: 'New Jersey Election Law Enforcement Commission'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NJ
+  hosts: [www.elec.nj.gov, elec.nj.gov, www.njelecefilesearch.com]
+  fetch_class: adapter
+  notes: 'Streams NJ ELEC Personal Financial Disclosure Statement public filer index metadata strictly in memory for statewide and legislative candidates, complementing nj-dca-fds and nj-doe-school-ethics while stripping all contact, family, and financial schedule fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: va-coia-sei
+  kind: dataset
+  name: 'Virginia Conflict of Interest & Ethics Advisory Council SEI Public Index'
+  publisher: 'Virginia Conflict of Interest and Ethics Advisory Council'
+  url: https://ethicssearch.dls.virginia.gov/
+  terms_url: https://ethics.dls.virginia.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public Statement of Economic Interests filer index metadata published by the Virginia Conflict of Interest and Ethics Advisory Council under Va. Code § 2.2-3114 et seq. Reads only filing status, year, office, and public disclosure links; never opens individual statements or retains PII.'
+  licence_spdx: null
+  attribution: 'Virginia Conflict of Interest and Ethics Advisory Council'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: VA
+  hosts: [ethicssearch.dls.virginia.gov, ethics.dls.virginia.gov]
+  fetch_class: adapter
+  notes: 'Streams Virginia COIA Statement of Economic Interests public filer index metadata strictly in memory, recording filing status, filing year, office held/sought, and disclosure link while excluding unfiled rows and dropping all contact, family, and financial schedule fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false

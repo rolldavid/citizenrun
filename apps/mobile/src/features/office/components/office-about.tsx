@@ -1,3 +1,4 @@
+import type { AboutProps } from '@citizenrun/shared/pages/office-about';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -9,7 +10,6 @@ import { space } from '@/ui/tokens';
 import type { OfficeBlockProps } from './office-block';
 import { FactGrid } from './office-facts';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import type { AboutProps } from './present-office';
 
 const BLOCK: ViewStyle = { gap: space.x3 };
 

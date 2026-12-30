@@ -1,0 +1,61 @@
+# Verified statutory local election cycles for MT (MCA §§ 13-1-104, 20-20-105(1), 7-4-2104(1)).
+- state: MT
+  unit_key: census:108127
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: MCA 13-1-104(1), (3)(a)
+  source_url: https://mca.legmt.gov/bills/mca/title_0130/chapter_0010/part_0010/section_0040/0130-0010-0010-0040.html
+  quote: an election of officers for municipalities required by law to hold the election; and
+  read_on: 2026-12-30
+- state: MT
+  unit_key: census:190755
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: MCA 13-1-104(1), (3)(a)
+  source_url: https://mca.legmt.gov/bills/mca/title_0130/chapter_0010/part_0010/section_0040/0130-0010-0010-0040.html
+  quote: an election of officers for municipalities required by law to hold the election; and
+  read_on: 2026-12-30
+- state: MT
+  unit_key: census:169464
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: MCA 13-1-104(1), (3)(a)
+  source_url: https://mca.legmt.gov/bills/mca/title_0130/chapter_0010/part_0010/section_0040/0130-0010-0010-0040.html
+  quote: an election of officers for municipalities required by law to hold the election; and
+  read_on: 2026-12-30
+- state: MT
+  unit_key: census:139011
+  office_type_id: community-college-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-05-04
+  status: held
+  citation: MCA 20-20-105(1)
+  source_url: https://mca.legmt.gov/bills/mca/title_0200/chapter_0200/part_0010/section_0050/0200-0200-0010-0050.html
+  quote: Except as provided in subsection (5), the first Tuesday after the first Monday in May of each year is the regular school election day.
+  read_on: 2026-12-30
+- state: MT
+  unit_key: census:169444
+  office_type_id: county-commission
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: MCA 7-4-2104(1)
+  source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0040/0070-0040-0210-0040.html
+  quote: '(1) At each general election, the member or members of the board of county commissioners to be elected must be selected from the residents and electors of the district or districts in which the vacancy occurs, but the election of the member or members of the board must be submitted to the entire electorate of the county unless otherwise provided for under:'
+  read_on: 2026-12-30

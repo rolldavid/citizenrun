@@ -2,7 +2,14 @@
 // and every step in words, so a visitor reads it and goes on before the app has started, and all of it
 // without scripts. The app draws the same words in the same places and removes this block.
 import { MARK_BESIDE_NAME, WORDMARK } from '@citizenrun/cards';
-import { FIRST_VIEW, LANDING_CONTROLS, landingSteps, size, START_PATH } from '@citizenrun/shared';
+import {
+  EXPLORE_MAP_PATH,
+  FIRST_VIEW,
+  LANDING_CONTROLS,
+  landingSteps,
+  size,
+  START_PATH,
+} from '@citizenrun/shared';
 import type { LandingOpen, LandingStepId, TFunction } from '@citizenrun/shared';
 import { brandMark } from '../brand-header.ts';
 import { EARLY_PRESS } from '../early-press.ts';
@@ -44,7 +51,7 @@ function zipOf(t: TFunction): string {
 export function landingView(input: { open: LandingOpen; card: string }, ctx: PageContext): string {
   const { t, appName } = ctx;
   const words = (key: string): string => escapeHtml(t(key));
-  const explore = `<a class="os-landing__go" href="${START_PATH}">${words('landing:hero.explore')}</a>`;
+  const explore = `<a class="os-landing__go" href="${EXPLORE_MAP_PATH}">${words('landing:hero.explore')}</a>`;
   const steps = landingSteps(input.open)
     .map(
       (step) =>

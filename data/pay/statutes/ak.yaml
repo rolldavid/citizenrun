@@ -1,0 +1,45 @@
+# Statute pay and service rules for Alaska. Each entry is read on its official page and
+# its quotes are grounded by the pay stage.
+schema_version: 1
+state: AK
+entries:
+  - key: ak-supreme-court-full-time
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^supreme-court-justice$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.05.010&secEnd=22.05.200
+      quote: A supreme court justice while holding office may not practice law, nor engage in the conduct of any other profession, vocation, or business for profit or compensation, which conduct would interfere with the performance of the judicial duties of the justice, nor may a justice hold office in a political party, or hold any other office or position of profit under the United States, the state, or its political subdivisions.
+      citation: AS 22.05.130
+    hours_per_week: null
+    note: Supreme Court justices may not practice law or engage in interfering outside employment under AS 22.05.130.
+  - key: ak-court-of-appeals-full-time
+    office_types:
+      - state-appellate-judge
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: ^court-of-appeals-judge$
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.07.010&secEnd=22.07.100
+      quote: A judge of the court of appeals while holding office may not practice law, or engage in the conduct of any other profession, vocation, or business for profit or compensation, which conduct would interfere with the performance of the judicial duties of the judge, nor may a judge hold office in a political party, or hold any other office or position of profit under the United States, the state, or its political subdivisions.
+      citation: AS 22.07.080
+    hours_per_week: null
+    note: Court of Appeals judges may not practice law or engage in interfering outside employment under AS 22.07.080.

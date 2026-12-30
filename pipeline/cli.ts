@@ -25,6 +25,8 @@ import {
 import type { BResult, LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
 import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
+import { toBoundaryCheckResult, verifyOfficeWatchBoundary } from './bundle/office-watch-check.ts';
+import type { VerifyOfficeWatchBoundaryInput } from './bundle/office-watch-check.ts';
 import {
   buildInventory,
   emptyCategoryCounts,
@@ -424,10 +426,15 @@ import { rosterOrder } from './ops/collection/roster-order.ts';
 import { orderFormRun } from './ops/collection/form-feedback.ts';
 import {
   WEEKLY_SWEEP_SHARD_COUNT,
+  executeWeeklySweepFanOut,
   parseKnownSweepAddressesCsv,
   parseNewSweepAddressesCsv,
-  selectWeeklySweepShard,
-} from './ops/collection/weekly-sweep.ts';
+  planWeeklySweepShard,
+} from './ops/weekly-sweep-fanout.ts';
+import type { SweepFetchResponse } from './ops/weekly-sweep-fanout.ts';
+import { planWeeklySweepEngineDispatch } from './ops/collection/weekly-sweep.ts';
+import { OfficeSpineWatchSchema } from './ops/collection/engine-spine.ts';
+import type { SiteHealthSnapshot } from './ops/collection/site-health.ts';
 import { publishPriorities } from './ops/office-scan.ts';
 import { runProtectedPriorityPlan } from './ops/ops-recovery.ts';
 import {
@@ -7518,6 +7525,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     moneyLobbyingCommand(deps),
     promoteCommand(),
     weeklySweepCommand(),
+    engineDispatchCommand(),
     exaPilotCommand(),
     phrasesDraftCommand({ aiFor: createPipelineAi }),
     {
@@ -7565,6 +7573,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     dailyPlanCommand(deps),
     adapterHealthCommand(deps),
     dailyExceptionReportCommand(deps),
+    officeWatchCheckCommand(),
     {
       // One time: the shared results sources' stored exports move under their states' keys.
       name: 'results-rekey',
@@ -8697,7 +8706,48 @@ function spikeFecSelftestCommand(): Command {
 }
 
 const WEEKLY_SWEEP_USAGE =
-  'weekly-sweep --input <csv> [--new-input <csv>] [--shard <0-6>] [--day <YYYY-MM-DD>] [--state <ST>]';
+  'weekly-sweep --input <csv> [--new-input <csv>] [--shard <0-6>] [--day <YYYY-MM-DD>] [--state <ST>] [--execute] [--limit <n>]';
+
+async function boundedLiveSweepFetch(url: string): Promise<SweepFetchResponse> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort();
+  }, 15_000);
+  try {
+    const res = await nodeTransport.send({
+      url,
+      method: 'GET',
+      signal: controller.signal,
+      headers: {
+        'user-agent': userAgent('0.1'),
+        accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
+      },
+    });
+    let html = '';
+    if (res.status >= 200 && res.status < 300 && res.body !== null) {
+      const chunks: Uint8Array[] = [];
+      let total = 0;
+      const maxBytes = 2 * 1024 * 1024;
+      for await (const chunk of res.body) {
+        total += chunk.byteLength;
+        if (total > maxBytes) break;
+        chunks.push(chunk);
+      }
+      html = Buffer.concat(chunks).toString('utf8');
+    }
+    const contentType = res.headers.get('content-type');
+    return {
+      status: res.status,
+      html,
+      ...(contentType !== null ? { contentType } : {}),
+      accessRefused: res.status === 403 || res.status === 429,
+    };
+  } catch {
+    return { status: 0, html: '' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function weeklySweepCommand(): Command {
   return {
@@ -8705,11 +8755,14 @@ function weeklySweepCommand(): Command {
     usage: WEEKLY_SWEEP_USAGE,
     needsFetcher: () => false,
     run: () => Promise.resolve(0),
-    runWithoutEnv(args) {
+    async runWithoutEnv(args) {
       const inputPath = args.flags.get('input');
       const newInputPath = args.flags.get('new-input');
       const day = args.flags.get('day') ?? new Date().toISOString().slice(0, 10);
       const shardRaw = args.flags.get('shard');
+      const execute = args.flags.get('execute') === SWITCH_ON;
+      const limitRaw = args.flags.get('limit');
+      const limit = limitRaw === undefined ? 25 : Number.parseInt(limitRaw, 10);
       const shard =
         shardRaw === undefined
           ? new Date(`${day}T00:00:00.000Z`).getUTCDay()
@@ -8719,21 +8772,169 @@ function weeklySweepCommand(): Command {
         !existsSync(inputPath) ||
         !Number.isInteger(shard) ||
         shard < 0 ||
-        shard >= WEEKLY_SWEEP_SHARD_COUNT
+        shard >= WEEKLY_SWEEP_SHARD_COUNT ||
+        !Number.isInteger(limit) ||
+        limit < 1
       ) {
         console.error(`usage: pnpm run pipeline ${WEEKLY_SWEEP_USAGE}`);
+        return 2;
+      }
+      const knownIngest = parseKnownSweepAddressesCsv(readFileSync(inputPath, 'utf8'), { day });
+      const newIngest =
+        newInputPath !== undefined && existsSync(newInputPath)
+          ? parseNewSweepAddressesCsv(readFileSync(newInputPath, 'utf8'), { day })
+          : null;
+      const allScopes = [...knownIngest.scopeLinks, ...(newIngest?.scopeLinks ?? [])].filter(
+        (scope) => args.states === null || args.states.includes(scope.state),
+      );
+      const needsStateId =
+        knownIngest.needsStateIdentification.length +
+        (newIngest?.needsStateIdentification.length ?? 0);
+      const splitMultiState =
+        knownIngest.splitMultiStateInputCount + (newIngest?.splitMultiStateInputCount ?? 0);
+      const excluded = knownIngest.excluded.length + (newIngest?.excluded.length ?? 0);
+
+      const plan = planWeeklySweepShard({ day, shard, scopeLinks: allScopes });
+      if (execute) {
+        const boundedJobs = plan.jobs.slice(0, limit);
+        const execResult = await executeWeeklySweepFanOut({
+          jobs: boundedJobs,
+          fetcher: boundedLiveSweepFetch,
+          checkedAt: new Date().toISOString(),
+        });
+        const verified = execResult.outcomes.filter((o) => o.matched).length;
+        console.log(
+          `weekly-sweep day=${plan.day} shard=${String(plan.shard)}/${String(plan.shardCount)} jobs=${String(plan.jobs.length)} scope_links=${String(plan.totalScopeLinks)} needs_state_id=${String(needsStateId)} split_multi_state=${String(splitMultiState)} excluded=${String(excluded)} fetched=${String(execResult.fetchesExecuted)} verified=${String(verified)} skipped_refused=${String(execResult.skippedRefusedHosts)}`,
+        );
+        return 0;
+      }
+      console.log(
+        `weekly-sweep day=${plan.day} shard=${String(plan.shard)}/${String(plan.shardCount)} jobs=${String(plan.jobs.length)} scope_links=${String(plan.totalScopeLinks)} needs_state_id=${String(needsStateId)} split_multi_state=${String(splitMultiState)} excluded=${String(excluded)}`,
+      );
+      return 0;
+    },
+  };
+}
+
+const OFFICE_WATCH_CHECK_USAGE =
+  'office-watch-check --input <json> [--today <YYYY-MM-DD>] [--out <json>]';
+
+function officeWatchCheckCommand(): Command {
+  return {
+    name: 'office-watch-check',
+    usage: OFFICE_WATCH_CHECK_USAGE,
+    description:
+      'Verify office watch serving boundaries across evidence, placement, accepted edition, and page receipts.',
+    needsFetcher: () => false,
+    run: () => Promise.resolve(0),
+    runWithoutEnv(args) {
+      const inputPath = args.flags.get('input');
+      const outPath = args.flags.get('out');
+      if (inputPath === undefined || !existsSync(inputPath)) {
+        console.error(`usage: pnpm run pipeline ${OFFICE_WATCH_CHECK_USAGE}`);
         return Promise.resolve(2);
       }
-      const targets = [
-        ...parseKnownSweepAddressesCsv(readFileSync(inputPath, 'utf8')),
-        ...(newInputPath !== undefined && existsSync(newInputPath)
-          ? parseNewSweepAddressesCsv(readFileSync(newInputPath, 'utf8'))
-          : []),
-      ].filter((t) => args.states === null || args.states.includes(t.state));
-      const plan = selectWeeklySweepShard({ day, shard, targets });
-      console.log(
-        `weekly-sweep day=${plan.day} shard=${String(plan.shard)}/${String(plan.shardCount)} selected=${String(plan.selected.length)} total=${String(plan.totalInput)} excluded_static=${String(plan.excludedStatic)} deferred_turnover=${String(plan.deferredTurnover)}`,
-      );
+      let payload: VerifyOfficeWatchBoundaryInput;
+      try {
+        const raw = JSON.parse(
+          readFileSync(inputPath, 'utf8'),
+        ) as Partial<VerifyOfficeWatchBoundaryInput>;
+        const now = raw.now ?? new Date().toISOString();
+        const today = args.flags.get('today') ?? raw.today ?? now.slice(0, 10);
+        payload = {
+          ...raw,
+          now,
+          today,
+          records: raw.records ?? [],
+        };
+      } catch (error) {
+        const name = error instanceof Error ? error.name : 'Error';
+        console.error(`office-watch-check: invalid input (${name})`);
+        return Promise.resolve(2);
+      }
+      const report = verifyOfficeWatchBoundary(payload);
+      const check = toBoundaryCheckResult(report);
+      if (outPath !== undefined) {
+        mkdirSync(dirname(outPath), { recursive: true });
+        writeFileSync(outPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+      }
+      console.log(`office-watch-check passed=${String(check.passed)} ${check.detail}`);
+      return Promise.resolve(check.passed ? 0 : 1);
+    },
+  };
+}
+
+const ENGINE_DISPATCH_USAGE =
+  'engine-dispatch [--watches <json>] [--site-health <json>] [--day <YYYY-MM-DD>] [--state <ST>] [--summary]';
+const ENGINE_DISPATCH_FLAGS = new Set([SUMMARY_SWITCH, 'watches', 'site-health', 'day']);
+
+function engineDispatchCommand(): Command {
+  return {
+    name: 'engine-dispatch',
+    usage: ENGINE_DISPATCH_USAGE,
+    description:
+      'Plan daily self-updating engine dispatches, fallback promotions, and post-turnover checks.',
+    needsFetcher: () => false,
+    run: () => Promise.resolve(0),
+    runWithoutEnv(args) {
+      const summaryFlag = args.flags.get(SUMMARY_SWITCH);
+      if (
+        args.dryRun ||
+        [...args.flags.keys()].some((flag) => !ENGINE_DISPATCH_FLAGS.has(flag)) ||
+        (summaryFlag !== undefined && summaryFlag !== SWITCH_ON)
+      ) {
+        console.error(`usage: pnpm run pipeline ${ENGINE_DISPATCH_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const day = args.flags.get('day') ?? new Date().toISOString().slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/u.test(day)) {
+        console.error(`usage: pnpm run pipeline ${ENGINE_DISPATCH_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const watchesPath =
+        args.flags.get('watches') ?? join(repoRoot(), 'pipeline-state', 'engine-watches.json');
+      let watches: ReturnType<typeof OfficeSpineWatchSchema.parse>[] = [];
+      if (existsSync(watchesPath)) {
+        try {
+          const parsed: unknown = JSON.parse(readFileSync(watchesPath, 'utf8'));
+          watches = z.array(OfficeSpineWatchSchema).parse(parsed);
+        } catch (error) {
+          const errorCode = error instanceof Error ? error.name : 'Error';
+          console.error(`engine-dispatch: invalid watches input (${errorCode})`);
+          return Promise.resolve(2);
+        }
+      } else if (args.flags.has('watches')) {
+        console.error(`engine-dispatch: watches file not found: ${watchesPath}`);
+        return Promise.resolve(2);
+      }
+      if (args.states !== null) {
+        const stateSet = new Set(args.states);
+        watches = watches.filter((w) => stateSet.has(w.state));
+      }
+      const siteHealthPath = args.flags.get('site-health');
+      let siteHealth: SiteHealthSnapshot | null = null;
+      if (siteHealthPath !== undefined) {
+        if (!existsSync(siteHealthPath)) {
+          console.error(`engine-dispatch: site-health file not found: ${siteHealthPath}`);
+          return Promise.resolve(2);
+        }
+        try {
+          siteHealth = JSON.parse(readFileSync(siteHealthPath, 'utf8')) as SiteHealthSnapshot;
+        } catch (error) {
+          const errorCode = error instanceof Error ? error.name : 'Error';
+          console.error(`engine-dispatch: invalid site-health input (${errorCode})`);
+          return Promise.resolve(2);
+        }
+      }
+      const plan = planWeeklySweepEngineDispatch({ watches, siteHealth, today: day });
+      if (summaryFlag !== undefined) {
+        const s = plan.summary;
+        console.log(
+          `engine-dispatch day=${plan.day} offices=${String(s.total_offices)} dispatches=${String(s.total_dispatches)} fallbacks=${String(s.promoted_fallbacks)} recovery=${String(s.site_health_recoveries)} turnover_due=${String(s.post_turnover_checks_due_today)} latch_recoveries=${String(s.gap_latch_recoveries)}`,
+        );
+      } else {
+        console.log(JSON.stringify(plan, null, 2));
+      }
       return Promise.resolve(0);
     },
   };

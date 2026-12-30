@@ -18,6 +18,8 @@ export function presentRowCard(
   office: OfficeSummary,
   t: TFunction,
   ctx: CardContext,
+  /** The vote its filing day is for, where the caller says another vote beside it. */
+  filedVote: string | null = null,
 ): Omit<SharedItemCardProps, 'testID'> {
   const { state, text } = officeRowClosing(office, t, ctx);
   const isKnown = state !== 'unknown' && text !== t('common:ui.closingRow.none');
@@ -30,7 +32,10 @@ export function presentRowCard(
       decorative: true,
     }),
     title: office.title,
-    lines: [officeRowLine(office, t, ctx), ...(isKnown ? [text] : [])],
+    lines: [
+      officeRowLine(office, t, ctx),
+      ...(isKnown ? [filedVote === null ? text : `${text} · ${filedVote}`] : []),
+    ],
     href: `/office/${office.slug}`,
   };
 }

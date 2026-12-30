@@ -29,6 +29,224 @@ export const AR_ENR_DATA_HOSTS: readonly string[] = Object.freeze([
   'enr-results-api.totalresults.com',
 ]);
 
+/** Official Arkansas TotalResults election-list endpoint returning opaque 4-digit and UUID IDs. */
+export const AR_ELECTION_LIST_URL =
+  'https://enr-results-api.totalresults.com/Election/GetElectionList?cid=arkansas';
+
+export const AR_ENR_PUBLISHER = 'enr-results-api.totalresults.com';
+export const AR_ENR_JURISDICTION = 'arkansas';
+
+/**
+ * One election entry from `GetElectionList?cid=arkansas`. Event IDs are always kept as opaque
+ * strings (covering both 4-digit IDs and UUIDs) and keyed by `(publisher, jurisdiction, eventId)`
+ * rather than date alone so multiple same-day events (e.g. primary + special general; Senate
+ * runoff vs municipal runoffs) never overwrite each other.
+ */
+export type ArElectionListEntry = {
+  readonly publisher: string;
+  readonly jurisdiction: string;
+  readonly eventId: string;
+  readonly date: string;
+  readonly title: string;
+  readonly scope: string | null;
+  readonly isOfficial: boolean;
+};
+
+/** Composite key preserving multiple Arkansas elections held on the same calendar date. */
+export function arEventKey(
+  entry: Pick<ArElectionListEntry, 'publisher' | 'jurisdiction' | 'eventId'>,
+): string {
+  return `${entry.publisher.trim().toLowerCase()}|${entry.jurisdiction.trim().toLowerCase()}|${entry.eventId.trim()}`;
+}
+
+/** Builds the Arkansas Tally ENR page URL for any opaque election ID (4-digit or UUID). */
+export function arEnrPageUrlById(eventId: string): string {
+  return `https://${AR_ENR_SITE_HOST}/#election=${encodeURIComponent(eventId.trim())}`;
+}
+
+const ISO_DATE_PREFIX_RE = /^(\d{4}-\d{2}-\d{2})/u;
+const US_DATE_PREFIX_RE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/u;
+
+function parseArEventDate(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  const iso = ISO_DATE_PREFIX_RE.exec(trimmed);
+  if (iso?.[1] !== undefined) return iso[1];
+  const us = US_DATE_PREFIX_RE.exec(trimmed);
+  if (us?.[1] !== undefined && us[2] !== undefined && us[3] !== undefined) {
+    return `${us[3]}-${us[1].padStart(2, '0')}-${us[2].padStart(2, '0')}`;
+  }
+  return null;
+}
+
+function readOpaqueEventId(record: Record<string, unknown>): string | null {
+  const raw =
+    record['id'] ??
+    record['Id'] ??
+    record['electionId'] ??
+    record['ElectionId'] ??
+    record['election_id'] ??
+    record['eventId'] ??
+    record['EventId'];
+  if (typeof raw === 'number' && Number.isSafeInteger(raw) && raw >= 0) {
+    return String(raw);
+  }
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (trimmed !== '' && (/^\d{1,12}$/u.test(trimmed) || UUID_RE.test(trimmed))) {
+      return trimmed;
+    }
+  }
+  return null;
+}
+
+function readOptionalString(
+  record: Record<string, unknown>,
+  keys: readonly string[],
+): string | null {
+  for (const key of keys) {
+    const val = record[key];
+    if (typeof val === 'string' && val.trim() !== '') {
+      return val.replace(/\s+/gu, ' ').trim();
+    }
+  }
+  return null;
+}
+
+/**
+ * Parses an Arkansas `GetElectionList` payload (raw JSON bytes or decoded value) into opaque-ID
+ * event records keyed by `(publisher, jurisdiction, eventId)`, preserving multiple same-day events.
+ */
+export function parseArElectionList(
+  input: unknown,
+  options: { readonly publisher?: string; readonly jurisdiction?: string } = {},
+): readonly ArElectionListEntry[] {
+  let decoded: unknown = input;
+  if (input instanceof Uint8Array) {
+    try {
+      decoded = JSON.parse(Buffer.from(input).toString('utf8'));
+    } catch {
+      throw new ResultsFormatError(SOURCE_ID, 'GetElectionList response is not valid JSON');
+    }
+  }
+  const items: unknown[] | null = Array.isArray(decoded)
+    ? decoded
+    : decoded !== null && typeof decoded === 'object'
+      ? Array.isArray((decoded as Record<string, unknown>)['elections'])
+        ? ((decoded as Record<string, unknown>)['elections'] as unknown[])
+        : Array.isArray((decoded as Record<string, unknown>)['Elections'])
+          ? ((decoded as Record<string, unknown>)['Elections'] as unknown[])
+          : Array.isArray((decoded as Record<string, unknown>)['data'])
+            ? ((decoded as Record<string, unknown>)['data'] as unknown[])
+            : null
+      : null;
+
+  if (items === null) {
+    throw new ResultsFormatError(SOURCE_ID, 'GetElectionList payload has an unexpected shape');
+  }
+
+  const publisher = options.publisher ?? AR_ENR_PUBLISHER;
+  const defaultJurisdiction = options.jurisdiction ?? AR_ENR_JURISDICTION;
+  const byKey = new Map<string, ArElectionListEntry>();
+
+  for (const item of items) {
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) continue;
+    const rec = item as Record<string, unknown>;
+    const eventId = readOpaqueEventId(rec);
+    const date = parseArEventDate(
+      rec['electionDate'] ?? rec['ElectionDate'] ?? rec['date'] ?? rec['Date'],
+    );
+    const title = readOptionalString(rec, [
+      'name',
+      'Name',
+      'electionName',
+      'ElectionName',
+      'title',
+      'Title',
+    ]);
+    if (eventId === null || date === null || title === null) continue;
+    const jurisdiction =
+      readOptionalString(rec, ['jurisdiction', 'Jurisdiction', 'cid', 'client']) ??
+      defaultJurisdiction;
+    const scope = readOptionalString(rec, ['scope', 'Scope', 'electionType', 'ElectionType']);
+    const officialVal = rec['isOfficial'] ?? rec['IsOfficial'] ?? rec['official'];
+    const entry: ArElectionListEntry = {
+      publisher,
+      jurisdiction,
+      eventId,
+      date,
+      title,
+      scope,
+      isOfficial: officialVal === true,
+    };
+    const key = arEventKey(entry);
+    if (!byKey.has(key)) {
+      byKey.set(key, entry);
+    }
+  }
+
+  return [...byKey.values()].sort(
+    (a, b) => byteOrder(a.date, b.date) || byteOrder(a.eventId, b.eventId),
+  );
+}
+
+/**
+ * Reconciles a newly fetched `GetElectionList` against prior snapshots keyed by
+ * `(publisher, jurisdiction, eventId)`. Preserves all same-day events independently and records
+ * prior title/scope values whenever an existing event ID is renamed (for example when a November
+ * general adds "Runoff" to its title) so affected contests are flagged for review.
+ */
+export function reconcileArElectionList(
+  previous: readonly ArElectionListEntry[],
+  current: readonly ArElectionListEntry[],
+): {
+  readonly events: ReadonlyMap<string, ArElectionListEntry>;
+  readonly changedTitlesOrScopes: readonly {
+    readonly key: string;
+    readonly eventId: string;
+    readonly previousTitle: string;
+    readonly currentTitle: string;
+    readonly previousScope: string | null;
+    readonly currentScope: string | null;
+  }[];
+  readonly byDate: ReadonlyMap<string, readonly ArElectionListEntry[]>;
+} {
+  const prevByKey = new Map<string, ArElectionListEntry>(previous.map((e) => [arEventKey(e), e]));
+  const events = new Map<string, ArElectionListEntry>();
+  const changedTitlesOrScopes: {
+    readonly key: string;
+    readonly eventId: string;
+    readonly previousTitle: string;
+    readonly currentTitle: string;
+    readonly previousScope: string | null;
+    readonly currentScope: string | null;
+  }[] = [];
+
+  for (const entry of current) {
+    const key = arEventKey(entry);
+    events.set(key, entry);
+    const prior = prevByKey.get(key);
+    if (prior !== undefined && (prior.title !== entry.title || prior.scope !== entry.scope)) {
+      changedTitlesOrScopes.push({
+        key,
+        eventId: entry.eventId,
+        previousTitle: prior.title,
+        currentTitle: entry.title,
+        previousScope: prior.scope,
+        currentScope: entry.scope,
+      });
+    }
+  }
+
+  const byDate = new Map<string, ArElectionListEntry[]>();
+  for (const entry of events.values()) {
+    const list = byDate.get(entry.date) ?? [];
+    list.push(entry);
+    byDate.set(entry.date, list);
+  }
+  return { events, changedTitlesOrScopes, byDate };
+}
+
 /**
  * The elections read from the Arkansas Tally ENR site, by date, with the site's election UUID
  * (`#election=<id>`).

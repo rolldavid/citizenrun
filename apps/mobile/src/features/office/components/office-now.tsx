@@ -1,3 +1,11 @@
+import {
+  presentHeldBy,
+  presentNextDate,
+  presentOpenSeat,
+  presentWhereToVote,
+  standsAlone,
+} from '@citizenrun/shared/pages/office-top';
+import type { OpenSeat } from '@citizenrun/shared/pages/office-top';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -16,14 +24,7 @@ import { radius, size, space } from '@/ui/tokens';
 
 import type { OfficeBlockProps } from './office-block';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import {
-  presentHolders,
-  presentNextDate,
-  presentOpenSeat,
-  presentWhereToVote,
-} from './present-office';
-import type { OpenSeat } from './present-office';
-import { presentHeldBy, standsAlone } from './present-office-now';
+import { presentHolders } from './present-office';
 
 // Who holds it, then the date: as close as two tiles stand, over the hero's edge.
 const BLOCK: ViewStyle = { gap: space.x2 + space.pip, marginTop: -size.heroOverlap };

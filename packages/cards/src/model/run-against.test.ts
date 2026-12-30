@@ -522,6 +522,57 @@ describe('the depth cases', () => {
     expect(runAgainstFitProblems(model)).toEqual([]);
   });
 
+  describe('beside a vote that the filing window is not for', () => {
+    const APRIL = { electionDate: '2027-04-06', kind: 'general', expected: false } as const;
+    /** An office that votes in April 2027, and whose filing is for another election. */
+    const other = (electionDate: string, over: Partial<OfficeSummary> = {}): OfficeSummary =>
+      officeWith({
+        nextVote: APRIL,
+        nextElection: {
+          id: '01890000-0000-7000-8000-000000000909',
+          electionDate,
+          kind: 'general',
+          party: null,
+        },
+        filingOpens: '2028-11-13',
+        filingDeadline: deadlineOn('2028-12-11'),
+        filingStatus: 'not_open_yet',
+        ...over,
+      });
+
+    it('the line under the name is the next vote, and its filing has closed', () => {
+      const data = dataOf(other('2029-04-03'));
+      const model = modelOf(data);
+      expect(model.top.electionLine).toBe('Election Apr 6, 2027');
+      expect(model.facts.at(-1)).toMatchObject({ phrase: 'closed', label: 'Filing' });
+      expect(JSON.stringify(model)).not.toMatch(/2028|2029/u);
+      expect(altText(data, t, FIXTURE_CTX)).not.toMatch(/2028|2029/u);
+      expect(runAgainstFitProblems(model)).toEqual([]);
+    });
+
+    it('the day that leads the card is the next vote', () => {
+      const bare = { payAmountCents: null, payAnnualCents: null, votesToWin: null };
+      const data = dataOf(other('2029-04-03', bare));
+      const { big } = modelOf(data);
+      expect(big).toMatchObject({ phrase: 'Apr 6, 2027', caption: 'Next election' });
+      expect(altText(data, t, FIXTURE_CTX)).toContain('Election Apr 6, 2027.');
+    });
+
+    it('the last days to file for a later vote stand with that vote', () => {
+      const model = modelOf(
+        dataOf(
+          other('2027-11-02', {
+            filingOpens: '2026-10-01',
+            filingDeadline: deadlineOn('2026-11-27'),
+            filingStatus: 'open',
+          }),
+        ),
+      );
+      expect(model.top.electionLine).toBe('Election Nov 2, 2027');
+      expect(model.facts.at(-1)).toMatchObject({ value: '12', label: 'Days to file' });
+    });
+  });
+
   it('an answer without the minimum and seat fields draws the card as it was drawn before them', () => {
     const {
       seatsKnown: _seats,

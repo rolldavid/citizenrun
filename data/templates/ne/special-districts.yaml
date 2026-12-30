@@ -911,6 +911,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -957,6 +967,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1003,6 +1023,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1049,6 +1079,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1095,6 +1135,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1141,6 +1191,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1188,6 +1248,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1236,6 +1306,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1282,6 +1362,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1328,6 +1418,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1374,6 +1474,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1420,6 +1530,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1467,6 +1587,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1515,6 +1645,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1562,6 +1702,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1615,6 +1765,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1666,6 +1826,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1716,6 +1886,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1766,6 +1946,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1840,6 +2030,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1887,6 +2087,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1940,6 +2150,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -1990,6 +2210,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2041,6 +2271,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2097,6 +2337,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2146,6 +2396,16 @@ special_districts:
           quote: Six years, unless otherwise stated.
           citation: Neb. Rev. Stat. 70-615
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2312,6 +2572,16 @@ special_districts:
             the statewide general election
           citation: Neb. Rev. Stat. 32-513; 2-3213
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2363,6 +2633,16 @@ special_districts:
             the statewide general election
           citation: Neb. Rev. Stat. 32-513; 2-3213
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2416,6 +2696,16 @@ special_districts:
             the statewide general election
           citation: Neb. Rev. Stat. 32-513; 2-3213
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2468,6 +2758,16 @@ special_districts:
             the statewide general election
           citation: Neb. Rev. Stat. 32-513; 2-3213
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2520,6 +2820,16 @@ special_districts:
             the statewide general election
           citation: Neb. Rev. Stat. 32-513; 2-3213
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2576,6 +2886,16 @@ special_districts:
             the statewide general election
           citation: Neb. Rev. Stat. 32-513; 2-3213
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2627,6 +2947,16 @@ special_districts:
             the statewide general election
           citation: Neb. Rev. Stat. 32-513; 2-3213
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2677,6 +3007,16 @@ special_districts:
             the statewide general election
           citation: Neb. Rev. Stat. 32-513; 2-3213
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2727,6 +3067,16 @@ special_districts:
             the statewide general election
           citation: Neb. Rev. Stat. 32-513; 2-3213
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2777,6 +3127,16 @@ special_districts:
             the statewide general election
           citation: Neb. Rev. Stat. 32-513; 2-3213
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2827,6 +3187,16 @@ special_districts:
             the statewide general election
           citation: Neb. Rev. Stat. 32-513; 2-3213
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:
@@ -2890,6 +3260,16 @@ special_districts:
           quote: the directors of a reclamation district shall be elected on the nonpartisan ballot for terms of six years
           citation: Neb. Rev. Stat. 32-516
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
         partisan:

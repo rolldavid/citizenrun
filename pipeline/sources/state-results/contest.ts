@@ -1111,7 +1111,11 @@ function officeOf(
             }
           }
         }
-        if (state === 'NJ' && county !== null && source.id === 'clarity-enr') {
+        if (
+          state === 'NJ' &&
+          county !== null &&
+          (source.id === 'clarity-enr' || source.id === 'nj-county-results')
+        ) {
           const map = CONTEST_MAPS['NJ'];
           if (map !== undefined) {
             const placed = resolveWithHeadingVariants(

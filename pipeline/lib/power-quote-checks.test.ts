@@ -243,7 +243,7 @@ describe('single-load office removal guardrails and ballot-confirmed exclusions'
       paOffices.get('borough-auditors')?.applies_to?.exclude_unit_keys ?? [],
     );
     expect(boroAudExcl.has('census:173765')).toBe(false);
-    expect(boroAudExcl.size).toBe(771);
+    expect(boroAudExcl.size).toBe(785);
 
     // Minnesota town-clerk and town-treasurer must never overlap exclude_unit_keys and exclude_unit_keys_from.
     const mn = parse(

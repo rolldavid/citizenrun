@@ -1,3 +1,4 @@
+import type { Fact } from '@citizenrun/shared/pages/office-about';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -13,8 +14,6 @@ import type { DisplayValue } from '@/ui/display-value';
 import type { IconName } from '@/ui/icons';
 import { isShortValue } from '@/ui/short-value';
 import { radius, space } from '@/ui/tokens';
-
-import type { Fact } from './present-office';
 
 /** The facts whose value is a sentence, and the one that stands under the pay: each takes a whole row. */
 const WIDE: ReadonlySet<string> = new Set(['payMaxCents', 'payChangeNote']);

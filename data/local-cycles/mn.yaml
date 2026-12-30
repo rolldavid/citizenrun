@@ -233,3 +233,75 @@
   source_url: https://electionresultsfiles.sos.mn.gov/20261103/local.txt
   quote: winner of 2024-11-05, term printed or by law
   read_on: '2026-12-26'
+- state: MN
+  unit_key: census:128651
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: Minn. Stat. 205.07, subd. 1
+  source_url: https://www.revisor.mn.gov/statutes/cite/205.07
+  quote: The municipal general election in each city shall be held on the first Tuesday after the first Monday in November in every even-numbered year.
+  read_on: 2026-12-30
+- state: MN
+  unit_key: census:190531
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: Minn. Stat. 205.07, subd. 1
+  source_url: https://www.revisor.mn.gov/statutes/cite/205.07
+  quote: The municipal general election in each city shall be held on the first Tuesday after the first Monday in November in every even-numbered year.
+  read_on: 2026-12-30
+- state: MN
+  unit_key: census:106778
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: Minn. Stat. 205.07, subd. 1
+  source_url: https://www.revisor.mn.gov/statutes/cite/205.07
+  quote: The municipal general election in each city shall be held on the first Tuesday after the first Monday in November in every even-numbered year.
+  read_on: 2026-12-30
+- state: MN
+  unit_key: census:106973
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-09
+  status: held
+  citation: Minn. Stat. 205.075, subd. 1
+  source_url: https://www.revisor.mn.gov/statutes/cite/205.075
+  quote: The general election in a town must be held on the second Tuesday in March, except as provided in subdivision 2 or when moved for bad weather as provided in section 365.51, subdivision 1.
+  read_on: 2026-12-30
+- state: MN
+  unit_key: census:129053
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: 2027-03-09
+  status: held
+  citation: Minn. Stat. 205.075, subd. 1
+  source_url: https://www.revisor.mn.gov/statutes/cite/205.075
+  quote: The general election in a town must be held on the second Tuesday in March, except as provided in subdivision 2 or when moved for bad weather as provided in section 365.51, subdivision 1.
+  read_on: 2026-12-30
+- state: MN
+  unit_key: census:167350
+  office_type_id: sheriff
+  seat_label: null
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  status: held
+  citation: Minn. Stat. 382.01
+  source_url: https://www.revisor.mn.gov/statutes/cite/382.01
+  quote: In every county in this state there shall be elected at the general election in 1918 a county auditor, a county treasurer, sheriff, county recorder, county attorney, and coroner.
+  read_on: 2026-12-30

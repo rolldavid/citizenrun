@@ -72,6 +72,10 @@ import {
   evaluateMnCityDec31Handover,
 } from '../../../sources/state-local-rosters/mn-iron-range-guards.ts';
 import {
+  MN_OSA_LOCAL_ROSTER,
+  readMnOsaLocalRoster,
+} from '../../../sources/audit-rosters/mn-osa-local-roster.ts';
+import {
   MN_TOWN_RESULTS,
   readMnTownResults,
 } from '../../../sources/state-local-rosters/mn-town-results.ts';
@@ -200,6 +204,7 @@ export const READERS: readonly DirectoryReader[] = [
     MN_ST_LOUIS_TOWNSHIPS.key,
     async (ctx) => applyMnIronRangeReadGuards(await readMnStLouisTownships(ctx), ctx.today),
   ],
+  [MN_OSA_LOCAL_ROSTER.key, (ctx) => readMnOsaLocalRoster(ctx)],
   [MN_TOWN_RESULTS.key, (ctx) => readMnTownResults(ctx)],
   [MN_RICE_TOWN_CANDIDATES_KEY, (ctx) => readMnRiceTownCandidatesDirectory(ctx)],
 ];

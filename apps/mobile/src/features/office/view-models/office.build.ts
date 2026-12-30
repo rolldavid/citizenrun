@@ -10,12 +10,12 @@ import type {
   PersonSummary,
   PublicDeclarationView,
 } from '@citizenrun/shared';
+import { officeAt } from '@citizenrun/shared/pages/office-run';
 
 import type { PublicPageChrome } from '@/features/nudges';
 import type { PersonEntry, UserEntry } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 
-import { officeAt } from './office-answer';
 import { officeContactOf } from './office-contact';
 import type {
   OfficeAnsweredData,

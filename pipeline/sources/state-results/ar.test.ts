@@ -16,6 +16,7 @@ import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   AR_CERTIFIED_LABEL,
+  AR_ELECTION_LIST_URL,
   AR_ENR_ELECTIONS,
   AR_ENR_LIVE_DEPS,
   AR_PRECINCT_COLUMNS,
@@ -24,10 +25,14 @@ import {
   SOURCE_IDS,
   arEnrDownloadUrl,
   arEnrPageUrl,
+  arEnrPageUrlById,
   arEnrPartyAndName,
+  arEventKey,
   createArResults,
+  parseArElectionList,
   parseArEnrJson,
   parseArRows,
+  reconcileArElectionList,
 } from './ar.ts';
 import { arkansasWinnerThreshold, tallyToResult } from './aggregate.ts';
 import {
@@ -1374,5 +1379,76 @@ describe('ar contest map', () => {
     expect(
       resolveOffice(row('City Clerk-Treasurer City of Marked Tree', 'Poinsett', DATE_2026), PARSE),
     ).toBe('fixture-marked-tree-clerk');
+  });
+
+  it('ingests opaque 4-digit and UUID GetElectionList IDs keyed by (publisher, jurisdiction, eventId) without same-day overwrites', () => {
+    expect(AR_ELECTION_LIST_URL).toContain('GetElectionList?cid=arkansas');
+    const raw = Buffer.from(
+      JSON.stringify([
+        {
+          id: '4211',
+          electionDate: '2026-03-03',
+          name: '2026 Preferential Primary Election',
+          scope: 'statewide',
+          isOfficial: true,
+        },
+        {
+          id: 'a2c91b04-5f32-4411-9c12-1094e870a111',
+          electionDate: '2026-03-03',
+          name: '2026 Special General Election',
+          scope: 'special',
+          isOfficial: true,
+        },
+        {
+          id: '11b07106-031e-4d7c-911a-d01fb473d6dd',
+          electionDate: '2026-11-03',
+          name: '2026 General Election',
+          scope: 'statewide',
+          isOfficial: true,
+        },
+        {
+          id: '4399',
+          electionDate: '2026-12-15',
+          name: '2026 Special General Election - State Senate District 18',
+          scope: 'district',
+          isOfficial: true,
+        },
+      ]),
+      'utf8',
+    );
+    const parsed = parseArElectionList(raw);
+    expect(parsed).toHaveLength(4);
+    expect(parsed.map((e) => [e.date, e.eventId])).toEqual([
+      ['2026-03-03', '4211'],
+      ['2026-03-03', 'a2c91b04-5f32-4411-9c12-1094e870a111'],
+      ['2026-11-03', '11b07106-031e-4d7c-911a-d01fb473d6dd'],
+      ['2026-12-15', '4399'],
+    ]);
+    expect(arEnrPageUrlById('4211')).toBe('https://arkansas.tally-enr.com/#election=4211');
+
+    // Reconciling a later snapshot preserves both March 3 events and flags title changes on Nov 3.
+    const updated = parseArElectionList([
+      ...parsed.filter((e) => e.eventId !== '11b07106-031e-4d7c-911a-d01fb473d6dd'),
+      {
+        id: '11b07106-031e-4d7c-911a-d01fb473d6dd',
+        electionDate: '2026-11-03',
+        name: '2026 General Election and Nonpartisan Judicial Runoff',
+        scope: 'statewide',
+        isOfficial: true,
+      },
+    ]);
+    const reconciled = reconcileArElectionList(parsed, updated);
+    expect(reconciled.byDate.get('2026-03-03')).toHaveLength(2);
+    expect(reconciled.byDate.get('2026-12-01')).toBeUndefined();
+    expect(reconciled.changedTitlesOrScopes).toHaveLength(1);
+    expect(reconciled.changedTitlesOrScopes[0]).toMatchObject({
+      key: arEventKey({
+        publisher: 'enr-results-api.totalresults.com',
+        jurisdiction: 'arkansas',
+        eventId: '11b07106-031e-4d7c-911a-d01fb473d6dd',
+      }),
+      previousTitle: '2026 General Election',
+      currentTitle: '2026 General Election and Nonpartisan Judicial Runoff',
+    });
   });
 });

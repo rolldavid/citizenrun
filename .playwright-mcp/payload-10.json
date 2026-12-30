@@ -1,0 +1,76 @@
+{
+  "start": 0,
+  "end": 10,
+  "results": [
+    {
+      "value": "116",
+      "text": "2026 General Election (11/03/2026)",
+      "rowCount": 1296,
+      "rawJsonBytes": 938479,
+      "xlsx": true
+    },
+    {
+      "value": "111",
+      "text": "2025 Municipal Election (11/04/2025)",
+      "rowCount": 158,
+      "rawJsonBytes": 116684,
+      "xlsx": true
+    },
+    {
+      "value": "106",
+      "text": "2024 Presidential Election (11/05/2024)",
+      "rowCount": 705,
+      "rawJsonBytes": 513021,
+      "xlsx": true
+    },
+    {
+      "value": "100",
+      "text": "2023 Municipal Election (11/07/2023)",
+      "rowCount": 120,
+      "rawJsonBytes": 88630,
+      "xlsx": true
+    },
+    {
+      "value": "93",
+      "text": "2022 General Election (11/08/2022)",
+      "rowCount": 1286,
+      "rawJsonBytes": 929631,
+      "xlsx": true
+    },
+    {
+      "value": "86",
+      "text": "2021 Municipal Election (11/02/2021)",
+      "rowCount": 196,
+      "rawJsonBytes": 145107,
+      "xlsx": true
+    },
+    {
+      "value": "80",
+      "text": "2020 Presidential Election (11/03/2020)",
+      "rowCount": 1140,
+      "rawJsonBytes": 825213,
+      "xlsx": true
+    },
+    {
+      "value": "71",
+      "text": "2019 Municipal Election (11/05/2019)",
+      "rowCount": 266,
+      "rawJsonBytes": 195582,
+      "xlsx": true
+    },
+    {
+      "value": "65",
+      "text": "2018 General Election (11/06/2018)",
+      "rowCount": 1261,
+      "rawJsonBytes": 912277,
+      "xlsx": true
+    },
+    {
+      "value": "60",
+      "text": "2017 Municipal Election (11/07/2017)",
+      "rowCount": 145,
+      "rawJsonBytes": 106600,
+      "xlsx": true
+    }
+  ]
+}

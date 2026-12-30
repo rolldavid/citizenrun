@@ -218,9 +218,9 @@ describe('minutes discovery', () => {
         expect(isMinutesDeniedHost(host), host).toBe(true);
       }
     }
-    expect(MINUTES_DENY_HOSTS).toEqual(['boarddocs.com', 'civicclerk.com']);
+    expect(MINUTES_DENY_HOSTS).toEqual(['boarddocs.com']);
     expect(isMinutesDeniedHost('go.boarddocs.com')).toBe(true);
-    expect(isMinutesDeniedHost('fixture.portal.civicclerk.com')).toBe(true);
+    expect(isMinutesDeniedHost('fixture.portal.civicclerk.com')).toBe(false);
     expect(isMinutesDeniedHost('fixture.civicweb.net')).toBe(false);
     expect(isMinutesDeniedHost('fixture.municodemeetings.com')).toBe(false);
     expect(isMinutesDeniedHost('fixture.MEETINGS.municode.com.')).toBe(false);

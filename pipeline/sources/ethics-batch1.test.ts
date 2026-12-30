@@ -845,12 +845,16 @@ describe('the documents stage reader table', () => {
       expect(DOCUMENT_SCOPES, state).toContain(state);
       const row = STATE_READERS[state];
       expect(row.ethics, state).toBe(ETHICS_BATCH1_READERS[state]);
-      expect(row.statements, state).toBeUndefined();
+      if (state === 'FL') {
+        expect(row.statements?.id, state).toBe('fl-ethics-sei');
+      } else {
+        expect(row.statements, state).toBeUndefined();
+      }
       expect(SCOPE_STATES[state], state).toContain(ETHICS_BATCH1_READERS[state].id);
     }
     expect(SCOPE_STATES).toMatchObject({
       TX: ['tx-ethics-orders', 'tx-scjc-sanctions'],
-      FL: ['fl-ethics-orders'],
+      FL: ['fl-ethics-orders', 'fl-ethics-sei'],
       GA: ['ga-ethics-orders'],
       IL: ['il-ethics-decisions'],
       MN: ['mn-ethics-enforcement'],
@@ -948,6 +952,31 @@ describe('records-documents reads each scope of the batch through its reader', (
           return linked === undefined ? [] : [{ source_name: linked.name, person: linked.key }];
         },
         text: (ctx, sha) => storedText(ctx, sha),
+        stateReaders: {
+          FL: {
+            ethics: ETHICS_BATCH1_READERS.FL,
+            statements: {
+              id: 'fl-ethics-sei',
+              read: (readCtx) =>
+                Promise.resolve({
+                  statements: [],
+                  listings: [
+                    {
+                      url: 'https://disclosure.floridaethics.gov/PublicSearch/Filers',
+                      etag: null,
+                      lastModified: null,
+                      textSha256: '0'.repeat(64),
+                      rawKey: null,
+                      checkedAt: readCtx.now.toISOString(),
+                    },
+                  ],
+                  changed: false,
+                  counts: { pages: 1, statements: 0, statementsSkipped: 0 },
+                  faults: [],
+                }),
+            },
+          },
+        },
       },
     });
     const scopes = [...BATCH1_STATES];

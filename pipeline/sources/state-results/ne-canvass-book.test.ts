@@ -13,6 +13,8 @@ import {
   parseNeCanvassBookPdf,
 } from './ne-canvass-book.ts';
 import type { PdfTextItem } from './ne-canvass-book.ts';
+import { filingsRunContext } from '../../testing/filings.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { ResultsFormatError } from './types.ts';
 
 const FIXTURES_DIR = join(import.meta.dirname, '__fixtures__', 'ne-canvass-book');
@@ -267,5 +269,13 @@ describe('ne-canvass-book source metadata', () => {
     expect(JSON.parse(rawMeta)).toMatchObject({
       contentType: 'application/json',
     });
+  });
+
+  it('returns null from listDates instead of throwing when outside requests are disabled', async () => {
+    const ctx = filingsRunContext({
+      bucket: createMemoryBucket(),
+      now: new Date('2026-12-30T12:00:00.000Z'),
+    });
+    await expect(SOURCE.listDates(ctx)).resolves.toBeNull();
   });
 });

@@ -772,8 +772,8 @@ describe('Georgia statute pass, county', () => {
     });
     // A holder elected at the November 2026 election takes office on 1 January 2027.
     expect(termStartDate(JANUARY_FIRST_NEXT, 2026)).toBe('2027-01-01');
-    // No constitution or general-law section read fixes when the other county officers' terms
-    // begin, so their entries carry none.
+    // Georgia county officers and commissioners begin on January 1 following their election
+    // (Op. Att’y Gen. 2000-3).
     for (const [r, key, title] of [
       [merged, GORDON_COUNTY, 'Gordon County Sheriff'],
       [merged, GORDON_COUNTY, 'Gordon County Clerk of Superior Court'],
@@ -782,7 +782,9 @@ describe('Georgia statute pass, county', () => {
       [merged, FULTON_COUNTY, 'Fulton County Board of Commissioners, Chairman'],
       [mergedConsolidated, MACON_BIBB, 'Macon-Bibb County Sheriff'],
     ] as const) {
-      expect(entryIn(r, key, title).term_start, title).toBeNull();
+      const start = entryIn(r, key, title).term_start;
+      expect(start?.value, title).toEqual(JANUARY_FIRST_NEXT);
+      expect(start?.citation, title).toBe('Op. Att’y Gen. 2000-3');
     }
   });
 

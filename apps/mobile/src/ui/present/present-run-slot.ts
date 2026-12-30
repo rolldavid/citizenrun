@@ -1,29 +1,9 @@
 import { assertNever, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
+import { unavailableLabel } from '@citizenrun/shared/pages/office-run';
 
-import type { OfficeActions, RunUnavailableReason } from '@/lib/view-models/common.types';
+import type { OfficeActions } from '@/lib/view-models/common.types';
 import type { RunSlot } from '@/ui/components/action-row';
-
-function unavailableLabel(reason: RunUnavailableReason, t: TFunction): string {
-  switch (reason) {
-    case 'placeholder':
-      return t('office:run.unavailable.placeholder');
-    case 'ended':
-      return t('office:run.unavailable.ended');
-    case 'retired':
-      return t('office:run.unavailable.retired');
-    case 'caucus':
-      return t('office:run.unavailable.caucus');
-    case 'partyMeeting':
-      return t('office:run.unavailable.partyMeeting');
-    case 'noElection':
-      return t('office:run.unavailable.noElection');
-    case 'closed':
-      return t('office:run.unavailable.closed');
-    default:
-      return assertNever(reason);
-  }
-}
 
 /**
  * The Run slot of C-ActionRow from what the view-model decided. An unavailable Run says why; one

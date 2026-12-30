@@ -49,6 +49,7 @@ import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import { officialSiteTableCandidatesForState } from '../lib/official-site-tables.ts';
+import { loadHeldDiscoveriesSync, type HeldDiscoveriesIndex } from '../lib/held-discoveries.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult, StateCode } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
@@ -80,6 +81,7 @@ import {
   GoverningBodyRowSchema,
   REGISTRY_PAGES_MAX,
   forbiddenPlatformOf,
+  forbiddenPlatformOfUrl,
   loadCrawlRegistries,
   loadGoverningBodies,
   personalMatch,
@@ -334,6 +336,202 @@ function safePrior(attempt: BodyTry) {
 
 function schoolHost(url: string): string {
   return hostOf(url).replace(/^www\./, '');
+}
+
+/**
+ * True when an HTML response is an empty script-only shell (contains `<script>` tags with
+ * fewer than 40 characters of visible text outside script/style/noscript/template elements).
+ */
+export function isScriptOnlyHtml(html: string): boolean {
+  if (!/<script\b/iu.test(html)) return false;
+  const $ = load(html);
+  $('script, style, noscript, template').remove();
+  const visible = $.root().text().replace(/\s+/gu, ' ').trim();
+  return visible.length < 40;
+}
+
+/**
+ * Returns the `www.` alternate HTTPS URL for a bare domain (e.g. `https://example.org/` ->
+ * `https://www.example.org/`), or `null` if the URL already starts with `www.` or is not a
+ * standard HTTPS domain.
+ */
+export function wwwAlternateUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:') return null;
+    const host = parsed.hostname.toLowerCase();
+    if (host.startsWith('www.') || host === 'localhost' || /^\d+(?:\.\d+){3}$/u.test(host)) {
+      return null;
+    }
+    parsed.hostname = `www.${host}`;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+const CA_BOARD_CLERK_STAFF_RE =
+  /\b(?:clerk\s+(?:of|to)\s+(?:the\s+)?(?:board|district|school|council|city|town|village)|(?:board|district|school|deputy|assistant|asst\.?|recording|administrative|executive|confidential|staff|office|city|town|village|county)\s+clerk)\b/iu;
+
+const CA_BOARD_CLERK_ELECTED_RE = /\bclerk\b/iu;
+
+const SHORT_TERM_RANGE_RE = /\b(20\d{2})\s*[-–—]\s*(?:(20\d{2})|(\d{2}))\b/u;
+
+const VACANT_TOKEN_RE = /\b(?:vacant|vacancy|open\s+(?:seat|position)|unfilled)\b/iu;
+
+const VACANT_PROSE_STOP_RE =
+  /\b(?:apply|application|applications|interested|submit|letter\s+of\s+interest|seeking|accepting|lot|land|property|building|parcel)\b/iu;
+
+const VACANT_TITLE_HINT_RE =
+  /\b(?:trustee|area|district|dist\.?|seat|position|pos\.?|ward|zone|division|div\.?|member|director|board|president|vice\s+president|clerk|at[- ]large)\b/iu;
+
+/**
+ * Parses a short-form board term range such as `2024-28` or `2024–2028` into its 4-digit end
+ * year (`2028`), or null when no valid term range is present.
+ */
+export function parseShortTermRangeEndYear(raw: string): number | null {
+  const match = SHORT_TERM_RANGE_RE.exec(raw);
+  if (match?.[1] === undefined) return null;
+  const startYear = Number(match[1]);
+  const endYear =
+    match[2] !== undefined
+      ? Number(match[2])
+      : match[3] !== undefined
+        ? Math.floor(startYear / 100) * 100 + Number(match[3])
+        : null;
+  if (endYear === null || endYear < startYear || endYear - startYear > 12) return null;
+  return endYear;
+}
+
+/**
+ * True when a California school-board or special-district board title names an elected member
+ * serving as board `Clerk` (non-staff), strictly excluding `Clerk of the Board` and other hired
+ * staff clerk titles (`Deputy Clerk`, `Board Clerk`, `District Clerk`, `Recording Clerk`, etc.).
+ */
+export function isCaSchoolBoardNonStaffClerkTitle(title: string): boolean {
+  const cleaned = title.replace(/\s+/gu, ' ').trim();
+  if (cleaned === '') return false;
+  if (CA_BOARD_CLERK_STAFF_RE.test(cleaned)) return false;
+  return CA_BOARD_CLERK_ELECTED_RE.test(cleaned);
+}
+
+/**
+ * Parses a board-list vacant line carrying a seat or role title (e.g. `Trustee Area 5 - Vacant`,
+ * `Vacant - Area 3 (2024-28)`, `Seat 4: Vacant`, `Board Member, Vacant`), rejecting narrative
+ * prose lines about vacancy applications or vacant land.
+ */
+export function parseVacantLineWithTitle(line: string): {
+  readonly vacant: true;
+  readonly title: string;
+  readonly termEndYear: number | null;
+} | null {
+  const cleaned = line.replace(/\s+/gu, ' ').trim();
+  if (cleaned === '' || cleaned.length > 120) return null;
+  if (!VACANT_TOKEN_RE.test(cleaned) || VACANT_PROSE_STOP_RE.test(cleaned)) return null;
+  if (!VACANT_TITLE_HINT_RE.test(cleaned)) return null;
+  const termEndYear = parseShortTermRangeEndYear(cleaned);
+  const title = cleaned
+    .replace(/\([^)]*\)/gu, ' ')
+    .replace(SHORT_TERM_RANGE_RE, ' ')
+    .replace(VACANT_TOKEN_RE, ' ')
+    .replace(/^[:.,;\-–—|/\s]+|[:.,;\-–—|/\s]+$/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (title === '') return null;
+  return { vacant: true, title, termEndYear };
+}
+
+export type BoardMemberGateEntry = {
+  readonly name: string | null;
+  readonly title: string;
+  readonly rawLine?: string;
+};
+
+export type BoardMemberGateResult = {
+  readonly accepted: boolean;
+  readonly members: readonly BoardMemberGateEntry[];
+  readonly includedClerks: readonly BoardMemberGateEntry[];
+  readonly vacantSeats: readonly { readonly title: string; readonly termEndYear: number | null }[];
+  readonly rejectedStaff: readonly BoardMemberGateEntry[];
+};
+
+/**
+ * Evaluates a governing-body member roster against the board's verified seat count:
+ * - On California school and special-district boards, a non-staff `Clerk` entry is included as a
+ *   voting board member ONLY when `namedMembers + vacantSeats + clerk === boardSize`, while
+ *   `Clerk of the Board` and other staff clerk titles are always excluded.
+ * - Explicit vacant lines carrying a seat/role title (`Trustee Area 5 - Vacant`) count toward the
+ *   board size so a board with 4 seated members and 1 printed vacancy on 5 seats passes cleanly.
+ */
+export function evaluateBoardMemberRosterGate(input: {
+  readonly state: string;
+  readonly kind: BodyUnitKind;
+  readonly boardSize: number;
+  readonly entries: readonly BoardMemberGateEntry[];
+}): BoardMemberGateResult {
+  const isCaSchoolOrDistrict =
+    input.state.toUpperCase() === 'CA' &&
+    (input.kind === 'school_district' || input.kind === 'special_district');
+
+  const regularMembers: BoardMemberGateEntry[] = [];
+  const candidateClerks: BoardMemberGateEntry[] = [];
+  const vacantSeats: { readonly title: string; readonly termEndYear: number | null }[] = [];
+  const rejectedStaff: BoardMemberGateEntry[] = [];
+
+  for (const entry of input.entries) {
+    const lineForVacancy =
+      entry.rawLine ??
+      (entry.name === null || VACANT_TOKEN_RE.test(entry.name)
+        ? `${entry.title} - ${entry.name ?? 'Vacant'}`
+        : '');
+    if ((entry.name === null || VACANT_TOKEN_RE.test(entry.name)) && lineForVacancy !== '') {
+      const parsedVacant = parseVacantLineWithTitle(lineForVacancy);
+      if (parsedVacant !== null) {
+        vacantSeats.push({ title: parsedVacant.title, termEndYear: parsedVacant.termEndYear });
+        continue;
+      }
+      continue;
+    }
+
+    const title = entry.title.trim();
+    if (CA_BOARD_CLERK_STAFF_RE.test(title)) {
+      rejectedStaff.push(entry);
+      continue;
+    }
+    if (CA_BOARD_CLERK_ELECTED_RE.test(title)) {
+      if (isCaSchoolOrDistrict && isCaSchoolBoardNonStaffClerkTitle(title)) {
+        candidateClerks.push(entry);
+      } else {
+        rejectedStaff.push(entry);
+      }
+      continue;
+    }
+    regularMembers.push(entry);
+  }
+
+  const includeClerks =
+    isCaSchoolOrDistrict &&
+    candidateClerks.length > 0 &&
+    regularMembers.length + vacantSeats.length + candidateClerks.length === input.boardSize;
+
+  const includedClerks = includeClerks ? candidateClerks : [];
+  if (!includeClerks && candidateClerks.length > 0) {
+    rejectedStaff.push(...candidateClerks);
+  }
+
+  const members = [...regularMembers, ...includedClerks];
+  const accepted =
+    input.boardSize > 0 &&
+    members.length > 0 &&
+    members.length + vacantSeats.length === input.boardSize;
+
+  return {
+    accepted,
+    members,
+    includedClerks,
+    vacantSeats,
+    rejectedStaff,
+  };
 }
 
 /** One agency per host across the entire directory, including inactive and charter rows.
@@ -1104,6 +1302,7 @@ const MEETING_PLATFORM_DOMAINS: readonly (readonly [string, BodyPlatform])[] = [
   ['primegov.com', 'primegov'],
   ['escribemeetings.com', 'escribe'],
   ['granicus.com', 'granicus'],
+  ['civicclerk.com', 'civicclerk'],
 ];
 
 /** The meeting platform a host belongs to, or null. */
@@ -1924,6 +2123,39 @@ export async function discoverUnit(
       note(candidate, 'not_html');
       continue;
     }
+    // When a listed bare-domain address answers 200 with a script-only HTML shell (no visible
+    // text), try the `www.` form of the same domain once before giving up on the site.
+    if (
+      !directoryOnly &&
+      answer.status === 200 &&
+      isScriptOnlyHtml(answer.html) &&
+      budget.remaining >= 1
+    ) {
+      const wwwUrl = wwwAlternateUrl(safeHttpsUrl(answer.finalUrl) ?? candidate.url);
+      if (wwwUrl !== null) {
+        const wwwHost = hostOf(wwwUrl);
+        if (
+          !registers.excludedHosts.has(wwwHost) &&
+          registers.termsDecisions.get(wwwHost) !== 'refuse' &&
+          forbiddenPlatformOf(wwwHost) === null
+        ) {
+          budget.remaining -= 1;
+          const wwwAnswer = await request(ctx, state, wwwUrl, homeFollow);
+          if (
+            wwwAnswer.kind === 'page' &&
+            wwwAnswer.status === 200 &&
+            wwwAnswer.html !== null &&
+            !isScriptOnlyHtml(wwwAnswer.html)
+          ) {
+            answer = wwwAnswer;
+          }
+        }
+      }
+    }
+    if (answer.html === null) {
+      note(candidate, 'not_html');
+      continue;
+    }
     const finalUrl = safeHttpsUrl(answer.finalUrl) ?? candidate.url;
     const finalHost = hostOf(finalUrl);
     if (registers.excludedHosts.has(finalHost)) {
@@ -2721,6 +2953,63 @@ export function mergeExtraCandidates(
   return merged;
 }
 
+/**
+ * Returns discovery `SiteCandidate` entries for `state` derived from the address-only held
+ * discovery registries under `data/discovered/` (held board addresses, council minutes URLs,
+ * and census-keyed other-lane URLs), filtering out non-HTTPS and forbidden platform URLs.
+ */
+export function heldDiscoveryCandidatesForState(
+  state: string,
+  index: HeldDiscoveriesIndex = loadHeldDiscoveriesSync(),
+): ReadonlyMap<string, readonly SiteCandidate[]> {
+  const upper = state.trim().toUpperCase();
+  const byUnit = new Map<string, SiteCandidate[]>();
+  const addCandidate = (unitKey: string, url: string, pages?: readonly CandidatePage[]) => {
+    if (!url.startsWith('https://') || forbiddenPlatformOfUrl(url) !== null) return;
+    let list = byUnit.get(unitKey);
+    if (list === undefined) {
+      list = [];
+      byUnit.set(unitKey, list);
+    }
+    const existingIdx = list.findIndex((c) => c.url === url);
+    if (existingIdx >= 0) {
+      const existing = list[existingIdx];
+      if (existing !== undefined && pages !== undefined && pages.length > 0) {
+        const merged = [...(existing.pages ?? [])];
+        for (const page of pages) {
+          if (!merged.some((p) => p.url === page.url && p.role === page.role)) {
+            merged.push(page);
+          }
+        }
+        list[existingIdx] = { ...existing, pages: merged };
+      }
+      return;
+    }
+    list.push({
+      url,
+      found_via: 'site_table',
+      ...(pages !== undefined && pages.length > 0 ? { pages } : {}),
+    });
+  };
+
+  for (const entry of index.heldBoards.entries) {
+    if (entry.state === upper && entry.unit_key !== undefined) {
+      addCandidate(entry.unit_key, entry.url);
+    }
+  }
+  for (const entry of index.councilMinutes.entries) {
+    if (entry.state === upper) {
+      addCandidate(entry.unit_key, entry.url, [{ url: entry.url, role: 'meetings' }]);
+    }
+  }
+  for (const entry of index.otherLanes.entries) {
+    if (entry.state === upper && /^census:\d{6}$/u.test(entry.unit_key)) {
+      addCandidate(entry.unit_key, entry.url);
+    }
+  }
+  return byUnit;
+}
+
 export type BodiesStageOptions = {
   readonly registers?: () => Promise<BodiesRegisters>;
   /**
@@ -2737,6 +3026,11 @@ export type BodiesStageOptions = {
    * so stage 9 refreshes never overwrite them). Defaults to `data/official-site-tables.json`.
    */
   readonly officialSiteTables?: (state: string) => ReadonlyMap<string, readonly SiteCandidate[]>;
+  /**
+   * Held address-only discovery candidates by state (`data/discovered/*.json`). Defaults to
+   * `heldDiscoveryCandidatesForState`.
+   */
+  readonly heldDiscoveries?: (state: string) => ReadonlyMap<string, readonly SiteCandidate[]>;
   readonly budgetMinutes?: number | null;
   readonly unitsInFlight?: number;
   readonly refreshDays?: number;
@@ -2775,7 +3069,13 @@ export function bodiesDiscoverStage(options: BodiesStageOptions = {}): StageModu
       const fromSiteTables = (options.officialSiteTables ?? officialSiteTableCandidatesForState)(
         state,
       );
-      const extra = mergeExtraCandidates(fromExtra, fromSiteTables);
+      const fromHeldDiscoveries = (options.heldDiscoveries ?? heldDiscoveryCandidatesForState)(
+        state,
+      );
+      const extra = mergeExtraCandidates(
+        mergeExtraCandidates(fromExtra, fromSiteTables),
+        fromHeldDiscoveries,
+      );
       const directory = await storedUnitDomains(ctx);
       const registered = directory
         ? unitDomains(state, jurisdictions, directory.rows)

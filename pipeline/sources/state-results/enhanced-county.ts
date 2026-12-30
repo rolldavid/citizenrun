@@ -25,6 +25,7 @@ import { resolveOfficeWithSeat as resolveTnWithSeat } from './contest-maps/tn.ts
 import type { ResolvedOfficeWithSeat } from './contest-maps/sole-board.ts';
 import { resolveOffice as resolveWa } from '../../filings/adapters/wa-sos/contest-map.ts';
 import { enhancedVotingAnswerSite } from './clarity.ts';
+import { evaluateWaCountyTitleGuard } from './wa.ts';
 import type { ContestTally, ResultsState } from './types.ts';
 
 const ballots = {
@@ -491,6 +492,9 @@ function resolveWhollyContainedCountyContest(
   }
   const county = tally.jurisdictionText?.trim() ?? '';
   if (county === '') return undefined;
+  if (state === 'WA' && !evaluateWaCountyTitleGuard(tally.contestName, county).ok) {
+    return undefined;
+  }
   const site = enhancedVotingAnswerSite(sourceUrl);
   if (site === null || site.state !== state || !slugMatchesCounty(site.client, county, state)) {
     return undefined;
@@ -648,6 +652,11 @@ export function resolveEnhancedCounty(
     );
   }
   const county = tally.jurisdictionText;
+  if (state === 'WA' && county !== null) {
+    if (!evaluateWaCountyTitleGuard(tally.contestName, county).ok) {
+      return null;
+    }
+  }
   // Statewide Idaho Enhanced Voting sites (`.../elections/id/<ballot>/data`, no reporting county):
   // place federal, statewide, legislative and appellate/district judicial contests through the ID
   // contest map rather than dropping them because `enhanced-voting` is `severalPerDate`.

@@ -2774,7 +2774,22 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 31
+              year_offset: 1
+          source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf
+          quote: Unless otherwise provided for by the municipal charter, municipal officeholders shall be sworn in at their first organizational meeting of the new year
+          citation: O.C.G.A. § 21-2-541.1
         schedule: ga_muni_general
         track_set: ga_muni_nonpartisan
         partisan: null

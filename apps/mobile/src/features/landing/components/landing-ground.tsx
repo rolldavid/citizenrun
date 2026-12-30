@@ -77,11 +77,14 @@ function Night(): JSX.Element {
 /** The ground of the first words and of the last, with what stands on it. */
 export function LandingGround({
   width,
+  height,
   isWide,
   isEnd = false,
   children,
 }: {
   width: number;
+  /** Where the page knows it: the ground is then whole in its first frame. */
+  height?: number;
   /** True on a wide window's stage. */
   isWide: boolean;
   isEnd?: boolean;
@@ -95,6 +98,7 @@ export function LandingGround({
       glows={hasOwn ? [] : ['coral', 'sky']}
       radius={isEnd ? 'heroBlock' : 'hero'}
       drift={false}
+      {...(height === undefined ? {} : { expected: { width, height } })}
     >
       {hasOwn ? (
         <View style={[COVER, { overflow: 'hidden' }]} pointerEvents="none" aria-hidden={true}>

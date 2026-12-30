@@ -377,7 +377,6 @@ export const SOURCE_IDS = [
   'mi-houghton-local-directory',
   'mi-mecosta-local-directory',
   'mi-presque-isle-local-directory',
-  'mi-muskegon-local-directory',
   'mi-wayne-school-boards',
   'mi-maresa-school-boards',
   'mi-charemisd-school-boards',
@@ -8108,32 +8107,53 @@ export async function readCountyLocalDirectory(
     return readMoLocalDirectory(ctx, entry);
   }
 
+  const applySubReaderTurnoverHold = (result: DirectoryRead): DirectoryRead => {
+    const holdOn = entry.turnover_hold_on ?? null;
+    if (holdOn === null || readOn < holdOn || result.kind !== 'ok') return result;
+    const edIso =
+      entry.edition_date !== null
+        ? (normalizeTermEndIso(entry.edition_date) ?? entry.edition_date)
+        : null;
+    if (edIso !== null && edIso >= holdOn) return result;
+    const cutoffMs = Date.parse(`${holdOn}T00:00:00.000Z`) + 31 * 86_400_000;
+    const futureTermCutoff = new Date(cutoffMs).toISOString().slice(0, 10);
+    const keptRows = result.rows.filter((row) => {
+      if (row.asOf !== null && row.asOf >= holdOn) return true;
+      if (row.termEnd !== null) {
+        const endIso = normalizeTermEndIso(row.termEnd);
+        if (endIso !== null && endIso > futureTermCutoff) return true;
+      }
+      return false;
+    });
+    return { ...result, rows: keptRows };
+  };
+
   if (entry.shape === 'ca_voter_feed') {
-    return readCaVoterFeedDirectory(ctx, entry);
+    return applySubReaderTurnoverHold(await readCaVoterFeedDirectory(ctx, entry));
   }
 
   if (entry.shape === 'ca_registrar_directory') {
-    return readCaRegistrarDirectory(ctx, entry);
+    return applySubReaderTurnoverHold(await readCaRegistrarDirectory(ctx, entry));
   }
 
   if (entry.shape === 'fl_soe_directory') {
-    return readFlSoeDirectory(ctx, entry);
+    return applySubReaderTurnoverHold(await readFlSoeDirectory(ctx, entry));
   }
 
   if (entry.shape === 'midatlantic_local_directory') {
-    return readMidAtlanticLocalDirectory(ctx, entry);
+    return applySubReaderTurnoverHold(await readMidAtlanticLocalDirectory(ctx, entry));
   }
 
   if (entry.shape === 'south_local_directory') {
-    return readSouthLocalDirectory(ctx, entry);
+    return applySubReaderTurnoverHold(await readSouthLocalDirectory(ctx, entry));
   }
 
   if (entry.shape === 'id_or_local_directory') {
-    return readIdOrLocalDirectory(ctx, entry);
+    return applySubReaderTurnoverHold(await readIdOrLocalDirectory(ctx, entry));
   }
 
   if (entry.shape === 'nj_county_directory') {
-    return readNjCountyDirectory(ctx, entry);
+    return applySubReaderTurnoverHold(await readNjCountyDirectory(ctx, entry));
   }
 
   if (entry.shape === 'wy_budget_forms') {

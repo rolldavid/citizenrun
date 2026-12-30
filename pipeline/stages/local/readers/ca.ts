@@ -28,6 +28,10 @@ import {
   readAlamedaSupervisors,
 } from '../../../sources/state-local-rosters/ca-alameda-supervisors.ts';
 import {
+  CA_ALAMEDA_YOLO_ROSTERS,
+  readCaAlamedaYoloRosters,
+} from '../../../sources/state-local-rosters/ca-alameda-yolo.ts';
+import {
   CA_RIVERSIDE_COUNCIL,
   readRiversideCouncil,
 } from '../../../sources/state-local-rosters/ca-riverside-council.ts';
@@ -211,6 +215,10 @@ import {
   LA_NEIGHBORHOOD_COUNCILS,
   readLaNeighborhoodCouncils,
 } from '../../../sources/state-local-rosters/la-neighborhood-councils.ts';
+import {
+  CA_COE_SCHOOL_BOARDS,
+  readCaCoeSchoolBoards,
+} from '../../../sources/state-local-rosters/ca-coe-school-boards.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
@@ -304,6 +312,8 @@ export const READERS: readonly DirectoryReader[] = [
   [CA_SOLANO_DISCLOSURE_BOARDS.key, (ctx) => readCaSolanoDisclosureBoards(ctx)],
   [CA_HUMBOLDT_DISCLOSURE_BOARDS.key, (ctx) => readCaHumboldtDisclosureBoards(ctx)],
   [LA_NEIGHBORHOOD_COUNCILS.key, (ctx) => readLaNeighborhoodCouncils(ctx)],
+  [CA_ALAMEDA_YOLO_ROSTERS.key, (ctx) => readCaAlamedaYoloRosters(ctx)],
+  [CA_COE_SCHOOL_BOARDS.key, (ctx) => readCaCoeSchoolBoards(ctx)],
   ...countyLocalDirectoryReaders('CA'),
   civicPatchVerifiedReader('CA'),
 ];

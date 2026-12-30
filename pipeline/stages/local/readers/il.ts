@@ -164,6 +164,14 @@ import {
   IL_WATER_REGISTER,
   readWaterRegisterState,
 } from '../../../sources/state-local-rosters/water-register.ts';
+import {
+  IL_COMPTROLLER_AFR,
+  readIlComptrollerAfr,
+} from '../../../sources/audit-rosters/il-comptroller-afr.ts';
+import {
+  IL_PTAX1175_ASSESSORS,
+  readIlPtax1175Assessors,
+} from '../../../sources/state-local-rosters/il-ptax1175-assessors.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...illinoisTownships.map((s): DirectoryReader => [s.key, (ctx) => readIllinoisTownships(ctx, s)]),
@@ -252,6 +260,8 @@ export const READERS: readonly DirectoryReader[] = [
   ...IL_BATCH23_READERS,
   ...IL_CLERK_FEED_READERS,
   [IL_COUNTY_BOARDS.key, (ctx) => readIlCountyBoards(ctx)],
+  [IL_COMPTROLLER_AFR.key, (ctx) => readIlComptrollerAfr(ctx)],
+  [IL_PTAX1175_ASSESSORS.key, (ctx) => readIlPtax1175Assessors(ctx)],
   [IL_IACCR_CLERKS.key, (ctx) => readIlIaccrClerks(ctx)],
   ...countyLocalDirectoryReaders('IL'),
 ];

@@ -549,10 +549,15 @@ describe('Oregon statute pass, municipal', () => {
     expect(auditor === undefined ? null : termStartDate(auditor, 2026)).toBe('2027-01-01');
     const mayor = entry('portland-mayor').term_start?.value;
     expect(mayor === undefined ? null : termStartDate(mayor, 2028)).toBe('2029-01-01');
-    // Every other city's charter sets its own start, and a city with no charter starts at "the
-    // first council meeting in the year" (ORS 221.120(3)), which no rule dates: the placeholder
-    // has none.
-    expect(entry('city-council').term_start).toBeNull();
+    // General-law city councils start at the first council meeting in the year following
+    // election (ORS 221.120(3): January 1 to January 31 organizational meeting window).
+    const councilStart = entry('city-council').term_start;
+    expect(councilStart?.value).toEqual({
+      kind: 'window',
+      not_before: { kind: 'fixed', month: 1, day: 1, year_offset: 1 },
+      not_after: { kind: 'fixed', month: 1, day: 31, year_offset: 1 },
+    });
+    expect(councilStart?.citation).toBe('ORS 221.120(3)');
   });
 
   it('elects no township officers: Oregon has no township government', () => {

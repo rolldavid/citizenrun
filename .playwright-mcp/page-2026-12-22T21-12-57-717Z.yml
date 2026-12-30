@@ -1,0 +1,325 @@
+- generic [ref=e3]:
+  - table [ref=e4]:
+    - rowgroup [ref=e5]:
+      - row [ref=e6]:
+        - cell [ref=e7]:
+          - table [ref=e8]:
+            - rowgroup [ref=e9]:
+              - row [ref=e10]:
+                - cell [ref=e11]:
+                  - img "Secretary of State - Elections Division" [ref=e13]
+                - cell
+                - cell [ref=e14]:
+                  - img "Dallas Divide, Colorado" [ref=e16]
+      - row [ref=e17]:
+        - cell [ref=e18]:
+          - table [ref=e19]:
+            - rowgroup [ref=e20]:
+              - row [ref=e21]:
+                - cell [ref=e22]:
+                  - generic [ref=e23]:
+                    - link [ref=e24] [cursor=pointer]:
+                      - /url: https://www.sos.state.co.us
+                      - strong [ref=e25]: Secretary of State Home
+                    - text: "|"
+                    - link [ref=e26] [cursor=pointer]:
+                      - /url: https://www.sos.state.co.us/pubs/elections/main.html
+                      - strong [ref=e27]: Elections & Voting
+                - cell [ref=e28]
+                - cell [ref=e29]:
+                  - link "Contact Us" [ref=e32] [cursor=pointer]:
+                    - /url: https://www.sos.state.co.us/pubs/info_center/contact.html
+  - table [ref=e33]:
+    - rowgroup [ref=e34]:
+      - row [ref=e35]:
+        - cell [ref=e36]:
+          - table [ref=e37]:
+            - rowgroup [ref=e38]:
+              - row [ref=e39]:
+                - cell [ref=e40]:
+                  - table [ref=e41]:
+                    - rowgroup [ref=e42]:
+                      - row [ref=e43]:
+                        - cell [ref=e44]
+                - cell [ref=e46]:
+                  - table [ref=e47]:
+                    - rowgroup [ref=e48]:
+                      - row [ref=e49]:
+                        - cell [ref=e50]:
+                          - table [ref=e51]:
+                            - rowgroup [ref=e52]:
+                              - row [ref=e53]:
+                                - cell [ref=e54]:
+                                  - table [ref=e55]:
+                                    - rowgroup [ref=e56]:
+                                      - row [ref=e57]:
+                                        - cell [ref=e58]
+                                        - cell [ref=e59]:
+                                          - link "Search" [ref=e60] [cursor=pointer]:
+                                            - /url: /PublicSite/Search.aspx
+                                        - cell [ref=e61]
+                                - cell [ref=e62]:
+                                  - table [ref=e63]:
+                                    - rowgroup [ref=e64]:
+                                      - row [ref=e65]:
+                                        - cell [ref=e66]
+                                        - cell [ref=e67]:
+                                          - link "Resources" [ref=e68] [cursor=pointer]:
+                                            - /url: /PublicSite/Resources.aspx
+                                        - cell [ref=e69]
+                                - cell [ref=e70]:
+                                  - table [ref=e71]:
+                                    - rowgroup [ref=e72]:
+                                      - row [ref=e73]:
+                                        - cell [ref=e74]
+                                        - cell [ref=e75]:
+                                          - link "Reports" [ref=e76] [cursor=pointer]:
+                                            - /url: /PublicSite/Reports/Reports.aspx
+                                        - cell [ref=e77]
+                                - cell [ref=e78]:
+                                  - table [ref=e79]:
+                                    - rowgroup [ref=e80]:
+                                      - row [ref=e81]:
+                                        - cell [ref=e82]
+                                        - cell [ref=e83]:
+                                          - link "Quick Stats" [ref=e84] [cursor=pointer]:
+                                            - /url: /PublicSite/QuickStats.aspx
+                                        - cell [ref=e85]
+                                - cell [ref=e86]
+      - row [ref=e87]:
+        - cell [ref=e88]
+        - cell [ref=e90]
+      - row [ref=e92]:
+        - cell [ref=e93]:
+          - table [ref=e94]:
+            - rowgroup [ref=e95]:
+              - row [ref=e96]:
+                - cell [ref=e97]
+                - cell [ref=e98]:
+                  - table [ref=e99]:
+                    - rowgroup [ref=e100]:
+                      - row [ref=e101]:
+                        - cell [ref=e102]:
+                          - list [ref=e104]:
+                            - listitem [ref=e105]:
+                              - link "TRACER Home" [ref=e106] [cursor=pointer]:
+                                - /url: https://Tracer.sos.colorado.gov/PublicSite/Homepage.aspx
+                            - listitem [ref=e107]:
+                              - link "Search" [ref=e109] [cursor=pointer]:
+                                - /url: Resources/Layout/#
+                              - text: "- - - - - - - - - - - -"
+                            - listitem [ref=e110]:
+                              - link "Resources" [ref=e112] [cursor=pointer]:
+                                - /url: Resources/Layout/#
+                              - text: "- - - - - - -"
+                            - listitem [ref=e113]:
+                              - link "Reports" [ref=e114] [cursor=pointer]:
+                                - /url: https://Tracer.sos.colorado.gov/PublicSite/Reports/Reports.aspx
+                            - listitem [ref=e115]:
+                              - link "Quick Stats" [ref=e116] [cursor=pointer]:
+                                - /url: https://Tracer.sos.colorado.gov/PublicSite/QuickStats.aspx
+                            - listitem [ref=e117]:
+                              - link "Learn to Use TRACER" [ref=e118] [cursor=pointer]:
+                                - /url: https://Tracer.sos.colorado.gov/PublicSite/WebTraining.aspx
+                            - listitem [ref=e119]:
+                              - link "Committee Registration" [ref=e120] [cursor=pointer]:
+                                - /url: https://Tracer.sos.colorado.gov/CampaignFinance/Filings/CF-1_NoticeofOrganization.aspx?Public=A1Z2Y7B3-7901-567W-C1PU-8V5EU9ERSI10
+                            - listitem [ref=e121]:
+                              - link "Candidate Affidavit" [ref=e122] [cursor=pointer]:
+                                - /url: https://Tracer.sos.colorado.gov/CampaignFinance/Filings/CF-1_NoticeofOrganization_SearchCand.aspx?Public=A1Z2Y7B3-7901-567W-C1PU-8V5EU9ERSI10
+                            - listitem
+                - cell [ref=e123]
+        - cell [ref=e125]:
+          - table [ref=e127]:
+            - rowgroup [ref=e128]:
+              - row [ref=e129]:
+                - cell [ref=e130]:
+                  - table [ref=e131]:
+                    - rowgroup [ref=e132]:
+                      - row [ref=e133]:
+                        - cell [ref=e134]:
+                          - table [ref=e135]:
+                            - rowgroup [ref=e136]:
+                              - row [ref=e137]:
+                                - cell [ref=e138]:
+                                  - img "American Flag" [ref=e140]
+                                - cell "Campaign Finance Data Download" [ref=e141]
+                      - row [ref=e142]:
+                        - cell [ref=e143]:
+                          - separator [ref=e144]
+                      - row [ref=e145]:
+                        - cell [ref=e146]:
+                          - table [ref=e147]:
+                            - rowgroup [ref=e148]:
+                              - row [ref=e149]:
+                                - cell [ref=e150]:
+                                  - link "Home" [ref=e151] [cursor=pointer]:
+                                    - /url: javascript:__doPostBack('_ctl0$ucHeaderLoginInfo$ucTick$lnkTick1','')
+                                  - text: ">"
+                                  - link "Resources" [ref=e152] [cursor=pointer]:
+                                    - /url: javascript:__doPostBack('_ctl0$ucHeaderLoginInfo$ucTick$lnkTick2','')
+                                  - text: "> Data Download"
+                        - cell [ref=e153]
+                        - cell [ref=e154]:
+                          - link "Help with this page" [ref=e155] [cursor=pointer]:
+                            - /url: https://Tracer.sos.colorado.gov/CampaignFinance/WebHelp/Public\PublicSite\DataDownload.htm
+              - row [ref=e157]:
+                - cell [ref=e158]:
+                  - table [ref=e159]:
+                    - rowgroup [ref=e160]:
+                      - row [ref=e161]:
+                        - cell [ref=e162]:
+                          - link "Registered User Login" [ref=e163] [cursor=pointer]:
+                            - /url: https://Tracer.sos.colorado.gov/CampaignFinance/
+                        - cell [ref=e164]:
+                          - link "Campaign Finance Manual (PDF)" [ref=e165] [cursor=pointer]:
+                            - /url: https://www.sos.state.co.us/pubs/elections/CampaignFinance/files/CPFManual.pdf
+              - row [ref=e166]:
+                - cell [ref=e167]:
+                  - table [ref=e168]:
+                    - rowgroup [ref=e169]:
+                      - row [ref=e170]:
+                        - cell [ref=e171]
+                      - row [ref=e172]:
+                        - cell [ref=e173]
+                      - row [ref=e174]:
+                        - cell [ref=e175]
+                      - row [ref=e176]:
+                        - cell [ref=e177]
+              - row [ref=e178]:
+                - cell [ref=e179]
+                - cell [ref=e180]:
+                  - generic [ref=e181]:
+                    - table [ref=e182]:
+                      - rowgroup [ref=e183]:
+                        - row "Overview" [ref=e184]
+                    - paragraph [ref=e187]: This page provides comma separated value (CSV) downloads of contribution/donation, expenditure, and loan data for each reporting year in a zipped file format. These files can be downloaded and imported into other applications (Microsoft Excel, Microsoft Access, etc.)
+                    - paragraph [ref=e189]: This data is extracted from the Department of State database as it existed as of 12/22/2026 3:00 AM
+                    - paragraph [ref=e191]:
+                      - link "Spreadsheet Key" [ref=e192] [cursor=pointer]:
+                        - /url: /PublicSite/Resources/DownloadDataFileKey.pdf
+                    - table [ref=e193]:
+                      - rowgroup [ref=e194]:
+                        - row "Download data" [ref=e195]
+                    - table [ref=e199]:
+                      - rowgroup [ref=e200]:
+                        - row [ref=e201]:
+                          - columnheader "Data Type" [ref=e202]:
+                            - link "Data Type" [ref=e203] [cursor=pointer]:
+                              - /url: javascript:__doPostBack('_ctl0$Content$dlstDownloadFiles','Sort$DataType')
+                          - columnheader "Year" [ref=e204]:
+                            - link "Year" [ref=e205] [cursor=pointer]:
+                              - /url: javascript:__doPostBack('_ctl0$Content$dlstDownloadFiles','Sort$FileYear')
+                          - columnheader "Download" [ref=e206]
+                        - row [ref=e207]:
+                          - cell "Contributions" [ref=e208]
+                          - cell "2026" [ref=e209]
+                          - cell [ref=e210]:
+                            - link "Download File" [ref=e211] [cursor=pointer]:
+                              - /url: https://Tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/2026_ContributionData.csv.zip
+                        - row [ref=e212]:
+                          - cell "Expenditures" [ref=e213]
+                          - cell "2026" [ref=e214]
+                          - cell [ref=e215]:
+                            - link "Download File" [ref=e216] [cursor=pointer]:
+                              - /url: https://Tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/2026_ExpenditureData.csv.zip
+                        - row [ref=e217]:
+                          - cell "Loans" [ref=e218]
+                          - cell "2026" [ref=e219]
+                          - cell [ref=e220]:
+                            - link "Download File" [ref=e221] [cursor=pointer]:
+                              - /url: https://Tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/2026_LoanData.csv.zip
+                        - row [ref=e222]:
+                          - cell "Contributions" [ref=e223]
+                          - cell "2025" [ref=e224]
+                          - cell [ref=e225]:
+                            - link "Download File" [ref=e226] [cursor=pointer]:
+                              - /url: https://Tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/2025_ContributionData.csv.zip
+                        - row [ref=e227]:
+                          - cell "Expenditures" [ref=e228]
+                          - cell "2025" [ref=e229]
+                          - cell [ref=e230]:
+                            - link "Download File" [ref=e231] [cursor=pointer]:
+                              - /url: https://Tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/2025_ExpenditureData.csv.zip
+                        - row [ref=e232]:
+                          - cell "Loans" [ref=e233]
+                          - cell "2025" [ref=e234]
+                          - cell [ref=e235]:
+                            - link "Download File" [ref=e236] [cursor=pointer]:
+                              - /url: https://Tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/2025_LoanData.csv.zip
+                        - row [ref=e237]:
+                          - cell "Contributions" [ref=e238]
+                          - cell "2024" [ref=e239]
+                          - cell [ref=e240]:
+                            - link "Download File" [ref=e241] [cursor=pointer]:
+                              - /url: https://Tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/2024_ContributionData.csv.zip
+                        - row [ref=e242]:
+                          - cell "Expenditures" [ref=e243]
+                          - cell "2024" [ref=e244]
+                          - cell [ref=e245]:
+                            - link "Download File" [ref=e246] [cursor=pointer]:
+                              - /url: https://Tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/2024_ExpenditureData.csv.zip
+                        - row [ref=e247]:
+                          - cell "Loans" [ref=e248]
+                          - cell "2024" [ref=e249]
+                          - cell [ref=e250]:
+                            - link "Download File" [ref=e251] [cursor=pointer]:
+                              - /url: https://Tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/2024_LoanData.csv.zip
+                        - row [ref=e252]:
+                          - cell "Contributions" [ref=e253]
+                          - cell "2023" [ref=e254]
+                          - cell [ref=e255]:
+                            - link "Download File" [ref=e256] [cursor=pointer]:
+                              - /url: https://Tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/2023_ContributionData.csv.zip
+                        - row [ref=e257]:
+                          - cell [ref=e258]:
+                            - table [ref=e259]:
+                              - rowgroup [ref=e260]:
+                                - row [ref=e261]:
+                                  - cell "1" [ref=e262]
+                                  - cell [ref=e263]:
+                                    - link "2" [ref=e264] [cursor=pointer]:
+                                      - /url: javascript:__doPostBack('_ctl0$Content$dlstDownloadFiles','Page$2')
+                                  - cell [ref=e265]:
+                                    - link "3" [ref=e266] [cursor=pointer]:
+                                      - /url: javascript:__doPostBack('_ctl0$Content$dlstDownloadFiles','Page$3')
+                                  - cell [ref=e267]:
+                                    - link "4" [ref=e268] [cursor=pointer]:
+                                      - /url: javascript:__doPostBack('_ctl0$Content$dlstDownloadFiles','Page$4')
+                                  - cell [ref=e269]:
+                                    - link "5" [ref=e270] [cursor=pointer]:
+                                      - /url: javascript:__doPostBack('_ctl0$Content$dlstDownloadFiles','Page$5')
+                                  - cell [ref=e271]:
+                                    - link "6" [ref=e272] [cursor=pointer]:
+                                      - /url: javascript:__doPostBack('_ctl0$Content$dlstDownloadFiles','Page$6')
+                                  - cell [ref=e273]:
+                                    - link "7" [ref=e274] [cursor=pointer]:
+                                      - /url: javascript:__doPostBack('_ctl0$Content$dlstDownloadFiles','Page$7')
+                                  - cell [ref=e275]:
+                                    - link "8" [ref=e276] [cursor=pointer]:
+                                      - /url: javascript:__doPostBack('_ctl0$Content$dlstDownloadFiles','Page$8')
+                                  - cell [ref=e277]:
+                                    - link "9" [ref=e278] [cursor=pointer]:
+                                      - /url: javascript:__doPostBack('_ctl0$Content$dlstDownloadFiles','Page$9')
+                                  - 'cell "Page Size: 10" [ref=e279]':
+                                    - text: "Page Size:"
+                                    - combobox [ref=e280]:
+                                      - option "10" [selected]
+                                      - option "25"
+                                      - option "50"
+  - table [ref=e281]:
+    - rowgroup [ref=e282]:
+      - row [ref=e283]:
+        - cell [ref=e284]
+  - table [ref=e285]:
+    - rowgroup [ref=e286]:
+      - row [ref=e287]:
+        - cell [ref=e288]:
+          - link "Terms & Conditions" [ref=e290] [cursor=pointer]:
+            - /url: https://www.sos.state.co.us/pubs/info_center/terms.html
+        - cell [ref=e291]
+        - cell [ref=e292]:
+          - generic [ref=e294]:
+            - text: 1700 Broadway, Denver CO 80290 | 303-894-2200 x6383 |
+            - link "cpfhelp@sos.state.co.us" [ref=e295] [cursor=pointer]:
+              - /url: mailto:cpfhelp@sos.state.co.us

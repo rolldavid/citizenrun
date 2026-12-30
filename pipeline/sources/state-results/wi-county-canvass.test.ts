@@ -104,6 +104,9 @@ describe('wi-county-canvass', () => {
     expect(WI_COUNTY_CANVASS_CATALOG.find((c) => c.fips === '55025')?.separateReader).toBe(
       'wi-dane-results',
     );
+    expect(WI_COUNTY_CANVASS_CATALOG.find((c) => c.fips === '55035')?.directCanvassUrl).toBe(
+      'https://cms2.revize.com/revize/eauclairecountywi/Documents/Departments/Elected%20Offices/County%20Clerk/Elections/Election%20Results/EauClaireFinalCanvasCertifcation04012025.pdf',
+    );
     expect(
       WI_COUNTY_CANVASS_CATALOG.every(
         (c) =>

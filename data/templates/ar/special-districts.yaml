@@ -134,8 +134,8 @@ special_districts:
           quote: 'A five-member board of supervisors governs each district, with two members appointed by the state Soil and Water Conservation Commission and three members elected.'
           citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
         stagger: []
-        # The term and the election date are in Title 14, chapter 125, which no government host
-        # serves: not known yet.
+        # Election cohorts are computed by county in ar_district_conservation under Act 690 of 2023
+        # (three-year staggered March schedule); statutory term_years remains null until grounded.
         term_years: null
         term_limit_terms: null
         term_start: null

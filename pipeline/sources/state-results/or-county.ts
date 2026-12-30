@@ -422,7 +422,7 @@ export function orCountyMetaFromStored(stored: Pick<StoredExport, 'url' | 'objec
       countyFips: byUrl.countyFips,
       form: byUrl.form,
       requirePrintedTotal: byUrl.requirePrintedTotal === true,
-      excludeTwoYearTerms: byUrl.excludeTwoYearTerms === true,
+      excludeTwoYearTerms: byUrl.excludeTwoYearTerms ?? byUrl.date.startsWith('2023-'),
     };
   }
   const base = stored.objectKey.split('/').at(-1) ?? '';
@@ -438,7 +438,8 @@ export function orCountyMetaFromStored(stored: Pick<StoredExport, 'url' | 'objec
     countyFips: fips,
     form: matched?.form ?? (base.endsWith('.html') ? 'web_text' : 'pdf_text'),
     requirePrintedTotal: matched?.requirePrintedTotal === true,
-    excludeTwoYearTerms: matched?.excludeTwoYearTerms === true,
+    excludeTwoYearTerms:
+      matched?.excludeTwoYearTerms ?? (matched?.date ?? stored.date).startsWith('2023-'),
   };
 }
 

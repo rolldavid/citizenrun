@@ -155,6 +155,8 @@ const PipelineEnvFields = z.object({
     .optional(),
   // PIPE-owner-saves: the owner's folder of files saved by hand; absent on GitHub Actions.
   OWNER_SAVES_DIR: z.string().max(MAX_VALUE_LENGTH).optional(),
+  // Optional local saved Civix candidate snapshot path or directory for tx-sos-unopposed.
+  TX_SOS_UNOPPOSED_SNAPSHOT_PATH: z.string().max(MAX_VALUE_LENGTH).optional(),
   // D-996: requests to one host in one UTC day; 0 means no cap, unset keeps the fetcher's default.
   PIPELINE_HOST_DAILY_CAP: z
     .string()
@@ -317,6 +319,8 @@ export type PipelineEnv = Readonly<{
   GITHUB_RUN_ATTEMPT?: number | undefined;
   /** An absolute path outside the repository: the folder `owner-saves load --from dir` reads (PIPE-owner-saves). */
   OWNER_SAVES_DIR?: string | undefined;
+  /** Optional local saved Civix candidate snapshot path or directory for tx-sos-unopposed. */
+  TX_SOS_UNOPPOSED_SNAPSHOT_PATH?: string | undefined;
   /** Requests to one host in one UTC day (D-996): 0 means no cap; unset keeps DAILY_CAP. */
   PIPELINE_HOST_DAILY_CAP?: number | undefined;
   /** True in a job that has a browser (PIPELINE_BROWSER=1, D-1005). */
@@ -413,6 +417,7 @@ export function loadEnv(
     GITHUB_RUN_ATTEMPT:
       parsed.GITHUB_RUN_ATTEMPT === undefined ? undefined : Number(parsed.GITHUB_RUN_ATTEMPT),
     OWNER_SAVES_DIR: parsed.OWNER_SAVES_DIR,
+    TX_SOS_UNOPPOSED_SNAPSHOT_PATH: parsed.TX_SOS_UNOPPOSED_SNAPSHOT_PATH,
     PIPELINE_HOST_DAILY_CAP:
       parsed.PIPELINE_HOST_DAILY_CAP === undefined
         ? undefined

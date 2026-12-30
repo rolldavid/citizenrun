@@ -1687,6 +1687,7 @@ import type {
 } from './local/later-vote-rows.ts';
 import { rowsBefore, shownBefore } from './local/crawled-winners.ts';
 import { nameParts, samePersonName } from './derive/moved-seats.ts';
+import { inferExpiringBoardSeats } from './derive/holders.ts';
 import { priorYearEndPeriod, readHolderBaseline } from './derive/baseline.ts';
 import { keepWinnerFirstDays } from './local/winner-first-day.ts';
 import { computeRecentTermStart } from './derive/seat-calendar.ts';
@@ -1694,6 +1695,7 @@ import { applyWinnerHolds } from './derive/winner-holds.ts';
 import { loadStateElections } from './shared/elections-io.ts';
 import { resolveTermStarts } from './shared/term-starts.ts';
 import type { TermStartTemplate } from './shared/term-starts.ts';
+import { isDynamicPrintedDate } from './shared/turnover.ts';
 import {
   PLACEHOLDER_BODY_MAX_SEATS,
   PLACEHOLDER_BODY_OFFICE_TYPES,
@@ -1778,8 +1780,19 @@ import type {
   BodyOffice,
   BodyWinnerKey,
   RecentOfficeTermStart,
+  SameNameCountyGuardContext,
   StoredBodyPage,
 } from './local/bodies.ts';
+import {
+  buildSameNameCountyIndex,
+  type SameNameCountyUnit,
+} from './local/same-name-county-guard.ts';
+import {
+  countyPapersForState,
+  loadHeldDiscoveriesSync,
+  vacancyRssFeedsForState,
+} from '../lib/held-discoveries.ts';
+import { forbiddenPlatformOfUrl } from '../crawl/registry-schema.ts';
 import {
   LOCAL_HOLDER_COUNTS,
   VacancyRowSchema,
@@ -6395,8 +6408,11 @@ export function placeDirectoryRows(input: {
         ...(row.office_title ? { officeTitle: row.office_title } : {}),
         ...(placedAsMayorFallback ? { placedAsMayorFallback: true as const } : {}),
         ...(sharedPersonOfficeKey !== undefined ? { sharedPersonOfficeKey } : {}),
-        // A list dated on the day of its reading states no day of its own.
-        ...(row.as_of !== undefined && row.as_of < row.read_on ? { listedOn: row.as_of } : {}),
+        // A list dated on the day of its reading or 1 day before (US date vs 03:17 UTC read)
+        // states no independent publication date of its own.
+        ...(row.as_of !== undefined && !isDynamicPrintedDate(row.as_of, row.read_on)
+          ? { listedOn: row.as_of }
+          : {}),
         ...(row.first_seen_on === undefined ? {} : { firstSeenOn: row.first_seen_on }),
       });
     }
@@ -13026,16 +13042,13 @@ async function runRosters(
       ...(meCertifiedNov2026Winners !== undefined ? { meCertifiedNov2026Winners } : {}),
       refs: input.refs,
       records: titles,
-      rows: (state === 'WY'
-        ? preferWyBudgetFormDirectoryHolders(
-            directories.read.payload.rows,
-            COUNTY_LOCAL_DIRECTORY_KEYS,
-          )
-        : directories.read.payload.rows
-      ).filter(
-        (row) =>
-          row.directory !== GA_GMA_CITIES.key && row.directory !== 'ne-lonm-municipal-websites',
-      ),
+      rows:
+        state === 'WY'
+          ? preferWyBudgetFormDirectoryHolders(
+              directories.read.payload.rows,
+              COUNTY_LOCAL_DIRECTORY_KEYS,
+            )
+          : directories.read.payload.rows,
       outcomes: directories.read.payload.outcomes,
       retainedChecks: directories.read.payload.retained_checks ?? {},
       attemptedAt: directories.read.payload.attempted_at ?? {},
@@ -13265,6 +13278,53 @@ async function runRosters(
     federalSites++;
   }
   if (federalSites > 0) add('fire_', { candidate_sites: federalSites });
+  // Feed address-only held discovery registries (held boards, council minutes, other-lane URLs,
+  // county local-vote papers, and free newspaper RSS feeds) into stage 9 site candidates and logs.
+  try {
+    const held = loadHeldDiscoveriesSync();
+    const knownUnitKeys = new Set(units.map((u) => u.source_key));
+    let heldCandidateSites = 0;
+    const pushHeldCandidate = (unitKey: string, url: string) => {
+      if (!knownUnitKeys.has(unitKey)) return;
+      if (!url.startsWith('https://') || forbiddenPlatformOfUrl(url) !== null) return;
+      const existing = candidates[unitKey] ?? [];
+      if (existing.some((c) => c.url === url) || existing.length >= 8) return;
+      candidates[unitKey] = [...existing, { url, found_via: 'state_directory' }];
+      heldCandidateSites += 1;
+    };
+    for (const entry of held.heldBoards.entries) {
+      if (entry.state === state && entry.unit_key !== undefined) {
+        pushHeldCandidate(entry.unit_key, entry.url);
+      }
+    }
+    for (const entry of held.councilMinutes.entries) {
+      if (entry.state === state) {
+        pushHeldCandidate(entry.unit_key, entry.url);
+      }
+    }
+    for (const entry of held.otherLanes.entries) {
+      if (entry.state === state && /^census:\d{6}$/u.test(entry.unit_key)) {
+        pushHeldCandidate(entry.unit_key, entry.url);
+      }
+    }
+    const stateCountyPapers = countyPapersForState(state, held);
+    const stateRssFeeds = vacancyRssFeedsForState(state, held);
+    if (
+      heldCandidateSites > 0 ||
+      stateCountyPapers.countyPapers.length > 0 ||
+      stateCountyPapers.multiBoardDirectories.length > 0 ||
+      stateRssFeeds.length > 0
+    ) {
+      add('held_', {
+        candidate_sites: heldCandidateSites,
+        county_papers: stateCountyPapers.countyPapers.length,
+        multi_board_directories: stateCountyPapers.multiBoardDirectories.length,
+        vacancy_rss_feeds: stateRssFeeds.length,
+      });
+    }
+  } catch {
+    // Optional held-discovery registries cannot break stage 9 when absent in isolated fixtures.
+  }
   if (!dryRun && Object.keys(candidates).length > 0) {
     try {
       await writeRosterState(
@@ -13369,6 +13429,7 @@ async function runRosters(
       results: stateResults,
       today: ctx.today,
     });
+    const sameNameCounty = buildStageSameNameCountyGuard(state, units, input.refs);
     const read = bodyFacts({
       bodies: bodies.bodies.filter((b) => !txStateManagedUnits.has(b.unit_key)),
       offices: bodyOffices,
@@ -13380,6 +13441,7 @@ async function runRosters(
       ...(input.previousHolderNames !== undefined
         ? { existingHolderKeysByOffice: input.previousHolderNames }
         : {}),
+      ...(sameNameCounty !== undefined ? { sameNameCounty } : {}),
     });
     add('body_', read.counts);
     appendAll(facts, read.facts);
@@ -13656,6 +13718,9 @@ async function runRosters(
     const { refusalAlarm: coRefusalAlarm, ...coNoticeNumericCounts } = notices.counts;
     add('co_notices_', { ...coNoticeNumericCounts, refusalAlarm: coRefusalAlarm ? 1 : 0 });
     appendAll(holdings, notices.holdings);
+    if (notices.vacancies.length > 0) {
+      appendAll(directoryVacancies, notices.vacancies);
+    }
     if (notices.facts.length > 0) {
       appendAll(facts, notices.facts);
       for (const fact of notices.facts) pushMeetingRuleFromFact(fact);
@@ -14726,13 +14791,70 @@ async function runRosters(
   });
   add('', kept.counts);
   for (const person of kept.people) mergedPeople.set(person.source_key, person);
+  // When only part of a multi-seat board is up and the current roster omits term ends,
+  // use certified winners from one term earlier and seat labels to mark expiring seats
+  // with `seat_up_next: true` so new certified winners take office cleanly without guessing.
+  const voteOfficeBySlug = new Map(voteOffices.map((o) => [o.slug, o]));
+  const keptByOffice = new Map<string, BOfficeholder[]>();
+  for (const row of kept.officeholders) {
+    if (row.until !== null) continue;
+    const list = keptByOffice.get(row.office_key) ?? [];
+    list.push(row);
+    keptByOffice.set(row.office_key, list);
+  }
+  const markedUpNextKeys = new Set<string>();
+  for (const [officeKey, members] of keptByOffice) {
+    const office = voteOfficeBySlug.get(officeKey);
+    if (office === undefined || office.seats <= 1) continue;
+    const votes = votesOf(officeKey);
+    const fullVotes = votes.filter((v) => !v.special);
+    const latestVote = fullVotes[0];
+    if (latestVote === undefined || latestVote.term !== 'running') continue;
+    const sameDayVotes = fullVotes.filter(
+      (v) => v.result.election_date === latestVote.result.election_date,
+    );
+    const winnerCount = sameDayVotes.reduce((sum, v) => sum + v.winners.length, 0);
+    if (winnerCount === 0 || winnerCount >= office.seats) continue;
+    const expiring = inferExpiringBoardSeats({
+      sourced: members,
+      claimFrom: latestVote.firstDay,
+      electionDate: latestVote.result.election_date,
+      termYears: office.term_years,
+      sameDay: sameDayVotes.map((v) => v.result),
+      prior: fullVotes
+        .filter((v) => v.result.election_date < latestVote.result.election_date)
+        .map((v) => v.result),
+      readingsOf: (h) => {
+        const person = mergedPeople.get(h.person_key);
+        if (person === undefined) return [];
+        const parts = parseName(person.name, 'auto');
+        return nameKeyReadings(parts);
+      },
+      partsOf: (h) => {
+        const person = mergedPeople.get(h.person_key);
+        return person === undefined ? null : parseName(person.name, 'auto');
+      },
+    });
+    // Only apply inferred seat_up_next when it does not exceed the number of seats elected.
+    if (expiring.size > 0 && expiring.size <= winnerCount) {
+      for (const key of expiring) markedUpNextKeys.add(key);
+    }
+  }
+  const annotatedHolders =
+    markedUpNextKeys.size === 0
+      ? kept.officeholders
+      : kept.officeholders.map((row) =>
+          row.seat_up_next === null && markedUpNextKeys.has(row.source_key)
+            ? { ...row, seat_up_next: true }
+            : row,
+        );
   const afterVote = holdListsOlderThanVote({
     state,
     today: ctx.today,
     heldBefore,
     offices: voteOffices,
     votesOf,
-    officeholders: kept.officeholders,
+    officeholders: annotatedHolders,
     people: kept.people,
     daysOf,
   });
@@ -15964,6 +16086,92 @@ export function makeS09Local(deps: S09LocalDeps): StageModule {
     run(ctx, state, opts) {
       return runState(ctx, deps, state, opts);
     },
+  };
+}
+
+/**
+ * Builds the state's `SameNameCountyGuardContext` for `bodyFacts` from stage 1 jurisdictions and
+ * office refs so body pages for same-name municipalities/townships in different counties must
+ * prove the target county (by text mention or validated unit website host) before members pass.
+ */
+export function buildStageSameNameCountyGuard(
+  state: string,
+  units: readonly BJurisdiction[],
+  refs: readonly OfficeRefRow[],
+): SameNameCountyGuardContext | undefined {
+  const unitByKey = new Map(units.map((u) => [u.source_key, u]));
+  const countyNameByKey = new Map<string, string>();
+  const countyNameByGeoid = new Map<string, string>();
+  const unitCountyGeoids = new Map<string, Set<string>>();
+
+  for (const unit of units) {
+    if (unit.kind === 'county') {
+      countyNameByKey.set(unit.source_key, unit.name);
+    }
+  }
+  for (const ref of refs) {
+    if (ref.county_geoid === null) continue;
+    const unit = unitByKey.get(ref.jurisdiction_key);
+    if (unit === undefined) continue;
+    if (unit.kind === 'county') {
+      countyNameByGeoid.set(ref.county_geoid, unit.name);
+    } else {
+      let geoids = unitCountyGeoids.get(ref.jurisdiction_key);
+      if (geoids === undefined) {
+        geoids = new Set();
+        unitCountyGeoids.set(ref.jurisdiction_key, geoids);
+      }
+      geoids.add(ref.county_geoid);
+    }
+  }
+
+  const guardUnits: SameNameCountyUnit[] = [];
+  const unitCounty = new Map<string, string>();
+  const provenHostsByUnit = new Map<string, Set<string>>();
+
+  for (const unit of units) {
+    if (unit.kind === 'county') continue;
+    let county: string | undefined;
+    if (unit.parent_key !== null) {
+      county = countyNameByKey.get(unit.parent_key);
+    }
+    if (county === undefined) {
+      const geoids = unitCountyGeoids.get(unit.source_key);
+      if (geoids !== undefined && geoids.size === 1) {
+        const [onlyGeoid] = geoids;
+        if (onlyGeoid !== undefined) county = countyNameByGeoid.get(onlyGeoid);
+      }
+    }
+    if (county === undefined) continue;
+    unitCounty.set(unit.source_key, county);
+    guardUnits.push({
+      state,
+      name: unit.name,
+      county,
+      kind: unit.kind,
+      unitKey: unit.source_key,
+    });
+    if (unit.website !== null && unit.website.trim() !== '') {
+      let hosts = provenHostsByUnit.get(unit.source_key);
+      if (hosts === undefined) {
+        hosts = new Set<string>();
+        provenHostsByUnit.set(unit.source_key, hosts);
+      }
+      hosts.add(unit.website);
+    }
+  }
+
+  if (unitCounty.size === 0) return undefined;
+  const stateCounties = new Set<string>([
+    ...countyNameByKey.values(),
+    ...countyNameByGeoid.values(),
+  ]);
+  return {
+    state,
+    index: buildSameNameCountyIndex(guardUnits),
+    unitCounty,
+    ...(provenHostsByUnit.size > 0 ? { provenHostsByUnit } : {}),
+    ...(stateCounties.size > 0 ? { stateCounties } : {}),
   };
 }
 
