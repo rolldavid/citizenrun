@@ -267,6 +267,7 @@ export function buildMinutesBodyRows(input: {
           versions.push(version);
         }
       }
+      const itemVoteBasis = item.voteBasis ?? 'named';
       rollCalls.push(
         MinutesRollCallRowSchema.parse({
           source_key: rollCallKey,
@@ -307,10 +308,16 @@ export function buildMinutesBodyRows(input: {
           }),
           read_from: 'minutes',
           source_quote: item.sourceQuote,
+          ...(itemVoteBasis === 'tally_derived' ? { vote_basis: 'tally_derived' as const } : {}),
         }),
+      );
+      bump(
+        counts,
+        itemVoteBasis === 'tally_derived' ? 'roll_calls_tally_derived' : 'roll_calls_named',
       );
       // Member votes through rule P1 only.
       for (const vote of item.votes) {
+        const voteBasis = vote.voteBasis ?? itemVoteBasis;
         const name = cutChars(vote.name.normalize('NFC').replace(/\s+/gu, ' ').trim(), NAME_MAX);
         const link = linkMinutesName({
           name,
@@ -352,6 +359,11 @@ export function buildMinutesBodyRows(input: {
           roll_call_key: rollCallKey,
           person_key: link.person,
           option: vote.option,
+          ...(voteBasis === 'tally_derived'
+            ? { vote_basis: 'tally_derived' as const }
+            : itemVoteBasis === 'tally_derived'
+              ? { vote_basis: 'named' as const }
+              : {}),
         });
         if (!parsedVote.success) {
           bump(counts, 'held_back_bad_person_key');
