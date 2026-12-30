@@ -35,10 +35,6 @@ describe("a user's profile fixtures", () => {
         'userFollowingOwner',
         'userSignedOut',
         'userLoggedOut',
-        'userReportOpen',
-        'userReportSending',
-        'userReportSent',
-        'userReportRateLimited',
         'userBlockOpen',
         'userBlockSending',
         'userBlockError',
@@ -67,10 +63,8 @@ describe("a user's profile fixtures", () => {
     });
     expect(data.profile.bio).toHaveLength(140);
     expect(data.profile.bio).toContain('https://example.test');
-    expect(data.menu.onReport).not.toBeNull();
     expect(data.menu.onBlock).not.toBeNull();
     expect(data.editHref).toBeNull();
-    expect(data.report.target).toBeNull();
     expect(data.block.target).toBeNull();
     expect(data.shareMenu.open).toBe(false);
     expect(data.followList).toBeNull();
@@ -88,7 +82,6 @@ describe("a user's profile fixtures", () => {
     expect(own.profile.isSelf).toBe(true);
     expect(own.editHref).toBe('/settings/profile');
     expect(own.onToggleFollow).toBeNull();
-    expect(own.menu.onReport).toBeNull();
     expect(own.menu.onBlock).toBeNull();
 
     expect(userData(userFixtures.userBlocked).blockedByViewer).toBe(true);
@@ -134,7 +127,6 @@ describe("a user's profile fixtures", () => {
     expect(data.onToggleFollow).toBeNull();
     expect(data.onOpenFollowers).toBeNull();
     expect(data.onOpenFollowing).toBeNull();
-    expect(data.menu.onReport).toBeNull();
     expect(data.menu.onBlock).toBeNull();
     expect(data.menu.onShare).not.toBeNull();
   });
@@ -148,7 +140,6 @@ describe("a user's profile fixtures", () => {
     expect(data.messageHref).toBeNull();
     expect(data.help).toBeNull();
     expect(data.editHref).toBeNull();
-    expect(data.menu.onReport).toBeNull();
     expect(data.publicPage?.signUpHref).toBe(`/sign-in?next=${encodeURIComponent('/u/test_bell')}`);
     expect(data.publicPage?.qr).toMatchObject({ appStoreUrl: null, playStoreUrl: null });
     for (const [name, state] of Object.entries(USER_STATES)) {
@@ -158,35 +149,16 @@ describe("a user's profile fixtures", () => {
   });
 
   it('the overlays over the ready profile, one flow at a time', () => {
-    const target = { type: 'user', id: userData(userFixtures.userDefault).profile.id };
-    expect(userData(userFixtures.userReportOpen).report).toMatchObject({ target, status: 'idle' });
-    expect(userData(userFixtures.userReportSending).report).toMatchObject({
-      target,
-      status: 'sending',
-    });
-    expect(userData(userFixtures.userReportSent).report).toMatchObject({ target, status: 'sent' });
-    expect(userData(userFixtures.userReportRateLimited).report).toMatchObject({
-      target,
-      status: 'error',
-      errorCode: 'rate_limited',
-    });
-    const blockTarget = { userId: target.id, handle: 'test_bell' };
+    const blockTarget = {
+      userId: userData(userFixtures.userDefault).profile.id,
+      handle: 'test_bell',
+    };
     expect(userData(userFixtures.userBlockOpen).block).toMatchObject({
       target: blockTarget,
       status: 'idle',
     });
     expect(userData(userFixtures.userBlockSending).block.status).toBe('sending');
     expect(userData(userFixtures.userBlockError).block.status).toBe('error');
-    for (const name of ['userReportOpen', 'userReportSending', 'userReportSent']) {
-      const state = USER_STATES[name];
-      if (state === undefined) throw new Error(name);
-      expect(userData(state).block.target, name).toBeNull();
-    }
-    for (const name of ['userBlockOpen', 'userBlockSending', 'userBlockError']) {
-      const state = USER_STATES[name];
-      if (state === undefined) throw new Error(name);
-      expect(userData(state).report.target, name).toBeNull();
-    }
     const shareMenu = userData(userFixtures.userShareMenu).shareMenu;
     expect(shareMenu).toMatchObject({ open: true, items: ['shareLink', 'copyLink'] });
     expect(shareMenu.extraItems.map((item) => item.id)).toEqual(['sendInMessage']);
@@ -253,7 +225,6 @@ describe("a person's page fixtures", () => {
         'personLongName',
         'personLongText',
         'personTextScale',
-        'personReportSheet',
         'personShareMenu',
         'personMessage',
         'personUnclaimed',
@@ -292,9 +263,7 @@ describe("a person's page fixtures", () => {
   it('every ready state offers Share and Report and never Block', () => {
     for (const [name, vm] of Object.entries(PERSON_STATES)) {
       if (vm.status !== 'ready') continue;
-      expect(vm.data.menu.onShare, name).not.toBeNull();
-      expect(vm.data.menu.onReport, name).not.toBeNull();
-      expect(vm.data.menu.onBlock, name).toBeNull();
+      expect(vm.data.share, name).not.toBeNull();
       expect(vm.data.share, name).not.toBeNull();
     }
   });
@@ -306,12 +275,7 @@ describe("a person's page fixtures", () => {
     expect(personData(personFixtures.personOfficeholder).person.nameAsFiled).toBeNull();
   });
 
-  it('the report sheet and the share menu', () => {
-    const data = personData(personFixtures.personReportSheet);
-    expect(data.report).toMatchObject({
-      target: { type: 'person', id: data.person.id },
-      status: 'idle',
-    });
+  it('the share menu', () => {
     expect(personData(personFixtures.personShareMenu).shareMenu).toMatchObject({
       open: true,
       items: ['shareLink', 'copyLink'],

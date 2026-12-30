@@ -14,7 +14,6 @@ export const common = {
   cancel: 'Cancel',
   yes: 'Yes',
   no: 'No',
-  report: 'Report',
   block: 'Block @{{handle}}',
   delete: 'Delete',
   confirmBeforeFiling: 'Confirm with your election office.',

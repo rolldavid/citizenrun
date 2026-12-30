@@ -241,7 +241,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(65);
+    expect(Object.keys(FIXTURES)).toHaveLength(64);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -273,16 +273,16 @@ describe('PersonScreenView', () => {
     expect(website.textContent).toBe('Website');
     expect(nameOf(website)).toBe('Website, carolwynn.example, opens in your browser');
     expect(website.getAttribute('href')).toBe('https://carolwynn.example');
-    // The back button, the menu, the offices held, the office and the website: nothing else can be
+    // The back button, sharing, the offices held, the office and the website: nothing else can be
     // pressed.
     expect(controls().map((each) => each.getAttribute('data-testid'))).toEqual([
       'shell.app-bar-back',
-      'person.more-bar',
+      'person.share',
       'person.part-offices',
       'person.office',
       'person.website',
     ]);
-    expect(nameOf(screen.getByTestId('person.more-bar'))).toBe('More actions');
+    expect(nameOf(screen.getByTestId('person.share'))).toBe('Share');
     for (const name of ['Follow', 'Claim this profile', 'Donate', 'Volunteer', "I'll help"]) {
       expect(screen.queryByRole('button', { name }), name).toBeNull();
       expect(screen.queryByRole('link', { name }), name).toBeNull();
@@ -374,85 +374,36 @@ describe('PersonScreenView', () => {
     }
   });
 
-  it('the menu offers Share and Report', () => {
-    setViewport(...COMPACT);
-    const onShare = vi.fn<() => void>();
-    const onReport = vi.fn<() => void>();
-    const base = dataOf(fixtures.personOfficeholder);
-    draw({
-      status: 'ready',
-      data: { ...base, menu: { ...base.menu, onShare, onReport } },
-      refreshing: false,
-      stale: false,
-    });
-    expect(screen.queryByRole('menu')).toBeNull();
-    fireEvent.click(screen.getByTestId('person.more-bar'));
-    const items = within(screen.getByRole('menu')).getAllByRole('menuitem');
-    expect(items.map((item) => item.getAttribute('data-testid'))).toEqual([
-      'person.menu-share',
-      'person.menu-report',
-    ]);
-    expect(items.map(nameOf)).toEqual(['Share', 'Report']);
-    fireEvent.click(screen.getByTestId('person.menu-report'));
-    expect(onReport).toHaveBeenCalledTimes(1);
-    expect(onShare).not.toHaveBeenCalled();
-  });
-
-  it('the menu stands in the bar on the hero at every width', () => {
+  it('sharing is all the bar on the hero offers, at every width', () => {
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
-      draw(fixtures.personUnclaimed);
+      const share = vi.fn<() => void>();
+      draw(withData(fixtures.personUnclaimed, { share }));
       const hero = screen.getByTestId('person.hero');
       expect(within(hero).getByTestId('shell.app-bar-back')).toBeTruthy();
-      fireEvent.click(within(hero).getByTestId('person.more-bar'));
-      expect(within(screen.getByRole('menu')).getAllByRole('menuitem').map(nameOf)).toEqual([
-        'Share',
-        'Report',
-      ]);
+      expect(within(hero).queryByRole('button', { name: 'More actions' })).toBeNull();
+      fireEvent.click(within(hero).getByTestId('person.share'));
+      expect(share).toHaveBeenCalledTimes(1);
     }
     setViewport(...COMPACT);
   });
 
-  it("a person's menu has no Block", () => {
+  it('nobody is offered a report or a block, whoever the page is about', () => {
     setViewport(...COMPACT);
-    const base = dataOf(fixtures.personOfficeholder);
-    // Even where a view-model offered one: a person from public records is no account to block.
-    draw({
-      status: 'ready',
-      data: { ...base, menu: { ...base.menu, onBlock: vi.fn<() => void>() } },
-      refreshing: false,
-      stale: false,
-    });
-    fireEvent.click(screen.getByTestId('person.more-bar'));
-    const menu = screen.getByRole('menu');
-    expect(within(menu).queryByTestId('person.menu-block')).toBeNull();
-    expect(menu.textContent).not.toMatch(/block/i);
+    for (const page of [fixtures.personOfficeholder, fixtures.personClaimed]) {
+      draw(page);
+      for (const name of [/report/iu, /block/iu]) {
+        expect(screen.queryByRole('button', { name })).toBeNull();
+        expect(screen.queryByRole('menuitem', { name })).toBeNull();
+      }
+    }
   });
 
-  it('a visitor is offered Share alone', () => {
+  it('the share menu opens over the page', () => {
     setViewport(...COMPACT);
-    const base = dataOf(fixtures.personOfficeholder);
-    draw({
-      status: 'ready',
-      data: { ...base, menu: { ...base.menu, onReport: null } },
-      refreshing: false,
-      stale: false,
-    });
-    fireEvent.click(screen.getByTestId('person.more-bar'));
-    expect(within(screen.getByRole('menu')).getAllByRole('menuitem').map(nameOf)).toEqual([
-      'Share',
-    ]);
-  });
-
-  it('the report sheet and the share menu open over the page', () => {
-    setViewport(...COMPACT);
-    draw(fixtures.personReportSheet);
-    expect(screen.getByTestId('safety.report-sheet')).toBeTruthy();
-    expect(screen.getByTestId('person.hero')).toBeTruthy();
     draw(fixtures.personShareMenu);
     expect(screen.getByTestId('safety.share-menu')).toBeTruthy();
     draw(fixtures.personOfficeholder);
-    expect(screen.queryByTestId('safety.report-sheet')).toBeNull();
     expect(screen.queryByTestId('safety.share-menu')).toBeNull();
   });
 
@@ -463,7 +414,7 @@ describe('PersonScreenView', () => {
     const header = screen.getByTestId('person.hero');
     expect(header.textContent).toContain('Democratic');
     // It is a word: nothing to press but the bar's own two controls.
-    expect(pressableIds(header)).toEqual(['shell.app-bar-back', 'person.more-bar']);
+    expect(pressableIds(header)).toEqual(['shell.app-bar-back', 'person.share']);
   });
 
   it('a party its sources differ on is not said', () => {
@@ -1956,7 +1907,7 @@ describe('The candidate profile', () => {
     // The bar's own two, and nothing under the page.
     expect(pressableIds(screen.getByTestId('person.hero'))).toEqual([
       'shell.app-bar-back',
-      'person.more-bar',
+      'person.share',
     ]);
     expect(screen.queryByTestId('person.action-bar')).toBeNull();
     // Whatever else the view-model holds: a retired profile offers nothing and says nothing more.
@@ -1970,7 +1921,7 @@ describe('The candidate profile', () => {
     expect(screen.getByTestId('person.notice-retired')).toBeTruthy();
     expect(pressableIds(screen.getByTestId('person.hero'))).toEqual([
       'shell.app-bar-back',
-      'person.more-bar',
+      'person.share',
     ]);
     expect(screen.queryByTestId('person.action-bar')).toBeNull();
     expect(screen.queryByTestId('person.help-notice')).toBeNull();
@@ -2109,9 +2060,6 @@ describe('The candidate profile', () => {
     const timeline = screen.getByTestId('person.timeline');
     expect(within(timeline).getAllByTestId('person.candidacy-office').length).toBeGreaterThan(0);
     expect(within(timeline).queryAllByRole('button')).toEqual([]);
-    // A report of the profile itself stays in the page's own menu.
-    fireEvent.click(screen.getByTestId('person.more-bar'));
-    expect(within(screen.getByRole('menu')).getByTestId('person.menu-report')).toBeTruthy();
   });
 
   it('with no connection the actions that write wait and the ones that open a page stay', () => {
@@ -2476,55 +2424,20 @@ describe('the person page of a visitor with no session on the web', () => {
 });
 
 describe('sharing from the page of a person', () => {
-  const withShare = (
-    share: () => void,
-    from: PersonViewModel = fixtures.personOfficeholder,
-  ): PersonViewModel => ({
-    ...(from as Extract<PersonViewModel, { status: 'ready' }>),
-    data: { ...dataOf(from), share, menu: { ...dataOf(from).menu, onShare: share } },
-  });
-
-  it.each([
-    ['a phone', COMPACT],
-    ['a tablet', MEDIUM],
-    ['a desktop', EXPANDED],
-  ] as const)(
-    'while sharing is open the icon stands on the page of %s, out of the menu',
-    (_, at) => {
-      openSharing();
-      setViewport(at[0], at[1]);
-      const share = vi.fn<() => void>();
-      draw(withShare(share));
-      fireEvent.click(screen.getByTestId('person.share'));
-      expect(share).toHaveBeenCalledTimes(1);
-      fireEvent.click(screen.getByTestId(at === COMPACT ? 'person.more-bar' : 'person.more-bar'));
-      expect(screen.queryByRole('menuitem', { name: 'Share' })).toBeNull();
-    },
-  );
-
-  // The two end the page's bar: the icon comes before the menu, which stays the last.
+  // The icon ends the page's bar, whether sharing goes through the app's window or the device's.
   it.each([
     ['an officeholder', fixtures.personOfficeholder],
     ['a person with an account', fixtures.personClaimed],
-  ] as const)('on the page of %s the way to the menu keeps its place', (_, page) => {
+  ] as const)('on the page of %s the icon keeps its place', (_, page) => {
     setViewport(...EXPANDED);
-    draw(withShare(vi.fn<() => void>(), page));
-    const before = screen.getByTestId('person.more-bar');
+    const share = vi.fn<() => void>();
+    draw(withData(page, { share }));
+    const before = screen.getByTestId('person.share');
     act(openSharing);
-    const more = screen.getByTestId('person.more-bar');
-    expect(more).toBe(before);
-    expect(
-      more.compareDocumentPosition(screen.getByTestId('person.share')) &
-        Node.DOCUMENT_POSITION_PRECEDING,
-    ).not.toBe(0);
-  });
-
-  it('while sharing is closed it stays in the menu', () => {
-    setViewport(...COMPACT);
-    draw(withShare(vi.fn<() => void>()));
-    expect(screen.queryByTestId('person.share')).toBeNull();
-    fireEvent.click(screen.getByTestId('person.more-bar'));
-    expect(screen.queryByRole('menuitem', { name: 'Share' })).not.toBeNull();
+    const after = screen.getByTestId('person.share');
+    expect(after).toBe(before);
+    fireEvent.click(after);
+    expect(share).toHaveBeenCalledTimes(1);
   });
 });
 

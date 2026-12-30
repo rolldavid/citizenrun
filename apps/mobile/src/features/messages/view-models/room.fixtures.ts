@@ -217,7 +217,7 @@ const roomMember: RoomMember = {
   onCopy: noop,
   onRemove: noop,
   onReportMessage: noop,
-  onReportRoom: noop,
+  onReportRoom: null,
   onToggleMute: noop,
   onLeave: noop,
   leaving: false,
@@ -370,6 +370,7 @@ export const roomGroup = member({
   room: GROUP,
   recordHref: null,
   onOpenGroup: noop,
+  onReportRoom: noop,
   onHandOver: noop,
 });
 /** A video, a file and a photo in a group, somebody else's and one's own. */
@@ -377,6 +378,7 @@ export const roomGroupFiles = member({
   room: GROUP,
   recordHref: null,
   onOpenGroup: noop,
+  onReportRoom: noop,
   entries: [
     entry(message(41, '15:41', LEE, 'The way to the hall.', { attachment: WALK })),
     entry(message(45, '15:45', MORGAN, 'This is the last one.', { attachment: AGENDA })),
@@ -468,9 +470,6 @@ function outside(state: DiscussionState, justLeft = false): RoomViewModel {
     justLeft,
     joining: false,
     onJoin: noop,
-    onReport: noop,
-    report: fixtureReportFlow(),
-    block: fixtureBlockFlow(),
   });
 }
 

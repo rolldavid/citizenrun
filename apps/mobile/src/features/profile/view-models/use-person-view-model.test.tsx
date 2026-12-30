@@ -257,42 +257,6 @@ describe('usePersonViewModel', () => {
     expect(stub.requests.some((request) => request.path.endsWith('/money'))).toBe(false);
   });
 
-  it('a signed-in viewer can report the profile', async () => {
-    writeMeToCache(queryClient.get(), fixtureMe());
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
-    const hook = await loaded();
-    const { menu } = readyOf(hook.result.current);
-    expect(menu.onShare).not.toBeNull();
-    act(() => {
-      menu.onReport?.();
-    });
-    expect(readyOf(hook.result.current).report.target).toEqual({ type: 'person', id: CAROL.id });
-    act(() => {
-      menu.onReportDiscussion?.();
-    });
-    expect(readyOf(hook.result.current).report.target).toEqual({
-      type: 'person_discussion',
-      id: CAROL.id,
-    });
-  });
-
-  it('a visitor can only share', async () => {
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
-    const hook = await loaded();
-    const { menu } = readyOf(hook.result.current);
-    expect(menu.onShare).not.toBeNull();
-    expect(menu.onReport).toBeNull();
-    expect(menu.onReportDiscussion).toBeNull();
-  });
-
-  it('a person cannot be blocked', async () => {
-    writeMeToCache(queryClient.get(), fixtureMe());
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
-    const hook = await loaded();
-    expect(readyOf(hook.result.current).menu.onBlock).toBeNull();
-    expect(readyOf(hook.result.current).block.target).toBeNull();
-  });
-
   it("sharing prepares the person's link", async () => {
     stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
     const hook = await loaded();

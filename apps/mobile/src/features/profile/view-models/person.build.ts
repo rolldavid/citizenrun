@@ -9,7 +9,7 @@ import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
 import type { ViewerIssue } from '@/lib/view-models/win.types';
 
 import type { ItemFocus, RecordSectionModel } from '@/features/record';
-import type { Href, ItemMenu, ReportFlow } from '@/lib/view-models/common.types';
+import type { Href } from '@/lib/view-models/common.types';
 
 import type { PersonReadyData, PersonSocialKey } from './person.types';
 import { showsSolicitingControl } from './soliciting';
@@ -185,34 +185,6 @@ export function buildPerson({
     positions: positionsOf(person.positions, viewerIssues),
     support: supportLinksOf(person),
     onRefresh,
-  };
-}
-
-/** The page's menu: Share, and Report to a signed-in viewer; a person cannot be blocked. */
-export function personMenu(input: {
-  personId: string;
-  signedIn: boolean;
-  share: () => void;
-  report: Pick<ReportFlow, 'onOpen'>;
-}): ItemMenu {
-  const { personId, report } = input;
-  return {
-    onShare: input.share,
-    onWhy: null,
-    onHide: null,
-    onReport: input.signedIn
-      ? () => {
-          report.onOpen({ type: 'person', id: personId });
-        }
-      : null,
-    onReportDiscussion: input.signedIn
-      ? () => {
-          report.onOpen({ type: 'person_discussion', id: personId });
-        }
-      : null,
-    onBlock: null,
-    onRemoveTag: null,
-    onDelete: null,
   };
 }
 

@@ -15,16 +15,13 @@ import {
 import { PERSON_SECTION_PARTS, mayHoldRecord } from '@/features/profile/view-models/person-parts';
 import type { PersonPartId, PersonSection } from '@/features/profile/view-models/person-parts';
 import type { PersonViewModel } from '@/features/profile/view-models/person.types';
-import { SafetyOverlays, ShareMenu } from '@/features/safety';
+import { ShareMenu } from '@/features/safety';
 import type { DiscussSlot } from '@/lib/discuss-slot';
 import { nextDayIn, useNow } from '@/lib/now';
-import { useShareOffer } from '@/lib/shares-open';
 import { DetailLink, DetailRow } from '@/ui/components/detail-row';
 import { PageBlock, PageScroll } from '@/ui/components/hero-page-scroll';
-import { Menu } from '@/ui/components/menu';
 import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
-import { presentItemMenu } from '@/ui/present/item-menu';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { PAGE_TOP, useHeroPage } from '@/ui/shells/use-hero-page';
 import { space } from '@/ui/tokens';
@@ -109,7 +106,6 @@ function WholePerson({
   const frame = useHeroPage();
   const { wide, spare } = frame;
   const anchor = useRef<HostInstance>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const linksSheet = useLinksSheet(owner);
 
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -184,14 +180,9 @@ function WholePerson({
       ? [{ text: t('profile:own.photoPending'), testID: PERSON_TEST_IDS.photoPending }]
       : [];
 
-  // A person is no account: the menu names none, so it never offers a block.
-  // While sharing is open the page has the share icon in its own place, so the menu is without it.
-  const sharesOpen = useShareOffer();
-  const share = sharesOpen ? data.share : null;
-  const items = presentItemMenu(share === null ? data.menu : { ...data.menu, onShare: null }, t, {
-    handle: null,
-    deleteLabel: 'plain',
-  });
+  // Sharing is all the page's bar offers: a person is no account to block, and only a message is
+  // reported.
+  const { share } = data;
 
   const aside = hasPersonAside(data, support, besideMoney, wide) ? (
     <PersonAside
@@ -230,7 +221,7 @@ function WholePerson({
             title: header.name,
             onBack,
             actionRef: anchor,
-            lead:
+            action:
               share === null
                 ? null
                 : {
@@ -238,17 +229,6 @@ function WholePerson({
                     label: t('common:ui.actions.share'),
                     onPress: share,
                     testID: PERSON_TEST_IDS.share,
-                  },
-            action:
-              items.length === 0
-                ? null
-                : {
-                    icon: 'more',
-                    label: t('common:ui.more'),
-                    onPress: () => {
-                      setMenuOpen(true);
-                    },
-                    testID: PERSON_TEST_IDS.moreBar,
                   },
           }}
         />
@@ -356,22 +336,11 @@ function WholePerson({
         </View>
       </PageScroll>
       {asksRecord ? <RecordProbe data={data} onFound={onRecordFound} /> : null}
-      <Menu
-        open={menuOpen}
-        onClose={() => {
-          setMenuOpen(false);
-        }}
-        anchor={anchor}
-        items={items}
-        label={t('common:ui.more')}
-        testID={PERSON_TEST_IDS.menu}
-      />
       <ShareMenu vm={data.shareMenu} anchor={anchor} />
       {claim === null ? null : <ClaimDialog claim={claim} t={t} />}
       {owner === null ? null : (
         <LinksSheet owner={owner} person={person} state={linksSheet} t={t} />
       )}
-      <SafetyOverlays report={data.report} block={data.block} />
     </Screen>
   );
 }

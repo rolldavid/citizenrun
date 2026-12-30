@@ -19,13 +19,7 @@ import {
   fixturePositionTemplate,
 } from '@/lib/view-models/__fixtures__/civic';
 import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
-import {
-  FIXTURE_AMES_ID,
-  fixtureBlockFlow,
-  fixtureItemMenu,
-  fixtureReportFlow,
-  fixtureShareMenu,
-} from '@/lib/view-models/__fixtures__/social';
+import { FIXTURE_AMES_ID, fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
 import { AVATAR_PHOTO_FIXTURE } from '@/ui/components/__fixtures__/avatar-photo';
 import { FIXTURE_PHOTO_4X5 } from '@/ui/components/__fixtures__/media';
 
@@ -188,9 +182,6 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     support: supportLinksOf(person),
     share: noop,
     shareMenu: fixtureShareMenu(),
-    menu: fixtureItemMenu({ onShare: noop, onReport: noop }),
-    report: fixtureReportFlow(),
-    block: fixtureBlockFlow(),
     messageHref: null,
     onAskToMessage: null,
     publicPage: null,
@@ -376,11 +367,6 @@ export const personLongText: PersonViewModel = ready(
     true,
   ),
 );
-
-export const personReportSheet: PersonViewModel = ready({
-  ...personReadyData,
-  report: fixtureReportFlow({ target: { type: 'person', id: CAROL_WYNN.id } }),
-});
 
 export const personShareMenu: PersonViewModel = ready({
   ...personReadyData,

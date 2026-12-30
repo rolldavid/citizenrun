@@ -213,7 +213,7 @@ beforeAll(async () => {
 
 describe('UserProfileScreenView', () => {
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(30);
+    expect(Object.keys(FIXTURES)).toHaveLength(26);
   });
 
   // One case a theme and a width, so each stays short on a slow machine.
@@ -429,33 +429,27 @@ describe('UserProfileScreenView', () => {
 
   it('the menu offers Share, Report and Block @test_bell', () => {
     const onShare = vi.fn<() => void>();
-    const onReport = vi.fn<() => void>();
     const onBlock = vi.fn<() => void>();
     const { menu } = fixtures.userDefault.data;
-    draw(withData(fixtures.userDefault, { menu: { ...menu, onShare, onReport, onBlock } }));
+    draw(withData(fixtures.userDefault, { menu: { ...menu, onShare, onBlock } }));
     expect(screen.queryByRole('menu')).toBeNull();
     const items = within(openMenu()).getAllByRole('menuitem');
     expect(items.map((item) => item.getAttribute('data-testid'))).toEqual([
       'profile.menu-share',
-      'profile.menu-report',
       'profile.menu-block',
     ]);
-    expect(items.map(nameOf)).toEqual(['Share', 'Report', 'Block @test_bell']);
+    expect(items.map(nameOf)).toEqual(['Share', 'Block @test_bell']);
     fireEvent.click(screen.getByTestId('profile.menu-block'));
     expect(onBlock).toHaveBeenCalledTimes(1);
     expect(onShare).not.toHaveBeenCalled();
-    expect(onReport).not.toHaveBeenCalled();
   });
 
-  it('the report sheet, the block dialog and the share menu open over the profile', () => {
-    draw(fixtures.userReportOpen);
-    expect(screen.getByTestId('safety.report-sheet')).toBeTruthy();
+  it('the block dialog and the share menu open over the profile', () => {
     draw(fixtures.userBlockOpen);
     expect(screen.getByTestId('safety.block-dialog')).toBeTruthy();
     draw(fixtures.userShareMenu);
     expect(screen.getByTestId('safety.share-menu')).toBeTruthy();
     draw(fixtures.userDefault);
-    expect(screen.queryByTestId('safety.report-sheet')).toBeNull();
     expect(screen.queryByTestId('safety.block-dialog')).toBeNull();
     expect(screen.queryByTestId('safety.share-menu')).toBeNull();
   });

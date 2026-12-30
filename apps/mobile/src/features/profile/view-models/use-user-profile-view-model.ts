@@ -2,7 +2,7 @@ import type { UserProfile } from '@citizenrun/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { usePublicPageChrome } from '@/features/nudges';
-import { useBlockFlow, useReportFlow, useUnblockUser } from '@/features/safety';
+import { useBlockFlow, useUnblockUser } from '@/features/safety';
 import { useMe } from '@/features/system';
 import { publicPageUrl, replaceWith } from '@/lib/navigation';
 import { askForAccount } from '@/lib/pending-action';
@@ -46,7 +46,6 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
   const profile = useUserProfileQuery(handle, page);
   const { toggle } = useUserFollowToggle();
   const shareMenu = useShareMenu();
-  const report = useReportFlow();
   const { unblock } = useUnblockUser();
 
   // The last profile read, for the block's answer, which arrives outside a render.
@@ -158,7 +157,6 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
         onUnblock,
         share,
         shareMenu: shareMenu.vm,
-        report,
         block,
         followList: lists.followList,
         onOpenFollowers: lists.onOpenFollowers,
