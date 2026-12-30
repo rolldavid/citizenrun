@@ -10,7 +10,14 @@ const t = englishT();
 const text = (noDate: Partial<NoDate>, kind: Kind = 'township', name = 'Wren town') =>
   noDateText(
     {
-      noDate: { reason: 'set_locally', from: null, to: null, ...noDate },
+      noDate: {
+        reason: 'set_locally',
+        from: null,
+        to: null,
+        dates: null,
+        filingWindows: null,
+        ...noDate,
+      },
       jurisdiction: { kind, name },
     },
     t,

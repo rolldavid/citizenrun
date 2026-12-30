@@ -87,18 +87,19 @@ function formatFilingWindowRange(
 }
 
 function statutoryDaysText(
-  dates: readonly string[] | undefined,
+  dates: readonly string[] | null | undefined,
   filingWindows:
     | readonly {
         readonly electionDate: string;
         readonly opensOn: string | null;
         readonly closesOn: string | null;
       }[]
+    | null
     | undefined,
   t: TFunction,
   locale: string,
 ): string | null {
-  if (dates === undefined || dates.length === 0) {
+  if (dates === undefined || dates === null || dates.length === 0) {
     return null;
   }
   const formattedDays = dates.map((d) => formatDate(d, locale, 'long'));

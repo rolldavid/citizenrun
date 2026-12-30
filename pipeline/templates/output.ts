@@ -56,14 +56,19 @@ export function citedConfidence(out: TemplateOutput, path: string): 'medium' | '
   return markOf(out, path)?.grounded === true ? 'medium' : 'low';
 }
 
-export type CitedMetaNode = CitedNode & { readonly default?: true | undefined };
+export type CitedMetaNode = {
+  readonly source_url: string;
+  readonly quote: string | null;
+  readonly citation: string;
+  readonly default?: true | undefined;
+};
 
 /** The `field_meta` entry of a cited value: its source, quote, level, last check and citation. */
 export function citedMeta(out: TemplateOutput, path: string, node: CitedMetaNode): FieldMetaRow {
   return FieldMetaRowSchema.parse({
     source_url: node.source_url,
     quote: node.quote,
-    confidence: node.default === true ? 'low' : citedConfidence(out, path),
+    confidence: node.default === true || node.quote === null ? 'low' : citedConfidence(out, path),
     checked_at: markOf(out, path)?.checked_at ?? out.checked_at,
     rule_citation: node.citation,
   });

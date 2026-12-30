@@ -152,30 +152,38 @@ describe('Georgia municipal family', () => {
   });
 
   it('a city without a read charter', () => {
-    // Ordinary cities without a read charter take the statutory city-council entry with unknown
-    // seat count, odd-year general municipal elections (O.C.G.A. § 21-2-9(c)), and elected_in_part
-    // set so staggered seats receive odd-year dates.
+    // Ordinary cities without a read charter take the generic statutory mayor and city-council
+    // entries with unknown seat count, odd-year general municipal elections (O.C.G.A. § 21-2-9(c)),
+    // and elected_in_part set so staggered seats receive odd-year dates.
     expect(rows(MOUNTAIN_PARK)).toEqual([
       ['Mountain Park city City Council', 'city-council', 1, false],
+      ['Mountain Park city Mayor', 'mayor', 1, false],
     ]);
-    const [office] = officesOf(run, MOUNTAIN_PARK);
-    expect([office?.term_years, office?.partisan, office?.pay_annual_cents]).toEqual([
+    const council = officeTitled(MOUNTAIN_PARK, 'Mountain Park city City Council');
+    expect([council?.term_years, council?.partisan, council?.pay_annual_cents]).toEqual([
       null,
-      null,
+      false,
       null,
     ]);
-    expect(datesOf(MOUNTAIN_PARK, 'Mountain Park city City Council')).toEqual([
+    const expectedDates: [string, string, string | null][] = [
       ['2025-11-04', 'general', null],
       ['2025-12-02', 'general_runoff', null],
       ['2027-11-02', 'general', null],
       ['2027-11-30', 'general_runoff', null],
       ['2029-11-06', 'general', null],
-    ]);
+    ];
+    expect(datesOf(MOUNTAIN_PARK, 'Mountain Park city City Council')).toEqual(expectedDates);
+    expect(datesOf(MOUNTAIN_PARK, 'Mountain Park city Mayor')).toEqual(expectedDates);
     const councilEntry = fragment.template.government_types
       .flatMap((t) => t.offices)
       .find((o) => o.key === 'city-council');
     expect(councilEntry?.elected_in_part?.value).toBe(true);
     expect(councilEntry?.seat_count_known).toBe(false);
+    const mayorEntry = fragment.template.government_types
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === 'mayor');
+    expect(mayorEntry?.elected_in_part?.value).toBe(true);
+    expect(mayorEntry?.seat_count_known).toBe(false);
   });
 
   it('a consolidated government takes its charter mayor and commission', () => {

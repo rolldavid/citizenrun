@@ -549,16 +549,15 @@ function noDateOf(
     reason,
     from,
     to,
-    ...(dates !== undefined ? { dates } : {}),
-    ...(rawWindows !== undefined
-      ? {
-          filingWindows: rawWindows.map((w) => ({
+    dates: dates ?? null,
+    filingWindows:
+      rawWindows !== undefined
+        ? rawWindows.map((w) => ({
             electionDate: w.election_date,
             opensOn: w.opens_on,
             closesOn: w.closes_on,
-          })),
-        }
-      : {}),
+          }))
+        : null,
   };
 }
 

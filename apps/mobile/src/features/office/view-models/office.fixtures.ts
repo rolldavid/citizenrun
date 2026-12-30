@@ -1178,7 +1178,7 @@ export const officeNoElection: OfficeViewModel = ready(
 export const officeNoDateWindow: OfficeViewModel = ready(
   withOffice({
     ...NO_ELECTION,
-    noDate: { reason: 'window', from: '01-01', to: '02-29' },
+    noDate: { reason: 'window', from: '01-01', to: '02-29', dates: null, filingWindows: null },
     fieldMeta: {
       ...fieldMetaWithout('filingDeadline'),
       noDate: {

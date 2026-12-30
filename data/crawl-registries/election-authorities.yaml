@@ -9403,7 +9403,7 @@
     - url: 'https://www.browncountywi.gov/departments/county-clerk/elections/spring-2027-brown-county-candidate-tracking/'
       page_kind: candidate_list_page
   listed_by:
-    source: wi-county-election-offices
+    source: wi-wec-clerks
     page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
@@ -9419,7 +9419,7 @@
     - url: 'https://www.crawfordcountywi.gov/departments/countyclerk/Elections/SampleBallots'
       page_kind: notice
   listed_by:
-    source: wi-county-election-offices
+    source: wi-wec-clerks
     page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
@@ -9437,7 +9437,7 @@
     - url: 'https://www.douglascountywi.gov/1131/Sample-Ballots'
       page_kind: notice
   listed_by:
-    source: wi-county-election-offices
+    source: wi-wec-clerks
     page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
@@ -9453,7 +9453,7 @@
     - url: 'https://co.forest.wi.gov/elections-1'
       page_kind: notice
   listed_by:
-    source: wi-county-election-offices
+    source: wi-wec-clerks
     page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
@@ -9469,7 +9469,7 @@
     - url: 'https://www.kewauneeco.org/departments/county-clerk/elections/candidate-information/'
       page_kind: candidate_list_page
   listed_by:
-    source: wi-county-election-offices
+    source: wi-wec-clerks
     page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
@@ -9485,7 +9485,7 @@
     - url: 'https://www.co.lincoln.wi.us/departments/county-clerk/election-information/candidate-information/'
       page_kind: candidate_list_page
   listed_by:
-    source: wi-county-election-offices
+    source: wi-wec-clerks
     page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
@@ -9501,7 +9501,7 @@
     - url: 'https://www.oneidacountywi.gov/wp-content/uploads/Sample-Ballots-All-Towns-2.pdf'
       page_kind: notice
   listed_by:
-    source: wi-county-election-offices
+    source: wi-wec-clerks
     page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
@@ -9517,7 +9517,7 @@
     - url: 'https://www.co.pepin.wi.us/election'
       page_kind: candidate_list_page
   listed_by:
-    source: wi-county-election-offices
+    source: wi-wec-clerks
     page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
@@ -9533,7 +9533,7 @@
     - url: 'https://www.co.sauk.wi.us/countyclerk/election-candidates-results'
       page_kind: candidate_list_page
   listed_by:
-    source: wi-county-election-offices
+    source: wi-wec-clerks
     page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
@@ -9549,7 +9549,7 @@
     - url: 'https://www.sawyercounty.gov/324/Election-Information'
       page_kind: notice
   listed_by:
-    source: wi-county-election-offices
+    source: wi-wec-clerks
     page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
@@ -9565,7 +9565,7 @@
     - url: 'https://co.washburn.wi.us/departments/county-clerk/election-information/'
       page_kind: candidate_list_page
   listed_by:
-    source: wi-county-election-offices
+    source: wi-wec-clerks
     page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:
@@ -9581,7 +9581,7 @@
     - url: 'https://www.waukeshacounty.gov/county-clerks-office/election-information/'
       page_kind: candidate_list_page
   listed_by:
-    source: wi-county-election-offices
+    source: wi-wec-clerks
     page: 'https://elections.wi.gov/clerks/directory'
   read_on: '2026-12-30'
   terms:

@@ -233,9 +233,18 @@ const NextPaySchema = PayEntrySchema.options[0]
   .optional();
 
 /** Cited partisan flag; `default: true` marks a statutory default that a local ordinance may override. */
-export const PartisanSchema = cited(z.boolean())
-  .extend({
+export const PartisanSchema = z
+  .strictObject({
+    value: z.boolean(),
+    source_url: SafeUrlSchema,
+    quote: text(2000).nullable(), // exact text when verbatim from the source; null when explained in `note`
+    citation: text(300), // 'RCW 29A.24.050'
     default: z.literal(true).optional(),
+    note: text(2000).optional(),
+  })
+  .refine((entry) => entry.quote !== null || entry.note !== undefined, {
+    path: ['note'],
+    message: 'note is required when quote is null',
   })
   .nullable();
 

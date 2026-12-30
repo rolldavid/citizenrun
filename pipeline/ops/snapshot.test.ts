@@ -149,7 +149,7 @@ describe('the ops snapshot', () => {
     expect(snapshot.source_dispositions?.length).toBeGreaterThan(300);
   });
 
-  it('classifies every non-cron and filtered source register row including the 6 unscheduled hourly entries without counting forbidden sources as failed fetches', async () => {
+  it('classifies every non-cron and filtered source register row including the 5 unscheduled hourly entries without counting forbidden sources as failed fetches', async () => {
     const allSources = await loadSources();
     const readEligible = await readSources();
     const cronCount = readEligible.filter((entry) => 'cron' in entry.schedule).length;
@@ -160,7 +160,7 @@ describe('the ops snapshot', () => {
 
     const byId = new Map(dispositions.map((row) => [row.id, row]));
 
-    // Explicitly verify all 6 unscheduled hourly entries.
+    // Explicitly verify all 5 unscheduled hourly entries (in-sos is on active cron).
     for (const manualId of ['tx-sos', 'tx-2027-05-01', 'nh-sos', 'tn-sos']) {
       expect(byId.get(manualId), manualId).toMatchObject({
         id: manualId,
@@ -169,18 +169,12 @@ describe('the ops snapshot', () => {
         automated_fetch_allowed: false,
       });
     }
+    expect(byId.get('in-sos')).toBeUndefined();
     expect(byId.get('co-sos-primary')).toMatchObject({
       id: 'co-sos-primary',
       cadence: 'hourly_in_filing_window',
       category: 'delegated_to_parent',
       parent_source_id: 'co-sos',
-      automated_fetch_allowed: false,
-    });
-    expect(byId.get('in-sos')).toMatchObject({
-      id: 'in-sos',
-      cadence: 'hourly_in_filing_window',
-      category: 'missing_route',
-      restricted: true,
       automated_fetch_allowed: false,
     });
 

@@ -239,19 +239,19 @@ describe('Indiana courts family', () => {
       36,
       'in_court_local_retention',
       'in_court_marion_retention',
-      null,
+      false,
     ]);
     expect(pick('st-joseph-superior-court')).toEqual([
       8,
       'in_court_local_retention',
       'in_court_retention',
-      null,
+      false,
     ]);
     expect(pick('lake-superior-court-civil-1')).toEqual([
       1,
       'in_court_local_retention',
       'in_court_retention',
-      null,
+      false,
     ]);
     expect(pick('st-joseph-probate-court')).toEqual([
       1,
@@ -263,7 +263,7 @@ describe('Indiana courts family', () => {
       5,
       'in_court_appellate',
       'in_court_retention',
-      null,
+      false,
     ]);
     expect(byKey.get('supreme-court-justice')?.retention?.threshold_pct.value).toBe(50);
     // Lake's superior court stands for retention in every division the directory lists.
@@ -420,7 +420,7 @@ const EXPECTED_STATE_OFFICES: readonly (readonly unknown[])[] = [
     true,
     `county_union:IN:court-small-claims-${id}`,
   ]),
-  ['Judge, Marion Superior Court', 'trial-judge', 36, 6, null, 'county_union:IN:court-marion'],
+  ['Judge, Marion Superior Court', 'trial-judge', 36, 6, false, 'county_union:IN:court-marion'],
   [
     'Judge, Court of Appeals of Indiana, Fifth District',
     'state-appellate-judge',
@@ -437,8 +437,8 @@ const EXPECTED_STATE_OFFICES: readonly (readonly unknown[])[] = [
     false,
     'tiger:state:18',
   ],
-  ['Judge, Indiana Tax Court', 'state-appellate-judge', 1, 10, null, 'tiger:state:18'],
-  ['Justice, Indiana Supreme Court', 'state-appellate-judge', 5, 10, null, 'tiger:state:18'],
+  ['Judge, Indiana Tax Court', 'state-appellate-judge', 1, 10, false, 'tiger:state:18'],
+  ['Justice, Indiana Supreme Court', 'state-appellate-judge', 5, 10, false, 'tiger:state:18'],
 ];
 
 describe('Indiana statute pass, court', () => {

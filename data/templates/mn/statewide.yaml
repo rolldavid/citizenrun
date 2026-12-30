@@ -451,7 +451,12 @@ statewide:
     term_limit_terms: null
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/353.03'
+      quote: null
+      citation: 'Minn. Stat. 353.03, subd. 1(a)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 2
@@ -495,7 +500,12 @@ statewide:
     term_limit_terms: null
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/352.03'
+      quote: null
+      citation: 'Minn. Stat. 352.03, subd. 1(b)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 2
@@ -539,7 +549,12 @@ statewide:
     term_limit_terms: null
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/352.03'
+      quote: null
+      citation: 'Minn. Stat. 352.03, subd. 1(b)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 2
@@ -583,7 +598,12 @@ statewide:
     term_limit_terms: null
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/352.03'
+      quote: null
+      citation: 'Minn. Stat. 352.03, subd. 1(b)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 2
@@ -627,7 +647,12 @@ statewide:
     term_limit_terms: null
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/352.03'
+      quote: null
+      citation: 'Minn. Stat. 352.03, subd. 1(b)'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 2
@@ -676,7 +701,12 @@ statewide:
       citation: 'Minn. Stat. 354.06, subd. 1'
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/354.06'
+      quote: null
+      citation: 'Minn. Stat. 354.06, subd. 1'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 2
@@ -725,7 +755,12 @@ statewide:
       citation: 'Minn. Stat. 354.06, subd. 1'
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/354.06'
+      quote: null
+      citation: 'Minn. Stat. 354.06, subd. 1'
+      note: 'Trustees are elected by eligible members or retirees of the retirement system without political party nomination or partisan ballot.'
     powers:
       - power: 'pension-investment'
         relevance: 2

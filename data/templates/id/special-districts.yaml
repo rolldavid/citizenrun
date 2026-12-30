@@ -526,7 +526,12 @@ special_districts:
           citation: 'Idaho Code § 40-1404A(4)'
         schedule: 'id_district_ada_highway'
         track_set: 'id_district_nonpartisan'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404A/'
+          quote: null
+          citation: 'Idaho Code § 34-1404; Idaho Code § 40-1404A'
+          note: 'Countywide highway district commissioners are elected on a nonpartisan ballot.'
         powers:
           - power: 'property-tax-levy'
             relevance: 3

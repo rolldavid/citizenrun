@@ -9,6 +9,10 @@ import {
   readCivicPlusDirectory,
 } from '../../sources/civicplus-directory.ts';
 import {
+  CIVICCLERK_ROSTERS_KEY,
+  readCivicClerkStateRosters,
+} from '../../sources/state-local-rosters/civicclerk-rosters.ts';
+import {
   MUNIBIT_DIRECTORY_KEY,
   loadMuniBitSites,
   readMuniBitSite,
@@ -233,6 +237,20 @@ export async function readSharedSystemDirectories(
     }
     const aggregated = aggregateReads(ONBOARDGOV_KEY, reads);
     if (aggregated !== null) out.push(aggregated);
+  }
+
+  if (!skip.has(CIVICCLERK_ROSTERS_KEY)) {
+    const civicClerkRead = await readCivicClerkStateRosters(
+      ctx,
+      state,
+      units.map((u) => ({
+        source_key: u.source_key,
+        state: u.state,
+        name: u.name,
+        kind: toDirectoryKind(u.kind),
+      })),
+    ).catch(() => null);
+    if (civicClerkRead !== null) out.push(civicClerkRead);
   }
 
   if (!skip.has('primegov') || !skip.has('escribe')) {

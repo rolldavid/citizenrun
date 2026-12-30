@@ -30,9 +30,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/civicplus-meetings.ts': 'CivicPlus RSS calendar parser awaiting meetings runner',
   'sources/fec-raw/redact.ts': 'test/redaction helper used by testing/money-redact.ts',
   'sources/federal-url-discovery.ts': 'federal SAM/EPA URL discovery helper',
-  'sources/finance/az-summary.ts': 'AZ campaign finance summary reader awaiting finance stage hook',
-  'sources/finance/md-summary.ts': 'MD campaign finance summary reader awaiting finance stage hook',
-  'sources/finance/me-summary.ts': 'ME campaign finance summary reader awaiting finance stage hook',
   'sources/finance/ne-summary.ts': 'NE campaign finance summary reader awaiting finance stage hook',
   'sources/finance/sd-summary.ts': 'SD campaign finance summary reader awaiting finance stage hook',
   'sources/fl-local-election-calendar.ts':

@@ -1768,7 +1768,7 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       from: nullableText,
       to: nullableText,
       /** Statutory candidate election dates (`YYYY-MM-DD`, ascending) when `reason === 'statutory_days'`. */
-      dates: z.array(IsoDateSchema).min(1).optional(),
+      dates: z.array(IsoDateSchema).min(1).nullable(),
       /** Statutory filing windows paired with `dates`, when defined by law. */
       filingWindows: z
         .array(
@@ -1779,7 +1779,7 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
           }),
         )
         .min(1)
-        .optional(),
+        .nullable(),
     })
     .nullable(),
   /**

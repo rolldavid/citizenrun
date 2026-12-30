@@ -20,6 +20,8 @@ export type OfficeDetailNoDate = {
   from: string | null;
   /** @nullable */
   to: string | null;
-  dates?: string[];
-  filingWindows?: OfficeDetailNoDateFilingWindow[];
+  /** @nullable */
+  dates: string[] | null;
+  /** @nullable */
+  filingWindows: OfficeDetailNoDateFilingWindow[] | null;
 } | null;

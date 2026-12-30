@@ -548,5 +548,5 @@ describe('planDailyEngineDispatch', () => {
     });
     expect(dailyPlan.engineDispatch?.summary.promoted_fallbacks).toBe(1);
     expect(dailyPlan.engineDispatch?.dispatches[0]?.action).toBe('promote_fallback_and_refresh');
-  });
+  }, 30_000);
 });

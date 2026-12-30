@@ -4239,6 +4239,27 @@
   found_on: https://app.enhancedvoting.com/results/public/berrien-county-mi
   found_on_read: 2026-12-27
 - state: MI
+  county_fips: '26021'
+  election_date: 2024-11-05
+  kind: 'November 2024 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/berrien-county-mi/elections/NovemberGeneral11052024
+  found_on: https://app.enhancedvoting.com/results/public/berrien-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26021'
+  election_date: 2025-11-04
+  kind: 'November 2025 City General and Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/berrien-county-mi/elections/November11042025
+  found_on: https://app.enhancedvoting.com/results/public/berrien-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26021'
+  election_date: 2026-11-03
+  kind: 'November 3, 2026 State General Election'
+  site_url: https://app.enhancedvoting.com/results/public/berrien-county-mi/elections/November_3_2026_General_Election
+  found_on: https://app.enhancedvoting.com/results/public/berrien-county-mi
+  found_on_read: 2026-12-30
+- state: MI
   county_fips: '26023'
   election_date: 2020-11-03
   kind: 'November 2020'
@@ -4254,11 +4275,32 @@
   found_on_read: 2026-12-27
 - state: MI
   county_fips: '26023'
+  election_date: 2024-11-05
+  kind: '2024 November General Election'
+  site_url: https://app.enhancedvoting.com/results/public/branch-county-mi/elections/2024generalelection
+  found_on: https://app.enhancedvoting.com/results/public/branch-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26023'
   election_date: 2026-11-03
   kind: 'November 3, 2026 General Election'
   site_url: https://app.enhancedvoting.com/results/public/branch-county-mi/elections/2026NovemberGeneral
   found_on: https://app.enhancedvoting.com/results/public/branch-county-mi
   found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26027'
+  election_date: 2022-11-08
+  kind: 'November 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/cass-county-mi/elections/November2022GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/cass-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26027'
+  election_date: 2024-11-05
+  kind: 'November 5, 2024 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/cass-county-mi/elections/general11052024
+  found_on: https://app.enhancedvoting.com/results/public/cass-county-mi
+  found_on_read: 2026-12-30
 - state: MI
   county_fips: '26035'
   election_date: 2024-11-05
@@ -4266,6 +4308,20 @@
   site_url: https://app.enhancedvoting.com/results/public/clare-county-mi/elections/2024General
   found_on: https://app.enhancedvoting.com/results/public/clare-county-mi
   found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26035'
+  election_date: 2025-11-04
+  kind: '2025 Clare County November 4th Election'
+  site_url: https://app.enhancedvoting.com/results/public/clare-county-mi/elections/2025NovemberElection
+  found_on: https://app.enhancedvoting.com/results/public/clare-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26035'
+  election_date: 2026-11-03
+  kind: '2026 Clare County November 3 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/clare-county-mi/elections/2026_General_ClareCounty_Results
+  found_on: https://app.enhancedvoting.com/results/public/clare-county-mi
+  found_on_read: 2026-12-30
 - state: MI
   county_fips: '26041'
   election_date: 2022-11-08
@@ -4280,6 +4336,13 @@
   site_url: https://app.enhancedvoting.com/results/public/delta-county-mi/elections/NovemberGeneral2024
   found_on: https://app.enhancedvoting.com/results/public/delta-county-mi
   found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26041'
+  election_date: 2025-11-04
+  kind: 'November 4, 2025 Election'
+  site_url: https://app.enhancedvoting.com/results/public/delta-county-mi/elections/November2025Election
+  found_on: https://app.enhancedvoting.com/results/public/delta-county-mi
+  found_on_read: 2026-12-30
 - state: MI
   county_fips: '26041'
   election_date: 2026-11-03
@@ -4310,6 +4373,13 @@
   found_on_read: 2026-12-27
 - state: MI
   county_fips: '26057'
+  election_date: 2025-11-04
+  kind: 'Gratiot County November 4, 2025 City General Election'
+  site_url: https://app.enhancedvoting.com/results/public/gratiot-county-mi/elections/gratiotcountynovember2025
+  found_on: https://app.enhancedvoting.com/results/public/gratiot-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26057'
   election_date: 2026-11-03
   kind: 'Gratiot County November 3, 2026 General Election'
   site_url: https://app.enhancedvoting.com/results/public/gratiot-county-mi/elections/GratiotCountyNovemberElection
@@ -4322,6 +4392,48 @@
   site_url: https://app.enhancedvoting.com/results/public/ingham-county-mi/elections/November2020
   found_on: https://app.enhancedvoting.com/results/public/ingham-county-mi
   found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26065'
+  election_date: 2024-11-05
+  kind: '2024 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/ingham-county-mi/elections/general11052024
+  found_on: https://app.enhancedvoting.com/results/public/ingham-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26065'
+  election_date: 2025-11-04
+  kind: 'November 2025 Election'
+  site_url: https://app.enhancedvoting.com/results/public/ingham-county-mi/elections/NovemberElection11042025
+  found_on: https://app.enhancedvoting.com/results/public/ingham-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26065'
+  election_date: 2026-11-03
+  kind: 'November 2026 Election'
+  site_url: https://app.enhancedvoting.com/results/public/ingham-county-mi/elections/NovemberElection11032026
+  found_on: https://app.enhancedvoting.com/results/public/ingham-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26069'
+  election_date: 2022-11-08
+  kind: 'November 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/iosco-county-mi/elections/November2022GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/iosco-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26069'
+  election_date: 2024-11-05
+  kind: 'November 2024 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/iosco-county-mi/elections/NovemberGeneral2024
+  found_on: https://app.enhancedvoting.com/results/public/iosco-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26069'
+  election_date: 2026-11-03
+  kind: 'November 2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/iosco-county-mi/elections/NovemberGeneral2026
+  found_on: https://app.enhancedvoting.com/results/public/iosco-county-mi
+  found_on_read: 2026-12-30
 - state: MI
   county_fips: '26073'
   election_date: 2020-11-03
@@ -4596,6 +4708,41 @@
   found_on: https://app.enhancedvoting.com/results/public/kent-county-mi
   found_on_read: 2026-12-23
 - state: MI
+  county_fips: '26085'
+  election_date: 2022-11-08
+  kind: 'November 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/lake-county-mi/elections/November2022GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/lake-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26085'
+  election_date: 2024-11-05
+  kind: '2024 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/lake-county-mi/elections/General2024
+  found_on: https://app.enhancedvoting.com/results/public/lake-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26085'
+  election_date: 2025-11-04
+  kind: 'November 2025 Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/lake-county-mi/elections/NovemberSpecialElection25
+  found_on: https://app.enhancedvoting.com/results/public/lake-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26089'
+  election_date: 2024-11-05
+  kind: '2024 Leelanau County General'
+  site_url: https://app.enhancedvoting.com/results/public/leelanau-county-mi/elections/November2024General
+  found_on: https://app.enhancedvoting.com/results/public/leelanau-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26089'
+  election_date: 2025-11-04
+  kind: 'November 4, 2025 Special and City General Election'
+  site_url: https://app.enhancedvoting.com/results/public/leelanau-county-mi/elections/November2025SpecialandCityGeneral
+  found_on: https://app.enhancedvoting.com/results/public/leelanau-county-mi
+  found_on_read: 2026-12-30
+- state: MI
   county_fips: '26089'
   election_date: 2026-11-03
   kind: 'November 3, 2026, General Election'
@@ -4616,6 +4763,27 @@
   site_url: https://results.enr.clarityelections.com/MI/Macomb/124350/
   found_on: https://clerk.macombgov.org/Clerk-Elections
   found_on_read: 2026-12-21
+- state: MI
+  county_fips: '26111'
+  election_date: 2022-11-08
+  kind: 'November 2022 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/midland-county-mi/elections/November2022GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/midland-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26111'
+  election_date: 2024-11-05
+  kind: 'November 5, 2024 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/midland-county-mi/elections/November11052024General
+  found_on: https://app.enhancedvoting.com/results/public/midland-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26111'
+  election_date: 2026-11-03
+  kind: 'November 3, 2026 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/midland-county-mi/elections/November_3_2026
+  found_on: https://app.enhancedvoting.com/results/public/midland-county-mi
+  found_on_read: 2026-12-30
 - state: MI
   county_fips: '26115'
   election_date: 2023-05-02
@@ -4728,6 +4896,13 @@
   site_url: https://app.enhancedvoting.com/results/public/newaygo-county-mi/elections/November2024GeneralElection
   found_on: https://app.enhancedvoting.com/results/public/newaygo-county-mi
   found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26123'
+  election_date: 2025-11-04
+  kind: 'November 2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/newaygo-county-mi/elections/November2025GeneralElection
+  found_on: https://app.enhancedvoting.com/results/public/newaygo-county-mi
+  found_on_read: 2026-12-30
 - state: MI
   county_fips: '26123'
   election_date: 2026-11-03
@@ -4861,6 +5036,13 @@
   site_url: https://app.enhancedvoting.com/results/public/osceola-county-mi/elections/2024NovemberGeneral
   found_on: https://app.enhancedvoting.com/results/public/osceola-county-mi
   found_on_read: 2026-12-27
+- state: MI
+  county_fips: '26133'
+  election_date: 2025-11-04
+  kind: 'November 4, 2025'
+  site_url: https://app.enhancedvoting.com/results/public/osceola-county-mi/elections/November2025
+  found_on: https://app.enhancedvoting.com/results/public/osceola-county-mi
+  found_on_read: 2026-12-30
 - state: MI
   county_fips: '26133'
   election_date: 2026-11-03
@@ -5031,6 +5213,13 @@
   found_on_read: 2026-12-27
 - state: MI
   county_fips: '26155'
+  election_date: 2025-11-04
+  kind: 'November 4, 2025 Special Election'
+  site_url: https://app.enhancedvoting.com/results/public/shiawassee-county-mi/elections/November42025SpcialElection
+  found_on: https://app.enhancedvoting.com/results/public/shiawassee-county-mi
+  found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26155'
   election_date: 2026-11-03
   kind: 'November 3, 2026 General Election'
   site_url: https://app.enhancedvoting.com/results/public/shiawassee-county-mi/elections/11032026GeneralElection
@@ -5059,207 +5248,18 @@
   found_on_read: 2026-12-27
 - state: MI
   county_fips: '26159'
-  election_date: 2026-11-03
-  kind: 'Van Buren County November 2026'
-  site_url: https://app.enhancedvoting.com/results/public/van-buren-county-mi/elections/November2026
-  found_on: https://app.enhancedvoting.com/results/public/van-buren-county-mi
-  found_on_read: 2026-12-27
-- state: MI
-  county_fips: '26021'
-  election_date: 2024-11-05
-  kind: 'November 2024 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/berrien-county-mi/elections/NovemberGeneral11052024
-  found_on: https://app.enhancedvoting.com/results/public/berrien-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26021'
-  election_date: 2025-11-04
-  kind: 'November 2025 City General and Special Election'
-  site_url: https://app.enhancedvoting.com/results/public/berrien-county-mi/elections/November11042025
-  found_on: https://app.enhancedvoting.com/results/public/berrien-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26021'
-  election_date: 2026-11-03
-  kind: 'November 3, 2026 State General Election'
-  site_url: https://app.enhancedvoting.com/results/public/berrien-county-mi/elections/November_3_2026_General_Election
-  found_on: https://app.enhancedvoting.com/results/public/berrien-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26023'
-  election_date: 2024-11-05
-  kind: '2024 November General Election'
-  site_url: https://app.enhancedvoting.com/results/public/branch-county-mi/elections/2024generalelection
-  found_on: https://app.enhancedvoting.com/results/public/branch-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26027'
-  election_date: 2022-11-08
-  kind: 'November 2022 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/cass-county-mi/elections/November2022GeneralElection
-  found_on: https://app.enhancedvoting.com/results/public/cass-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26027'
-  election_date: 2024-11-05
-  kind: 'November 5, 2024 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/cass-county-mi/elections/general11052024
-  found_on: https://app.enhancedvoting.com/results/public/cass-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26035'
-  election_date: 2025-11-04
-  kind: '2025 Clare County November 4th Election'
-  site_url: https://app.enhancedvoting.com/results/public/clare-county-mi/elections/2025NovemberElection
-  found_on: https://app.enhancedvoting.com/results/public/clare-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26035'
-  election_date: 2026-11-03
-  kind: '2026 Clare County November 3 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/clare-county-mi/elections/2026_General_ClareCounty_Results
-  found_on: https://app.enhancedvoting.com/results/public/clare-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26041'
-  election_date: 2025-11-04
-  kind: 'November 4, 2025 Election'
-  site_url: https://app.enhancedvoting.com/results/public/delta-county-mi/elections/November2025Election
-  found_on: https://app.enhancedvoting.com/results/public/delta-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26057'
-  election_date: 2025-11-04
-  kind: 'Gratiot County November 4, 2025 City General Election'
-  site_url: https://app.enhancedvoting.com/results/public/gratiot-county-mi/elections/gratiotcountynovember2025
-  found_on: https://app.enhancedvoting.com/results/public/gratiot-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26065'
-  election_date: 2024-11-05
-  kind: '2024 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/ingham-county-mi/elections/general11052024
-  found_on: https://app.enhancedvoting.com/results/public/ingham-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26065'
-  election_date: 2025-11-04
-  kind: 'November 2025 Election'
-  site_url: https://app.enhancedvoting.com/results/public/ingham-county-mi/elections/NovemberElection11042025
-  found_on: https://app.enhancedvoting.com/results/public/ingham-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26065'
-  election_date: 2026-11-03
-  kind: 'November 2026 Election'
-  site_url: https://app.enhancedvoting.com/results/public/ingham-county-mi/elections/NovemberElection11032026
-  found_on: https://app.enhancedvoting.com/results/public/ingham-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26069'
-  election_date: 2022-11-08
-  kind: 'November 2022 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/iosco-county-mi/elections/November2022GeneralElection
-  found_on: https://app.enhancedvoting.com/results/public/iosco-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26069'
-  election_date: 2024-11-05
-  kind: 'November 2024 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/iosco-county-mi/elections/NovemberGeneral2024
-  found_on: https://app.enhancedvoting.com/results/public/iosco-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26069'
-  election_date: 2026-11-03
-  kind: 'November 2026 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/iosco-county-mi/elections/NovemberGeneral2026
-  found_on: https://app.enhancedvoting.com/results/public/iosco-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26085'
-  election_date: 2022-11-08
-  kind: 'November 2022 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/lake-county-mi/elections/November2022GeneralElection
-  found_on: https://app.enhancedvoting.com/results/public/lake-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26085'
-  election_date: 2024-11-05
-  kind: '2024 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/lake-county-mi/elections/General2024
-  found_on: https://app.enhancedvoting.com/results/public/lake-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26085'
-  election_date: 2025-11-04
-  kind: 'November 2025 Special Election'
-  site_url: https://app.enhancedvoting.com/results/public/lake-county-mi/elections/NovemberSpecialElection25
-  found_on: https://app.enhancedvoting.com/results/public/lake-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26089'
-  election_date: 2024-11-05
-  kind: '2024 Leelanau County General'
-  site_url: https://app.enhancedvoting.com/results/public/leelanau-county-mi/elections/November2024General
-  found_on: https://app.enhancedvoting.com/results/public/leelanau-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26089'
-  election_date: 2025-11-04
-  kind: 'November 4, 2025 Special and City General Election'
-  site_url: https://app.enhancedvoting.com/results/public/leelanau-county-mi/elections/November2025SpecialandCityGeneral
-  found_on: https://app.enhancedvoting.com/results/public/leelanau-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26111'
-  election_date: 2022-11-08
-  kind: 'November 2022 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/midland-county-mi/elections/November2022GeneralElection
-  found_on: https://app.enhancedvoting.com/results/public/midland-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26111'
-  election_date: 2024-11-05
-  kind: 'November 5, 2024 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/midland-county-mi/elections/November11052024General
-  found_on: https://app.enhancedvoting.com/results/public/midland-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26111'
-  election_date: 2026-11-03
-  kind: 'November 3, 2026 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/midland-county-mi/elections/November_3_2026
-  found_on: https://app.enhancedvoting.com/results/public/midland-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26123'
-  election_date: 2025-11-04
-  kind: 'November 2025 General Election'
-  site_url: https://app.enhancedvoting.com/results/public/newaygo-county-mi/elections/November2025GeneralElection
-  found_on: https://app.enhancedvoting.com/results/public/newaygo-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26133'
-  election_date: 2025-11-04
-  kind: 'November 4, 2025'
-  site_url: https://app.enhancedvoting.com/results/public/osceola-county-mi/elections/November2025
-  found_on: https://app.enhancedvoting.com/results/public/osceola-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26155'
-  election_date: 2025-11-04
-  kind: 'November 4, 2025 Special Election'
-  site_url: https://app.enhancedvoting.com/results/public/shiawassee-county-mi/elections/November42025SpcialElection
-  found_on: https://app.enhancedvoting.com/results/public/shiawassee-county-mi
-  found_on_read: 2026-12-30
-- state: MI
-  county_fips: '26159'
   election_date: 2025-11-04
   kind: 'November 4, 2025 General Election'
   site_url: https://app.enhancedvoting.com/results/public/van-buren-county-mi/elections/2025NovGen
   found_on: https://app.enhancedvoting.com/results/public/van-buren-county-mi
   found_on_read: 2026-12-30
+- state: MI
+  county_fips: '26159'
+  election_date: 2026-11-03
+  kind: 'Van Buren County November 2026'
+  site_url: https://app.enhancedvoting.com/results/public/van-buren-county-mi/elections/November2026
+  found_on: https://app.enhancedvoting.com/results/public/van-buren-county-mi
+  found_on_read: 2026-12-27
 - state: MI
   county_fips: '26163'
   election_date: 2025-11-04
