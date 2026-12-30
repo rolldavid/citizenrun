@@ -3370,7 +3370,7 @@ export const SeasonFilingEntrySchema = z
     state: StateCodeSchema,
     place: text(200),
     jurisdiction_key: SourceKeySchema.nullable().default(null),
-    election_date: CalendarDateSchema,
+    election_date: CalendarDateSchema.nullable(),
     general_date: CalendarDateSchema.nullable().default(null),
     election_kind: z.enum(['primary', 'general', 'special', 'runoff']),
     offices_summary: text(300),
@@ -3395,14 +3395,18 @@ export const SeasonFilingEntrySchema = z
         message: 'opens_on must be on or before closes_on',
       });
     }
-    if (entry.closes_on > entry.election_date) {
+    if (entry.election_date !== null && entry.closes_on > entry.election_date) {
       ctx.addIssue({
         code: 'custom',
         path: ['closes_on'],
         message: 'closes_on must be on or before election_date',
       });
     }
-    if (entry.general_date !== null && entry.election_date > entry.general_date) {
+    if (
+      entry.election_date !== null &&
+      entry.general_date !== null &&
+      entry.election_date > entry.general_date
+    ) {
       ctx.addIssue({
         code: 'custom',
         path: ['general_date'],

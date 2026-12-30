@@ -15,7 +15,7 @@ import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
 import type { EditionRecord } from '../dataset.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema, readEditionRecord } from '../dataset.ts';
 import type { FinanceBalance, FinanceEdition } from '../finance.ts';
-import type { FinanceSummaryRow, StoredSummaryPayload } from './types.ts';
+import type { FinanceSummaryCounts, FinanceSummaryRow, StoredSummaryPayload } from './types.ts';
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/u;
 const MDY_DATE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s.*)?$/u;
@@ -533,6 +533,30 @@ export async function newestSummaryEdition(
   return null;
 }
 
+/** Raised when a fetched finance summary file had rows to parse and skipped every single one. */
+export class FinanceAllSkippedError extends Error {
+  readonly dataset: string;
+  readonly rowsRead: number;
+  readonly incompleteSkipped: number;
+
+  constructor(dataset: string, rowsRead: number, incompleteSkipped: number) {
+    super(
+      `${dataset}: all ${String(rowsRead)} parsed row(s) were skipped (incomplete=${String(incompleteSkipped)})`,
+    );
+    this.name = 'FinanceAllSkippedError';
+    this.dataset = dataset;
+    this.rowsRead = rowsRead;
+    this.incompleteSkipped = incompleteSkipped;
+  }
+}
+
+/** True when a finance summary parser read rows from a file and skipped every one of them. */
+export function isAllSkippedFinanceCounts(
+  counts: Pick<FinanceSummaryCounts, 'rowsRead' | 'rowsEmitted'> | undefined,
+): boolean {
+  return counts !== undefined && counts.rowsRead > 0 && counts.rowsEmitted === 0;
+}
+
 /**
  * Ensures a fresh JSON summary edition in the bucket. When the existing edition is within
  * `freshDays`, returns it without making network calls. Otherwise calls `fetchPayload`; if
@@ -570,6 +594,18 @@ export async function ensureSummaryEdition(input: {
     return newest === null
       ? null
       : { edition: newest.edition, objectKey: newest.objectKey, sourceUrl: newest.sourceUrl };
+  }
+
+  if (payload !== null && isAllSkippedFinanceCounts(payload.counts)) {
+    const rowsRead = payload.counts?.rowsRead ?? 0;
+    const incompleteSkipped = payload.counts?.incompleteSkipped ?? 0;
+    ctx.log.warn('finance_summary.all_skipped_alarm', {
+      dataset,
+      rowsRead,
+      incompleteSkipped,
+      keptEdition: newest?.edition ?? null,
+    });
+    throw new FinanceAllSkippedError(dataset, rowsRead, incompleteSkipped);
   }
 
   if (payload === null || (payload.balances.length === 0 && payload.summaries.length === 0)) {

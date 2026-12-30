@@ -1254,6 +1254,11 @@ special_districts:
           label_pattern: null
         body_size: null
         stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://ndlegis.gov/cencode/t40c49.pdf'
+          quote: 'Members of boards of park commissioners which existed before July 1, 1987, shall hold office on the staggered basis in effect on June 30, 1986.'
+          citation: 'N.D.C.C. § 40-49-07(3)'
         term_years:
           value: 4
           source_url: https://ndlegis.gov/cencode/t40c49.pdf

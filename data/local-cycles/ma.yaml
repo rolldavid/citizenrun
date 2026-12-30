@@ -32,6 +32,22 @@
   quote: 'The 2027 Annual Local Town Election will be held on Monday, April 5, 2027'
   read_on: '2026-12-28'
 
+# Natick (Middlesex County): townwide nomination papers open November 30, 2026 and due Tuesday,
+# January 5, 2027 at 5:00 p.m.; conditional preliminary February 23, 2027; Annual Town Election
+# Tuesday, March 30, 2027.
+- state: MA
+  unit_key: 'census:166526'
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-30'
+  status: held
+  citation: 'Town of Natick, Political Calendar 2027 & Annual Town Election 3/30/2027; M.G.L. c. 39, § 9'
+  source_url: 'https://natickma.gov/2413/Annual-Town-Election-3302027'
+  quote: 'Annual Town Election 3/30/2027'
+  read_on: '2026-12-30'
+
 # Verified municipal and local election cycles for MA.
 - state: MA
   unit_key: census:128108

@@ -1651,6 +1651,86 @@ async function mergeParts(
   return { results, coverage: withConflictCounts(coverage, found) };
 }
 
+/** Minimum contest count parsed with zero canonical placements before flagging a reader alarm. */
+export const RESULTS_ZERO_PLACED_CONTEST_THRESHOLD = 50;
+
+export type ResultsZeroPlacedAlarm = {
+  readonly sourceId: string;
+  readonly state: string;
+  readonly contests: number;
+  readonly placed: number;
+};
+
+/**
+ * Flags a results reader that parsed more than `RESULTS_ZERO_PLACED_CONTEST_THRESHOLD` contests
+ * and placed zero into canonical offices, unless explicitly documented in `knownReasons`.
+ */
+export function evaluateResultsZeroPlacedAlarm(input: {
+  readonly sourceId: string;
+  readonly state: string;
+  readonly contests: number;
+  readonly placed: number;
+  readonly knownReasons?: Readonly<Record<string, string>>;
+}): ResultsZeroPlacedAlarm | null {
+  if (input.contests <= RESULTS_ZERO_PLACED_CONTEST_THRESHOLD || input.placed > 0) {
+    return null;
+  }
+  if (input.knownReasons !== undefined && Object.hasOwn(input.knownReasons, input.sourceId)) {
+    return null;
+  }
+  return {
+    sourceId: input.sourceId,
+    state: input.state,
+    contests: input.contests,
+    placed: input.placed,
+  };
+}
+
+/**
+ * Evaluates per-source `results_export:<ST>:<source>` checks and marks any reader that parsed
+ * over 50 contests with zero canonical placements as failed (`passed: false`).
+ */
+export function evaluateResultsExportChecksForSilentZeroPlaced(
+  state: string,
+  checks: readonly Check[],
+  knownReasons?: Readonly<Record<string, string>>,
+): { readonly checks: Check[]; readonly alarms: readonly ResultsZeroPlacedAlarm[] } {
+  const prefix = `results_export:${state}:`;
+  const alarms: ResultsZeroPlacedAlarm[] = [];
+  const nextChecks = checks.map((check) => {
+    if (!check.name.startsWith(prefix)) return check;
+    const suffix = check.name.slice(prefix.length);
+    // Skip per-year (`YYYY`) and per-vote-day (`YYYY-MM-DD`) summary checks.
+    if (/^\d{4}(?:-\d{2}-\d{2})?$/u.test(suffix)) return check;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(check.detail);
+    } catch {
+      return check;
+    }
+    if (typeof parsed !== 'object' || parsed === null) return check;
+    const record = parsed as Record<string, unknown>;
+    const contests = typeof record['contests'] === 'number' ? record['contests'] : 0;
+    const mapped = typeof record['mapped'] === 'number' ? record['mapped'] : 0;
+    const sourceId = typeof record['source'] === 'string' ? record['source'] : suffix;
+    const alarm = evaluateResultsZeroPlacedAlarm({
+      sourceId,
+      state,
+      contests,
+      placed: mapped,
+      ...(knownReasons === undefined ? {} : { knownReasons }),
+    });
+    if (alarm === null) return check;
+    alarms.push(alarm);
+    return {
+      ...check,
+      passed: false,
+      detail: JSON.stringify({ ...record, zero_placed_alarm: true }),
+    };
+  });
+  return { checks: nextChecks, alarms };
+}
+
 /** The state part of one results state (PIPE-results-state): its rows, checks and datasets. */
 async function statePart(
   ctx: RunContext,
@@ -1689,14 +1769,28 @@ async function statePart(
       ...(deps.fromYear === undefined ? {} : { history: { fromYear: deps.fromYear } }),
     });
     await (deps.readNewestExport ?? readNewestExport)(ctx, state);
+    const evaluatedSourceChecks = evaluateResultsExportChecksForSilentZeroPlaced(
+      state,
+      outcome.checks ?? [],
+    );
+    for (const alarm of evaluatedSourceChecks.alarms) {
+      ctx.log.warn('s07_results.reader_zero_placed_alarm', {
+        state: alarm.state,
+        source: alarm.sourceId,
+        contests: alarm.contests,
+        placed: alarm.placed,
+      });
+    }
+    const overallCheck =
+      evaluatedSourceChecks.alarms.length > 0 ? { ...outcome.check, passed: false } : outcome.check;
     return {
       kind: 'rows',
       rows: outcome.rows,
       contestTerms: outcome.contestTerms ?? [],
       checks: [
-        outcome.check,
+        overallCheck,
         // One check per source of the state (`results_export:<ST>:<source id>`).
-        ...(outcome.checks ?? []),
+        ...evaluatedSourceChecks.checks,
         // One check per year read (`results_export:<ST>:<YYYY>`, A1's counts).
         ...(outcome.yearChecks ?? []),
         { name: `${RESULTS_EXPORT_FORMAT_CHECK}:${state}`, passed: true, detail: 'read' },

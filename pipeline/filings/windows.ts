@@ -782,7 +782,7 @@ export function windowsFromSeasonFilings(entries: readonly SeasonFilingEntry[]):
     jurisdictionKey: entry.jurisdiction_key,
     opensOn: entry.opens_on ?? addDays(entry.closes_on, -UNKNOWN_OPEN_LOOKBACK_DAYS),
     closesOn: entry.closes_on,
-    electionDate: entry.election_date,
+    electionDate: entry.election_date ?? entry.closes_on,
   }));
 }
 
@@ -859,7 +859,10 @@ export function findSeasonCalendarGaps(
 
   const gaps: SeasonCalendarGap[] = [];
   for (const entry of entries) {
-    if (!matchesContest(entry, entry.election_date, 'election_date')) {
+    if (
+      entry.election_date !== null &&
+      !matchesContest(entry, entry.election_date, 'election_date')
+    ) {
       gaps.push({
         id: entry.id,
         state: entry.state,

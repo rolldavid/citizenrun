@@ -583,6 +583,8 @@ export type DirectoryRead =
       readonly unreadLines: readonly string[];
       /** Old-to-new name-key transitions so renamed people keep a single roster key and page. */
       readonly personKeyChanges?: readonly PersonKeyChange[];
+      /** Total fetched response bytes of the primary document(s) when known. */
+      readonly fetchedBytes?: number;
     }
   /** The directory's terms forbid automated collection: no request is made (D-331 rule 6). */
   | { readonly kind: 'terms_refused'; readonly directory: string; readonly sentence: string }
