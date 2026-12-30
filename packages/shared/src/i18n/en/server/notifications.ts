@@ -409,5 +409,25 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] An answer of protected chats left something out',
       body: 'An answer about protected chats could not say {{count}} stored rows and left them out ({{what}}). Nobody else is hurt, but a value got into the database that should have been refused. Look for protected.left_out in the logs of the API: it names the chat.',
     },
+    keyLogUnset: {
+      subject: '[{{appName}} {{env}}] The key log is switched on without its secrets',
+      body: 'The switch protected_key_log is on, but the worker or the API does not have its secrets: the worker needs KEY_LOG_NAME_SECRET, KEY_LOG_SIGNING_KEY and KEY_LOG_DB_PASSWORD, the API the same KEY_LOG_NAME_SECRET. Until they are set nobody can begin a private chat with somebody new; the chats that stand go on. Take them from the password manager and never make new ones. Turning the switch off does not help.',
+    },
+    keyLogStopped: {
+      subject: '[{{appName}} {{env}}] The key log stands still ({{why}})',
+      body: 'The key log stopped and gives out nothing ({{why}}). A person has to look at it; except for a split it goes on by itself once what is wrong is put right. Until it runs again nobody can begin a private chat with somebody new; the chats that stand go on. Nothing is lost, the changes wait. Do not make new secrets and do not empty its database: read the runbook of the key log first.',
+    },
+    keyLogLate: {
+      subject: '[{{appName}} {{env}}] The key log is behind',
+      body: '{{waiting}} names wait for the key log, the oldest for {{minutes}} minutes, and its newest state was signed {{signedMinutes}} minutes ago. After six hours phones no longer take that state as new, and then nobody can begin a private chat with somebody new. Look at the job keylog.run in the logs of the worker.',
+    },
+    keyLogRefused: {
+      subject: '[{{appName}} {{env}}] The key log knows more than the database',
+      body: 'For {{count}} names the key log did not take what the database says, because it has something newer or other. After a restore from a backup that is expected, and it ends when the devices of these people have handed their lists back. Without a restore it means that somebody changed the tables of devices by hand. Look at chat_log_names where refused is set.',
+    },
+    keyLogDumpStale: {
+      subject: '[{{appName}} {{env}}] No recent backup of the key log',
+      body: 'The newest dump of the key log is older than 36 hours or missing. Age in hours: {{hoursSinceNewest}}. Until there is one, no page of its journal is deleted, so nothing is lost. The line backup.failed with of key_log in the log of the backup service says which step failed.',
+    },
   },
 } as const;

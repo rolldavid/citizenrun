@@ -7772,6 +7772,73 @@
           "timezone"
         ]
       },
+      "KeyLogOwn": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/ProtectedLogProof"
+          },
+          "handle": {
+            "$ref": "#/components/schemas/ProtectedLogProof"
+          }
+        },
+        "required": [
+          "account",
+          "handle"
+        ]
+      },
+      "KeyLogState": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "object",
+            "properties": {
+              "epoch": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "root": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "epoch",
+              "root"
+            ]
+          },
+          "time": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8640000000000
+          },
+          "signer": {
+            "type": "string",
+            "minLength": 96,
+            "maxLength": 96,
+            "pattern": "^[0-9a-f]+$"
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "time",
+          "signer",
+          "signature"
+        ]
+      },
+      "KeyLogSteps": {
+        "type": "object",
+        "properties": {
+          "proof": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "proof"
+        ]
+      },
       "KillSwitches": {
         "type": "object",
         "properties": {
@@ -20116,6 +20183,9 @@
           },
           "handleProof": {
             "$ref": "#/components/schemas/ProtectedLogProof"
+          },
+          "provenHandle": {
+            "type": "string"
           }
         },
         "required": [
@@ -20572,6 +20642,9 @@
             "maxItems": 100
           },
           "handles": {
+            "type": "boolean"
+          },
+          "proofs": {
             "type": "boolean"
           }
         },
@@ -33644,6 +33717,303 @@
           },
           "503": {
             "description": "One of: protected_paused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat-log/follow": {
+      "get": {
+        "operationId": "followChatLog",
+        "tags": [
+          "protected-chats"
+        ],
+        "x-route": {
+          "auth": "none",
+          "rateLimit": "keyLog.follow",
+          "public": true,
+          "clientHeader": "exempt"
+        },
+        "x-errors": [
+          "invalid_request",
+          "rate_limited",
+          "unavailable"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,15}$"
+            },
+            "required": true,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,15}$"
+            },
+            "required": true,
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The steps from one epoch towards the other, as many as fit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyLogSteps"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable: there is no log, or it stands still.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat-log/own": {
+      "get": {
+        "operationId": "readOwnChatLog",
+        "tags": [
+          "protected-chats"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "keyLog.own"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "upgrade_required",
+          "rate_limited",
+          "protected_paused",
+          "not_found",
+          "unavailable"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,15}$"
+            },
+            "required": false,
+            "name": "account",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,15}$"
+            },
+            "required": false,
+            "name": "handle",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What the log holds of this account, with its proofs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyLogOwn"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "One of: invalid_request, client_header_required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "One of: unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "One of: onboarding_incomplete.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "One of: not_found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "One of: upgrade_required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "One of: rate_limited.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "One of: protected_paused, unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat-log/state": {
+      "get": {
+        "operationId": "readChatLogState",
+        "tags": [
+          "protected-chats"
+        ],
+        "x-route": {
+          "auth": "none",
+          "rateLimit": "keyLog.state",
+          "public": true,
+          "clientHeader": "exempt"
+        },
+        "x-errors": [
+          "invalid_request",
+          "rate_limited",
+          "unavailable",
+          "not_found"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,15}$"
+            },
+            "required": false,
+            "name": "epoch",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The signed state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyLogState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: the log has not come that far.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable: there is no log, or it stands still.",
             "content": {
               "application/json": {
                 "schema": {

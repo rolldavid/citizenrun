@@ -163,6 +163,7 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'rooms.refresh-author': { userId: SAMPLE_ID },
   'rooms.fill': {},
   'media.process.file': { target: 'chat', attachmentId: SAMPLE_ID, heldBy: null },
+  'keylog.run': {},
   'notify.event': { event: 'public_declaration', declarationId: SAMPLE_ID },
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
@@ -396,12 +397,17 @@ describe('the job list', () => {
     const at = kinds.indexOf('push_credentials');
     expect(at).toBeGreaterThanOrEqual(0);
     expect(kinds[at + 1]).toBe('cost_projection');
-    expect(kinds.slice(-5)).toEqual([
+    expect(kinds.slice(-10)).toEqual([
       'moderation_digest',
       'stuck_items',
       'data_digest',
       'protected_chats_growing',
       'protected_answer_left_out',
+      'key_log_unset',
+      'key_log_stopped',
+      'key_log_late',
+      'key_log_refused',
+      'key_log_dump_stale',
     ]);
     expect(
       JOB_PAYLOADS['ops.alert'].safeParse({ kind: 'push_credentials', values: {} }).success,
@@ -752,6 +758,7 @@ describe('the job list', () => {
       'activity.read',
       'notify.walk',
       'media.process.file',
+      'keylog.run',
     ]);
   });
 
@@ -855,6 +862,7 @@ describe('the job list', () => {
       'activity.read',
       'notify.walk',
       'media.process.file',
+      'keylog.run',
     ]);
     expect(JOB_POLICIES['moderate.photo']).toBe('standard');
     expect(JOB_POLICIES['legal.hold']).toBe('exclusive');

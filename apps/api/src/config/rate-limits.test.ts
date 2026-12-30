@@ -295,6 +295,18 @@ describe('rate-limit policies', () => {
       'rooms.join': [{ subject: 'user', action: 'roomj', limit: 30, window: '1m', store: 'db' }],
       'rooms.send': [{ subject: 'user', action: 'rooms', limit: 30, window: '1m', store: 'db' }],
       'rooms.write': [{ subject: 'user', action: 'roomw', limit: 120, window: '1m', store: 'db' }],
+      'keyLog.state': [
+        { subject: 'ip', action: 'keylog_state', limit: 600, window: '1h', store: 'memory' },
+        { subject: 'network', action: 'keylog_state', limit: 6000, window: '1h', store: 'memory' },
+      ],
+      'keyLog.follow': [
+        { subject: 'ip', action: 'keylog_follow', limit: 60, window: '1h', store: 'memory' },
+        { subject: 'network', action: 'keylog_follow', limit: 600, window: '1h', store: 'memory' },
+      ],
+      'keyLog.own': [
+        { subject: 'session', action: 'keylog_own', limit: 20, window: '1h', store: 'db' },
+        { subject: 'user', action: 'keylog_own', limit: 60, window: '1h', store: 'db' },
+      ],
       'protected.read': [
         { subject: 'session', action: 'pcr', limit: 240, window: '1m', store: 'db' },
       ],

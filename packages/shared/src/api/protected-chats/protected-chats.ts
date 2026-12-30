@@ -23,7 +23,11 @@ import type {
 
 import type {
   ErrorEnvelope,
+  FollowChatLogParams,
   GetChatInvitationParams,
+  KeyLogOwn,
+  KeyLogState,
+  KeyLogSteps,
   ListChatPeopleParams,
   ListChatQueuesParams,
   ProtectedChangeBody,
@@ -66,6 +70,8 @@ import type {
   ProtectedStartBody,
   ProtectedTextBody,
   ProtectedTextTaken,
+  ReadChatLogStateParams,
+  ReadOwnChatLogParams,
 } from '../model';
 
 import { apiFetch } from '../../http/mutator.ts';
@@ -1125,6 +1131,384 @@ export const useReadChatIdentities = <TError = ErrorType<ErrorEnvelope>, TContex
 > => {
   return useMutation(getReadChatIdentitiesMutationOptions(options), queryClient);
 };
+export const getFollowChatLogUrl = (params: FollowChatLogParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/chat-log/follow?${stringifiedParams}`
+    : `/v1/chat-log/follow`;
+};
+
+export const followChatLog = async (
+  params: FollowChatLogParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<KeyLogSteps> => {
+  return apiFetch<KeyLogSteps>(getFollowChatLogUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getFollowChatLogQueryKey = (params?: FollowChatLogParams) => {
+  return [`/v1/chat-log/follow`, ...(params ? [params] : [])] as const;
+};
+
+export const getFollowChatLogQueryOptions = <
+  TData = Awaited<ReturnType<typeof followChatLog>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: FollowChatLogParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof followChatLog>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getFollowChatLogQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof followChatLog>>> = ({ signal }) =>
+    followChatLog(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof followChatLog>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type FollowChatLogQueryResult = NonNullable<Awaited<ReturnType<typeof followChatLog>>>;
+export type FollowChatLogQueryError = ErrorType<ErrorEnvelope>;
+
+export function useFollowChatLog<
+  TData = Awaited<ReturnType<typeof followChatLog>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: FollowChatLogParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof followChatLog>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof followChatLog>>,
+          TError,
+          Awaited<ReturnType<typeof followChatLog>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useFollowChatLog<
+  TData = Awaited<ReturnType<typeof followChatLog>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: FollowChatLogParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof followChatLog>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof followChatLog>>,
+          TError,
+          Awaited<ReturnType<typeof followChatLog>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useFollowChatLog<
+  TData = Awaited<ReturnType<typeof followChatLog>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: FollowChatLogParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof followChatLog>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useFollowChatLog<
+  TData = Awaited<ReturnType<typeof followChatLog>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: FollowChatLogParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof followChatLog>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFollowChatLogQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getReadOwnChatLogUrl = (params?: ReadOwnChatLogParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/chat-log/own?${stringifiedParams}`
+    : `/v1/chat-log/own`;
+};
+
+export const readOwnChatLog = async (
+  params?: ReadOwnChatLogParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<KeyLogOwn> => {
+  return apiFetch<KeyLogOwn>(getReadOwnChatLogUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getReadOwnChatLogQueryKey = (params?: ReadOwnChatLogParams) => {
+  return [`/v1/chat-log/own`, ...(params ? [params] : [])] as const;
+};
+
+export const getReadOwnChatLogQueryOptions = <
+  TData = Awaited<ReturnType<typeof readOwnChatLog>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ReadOwnChatLogParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readOwnChatLog>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getReadOwnChatLogQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof readOwnChatLog>>> = ({ signal }) =>
+    readOwnChatLog(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof readOwnChatLog>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ReadOwnChatLogQueryResult = NonNullable<Awaited<ReturnType<typeof readOwnChatLog>>>;
+export type ReadOwnChatLogQueryError = ErrorType<ErrorEnvelope>;
+
+export function useReadOwnChatLog<
+  TData = Awaited<ReturnType<typeof readOwnChatLog>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: undefined | ReadOwnChatLogParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof readOwnChatLog>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readOwnChatLog>>,
+          TError,
+          Awaited<ReturnType<typeof readOwnChatLog>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useReadOwnChatLog<
+  TData = Awaited<ReturnType<typeof readOwnChatLog>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ReadOwnChatLogParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readOwnChatLog>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readOwnChatLog>>,
+          TError,
+          Awaited<ReturnType<typeof readOwnChatLog>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useReadOwnChatLog<
+  TData = Awaited<ReturnType<typeof readOwnChatLog>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ReadOwnChatLogParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readOwnChatLog>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useReadOwnChatLog<
+  TData = Awaited<ReturnType<typeof readOwnChatLog>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ReadOwnChatLogParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readOwnChatLog>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getReadOwnChatLogQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getReadChatLogStateUrl = (params?: ReadChatLogStateParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/chat-log/state?${stringifiedParams}`
+    : `/v1/chat-log/state`;
+};
+
+export const readChatLogState = async (
+  params?: ReadChatLogStateParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<KeyLogState> => {
+  return apiFetch<KeyLogState>(getReadChatLogStateUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getReadChatLogStateQueryKey = (params?: ReadChatLogStateParams) => {
+  return [`/v1/chat-log/state`, ...(params ? [params] : [])] as const;
+};
+
+export const getReadChatLogStateQueryOptions = <
+  TData = Awaited<ReturnType<typeof readChatLogState>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ReadChatLogStateParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readChatLogState>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getReadChatLogStateQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof readChatLogState>>> = ({ signal }) =>
+    readChatLogState(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof readChatLogState>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ReadChatLogStateQueryResult = NonNullable<Awaited<ReturnType<typeof readChatLogState>>>;
+export type ReadChatLogStateQueryError = ErrorType<ErrorEnvelope>;
+
+export function useReadChatLogState<
+  TData = Awaited<ReturnType<typeof readChatLogState>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: undefined | ReadChatLogStateParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof readChatLogState>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readChatLogState>>,
+          TError,
+          Awaited<ReturnType<typeof readChatLogState>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useReadChatLogState<
+  TData = Awaited<ReturnType<typeof readChatLogState>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ReadChatLogStateParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readChatLogState>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readChatLogState>>,
+          TError,
+          Awaited<ReturnType<typeof readChatLogState>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useReadChatLogState<
+  TData = Awaited<ReturnType<typeof readChatLogState>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ReadChatLogStateParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readChatLogState>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useReadChatLogState<
+  TData = Awaited<ReturnType<typeof readChatLogState>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ReadChatLogStateParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readChatLogState>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getReadChatLogStateQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getClaimChatPackagesUrl = () => {
   return `/v1/chat-packages`;
 };

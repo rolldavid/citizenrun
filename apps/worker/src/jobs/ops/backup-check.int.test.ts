@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { listAllObjects } from '../../lib/storage.ts';
 import { CaptureMailer } from '../../testing/fakes/mailer.ts';
 import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
-import { DUMP_PREFIX, backupCheckJob } from './backup-check.ts';
+import { DUMP_PREFIX, KEY_LOG_DUMP_PREFIX, backupCheckJob } from './backup-check.ts';
 
 const APP_NAME = createI18n().services.interpolator.interpolate('{{appName}}', {}, 'en', {});
 const HOUR_MS = 3_600_000;
@@ -109,6 +109,30 @@ describe('J-backup.check', () => {
     expect(await staleAlerts()).toEqual([
       { kind: 'dump_stale', values: { hoursSinceNewest: null } },
     ]);
+  });
+
+  it('a key log without a dump alerts once the log itself is 36 hours old', async () => {
+    const written = await putObject('key-log/epoch-999999999998');
+    await putObject(`${DUMP_PREFIX}2027/03/20270305T080000Z.dump.enc`);
+    const after = (ms: number) => new FakeClock(new Date(written.getTime() + ms));
+    await runJob(backupCheckJob, {}, { clock: after(35 * HOUR_MS) });
+    expect(await staleAlerts()).toEqual([]);
+
+    await putObject('key-log/epoch-999999999997');
+    const clock = after(37 * HOUR_MS);
+    await runJob(backupCheckJob, {}, { clock });
+    expect(await staleAlerts()).toContainEqual({
+      kind: 'key_log_dump_stale',
+      values: { hoursSinceNewest: 37 },
+    });
+  });
+
+  it('the newest dump of the key log decides, beside that of the database', async () => {
+    const clock = await dumpAged(37 * HOUR_MS);
+    await putObject(`${KEY_LOG_DUMP_PREFIX}2027/03/20270305T080000Z.dump.enc`);
+    await runJob(backupCheckJob, {}, { clock });
+    const kinds = (await staleAlerts()).map((alert) => (alert as { kind: string }).kind);
+    expect(kinds.sort()).toEqual(['dump_stale', 'key_log_dump_stale']);
   });
 
   it('is idempotent', async () => {

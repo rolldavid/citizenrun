@@ -238,12 +238,16 @@ overrides:
   node-forge@<1.6.0: ^1.6.0
   react: 19.3.0
   react-dom: 19.3.0
+  '@citizenrun/messaging>react': '-'
+  '@citizenrun/messaging>@tanstack/react-query': '-'
   '@typescript-eslint/eslint-plugin': 8.72.2
   '@typescript-eslint/parser': 8.72.2
   expo-atlas>expo-server: ^58.1.0
   unzipper@<0.12.4: ^0.12.5
   parse5@>=7.0.0 <8.1.1: ^8.1.1
   plist@<5.0.1: ^5.0.1
+  ws@>=7.0.0 <7.5.15: ^7.5.16
+  js-yaml@>=4.0.0 <4.3.3: ^4.3.3
 
 patchedDependencies:
   domutils@3.2.2: 3ead42f0a32ece2af973d71e775481f5f3a01a2c44fe2242ae1e469fb2c8b342
@@ -340,9 +344,12 @@ importers:
       '@citizenrun/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@citizenrun/key-log':
+        specifier: file:../../vendor/citizenrun-key-log-0.1.4.tgz
+        version: file:vendor/citizenrun-key-log-0.1.4.tgz
       '@citizenrun/messaging':
         specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.6.tgz
-        version: file:vendor/citizenrun-messaging-0.2.0-preview.6.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
+        version: file:vendor/citizenrun-messaging-0.2.0-preview.6.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
       '@citizenrun/messaging-checks':
         specifier: file:../../vendor/citizenrun-messaging-checks-0.2.2.tgz
         version: file:vendor/citizenrun-messaging-checks-0.2.2.tgz
@@ -421,7 +428,7 @@ importers:
         version: link:../../packages/cards
       '@citizenrun/messaging':
         specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.6.tgz
-        version: file:vendor/citizenrun-messaging-0.2.0-preview.6.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
+        version: file:vendor/citizenrun-messaging-0.2.0-preview.6.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
       '@citizenrun/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -630,9 +637,12 @@ importers:
       '@citizenrun/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@citizenrun/key-log':
+        specifier: file:../../vendor/citizenrun-key-log-0.1.4.tgz
+        version: file:vendor/citizenrun-key-log-0.1.4.tgz
       '@citizenrun/messaging':
         specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.6.tgz
-        version: file:vendor/citizenrun-messaging-0.2.0-preview.6.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
+        version: file:vendor/citizenrun-messaging-0.2.0-preview.6.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
       '@citizenrun/rules':
         specifier: workspace:*
         version: link:../../packages/rules
@@ -743,7 +753,7 @@ importers:
     dependencies:
       '@citizenrun/messaging':
         specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.6.tgz
-        version: file:vendor/citizenrun-messaging-0.2.0-preview.6.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
+        version: file:vendor/citizenrun-messaging-0.2.0-preview.6.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
       '@citizenrun/shared':
         specifier: workspace:*
         version: link:../shared
@@ -811,7 +821,7 @@ importers:
         version: 2.11.1(html-entities@2.6.0)
       '@citizenrun/messaging':
         specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.6.tgz
-        version: file:vendor/citizenrun-messaging-0.2.0-preview.6.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
+        version: file:vendor/citizenrun-messaging-0.2.0-preview.6.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
       '@pdf-lib/fontkit':
         specifier: 1.1.1
         version: 1.1.1
@@ -1412,6 +1422,10 @@ packages:
     peerDependencies:
       html-entities: '>=2.3.2'
 
+  '@citizenrun/key-log@file:vendor/citizenrun-key-log-0.1.4.tgz':
+    resolution: {integrity: sha512-s5bthR1Y7cQzUkzbIWRquE0eKKQad/NZgqTGe70BbTi93g/QyyqL42bkUrgdeFWjuSlqlocbzeGuGUJ9Cs5jtA==, tarball: file:vendor/citizenrun-key-log-0.1.4.tgz}
+    version: 0.1.4
+
   '@citizenrun/messaging-checks@file:vendor/citizenrun-messaging-checks-0.2.2.tgz':
     resolution: {integrity: sha512-5U74p9xDBMvtQxwfhngZLuNMlv5qekihzrFgaKHvyc8qDYuRyhpEwdqUMZcQGig751gjwCHgDwEpsLWI3qzWkQ==, tarball: file:vendor/citizenrun-messaging-checks-0.2.2.tgz}
     version: 0.2.2
@@ -1420,16 +1434,10 @@ packages:
     resolution: {integrity: sha512-iAYyPPmz1DzmbvpvIsLB6oGSk9Nl/9aoxaYPcxBMT2kPwGuf24sH0NhoL8zrRQn3B4yGHHe0fyiyfyvJM6p7MA==, tarball: file:vendor/citizenrun-messaging-0.2.0-preview.6.tgz}
     version: 0.2.0-preview.6
     peerDependencies:
-      '@tanstack/react-query': ^5.107.1
       drizzle-orm: 1.0.0-rc.5
-      react: 19.3.0
       zod: ^4.6.7
     peerDependenciesMeta:
-      '@tanstack/react-query':
-        optional: true
       drizzle-orm:
-        optional: true
-      react:
         optional: true
 
   '@commander-js/extra-typings@15.1.0':
@@ -6197,8 +6205,8 @@ packages:
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
 
-  js-yaml@4.3.2:
-    resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
+  js-yaml@4.3.3:
+    resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
     hasBin: true
 
   jsc-safe-url@0.2.4:
@@ -8443,8 +8451,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@7.5.14:
-    resolution: {integrity: sha512-u9Oi2nQ8SZnTUAf6spLLKF5TyqoG3Nbbrd4ai6Sjo4P24bycDewhQqtNMIg4bFpnpH/TD4qk4IuAVhT0HIIqug==}
+  ws@7.5.16:
+    resolution: {integrity: sha512-8CbXTtQSYrAg8TnuSFQ6ZDRN/hNd5hgzFIaB5M+qintUkMQdDJZ0tfKFUP7J4ZMpv4QKhSohzr+DJvxOJx75PQ==}
     engines: {node: '>=8.3.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -9279,15 +9287,15 @@ snapshots:
       node-html-better-parser: 1.5.9
       tslib: 2.9.1
 
+  '@citizenrun/key-log@file:vendor/citizenrun-key-log-0.1.4.tgz': {}
+
   '@citizenrun/messaging-checks@file:vendor/citizenrun-messaging-checks-0.2.2.tgz': {}
 
-  '@citizenrun/messaging@file:vendor/citizenrun-messaging-0.2.0-preview.6.tgz(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.0))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(react@19.3.0)(zod@4.6.7)':
+  '@citizenrun/messaging@file:vendor/citizenrun-messaging-0.2.0-preview.6.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
     optionalDependencies:
-      '@tanstack/react-query': 5.108.2(@types/react@19.3.0)(react@19.3.0)
       drizzle-orm: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7)
-      react: 19.3.0
 
   '@commander-js/extra-typings@15.1.0(commander@15.1.0)':
     dependencies:
@@ -9501,7 +9509,7 @@ snapshots:
       globals: 14.0.0
       ignore: 5.3.2
       import-fresh: 3.3.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       minimatch: 3.1.5
       strip-json-comments: 3.1.1
     transitivePeerDependencies:
@@ -9929,7 +9937,7 @@ snapshots:
     dependencies:
       '@babel/code-frame': 7.29.7
       chalk: 4.1.2
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
 
   '@fast-csv/format@4.3.5':
     dependencies:
@@ -10972,7 +10980,7 @@ snapshots:
       nullthrows: 1.1.1
       open: 8.4.2
       serve-static: 1.16.3(supports-color@7.2.0)
-      ws: 7.5.14
+      ws: 7.5.16
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -12509,7 +12517,7 @@ snapshots:
   cosmiconfig@8.3.6(typescript@6.0.3):
     dependencies:
       import-fresh: 3.3.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       parse-json: 5.2.0
       path-type: 4.0.0
     optionalDependencies:
@@ -14392,7 +14400,7 @@ snapshots:
 
   js-tokens@4.0.0: {}
 
-  js-yaml@4.3.2:
+  js-yaml@4.3.3:
     dependencies:
       argparse: 2.0.1
 
@@ -15030,7 +15038,7 @@ snapshots:
       serialize-error: 2.1.0
       source-map: 0.5.7
       throat: 5.0.0
-      ws: 7.5.14
+      ws: 7.5.16
       yargs: 17.7.3
     transitivePeerDependencies:
       - bufferutil
@@ -15077,7 +15085,7 @@ snapshots:
       serialize-error: 2.1.0
       source-map: 0.5.7
       throat: 5.0.0
-      ws: 7.5.14
+      ws: 7.5.16
       yargs: 17.7.3
     transitivePeerDependencies:
       - bufferutil
@@ -15445,7 +15453,7 @@ snapshots:
       execa: 9.6.1
       get-tsconfig: 4.14.3
       jiti: 2.7.0
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       json5: 2.2.3
       string-argv: 0.3.2
     optionalDependencies:
@@ -15792,7 +15800,7 @@ snapshots:
   react-devtools-core@6.1.5:
     dependencies:
       shell-quote: 1.12.0
-      ws: 7.5.14
+      ws: 7.5.16
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -15971,7 +15979,7 @@ snapshots:
       stacktrace-parser: 0.1.11
       tinyglobby: 0.2.17
       whatwg-fetch: 3.6.20
-      ws: 7.5.14
+      ws: 7.5.16
       yargs: 17.7.3
     optionalDependencies:
       '@types/react': 19.3.0
@@ -17052,7 +17060,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@7.5.14: {}
+  ws@7.5.16: {}
 
   ws@8.23.4: {}
 

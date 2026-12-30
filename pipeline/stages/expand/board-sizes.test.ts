@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { rulesFor } from '@citizenrun/rules';
 import { BOfficeSchema } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
@@ -10,11 +11,13 @@ import { parseTxConstableAgency } from '../../sources/state-local-rosters/tx-con
 import type { TemplateOutput } from '../../templates/output.ts';
 import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import { findLostNextVotesAfterBoardSizes } from '../s04-expand.ts';
 import { mergeRosterHolders } from '../s09-local.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { resolveLocalNextVote } from './local-cycle-next-votes.ts';
 import {
   BY_DISTRICT_NO_LINE_NOTE,
   VerifiedBoardSizeRowSchema,
@@ -26,6 +29,7 @@ import {
   loadVerifiedBoardSizes,
   mergeVerifiedBoardSizesFiles,
   normalizeBoardArrangement,
+  preserveStaggeredNextVoteAfterBoardSizes,
   verifiedBoardSizesForState,
 } from './board-sizes.ts';
 
@@ -4936,6 +4940,332 @@ describe('arrangement district bridge and four-way district-line coverage breakd
         arrangement: 'by_district',
         note: BY_DISTRICT_NO_LINE_NOTE,
         oklahomaResidencyWardCaveat: false,
+      },
+    ]);
+  });
+
+  it('preserves staggered multi-seat next vote dates for AK city council and IA county supervisor placeholders while keeping non-staggered boards whole and failing 1-seat regressions', async () => {
+    const today = '2026-12-27';
+    const akRules = rulesFor('AK');
+    const iaRules = rulesFor('IA');
+    const ilRules = rulesFor('IL');
+    if (akRules === null || iaRules === null || ilRules === null) {
+      throw new Error('Missing AK, IA, or IL rules');
+    }
+
+    const buildTemplateOut = async (
+      state: string,
+      kind: 'city' | 'county',
+      officeKey: string,
+    ): Promise<TemplateOutput> => {
+      const parsed = StateTemplateSchema.parse(
+        parseYaml(
+          await readTemplateFile(join(repoRoot(), 'data', 'templates', state.toLowerCase())),
+          state.toLowerCase(),
+        ),
+      );
+      const typeIndex = parsed.government_types.findIndex((g) => g.kind === kind);
+      const entryIndex = parsed.government_types[typeIndex]?.offices.findIndex(
+        (o) => o.key === officeKey,
+      );
+      expect(typeIndex).toBeGreaterThanOrEqual(0);
+      expect(entryIndex).toBeGreaterThanOrEqual(0);
+      const termPath = `government_types.${String(typeIndex)}.offices.${String(entryIndex)}.term_years`;
+      return {
+        schema_version: 1,
+        state,
+        template: parsed,
+        grounded: {
+          [termPath]: {
+            grounded: true,
+            reason: 'grounded',
+            checked_at: '2026-12-30T00:00:00.000Z',
+            text_sha256: 'a'.repeat(64),
+          },
+        },
+        checked_at: '2026-12-30T00:00:00.000Z',
+      };
+    };
+
+    // 1. AK placeholder city council: term_years null -> graduated to 7 seats, inherited term_years 3
+    //    on annual ak_muni_regular schedule -> retains 2027-10-05 with elected_in_part: true & seatsUp: null.
+    const akTemplate = await buildTemplateOut('AK', 'city', 'second-class-city-council-small-a-k');
+    const akBeforeRef = sampleRef({
+      slug: 'ak-fixture-city-council',
+      identity: 'ak-fixture-city-council',
+      template_key: 'second-class-city-council-small-a-k',
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:020101',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:0200101',
+      county_geoid: '02013',
+      partisan: false,
+      schedule: 'ak_muni_regular',
+      track_set: 'ak_muni_local',
+      stagger: [],
+      seats: 1,
+      body_size: null,
+      term_years: null,
+    });
+    const akOffice = sampleOffice({
+      source_key: akBeforeRef.slug,
+      slug: akBeforeRef.slug,
+      jurisdiction_key: akBeforeRef.jurisdiction_key,
+      district_key: akBeforeRef.district_key,
+      office_type_id: 'city-council',
+      title: 'Fixture City Council',
+      placeholder: true,
+      seats: 1,
+      body_size: null,
+      term_years: null,
+      partisan: false,
+    });
+    const akApplied = applyVerifiedBoardSizes({
+      data: verifiedBoardSizesForState(
+        {
+          schema_version: 1,
+          sources: [{ url: 'https://example.gov/ak-city-council' }],
+          sizes: [
+            {
+              state: 'AK',
+              unit_key: 'census:020101',
+              office_type_id: 'city-council',
+              seats: 7,
+              basis: 'statute_fixed',
+              source: 0,
+              grade: 'A',
+            },
+          ],
+          removals: [],
+        },
+        'AK',
+      ),
+      offices: [akOffice],
+      officeRefs: [akBeforeRef],
+      officePowers: [],
+      checkedAt: '2026-12-30T00:00:00.000Z',
+      template: akTemplate,
+    });
+    expect(akApplied.sized).toBe(1);
+    expect(akApplied.officeRefs[0]?.seats).toBe(7);
+    expect(akApplied.officeRefs[0]?.term_years).toBe(3);
+    expect(akApplied.officeRefs[0]?.elected_in_part).toBeUndefined();
+
+    const akPreserved = preserveStaggeredNextVoteAfterBoardSizes({
+      state: 'AK',
+      rules: akRules,
+      today,
+      beforeRefs: [akBeforeRef],
+      afterRefs: akApplied.officeRefs,
+      updatedSlugs: akApplied.updatedSlugs,
+    });
+    expect([...akPreserved.preservedSlugs]).toEqual(['ak-fixture-city-council']);
+    expect(akPreserved.officeRefs[0]?.elected_in_part).toBe(true);
+    const akAfterVote = resolveLocalNextVote({
+      ref: akPreserved.officeRefs[0] as OfficeRefRow,
+      state: 'AK',
+      rules: akRules,
+      today,
+    });
+    expect(akAfterVote.nextVoteDate).toBe('2027-10-05');
+    expect(akAfterVote.seatsUp).toBeNull();
+    expect(
+      findLostNextVotesAfterBoardSizes({
+        state: 'AK',
+        rules: akRules,
+        today,
+        beforeRefs: [akBeforeRef],
+        afterRefs: akPreserved.officeRefs,
+        removedSlugs: akApplied.removedSlugs,
+      }),
+    ).toEqual([]);
+
+    // 2. IA placeholder county board of supervisors: term_years null -> graduated to 3 seats,
+    //    inherited term_years 4 on biennial ia_county_partisan -> retains 2028-11-07 with
+    //    elected_in_part: true & seatsUp: null.
+    const iaTemplate = await buildTemplateOut('IA', 'county', 'county-commission-placeholder');
+    const iaBeforeRef = sampleRef({
+      slug: 'ia-fixture-board-of-supervisors',
+      identity: 'ia-fixture-board-of-supervisors',
+      template_key: 'county-commission-placeholder',
+      office_type_id: 'county-commission',
+      jurisdiction_key: 'census:190001',
+      jurisdiction_kind: 'county',
+      district_key: 'tiger:county:19001',
+      county_geoid: '19001',
+      partisan: true,
+      schedule: 'ia_county_partisan',
+      track_set: 'ia_county_partisan',
+      stagger: [],
+      seats: 1,
+      body_size: null,
+      term_years: null,
+    });
+    const iaOffice = sampleOffice({
+      source_key: iaBeforeRef.slug,
+      slug: iaBeforeRef.slug,
+      jurisdiction_key: iaBeforeRef.jurisdiction_key,
+      district_key: iaBeforeRef.district_key,
+      office_type_id: 'county-commission',
+      title: 'Fixture County Board of Supervisors',
+      placeholder: true,
+      seats: 1,
+      body_size: null,
+      term_years: null,
+      partisan: true,
+    });
+    const iaApplied = applyVerifiedBoardSizes({
+      data: verifiedBoardSizesForState(
+        {
+          schema_version: 1,
+          sources: [{ url: 'https://example.gov/ia-supervisors' }],
+          sizes: [
+            {
+              state: 'IA',
+              unit_key: 'census:190001',
+              office_type_id: 'county-commission',
+              seats: 3,
+              basis: 'official_source',
+              source: 0,
+              grade: 'A',
+            },
+          ],
+          removals: [],
+        },
+        'IA',
+      ),
+      offices: [iaOffice],
+      officeRefs: [iaBeforeRef],
+      officePowers: [],
+      checkedAt: '2026-12-30T00:00:00.000Z',
+      template: iaTemplate,
+    });
+    expect(iaApplied.sized).toBe(1);
+    expect(iaApplied.officeRefs[0]?.seats).toBe(3);
+    expect(iaApplied.officeRefs[0]?.term_years).toBe(4);
+    expect(iaApplied.officeRefs[0]?.elected_in_part).toBeUndefined();
+
+    const iaPreserved = preserveStaggeredNextVoteAfterBoardSizes({
+      state: 'IA',
+      rules: iaRules,
+      today,
+      beforeRefs: [iaBeforeRef],
+      afterRefs: iaApplied.officeRefs,
+      updatedSlugs: iaApplied.updatedSlugs,
+    });
+    expect([...iaPreserved.preservedSlugs]).toEqual(['ia-fixture-board-of-supervisors']);
+    expect(iaPreserved.officeRefs[0]?.elected_in_part).toBe(true);
+    const iaAfterVote = resolveLocalNextVote({
+      ref: iaPreserved.officeRefs[0] as OfficeRefRow,
+      state: 'IA',
+      rules: iaRules,
+      today,
+    });
+    expect(iaAfterVote.nextVoteDate).toBe('2028-11-07');
+    expect(iaAfterVote.seatsUp).toBeNull();
+    expect(
+      findLostNextVotesAfterBoardSizes({
+        state: 'IA',
+        rules: iaRules,
+        today,
+        beforeRefs: [iaBeforeRef],
+        afterRefs: iaPreserved.officeRefs,
+        removedSlugs: iaApplied.removedSlugs,
+      }),
+    ).toEqual([]);
+
+    // 3. Non-staggered multi-seat board (4-year term elected every 4 years on il_township):
+    //    does NOT receive elected_in_part and keeps seatsUp === seats.
+    const ilBeforeRef = sampleRef({
+      slug: 'il-fixture-township-trustees',
+      identity: 'il-fixture-township-trustees',
+      template_key: 'township-trustees',
+      office_type_id: 'township-board',
+      jurisdiction_key: 'census:170001',
+      jurisdiction_kind: 'township',
+      district_key: 'tiger:cousub:1700100001',
+      county_geoid: '17001',
+      partisan: true,
+      schedule: 'il_township',
+      track_set: 'il_township_caucus',
+      stagger: [],
+      seats: 1,
+      body_size: null,
+      term_years: null,
+    });
+    const ilAfterRef = sampleRef({
+      ...ilBeforeRef,
+      seats: 4,
+      body_size: 4,
+      term_years: 4,
+    });
+    const ilPreserved = preserveStaggeredNextVoteAfterBoardSizes({
+      state: 'IL',
+      rules: ilRules,
+      today,
+      beforeRefs: [ilBeforeRef],
+      afterRefs: [ilAfterRef],
+      updatedSlugs: new Set([ilBeforeRef.slug]),
+    });
+    expect([...ilPreserved.preservedSlugs]).toEqual([]);
+    expect(ilPreserved.officeRefs[0]?.elected_in_part).toBeUndefined();
+    const ilAfterVote = resolveLocalNextVote({
+      ref: ilPreserved.officeRefs[0] as OfficeRefRow,
+      state: 'IL',
+      rules: ilRules,
+      today,
+    });
+    expect(ilAfterVote.nextVoteDate).toBe('2029-04-03');
+    expect(ilAfterVote.seatsUp).toBe(4);
+
+    // 4. Single-seat office losing its next vote is NEVER given elected_in_part and STILL fails
+    //    findLostNextVotesAfterBoardSizes.
+    const singleSeatBeforeRef = sampleRef({
+      slug: 'ak-fixture-mayor',
+      identity: 'ak-fixture-mayor',
+      template_key: 'second-class-mayor',
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:020102',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:0200102',
+      county_geoid: '02013',
+      partisan: false,
+      schedule: 'ak_muni_regular',
+      track_set: 'ak_muni_local',
+      stagger: [],
+      seats: 1,
+      body_size: 1,
+      term_years: null,
+    });
+    const singleSeatAfterRef = sampleRef({
+      ...singleSeatBeforeRef,
+      term_years: 3,
+    });
+    const singlePreserved = preserveStaggeredNextVoteAfterBoardSizes({
+      state: 'AK',
+      rules: akRules,
+      today,
+      beforeRefs: [singleSeatBeforeRef],
+      afterRefs: [singleSeatAfterRef],
+      updatedSlugs: new Set([singleSeatBeforeRef.slug]),
+    });
+    expect([...singlePreserved.preservedSlugs]).toEqual([]);
+    expect(singlePreserved.officeRefs[0]?.elected_in_part).toBeUndefined();
+    expect(
+      findLostNextVotesAfterBoardSizes({
+        state: 'AK',
+        rules: akRules,
+        today,
+        beforeRefs: [singleSeatBeforeRef],
+        afterRefs: singlePreserved.officeRefs,
+        removedSlugs: new Set(),
+      }),
+    ).toEqual([
+      {
+        slug: 'ak-fixture-mayor',
+        beforeNextVote: '2027-10-05',
+        schedule: 'ak_muni_regular',
+        templateKey: 'second-class-mayor',
       },
     ]);
   });

@@ -6,6 +6,7 @@ import {
   peopleShared,
   readDeviceList,
 } from '@citizenrun/messaging/server/protected';
+import type { StoredList } from '@citizenrun/messaging/server/protected';
 import * as wire from '@citizenrun/messaging/schemas/protected';
 import { ApiError, startMode } from '@citizenrun/shared';
 import type { DmPolicy } from '@citizenrun/shared';
@@ -16,6 +17,7 @@ import type { Viewer } from '../../middleware/session.ts';
 import { textOf } from './bytes.ts';
 import { listAnswer, requireDevice } from './devices.ts';
 import { protectedOf } from './host.ts';
+import { proofBytesOf, proofsOf } from './key-log.ts';
 import { countClaim } from './limits.ts';
 import { refusedInChat, writeProtected } from './refusals.ts';
 import { sayable } from './sayable.ts';
@@ -25,6 +27,7 @@ import type {
   ProtectedIdentities,
   ProtectedIdentitiesBody,
 } from './wire.ts';
+import { DeviceListSchema } from './wire.ts';
 
 // What one person's device may ask about the devices of others.
 
@@ -109,20 +112,26 @@ export async function readIdentities(
   const asked = [...once.values()].filter(
     ({ account }) => open.has(account) || shared.has(account),
   );
-  if (asked.length > 1 && (await sizeOfLists(deps.db, asked)) > LISTS_BYTES_MAX) {
+  const proofBytes = body.proofs === true ? await proofBytesOf(deps, asked.length) : 0;
+  if (asked.length > 1 && (await sizeOfLists(deps.db, asked)) + proofBytes > LISTS_BYTES_MAX) {
     throw new ApiError('payload_too_large');
   }
-  const lists: ProtectedIdentities['lists'] = [];
+  // Before the lists: one that changes in between is newer than its proof, as a list is before the log has
+  // it, and a proof is never of a list that the answer does not have.
+  const accounts = body.proofs === true ? asked.map(({ account }) => account) : [];
+  const said = await proofsOf(deps, viewer, { accounts, handles: body.handles });
+  const found: StoredList[] = [];
   for (const { account, known, identity } of asked) {
     const list = await readDeviceList(deps.db, {
       accountId: account,
       known: identity === null ? null : { number: known, identity },
     });
     if (list !== null) {
-      lists.push(listAnswer(list));
+      found.push(list);
     }
   }
-  return { lists: await sayable(deps, 'person', wire.ProtectedDeviceListSchema, lists) };
+  const lists = found.map((list) => listAnswer(list, said.get(list.account)));
+  return { lists: await sayable(deps, 'person', DeviceListSchema, lists) };
 }
 
 /** Of these people those whose devices the viewer may bring into the chat, or into a new one. */

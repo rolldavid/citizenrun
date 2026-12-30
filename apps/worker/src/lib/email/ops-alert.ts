@@ -52,7 +52,12 @@ type OpsAlertName =
   | 'moderationDigest'
   | 'stuckItems'
   | 'protectedChatsGrowing'
-  | 'protectedAnswerLeftOut';
+  | 'protectedAnswerLeftOut'
+  | 'keyLogUnset'
+  | 'keyLogStopped'
+  | 'keyLogLate'
+  | 'keyLogRefused'
+  | 'keyLogDumpStale';
 type CostLineBody =
   | 'bodyStorage'
   | 'bodyUploadGrowth'
@@ -248,6 +253,31 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.protectedAnswerLeftOut.subject', options),
         body: t('notifications:opsAlert.protectedAnswerLeftOut.body', options),
+      };
+    case 'key_log_unset':
+      return {
+        subject: t('notifications:opsAlert.keyLogUnset.subject', options),
+        body: t('notifications:opsAlert.keyLogUnset.body', options),
+      };
+    case 'key_log_stopped':
+      return {
+        subject: t('notifications:opsAlert.keyLogStopped.subject', options),
+        body: t('notifications:opsAlert.keyLogStopped.body', options),
+      };
+    case 'key_log_late':
+      return {
+        subject: t('notifications:opsAlert.keyLogLate.subject', options),
+        body: t('notifications:opsAlert.keyLogLate.body', options),
+      };
+    case 'key_log_refused':
+      return {
+        subject: t('notifications:opsAlert.keyLogRefused.subject', options),
+        body: t('notifications:opsAlert.keyLogRefused.body', options),
+      };
+    case 'key_log_dump_stale':
+      return {
+        subject: t('notifications:opsAlert.keyLogDumpStale.subject', options),
+        body: t('notifications:opsAlert.keyLogDumpStale.body', options),
       };
     default:
       return assertNever(kind);

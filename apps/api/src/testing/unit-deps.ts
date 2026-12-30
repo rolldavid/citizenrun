@@ -70,6 +70,8 @@ export function createUnitDeps(
     rng: seededRandom(UNIT_RNG_SEED),
     fontDir: noService(),
     realtime: null,
+    keyLog: null,
+    openKeyLog: null,
     logs,
   };
 }

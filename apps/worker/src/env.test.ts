@@ -248,6 +248,56 @@ describe('loadEnv', () => {
     ]);
   });
 
+  it('has a key log with both of its secrets, none without them, and refuses a half or a bad one', () => {
+    const secret = (byte: number): string => Buffer.alloc(32, byte).toString('base64');
+    const [names, signing] = [secret(1), secret(2)];
+    const pair = { KEY_LOG_NAME_SECRET: names, KEY_LOG_SIGNING_KEY: signing };
+    // A database of its own, on the server of the application and, on a developer's machine, with the same
+    // account.
+    expect(loadEnv(infra('local', pair)).keyLog).toEqual({
+      databaseUrl: 'postgresql://fixture:fixture@localhost:5432/keylog',
+      ...{ nameSecret: names, signingKey: signing },
+    });
+    for (const make of [infra.bind(null, 'local'), deployed.bind(null, 'staging')]) {
+      expect(loadEnv(make()).keyLog).toBeNull();
+      for (const [left, right, wrong] of [
+        [names, undefined, ['KEY_LOG_SIGNING_KEY']],
+        [undefined, signing, ['KEY_LOG_NAME_SECRET']],
+        [names, names, ['KEY_LOG_SIGNING_KEY']],
+        [`${names}\n`, signing, ['KEY_LOG_NAME_SECRET']],
+        [names, Buffer.alloc(31).toString('base64'), ['KEY_LOG_SIGNING_KEY']],
+        ['0'.repeat(64), 'x', ['KEY_LOG_NAME_SECRET', 'KEY_LOG_SIGNING_KEY']],
+        // The last sign holds two bits that no byte has: another text for the same secret.
+        [names.replace(/.=$/, 'B='), signing, ['KEY_LOG_NAME_SECRET']],
+      ] as const) {
+        const error = refusal(make({ KEY_LOG_NAME_SECRET: left, KEY_LOG_SIGNING_KEY: right }));
+        expect(error.variables).toEqual(wrong);
+        expect(error.message).not.toContain(names.slice(0, 20));
+      }
+    }
+  });
+
+  it('opens the key log with the login of its writer once there is a password for it', () => {
+    const secret = (byte: number): string => Buffer.alloc(32, byte).toString('base64');
+    const pair = { KEY_LOG_NAME_SECRET: secret(1), KEY_LOG_SIGNING_KEY: secret(2) };
+    const password = Buffer.alloc(32, 0xfb).toString('base64url');
+    const env = loadEnv(deployed('staging', { ...pair, KEY_LOG_DB_PASSWORD: password }));
+    expect(env.keyLog?.databaseUrl).toBe(
+      `postgresql://keylog_writer:${password}@localhost:5432/keylog`,
+    );
+    expect(env.DATABASE_URL).not.toContain('keylog');
+    // Deployed without it the log is missing like one without secrets, and the job says so: the login of the
+    // application would write there where the script for the roles was never run.
+    for (const where of ['staging', 'production'] as const) {
+      expect(loadEnv(deployed(where, pair)).keyLog).toBeNull();
+    }
+    // Alone it makes no log, and one that would not stand in a URL as it is gets refused.
+    expect(loadEnv(deployed('staging', { KEY_LOG_DB_PASSWORD: password })).keyLog).toBeNull();
+    const error = refusal(deployed('staging', { ...pair, KEY_LOG_DB_PASSWORD: 'p@ss/word' }));
+    expect(error.variables).toEqual(['KEY_LOG_DB_PASSWORD']);
+    expect(error.message).not.toContain('p@ss');
+  });
+
   it('stops without APP_SECRET', () => {
     for (const source of [
       infra('local', { APP_SECRET: undefined }),

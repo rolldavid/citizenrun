@@ -11,6 +11,7 @@ import {
   integer,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   unique,
@@ -522,5 +523,63 @@ export const chatWelcomes = pgTable(
       columns: [table.queueId, table.place, table.deviceId],
     }),
     index('chat_welcomes_device').on(table.deviceId, table.queueId),
+  ],
+);
+
+/**
+ * Names that stand in the key log or are to go there (T-chat_log_names): the account and the handle of
+ * whoever has a list of devices. The triggers `chat_identities_log` and `users_handle_log` write it in the
+ * transaction of the change; the job `keylog.run` reads what is true of a name when it logs it.
+ */
+export const chatLogNames = pgTable(
+  'chat_log_names',
+  {
+    kind: text('kind').notNull(),
+    /** The id of an account, or a handle in lower case. */
+    name: text('name').notNull(),
+    /** Set before the log is told: a name that may stand there is given up there, and is not forgotten. */
+    isLogged: boolean('is_logged').notNull().default(false),
+    /** Which change is to be logged, the oldest first. Null: nothing is. */
+    wanted: bigint('wanted', { mode: 'bigint' }),
+    wantedAt: timestamp('wanted_at', { withTimezone: true, mode: 'date' }),
+    /** Why the log did not take what is true here. */
+    refused: text('refused'),
+    refusedAt: timestamp('refused_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    primaryKey({ name: 'chat_log_names_pkey', columns: [table.kind, table.name] }),
+    check('chat_log_names_kind_check', sql`${table.kind} in ('account', 'handle')`),
+    check(
+      'chat_log_names_wanted_check',
+      sql`(${table.wanted} is null) = (${table.wantedAt} is null)`,
+    ),
+    check(
+      'chat_log_names_refused_check',
+      sql`(${table.refused} is null) = (${table.refusedAt} is null)`,
+    ),
+    uniqueIndex('chat_log_names_wanted')
+      .on(table.wanted)
+      .where(sql`${table.wanted} is not null`),
+    index('chat_log_names_refused')
+      .on(table.refusedAt)
+      .where(sql`${table.refused} is not null`),
+  ],
+);
+
+/**
+ * The newest state of the key log that anybody may have been shown (T-chat_log_seen), one row or none. It
+ * stands here and not in the log's own database, so that a log which went back, or was lost, is noticed.
+ */
+export const chatLogSeen = pgTable(
+  'chat_log_seen',
+  {
+    id: smallint('id').primaryKey().default(1),
+    epoch: bigint('epoch', { mode: 'number' }).notNull(),
+    root: bytea('root').notNull(),
+    seenAt: timestamp('seen_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('chat_log_seen_id_check', sql`${table.id} = 1`),
+    check('chat_log_seen_root_check', sql`octet_length(${table.root}) = 32`),
   ],
 );

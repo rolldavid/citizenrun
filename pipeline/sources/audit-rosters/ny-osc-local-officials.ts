@@ -102,6 +102,7 @@ export function classifyNyUnitKind(unitName: string, rawType?: string | null): D
   if (/\btown\b/u.test(combined)) return 'town';
   if (/\bcity\b/u.test(combined)) return 'city';
   if (/\bcounty\b/u.test((rawType ?? '').toLowerCase())) return 'county';
+  if (/\bmunicipal(?:ity)?\b/u.test(combined)) return 'municipality';
   return 'special_district';
 }
 
@@ -118,6 +119,11 @@ export function classifyNyOscTitle(
   if (title === '') return null;
   if (rawSelection && /\b(?:appointed|hired|contract|staff|preparer)\b/iu.test(rawSelection)) {
     return null;
+  }
+  // Under NY Village Law § 4-400, a Village Deputy Mayor is an elected Village Trustee;
+  // in NY cities (e.g. NYC), Deputy Mayors are appointed staff and remain excluded below.
+  if (unitKind === 'village' && /^\s*(?:village\s+)?deputy\s+mayor\s*$/iu.test(title)) {
+    return { officeTitle: 'Village Trustee', bodyName: 'Board of Trustees', role: 'Deputy Mayor' };
   }
   if (EXCLUDED_PREPARER_STAFF_RE.test(title)) return null;
   // NY Village Clerks/Treasurers and Fire District Secretaries are appointed unless stated elected.
@@ -157,7 +163,20 @@ export function classifyNyOscTitle(
   if (/\breceiver\s+of\s+taxes\b/iu.test(title) && unitKind === 'town') {
     return { officeTitle: 'Receiver of Taxes', bodyName: null, role: null };
   }
-  if (/\bmayor\b/iu.test(title) && (unitKind === 'village' || unitKind === 'city')) {
+  if (
+    /\bdeputy\s+mayor\b/iu.test(title) &&
+    (unitKind === 'village' || unitKind === 'city' || unitKind === 'municipality')
+  ) {
+    return {
+      officeTitle: unitKind === 'village' ? 'Village Trustee' : 'Council Member',
+      bodyName: unitKind === 'village' ? 'Board of Trustees' : 'City Council',
+      role: 'Deputy Mayor',
+    };
+  }
+  if (
+    /\bmayor\b/iu.test(title) &&
+    (unitKind === 'village' || unitKind === 'city' || unitKind === 'municipality')
+  ) {
     return {
       officeTitle: 'Mayor',
       bodyName: unitKind === 'village' ? 'Board of Trustees' : 'City Council',
@@ -175,10 +194,10 @@ export function classifyNyOscTitle(
     };
   }
   if (
-    /\b(?:city\s+)?(?:council\s*(?:member|person|man|woman)|alderperson|alderman)\b/iu.test(
+    /\b(?:(?:city\s+|common\s+)?council\s*(?:member|person|man|woman)|councilmember|council(?:l)?or|alder(?:person|man|woman))\b/iu.test(
       title,
     ) &&
-    unitKind === 'city'
+    (unitKind === 'city' || unitKind === 'municipality')
   ) {
     return { officeTitle: 'Council Member', bodyName: 'City Council', role: null };
   }

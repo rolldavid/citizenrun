@@ -5,11 +5,13 @@ import type { CHATS_CLIENT_MIN, Clock, Logger, Mailer } from '@citizenrun/shared
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import type { BucketHandle } from '@citizenrun/shared/storage';
+import type { KeyLog } from '@citizenrun/key-log';
 import type { SignatureChecks } from '@citizenrun/messaging/server/protected';
 import { createRemoteJWKSet, customFetch } from 'jose';
 import type { JWTVerifyGetKey } from 'jose';
 import type { ApiEnv } from './env.ts';
 import { createApiDb, createApiPool } from './lib/db.ts';
+import { createApiKeyLog } from './lib/key-log.ts';
 import { createLifecycle } from './lib/lifecycle.ts';
 import type { Lifecycle } from './lib/lifecycle.ts';
 import { createMailer, isCaptureMailer } from './lib/mailer.ts';
@@ -59,6 +61,10 @@ export type Deps = {
   fontDir: string;
   /** The process's socket hub once server.ts has started it (L-realtime-hub); null until then and in tests that start none. */
   realtime: { hub: Hub } | null;
+  /** The key log of protected chats, to read; null while its secret is not set. */
+  keyLog: KeyLog | null;
+  /** The same over a connection of its own, for the routes that anybody may ask without an account. */
+  openKeyLog: KeyLog | null;
   /** Which builds have Chats, in place of CHATS_CLIENT_MIN; for tests. */
   chatsClientMin?: typeof CHATS_CLIENT_MIN;
 };
@@ -175,6 +181,7 @@ export async function createDeps(
     throw error;
   }
   const outbound = createOutboundFetch(env);
+  const keyLog = createApiKeyLog(env);
   return {
     env,
     db,
@@ -194,9 +201,12 @@ export async function createDeps(
     rng: Math.random,
     fontDir: options.fontDir,
     realtime: null,
+    keyLog: keyLog?.log ?? null,
+    openKeyLog: keyLog?.open ?? null,
     close: async () => {
       await queue.stop();
       await pool.end();
+      await keyLog?.end();
     },
   };
 }

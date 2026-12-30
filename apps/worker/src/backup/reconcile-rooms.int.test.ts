@@ -89,6 +89,7 @@ async function reconcile(apply = true): Promise<ReconcileReport> {
         media: await getTestBucket('media'),
       }),
       keys: RING,
+      compareNames: () => Promise.resolve(null),
       log: createLogger({ service: 'worker', level: 'debug', sink: captureLogs().sink }),
       now: () => new Date(),
     },
