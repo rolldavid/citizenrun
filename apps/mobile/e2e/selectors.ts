@@ -183,6 +183,15 @@ export const SELECTORS = {
     surveyNo: 'run.survey-no',
     surveySkip: 'run.survey-skip',
   },
+  // The start of the site for a visitor.
+  landing: {
+    screen: 'landing.screen',
+    navExplore: 'landing.nav-explore',
+    signIn: 'landing.sign-in',
+    explore: 'landing.explore',
+    zip: 'landing.zip',
+    closeExplore: 'landing.close-explore',
+  },
   explore: {
     screen: 'explore.screen',
     // Each cell, a thumbnail or a row card, by its office's id.

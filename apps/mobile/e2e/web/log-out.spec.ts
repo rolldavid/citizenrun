@@ -12,7 +12,7 @@ import { clientAddress, newRunId } from './helpers/run-id.ts';
 // CTL-11: logging out is over on the device at once, in every tab, and stays so while the server has not
 // heard of it; the server is told again until it has, and a later sign-in is never ended by that.
 
-const { auth, explore, profile, settings, shell } = SELECTORS;
+const { auth, explore, landing, profile, settings, shell } = SELECTORS;
 
 const JOURNEY_TIMEOUT_MS = 90_000;
 const LOGOUT = '**/v1/auth/logout';
@@ -188,9 +188,9 @@ test('the next person stands in no screen of the one before', async ({
   if (isWide) await page.getByRole('menuitem', { name: t('settings:logout') }).click();
   else await page.getByTestId(settings.logout).click();
   expect((await told).status()).toBe(204);
-  await expect(page).toHaveURL((url) => url.pathname === '/explore');
+  await expect(page).toHaveURL((url) => url.pathname === '/');
   // A page kept under the one in view stays out of sight.
-  const logIn = page.getByTestId(isWide ? shell.railLogIn : shell.visitorLogIn);
+  const logIn = page.getByTestId(landing.signIn);
   await logIn.filter({ visible: true }).click();
   await expect(page.getByTestId(auth.signIn)).toBeVisible();
 

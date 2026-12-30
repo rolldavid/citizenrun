@@ -21,7 +21,7 @@ import { shot, steadyText } from './helpers/shot.ts';
 // TEST-e2e-signup: a first-time sign-up from the start to Explore, in all four projects, with
 // BUD-signup-time's guard on the machine time from the first press on the sign-in screen to Explore.
 
-const { appbar, auth, explore, onboarding, shell } = SELECTORS;
+const { auth, explore, landing, onboarding } = SELECTORS;
 
 /** BUD-signup-time's regression guard: the machine time of steps 2 to 9. */
 const SIGNUP_BUDGET_MS = 15_000;
@@ -97,17 +97,12 @@ test('a new person signs up and reaches Explore', async ({ context, page, baseUR
   await page.setExtraHTTPHeaders({ 'x-real-ip': clientAddress(runId) });
   await freezeClock(page);
 
-  // Step 1: a visitor with no session starts in Explore: the offices, "Sign in" and the
-  // announcement bar. "Sign in" opens the sign-in screen, which offers both ways in.
+  // Step 1: a visitor with no session starts on the landing. "Sign in" opens the sign-in screen,
+  // which offers both ways in.
   await page.goto('/');
-  await expect(page).toHaveURL(new URL('/explore', baseURL).href);
-  const logIn = page
-    .getByTestId(shell.visitorLogIn)
-    .or(page.getByTestId(shell.railLogIn))
-    .filter({ visible: true });
+  await expect(page).toHaveURL(new URL('/', baseURL).href);
+  const logIn = page.getByTestId(landing.signIn);
   await expect(logIn).toBeVisible();
-  await expect(page.getByTestId(explore.gridList)).toBeVisible();
-  await expect(page.getByTestId(appbar.close)).toBeVisible();
   await expectNoA11yViolations(page);
   await shot(page, 'signup-welcome');
   await logIn.click();
