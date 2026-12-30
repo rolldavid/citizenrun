@@ -921,7 +921,13 @@ export function List<T>({
         const timestamp = Date.now();
         report(
           'shown',
-          items.map((item, index) => ({ key: keyOf(item), item, index, isViewable: true, timestamp })),
+          items.map((item, index) => ({
+            key: keyOf(item),
+            item,
+            index,
+            isViewable: true,
+            timestamp,
+          })),
         );
       });
     });
