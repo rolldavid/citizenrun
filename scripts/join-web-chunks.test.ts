@@ -113,7 +113,7 @@ describe('joinWebChunks', () => {
     });
   });
 
-  it('names the chunks of a big library beside the joined file, and does not hold them', () => {
+  it('names what the page needs soon in its order beside the joined file, and does not hold it', () => {
     const library = '/node_modules/big-map/dist/big-map.mjs';
     writeChunk('later-ddd.js', [
       {
@@ -123,12 +123,21 @@ describe('joinWebChunks', () => {
       },
     ]);
     writeChunk('big-eee.js', [{ source: `/node_modules/.pnpm/big-map@1${library}`, id: 50 }]);
-    const opened: FirstPage = { ...EXPLORE, name: 'explore-map', query: ['view'], library };
+    const later = 'apps/mobile/src/features/explore/later.tsx';
+    const opened: FirstPage = {
+      ...EXPLORE,
+      name: 'explore-map',
+      query: ['view'],
+      soon: [later, library],
+    };
     const [page] = joinWebChunks(distDir, root, [opened, EXPLORE]);
-    expect(page).toMatchObject({ query: ['view'], preload: [`/${CHUNK_DIR}/big-eee.js`] });
+    expect(page).toMatchObject({
+      query: ['view'],
+      preload: ['later-ddd.js', 'big-eee.js'].map((name) => `/${CHUNK_DIR}/${name}`),
+    });
     expect(run(page?.script ?? '').modules).toEqual([10, 20, 40]);
     expect(() =>
-      joinWebChunks(distDir, root, [{ ...opened, library: '/node_modules/gone.mjs' }]),
+      joinWebChunks(distDir, root, [{ ...opened, soon: [later, '/node_modules/gone.mjs'] }]),
     ).toThrow(JoinError);
   });
 
@@ -174,8 +183,9 @@ it('puts a page that asks for a query before the plain page of its address', () 
 });
 
 it('names pages and parts the app has', () => {
-  for (const { route, ahead } of FIRST_PAGES) {
-    for (const file of [`apps/mobile/app/${route}.tsx`, ...ahead]) {
+  for (const { route, ahead, soon = [] } of FIRST_PAGES) {
+    const ours = soon.filter((part) => part.startsWith('apps/'));
+    for (const file of [`apps/mobile/app/${route}.tsx`, ...ahead, ...ours]) {
       expect(() => readFileSync(join(repoRoot(), file)), file).not.toThrow();
     }
   }

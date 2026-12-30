@@ -31,8 +31,11 @@ export type FirstPage = {
   ahead: readonly string[];
   /** Only for an address with one of these names in its query; such a page stands before the plain one. */
   query?: readonly string[];
-  /** The end of the path of a library too big to wait for: the page asks for its chunks beside its own. */
-  library?: string;
+  /**
+   * The ends of the paths of modules the page needs soon and not at once, such as a big library: it
+   * asks for their chunks once its own are here, and nothing waits for them.
+   */
+  soon?: readonly string[];
 };
 
 const FEATURES = 'apps/mobile/src/features/';
@@ -55,12 +58,13 @@ export const FIRST_PAGES: readonly FirstPage[] = [
     paths: ['/explore'],
     query: ['view', 'office'],
     route: '(tabs)/explore',
-    ahead: [
-      `${FEATURES}explore/components/explore-ready.tsx`,
+    ahead: [`${FEATURES}explore/components/explore-ready.tsx`],
+    // The page stands and answers before its map is drawn.
+    soon: [
       `${FEATURES}explore/components/explore-map-parts.ts`,
       'apps/mobile/src/ui/components/gesture-parts.tsx',
+      '/node_modules/maplibre-gl/dist/maplibre-gl.mjs',
     ],
-    library: '/node_modules/maplibre-gl/dist/maplibre-gl.mjs',
   },
   {
     name: 'explore',
@@ -168,19 +172,23 @@ export function chunksOfPage(
   return [...names].sort();
 }
 
-/** The chunks of the page's library that are neither in the entry nor in its joined file. */
-function libraryChunks(
+/** The chunks of what the page needs soon, in that order, without those of the entry and its joined file. */
+function chunksSoon(
   page: FirstPage,
-  library: string,
+  soon: readonly string[],
   chunks: readonly Chunk[],
   known: readonly string[],
 ): string[] {
-  const module = chunks.flatMap(({ modules }) => modules).find((each) => each.endsWith(library));
-  const loads = module === undefined ? null : chunksLoadedFor(module, chunks, known);
-  if (loads?.isResolved !== true) {
-    throw new JoinError(`${page.name}: the export does not load ${library}`);
+  const names = new Set<string>();
+  for (const part of soon) {
+    const module = chunks.flatMap(({ modules }) => modules).find((each) => each.endsWith(part));
+    const loads = module === undefined ? null : chunksLoadedFor(module, chunks, known);
+    if (loads?.isResolved !== true) {
+      throw new JoinError(`${page.name}: the export does not load ${part}`);
+    }
+    for (const name of loads.names.filter((each) => !known.includes(each)).sort()) names.add(name);
   }
-  return loads.names.filter((name) => !known.includes(name)).sort();
+  return [...names];
 }
 
 /** Writes the joined files of the export at `distDir`, and the list that names them. */
@@ -201,16 +209,16 @@ export function joinWebChunks(
     const hash = createHash('sha256').update(text).digest('hex').slice(0, 32);
     const file = `${JOINED_DIR}${page.name}-${hash}.js`;
     writeFileSync(join(distDir, file), text);
-    const { paths, route, query, library } = page;
+    const { paths, route, query, soon } = page;
     return {
       paths,
       route,
       ...(query === undefined ? {} : { query }),
       script: `/${file}`,
-      ...(library === undefined
+      ...(soon === undefined
         ? {}
         : {
-            preload: libraryChunks(page, library, chunks, [...entryNames, ...names]).map(
+            preload: chunksSoon(page, soon, chunks, [...entryNames, ...names]).map(
               (name) => `/${CHUNK_DIR}${name}`,
             ),
           }),
