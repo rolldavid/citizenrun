@@ -44,6 +44,12 @@ import {
   SD_TRIPP_TOWNSHIP_BOND_MINUTES,
   readSdTrippTownshipBondMinutes,
 } from '../../../sources/state-local-rosters/sd-tripp-bond-minutes.ts';
+import {
+  SD_CLARK_COUNTY_COURIER_MINUTES,
+  SD_GRANT_COUNTY_REVIEW_MINUTES,
+  readSdClarkCountyCourierMinutes,
+  readSdGrantCountyReviewMinutes,
+} from '../../../sources/state-local-rosters/sd-weekly-minutes.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [SD_MANUAL.key, (ctx) => readSouthDakotaManual(ctx)],
@@ -60,6 +66,8 @@ export const READERS: readonly DirectoryReader[] = [
   ...countyLocalDirectoryReaders('SD'),
   [SD_TRIPP_TOWNSHIP_BOND_MINUTES.key, readSdTrippTownshipBondMinutes],
   [SD_VACANCY_NOTICES.key, (ctx) => readSdVacancyNotices(ctx)],
+  [SD_GRANT_COUNTY_REVIEW_MINUTES.key, (ctx) => readSdGrantCountyReviewMinutes(ctx)],
+  [SD_CLARK_COUNTY_COURIER_MINUTES.key, (ctx) => readSdClarkCountyCourierMinutes(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [SD_MANUAL.key];

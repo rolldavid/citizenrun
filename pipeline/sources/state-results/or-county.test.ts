@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { BOfficeSchema, BResultSchema } from '@citizenrun/shared';
 import type { BOffice, BResult } from '@citizenrun/shared';
@@ -13,6 +14,7 @@ import { foldUnitName } from '../../stages/contests/resolve.ts';
 import type { UnitIndexEntry } from '../../stages/contests/resolve.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import { isCountyScopedSource, kindFromDate, resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext } from './contest.ts';
@@ -22,9 +24,13 @@ import {
   OR_COUNTY_RESULT_FILES,
   OR_DISTRICT_ELECTION_DATES,
   OR_DISTRICT_TERM_START,
+  OR_NEWS_ONLY_HELD_COUNTIES,
   SOURCE_IDS,
+  evaluateOrPreliminaryNewsResult,
   extractOrDistrictLabel,
   isExcludedOrDistrict,
+  isTwoYearTermHeading,
+  isUnofficialOrNewsUrl,
   normalizeOrContestHeading,
   orCountyFileName,
   orCountyFilesForDate,
@@ -33,7 +39,10 @@ import {
   orDistrictTermBounds,
   parseOrCountyCanvassLines,
   parseOrCountyCanvassPdf,
+  parseTillamookWebResultsHtml,
+  parseWheelerAbstractLines,
   resolveOrCounty,
+  shouldOrElectionResultStand,
 } from './or-county.ts';
 import { ExportSidecarSchema, exportKey } from './store.ts';
 import { ResultsFormatError } from './types.ts';
@@ -209,20 +218,35 @@ describe('or-county-results', () => {
     expect(isCountyScopedSource(orCountyResults)).toBe(true);
   });
 
-  it('registers verified May 2023 and May 2025 files across 15 counties and never uses unofficial Wasco news URLs', async () => {
+  it('registers verified May 2023 and May 2025 files across 17 counties (including Tillamook and Wheeler) and never uses unofficial news URLs', async () => {
     const { ctx } = scriptedRun(() => undefined);
     expect(await orCountyResults.listDates(ctx)).toEqual([...OR_DISTRICT_ELECTION_DATES]);
 
     const counties = new Set(OR_COUNTY_RESULT_FILES.map((entry) => entry.county));
-    expect(counties.size).toBe(15);
-    expect(orCountyFilesForDate('2023-05-16')).toHaveLength(15);
-    expect(orCountyFilesForDate('2025-05-20')).toHaveLength(14);
+    expect(counties.size).toBe(17);
+    expect(orCountyFilesForDate('2023-05-16')).toHaveLength(17);
+    expect(orCountyFilesForDate('2025-05-20')).toHaveLength(15);
 
-    // Every URL is unique HTTPS and never points to the unofficial Wasco news site.
+    // Every URL is unique HTTPS and never points to any unofficial press/radio site.
     const urls = OR_COUNTY_RESULT_FILES.map((entry) => entry.url);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.every((url) => url.startsWith('https://'))).toBe(true);
-    expect(urls.some((url) => url.includes('columbiacommunityconnection.com'))).toBe(false);
+    expect(urls.some((url) => isUnofficialOrNewsUrl(url))).toBe(false);
+
+    const tillamook2023 = OR_COUNTY_RESULT_FILES.find(
+      (entry) => entry.countyFips === '41057' && entry.date === '2023-05-16',
+    );
+    expect(tillamook2023).toMatchObject({
+      county: 'Tillamook',
+      form: 'web_text',
+      excludeTwoYearTerms: true,
+      url: 'https://www.tillamookcounty.gov/2571/2023-May-Special-Election',
+    });
+
+    const wheeler2025 = OR_COUNTY_RESULT_FILES.find(
+      (entry) => entry.countyFips === '41069' && entry.date === '2025-05-20',
+    );
+    expect(wheeler2025?.landingUrl).toBe('https://www.wheelercountyoregon.com/past-elections');
 
     const wasco2023 = OR_COUNTY_RESULT_FILES.find(
       (entry) => entry.countyFips === '41065' && entry.date === '2023-05-16',
@@ -388,7 +412,9 @@ describe('or-county-results', () => {
     expect(orCountyMetaFromStored(stored)).toEqual({
       county: 'Marion',
       countyFips: '41047',
+      form: 'pdf_text',
       requirePrintedTotal: false,
+      excludeTwoYearTerms: false,
     });
     expect(await orCountyResults.certifiedStored?.(stored, officialPdf)).toBe(true);
     expect(await orCountyResults.certifiedStored?.(stored, unofficialPdf)).toBe(false);
@@ -787,5 +813,149 @@ describe('or-county-results', () => {
     expect(shermanRow?.total_votes).toBe(600);
     expect(shermanRow?.candidates?.find((c) => c.winner)?.name).toBe('Fixture Cross Beta');
     expect(shermanRow?.candidates?.find((c) => c.winner)?.votes).toBe(380);
+  });
+
+  it('parses Wheeler County May 2025 & May 2023 signed abstracts and Tillamook May 2023 web text excluding 2-year terms', async () => {
+    const fixturesDir = join(import.meta.dirname, '__fixtures__', 'or-county');
+
+    // Wheeler May 2025 signed abstract
+    const wheeler2025Sample = await readSavedSample(
+      join(fixturesDir, 'wheeler-may-2025-abstract.txt'),
+    );
+    const wheeler2025Lines = Buffer.from(wheeler2025Sample.bytes).toString('utf8').split(/\r?\n/u);
+    const wheeler2025 = parseWheelerAbstractLines(wheeler2025Lines, {
+      electionDate: '2025-05-20',
+      requireExplicitCertification: true,
+    });
+    expect(wheeler2025.county).toBe('Wheeler County');
+    expect(wheeler2025.countyFips).toBe('41069');
+    expect(wheeler2025.tallies).toHaveLength(5);
+
+    // Wheeler May 2023 signed abstract: drops 2-year term and empty No Candidate Filed seats
+    const wheeler2023Sample = await readSavedSample(
+      join(fixturesDir, 'wheeler-may-2023-abstract.txt'),
+    );
+    const wheeler2023Lines = Buffer.from(wheeler2023Sample.bytes).toString('utf8').split(/\r?\n/u);
+    const wheeler2023 = parseWheelerAbstractLines(wheeler2023Lines, {
+      electionDate: '2023-05-16',
+      requireExplicitCertification: true,
+    });
+    expect(wheeler2023.excludedShortTerms).toBe(1);
+    expect(wheeler2023.tallies).toHaveLength(2);
+    expect(wheeler2023.tallies.some((t) => t.contestName.includes('Position 5'))).toBe(false);
+
+    // Tillamook May 2023 official web text: strictly excludes all 2-year terms (expired 2025)
+    expect(isTwoYearTermHeading('Tillamook Fire District, Position 4, 2 Year Term')).toBe(true);
+    expect(isTwoYearTermHeading('Neah-Kah-Nie School District 56, Zone 2, Two-Year Term')).toBe(
+      true,
+    );
+    expect(isTwoYearTermHeading('Port of Garibaldi, Position 2, 4-Year Term')).toBe(false);
+
+    const tillamookSample = await readSavedSample(join(fixturesDir, 'tillamook-may-2023-web.html'));
+    const tillamookHtml = Buffer.from(tillamookSample.bytes).toString('utf8');
+    const tillamook = parseTillamookWebResultsHtml(tillamookHtml, {
+      requireExplicitCertification: true,
+    });
+    expect(tillamook.county).toBe('Tillamook County');
+    expect(tillamook.countyFips).toBe('41057');
+    expect(tillamook.excludedShortTerms).toBe(2);
+    expect(tillamook.tallies.map((t) => t.contestName)).toEqual([
+      'Clatsop County Fire District 1, Position 1, 4 Year Term',
+      'Port of Garibaldi, Position 2, 4-Year Term',
+      'Tillamook Fire District, Position 1, 4 Year Term',
+      'Tillamook School District 9, Position 3, 4 Year Term',
+    ]);
+
+    // Stored web_text export parses through orCountyResults.parseStored and certifiedStored
+    const tillamookEntry = OR_COUNTY_RESULT_FILES.find((e) => e.countyFips === '41057');
+    if (tillamookEntry === undefined) throw new Error('missing Tillamook entry');
+    expect(orCountyFileName(tillamookEntry)).toBe('41057-tillamook-2023-05-16.html');
+    const storedTillamook: StoredExport = {
+      date: '2023-05-16',
+      objectKey: `datasets/or-county-results-20230516/2026-12-29/${orCountyFileName(tillamookEntry)}`,
+      url: tillamookEntry.url,
+      sha256: 'b'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-29T12:00:00.000Z',
+    };
+    expect(await orCountyResults.certifiedStored?.(storedTillamook, tillamookSample.bytes)).toBe(
+      true,
+    );
+    const storedTallies = await orCountyResults.parseStored?.(
+      storedTillamook,
+      tillamookSample.bytes,
+    );
+    expect(storedTallies).toHaveLength(4);
+  });
+
+  it('strictly guards unofficial Oregon news-site counts and lets newer official pages or votes supersede May 2023', async () => {
+    // Five counties totaling 135 news-only seats stay held without an official second proof.
+    expect(Object.values(OR_NEWS_ONLY_HELD_COUNTIES).reduce((a, b) => a + b, 0)).toBe(135);
+    expect(Object.keys(OR_NEWS_ONLY_HELD_COUNTIES).sort()).toEqual([
+      'Douglas',
+      'Harney',
+      'Jefferson',
+      'Morrow',
+      'Wallowa',
+    ]);
+
+    for (const newsUrl of [
+      'https://elkhornmediagroup.com/wallowa-county-election-results-may-20-2025/',
+      'https://www.btimesherald.com/2023/05/24/special-election-results/',
+      'https://www.nrtoday.com/news/unofficial-final-results-for-may-special-district-elections/article_123.html',
+      'https://kqennewsradio.com/2025/05/21/may-special-districts-election-preliminary-results/',
+      'https://madraspioneer.com/?p=238',
+    ]) {
+      expect(isUnofficialOrNewsUrl(newsUrl), newsUrl).toBe(true);
+      expect(
+        evaluateOrPreliminaryNewsResult({ sourceUrl: newsUrl, hasOfficialSecondProof: false }),
+      ).toEqual({
+        accepted: false,
+        reason: 'unofficial_news_requires_official_second_proof',
+      });
+      expect(
+        evaluateOrPreliminaryNewsResult({ sourceUrl: newsUrl, hasOfficialSecondProof: true }),
+      ).toEqual({
+        accepted: true,
+        reason: 'corroborated_by_official',
+      });
+    }
+
+    // Stored export from a news host is rejected outright by orCountyResults
+    const badNewsStored: StoredExport = {
+      date: '2025-05-20',
+      objectKey: 'datasets/or-county-results-20250520/2026-12-29/41063-wallowa-2025-05-20.html',
+      url: 'https://elkhornmediagroup.com/wallowa-county-election-results-may-20-2025/',
+      sha256: 'c'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-29T12:00:00.000Z',
+    };
+    expect(await orCountyResults.certifiedStored?.(badNewsStored, new Uint8Array())).toBe(false);
+    await expect(orCountyResults.parseStored?.(badNewsStored, new Uint8Array())).rejects.toThrow(
+      ResultsFormatError,
+    );
+
+    // Newer official board page or newer May 2025 election supersedes a May 2023 vote.
+    expect(
+      shouldOrElectionResultStand({
+        electionDate: '2023-05-16',
+        newerOfficialPageAsOf: '2026-12-29',
+      }),
+    ).toBe(false);
+    expect(
+      shouldOrElectionResultStand({
+        electionDate: '2023-05-16',
+        newerElectionDate: '2025-05-20',
+      }),
+    ).toBe(false);
+    expect(
+      shouldOrElectionResultStand({
+        electionDate: '2025-05-20',
+        newerOfficialPageAsOf: null,
+        newerElectionDate: null,
+      }),
+    ).toBe(true);
   });
 });

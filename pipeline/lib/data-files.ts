@@ -38,6 +38,11 @@ import {
 } from './ia-appointed-townships.ts';
 import type { IowaAppointedTownshipsFile } from './ia-appointed-townships.ts';
 import {
+  IL_VACANT_TOWNSHIP_ASSESSORS_FILE,
+  IllinoisVacantTownshipAssessorsFileSchema,
+} from './il-vacant-township-assessors.ts';
+import type { IllinoisVacantTownshipAssessorsFile } from './il-vacant-township-assessors.ts';
+import {
   MUNICIPAL_PARTISAN_FILE,
   MunicipalPartisanEntrySchema,
   MunicipalPartisanFileSchema,
@@ -343,7 +348,7 @@ export const SourceEntrySchema = z.strictObject({
   robots_checked_on: IsoDateSchema.nullable(),
   ci_status: z.enum(['reachable', 'blocked', 'unknown']),
   notes: text(2000).nullable(),
-  hosts: z.array(HostnameSchema).min(1).max(10).optional(),
+  hosts: z.array(HostnameSchema).min(1).max(15).optional(),
   forbidden: z.boolean().default(false),
   results_host: z.boolean().default(false),
   /** The text an export or its page prints to mark the certified canvass (PIPE-results-state rule 3). */
@@ -3019,6 +3024,7 @@ export const COUNTY_DIRECTORY_SHAPES = [
   'midatlantic_local_directory',
   'south_local_directory',
   'id_or_local_directory',
+  'nj_county_directory',
   'wy_budget_forms',
   'wy_county_directory',
   'pa_county_directory',
@@ -3126,6 +3132,7 @@ export const CountyLocalDirectoryEntrySchema = z
     title_after_name: z.boolean().default(false),
     name_order: z.enum(['first_last', 'last_first']).default('first_last'),
     max_bytes: z.int().min(1_000_000).max(50_000_000).nullable().default(null),
+    enabled: z.boolean().optional(),
     notes: text(1000).nullable().default(null),
   })
   .superRefine((entry, ctx) => {
@@ -3580,6 +3587,17 @@ export async function loadNonCensusUnits(
   return deepFreeze(rows);
 }
 
+/** Loads `<dir>/il-vacant-township-assessors.yaml`, or null when absent; throws DataFileError on invalid entries. */
+export async function loadIlVacantTownshipAssessors(
+  dir: string = dataDir(),
+): Promise<IllinoisVacantTownshipAssessorsFile | null> {
+  const path = join(dir, IL_VACANT_TOWNSHIP_ASSESSORS_FILE);
+  if (!existsSync(path)) {
+    return null;
+  }
+  const file = await readYamlFile(path, IllinoisVacantTownshipAssessorsFileSchema);
+  return deepFreeze(file);
+}
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -3639,6 +3657,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     specialWatchList: loadSpecialWatchList,
     iaAppointedTownships: loadIowaAppointedTownships,
     municipalPartisan: loadMunicipalPartisan,
+    ilVacantTownshipAssessors: loadIlVacantTownshipAssessors,
     ipedsCollegeBoards: validateIpedsCollegeBoardsFile,
     txWaterDistrictAliases: loadTxWaterDistrictAliases,
     addedUnits: loadAddedUnits,

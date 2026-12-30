@@ -450,7 +450,7 @@ export const STATUTORY_NOTICE_PORTALS: readonly StatutoryNoticePortal[] = Object
     id: 'ok-public-notices',
     state: 'OK',
     host: 'opa.eclipping.org',
-    baseUrl: 'https://opa.eclipping.org/',
+    baseUrl: 'http://opa.eclipping.org/opa/legals/',
     name: 'Oklahoma Public Notices',
     platform: 'eclipping',
     answersPlainRequest: true,
@@ -656,7 +656,7 @@ const HIGH_SIGNAL_PATTERNS: readonly {
   {
     type: 'non_election',
     pattern:
-      /\b(?:notice\s+of\s+non[-\s]?election|certificate\s+of\s+non[-\s]?election|notice\s+of\s+no\s+election|notice\s+of\s+cancellation\s+of\s+election|election\s+cancel(?:l)?ed\s+.*deemed\s+elected|declared\s+elected\s+without\s+(?:an\s+)?election)\b/iu,
+      /\b(?:notice\s+of\s+non[-\s]?election|certificate\s+of\s+non[-\s]?election|notice\s+of\s+no\s+election|notice\s+of\s+(?:election\s+)?cancellation(?:\s+of\s+(?:general\s+|special\s+|municipal\s+)?election)?|cancellation\s+of\s+(?:general\s+|special\s+|municipal\s+)?election|election\s+cancel(?:l)?ed\s+.*deemed\s+elected|declared\s+elected\s+without\s+(?:an\s+)?election|o\.?c\.?g\.?a\.?\s*(?:§|section)\s*21-2-291)\b/iu,
   },
   {
     type: 'certificate_of_election',
@@ -727,7 +727,13 @@ const HIGH_SIGNAL_PATTERNS: readonly {
 ];
 
 const EXCLUDED_NON_ELECTED_ROLE_RE =
-  /\b(?:superintendent|business\s+manager|notary\s+public|publisher|newspaper|editor|attorney|solicitor|bond\s+counsel|general\s+counsel|municipal\s+advisor|city\s+manager|village\s+administrator|town\s+administrator|district\s+manager|executive\s+director|deputy\s+clerk|district\s+clerk|board\s+clerk|recording\s+secretary|secretary\s+to\s+the\s+board|administrative\s+assistant|election\s+judge|poll\s+worker|student\s+representative)\b/iu;
+  /\b(?:superintendent|election\s+superintendent|elections?\s+superintendent|elections?\s+(?:director|supervisor)|qualifying\s+officer|business\s+manager|notary\s+public|publisher|newspaper|editor|attorney|solicitor|bond\s+counsel|general\s+counsel|municipal\s+advisor|city\s+manager|village\s+administrator|town\s+administrator|district\s+manager|executive\s+director|deputy\s+clerk|district\s+clerk|board\s+clerk|recording\s+secretary|secretary\s+to\s+the\s+board|administrative\s+assistant|election\s+judge|poll\s+worker|student\s+representative)\b/iu;
+
+const NON_ELECTION_SIGNATURE_STOP_RE =
+  /^(?:witness\s+my\s+hand|so\s+ordered|respectfully\s+submitted|submitted\s+by|signed\s*:|by\s*:|attest\s*:|sincerely|this\s+\d{1,2}(?:st|nd|rd|th)?\s+day\s+of|dated\s+this|posted\s+this)/iu;
+
+const NON_ELECTION_SIGNER_CLERK_RE =
+  /\b(?:city\s+clerk|municipal\s+clerk|town\s+clerk|county\s+clerk|election\s+superintendent|elections?\s+superintendent|elections?\s+(?:director|supervisor)|qualifying\s+officer|board\s+of\s+elections|registrar)\b/iu;
 
 /**
  * Restores spaces lost when table cells are concatenated in public-notice feeds
@@ -1351,10 +1357,40 @@ function extractStructuredListNotice(
   }
 
   let currentSectionOffice: string | null = null;
-  for (const rawLine of lines) {
+  for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+    const rawLine = lines[lineIdx] ?? '';
     const line = rawLine.replace(/^\s*(?:[-•*]|\d+[.)])\s+/u, '').trim();
     if (line === '' || line.length < 4) {
       continue;
+    }
+
+    // In cancellation / non-election notices, stop before signature blocks and never read a
+    // signing clerk, qualifying officer, or election superintendent as a deemed-elected winner.
+    if (noticeType === 'non_election') {
+      if (NON_ELECTION_SIGNATURE_STOP_RE.test(line)) {
+        break;
+      }
+      const nextTrimmed = (lines[lineIdx + 1] ?? '').trim();
+      if (
+        NON_ELECTION_SIGNER_CLERK_RE.test(line) ||
+        NON_ELECTION_SIGNER_CLERK_RE.test(nextTrimmed)
+      ) {
+        continue;
+      }
+      const deemedProse =
+        /\b([A-Z][a-zA-Z.'-]+(?:\s+[A-Z][a-zA-Z.'-]+){1,3})\s+(?:has\s+qualified\s+unopposed\s+and\s+)?(?:is|has\s+been)\s+(?:hereby\s+)?(?:declared|deemed)\s+(?:to\s+have\s+voted\s+for\s+(?:him|her|them)self\s+and\s+)?elected\s+(?:to\s+(?:the\s+office\s+of\s+)?|as\s+|for\s+)([^.;\n]+)/iu.exec(
+          line,
+        );
+      if (deemedProse?.[1] !== undefined && deemedProse[2] !== undefined) {
+        candidates.push({
+          rawName: deemedProse[1].trim(),
+          office: deemedProse[2].trim(),
+          votePosition: null,
+          votesReceived: null,
+          rawText: line,
+        });
+        continue;
+      }
     }
 
     // Detect "Incumbent Directors: Alice Johnson, Bob Carter"
@@ -8449,7 +8485,7 @@ export const CO_SCHOOL_CANCELLATION_WATCH_WINDOW: CoSchoolCancellationWatchWindo
   endMonthDay: '09-30',
   firstWindowStart: '2027-08-25',
   firstWindowEnd: '2027-09-30',
-  targets: ['county_clerks', 'school_districts'],
+  targets: ['county_clerks', 'school_districts'] as const,
   purpose:
     'Capture Colorado county clerk and school district C.R.S. 1-5-208 election cancellation notices daily in odd years before newspapers remove them.',
 });

@@ -141,6 +141,7 @@ import {
   withoutContactData,
 } from './s09-local.ts';
 import type { LocalRosterDeps, RosterHolding } from './s09-local.ts';
+import type { DirectoryHolder } from './local/state.ts';
 import { personalDataCheck } from '../bundle/checks.ts';
 import { applyLocalRosters } from './s09-people.ts';
 import { DEPS, result } from './derive/zz-derive.fixtures.ts';
@@ -2062,6 +2063,15 @@ describe('s09-local roster sources (B4)', () => {
               failed: [],
               unreadLines: [],
             })),
+            {
+              kind: 'ok',
+              directory: 'co-management-notices',
+              rows: [],
+              counts: emptyCounts,
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
             {
               kind: 'ok',
               directory: 'co-osa-exemptions',
@@ -5262,7 +5272,7 @@ describe('live cloud drop and matching leak fixes', () => {
         officeTitle: 'Solicitor, 1st Judicial Circuit',
         seat: '1st Judicial Circuit',
         holder: holder('Jordan Ellis', 'Jordan', 'Ellis'),
-        sourceUrl: 'https://www.scsolicitors.org/circuits',
+        sourceUrl: 'https://scprosecutors.sc.gov/circuitsolicitors',
         quote: '1st Judicial Circuit | Solicitor | Jordan Ellis',
         readOn: '2026-12-23',
       }),

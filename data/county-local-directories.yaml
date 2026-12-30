@@ -685,10 +685,12 @@
     - town
     - village
     - city
-  county_board: null
+  county_board:
+    expected_districts: 29
+    term_end: '2028-04'
   column_split: false
   name_order: first_last
-  notes: Clark County directory PDF covering towns, villages, and cities.
+  notes: Clark County 2026-2027 directory PDF covering towns, villages, cities, and 29 county supervisory districts.
 
 - directory: wi-columbia-local-directory
   state: WI
@@ -996,10 +998,12 @@
     - town
     - village
     - city
-  county_board: null
+  county_board:
+    expected_districts: 20
+    term_end: '2028-04'
   column_split: false
   name_order: first_last
-  notes: Kewaunee County 2026-2027 Official Directory PDF covering towns, villages, and cities.
+  notes: Kewaunee County 2026-2027 Official Directory PDF covering towns, villages, cities, and 20 county supervisory districts.
 
 - directory: wi-marinette-local-directory
   state: WI
@@ -1706,12 +1710,13 @@
     - town
     - village
     - city
+    - school_district
   county_board:
     expected_districts: 25
     term_end: '2028-04'
   column_split: false
   name_order: first_last
-  notes: Waukesha County 2026 directory PDF covering towns, villages, cities, and 25 county supervisory districts.
+  notes: Waukesha County 2026 directory PDF covering towns, villages, cities, 25 county supervisory districts, and the school board section (holding school boards on April 26, 2027 and excluding non-member board secretary).
 
 - directory: wi-wood-local-directory
   state: WI
@@ -5351,6 +5356,7 @@
     - library board
     - advisory
   expected_refresh_by: '2027-01-31'
+  turnover_hold_on: '2027-01-01'
   edition_date: '2026-05-08'
   last_election_date: '2024-11-05'
   effective_from: null
@@ -5358,9 +5364,10 @@
     - township
     - city
     - village
+    - school_district
   column_split: false
   name_order: first_last
-  notes: Marquette County 2026 Directory PDF covering 19 townships and 3 cities.
+  notes: Marquette County 2026 Directory PDF covering 19 townships, 3 cities, and 8 public school boards (column header "Term Expired" denotes upcoming term end; Jan 1, 2027 hold applies to school board seats).
 
 - directory: mi-menominee-directory
   state: MI
@@ -5582,6 +5589,7 @@
     - library board
     - advisory
   expected_refresh_by: '2027-01-31'
+  turnover_hold_on: '2027-01-01'
   edition_date: '2026-06-30'
   last_election_date: '2024-11-05'
   effective_from: null
@@ -5589,9 +5597,10 @@
     - township
     - city
     - village
+    - school_district
   column_split: true
   name_order: first_last
-  notes: Shiawassee County 2026 two-column directory PDF; column splitting keeps unit headings separate.
+  notes: Shiawassee County 2026 two-column directory PDF covering townships, cities, villages, and 8 public school boards printed two boards side by side; column splitting keeps unit headings separate and Jan 1, 2027 hold applies to school board seats.
 
 - directory: mi-tuscola-directory
   state: MI
@@ -7116,6 +7125,474 @@
   name_order: first_last
   notes: Putnam County Highway Department HTML table filling one Highway Commissioner seat per township across 4 townships.
 
+- directory: il-pike-highway-commissioners
+  state: IL
+  county: Pike
+  county_geoid: '17149'
+  publisher: Pike County Highway Department
+  landing_url: https://www.pikecountyil.org/county-highway-department/
+  edition_link:
+    href_pattern: Road[-_ ]?Commissioners.*\\.pdf$
+    text_pattern: null
+    direct_url: https://www.pikecountyil.org/wp-content/uploads/2025/07/Road-Commissioners-by-Township-2025-2029-updated-07.25.2025.pdf
+    pick: newest_year
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: '2025-07-25'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Pike County Road Commissioners PDF (2025-2029 terms, 24 townships) following dynamic edition link on the county page with addresses, phones, and emails stripped.
+
+- directory: il-richland-highway-commissioners
+  state: IL
+  county: Richland
+  county_geoid: '17159'
+  publisher: Richland County Highway Department
+  landing_url: https://richlandcounty.illinois.gov/wp-content/uploads/2025/07/Road-District-Commissioner-List-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://richlandcounty.illinois.gov/wp-content/uploads/2025/07/Road-District-Commissioner-List-2026.pdf
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: '2026-02-11'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Richland County Road District Commissioner List PDF (February 11, 2026, 9 townships) mapping Road District Commissioner to Highway Commissioner and dropping street lines before/after names.
+
+- directory: il-greene-highway-commissioners
+  state: IL
+  county: Greene
+  county_geoid: '17061'
+  publisher: Greene County Highway Department
+  landing_url: https://greenecountyil.org/highway-department/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://greenecountyil.org/highway-department/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Greene County Highway Department HTML page covering 13 township highway commissioners while strictly excluding the city contacts table printed below the township list.
+
+- directory: il-saline-township-assessors
+  state: IL
+  county: Saline
+  county_geoid: '17165'
+  publisher: Saline County Supervisor of Assessments
+  landing_url: https://salinecounty.illinois.gov/assessor/township-assessors/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://salinecounty.illinois.gov/assessor/township-assessors/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Saline County Township Assessors HTML page covering 13 townships, handling multi-township shared assessors only where explicitly named and stripping phones.
+
+- directory: il-will-highway-commissioners
+  state: IL
+  county: Will
+  county_geoid: '17197'
+  publisher: Will County Division of Transportation
+  landing_url: https://willcounty.gov/County-Offices/Economic-Development/Division-of-Transportation/Township-Highway-Commissioners
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://willcounty.gov/County-Offices/Economic-Development/Division-of-Transportation/Township-Highway-Commissioners
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Will County Division of Transportation Township Highway Commissioners HTML table with street addresses and phones stripped at parse time.
+
+- directory: il-jefferson-township-assessors
+  state: IL
+  county: Jefferson
+  county_geoid: '17081'
+  publisher: Jefferson County Supervisor of Assessments
+  landing_url: https://jeffersoncounty.illinois.gov/township_assessors/index.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://jeffersoncounty.illinois.gov/township_assessors/index.php
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Jefferson County Assessment Office township assessors HTML table (14 named offices); strips home addresses and phones.
+
+- directory: il-fayette-township-assessors
+  state: IL
+  county: Fayette
+  county_geoid: '17051'
+  publisher: Fayette County Supervisor of Assessments
+  landing_url: https://www.fayettecountyillinois.gov/county-offices/supervisor-of-assessments/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.fayettecountyillinois.gov/county-offices/supervisor-of-assessments/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Fayette County Supervisor of Assessments HTML table (17 named, 3 vacant); strips addresses and phones.
+
+- directory: il-fulton-township-assessors
+  state: IL
+  county: Fulton
+  county_geoid: '17057'
+  publisher: Fulton County Supervisor of Assessments
+  landing_url: https://fultoncountyil.gov/officials/appointed/about-the-supervisor-of-assessment/township-assessors/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://fultoncountyil.gov/officials/appointed/about-the-supervisor-of-assessment/township-assessors/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Fulton County Supervisor of Assessments HTML table (1 named, 25 vacant assessed by county); strips addresses and phones.
+
+- directory: il-iroquois-township-assessors
+  state: IL
+  county: Iroquois
+  county_geoid: '17075'
+  publisher: Iroquois County Supervisor of Assessments
+  landing_url: https://iroquoiscountyil.gov/wp-content/uploads/2026/01/Current-Assessor-List2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://iroquoiscountyil.gov/wp-content/uploads/2026/01/Current-Assessor-List2026.pdf
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: '2026-01'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Iroquois County 2026 Current Assessor List PDF (7 elected, 8 contracted never marked elected, 10 vacant); strips addresses and phones.
+
+- directory: il-dewitt-township-assessors
+  state: IL
+  county: De Witt
+  county_geoid: '17039'
+  publisher: De Witt County Supervisor of Assessments
+  landing_url: https://www.dewittcountyil.gov/community/housing/township_assessors_1.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.dewittcountyil.gov/community/housing/township_assessors_1.php
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: De Witt County Assessment Office township assessors HTML page (13 named offices); strips addresses and phones.
+
+- directory: il-jackson-township-assessors
+  state: IL
+  county: Jackson
+  county_geoid: '17077'
+  publisher: Jackson County Supervisor of Assessments
+  landing_url: https://www.jacksoncounty-il.gov/183/Township-Assessors
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.jacksoncounty-il.gov/183/Township-Assessors
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Jackson County Township Assessors HTML page (16 named offices); strips addresses and phones.
+
+- directory: il-edgar-township-assessors
+  state: IL
+  county: Edgar
+  county_geoid: '17045'
+  publisher: Edgar County Supervisor of Assessments
+  landing_url: https://edgarcountyillinois.com/offices/assessor/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://edgarcountyillinois.com/offices/assessor/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Edgar County Assessment Office HTML page (4 elected, 11 contracted never marked elected); strips addresses and phones.
+
+- directory: il-moultrie-township-assessors
+  state: IL
+  county: Moultrie
+  county_geoid: '17139'
+  publisher: Moultrie County Assessment Office
+  landing_url: https://www.moultriecountyil.gov/departments/assessment/township_assessors.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.moultriecountyil.gov/departments/assessment/township_assessors.php
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Moultrie County Assessment Office HTML page (3 elected, 4 contracted never marked elected, 1 vacant); strips addresses and phones.
+
+- directory: il-mcdonough-township-assessors
+  state: IL
+  county: McDonough
+  county_geoid: '17109'
+  publisher: McDonough County Assessment Office
+  landing_url: https://mcg.mcdonough.il.us/documents/Assessors/assessors.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://mcg.mcdonough.il.us/documents/Assessors/assessors.pdf
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: McDonough County Assessment Office exact PDF file URL only (never requests directory listing); 19 named offices with addresses and phones stripped.
+
+- directory: il-kankakee-township-assessors
+  state: IL
+  county: Kankakee
+  county_geoid: '17091'
+  publisher: Kankakee County Supervisor of Assessments
+  landing_url: https://www.kankakeecountyil.gov/DocumentCenter/View/7282/2026-Township-Assessors
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.kankakeecountyil.gov/DocumentCenter/View/7282/2026-Township-Assessors
+    pick: direct
+  format: pdf
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Kankakee County 2026 Township Assessors PDF (17 named offices); strips addresses and phones.
+
+- directory: il-brown-township-assessors
+  state: IL
+  county: Brown
+  county_geoid: '17009'
+  publisher: Brown County Supervisor of Assessments
+  landing_url: https://www.browncoil.org/officials/assessor/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.browncoil.org/officials/assessor/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Brown County Assessment Office HTML page (6 named, 3 vacant); strips addresses and phones.
+
+- directory: il-crawford-township-assessors
+  state: IL
+  county: Crawford
+  county_geoid: '17033'
+  publisher: Crawford County Supervisor of Assessments
+  landing_url: https://crawfordcountyil.org/assessor/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://crawfordcountyil.org/assessor/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Crawford County Assessment Office HTML page (4 named, 4 vacant); strips addresses and phones.
+
+- directory: il-franklin-township-assessors
+  state: IL
+  county: Franklin
+  county_geoid: '17055'
+  publisher: Franklin County Supervisor of Assessments
+  landing_url: https://franklincountyil.gov/supervisor-of-assessments/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://franklincountyil.gov/supervisor-of-assessments/
+    pick: direct
+  format: html
+  shape: il_county_book
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-12-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2025-04-01'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Franklin County Supervisor of Assessments HTML page (12 named offices); strips addresses and phones.
+
 - directory: il-marshall-townships-directory
   state: IL
   county: Marshall
@@ -7188,7 +7665,6 @@
     - administrator
     - departments
     - boards and commissions
-    - henry county
     - iowa
   expected_refresh_by: '2027-05-31'
   turnover_hold_on: '2027-05-01'
@@ -7198,10 +7674,11 @@
   expected_kinds:
     - city
     - village
+    - township
   column_split: false
   name_order: first_last
   max_bytes: 10000000
-  notes: Bi-State Regional Commission Public Officials Directory PDF (April 2026) strictly scoped to Rock Island and Mercer counties in Illinois; excludes Henry County (covered by the Henry County Handbook) and all Iowa counties; holds May 2027 expiring terms on May 1, 2027.
+  notes: Bi-State Regional Commission Public Officials Directory PDF (April 2026) covering Rock Island and Mercer Illinois municipalities (Henry County municipalities stay on the Henry County Handbook) plus Rock Island, Mercer, and Henry Illinois township officers (terms to 2029); excludes all Iowa counties; holds May 2027 expiring terms on May 1, 2027.
 
 - directory: mn-anoka-local-directory
   state: MN
@@ -7713,7 +8190,8 @@
     - city
   column_split: false
   name_order: first_last
-  notes: Roseau County 2026 Township Officers tabular PDF covering 33 townships; pre-2027 cities held until post-handover edition.
+  enabled: false
+  notes: Disabled pending layout repair; the current tabular PDF reader extracts office labels such as Supervisor B instead of officer names.
 
 - directory: mn-swift-local-directory
   state: MN
@@ -15173,6 +15651,64 @@
   name_order: first_last
   max_bytes: 12000000
   notes: 'Carroll County Resources HTML page covering 18 of 19 organized township boards (Trustee, 2 Board Members, Clerk; Sugartree not printed); drops home addresses, phones, emails, and Open Position rows; held on 2027-04-06.'
+- directory: mo-dekalb-townships-directory
+  state: MO
+  county: DeKalb
+  county_geoid: '29063'
+  publisher: DeKalb County Clerk
+  landing_url: https://www.dekalbcountymo.com/townships.html
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.dekalbcountymo.com/townships.html
+    pick: direct
+  format: html
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - presiding commissioner
+    - associate commissioner
+    - county clerk
+    - vacant
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: '2025-04'
+  last_election_date: '2025-04-08'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'DeKalb County April 2025 township officials text PDF linked from townships.html (9 townships, 36 seats under RSMo 65.110); ignores second scanned PDF, skips 3 county officials at top, maps Trustee-Treasurer, strips addresses and phones, and holds on 2027-04-06.'
+
+- directory: mo-linn-townships-directory
+  state: MO
+  county: Linn
+  county_geoid: '29115'
+  publisher: Linn County Clerk
+  landing_url: https://linncomo.com/township-officials/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://linncomo.com/township-officials/
+    pick: direct
+  format: html
+  shape: mo_local_book
+  term_date_order: none
+  skip_words:
+    - vacant
+  expected_refresh_by: '2027-05-01'
+  turnover_hold_on: '2027-04-06'
+  edition_date: null
+  last_election_date: '2025-04-08'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Linn County township officials column-header web table (14 townships, 56 seats under RSMo 65.110). HELD in HELD_COUNTY_LOCAL_DIRECTORIES because the page prints no edition date; lift hold only after a dated edition or second source proves it post-dates the April 2025 election.'
 
 - directory: ca-contra-costa-local-directory
   state: CA
@@ -17337,7 +17873,62 @@
   column_split: false
   name_order: first_last
   max_bytes: 12000000
-  notes: 'Coastal Regional Commission of Georgia 2026 Directory PDF; enforces strict per-page NEXT ELECTION >= 2027 guard (automatically holds Kingsland, St. Marys, Midway, Port Wentworth, and 2026 county cohorts) and stops at staff headings.'
+  notes: 'Coastal Regional Commission of Georgia 2026 Directory PDF; keeps Rocky Ford (NEXT ELECTION: N/A), Midway and Port Wentworth (November 2025 already past before the October 2026 edition), holds 2026 election-year cohorts (Kingsland, St. Marys, 2026 counties), and stops at staff headings.'
+
+- directory: ga-swga-rc-regional-directory
+  state: GA
+  county: Mitchell
+  county_geoid: '13205'
+  publisher: Southwest Georgia Regional Commission
+  landing_url: https://qrco.de/digitaldirectory
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://qrco.de/digitaldirectory
+    pick: direct
+  format: pdf
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-10'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 20000000
+  notes: 'Southwest Georgia Regional Commission Digital Directory PDF (always resolved from short link because signed target expires); covers 43 cities across 14 counties (203 council members and 42 mayors; Climax has no mayor), excludes staff cells, handles reversed pages 48-49 headers, disambiguates cities sharing county names, and strips all PII.'
+
+- directory: ga-carroll-unopposed-2025
+  state: GA
+  county: Carroll
+  county_geoid: '13045'
+  publisher: Carroll County Board of Elections and Registration
+  landing_url: https://www.carrollcountyga.gov/DocumentCenter/View/6840
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.carrollcountyga.gov/DocumentCenter/View/6840
+    pick: direct
+  format: pdf
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-11-30'
+  turnover_hold_on: null
+  edition_date: '2025-11-04'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Carroll County GA 2025 qualified municipal candidates list PDF (Bowdon, Carrollton and Carrollton City Schools, Mt. Zion, Temple, Villa Rica, Whitesburg); emits strictly single-candidate unopposed seats with no write-in filers and excludes all contested races.'
 
 - directory: ga-walton-local-directory
   state: GA
@@ -18320,6 +18911,7 @@
   name_order: first_last
   max_bytes: 10000000
   notes: 'Power County ID Taxing District Officers PDF; excludes county officers, hired city/district clerks, fire chiefs, and library directors, strips phone suffixes, and filters expired 2024/2025/2026 terms.'
+
 - directory: pa-lycoming-constables
   state: PA
   county: Lycoming
@@ -18786,29 +19378,57 @@
     direct_url: https://www.co.ocean.nj.us/WebContentFiles/70fc90f8-5e4e-4454-a3c1-8ca3d0911f87.pdf
     pick: direct
   format: pdf
-  shape: table
-  term_date_order: before_name
-  skip_words:
-    - clerk
-    - administrator
-    - attorney
-    - assessor
-  expected_refresh_by: '2027-03-31'
+  shape: nj_county_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-04-30'
+  turnover_hold_on: null
   edition_date: '2026-03-19'
-  last_election_date: null
+  last_election_date: '2026-11-03'
   effective_from: null
   expected_kinds:
+    - city
     - borough
     - township
   column_split: false
   name_order: first_last
-  notes: Ocean County Clerk 2026 Municipal Elected Officials PDF used strictly as fallback for boards missed by statewide NJ sources.
+  max_bytes: 10000000
+  notes: 'Ocean County Clerk March 19, 2026 elected officials roster paired with the November 18, 2026 Official Winners List PDF (never election-night prints); strips all addresses and contacts at parse time and holds any municipality with count mismatch.'
+
+- directory: nj-cape-may-local-directory
+  state: NJ
+  county: Cape May
+  county_geoid: '34009'
+  publisher: Cape May County Clerk
+  landing_url: https://www.capemaycountyvotes.com/wp-content/uploads/2026/04/2026-All-Elected-Officials-INTERNET-July.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.capemaycountyvotes.com/wp-content/uploads/2026/04/2026-All-Elected-Officials-INTERNET-July.pdf
+    pick: direct
+  format: pdf
+  shape: nj_county_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: null
+  edition_date: '2026-07'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 10000000
+  notes: 'Cape May County Clerk July 2026 All Elected Officials PDF covering 16 municipalities with term ends; strips all addresses and personal contacts at parse time and drops outgoing 2026 terms so Clarity winners take their place.'
 
 - directory: nj-bergen-local-directory
   state: NJ
   county: Bergen
   county_geoid: '34003'
-  publisher: Bergen County Board of Commissioners
+  publisher: Bergen County Clerk
   landing_url: https://bergencountynj.gov/wp-content/uploads/2026/07/BC_Directory_2026_Updated.pdf
   edition_link:
     href_pattern: null
@@ -18816,51 +19436,43 @@
     direct_url: https://bergencountynj.gov/wp-content/uploads/2026/07/BC_Directory_2026_Updated.pdf
     pick: direct
   format: pdf
-  shape: block
+  shape: nj_county_directory
   term_date_order: after_name
-  skip_words:
-    - administrator
-    - clerk
-    - assessor
-    - attorney
-    - auditor
-    - board of health
-  expected_refresh_by: '2027-03-31'
-  edition_date: '2026-06'
-  last_election_date: null
+  skip_words: []
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: null
+  edition_date: '2026-07'
+  last_election_date: '2026-11-03'
   effective_from: null
   expected_kinds:
     - city
     - borough
     - township
     - village
-  column_split: false
+  column_split: true
   name_order: first_last
-  notes: Bergen County 2026 4-column municipal directory PDF used strictly as fallback for boards missed by statewide NJ sources.
+  max_bytes: 15000000
+  notes: 'Bergen County July 2026 municipal directory PDF printing 70 towns four side-by-side; splits four X-coordinate columns cleanly, strips all addresses and contacts at parse time, and drops outgoing 2026 terms pending certified winners.'
 
 - directory: nj-gloucester-local-directory
   state: NJ
   county: Gloucester
   county_geoid: '34015'
-  publisher: Gloucester County Board of Commissioners
-  landing_url: https://gloucestercountynj.gov/DocumentCenter/View/7330/2026-Directory?bidId=
+  publisher: Gloucester County Clerk
+  landing_url: https://www.gloucestercountynj.gov/DocumentCenter/View/7330
   edition_link:
     href_pattern: null
     text_pattern: null
-    direct_url: https://gloucestercountynj.gov/DocumentCenter/View/7330/2026-Directory?bidId=
+    direct_url: https://www.gloucestercountynj.gov/DocumentCenter/View/7330
     pick: direct
   format: pdf
-  shape: block
+  shape: nj_county_directory
   term_date_order: after_name
-  skip_words:
-    - administrator
-    - clerk
-    - finance
-    - auditor
-    - solicitor
-  expected_refresh_by: '2027-03-31'
+  skip_words: []
+  expected_refresh_by: '2027-07-31'
+  turnover_hold_on: null
   edition_date: '2026'
-  last_election_date: null
+  last_election_date: '2026-11-03'
   effective_from: null
   expected_kinds:
     - city
@@ -18868,7 +19480,8 @@
     - township
   column_split: false
   name_order: first_last
-  notes: Gloucester County 2026 Directory PDF covering 24 municipalities with term expiration dates, used strictly as fallback.
+  max_bytes: 10000000
+  notes: 'Gloucester County 2026 municipal officials directory PDF with term ends; strips all addresses and contacts at parse time and drops outgoing 2026 terms so Clarity winners take their place.'
 
 - directory: nj-hunterdon-local-directory
   state: NJ
@@ -18938,32 +19551,31 @@
   state: NJ
   county: Union
   county_geoid: '34039'
-  publisher: Union County Board of County Commissioners
-  landing_url: https://ucnj.org/wp-content/uploads/2026/02/Union-County-Directory-1.pdf
+  publisher: Union County Clerk
+  landing_url: https://unioncountyvotes.com/elected-officials/
   edition_link:
     href_pattern: null
     text_pattern: null
-    direct_url: https://ucnj.org/wp-content/uploads/2026/02/Union-County-Directory-1.pdf
+    direct_url: https://unioncountyvotes.com/elected-officials/
     pick: direct
-  format: pdf
-  shape: inline
-  term_date_order: none
-  skip_words:
-    - clerk
-    - administrator
-    - prosecutor
-  expected_refresh_by: '2027-03-31'
-  edition_date: '2026-01-21'
-  last_election_date: null
+  format: html
+  shape: nj_county_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2028-01-31'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-11-03'
   effective_from: null
   expected_kinds:
     - city
-    - town
     - borough
+    - town
     - township
   column_split: false
   name_order: first_last
-  notes: Union County 2026 Directory PDF covering 21 municipalities with ward and at-large seats, used strictly as fallback.
+  max_bytes: 5000000
+  notes: 'Union County Clerk HTML elected officials directory across all 21 municipalities effective January 1, 2027; strips all personal addresses, phones, emails, and appointed staff at parse time.'
 
 - directory: nj-cumberland-local-directory
   state: NJ

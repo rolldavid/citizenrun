@@ -9,7 +9,16 @@ import {
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
-const roles = [
+type TownRoleSpec = {
+  readonly title: string;
+  readonly office: string;
+  readonly template: string;
+  readonly templates?: readonly string[];
+  readonly type: string;
+  readonly seats: number;
+};
+
+const roles: readonly TownRoleSpec[] = [
   {
     title: 'Trustees',
     office: 'Board of Trustees',
@@ -36,6 +45,14 @@ const roles = [
     office: 'Highway Commissioner',
     template: 'highway-commissioner',
     type: 'township-officer',
+    seats: 1,
+  },
+  {
+    title: 'Assessors',
+    office: 'Assessor',
+    template: 'township-assessor',
+    templates: ['township-assessor', 'township-assessor-small'] as readonly string[],
+    type: 'county-assessor',
     seats: 1,
   },
 ];
@@ -70,7 +87,11 @@ export function illinoisTownSeats(input: {
   const targets = new Map<string, Target | null>();
   for (const ref of input.refs) {
     const unit = units.get(ref.jurisdiction_key);
-    const role = roles.find((r) => r.template === ref.template_key);
+    const role = roles.find((r) =>
+      r.templates !== undefined
+        ? ref.template_key !== null && r.templates.includes(ref.template_key)
+        : r.template === ref.template_key,
+    );
     if (
       !unit ||
       !role ||
@@ -156,11 +177,11 @@ export function illinoisTownSeats(input: {
     groups.set(target, group);
   }
   for (const [target, rows] of groups) {
-    if (
-      invalid.has(target) ||
-      rows.length !== target.seats ||
-      new Set(rows.map((r) => r.read_on)).size !== 1
-    )
+    const isSangamon = rows.length > 0 && rows.every((r) => r.directory === 'il-17167-townships');
+    const validCount = isSangamon
+      ? rows.length >= 1 && rows.length <= target.seats
+      : rows.length === target.seats;
+    if (invalid.has(target) || !validCount || new Set(rows.map((r) => r.read_on)).size !== 1)
       continue;
     for (const row of rows) placed.set(row, target);
   }

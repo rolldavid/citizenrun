@@ -5,6 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { countyLocalDirectories, readCountyLocalDirectory } from './county-local-directories.ts';
 import type { PdfLine } from './batch23-shared.ts';
 import {
+  GA_CANCELLED_ELECTION_NOTICES,
+  GA_SWGA_MUNICIPALITIES,
+  GA_SWGA_SHORT_URL,
   extractDocxTables,
   isSouthTermCurrent,
   isSouthYearCurrent,
@@ -13,9 +16,12 @@ import {
   parseAlWarcRegionalDirectoryPdf,
   parseArAshleyMunicipalities,
   parseArCrawfordLocalDirectory,
+  parseGaCancelledElectionNoticeText,
+  parseGaCarrollQualifiedCandidatesPdf,
   parseGaCoastalRegionalDirectoryPdf,
   parseGaDeKalbLocalDirectoryPdf,
   parseGaFayetteLocalDirectory,
+  parseGaSwgaRegionalDirectoryPdf,
   parseGaWalkerLocalDirectoryDocx,
   parseGaWashingtonMunicipalities,
   parseKyBigSandyCountyDirectory,
@@ -681,5 +687,193 @@ describe('Kentucky and Tennessee South directory parsers', () => {
       ['Oneida Special School District', 'Board of Education', 'Sam Member', null, '2028-08-31'],
     ]);
     expect(JSON.stringify(oneidaSsdRows)).not.toContain('Superintendent');
+  });
+
+  it('keeps Coastal GA Rocky Ford, Midway, and Port Wentworth while still holding Kingsland 2026', () => {
+    const rockyFordNa: PdfLine[] = [
+      [item(250, 740, 'Rocky Ford')],
+      [item(240, 725, '(Screven County)')],
+      [item(48, 680, 'NEXT ELECTION: N/A')],
+      [item(36, 650, 'Council'), item(243, 650, 'Business Mailing Address')],
+      [item(36, 635, 'Mayor Alice Mercer'), item(239, 635, '123 Main St, Rocky Ford, 30455')],
+      [item(36, 620, 'Bob Carter'), item(239, 620, '123 Main St')],
+    ];
+    const midway2025: PdfLine[] = [
+      [item(250, 740, 'Midway')],
+      [item(240, 725, '(Liberty County)')],
+      [item(48, 680, 'NEXT ELECTION: November 2025')],
+      [item(36, 650, 'Council'), item(243, 650, 'Business Mailing Address')],
+      [item(36, 635, 'Mayor Clara Vance'), item(239, 635, '123 Main St')],
+      [item(36, 620, 'David Ortiz'), item(239, 620, '123 Main St')],
+    ];
+    const portWentworth2025: PdfLine[] = [
+      [item(250, 740, 'Port Wentworth')],
+      [item(240, 725, '(Chatham County)')],
+      [item(48, 680, 'NEXT ELECTION: November 2025')],
+      [item(36, 650, 'Council'), item(243, 650, 'Business Mailing Address')],
+      [item(36, 635, 'Mayor Evelyn Harper'), item(239, 635, '123 Main St')],
+      [item(36, 620, 'Frank Miller'), item(239, 620, '123 Main St')],
+    ];
+    const kingsland2026: PdfLine[] = [
+      [item(250, 740, 'Kingsland')],
+      [item(240, 725, '(Camden County)')],
+      [item(48, 680, 'NEXT ELECTION: November 2026')],
+      [item(36, 650, 'Council'), item(243, 650, 'Business Mailing Address')],
+      [item(36, 635, 'Mayor Outgoing Person'), item(239, 635, '123 Main St')],
+    ];
+
+    const rows = parseGaCoastalRegionalDirectoryPdf(
+      [rockyFordNa, midway2025, portWentworth2025, kingsland2026],
+      makeCtx('ga-coastal-rc-regional-directory', 'GA', 'Chatham', '2026-12-29'),
+    );
+    expect(rows.map((r) => [r.unit.name, r.unit.county, r.officeTitle, r.holder?.full])).toEqual([
+      ['Rocky Ford', 'Screven', 'Mayor', 'Alice Mercer'],
+      ['Rocky Ford', 'Screven', 'City Council', 'Bob Carter'],
+      ['Midway', 'Liberty', 'Mayor', 'Clara Vance'],
+      ['Midway', 'Liberty', 'City Council', 'David Ortiz'],
+      ['Port Wentworth', 'Chatham', 'Mayor', 'Evelyn Harper'],
+      ['Port Wentworth', 'Chatham', 'City Council', 'Frank Miller'],
+    ]);
+  });
+
+  it('parses Southwest Georgia Regional Commission 43-city directory, disambiguates cities vs counties, handles pages 48-49 and Climax without mayor, and excludes staff/PII', () => {
+    expect(GA_SWGA_MUNICIPALITIES).toHaveLength(43);
+    expect(GA_SWGA_MUNICIPALITIES.filter((m) => m.hasMayor)).toHaveLength(42);
+    expect(GA_SWGA_MUNICIPALITIES.find((m) => m.city === 'Climax')?.hasMayor).toBe(false);
+    expect(GA_SWGA_MUNICIPALITIES.find((m) => m.city === 'Colquitt')?.county).toBe('Miller');
+
+    // Colquitt County commission page MUST NOT be misread as Colquitt city (Miller County)!
+    const colquittCountyPage: PdfLine[] = [
+      [item(40, 740, 'Colquitt County')],
+      [item(40, 720, 'Board of Commissioners')],
+      [item(40, 700, 'Commissioner: County Person')],
+    ];
+    // City of Colquitt (Miller County)
+    const colquittCityPage: PdfLine[] = [
+      [item(40, 740, 'City of Colquitt')],
+      [item(40, 725, 'Miller County')],
+      [item(40, 700, 'Mayor: Alice Mercer')],
+      [item(40, 685, 'Council Member: Bob Carter')],
+      [item(40, 670, 'City Clerk: Staff Person')],
+      [item(40, 655, 'City Manager: Manager Person')],
+      [item(40, 640, 'Phone: 555-0100')],
+      [item(40, 625, 'Email: clerk@example.invalid')],
+    ];
+    // Page 48 reversed order: Seminole County above City of Donalsonville
+    const donalsonvillePage: PdfLine[] = [
+      [item(40, 740, 'Seminole County')],
+      [item(40, 725, 'City of Donalsonville')],
+      [item(40, 700, 'Mayor: Clara Vance')],
+      [item(40, 685, 'Mayor Pro Tem: David Ortiz')],
+      [item(40, 670, 'Council Member: Evelyn Harper')],
+    ];
+    // Climax (Decatur County): has NO mayor
+    const climaxPage: PdfLine[] = [
+      [item(40, 740, 'City of Climax')],
+      [item(40, 725, 'Decatur County')],
+      [item(40, 700, 'Mayor: Should Not Emit')],
+      [item(40, 685, 'Council Member: Frank Miller')],
+      [item(40, 670, 'Council Member: Vacant')],
+    ];
+
+    const rows = parseGaSwgaRegionalDirectoryPdf(
+      [colquittCountyPage, colquittCityPage, donalsonvillePage, climaxPage],
+      makeCtx('ga-swga-rc-regional-directory', 'GA', 'Mitchell', '2026-12-29'),
+    );
+    expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(rows.every((r) => r.sourceUrl === GA_SWGA_SHORT_URL)).toBe(true);
+    expect(
+      rows.map((r) => [r.unit.name, r.unit.county, r.officeTitle, r.role, r.holder?.full]),
+    ).toEqual([
+      ['Colquitt', 'Miller', 'Mayor', null, 'Alice Mercer'],
+      ['Donalsonville', 'Seminole', 'Mayor', null, 'Clara Vance'],
+    ]);
+  });
+
+  it('parses Carroll County 2025 qualified candidates list emitting strictly single-candidate unopposed seats', () => {
+    const carrollPage: PdfLine[] = [
+      [item(40, 750, 'Carroll County Qualified Candidates - November 4, 2025')],
+      [item(40, 730, 'City of Bowdon')],
+      [item(40, 715, 'City Council Ward 4')],
+      [item(40, 700, 'Alice Mercer (Incumbent)')],
+      [item(40, 685, 'City Council Ward 2')],
+      [item(40, 670, 'Contested Candidate One')],
+      [item(40, 655, 'Contested Candidate Two')],
+      [item(40, 635, 'City of Carrollton')],
+      [item(40, 620, 'City Council Ward 2')],
+      [item(40, 605, 'Bob Carter')],
+      [item(40, 590, 'Carrollton City School Board Ward 1')],
+      [item(40, 575, 'Clara Vance')],
+      [item(40, 555, 'City of Temple')],
+      [item(40, 540, 'Mayor: David Ortiz')],
+      [item(40, 525, 'City Council Ward 1: Evelyn Harper')],
+      [item(40, 510, 'City Council Ward 2: Frank Miller')],
+    ];
+    const rows = parseGaCarrollQualifiedCandidatesPdf(
+      [carrollPage],
+      makeCtx('ga-carroll-unopposed-2025', 'GA', 'Carroll', '2026-12-29'),
+    );
+    expect(
+      rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.seat, r.holder?.full]),
+    ).toEqual([
+      ['city', 'Bowdon', 'City Council', 'Ward 4', 'Alice Mercer'],
+      ['city', 'Carrollton', 'City Council', 'Ward 2', 'Bob Carter'],
+      [
+        'school_district',
+        'Carrollton City School District',
+        'Board of Education',
+        'Ward 1',
+        'Clara Vance',
+      ],
+      ['city', 'Temple', 'Mayor', null, 'David Ortiz'],
+      ['city', 'Temple', 'City Council', 'Ward 1', 'Evelyn Harper'],
+      ['city', 'Temple', 'City Council', 'Ward 2', 'Frank Miller'],
+    ]);
+    expect(rows.some((r) => r.holder?.full.includes('Contested'))).toBe(false);
+  });
+
+  it('parses all 6 Georgia cancelled-election notices and excludes signing clerks and superintendents', () => {
+    expect(GA_CANCELLED_ELECTION_NOTICES).toHaveLength(6);
+
+    const centervilleText = `
+      NOTICE OF ELECTION CANCELLATION
+      City of Centerville - November 4, 2025
+      Mayor: Alice Mercer
+      Council Post 1: Bob Carter
+      Council Post 2: Clara Vance
+      Witness my hand this 26th day of August, 2025.
+      David Signer, Election Superintendent
+      Evelyn Clerk, City Clerk
+    `;
+    const centervilleSpec = GA_CANCELLED_ELECTION_NOTICES[1];
+    expect(centervilleSpec).toBeDefined();
+    if (!centervilleSpec) return;
+    const centervilleRows = parseGaCancelledElectionNoticeText(
+      centervilleText,
+      centervilleSpec,
+      '2026-12-29',
+    );
+    expect(
+      centervilleRows.map((r) => [r.unit.name, r.officeTitle, r.seat, r.holder?.full]),
+    ).toEqual([
+      ['Centerville', 'Mayor', null, 'Alice Mercer'],
+      ['Centerville', 'City Council', 'Post 1', 'Bob Carter'],
+      ['Centerville', 'City Council', 'Post 2', 'Clara Vance'],
+    ]);
+
+    const perryText = `
+      NOTICE OF ELECTION CANCELLATION
+      Frank Miller is hereby deemed elected to the office of City Council, District 2, Post 2.
+      Submitted by:
+      Grace Officer, Municipal Election Superintendent
+    `;
+    const perrySpec = GA_CANCELLED_ELECTION_NOTICES[5];
+    expect(perrySpec).toBeDefined();
+    if (!perrySpec) return;
+    const perryRows = parseGaCancelledElectionNoticeText(perryText, perrySpec, '2026-12-29');
+    expect(perryRows.map((r) => [r.unit.name, r.officeTitle, r.seat, r.holder?.full])).toEqual([
+      ['Perry', 'City Council', 'District 2 Post 2', 'Frank Miller'],
+    ]);
+    expect(perryRows.some((r) => r.holder?.full.includes('Officer'))).toBe(false);
   });
 });

@@ -147,6 +147,10 @@ import {
   IL_LASALLE_PRECINCT_COMMITTEEPERSONS,
   readLaSalleCommitteepersons,
 } from '../../../sources/state-local-rosters/il-party-batch5.ts';
+import {
+  IL_LASALLE_TOWNSHIPS,
+  readIlLaSalleTownships,
+} from '../../../sources/state-local-rosters/il-lasalle-townships.ts';
 import { IL_CLERK_FEED_READERS } from '../../../sources/state-local-rosters/il-clerk-feed.ts';
 import {
   IL_COUNTY_BOARDS,
@@ -161,6 +165,7 @@ export const READERS: readonly DirectoryReader[] = [
   ...illinoisTownships.map((s): DirectoryReader => [s.key, (ctx) => readIllinoisTownships(ctx, s)]),
   [IL_DEKALB_TOWNSHIPS.key, readIlDeKalbTownships],
   [IL_WHITESIDE_TOWNSHIPS.key, readIlWhitesideTownships],
+  [IL_LASALLE_TOWNSHIPS.key, readIlLaSalleTownships],
   [IL_CIRCUIT_CLERKS.key, readIllinoisCircuitClerks],
   [IL_COOK_OFFICIALS.key, readIlCookOfficials],
   [IL_COOK_CLERK_OFFICIALS.key, readIlCookClerkOfficials],

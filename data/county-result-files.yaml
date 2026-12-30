@@ -205,7 +205,7 @@ files:
     county_fips: '17033'
     date: '2025-04-01'
     url: https://crawfordcounty.illinois.gov/wp-content/uploads/2025/07/april-1-2025-SOVC-canvass-1.pdf
-    vendor: dominion
+    vendor: crawford_sovc
     form: pdf_scan
     official_abstract: true
     canvass_note: Signed official statement of votes canvass scan (16 April 2025)

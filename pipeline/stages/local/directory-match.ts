@@ -890,6 +890,36 @@ export function sameWrittenUnitName(
     if (a !== null && b !== null && normalizeWrittenWords(a) !== normalizeWrittenWords(b)) {
       return false;
     }
+    // A district number present in only one of two names (e.g. `Fiddlers Creek 2` vs
+    // `Fiddlers Creek`) is a distinct district and must not match.
+    const extractDistrictNums = (raw: string): string => {
+      const romanMap: Readonly<Record<string, string>> = {
+        ii: '2',
+        iii: '3',
+        iv: '4',
+        v: '5',
+        vi: '6',
+        vii: '7',
+        viii: '8',
+        ix: '9',
+        x: '10',
+      };
+      const cleaned = raw.replace(/\([^)]*\)/gu, ' ').toLowerCase();
+      const nums: string[] = [];
+      for (const m of cleaned.matchAll(/\b(?:no\.?\s*|#\s*)?(\d+)\b/gu)) {
+        if (m[1]) nums.push(String(Number(m[1])));
+      }
+      for (const m of cleaned.matchAll(/\b(ii|iii|iv|v|vi|vii|viii|ix|x)\b/gu)) {
+        const mapped = m[1] ? romanMap[m[1]] : undefined;
+        if (mapped) nums.push(mapped);
+      }
+      return nums.join(',');
+    };
+    const printedNums = extractDistrictNums(printed);
+    const unitNums = extractDistrictNums(unit.name);
+    if ((printedNums !== '' || unitNums !== '') && printedNums !== unitNums) {
+      return false;
+    }
     return true;
   }
   if (unit.kind !== 'city' && unit.kind !== 'township') return true;
@@ -5303,6 +5333,7 @@ export type DirectoryDropReason =
   | 'not_current'
   | 'directory_out_of_scope'
   | 'manual_out_of_scope'
+  | 'non_person_name'
   | 'retained_expired';
 
 export type DirectorySampleCount = {

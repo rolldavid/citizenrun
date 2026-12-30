@@ -12922,6 +12922,15 @@
       "Margaretta township",
       "https://www.margarettatwp.org/elected-officials"
     ],
+    [
+      "OK",
+      "census:244272",
+      "city",
+      "Carlton Landing town",
+      "https://www.carltonlandingok.gov/Government/Government-Home",
+      "2026-12-29",
+      "carlton landing"
+    ],
     ["OR", "census:111588", "city", "Sumpter city", "https://cityofsumpteror.com/council"],
     ["OR", "census:111604", "city", "Phoenix city", "https://www.phoenixoregon.gov/city-council/"],
     [
@@ -12930,6 +12939,24 @@
       "city",
       "North Plains city",
       "https://northplains.gov/government/city_council/members/index.php"
+    ],
+    [
+      "OR",
+      "census:111734",
+      "special_district",
+      "Lyons Mehama Water District",
+      "https://lyons-mehamawaterdistrict.com/about-us/",
+      "2026-12-29",
+      "lyons mehama water district"
+    ],
+    [
+      "OR",
+      "census:111751",
+      "special_district",
+      "Port of Morrow",
+      "https://www.portofmorrow.com/port-commission",
+      "2026-12-29",
+      "port of morrow"
     ],
     [
       "OR",
@@ -12976,6 +13003,51 @@
       "school_district",
       "Blue Mountain Community College District",
       "https://bluecc.edu/board-of-education/"
+    ],
+    [
+      "OR",
+      "census:154740",
+      "special_district",
+      "Winston Dillard Water District",
+      "https://www.wdwd.us/board-of-commissioners-",
+      "2026-12-29",
+      "winston dillard water district"
+    ],
+    [
+      "OR",
+      "census:154912",
+      "special_district",
+      "Lincoln County Soil and Water Conservation District",
+      "https://www.lincolnswcd.org/who-we-are/board-of-directors/",
+      "2026-12-29",
+      "lincoln soil water conservation district"
+    ],
+    [
+      "OR",
+      "census:154927",
+      "special_district",
+      "Lyons Rural Fire Protection District",
+      "https://www.lyonsrfd.org/board-information.html",
+      "2026-12-29",
+      "lyons rural fire protection district"
+    ],
+    [
+      "OR",
+      "census:154928",
+      "special_district",
+      "Scio Rural Fire Protection District",
+      "https://www.sciofire.org/about-us",
+      "2026-12-29",
+      "scio rural fire protection district"
+    ],
+    [
+      "OR",
+      "census:154929",
+      "special_district",
+      "Sweet Home Fire and Ambulance District",
+      "https://sweethomefireor.gov/board-of-directors/",
+      "2026-12-29",
+      "sweet home fire ambulance district"
     ],
     [
       "OR",
@@ -13116,6 +13188,15 @@
     ],
     [
       "OR",
+      "census:191316",
+      "special_district",
+      "Stayton Rural Fire Protection District",
+      "https://staytonfire.org/board-of-directors/",
+      "2026-12-29",
+      "stayton rural fire protection district"
+    ],
+    [
+      "OR",
       "census:191327",
       "school_district",
       "Chemeketa Cmty College",
@@ -13123,7 +13204,25 @@
       "2026-12-27",
       "chemeketa community college"
     ],
+    [
+      "OR",
+      "census:192865",
+      "special_district",
+      "Winchester Bay Sanitary District",
+      "https://winchesterbaysd.com/board-members/",
+      "2026-12-29",
+      "winchester bay sanitary district"
+    ],
     ["OR", "census:193960", "city", "Bend city", "https://bendoregon.gov/city-council/"],
+    [
+      "OR",
+      "census:198780",
+      "special_district",
+      "Central Oregon Coast Fire and Rescue District",
+      "https://centraloregoncoastfire.gov/board-of-directors/",
+      "2026-12-29",
+      "central oregon coast fire rescue"
+    ],
     [
       "OR",
       "census:202430",
@@ -13140,6 +13239,24 @@
     ],
     ["OR", "census:202432", "city", "Jefferson city", "https://jeffersonoregon.org/city-council/"],
     ["OR", "census:202433", "city", "Keizer city", "https://www.keizeror.gov/164/City-Council"],
+    [
+      "OR",
+      "census:202449",
+      "special_district",
+      "Central Lincoln Peoples Utility District",
+      "https://clpud.org/about-us/board-information/board-of-directors/",
+      "2026-12-29",
+      "central lincoln peoples utility district"
+    ],
+    [
+      "OR",
+      "census:202450",
+      "special_district",
+      "Southwest Lincoln County Water People's Utility District",
+      "https://swlcwpud.org/directors-%26-commissioners",
+      "2026-12-29",
+      "southwest lincoln county water"
+    ],
     ["OR", "census:205213", "city", "Astoria city", "https://www.astoria.gov/City_Council.aspx"],
     [
       "OR",
@@ -13147,6 +13264,15 @@
       "city",
       "Manzanita city",
       "https://ci.manzanita.or.us/council-commission-committee-directory/"
+    ],
+    [
+      "OR",
+      "census:205232",
+      "special_district",
+      "Lower Umpqua Hospital District",
+      "https://www.lowerumpquahospital.org/lower-umpqua-hospital-district-board-of-directors/",
+      "2026-12-29",
+      "lower umpqua hospital district"
     ],
     [
       "OR",
@@ -13168,6 +13294,15 @@
     ],
     [
       "OR",
+      "census:207079",
+      "special_district",
+      "Harney County Health District",
+      "https://harneydh.com/about/board/",
+      "2026-12-29",
+      "harney county health district"
+    ],
+    [
+      "OR",
       "census:209188",
       "city",
       "Milwaukie city",
@@ -13183,6 +13318,51 @@
       "https://www.cgcc.edu/board-of-education"
     ],
     ["OR", "census:211429", "city", "Irrigon city", "https://ci.irrigon.or.us/city-council/"],
+    [
+      "OR",
+      "census:212895",
+      "special_district",
+      "Lebanon Rural Fire Protection District",
+      "https://www.lebanonfireoregon.gov/284/Board-of-Directors",
+      "2026-12-29",
+      "lebanon fire district"
+    ],
+    [
+      "OR",
+      "census:249963",
+      "special_district",
+      "Greater Toledo Pool and Recreation District",
+      "https://greatertoledopool.org/board/",
+      "2026-12-29",
+      "greater toledo pool recreation district"
+    ],
+    [
+      "OR",
+      "census:249965",
+      "special_district",
+      "Lower Umpqua Library District",
+      "https://www.luld.org/library-board",
+      "2026-12-29",
+      "lower umpqua library district"
+    ],
+    [
+      "OR",
+      "census:249968",
+      "special_district",
+      "North Douglas Library District",
+      "https://www.ndld.org/board",
+      "2026-12-29",
+      "north douglas library district"
+    ],
+    [
+      "OR",
+      "census:249984",
+      "special_district",
+      "Lake Chinook Fire & Rescue Protection District",
+      "https://lakechinookfireandrescue.org/board-of-directors-bod",
+      "2026-12-29",
+      "lake chinook fire rescue"
+    ],
     [
       "PA",
       "census:112784",
@@ -14545,6 +14725,7 @@
     ],
     ["WA", "census:209751", "city", "Selah city", "https://selahwa.gov/167/City-Council"],
     ["WA", "census:212137", "city", "Mukilteo city", "https://mukilteowa.gov/316/City-Council"],
+    ["WI", "census:115057", "city", "Shorewood Hills village", "https://shorewoodhillswi.gov/bot"],
     [
       "WI",
       "census:115059",
@@ -14558,6 +14739,13 @@
       "city",
       "Wheeler village",
       "https://villageofwheelerwi.com/village-board/"
+    ],
+    [
+      "WI",
+      "census:115082",
+      "city",
+      "Unity village",
+      "https://www.villageofunitywi.gov/electedofficials"
     ],
     [
       "WI",
@@ -14601,7 +14789,15 @@
       "Christiana town",
       "https://www.tn.christiana.wi.gov/town-board/"
     ],
+    ["WI", "census:115167", "township", "Dane town", "https://townofdane.gov/town-officials/"],
     ["WI", "census:115170", "township", "Oregon town", "https://townoforegonwi.gov/town-board/"],
+    [
+      "WI",
+      "census:115171",
+      "township",
+      "Primrose town",
+      "https://townofprimrose.gov/town-officials"
+    ],
     [
       "WI",
       "census:115172",
@@ -14620,6 +14816,21 @@
     ],
     [
       "WI",
+      "census:115185",
+      "township",
+      "Taycheedah town",
+      "https://www.townoftaycheedahwi.gov/government/officials/"
+    ],
+    [
+      "WI",
+      "census:115191",
+      "township",
+      "Monroe town",
+      "https://townofmonroewi.gov/meetings-officials/town-official/",
+      "verified"
+    ],
+    [
+      "WI",
       "census:115193",
       "township",
       "Seneca town",
@@ -14633,9 +14844,19 @@
       "https://www.townofhollandwi.gov/government/town-board/"
     ],
     ["WI", "census:115215", "township", "Wiota town", "https://www.townofwiota.com/town-board"],
+    ["WI", "census:115238", "township", "Wilton town", "https://www.townofwiltonwi.com/town-board"],
     ["WI", "census:115242", "township", "Stiles town", "https://townofstiles.org/town-board/"],
+    [
+      "WI",
+      "census:115245",
+      "township",
+      "Ellington town",
+      "https://www.townofellington.wi.gov/board"
+    ],
     ["WI", "census:115259", "township", "Lima town", "https://townoflimarockwi.com/town-board/"],
     ["WI", "census:115260", "township", "Magnolia town", "https://magnoliawi.gov/town-board/"],
+    ["WI", "census:115261", "township", "Plymouth town", "https://plymouthrockwi.gov/officials"],
+    ["WI", "census:115262", "township", "Rock town", "https://www.townofrockwi.gov/townboard"],
     [
       "WI",
       "census:115270",
@@ -14949,6 +15170,13 @@
     ],
     [
       "WI",
+      "census:136536",
+      "city",
+      "Eden village",
+      "https://www.villageofeden.com/boardmembers.html"
+    ],
+    [
+      "WI",
       "census:136545",
       "city",
       "Monticello village",
@@ -14963,6 +15191,13 @@
       "https://kingstonvillagewi.com/village-officials/"
     ],
     ["WI", "census:136548", "city", "Princeton city", "https://www.cityofprincetonwi.com/council"],
+    [
+      "WI",
+      "census:136556",
+      "city",
+      "Gratiot village",
+      "https://www.gratiot.us/residents/village-board"
+    ],
     [
       "WI",
       "census:136559",
@@ -14999,10 +15234,18 @@
       "New Richmond city",
       "https://www.newrichmondwi.gov/government/mayor_and_city_council.php"
     ],
+    ["WI", "census:136592", "city", "Waldo village", "https://www.villageofwaldo.com/board"],
     ["WI", "census:136607", "city", "Neenah city", "https://www.ci.neenah.wi.us/common-council/"],
     ["WI", "census:136649", "township", "Clyman town", "https://townofclymanwi.gov/town-board/"],
     ["WI", "census:136650", "township", "Herman town", "https://townofherman-wi.gov/town-board/"],
     ["WI", "census:136651", "township", "Lebanon town", "https://lebanondodgewi.gov/town-board/"],
+    [
+      "WI",
+      "census:136652",
+      "township",
+      "Oak Grove town",
+      "https://www.tn.oakgrove.wi.gov/electedofficials"
+    ],
     ["WI", "census:136659", "township", "Grant town", "https://townofgrant-dunn.com/town-board/"],
     [
       "WI",
@@ -15014,7 +15257,15 @@
     ["WI", "census:136681", "township", "Albany town", "https://townofalbanywi.com/officials/"],
     ["WI", "census:136682", "township", "Jordan town", "https://townofjordan.com/town-board/"],
     ["WI", "census:136683", "township", "Brooklyn town", "https://tn.brooklyn.wi.gov/town-board/"],
+    [
+      "WI",
+      "census:136708",
+      "township",
+      "Bradley town",
+      "https://www.townofbradley.org/pg/electedofficers/"
+    ],
     ["WI", "census:136709", "township", "Merrill town", "https://townofmerrillwi.gov/town-board/"],
+    ["WI", "census:136710", "township", "Schley town", "https://townofschley.com/town-members"],
     ["WI", "census:136716", "township", "Berlin town", "https://townberlinmcwi.gov/officials.php"],
     ["WI", "census:136717", "township", "Cassel town", "https://townofcasselwi.gov/townboard.htm"],
     ["WI", "census:136718", "township", "Elderon town", "https://townofelderonwi.com/town-board/"],
@@ -15055,6 +15306,14 @@
       "https://townoflenroot.net/government/town-officials/"
     ],
     ["WI", "census:136776", "township", "Winter town", "https://www.townofwinter.com/town-board/"],
+    [
+      "WI",
+      "census:136783",
+      "township",
+      "Mitchell town",
+      "https://www.townofmitchell.com/town-board.html"
+    ],
+    ["WI", "census:136784", "township", "Russell town", "https://townrussell.com/officials.php"],
     ["WI", "census:136785", "township", "Wilson town", "https://townwilson.com/town-board/"],
     [
       "WI",
@@ -15065,6 +15324,7 @@
     ],
     ["WI", "census:136788", "township", "Pershing town", "https://townofpershingwi.com/the-board/"],
     ["WI", "census:136810", "township", "Aurora town", "https://townaurora.com/officials.php"],
+    ["WI", "census:136811", "township", "Dakota town", "https://townofdakota.org/town-board"],
     [
       "WI",
       "census:136813",
@@ -15130,6 +15390,14 @@
       "Florence County",
       "https://www.florencecountywi.com/county-board/"
     ],
+    [
+      "WI",
+      "census:177116",
+      "city",
+      "Belleville village",
+      "https://www.bellevillewi.gov/163/Government",
+      "verified"
+    ],
     ["WI", "census:177121", "city", "Marshall village", "https://www.marshall-wi.com/villageboard"],
     [
       "WI",
@@ -15145,6 +15413,7 @@
       "Beaver Dam city",
       "https://www.ci.beaverdam.wi.gov/356/Mayor-Common-Council"
     ],
+    ["WI", "census:177127", "city", "Lomira village", "https://www.villageoflomira.gov/board"],
     [
       "WI",
       "census:177128",
@@ -15169,10 +15438,33 @@
     ],
     [
       "WI",
+      "census:177144",
+      "city",
+      "St. Cloud village",
+      "https://stcloudwi.gov/phone-numbers/",
+      "verified"
+    ],
+    [
+      "WI",
+      "census:177145",
+      "city",
+      "Mount Calvary village",
+      "https://villageofmtcalvary.com/officials.php"
+    ],
+    [
+      "WI",
       "census:177150",
       "city",
       "Brooklyn village",
       "https://www.brooklynwi.gov/village-board-members/"
+    ],
+    [
+      "WI",
+      "census:177152",
+      "city",
+      "Markesan city",
+      "https://www.markesanwi.gov/copy-of-copy-of-copy-of-city-government",
+      "verified"
     ],
     ["WI", "census:177156", "city", "Hurley city", "https://cityofhurleywi.org/city-council/"],
     [
@@ -15196,6 +15488,7 @@
       "Onalaska city",
       "https://www.onalaskawi.gov/government/city_officials.php"
     ],
+    ["WI", "census:177170", "city", "Rockland village", "https://www.villageofrockland.org/board"],
     ["WI", "census:177171", "city", "Benton village", "https://www.bentonwi.us/village-board/"],
     [
       "WI",
@@ -15287,6 +15580,14 @@
       "city",
       "Elmwood Park village",
       "https://www.elmwoodparkwi.gov/1197/Board-of-Trustees"
+    ],
+    [
+      "WI",
+      "census:177230",
+      "city",
+      "Hammond village",
+      "https://hammondwi.gov/village-government/",
+      "verified"
     ],
     ["WI", "census:177246", "city", "Glenbeulah village", "https://glenbeulahwi.gov/officials.php"],
     [
@@ -15411,6 +15712,7 @@
       "Marshfield town",
       "https://townmarshfield.com/officials.php"
     ],
+    ["WI", "census:177442", "township", "Metomen town", "https://www.townofmetomen.com/town-board"],
     ["WI", "census:177444", "township", "Ripon town", "https://www.townofripon.com/town-board/"],
     [
       "WI",
@@ -15434,6 +15736,13 @@
       "https://townoflincolnforestwi.gov/officials.php"
     ],
     ["WI", "census:177451", "township", "Wabeno town", "https://wabeno.org/town-board/"],
+    [
+      "WI",
+      "census:177466",
+      "township",
+      "Cadiz town",
+      "https://www.townofcadizwi.gov/electedofficials"
+    ],
     ["WI", "census:177467", "township", "Exeter town", "https://townofexeter-wi.gov/town-board/"],
     [
       "WI",
@@ -15465,6 +15774,29 @@
       "township",
       "Shelby town",
       "https://townofshelbywi.gov/content/your-government/town-board"
+    ],
+    ["WI", "census:177537", "township", "Corning town", "https://tn.corning.wi.gov/officials.php"],
+    [
+      "WI",
+      "census:177538",
+      "township",
+      "Rock Falls town",
+      "https://townofrockfalls.com/about-rock-falls/board-members/"
+    ],
+    [
+      "WI",
+      "census:177552",
+      "township",
+      "Bevent town",
+      "https://townofbevent.com/government/board-members.php"
+    ],
+    [
+      "WI",
+      "census:177556",
+      "township",
+      "Emmet town",
+      "https://www.townofemmetwi.gov/contacts.html",
+      "verified"
     ],
     [
       "WI",
@@ -15502,7 +15834,16 @@
       "Weston town",
       "https://www.townofwestonwi.com/town-board/"
     ],
+    [
+      "WI",
+      "census:177588",
+      "township",
+      "Leon town",
+      "https://townofleonmocowi.gov/departments/town-contacts",
+      "verified"
+    ],
     ["WI", "census:177593", "township", "Tomah town", "https://townoftomah.wi.gov/town-board"],
+    ["WI", "census:177616", "township", "Dale town", "https://townofdale.org/town-board/"],
     ["WI", "census:177619", "township", "Kaukauna town", "https://townofkaukauna.com/town-board"],
     [
       "WI",
@@ -15539,7 +15880,9 @@
       "Johnstown town",
       "https://johnstownrockcowi.gov/town-officials"
     ],
+    ["WI", "census:177677", "township", "Milton town", "https://www.townofmiltonrcwi.gov/board"],
     ["WI", "census:177679", "township", "Porter town", "https://www.porterwi.com/town-board/"],
+    ["WI", "census:177680", "township", "Turtle town", "https://www.townofturtlewi.gov/townboard"],
     [
       "WI",
       "census:177697",
@@ -15584,6 +15927,13 @@
       "township",
       "Lyndon town",
       "https://lyndonshebcowi.gov/departments/town-officers/"
+    ],
+    [
+      "WI",
+      "census:177736",
+      "township",
+      "Plymouth town",
+      "https://www.townofplymouth.wi.gov/townofficials"
     ],
     ["WI", "census:177737", "township", "Rhine town", "https://townrhine.com/town-officials/"],
     [
@@ -15721,6 +16071,13 @@
     ],
     [
       "WI",
+      "census:183499",
+      "school_district",
+      "Beaver Dam School District",
+      "https://www.bdusd.org/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
       "census:183500",
       "school_district",
       "Dodgeland School District",
@@ -15753,6 +16110,13 @@
       "school_district",
       "Elk Mound Area School District",
       "https://www.elkmound.k12.wi.us/district/boardofeducation.cfm"
+    ],
+    [
+      "WI",
+      "census:183509",
+      "school_district",
+      "North Fond du Lac School District",
+      "https://www.nfdlschools.org/district/board.cfm"
     ],
     [
       "WI",
@@ -16002,10 +16366,26 @@
     ],
     [
       "WI",
+      "census:184093",
+      "township",
+      "Liberty town",
+      "https://www.townoflibertyocwi.gov/people/",
+      "verified"
+    ],
+    [
+      "WI",
       "census:184094",
       "city",
       "Monroe city",
       "https://www.cityofmonroe.org/government/city_council/index.php"
+    ],
+    [
+      "WI",
+      "census:184098",
+      "city",
+      "Hudson city",
+      "https://hudsonwi.gov/Directory.aspx",
+      "verified"
     ],
     ["WI", "census:188001", "city", "Dane village", "https://villageofdane.org/village-board/"],
     [
@@ -16014,6 +16394,14 @@
       "city",
       "South Wayne village",
       "https://villageofsouthwayne.com/village-board/"
+    ],
+    [
+      "WI",
+      "census:188013",
+      "city",
+      "Wilton village",
+      "https://villageofwiltonwi.gov/board-staff/",
+      "verified"
     ],
     [
       "WI",
@@ -16094,6 +16482,13 @@
     ],
     [
       "WI",
+      "census:188625",
+      "school_district",
+      "Mineral Point School District",
+      "https://mineralpointschools.org/mpsd/board-members/"
+    ],
+    [
+      "WI",
       "census:188627",
       "school_district",
       "Edgar School District",
@@ -16105,6 +16500,13 @@
       "school_district",
       "Maple Dale-Indian Hill School District",
       "https://www.mapledale.k12.wi.us/board/board-members.cfm"
+    ],
+    [
+      "WI",
+      "census:188630",
+      "school_district",
+      "Shiocton School District",
+      "https://www.shiocton.k12.wi.us/district/school_board.cfm"
     ],
     [
       "WI",
@@ -16188,6 +16590,7 @@
       "https://villageofstarprairie.com/village-board/"
     ],
     ["WI", "census:194239", "township", "Fox Lake town", "https://townoffoxlake.org/town-board/"],
+    ["WI", "census:194255", "township", "Adrian town", "https://adriantownshipwi.gov/town-board"],
     [
       "WI",
       "census:194257",
@@ -16202,6 +16605,14 @@
       "Winchester town",
       "https://townofwinchesterwi.gov/town-board/"
     ],
+    [
+      "WI",
+      "census:202815",
+      "city",
+      "Marquette village",
+      "https://villageofmarquette.gov/village-contacts",
+      "verified"
+    ],
     ["WI", "census:202821", "city", "Osseo city", "https://www.cityofosseo.us/city-council/"],
     [
       "WI",
@@ -16212,12 +16623,27 @@
     ],
     [
       "WI",
+      "census:202834",
+      "township",
+      "Popple River town",
+      "https://poppleriverwi.gov/contact",
+      "verified"
+    ],
+    [
+      "WI",
       "census:202835",
       "township",
       "Adams town",
       "https://www.adamstownshipwi.com/board-members"
     ],
     ["WI", "census:202836", "township", "Decatur town", "https://townofdecaturwi.gov/town-board/"],
+    [
+      "WI",
+      "census:202838",
+      "township",
+      "Russell town",
+      "https://www.townofrussellwi.com/pg/town-board/"
+    ],
     [
       "WI",
       "census:202840",
@@ -16373,6 +16799,14 @@
       "Nekoosa School District",
       "https://www.nekoosa.k12.wi.us/district/board-of-education.cfm"
     ],
+    [
+      "WI",
+      "census:205653",
+      "city",
+      "Menomonie city",
+      "https://menomonie-wi.gov/directory",
+      "verified"
+    ],
     ["WI", "census:205662", "city", "Stratford village", "https://stratfordwi.gov/trustees"],
     [
       "WI",
@@ -16400,6 +16834,14 @@
       "https://www.cityofwautoma.com/common-council/"
     ],
     ["WI", "census:205691", "township", "Clarno town", "https://townofclarno.com/town-official/"],
+    [
+      "WI",
+      "census:205697",
+      "township",
+      "Mosinee town",
+      "https://townofmosineewi.gov/town-board-staff",
+      "verified"
+    ],
     [
       "WI",
       "census:205725",
@@ -16462,6 +16904,13 @@
     ],
     [
       "WI",
+      "census:209809",
+      "city",
+      "Cudahy city",
+      "https://cudahy-wi.gov/government/common_council.php"
+    ],
+    [
+      "WI",
       "census:209811",
       "city",
       "Hortonville village",
@@ -16480,6 +16929,22 @@
       "city",
       "Roberts village",
       "https://robertswisconsin.com/village-board/"
+    ],
+    [
+      "WI",
+      "census:209865",
+      "township",
+      "Vermont town",
+      "https://townofvermontwi.gov/contact-main",
+      "verified"
+    ],
+    [
+      "WI",
+      "census:209867",
+      "township",
+      "Beaver Dam town",
+      "https://www.townofbeaverdam.gov/staff",
+      "verified"
     ],
     [
       "WI",
@@ -16531,6 +16996,7 @@
       "Pensaukee town",
       "https://townofpensaukee.org/town-board/"
     ],
+    ["WI", "census:209912", "township", "Harmony town", "https://townofharmonyrc.gov/board"],
     [
       "WI",
       "census:209914",
@@ -16538,6 +17004,7 @@
       "Spring Valley town",
       "https://townofspringvalley.com/town-board/"
     ],
+    ["WI", "census:209927", "township", "Omro town", "https://www.townofomro.gov/townboard"],
     [
       "WI",
       "census:209928",
@@ -16565,6 +17032,13 @@
       "school_district",
       "Marshall School District",
       "https://www.marshallschools.org/board/index.cfm"
+    ],
+    [
+      "WI",
+      "census:211149",
+      "school_district",
+      "Hustisford School District",
+      "https://www.hustisford.k12.wi.us/district/board-meetings.cfm"
     ],
     [
       "WI",
@@ -16700,6 +17174,7 @@
       "Colfax village",
       "https://www.villageofcolfaxwi.org/village-board"
     ],
+    ["WI", "census:212147", "city", "Medford city", "https://medfordwi.gov/city-mayor"],
     [
       "WI",
       "census:212863",
@@ -16736,6 +17211,7 @@
       "Kronenwetter village",
       "https://www.kronenwetter.gov/government/committees_and_commission/village_board.php"
     ],
+    ["WI", "census:217659", "city", "Caledonia village", "https://www.caledonia-wi.gov/board"],
     [
       "WI",
       "census:225102",
@@ -16761,10 +17237,25 @@
     ["WI", "census:225756", "township", "Oneida town", "https://www.townofoneida.org/town-board"],
     [
       "WI",
+      "census:225760",
+      "township",
+      "Richford town",
+      "https://townofrichfordwi.gov/town-staff",
+      "verified"
+    ],
+    [
+      "WI",
       "census:225863",
       "city",
       "Bear Creek village",
       "https://villageofbearcreek.net/village-board/"
+    ],
+    [
+      "WI",
+      "census:225865",
+      "city",
+      "Hatley village",
+      "https://villageofhatley.org/government/village-board/"
     ],
     [
       "WI",
@@ -16787,193 +17278,13 @@
       "Fox Crossing village",
       "https://foxcrossingwi.gov/government/village-board/"
     ],
+    ["WI", "census:248856", "city", "Raymond village", "https://www.raymondwi.com/board"],
     [
       "WI",
       "census:249464",
       "school_district",
       "Holy Hill Area School District",
       "https://www.hhasd.org/school-board-home"
-    ],
-    ["WI", "census:115057", "city", "Shorewood Hills village", "https://shorewoodhillswi.gov/bot"],
-    [
-      "WI",
-      "census:115082",
-      "city",
-      "Unity village",
-      "https://www.villageofunitywi.gov/electedofficials"
-    ],
-    ["WI", "census:115167", "township", "Dane town", "https://townofdane.gov/town-officials/"],
-    [
-      "WI",
-      "census:115171",
-      "township",
-      "Primrose town",
-      "https://townofprimrose.gov/town-officials"
-    ],
-    [
-      "WI",
-      "census:115185",
-      "township",
-      "Taycheedah town",
-      "https://www.townoftaycheedahwi.gov/government/officials/"
-    ],
-    [
-      "WI",
-      "census:115191",
-      "township",
-      "Monroe town",
-      "https://townofmonroewi.gov/meetings-officials/town-official/",
-      "verified"
-    ],
-    ["WI", "census:115261", "township", "Plymouth town", "https://plymouthrockwi.gov/officials"],
-    ["WI", "census:115262", "township", "Rock town", "https://www.townofrockwi.gov/townboard"],
-    [
-      "WI",
-      "census:177116",
-      "city",
-      "Belleville village",
-      "https://www.bellevillewi.gov/163/Government",
-      "verified"
-    ],
-    ["WI", "census:177127", "city", "Lomira village", "https://www.villageoflomira.gov/board"],
-    [
-      "WI",
-      "census:177144",
-      "city",
-      "St. Cloud village",
-      "https://stcloudwi.gov/phone-numbers/",
-      "verified"
-    ],
-    [
-      "WI",
-      "census:177152",
-      "city",
-      "Markesan city",
-      "https://www.markesanwi.gov/copy-of-copy-of-copy-of-city-government",
-      "verified"
-    ],
-    [
-      "WI",
-      "census:177230",
-      "city",
-      "Hammond village",
-      "https://hammondwi.gov/village-government/",
-      "verified"
-    ],
-    [
-      "WI",
-      "census:177466",
-      "township",
-      "Cadiz town",
-      "https://www.townofcadizwi.gov/electedofficials"
-    ],
-    [
-      "WI",
-      "census:177556",
-      "township",
-      "Emmet town",
-      "https://www.townofemmetwi.gov/contacts.html",
-      "verified"
-    ],
-    [
-      "WI",
-      "census:177588",
-      "township",
-      "Leon town",
-      "https://townofleonmocowi.gov/departments/town-contacts",
-      "verified"
-    ],
-    ["WI", "census:177677", "township", "Milton town", "https://www.townofmiltonrcwi.gov/board"],
-    ["WI", "census:177680", "township", "Turtle town", "https://www.townofturtlewi.gov/townboard"],
-    [
-      "WI",
-      "census:184093",
-      "township",
-      "Liberty town",
-      "https://www.townoflibertyocwi.gov/people/",
-      "verified"
-    ],
-    [
-      "WI",
-      "census:184098",
-      "city",
-      "Hudson city",
-      "https://hudsonwi.gov/Directory.aspx",
-      "verified"
-    ],
-    [
-      "WI",
-      "census:188013",
-      "city",
-      "Wilton village",
-      "https://villageofwiltonwi.gov/board-staff/",
-      "verified"
-    ],
-    [
-      "WI",
-      "census:202815",
-      "city",
-      "Marquette village",
-      "https://villageofmarquette.gov/village-contacts",
-      "verified"
-    ],
-    [
-      "WI",
-      "census:202834",
-      "township",
-      "Popple River town",
-      "https://poppleriverwi.gov/contact",
-      "verified"
-    ],
-    [
-      "WI",
-      "census:205653",
-      "city",
-      "Menomonie city",
-      "https://menomonie-wi.gov/directory",
-      "verified"
-    ],
-    [
-      "WI",
-      "census:205697",
-      "township",
-      "Mosinee town",
-      "https://townofmosineewi.gov/town-board-staff",
-      "verified"
-    ],
-    [
-      "WI",
-      "census:209809",
-      "city",
-      "Cudahy city",
-      "https://cudahy-wi.gov/government/common_council.php"
-    ],
-    [
-      "WI",
-      "census:209865",
-      "township",
-      "Vermont town",
-      "https://townofvermontwi.gov/contact-main",
-      "verified"
-    ],
-    [
-      "WI",
-      "census:209867",
-      "township",
-      "Beaver Dam town",
-      "https://www.townofbeaverdam.gov/staff",
-      "verified"
-    ],
-    ["WI", "census:209912", "township", "Harmony town", "https://townofharmonyrc.gov/board"],
-    ["WI", "census:209927", "township", "Omro town", "https://www.townofomro.gov/townboard"],
-    ["WI", "census:217659", "city", "Caledonia village", "https://www.caledonia-wi.gov/board"],
-    [
-      "WI",
-      "census:225760",
-      "township",
-      "Richford town",
-      "https://townofrichfordwi.gov/town-staff",
-      "verified"
     ],
     [
       "WY",

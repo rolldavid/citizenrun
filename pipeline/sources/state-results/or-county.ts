@@ -1,18 +1,23 @@
 // Oregon county odd-year May special-district and school board election results reader
 // (`or-county-results`).
 //
-// Reads certified May 2023 (2023-05-16) and May 2025 (2025-05-20) county election result PDFs
-// across verified Oregon county clerk hosts under ORS 255.335(1). Regular 4-year special-district
-// and school board terms begin July 1 following the May election and end June 30 four years later
-// (ORS 255.335(4), ORS 332.138, ORS 478.210). Each county export is tagged `countyScoped: true`
-// with its 5-digit county FIPS prefix so cross-county district guards enforce county boundaries
-// and aggregate multi-county districts before declaring winners.
+// Reads certified May 2023 (2023-05-16) and May 2025 (2025-05-20) county election result PDFs,
+// scanned abstracts, and official web text pages across verified Oregon county clerk hosts under
+// ORS 255.335(1). Regular 4-year special-district and school board terms begin July 1 following
+// the May election and end June 30 four years later (ORS 255.335(4), ORS 332.138, ORS 478.210).
+// Each county export is tagged `countyScoped: true` with its 5-digit county FIPS prefix so
+// cross-county district guards enforce county boundaries and aggregate multi-county districts
+// before declaring winners.
 //
 // Explicitly excludes:
 // - Mount Angel Rural Fire Protection District (dissolves December 31, 2026; merged district opens
 //   January 1, 2027).
 // - Columbia Rural Fire Protection District in Wasco County (dissolved by Wasco County voters on
 //   May 16, 2023).
+// - Two-year special-district and school board terms from May 2023 results (expired June 30, 2025).
+// - Unofficial news-site preliminary counts lacking an official second proof (Wallowa, Douglas,
+//   Harney, Morrow, and Jefferson news reports).
+import { load } from 'cheerio';
 import { addDays } from '@citizenrun/rules';
 import { normaliseOfficeText } from '../../filings/filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../filings/types.ts';
@@ -77,7 +82,8 @@ export function orDistrictTermBounds(
   };
 }
 
-export type OrCountyFileForm = 'pdf_text' | 'pdf_weak_text' | 'pdf_scan' | 'pdf_shifted';
+export type OrCountyFileForm =
+  'pdf_text' | 'pdf_weak_text' | 'pdf_scan' | 'pdf_shifted' | 'web_text';
 
 export type OrCountyResultFile = {
   readonly county: string;
@@ -86,8 +92,12 @@ export type OrCountyResultFile = {
   readonly date: OrDistrictElectionDate;
   readonly url: string;
   readonly form: OrCountyFileForm;
+  /** Optional county past-elections index page that links to the official archive file. */
+  readonly landingUrl?: string;
   /** When true, withhold any contest lacking a verifiable printed vote total line. */
   readonly requirePrintedTotal?: boolean;
+  /** When true, exclude 2-year term contests (e.g., May 2023 2-year terms that expired in 2025). */
+  readonly excludeTwoYearTerms?: boolean;
 };
 
 /**
@@ -276,6 +286,16 @@ export const OR_COUNTY_RESULT_FILES: readonly OrCountyResultFile[] = Object.free
     url: 'https://www.shermancountyor.gov/DocumentCenter/View/757',
     form: 'pdf_text',
   },
+  // Tillamook County (41057) — official May 2023 web text results (excludes 2-year terms)
+  {
+    county: 'Tillamook',
+    countyFips: '41057',
+    countySlug: 'tillamook',
+    date: '2023-05-16',
+    url: 'https://www.tillamookcounty.gov/2571/2023-May-Special-Election',
+    form: 'web_text',
+    excludeTwoYearTerms: true,
+  },
   // Union County (41061)
   {
     county: 'Union',
@@ -329,6 +349,26 @@ export const OR_COUNTY_RESULT_FILES: readonly OrCountyResultFile[] = Object.free
     form: 'pdf_scan',
     requirePrintedTotal: true,
   },
+  // Wheeler County (41069) — signed county abstracts linked from wheelercountyoregon.com/past-elections
+  {
+    county: 'Wheeler',
+    countyFips: '41069',
+    countySlug: 'wheeler',
+    date: '2023-05-16',
+    url: 'https://app.box.com/index.php?rm=box_download_shared_file&shared_name=8059t48sxbxif2xqwfshvdabbzygn869&file_id=f_1233508589409',
+    landingUrl: 'https://www.wheelercountyoregon.com/past-elections',
+    form: 'pdf_scan',
+    excludeTwoYearTerms: true,
+  },
+  {
+    county: 'Wheeler',
+    countyFips: '41069',
+    countySlug: 'wheeler',
+    date: '2025-05-20',
+    url: 'https://app.box.com/index.php?rm=box_download_shared_file&shared_name=8059t48sxbxif2xqwfshvdabbzygn869&file_id=f_1891554486197',
+    landingUrl: 'https://www.wheelercountyoregon.com/past-elections',
+    form: 'pdf_scan',
+  },
   // Yamhill County (41071)
   {
     county: 'Yamhill',
@@ -363,21 +403,26 @@ export function orCountyFilesForDate(date: string): readonly OrCountyResultFile[
 
 /** Deterministic bucket filename with leading 5-digit county FIPS for county-scoped guards. */
 export function orCountyFileName(entry: OrCountyResultFile): string {
-  return `${entry.countyFips}-${entry.countySlug}-${entry.date}.pdf`;
+  const ext = entry.form === 'web_text' ? 'html' : 'pdf';
+  return `${entry.countyFips}-${entry.countySlug}-${entry.date}.${ext}`;
 }
 
 /** Resolves Oregon county metadata from a stored export's URL or `41XXX-...` object key. */
 export function orCountyMetaFromStored(stored: Pick<StoredExport, 'url' | 'objectKey' | 'date'>): {
   readonly county: string;
   readonly countyFips: string;
+  readonly form: OrCountyFileForm;
   readonly requirePrintedTotal: boolean;
+  readonly excludeTwoYearTerms: boolean;
 } | null {
   const byUrl = FILE_BY_URL.get(stored.url);
   if (byUrl !== undefined) {
     return {
       county: byUrl.county,
       countyFips: byUrl.countyFips,
+      form: byUrl.form,
       requirePrintedTotal: byUrl.requirePrintedTotal === true,
+      excludeTwoYearTerms: byUrl.excludeTwoYearTerms === true,
     };
   }
   const base = stored.objectKey.split('/').at(-1) ?? '';
@@ -391,8 +436,99 @@ export function orCountyMetaFromStored(stored: Pick<StoredExport, 'url' | 'objec
   return {
     county,
     countyFips: fips,
+    form: matched?.form ?? (base.endsWith('.html') ? 'web_text' : 'pdf_text'),
     requirePrintedTotal: matched?.requirePrintedTotal === true,
+    excludeTwoYearTerms: matched?.excludeTwoYearTerms === true,
   };
+}
+
+// --- Oregon Unofficial News Guard & Source Precedence --------------------------------------------
+
+/**
+ * Unofficial press/radio hosts reporting first-count special-district tallies in Oregon counties
+ * whose official county archives are unavailable or scan-only. Never loaded as standalone holders
+ * without a second official proof (official district board page, certified county abstract, or
+ * state elections export).
+ */
+export const OR_UNOFFICIAL_NEWS_HOSTS: ReadonlySet<string> = new Set([
+  'elkhornmediagroup.com',
+  'btimesherald.com',
+  'nrtoday.com',
+  'kqennewsradio.com',
+  'madraspioneer.com',
+  'columbiacommunityconnection.com',
+]);
+
+/**
+ * Oregon counties whose remaining uncertified May 2023 / May 2025 election counts exist only on
+ * local news sites (Wallowa 55, Douglas 45, Harney 25, Morrow 7, Jefferson 3 = 135 seats) and must
+ * stay held until corroborated by an official board page, county abstract, or state archive.
+ */
+export const OR_NEWS_ONLY_HELD_COUNTIES: Readonly<Record<string, number>> = Object.freeze({
+  Wallowa: 55,
+  Douglas: 45,
+  Harney: 25,
+  Morrow: 7,
+  Jefferson: 3,
+});
+
+/** True when `rawUrl` belongs to a known unofficial Oregon press/radio results host. */
+export function isUnofficialOrNewsUrl(rawUrl: string): boolean {
+  try {
+    const host = new URL(rawUrl).hostname.toLowerCase().replace(/^www\./u, '');
+    return OR_UNOFFICIAL_NEWS_HOSTS.has(host);
+  } catch {
+    return false;
+  }
+}
+
+export type OrPreliminaryNewsGuardResult =
+  | { readonly accepted: true; readonly reason: 'official_source' | 'corroborated_by_official' }
+  | { readonly accepted: false; readonly reason: 'unofficial_news_requires_official_second_proof' };
+
+/**
+ * Enforces the unofficial-news hold guard: preliminary news-site counts from Wallowa, Douglas,
+ * Harney, Morrow, or Jefferson (or any known Oregon news host) may never be promoted as standalone
+ * officeholders without an official second proof.
+ */
+export function evaluateOrPreliminaryNewsResult(input: {
+  readonly sourceUrl: string;
+  readonly hasOfficialSecondProof: boolean;
+}): OrPreliminaryNewsGuardResult {
+  if (!isUnofficialOrNewsUrl(input.sourceUrl)) {
+    return { accepted: true, reason: 'official_source' };
+  }
+  if (input.hasOfficialSecondProof) {
+    return { accepted: true, reason: 'corroborated_by_official' };
+  }
+  return { accepted: false, reason: 'unofficial_news_requires_official_second_proof' };
+}
+
+/**
+ * Compares an Oregon May election result against a newer official source (either a district's own
+ * verified board page or a later certified May election). Returns `false` when the older vote
+ * must yield to the newer official source so stale May 2023 winners never replace newer holders.
+ */
+export function shouldOrElectionResultStand(input: {
+  readonly electionDate: string;
+  readonly newerOfficialPageAsOf?: string | null;
+  readonly newerElectionDate?: string | null;
+}): boolean {
+  if (
+    input.newerOfficialPageAsOf !== undefined &&
+    input.newerOfficialPageAsOf !== null &&
+    input.newerOfficialPageAsOf > input.electionDate
+  ) {
+    return false;
+  }
+  if (
+    input.newerElectionDate !== undefined &&
+    input.newerElectionDate !== null &&
+    input.newerElectionDate > input.electionDate
+  ) {
+    return false;
+  }
+  return true;
 }
 
 // --- Oregon District Guards & Text Normalization -------------------------------------------------
@@ -438,6 +574,17 @@ export function normalizeOrContestHeading(raw: string): string {
   return cleaned !== '' ? cleaned : repaired;
 }
 
+const OR_TWO_YEAR_TERM_RE =
+  /\b(?:2|two)[-\s]?(?:year|yr\.?)(?:\s+(?:unexpired|partial|short))?\s+term\b/iu;
+
+/**
+ * True when an Oregon contest heading specifies a 2-year term (which in May 2023 elections
+ * ended on June 30, 2025 and must be excluded from current-holder extraction).
+ */
+export function isTwoYearTermHeading(heading: string): boolean {
+  return OR_TWO_YEAR_TERM_RE.test(normalizeOrContestHeading(heading));
+}
+
 const OR_MEASURE_HEADING_RE =
   /\b(?:measure\s+\d+-\d+|local\s+option\s+(?:tax|levy)|five[- ]year\s+local\s+option|bond\s+measure|general\s+obligation\s+bond|tax\s+base|charter\s+amendment|annexation|dissolution|referendum|initiative)\b/iu;
 
@@ -475,10 +622,12 @@ export function extractOrDistrictLabel(contestName: string): string | null {
 
 export type OrCountyParseOptions = {
   readonly county: string;
-  readonly countyFips?: string | null;
-  readonly electionDate?: string;
-  readonly requireExplicitCertification?: boolean;
-  readonly requirePrintedTotal?: boolean;
+  readonly countyFips?: string | null | undefined;
+  readonly electionDate?: string | undefined;
+  readonly requireExplicitCertification?: boolean | undefined;
+  readonly requirePrintedTotal?: boolean | undefined;
+  /** When true, exclude 2-year term contests (e.g., May 2023 2-year terms expired in 2025). */
+  readonly excludeTwoYearTerms?: boolean | undefined;
 };
 
 export type OrCountyParseResult = {
@@ -489,6 +638,7 @@ export type OrCountyParseResult = {
   readonly contests: readonly CanvassContestRecord[];
   readonly withheld: readonly WithheldCanvassContest[];
   readonly excludedDistricts: number;
+  readonly excludedShortTerms: number;
   readonly skippedBallotQuestions: number;
 };
 
@@ -500,7 +650,7 @@ function normalizeCountyLabel(county: string): string {
 }
 
 const OR_REPORT_BANNER_LINE_RE =
-  /^(?:(?:official|certified|final)\s+){1,3}(?:official\s+|certified\s+|final\s+)?(?:cumulative\s+|accumulative\s+|precinct\s+|summary\s+|totals?\s+|special\s+district\s+|election\s+){0,3}(?:results?|summary|abstract|report|totals?|canvass)$/iu;
+  /^(?:(?:(?:official|certified|final)\s+){1,3}(?:official\s+|certified\s+|final\s+)?(?:cumulative\s+|accumulative\s+|precinct\s+|summary\s+|totals?\s+|special\s+district\s+|election\s+){0,3}(?:results?|summary|abstract|report|totals?|canvass)(?:\s*[-–—]\s*.*)?|(?:certified|signed|adopted)(?:\s+on)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+20\d{2})$/iu;
 
 /**
  * Parses extracted lines from an Oregon county special-district canvass PDF into county-scoped
@@ -547,12 +697,20 @@ export function parseOrCountyCanvassLines(
 
   const keptContests: CanvassContestRecord[] = [];
   let excludedDistricts = 0;
+  let excludedShortTerms = 0;
   let skippedBallotQuestions = parsed.skippedBallotQuestions;
+
+  const excludeTwoYearTerms =
+    options.excludeTwoYearTerms ?? options.electionDate?.startsWith('2023-') === true;
 
   for (const record of parsed.contests) {
     const contestName = normalizeOrContestHeading(record.tally.contestName);
     if (isExcludedOrDistrict(contestName, countyFips)) {
       excludedDistricts += 1;
+      continue;
+    }
+    if (excludeTwoYearTerms && isTwoYearTermHeading(contestName)) {
+      excludedShortTerms += 1;
       continue;
     }
     if (isOrMeasureHeading(contestName)) {
@@ -587,8 +745,90 @@ export function parseOrCountyCanvassLines(
     contests: keptContests,
     withheld: parsed.withheld,
     excludedDistricts,
+    excludedShortTerms,
     skippedBallotQuestions,
   };
+}
+
+/**
+ * Extracts text lines from an official Oregon county HTML web-text results page (such as
+ * Tillamook County's May 2023 final official election page) and parses verified contests while
+ * excluding expired 2-year terms when `excludeTwoYearTerms` is enabled.
+ */
+export function parseTillamookWebResultsHtml(
+  html: string,
+  options: Omit<OrCountyParseOptions, 'county' | 'countyFips'> & {
+    readonly county?: string;
+    readonly countyFips?: string | null;
+  } = {},
+): OrCountyParseResult {
+  const $ = load(html);
+  $('script, style, nav, header, footer, noscript').remove();
+
+  const rawLines: string[] = [];
+  const root = $('main, article, .fr-view, #moduleContent, body').first();
+  root.find('h1, h2, h3, h4, h5, h6, p, li, tr').each((_idx, el) => {
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'tr') {
+      const cells = $(el)
+        .find('th, td')
+        .map((__, cell) => cleanCell($(cell).text()))
+        .get()
+        .filter((cell) => cell !== '');
+      if (cells.length > 0) {
+        rawLines.push(cells.join(' '));
+      }
+      return;
+    }
+    const text = cleanCell($(el).text());
+    if (text !== '') {
+      for (const part of text.split(/\r?\n/u)) {
+        const cleaned = cleanCell(part);
+        if (cleaned !== '') rawLines.push(cleaned);
+      }
+    }
+  });
+
+  if (rawLines.length === 0) {
+    for (const part of cleanCell($.root().text()).split(/\r?\n/u)) {
+      const cleaned = cleanCell(part);
+      if (cleaned !== '') rawLines.push(cleaned);
+    }
+  }
+
+  return parseOrCountyCanvassLines(rawLines, {
+    county: options.county ?? 'Tillamook',
+    countyFips: options.countyFips ?? '41057',
+    electionDate: options.electionDate ?? '2023-05-16',
+    requireExplicitCertification: options.requireExplicitCertification,
+    requirePrintedTotal: options.requirePrintedTotal,
+    excludeTwoYearTerms: options.excludeTwoYearTerms ?? true,
+  });
+}
+
+/**
+ * Parses OCR/extracted text lines from Wheeler County's signed May 2023 and May 2025 3-page
+ * county abstracts (linked from `https://www.wheelercountyoregon.com/past-elections`).
+ * Skips positions with no candidate filed (such as Health District Positions 4 and 5 in May 2023)
+ * and drops May 2023 2-year terms automatically.
+ */
+export function parseWheelerAbstractLines(
+  rawLines: readonly string[],
+  options: {
+    readonly electionDate: OrDistrictElectionDate;
+    readonly requireExplicitCertification?: boolean;
+  },
+): OrCountyParseResult {
+  const cleanedLines = rawLines
+    .map((line) => cleanCell(line))
+    .filter((line) => line !== '' && !/^Page\s+\d+\s+of\s+\d+$/iu.test(line));
+  return parseOrCountyCanvassLines(cleanedLines, {
+    county: 'Wheeler',
+    countyFips: '41069',
+    electionDate: options.electionDate,
+    requireExplicitCertification: options.requireExplicitCertification,
+    excludeTwoYearTerms: options.electionDate === '2023-05-16',
+  });
 }
 
 /** Extracts text from an Oregon county canvass PDF buffer and parses verified contests. */
@@ -855,6 +1095,12 @@ export const orCountyResults: StateResultsSource = {
   },
 
   async parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
+    if (isUnofficialOrNewsUrl(stored.url)) {
+      throw new ResultsFormatError(
+        OR_COUNTY_RESULTS_SOURCE_ID,
+        'unofficial news host rejected without official second proof',
+      );
+    }
     const meta = orCountyMetaFromStored(stored);
     if (meta === null) {
       throw new ResultsFormatError(
@@ -862,11 +1108,23 @@ export const orCountyResults: StateResultsSource = {
         'cannot determine Oregon county for stored export',
       );
     }
+    if (meta.form === 'web_text') {
+      const html = new TextDecoder('utf-8').decode(raw);
+      const parsed = parseTillamookWebResultsHtml(html, {
+        county: meta.county,
+        countyFips: meta.countyFips,
+        electionDate: stored.date,
+        requirePrintedTotal: meta.requirePrintedTotal,
+        excludeTwoYearTerms: meta.excludeTwoYearTerms,
+      });
+      return parsed.tallies;
+    }
     const parsed = await parseOrCountyCanvassPdf(raw, {
       county: meta.county,
       countyFips: meta.countyFips,
       electionDate: stored.date,
       requirePrintedTotal: meta.requirePrintedTotal,
+      excludeTwoYearTerms: meta.excludeTwoYearTerms,
     });
     return parsed.tallies;
   },
@@ -879,8 +1137,18 @@ export const orCountyResults: StateResultsSource = {
     return parsed.tallies;
   },
 
-  async certifiedStored(_stored: StoredExport, raw: Uint8Array): Promise<boolean> {
+  async certifiedStored(stored: StoredExport, raw: Uint8Array): Promise<boolean> {
+    if (isUnofficialOrNewsUrl(stored.url)) return false;
     try {
+      const meta = orCountyMetaFromStored(stored);
+      if (meta?.form === 'web_text') {
+        const html = new TextDecoder('utf-8').decode(raw);
+        const $ = load(html);
+        const text = cleanCell($.root().text());
+        if (text === '') return false;
+        const check = evaluateCanvassCertification(text);
+        return check.accepted && check.certified;
+      }
       if (
         raw.length < 5 ||
         raw[0] !== 0x25 ||

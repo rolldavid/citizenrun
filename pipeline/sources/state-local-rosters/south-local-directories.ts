@@ -29,6 +29,7 @@ import {
 import {
   parseArAshleyMunicipalities,
   parseArCrawfordLocalDirectory,
+  parseGaCarrollQualifiedCandidatesPdf,
   parseGaCoastalRegionalDirectoryPdf,
   parseGaDeKalbLocalDirectoryPdf,
   parseGaEffinghamLocalDirectory,
@@ -38,6 +39,7 @@ import {
   parseGaHoustonLocalDirectory,
   parseGaMadisonMunicipalities,
   parseGaOconeeLocalDirectory,
+  parseGaSwgaRegionalDirectoryPdf,
   parseGaTalbotLocalDirectory,
   parseGaWalkerLocalDirectoryDocx,
   parseGaWaltonLocalDirectory,
@@ -142,6 +144,12 @@ export async function readSouthLocalDirectory(
         break;
       case 'ga-coastal-rc-regional-directory':
         rows = parseGaCoastalRegionalDirectoryPdf(pages, parseCtx);
+        break;
+      case 'ga-swga-rc-regional-directory':
+        rows = parseGaSwgaRegionalDirectoryPdf(pages, parseCtx);
+        break;
+      case 'ga-carroll-unopposed-2025':
+        rows = parseGaCarrollQualifiedCandidatesPdf(pages, parseCtx);
         break;
       case 'ky-boone-local-directory':
         rows = parseKyBooneLocalDirectoryPdf(pages, parseCtx);

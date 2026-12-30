@@ -21,6 +21,10 @@ import type {
 } from '../../lib/data-files.ts';
 import { holderName, words } from './types.ts';
 import type { HolderName } from './types.ts';
+import {
+  flVoterFocusWinnersToUnopposedRecords,
+  parseFlVoterFocusCandidatePage,
+} from './fl-voterfocus-winners.ts';
 
 /**
  * Statutory rule governing a race where qualified filers do not exceed open seats:
@@ -1277,6 +1281,248 @@ export function parseSloSufficientCandidatesNotice(
   };
 }
 
+const OC_CERT_DATE_RE = /\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(\d{2}|\d{4})\b/u;
+const OC_CERT_SANTIAGO_RE = /\bSANTIAGO\s+GEOLOGIC\s+HAZARD\s+ABATEMENT\b/iu;
+const OC_CERT_SKIP_LINE_RE =
+  /^(?:attachment\s+[a-z0-9]+|page\s+\d+(?:\s+of\s+\d+)?|registrar\s+of\s+voters|certificate\s+of|nominees\s+to\s+be\s+appointed|november\s+\d|effective\b|ef\s+fective\b|fective\b|supervisorial\b|district\s+date\b|witness\s+my\s+hand|bob\s+page\b|i,\s+bob\s+page|my\s+certification|for\s+the\s+20\d\d|during\s+the\s+candidate|i\s+examined|only\s+one\s+candidate|the\s+number\s+of\s+candidates|chairman\s+\w+\s+has\s+nominated|supervisor\s+\w+\s+has\s+nominated|these\s+candidates\s+filed|board\s+of\s+supervisors|certain\s+elective\s+special|in\s+compliance\s+with|if\s+no\s+qualified|the\s+district\s+or\s+division|for\s+any\s+of\s+these|offices,\s+in\s+compliance|special\s+district\s+offices|to\s+be\s+appointed|\*\s*incumbent\b|\*\*\s*appointed\s+incumbent\b|\d+(?:st|nd|rd|th)\s*(?:&|,|\s)*.*district$|^(?:st|nd|rd|th)\b.*district$)/iu;
+
+function parseOcEffectiveIso(rawDate: string): string | null {
+  const m = OC_CERT_DATE_RE.exec(rawDate);
+  if (m?.[1] === undefined || m[2] === undefined || m[3] === undefined) return null;
+  const year = m[3].length === 2 ? `20${m[3]}` : m[3];
+  return `${year}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+}
+
+function normalizeOcCertificateLines(scrubbed: string): string[] {
+  const rawLines = scrubbed
+    .split(/[\n\f]/u)
+    .map((line) => words(line))
+    .filter((line) => line !== '');
+  const joined: string[] = [];
+  for (let i = 0; i < rawLines.length; i += 1) {
+    const cur = rawLines[i] ?? '';
+    const next = rawLines[i + 1];
+    // Rejoin leading ALL-CAPS fragment split from a heading across PDF text runs
+    // (e.g. `E` + `L TORO WATER DISTRICT`, `SAN` + `TA MARGARITA...`, `EAST` + `ORANGE COUNTY...`).
+    if (
+      next !== undefined &&
+      /^[A-Z]{1,5}$/u.test(cur) &&
+      /\b(?:DISTRICT|DIST)\b/u.test(next) &&
+      (OC_CERT_DATE_RE.test(next) || /^[A-Z0-9\s,./&-]+$/u.test(next))
+    ) {
+      const sep = cur === 'EAST' && /^ORANGE\b/u.test(next) ? ' ' : '';
+      joined.push(`${cur}${sep}${next}`);
+      i += 1;
+      continue;
+    }
+    joined.push(cur);
+  }
+  return joined;
+}
+
+type OcParsedHeading = {
+  readonly districtName: string;
+  readonly seat: string | null;
+  readonly isShortTerm: boolean;
+  readonly effectiveDate: string | null;
+  readonly skip: boolean;
+};
+
+function parseOcCertificateHeading(line: string): OcParsedHeading | null {
+  const dateMatch = OC_CERT_DATE_RE.exec(line);
+  const headPart =
+    dateMatch?.index !== undefined ? words(line.slice(0, dateMatch.index)) : words(line);
+  if (headPart === '') return null;
+  // Require ALL-CAPS heading containing DISTRICT or DIST (including `... DIST` and `... DISTRICT OF ORANGE COUNTY`).
+  if (headPart !== headPart.toUpperCase()) return null;
+  if (!/\b(?:DISTRICT|DIST)\b/u.test(headPart)) return null;
+  if (/^(?:DISTRICT\s+DATE|SUPERVISORIAL\s+DISTRICT|EFFECTIVE\s+DATE)$/u.test(headPart)) {
+    return null;
+  }
+
+  const effectiveDate = dateMatch !== null ? parseOcEffectiveIso(dateMatch[0]) : null;
+  if (OC_CERT_SANTIAGO_RE.test(headPart)) {
+    return {
+      districtName: headPart,
+      seat: null,
+      isShortTerm: false,
+      effectiveDate,
+      skip: true,
+    };
+  }
+
+  let body = headPart;
+  let isShortTerm = false;
+  let seat: string | null = null;
+
+  if (/,?\s*\bSHORT\s+TERM\b/u.test(body)) {
+    isShortTerm = true;
+    body = words(body.replace(/,?\s*\bSHORT\s+TERM\b/gu, ''));
+  }
+  body = words(body.replace(/,?\s*\bFULL\s+TERM\b/gu, ''));
+
+  // Handle `DIVISION N`, official PDF typo `DIVISON N`, `TRUSTEE AREA N`, `AREA N`, `SEAT N`.
+  const divMatch =
+    /,?\s*\b(?:DIVISI?ON|TRUSTEE\s+AREA|AREA|SEAT)\s*(?:NO\.?\s*)?(\d+[A-Z]?|[IVX]{1,4}|[A-Z])\b/u.exec(
+      body,
+    );
+  if (divMatch?.[1] !== undefined) {
+    const label = /\bTRUSTEE\s+AREA\b/u.test(divMatch[0])
+      ? 'Trustee Area'
+      : /\bAREA\b/u.test(divMatch[0])
+        ? 'Area'
+        : /\bSEAT\b/u.test(divMatch[0])
+          ? 'Seat'
+          : 'Division';
+    seat = `${label} ${divMatch[1]}`;
+    body = words(body.replace(divMatch[0], ''));
+  }
+
+  body = body
+    .replace(/,\s*$/u, '')
+    .replace(/\bDIST\b$/u, 'DISTRICT')
+    .replace(/\s*\/\s*/gu, '-');
+
+  return {
+    districtName: words(body),
+    seat,
+    isShortTerm,
+    effectiveDate,
+    skip: false,
+  };
+}
+
+/**
+ * Parses Orange County Registrar of Voters Certificates of Nominees to be Appointed in Lieu of
+ * Election (2024 and 2026 primary certificates and supplemental addenda).
+ *
+ * Reads ALL-CAPS district headings (body, division, full vs short term, effective first day)
+ * including headings ending in `DIST` or carrying `OF ORANGE COUNTY` after `DISTRICT`, parses
+ * nominee names below (`*` sitting member, `**` appointed incumbent), skips Santiago Geologic
+ * Hazard Abatement District, and omits 2024 short terms that ended in December 2026.
+ */
+export function parseOcAppointmentInLieuCertificate(
+  rawText: string,
+  opts: ExplicitReportOptions,
+): UnopposedEngineResult {
+  const state = (opts.state ?? 'CA').toUpperCase();
+  const electionDate = opts.electionDate ?? null;
+  const jurisdiction = opts.jurisdiction ?? 'Orange County';
+  const statutoryBasis = 'CA Elec. Code 10515 (Orange County Registrar Certificate)';
+  const { text: scrubbed, strippedCount } = scrubPiiText(rawText);
+
+  const lines = normalizeOcCertificateLines(scrubbed);
+  const groups = new Map<string, ExplicitGroup>();
+  let current: OcParsedHeading | null = null;
+  let seq = 0;
+
+  for (const line of lines) {
+    if (OC_CERT_SKIP_LINE_RE.test(line)) {
+      if (
+        /^(?:\*\s*incumbent|\*\*\s*appointed\s+incumbent|witness\s+my\s+hand|registrar\s+of\s+voters)/iu.test(
+          line,
+        )
+      ) {
+        current = null;
+      }
+      continue;
+    }
+
+    const heading = parseOcCertificateHeading(line);
+    if (heading !== null) {
+      current = heading;
+      continue;
+    }
+
+    if (current === null || current.skip) continue;
+    // Skip any standalone stray page/date/footer text.
+    if (/^\d+$/u.test(line) || line.length < 3 || line.length > 90) continue;
+    if (
+      /\b(?:elections\s+code|board\s+of\s+supervisors|hereby\s+certify|declaration\s+of\s+candidacy|qualified\s+to\s+be\s+placed)\b/iu.test(
+        line,
+      )
+    ) {
+      continue;
+    }
+
+    // Parse candidate annotations: `*` sitting member, `**` appointed incumbent, and optional `(Four-year term)` / `(Two-year term)`.
+    const isAppointed = /\*\*/u.test(line);
+    const isIncumbent = !isAppointed && /\*/u.test(line);
+    const lineShortTerm = /\(\s*(?:two-?year|short)\s+term\s*\)/iu.test(line);
+    const effectiveShortTerm = current.isShortTerm || lineShortTerm;
+
+    // Skip 2024 short terms that ended in December 2026.
+    const effectiveYear = current.effectiveDate?.slice(0, 4) ?? electionDate?.slice(0, 4) ?? null;
+    if (effectiveShortTerm && effectiveYear === '2024') continue;
+
+    const strippedName = words(
+      line
+        .replace(/\*+/gu, ' ')
+        .replace(/\(\s*(?:four-?year|two-?year|full|short)\s+term\s*\)/giu, ' ')
+        .replace(/\s+Attachment\s+[A-Z0-9]+(?:\s+Page\s+\d+(?:\s+of\s+\d+)?)?\s*$/iu, ' ')
+        .replace(/\s+Page\s+\d+\s+of\s+\d+\s*$/iu, ' ')
+        .replace(/\s*[“"][^”"]*[”"]\s*/gu, ' '),
+    );
+    const cleaned = cleanCandidateName(strippedName);
+    if (cleaned === null) continue;
+
+    const statusParts = ['Appointed in Lieu'];
+    if (isAppointed) statusParts.push('Appointed Incumbent');
+    else if (isIncumbent) statusParts.push('Incumbent');
+    if (current.effectiveDate !== null) statusParts.push(`Effective ${current.effectiveDate}`);
+
+    const officeTitle = [
+      current.districtName,
+      current.seat,
+      effectiveShortTerm ? 'Short Term' : null,
+    ]
+      .filter((part): part is string => part !== null && part !== '')
+      .join(', ');
+
+    const groupKey = `${normalizeContestKey(jurisdiction)}::${normalizeContestKey(officeTitle)}::${current.effectiveDate ?? String(seq)}`;
+    const existing = groups.get(groupKey);
+    if (existing !== undefined) {
+      existing.candidates.push({
+        name: cleaned,
+        party: null,
+        statusFlag: statusParts.join(' | '),
+      });
+      groups.set(groupKey, {
+        ...existing,
+        magnitude: existing.candidates.length,
+      });
+    } else {
+      seq += 1;
+      groups.set(groupKey, {
+        officeTitle,
+        seat: current.seat,
+        jurisdiction,
+        magnitude: 1,
+        candidates: [
+          {
+            name: cleaned,
+            party: null,
+            statusFlag: statusParts.join(' | '),
+          },
+        ],
+        hasContested: false,
+      });
+    }
+  }
+
+  return emitExplicitGroups(
+    groups,
+    {
+      state,
+      electionDate,
+      sourceFormat: 'ca-cfmr009',
+      statutoryBasis,
+      sourceUrl: opts.sourceUrl,
+    },
+    strippedCount,
+  );
+}
+
 /**
  * Path A2: Parses San Diego-style candidate filing exports with explicit `Election = NO` and
  * `Winner = YES` columns (immediately stripping any PII columns).
@@ -1434,6 +1680,29 @@ export function parseFlUnopposedCsv(
     },
     strippedPiiCount,
   );
+}
+
+/**
+ * Path A3b: Parses a Florida Voter Focus `candidate_pr.php` HTML group page into county-scoped
+ * `UnopposedWinnerRecord` entries carrying vote dates for `Elected` and `Unopposed` candidates.
+ */
+export function parseFlVoterFocusCandidateHtml(
+  html: string,
+  opts: {
+    readonly county: string;
+    readonly groupNumber: number;
+    readonly voteDate: string;
+    readonly sourceUrl?: string;
+  },
+): UnopposedEngineResult {
+  const parsed = parseFlVoterFocusCandidatePage(html, opts);
+  const winners = flVoterFocusWinnersToUnopposedRecords(parsed.winners);
+  return {
+    winners,
+    vacancies: [],
+    rejected: [],
+    strippedPiiCount: parsed.droppedContact,
+  };
 }
 
 /**

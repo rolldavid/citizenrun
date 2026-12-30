@@ -43,6 +43,10 @@ import {
   readFlVoterFocus,
 } from '../../../sources/state-local-rosters/fl-voter-focus.ts';
 import {
+  FL_VOTERFOCUS_WINNERS_KEY,
+  readFlVoterFocusWinners,
+} from '../../../sources/state-local-rosters/fl-voterfocus-winners.ts';
+import {
   FL_FAC_COUNTIES,
   readFlFacCounties,
 } from '../../../sources/state-local-rosters/fl-fac-counties.ts';
@@ -192,6 +196,7 @@ export const READERS: readonly DirectoryReader[] = [
   [FL_1CIR_JUDGES.key, (ctx) => readFl1CirJudges(ctx)],
   [FL_2CIR_JUDGES.key, (ctx) => readFl2CirJudges(ctx)],
   [FL_VOTER_FOCUS_KEY, (ctx) => readFlVoterFocus(ctx)],
+  [FL_VOTERFOCUS_WINNERS_KEY, (ctx) => readFlVoterFocusWinners(ctx)],
   [FL_FAC_COUNTIES.key, (ctx) => readFlFacCounties(ctx)],
   [FL_SPECIAL_DISTRICT_NOTICES.key, (ctx) => readFlSpecialDistrictNotices(ctx)],
   [FL_ETHICS_DISTRICTS.key, (ctx) => readFlEthicsSpecialDistricts(ctx)],

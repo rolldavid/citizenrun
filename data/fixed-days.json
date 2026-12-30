@@ -3229,6 +3229,38 @@
     {
       "finder": "line",
       "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/fl-voterfocus-groups-data.ts",
+      "state": "FL",
+      "status": "review",
+      "notes": "Florida VoterFocus filing/election cycle date for special district candidate groups."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/nj-county-directories.ts",
+      "state": "NJ",
+      "status": "law",
+      "notes": "Statutory New Jersey municipal reorganization date (January 1) for county directory snapshots."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/county-local-directories.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Statutory Michigan school board January 1 handover guard."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/sources/state-local-rosters/fl-voterfocus-winners.ts",
+      "state": "FL",
+      "status": "law",
+      "notes": "Statutory Florida soil/water and mosquito district term-start handover date (first Tuesday after first Monday in January)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
       "target": "pipeline/sources/state-results/ny-dutchess.ts",
       "state": "NY",
       "status": "law",

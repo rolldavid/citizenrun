@@ -94,9 +94,9 @@ describe('Missouri and Ohio county local directory registration & deduplication'
     const moEntries = countyLocalDirectories('MO');
 
     expect(ohEntries).toHaveLength(35);
-    expect(moEntries).toHaveLength(18);
+    expect(moEntries).toHaveLength(20);
     expect(countyLocalDirectoryReaders('OH')).toHaveLength(35);
-    expect(countyLocalDirectoryReaders('MO')).toHaveLength(18);
+    expect(countyLocalDirectoryReaders('MO')).toHaveLength(20);
 
     // Zero duplicate OH directory keys (Muskingum has distinct villages and townships pages)
     expect(new Set(ohEntries.map((e) => e.directory)).size).toBe(ohEntries.length);
@@ -104,7 +104,7 @@ describe('Missouri and Ohio county local directory registration & deduplication'
 
     // Zero duplicate MO directory keys (Carroll has distinct municipal PDF and townships page)
     expect(new Set(moEntries.map((e) => e.directory)).size).toBe(moEntries.length);
-    expect(new Set(moEntries.map((e) => e.county)).size).toBe(17);
+    expect(new Set(moEntries.map((e) => e.county)).size).toBe(19);
 
     // Excluded OH lookup counties never duplicated
     const ohCountyNames = new Set(ohEntries.map((e) => e.county));

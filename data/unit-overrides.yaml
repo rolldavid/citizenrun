@@ -1556,3 +1556,148 @@
   ended_on: '2025-12-31'
   source_url: https://www.boe.ohio.gov/darke/c/elecres/20231107results.pdf
   reason: Village of Ithaca (Darke County, OH) surrendered corporate powers under court dissolution order in December 2025, reverting to Twin Township and removed in the 2026 Census Government Units listing.
+
+# Wyoming dissolved special districts verified against the Wyoming Department of Audit list.
+- pid6: '197093'
+  exclude: true
+  ended_on: 2024-11-06
+  reason: 'Dissolved Wyoming special district (South Douglas Highway Water and Sewer District, Campbell County) verified closed on 2024-11-06 on the Wyoming Department of Audit special-district registry.'
+- pid6: '197013'
+  exclude: true
+  ended_on: 2021-12-14
+  reason: 'Dissolved Wyoming special district (South Lander Industrial Park Special Improvement and Service Dt, Fremont County) verified closed on 2021-12-14 on the Wyoming Department of Audit special-district registry.'
+- pid6: '197098'
+  exclude: true
+  ended_on: 2022-11-01
+  reason: 'Dissolved Wyoming special district (Spencer Home Sites Sewer District, Fremont County) verified closed on 2022-11-01 on the Wyoming Department of Audit special-district registry.'
+- pid6: '221714'
+  exclude: true
+  ended_on: 2023-12-19
+  reason: 'Dissolved Wyoming special district (Cottonwood-grass Creek Watershed Improvement District, Hot Springs County) verified closed on 2023-12-19 on the Wyoming Department of Audit special-district registry.'
+- pid6: '137011'
+  exclude: true
+  ended_on: 2021-05-04
+  reason: 'Dissolved Wyoming special district (Laramie County Fire District 8, Laramie County) verified closed on 2021-05-04 on the Wyoming Department of Audit special-district registry.'
+- pid6: '160073'
+  exclude: true
+  ended_on: 2021-05-04
+  reason: 'Dissolved Wyoming special district (Laramie County Fire Protection District 2, Laramie County) verified closed on 2021-05-04 on the Wyoming Department of Audit special-district registry.'
+- pid6: '239935'
+  exclude: true
+  ended_on: 2020-02-18
+  reason: 'Dissolved Wyoming special district (Alpine Meadows Improvement & Service Dist, Lincoln County) verified closed on 2020-02-18 on the Wyoming Department of Audit special-district registry.'
+- pid6: '247659'
+  exclude: true
+  ended_on: 2021-01-19
+  reason: 'Dissolved Wyoming special district (Legacy Village Improvement and Service District, Lincoln County) verified closed on 2021-01-19 on the Wyoming Department of Audit special-district registry.'
+- pid6: '220838'
+  exclude: true
+  ended_on: 2023-09-19
+  reason: 'Dissolved Wyoming special district (Big River Estates Improvement and Service District, Natrona County) verified closed on 2023-09-19 on the Wyoming Department of Audit special-district registry.'
+- pid6: '197007'
+  exclude: true
+  ended_on: 2023-10-03
+  reason: 'Dissolved Wyoming special district (Clear Fork Improvement and Service District, Natrona County) verified closed on 2023-10-03 on the Wyoming Department of Audit special-district registry.'
+- pid6: '250037'
+  exclude: true
+  ended_on: 2023-11-21
+  reason: 'Dissolved Wyoming special district (Fullspeed Improvement & Service District, Natrona County) verified closed on 2023-11-21 on the Wyoming Department of Audit special-district registry.'
+- pid6: '215086'
+  exclude: true
+  ended_on: 2024-10-01
+  reason: 'Dissolved Wyoming special district (North Mountain View Improvement and Service District, Natrona County) verified closed on 2024-10-01 on the Wyoming Department of Audit special-district registry.'
+- pid6: '160118'
+  exclude: true
+  ended_on: 2024-11-05
+  reason: 'Dissolved Wyoming special district (Ward Well Water and Sewer District, Natrona County) verified closed on 2024-11-05 on the Wyoming Department of Audit special-district registry.'
+- pid6: '197018'
+  exclude: true
+  ended_on: 2025-01-21
+  reason: 'Dissolved Wyoming special district (Ft Bridger Mobile Home Improvement and Service District, Uinta County) verified closed on 2025-01-21 on the Wyoming Department of Audit special-district registry.'
+- pid6: '160200'
+  exclude: true
+  ended_on: 2021-12-21
+  reason: 'Dissolved Wyoming special district (Hillcrest Improvement and Service Dist, Washakie County) verified closed on 2021-12-21 on the Wyoming Department of Audit special-district registry.'
+- pid6: '160201'
+  exclude: true
+  ended_on: 2021-12-21
+  reason: 'Dissolved Wyoming special district (Packerville Improvement and Service District, Washakie County) verified closed on 2021-12-21 on the Wyoming Department of Audit special-district registry.'
+- pid6: '137066'
+  exclude: true
+  ended_on: 2021-12-21
+  reason: 'Dissolved Wyoming special district (South Flat Water and Sewer District, Washakie County) verified closed on 2021-12-21 on the Wyoming Department of Audit special-district registry.'
+
+# Active Wyoming special districts filing FY 2027 Wyoming Department of Audit budget forms
+# that are absent from the Census Government Units Listing.
+- pid6: '995601'
+  add: true
+  tab: Special District
+  name: Osmond Improvement and Service District
+  fips_state: '56'
+  fips_county: '023'
+  county_area_name: Lincoln
+  source_url: https://drive.google.com/file/d/1RXvtbUp5PNmmHjYBlOT5zCQvpHjePPVB/view
+  reason: 'Active Wyoming special district (Osmond Improvement and Service District, Lincoln County) filing an official FY 2027 budget form with the Wyoming Department of Audit but omitted from the Census Government Units Listing.'
+- pid6: '995602'
+  add: true
+  tab: Special District
+  name: YO Improvement and Service District
+  fips_state: '56'
+  fips_county: '031'
+  county_area_name: Platte
+  source_url: https://drive.google.com/file/d/1p202OBwMoLwzNMbAcAvAUqsIOVOQWrIc/view
+  reason: 'Active Wyoming special district (YO Improvement and Service District, Platte County) filing an official FY 2027 budget form with the Wyoming Department of Audit but omitted from the Census Government Units Listing.'
+- pid6: '995603'
+  add: true
+  tab: Special District
+  name: Warbonnet Canyon Ranch Improvement and Service District
+  fips_state: '56'
+  fips_county: '011'
+  county_area_name: Crook
+  source_url: https://drive.google.com/file/d/1sIIwHA1BdMjZEQcEJwUpmmEX0iCH0XGX/view
+  reason: 'Active Wyoming special district (Warbonnet Canyon Ranch Improvement and Service District, Crook County) filing an official FY 2027 budget form with the Wyoming Department of Audit but omitted from the Census Government Units Listing.'
+- pid6: '995604'
+  add: true
+  tab: Special District
+  name: Ridgecrest View Improvement and Service District
+  fips_state: '56'
+  fips_county: '025'
+  county_area_name: Natrona
+  source_url: https://drive.google.com/file/d/15ami1uZNlWjD9NbBPZ1CCQT088nmWvQN/view
+  reason: 'Active Wyoming special district (Ridgecrest View Improvement and Service District, Natrona County) filing an official FY 2027 budget form with the Wyoming Department of Audit but omitted from the Census Government Units Listing.'
+- pid6: '995605'
+  add: true
+  tab: Special District
+  name: Woods Landing Estates Road Maintenance Improvement and Service District
+  fips_state: '56'
+  fips_county: '021'
+  county_area_name: Laramie
+  source_url: https://drive.google.com/file/d/1Cgs-iZMK1ujotf-EcVXa5JBR0Wc526i9/view
+  reason: 'Active Wyoming special district (Woods Landing Estates Road Maintenance Improvement and Service District, Laramie County) filing an official FY 2027 budget form with the Wyoming Department of Audit but omitted from the Census Government Units Listing.'
+- pid6: '995606'
+  add: true
+  tab: Special District
+  name: Glendo EMS Special District
+  fips_state: '56'
+  fips_county: '031'
+  county_area_name: Platte
+  source_url: https://drive.google.com/file/d/1_SjAvGKGGJ_qKuK5rP5c0FY9D18cJgqu/view
+  reason: 'Active Wyoming special district (Glendo EMS Special District, Platte County) filing an official FY 2027 budget form with the Wyoming Department of Audit but omitted from the Census Government Units Listing.'
+- pid6: '995607'
+  add: true
+  tab: Special District
+  name: Red Hills Improvement and Service District
+  fips_state: '56'
+  fips_county: '005'
+  county_area_name: Campbell
+  source_url: https://drive.google.com/file/d/1wPU4RqKr_o1Gz7aBOfGYu5VuYXQ7z3m-/view
+  reason: 'Active Wyoming special district (Red Hills Improvement and Service District, Campbell County) filing an official FY 2027 budget form with the Wyoming Department of Audit but omitted from the Census Government Units Listing.'
+- pid6: '995608'
+  add: true
+  tab: Special District
+  name: Cody Conservation District
+  fips_state: '56'
+  fips_county: '029'
+  county_area_name: Park
+  source_url: https://drive.google.com/file/d/11wW8zWUeRHkPQJPQSRVdkU-zzBh-EFks/view
+  reason: 'Active Wyoming special district (Cody Conservation District, Park County) filing an official FY 2027 budget form with the Wyoming Department of Audit but omitted from the Census Government Units Listing.'

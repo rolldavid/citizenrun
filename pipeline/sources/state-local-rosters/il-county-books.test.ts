@@ -50,9 +50,9 @@ function rotatedItem(x: number, y: number, str: string): PdfItem {
 }
 
 describe('Illinois county books, township pages, highway commissioners, and Quad Cities register', () => {
-  it('registers all 29 verified Illinois county book profiles with May 2027 turnover guards on municipal lists', () => {
+  it('registers all 49 verified Illinois county book profiles with May 2027 turnover guards on municipal lists', () => {
     const ilBooks = countyLocalDirectories('IL').filter((e) => e.shape === 'il_county_book');
-    expect(ilBooks).toHaveLength(31);
+    expect(ilBooks).toHaveLength(49);
 
     const municipalKinds = new Set([
       'city',
@@ -1001,6 +1001,234 @@ describe('Quad Cities / Bi-State Regional Commission parser (Rock Island and Mer
       ['Metamora Park District', 'President', 'Donna Gray'],
     ]);
     expect(woodRes.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+  });
+});
+
+describe('Marshall County township list and Iroquois County highway commissioners', () => {
+  it('discovers the latest Marshall County Township Elected Officials PDF from the county elections page', () => {
+    const entry = getIlEntry('il-marshall-townships-directory');
+    const html = `
+      <ul>
+        <li><a href="https://marshallcountyillinois.gov/wp-content/uploads/2025/06/Township-Elected-Officials-2025-2029-2.pdf">Older</a></li>
+        <li><a href="https://marshallcountyillinois.gov/wp-content/uploads/2026/12/Township-Elected-Officials-2025-2029-4.pdf">Current</a></li>
+        <li><a href="https://marshallcountyillinois.gov/wp-content/uploads/2026/12/Other-Document.pdf">Ignore</a></li>
+      </ul>`;
+    expect(discoverIlEditionUrl(html, entry.landing_url, entry)).toBe(
+      'https://marshallcountyillinois.gov/wp-content/uploads/2026/12/Township-Elected-Officials-2025-2029-4.pdf',
+    );
+  });
+
+  it('parses Marshall County townships, strips home addresses and phones, handles Appt markers and multi-township assessors', () => {
+    const entry = getIlEntry('il-marshall-townships-directory');
+    const pages: PdfLine[][] = [
+      [
+        pdfRow(681, [[243, 'MARSHALL COUNTY']]),
+        pdfRow(667, [[193, 'TOWNSHIP ELECTED OFFICERS – 2025']]),
+        pdfRow(654, [[220, '4 YEAR TERM - EXPIRES 2029']]),
+        pdfRow(614, [[72, 'TOWNSHIP SUPERVISORS']]),
+        pdfRow(591, [
+          [72, 'Bell Plain'],
+          [144, 'Alice Carter (Rep)'],
+          [288, '123 Main St, Example, IL 61369'],
+          [468, '309-555-0101'],
+        ]),
+        pdfRow(579, [
+          [72, 'La Prairi'],
+          [107, 'e'],
+          [146, 'Brian Lopez App (Rep)'],
+          [289, '456 Oak Rd, Example, IL 61565'],
+          [468, '309-555-0102'],
+        ]),
+        pdfRow(441, [[72, 'TOWNSHIP CLERKS']]),
+        pdfRow(361, [
+          [72, 'Lacon'],
+          [99, 'Appt 6/17/2025'],
+          [165, 'Clara Nguyen (Rep)'],
+          [290, '789 Pine Ln, Example, IL 61540'],
+          [468, '309-555-0103'],
+        ]),
+        pdfRow(257, [[72, 'HIGHWAY COMMISSIONERS']]),
+        pdfRow(234, [
+          [72, 'Bell Plain'],
+          [144, 'David Patel (Ind)'],
+          [288, '321 Elm Ave, Example, IL 61369'],
+        ]),
+      ],
+      [
+        pdfRow(664, [[251, 'TOWNSHIP TRUSTEES']]),
+        pdfRow(630, [[72, 'HOPEWELL']]),
+        pdfRow(618, [
+          [144, 'Elena Rivera (Rep)      100 Cedar St, Example, IL 61540'],
+          [468, '309-555-0104'],
+        ]),
+        pdfRow(607, [
+          [72, '5/12/2025 Appt'],
+          [144, 'Frank Miller (Rep)'],
+          [288, '200 Birch Dr, Example, IL 61540'],
+        ]),
+        pdfRow(400, [
+          [72, 'TOWNS'],
+          [109, 'HIP ASSESSORS'],
+        ]),
+        pdfRow(377, [
+          [72, 'Bell Plain'],
+          [111, '- Appt'],
+          [144, 'Grace Brooks (Rep)'],
+          [288, '300 Maple St, Example, IL 61354'],
+          [468, 'Unlisted'],
+        ]),
+        pdfRow(365, [
+          [72, 'LaPrairie'],
+          [144, 'Grace Brooks (Rep)'],
+          [288, '300 Maple St, Example, IL 61354'],
+          [468, 'Unlisted'],
+        ]),
+      ],
+    ];
+
+    const parsed = parseIlMarshallTownshipsPages(
+      pages,
+      entry,
+      entry.edition_link.direct_url,
+      '2026-12-29',
+    );
+    expect(parsed.rows).toHaveLength(8);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(parsed.rows.every((r) => r.termEnd === '2029-05-21')).toBe(true);
+    // Multi-township assessor appears once per township with normalized township name.
+    const assessors = parsed.rows.filter((r) => r.officeTitle === 'Assessor');
+    expect(assessors.map((r) => [r.unit.name, r.holder?.full])).toEqual([
+      ['Bell Plain', 'Grace Brooks'],
+      ['La Prairie', 'Grace Brooks'],
+    ]);
+    // Appt markers stripped from names cleanly.
+    expect(parsed.rows.find((r) => r.officeTitle === 'Clerk')?.holder?.full).toBe('Clara Nguyen');
+    expect(
+      parsed.rows.filter((r) => r.officeTitle === 'Trustee').map((r) => r.holder?.full),
+    ).toEqual(['Elena Rivera', 'Frank Miller']);
+    // Zero street addresses or phone numbers in quotes.
+    for (const row of parsed.rows) {
+      expect(row.quote).not.toMatch(/555-01|Main St|Oak Rd|Pine Ln|Cedar St|Maple St/);
+    }
+  });
+
+  it('parses Iroquois County three-column highway commissioner PDF by column and ignores county staff', () => {
+    const entry = getIlEntry('il-iroquois-highway-commissioners');
+    const items: PdfItem[] = [
+      { str: 'Effective: May 2025', x: 432, y: 759, width: 0 },
+      { str: 'Artesia      Danforth     Milks Grove', x: 36, y: 731, width: 0 },
+      { str: 'Alice Carter     Brian Lopez    Clara Nguyen', x: 36, y: 722, width: 0 },
+      { str: '123 Main St     456 Oak Rd    789 Pine Ave', x: 36, y: 713, width: 0 },
+      {
+        str: 'Twp. 815-555-0101    Cell 815-555-0102   Cell 815-555-0103',
+        x: 36,
+        y: 694,
+        width: 0,
+      },
+      { str: 'Chebanse     Martinton    Sheldon', x: 35, y: 226, width: 0 },
+      { str: 'David Patel     Elena Rivera    Frank Miller', x: 35, y: 217, width: 0 },
+      { str: 'Concord      Middleport    Stockland', x: 35, y: 215, width: 0 },
+      { str: 'Grace Brooks     Henry Walsh     Irene Stone', x: 35, y: 207, width: 0 },
+      { str: 'Crescent      Milford     Iroquois County - Co. Cells', x: 35, y: 142, width: 0 },
+      { str: 'Jack Foster      Karen Reed', x: 35, y: 133, width: 0 },
+      { str: '100 River Rd, IL 60928    Liam Hayes    815-555-0199', x: 35, y: 115, width: 0 },
+    ];
+
+    const rows = parseIlIroquoisHighwayItems(
+      [items],
+      entry,
+      entry.edition_link.direct_url,
+      '2026-12-29',
+    );
+    expect(rows).toHaveLength(11);
+    expect(rows.every((r) => r.officeTitle === 'Highway Commissioner')).toBe(true);
+    expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    // Verify column-aligned pairing (not mixed across rows) and county staff excluded.
+    const byTownship = new Map(rows.map((r) => [r.unit.name, r.holder?.full]));
+    expect(byTownship.get('Artesia')).toBe('Alice Carter');
+    expect(byTownship.get('Danforth')).toBe('Brian Lopez');
+    expect(byTownship.get('Milks Grove')).toBe('Clara Nguyen');
+    expect(byTownship.get('Chebanse')).toBe('David Patel');
+    expect(byTownship.get('Concord')).toBe('Grace Brooks');
+    expect(byTownship.get('Crescent')).toBe('Jack Foster');
+    expect(byTownship.get('Milford')).toBe('Karen Reed');
+    expect(rows.some((r) => r.holder?.full === 'Liam Hayes')).toBe(false);
+  });
+
+  it('reads Rock Island, Mercer, and Henry Illinois townships tagged by each township county and skips contracted/vacant rows', () => {
+    const entry = getIlEntry('il-quad-cities-regional-directory');
+    expect(entry.expected_kinds).toContain('township');
+
+    const pages: PdfLine[][] = [
+      // Page 1: Henry County Townships
+      [
+        pdfRow(780, [[200, 'Township Officials (Illinois Only)']]),
+        pdfRow(760, [[36, 'Henry County Townships']]),
+        pdfRow(740, [[36, 'Andover']]),
+        pdfRow(720, [
+          [36, 'Supervisor ................... Nora Bennett ............ Andover ... 309-555-0111'],
+        ]),
+        pdfRow(700, [
+          [36, 'Clerk ........................ Paul Rivera ............. Andover ... 309-555-0112'],
+        ]),
+        pdfRow(680, [
+          [
+            36,
+            'Assessor (multiple township) .. Quinn Patel ............ Cambridge . clerk@example.test',
+          ],
+        ]),
+        pdfRow(660, [
+          [36, 'Road Commissioner ............ Sam Walsh ............... Andover ... 309-555-0114'],
+        ]),
+      ],
+      // Page 2: Mercer County Townships
+      [
+        pdfRow(780, [[200, 'Township Officials (Illinois Only)']]),
+        pdfRow(760, [[36, 'Mercer County Townships']]),
+        pdfRow(740, [[36, 'Abington']]),
+        pdfRow(720, [[36, 'Supervisor ................... Tina Foster ............. Seaton']]),
+        pdfRow(700, [[36, 'Clerk ........................ Victor Stone ............ Seaton']]),
+        pdfRow(680, [
+          [36, 'Assessor (multiple township-contracted) .. Hired Contractor .. Seaton'],
+        ]),
+        pdfRow(660, [[36, 'Road Commissioner ............ Wendy Brooks ............ Seaton']]),
+      ],
+      // Page 3: Rock Island County Townships
+      [
+        pdfRow(780, [[200, 'Township Officials (Illinois Only)']]),
+        pdfRow(760, [[36, 'Rock Island County Townships']]),
+        pdfRow(740, [[36, 'Bowling']]),
+        pdfRow(720, [[36, 'Supervisor (appointed) ....... Skipped Appointee ....... Milan']]),
+        pdfRow(700, [[36, 'Clerk ........................ Xavier Diaz ............. Milan']]),
+        pdfRow(680, [[36, 'Assessor (elected) ........... Yara Chen ............... Milan']]),
+        pdfRow(660, [[36, 'Assessor ..................... Vacant']]),
+        pdfRow(640, [[36, 'Road Commissioner ............ Owen Park ............... Milan']]),
+      ],
+    ];
+
+    const parsed = parseIlQuadCitiesPages(pages, entry, entry.landing_url, '2026-12-29');
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(
+      parsed.rows.map((r) => [
+        r.unit.county,
+        r.unit.name,
+        r.unit.kind,
+        r.officeTitle,
+        r.holder?.full,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['Henry', 'Andover', 'township', 'Supervisor', 'Nora Bennett', '2029-05'],
+      ['Henry', 'Andover', 'township', 'Clerk', 'Paul Rivera', '2029-05'],
+      ['Henry', 'Andover', 'township', 'Assessor', 'Quinn Patel', '2029-12-31'],
+      ['Henry', 'Andover', 'township', 'Highway Commissioner', 'Sam Walsh', '2029-05'],
+      ['Mercer', 'Abington', 'township', 'Supervisor', 'Tina Foster', '2029-05'],
+      ['Mercer', 'Abington', 'township', 'Clerk', 'Victor Stone', '2029-05'],
+      ['Mercer', 'Abington', 'township', 'Highway Commissioner', 'Wendy Brooks', '2029-05'],
+      ['Rock Island', 'Bowling', 'township', 'Clerk', 'Xavier Diaz', '2029-05'],
+      ['Rock Island', 'Bowling', 'township', 'Assessor', 'Yara Chen', '2029-12-31'],
+      ['Rock Island', 'Bowling', 'township', 'Highway Commissioner', 'Owen Park', '2029-05'],
+    ]);
   });
 });
 

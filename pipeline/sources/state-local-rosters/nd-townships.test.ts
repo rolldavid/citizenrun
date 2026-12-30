@@ -140,27 +140,52 @@ describe('North Dakota township directories', () => {
     ]);
     expect(rows(html().replace('Taylor Sample', 'Vacant Seat'))).toHaveLength(4);
     expect(rows(html().replace('2026-2027', '2025-2026'))).toEqual([]);
-    // Former Chairman drops only that chair, keeping the clear Clerk and Treasurer.
+    // Unknown/disqualified title on one line drops only that line, keeping valid Clerk & Treasurer.
     expect(rows(html().replace('Chairman', 'Former Chairman')).map((r) => r.office_title)).toEqual([
       'Clerk',
       'Treasurer',
     ]);
   });
-  it('withholds unverified names and years, merged slots, over-capacity and duplicate boards while keeping clear rows', () => {
+  it('parses each township line independently, normalizes typos, ignores non-board titles, allows shared end years and dual offices, and enforces seat caps', () => {
     const change = (from: string, to: string) =>
       rows(pdf().map((r) => (r.str === from ? { ...r, str: to } : r)));
-    // An expired or unparsed chair term drops only that chair; active supervisors + clerk + treasurer stay.
+    // Expired or future term on one supervisor line drops ONLY that line (2 supervisors + Clerk + Treasurer = 4).
     expect(change('2024-2027', '2023-2026')).toHaveLength(4);
-    expect(change('2024-2027', '2025-2028')).toHaveLength(5);
     expect(change('2024-2027', '2027-2030')).toHaveLength(4);
+    // Two supervisors sharing the same end year are allowed (all 5 kept).
+    expect(change('2024-2027', '2025-2028')).toHaveLength(5);
+    // Unqualified name on one line drops only that line.
     expect(change('Taylor Sample, Chairman', 'Acting Official, Chairman')).toHaveLength(4);
-    // Duplicate person across roles drops the whole town.
-    expect(change('Taylor Sample, Chairman', 'River Example, Chairman')).toHaveLength(0);
-    // Merged Clerk/Treasurer is never split, while keeping clear board + separate Treasurer.
+    // Duplicate person in the same board drops only the duplicate line (2 unique supervisors + Clerk + Treasurer = 4).
+    expect(change('Taylor Sample, Chairman', 'River Example, Chairman')).toHaveLength(4);
+    // Merged Clerk/Treasurer drops only that line (3 supervisors + Treasurer = 4).
     expect(
       change('Quinn Test, Clerk', 'Quinn Test, Clerk/Treasurer').map((r) => r.office_title),
     ).toEqual(['Chairman', 'Supervisor', 'Supervisor', 'Treasurer']);
-    // Over-capacity 4-member board drops the board while keeping Clerk and Treasurer.
+    // One person holding two distinct offices (Chairman + Clerk) keeps both.
+    const dualOffice = change('Quinn Test, Clerk', 'Taylor Sample, Clerk');
+    expect(dualOffice).toHaveLength(5);
+    expect(dualOffice.filter((r) => r.name === 'Taylor Sample').map((r) => r.office_title)).toEqual(
+      ['Chairman', 'Clerk'],
+    );
+    // Common title typo ("Chariman") normalizes to Chairman without spawning a new office.
+    const typo = change('Taylor Sample, Chairman', 'Taylor Sample, Chariman');
+    expect(typo).toHaveLength(5);
+    expect(typo[0]?.office_title).toBe('Chairman');
+    // Non-board titles (Road Overseer, Fire Director) and co-listed duties never drop the township.
+    const withNonBoard = rows([
+      ...pdf().map((r) =>
+        r.str === 'Taylor Sample, Chairman'
+          ? { ...r, str: 'Taylor Sample, Chairman / Road Overseer' }
+          : r,
+      ),
+      ...line(390, { 8: city, 105: 'Alex Helper, Road Overseer', 471: '2024-2027' }),
+      ...line(380, { 8: city, 105: 'Sam Helper, Fire Director', 471: '2025-2028' }),
+    ]);
+    expect(withNonBoard).toHaveLength(5);
+    expect(withNonBoard.some((r) => r.name?.includes('Helper'))).toBe(false);
+    // Final sanity guard: 4 supervisors exceed the 3-seat board cap, dropping only the over-full board
+    // while keeping valid Clerk and Treasurer.
     expect(
       rows([
         ...pdf(),

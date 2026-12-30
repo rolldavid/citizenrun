@@ -76,6 +76,7 @@ describe('STATUTORY_NOTICE_PORTALS and notice classifier', () => {
     expect(byId.get('ks-public-notices')?.host).toBe('kansaspublicnotices.com');
     expect(byId.get('de-public-notices')?.host).toBe('www.mddcpublicnotices.com');
     expect(byId.get('ct-public-notices')?.answersPlainRequest).toBe(false);
+    expect(byId.get('ok-public-notices')?.baseUrl).toBe('http://opa.eclipping.org/opa/legals/');
     expect(
       findStatutoryNoticePortalByUrl('https://www.utah.gov/pmn/sitemap/notice/987654.html')?.id,
     ).toBe('utah-pmn');
@@ -1786,5 +1787,42 @@ describe('multi-state statutory vacancy notice extraction and portal builders', 
     expect(res.records).toHaveLength(1);
     expect(res.records[0]?.provisionalAppointment).toBe(true);
     expect(res.records[0]?.since).toBe('2026-11-15');
+  });
+
+  it('extracts unopposed winners from Georgia O.C.G.A. 21-2-291 cancellation notices while strictly excluding signing clerks and election superintendents', () => {
+    const notice = extractStatutoryNoticeOfficials(
+      {
+        url: 'https://buttscountyga.com/2025/08/25/notice-election-cancellation-city-of-flovilla/',
+        title: 'Notice of Election Cancellation - City of Flovilla',
+        entityName: 'City of Flovilla',
+        state: 'GA',
+        county: 'Butts County',
+        publishedDate: '2025-11-10',
+        body: `
+          NOTICE OF ELECTION CANCELLATION
+          Pursuant to O.C.G.A. § 21-2-291, the municipal general election for the City of Flovilla is cancelled.
+          The following unopposed candidates are deemed elected:
+          Mayor: Alice Mercer
+          City Council Post 1: Bob Carter
+          City Council Post 2: Clara Vance
+
+          Witness my hand and official seal this 25th day of August, 2025.
+          Signed:
+          David Signer, Election Superintendent
+          Evelyn Clerk, City Clerk
+        `,
+      },
+      { lastElectionDate: '2025-11-04' },
+    );
+
+    expect(notice.acceptedNotice).toBe(true);
+    expect(notice.noticeType).toBe('non_election');
+    expect(notice.records.map((r) => [r.office, r.name])).toEqual([
+      ['Mayor', 'Alice Mercer'],
+      ['City Council Post 1', 'Bob Carter'],
+      ['City Council Post 2', 'Clara Vance'],
+    ]);
+    expect(notice.records.some((r) => r.name.includes('Signer'))).toBe(false);
+    expect(notice.records.some((r) => r.name.includes('Clerk'))).toBe(false);
   });
 });

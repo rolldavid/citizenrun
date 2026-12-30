@@ -2174,6 +2174,224 @@ export function parseMoCarrollMunicipalPdfPages(
 }
 
 // ============================================================================
+// DeKalb County MO (9 townships, 36 seats) & Linn County MO (14 townships, 56 seats)
+// ============================================================================
+
+const DEKALB_COUNTY_HEADER_SKIP_RE =
+  /\b(?:presiding\s+commissioner|associate\s+commissioner|county\s+clerk|county\s+commission|collector|assessor|treasurer\s+of\s+dekalb|dekalb\s+county\s+officials)\b/iu;
+
+const DEKALB_SCAN_PDF_RE = /\b(?:scan|scanned|map|boundary|plat)\b/iu;
+
+/**
+ * Discovers the April 2025 machine-readable township officials PDF on DeKalb County's
+ * `townships.html` page while skipping the second scanned PDF on the same page.
+ */
+export function discoverMoDeKalbTownshipPdfUrl(html: string, baseUrl: string): string | null {
+  const base = URL.parse(baseUrl);
+  if (base === null) return null;
+  const $ = load(html);
+  const candidates: { readonly url: string; readonly priority: number }[] = [];
+
+  $('a[href]').each((_idx, el) => {
+    const href = ($(el).attr('href') ?? '').trim();
+    const label = words($(el).text());
+    if (href === '' || !/\.pdf(?:$|\?)/iu.test(href)) return;
+    const combined = `${href} ${label}`;
+    if (DEKALB_SCAN_PDF_RE.test(combined)) return;
+    const resolved = URL.parse(href, base);
+    if (resolved === null || resolved.protocol !== 'https:') return;
+    if (resolved.hostname.toLowerCase() !== base.hostname.toLowerCase()) return;
+
+    const score =
+      (/2025|2026|2027/u.test(combined) ? 4 : 0) +
+      (/township|official|officer|board/iu.test(combined) ? 2 : 0);
+    candidates.push({ url: resolved.href, priority: score });
+  });
+
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => b.priority - a.priority);
+  return candidates[0]?.url ?? null;
+}
+
+function classifyMoDeKalbTownshipOffice(
+  rawOffice: string,
+): { readonly officeTitle: string; readonly bodyName: string | null } | null {
+  const text = words(rawOffice);
+  if (text === '' || DEKALB_COUNTY_HEADER_SKIP_RE.test(text)) return null;
+  if (/\btrustee[\s/-]*treasurer\b|\btrustee\b/iu.test(text)) {
+    return { officeTitle: 'Trustee and Treasurer', bodyName: 'Township Board' };
+  }
+  if (/\bclerk\b/iu.test(text)) {
+    return { officeTitle: 'Clerk', bodyName: 'Township Board' };
+  }
+  if (/\b(?:board\s*member|member)\b/iu.test(text)) {
+    return { officeTitle: 'Board Member', bodyName: 'Township Board' };
+  }
+  return null;
+}
+
+/**
+ * Parses DeKalb County MO township officials grid PDF (9 townships, 4 officers each under
+ * RSMo 65.110). Township name stands only on the first row without the word "Township";
+ * skips the 3 county officials at top of page, maps `Trustee-Treasurer` to `Trustee and Treasurer`,
+ * and strips all street addresses and phone numbers at parse time.
+ */
+export function parseMoDeKalbTownshipsPdfPages(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+  readOn: string,
+  directory: string = 'mo-dekalb-townships-directory',
+  asOf: string | null = '2025-04',
+): DirectoryRow[] {
+  const rows: DirectoryRow[] = [];
+  let currentTownship = '';
+  const seatCounts = new Map<string, { trustee: number; clerk: number; member: number }>();
+
+  const bumpSeat = (town: string, officeTitle: string): boolean => {
+    const key = town.toLowerCase();
+    const counts = seatCounts.get(key) ?? { trustee: 0, clerk: 0, member: 0 };
+    if (officeTitle === 'Trustee and Treasurer') {
+      if (counts.trustee >= MO_TOWNSHIP_MAX_TRUSTEES) return false;
+      counts.trustee += 1;
+    } else if (officeTitle === 'Clerk') {
+      if (counts.clerk >= MO_TOWNSHIP_MAX_CLERKS) return false;
+      counts.clerk += 1;
+    } else if (officeTitle === 'Board Member') {
+      if (counts.member >= MO_TOWNSHIP_MAX_BOARD_MEMBERS) return false;
+      counts.member += 1;
+    }
+    seatCounts.set(key, counts);
+    return true;
+  };
+
+  for (const page of pages) {
+    for (const line of page) {
+      const full = words(line.map((it) => it.str).join(' '));
+      if (full === '' || DEKALB_COUNTY_HEADER_SKIP_RE.test(full)) continue;
+      if (/^township\s+name\s+office|^dekalb\s+county\s+township/iu.test(full)) continue;
+
+      const sorted = [...line].sort((a, b) => a.x - b.x);
+      // Expect grid columns: [Township (optional on continuation rows), Name, Office, ...]
+      const twpCell = rangeX(sorted, 0, 145);
+      const nameCell = rangeX(sorted, 145, 310);
+      const officeCell = rangeX(sorted, 310, 460);
+
+      if (
+        twpCell !== '' &&
+        !/^\d|^p\.?o\.?\s*box|commissioner|county\s+clerk|presiding/iu.test(twpCell)
+      ) {
+        currentTownship = words(twpCell.replace(/\btownship\b/giu, ''));
+      }
+      if (currentTownship === '') continue;
+
+      const classified = classifyMoDeKalbTownshipOffice(officeCell);
+      if (classified === null) continue;
+
+      const holder = cleanMoPerson(nameCell);
+      if (holder === null) continue;
+      if (!bumpSeat(currentTownship, classified.officeTitle)) continue;
+
+      const row = makeMoRow({
+        directory,
+        county: 'DeKalb',
+        unitName: currentTownship,
+        unitKind: 'township',
+        officeTitle: classified.officeTitle,
+        bodyName: classified.bodyName,
+        holder,
+        termEnd: MO_APRIL_2027_ELECTION,
+        asOf,
+        readOn,
+        sourceUrl,
+      });
+      if (row !== null) rows.push(row);
+    }
+  }
+
+  return finalizeMoRows(rows);
+}
+
+/**
+ * Parses Linn County MO township officials HTML table (`Township | Trustee | Clerk | Member | Member`,
+ * offices as column headers, 14 townships × 4 seats = 56 seats under RSMo 65.110).
+ * NOTE: The live Linn County page carries no date and is held in `HELD_COUNTY_LOCAL_DIRECTORIES`
+ * until a dated edition or second source corroborates it after the last vote.
+ */
+export function parseMoLinnTownshipsHtml(
+  html: string,
+  sourceUrl: string,
+  readOn: string,
+  directory: string = 'mo-linn-townships-directory',
+  asOf: string | null = null,
+): DirectoryRow[] {
+  const $ = load(html);
+  $('nav, header, footer, aside, script, style').remove();
+
+  const rows: DirectoryRow[] = [];
+  const seenTownships = new Set<string>();
+
+  $('table').each((_ti, table) => {
+    const trs = $(table).find('tr').toArray();
+    if (trs.length < 2) return;
+
+    const headerCells = $(trs[0])
+      .children('th,td')
+      .toArray()
+      .map((c) => words($(c).text()).toLowerCase());
+
+    const twpIdx = headerCells.findIndex((h) => /\btownship\b/u.test(h));
+    const trusteeIdx = headerCells.findIndex((h) => /\btrustee\b/u.test(h));
+    const clerkIdx = headerCells.findIndex((h) => /\bclerk\b/u.test(h));
+    const memberIdxs = headerCells
+      .map((h, idx) => (/\bmember\b/u.test(h) ? idx : -1))
+      .filter((idx) => idx >= 0);
+
+    if (twpIdx < 0 || trusteeIdx < 0 || clerkIdx < 0 || memberIdxs.length === 0) return;
+
+    for (const tr of trs.slice(1)) {
+      const cells = $(tr)
+        .children('td,th')
+        .toArray()
+        .map((c) => words($(c).text()));
+      const rawTownship = cells[twpIdx] ?? '';
+      const township = words(rawTownship.replace(/\btownship\b/giu, ''));
+      if (township === '' || seenTownships.has(township.toLowerCase())) continue;
+      seenTownships.add(township.toLowerCase());
+
+      const colSpecs: readonly { readonly idx: number; readonly officeTitle: string }[] = [
+        { idx: trusteeIdx, officeTitle: 'Trustee and Treasurer' },
+        { idx: clerkIdx, officeTitle: 'Clerk' },
+        ...memberIdxs.slice(0, MO_TOWNSHIP_MAX_BOARD_MEMBERS).map((idx) => ({
+          idx,
+          officeTitle: 'Board Member',
+        })),
+      ];
+
+      for (const spec of colSpecs) {
+        const holder = cleanMoPerson(cells[spec.idx] ?? '');
+        if (holder === null) continue;
+        const row = makeMoRow({
+          directory,
+          county: 'Linn',
+          unitName: township,
+          unitKind: 'township',
+          officeTitle: spec.officeTitle,
+          bodyName: 'Township Board',
+          holder,
+          termEnd: MO_APRIL_2027_ELECTION,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) rows.push(row);
+      }
+    }
+  });
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
 // Networked dispatcher for `shape: 'mo_local_book'`
 // ============================================================================
 
@@ -2201,6 +2419,44 @@ export async function readMoLocalDirectory(
     entry.max_bytes ?? undefined,
   );
   if (fetched.kind !== 'ok') return readFailure(entry.directory, fetched);
+
+  // --- DeKalb County MO (9 townships, 36 seats): text PDF linked on townships.html ---
+  if (entry.directory === 'mo-dekalb-townships-directory') {
+    const landingHtml = fetched.bytes.toString('utf8');
+    const pdfUrl = discoverMoDeKalbTownshipPdfUrl(landingHtml, fetched.finalUrl);
+    if (pdfUrl === null) {
+      return { kind: 'not_found', directory: entry.directory, url: fetched.finalUrl };
+    }
+    const pdfFetch = await streamTransient(ctx, pdfUrl, 'MO', entry.max_bytes ?? undefined);
+    if (pdfFetch.kind !== 'ok') return readFailure(entry.directory, pdfFetch);
+    if (!isPdfBytes(pdfFetch.bytes)) {
+      return { kind: 'format', directory: entry.directory, url: pdfFetch.finalUrl };
+    }
+    const pages = await pdfPageLines(pdfFetch.bytes);
+    const rows = parseMoDeKalbTownshipsPdfPages(
+      pages,
+      pdfFetch.finalUrl,
+      readOn,
+      entry.directory,
+      entry.edition_date,
+    );
+    return finalizeDirectoryRead(entry.directory, pdfFetch.finalUrl, rows, 2, []);
+  }
+
+  // --- Linn County MO (14 townships, 56 seats): undated web table, held unless dated/corroborated ---
+  if (entry.directory === 'mo-linn-townships-directory') {
+    if (entry.edition_date === null) {
+      return { kind: 'deferred', directory: entry.directory };
+    }
+    const rows = parseMoLinnTownshipsHtml(
+      fetched.bytes.toString('utf8'),
+      fetched.finalUrl,
+      readOn,
+      entry.directory,
+      entry.edition_date,
+    );
+    return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, 1, []);
+  }
 
   // Multi-page regional directories (Boonslick, Meramec, SEMORPC)
   if (

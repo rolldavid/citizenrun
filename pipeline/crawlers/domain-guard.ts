@@ -37,6 +37,10 @@ const PARKED_HOST_SUFFIXES: readonly string[] = [
   'mediaoptions.com',
   'spotcow.com',
   'citydirect.com',
+  'cashparking.com',
+  'dropcatch.com',
+  'gname-dns.com',
+  'renewyourname.net',
 ];
 
 /** Exact IPv4 addresses known to serve domain-for-sale / parking landers. */
@@ -71,6 +75,26 @@ export function classifyParkedIp(ip: string): string | null {
   if (lastDot === -1) return null;
   const prefix = trimmed.slice(0, lastDot + 1);
   return PARKED_SALE_PAGE_PREFIXES[prefix] ?? null;
+}
+
+const EXPIRED_NS_RE = /(?:^|[.-])(?:expired|pendingrenewaldeletion|verification-hold)(?:[.-]|$)/iu;
+
+/**
+ * Returns the domain-seller or expired-parking label when a nameserver hostname belongs to a
+ * known domain broker, parking network, or expired-domain hold zone; null otherwise.
+ */
+export function classifySellerNameserver(nameserver: string): string | null {
+  const host = nameserver.trim().toLowerCase().replace(/\.+$/u, '');
+  if (host === '') return null;
+  for (const suffix of PARKED_HOST_SUFFIXES) {
+    if (host === suffix || host.endsWith(`.${suffix}`)) {
+      return suffix;
+    }
+  }
+  if (EXPIRED_NS_RE.test(host)) {
+    return 'expired-nameserver';
+  }
+  return null;
 }
 
 /** True when an IPv4 address is a GoDaddy domain-forwarding relay. */
