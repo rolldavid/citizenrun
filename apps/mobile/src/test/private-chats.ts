@@ -1,12 +1,6 @@
 import { vi } from 'vitest';
 
-import type {
-  ChatView,
-  LineView,
-  OpenChats,
-  PersonView,
-  ThisDevice,
-} from '@/lib/protected-chats';
+import type { ChatView, LineView, OpenChats, PersonView, ThisDevice } from '@/lib/protected-chats';
 
 // Private chats that answer what a test tells them, and remember what they were asked for.
 
@@ -86,7 +80,9 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
 }
 
 /** A chat of two people, as the device answers for it. */
-export function privateChat(fields: Partial<ChatView> & Pick<ChatView, 'chat' | 'other'>): ChatView {
+export function privateChat(
+  fields: Partial<ChatView> & Pick<ChatView, 'chat' | 'other'>,
+): ChatView {
   return {
     kind: 'dm',
     conversation: null,
@@ -100,6 +96,7 @@ export function privateChat(fields: Partial<ChatView> & Pick<ChatView, 'chat' | 
     last: null,
     unread: 0,
     readPlace: 0,
+    otherReadPlace: null,
     ...fields,
   };
 }

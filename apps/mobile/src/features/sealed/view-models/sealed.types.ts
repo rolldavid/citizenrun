@@ -41,7 +41,12 @@ export type DetailsViewModel = {
   /** It runs in a browser, whose code comes from the server at each visit. */
   inBrowser: boolean;
   /** What both people compare, a half for each; null until it is worked out. */
-  numbers: { you: readonly string[]; other: readonly string[]; code: CodeMatrix } | null;
+  numbers: {
+    you: readonly string[];
+    other: readonly string[];
+    /** Null where the code is too long to draw: the numbers say the same. */
+    code: CodeMatrix | null;
+  } | null;
   /** The person said that the numbers differ. */
   differs: boolean;
   /** Null where no camera can be used. */

@@ -129,7 +129,7 @@ function Compare({ vm, name }: { vm: DetailsViewModel; name: string }): JSX.Elem
       <View style={CODE}>
         {numbers === null ? (
           <Skeleton shape="block" width={QR_LARGE} height={QR_LARGE} />
-        ) : (
+        ) : numbers.code === null ? null : (
           <QrCode matrix={numbers.code} label={t('sealed:compare.code', { name })} large={true} />
         )}
       </View>

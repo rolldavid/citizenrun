@@ -47,14 +47,10 @@ import {
   refusalCode,
   refusedFor,
   sealedLines,
+  seenText,
 } from './sealed-thread.build';
 import type { SealedBinders } from './sealed-thread.build';
-import {
-  composerState,
-  parseThreadRoute,
-  seenMessageIdFor,
-  unverifiedCandidateOf,
-} from './thread.build';
+import { composerState, parseThreadRoute, unverifiedCandidateOf } from './thread.build';
 import type { ThreadReady, ThreadToast, ThreadViewModel } from './thread.types';
 
 /** What this screen keeps of one chat; a route with another id draws it anew. */
@@ -443,10 +439,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     startMode,
     messages: { items: drawn.messages, status, onEndReached, onRetryMore },
     attachments: NO_ACCESS,
-    seenMessageId: seenMessageIdFor(
-      conversation,
-      drawn.messages.flatMap(({ message, local: waits }) => (waits === null ? [message] : [])),
-    ),
+    seenMessageId: seenText(chat, lines),
     composer: {
       ...composer,
       readDraft,

@@ -242,6 +242,24 @@ export function refusedFor(lines: readonly LineView[]): 'not_allowed' | 'awaitin
   return newest.refusal === 'awaiting_reply' ? 'awaiting_reply' : null;
 }
 
+/** "Seen": the newest own text that was read, unless something came back after it. */
+export function seenText(chat: ChatView | null, lines: readonly LineView[]): string | null {
+  const upTo = chat?.otherReadPlace ?? null;
+  if (upTo === null) return null;
+  const seen = lines.findLast(
+    (line) =>
+      line.type === 'text' &&
+      line.isOwn &&
+      line.state === 'sent' &&
+      line.removal !== 'waiting' &&
+      line.place !== null &&
+      line.place <= upTo,
+  );
+  if (seen?.type !== 'text') return null;
+  const after = lines.slice(lines.indexOf(seen) + 1);
+  return after.some((line) => line.type === 'text' && !line.isOwn) ? null : seen.message;
+}
+
 /** The furthest place on screen that the person has not read before; null where there is none. */
 export function placeToMark(
   chat: ChatView | null,

@@ -5,7 +5,7 @@ import type { OpenChats, PersonView } from '@/lib/protected-chats';
 import { scan } from '@/platform/scan';
 
 import { comparedOf, halvesOf } from './from-core';
-import type { DetailsViewModel } from './sealed.types';
+import type { CodeMatrix, DetailsViewModel } from './sealed.types';
 
 type State = {
   open: boolean;
@@ -22,6 +22,14 @@ const SHEET: State = {
   numbers: null,
   differs: false,
 };
+
+function matrixOf(code: string): CodeMatrix | null {
+  try {
+    return encodeQr(code);
+  } catch {
+    return null;
+  }
+}
 
 /** The details of a private chat of two people, and comparing with the other one. */
 export function useChatDetails({
@@ -57,7 +65,7 @@ export function useChatDetails({
       chats.numbers({ person: otherId }).then(
         ({ digits, code }) => {
           if (opening.current !== own) return;
-          const numbers = { ...halvesOf(digits, account, otherId), code: encodeQr(code) };
+          const numbers = { ...halvesOf(digits, account, otherId), code: matrixOf(code) };
           setState((now) => (now === null ? now : { ...now, numbers }));
         },
         (error: unknown) => {

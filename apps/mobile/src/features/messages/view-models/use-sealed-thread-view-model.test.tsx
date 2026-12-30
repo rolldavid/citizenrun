@@ -33,7 +33,11 @@ vi.mock('expo-constants', () => ({
 const ID = '01890000-0000-7000-8000-0000000064a1';
 const CHAT = '01890000-0000-7000-8000-0000000064c1';
 const OTHER_ID = '01890000-0000-7000-8000-0000000064a2';
-const OTHER: UserSummary = fixtureUser({ id: OTHER_ID, handle: 'dana.okafor', name: 'Dana Okafor' });
+const OTHER: UserSummary = fixtureUser({
+  id: OTHER_ID,
+  handle: 'dana.okafor',
+  name: 'Dana Okafor',
+});
 const FIRST = '01890000-0000-7000-8000-000000006401';
 const SECOND = '01890000-0000-7000-8000-000000006402';
 const THIRD = '01890000-0000-7000-8000-000000006403';
@@ -254,14 +258,24 @@ describe('a private chat on this device', () => {
     expect(open.chats.markRead.mock.calls).toEqual([[{ chat: CHAT, place: 2 }]]);
   });
 
-  it('says "Seen" by the server’s own rule', async () => {
-    answer(conversation({ otherLastReadId: FIRST }));
+  it('says "Seen" under the last text that was read, until an answer comes', async () => {
     const open = privateChats(FIXTURE_USER_ID, {
-      chats: [known],
-      lines: [own({ message: FIRST, body: 'one' }), own({ message: SECOND, body: 'two', place: 2 })],
+      chats: [{ ...known, otherReadPlace: 1 }],
+      lines: [
+        own({ message: FIRST, body: 'one' }),
+        own({ message: SECOND, body: 'two', place: 2 }),
+      ],
     });
     const { data } = await render(open);
     expect(data().seenMessageId).toBe(FIRST);
+    await run(() => {
+      open.now.lines = [
+        ...open.now.lines,
+        privateText({ message: THIRD, body: 'three', place: 3 }),
+      ];
+      open.tell();
+    });
+    expect(data().seenMessageId).toBeNull();
   });
 
   it('a first message from somebody unknown is answered, blocked or reported', async () => {
@@ -345,6 +359,19 @@ describe('a private chat on this device', () => {
     await run(() => data().seal?.details?.onMatch());
     expect(open.chats.match).toHaveBeenCalledWith({ person: OTHER_ID });
     expect(data().seal?.details?.open).toBe(false);
+  });
+
+  it('compares by the numbers alone where the code is too long to draw', async () => {
+    const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
+    open.chats.numbers.mockResolvedValue({
+      digits: ['11111', '22222'],
+      code: 'x'.repeat(500),
+      person: { account: OTHER_ID, changedAt: null, compared: null },
+    });
+    const { data } = await render(open);
+    await run(() => data().seal?.onDetails());
+    await run(() => data().seal?.details?.onCompare());
+    expect(data().seal?.details?.numbers).toMatchObject({ code: null });
   });
 
   it.each([

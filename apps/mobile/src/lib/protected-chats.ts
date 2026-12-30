@@ -65,6 +65,8 @@ export type ChatView = {
   } | null;
   unread: number;
   readPlace: number;
+  /** Own texts up to this place were read by the other one; null in a request, and where it is not known. */
+  otherReadPlace: number | null;
 };
 
 export type LineView = { key: string; order: number } & (
@@ -128,20 +130,16 @@ export interface ProtectedChats {
   accept: (ask: { chat: string }) => Promise<null>;
   block: (ask: { person: string; isBlocked: boolean }) => Promise<null>;
   report: (ask: { id: string; person: string }) => Promise<null>;
+  /** Its texts go from every own device; the other person keeps theirs. */
+  deleteChat: (ask: { chat: string }) => Promise<null>;
   numbers: (ask: { person: string }) => Promise<NumbersView>;
   match: (ask: { person: string }) => Promise<PersonView>;
   sync: (ask: null) => Promise<null>;
 }
 
-/** What the client of the package is still to get, by the names used here. */
-export interface ProtectedChatsToCome {
-  /** Its texts and files go from every own device and the recovery copy. */
-  deleteChat: (ask: { chat: string }) => Promise<null>;
-}
-
 /** The chats of one session, and a way to hear that something of them was stored. */
 export type OpenChats = {
-  chats: ProtectedChats & ProtectedChatsToCome;
+  chats: ProtectedChats;
   onNews: (listener: () => void) => () => void;
 };
 
