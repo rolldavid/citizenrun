@@ -104,7 +104,7 @@ function WholePerson({
   const ctx = useMemo<PresentCtx>(() => ({ locale, now, zone }), [locale, now, zone]);
   const layout = useBreakpoint();
   const frame = useHeroPage();
-  const { wide, spare } = frame;
+  const { wide, spare, heroRef } = frame;
   const anchor = useRef<HostInstance>(null);
   const linksSheet = useLinksSheet(owner);
 
@@ -210,7 +210,7 @@ function WholePerson({
     );
 
   const hero = (
-    <View key="hero" style={frame.hero} onLayout={frame.onHeroLayout}>
+    <View key="hero" ref={heroRef} style={frame.hero} onLayout={frame.onHeroLayout}>
       <PageBlock id="hero" enter={0} onPlace={place}>
         <PersonHero
           image={header.image}

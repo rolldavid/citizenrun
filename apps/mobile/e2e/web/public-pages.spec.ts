@@ -449,6 +449,38 @@ test.describe('the public pages are taken over from the server', () => {
     }
   });
 
+  test('what stands beside a wide page is there in the frame the server leaves in', async ({
+    browser,
+  }, testInfo) => {
+    const context = await visitorContext(browser);
+    try {
+      const target = publicPages(testInfo).find(({ name }) => name === 'person');
+      if (target === undefined) return;
+      const page = await context.newPage();
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.addInitScript((follow) => {
+        let seen = false;
+        const look = (): void => {
+          const hero = document.querySelector('#os-hero');
+          seen ||= hero !== null;
+          if (!seen || hero !== null) {
+            requestAnimationFrame(look);
+            return;
+          }
+          const box = document.querySelector(`#root [data-testid="${follow}"]`);
+          Reflect.set(window, 'besideAtOnce', (box?.getBoundingClientRect().width ?? 0) > 0);
+        };
+        requestAnimationFrame(look);
+      }, person.follow);
+      await page.goto(target.path);
+      await takenOver(page, target);
+      await expect(page.getByTestId(person.follow)).toBeVisible();
+      expect(await page.evaluate(() => Reflect.get(window, 'besideAtOnce'))).toBe(true);
+    } finally {
+      await context.close();
+    }
+  });
+
   test("a visitor's Explore is taken over with the list it came with", async ({ browser }) => {
     const context = await visitorContext(browser);
     const page = await context.newPage();

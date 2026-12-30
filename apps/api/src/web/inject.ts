@@ -304,7 +304,9 @@ export function publicPageResult(
     kind: 'page',
     head,
     body,
-    heroImage: summaryOn && parts.preloadSrc !== null,
+    // The first screen of a page answers before the app is here, and its photo may come later: the app
+    // waits for the image of a plain summary alone.
+    heroImage: summaryOn && parts.preloadSrc !== null && parts.heroCss !== 'page',
     noindexHeader: parts.noindexHeader,
   };
 }
