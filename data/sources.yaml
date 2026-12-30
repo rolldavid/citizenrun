@@ -4573,6 +4573,12 @@
     - billStatus/bill/summaries/summary/actionDate
     - billStatus/bill/summaries/summary/versionCode
     - billStatus/bill/summaries/summary/text
+    - billStatus/bill/introducedDate
+    - billStatus/bill/committees/item/name
+    - billStatus/bill/laws/item/type
+    - billStatus/bill/laws/item/number
+    - billStatus/bill/latestAction/actionDate
+    - billStatus/bill/latestAction/text
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: congress, cron: '11 7 * * *' }
 
@@ -4611,6 +4617,12 @@
     - billStatus/bill/summaries/summary/actionDate
     - billStatus/bill/summaries/summary/versionCode
     - billStatus/bill/summaries/summary/text
+    - billStatus/bill/introducedDate
+    - billStatus/bill/committees/item/name
+    - billStatus/bill/laws/item/type
+    - billStatus/bill/laws/item/number
+    - billStatus/bill/latestAction/actionDate
+    - billStatus/bill/latestAction/text
   cadence: intraday
   schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
 
@@ -17087,7 +17099,7 @@
   ci_status: unknown
   notes: "Serves the Florida Statutes (chapter 145 on county officers' salaries, section 1001.395 on school board members, chapter 121 on the Florida Retirement System) that the Florida statute pay file and county pay formula cite, and the sections and the Constitution (www.flsenate.gov/Laws/Constitution) the Florida template cites. The statute pass cites, on www.leg.state.fl.us, ss. 17.57, 20.121, 102.111, 106.24, 195.002, 215.44, 253.51 and 350.031; on www.flsenate.gov /Laws/Statutes/2025/, ss. 30.15, 30.49, 30.53, 98.015, 102.012, 125.01, 192.001, 194.015, 196.1995, 219.075, 1001.32, 1001.42, 1001.51, 1012.27, 218.415, 191.006, 191.008, 191.009, 582.20 and 388.221; on /Laws/Statutes/2026/, ss. 163.3184, 166.241, 180.13, 196.1995, 200.065, 447.403, 553.73, 26.012, 34.01, 34.011, 194.171, 350.128 and 99.021; and Constitution arts. II, III, IV, V, IX and X. Opened 2026-12-06: chapter 145 on www.leg.state.fl.us (index.cfm?App_mode=Display_Statute&URL=0100-0199/0145/0145.html) and section 145.031 on www.flsenate.gov (/Laws/Statutes/2025/145.031) both answered 200 with no challenge; the pass's sections answered 200 on 2026-12-21. Robots: www.leg.state.fl.us disallows /employees/ for every agent and nothing else; www.flsenate.gov allows /Laws/ and asks for a crawl delay of 10 seconds."
   state: FL
-  hosts: [www.leg.state.fl.us, www.flsenate.gov]
+  hosts: [www.leg.state.fl.us, www.flsenate.gov, laws.flrules.org]
   robots_decisions:
     - url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0145/0145.html'
       decision: allowed
@@ -62003,6 +62015,25 @@
       none: 'Wired in pipeline/stages/local/readers/mo.ts for verified elected Type 19 county emergency services boards.',
     }
 
+- id: nm-osa-rosters
+  kind: crawl_host
+  name: 'New Mexico Office of the State Auditor Financial Audit Official Rosters'
+  publisher: 'New Mexico Office of the State Auditor'
+  url: https://osaconnect.osa.nm.gov/auditReportSearch.html
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public annual financial audit filings of New Mexico municipalities, counties, school districts, community colleges, and special districts published by the Office of the State Auditor. Extracts the Official Roster front-matter page as a fallback and corroboration source while discarding all reviewer, staff, and contact PII in memory.'
+  licence_spdx: null
+  attribution: 'New Mexico Office of the State Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NM
+  hosts: [osaconnect.osa.nm.gov, 4re1892e77.execute-api.us-west-2.amazonaws.com]
+  fetch_class: adapter
+  notes: 'Queries the OSA fiscal-year GetAuditReportList JSON endpoint, filters strictly to Financial Audit filings, fetches detail metadata keeping only FinalReportFileGUID and DateOfWebRelease, enforces a 25 MB PDF ceiling, guards pre-2027 county commission turnover and 7-member soil conservation boards, and yields to newer election results or official pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ne-auditor-reports
   kind: crawl_host
   name: 'Nebraska Auditor of Public Accounts Audit and Waiver Filings'
@@ -74429,6 +74460,26 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: oh-putnam-villages-directory
+  kind: crawl_host
+  name: 'Putnam County Village Officials Directory'
+  publisher: 'Putnam County'
+  url: https://putnamcountyohio.gov/wp-content/uploads/2026/07/Village-Contact-Page-26.1.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Ohio county village directory PDF naming sitting village mayors and council members across 15 villages, including council seats filled without a contested race; appointed fiscal officers, administrators, addresses, phones, and emails are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Putnam County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OH
+  county_geoid: '39137'
+  hosts: [putnamcountyohio.gov]
+  fetch_class: adapter
+  notes: 'Putnam County 2026 Village Officials PDF covering all 15 villages; strips all home phones, private emails, village office addresses, appointed fiscal officers, and administrators.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: oh-scioto-townships-directory
   kind: crawl_host
   name: 'Scioto County Townships Directory'
@@ -75206,6 +75257,26 @@
   hosts: [www.co.wyandot.oh.us]
   fetch_class: adapter
   notes: 'Wyandot County Township Trustees PDF covering all 13 townships; drops expired 2025-12-31 terms and retains active 2027-12-31 trustees and 2028-03-31 fiscal officers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-wyandot-villages-directory
+  kind: crawl_host
+  name: 'Wyandot County Board of Elections City, Village, and School Officials Directory'
+  publisher: 'Wyandot County Board of Elections'
+  url: https://www.boe.ohio.gov/wyandot/c/upload/Election_VillageOfficials.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Ohio county Board of Elections PDF directory naming sitting city, village, and school board officials with term start and end dates plus explicit VACANT lines; home addresses, phones, and emails are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Wyandot County Board of Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OH
+  county_geoid: '39175'
+  hosts: [www.boe.ohio.gov]
+  fetch_class: adapter
+  notes: 'Primary source for Wyandot County villages, Upper Sandusky, and school boards (23 November 2026 edition); emits explicit VACANT lines and strips all home addresses and phone numbers.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -80030,4 +80101,365 @@
   fetch_class: adapter
   notes: 'Queries Montana LGS portal Aura endpoints for school and special-district audits with period end June 2026 or later, batches CombinedAttachments lookups, streams PDF/XLSX files transiently in memory with scan-only OCR fallback, excludes hired staff, and reconciles re-elected and newly elected school trustees with the Montana OPI trustee directory.'
   cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-november-canvass
+  kind: adapter
+  name: 'Wyoming official November county canvass summary reports'
+  publisher: 'Wyoming County Clerks (Big Horn, Park, and Niobrara Counties)'
+  url: https://www.bighorncountywy.gov/images/Official_General_Election_Summary_Report_2026.pdf
+  terms_url: https://www.bighorncountywy.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Official November 3, 2026 general election county canvass summary PDFs published directly by the Big Horn, Park, and Niobrara County Clerks under Wyoming Public Records Act; excludes Revize-hosted counties (Crook, Sheridan, Sweetwater) which are loaded offline only.'
+  licence_spdx: null
+  attribution: 'Big Horn, Park, and Niobrara County Clerks (Wyoming)'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  hosts: [www.bighorncountywy.gov, parkcounty-wy.gov, niobraracounty.org]
+  results_host: true
+  state: WY
+  certified_label: 'OFFICIAL RESULTS'
+  fetch_class: adapter
+  notes: 'Reads the three open-host Wyoming November 2026 Electionware official summary PDFs (Big Horn, Park, Niobrara) with explicit certification and printed-total verification; holds conflicting vote-for contests individually, preserves 2YR unexpired seats separately from 4-year seats, and leaves unnamed write-in winners open.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Official Wyoming county November general election canvass summaries',
+      every_days: 730,
+    }
+
+- id: md-municipal-results
+  kind: adapter
+  name: 'Maryland municipal election results and archive'
+  publisher: 'Maryland State Board of Elections'
+  url: https://elections.maryland.gov/elections/municipal/2026/index.html
+  terms_url: https://elections.maryland.gov/privacy.html
+  terms_read_on: 2026-12-29
+  basis: 'Official municipal election result filings, unopposed cancellation notices, and historical municipal results archive posted by the Maryland State Board of Elections; no restriction on public automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Maryland State Board of Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  hosts: [elections.maryland.gov]
+  results_host: true
+  state: MD
+  certified_label: Official
+  fetch_class: adapter
+  notes: 'Reads Maryland municipal election index pages for 2026 and 2027 plus the 2020-2025 municipal archive strictly under /elections/archive/municipal_results/; parses results tables only (ignoring letterhead), handles Canceled unopposed notices, holds ties open, checks archive term expiry, and distinguishes primary, general, special, and runoff papers.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Maryland State Board of Elections municipal election results index',
+      every_days: 7,
+    }
+
+- id: ca-fresno-special-district-directory
+  kind: crawl_host
+  name: 'Fresno County Special District Board Member Roster'
+  publisher: 'Fresno County Clerk / Registrar of Voters'
+  url: https://www2.fresnocountyca.gov/2850/post/bdmember.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Fresno County Clerk / Registrar of Voters public PDF roster of 44 special district governing boards on www2.fresnocountyca.gov; streams PDF transiently in memory, strips all postal addresses, phones, and emails, emits vacant seats explicitly, and drops expired terms.'
+  licence_spdx: null
+  attribution: 'Fresno County Clerk / Registrar of Voters'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: CA
+  county_geoid: '06019'
+  hosts: [www2.fresnocountyca.gov]
+  fetch_class: adapter
+  notes: 'Uses www2.fresnocountyca.gov directly (never www.fresnocountyca.gov); refreshes weekly to capture board changes, decodes E/AE/AB/AD/EX codes, and tags cross-county irrigation districts (Alta, Laguna, Orange Cove, Central California) as Fresno-only partial slices.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-upper-savannah-regional-directory
+  kind: crawl_host
+  name: 'Upper Savannah Regional Directory'
+  publisher: 'Upper Savannah Council of Governments'
+  url: https://www.uppersavannah.com/wp-content/uploads/2026/04/REG2026-1.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public regional council of governments directory PDF covering 30 local governments across Abbeville, Edgefield, Greenwood, Laurens, McCormick, and Saluda counties; skips legislator pages containing home addresses and strips all contact fields at parse time.'
+  licence_spdx: null
+  attribution: 'Upper Savannah Council of Governments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: SC
+  county_geoid: '45047'
+  hosts: [www.uppersavannah.com]
+  fetch_class: adapter
+  notes: 'April 2026 edition (asOf 2026-04-01); reads Mayor and Council Members through Departments only, emits Abbeville vacant mayor explicitly, never reads legislator pages, and yields county council seats to newer November 3, 2026 county election results.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-osa-filings
+  kind: crawl_host
+  name: 'Colorado State Auditor Local Government Financial Filings and Exemption Applications'
+  publisher: 'Colorado Office of the State Auditor'
+  url: https://apps.leg.co.gov/osa/lg/submissions
+  terms_url: https://leg.colorado.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public local government audit exemption and financial filing PDFs published by the Colorado Office of the State Auditor under C.R.S. 29-1-604. Extracts governing-body member names, roles, and term dates while stripping all personal contacts and preparers in memory.'
+  licence_spdx: null
+  attribution: 'Colorado Office of the State Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: CO
+  hosts: [apps.leg.co.gov, s3.us-east-2.amazonaws.com]
+  fetch_class: adapter
+  notes: 'Reads Colorado State Auditor financial filing and audit-exemption PDFs strictly in memory with SHA-256 mislabeled-PDF detection, Wildwing five-district consolidation suppression, REVISED-over-REJECTED attachment selection, starred 2029 vacancy / 2027 ballot triggers, and full contact stripping.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-bid-rosters
+  kind: crawl_host
+  name: 'Colorado Elected Business Improvement District Board Rosters and Agendas'
+  publisher: 'Colorado Business Improvement Districts'
+  url: https://www.firstandmainbid.com/first-main-bid-board-members
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public board rosters, dated meeting agendas, and May 2025 election certificates published on official Colorado Business Improvement District websites. Reads only verified elected BID boards while excluding mayor-appointed BIDs and landowner-only districts and stripping all contact details in memory.'
+  licence_spdx: null
+  attribution: 'Colorado Business Improvement Districts'
+  robots_checked_on: null
+  ci_status: unknown
+  state: CO
+  fetch_class: crawl
+  notes: 'URL pattern: per Colorado Business Improvement District, official board rosters, dated meeting agendas, and May 2025 election certificates across 23 verified elected BIDs plus Painted Prairie BIDs 1-2, isolating BID board blocks from shared Metropolitan District blocks, preserving explicit vacancies and starred 2029/2027 ballot triggers, and excluding mayor-appointed BIDs such as Downtown Denver.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-rtm-rosters
+  kind: crawl_host
+  name: 'Massachusetts Representative Town Meeting Precinct Member Rosters'
+  publisher: 'Massachusetts Town Clerks'
+  url: https://billerica.gov/DocumentCenter/View/13489/All-Members
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official Representative Town Meeting member rolls published by ten Massachusetts town clerks (Billerica, Winchester, Burlington, Walpole, Swampscott, Milford, Needham, Stoughton, Natick, and Chelmsford). Streams rosters strictly in memory and strips all home street addresses, personal phone numbers, and personal email addresses at parse time.'
+  licence_spdx: null
+  attribution: 'Massachusetts Town Clerks'
+  robots_checked_on: null
+  ci_status: unknown
+  state: MA
+  hosts:
+    - billerica.gov
+    - milfordma.gov
+    - needhamma.gov
+    - stoughton.org
+    - www.burlington.org
+    - www.chelmsfordma.gov
+    - www.natickma.gov
+    - www.swampscottma.gov
+    - www.walpole-ma.gov
+    - www.winchester.us
+  fetch_class: crawl
+  notes: 'Parses official HTML and PDF Representative Town Meeting rosters across ten Massachusetts towns, handling Needham embedded-image cohorts and merged cells, Stoughton 270-degree rotated scans, explicit vacancies, and full home-address and contact stripping.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-housing-plans
+  kind: crawl_host
+  name: 'Massachusetts Executive Office of Housing and Livable Communities — Local Housing Authority Annual Plans'
+  publisher: 'Massachusetts Executive Office of Housing and Livable Communities'
+  url: https://publichousingfacilityreview.mass.gov/Public
+  terms_url: https://www.mass.gov/privacypolicy
+  terms_read_on: 2026-12-29
+  basis: 'Public Massachusetts Local Housing Authority Annual Plans published by the Executive Office of Housing and Livable Communities. Streams the index and new Annual Plan PDFs strictly in memory (`transientStream: true`), holds expired terms, and leaves selection null until corroborated by a second source under M.G.L. c. 121B, § 5.'
+  licence_spdx: null
+  attribution: 'Massachusetts Executive Office of Housing and Livable Communities'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [publichousingfacilityreview.mass.gov]
+  robots_decisions:
+    - {
+        url: 'https://publichousingfacilityreview.mass.gov/Public',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Checks the public Annual Plan index weekly and fetches only unseen plan PDFs (`GridGetAPFile?Recno=N`) strictly in memory. Scans the first 20 pages for Board of Commissioners through Plan History, folds -borough/-boro town names, holds expired terms, and never marks a member elected on the plan alone.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-dpi-school-presidents
+  kind: crawl_host
+  name: 'North Dakota Department of Public Instruction — School Board Presidents'
+  publisher: 'North Dakota Department of Public Instruction'
+  url: https://www.nd.gov/dpi/sites/default/files/documents/Data/FallDirectory.xlsx
+  terms_url: https://www.nd.gov/privacy-policy
+  terms_read_on: 2026-12-29
+  basis: 'Public North Dakota school directory published by the Department of Public Instruction. Streams `FallDirectory.xlsx` strictly in memory (`transientStream: true`), reads only the `Board Presidents` sheet, strips all private email addresses, phone numbers, and mailing addresses while reading, and emits strictly 1 partial President row per school board.'
+  licence_spdx: null
+  attribution: 'North Dakota Department of Public Instruction'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: ND
+  hosts: [www.nd.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.nd.gov/dpi/sites/default/files/documents/Data/FallDirectory.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads the Board Presidents sheet monthly strictly in memory while discarding all email, phone, and mailing address columns. Marks every row partial (`partial: true`, `bodySize: null`) so 1 name never closes an unsized North Dakota school board.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-water-register
+  kind: crawl_host
+  name: 'Oklahoma Department of Environmental Quality — Drinking Water Watch Contacts'
+  publisher: 'Oklahoma Department of Environmental Quality'
+  url: https://sdwis.deq.state.ok.us/DWW/
+  terms_url: https://oklahoma.gov/deq.html
+  terms_read_on: 2026-12-29
+  basis: 'Public Oklahoma Drinking Water Watch register published by the Department of Environmental Quality. Reads matched system detail pages at 1 page per 3 seconds strictly in memory, strips all addresses, phones, and emails while reading, requires second-proof corroboration, and drops pre-vote mayors on/after 2027-04-06 until refreshed.'
+  licence_spdx: null
+  attribution: 'Oklahoma Department of Environmental Quality'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OK
+  hosts: [sdwis.deq.state.ok.us]
+  robots_decisions:
+    - {
+        url: 'https://sdwis.deq.state.ok.us/DWW/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads matched Oklahoma municipal water systems monthly at 1 page per 3 seconds in memory. Extracts Mayor (including The Honorable NAME, Mayor address lines) while discarding all contact fields, ignores town Chairman entries, holds multi-mayor pages, requires second-proof corroboration, and drops pre-vote mayors on/after 2027-04-06.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-water-register
+  kind: crawl_host
+  name: 'Illinois Environmental Protection Agency — Drinking Water Watch Contacts'
+  publisher: 'Illinois Environmental Protection Agency'
+  url: https://water.epa.state.il.us/dww/
+  terms_url: https://epa.illinois.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public Illinois Drinking Water Watch register published by the Illinois Environmental Protection Agency. Reads matched municipal water system pages at 1 page per 3 seconds strictly in memory, strips all contact fields while reading, and requires second-proof corroboration.'
+  licence_spdx: null
+  attribution: 'Illinois Environmental Protection Agency'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  hosts: [water.epa.state.il.us]
+  robots_decisions:
+    - {
+        url: 'https://water.epa.state.il.us/dww/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads matched Illinois municipal water systems monthly at 1 page per 3 seconds in memory. Extracts Mayor and Village President only, discards all contact details, holds multi-mayor pages, and requires second-proof corroboration.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ms-water-register
+  kind: crawl_host
+  name: 'Mississippi State Department of Health — Drinking Water Watch Contacts'
+  publisher: 'Mississippi State Department of Health'
+  url: https://apps.msdh.ms.gov/DWW/
+  terms_url: https://msdh.ms.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public Mississippi Drinking Water Watch register published by the State Department of Health. Reads matched municipal water system pages at 1 page per 3 seconds strictly in memory, strips all contact fields while reading, and requires second-proof corroboration.'
+  licence_spdx: null
+  attribution: 'Mississippi State Department of Health'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MS
+  hosts: [apps.msdh.ms.gov]
+  robots_decisions:
+    - { url: 'https://apps.msdh.ms.gov/DWW/', decision: absent, rule: null, checked_on: 2026-12-29 }
+  fetch_class: adapter
+  notes: 'Reads matched Mississippi municipal water systems monthly at 1 page per 3 seconds in memory. Extracts Mayor only, discards all contact details, holds multi-mayor pages, and requires second-proof corroboration.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-water-register
+  kind: crawl_host
+  name: 'Georgia Environmental Protection Division — Drinking Water Watch Contacts'
+  publisher: 'Georgia Environmental Protection Division'
+  url: https://gadrinkingwater.net/DWWPUB/
+  terms_url: https://epd.georgia.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public Georgia Drinking Water Watch register published by the Environmental Protection Division. Reads matched municipal water system pages at 1 page per 3 seconds strictly in memory, strips all contact fields while reading, and requires second-proof corroboration.'
+  licence_spdx: null
+  attribution: 'Georgia Environmental Protection Division'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: GA
+  hosts: [gadrinkingwater.net]
+  robots_decisions:
+    - {
+        url: 'https://gadrinkingwater.net/DWWPUB/',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads matched Georgia municipal water systems monthly at 1 page per 3 seconds in memory. Extracts Mayor only, excludes acting/pro-tem contacts, discards all contact details, holds multi-mayor pages, and requires second-proof corroboration.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-water-register
+  kind: crawl_host
+  name: 'U.S. EPA Region 8 — Wyoming Drinking Water Watch Contacts'
+  publisher: 'U.S. Environmental Protection Agency Region 8'
+  url: https://sdwisdww.epa.gov/DWWR8WY/
+  terms_url: https://www.epa.gov/privacy
+  terms_read_on: 2026-12-29
+  basis: 'Public federal EPA Region 8 Drinking Water Watch register for Wyoming water systems. Opens the start page and submits the search form first to establish a run-scoped session, reads matched municipal and water-district pages at 1 page per 3 seconds strictly in memory, strips all contact fields, stops after 5 consecutive empty-contact pages, and requires second-proof corroboration.'
+  licence_spdx: null
+  attribution: 'U.S. Environmental Protection Agency Region 8'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: WY
+  hosts: [sdwisdww.epa.gov]
+  robots_decisions:
+    - {
+        url: 'https://sdwisdww.epa.gov/DWWR8WY/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads matched Wyoming municipal and water/sewer/improvement district systems monthly at 1 page per 3 seconds in memory after warming up the start form. Aborts after 5 consecutive pages with no contacts and requires second-proof corroboration.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-aspen-library-boards
+  kind: crawl_host
+  name: 'Montana State Library — ASPeN Public Library District Trustees'
+  publisher: 'Montana State Library'
+  url: https://mslservices.mt.gov/ASPeN/Positions/
+  terms_url: https://msl.mt.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public Montana State Library ASPeN directory listing public library board trustees. Streams the plain HTML table strictly in memory (`transientStream: true`) and retains only Board Chair and Board Member (Public Library) rows for Montana’s three elected public library districts.'
+  licence_spdx: null
+  attribution: 'Montana State Library'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  hosts: [mslservices.mt.gov]
+  robots_decisions:
+    - {
+        url: 'https://mslservices.mt.gov/ASPeN/Positions/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads the Montana State Library ASPeN Positions table monthly in memory, keeping only North Lake County Public Library (Lake County), North Valley Public Library (Ravalli County), and Plains Public Library District (Sanders County) with role Board Chair or Board Member (Public Library). Page prints no date or term end.'
+  cadence: monthly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

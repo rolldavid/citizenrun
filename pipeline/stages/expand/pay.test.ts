@@ -14,12 +14,14 @@ import { loadPilotUnits, runPilotExpansion } from '../pilots/harness.ts';
 import { repoRoot } from '../shared/repo.ts';
 import {
   NO_PAY_INPUTS,
+  employmentPartTimeMark,
   officePay,
   officePayYearRows,
   registerPayYears,
   statuteApplies,
 } from './pay.ts';
 import type { DraftOfficeForPay, PayInputs } from './pay.ts';
+import type { MergedUnitStaff } from '../../sources/gov-employment.ts';
 
 const NOW = new Date('2026-12-06T12:00:00.000Z');
 const CHECKED = '2026-12-01T00:00:00.000Z';
@@ -681,6 +683,285 @@ describe('statuteApplies', () => {
     expect(applies({ jurisdiction_kind: 'county' })).toBe(false);
     expect(statuteApplies({ ...NARROW, population_max: 2500 }, OFFICE)).toBe(true);
     expect(statuteApplies({ ...NARROW, population_max: 1999 }, OFFICE)).toBe(false);
+  });
+});
+
+describe('Census employment part-time mark (rules A, B, C and exclusions)', () => {
+  const CENSUS_URL =
+    'https://www2.census.gov/programs-surveys/apes/datasets/2022/2022%20COG-E%20Individual%20Unit%20Files.zip';
+
+  function unitStaff(
+    pid6: string,
+    opts: {
+      total?: { fullTime: number; partTime: number } | null;
+      govAdmin?: { fullTime: number; partTime: number } | null;
+    },
+  ): ReadonlyMap<string, MergedUnitStaff> {
+    const entry = (c: { fullTime: number; partTime: number }) => ({
+      fullTime: c.fullTime,
+      partTime: c.partTime,
+      total: c.fullTime + c.partTime,
+      year: 2022,
+      dataset: 'gov-employment',
+      sourceUrl: CENSUS_URL,
+      checkedAt: CHECKED,
+    });
+    const total = opts.total === null || opts.total === undefined ? null : entry(opts.total);
+    const govAdmin =
+      opts.govAdmin === null || opts.govAdmin === undefined ? null : entry(opts.govAdmin);
+    return new Map([
+      [
+        pid6,
+        {
+          stateCode: '24',
+          type: 2,
+          pid6,
+          total,
+          totalHistory: total === null ? [] : [total],
+          govAdmin,
+          govAdminHistory: govAdmin === null ? [] : [govAdmin],
+          services: new Map(),
+          serviceHistory: new Map(),
+        },
+      ],
+    ]);
+  }
+
+  it('marks multi-seat boards part-time under Rule A, Rule B (line 029 zero FT), and Rule C (line 029 FT < seats)', () => {
+    // Rule A: whole unit reports 0 full-time and >= 1 part-time
+    const ruleA = run(
+      {
+        register: [],
+        statute: [],
+        employment: unitStaff('990002', { total: { fullTime: 0, partTime: 8 }, govAdmin: null }),
+      },
+      {
+        office: {
+          office_type_id: 'township-board',
+          title: 'Fixture Township Board of Supervisors',
+          seats: 3,
+          body_size: 3,
+        },
+      },
+    );
+    expect(ruleA.columns.full_time).toBe(false);
+    expect(ruleA.counts['full_time_known']).toBe(1);
+    expect(ruleA.meta['full_time']?.source_url).toBe(CENSUS_URL);
+    expect(ruleA.meta['full_time']?.quote).toContain('function 000: 0 full-time, 8 part-time');
+
+    // Rule B: unit has full-time employees overall, but line 029 reports 0 full-time on a multi-seat council
+    const ruleB = run(
+      {
+        register: [],
+        statute: [],
+        employment: unitStaff('990002', {
+          total: { fullTime: 25, partTime: 10 },
+          govAdmin: { fullTime: 0, partTime: 5 },
+        }),
+      },
+      {
+        office: {
+          office_type_id: 'city-council',
+          title: 'Fixture City Council',
+          seats: 4,
+          body_size: 4,
+        },
+      },
+    );
+    expect(ruleB.columns.full_time).toBe(false);
+    expect(ruleB.meta['full_time']?.quote).toContain('function 029: 0 full-time, 5 part-time');
+
+    // Rule B also applies to an unsized multi-seat board whose seat_count_known is false
+    const unsizedBoard = employmentPartTimeMark(
+      {
+        ...OFFICE,
+        office_type_id: 'city-council',
+        title: 'Fixture City Governing Body',
+        seats: 1,
+        body_size: null,
+        seat_count_known: false,
+      },
+      unitStaff('990002', {
+        total: { fullTime: 10, partTime: 4 },
+        govAdmin: { fullTime: 0, partTime: 5 },
+      }),
+    );
+    expect(unsizedBoard?.rule).toBe('line_029_zero_full_time');
+
+    // Rule C: line 029 reports fewer full-time workers than the board's known seats (>= 3)
+    const ruleC = run(
+      {
+        register: [],
+        statute: [],
+        employment: unitStaff('990002', {
+          total: { fullTime: 40, partTime: 15 },
+          govAdmin: { fullTime: 2, partTime: 1 },
+        }),
+      },
+      {
+        office: {
+          office_type_id: 'county-commission',
+          title: 'Fixture County Board of Commissioners',
+          seats: 5,
+          body_size: 5,
+        },
+      },
+    );
+    expect(ruleC.columns.full_time).toBe(false);
+    expect(ruleC.meta['full_time']?.quote).toContain('function 029: 2 full-time, 1 part-time');
+
+    // When line 029 full-time >= board seats, Rule C does NOT mark part-time
+    const notPartTime = run(
+      {
+        register: [],
+        statute: [],
+        employment: unitStaff('990002', {
+          total: { fullTime: 40, partTime: 15 },
+          govAdmin: { fullTime: 5, partTime: 1 },
+        }),
+      },
+      {
+        office: {
+          office_type_id: 'county-commission',
+          title: 'Fixture County Board of Commissioners',
+          seats: 5,
+          body_size: 5,
+        },
+      },
+    );
+    expect(notPartTime.columns.full_time).toBeNull();
+  });
+
+  it('never overrides an explicit statutory full_time value', () => {
+    const res = run(
+      {
+        register: [],
+        statute: [
+          statuteRow({
+            full_time: {
+              value: true,
+              source_url: STATUTE_URL,
+              quote: 'Fixture statute: council members serve full time.',
+              citation: 'Fixture Code 4-2',
+            },
+            grounded: { full_time: GROUNDED },
+          }),
+        ],
+        employment: unitStaff('990002', {
+          total: { fullTime: 0, partTime: 6 },
+          govAdmin: { fullTime: 0, partTime: 5 },
+        }),
+      },
+      { office: { office_type_id: 'city-council', seats: 5, body_size: 5 } },
+    );
+    expect(res.columns.full_time).toBe(true);
+    expect(res.meta['full_time']?.source_url).toBe(STATUTE_URL);
+  });
+
+  it('strictly excludes mayors, one-seat supervisors, constables, tax collectors, justices, sheriffs, prosecutors, and judges from line 029', () => {
+    const line029Only = unitStaff('990002', {
+      total: { fullTime: 12, partTime: 8 },
+      govAdmin: { fullTime: 0, partTime: 5 },
+    });
+    const zeroTotalAnd029 = unitStaff('990002', {
+      total: { fullTime: 0, partTime: 8 },
+      govAdmin: { fullTime: 0, partTime: 5 },
+    });
+
+    // Mayor and one-seat supervisor MUST NEVER be marked by line 029
+    const line029Excluded: Partial<DraftOfficeForPay>[] = [
+      { office_type_id: 'mayor', title: 'Fixture City Mayor', seats: 1, body_size: 1 },
+      {
+        office_type_id: 'township-board',
+        title: 'Fixture Township Supervisor',
+        seats: 1,
+        body_size: 1,
+      },
+      {
+        office_type_id: 'township-board',
+        title: 'Fixture Town First Selectman',
+        seats: 1,
+        body_size: 1,
+      },
+    ];
+    for (const office of line029Excluded) {
+      const res = run({ register: [], statute: [], employment: line029Only }, { office });
+      expect(res.columns.full_time, office.title).toBeNull();
+    }
+
+    // Constables, tax collectors, justices of the peace, sheriffs, prosecutors/DAs, and judges
+    // MUST NEVER be marked part-time even when whole-unit total is 0 full-time!
+    const universallyExcluded: Partial<DraftOfficeForPay>[] = [
+      {
+        office_type_id: 'township-officer',
+        title: 'Fixture Township Constable',
+        seats: 1,
+        body_size: 1,
+      },
+      {
+        office_type_id: 'city-officer',
+        title: 'Fixture City Tax Collector',
+        seats: 1,
+        body_size: 1,
+      },
+      {
+        office_type_id: 'county-treasurer',
+        title: 'Fixture County Tax Collector',
+        seats: 1,
+        body_size: 1,
+      },
+      {
+        office_type_id: 'justice-of-the-peace',
+        title: 'Fixture Precinct Justice of the Peace',
+        seats: 1,
+        body_size: 1,
+      },
+      { office_type_id: 'township-officer', title: 'Fixture Town Justice', seats: 1, body_size: 1 },
+      { office_type_id: 'sheriff', title: 'Fixture County Sheriff', seats: 1, body_size: 1 },
+      {
+        office_type_id: 'district-attorney',
+        title: 'Fixture County District Attorney',
+        seats: 1,
+        body_size: 1,
+      },
+      {
+        office_type_id: 'city-officer',
+        title: 'Fixture Municipal Prosecutor',
+        seats: 1,
+        body_size: 1,
+      },
+      {
+        office_type_id: 'trial-judge',
+        title: 'Fixture County Circuit Judge',
+        seats: 1,
+        body_size: 1,
+      },
+      {
+        office_type_id: 'state-appellate-judge',
+        title: 'Fixture Appellate Judge',
+        seats: 1,
+        body_size: 1,
+      },
+      {
+        office_type_id: 'county-row-other',
+        title: 'Fixture County Constable',
+        seats: 1,
+        body_size: 1,
+      },
+      {
+        office_type_id: 'township-board',
+        title: 'Fixture Town First Selectman',
+        seats: 1,
+        body_size: 1,
+      },
+    ];
+    for (const office of universallyExcluded) {
+      const label = office.title ?? office.office_type_id ?? 'office';
+      const resA = run({ register: [], statute: [], employment: zeroTotalAnd029 }, { office });
+      expect(resA.columns.full_time, `Rule A/B/C ${label}`).toBeNull();
+      const resB = run({ register: [], statute: [], employment: line029Only }, { office });
+      expect(resB.columns.full_time, `Line 029 ${label}`).toBeNull();
+    }
   });
 });
 

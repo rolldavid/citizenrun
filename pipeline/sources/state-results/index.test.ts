@@ -565,6 +565,7 @@ describe('the registered sources', () => {
       'md-sbe-results-dem',
       'md-sbe-results-rep',
       'md-sbe-results-np',
+      'md-municipal-results',
     ]);
     expect(STATE_RESULTS_SOURCES.NE?.map((s) => s.id)).toEqual([
       'ne-sos-results',
@@ -575,6 +576,7 @@ describe('the registered sources', () => {
     expect(STATE_RESULTS_SOURCES.WY?.map((s) => s.id)).toEqual([
       'wy-sos-results',
       'wy-county-results',
+      'wy-november-canvass',
     ]);
     expect(STATE_RESULTS_SOURCES.PA?.map((s) => s.id)).toEqual(['pa-dos-results', 'clarity-enr']);
     for (const state of COUNTY_TABLE_STATES) {
@@ -629,6 +631,8 @@ describe('the registered sources', () => {
           s.id === 'mi-county-pdfs' ||
           s.id === 'wi-county-canvass' ||
           s.id === 'oh-county-canvass' ||
+          s.id === 'md-municipal-results' ||
+          s.id === 'wy-november-canvass' ||
           s.id.endsWith('-county-results');
         expect(s.severalPerDate === true, s.id).toBe(multiple);
       }
@@ -3728,5 +3732,117 @@ describe('results stage winner guard and shared-district guard', () => {
       ],
     });
     expect(fetchedDates).toEqual(['2022-11-08', '2023-11-07', '2024-11-05']);
+  });
+
+  it('delivers all winners when a Minnesota township has separate supervisor seat contests on one day', async () => {
+    const bucket = createMemoryBucket();
+    const countyKey = 'census:270001';
+    const townKey = 'census:270010';
+    const boardSlug = 'mn-demo-township-board';
+    const mnSource: StateResultsSource = {
+      id: 'mn-sos-results-files',
+      state: 'MN',
+      status: 'export',
+      resolver: 'filing_map',
+      certifiedLabel: null,
+      parserVersion: 1,
+      listDates: () => Promise.resolve([]),
+      fetchDate: () => Promise.resolve(null),
+      parse: () =>
+        Promise.resolve([
+          {
+            contestName: 'Town Supervisor Seat A (Demo Township)',
+            jurisdictionText: 'Demo Township, Demo County',
+            districtText: null,
+            partyText: null,
+            electionLabel: '2026 General Election',
+            magnitude: 1,
+            candidates: [
+              { name: 'Hannah Lind', partyText: null, votes: 210, writeIn: false },
+              { name: 'Peter Solberg', partyText: null, votes: 145, writeIn: false },
+            ],
+            writeInTotal: 2,
+          },
+          {
+            contestName: 'Town Supervisor Seat B (Demo Township)',
+            jurisdictionText: 'Demo Township, Demo County',
+            districtText: null,
+            partyText: null,
+            electionLabel: '2026 General Election',
+            magnitude: 1,
+            candidates: [
+              { name: 'Nora Bergstrom', partyText: null, votes: 225, writeIn: false },
+              { name: 'Owen Halvorsen', partyText: null, votes: 130, writeIn: false },
+            ],
+            writeInTotal: 1,
+          },
+        ]),
+    };
+
+    const key = exportKey(mnSource, NOV_2026, '2026-12-05', 'localprct.txt');
+    const written = await bucket.putBytes(key, Buffer.from('', 'utf8'), 'text/plain');
+    await bucket.putJson(
+      `${key}.json`,
+      {
+        url: 'https://electionresultsfiles.sos.mn.gov/20261103/localprct.txt',
+        fetched_at: '2026-12-05T12:00:00.000Z',
+        sha256: written.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: written.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const mnParse: ParseContext = {
+      state: 'MN',
+      today: ctx.today,
+      checkedAt: ctx.now.toISOString(),
+      jurisdictions: [
+        { key: countyKey, kind: 'county', name: 'Demo County', parentKey: 'state:MN' },
+        { key: townKey, kind: 'township', name: 'Demo Township', parentKey: countyKey },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: boardSlug,
+          title: 'Demo Township Board of Supervisors',
+          jurisdictionKey: townKey,
+          districtKey: null,
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+      ],
+      elections: [
+        {
+          key: `${boardSlug}|${NOV_2026}|general|`,
+          officeSlug: boardSlug,
+          date: NOV_2026,
+          kind: 'general',
+          party: null,
+        },
+      ],
+      tracks: [],
+      officeholders: [],
+    };
+    const outcome = await runStateResults(ctx, 'MN', {
+      parseContext: mnParse,
+      certificationByElectionKey: new Map([[`${boardSlug}|${NOV_2026}|general|`, '2026-12-01']]),
+      inventory: { rules: [], units: [], offices: [] },
+      sources: [mnSource],
+    });
+    expect(outcome.rows).toHaveLength(1);
+    const boardRow = outcome.rows[0];
+    expect(boardRow?.office_key).toBe(boardSlug);
+    expect(boardRow?.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Nora Bergstrom',
+      'Hannah Lind',
+    ]);
+    expect(boardRow?.candidates?.filter((c) => !c.winner).map((c) => c.name)).toEqual([
+      'Peter Solberg',
+      'Owen Halvorsen',
+    ]);
   });
 });

@@ -152,6 +152,10 @@ import {
   IL_COUNTY_BOARDS,
   readIlCountyBoards,
 } from '../../../sources/state-local-rosters/il-county-boards.ts';
+import {
+  IL_WATER_REGISTER,
+  readWaterRegisterState,
+} from '../../../sources/state-local-rosters/water-register.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...illinoisTownships.map((s): DirectoryReader => [s.key, (ctx) => readIllinoisTownships(ctx, s)]),
@@ -234,6 +238,7 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readIlMontgomeryRepublicanCommitteepersons(ctx),
   ],
   [IL_SBE_OFFICIALS.key, (ctx) => readIlSbeOfficials(ctx)],
+  [IL_WATER_REGISTER.key, (ctx) => readWaterRegisterState(ctx, 'IL')],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'IL')],
   ...IL_BATCH23_READERS,
   ...IL_CLERK_FEED_READERS,

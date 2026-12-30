@@ -46,8 +46,8 @@ const LEE_HOUSING = 'census:102061';
 const BROWARD_WORKFORCE = 'census:216968';
 const LEE_HOUSING_FINANCE = 'census:102060';
 const BROWARD_CHILDRENS_COUNCIL = 'census:213960';
-// A water control district in the landowner-elected drainage block, a community development
-// district, and two that no block classifies.
+// A Broward County water control district elected by resident voters under its special act, a
+// community development district, and two that no block classifies.
 const CENTRAL_BROWARD_WATER_CONTROL = 'census:144464';
 const PEMBROKE_HARBOR_CDD = 'census:235973';
 const NORTH_BROWARD_HOSPITAL = 'census:144448';
@@ -173,6 +173,10 @@ describe('Florida special districts', () => {
       ['homosassa-special-water-district', true],
       ['lehigh-acres-municipal-services-improvement-district', true],
       ['central-county-water-control-district', true],
+      ['south-broward-drainage-district', true],
+      ['central-broward-water-control-district', true],
+      ['sunshine-water-control-district', true],
+      ['pine-tree-water-control-district', true],
       ['housing-authority', false],
       ['local-workforce-development-board', false],
       ['housing-finance-authority', false],
@@ -219,12 +223,15 @@ describe('Florida special districts', () => {
         false,
       ],
     ]);
+    // ch. 2002-362, s. 1: six zone commissioners elected by qualified electors.
+    expect(offices(CENTRAL_BROWARD_WATER_CONTROL)).toEqual([
+      ['Central Broward Water Control District Commissioner', 'water-district-board', 6, false],
+    ]);
   });
 
   it('a landowner district gets no office', () => {
     // s. 298.11(2): one vote per acre of assessable land.
     expect(offices(SAN_CARLOS_WATER_CONTROL)).toEqual([]);
-    expect(offices(CENTRAL_BROWARD_WATER_CONTROL)).toEqual([]);
   });
 
   it('an appointed district gets no office', () => {
@@ -278,6 +285,10 @@ describe('Florida special districts', () => {
       ['2026-11-03', 'general', null],
       ['2028-11-07', 'general', null],
     ]);
+    expect(elections(CENTRAL_BROWARD_WATER_CONTROL)).toEqual([
+      ['2026-11-03', 'general', null],
+      ['2028-11-07', 'general', null],
+    ]);
     expect(elections(LEE_MOSQUITO)).toEqual([
       ['2026-11-03', 'general', null],
       ['2028-11-07', 'general', null],
@@ -290,7 +301,7 @@ describe('Florida special districts', () => {
     const qualifying = template.special_districts
       .flatMap((b) => b.offices)
       .filter((o) => o.track_set === 'fl_district_qualifying');
-    expect(qualifying.length).toBeGreaterThanOrEqual(17);
+    expect(qualifying.length).toBeGreaterThanOrEqual(21);
     expect(qualifying.map((o) => o.key)).toEqual(
       expect.arrayContaining([
         'fire-control-district-commissioners',
@@ -310,6 +321,10 @@ describe('Florida special districts', () => {
         'homosassa-special-water-district-commissioners',
         'lehigh-acres-msid-commissioners',
         'central-county-wcd-popular-supervisors',
+        'south-broward-drainage-district-commissioners',
+        'central-broward-water-control-district-commissioners',
+        'sunshine-water-control-district-supervisors',
+        'pine-tree-water-control-district-supervisors',
       ]),
     );
     for (const o of qualifying) {

@@ -335,6 +335,43 @@ describe('verified board sizes', () => {
       expect(row?.seats, unitKey).toBe(expectedSeats);
       expect(row?.mayor_in_number, unitKey).toBeUndefined();
     }
+
+    // Colorado verified seven-seat fire protection districts and Grand Valley Drainage District.
+    const southMetro = file.sizes.find(
+      (r) =>
+        r.state === 'CO' &&
+        r.unit_key === 'census:183658' &&
+        r.office_type_id === 'fire-district-board',
+    );
+    expect(southMetro?.seats).toBe(7);
+    expect(southMetro?.replaces_default).toBe(true);
+    expect(file.sources[southMetro?.source ?? -1]?.url).toBe(
+      'https://www.southmetro.org/board-of-directors-election-information',
+    );
+
+    const monumentFire = file.sizes.find(
+      (r) =>
+        r.state === 'CO' &&
+        r.unit_key === 'census:236598' &&
+        r.office_type_id === 'fire-district-board',
+    );
+    expect(monumentFire?.seats).toBe(7);
+    expect(monumentFire?.replaces_default).toBe(true);
+    expect(file.sources[monumentFire?.source ?? -1]?.url).toBe(
+      'https://www.monumentfire.org/board-and-finances',
+    );
+
+    const grandValley = file.sizes.find(
+      (r) =>
+        r.state === 'CO' &&
+        r.unit_key === 'census:143878' &&
+        r.office_type_id === 'special-district-other',
+    );
+    expect(grandValley?.seats).toBe(3);
+    expect(grandValley?.arrangement).toBe('district');
+    expect(file.sources[grandValley?.source ?? -1]?.url).toBe(
+      'https://olls.info/crs/crs2026-title-37.htm',
+    );
   });
 
   it('flags every row whose derived_from or quote states + 1 mayor with mayor_in_number: true', async () => {
@@ -3962,5 +3999,36 @@ describe('verified board sizes', () => {
     expect(merged.officeholders.filter((h) => h.office_key === laDemSlug)).toHaveLength(166);
     expect(merged.officeholders.filter((h) => h.office_key === ocDemSlug)).toHaveLength(54);
     expect(merged.officeholders.filter((h) => h.office_key === ocRepSlug)).toHaveLength(0);
+  });
+
+  it('loads Pokegama Township and Fredenberg Township five-seat supervisor boards from data/board-size-rules/mn-iron-range-townships.yaml', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const pokegama = file.sizes.find(
+      (r) =>
+        r.state === 'MN' && r.unit_key === 'census:129022' && r.office_type_id === 'township-board',
+    );
+    expect(pokegama).toMatchObject({
+      seats: 5,
+      basis: 'official_source',
+      arrangement: 'at_large',
+      grade: 'A',
+      replaces_default: true,
+    });
+    expect(file.sources[pokegama?.source ?? -1]?.url).toBe(
+      'https://pokegamatownship.gov/contact-us',
+    );
+
+    const fredenberg = file.sizes.find(
+      (r) =>
+        r.state === 'MN' && r.unit_key === 'census:168387' && r.office_type_id === 'township-board',
+    );
+    expect(fredenberg).toMatchObject({
+      seats: 5,
+      basis: 'official_source',
+      arrangement: 'at_large',
+      grade: 'A',
+      replaces_default: true,
+    });
+    expect(file.sources[fredenberg?.source ?? -1]?.url).toBe('https://fredenberg.org/board/');
   });
 });

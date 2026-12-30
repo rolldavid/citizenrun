@@ -113,6 +113,10 @@ government_types:
             citation: 'Minn. Stat. 118A.02, subd. 1(a); government entity, 118A.01, subd. 2'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/415.11'
+          quote: 'Notwithstanding the provisions of any general or special law, charter, or ordinance, the governing body of any statutory or home rule charter city of the second, third or fourth class may by ordinance fix their own salaries as members of such governing body, and the salary of the chief elected executive officer of such city, in such amount as they deem reasonable.'
+          citation: 'Minn. Stat. 415.11, subd. 1'
         pay_range: null
         benefits: null
         eligibility: []
@@ -201,6 +205,10 @@ government_types:
             citation: 'Minn. Stat. 118A.02, subd. 1(a); government entity, 118A.01, subd. 2'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/415.11'
+          quote: 'Notwithstanding the provisions of any general or special law, charter, or ordinance, the governing body of any statutory or home rule charter city of the second, third or fourth class may by ordinance fix their own salaries as members of such governing body, and the salary of the chief elected executive officer of such city, in such amount as they deem reasonable.'
+          citation: 'Minn. Stat. 415.11, subd. 1'
         pay_range: null
         benefits: null
         eligibility: []
@@ -580,6 +588,10 @@ government_types:
             citation: 'Minn. Stat. 118A.02, subd. 1(a); government entity, 118A.01, subd. 2'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/415.11'
+          quote: 'Notwithstanding the provisions of any general or special law, charter, or ordinance, the governing body of any statutory or home rule charter city of the second, third or fourth class may by ordinance fix their own salaries as members of such governing body, and the salary of the chief elected executive officer of such city, in such amount as they deem reasonable.'
+          citation: 'Minn. Stat. 415.11, subd. 1'
         pay_range: null
         benefits: null
         eligibility: []
@@ -694,6 +706,10 @@ government_types:
             citation: 'Minn. Stat. 118A.02, subd. 1(a); government entity, 118A.01, subd. 2'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/415.11'
+          quote: 'Notwithstanding the provisions of any general or special law, charter, or ordinance, the governing body of any statutory or home rule charter city of the second, third or fourth class may by ordinance fix their own salaries as members of such governing body, and the salary of the chief elected executive officer of such city, in such amount as they deem reasonable.'
+          citation: 'Minn. Stat. 415.11, subd. 1'
         pay_range: null
         benefits: null
         eligibility: []

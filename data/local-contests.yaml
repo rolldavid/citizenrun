@@ -6065,3 +6065,250 @@
   district_from: none
   title: 'Township Clerk'
   note: 'Iowa county Clarity general results (elections 122322 and 127077): township clerk, scoped strictly to the reporting county FIPS.'
+
+# --- WY (Official November county canvass summary PDFs: Big Horn, Park, Niobrara) ---
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?:(?:COUNTY|CNTY|CO\.?) )?COMMISSIONERS?$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'Board of County Commissioners'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?:(?:COUNTY|CNTY|CO\.?) )?CORONER$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'Coroner'
+  match_title: true
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?:COUNTY|CNTY|CO\.?) (?:AND PROSECUTING )?ATTORNEY$'
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'County and Prosecuting Attorney'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?:(?:COUNTY|CNTY|CO\.?) )?SHERIFF$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?:CLERK OF (?:THE )?(?:DISTRICT )?COURT|DIST(?:RICT)? COURT CLERK)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk of District Court'
+  match_title: true
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?:(?:COUNTY|CNTY|CO\.?) )?CLERK$'
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'County Clerk'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?:(?:COUNTY|CNTY|CO\.?) )?TREASURER$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'Treasurer'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?:(?:COUNTY|CNTY|CO\.?) )?ASSESSOR$'
+  office_type_id: county-assessor
+  unit_kind: county
+  unit_from: county
+  strip_words: [county]
+  district_from: none
+  title: 'Assessor'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?:TOWN|CITY) OF (?<unit>.+?) MAYOR$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: none
+  title: 'Mayor'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^MAYOR (?:TOWN|CITY) OF (?<unit>.+)$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: none
+  title: 'Mayor'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^MAYOR (?<unit>[A-Z][A-Z .''-]+)$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: none
+  title: 'Mayor'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?<unit>[A-Z][A-Z .''-]+?) MAYOR$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: none
+  title: 'Mayor'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^COUNCIL MEMBER (?:CITY|TOWN) OF (?<unit>.+?) WARD (?<ward>\d+|[IVX]+)(?: -?[24]YR)?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: ward
+  title: 'Council'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^CITY COUNCIL (?<unit>.+?) WARD (?<ward>\d+|[IVX]+)(?: -?[24]YR)?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: ward
+  title: 'Council'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^COUNCIL MEMBER (?:TOWN|CITY) OF (?<unit>.+?)(?: -?[24]YR)?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: none
+  title: 'Council'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?:TOWN|CITY) OF (?<unit>.+?) COUNCIL(?: MEMBER)?(?: -?[24]YR)?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: none
+  title: 'Council'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?:TOWN|CITY) COUNCIL (?<unit>[A-Z][A-Z .''-]+?)(?: -?[24]YR)?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: none
+  title: 'Council'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?<unit>[A-Z][A-Z .''-]+?) (?:(?:CITY|TOWN) )?COUNCIL(?: MEMBER)?(?: ?-?[24]YR)?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: none
+  title: 'Council'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?<unit>.+? (?:CO\.? |COUNTY )?SCH(?:OOL)? DIST(?:RICT)? (?:NO\.? |#)?\d+) TRUSTEE(?: (?<area>.+?))?(?: -?[24]YR)?$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: [county, co]
+  district_from: none
+  title: 'Board of Trustees'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?<unit>.+? CEMETERY DIST(?:RICT)?)(?: TRUSTEE)?(?: -?[24]YR)?$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: [district, dist]
+  district_from: none
+  title: 'Board of Trustees'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^TRUSTEE (?<unit>.+? CEMETERY)(?: -?[24]YR)?$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: [district, dist]
+  district_from: none
+  title: 'Board of Trustees'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?<unit>.+? FIRE(?: PROTECTION| CONTROL)? DIST(?:RICT)?(?: #?\d+)?)(?: DIRECTOR(?: \d+)?)?(?: -?[24]YR)?$'
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: [district, dist]
+  district_from: none
+  title: 'Board'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?:DISTRICT )?DIRECTOR(?: \d+)? (?<unit>.*FIRE(?: PROTECTION| CONTROL)? DIST(?:RICT)?(?: #?\d+)?)(?: -?[24]YR)?$'
+  office_type_id: fire-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: [district, dist]
+  district_from: none
+  title: 'Board'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?<unit>.+? (?:HSP DIST|HOSPITAL DIST(?:RICT)?|RURAL HEALTH(?:CARE)?(?: DIST(?:RICT)?)?(?: \d+)?))(?: TRUSTEES?(?: .+)?)?(?: -?[24]YR)?$'
+  office_type_id: hospital-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: [district, dist]
+  district_from: none
+  title: 'Board of Trustees'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^TRUSTEE(?: AT-?LARGE)? (?<unit>.+? HOSPITAL)(?: -?[24]YR)?$'
+  office_type_id: hospital-district-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: [district, dist]
+  district_from: none
+  title: 'Board of Trustees'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?:RURAL|URBAN|AT-?LARGE) (?<unit>.+? CONSERVATION)(?: -?[24]YR)?$'
+  office_type_id: soil-water-conservation-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: [district, dist]
+  district_from: none
+  title: 'Board of Supervisors'
+- state: WY
+  source: wy-november-canvass
+  office_pattern: '^(?<unit>.+? CONSERV(?:ATION)? DIST(?:RICT)?) (?:RURAL|URBAN|AT[- ]LARGE)(?: SUPERVISOR)?(?: -?[24]YR)?$'
+  office_type_id: soil-water-conservation-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: [district, dist]
+  district_from: none
+  title: 'Board of Supervisors'

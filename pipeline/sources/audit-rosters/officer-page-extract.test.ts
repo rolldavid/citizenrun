@@ -494,4 +494,59 @@ describe('officer-page-extract', () => {
       'Riley Grant',
     ]);
   });
+
+  it('extracts Official Roster across all four layouts and stops strictly at administrative/school/employee headings', () => {
+    const base = {
+      directory: 'nm-osa-rosters',
+      unit: { state: 'NM', name: 'Pine Mesa', kind: 'village' as const, county: null },
+      sourceUrl: 'https://osaconnect.osa.nm.gov/auditReportSearch.html',
+      today: '2026-12-29',
+      lastElectionDate: '2025-11-04',
+    };
+
+    // Layout 1: Names under board heading without per-row titles; stops at Administrators
+    const layout1 = extractOfficersFromPdfPages(
+      [
+        'For the Fiscal Year Ended June 30, 2026',
+        'OFFICIAL ROSTER\nBOARD MEMBERS\nAlex Rivera\nBlair Foster\nAdministrators\nSam Staff',
+      ],
+      base,
+    );
+    expect(layout1.rows.map((r) => r.holder?.full)).toEqual(['Alex Rivera', 'Blair Foster']);
+
+    // Layout 2: Dotted leaders between name and title; stops at Principal Employees
+    const layout2 = extractOfficersFromPdfPages(
+      [
+        'For the Fiscal Year Ended June 30, 2026',
+        'OFFICIAL ROSTER\nAlex Rivera ............ Mayor\nBlair Foster ........... Councilor\nPrincipal Employees\nSam Staff .............. Village Clerk',
+      ],
+      base,
+    );
+    expect(layout2.rows.map((r) => r.holder?.full)).toEqual(['Alex Rivera', 'Blair Foster']);
+
+    // Layout 3: Two-column board left / staff right; stops at School Officials
+    const layout3 = extractOfficersFromPdfPages(
+      [
+        'For the Fiscal Year Ended June 30, 2026',
+        [
+          'OFFICIAL ROSTER',
+          'Board of Education               School Officials',
+          'Alex Rivera - President          Sam Staff - Superintendent',
+          'Blair Foster - Member            Pat Ledger - Business Manager',
+        ].join('\n'),
+      ],
+      base,
+    );
+    expect(layout3.rows.map((r) => r.holder?.full)).toEqual(['Alex Rivera', 'Blair Foster']);
+
+    // Layout 4: Name, Title comma layout; stops at Administrative Officials
+    const layout4 = extractOfficersFromPdfPages(
+      [
+        'For the Fiscal Year Ended June 30, 2026',
+        'OFFICIAL ROSTER\nAlex Rivera, Chairman\nBlair Foster, Member\nAdministrative Officials\nSam Staff, Finance Director',
+      ],
+      base,
+    );
+    expect(layout4.rows.map((r) => r.holder?.full)).toEqual(['Alex Rivera', 'Blair Foster']);
+  });
 });

@@ -344,7 +344,7 @@
       "target": "pipeline/sources/state-local-rosters/tx-appraisal-directors.ts",
       "state": "TX",
       "status": "law",
-      "notes": "Inaugural Texas elected appraisal district director terms end December 31, 2026 under Tex. Tax Code \u00a7 6.0301."
+      "notes": "Inaugural Texas elected appraisal district director terms end December 31, 2026 under Tex. Tax Code § 6.0301."
     },
     {
       "finder": "line",
@@ -448,7 +448,7 @@
       "target": "pipeline/sources/state-local-rosters/midatlantic-local-directories.ts",
       "state": "US",
       "status": "law",
-      "notes": "Virginia county and town term-end cutoff (Va. Code \u00a7 24.2-200) for Northampton County directory."
+      "notes": "Virginia county and town term-end cutoff (Va. Code § 24.2-200) for Northampton County directory."
     },
     {
       "finder": "line",
@@ -560,7 +560,7 @@
       "target": "pipeline/sources/state-local-rosters/az-precinct-officers.ts",
       "state": "AZ",
       "status": "law",
-      "notes": "Arizona precinct Justice of the Peace and Constable statutory term boundary (A.R.S. \u00a7\u00a7 22-102, 22-111)."
+      "notes": "Arizona precinct Justice of the Peace and Constable statutory term boundary (A.R.S. §§ 22-102, 22-111)."
     },
     {
       "finder": "line",
@@ -568,7 +568,7 @@
       "target": "pipeline/sources/state-local-rosters/az-unopposed-boards.ts",
       "state": "AZ",
       "status": "law",
-      "notes": "Arizona special-district and school board statutory term start after December 31 expiration (A.R.S. \u00a7 15-424)."
+      "notes": "Arizona special-district and school board statutory term start after December 31 expiration (A.R.S. § 15-424)."
     },
     {
       "finder": "line",
@@ -872,7 +872,7 @@
       "target": "pipeline/sources/state-local-rosters/tx-appraisal-directors.ts",
       "state": "TX",
       "status": "review",
-      "notes": "Texas appraisal district elected directors take office January 1 of odd years per Tex. Tax Code \u00a7 6.0301(e); Dallas cancelled November 2026 winners are gated on 2027-01-01."
+      "notes": "Texas appraisal district elected directors take office January 1 of odd years per Tex. Tax Code § 6.0301(e); Dallas cancelled November 2026 winners are gated on 2027-01-01."
     },
     {
       "finder": "line",
@@ -880,7 +880,7 @@
       "target": "pipeline/sources/state-local-rosters/tx-appraisal-openelections.ts",
       "state": "TX",
       "status": "review",
-      "notes": "Texas appraisal district November 2026 election winners take office January 1, 2027 per Tex. Tax Code \u00a7 6.0301(e) and must not be seated earlier."
+      "notes": "Texas appraisal district November 2026 election winners take office January 1, 2027 per Tex. Tax Code § 6.0301(e) and must not be seated earlier."
     },
     {
       "finder": "line",
@@ -2424,7 +2424,7 @@
       "target": "co-courts",
       "state": "CO",
       "status": "law",
-      "notes": "Colorado judicial terms begin on the second Tuesday of January (Colo. Const. art. VI, \u00a7 7); reader holds for that single swear-in transition day."
+      "notes": "Colorado judicial terms begin on the second Tuesday of January (Colo. Const. art. VI, § 7); reader holds for that single swear-in transition day."
     },
     {
       "finder": "reader",
@@ -3201,6 +3201,46 @@
       "state": "US",
       "status": "law",
       "notes": "Second Wednesday of January 2027: Illinois (Ill. Const. art. IV, sec. 5(a)), Michigan (Mich. Const. art. IV, sec. 13) and other 2027 regular legislative sessions convene."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/mn-iron-range-guards.ts",
+      "state": "MN",
+      "status": "law",
+      "notes": "Example calendar year-end printed term date in Minnesota Iron Range township guard type annotation."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/audit-rosters/nm-osa-rosters.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Statutory New Mexico county commissioner term turnover date (N.M. Const. art. XX, s. 3; January 1 after November general election)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/mn-iron-range-guards.ts",
+      "state": "MN",
+      "status": "law",
+      "notes": "Example effective date for Minnesota Iron Range township clerk appointment/turnover type annotation."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-03",
+      "target": "pipeline/sources/state-local-rosters/mn-iron-range-guards.ts",
+      "state": "MN",
+      "status": "law",
+      "notes": "Example deputy treasurer end-of-service date in Minnesota Iron Range township guard type annotation."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/mn-iron-range-guards.ts",
+      "state": "MN",
+      "status": "law",
+      "notes": "Example statutory first-Monday-of-January effective date in Minnesota Iron Range township guard type annotation."
     }
   ]
 }

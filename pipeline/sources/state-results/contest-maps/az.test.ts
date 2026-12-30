@@ -348,6 +348,10 @@ describe('AZ results contest map', () => {
     expect(resolveOffice(row('Governing Board - Mesa Unified School District No. 4'), PARSE)).toBe(
       'az-mesa-usd',
     );
+    expect(resolveOffice(row('Board Member - Mesa USD #4 (4-Year Term) (Vote for 3)'), PARSE)).toBe(
+      'az-mesa-usd',
+    );
+    expect(resolveOffice(row('Board Member Mesa SD #4 (2 Year Term)'), PARSE)).toBe('az-mesa-usd');
     expect(
       resolveOffice(
         row('Maricopa County Community College District Governing Board, Precinct 2'),
@@ -360,6 +364,147 @@ describe('AZ results contest map', () => {
         PARSE,
       ),
     ).toBe('az-mcccd-al');
+
+    // Arizona school board district-number variants and special district boards (fire, water, sanitary, hospital, technical).
+    const extendedParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: 'census:040003', kind: 'county', name: 'Navajo County', parentKey: null },
+        {
+          key: 'census:040301',
+          kind: 'school_district',
+          name: 'Kayenta Unified School District No. 27',
+          parentKey: 'census:040003',
+        },
+        {
+          key: 'census:040302',
+          kind: 'school_district',
+          name: 'Cedar Elementary School District No. 10',
+          parentKey: 'census:040003',
+        },
+        {
+          key: 'census:040401',
+          kind: 'special_district',
+          name: 'Pine Ridge Fire District',
+          parentKey: 'census:040003',
+        },
+        {
+          key: 'census:040402',
+          kind: 'special_district',
+          name: 'Canyon Domestic Water Improvement District',
+          parentKey: 'census:040003',
+        },
+        {
+          key: 'census:040403',
+          kind: 'special_district',
+          name: 'Valley Sanitary District',
+          parentKey: 'census:040003',
+        },
+        {
+          key: 'census:040404',
+          kind: 'special_district',
+          name: 'Summit Hospital District',
+          parentKey: 'census:040003',
+        },
+        {
+          key: 'census:040405',
+          kind: 'school_district',
+          name: 'Northern Arizona Career Technical Education District',
+          parentKey: 'census:040003',
+        },
+      ],
+      offices: [
+        ...PARSE.offices,
+        {
+          slug: 'az-kayenta-usd-27-board',
+          title: 'Kayenta Unified School District No. 27 Governing Board',
+          jurisdictionKey: 'census:040301',
+          districtKey: 'census:040301',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'az-cedar-esd-10-board',
+          title: 'Cedar Elementary School District No. 10 Governing Board',
+          jurisdictionKey: 'census:040302',
+          districtKey: 'census:040302',
+          officeTypeId: 'school-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'az-pine-ridge-fd-board',
+          title: 'Pine Ridge Fire District Board',
+          jurisdictionKey: 'census:040401',
+          districtKey: 'census:040401',
+          officeTypeId: 'fire-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'az-canyon-dwid-board',
+          title: 'Canyon Domestic Water Improvement District Board',
+          jurisdictionKey: 'census:040402',
+          districtKey: 'census:040402',
+          officeTypeId: 'water-district-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'az-valley-sanitary-board',
+          title: 'Valley Sanitary District Board',
+          jurisdictionKey: 'census:040403',
+          districtKey: 'census:040403',
+          officeTypeId: 'sanitary-district-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'az-summit-hospital-board',
+          title: 'Summit Hospital District Board',
+          jurisdictionKey: 'census:040404',
+          districtKey: 'census:040404',
+          officeTypeId: 'hospital-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'az-northern-az-cted-board',
+          title: 'Northern Arizona Career Technical Education District Governing Board',
+          jurisdictionKey: 'census:040405',
+          districtKey: 'census:040405',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(resolveOffice(row('Board Member - Kayenta USD 27 (4 Year Term)'), extendedParse)).toBe(
+      'az-kayenta-usd-27-board',
+    );
+    expect(resolveOffice(row('Governing Board Member - Cedar SD #10'), extendedParse)).toBe(
+      'az-cedar-esd-10-board',
+    );
+    // Mismatched district number must never resolve to a different district.
+    expect(resolveOffice(row('Board Member - Kayenta USD 99'), extendedParse)).toBeNull();
+    expect(resolveOffice(row('Board Member - Pine Ridge FD'), extendedParse)).toBe(
+      'az-pine-ridge-fd-board',
+    );
+    expect(
+      resolveOffice(row('Canyon Domestic Water Improvement District Board Member'), extendedParse),
+    ).toBe('az-canyon-dwid-board');
+    expect(resolveOffice(row('Valley Sanitary District Board'), extendedParse)).toBe(
+      'az-valley-sanitary-board',
+    );
+    expect(resolveOffice(row('Summit Health Care District Board Member'), extendedParse)).toBe(
+      'az-summit-hospital-board',
+    );
+    expect(resolveOffice(row('Board Member - Northern Arizona CTED'), extendedParse)).toBe(
+      'az-northern-az-cted-board',
+    );
   });
 
   it('rejects retention ballots, propositions, presidential tickets, out-of-range districts, and wrong state', () => {

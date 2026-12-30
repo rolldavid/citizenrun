@@ -1374,6 +1374,7 @@ import {
   NM_COUNTIES_OFFICERS,
   nmCountiesOfficerTitle,
 } from '../sources/state-local-rosters/nm-counties-officers.ts';
+import { NM_OSA_ROSTERS_KEY } from '../sources/audit-rosters/nm-osa-rosters.ts';
 import {
   IL_ILSAAP_STATES_ATTORNEYS,
   ilIlsaapStatesAttorneyTitle,
@@ -4752,6 +4753,7 @@ export function placeDirectoryRows(input: {
       }
       continue;
     }
+    if (row.requires_second_proof === true) continue;
     bump('holders');
     telemetry.noteHolder(row.directory, row.roster_party !== undefined);
     const fallbackTitleFor =
@@ -5880,16 +5882,23 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     term_start: row.termStart,
     term_end: row.termEnd,
     term_years: row.termYears,
+    ...(row.electionMonth !== null ? { election_month: row.electionMonth } : {}),
+    ...(row.electionYears.length > 0 ? { election_years: [...row.electionYears] } : {}),
+    ...(row.seatsByYear !== null ? { seats_by_year: { ...row.seatsByYear } } : {}),
     body_size: row.bodySize,
     meeting_schedule: row.meetingSchedule,
     unit_site: row.unitSite,
     body_page: row.bodyPage,
     ...(row.personWebsite ? { person_website: row.personWebsite } : {}),
+    ...(row.partial === true ? { partial: true } : {}),
+    ...(row.requiresSecondProof === true ? { requires_second_proof: true } : {}),
     source_url: row.sourceUrl,
     quote: row.quote,
     read_on: row.readOn,
     ...(row.savedAt === undefined ? {} : { saved_at: row.savedAt }),
-    ...(row.holder && row.asOf !== null ? { as_of: normalizeDirectoryAsOf(row) } : {}),
+    ...((row.holder !== null || row.vacant === true) && row.asOf !== null
+      ? { as_of: normalizeDirectoryAsOf(row) }
+      : {}),
     ...(row.vacant === true && row.holder === null ? { vacant: true as const } : {}),
   });
   return parsed.success ? parsed.data : null;
@@ -7568,6 +7577,8 @@ export function mergeRosterHolders(rawInput: RosterMergeInput): RosterMergeOutpu
     WI_TYPE_A_SPRING_NOTICES.key,
     MINUTES_ATTENDANCE_SOURCE_ID,
     KS_IKE_LAB_COUNTY_OFFICERS.key,
+    NM_OSA_ROSTERS_KEY,
+    'nd-dpi-school-presidents',
   ]);
   const isFallbackHolding = (holding: RosterHolding): boolean => {
     if (holding.kind !== 'directory' || holding.directory === undefined) return false;

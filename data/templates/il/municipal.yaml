@@ -377,6 +377,10 @@ government_types:
             citation: 65 ILCS 5/3.1-45-5
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -492,6 +496,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -559,6 +567,10 @@ government_types:
             citation: 10 ILCS 5/10-15 and 5/1-3(10), municipal clerk as local election official
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -635,6 +647,10 @@ government_types:
             citation: 65 ILCS 5/3.1-40-45
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -700,6 +716,10 @@ government_types:
             citation: 10 ILCS 5/10-15 and 5/1-3(10), municipal clerk as local election official
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -765,6 +785,10 @@ government_types:
             citation: 65 ILCS 5/3.1-35-50(c)
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1167,6 +1191,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1285,6 +1313,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1403,6 +1435,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1521,6 +1557,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1639,6 +1679,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1757,6 +1801,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1875,6 +1923,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1993,6 +2045,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2111,6 +2167,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2229,6 +2289,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2347,6 +2411,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2465,6 +2533,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2585,6 +2657,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2705,6 +2781,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2781,6 +2861,10 @@ government_types:
             citation: 65 ILCS 5/11-1-2(c); 65 ILCS 5/1-1-2(2)(b)
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2843,6 +2927,10 @@ government_types:
             citation: 10 ILCS 5/10-15 and 5/1-3(10), municipal clerk as local election official
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -3006,6 +3094,10 @@ government_types:
             citation: 60 ILCS 1/70-10(a)
         pay:
           local: true
+          set_by: township_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K65-20.htm'
+          quote: 'Compensation of township officers shall be set by the township board at least 180 days before the beginning of the terms of officers'
+          citation: '60 ILCS 1/65-20(a)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3070,6 +3162,10 @@ government_types:
             citation: 10 ILCS 5/28-5 and 5/1-3(10), township clerk as local election official for public questions
         pay:
           local: true
+          set_by: township_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K65-20.htm'
+          quote: 'Compensation of township officers shall be set by the township board at least 180 days before the beginning of the terms of officers'
+          citation: '60 ILCS 1/65-20(a)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3149,6 +3245,10 @@ government_types:
             citation: 60 ILCS 1/70-10(a)
         pay:
           local: true
+          set_by: township_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K65-20.htm'
+          quote: 'Compensation of township officers shall be set by the township board at least 180 days before the beginning of the terms of officers'
+          citation: '60 ILCS 1/65-20(a)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3226,6 +3326,10 @@ government_types:
             citation: 605 ILCS 5/6-506
         pay:
           local: true
+          set_by: township_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K65-20.htm'
+          quote: 'Compensation of township officers shall be set by the township board at least 180 days before the beginning of the terms of officers'
+          citation: '60 ILCS 1/65-20(a)'
         pay_range: null
         benefits: null
         eligibility:

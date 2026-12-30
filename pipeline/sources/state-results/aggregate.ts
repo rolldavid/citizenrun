@@ -4,6 +4,11 @@
 import { BResultSchema } from '@citizenrun/shared';
 import type { BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
 import { filingParty } from '../../filings/status-map.ts';
+import {
+  buildNoVoteProof,
+  computeBallotContested,
+  effectiveContestSeatLimit,
+} from '../../stages/derive/unopposed-no-vote.ts';
 import { MAX_CANDIDATES, nameRole } from '../../stages/s07-results-aggregate.ts';
 import { parseContestTerm } from './contest-term.ts';
 import { parseSeatCountFromTitle } from './read.ts';
@@ -565,6 +570,14 @@ export function tallyToResult(input: {
         winner: true,
       }))
       .sort((a, b) => byteOrder(a.name, b.name));
+    const noVote =
+      input.certified && effectiveTally.noVote !== undefined && effectiveTally.noVote !== null
+        ? buildNoVoteProof({
+            seats: Math.max(effectiveTally.noVote.seats, winners.length),
+            law: effectiveTally.noVote.law,
+            lawUrl: effectiveTally.noVote.law_url,
+          })
+        : null;
     return BResultSchema.parse({
       source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
       office_key: input.officeSlug,
@@ -581,6 +594,7 @@ export function tallyToResult(input: {
       certified: input.certified,
       source_url: input.sourceUrl,
       checked_at: input.checkedAt,
+      ...(noVote !== null ? { no_vote: noVote } : {}),
     });
   }
   const order = effectiveTally.candidates
@@ -640,10 +654,18 @@ export function tallyToResult(input: {
 
   // In Minnesota nonpartisan primaries (Minn. Stat. 205.065, subd. 5; 205A.03, subd. 4; 204D.10,
   // subd. 3), twice the number of seats advance to the November general election.
-  const isMnNonpartisanPrimary =
-    input.officeSlug.startsWith('mn-') && input.kind === 'primary' && party === null;
-  const winnerLimit = isMnNonpartisanPrimary ? magnitude * 2 : magnitude;
+  const stateCode = input.officeSlug.slice(0, 2).toUpperCase();
+  const winnerLimit = effectiveContestSeatLimit({
+    state: stateCode,
+    kind: input.kind,
+    party,
+    magnitude,
+  });
   const namedCandidateCount = order.filter((candidate) => !candidate.writeIn).length;
+  const namedWriteInVotes = order
+    .filter((candidate) => candidate.writeIn)
+    .reduce((sum, candidate) => sum + candidate.votes, 0);
+  const totalWriteInVotes = namedWriteInVotes + effectiveTally.writeInTotal;
 
   // Unified explicit winner-mark rule (RCV final-round winners, certified write-ins, or state
   // winner marks via `certifiedWinners` or candidate `isWinner`): when a contest has at least one
@@ -699,6 +721,9 @@ export function tallyToResult(input: {
       lowestWinnerVotes >= highestLoserVotes
         ? lowestWinnerVotes - highestLoserVotes
         : null;
+    const explicitWriteInWinner = order.some(
+      (candidate, idx) => candidate.writeIn && winningIndices.has(idx),
+    );
     return BResultSchema.parse({
       source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
       office_key: input.officeSlug,
@@ -710,7 +735,13 @@ export function tallyToResult(input: {
       total_votes: total,
       winner_votes: lowestWinnerVotes,
       margin_votes: marginVotes,
-      contested: namedCandidateCount > magnitude,
+      contested: computeBallotContested({
+        namedBallotCandidateCount: namedCandidateCount,
+        seatLimit: winnerLimit,
+        totalVotes: total,
+        totalWriteInVotes,
+        writeInWonOrHeldSeat: explicitWriteInWinner,
+      }),
       candidates: listed.map((candidate) => ({
         name: candidate.name,
         party: candidate.party,
@@ -880,6 +911,9 @@ export function tallyToResult(input: {
     const losers = order.filter((_, i) => !winningIndices.has(i));
     const lowestWinner = winners[winners.length - 1];
     const highestLoser = losers[0];
+    const ctWriteInWinner =
+      writeInWonSeat ||
+      order.some((candidate, idx) => candidate.writeIn && winningIndices.has(idx));
     return BResultSchema.parse({
       source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
       office_key: input.officeSlug,
@@ -897,7 +931,13 @@ export function tallyToResult(input: {
         lowestWinner.votes < highestLoser.votes
           ? null
           : lowestWinner.votes - highestLoser.votes,
-      contested: order.filter((candidate) => !candidate.writeIn).length > magnitude,
+      contested: computeBallotContested({
+        namedBallotCandidateCount: namedCandidateCount,
+        seatLimit: magnitude,
+        totalVotes: total,
+        totalWriteInVotes,
+        writeInWonOrHeldSeat: ctWriteInWinner,
+      }),
       candidates: listed.map((candidate) => ({
         name: candidate.name,
         party: candidate.party,
@@ -983,6 +1023,9 @@ export function tallyToResult(input: {
       entry.kind === 'candidate' && winningIndices.has(entry.index),
   );
   const lowestNamedWinner = namedWinners[namedWinners.length - 1];
+  const hasNamedWriteInWinner = order.some(
+    (candidate, idx) => candidate.writeIn && winningIndices.has(idx),
+  );
   return BResultSchema.parse({
     source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
     office_key: input.officeSlug,
@@ -997,7 +1040,15 @@ export function tallyToResult(input: {
       lowestNamedWinner === undefined || next === undefined || writeInHeldSeat || hasCutoffTie
         ? null
         : lowestNamedWinner.votes - next.votes,
-    contested: namedCandidateCount > magnitude,
+    contested: computeBallotContested({
+      namedBallotCandidateCount: namedCandidateCount,
+      seatLimit: winnerLimit,
+      totalVotes: total,
+      totalWriteInVotes,
+      writeInWonOrHeldSeat: writeInHeldSeat || hasNamedWriteInWinner,
+      hasCutoffTie,
+      checkWriteInShare: false,
+    }),
     candidates: listed.map((candidate) => ({
       name: candidate.name,
       party: candidate.party,

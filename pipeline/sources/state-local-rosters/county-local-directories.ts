@@ -388,6 +388,7 @@ export const SOURCE_IDS = [
   'oh-logan-townships-directory',
   'oh-marion-townships-directory',
   'oh-putnam-townships-directory',
+  'oh-putnam-villages-directory',
   'oh-scioto-townships-directory',
   'oh-union-townships-directory',
   'oh-vinton-townships-directory',
@@ -427,6 +428,7 @@ export const SOURCE_IDS = [
   'oh-paulding-townships-directory',
   'oh-wayne-townships-directory',
   'oh-wyandot-townships-directory',
+  'oh-wyandot-villages-directory',
   'mo-knox-municipal-directory',
   'mn-olmsted-march-2024-townships',
   'oh-mahoning-local-directory',
@@ -576,6 +578,8 @@ export const SOURCE_IDS = [
   'nj-hunterdon-school-directory',
   'nj-union-local-directory',
   'nj-cumberland-local-directory',
+  'ca-fresno-special-district-directory',
+  'sc-upper-savannah-regional-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];

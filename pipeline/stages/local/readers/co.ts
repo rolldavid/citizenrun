@@ -49,6 +49,14 @@ import {
   CO_CCTPTA_TREASURERS,
   readCoCctptaTreasurers,
 } from '../../../sources/state-local-rosters/co-cctpta-treasurers.ts';
+import {
+  CO_OSA_FILINGS,
+  readCoOsaFilings,
+} from '../../../sources/state-local-rosters/co-osa-filings.ts';
+import {
+  CO_BID_ROSTERS,
+  readCoBidRosters,
+} from '../../../sources/state-local-rosters/co-bid-rosters.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [CO_COURTS.key, readCoCourts],
@@ -72,6 +80,11 @@ export const READERS: readonly DirectoryReader[] = [
         extractPages: extractCoOsaPdfPages,
       }),
   ],
+  [
+    CO_OSA_FILINGS.key,
+    (ctx, _browser, units) => readCoOsaFilings(ctx, units !== undefined ? { units } : {}),
+  ],
+  [CO_BID_ROSTERS.key, (ctx) => readCoBidRosters(ctx)],
   civicPatchVerifiedReader('CO'),
 ];
 

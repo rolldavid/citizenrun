@@ -34,6 +34,10 @@ import {
   parseSeatCountFromTitle,
   sortTallies,
 } from './read.ts';
+import {
+  computeBallotContested,
+  effectiveContestSeatLimit,
+} from '../../stages/derive/unopposed-no-vote.ts';
 import { downloadExport } from './store.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
@@ -127,6 +131,16 @@ export type MnContestWinners = {
   readonly openWriteInSeats: number;
   readonly tieAtCutoff: boolean;
   readonly writeInLead: boolean;
+};
+
+/** Full Minnesota contest resolution including primary advancement limit and unopposed classification. */
+export type MnContestClassification = MnContestWinners & {
+  /** Effective seat or primary-advancement threshold (2 * seats for MN nonpartisan primaries). */
+  readonly advancementLimit: number;
+  /** Whether the contest was contested (`true`), unopposed (`false`), or indeterminate (`null`). */
+  readonly contested: boolean | null;
+  /** True only when strictly proven unopposed (`contested === false`). */
+  readonly unopposed: boolean;
 };
 
 /** Builds the official Minnesota media file URLs for an ISO election date (`YYYY-MM-DD`). */
@@ -342,12 +356,18 @@ function isMnMediaRow(cells: readonly string[]): boolean {
   );
 }
 
-function isMnLocalOfficeId(officeId: string): boolean {
-  return /^5\d{3}$/u.test(officeId);
+function isMnSchoolTitle(officeName: string): boolean {
+  return /\bschool\s+board\b/iu.test(officeName);
 }
 
-function isMnSchoolOfficeId(officeId: string): boolean {
-  return /^6\d{3}$/u.test(officeId);
+function isMnLocalOfficeId(officeId: string, officeName: string): boolean {
+  if (/^[14]\d{3}$/u.test(officeId)) return true;
+  return /^5\d{3}$/u.test(officeId) && !isMnSchoolTitle(officeName);
+}
+
+function isMnSchoolOfficeId(officeId: string, officeName: string): boolean {
+  if (/^5\d{3}$/u.test(officeId) && isMnSchoolTitle(officeName)) return true;
+  return /^6\d{3}$/u.test(officeId) && !/\bhospital\s+district\b/iu.test(officeName);
 }
 
 function isCountyOnlyRace(officeId: string, officeName: string): boolean {
@@ -433,16 +453,30 @@ function parseMnMediaLines(
     const partyText = party === '' || party.toUpperCase() === 'NP' || isWriteInParty ? null : party;
     const contestParty = primary ? partyText : null;
 
-    const isLocalRow = fileKind === 'local' || isMnLocalOfficeId(officeId);
-    const isSchoolRow = fileKind === 'SDRace' || isMnSchoolOfficeId(officeId);
+    const isSchoolRow =
+      fileKind === 'SDRace' ||
+      (fileKind !== 'cntyRaces' && isMnSchoolOfficeId(officeId, officeName));
+    const isLocalRow =
+      !isSchoolRow && (fileKind === 'local' || isMnLocalOfficeId(officeId, officeName));
     const isCountyRow =
       fileKind === 'cntyRaces' ||
       (!isLocalRow && !isSchoolRow && isCountyOnlyRace(officeId, officeName));
 
     let explicitUnit: string | null = null;
     if (isLocalRow) {
-      explicitUnit =
-        lookupUnitName(unitNames, countyId, rawDistrict) ?? extractMnLocalityFromTitle(officeName);
+      const fromMap = lookupUnitName(unitNames, countyId, rawDistrict);
+      if (fromMap !== null) {
+        explicitUnit = fromMap;
+      } else {
+        const fromTitle = extractMnLocalityFromTitle(officeName);
+        explicitUnit =
+          fromTitle !== null &&
+          countyName !== null &&
+          /\b(?:twp\.?|township)\b/iu.test(fromTitle) &&
+          !fromTitle.toLowerCase().includes(countyName.toLowerCase())
+            ? `${fromTitle}, ${countyName}`
+            : fromTitle;
+      }
     } else if (isSchoolRow) {
       explicitUnit = lookupUnitName(unitNames, countyId, rawDistrict);
     } else if (isCountyRow) {
@@ -821,18 +855,38 @@ export function summarizeMnTurnout(rows: readonly MnPrecinctTurnout[]): {
 }
 
 /**
- * Resolves winners for a Minnesota contest tally while respecting unnamed write-in leaders and
- * ties at the last seat. When aggregate write-in votes rank in the top `k` places (common in
- * Minnesota town races), those seats stay open instead of promoting a lower-vote named candidate.
+ * Resolves winners and contested/unopposed classification for a Minnesota contest tally while
+ * respecting unnamed write-in leaders, ties at the last seat, and Minnesota's nonpartisan primary
+ * advancement rule (twice the seat count advance under Minn. Stat. §§ 205.065 subd. 5, 205A.03
+ * subd. 4, 204D.10 subd. 3).
  */
-export function mnContestWinners(
+export function classifyMnContest(
   tally: ContestTally,
   magnitudeOverride?: number | null,
-): MnContestWinners {
+  options?: { readonly isPrimary?: boolean },
+): MnContestClassification {
   const seats = magnitudeOverride ?? tally.magnitude ?? 1;
   if (!Number.isInteger(seats) || seats < 1) {
-    return { winners: [], openWriteInSeats: 0, tieAtCutoff: false, writeInLead: false };
+    return {
+      winners: [],
+      openWriteInSeats: 0,
+      tieAtCutoff: false,
+      writeInLead: false,
+      advancementLimit: 0,
+      contested: null,
+      unopposed: false,
+    };
   }
+  const isPrimary =
+    options?.isPrimary ??
+    (tally.electionLabel !== null && /\bprimary\b/iu.test(tally.electionLabel));
+  const advancementLimit = effectiveContestSeatLimit({
+    state: 'MN',
+    kind: isPrimary ? 'primary' : 'general',
+    party: tally.partyText,
+    magnitude: seats,
+  });
+
   type RankedEntry =
     | {
         readonly kind: 'candidate';
@@ -857,13 +911,13 @@ export function mnContestWinners(
     return 0;
   });
 
-  const cutoffEntry = ranked[seats - 1];
-  const nextEntry = ranked[seats];
+  const cutoffEntry = ranked[advancementLimit - 1];
+  const nextEntry = ranked[advancementLimit];
   const tieAtCutoff =
     cutoffEntry !== undefined && nextEntry !== undefined && cutoffEntry.votes === nextEntry.votes;
   const eligible = tieAtCutoff
     ? ranked.filter((entry) => entry.votes > cutoffEntry.votes)
-    : ranked.slice(0, seats);
+    : ranked.slice(0, advancementLimit);
 
   const winners: ContestTally['candidates'][number][] = [];
   let openWriteInSeats = 0;
@@ -876,6 +930,47 @@ export function mnContestWinners(
   }
   const top = ranked[0];
   const writeInLead = top?.kind === 'aggregate_writein';
+  const namedBallotCandidateCount = tally.candidates.filter((c) => !c.writeIn).length;
+  const namedWriteInVotes = tally.candidates
+    .filter((c) => c.writeIn)
+    .reduce((sum, c) => sum + c.votes, 0);
+  const totalVotes = tally.candidates.reduce((sum, c) => sum + c.votes, 0) + tally.writeInTotal;
+  const writeInWonOrHeldSeat =
+    openWriteInSeats > 0 || winners.some((candidate) => candidate.writeIn);
+  const contested = computeBallotContested({
+    namedBallotCandidateCount,
+    seatLimit: advancementLimit,
+    totalVotes,
+    totalWriteInVotes: namedWriteInVotes + tally.writeInTotal,
+    writeInWonOrHeldSeat,
+    hasCutoffTie: tieAtCutoff,
+  });
+
+  return {
+    winners,
+    openWriteInSeats,
+    tieAtCutoff,
+    writeInLead,
+    advancementLimit,
+    contested,
+    unopposed: contested === false,
+  };
+}
+
+/**
+ * Resolves winners for a Minnesota contest tally while respecting unnamed write-in leaders,
+ * ties at the last seat, and Minnesota's nonpartisan primary advancement rule.
+ */
+export function mnContestWinners(
+  tally: ContestTally,
+  magnitudeOverride?: number | null,
+  options?: { readonly isPrimary?: boolean },
+): MnContestWinners {
+  const { winners, openWriteInSeats, tieAtCutoff, writeInLead } = classifyMnContest(
+    tally,
+    magnitudeOverride,
+    options,
+  );
   return { winners, openWriteInSeats, tieAtCutoff, writeInLead };
 }
 

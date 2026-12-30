@@ -104,6 +104,7 @@ import type {
 import { QuoteRowSchema, S03_FILES, TemplateOutputSchema } from '../templates/output.ts';
 import type { QuoteRow, TemplateOutput } from '../templates/output.ts';
 import type { StateFilings } from './filings-inputs.ts';
+import type { PersonMergeCandidate } from './person-merges.ts';
 import type {
   PowerIssues,
   RecordActivityLabel,
@@ -324,6 +325,8 @@ export type BundleInputs = {
   readonly powers?: readonly PowerIssues[];
   /** What the body-level record count reads of the records outputs (D-948); null or absent without any. */
   readonly records?: RecordActivityRecords | null;
+  /** Optional candidate person merge pairs evaluated by the bundle writer's proof gate. */
+  readonly personMerges?: readonly PersonMergeCandidate[];
 };
 
 const EXTRACTION_CHECK = 'extraction';

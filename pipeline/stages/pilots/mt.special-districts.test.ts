@@ -194,6 +194,7 @@ describe('Montana special districts', () => {
         [['water-district-board', null, 4, 'mt_district_may']],
       ],
       ['irrigation-or-drainage-district', false, []],
+      ['library-district', true, [['special-district-other', 5, 4, 'mt_district_may']]],
     ]);
     // A board whose groups no source gives stands with no stagger, so its years read "not known
     // yet" (D-923).
@@ -224,7 +225,8 @@ describe('Montana special districts', () => {
       'housing-authority active': 13,
       'irrigation-district active': 50,
       'irrigation-or-drainage-district active': 2,
-      'none active': 222,
+      'library-district active': 3,
+      'none active': 219,
       'resort-area-district active': 3,
       'rural-fire-district active': 186,
     });
@@ -244,6 +246,11 @@ describe('Montana special districts', () => {
     expect(blocks.get('151190')).toBe('county-water-and-sewer-district'); // Riverside Sewer and Water Maintenance District
     expect(blocks.get('108128')).toBe('county-water-and-sewer-district'); // Beaverhead-Jackson Water & Sewer
     expect(blocks.get('151292')).toBe('county-water-and-sewer-district'); // Mill Creek Water District
+    expect(blocks.get('220169')).toBe('library-district'); // Plains Public Library District (Sanders County, 30089)
+    expect(blocks.get('236782')).toBe('library-district'); // North Lake County Public Library District (Lake County, 30047)
+    expect(blocks.get('236794')).toBe('library-district'); // North Valley Independent Library District (Ravalli County, 30081)
+    const byPid6 = new Map((await listing()).map((row) => [row.pid6, row]));
+    expect(byPid6.get('236794')?.county_geoid).toBe('30081'); // Ravalli County
   });
 
   it('a landowner-voter district falls in a block with no office', async () => {
@@ -257,16 +264,14 @@ describe('Montana special districts', () => {
 
   it('an unclassified special district gets the placeholder', async () => {
     // Fire service areas are governed as the county commissioners choose (7-33-2403), cemetery and
-    // television districts by the governing body's choice (7-11-1021), library district boards have
-    // no size in statute (22-1-704, 22-1-706), and regional water authorities were not read: no
-    // block, so each gets the placeholder office.
+    // television districts by the governing body's choice (7-11-1021), and regional water
+    // authorities were not read: no block, so each gets the placeholder office.
     const blocks = await blockByPid6();
     for (const pid6 of [
       '250281', // Chief Cliff Fire Service Area
       '151191', // Big Sky Fire Department
       '151244', // Augusta Cemetery District
       '130071', // Basin Television District
-      '220169', // Plains Public Library District
       '214132', // Dry Prairie Rural Water Authority
     ]) {
       expect(blocks.get(pid6), pid6).toBeNull();
@@ -362,14 +367,17 @@ describe('Montana special districts', () => {
   });
 
   it('elections follow the schedules', () => {
-    // The four fixed-size boards are staggered (7-33-2106, 7-13-2234, 7-6-1543, 76-15-304) with no
-    // cited groups, so their election years are unknown and no election is written; the hospital
-    // district board with unknown seat count receives the annual May special-district schedule
-    // (MCA 13-1-504(1)); placeholders have no schedule.
+    // Rural fire districts (MCA 7-33-2106(1)(a), elected in part every year) and hospital
+    // districts with unknown seat count receive the annual May special-district schedule
+    // (MCA 13-1-504(1)); the remaining fixed-size staggered boards without cited groups and
+    // placeholders have no schedule.
     const offices = run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'));
     expect(offices).toHaveLength(7);
     for (const office of offices) {
-      if (office.jurisdiction_key === 'census:195037') {
+      if (
+        office.jurisdiction_key === 'census:195037' ||
+        office.jurisdiction_key === 'census:219163'
+      ) {
         expect(
           electionsOf(run, office.slug).map((e) => [e.election_date, e.kind, e.party]),
           office.title,

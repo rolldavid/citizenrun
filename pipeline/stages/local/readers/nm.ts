@@ -36,6 +36,10 @@ import {
   NM_COUNTIES_COMMISSIONERS,
   readNmCountiesCommissioners,
 } from '../../../sources/state-local-rosters/nm-counties-commissioners.ts';
+import {
+  NM_OSA_ROSTERS_KEY,
+  readNmOsaRosters,
+} from '../../../sources/audit-rosters/nm-osa-rosters.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [NM_COUNTY_CLERKS.key, (ctx) => readNewMexicoCountyClerks(ctx)],
@@ -47,6 +51,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NM_DISTRICT_JUDGES.key, (ctx) => readNmDistrictJudges(ctx)],
   [NM_METRO_JUDGES.key, (ctx) => readNmMetroJudges(ctx)],
   [NM_DEMOCRATIC_COUNTY_OFFICERS.key, (ctx) => readNmDemocraticCountyOfficers(ctx)],
+  [NM_OSA_ROSTERS_KEY, (ctx) => readNmOsaRosters(ctx)],
   civicPatchVerifiedReader('NM'),
 ];
 

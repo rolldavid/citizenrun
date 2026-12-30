@@ -336,6 +336,60 @@ describe('table data decoding', () => {
       expect(Object.keys(rows[0] ?? {})).toEqual(['id', 'name']);
     });
 
+    it('bill decodes latest_action_description, latest_action_date, and latest_passage_date verbatim when present', async () => {
+      const columns = [
+        'id',
+        'identifier',
+        'title',
+        'classification',
+        'subject',
+        'legislative_session_id',
+        'from_organization_id',
+        'first_action_date',
+        'latest_action_date',
+        'latest_action_description',
+        'latest_passage_date',
+      ];
+      const rows = await all(
+        buildDataBlock(
+          77,
+          [
+            [
+              'ocd-bill/00000000-0000-4000-8000-000000000001',
+              'HB 101',
+              'Fixture Act',
+              '{bill}',
+              '{Education}',
+              'sess-1',
+              'org-house',
+              '2025-01-10',
+              '2025-04-15',
+              'Referred to Committee on Appropriations',
+              '2025-04-10',
+            ],
+          ],
+          19,
+        ),
+        columns,
+        'opencivicdata_bill',
+      );
+      expect(rows).toEqual([
+        {
+          id: 'ocd-bill/00000000-0000-4000-8000-000000000001',
+          identifier: 'HB 101',
+          title: 'Fixture Act',
+          classification: '{bill}',
+          subject: '{Education}',
+          legislative_session_id: 'sess-1',
+          from_organization_id: 'org-house',
+          first_action_date: '2025-01-10',
+          latest_action_description: 'Referred to Committee on Appropriations',
+          latest_action_date: '2025-04-15',
+          latest_passage_date: '2025-04-10',
+        },
+      ]);
+    });
+
     it('missing column fails', async () => {
       let thrown: unknown = null;
       try {

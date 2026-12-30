@@ -12698,6 +12698,37 @@
   max_bytes: 12000000
   notes: 'Putnam County 2026 Township Trustee Contacts PDF covering all 15 townships with chair/vice-chair/fiscal-officer markers and recurring meeting schedules; strips phones, emails, and township house addresses.'
 
+- directory: oh-putnam-villages-directory
+  state: OH
+  county: Putnam
+  county_geoid: '39137'
+  publisher: Putnam County
+  landing_url: https://putnamcountyohio.gov/wp-content/uploads/2026/07/Village-Contact-Page-26.1.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://putnamcountyohio.gov/wp-content/uploads/2026/07/Village-Contact-Page-26.1.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - village administrator
+    - administrator
+    - fiscal officer
+    - zoning
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-07'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Putnam County 2026 Village Officials PDF covering all 15 villages (mayor and council, naming council members on seats nobody stood for); strips appointed fiscal officers, administrators, addresses, phones, and emails.'
+
 - directory: oh-scioto-townships-directory
   state: OH
   county: Scioto
@@ -13903,6 +13934,38 @@
   name_order: first_last
   max_bytes: 12000000
   notes: 'Wyandot County Township Trustees PDF covering all 13 townships with explicit Term Expires dates and sanitized meeting schedules; drops the 26 trustees whose terms expired 2025-12-31 while retaining active 2027-12-31 trustees and 2028-03-31 fiscal officers.'
+
+- directory: oh-wyandot-villages-directory
+  state: OH
+  county: Wyandot
+  county_geoid: '39175'
+  publisher: Wyandot County Board of Elections
+  landing_url: https://www.boe.ohio.gov/wyandot/c/upload/Election_VillageOfficials.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.boe.ohio.gov/wyandot/c/upload/Election_VillageOfficials.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: same_line
+  skip_words:
+    - fiscal officer
+    - administrator
+    - zoning
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-11-23'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - village
+    - city
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Primary source: Wyandot County Board of Elections November 23, 2026 city, village, and school officials PDF with term start and end dates plus explicit VACANT lines; strips home addresses, phones, and emails.'
 
 - directory: mo-knox-municipal-directory
   state: MO
@@ -18437,3 +18500,58 @@
   column_split: false
   name_order: first_last
   notes: Cumberland County 2026 Directory PDF covering 14 municipalities, used strictly as fallback for boards missed by statewide NJ sources.
+
+- directory: ca-fresno-special-district-directory
+  state: CA
+  county: Fresno
+  county_geoid: '06019'
+  publisher: Fresno County Clerk / Registrar of Voters
+  landing_url: https://www2.fresnocountyca.gov/2850/post/bdmember.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www2.fresnocountyca.gov/2850/post/bdmember.pdf
+    pick: direct
+  format: pdf
+  shape: ca_registrar_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-01-05'
+  turnover_hold_on: null
+  edition_date: '2026-12-22'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 15000000
+  notes: 'Fresno County Clerk / Registrar of Voters Special District Board Member Roster PDF (22 December 2026, 44 boards) on www2.fresnocountyca.gov; decodes E, AE, AB, AD, and EX term dates, strips all postal addresses, phones, and emails, emits explicit empty seats with edition date, drops expired terms, and marks cross-county irrigation districts as Fresno-only partial slices.'
+
+- directory: sc-upper-savannah-regional-directory
+  state: SC
+  county: Greenwood
+  county_geoid: '45047'
+  publisher: Upper Savannah Council of Governments
+  landing_url: https://www.uppersavannah.com/wp-content/uploads/2026/04/REG2026-1.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.uppersavannah.com/wp-content/uploads/2026/04/REG2026-1.pdf
+    pick: direct
+  format: pdf
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-04-30'
+  turnover_hold_on: null
+  edition_date: '2026-04-01'
+  last_election_date: '2026-11-03'
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 15000000
+  notes: 'Upper Savannah Council of Governments Regional Directory PDF (April 2026, 30 local governments across Abbeville, Edgefield, Greenwood, Laurens, McCormick, and Saluda counties); skips legislator pages containing home addresses, takes Mayor and Council Members through Departments only, emits Abbeville vacant mayor explicitly, and stamps edition date 2026-04-01 so November 3, 2026 county election results supersede county council seats.'

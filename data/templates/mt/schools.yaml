@@ -98,6 +98,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0200/part_0010/section_0050/0200-0200-0010-0050.html'
+          quote: 'Except as provided in subsection (5), the first Tuesday after the first Monday in May of each year is the regular school election day.'
+          citation: 'MCA 20-20-105(1)'
       - key: 'second-class-school-board'
         office_type: 'school-board'
         applies_to:
@@ -178,6 +183,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0200/part_0010/section_0050/0200-0200-0010-0050.html'
+          quote: 'Except as provided in subsection (5), the first Tuesday after the first Monday in May of each year is the regular school election day.'
+          citation: 'MCA 20-20-105(1)'
       - key: 'third-class-school-board'
         office_type: 'school-board'
         applies_to:
@@ -258,6 +268,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0200/part_0010/section_0050/0200-0200-0010-0050.html'
+          quote: 'Except as provided in subsection (5), the first Tuesday after the first Monday in May of each year is the regular school election day.'
+          citation: 'MCA 20-20-105(1)'
       - key: 'school-board'
         office_type: 'school-board'
         applies_to: null
@@ -328,6 +343,11 @@ government_types:
         wikidata_position: null
         roster_url: null
         seat_count_known: false
+        elected_in_part:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0200/part_0010/section_0050/0200-0200-0010-0050.html'
+          quote: 'Except as provided in subsection (5), the first Tuesday after the first Monday in May of each year is the regular school election day.'
+          citation: 'MCA 20-20-105(1)'
   - key: 'high-school-district'
     kind: 'school_district'
     unit_type_codes: null
@@ -443,6 +463,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0210/0200-0150-0020-0210.html'
+          quote: '(1) After organization, the registered electors of the community college district qualified to vote under the provisions of 20-20-301 shall annually vote for trustees on the regular school election day provided for in 20-20-105 (1).'
+          citation: 'MCA 20-15-221(1)'
   - key: 'county'
     offices:
       - key: 'county-superintendent-of-schools'
