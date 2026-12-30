@@ -635,7 +635,7 @@ export const size = {
   mapCard: 180, // the height of the map in a page's district card on a phone
   mapCardWide: 220, // the same from medium up
   placePicture: { inset: 64, still: { width: 272, height: 152 } }, // where a place is in its state: in a map's corner, and in the map's stead
-  heroPlate: { base: 104, wide: 120 }, // the drawing's plate on a page's hero; wide at expanded
+  heroPlate: { small: 72, base: 104, wide: 120 }, // the plate on a page's hero: small beside a long name, wide at expanded
   personPhoto: 240, // the widest a whole photo is drawn on a person's page
   qrCode: 160,
   authButtonMax: 400, // the widest a sign-in provider button is drawn

@@ -116,7 +116,6 @@ import { Popover } from '@/ui/components/popover';
 import { PositionSummary } from '@/ui/components/position-summary';
 import type { PositionSummaryProps } from '@/ui/components/position-summary';
 import { InteractionPreview, Pressable } from '@/ui/components/pressable';
-import { CandidateHeader } from '@/ui/components/candidate-header';
 import { LeavePopover } from '@/ui/components/leave-popover';
 import type { LeavePopoverProps } from '@/ui/components/leave-popover';
 import { MapCard } from '@/ui/components/map-card';
@@ -340,7 +339,6 @@ import * as pillFixtures from '@/ui/components/pill.fixtures';
 import * as popoverFixtures from '@/ui/components/popover.fixtures';
 import * as positionSummaryFixtures from '@/ui/components/position-summary.fixtures';
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
-import * as candidateHeaderFixtures from '@/ui/components/candidate-header.fixtures';
 import * as leavePopoverFixtures from '@/ui/components/leave-popover.fixtures';
 import * as mapCardFixtures from '@/ui/components/map-card.fixtures';
 import * as profileHeaderFixtures from '@/ui/components/profile-header.fixtures';
@@ -2500,13 +2498,6 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   )),
   section('C-OfficeTile', 'office-tile', 'narrow', OfficeTile, officeTileFixtures),
   section('C-ProfileHeader', 'profile-header', 'wide', ProfileHeader, profileHeaderFixtures),
-  section(
-    'C-CandidateHeader',
-    'candidate-header',
-    'wide',
-    CandidateHeader,
-    candidateHeaderFixtures,
-  ),
   section('C-MapCard', 'map-card', 'wide', MapCard, mapCardFixtures),
   fixtureSection<LeavePopoverProps>(
     'C-LeavePopover',

@@ -1,5 +1,4 @@
-import { useMapStyle } from '../data/use-map-style';
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
 import { usePublicPageChrome } from '@/features/nudges';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
@@ -23,16 +22,14 @@ import type { ViewerIssue } from '@/lib/view-models/win.types';
 import { useViewerPresence } from '@/lib/viewer';
 import { links } from '@/platform/links';
 
-import { personPlaceholderFromPage } from '../data/person-page-data';
+import { useMapStyle } from '../data/use-map-style';
 import { useClaimPerson } from '../data/use-claim-person';
 import { useHelpOffer } from '../data/use-help-offer';
-import { usePerson } from '../data/use-person';
-import { usePersonPageAnswer } from '../data/use-person-page-answer';
 import { useTogglePersonFollow } from '../data/use-person-follow';
 import { useSavePersonLinks } from '../data/use-person-links';
 import { usePersonPhoto } from '../data/use-person-photo';
 import { useSeatOffice } from '../data/use-seat-office';
-import { useUserProfileQuery } from '../data/user-queries';
+import { useUserProfileQuery } from '../data/use-user-profile';
 
 import {
   buildPerson,
@@ -54,6 +51,7 @@ import type {
   PersonViewModel,
 } from './person.types';
 import { personSubject } from './sign-up-subject';
+import type { PersonFirst } from './use-person-first';
 
 /** The claim dialog: 'asked' was pressed before it was known who is here. */
 type ClaimStep = 'closed' | 'asked' | 'open';
@@ -67,20 +65,13 @@ const NO_ISSUES: readonly ViewerIssue[] = [];
  */
 const OWNER_WAIT_MS = 800;
 
-/** SCR-c-slug. */
-export function usePersonViewModel(slug: string): PersonViewModel {
-  // The page's own data and the public footer, asked for on every render and every platform; only
-  // their results are gated.
-  const answer = usePersonPageAnswer(slug);
+/** SCR-c-slug, from what the screen asked for first. */
+export function usePersonViewModel(slug: string, { answer, person }: PersonFirst): PersonViewModel {
+  // The public footer is asked for on every render and every platform; only its result is gated.
   const chrome = usePublicPageChrome(`/c/${slug}`);
   const presence = useViewerPresence();
   // While the session is not known yet the visitor counts as having none.
   const publicPage = links.appPromotionSupported && presence !== 'signedIn' ? chrome : null;
-  const placeholder = useMemo(
-    () => (answer === null ? null : personPlaceholderFromPage(answer)),
-    [answer],
-  );
-  const person = usePerson(slug, placeholder);
   const detail = person.data;
   const currentSeat = detail?.seats.find((seat) => seat.current) ?? null;
   const seatSlug = currentSeat?.office.slug ?? null;

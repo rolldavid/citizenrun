@@ -21,6 +21,9 @@ import { STAMP_GAP_MS, stampText } from './present-message-rows';
 import type { StampCtx } from './present-message-rows';
 import { presentSharedItem } from './present-shared-item';
 
+/** A handle as it is written. */
+const AT = '@';
+
 /** One line of a room: a time, the line over what is new, or a message. */
 export type RoomRow =
   | { kind: 'stamp'; key: string; text: string }
@@ -72,7 +75,7 @@ export function roomRows(
 }
 
 export function authorName(author: UserSummary | null, t: TFunction): string {
-  return author === null ? t('messages:room.gone') : (author.name ?? author.handle);
+  return author === null ? t('messages:room.gone') : (author.name ?? AT + author.handle);
 }
 
 /** What was sent without words: what it is. */

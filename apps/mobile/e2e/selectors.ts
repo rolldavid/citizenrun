@@ -424,22 +424,25 @@ export const SELECTORS = {
     supporterMessage: 'profile.supporter-message',
   },
   person: {
-    trackRecord: 'person.track-record',
     miniMap: 'person.mini-map',
     miniMapPart: derived(
       'person.mini-map',
       (part: 'frame' | 'credit' | 'map') => `person.mini-map-${part}`,
     ),
     screen: 'person.screen',
-    // The page's sections; Record and Funding are tabs only where the page asks for no help.
-    tab: derived('person.tab', (tab: 'record' | 'funding' | 'filings') => `person.tab-${tab}`),
-    // The office the header names, and its row beside the page.
+    // The page's folded parts, each opened by its row.
+    part: derived(
+      'person.part',
+      (id: 'votes' | 'record' | 'money' | 'filings' | 'offices' | 'background' | 'where') =>
+        `person.part-${id}`,
+    ),
+    // The office the person holds, as a row that leads to it.
     office: 'person.office',
     menu: 'person.menu',
-    // The links beside the tabs that open Funding and the Record where the page shows "I'll help".
+    // The rows that lead to Funding and the Record where the page shows "I'll help".
     fundingEntry: 'person.funding-entry',
     recordEntry: 'person.record-entry',
-    // The header's parts: the status tag, "Created from public filings" and the campaign's website.
+    // The campaign's website, under the top of the page.
     website: 'person.website',
     // The actions of a person's page. "I'll help" is the same button on an account's page.
     follow: 'person.follow',
@@ -607,6 +610,7 @@ export const SELECTORS = {
     list: 'campaigns.list',
     row: 'campaigns.row',
     view: 'campaigns.view',
+    discuss: 'campaigns.discuss',
     emptyExplore: 'campaigns.empty-explore',
   },
   system: {
@@ -660,6 +664,13 @@ export const SELECTORS = {
     showAll: derived('funding.show-all', (group: string) => `funding.show-all-${group}`),
     showMore: derived('funding.show-more', (group: string) => `funding.show-more-${group}`),
     showFewer: derived('funding.show-fewer', (group: string) => `funding.show-fewer-${group}`),
+    // On a person's page: a group's row that opens all of it, by the group's name, the row that opens
+    // who spent it, the rows of the details, the one sheet they open, and its link to a committee.
+    all: derived('funding.calm-all', (group: string) => `funding.calm-all-${group}`),
+    who: 'funding.calm-who',
+    detail: derived('funding.calm-detail', (group: string) => `funding.calm-detail-${group}`),
+    sheet: 'funding.calm-sheet',
+    sheetCommittee: 'funding.calm-committee',
     topicRows: derived('funding.topic-rows', (group: string) => `funding.topic-rows-${group}`),
     footer: 'funding.footer',
     // The campaign's own spending as filed, the state lobbying reports and where the money comes from.

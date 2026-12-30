@@ -36,9 +36,9 @@ async function insideNoSnippet(element: Locator): Promise<boolean> {
   return element.evaluate((node) => node.closest('[data-nosnippet]') !== null);
 }
 
-/** Opens a section of a person's fixture by its tab and waits until it is drawn. */
-async function openSection(page: Page, tab: 'record' | 'funding', section: Locator): Promise<void> {
-  await page.getByTestId(person.tab.id(tab)).click();
+/** Opens a section of a person's fixture by its row and waits until it is drawn. */
+async function openSection(page: Page, part: 'votes' | 'money', section: Locator): Promise<void> {
+  await page.getByTestId(person.part.id(part)).click();
   await expect(section.first()).toBeVisible();
 }
 
@@ -52,7 +52,7 @@ test.describe('record and funding may appear in snippets', () => {
   test('the Funding section on a person page is quotable', async ({ page }) => {
     const section = page.getByTestId(funding.section);
     await open(page, ROUTES.inline, page.getByTestId(person.screen));
-    await openSection(page, 'funding', section);
+    await openSection(page, 'money', section);
     await expect(section).toHaveCount(1);
     expect(await insideNoSnippet(section)).toBe(false);
     await expectNoA11yViolations(page);
@@ -75,10 +75,10 @@ test.describe('record and funding may appear in snippets', () => {
   });
 
   test('the record blocks are quotable', async ({ page }) => {
-    // The Record in its tab, on a page with Funding in the next.
+    // The votes behind their row, on a page with money behind the next.
     const section = page.getByTestId(record.section);
     await open(page, ROUTES.recordInline, page.getByTestId(person.screen));
-    await openSection(page, 'record', section);
+    await openSection(page, 'votes', section);
     await expect(section).toHaveCount(1);
     expect(await insideNoSnippet(section)).toBe(false);
     await expectNoA11yViolations(page);
@@ -93,7 +93,7 @@ test.describe('record and funding may appear in snippets', () => {
     // The Record alone, with Funding switched off.
     const alone = page.getByTestId(record.section);
     await open(page, ROUTES.recordOnly, page.getByTestId(person.screen));
-    await openSection(page, 'record', alone);
+    await openSection(page, 'votes', alone);
     await expect(alone).toHaveCount(1);
     expect(await insideNoSnippet(alone)).toBe(false);
     await expect(page.getByTestId(funding.section)).toHaveCount(0);

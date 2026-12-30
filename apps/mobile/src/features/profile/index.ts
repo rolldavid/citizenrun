@@ -1,4 +1,5 @@
-export { PersonScreen, PersonScreenView } from './screens/person-screen';
+export { PersonScreen } from './screens/person-screen';
+export { PersonScreenView } from './screens/person-screen-view';
 export type { PersonScreenProps } from './screens/person-screen';
 export type {
   PersonFundingSection,

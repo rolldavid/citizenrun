@@ -11,6 +11,7 @@ import { load } from 'cheerio';
 import { getDocumentProxy } from 'unpdf';
 import { bucketKeys } from '../../../lib/bucket.ts';
 import type { Fetcher, FetchResult } from '../../../lib/fetch/types.ts';
+import { assertHostAvailable, recordHostFailure } from '../../host-guard.ts';
 import { readRawBody, rawSnapshotKey, recordRawSnapshot } from '../../raw-snapshot.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type { AdapterContext, RawPart, RawSnapshot } from '../../types.ts';
@@ -293,9 +294,12 @@ export async function fetchOkSbe(
   deps: OkSbeDeps,
 ): Promise<RawSnapshot | null> {
   const fetcher = deps.fetcher ?? ctx.run.fetcher;
+  assertHostAvailable(ctx.run, OK_SBE_PAGE);
   const page = await fetcher.fetch({ url: OK_SBE_PAGE, class: 'adapter', state: OK_SBE_STATE });
   if (page.kind !== 'ok') {
-    throw okSbeFetchError(page.kind);
+    throw page.kind === 'not_modified'
+      ? new FilingFetchError('fetch_failed')
+      : recordHostFailure(ctx.run, OK_SBE_PAGE, page);
   }
   const html = await ctx.run.bucket.getBytes(page.cacheKey);
   if (html === null) {
@@ -318,6 +322,7 @@ export async function fetchOkSbe(
     hhmmssOf(started),
     'pdf',
   );
+  assertHostAvailable(ctx.run, book.url);
   const result = await fetcher.download(
     {
       url: book.url,
@@ -332,7 +337,7 @@ export async function fetchOkSbe(
     return null;
   }
   if (result.kind !== 'ok') {
-    throw okSbeFetchError(result.kind);
+    throw recordHostFailure(ctx.run, book.url, result);
   }
   await recordRawSnapshot(ctx.run.bucket, {
     bodyKey: pdfKey,

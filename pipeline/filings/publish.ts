@@ -14,14 +14,23 @@ import { z } from 'zod';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import {
+  OverdueSourceAlertSchema,
+  readDailyDuePlan,
+  reconcileDailyDuePlan,
+  writeDailyDuePlan,
+} from './due-plan.ts';
+import type { OverdueSourceAlert } from './due-plan.ts';
+import {
+  NATIONAL_ROW_STATES,
   NATIONAL_STATE,
   NationalChecksSchema,
   changedSincePublication,
   publishSources,
+  readRunPlan,
   readRunRecords,
 } from './run.ts';
 import type { Publication, RunStateRecord } from './run.ts';
-import { readAttempts, readPublished, writeAttempts } from './state-files.ts';
+import { readAttempts, readPublished, readSourceSnapshot, writeAttempts } from './state-files.ts';
 import type { AttemptsFile } from './state-files.ts';
 import { watchedRegistrationChanges } from './watched.ts';
 import type { RegistrationPageChange } from './watched.ts';
@@ -86,6 +95,8 @@ export const FilingsReportSchema = z.strictObject({
   ),
   /** The national sources' checks when they ran this run; the OpenFEC check reads `skipped` without a key. */
   national: NationalChecksSchema.nullable(),
+  /** Per-source overdue/incomplete alerts for planned due sources without a comparable read. */
+  overdue_alerts: z.array(OverdueSourceAlertSchema).optional(),
 });
 export type FilingsReport = z.infer<typeof FilingsReportSchema>;
 
@@ -94,6 +105,8 @@ export type PublishRunDeps = {
   readonly writerRevision?: number;
   /** The watched registration pages' changes since a UTC day (`watchedRegistrationChanges` by default). */
   readonly watched?: (ctx: RunContext, since: string) => Promise<RegistrationPageChange[]>;
+  /** Local-only sources excluded from automatic overdue retry eligibility. */
+  readonly localOnly?: ReadonlySet<string>;
 };
 
 export type PublishRunResult = {
@@ -212,6 +225,64 @@ export async function publishRun(
   for (const entry of attempted) {
     newKeys[entry.source] = (newKeys[entry.source] ?? 0) + entry.new_keys;
   }
+
+  let overdueAlerts: readonly OverdueSourceAlert[] = [];
+  const dailyPlan = await readDailyDuePlan(ctx.bucket, ctx.today);
+  if (dailyPlan !== null) {
+    const runPlan = await readRunPlan(ctx.bucket, runId);
+    const plannedSources =
+      runPlan === null
+        ? null
+        : new Set([
+            ...Object.values(runPlan.sources).flat(),
+            ...Object.values(runPlan.snapshot_sources).flat(),
+          ]);
+    const preservedEvidenceBySource = new Map<string, string | null>();
+    for (const entry of dailyPlan.entries) {
+      if (entry.kind !== 'adapter') continue;
+      let snap = null;
+      if (entry.state === NATIONAL_STATE) {
+        for (const rowState of NATIONAL_ROW_STATES) {
+          snap = await readSourceSnapshot(ctx.bucket, rowState, entry.identity.source);
+          if (snap !== null) break;
+        }
+      } else {
+        snap = await readSourceSnapshot(ctx.bucket, entry.state, entry.identity.source);
+      }
+      preservedEvidenceBySource.set(entry.identity.source, snap?.fetched_at ?? null);
+    }
+    const reconciled = reconcileDailyDuePlan({
+      dailyPlan,
+      runId,
+      plannedSources,
+      receipts: attempted,
+      now: ctx.now,
+      preservedEvidenceBySource,
+      ...(deps.localOnly === undefined ? {} : { localOnly: deps.localOnly }),
+    });
+    overdueAlerts = reconciled.alerts;
+    if (!ctx.bucket.dryRun) {
+      await writeDailyDuePlan(ctx.bucket, reconciled.updatedPlan);
+    }
+    for (const alert of overdueAlerts) {
+      ctx.log.warn('filings.source_overdue_alert', {
+        runId,
+        source: alert.identity.source,
+        state: alert.state,
+        issuer: alert.identity.issuer,
+        scope: alert.identity.scope,
+        expectedPublicationDay: alert.identity.expected_publication_day,
+        track: alert.identity.track,
+        alertStatus: alert.alert_status,
+        reason: alert.reason,
+        preservedEvidenceAt: alert.preserved_evidence_at,
+        evidenceAgeHours: alert.evidence_age_hours,
+        retryEligible: alert.retry_eligible,
+        publicationStatus: publication.status,
+      });
+    }
+  }
+
   const report = FilingsReportSchema.parse({
     version: 1,
     run_id: runId,
@@ -239,6 +310,7 @@ export async function publishRun(
       day: page.day,
     })),
     national,
+    ...(overdueAlerts.length > 0 ? { overdue_alerts: [...overdueAlerts] } : {}),
   });
   if (!ctx.bucket.dryRun) {
     await ctx.bucket.putJson(filingsReportKey(ctx.today, runId), report, FilingsReportSchema);

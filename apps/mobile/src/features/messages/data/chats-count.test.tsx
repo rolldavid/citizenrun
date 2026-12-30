@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { createDispatcher } from '@/lib/realtime/dispatch';
 import { liveRooms } from '@/lib/realtime/live-rooms';
-import { liveThread } from '@/lib/realtime/live-thread';
+import { liveSocket, liveThread } from '@/lib/realtime/live-thread';
 import { createRoomsElsewhere } from '@/lib/realtime/rooms-elsewhere';
 import { endSession } from '@/lib/session-generation';
 import { queryClient } from '@/platform/query-client';
@@ -68,6 +68,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   liveRooms.carry(() => false);
+  liveSocket.follow(() => false);
 });
 
 const asked = (): number => stub.requests.filter(({ path }) => path === COUNTS).length;
@@ -85,9 +86,12 @@ async function menu<T>(use: () => T) {
     rerender,
     it: () => result.current.it,
     becomes: (count: number) =>
-      waitFor(() => {
-        expect(result.current.count).toBe(count);
-      }),
+      waitFor(
+        () => {
+          expect(result.current.count).toBe(count);
+        },
+        { timeout: 2_000 },
+      ),
   };
 }
 
@@ -147,6 +151,23 @@ describe('the number on Chats follows at once', () => {
     expect(asked()).toBe(1);
     await act(() => now().dm.markRead(MESSAGE));
     await becomes(1);
+  });
+
+  it('a conversation that was read, with one question beside its own event', async () => {
+    stub.use([counts, less('POST', `/v1/conversations/${DM}/read`, null)]);
+    const { client, it: now, becomes } = await menu(() => useConversationActions(DM));
+    liveSocket.follow(() => true);
+    await act(async () => {
+      const marked = now().markRead(MESSAGE);
+      await vi.waitFor(() => {
+        expect(threads).toBe(2);
+      });
+      createDispatcher(client, liveThread).dispatch({ type: 'unread', messages: 0, requests: 0 });
+      await marked;
+    });
+    await becomes(2);
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
+    expect(asked()).toBe(2);
   });
 
   it('a chat that was muted', async () => {

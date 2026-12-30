@@ -5,6 +5,7 @@ import {
   roomJoinIntents,
   roomMembers,
   rooms,
+  users,
 } from '@citizenrun/db';
 import { insertFollow, insertOffice } from '@citizenrun/db/testing';
 import { ChatsPageSchema, ChatsUnreadSchema, newId } from '@citizenrun/shared';
@@ -121,6 +122,10 @@ describe('the list of chats', () => {
     expect(ids(await chats('?filter=dm'))).toEqual([dm]);
     expect(ids(await chats('?filter=group'))).toEqual([groupId]);
     expect(ids(await chats('?filter=discussion'))).toEqual([roomId]);
+
+    // Somebody without a name is written as everywhere, by the handle.
+    await db().update(users).set({ name: null }).where(eq(users.id, other.id));
+    expect(threadOf(await chats(), roomId)?.preview?.author).toBe(`@${other.handle}`);
   });
 
   it('puts who opens it before everybody else while older follows are filled in', async () => {

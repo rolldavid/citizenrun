@@ -23,6 +23,7 @@ import { BrowserExportError, openBrowserSession } from '../../../lib/fetch/brows
 import type { FormBrowserSession } from '../../../lib/fetch/browser.ts';
 import type { PipelineFetcher } from '../../../lib/fetch/fetcher.ts';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
+import { assertHostAvailable, recordHostAccessStop } from '../../host-guard.ts';
 import { filingKey } from '../../filing-key.ts';
 import { joinNameColumns, nameParts } from '../../name-parts.ts';
 import { putRawSnapshot } from '../../raw-snapshot.ts';
@@ -406,16 +407,19 @@ export const NM_SOS_LIVE_DEPS: NmSosDeps = {
 };
 
 /** The fetch layer's refusal as the adapter's: a refusal `disallowed`, a challenge `challenge`, anything else `fetch_failed`. */
-function asFetchError(error: unknown): FilingFetchError {
+function asFetchError(run: AdapterContext['run'], error: unknown): FilingFetchError {
   if (error instanceof FilingFetchError) {
+    if (error.reason === 'disallowed' || error.reason === 'challenge') {
+      return recordHostAccessStop(run, NM_LIST_URL, error.reason);
+    }
     return error;
   }
   if (error instanceof BrowserExportError) {
     switch (error.result) {
       case 'disallowed':
-        return new FilingFetchError('disallowed');
+        return recordHostAccessStop(run, NM_LIST_URL, 'disallowed');
       case 'challenge':
-        return new FilingFetchError('challenge');
+        return recordHostAccessStop(run, NM_LIST_URL, 'challenge');
       case 'error':
         return new FilingFetchError('fetch_failed');
     }
@@ -454,17 +458,18 @@ async function readList(session: NmSosSession): Promise<Uint8Array> {
 
 /** The adapter's fetch: the list read in one session, then putRawSnapshot. Never null (the source answers no conditional request). */
 async function fetchWith(ctx: AdapterContext, deps: NmSosDeps): Promise<RawSnapshot> {
+  assertHostAvailable(ctx.run, NM_LIST_URL);
   let session: NmSosSession;
   try {
     session = await deps.openSession(ctx);
   } catch (error) {
-    throw asFetchError(error);
+    throw asFetchError(ctx.run, error);
   }
   let body: Uint8Array;
   try {
     body = await readList(session);
   } catch (error) {
-    throw asFetchError(error);
+    throw asFetchError(ctx.run, error);
   } finally {
     await session.close();
   }

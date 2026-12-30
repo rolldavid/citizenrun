@@ -398,6 +398,8 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     showAll: Readonly<Record<string, ShowAllState<Row> | undefined>>;
     /** The names of the groups whose "Show all" is open. */
     expanded: ReadonlySet<string>;
+    /** How many rows of a group stand before "Show all". Default 3. */
+    first?: number;
     onShowAll: (group: Name) => void;
     onShowFewer: (group: Name) => void;
     /** The rows a topic line named, for the campaign and earmarked groups of this period. */
@@ -519,7 +521,8 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
         ? state.rows
         : group.rows;
     // A row a link names stands among the first ones wherever it is.
-    const isFirst = (row: MoneyRowProps, at: number): boolean => at < GROUP_FIRST || row.focused;
+    const isFirst = (row: MoneyRowProps, at: number): boolean =>
+      at < (bind.first ?? GROUP_FIRST) || row.focused;
     const weighed: Weighed[] = [];
     for (const row of sent) {
       if (row.underReview) continue;

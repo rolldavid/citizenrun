@@ -2,6 +2,7 @@ import type { Me, WsServerFrame } from '@citizenrun/shared';
 import type { UnreadMessageCounts } from '@citizenrun/shared/api';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
+import { CHATS_EVERY_MS } from './chats-reads';
 import type { LiveThread } from './live-thread';
 import { COMPANION_MS, pageReads } from './page-reads-holder';
 import { liveKeys } from './query-keys';
@@ -46,7 +47,11 @@ export function createDispatcher(queryClient: QueryClient, liveThread: LiveThrea
       case 'message':
       case 'request':
         messageAt = Date.now();
-        refreshChats(queryClient);
+        // One in the chat on screen is read in a moment, and is not counted before.
+        refreshChats(
+          queryClient,
+          frame.conversationId === liveThread.get() ? CHATS_EVERY_MS : undefined,
+        );
         if (parts === null) readAllOf(frame.conversationId);
         else {
           const messageId = frame.type === 'message' ? frame.messageId : null;

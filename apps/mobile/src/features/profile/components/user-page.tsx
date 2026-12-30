@@ -28,6 +28,9 @@ import { useUserT } from './use-user-t';
 import { UserHeader } from './user-header';
 import { USER_TEST_IDS } from './user-test-ids';
 
+// The title of the account's public page comes with the page itself.
+export { UserDocumentTitle } from './user-document-title';
+
 type ReadyUser = Extract<UserProfileViewModel, { status: 'ready' }>;
 type RunningItem = ReadyUser['data']['running'][number];
 type AppBar = NonNullable<ScreenProps['appBar']>;

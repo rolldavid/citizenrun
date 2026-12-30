@@ -13,6 +13,7 @@ import {
   users,
 } from '../schema/index.ts';
 import {
+  captureOsEvents,
   getTestDb,
   insertOffice,
   insertPerson,
@@ -400,6 +401,26 @@ describe('leaving and coming back', () => {
 
     expect(await seats(roomId)).toBe(1);
     expect(await leave(roomId, await user(), 1)).toEqual({ outcome: 'not_member' });
+  });
+
+  it('tells the person’s own open apps, once, and nobody else', async () => {
+    const subject = await officeSubject();
+    const [viewer, other] = [await user(), await user()];
+    const { roomId } = await enter(subject, viewer);
+    await enter(subject, other);
+    const live = await captureOsEvents(db());
+    try {
+      expect(await leave(roomId, viewer, 7)).toEqual({ outcome: 'changed' });
+      await live.flush();
+      expect(live.events).toEqual([]);
+      for (let n = 0; n < 3; n += 1) {
+        expect(await leave(roomId, viewer, 1)).toEqual({ outcome: 'left', epoch: 1 });
+      }
+      await live.flush();
+      expect(live.events).toEqual([{ u: viewer, t: 'room_out', r: roomId }]);
+    } finally {
+      await live.stop();
+    }
   });
 
   it('neither a follow, the fill-in nor a plain Discuss brings back who left', async () => {

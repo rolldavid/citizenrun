@@ -690,7 +690,10 @@ describe('MessageBubble', () => {
       ...STATES.theirsSent,
       quote: { author: 'Lee Fixture', text: 'Is it at seven?', onPress },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Lee Fixture. Is it at seven?' }));
+    const quoted = screen.getByRole('button', { name: 'Lee Fixture. Is it at seven?' });
+    // The shown words are the words of the name, each apart, so voice control finds the button.
+    expect(quoted.textContent).toBe('Lee Fixture Is it at seven?');
+    fireEvent.click(quoted);
     expect(onPress).toHaveBeenCalledTimes(1);
     draw({
       ...STATES.theirsSent,

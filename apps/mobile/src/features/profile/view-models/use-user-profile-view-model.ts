@@ -16,12 +16,12 @@ import { useHelpOffer } from '../data/use-help-offer';
 import { useMessageHref } from '../data/use-message-href';
 import { useUserPageAnswer } from '../data/use-user-page-answer';
 import { useUserFollowToggle } from '../data/user-follow';
-import { useUserProfileQuery } from '../data/user-queries';
+import { useUserProfileQuery } from '../data/use-user-profile';
 
 import { buildUserProfile, redirectFor } from './user-profile.build';
 import type { UserProfileViewModel } from './user-profile.types';
-import { userSubject } from './sign-up-subject';
 import { useFollowList } from './use-follow-list';
+import { userSubject } from './user-subject';
 
 type ReadyData = Extract<UserProfileViewModel, { status: 'ready' }>['data'];
 

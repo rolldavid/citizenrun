@@ -249,6 +249,7 @@ describe("a person's page fixtures", () => {
         'personFromFilings',
         'personRetired',
         'personAllUnknown',
+        'personLittleKnown',
         'personLongName',
         'personLongText',
         'personTextScale',

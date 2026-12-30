@@ -1,211 +1,66 @@
-import { assertNever } from '@citizenrun/shared';
-import type { JSX, ReactNode } from 'react';
+import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { HeaderLoading, QUIET_BLOCK } from '@/features/profile/components/header-loading';
-import { PersonDocumentTitle } from '@/features/profile/components/person-document-title';
-import { usePersonPage } from '@/features/profile/components/person-page-loader';
+import type { PersonAddress } from '@/features/profile/components/person-live';
+import { usePersonLive } from '@/features/profile/components/person-live-loader';
+import { PersonLoading } from '@/features/profile/components/person-loading';
 import { PERSON_TEST_IDS } from '@/features/profile/components/person-test-ids';
-import { PersonSectionLoading } from '@/features/profile/components/person-section-loading';
-import { errorSentence, usePersonT } from '@/features/profile/components/use-person-t';
-import { useTakeOver } from '@/features/profile/components/use-take-over';
-import type { PersonViewModel } from '@/features/profile/view-models/person.types';
-import { usePersonViewModel } from '@/features/profile/view-models/use-person-view-model';
+import { usePersonT } from '@/features/profile/components/use-person-t';
+import { usePersonFirst } from '@/features/profile/view-models/use-person-first';
 import type { DiscussSlot } from '@/lib/discuss-slot';
 import { goBack } from '@/lib/navigation';
+import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
-import { Skeleton } from '@/ui/components/skeleton';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { size, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 export type PersonScreenProps = {
   slug: string;
+  address?: PersonAddress | null;
   /** The way into the person's discussion; null draws nothing and keeps no room. */
   discuss?: DiscussSlot | null;
 };
 
 const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
-// The loading blocks stand where the header and the first section will.
-const LOADING_ASIDE: ViewStyle = { gap: space.x3 };
-const LOADING_TOP: ViewStyle = { paddingTop: space.x3 };
-const LOADING_TOP_NO_BAR: ViewStyle = { paddingTop: space.x6 };
-const LOADING_SECTION: ViewStyle = { paddingTop: space.x8, paddingBottom: space.x12 };
-const LOADING_SECTION_UNDER_TABS: ViewStyle = { paddingBottom: space.x12 };
-const LOADING_ACTION: ViewStyle = { paddingTop: space.x3 };
-const LOADING_TABS: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x3 };
+
 /** Back from a person's page: where the viewer came from, or Home on a direct load. */
 function leave(): void {
   goBack('/');
 }
 
-/** The page's frame under an app bar with no title: a loading page, or a full-screen state. */
-function Frame({ testID, children }: { testID: string; children: ReactNode }): JSX.Element {
-  return (
-    <Screen
-      width="profile"
-      appBar={{ variant: 'screen', title: null, onBack: leave }}
-      testID={testID}
-    >
-      {children}
-    </Screen>
-  );
-}
-
-/** A full-screen state of the page: its sentence is the heading. */
-function StateFrame({ children }: { children: ReactNode }): JSX.Element {
-  return (
-    <Frame testID={PERSON_TEST_IDS.screen}>
-      <View style={STATE}>{children}</View>
-    </Frame>
-  );
-}
-
 /**
- * What stands between the header and the first section where no column stands beside them: the
- * main action and the tabs.
+ * SCR-c-slug at `/c/<slug>`, and at the addresses of its votes and its money, which open their part
+ * and move the page to it. It asks for the person at once, and for the code of the page beside it:
+ * until that is here the loading blocks stand, and where it cannot be fetched the screen says so.
  */
-function ActionsLoading(): JSX.Element {
-  return (
-    <View {...QUIET_BLOCK} testID={PERSON_TEST_IDS.loadingActions}>
-      <View style={LOADING_ACTION}>
-        <Skeleton shape="block" height={size.button} />
-      </View>
-      <View style={LOADING_TABS}>
-        <Skeleton shape="block" height={size.target} />
-      </View>
-    </View>
-  );
-}
-
-/** The page while it loads: blocks in the shape of the header, then of the first section. */
-function PersonLoading(): JSX.Element {
-  const layout = useBreakpoint();
-  const compact = layout.breakpoint === 'compact';
-  const expanded = layout.breakpoint === 'expanded';
-  return (
-    <Screen
-      width="page"
-      // From medium up the loaded page has no bar, and at expanded it has a column beside it, so
-      // nothing moves when it arrives.
-      appBar={compact ? { variant: 'screen', title: null, onBack: leave } : null}
-      aside={
-        <View {...QUIET_BLOCK} style={LOADING_ASIDE}>
-          <Skeleton shape="block" height={size.mapCardWide + size.target} />
-        </View>
-      }
-      testID={PERSON_TEST_IDS.loading}
-    >
-      <View style={compact ? LOADING_TOP : LOADING_TOP_NO_BAR}>
-        <HeaderLoading avatar="candidate" />
-        {expanded ? null : <ActionsLoading />}
-      </View>
-      <View
-        {...QUIET_BLOCK}
-        style={expanded ? LOADING_SECTION : LOADING_SECTION_UNDER_TABS}
-        testID={PERSON_TEST_IDS.sectionLoading}
-      >
-        <PersonSectionLoading />
-      </View>
-    </Screen>
-  );
-}
-
-/** SCR-c-slug: a person's page in every state of its view-model, all of them one visit. */
-export function PersonScreenView({
-  vm,
+export function PersonScreen({
+  slug,
+  address = null,
   discuss = null,
-}: {
-  vm: PersonViewModel;
-  discuss?: DiscussSlot | null;
-}): JSX.Element {
+}: PersonScreenProps): JSX.Element {
+  const t = usePersonT();
+  const first = usePersonFirst(slug);
+  const { parts, failed, retry } = usePersonLive();
+  // The sentence is the screen's own: the server's first view leaves for it.
+  usePublicHeroRemoval({ tookPageData: true, chromeShown: false, ready: failed });
   return (
     <ScreenVisit>
-      <PersonStates vm={vm} discuss={discuss} />
-    </ScreenVisit>
-  );
-}
-
-function PersonStates({
-  vm,
-  discuss,
-}: {
-  vm: PersonViewModel;
-  discuss: DiscussSlot | null;
-}): JSX.Element {
-  const t = usePersonT();
-  // What draws a loaded person arrives on demand, asked for while the person is on the way.
-  const page = usePersonPage();
-  // The server's #os-hero stays while the loading blocks stand under it, and leaves in the commit
-  // that first draws the person, or the sentence that says the page's code could not be fetched.
-  useTakeOver(
-    vm.status === 'ready' ? vm.data.publicPage : null,
-    vm.status === 'ready' && (page.parts !== null || page.failed),
-  );
-  switch (vm.status) {
-    case 'loading':
-      return <PersonLoading />;
-    case 'error':
-      if (vm.code === 'not_found') {
-        return (
-          <StateFrame>
-            <EmptyState
-              kind="empty"
-              art="chair"
-              headingLevel={1}
-              title={t('profile:notFound.title')}
-              action={{
-                label: t('profile:notFound.home'),
-                href: '/',
-                testID: PERSON_TEST_IDS.notFoundAction,
-              }}
-            />
-          </StateFrame>
-        );
-      }
-      return (
-        <StateFrame>
-          <EmptyState
-            kind="error"
-            art="chair"
-            headingLevel={1}
-            title={t('common:states.errorTitle')}
-            body={errorSentence(vm.code, t)}
-            action={{
-              label: t('common:ui.retry'),
-              onPress: vm.onRetry,
-              testID: PERSON_TEST_IDS.retry,
-            }}
-          />
-        </StateFrame>
-      );
-    case 'offline':
-      return (
-        <StateFrame>
-          <EmptyState
-            art="chair"
-            headingLevel={1}
-            title={t('common:states.offlineTitle')}
-            body={t('common:states.offlineBody')}
-            action={{
-              label: t('common:ui.retry'),
-              onPress: vm.onRetry,
-              testID: PERSON_TEST_IDS.retry,
-            }}
-          />
-        </StateFrame>
-      );
-    case 'ready':
-      if (page.parts !== null) {
-        return <page.parts.PersonPage vm={vm} onBack={leave} discuss={discuss} />;
-      }
-      // The person has answered before the code that draws the page: the loading blocks stay
-      // until it arrives. When it cannot be fetched, the screen says so and offers another try.
-      if (page.failed) {
-        return (
-          <StateFrame>
+      {parts === null ? (
+        <head.Title>
+          {t('common:documentTitle', { title: t('profile:person.documentTitle') })}
+        </head.Title>
+      ) : null}
+      {parts !== null ? (
+        <parts.PersonLive slug={slug} first={first} address={address} discuss={discuss} />
+      ) : failed ? (
+        <Screen
+          width="profile"
+          appBar={{ variant: 'screen', title: null, onBack: leave }}
+          testID={PERSON_TEST_IDS.screen}
+        >
+          <View style={STATE}>
             <EmptyState
               kind="error"
               art="chair"
@@ -214,33 +69,15 @@ function PersonStates({
               body={t('errors:generic')}
               action={{
                 label: t('common:ui.retry'),
-                onPress: page.retry,
+                onPress: retry,
                 testID: PERSON_TEST_IDS.retry,
               }}
             />
-          </StateFrame>
-        );
-      }
-      return <PersonLoading />;
-    default:
-      return assertNever(vm);
-  }
-}
-
-export function PersonScreen({ slug, discuss = null }: PersonScreenProps): JSX.Element {
-  const t = usePersonT();
-  const vm = usePersonViewModel(slug);
-  return (
-    <>
-      {/* One title a status: the title of the person's public page once the person is known. */}
-      {vm.status === 'ready' ? (
-        <PersonDocumentTitle person={vm.data.person} />
+          </View>
+        </Screen>
       ) : (
-        <head.Title>
-          {t('common:documentTitle', { title: t('profile:person.documentTitle') })}
-        </head.Title>
+        <PersonLoading onBack={leave} />
       )}
-      <PersonScreenView vm={vm} discuss={discuss} />
-    </>
+    </ScreenVisit>
   );
 }

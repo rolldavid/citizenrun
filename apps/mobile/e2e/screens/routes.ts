@@ -1384,12 +1384,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-candidate-header',
-    path: '/dev/gallery?only=candidate-header',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-map-card',
     path: '/dev/gallery?only=map-card',
     auth: 'none',
@@ -2366,12 +2360,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-pending-action-row-x130',
     path: '/dev/gallery?only=pending-action-row&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-candidate-header-x130',
-    path: '/dev/gallery?only=candidate-header&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -3954,6 +3942,7 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'c-slug-person-from-filings', path: '/dev/screens/c-slug/personFromFilings', auth: 'none' },
   { id: 'c-slug-person-retired', path: '/dev/screens/c-slug/personRetired', auth: 'none' },
   { id: 'c-slug-person-all-unknown', path: '/dev/screens/c-slug/personAllUnknown', auth: 'none' },
+  { id: 'c-slug-person-little-known', path: '/dev/screens/c-slug/personLittleKnown', auth: 'none' },
   { id: 'c-slug-person-long-name', path: '/dev/screens/c-slug/personLongName', auth: 'none' },
   {
     id: 'c-slug-person-long-text',
@@ -7199,6 +7188,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/c-slug/personTrackRecordNotKnown',
     auth: 'none',
   },
+  { id: 'c-slug-person-filled', path: '/dev/screens/c-slug/personFilled', auth: 'none' },
   // "I'll help" on a user's profile.
   { id: 'u-handle-user-help', path: '/dev/screens/u-handle/userHelp', auth: 'none' },
   { id: 'u-handle-user-help-offered', path: '/dev/screens/u-handle/userHelpOffered', auth: 'none' },
@@ -8105,6 +8095,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-room-not-found',
     path: '/dev/screens/messages-room/roomNotFound',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-no-access',
+    path: '/dev/screens/messages-room/roomNoAccess',
     auth: 'none',
   },
   { id: 'messages-new-new-chat', path: '/dev/screens/messages-new/newChat', auth: 'none' },

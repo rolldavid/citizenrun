@@ -206,6 +206,7 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   ...family('record', 'ui.bodyCoverage', record.ui.bodyCoverage, ENUMERATED),
   ...family('record', 'ui.stage', record.ui.stage, ENUMERATED),
   ...family('record', 'ui.option', record.ui.option, ENUMERATED),
+  ...family('record', 'ui.glanceOption', record.ui.glanceOption, ENUMERATED),
   ...family('record', 'ui.optionWorkedOut', record.ui.optionWorkedOut, ENUMERATED),
   ...family('record', 'ui.notCounted', record.ui.notCounted, ENUMERATED),
   ...family('desks', 'name', desks.name, ENUMERATED),

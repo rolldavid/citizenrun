@@ -350,6 +350,12 @@ export const personLongName: PersonViewModel = ready(longNameData);
 // The same page as personLongName; its capture draws the text 30% larger.
 export const personTextScale: PersonViewModel = ready(longNameData);
 
+// Someone of whom only the name, the office and the party are on file, as a reader finds them.
+export const personLittleKnown: PersonViewModel = ready({
+  ...dataOf({ ...CAROL_WYNN, website: null, seats: [{ ...TREASURER_SEAT, since: null }] }, true),
+  onToggleFollow: noop,
+});
+
 // personOfficeholder with every name, place, link and count at its longest.
 export const personLongText: PersonViewModel = ready(
   dataOf(

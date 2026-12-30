@@ -39,12 +39,17 @@ function makeOfficeRecord(input: {
   const today = input.today ?? '2026-12-20';
   const lookup = input.office.slug ?? input.office.jurisdiction_key ?? 'office';
   const routesByOffice = input.routes !== undefined ? new Map([[lookup, input.routes]]) : undefined;
+  const holdersWithProof = input.holders?.map((holder) =>
+    holder.proof !== undefined || input.office.proof === undefined
+      ? holder
+      : { ...holder, proof: input.office.proof },
+  );
   const result = upsertOfficeWatch({
     now,
     today,
     editionVersion: input.editionVersion ?? '2026.12.20-1',
     offices: [input.office],
-    holders: input.holders,
+    holders: holdersWithProof,
     routesByOffice,
     transitionKeys: input.transition ? new Set([lookup]) : undefined,
     overdueKeys: input.overdue ? new Set([lookup]) : undefined,

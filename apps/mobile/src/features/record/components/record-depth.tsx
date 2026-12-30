@@ -1,4 +1,4 @@
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
@@ -21,6 +21,28 @@ const PERIODS: ViewStyle = { gap: space.x2 };
 const PARTS: ViewStyle = { gap: space.x3 };
 const AFTER_TITLE: ViewStyle = { marginTop: space.x2 };
 const ROWS: ViewStyle = { marginTop: space.x3, gap: space.x4 };
+
+/** A group on its card under its name, or bare where the sheet that holds it has the name already. */
+type GroupForm = { bare?: boolean };
+
+function Titled({
+  title,
+  bare,
+  children,
+}: {
+  title: string;
+  bare: boolean;
+  children: ReactNode;
+}): JSX.Element {
+  return bare ? (
+    <>{children}</>
+  ) : (
+    <GroupCard>
+      <Text role="bodyStrong">{title}</Text>
+      {children}
+    </GroupCard>
+  );
+}
 
 /**
  * What stands under a body of a person's record: how often they voted, one group of sentences per
@@ -57,12 +79,13 @@ export function ExecutiveBlock({
   summary,
   rows,
   all,
+  bare = false,
+  onLeave,
   testID,
-}: RecordExecutiveProps): JSX.Element {
+}: RecordExecutiveProps & GroupForm & { onLeave?: () => void }): JSX.Element {
   return (
     <View role="group" aria-label={title} testID={testID}>
-      <GroupCard>
-        <Text role="bodyStrong">{title}</Text>
+      <Titled title={title} bare={bare}>
         {summary.length === 0 ? null : (
           <View style={[LINES, AFTER_TITLE]}>
             {summary.map((line, index) => (
@@ -86,11 +109,12 @@ export function ExecutiveBlock({
               trailing={{ kind: 'chevron' }}
               size="compact"
               href={all.href}
+              {...(onLeave === undefined ? {} : { onPress: onLeave })}
               testID={all.testID}
             />
           </View>
         )}
-      </GroupCard>
+      </Titled>
     </View>
   );
 }
@@ -99,17 +123,21 @@ export function ExecutiveBlock({
  * A person's disclosures and ethics records, as one group: its name, then each document as itself.
  * Nothing counts, ranks or rates them.
  */
-export function DocumentsBlock({ title, rows, testID }: RecordDocumentsProps): JSX.Element {
+export function DocumentsBlock({
+  title,
+  rows,
+  bare = false,
+  testID,
+}: RecordDocumentsProps & GroupForm): JSX.Element {
   return (
     <View role="group" aria-label={title} testID={testID}>
-      <GroupCard>
-        <Text role="bodyStrong">{title}</Text>
+      <Titled title={title} bare={bare}>
         <View style={ROWS}>
           {rows.map((row) => (
             <DocumentRow key={row.testID} {...row} />
           ))}
         </View>
-      </GroupCard>
+      </Titled>
     </View>
   );
 }

@@ -1188,6 +1188,86 @@
       "jurisdiction_text": "Allamakee",
       "county_fips": "19005",
       "key": "IA|census:940220|township-officer|all"
+    },
+    {
+      "state": "TN",
+      "source": "tn-county-canvass",
+      "year": 2026,
+      "office_text": "Bradford Special School Trustee",
+      "district_text": null,
+      "jurisdiction_text": "Gibson County",
+      "county_fips": "47053",
+      "key": "TN|census:950201|school-board|all"
+    },
+    {
+      "state": "TN",
+      "source": "tn-county-canvass",
+      "year": 2026,
+      "office_text": "Etowah City School Board",
+      "district_text": null,
+      "jurisdiction_text": "McMinn County",
+      "county_fips": "47107",
+      "key": "TN|census:950202|school-board|all"
+    },
+    {
+      "state": "TN",
+      "source": "tn-county-canvass",
+      "year": 2026,
+      "office_text": "School Board Zone 4",
+      "district_text": null,
+      "jurisdiction_text": "Rutherford County",
+      "county_fips": "47149",
+      "key": "TN|census:950203|school-board|4"
+    },
+    {
+      "state": "TN",
+      "source": "tn-county-canvass",
+      "year": 2026,
+      "office_text": "City of Algood Council Member",
+      "district_text": null,
+      "jurisdiction_text": "Putnam County",
+      "county_fips": "47141",
+      "key": "TN|census:950204|city-council|all"
+    },
+    {
+      "state": "TN",
+      "source": "tn-county-canvass",
+      "year": 2026,
+      "office_text": "Alderman Ward 1 - Greenbrier",
+      "district_text": null,
+      "jurisdiction_text": "Robertson County",
+      "county_fips": "47147",
+      "key": "TN|census:950205|city-council|all"
+    },
+    {
+      "state": "TN",
+      "source": "tn-county-canvass",
+      "year": 2026,
+      "office_text": "Mayor, City of Algood",
+      "district_text": null,
+      "jurisdiction_text": "Putnam County",
+      "county_fips": "47141",
+      "key": "TN|census:950204|mayor|all"
+    },
+    {
+      "state": "TN",
+      "source": "tn-county-canvass",
+      "year": 2026,
+      "office_text": "Algood City Judge",
+      "district_text": null,
+      "jurisdiction_text": "Putnam County",
+      "county_fips": "47141",
+      "key": "TN|census:950204|trial-judge|all"
+    },
+    {
+      "state": "TN",
+      "source": "tn-county-canvass",
+      "year": 2026,
+      "office_text": "Constable District 3",
+      "district_text": null,
+      "jurisdiction_text": "Anderson County",
+      "county_fips": "47001",
+      "key": "TN|census:950206|county-row-other|3"
     }
   ],
   "unplaced": [
@@ -1675,6 +1755,60 @@
       "name": "Center Township",
       "county_geoids": [
         "19053"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950201",
+      "kind": "school_district",
+      "name": "Bradford Special School District",
+      "county_geoids": [
+        "47053"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950202",
+      "kind": "school_district",
+      "name": "Etowah City School District",
+      "county_geoids": [
+        "47107"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950203",
+      "kind": "school_district",
+      "name": "Rutherford County School District",
+      "county_geoids": [
+        "47149"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950204",
+      "kind": "city",
+      "name": "Algood city",
+      "county_geoids": [
+        "47141"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950205",
+      "kind": "city",
+      "name": "Greenbrier town",
+      "county_geoids": [
+        "47147"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:950206",
+      "kind": "county",
+      "name": "Anderson County",
+      "county_geoids": [
+        "47001"
       ],
       "active": true
     }

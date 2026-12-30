@@ -87,7 +87,7 @@ describe('the way into the discussion of a person', () => {
       },
       look: 'button',
       size: 'md',
-      fullWidth: false,
+      fullWidth: true,
     });
   });
 
@@ -122,5 +122,28 @@ describe('the way into the discussion of a person', () => {
     expect(ready(fixtures.personRetired).data.person.retiredAt).not.toBeNull();
     entryOf(ready(fixtures.personRetired));
     expect(screen.queryByTestId('stand-in.discuss')).toBeNull();
+  });
+
+  it('says under the two buttons what a discussion is, in one short line on a phone', () => {
+    entryOf(ready(fixtures.personClaimed));
+    expect(screen.getByTestId('person.discuss-note').textContent).toBe(
+      'Discuss is a community discussion.',
+    );
+    setViewport(1440, 900);
+    entryOf(ready(fixtures.personClaimed));
+    expect(screen.getByTestId('person.discuss-note').textContent).toBe(
+      'Discuss is a community discussion. Anyone signed in can join. Messages are from community members.',
+    );
+  });
+
+  it('leaves Follow alone, with the whole width and no line, where there is no discussion', () => {
+    cleanup();
+    renderWithProviders(
+      <NowOverrideContext.Provider value={NOW}>
+        <PersonPage vm={ready(fixtures.personClaimed)} onBack={() => undefined} />
+      </NowOverrideContext.Provider>,
+    );
+    expect(screen.getByTestId('person.action-bar').querySelectorAll('button')).toHaveLength(1);
+    expect(screen.queryByTestId('person.discuss-note')).toBeNull();
   });
 });

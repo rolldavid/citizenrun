@@ -489,3 +489,9 @@ export const roomLoading: RoomViewModel = { status: 'loading' };
 export const roomOffline: RoomViewModel = { status: 'offline', onRetry: noop };
 export const roomError: RoomViewModel = { status: 'error', code: 'internal', onRetry: noop };
 export const roomNotFound: RoomViewModel = { status: 'error', code: 'not_found', onRetry: noop };
+export const roomNoAccess: RoomViewModel = {
+  status: 'error',
+  code: 'not_found',
+  onRetry: noop,
+  wasMember: true,
+};

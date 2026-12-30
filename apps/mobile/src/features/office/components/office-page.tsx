@@ -1,11 +1,9 @@
 import { candidatesExpected, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSectionAddress } from '@citizenrun/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type { JSX, ReactNode, RefObject } from 'react';
-import { ScrollView, View } from 'react-native';
+import type { JSX } from 'react';
+import { View } from 'react-native';
 import type { LayoutChangeEvent, ScrollViewInstance, ViewInstance, ViewStyle } from 'react-native';
-import Animated from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { OfficeAbout, hasAbout } from '@/features/office/components/office-about';
 import { OfficeActionCard } from '@/features/office/components/office-action-card';
@@ -40,13 +38,13 @@ import type { DiscussForm, DiscussSlot } from '@/lib/discuss-slot';
 import { useOfficeNow } from '@/lib/filing-clock';
 import { nextDayIn, useNow } from '@/lib/now';
 import { ActionRow } from '@/ui/components/action-row';
-import { Screen, useHeroTop, useScreenScrollProps } from '@/ui/components/screen';
+import { PageBlock as Block, PageScroll, ShareAnchor } from '@/ui/components/hero-page-scroll';
+import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
 import { focusTarget } from '@/ui/focus';
-import { useEntrance } from '@/ui/motion';
 import type { ProofCtx } from '@/ui/present';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { size, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 import { HeroTarget } from '@/ui/transition';
 
 // The screen asks the loaded parts for it when a visitor presses an action.
@@ -55,11 +53,7 @@ export { presentSignUpSubject } from '@/features/office/components/present-offic
 type ReadyOffice = Extract<OfficeViewModel, { status: 'ready' }>;
 type AnsweredOffice = Extract<OfficeAnswer, { status: 'ready' }>;
 
-const FILL: ViewStyle = { flex: 1 };
-const CONTENT: ViewStyle = { paddingBottom: space.x12 };
 const SECTION: ViewStyle = { paddingTop: space.x6 };
-// A section that takes focus from code is no control, so it draws no ring of its own; what is in it does.
-const FOCUS_TARGET: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 // The map of the place stands under the card and travels with it. The nudge that follows a follow
 // comes last, so that nothing beside the page moves for it.
 const UNDER_CARD: ViewStyle = { gap: space.x4 };
@@ -68,113 +62,6 @@ const UNDER_CARD: ViewStyle = { gap: space.x4 };
 const OVER_BAR: ViewStyle = { gap: space.x2 };
 /** The rail's place among the scroll area's children, for the child that stays in view. */
 const RAIL_INDEX = [1];
-
-type BlockProps = {
-  id: OfficeBlockId;
-  target?: RefObject<ViewInstance | null>;
-  /** The block's place in the page's entrance; later blocks stand below the first screen and take none. */
-  enter?: number;
-  style?: ViewStyle;
-  /** Tells the page where the block starts in its scroll area. */
-  onPlace: (id: OfficeBlockId, y: number) => void;
-  children: ReactNode;
-};
-
-/**
- * One block of the page, which reports where it starts so the page can move to it. The blocks of
- * the first screen rise in, one after another, the first time the page is shown (MO-entrance).
- */
-function Block({ id, enter, style, onPlace, children, target }: BlockProps): JSX.Element {
-  const entrance = useEntrance(enter ?? 0);
-  return (
-    <Animated.View
-      // The room over a block is nobody's: what the block above reaches into it, as the credits of the
-      // map do, is still pressed there.
-      pointerEvents="box-none"
-      style={[style, enter === undefined ? null : entrance]}
-      onLayout={(event: LayoutChangeEvent) => {
-        onPlace(id, event.nativeEvent.layout.y);
-      }}
-    >
-      {target === undefined ? (
-        children
-      ) : (
-        <View ref={target} tabIndex={-1} style={FOCUS_TARGET}>
-          {children}
-        </View>
-      )}
-    </Animated.View>
-  );
-}
-
-/**
- * Where the share action stands on the hero: the bar's action, a full target on the hero's gutter,
- * `space.x2` under the status bar (C-AppBar on a hero). The share menu hangs on this box. It draws
- * nothing and takes no press.
- */
-function ShareAnchor({ anchor }: { anchor: RefObject<ViewInstance | null> }): JSX.Element {
-  const layout = useBreakpoint();
-  const insets = useSafeAreaInsets();
-  const hero = useHeroTop();
-  // The hero keeps the top inset itself only where it reaches up under the status bar (C-Hero).
-  const top = hero !== null && !hero.reaches ? 0 : insets.top;
-  return (
-    <View
-      ref={anchor}
-      // A phone keeps a view that draws nothing only when told to: the menu measures this one.
-      collapsable={false}
-      style={{
-        position: 'absolute',
-        top: top + space.x2,
-        right: layout.gutter,
-        width: size.target,
-        height: size.target,
-        pointerEvents: 'none',
-      }}
-    />
-  );
-}
-
-type PageScrollProps = {
-  scrollRef: RefObject<ScrollViewInstance | null>;
-  area: ViewStyle;
-  inside: ViewStyle;
-  /** The places of the children that stay at the top as the page scrolls; null for none. */
-  pinned: number[] | null;
-  /** The person moves the page themselves. */
-  onTaken: () => void;
-  children: ReactNode;
-};
-
-/** The page's scroll area. It tells the screen how far it has scrolled, for the hero at its top. */
-function PageScroll({
-  scrollRef,
-  area,
-  inside,
-  pinned,
-  onTaken,
-  children,
-}: PageScrollProps): JSX.Element {
-  const told = useScreenScrollProps(scrollRef);
-  // The web's page is moved with a wheel, the keys and its scrollbar too; a phone's hears none of these.
-  const wheelKeysAndPointer = { onWheel: onTaken, onKeyDown: onTaken, onPointerDown: onTaken };
-  return (
-    <ScrollView
-      ref={scrollRef}
-      style={[FILL, area]}
-      contentContainerStyle={[CONTENT, inside]}
-      keyboardShouldPersistTaps="handled"
-      {...(told ?? {})}
-      onScrollBeginDrag={onTaken}
-      onTouchStart={onTaken}
-      {...wheelKeysAndPointer}
-      {...(pinned === null ? {} : { stickyHeaderIndices: pinned })}
-      showsVerticalScrollIndicator={false}
-    >
-      {children}
-    </ScrollView>
-  );
-}
 
 /** The page of an answer, whose data is built here, or of data that is whole already, as a fixture's is. */
 export function OfficePage({

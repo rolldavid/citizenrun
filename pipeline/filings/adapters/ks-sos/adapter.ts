@@ -25,6 +25,7 @@ import { BrowserExportError, openBrowserSession } from '../../../lib/fetch/brows
 import type { FormBrowserSession } from '../../../lib/fetch/browser.ts';
 import type { PipelineFetcher } from '../../../lib/fetch/fetcher.ts';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
+import { assertHostAvailable, recordHostAccessStop } from '../../host-guard.ts';
 import { filingKey } from '../../filing-key.ts';
 import { joinNameColumns, nameParts } from '../../name-parts.ts';
 import { putRawSnapshot } from '../../raw-snapshot.ts';
@@ -485,16 +486,19 @@ export const KS_SOS_LIVE_DEPS: KsSosDeps = {
 };
 
 /** The fetch layer's refusal as the adapter's: a refusal `disallowed`, a challenge `challenge`, anything else `fetch_failed`. */
-function asFetchError(error: unknown): FilingFetchError {
+function asFetchError(run: AdapterContext['run'], error: unknown): FilingFetchError {
   if (error instanceof FilingFetchError) {
+    if (error.reason === 'disallowed' || error.reason === 'challenge') {
+      return recordHostAccessStop(run, KS_LIST_PAGE, error.reason);
+    }
     return error;
   }
   if (error instanceof BrowserExportError) {
     switch (error.result) {
       case 'disallowed':
-        return new FilingFetchError('disallowed');
+        return recordHostAccessStop(run, KS_LIST_PAGE, 'disallowed');
       case 'challenge':
-        return new FilingFetchError('challenge');
+        return recordHostAccessStop(run, KS_LIST_PAGE, 'challenge');
       case 'error':
         return new FilingFetchError('fetch_failed');
     }
@@ -555,17 +559,18 @@ export async function readKsParts(
 
 /** The adapter's fetch: the parts read in one session, combined, then putRawSnapshot. Never null (the page answers no conditional request). */
 async function fetchWith(ctx: AdapterContext, deps: KsSosDeps): Promise<RawSnapshot> {
+  assertHostAvailable(ctx.run, KS_LIST_PAGE);
   let session: KsSosSession;
   try {
     session = await deps.openSession(ctx);
   } catch (error) {
-    throw asFetchError(error);
+    throw asFetchError(ctx.run, error);
   }
   let parts: readonly RawPart[];
   try {
     parts = await readKsParts(ctx, session);
   } catch (error) {
-    throw asFetchError(error);
+    throw asFetchError(ctx.run, error);
   } finally {
     await session.close();
   }
