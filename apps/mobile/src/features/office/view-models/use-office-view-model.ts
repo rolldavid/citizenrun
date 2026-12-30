@@ -181,29 +181,22 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
       }
       // The office's image with its page link (D-541).
       const share = (): void => {
-        if (
-          openShare({
-            type: 'office',
-            key: detail.id,
-            path: `/office/${detail.slug}`,
-          })
-        ) {
-          return;
-        }
-        openShareMenu(
-          {
-            kind: 'office',
-            officeId: detail.id,
-            url: publicPageUrl(`/office/${detail.slug}`),
-            title: detail.title,
-            locale: getI18n().language,
-          },
-          {
-            extras: {
-              sendInMessage: signedIn ? { type: 'office', office: detail } : null,
+        openShare({ type: 'office', key: detail.id, path: `/office/${detail.slug}` }, () => {
+          openShareMenu(
+            {
+              kind: 'office',
+              officeId: detail.id,
+              url: publicPageUrl(`/office/${detail.slug}`),
+              title: detail.title,
+              locale: getI18n().language,
             },
-          },
-        );
+            {
+              extras: {
+                sendInMessage: signedIn ? { type: 'office', office: detail } : null,
+              },
+            },
+          );
+        });
       };
       return {
         office: detail,
