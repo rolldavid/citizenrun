@@ -87,6 +87,8 @@ export type HolderOffice = {
 
 export type HolderIndex = {
   readonly fullVersion: string;
+  /** Publication timestamp of the full bundle this index was loaded from, when known. */
+  readonly publishedAt?: string;
   readonly offices: ReadonlyMap<string, HolderOffice>;
   /** Office key to its officeholder rows, in person-key, since and until order. */
   readonly terms: ReadonlyMap<string, readonly HolderTerm[]>;
@@ -124,6 +126,7 @@ export function placeKey(name: string): string | null {
 /** The holder index of one full bundle's rows (pure; loadHolderIndex reads the rows). */
 export function buildHolderIndex(input: {
   readonly fullVersion: string;
+  readonly publishedAt?: string;
   readonly people: readonly HolderPersonRow[];
   readonly officeholders: readonly HolderOfficeholderRow[];
   readonly offices: readonly HolderOfficeRow[];
@@ -169,7 +172,13 @@ export function buildHolderIndex(input: {
     if (fromName !== null) keys.add(fromName);
     people.set(row.source_key, { name: row.name, nameKeys: [...keys].sort(byteOrder) });
   }
-  return { fullVersion: input.fullVersion, offices, terms, people };
+  return {
+    fullVersion: input.fullVersion,
+    ...(input.publishedAt === undefined ? {} : { publishedAt: input.publishedAt }),
+    offices,
+    terms,
+    people,
+  };
 }
 
 /** A manifest path resolved against its bundle folder; it never leaves `bundles/`. */
@@ -217,6 +226,7 @@ export async function loadHolderIndex(ctx: RunContext): Promise<HolderIndex> {
   if (manifest === null) throw new FullBundleInvalidError('the manifest is absent');
   return buildHolderIndex({
     fullVersion: manifest.version,
+    publishedAt: pointer.published_at,
     people: await readRows(ctx, manifest, 'people', HolderPersonRowSchema),
     officeholders: await readRows(ctx, manifest, 'officeholders', HolderOfficeholderRowSchema),
     offices: await readRows(ctx, manifest, 'offices', HolderOfficeRowSchema),

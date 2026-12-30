@@ -1,14 +1,41 @@
 // The Open States people CSV of one state (D-313). Only ten columns are read; every other column,
 // the address, phone and email columns included, is dropped as each record is parsed (D-084).
 import { Readable } from 'node:stream';
-import { SOURCE_URL_MAX, parseSafeUrl } from '@citizenrun/shared';
+import { IsoDateSchema, SOURCE_URL_MAX, parseSafeUrl } from '@citizenrun/shared';
+import { z } from 'zod';
+import { bucketKeys } from '../lib/bucket.ts';
 import { readDelimited } from '../lib/csv.ts';
 import type { RunContext } from '../lib/runner.ts';
-import { DatasetFileMissingError, readEditionRecord, requireDatasetFile } from './dataset.ts';
+import {
+  DatasetFileMissingError,
+  DatasetUnavailableError,
+  EDITION_FILES_DIR,
+  EDITION_RECORD_FILE,
+  ensureDatasetFile,
+  readEditionRecord,
+  rememberEditionRecord,
+} from './dataset.ts';
 
 export const SOURCE_IDS = ['openstates'] as const;
 
 export const OPENSTATES_DATASET = 'openstates';
+
+/** Maximum age (days) for a stored Open States CSV fallback before emitting a stale-age alarm. */
+export const OPENSTATES_FALLBACK_MAX_AGE_DAYS = 3;
+
+/** Bucket key recording a same-day host refusal from `data.openstates.org` so the host is asked at most once per day. */
+export const OPENSTATES_HOST_STATUS_KEY = 'pipeline-state/openstates-host-status.json';
+
+const OpenStatesHostStatusSchema = z.strictObject({
+  refused_on: IsoDateSchema,
+  reason: z.string().min(1).max(200),
+  status: z.int().nullable(),
+});
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_MS = 86_400_000;
+const FALLBACK_OPENSTATES_SOURCE_URL = 'https://data.openstates.org/people/current/';
+const runHostRefusals = new WeakMap<RunContext, { reason: string; status: number | null }>();
 
 /** The header of the current-legislators file (PIPE-known-bodies). */
 export const OPENSTATES_HEADER = [
@@ -289,24 +316,193 @@ export function evaluateOpenStatesStaleness(
   };
 }
 
-/** The state's file for today's edition, downloaded through the fetcher, its text and last-modified header. */
+export type LoadedOpenStatesFile = {
+  readonly key: string;
+  readonly text: string;
+  readonly lastModified: string | null;
+  readonly edition: string;
+  readonly fromStoredFallback: boolean;
+  readonly ageDays: number;
+};
+
+function openStatesAgeDays(edition: string, today: string): number {
+  const fromMs = Date.parse(`${edition}T00:00:00.000Z`);
+  const toMs = Date.parse(`${today}T00:00:00.000Z`);
+  if (!Number.isFinite(fromMs) || !Number.isFinite(toMs)) return 0;
+  return Math.max(0, Math.round((toMs - fromMs) / DAY_MS));
+}
+
+function isOpenStatesHostRefusal(reason: string, status?: number): boolean {
+  return (
+    status === 403 ||
+    reason === 'blocked_host' ||
+    reason === 'forbidden_host' ||
+    reason === 'challenge' ||
+    reason === 'http_403' ||
+    reason === 'needs_seed' ||
+    reason === 'robots' ||
+    reason === 'terms'
+  );
+}
+
+async function readDailyHostRefusal(
+  ctx: RunContext,
+): Promise<{ reason: string; status: number | null } | null> {
+  const inRun = runHostRefusals.get(ctx);
+  if (inRun !== undefined) return inRun;
+  try {
+    const stored = await ctx.bucket.getJson(OPENSTATES_HOST_STATUS_KEY, OpenStatesHostStatusSchema);
+    if (stored !== null && stored.refused_on === ctx.today) {
+      const entry = { reason: stored.reason, status: stored.status };
+      runHostRefusals.set(ctx, entry);
+      return entry;
+    }
+  } catch {
+    // Unreadable status file does not block fetching.
+  }
+  return null;
+}
+
+async function recordDailyHostRefusal(
+  ctx: RunContext,
+  reason: string,
+  status: number | null,
+): Promise<void> {
+  runHostRefusals.set(ctx, { reason, status });
+  if (ctx.bucket.dryRun) return;
+  try {
+    await ctx.bucket.putJson(
+      OPENSTATES_HOST_STATUS_KEY,
+      { refused_on: ctx.today, reason, status },
+      OpenStatesHostStatusSchema,
+    );
+  } catch {
+    // Non-fatal: in-memory refusal still prevents per-state retries in this run.
+  }
+}
+
+/**
+ * Falls back to the newest already-stored Open States CSV edition (`<= ctx.today`) for `state`
+ * when `data.openstates.org` refuses requests, logging its age in days.
+ */
+async function loadStoredOpenStates(
+  ctx: RunContext,
+  state: string,
+  fileName: string,
+  reason: string,
+): Promise<LoadedOpenStatesFile | null> {
+  const prefix = `datasets/${OPENSTATES_DATASET}/`;
+  const editions = new Set<string>();
+  for await (const obj of ctx.bucket.list(prefix)) {
+    const rest = obj.key.slice(prefix.length);
+    const slash = rest.indexOf('/');
+    if (slash <= 0) continue;
+    const edition = rest.slice(0, slash);
+    const rel = rest.slice(slash + 1);
+    if (
+      rel === fileName &&
+      ISO_DATE.test(edition) &&
+      edition <= ctx.today &&
+      rel !== EDITION_RECORD_FILE &&
+      !rel.startsWith(`${EDITION_FILES_DIR}/`)
+    ) {
+      editions.add(edition);
+    }
+  }
+  const ordered = [...editions].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+  for (const edition of ordered) {
+    const key = bucketKeys.dataset(OPENSTATES_DATASET, edition, fileName);
+    const bytes = await ctx.bucket.getBytes(key);
+    if (bytes === null) continue;
+    const record = await readEditionRecord(ctx, OPENSTATES_DATASET, edition).catch(() => null);
+    if (record === null) {
+      rememberEditionRecord(ctx, {
+        dataset: OPENSTATES_DATASET,
+        edition,
+        downloaded_on: edition,
+        source_url: `${FALLBACK_OPENSTATES_SOURCE_URL}${fileName}`,
+        seeded: false,
+        files: [],
+      });
+    }
+    const lastModified =
+      record?.files.find((file) => file.name === fileName)?.last_modified ?? null;
+    const ageDays = openStatesAgeDays(edition, ctx.today);
+    ctx.log.warn('openstates.stored_edition_fallback', {
+      state,
+      edition,
+      ageDays,
+      reason,
+      stale: ageDays > OPENSTATES_FALLBACK_MAX_AGE_DAYS,
+    });
+    return {
+      key,
+      text: new TextDecoder('utf-8').decode(bytes),
+      lastModified,
+      edition,
+      fromStoredFallback: true,
+      ageDays,
+    };
+  }
+  return null;
+}
+
+/**
+ * The state's file for today's edition, downloaded through the fetcher, its text and last-modified
+ * header. When `data.openstates.org` refuses (403 / blocked host), remembers the refusal for the
+ * rest of the day so the host is asked at most once per day across all states, and falls back to
+ * the newest stored edition with an age warning.
+ */
 export async function loadOpenStates(
   ctx: RunContext,
   state: string,
-): Promise<{ key: string; text: string; lastModified: string | null }> {
+): Promise<LoadedOpenStatesFile> {
   const st = state.toLowerCase();
   const fileName = `${st}.csv`;
-  const key = await requireDatasetFile(ctx, {
+  const url = `https://data.openstates.org/people/current/${fileName}`;
+
+  const refusedToday = await readDailyHostRefusal(ctx);
+  if (refusedToday !== null) {
+    const stored = await loadStoredOpenStates(ctx, state, fileName, refusedToday.reason);
+    if (stored !== null) return stored;
+    throw new DatasetUnavailableError(OPENSTATES_DATASET, refusedToday.reason);
+  }
+
+  const result = await ensureDatasetFile(ctx, {
     dataset: OPENSTATES_DATASET,
     edition: ctx.today,
     file: fileName,
-    url: `https://data.openstates.org/people/current/${fileName}`,
+    url,
   });
-  const bytes = await ctx.bucket.getBytes(key);
+
+  if ('needsSeed' in result) {
+    await recordDailyHostRefusal(ctx, 'needs_seed', null);
+    const stored = await loadStoredOpenStates(ctx, state, fileName, 'needs_seed');
+    if (stored !== null) return stored;
+    throw new DatasetUnavailableError(OPENSTATES_DATASET, 'needs_seed');
+  }
+  if ('failed' in result) {
+    const reason = result.status === 403 ? 'http_403' : result.failed;
+    if (isOpenStatesHostRefusal(reason, result.status)) {
+      await recordDailyHostRefusal(ctx, reason, result.status ?? null);
+    }
+    const stored = await loadStoredOpenStates(ctx, state, fileName, reason);
+    if (stored !== null) return stored;
+    throw new DatasetUnavailableError(OPENSTATES_DATASET, reason);
+  }
+
+  const bytes = await ctx.bucket.getBytes(result.key);
   if (bytes === null) {
-    throw new DatasetFileMissingError(key);
+    throw new DatasetFileMissingError(result.key);
   }
   const edition = await readEditionRecord(ctx, OPENSTATES_DATASET, ctx.today).catch(() => null);
   const lastModified = edition?.files.find((file) => file.name === fileName)?.last_modified ?? null;
-  return { key, text: new TextDecoder('utf-8').decode(bytes), lastModified };
+  return {
+    key: result.key,
+    text: new TextDecoder('utf-8').decode(bytes),
+    lastModified,
+    edition: ctx.today,
+    fromStoredFallback: false,
+    ageDays: 0,
+  };
 }

@@ -6,6 +6,7 @@
 import { readInBatches } from './batches.ts';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isAcceptedStateCode } from '../lib/args.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { StageId, StageMeta } from '../lib/runner.ts';
@@ -228,14 +229,20 @@ export async function calendarPlan(
   bucket: DataBucket,
   files: readonly { state: string; path: string }[],
   wanted: readonly string[] | 'all',
+  onUnsupportedState?: (state: string) => void,
 ) {
-  const selected = new Set(wanted === 'all' ? files.map((f) => f.state) : wanted);
+  const acceptedFiles = files.filter((file) => {
+    if (isAcceptedStateCode(file.state)) return true;
+    onUnsupportedState?.(file.state);
+    return false;
+  });
+  const selected = new Set(wanted === 'all' ? acceptedFiles.map((f) => f.state) : wanted);
   const coverage = { base: 0, known: 0, expanded: 0, deadlines: 0 };
   const stale: string[] = [];
   const staleResultsList: string[] = [];
   for (const { state, known, templates, expand, deadlines, results } of await calendarSnapshots(
     bucket,
-    files.map((f) => f.state),
+    acceptedFiles.map((f) => f.state),
   )) {
     coverage.base++;
     if (known !== null) coverage.known++;
@@ -250,7 +257,9 @@ export async function calendarPlan(
     selected.add(state);
   }
   staleResultsList.sort(byteOrder);
-  const groups = groupByHost(await templateHosts(files.filter((f) => selected.has(f.state))));
+  const groups = groupByHost(
+    await templateHosts(acceptedFiles.filter((f) => selected.has(f.state))),
+  );
   return {
     groups: groups.map((g) => g.join(',')),
     coverage,
