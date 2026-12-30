@@ -1255,7 +1255,7 @@ government_types:
       - key: 'constable'
         office_type: 'county-row-other'
         applies_to:
-          name_pattern: '^(?:De ?Kalb|Dyer|Haywood|Hickman|Johnson|Monroe|Scott|Sullivan|Tipton|Unicoi|Wilson) County$'
+          name_pattern: '^(?:Anderson|Campbell|Cheatham|Coffee|De ?Kalb|Dyer|Gibson|Grainger|Haywood|Henry|Hickman|Jefferson|Johnson|Lewis|Macon|Madison|McMinn|Monroe|Scott|Sevier|Sullivan|Tipton|Unicoi|Warren|Wilson) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Constable'

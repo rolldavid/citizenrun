@@ -3,6 +3,7 @@ import { parse as parseCsv } from 'csv-parse/sync';
 import { z } from 'zod';
 import { AllowedFilingRowSchema } from '@citizenrun/shared';
 import type { FetchResult } from '../../../lib/fetch/types.ts';
+import { assertHostAvailable, recordHostFailure } from '../../host-guard.ts';
 import { filingKey } from '../../filing-key.ts';
 import { joinNameColumns, nameParts } from '../../name-parts.ts';
 import { rawSnapshotKey, recordRawSnapshot } from '../../raw-snapshot.ts';
@@ -67,10 +68,15 @@ function latestLink(html: string, list: List): string | null {
   return latest;
 }
 
-function refusal(result: Exclude<FetchResult, { kind: 'ok' }>): FilingFetchError {
-  return new FilingFetchError(
-    result.kind === 'challenge' || result.kind === 'disallowed' ? result.kind : 'fetch_failed',
-  );
+function refusal(
+  run: AdapterContext['run'],
+  url: string,
+  result: Exclude<FetchResult, { kind: 'ok' }>,
+): FilingFetchError {
+  if (result.kind === 'not_modified') {
+    return new FilingFetchError('fetch_failed');
+  }
+  return recordHostFailure(run, url, result);
 }
 
 // Keep the two archived source ids independent, including their validators and withdrawal diffs.
@@ -78,14 +84,16 @@ async function fetchList(
   list: List,
   { run, previous }: AdapterContext,
 ): Promise<RawSnapshot | null> {
+  assertHostAvailable(run, WY_LIST_PAGE);
   const page = await run.fetcher.fetch({ url: WY_LIST_PAGE, class: 'adapter', state: 'WY' });
-  if (page.kind !== 'ok') throw refusal(page);
+  if (page.kind !== 'ok') throw refusal(run, WY_LIST_PAGE, page);
   const html = await run.bucket.getBytes(page.cacheKey);
   const url = html === null ? null : latestLink(new TextDecoder().decode(html), list);
   if (url === null) throw new FilingFetchError('fetch_failed');
   const id = SOURCES[list];
   const bodyKey = rawSnapshotKey('WY', id, run.now, 'csv');
   const same = previous?.url === url;
+  assertHostAvailable(run, url);
   const result = await run.fetcher.download(
     {
       url,
@@ -99,7 +107,7 @@ async function fetchList(
     bodyKey,
   );
   if (result.kind === 'not_modified' && same) return null;
-  if (result.kind !== 'ok') throw refusal(result);
+  if (result.kind !== 'ok') throw refusal(run, url, result);
   return recordRawSnapshot(run.bucket, {
     bodyKey,
     url,

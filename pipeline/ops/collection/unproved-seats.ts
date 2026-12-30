@@ -23,6 +23,8 @@ export const MonitoredSeatSchema = z.strictObject({
   latestProofDate: IsoDateSchema.nullable(),
   /** Confirmed post-start vacancy notice date, if all unlinked seats are proven vacant. */
   vacancyProofDate: IsoDateSchema.nullable().optional(),
+  /** Positive dated vacancies counted separately from overdue unproved seats. */
+  confirmedVacantSeats: z.int().nonnegative().optional(),
   /** True when the primary reader is paused on a planned handover stop date. */
   plannedReaderStop: z.boolean().optional(),
 });
@@ -49,6 +51,7 @@ export const UnprovedGroupCountSchema = z.strictObject({
   key: z.string().min(1),
   monitoredSeats: z.int().nonnegative(),
   provedSeats: z.int().nonnegative(),
+  confirmedVacantSeats: z.int().nonnegative().optional(),
   inGraceWindowSeats: z.int().nonnegative(),
   plannedStopSeats: z.int().nonnegative(),
   unprovedSeats: z.int().nonnegative(),
@@ -64,6 +67,7 @@ export const UnprovedSeatReportSchema = z.strictObject({
     monitoredOffices: z.int().nonnegative(),
     monitoredSeats: z.int().nonnegative(),
     provedSeats: z.int().nonnegative(),
+    confirmedVacantSeats: z.int().nonnegative().optional(),
     inGraceWindowSeats: z.int().nonnegative(),
     plannedStopSeats: z.int().nonnegative(),
     unprovedSeats: z.int().nonnegative(),
@@ -92,60 +96,65 @@ export function daysBetween(fromDay: string, toDay: string): number {
   return Math.round((parseUtcDay(toDay) - parseUtcDay(fromDay)) / 86_400_000);
 }
 
+type GroupAccumulator = {
+  monitoredSeats: number;
+  provedSeats: number;
+  confirmedVacantSeats: number;
+  inGraceWindowSeats: number;
+  plannedStopSeats: number;
+  unprovedSeats: number;
+  alarmOfficeKeys: Set<string>;
+};
+
 function addGroup(
-  map: Map<
-    string,
-    {
-      monitoredSeats: number;
-      provedSeats: number;
-      inGraceWindowSeats: number;
-      plannedStopSeats: number;
-      unprovedSeats: number;
-      alarmOffices: number;
-    }
-  >,
+  map: Map<string, GroupAccumulator>,
   key: string,
   delta: {
     monitoredSeats: number;
     provedSeats: number;
+    confirmedVacantSeats: number;
     inGraceWindowSeats: number;
     plannedStopSeats: number;
     unprovedSeats: number;
-    alarmOffices: number;
+    alarmOfficeKey: string | null;
   },
 ): void {
   const curr = map.get(key) ?? {
     monitoredSeats: 0,
     provedSeats: 0,
+    confirmedVacantSeats: 0,
     inGraceWindowSeats: 0,
     plannedStopSeats: 0,
     unprovedSeats: 0,
-    alarmOffices: 0,
+    alarmOfficeKeys: new Set<string>(),
   };
   curr.monitoredSeats += delta.monitoredSeats;
   curr.provedSeats += delta.provedSeats;
+  curr.confirmedVacantSeats += delta.confirmedVacantSeats;
   curr.inGraceWindowSeats += delta.inGraceWindowSeats;
   curr.plannedStopSeats += delta.plannedStopSeats;
   curr.unprovedSeats += delta.unprovedSeats;
-  curr.alarmOffices += delta.alarmOffices;
+  if (delta.alarmOfficeKey !== null) {
+    curr.alarmOfficeKeys.add(delta.alarmOfficeKey);
+  }
   map.set(key, curr);
 }
 
 function toSortedGroups(
-  map: Map<
-    string,
-    {
-      monitoredSeats: number;
-      provedSeats: number;
-      inGraceWindowSeats: number;
-      plannedStopSeats: number;
-      unprovedSeats: number;
-      alarmOffices: number;
-    }
-  >,
+  map: Map<string, GroupAccumulator>,
+  includeVacant: boolean,
 ): UnprovedGroupCount[] {
   return [...map.entries()]
-    .map(([key, counts]) => ({ key, ...counts }))
+    .map(([key, counts]) => ({
+      key,
+      monitoredSeats: counts.monitoredSeats,
+      provedSeats: counts.provedSeats,
+      ...(includeVacant ? { confirmedVacantSeats: counts.confirmedVacantSeats } : {}),
+      inGraceWindowSeats: counts.inGraceWindowSeats,
+      plannedStopSeats: counts.plannedStopSeats,
+      unprovedSeats: counts.unprovedSeats,
+      alarmOffices: counts.alarmOfficeKeys.size,
+    }))
     .sort((a, b) => b.unprovedSeats - a.unprovedSeats || byteOrder(a.key, b.key));
 }
 
@@ -170,32 +179,16 @@ export function evaluateUnprovedSeats(
 
   let monitoredSeats = 0;
   let totalProved = 0;
+  let totalConfirmedVacant = 0;
+  let hasExplicitVacant = false;
   let totalGrace = 0;
   let totalPlannedStop = 0;
   let totalUnproved = 0;
 
-  const byState = new Map<
-    string,
-    {
-      monitoredSeats: number;
-      provedSeats: number;
-      inGraceWindowSeats: number;
-      plannedStopSeats: number;
-      unprovedSeats: number;
-      alarmOffices: number;
-    }
-  >();
-  const byOfficeType = new Map<
-    string,
-    {
-      monitoredSeats: number;
-      provedSeats: number;
-      inGraceWindowSeats: number;
-      plannedStopSeats: number;
-      unprovedSeats: number;
-      alarmOffices: number;
-    }
-  >();
+  const monitoredOfficeKeys = new Set<string>();
+  const alarmOfficeKeys = new Set<string>();
+  const byState = new Map<string, GroupAccumulator>();
+  const byOfficeType = new Map<string, GroupAccumulator>();
   const alarms: UnprovedSeatAlarm[] = [];
 
   for (const raw of seats) {
@@ -203,30 +196,44 @@ export function evaluateUnprovedSeats(
     const daysSinceStart = daysBetween(entry.termStart, day);
     if (daysSinceStart < 0) continue; // Future term start; not yet active.
 
+    monitoredOfficeKeys.add(entry.officeKey);
     monitoredSeats += entry.seatCount;
     const vacancyProved =
       entry.vacancyProofDate !== undefined &&
       entry.vacancyProofDate !== null &&
       entry.vacancyProofDate >= entry.termStart;
 
-    const effectiveProved = Math.min(
-      entry.seatCount,
-      vacancyProved
-        ? Math.max(entry.provedSeats, entry.seatCount - entry.linkedSeats) +
-            Math.min(entry.provedSeats, entry.linkedSeats)
-        : entry.provedSeats,
-    );
-    const remaining = Math.max(0, entry.seatCount - effectiveProved);
+    let effectiveProved: number;
+    let confirmedVacant = 0;
+    if (entry.confirmedVacantSeats !== undefined) {
+      hasExplicitVacant = true;
+      effectiveProved = Math.min(entry.seatCount, entry.provedSeats);
+      confirmedVacant = Math.min(
+        Math.max(0, entry.seatCount - effectiveProved),
+        entry.confirmedVacantSeats,
+      );
+    } else {
+      effectiveProved = Math.min(
+        entry.seatCount,
+        vacancyProved
+          ? Math.max(entry.provedSeats, entry.seatCount - entry.linkedSeats) +
+              Math.min(entry.provedSeats, entry.linkedSeats)
+          : entry.provedSeats,
+      );
+    }
+    const remaining = Math.max(0, entry.seatCount - effectiveProved - confirmedVacant);
 
     if (remaining === 0) {
-      totalProved += entry.seatCount;
+      totalProved += effectiveProved;
+      totalConfirmedVacant += confirmedVacant;
       const delta = {
         monitoredSeats: entry.seatCount,
-        provedSeats: entry.seatCount,
+        provedSeats: effectiveProved,
+        confirmedVacantSeats: confirmedVacant,
         inGraceWindowSeats: 0,
         plannedStopSeats: 0,
         unprovedSeats: 0,
-        alarmOffices: 0,
+        alarmOfficeKey: null,
       };
       addGroup(byState, entry.state, delta);
       addGroup(byOfficeType, entry.officeType, delta);
@@ -235,14 +242,16 @@ export function evaluateUnprovedSeats(
 
     if (daysSinceStart <= thresholdDays) {
       totalProved += effectiveProved;
+      totalConfirmedVacant += confirmedVacant;
       totalGrace += remaining;
       const delta = {
         monitoredSeats: entry.seatCount,
         provedSeats: effectiveProved,
+        confirmedVacantSeats: confirmedVacant,
         inGraceWindowSeats: remaining,
         plannedStopSeats: 0,
         unprovedSeats: 0,
-        alarmOffices: 0,
+        alarmOfficeKey: null,
       };
       addGroup(byState, entry.state, delta);
       addGroup(byOfficeType, entry.officeType, delta);
@@ -251,14 +260,16 @@ export function evaluateUnprovedSeats(
 
     if (entry.plannedReaderStop === true) {
       totalProved += effectiveProved;
+      totalConfirmedVacant += confirmedVacant;
       totalPlannedStop += remaining;
       const delta = {
         monitoredSeats: entry.seatCount,
         provedSeats: effectiveProved,
+        confirmedVacantSeats: confirmedVacant,
         inGraceWindowSeats: 0,
         plannedStopSeats: remaining,
         unprovedSeats: 0,
-        alarmOffices: 0,
+        alarmOfficeKey: null,
       };
       addGroup(byState, entry.state, delta);
       addGroup(byOfficeType, entry.officeType, delta);
@@ -275,14 +286,17 @@ export function evaluateUnprovedSeats(
             : 'unproved_empty_seats';
 
     totalProved += effectiveProved;
+    totalConfirmedVacant += confirmedVacant;
     totalUnproved += remaining;
+    alarmOfficeKeys.add(entry.officeKey);
     const delta = {
       monitoredSeats: entry.seatCount,
       provedSeats: effectiveProved,
+      confirmedVacantSeats: confirmedVacant,
       inGraceWindowSeats: 0,
       plannedStopSeats: 0,
       unprovedSeats: remaining,
-      alarmOffices: 1,
+      alarmOfficeKey: entry.officeKey,
     };
     addGroup(byState, entry.state, delta);
     addGroup(byOfficeType, entry.officeType, delta);
@@ -304,20 +318,23 @@ export function evaluateUnprovedSeats(
     (a, b) =>
       b.unprovedSeats - a.unprovedSeats ||
       b.daysSinceStart - a.daysSinceStart ||
-      byteOrder(a.officeKey, b.officeKey),
+      byteOrder(a.officeKey, b.officeKey) ||
+      byteOrder(a.termStart, b.termStart),
   );
 
+  const includeVacant = hasExplicitVacant || totalConfirmedVacant > 0;
   return UnprovedSeatReportSchema.parse({
     day,
     thresholdDays,
     totals: {
-      monitoredOffices: seats.filter((s) => daysBetween(s.termStart, day) >= 0).length,
+      monitoredOffices: monitoredOfficeKeys.size,
       monitoredSeats,
       provedSeats: totalProved,
+      ...(includeVacant ? { confirmedVacantSeats: totalConfirmedVacant } : {}),
       inGraceWindowSeats: totalGrace,
       plannedStopSeats: totalPlannedStop,
       unprovedSeats: totalUnproved,
-      alarmOffices: alarms.length,
+      alarmOffices: alarmOfficeKeys.size,
       ...(options.unknownTermStartOffices !== undefined
         ? { unknownTermStartOffices: options.unknownTermStartOffices }
         : {}),
@@ -325,8 +342,8 @@ export function evaluateUnprovedSeats(
         ? { unknownTermStartSeats: options.unknownTermStartSeats }
         : {}),
     },
-    byState: toSortedGroups(byState),
-    byOfficeType: toSortedGroups(byOfficeType),
+    byState: toSortedGroups(byState, includeVacant),
+    byOfficeType: toSortedGroups(byOfficeType, includeVacant),
     alarms,
   });
 }
@@ -338,11 +355,14 @@ export function unprovedSeatLines(report: UnprovedSeatReport, maxStates = 15): s
   const unknownSeats = totals.unknownTermStartSeats ?? 0;
   if (totals.monitoredSeats === 0 && unknownOffices === 0) return [];
   const fmt = (n: number) => n.toLocaleString('en-US');
+  const confirmedVacant = totals.confirmedVacantSeats ?? 0;
   const lines = [
     '',
     `### Post-term-start unproved seats (> ${String(report.thresholdDays)} days after start, as of ${report.day})`,
     '',
-    `Monitored: ${fmt(totals.monitoredSeats)} seats across ${fmt(totals.monitoredOffices)} offices. Proved post-start: ${fmt(totals.provedSeats)}. In grace window: ${fmt(totals.inGraceWindowSeats)}. Planned reader pauses: ${fmt(totals.plannedStopSeats)}. **Unproved alarms: ${fmt(totals.unprovedSeats)} seats across ${fmt(totals.alarmOffices)} offices.**` +
+    `Monitored: ${fmt(totals.monitoredSeats)} seats across ${fmt(totals.monitoredOffices)} offices. Proved post-start: ${fmt(totals.provedSeats)}.` +
+      (confirmedVacant > 0 ? ` Confirmed dated vacancies: ${fmt(confirmedVacant)}.` : '') +
+      ` In grace window: ${fmt(totals.inGraceWindowSeats)}. Planned reader pauses: ${fmt(totals.plannedStopSeats)}. **Unproved alarms: ${fmt(totals.unprovedSeats)} seats across ${fmt(totals.alarmOffices)} offices.**` +
       (unknownOffices > 0
         ? ` Counted apart without a known term start date: ${fmt(unknownSeats)} seats across ${fmt(unknownOffices)} offices (never guessed).`
         : ''),

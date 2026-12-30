@@ -167,6 +167,20 @@ export type NyFireWinnersFile = z.infer<typeof NyFireWinnersFileSchema>;
 
 export const NY_FIRE_WINNERS_2026_FILE = 'ny-fire-district-winners-2026.yaml';
 
+export {
+  TAGHKANIC_FIRE_DISTRICT_PROVISIONAL,
+  parseFireDistrictAnnualNotice,
+  parseTownBoardVacancyMinutes,
+  resolveInitialFireDistrictStagger,
+  type AnnualFireNoticeCheck,
+  type AssignedStaggeredCommissioner,
+  type InitialFireVoteEntry,
+  type ProvisionalFireDistrictRef,
+  type TieBreakDrawingAward,
+  type TieBreakStaggerResult,
+  type TownVacancyMinutesResult,
+} from './ny-taghkanic.ts';
+
 /** Loads and validates `data/ny-fire-district-winners-2026.yaml`. */
 export async function loadNyFireDistrictWinners2026(
   filePath: string = join(dataDir(), NY_FIRE_WINNERS_2026_FILE),

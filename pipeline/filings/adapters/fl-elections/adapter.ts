@@ -10,6 +10,7 @@ import { load } from 'cheerio';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
 import { readInMemory } from '../../../lib/fetch/recipes/json-export.ts';
 import type { FetchRequest } from '../../../lib/fetch/types.ts';
+import { assertHostAvailable, recordHostFailure } from '../../host-guard.ts';
 import { filingKey } from '../../filing-key.ts';
 import { joinNameColumns, nameParts } from '../../name-parts.ts';
 import { putRawSnapshot } from '../../raw-snapshot.ts';
@@ -372,28 +373,17 @@ export function combineFlParts(parts: readonly RawPart[]): Uint8Array {
   return new TextEncoder().encode(lines.join(''));
 }
 
-function fetchRefusal(
-  kind: 'challenge' | 'disallowed' | 'not_modified' | 'error',
-): FilingFetchError {
-  switch (kind) {
-    case 'challenge':
-      return new FilingFetchError('challenge');
-    case 'disallowed':
-      return new FilingFetchError('disallowed');
-    case 'not_modified':
-    case 'error':
-      return new FilingFetchError('fetch_failed');
-  }
-}
-
 async function readFl(
   ctx: AdapterContext,
   req: FetchRequest,
   maxBytes: number,
 ): Promise<Uint8Array> {
+  assertHostAvailable(ctx.run, req.url);
   const answer = await readInMemory(ctx.run.fetcher, req, maxBytes);
   if (answer.kind !== 'read') {
-    throw fetchRefusal(answer.kind);
+    throw answer.kind === 'not_modified'
+      ? new FilingFetchError('fetch_failed')
+      : recordHostFailure(ctx.run, req.url, answer);
   }
   return answer.bytes;
 }

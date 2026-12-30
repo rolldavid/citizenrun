@@ -60,9 +60,22 @@ function htmlGrid(raw: Uint8Array, header: readonly string[]): Grid {
   return { found: false, rows: Math.max(1, $('tr').length - 1) };
 }
 
+/**
+ * Known empty-export response returned by VoterFocus county CSV export endpoints when zero
+ * candidates have filed yet for the election cycle (e.g. Citrus and Lee County 2028 lists).
+ */
+const VOTERFOCUS_EMPTY_EXPORT =
+  /^<script\b[^>]*>\s*alert\(\s*['"]No records found to export!['"]\s*\)\s*;?\s*<\/script>\s*$/iu;
+
 /** The CSV's records after its first, when its first is the header. */
-function csvGrid(raw: Uint8Array, header: readonly string[]): Grid {
+function csvGrid(
+  raw: Uint8Array,
+  header: readonly string[],
+): Grid | { readonly found: true; readonly rows: readonly []; readonly listedEmpty: true } {
   const text = decodeText(raw, null);
+  if (VOTERFOCUS_EMPTY_EXPORT.test(text.trim())) {
+    return { found: true, rows: [], listedEmpty: true };
+  }
   if (text.trimStart().startsWith('<')) {
     return { found: false, rows: 1 };
   }
@@ -194,6 +207,15 @@ export function parseTable(
         : xlsxGrid(raw, header);
   if (!grid.found) {
     return { rows: [], errors: grid.rows, partyLabels: [], statusLabels: [] };
+  }
+  if ('listedEmpty' in grid && grid.listedEmpty) {
+    return {
+      rows: [],
+      errors: 0,
+      partyLabels: [],
+      statusLabels: [],
+      listedEmpty: true,
+    };
   }
   const indexes = columnIndexes(config);
   const statusMap = statusMapOf(config);
