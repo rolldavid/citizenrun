@@ -82586,6 +82586,7 @@
   notes: 'Streams CA FPPC Form 700 public filer index metadata strictly in memory, recording filing status, filing year, office held/sought, and disclosure link while excluding unfiled rows and dropping all contact, family-member, and financial schedule fields.'
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
 
 - id: fl-ethics-sei
   kind: dataset
@@ -82605,6 +82606,7 @@
   notes: 'Streams FL Commission on Ethics Form 1 and Form 6 public filer lookup metadata strictly in memory, emitting Statement of Economic Interest links for filed records while stripping contact, family-member, and asset details.'
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
 
 - id: oh-ethics-fds
   kind: dataset
@@ -82624,6 +82626,7 @@
   notes: 'Streams Ohio Ethics Commission public filer index metadata strictly in memory, recording filing status, filing year, office held/sought, and disclosure link while excluding unfiled rows and dropping all contact, family, and financial schedule fields.'
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
 
 - id: pa-ethics-sfi
   kind: dataset
@@ -82643,6 +82646,7 @@
   notes: 'Streams Pennsylvania State Ethics Commission SFI public filer index metadata strictly in memory, recording filing status, year, office, and disclosure link while stripping contact, family-member, and financial schedule fields.'
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
 
 - id: ma-ethics-sfi
   kind: dataset
@@ -82662,6 +82666,7 @@
   notes: 'Streams Massachusetts State Ethics Commission SFI public filer index metadata strictly in memory, recording filing status, year, office, and disclosure link while stripping contact, family-member, and financial schedule fields.'
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
 
 - id: nj-elec-pfds
   kind: dataset
@@ -82681,6 +82686,7 @@
   notes: 'Streams NJ ELEC Personal Financial Disclosure Statement public filer index metadata strictly in memory for statewide and legislative candidates, complementing nj-dca-fds and nj-doe-school-ethics while stripping all contact, family, and financial schedule fields.'
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
 
 - id: va-coia-sei
   kind: dataset
@@ -82700,3 +82706,4 @@
   notes: 'Streams Virginia COIA Statement of Economic Interests public filer index metadata strictly in memory, recording filing status, filing year, office held/sought, and disclosure link while excluding unfiled rows and dropping all contact, family, and financial schedule fields.'
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
