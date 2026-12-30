@@ -26,6 +26,13 @@ describe('docs/crawl-policy.md', () => {
     );
     expect(POLICY).toContain('It never sends any other user agent.');
     expect(POLICY).toContain(`https://github.com/${repository}/issues`);
+    // A way that needs no account anywhere, and the page's own address on the website.
+    expect(POLICY).toContain(
+      `The form on the Support page of ${BRAND.displayName}'s website, at \`/support\`.`,
+    );
+    expect(POLICY).toContain(
+      `This page is also on ${BRAND.displayName}'s website, at \`/crawl-policy.txt\`.`,
+    );
     expect(POLICY).toContain(
       `${BRAND.displayName}Bot/<version> (+https://github.com/${repository}/blob/main/docs/crawl-policy.md)`,
     );

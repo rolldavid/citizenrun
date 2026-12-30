@@ -49,11 +49,15 @@ export {
   heldIdentity,
   isHeldIdentity,
   isHeldIdentitySql,
+  isLateBan,
   lockIdentityHashes,
   markAccountDeleting,
+  outlastsAgeFinding,
   plainIdentity,
+  recordLateBan,
 } from './accounts/index.ts';
 export {
+  ReportTargetGoneError,
   attachReportContext,
   clearBlockedMessageMedia,
   clearRefusedAttachments,
@@ -61,6 +65,7 @@ export {
   clearReportContexts,
   clearSharedUserMessages,
   insertMessage,
+  lockConversationsWith,
   markMessageBlocked,
   markMessageDelivered,
   messageReportIsAbout,
@@ -75,6 +80,7 @@ export {
   selectPurgeableRemovedMessages,
   selectPushPreview,
   selectReportedMessages,
+  selectStillPurgeableRemoved,
   selectThreadPage,
   trimHeldConversations,
 } from './message-body.ts';

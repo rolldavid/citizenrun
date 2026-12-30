@@ -1,7 +1,8 @@
-import { AUTOMATIC_ADMIN_ID, insertAdminAction } from '@citizenrun/db';
-import type { Tx } from '@citizenrun/db';
+import { SuspendedReasonSchema } from '@citizenrun/shared';
 import type { SuspendedReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import { AUTOMATIC_ADMIN_ID, insertAdminAction } from '../admin-actions.ts';
+import type { Tx } from '../client.ts';
 
 // A late ban: the suspension of an account made with an identity that was banned after it
 // (J-account.delete step 7). It can be another person's account, so it only suspends: it starts no
@@ -43,4 +44,20 @@ export async function isLateBan(tx: Tx, { userId, reason, at }: LateBan): Promis
     'objects',
   );
   return row !== undefined;
+}
+
+/**
+ * Whether the account's present suspension stands when its owner is found to be under 18: its reason
+ * decides how long the identity stays banned, and only the ban for age ends. One that is a late ban
+ * gives way, and so does none. The caller has locked the row it passes.
+ */
+export async function outlastsAgeFinding(
+  tx: Tx,
+  user: { id: string; suspendedAt: Date | null; suspendedReason: string | null },
+): Promise<boolean> {
+  if (user.suspendedAt === null) {
+    return false;
+  }
+  const reason = SuspendedReasonSchema.nullable().parse(user.suspendedReason);
+  return !(await isLateBan(tx, { userId: user.id, reason, at: user.suspendedAt }));
 }

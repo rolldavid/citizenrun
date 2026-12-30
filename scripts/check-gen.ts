@@ -16,6 +16,8 @@ export const GENERATED_PATHS: readonly string[] = [
   'packages/shared/src/freshness/source-cadences.ts',
   'packages/db/src/bundle/source-hosts.ts',
   'apps/api/assets/map/',
+  'apps/mobile/public/crawl-policy.txt',
+  'apps/mobile/public/notices.txt',
 ];
 
 /**

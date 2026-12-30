@@ -1,4 +1,5 @@
 import {
+  attachReportContext,
   adminActions,
   aiSpend,
   authChallenges,
@@ -949,6 +950,21 @@ async function storedMessages(): Promise<Map<string, StoredMessage>> {
   );
 }
 
+// Until a statement of another connection waits for a row.
+async function untilSomebodyWaits(): Promise<void> {
+  await vi.waitFor(
+    async () => {
+      const [row] = await getTestDb().execute<{ waiting: boolean }>(
+        sql`select exists (select 1 from pg_locks l join pg_stat_activity a on a.pid = l.pid
+              where not l.granted and a.datname = current_database()) as waiting`,
+        'objects',
+      );
+      expect(row?.waiting).toBe(true);
+    },
+    { timeout: 15_000, interval: 25 },
+  );
+}
+
 async function uploadDeletedAt(uploadId: string): Promise<Date | null> {
   const [row] = await getTestDb()
     .select({ objectDeletedAt: uploads.objectDeletedAt })
@@ -1262,6 +1278,74 @@ describe('J-cleanup.retention', () => {
       mediaKey: null,
       hasMedia: false,
     });
+    expect(ruleRows()['N28']).toBe(0);
+  });
+
+  it('a removed photo a legal hold is asked for keeps its text and its files', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const conversation = await insertConversation(getTestDb());
+    const removed = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: conversation.userA,
+      photo: true,
+      withObjects: true,
+      body: `Fixture caption ${marker()}`,
+      deletedAt: shift(now, -15 * DAY_MS),
+    });
+    const blocked = await insertPhotoMessage(shift(now, -25 * HOUR_MS), 'blocked');
+    // The jobs failed for good; the holds are still asked for.
+    for (const { id } of [removed, blocked]) {
+      await queueLegalHold(id);
+      await getTestDb().execute(
+        sql`update pgboss.job set state = 'failed' where name = 'legal.hold'`,
+      );
+    }
+
+    await runScope('hourly', clock);
+    await runScope('nightly', clock);
+
+    const stored = await storedMessages();
+    expect(stored.get(removed.id)).toMatchObject({
+      body: removed.body,
+      mediaKey: removed.mediaKey,
+    });
+    expect(stored.get(blocked.id)?.mediaKey).toBe(blocked.mediaKey);
+    for (const key of [removed.mediaKey ?? '', blocked.mediaKey, blocked.uploadKey]) {
+      expect(await objectExists(key)).toBe(true);
+    }
+  });
+
+  it('a report that is being stored while the night clears keeps the removed text', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const conversation = await insertConversation(getTestDb());
+    const removed = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: conversation.userA,
+      id: idAt(shift(now, -16 * DAY_MS)),
+      deletedAt: shift(now, -15 * DAY_MS),
+    });
+    const running: Promise<void>[] = [];
+    await getTestDb().transaction(async (tx) => {
+      const report = await insertReport(tx, {
+        reporterId: conversation.userB,
+        targetType: 'message',
+        targetId: removed.id,
+      });
+      await attachReportContext(tx, {
+        reportId: report.id,
+        reporterId: conversation.userB,
+        conversationId: conversation.id,
+        anchorMessageId: removed.id,
+        kind: 'message',
+      });
+      running.push(runScope('nightly', clock));
+      await untilSomebodyWaits();
+    });
+    await Promise.all(running);
+
+    expect((await storedMessages()).get(removed.id)?.body).toBe(removed.body);
     expect(ruleRows()['N28']).toBe(0);
   });
 
