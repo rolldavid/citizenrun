@@ -128,6 +128,9 @@ export function classifyMiF65Title(
   if (/\bmayor\b/iu.test(title)) {
     return { officeTitle: 'Mayor', bodyName: 'City Council', role: 'Mayor' };
   }
+  if (/\b(?:village\s+)?president\s+pro\s*tem(?:pore)?\b/iu.test(title) && unitKind === 'village') {
+    return { officeTitle: 'Trustee', bodyName: 'Village Council', role: 'President Pro Tem' };
+  }
   if (/\bvillage\s+president\b|\bpresident\b/iu.test(title) && unitKind === 'village') {
     return { officeTitle: 'Village President', bodyName: 'Village Council', role: 'President' };
   }
@@ -184,7 +187,11 @@ export function classifyMiF65Title(
       role: null,
     };
   }
-  if (/\b(?:city\s+|village\s+)?council\s*(?:member|man|woman|person)?\b/iu.test(title)) {
+  if (
+    /\b(?:(?:city\s+|village\s+)?council\s*(?:member|man|woman|person)?|councilmember|council(?:l)?or|alder(?:man|woman|person))\b/iu.test(
+      title,
+    )
+  ) {
     return {
       officeTitle: 'Council Member',
       bodyName: unitKind === 'village' ? 'Village Council' : 'City Council',
@@ -195,7 +202,7 @@ export function classifyMiF65Title(
     if (unitKind === 'county') {
       return { officeTitle: 'County Commissioner', bodyName: 'Board of Commissioners', role: null };
     }
-    if (unitKind === 'city') {
+    if (unitKind === 'city' || unitKind === 'municipality') {
       return { officeTitle: 'City Commissioner', bodyName: 'City Commission', role: null };
     }
   }

@@ -6,7 +6,9 @@ import {
   loadHeldDiscoverySweepTargets,
 } from '../ops/collection/weekly-sweep.ts';
 import {
+  allVacancyNewspaperHosts,
   countyPapersForState,
+  eligibleCountyVotePapers,
   hasUnreadHeldAddress,
   heldUrlsForKey,
   loadCoDirectNoticeUrls,
@@ -15,22 +17,27 @@ import {
   loadHeldBoardAddresses,
   loadHeldDiscoveries,
   loadOtherLaneUrls,
+  loadSingleBoardWatches,
   loadVacancyNewspaperRssFeeds,
   vacancyRssFeedsForState,
 } from './held-discoveries.ts';
 
 describe('held discovery registries', () => {
   it('loads and schema-validates all committed address-only JSON registries under data/discovered/', async () => {
-    const [boards, minutes, papers, otherLanes, rssFeeds, coDirect] = await Promise.all([
-      loadHeldBoardAddresses(),
-      loadCouncilMinutesUrls(),
-      loadCountyLocalVotePapers(),
-      loadOtherLaneUrls(),
-      loadVacancyNewspaperRssFeeds(),
-      loadCoDirectNoticeUrls(),
-    ]);
+    const [boards, singleBoards, minutes, papers, otherLanes, rssFeeds, coDirect] =
+      await Promise.all([
+        loadHeldBoardAddresses(),
+        loadSingleBoardWatches(),
+        loadCouncilMinutesUrls(),
+        loadCountyLocalVotePapers(),
+        loadOtherLaneUrls(),
+        loadVacancyNewspaperRssFeeds(),
+        loadCoDirectNoticeUrls(),
+      ]);
 
     expect(boards.entries.length).toBeGreaterThanOrEqual(2095);
+    expect(singleBoards.entries.length).toBeGreaterThanOrEqual(500);
+    expect(singleBoards.entries.filter((e) => e.free_recurring).length).toBeGreaterThanOrEqual(460);
     const totalOpenSeats = boards.entries.reduce((sum, e) => sum + (e.seats_open ?? 0), 0);
     expect(totalOpenSeats).toBeGreaterThanOrEqual(10_100);
 
@@ -50,6 +57,7 @@ describe('held discovery registries', () => {
 
     expect(otherLanes.entries).toHaveLength(138);
     expect(rssFeeds.feeds).toHaveLength(251);
+    expect((rssFeeds.candidate_hosts ?? []).length).toBe(268);
     expect(coDirect.entries).toHaveLength(29);
   });
 
@@ -84,6 +92,13 @@ describe('held discovery registries', () => {
 
     const withUntagged = vacancyRssFeedsForState('CA', index, true);
     expect(withUntagged.length).toBeGreaterThan(caFeeds.length);
+
+    const eligiblePapers = eligibleCountyVotePapers(undefined, index);
+    expect(eligiblePapers.length).toBeGreaterThanOrEqual(18);
+    expect(eligiblePapers.some((p) => p.county === 'Champaign')).toBe(false);
+
+    const allPapers = allVacancyNewspaperHosts(undefined, index);
+    expect(allPapers.feeds.length + allPapers.candidateHosts.length).toBe(519);
   });
 
   it('actively feeds bodies-discover candidates and weekly-sweep targets from all five held registries', async () => {

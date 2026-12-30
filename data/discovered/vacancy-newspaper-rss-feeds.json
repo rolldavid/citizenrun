@@ -1256,5 +1256,1883 @@
       "states": ["OK"],
       "feed_url": "https://www.yourokmulgee.com/rss/articles"
     }
+  ],
+  "candidate_hosts": [
+    {
+      "host": "1819news.com",
+      "states": ["AL"],
+      "host_status": "new",
+      "probe_status": "no_feed",
+      "events_seen_december": 1
+    },
+    {
+      "host": "25newsnow.com",
+      "states": ["IL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "9and10news.com",
+      "states": ["MI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "abcnews4.com",
+      "states": ["SC"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "accessnorthga.com",
+      "states": ["GA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "actionnews5.com",
+      "states": ["TN"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "actondaily.org",
+      "states": ["OK", "TX"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "adastraradio.com",
+      "states": ["KS"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "adn.com",
+      "states": ["AK"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 3
+    },
+    {
+      "host": "advertiser-tribune.com",
+      "states": ["OH"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "agendatrace.com",
+      "states": ["NC", "NH", "TX"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 5
+    },
+    {
+      "host": "alaskasnewssource.com",
+      "states": ["AK"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "altamontenterprise.com",
+      "states": ["NY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "alvareviewcourier.com",
+      "states": ["OK"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "an17.com",
+      "states": ["LA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "annistonstar.com",
+      "states": ["AL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "app.lla.state.la.us",
+      "states": ["LA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "appenmedia.com",
+      "states": ["GA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "audacy.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "augustachronicle.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "ballstatedailynews.com",
+      "states": ["IN"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "bartlesvilleradio.com",
+      "states": ["OK"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "basedinlafayette.com",
+      "states": ["IN"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "belchertown.org",
+      "states": ["MA"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "beloud.com",
+      "states": ["IL", "MI", "PA", "WI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 8
+    },
+    {
+      "host": "bentoncountymn.gov",
+      "states": ["MN"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "bentoncourier.com",
+      "states": ["AR"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "bernewitness.com",
+      "states": ["IN"],
+      "host_status": "new",
+      "probe_status": "no_feed",
+      "events_seen_december": 1
+    },
+    {
+      "host": "bizjournals.com",
+      "states": ["OH"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "buckscounty.gov",
+      "states": ["PA"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "c-it-all.org",
+      "states": ["CT"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "c3gov.com",
+      "states": ["CO", "OK"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "cadillacnews.com",
+      "states": ["MI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "caledonianrecord.com",
+      "states": ["VT"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "capenews.net",
+      "states": ["MA"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "capitalgazette.com",
+      "states": ["MD"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "carolinacoastonline.com",
+      "states": ["RI"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "carthagemo.gov",
+      "states": ["MO"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "cbs6albany.com",
+      "states": ["NY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "ci.ellensburg.wa.us",
+      "states": ["OK"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "citizenportal.ai",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "citizensvoice.com",
+      "states": ["PA"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "civictape.com",
+      "states": ["WA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "clicknny.com",
+      "states": ["NY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "coastsidebuzz.com",
+      "states": ["CA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "coasttv.com",
+      "states": ["DE"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "commercialappeal.com",
+      "states": ["TN"],
+      "host_status": "new",
+      "probe_status": "no_feed",
+      "events_seen_december": 1
+    },
+    {
+      "host": "community.triblive.com",
+      "states": ["PA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "communityadvocate.com",
+      "states": ["MA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "communitynewspapergroup.com",
+      "states": ["IA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "concordbridge.org",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "content.govdelivery.com",
+      "states": ["CO"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "coronadonewsca.com",
+      "states": ["CA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "councilnotes.org",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "cstx.gov",
+      "states": ["TX"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "daily-news.ai",
+      "states": ["WY"],
+      "host_status": "new",
+      "probe_status": "no_feed",
+      "events_seen_december": 3
+    },
+    {
+      "host": "dailygazette.com",
+      "states": ["NY"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "dailyherald.com",
+      "states": ["IL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "dailyitem.com",
+      "states": ["PA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "dalycity.california58.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "dayton247now.com",
+      "states": ["OH"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "daytondailynews.com",
+      "states": ["OH"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "delawarepublic.org",
+      "states": ["DE"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 3
+    },
+    {
+      "host": "delgazette.com",
+      "states": ["OH"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "deltacountyindependent.com",
+      "states": ["CO"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "deltanews.tv",
+      "states": ["MS"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "denver.thebadger.news",
+      "states": ["CO"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "denvergazette.com",
+      "states": ["CO"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "djournal.com",
+      "states": ["MS"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "eastgreenwichnews.com",
+      "states": ["RI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "eastvalleytribune.com",
+      "states": ["AZ"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "erienewsnow.com",
+      "states": ["PA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "eugenebusinessdaily.com",
+      "states": ["OR"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "eventmonitor.social",
+      "states": ["MI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "fox23.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "foxbangor.com",
+      "states": ["ME"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "foxcarolina.com",
+      "states": ["NC"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "fredericksburgfreepress.com",
+      "states": ["VA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "fultonneighbor.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "geringschools.net",
+      "states": ["NE"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "gilbertsunnews.com",
+      "states": ["AZ"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "globealert.ai",
+      "states": ["IA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "goerie.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "gofredericksburg.com",
+      "states": ["VA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "gooddayeauclaire.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "graymaine.org",
+      "states": ["ME"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "greenfieldreporter.com",
+      "states": ["IN"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "greenriverstar.com",
+      "states": ["OK"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "gulfcoastnewsnow.com",
+      "states": ["FL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "hammondstar.com",
+      "states": ["LA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "hawaiinewsnow.com",
+      "states": ["HI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "helm.news",
+      "states": ["WI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "herald-dispatch.com",
+      "states": ["WV"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 3
+    },
+    {
+      "host": "heraldmailmedia.com",
+      "states": ["MD", "WA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 3
+    },
+    {
+      "host": "holtindependent.com",
+      "states": ["OK"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "hutchpost.com",
+      "states": ["KS"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "independentnews.com",
+      "states": ["CA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "inmaricopa.com",
+      "states": ["AZ"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "johnsoncitypress.com",
+      "states": ["TN"],
+      "host_status": "new",
+      "probe_status": "no_feed",
+      "events_seen_december": 2
+    },
+    {
+      "host": "johnsoncountypost.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "jsonline.com",
+      "states": ["WI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "kalb.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "kaxe.org",
+      "states": ["MN"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "kcci.com",
+      "states": ["IA"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "kdhnews.com",
+      "states": ["TX"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "kenoshacountywi.gov",
+      "states": ["WI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "kenoshanews.com",
+      "states": ["WI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "kezi.com",
+      "states": ["OR"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "kfdm.com",
+      "states": ["TX"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "kfyrtv.com",
+      "states": ["ND"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "kimt.com",
+      "states": ["MN"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "kissimmeewire.com",
+      "states": ["FL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "kmmo.com",
+      "states": ["MO"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "kmzu.com",
+      "states": ["MO"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "kotatv.com",
+      "states": ["SD"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "ktbs.com",
+      "states": ["LA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "kvcrnews.org",
+      "states": ["CA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "kxly.com",
+      "states": ["WA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "laconiadailysun.com",
+      "states": ["NH"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "latimes.com",
+      "states": [],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "leadertelegram.com",
+      "states": ["WI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "leesburgflorida.gov",
+      "states": ["FL"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "lexingtonva.gov",
+      "states": ["VA"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "lilifepolitics.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "lincolnjournal.com",
+      "states": ["WV"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "loudounnow.com",
+      "states": ["UT", "VA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 3
+    },
+    {
+      "host": "mainstreetdailynews.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "mansfieldnewsjournal.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "marionnc.org",
+      "states": ["NC"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "martinsville-va.gov",
+      "states": ["VA"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "mayfield-messenger.com",
+      "states": ["KY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "mayfield.kyschools.us",
+      "states": ["KY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "mdnewsalerts.com",
+      "states": ["MD"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "miamiherald.com",
+      "states": ["FL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "mocourtsdaily.com",
+      "states": ["MO"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "mountvernonnews.com",
+      "states": ["OH"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "msn.com",
+      "states": ["ND"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "mybuckhannon.com",
+      "states": ["IL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "myhorrynews.com",
+      "states": ["SC"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "mykxlg.com",
+      "states": ["SD"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "mymcr.net",
+      "states": ["GA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "naperville.il.us",
+      "states": ["IL"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "ncnewsonline.com",
+      "states": ["PA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "newportvermontdailyexpress.com",
+      "states": ["VT"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "news-banner.com",
+      "states": ["ND"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "news-bulletin.com",
+      "states": ["NM"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "news-gazette.com",
+      "states": ["IL"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "news-graphic.com",
+      "states": ["KY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "news.fultonschools.org",
+      "states": ["GA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "news3lv.com",
+      "states": ["NV"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "newsagentdata.com",
+      "states": ["MI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "newsandtribune.com",
+      "states": ["IN"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "newsbug.info",
+      "states": ["IL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "newschannel9.com",
+      "states": ["TN"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "newsminimalist.com",
+      "states": ["CT", "NV"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "nola.com",
+      "states": ["LA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "northvilleschools.org",
+      "states": ["MI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "nwaonline.com",
+      "states": ["AR"],
+      "host_status": "new",
+      "probe_status": "no_feed",
+      "events_seen_december": 2
+    },
+    {
+      "host": "nwestiowa.com",
+      "states": ["IA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "olathereporter.com",
+      "states": ["KS"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "opb.org",
+      "states": ["OR"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "ourcitycouncil.org",
+      "states": ["MN", "NJ", "OK"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 8
+    },
+    {
+      "host": "ourschoolboard.org",
+      "states": ["NJ", "OK"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "ovsd.us",
+      "states": ["OH"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "patch.com",
+      "states": ["AL", "CT", "IL", "NJ"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 8
+    },
+    {
+      "host": "peakofohio.com",
+      "states": ["OH"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "pharostribune.com",
+      "states": ["IN"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "podparadise.com",
+      "states": ["MO"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "post-gazette.com",
+      "states": ["PA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "postandcourier.com",
+      "states": ["SC"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "prairievillageks.gov",
+      "states": ["OK"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "purcellvilleva.gov",
+      "states": ["VA"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "record-eagle.com",
+      "states": ["MI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "reflector.com",
+      "states": ["NC"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "rochesterschools.org",
+      "states": ["MN"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "rockfordnewsfirst.com",
+      "states": ["IL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "roelandpark.org",
+      "states": ["OK"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "roysecityheraldbanner.com",
+      "states": ["TX"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "rpcity.ca.gov",
+      "states": ["CA"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "rrobserver.com",
+      "states": ["NM"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "sacbee.com",
+      "states": ["CA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "sandyjournal.com",
+      "states": ["UT"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "sanfordherald.com",
+      "states": ["NC"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "sanfordspringvalenews.com",
+      "states": ["ME"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "schoolboardnews.app",
+      "states": ["CA", "NE", "OH", "WI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 4
+    },
+    {
+      "host": "sciotovalleyguardian.com",
+      "states": ["OH"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "seacoastonline.com",
+      "states": ["ME"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "sfps.info",
+      "states": ["NM"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "shawlocal.com",
+      "states": ["IL"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 4
+    },
+    {
+      "host": "shelby.kyschools.us",
+      "states": ["KY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "shorelinemedia.net",
+      "states": ["MI"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "simpson.kyschools.us",
+      "states": ["KY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "southtexasnews.com",
+      "states": ["TX"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "southwestregionalpublishing.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "spectrumlocalnews.com",
+      "states": ["CA"],
+      "host_status": "new",
+      "probe_status": "no_feed",
+      "events_seen_december": 1
+    },
+    {
+      "host": "spectrumvote.com",
+      "states": ["FL", "NY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "sspps.org",
+      "states": [],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "standard.net",
+      "states": ["UT"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "starherald.com",
+      "states": ["NE"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "stlbusinessdaily.com",
+      "states": ["MO"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "stpaul.gov",
+      "states": ["MN"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "swflnow.com",
+      "states": ["FL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "tapinto.net",
+      "states": ["NJ", "OK"],
+      "host_status": "new",
+      "probe_status": "no_feed",
+      "events_seen_december": 6
+    },
+    {
+      "host": "telegraphherald.com",
+      "states": ["WI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "testbook.com",
+      "states": ["NY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "the-messenger.com",
+      "states": ["KY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "thebanner.com",
+      "states": ["MD"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "thecabin.net",
+      "states": ["AR"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "thecorridordaily.com",
+      "states": ["DE"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "thecr.com",
+      "states": ["IN"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "theheraldadvocate.com",
+      "states": ["FL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "thehoosierwire.com",
+      "states": ["IN"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "themountaineer.com",
+      "states": ["NC"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "theolympian.com",
+      "states": ["WA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "thepress.net",
+      "states": ["CA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "thewesterlysun.com",
+      "states": ["RI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 3
+    },
+    {
+      "host": "thewiscowire.com",
+      "states": ["WI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "times-georgian.com",
+      "states": ["GA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "timesunion.com",
+      "states": [],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "tpr.org",
+      "states": ["PA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "trib.com",
+      "states": ["WY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "tucsonsentinel.com",
+      "states": ["AZ"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "tuscaloosatodaynews.com",
+      "states": ["AL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "tvdelmarva.com",
+      "states": ["MD"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "unioncountync.gov",
+      "states": ["NC"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "utahcounty.gov",
+      "states": ["UT"],
+      "host_status": "held",
+      "probe_status": "no_feed",
+      "events_seen_december": 1
+    },
+    {
+      "host": "vindy.com",
+      "states": ["OH"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "washingtoncountyor.gov",
+      "states": ["OR"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "washingtontimes.com",
+      "states": ["PA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wausaupilotandreview.com",
+      "states": ["WI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wbrc.com",
+      "states": ["AL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 3
+    },
+    {
+      "host": "wcax.com",
+      "states": ["VT"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wcbu.org",
+      "states": ["IL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wdam.com",
+      "states": ["MS"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wdrbwave.com",
+      "states": ["KY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "weau.com",
+      "states": [],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wect.com",
+      "states": ["NC"],
+      "host_status": "new",
+      "probe_status": "no_feed",
+      "events_seen_december": 1
+    },
+    {
+      "host": "westlake-tx.org",
+      "states": ["TX"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "westportjournal.com",
+      "states": ["NY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "westvalleyview.com",
+      "states": ["AZ"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wfdd.org",
+      "states": ["NC"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wfmz.com",
+      "states": ["PA"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 4
+    },
+    {
+      "host": "whio.com",
+      "states": ["OH"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "whitecountycitizen.com",
+      "states": ["AR"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "whqr.org",
+      "states": ["NC"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wisevoter.com",
+      "states": ["IL"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wistv.com",
+      "states": ["SC"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wizmnews.com",
+      "states": ["WI"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wjactv.com",
+      "states": ["PA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wpde.com",
+      "states": ["SC"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wpxi.com",
+      "states": ["PA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wqow.com",
+      "states": ["WI"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wsaz.com",
+      "states": ["OH", "WV"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "wsbtv.com",
+      "states": ["GA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "wsoctv.com",
+      "states": ["OK"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wtae.com",
+      "states": ["PA"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wtoc.com",
+      "states": ["GA"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "wtov9.com",
+      "states": ["OH"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wtvm.com",
+      "states": [],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wvgazettemail.com",
+      "states": ["WV"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wvtm13.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    },
+    {
+      "host": "wxow.com",
+      "states": ["WI"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wyff4.com",
+      "states": ["SC"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "wyomingnews.com",
+      "states": ["WY"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 3
+    },
+    {
+      "host": "wzzm13.com",
+      "states": ["MI", "WY"],
+      "host_status": "new",
+      "probe_status": "no_feed",
+      "events_seen_december": 2
+    },
+    {
+      "host": "yankton.net",
+      "states": ["SD"],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 3
+    },
+    {
+      "host": "yorkcountysc.gov",
+      "states": ["SC"],
+      "host_status": "held",
+      "probe_status": "untested",
+      "events_seen_december": 1
+    },
+    {
+      "host": "yourohionews.com",
+      "states": [],
+      "host_status": "new",
+      "probe_status": "untested",
+      "events_seen_december": 2
+    }
   ]
 }
