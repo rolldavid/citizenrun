@@ -202,17 +202,14 @@ export async function answerPairing(
   const id = idOf(request);
   return writeProtected(deps, async (tx, now) => {
     const change = await changeIn(tx, deps, body.ownChange, now);
-    const alongside = async (): Promise<number> => {
+    const alongside = async (own: { id: string; lists: number } | null): Promise<number> => {
       const device = await requireDevice(tx, viewer);
-      // index: chat_queues_account
-      const [own] = await tx.execute<{ id: string }>(
-        sql`select id from chat_queues where account_id = ${viewer.userId}::uuid`,
-        'objects',
-      );
-      if (own === undefined) {
+      if (own === null) {
         throw new ApiError('not_found');
       }
-      const stored = await store.storeChange(tx, { queueId: own.id, device, change, now });
+      const { id: queueId, lists } = own;
+      const input = { queueId, device, change: { ...change, lists }, now };
+      const stored = await store.storeChange(tx, input);
       if (!stored.ok) {
         throw refused(stored.code, now);
       }
@@ -224,6 +221,7 @@ export async function answerPairing(
       entry: bytesOf(body.entry),
       expected: body.expected,
       answer: bytesOf(body.answer),
+      lists: change.lists,
       alongside,
       now,
     });

@@ -15,6 +15,7 @@ import { databaseProblems } from '@citizenrun/messaging/server/store';
 import { PROTECTED_STORE_TABLES } from '@citizenrun/messaging/server/protected';
 import { eq, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { ProtectedQueue } from '../../services/protected/wire.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
@@ -134,6 +135,54 @@ describe('devices', () => {
       }),
       'signature_invalid',
     );
+  });
+
+  it('come onto the list by a code, together with their place in the own chat', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const tablet = await ann.another();
+    const [request, offer] = [randomUUID(), some()];
+    await tablet.took(await tablet.post('/chat-devices/pairings', { request, offer }));
+    const path = `/chat-devices/pairings/${request}`;
+    expect(await ann.took(await ann.get(path))).toMatchObject({ offer, answer: null, place: null });
+    const { queues } = await ann.took<{ queues: ProtectedQueue[] }>(await ann.get('/chat-queues'));
+    const [own] = queues;
+    const answer = {
+      entry: ann.entry({
+        number: 2,
+        previous: hashOfText(ann.firstEntry().entry),
+        action: 'add',
+        device: tablet.device,
+        request,
+      }),
+      expected: 1,
+      answer: some(),
+      ownChange: {
+        period: 1,
+        epoch: 0,
+        change: some(),
+        removed: [],
+        invitation: ann.startOf([tablet]).invitation,
+        isRenewal: false,
+        sendNumber: 1,
+        // The number of before: the entry above moves it.
+        lists: own?.lists ?? 0,
+      },
+    };
+    const late = { ...answer, ownChange: { ...answer.ownChange, lists: 0 } };
+    await refused(await ann.post(path, late), 'list_changed');
+    expect(await ann.took(await ann.post(path, answer))).toEqual({ place: 2 });
+    const found = await tablet.took<{ entries: string[] }>(await tablet.get(path));
+    expect(found).toMatchObject({ answer: answer.answer, place: 2 });
+    expect(found.entries).toHaveLength(2);
+    const { devices } = await tablet.took<{ devices: { device: string; isThis: boolean }[] }>(
+      await tablet.get('/chat-devices'),
+    );
+    expect(devices.find(({ isThis }) => isThis)?.device).toBe(tablet.device);
+    expect(devices).toHaveLength(2);
+    expect(await tablet.took(await tablet.get('/chat-queues'))).toMatchObject({
+      queues: [{ chat: own?.chat, kind: 'own', epoch: 1, invitedAt: 2 }],
+    });
+    await refused(await ann.post(path, answer), 'not_found');
   });
 
   it('are tied to a new session by a signature, once for each value', async () => {
