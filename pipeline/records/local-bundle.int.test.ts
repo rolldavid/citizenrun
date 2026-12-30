@@ -248,10 +248,11 @@ describe('local scopes in the records bundle', () => {
         [`${CITY}:600`, 'passage'],
         [`${CITY}:600`, 'unknown'],
         [`${CITY}:601`, 'passage'],
+        [`${CITY}:602`, 'passage'],
       ]);
-      expect(rollCalls.some((row) => row.measure_key === `${CITY}:602`)).toBe(false);
       const labels = (await rows(bucket, version, 'measure_labels', CITY)) as BMeasureLabel[];
       expect(labels).toHaveLength(2);
+      expect(labels.some((label) => label.measure_key === `${CITY}:602`)).toBe(false);
       for (const label of labels) {
         expect(label).toMatchObject({
           method: 'tag_only',
@@ -272,7 +273,7 @@ describe('local scopes in the records bundle', () => {
       expect(votes.some((row) => row.person_key === person(5))).toBe(false);
       // The manifest's scopes are the states; the city's part is a measure part of its own.
       expect(manifest.scopes).toEqual(['ZZ']);
-      expect(manifest.files.find((f) => f.name === 'measures' && f.part === CITY)?.rows).toBe(2);
+      expect(manifest.files.find((f) => f.name === 'measures' && f.part === CITY)?.rows).toBe(3);
     },
     CASE_MS,
   );

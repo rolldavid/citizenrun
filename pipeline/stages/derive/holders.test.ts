@@ -2112,6 +2112,155 @@ describe('derived holders', () => {
     expect(boardOut.counts['seat_empty']).toBeUndefined();
   });
 
+  it('seats certified winners before fallback holdovers and holds ambiguous holdover sets', () => {
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const board = office('in-sample-township-board', {
+      office_type_id: 'township-board',
+      seats: 3,
+      term_years: 4,
+    });
+    const fallback = (name: string) => ({
+      officeKey: board.slug,
+      sourceKey: 'in-gateway-100r:2025:sample',
+      name,
+      dataset: 'in-gateway-100r',
+      sourceUrl: 'https://gateway.ifionline.org/report_builder/Default3a.aspx',
+      quote: `Form 100R Board Member: ${name}`,
+      checkedAt: '2027-01-15T00:00:00.000Z',
+    });
+
+    // 1 winner elected on a 3-seat board + 3 non-winning prior members -> 3 > 2 open seats:
+    // certified winner IS seated, ambiguous holdovers are HELD (county commissioners decide).
+    const ambiguous = deriveHolders(
+      input({
+        today: '2027-01-15',
+        state: 'IN',
+        offices: [board],
+        termStarts: new Map([[board.slug, jan1]]),
+        results: [
+          result(board.slug, '2026-11-03', {
+            candidates: [{ name: 'Alex Winner', party: null, votes: 210, winner: true }],
+          }),
+        ],
+        fallbackHolders: [fallback('Prior One'), fallback('Prior Two'), fallback('Prior Three')],
+      }),
+    );
+    expect(ambiguous.officeholders).toHaveLength(1);
+    expect(ambiguous.people.map((p) => p.name)).toEqual(['Alex Winner']);
+    expect(ambiguous.counts['fallback_holdover_ambiguous']).toBe(3);
+    expect(ambiguous.counts['fallback_holdover_seated']).toBeUndefined();
+
+    // 2 winners elected (1 re-elected + 1 newcomer) + 3 prior members where 2 match or only 1 differs:
+    // wait: if 1 prior matches a winner and 2 remain for 1 open seat -> ambiguous; if 2 match winners and 1 remains -> seats the 1!
+    const exact = deriveHolders(
+      input({
+        today: '2027-01-15',
+        state: 'IN',
+        offices: [board],
+        termStarts: new Map([[board.slug, jan1]]),
+        results: [
+          result(board.slug, '2026-11-03', {
+            candidates: [
+              { name: 'Prior One', party: null, votes: 250, winner: true },
+              { name: 'Prior Two', party: null, votes: 220, winner: true },
+            ],
+          }),
+        ],
+        fallbackHolders: [fallback('Prior One'), fallback('Prior Two'), fallback('Prior Three')],
+      }),
+    );
+    expect(exact.officeholders).toHaveLength(3);
+    expect(exact.people.map((p) => p.name).sort()).toEqual([
+      'Prior One',
+      'Prior Three',
+      'Prior Two',
+    ]);
+    expect(exact.counts['derived_holders']).toBe(2);
+    expect(exact.counts['fallback_holdover_seated']).toBe(1);
+
+    // Partial staggered multi-seat board: 1 continuing sourced member stays (mid-term through 2029)
+    // and 1 expired sourced member is replaced by 1 certified winner on a 3-seat board.
+    // Staying (1) + winner (1) = 2 occupied seats -> only 1 open seat remains, so 1 non-staying
+    // fallback candidate fits cleanly (total 3 <= 3 seats), while 2 non-staying fallback candidates
+    // are held as ambiguous rather than pushing the board to 4 > 3 seats.
+    const stayingPerson = person('p-stay', {
+      name: 'Jordan Staying',
+      first_name: 'Jordan',
+      last_name: 'Staying',
+    });
+    const expiredPerson = person('p-exp', {
+      name: 'Casey Expired',
+      first_name: 'Casey',
+      last_name: 'Expired',
+    });
+    const stayingHolder = holder(board.slug, stayingPerson.source_key, {
+      since: '2025-01-01',
+      term_end: '2029-01-01',
+      seat_up_next: false,
+    });
+    const expiredHolder = holder(board.slug, expiredPerson.source_key, {
+      since: '2023-01-01',
+      term_end: '2027-01-01',
+      term_ended_on: '2027-01-01',
+      seat_up_next: true,
+    });
+    const partialFit = deriveHolders(
+      input({
+        today: '2027-01-15',
+        state: 'IN',
+        offices: [board],
+        people: new Map([
+          [stayingPerson.source_key, stayingPerson],
+          [expiredPerson.source_key, expiredPerson],
+        ]),
+        holders: [stayingHolder, expiredHolder],
+        termStarts: new Map([[board.slug, jan1]]),
+        results: [
+          result(board.slug, '2026-11-03', {
+            candidates: [{ name: 'Morgan Winner', party: null, votes: 210, winner: true }],
+          }),
+        ],
+        fallbackHolders: [fallback('Jordan Staying'), fallback('Taylor Holdover')],
+      }),
+    );
+    // Continuing member stays in sourced (1) + derived winner (1) + fallback holdover (1) = 3 seats.
+    // Jordan Staying is recognized via stayingSourced name readings and NOT duplicated as fallback.
+    expect(partialFit.officeholders).toHaveLength(2);
+    expect(partialFit.people.map((p) => p.name).sort()).toEqual([
+      'Morgan Winner',
+      'Taylor Holdover',
+    ]);
+    expect(partialFit.counts['derived_holders']).toBe(1);
+    expect(partialFit.counts['derived_replaced_sourced']).toBe(1);
+    expect(partialFit.counts['fallback_holdover_seated']).toBe(1);
+
+    const partialOver = deriveHolders(
+      input({
+        today: '2027-01-15',
+        state: 'IN',
+        offices: [board],
+        people: new Map([
+          [stayingPerson.source_key, stayingPerson],
+          [expiredPerson.source_key, expiredPerson],
+        ]),
+        holders: [stayingHolder, expiredHolder],
+        termStarts: new Map([[board.slug, jan1]]),
+        results: [
+          result(board.slug, '2026-11-03', {
+            candidates: [{ name: 'Morgan Winner', party: null, votes: 210, winner: true }],
+          }),
+        ],
+        fallbackHolders: [fallback('Extra One'), fallback('Extra Two')],
+      }),
+    );
+    // 1 staying + 1 winner = 2 occupied -> only 1 open seat, so 2 fallback candidates are HELD
+    // (never seated to push the 3-seat board to 4).
+    expect(partialOver.officeholders).toHaveLength(1);
+    expect(partialOver.people.map((p) => p.name)).toEqual(['Morgan Winner']);
+    expect(partialOver.counts['fallback_holdover_ambiguous']).toBe(2);
+    expect(partialOver.counts['fallback_holdover_seated']).toBeUndefined();
+  });
+
   it('fills party on already-seated partisan holders from uncertified, unmarked-winner, primary, unexpired, 6-year judicial, nickname, fusion, and losing ballot lines without seating from them', () => {
     const PA_AUDITOR = 'pa-lancaster-county-auditor';
     const VT_CLERK = 'vt-chittenden-county-clerk';

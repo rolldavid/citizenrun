@@ -27,7 +27,9 @@ describe('assembleMinutes', () => {
     expect(out.agreed).toBe(true);
     expect(out.items).toHaveLength(1);
     const [kept] = out.items;
+    expect(kept?.voteBasis).toBe('named');
     expect(kept?.votes.map((vote) => vote.option)).toEqual(['yes', 'yes', 'yes', 'no']);
+    expect(kept?.votes.every((vote) => vote.voteBasis === 'named')).toBe(true);
     expect(kept?.sourceQuote).toBe(VOTES);
     expect(kept?.meetingDate).toBe('2026-01-13');
     expect(kept?.title).toBe(TITLE);
@@ -93,13 +95,44 @@ describe('assembleMinutes', () => {
       OPTIONS,
     );
     expect(out.dropped).toEqual({});
+    expect(out.items[0]?.voteBasis).toBe('tally_derived');
     expect(out.items[0]?.votes).toEqual([
-      { name: 'Fixture Member 1', option: 'yes' },
-      { name: 'Fixture Member 2', option: 'yes' },
-      { name: 'Fixture Member 3', option: 'yes' },
-      { name: 'Fixture Member 4', option: 'absent' },
+      { name: 'Fixture Member 1', option: 'yes', voteBasis: 'tally_derived' },
+      { name: 'Fixture Member 2', option: 'yes', voteBasis: 'tally_derived' },
+      { name: 'Fixture Member 3', option: 'yes', voteBasis: 'tally_derived' },
+      { name: 'Fixture Member 4', option: 'absent', voteBasis: 'tally_derived' },
     ]);
     expect(out.items[0]?.sourceQuote).toBe(`${outcome}${QUOTE_JOIN}${ATTENDANCE}`);
+  });
+
+  it('keeps an explicitly named abstainer distinct from attendance-derived yes votes', () => {
+    const outcome = 'Motion carried unanimously with Fixture Member 3 abstaining.';
+    const text = minutesText([ATTENDANCE, TITLE, `${MOTION}.`, outcome]);
+    const attendance = {
+      present: ['Fixture Member 1', 'Fixture Member 2', 'Fixture Member 3'],
+      absent: ['Fixture Member 4'],
+      quote: ATTENDANCE,
+    };
+    const unanimous = item({
+      unanimous: true,
+      votes: [{ name: 'Fixture Member 3', option: 'abstain' }],
+      votes_quote: null,
+      outcome_quote: outcome,
+    });
+    const out = assembleMinutes(
+      text,
+      answer([unanimous], { attendance }),
+      answer([unanimous], { attendance }),
+      OPTIONS,
+    );
+    expect(out.dropped).toEqual({});
+    expect(out.items[0]?.voteBasis).toBe('tally_derived');
+    expect(out.items[0]?.votes).toEqual([
+      { name: 'Fixture Member 1', option: 'yes', voteBasis: 'tally_derived' },
+      { name: 'Fixture Member 2', option: 'yes', voteBasis: 'tally_derived' },
+      { name: 'Fixture Member 3', option: 'abstain', voteBasis: 'named' },
+      { name: 'Fixture Member 4', option: 'absent', voteBasis: 'tally_derived' },
+    ]);
   });
 
   it('a unanimous item whose attendance only one pass lists is dropped', () => {
