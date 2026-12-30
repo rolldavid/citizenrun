@@ -429,7 +429,11 @@
       "host": "gis.rogersar.gov",
       "layerName": "Voting Wards",
       "labelField": null,
-      "fields": ["DISTRICT", "OBJECTID", "Shape"],
+      "fields": [
+        "DISTRICT",
+        "OBJECTID",
+        "Shape"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -508,7 +512,11 @@
       "host": "maps.fayetteville-ar.gov",
       "layerName": "Town and Gown District",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "SHAPE", "GlobalID"],
+      "fields": [
+        "OBJECTID",
+        "SHAPE",
+        "GlobalID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -920,7 +928,14 @@
       "host": "maps.mesaaz.gov",
       "layerName": "Council District",
       "labelField": null,
-      "fields": ["OBJECTID", "FACILITYID", "DISTRICT", "DISTRICTS", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "FACILITYID",
+        "DISTRICT",
+        "DISTRICTS",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -1317,7 +1332,15 @@
       "host": "public.gis.lacounty.gov",
       "layerName": "INCORPORATED_CITIES",
       "labelField": null,
-      "fields": ["OBJECTID", "COMM_NAME", "LABEL", "Shape", "ABBR", "Shape.area", "Shape.len"],
+      "fields": [
+        "OBJECTID",
+        "COMM_NAME",
+        "LABEL",
+        "Shape",
+        "ABBR",
+        "Shape.area",
+        "Shape.len"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -1352,7 +1375,14 @@
       "host": "maps.ventura.org",
       "layerName": "Camarillo City Council Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "DISTRICT", "NAME", "SHAPE", "SHAPE.AREA", "SHAPE.LEN"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICT",
+        "NAME",
+        "SHAPE",
+        "SHAPE.AREA",
+        "SHAPE.LEN"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -1455,7 +1485,13 @@
       "host": "services9.arcgis.com",
       "layerName": "City Council Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "City", "DISTRICT", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "City",
+        "DISTRICT",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -1577,7 +1613,15 @@
       "host": "arcgis.gis.lacounty.gov",
       "layerName": "INCORPORATED_CITIES",
       "labelField": null,
-      "fields": ["OBJECTID", "COMM_NAME", "LABEL", "Shape", "ABBR", "Shape.area", "Shape.len"],
+      "fields": [
+        "OBJECTID",
+        "COMM_NAME",
+        "LABEL",
+        "Shape",
+        "ABBR",
+        "Shape.area",
+        "Shape.len"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -1767,7 +1811,14 @@
       "host": "services2.arcgis.com",
       "layerName": "City Limits",
       "labelField": null,
-      "fields": ["OBJECTID", "NAME", "ACRES", "SQ_MILES", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "NAME",
+        "ACRES",
+        "SQ_MILES",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -1801,7 +1852,14 @@
       "host": "maps.ventura.org",
       "layerName": "Oxnard City Council Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "DISTRICT", "NAME", "SHAPE", "SHAPE.AREA", "SHAPE.LEN"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICT",
+        "NAME",
+        "SHAPE",
+        "SHAPE.AREA",
+        "SHAPE.LEN"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -1905,7 +1963,15 @@
       "host": "maps.venturacounty.gov",
       "layerName": "Ventura City Council",
       "labelField": null,
-      "fields": ["OBJECTID", "ID", "DISTRICT", "NAME", "Shape__Area", "Shape__Length", "GLOBALID"],
+      "fields": [
+        "OBJECTID",
+        "ID",
+        "DISTRICT",
+        "NAME",
+        "Shape__Area",
+        "Shape__Length",
+        "GLOBALID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -2033,7 +2099,13 @@
       "host": "map.santaclaraca.gov",
       "layerName": "District Election Boundary",
       "labelField": null,
-      "fields": ["OBJECTID", "DISTRICTNAME", "DISTRICTNO", "DISTRICTDESC", "SHAPE"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICTNAME",
+        "DISTRICTNO",
+        "DISTRICTDESC",
+        "SHAPE"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -2155,7 +2227,13 @@
       "host": "gis.temeculaca.gov",
       "layerName": "Council Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "Dist_Num", "CC_Member", "ELECTION", "GlobalID"],
+      "fields": [
+        "OBJECTID",
+        "Dist_Num",
+        "CC_Member",
+        "ELECTION",
+        "GlobalID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -2167,7 +2245,14 @@
       "host": "maps.venturacounty.gov",
       "layerName": "Thousand Oaks City Council Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "DISTRICT", "NAME", "SHAPE", "SHAPE.AREA", "SHAPE.LEN"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICT",
+        "NAME",
+        "SHAPE",
+        "SHAPE.AREA",
+        "SHAPE.LEN"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -2223,7 +2308,14 @@
       "host": "maps.octa.net",
       "layerName": "Assembly Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "REP", "DISTRICT", "Shape", "Shape.area", "Shape.len"],
+      "fields": [
+        "OBJECTID",
+        "REP",
+        "DISTRICT",
+        "Shape",
+        "Shape.area",
+        "Shape.len"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -2256,7 +2348,13 @@
       "host": "maps.hayward-ca.gov",
       "layerName": "City Council Districts",
       "labelField": "objectid",
-      "fields": ["objectid", "districtname", "sum_shape_area", "SHAPE__Length", "SHAPE__Area"],
+      "fields": [
+        "objectid",
+        "districtname",
+        "sum_shape_area",
+        "SHAPE__Length",
+        "SHAPE__Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -2394,7 +2492,10 @@
       "host": "gis.shastacounty.gov",
       "layerName": "Hospital Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Name"],
+      "fields": [
+        "OBJECTID",
+        "Name"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -2447,7 +2548,13 @@
       "host": "public.gis.lacounty.gov",
       "layerName": "Supervisorial District (2011)",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DISTRICT", "LABEL", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICT",
+        "LABEL",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -2457,7 +2564,12 @@
       "host": "services3.arcgis.com",
       "layerName": "Congressional District 8",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DistrictName", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "DistrictName",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -2575,7 +2687,13 @@
       "host": "gis.shastacounty.gov",
       "layerName": "Hospital Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Name", "Acres", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "Name",
+        "Acres",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -2764,7 +2882,13 @@
       "host": "maps.ci.longmont.co.us",
       "layerName": "Wards",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Ward", "CouncilMem", "PhoneNumbe", "email"],
+      "fields": [
+        "OBJECTID",
+        "Ward",
+        "CouncilMem",
+        "PhoneNumbe",
+        "email"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -2846,7 +2970,12 @@
       "host": "mcgis.mesacounty.us",
       "layerName": "Mesa County Precincts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Precinct", "CRS_CODE", "Shape"],
+      "fields": [
+        "OBJECTID",
+        "Precinct",
+        "CRS_CODE",
+        "Shape"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -2874,7 +3003,12 @@
       "host": "services.arcgis.com",
       "layerName": "Shavano Soil Conservation District (San Miguel County)",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "SMBasinSoilConv", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "SMBasinSoilConv",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -2921,7 +3055,14 @@
       "host": "mcgis.mesacounty.us",
       "layerName": "School District 51 Director District Boundaries",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DIST", "Name", "Shape", "Shape.STArea()", "Shape.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "DIST",
+        "Name",
+        "Shape",
+        "Shape.STArea()",
+        "Shape.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -2999,7 +3140,13 @@
       "host": "hostingdata3.tighebond.com",
       "layerName": "Voting District",
       "labelField": null,
-      "fields": ["OBJECTID", "SHAPE", "DistrictName", "SHAPE_Length", "SHAPE_Area"],
+      "fields": [
+        "OBJECTID",
+        "SHAPE",
+        "DistrictName",
+        "SHAPE_Length",
+        "SHAPE_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -3127,7 +3274,14 @@
       "host": "maps.groton-ct.gov",
       "layerName": "Fire Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "FIREDISTNUM", "FIREDISTNAME", "Shape", "Shape_Length", "Shape_Area"],
+      "fields": [
+        "OBJECTID",
+        "FIREDISTNUM",
+        "FIREDISTNAME",
+        "Shape",
+        "Shape_Length",
+        "Shape_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -3159,7 +3313,12 @@
       "host": "maps.groton-ct.gov",
       "layerName": "Water Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "WATRDISTNAME", "Shape_Area", "Shape_Length"],
+      "fields": [
+        "OBJECTID",
+        "WATRDISTNAME",
+        "Shape_Area",
+        "Shape_Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -3218,7 +3377,14 @@
       "host": "enterprise.firstmap.delaware.gov",
       "layerName": "Election Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DISTRICT", "POPULATION", "RDED", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICT",
+        "POPULATION",
+        "RDED",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -3228,7 +3394,15 @@
       "host": "enterprise.firstmap.delaware.gov",
       "layerName": "Election Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DISTRICT", "POPULATION", "RDED", "SHAPE", "SHAPE.AREA", "SHAPE.LEN"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICT",
+        "POPULATION",
+        "RDED",
+        "SHAPE",
+        "SHAPE.AREA",
+        "SHAPE.LEN"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -3238,7 +3412,14 @@
       "host": "hosting.firstmap.delaware.gov",
       "layerName": "Election Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DISTRICT", "POPULATION", "RDED", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICT",
+        "POPULATION",
+        "RDED",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -3248,7 +3429,15 @@
       "host": "hosting.firstmap.delaware.gov",
       "layerName": "Election Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DISTRICT", "POPULATION", "RDED", "SHAPE", "SHAPE.AREA", "SHAPE.LEN"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICT",
+        "POPULATION",
+        "RDED",
+        "SHAPE",
+        "SHAPE.AREA",
+        "SHAPE.LEN"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -3546,7 +3735,13 @@
       "host": "tiles.arcgis.com",
       "layerName": "CITIES",
       "labelField": null,
-      "fields": ["OBJECTID", "CITYNAME", "SHAPE", "SHAPE_Length", "SHAPE_Area"],
+      "fields": [
+        "OBJECTID",
+        "CITYNAME",
+        "SHAPE",
+        "SHAPE_Length",
+        "SHAPE_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -3623,7 +3818,15 @@
       "host": "hgis.hialeahfl.gov",
       "layerName": "Commission District",
       "labelField": null,
-      "fields": ["OBJECTID", "ID", "COMMNAME", "Shape", "Shape_Length", "Shape_Area", "GlobalID"],
+      "fields": [
+        "OBJECTID",
+        "ID",
+        "COMMNAME",
+        "Shape",
+        "Shape_Length",
+        "Shape_Area",
+        "GlobalID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -3788,7 +3991,15 @@
       "host": "services9.arcgis.com",
       "layerName": "AOI_CityofSarasota_EPSG2882",
       "labelField": null,
-      "fields": ["FID", "NAME", "LAYER", "KML_STYLE", "KML_FOLDER", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "FID",
+        "NAME",
+        "LAYER",
+        "KML_STYLE",
+        "KML_FOLDER",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -3823,7 +4034,15 @@
       "host": "intervector.leoncountyfl.gov",
       "layerName": "Leon County Commission Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "Shape", "ID", "DISTRICT", "TOTALPOP20", "Shape_Length", "Shape_Area"],
+      "fields": [
+        "OBJECTID",
+        "Shape",
+        "ID",
+        "DISTRICT",
+        "TOTALPOP20",
+        "Shape_Length",
+        "Shape_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -3945,7 +4164,14 @@
       "host": "services9.arcgis.com",
       "layerName": "Jacksonville City Council Districts",
       "labelField": "FID",
-      "fields": ["FID", "DIST", "TEXT", "Shape_Leng", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "FID",
+        "DIST",
+        "TEXT",
+        "Shape_Leng",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -4242,7 +4468,14 @@
       "host": "maps.co.palm-beach.fl.us",
       "layerName": "Corresponding Planned Development District (CPDD)",
       "labelField": "objectid",
-      "fields": ["objectid", "lu_app_seq", "cpdd", "geometry", "geometry.AREA", "geometry.LEN"],
+      "fields": [
+        "objectid",
+        "lu_app_seq",
+        "cpdd",
+        "geometry",
+        "geometry.AREA",
+        "geometry.LEN"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -4252,7 +4485,14 @@
       "host": "cloud.santarosa.fl.gov",
       "layerName": "FireDistricts",
       "labelField": "fid",
-      "fields": ["fid", "name", "esn", "fireabbrev", "SHAPE__Length", "SHAPE__Area"],
+      "fields": [
+        "fid",
+        "name",
+        "esn",
+        "fireabbrev",
+        "SHAPE__Length",
+        "SHAPE__Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -4395,7 +4635,14 @@
       "host": "gis.woodstockga.gov",
       "layerName": "Downtown District",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Id", "GlobalID", "Shape", "Shape.STArea()", "Shape.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "Id",
+        "GlobalID",
+        "Shape",
+        "Shape.STArea()",
+        "Shape.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -4405,7 +4652,14 @@
       "host": "gismaps.fultoncountyga.gov",
       "layerName": "County Commission Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "CommName", "District", "Shape", "Shape.STArea()", "Shape.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "CommName",
+        "District",
+        "Shape",
+        "Shape.STArea()",
+        "Shape.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -4461,7 +4715,13 @@
       "host": "gismaps.fultoncountyga.gov",
       "layerName": "Fulton School Board Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DISTRICT", "Shape", "Shape.STArea()", "Shape.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICT",
+        "Shape",
+        "Shape.STArea()",
+        "Shape.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -4679,7 +4939,13 @@
       "host": "geodata.hawaii.gov",
       "layerName": "School Districts",
       "labelField": "objectid",
-      "fields": ["objectid", "shape", "region1", "st_area(shape)", "st_perimeter(shape)"],
+      "fields": [
+        "objectid",
+        "shape",
+        "region1",
+        "st_area(shape)",
+        "st_perimeter(shape)"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -4689,7 +4955,13 @@
       "host": "geodata.hawaii.gov",
       "layerName": "US Congressional Districts 91",
       "labelField": "objectid",
-      "fields": ["objectid", "district", "shape", "st_area(shape)", "st_perimeter(shape)"],
+      "fields": [
+        "objectid",
+        "district",
+        "shape",
+        "st_area(shape)",
+        "st_perimeter(shape)"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -4740,7 +5012,12 @@
       "host": "crgis.cedar-rapids.org",
       "layerName": "Council Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "CITYCOUNCIL", "PubName", "GlobalID"],
+      "fields": [
+        "OBJECTID",
+        "CITYCOUNCIL",
+        "PubName",
+        "GlobalID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -4817,7 +5094,14 @@
       "host": "gis.pottcounty-ia.gov",
       "layerName": "Fire Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Shape__Area", "Shape__Length", "ES_NGUID", "FIRE", "GlobalID"],
+      "fields": [
+        "OBJECTID",
+        "Shape__Area",
+        "Shape__Length",
+        "ES_NGUID",
+        "FIRE",
+        "GlobalID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -5057,7 +5341,14 @@
       "host": "gis.idwr.idaho.gov",
       "layerName": "WaterDistricts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DISTRICT", "DISTAME", "STATUS", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICT",
+        "DISTAME",
+        "STATUS",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -5137,7 +5428,14 @@
       "host": "gis.peoriacounty.gov",
       "layerName": "City of Peoria Council Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "DISTRICTID", "NAME", "REPNAME", "DISTRICTURL", "GlobalID"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICTID",
+        "NAME",
+        "REPNAME",
+        "DISTRICTURL",
+        "GlobalID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -5276,7 +5574,13 @@
       "host": "geoservices.epa.illinois.gov",
       "layerName": "State Outline",
       "labelField": null,
-      "fields": ["OBJECTID", "Id", "Shape", "Shape.STArea()", "Shape.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "Id",
+        "Shape",
+        "Shape.STArea()",
+        "Shape.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -5449,7 +5753,14 @@
       "host": "www.adamscountyarcserver.com",
       "layerName": "Precincts 2021",
       "labelField": null,
-      "fields": ["OBJECTID", "Shape", "Precinct", "Ward", "PWD", "CountyBoard"],
+      "fields": [
+        "OBJECTID",
+        "Shape",
+        "Precinct",
+        "Ward",
+        "PWD",
+        "CountyBoard"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -5459,7 +5770,15 @@
       "host": "gis.aurora.il.us",
       "layerName": "2022 Wards",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "WARD", "URL", "ACRES", "SQ_MI", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "WARD",
+        "URL",
+        "ACRES",
+        "SQ_MI",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -5581,7 +5900,12 @@
       "host": "gis.fultoncountyil.gov",
       "layerName": "county_board_districts",
       "labelField": "objectid",
-      "fields": ["objectid", "name", "SHAPE__Length", "SHAPE__Area"],
+      "fields": [
+        "objectid",
+        "name",
+        "SHAPE__Length",
+        "SHAPE__Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -5655,7 +5979,11 @@
       "host": "maps.co.kendall.il.us",
       "layerName": "Tax Districts",
       "labelField": "objectid",
-      "fields": ["objectid", "tax_code", "unit_school"],
+      "fields": [
+        "objectid",
+        "tax_code",
+        "unit_school"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -6036,7 +6364,13 @@
       "host": "gis.indy.gov",
       "layerName": "Cultural Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "NAME", "SHAPE", "SHAPE.STArea()", "SHAPE.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "NAME",
+        "SHAPE",
+        "SHAPE.STArea()",
+        "SHAPE.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -6114,7 +6448,13 @@
       "host": "gis.indy.gov",
       "layerName": "CITY-COUNTY COUNCIL DISTRICT",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "COUNCIL", "DESCRIPTION", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "COUNCIL",
+        "DESCRIPTION",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -6163,7 +6503,14 @@
       "host": "xmaps.indy.gov",
       "layerName": "City Council Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "COUNCIL", "DESCRIPTION", "SHAPE", "SHAPE.AREA", "SHAPE.LEN"],
+      "fields": [
+        "OBJECTID",
+        "COUNCIL",
+        "DESCRIPTION",
+        "SHAPE",
+        "SHAPE.AREA",
+        "SHAPE.LEN"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -6528,7 +6875,15 @@
       "host": "gisweb.wycokck.org",
       "layerName": "Ward & Prec",
       "labelField": null,
-      "fields": ["OBJECTID", "CITY", "CITY_CODE", "CITY_PREF", "WARD", "PRECINCT", "VTD"],
+      "fields": [
+        "OBJECTID",
+        "CITY",
+        "CITY_CODE",
+        "CITY_PREF",
+        "WARD",
+        "PRECINCT",
+        "VTD"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -6586,7 +6941,13 @@
       "host": "gis.dgcoks.gov",
       "layerName": "County Commission District",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DISTRICTNAME", "COMMISSIONER", "URL", "Shape"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICTNAME",
+        "COMMISSIONER",
+        "URL",
+        "Shape"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -6643,7 +7004,13 @@
       "host": "gis.dgcoks.gov",
       "layerName": "School District Subdivision",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "USD", "Name", "BoardMemberDistrict", "Shape"],
+      "fields": [
+        "OBJECTID",
+        "USD",
+        "Name",
+        "BoardMemberDistrict",
+        "Shape"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -6676,7 +7043,13 @@
       "host": "gis.dgcoks.gov",
       "layerName": "Cemetery District",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DISTRICTNAME", "SHAPE", "MILLLEVY", "MILLLEVYYEAR"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICTNAME",
+        "SHAPE",
+        "MILLLEVY",
+        "MILLLEVYYEAR"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -6852,7 +7225,14 @@
       "host": "maps.nola.gov",
       "layerName": "Assessment Areas",
       "labelField": null,
-      "fields": ["OBJECTID", "WARD", "WARD_ABBRE", "SHAPE", "SHAPE.area", "SHAPE.len"],
+      "fields": [
+        "OBJECTID",
+        "WARD",
+        "WARD_ABBRE",
+        "SHAPE",
+        "SHAPE.area",
+        "SHAPE.len"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -6905,7 +7285,12 @@
       "host": "maps.brla.gov",
       "layerName": "Council District",
       "labelField": "ID",
-      "fields": ["ID", "COUNCIL_PERSON", "DISTRICT_NUM", "GEOMETRY"],
+      "fields": [
+        "ID",
+        "COUNCIL_PERSON",
+        "DISTRICT_NUM",
+        "GEOMETRY"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -6915,7 +7300,13 @@
       "host": "gis.nola.gov",
       "layerName": "Council Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Shape", "NAME", "DISTRICTID", "REPNAME"],
+      "fields": [
+        "OBJECTID",
+        "Shape",
+        "NAME",
+        "DISTRICTID",
+        "REPNAME"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7045,7 +7436,12 @@
       "host": "maps.brla.gov",
       "layerName": "BESE District",
       "labelField": "ID",
-      "fields": ["ID", "DISTRICT_NUM", "COMMISSIONER", "GEOMETRY"],
+      "fields": [
+        "ID",
+        "DISTRICT_NUM",
+        "COMMISSIONER",
+        "GEOMETRY"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7078,7 +7474,13 @@
       "host": "maps.nola.gov",
       "layerName": "School Board Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Name", "Shape", "Shape.STArea()", "Shape.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "Name",
+        "Shape",
+        "Shape.STArea()",
+        "Shape.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7088,7 +7490,13 @@
       "host": "maps.brla.gov",
       "layerName": "School District",
       "labelField": "ID",
-      "fields": ["ID", "SCHOOL_SYSTEM", "DISTRICT_NO", "SCHOOL_BOARD_MEM", "GEOMETRY"],
+      "fields": [
+        "ID",
+        "SCHOOL_SYSTEM",
+        "DISTRICT_NO",
+        "SCHOOL_BOARD_MEM",
+        "GEOMETRY"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7098,7 +7506,13 @@
       "host": "maps.nola.gov",
       "layerName": "Wards",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "WARD", "SHAPE", "SHAPE.area", "SHAPE.len"],
+      "fields": [
+        "OBJECTID",
+        "WARD",
+        "SHAPE",
+        "SHAPE.area",
+        "SHAPE.len"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7108,7 +7522,12 @@
       "host": "maps.brla.gov",
       "layerName": "Zachary Council District",
       "labelField": "ID",
-      "fields": ["ID", "DISTRICT_NUM", "COUNCIL_MEMBER", "GEOMETRY"],
+      "fields": [
+        "ID",
+        "DISTRICT_NUM",
+        "COUNCIL_MEMBER",
+        "GEOMETRY"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7118,7 +7537,14 @@
       "host": "maps.brla.gov",
       "layerName": "Fire District",
       "labelField": "ID",
-      "fields": ["ID", "FIRE_DISTRICT_NO", "FIRE_DISTRICT_DESC", "GEOMETRY", "ID1", "DOCUMENT"],
+      "fields": [
+        "ID",
+        "FIRE_DISTRICT_NO",
+        "FIRE_DISTRICT_DESC",
+        "GEOMETRY",
+        "ID1",
+        "DOCUMENT"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7153,7 +7579,13 @@
       "host": "hostingdata3.tighebond.com",
       "layerName": "Ward Boundaries",
       "labelField": null,
-      "fields": ["OBJECTID", "SHAPE", "WardNumber", "SHAPE_Length", "SHAPE_Area"],
+      "fields": [
+        "OBJECTID",
+        "SHAPE",
+        "WardNumber",
+        "SHAPE_Length",
+        "SHAPE_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7271,7 +7703,14 @@
       "host": "gisportal.boston.gov",
       "layerName": "Wards",
       "labelField": "objectid",
-      "fields": ["objectid", "ward", "cnt_ward", "shape", "st_area(shape)", "st_perimeter(shape)"],
+      "fields": [
+        "objectid",
+        "ward",
+        "cnt_ward",
+        "shape",
+        "st_area(shape)",
+        "st_perimeter(shape)"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7326,7 +7765,12 @@
       "host": "baltegis.baltimorecity.gov",
       "layerName": "Current Council Districts (2011-2024)",
       "labelField": null,
-      "fields": ["OBJECTID", "AREA_NAME", "CNTCT_NME", "DISTNUM"],
+      "fields": [
+        "OBJECTID",
+        "AREA_NAME",
+        "CNTCT_NME",
+        "DISTNUM"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7361,7 +7805,13 @@
       "host": "baltegis.baltimorecity.gov",
       "layerName": "Current Council Districts (2011-2024)",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "AREA_NAME", "CNTCT_NME", "Shape", "DISTNUM"],
+      "fields": [
+        "OBJECTID",
+        "AREA_NAME",
+        "CNTCT_NME",
+        "Shape",
+        "DISTNUM"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7576,7 +8026,14 @@
       "host": "maps2.lewistonmaine.gov",
       "layerName": "Wards - City Council",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "WARD", "COUNCILOR", "Link", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "WARD",
+        "COUNCILOR",
+        "Link",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7604,7 +8061,14 @@
       "host": "gismaps.kingcounty.gov",
       "layerName": "Seattle School Board director districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DIRDST", "NAME", "Shape", "Shape.STArea()", "Shape.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "DIRDST",
+        "NAME",
+        "Shape",
+        "Shape.STArea()",
+        "Shape.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7639,7 +8103,14 @@
       "host": "maps.grcity.us",
       "layerName": "Wards",
       "labelField": null,
-      "fields": ["OBJECTID", "WARD", "WARD_CNT", "SHAPE", "SHAPE.STArea()", "SHAPE.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "WARD",
+        "WARD_CNT",
+        "SHAPE",
+        "SHAPE.STArea()",
+        "SHAPE.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7697,7 +8168,13 @@
       "host": "services9.arcgis.com",
       "layerName": "five_ward_final",
       "labelField": null,
-      "fields": ["FID", "DIST_ID", "Shape__Area", "Shape__Length", "Ward"],
+      "fields": [
+        "FID",
+        "DIST_ID",
+        "Shape__Area",
+        "Shape__Length",
+        "Ward"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -7768,7 +8245,14 @@
       "host": "services2.arcgis.com",
       "layerName": "County_Commission_Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "District_N", "Shape_Leng", "Commission", "Shape_STAr", "Shape_STLe"],
+      "fields": [
+        "OBJECTID",
+        "District_N",
+        "Shape_Leng",
+        "Commission",
+        "Shape_STAr",
+        "Shape_STLe"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -8022,7 +8506,14 @@
       "host": "gis.chisagocountymn.gov",
       "layerName": "Lake Improvement District",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Id", "Name", "Shape", "Shape.STArea()", "Shape.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "Id",
+        "Name",
+        "Shape",
+        "Shape.STArea()",
+        "Shape.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -8032,7 +8523,14 @@
       "host": "gis.renvillecountymn.gov",
       "layerName": "Voting Precincts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "NAME", "COUNTY", "MCD", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "NAME",
+        "COUNTY",
+        "MCD",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -8042,7 +8540,14 @@
       "host": "gis.co.carver.mn.us",
       "layerName": "Voting Precincts/Wards",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "PRECINCTID", "NAME", "COUNTY", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "PRECINCTID",
+        "NAME",
+        "COUNTY",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -8158,7 +8663,12 @@
       "host": "gis.co.carver.mn.us",
       "layerName": "Fire Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "NAME", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "NAME",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -8168,7 +8678,12 @@
       "host": "arcgis.metc.state.mn.us",
       "layerName": "MESB_bdry_fire_department_areas",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Fire_GIS", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "Fire_GIS",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -8293,7 +8808,15 @@
       "host": "gis.dnr.mo.gov",
       "layerName": "CONGRESSIONAL DISTRICTS",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DISTRICT", "NAME", "Shape", "Shape_Area", "Shape_Length", "WEBLINK"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICT",
+        "NAME",
+        "Shape",
+        "Shape_Area",
+        "Shape_Length",
+        "WEBLINK"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -8668,7 +9191,13 @@
       "host": "maps.flatheadcounty.gov",
       "layerName": "Kalispell Wards",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "WARDNO", "SHAPE", "SHAPE_Length", "SHAPE_Area"],
+      "fields": [
+        "OBJECTID",
+        "WARDNO",
+        "SHAPE",
+        "SHAPE_Length",
+        "SHAPE_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -8887,7 +9416,14 @@
       "host": "gismaps.fayettevillenc.gov",
       "layerName": "City Council Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "District", "Shape", "Shape.STArea()", "Shape.STLength()", "NAME"],
+      "fields": [
+        "OBJECTID",
+        "District",
+        "Shape",
+        "Shape.STArea()",
+        "Shape.STLength()",
+        "NAME"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -8986,7 +9522,12 @@
       "host": "enterprise.woolpert.com",
       "layerName": "kannapolis_city_limits",
       "labelField": null,
-      "fields": ["fid", "id", "SHAPE__Length", "SHAPE__Area"],
+      "fields": [
+        "fid",
+        "id",
+        "SHAPE__Length",
+        "SHAPE__Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -9044,7 +9585,12 @@
       "host": "gis-portal.townofchapelhill.org",
       "layerName": "Chapel Hill Jurisdictional Limits",
       "labelField": null,
-      "fields": ["OBJECTID", "Id", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "Id",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -9077,7 +9623,12 @@
       "host": "meckgis.mecklenburgcountync.gov",
       "layerName": "Charlotte City Council Districts",
       "labelField": "objectid",
-      "fields": ["objectid", "district", "districtrep", "repemail"],
+      "fields": [
+        "objectid",
+        "district",
+        "districtrep",
+        "repemail"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -9128,7 +9679,15 @@
       "host": "giswa02.highpointnc.gov",
       "layerName": "hpgdb.PLANNING.Wards",
       "labelField": "objectid",
-      "fields": ["objectid", "ward", "rep", "repemail", "SHAPE__Length", "SHAPE__Area", "globalid"],
+      "fields": [
+        "objectid",
+        "ward",
+        "rep",
+        "repemail",
+        "SHAPE__Length",
+        "SHAPE__Area",
+        "globalid"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -9333,7 +9892,10 @@
       "host": "meckgis.mecklenburgcountync.gov",
       "layerName": "CMS School Board Districts",
       "labelField": "objectid",
-      "fields": ["objectid", "school"],
+      "fields": [
+        "objectid",
+        "school"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -9390,7 +9952,15 @@
       "host": "gis.cityoffargo.com",
       "layerName": "Neighborhoods",
       "labelField": null,
-      "fields": ["OBJECTID", "LABNAME", "NAME", "URLs", "Shape__Area", "Shape__Length", "GlobalID"],
+      "fields": [
+        "OBJECTID",
+        "LABNAME",
+        "NAME",
+        "URLs",
+        "Shape__Area",
+        "Shape__Length",
+        "GlobalID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -9439,7 +10009,14 @@
       "host": "ndgishub.nd.gov",
       "layerName": "Rural Water Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "NAME", "MRI_ID", "SHAPE", "SHAPE.STArea()", "SHAPE.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "NAME",
+        "MRI_ID",
+        "SHAPE",
+        "SHAPE.STArea()",
+        "SHAPE.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -9554,7 +10131,12 @@
       "host": "gfgis1.nd.gov",
       "layerName": "School_Districts",
       "labelField": "FID",
-      "fields": ["FID", "Shape", "Id", "Name"],
+      "fields": [
+        "FID",
+        "Shape",
+        "Id",
+        "Name"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -9564,7 +10146,15 @@
       "host": "ndgishub.nd.gov",
       "layerName": "Rural Water Associations",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "ID", "NAME", "MRI_ID", "SHAPE", "SHAPE.STArea()", "SHAPE.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "ID",
+        "NAME",
+        "MRI_ID",
+        "SHAPE",
+        "SHAPE.STArea()",
+        "SHAPE.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -9706,7 +10296,12 @@
       "host": "nhgeodata.unh.edu",
       "layerName": "CongDistricts2012",
       "labelField": null,
-      "fields": ["objectid", "uscongress", "SHAPE__Length", "SHAPE__Area"],
+      "fields": [
+        "objectid",
+        "uscongress",
+        "SHAPE__Length",
+        "SHAPE__Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -9890,7 +10485,15 @@
       "host": "ags.civilsolutions.biz",
       "layerName": "Block Labels",
       "labelField": null,
-      "fields": ["OBJECTID", "Shape", "BLOCK", "Shape_Length", "Shape_Area", "MUN", "SSN"],
+      "fields": [
+        "OBJECTID",
+        "Shape",
+        "BLOCK",
+        "Shape_Length",
+        "Shape_Area",
+        "MUN",
+        "SSN"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -10322,7 +10925,14 @@
       "host": "pdsgismaps.bernco.gov",
       "layerName": "APS Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "SHAPE", "District", "Name", "SHAPE_Length", "SHAPE_Area"],
+      "fields": [
+        "OBJECTID",
+        "SHAPE",
+        "District",
+        "Name",
+        "SHAPE_Length",
+        "SHAPE_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -10332,7 +10942,14 @@
       "host": "pdsgismaps.bernco.gov",
       "layerName": "NM PEC Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Shape", "District", "Name", "Shape_Length", "Shape_Area"],
+      "fields": [
+        "OBJECTID",
+        "Shape",
+        "District",
+        "Name",
+        "Shape_Length",
+        "Shape_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -10367,7 +10984,15 @@
       "host": "maps.cityofhenderson.com",
       "layerName": "City Council Wards",
       "labelField": null,
-      "fields": ["OBJECTID", "WARD", "COUNCILMAN", "WARDNAME", "SHAPE", "SHAPE.AREA", "SHAPE.LEN"],
+      "fields": [
+        "OBJECTID",
+        "WARD",
+        "COUNCILMAN",
+        "WARDNAME",
+        "SHAPE",
+        "SHAPE.AREA",
+        "SHAPE.LEN"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -10577,7 +11202,13 @@
       "host": "maps.clarkcountynv.gov",
       "layerName": "Commissioner Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "COMMISSION", "NAME", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "COMMISSION",
+        "NAME",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -10588,7 +11219,13 @@
       "host": "maps.clarkcountynv.gov",
       "layerName": "CommissionerDistrict_p",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "COMMISSION", "NAME", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "COMMISSION",
+        "NAME",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -10618,7 +11255,13 @@
       "host": "maps.clarkcountynv.gov",
       "layerName": "GISMO.GISMO.SCHOOL_P",
       "labelField": "NAME",
-      "fields": ["SCHOOL", "NAME", "OBJECTID", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "SCHOOL",
+        "NAME",
+        "OBJECTID",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -10693,7 +11336,13 @@
       "host": "spatialags.vhb.com",
       "layerName": "Syracuse Common Council Districts",
       "labelField": null,
-      "fields": ["OBJECTID_1", "Shape", "CITY_CC", "Shape_Length", "Shape_Area"],
+      "fields": [
+        "OBJECTID_1",
+        "Shape",
+        "CITY_CC",
+        "Shape_Length",
+        "Shape_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -10765,7 +11414,12 @@
       "host": "services.arcgis.com",
       "layerName": "NYC City Council District",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "COUNDIST", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "COUNDIST",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -10883,7 +11537,12 @@
       "host": "services5.arcgis.com",
       "layerName": "NYC_Election_Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "ElectDist", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "ElectDist",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -10893,7 +11552,11 @@
       "host": "pubgis.health.ny.gov",
       "layerName": "SchDist_2019_v3",
       "labelField": "FID",
-      "fields": ["FID", "SchDist", "SDLCODE"],
+      "fields": [
+        "FID",
+        "SchDist",
+        "SDLCODE"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -11035,7 +11698,15 @@
       "host": "gisapp.mahoningcountyoh.gov",
       "layerName": "2022 WARD INDEX",
       "labelField": null,
-      "fields": ["OBJECTID", "WARD", "ACRES", "SQ_MILES", "Shape", "Shape.area", "Shape.len"],
+      "fields": [
+        "OBJECTID",
+        "WARD",
+        "ACRES",
+        "SQ_MILES",
+        "Shape",
+        "Shape.area",
+        "Shape.len"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -11402,7 +12073,13 @@
       "host": "gis.occ.ok.gov",
       "layerName": "DISTRICTS",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Shape", "District", "Shape_Length", "Shape_Area"],
+      "fields": [
+        "OBJECTID",
+        "Shape",
+        "District",
+        "Shape_Length",
+        "Shape_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -11432,7 +12109,12 @@
       "host": "gis.occ.ok.gov",
       "layerName": "DISTRICTS",
       "labelField": "objectid",
-      "fields": ["objectid", "district", "SHAPE__Length", "SHAPE__Area"],
+      "fields": [
+        "objectid",
+        "district",
+        "SHAPE__Length",
+        "SHAPE__Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -11466,7 +12148,12 @@
       "host": "gis.crookcountyor.gov",
       "layerName": "Alfalfa Fire District",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Shape", "Shape.STArea()", "Shape.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "Shape",
+        "Shape.STArea()",
+        "Shape.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -11561,7 +12248,15 @@
       "host": "gis.co.benton.or.us",
       "layerName": "Precincts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Precinct", "CONGRESS", "HOUSE", "SENATE", "Shape", "GlobalID"],
+      "fields": [
+        "OBJECTID",
+        "Precinct",
+        "CONGRESS",
+        "HOUSE",
+        "SENATE",
+        "Shape",
+        "GlobalID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -11572,7 +12267,15 @@
       "host": "gis.co.benton.or.us",
       "layerName": "Precincts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Precinct", "CONGRESS", "HOUSE", "SENATE", "Shape", "GlobalID"],
+      "fields": [
+        "OBJECTID",
+        "Precinct",
+        "CONGRESS",
+        "HOUSE",
+        "SENATE",
+        "Shape",
+        "GlobalID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -11624,7 +12327,11 @@
       "host": "public.co.wasco.or.us",
       "layerName": "School District 21 Zones",
       "labelField": "DISTRICT",
-      "fields": ["DISTRICT", "Shape", "OBJECTID"],
+      "fields": [
+        "DISTRICT",
+        "Shape",
+        "OBJECTID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -11741,7 +12448,11 @@
       "host": "public.co.wasco.or.us",
       "layerName": "Chenowith Water PUD Subdivisions",
       "labelField": "District",
-      "fields": ["District", "Shape", "OBJECTID"],
+      "fields": [
+        "District",
+        "Shape",
+        "OBJECTID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -11751,7 +12462,10 @@
       "host": "public.co.wasco.or.us",
       "layerName": "Livestock District",
       "labelField": "DISTRICT",
-      "fields": ["DISTRICT", "OBJECTID"],
+      "fields": [
+        "DISTRICT",
+        "OBJECTID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -11763,7 +12477,13 @@
       "host": "gis.erie.pa.us",
       "layerName": "ErieVoting",
       "labelField": null,
-      "fields": ["fid", "shape__are", "shape__len", "SHAPE__Length", "SHAPE__Area"],
+      "fields": [
+        "fid",
+        "shape__are",
+        "shape__len",
+        "SHAPE__Length",
+        "SHAPE__Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -11927,7 +12647,13 @@
       "host": "gis.blaircountypa.gov",
       "layerName": "Magisterial_Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "District_C", "District_J", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "District_C",
+        "District_J",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -12010,7 +12736,11 @@
       "host": "gis.berkspa.gov",
       "layerName": "Water Features",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "NAME", "GlobalID"],
+      "fields": [
+        "OBJECTID",
+        "NAME",
+        "GlobalID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -12089,7 +12819,12 @@
       "host": "geo.co.butler.pa.us",
       "layerName": "School Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Name", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "Name",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -12168,7 +12903,10 @@
       "host": "services1.arcgis.com",
       "layerName": "schooldistricts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "SCHOOLD"],
+      "fields": [
+        "OBJECTID",
+        "SCHOOLD"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -12197,7 +12935,14 @@
       "host": "arcgis.lancastercountypa.gov",
       "layerName": "FireDistrict",
       "labelField": "objectid",
-      "fields": ["objectid", "firedept1", "firedept2", "globalid", "SHAPE__Length", "SHAPE__Area"],
+      "fields": [
+        "objectid",
+        "firedept1",
+        "firedept2",
+        "globalid",
+        "SHAPE__Length",
+        "SHAPE__Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -12250,7 +12995,13 @@
       "host": "gis.charleston-sc.gov",
       "layerName": "Charleston CITY COUNCIL Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DIST_ID", "DIST_NAME", "CM_NAME", "Shape"],
+      "fields": [
+        "OBJECTID",
+        "DIST_ID",
+        "DIST_NAME",
+        "CM_NAME",
+        "Shape"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -12260,7 +13011,12 @@
       "host": "gis.charleston-sc.gov",
       "layerName": "City Council Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DIST_ID", "DIST_NAME", "Shape"],
+      "fields": [
+        "OBJECTID",
+        "DIST_ID",
+        "DIST_NAME",
+        "Shape"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -12270,7 +13026,15 @@
       "host": "gis.charleston-sc.gov",
       "layerName": "Neighborhood Councils",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "NAME", "STATUS", "Shape", "SECTOR", "FULL_ASSOC_NAME", "MapLabelNum"],
+      "fields": [
+        "OBJECTID",
+        "NAME",
+        "STATUS",
+        "Shape",
+        "SECTOR",
+        "FULL_ASSOC_NAME",
+        "MapLabelNum"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -12359,7 +13123,10 @@
       "host": "gis.rcgov.org",
       "layerName": "Rapid City Wards",
       "labelField": null,
-      "fields": ["OBJECTID_1", "Ward"],
+      "fields": [
+        "OBJECTID_1",
+        "Ward"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -12371,7 +13138,13 @@
       "host": "gis.districtiii.org",
       "layerName": "COMMISSIONER DISTRICTS",
       "labelField": null,
-      "fields": ["OBJECTID_1", "Shape", "DISTRICT", "Shape_Length", "Shape_Area"],
+      "fields": [
+        "OBJECTID_1",
+        "Shape",
+        "DISTRICT",
+        "Shape_Length",
+        "Shape_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -12452,7 +13225,11 @@
       "host": "maps.townofclarksville.com",
       "layerName": "Council Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "District", "SHAPE"],
+      "fields": [
+        "OBJECTID",
+        "District",
+        "SHAPE"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -12485,7 +13262,14 @@
       "host": "gis.hamiltontn.gov",
       "layerName": "Council_Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "COUNCIL", "REP_COUNCIL", "Shape", "Shape_Length", "Shape_Area"],
+      "fields": [
+        "OBJECTID",
+        "COUNCIL",
+        "REP_COUNCIL",
+        "Shape",
+        "Shape_Length",
+        "Shape_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -12670,7 +13454,12 @@
       "host": "maps.cot.tn.gov",
       "layerName": "SpecialDistricts",
       "labelField": "fid",
-      "fields": ["fid", "county_id", "name", "globalid"],
+      "fields": [
+        "fid",
+        "county_id",
+        "name",
+        "globalid"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -12840,7 +13629,13 @@
       "host": "gis.dallascityhall.com",
       "layerName": "Council Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "COUNCIL", "DISTRICT", "COUNCILPER", "Shape"],
+      "fields": [
+        "OBJECTID",
+        "COUNCIL",
+        "DISTRICT",
+        "COUNCILPER",
+        "Shape"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -13032,7 +13827,13 @@
       "host": "gis.gptx.org",
       "layerName": "Council Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "SHAPE", "ASSETID", "DISTRICT_NUM", "COUNCIL_REP"],
+      "fields": [
+        "OBJECTID",
+        "SHAPE",
+        "ASSETID",
+        "DISTRICT_NUM",
+        "COUNCIL_REP"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -13332,7 +14133,14 @@
       "host": "mapit.fortworthtexas.gov",
       "layerName": "Council Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "NAME", "DISTRICT", "DATESTAMP", "SHAPE", "SHAPE.STArea()"],
+      "fields": [
+        "OBJECTID",
+        "NAME",
+        "DISTRICT",
+        "DATESTAMP",
+        "SHAPE",
+        "SHAPE.STArea()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -13384,7 +14192,12 @@
       "host": "maps.austintexas.gov",
       "layerName": "Council Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "COUNCIL_DISTRICT", "COUNCIL_DISTRICT_PATH", "SHAPE"],
+      "fields": [
+        "OBJECTID",
+        "COUNCIL_DISTRICT",
+        "COUNCIL_DISTRICT_PATH",
+        "SHAPE"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -13601,7 +14414,14 @@
       "host": "gis.msd.utah.gov",
       "layerName": "CouncilDistrictsMSD",
       "labelField": null,
-      "fields": ["objectid", "district", "label", "citytown", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "objectid",
+        "district",
+        "label",
+        "citytown",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -13764,7 +14584,14 @@
       "host": "gis.boxeldercountyut.gov",
       "layerName": "School Board Precincts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "SB_DIST", "Hyperlink", "Shape", "Shape.STArea()", "Shape.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "SB_DIST",
+        "Hyperlink",
+        "Shape",
+        "Shape.STArea()",
+        "Shape.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -13870,7 +14697,12 @@
       "host": "maps.webercountyutah.gov",
       "layerName": "State School Board Districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "STSCHOOL", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "STSCHOOL",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -13880,7 +14712,15 @@
       "host": "gis.spanishfork.gov",
       "layerName": "UtahSchoolBoardDistrict",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DIST", "COLOR4", "BOARD", "GlobalID", "Shape__Area", "Shape__Length"],
+      "fields": [
+        "OBJECTID",
+        "DIST",
+        "COLOR4",
+        "BOARD",
+        "GlobalID",
+        "Shape__Area",
+        "Shape__Length"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -13978,7 +14818,13 @@
       "host": "maps.webercountyutah.gov",
       "layerName": "Wolf_Creek_Water_Sewer_Imp_Distr",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "Shape", "EntityName", "Shape_Length", "Shape_Area"],
+      "fields": [
+        "OBJECTID",
+        "Shape",
+        "EntityName",
+        "Shape_Length",
+        "Shape_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -13990,7 +14836,11 @@
       "host": "webgis3.hampton.gov",
       "layerName": "Neighborhood Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "DISTRICT", "GlobalID"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICT",
+        "GlobalID"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -14025,7 +14875,13 @@
       "host": "geo.vbgov.com",
       "layerName": "Council Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "Shape", "Shape.STArea()", "Shape.STLength()", "District"],
+      "fields": [
+        "OBJECTID",
+        "Shape",
+        "Shape.STArea()",
+        "Shape.STLength()",
+        "District"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -14138,7 +14994,14 @@
       "host": "arlgis.arlingtonva.us",
       "layerName": "Voter House District",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "HOUSE", "SHAPE", "GeoSyncDate", "SHAPE.STArea()", "SHAPE.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "HOUSE",
+        "SHAPE",
+        "GeoSyncDate",
+        "SHAPE.STArea()",
+        "SHAPE.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -14195,7 +15058,14 @@
       "host": "maps.alexandriava.gov",
       "layerName": "Alexandria City Council",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "CouncilName", "CouncilPosition", "URL", "SHAPE", "SHAPE.STArea()"],
+      "fields": [
+        "OBJECTID",
+        "CouncilName",
+        "CouncilPosition",
+        "URL",
+        "SHAPE",
+        "SHAPE.STArea()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -14375,7 +15245,12 @@
       "host": "portal-web.bellevuewa.gov",
       "layerName": "City of Bellevue Area",
       "labelField": null,
-      "fields": ["OBJECTID", "NAME", "Shape", "Shape.STArea()"],
+      "fields": [
+        "OBJECTID",
+        "NAME",
+        "Shape",
+        "Shape.STArea()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -14649,7 +15524,12 @@
       "host": "gis.clark.wa.gov",
       "layerName": "Board of County Councilors District",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "BOCCDistrict", "Shape", "PublishDt"],
+      "fields": [
+        "OBJECTID",
+        "BOCCDistrict",
+        "Shape",
+        "PublishDt"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -14660,7 +15540,13 @@
       "host": "gis.clark.wa.gov",
       "layerName": "CPU Commissioner District",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DISTRICT", "Shape", "Shape_Area", "PublishDt"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICT",
+        "Shape",
+        "Shape_Area",
+        "PublishDt"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -14821,16 +15707,6 @@
     },
     {
       "state": "WA",
-      "bucket": "county-school",
-      "url": "https://maps.co.washington.mn.us/arcgis/rest/services/GISViewer/Elections/MapServer/1",
-      "host": "maps.co.washington.mn.us",
-      "layerName": "Commissioner",
-      "labelField": "OBJECTID",
-      "fields": ["SHAPE", "OBJECTID", "DIST_NAME", "SHAPE_Length", "SHAPE_Area", "POP", "DIST_ID"],
-      "geometryType": "esriGeometryPolygon"
-    },
-    {
-      "state": "WA",
       "bucket": "municipal-wards",
       "url": "https://maps.washcowisco.gov/server/rest/services/Elections/Ward/FeatureServer/1",
       "host": "maps.washcowisco.gov",
@@ -14962,7 +15838,15 @@
       "host": "gis.masoncountywa.gov",
       "layerName": "Cemetery Districts",
       "labelField": "FID",
-      "fields": ["FID", "Shape", "COUNTY_NM", "COUNTY_NMB", "CEMETERY", "SHAPE_Leng", "SHAPE_Area"],
+      "fields": [
+        "FID",
+        "Shape",
+        "COUNTY_NM",
+        "COUNTY_NMB",
+        "CEMETERY",
+        "SHAPE_Leng",
+        "SHAPE_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -15031,7 +15915,10 @@
       "host": "maps.ci.janesville.wi.us",
       "layerName": "Voting Wards",
       "labelField": null,
-      "fields": ["OBJECTID", "Ward"],
+      "fields": [
+        "OBJECTID",
+        "Ward"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -15043,7 +15930,13 @@
       "host": "maps.cityofmadison.com",
       "layerName": "Wards",
       "labelField": null,
-      "fields": ["OBJECTID", "WARD", "SHAPE", "SHAPE.STArea()", "SHAPE.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "WARD",
+        "SHAPE",
+        "SHAPE.STArea()",
+        "SHAPE.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -15078,7 +15971,14 @@
       "host": "gis.waukesha-wi.gov",
       "layerName": "Ward Districts",
       "labelField": null,
-      "fields": ["OBJECTID", "WARDNUM", "ALDNUM", "Shape", "Shape.STArea()", "Shape.STLength()"],
+      "fields": [
+        "OBJECTID",
+        "WARDNUM",
+        "ALDNUM",
+        "Shape",
+        "Shape.STArea()",
+        "Shape.STLength()"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -15132,7 +16032,13 @@
       "host": "milwaukeemaps.milwaukee.gov",
       "layerName": "Aldermanic districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "DISTRICT", "DISTRICT_LABEL", "ALDERPERSON", "Shape"],
+      "fields": [
+        "OBJECTID",
+        "DISTRICT",
+        "DISTRICT_LABEL",
+        "ALDERPERSON",
+        "Shape"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -15142,7 +16048,13 @@
       "host": "public1.co.waupaca.wi.us",
       "layerName": "Aldermanic Districts",
       "labelField": "objectid",
-      "fields": ["objectid", "alderdist", "shape", "shape_Length", "shape_Area"],
+      "fields": [
+        "objectid",
+        "alderdist",
+        "shape",
+        "shape_Length",
+        "shape_Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -15213,7 +16125,11 @@
       "host": "publicmaps.milwaukee.gov",
       "layerName": "MPS school board districts",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "SCHOOL", "SHAPE"],
+      "fields": [
+        "OBJECTID",
+        "SCHOOL",
+        "SHAPE"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -15244,7 +16160,13 @@
       "host": "calmaps.co.calumet.wi.us",
       "layerName": "Fire Districts",
       "labelField": "objectid",
-      "fields": ["objectid", "name", "globalid", "SHAPE__Length", "SHAPE__Area"],
+      "fields": [
+        "objectid",
+        "name",
+        "globalid",
+        "SHAPE__Length",
+        "SHAPE__Area"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -15387,7 +16309,13 @@
       "host": "gisportal.gillettewy.gov",
       "layerName": "City Wards",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "COUNCILMEMBER1", "COUNCILMEMBER2", "WARDNUM", "DESCRIPTION"],
+      "fields": [
+        "OBJECTID",
+        "COUNCILMEMBER1",
+        "COUNCILMEMBER2",
+        "WARDNUM",
+        "DESCRIPTION"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {
@@ -15397,7 +16325,13 @@
       "host": "gisportal.gillettewy.gov",
       "layerName": "City Wards",
       "labelField": "OBJECTID",
-      "fields": ["OBJECTID", "COUNCILMEMBER1", "COUNCILMEMBER2", "WARDNUM", "DESCRIPTION"],
+      "fields": [
+        "OBJECTID",
+        "COUNCILMEMBER1",
+        "COUNCILMEMBER2",
+        "WARDNUM",
+        "DESCRIPTION"
+      ],
       "geometryType": "esriGeometryPolygon"
     },
     {

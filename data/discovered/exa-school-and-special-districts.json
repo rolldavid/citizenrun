@@ -261,7 +261,9 @@
       "bucket": "school_open",
       "url": "https://www.brewtoncityschools.org/",
       "host": "www.brewtoncityschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AL",
@@ -297,7 +299,9 @@
       "bucket": "school_open",
       "url": "https://www.fairfieldschoolsystem.com/page/board-of-education/",
       "host": "www.fairfieldschoolsystem.com",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AL",
@@ -315,7 +319,9 @@
       "bucket": "school_open",
       "url": "https://homewood.k12.al.us/120859_2",
       "host": "homewood.k12.al.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AL",
@@ -324,7 +330,9 @@
       "bucket": "school_open",
       "url": "https://www.hoovercityschools.net/58246_3",
       "host": "www.hoovercityschools.net",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AL",
@@ -351,7 +359,9 @@
       "bucket": "school_open",
       "url": "https://www.leedsalabama.gov/490/Board-and-Commission-Positions",
       "host": "www.leedsalabama.gov",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AL",
@@ -369,7 +379,9 @@
       "bucket": "school_open",
       "url": "https://www.madisoncity.k12.al.us/board-of-education-homepage",
       "host": "www.madisoncity.k12.al.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AL",
@@ -387,7 +399,9 @@
       "bucket": "school_open",
       "url": "https://www.mtnbrook.k12.al.us/33601_3",
       "host": "www.mtnbrook.k12.al.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AL",
@@ -405,7 +419,9 @@
       "bucket": "school_open",
       "url": "https://www.orangebeachboe.org/board",
       "host": "www.orangebeachboe.org",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AL",
@@ -414,7 +430,9 @@
       "bucket": "school_open",
       "url": "https://www.ozarkal.gov/boards-commisions",
       "host": "www.ozarkal.gov",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AL",
@@ -423,7 +441,9 @@
       "bucket": "school_open",
       "url": "https://www.pelhamcityschools.org/page/board-of-education/",
       "host": "www.pelhamcityschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AL",
@@ -432,7 +452,9 @@
       "bucket": "school_open",
       "url": "https://www.pellcityschools.net/237079_3",
       "host": "www.pellcityschools.net",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "AL",
@@ -441,7 +463,9 @@
       "bucket": "school_open",
       "url": "https://phenixcityal.gov/government/city-clerks-office/elections/",
       "host": "phenixcityal.gov",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "AL",
@@ -450,7 +474,9 @@
       "bucket": "school_open",
       "url": "https://www.piedmont.k12.al.us/boe",
       "host": "www.piedmont.k12.al.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AL",
@@ -468,7 +494,9 @@
       "bucket": "school_open",
       "url": "https://high.pikeroadschools.org/o/high/live_feeds/13418734",
       "host": "high.pikeroadschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "AL",
@@ -486,7 +514,9 @@
       "bucket": "school_open",
       "url": "https://roanokecityschools.org/board-of-education-home",
       "host": "roanokecityschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AL",
@@ -540,7 +570,9 @@
       "bucket": "school_open",
       "url": "https://www.thomasvilleschools.org/article/2664957/",
       "host": "www.thomasvilleschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AL",
@@ -549,7 +581,9 @@
       "bucket": "school_open",
       "url": "https://vhcs.us/boe",
       "host": "vhcs.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AL",
@@ -567,7 +601,9 @@
       "bucket": "school_open",
       "url": "https://www.winfield.k12.al.us/page/officers-and-members-new/",
       "host": "www.winfield.k12.al.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "unnormalized"
     },
     {
       "state": "AZ",
@@ -3015,7 +3051,9 @@
       "bucket": "school_open",
       "url": "https://www.ccoe.k12.ca.us/apps/news/article/1805428",
       "host": "www.ccoe.k12.ca.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "CA",
@@ -3240,7 +3278,9 @@
       "bucket": "school_open",
       "url": "https://www.cccoe.k12.ca.us/About-CCCOE/County-Board-of-Education/",
       "host": "www.cccoe.k12.ca.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "CA",
@@ -4023,7 +4063,9 @@
       "bucket": "school_open",
       "url": "https://www.lacoe.edu/about/board",
       "host": "www.lacoe.edu",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "CA",
@@ -4122,7 +4164,9 @@
       "bucket": "school_open",
       "url": "https://marinschools.community.diligentoneplatform.com/portal/members.aspx?id=19",
       "host": "marinschools.community.diligentoneplatform.com",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "CA",
@@ -4194,7 +4238,9 @@
       "bucket": "school_open",
       "url": "https://www.mcoe.us/about/board-of-education/people",
       "host": "www.mcoe.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "CA",
@@ -4482,7 +4528,9 @@
       "bucket": "school_open",
       "url": "https://directory.ocde.us/orange-county-board-of-education/",
       "host": "directory.ocde.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "CA",
@@ -4680,7 +4728,9 @@
       "bucket": "school_open",
       "url": "https://www.pcoe.k12.ca.us/apps/pages/BoardMembers",
       "host": "www.pcoe.k12.ca.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "CA",
@@ -4815,7 +4865,9 @@
       "bucket": "school_open",
       "url": "https://www.rcoe.us/about-us/board-of-education/",
       "host": "www.rcoe.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "CA",
@@ -4986,7 +5038,9 @@
       "bucket": "school_open",
       "url": "https://publicschooldirectory.sccoe.org/viewsccoe.aspx",
       "host": "publicschooldirectory.sccoe.org",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "CA",
@@ -5283,7 +5337,9 @@
       "bucket": "school_open",
       "url": "https://www.sutter.k12.ca.us/Board/Board-of-Trustees/index.html",
       "host": "www.sutter.k12.ca.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "CA",
@@ -5310,7 +5366,9 @@
       "bucket": "school_open",
       "url": "https://www.tehamaschools.org/Board/",
       "host": "www.tehamaschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "CA",
@@ -12789,7 +12847,9 @@
       "bucket": "school_board",
       "url": "https://www.eastorange.k12.nj.us/page/board-of-education/",
       "host": "www.eastorange.k12.nj.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "NJ",
@@ -14242,66 +14302,87 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3602370",
+      "unitKey": "census:109949",
       "name": "Addison Central School District",
       "bucket": "school_board",
       "url": "https://www.addisoncsd.org/meet-the-board",
       "host": "www.addisoncsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3602370",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3605040",
+      "unitKey": "census:117863",
       "name": "Adirondack Central School District",
       "bucket": "school_board",
       "url": "https://www.adirondackcsd.org/board-of-education",
       "host": "www.adirondackcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3605040",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3602400",
+      "unitKey": "census:117798",
       "name": "Afton Central School District",
       "bucket": "school_board",
       "url": "https://www.aftoncsd.org/page/board-of-education/",
       "host": "www.aftoncsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3602400",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3602430",
+      "unitKey": "census:213146",
       "name": "Akron Central School District",
       "bucket": "school_board",
       "url": "https://akronbugle.com/akron-central-school-annual-meeting/",
       "host": "akronbugle.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3602430",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3602520",
+      "unitKey": "census:203496",
       "name": "Albion Central School District",
       "bucket": "school_board",
       "url": "https://www.albionk12.org/article/2893314/",
       "host": "www.albionk12.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3602520",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3602550",
+      "unitKey": "census:117810",
       "name": "Alden Central School District",
       "bucket": "school_board",
       "url": "https://www.aldenschools.org/page/board-members/",
       "host": "www.aldenschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3602550",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3602580",
+      "unitKey": "census:210669",
       "name": "Alexander Central School District",
       "bucket": "school_board",
       "url": "https://alexandercsd.org/29931_2",
       "host": "alexandercsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3602580",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -14314,30 +14395,39 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3603000",
+      "unitKey": "census:212829",
       "name": "Andes Central School District",
       "bucket": "school_board",
       "url": "https://www.andescentralschool.org/board-of-education",
       "host": "www.andescentralschool.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3603000",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3603210",
+      "unitKey": "census:188454",
       "name": "Argyle Central School District",
       "bucket": "school_board",
       "url": "https://www.argylecsd.org/board-of-education-home",
       "host": "www.argylecsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3603210",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3603240",
+      "unitKey": "census:194374",
       "name": "Arkport Central School District",
       "bucket": "school_board",
       "url": "https://www.arkportcsd.org/article/2920974/",
       "host": "www.arkportcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3603240",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -14350,48 +14440,63 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3603420",
+      "unitKey": "census:117961",
       "name": "Attica Central School District",
       "bucket": "school_board",
       "url": "https://atticacsd.community.diligentoneplatform.com/Portal/",
       "host": "atticacsd.community.diligentoneplatform.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3603420",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3603660",
+      "unitKey": "census:181546",
       "name": "Avon Central School District",
       "bucket": "school_board",
       "url": "https://www.avoncsd.org/66498_3",
       "host": "www.avoncsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3603660",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3603990",
+      "unitKey": "census:117827",
       "name": "Batavia City School District",
       "bucket": "school_board",
       "url": "https://www.bataviacsd.org/48439_3",
       "host": "www.bataviacsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3603990",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3604050",
+      "unitKey": "census:109950",
       "name": "Bath Central School District",
       "bucket": "school_board",
       "url": "https://www.bathcsd.org/page/board-of-education/",
       "host": "www.bathcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3604050",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3604410",
+      "unitKey": "census:181562",
       "name": "Bellmore Union Free School District",
       "bucket": "school_board",
       "url": "https://www.bellmoreschools.org/page/board-of-education",
       "host": "www.bellmoreschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3604410",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -14400,16 +14505,21 @@
       "bucket": "school_board",
       "url": "https://www.bellmore-merrick.k12.ny.us/board-of-education",
       "host": "www.bellmore-merrick.k12.ny.us",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3604710",
+      "unitKey": "census:186730",
       "name": "Bethlehem Central School District",
       "bucket": "school_board",
       "url": "https://www.bethlehemschools.org/board-of-education/meet-the-board/",
       "host": "www.bethlehemschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3604710",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -14431,30 +14541,39 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3605010",
+      "unitKey": "census:181686",
       "name": "Bolton Central School District",
       "bucket": "school_board",
       "url": "https://www.boltoncsd.org/board_of_education/members",
       "host": "www.boltoncsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3605010",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3601189",
+      "unitKey": "census:249528",
       "name": "Boquet Valley Csd",
       "bucket": "school_board",
       "url": "https://boquetvalleycsd.org/board-of-education/",
       "host": "boquetvalleycsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3601189",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3605220",
+      "unitKey": "census:181640",
       "name": "Bradford Central School District",
       "bucket": "school_board",
       "url": "https://www.bradfordcsd.org/live_feeds/12392939/",
       "host": "www.bradfordcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3605220",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -14467,39 +14586,51 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3605640",
+      "unitKey": "census:181699",
       "name": "Bronxville Union Free School District",
       "bucket": "school_board",
       "url": "https://www.bronxvillenpc.org/boe",
       "host": "www.bronxvillenpc.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3605640",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3605670",
+      "unitKey": "census:188440",
       "name": "Brookfield Central School District",
       "bucket": "school_board",
       "url": "https://brookfieldcsd.community.diligentoneplatform.com/Portal/MeetingInformation.aspx?Id=66",
       "host": "brookfieldcsd.community.diligentoneplatform.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3605670",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3605520",
+      "unitKey": "census:117889",
       "name": "Brunswick Central School District (Brittonkill)",
       "bucket": "school_board",
       "url": "https://www.brunswickcsd.org/page/2026-budget/",
       "host": "www.brunswickcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3605520",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3605850",
+      "unitKey": "census:160434",
       "name": "Buffalo City School District",
       "bucket": "school_board",
       "url": "https://ppgbuffalo.org/files/documents/education-_buffalo_school_board_governance.pdf",
       "host": "ppgbuffalo.org",
-      "isPdf": true
+      "isPdf": true,
+      "originalUnitKey": "nces:3605850",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -14512,129 +14643,171 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3606060",
+      "unitKey": "census:117959",
       "name": "Byram Hills Central School District",
       "bucket": "school_board",
       "url": "https://www.byramhills.org/uploaded/DO/2026-2027_School_Year/Calendar/District_Calendar/BHCSD-Calendar_2627_v072426.pdf",
       "host": "www.byramhills.org",
-      "isPdf": true
+      "isPdf": true,
+      "originalUnitKey": "nces:3606060",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3606160",
+      "unitKey": "census:203480",
       "name": "Cairo-Durham Central School District",
       "bucket": "school_board",
       "url": "https://www.cairodurham.org/live_feeds/12392787",
       "host": "www.cairodurham.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3606160",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3606210",
+      "unitKey": "census:181692",
       "name": "Cambridge Central School District",
       "bucket": "school_board",
       "url": "https://www.cambridgecsd.org/board-of-education/",
       "host": "www.cambridgecsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3606210",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3606330",
+      "unitKey": "census:181589",
       "name": "Canandaigua City School District",
       "bucket": "school_board",
       "url": "https://www.canandaiguaschools.org/board-of-education-home",
       "host": "www.canandaiguaschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3606330",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3606630",
+      "unitKey": "census:181542",
       "name": "Carthage Central School District",
       "bucket": "school_board",
       "url": "https://carthagecsd.org/en-US/board-of-education-69556ca3",
       "host": "carthagecsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3606630",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3606720",
+      "unitKey": "census:181532",
       "name": "Catskill Central School District",
       "bucket": "school_board",
       "url": "https://catskillcsd.org/voters-approve-2026-27-budget-elect-board-members/",
       "host": "catskillcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3606720",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3601087",
+      "unitKey": "census:245495",
       "name": "Central Valley Csd At Ilion-Mohawk",
       "bucket": "school_board",
       "url": "https://cvalleycsd.org/70653_2",
       "host": "cvalleycsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3601087",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3607080",
+      "unitKey": "census:210667",
       "name": "Chateaugay Central School District",
       "bucket": "school_board",
       "url": "https://www.chateaugaycsd.org/board-of-education",
       "host": "www.chateaugaycsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3607080",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3607110",
+      "unitKey": "census:202268",
       "name": "Chatham Central School District",
       "bucket": "school_board",
       "url": "https://www.chathamcentralschools.com/article/2921088/",
       "host": "www.chathamcentralschools.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3607110",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3607680",
+      "unitKey": "census:117811",
       "name": "Cleveland Hill Union Free School District",
       "bucket": "school_board",
       "url": "https://www.clevehill.org/page/board-of-education/",
       "host": "www.clevehill.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3607680",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3607980",
+      "unitKey": "census:181454",
       "name": "Cohoes City School District",
       "bucket": "school_board",
       "url": "https://www.cohoes.org/board-of-education/members/",
       "host": "www.cohoes.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3607980",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3608250",
+      "unitKey": "census:181609",
       "name": "Cooperstown Central School District",
       "bucket": "school_board",
       "url": "https://www.cooperstowncs.org/agendas-minutes-board-docs",
       "host": "www.cooperstowncs.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3608250",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3608310",
+      "unitKey": "census:117908",
       "name": "Copiague Union Free School District",
       "bucket": "school_board",
       "url": "https://www.copiague.k12.ny.us/24086_3",
       "host": "www.copiague.k12.ny.us",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3608310",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3608370",
+      "unitKey": "census:210698",
       "name": "Corinth Central School District",
       "bucket": "school_board",
       "url": "https://www.corinthcsd.org/article/2919098/",
       "host": "www.corinthcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3608370",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -14647,84 +14820,111 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3608430",
+      "unitKey": "census:181596",
       "name": "Cornwall Central School District",
       "bucket": "school_board",
       "url": "https://www.cornwallschools.com/board-members-and-contact-informati",
       "host": "www.cornwallschools.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3608430",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3608880",
+      "unitKey": "census:181648",
       "name": "Deer Park Union Free School District",
       "bucket": "school_board",
       "url": "https://www.deerparkschools.org/budget-election-and-term-and-voter",
       "host": "www.deerparkschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3608880",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3609210",
+      "unitKey": "census:117807",
       "name": "Dover Union Free School District",
       "bucket": "school_board",
       "url": "https://www.doverschools.org/page/board-of-education/",
       "host": "www.doverschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3609210",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3609330",
+      "unitKey": "census:203514",
       "name": "Dryden Central School District",
       "bucket": "school_board",
       "url": "https://www.dryden.k12.ny.us/page/board-of-ed",
       "host": "www.dryden.k12.ny.us",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3609330",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3609690",
+      "unitKey": "census:181552",
       "name": "East Irondequoit Central School District",
       "bucket": "school_board",
       "url": "https://www.eastiron.org/board-of-education-home",
       "host": "www.eastiron.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3609690",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3609960",
+      "unitKey": "census:117854",
       "name": "East Rockaway Union Free School District",
       "bucket": "school_board",
       "url": "https://www.eastrockawayschools.org/boe-members",
       "host": "www.eastrockawayschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3609960",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3610260",
+      "unitKey": "census:117885",
       "name": "Edmeston Central School District",
       "bucket": "school_board",
       "url": "https://www.edmestoncentralschool.net/page/board-of-education/",
       "host": "www.edmestoncentralschool.net",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3610260",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3610380",
+      "unitKey": "census:210670",
       "name": "Elba Central School District",
       "bucket": "school_board",
       "url": "https://elbacsd.org/4971",
       "host": "elbacsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3610380",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3610410",
+      "unitKey": "census:109959",
       "name": "Eldred Central School District",
       "bucket": "school_board",
       "url": "https://www.eldred.k12.ny.us/page/budget-election-information/",
       "host": "www.eldred.k12.ny.us",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3610410",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -14737,111 +14937,147 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3610620",
+      "unitKey": "census:109924",
       "name": "Elmont Union Free School District",
       "bucket": "school_board",
       "url": "https://www.elmontschools.org/school-board",
       "host": "www.elmontschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3610620",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3610950",
+      "unitKey": "census:117930",
       "name": "Fallsburg Central School District",
       "bucket": "school_board",
       "url": "https://www.fallsburgcsd.net/board-home",
       "host": "www.fallsburgcsd.net",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3610950",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3625320",
+      "unitKey": "census:117882",
       "name": "Florida Union Free School District",
       "bucket": "school_board",
       "url": "https://www.floridaufsd.org/board-of-education-home",
       "host": "www.floridaufsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3625320",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3611190",
+      "unitKey": "census:181558",
       "name": "Fonda-Fultonville Central School District",
       "bucket": "school_board",
       "url": "https://www.fondafultonvilleschools.org/boe/",
       "host": "www.fondafultonvilleschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3611190",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3611280",
+      "unitKey": "census:210711",
       "name": "Fort Ann Central School District",
       "bucket": "school_board",
       "url": "https://www.fortannschool.org/page/board-members",
       "host": "www.fortannschool.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3611280",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3611370",
+      "unitKey": "census:117852",
       "name": "Fort Plain Central School District",
       "bucket": "school_board",
       "url": "https://www.fortplain.org/board-of-education/",
       "host": "www.fortplain.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3611370",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3611460",
+      "unitKey": "census:109925",
       "name": "Franklin Square Union Free School District",
       "bucket": "school_board",
       "url": "https://www.franklinsquare.k12.ny.us/page/members-of-the-board/",
       "host": "www.franklinsquare.k12.ny.us",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3611460",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3611730",
+      "unitKey": "census:131668",
       "name": "Galway Central School District",
       "bucket": "school_board",
       "url": "https://galwaycsd.org/48473_2",
       "host": "galwaycsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3611730",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3611740",
+      "unitKey": "census:181697",
       "name": "Gananda Central School District",
       "bucket": "school_board",
       "url": "https://www.gananda.org/apps/pages/AboutGanandaBOE",
       "host": "www.gananda.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3611740",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3611760",
+      "unitKey": "census:188442",
       "name": "Garden City Union Free School District",
       "bucket": "school_board",
       "url": "https://www.gardencity.k12.ny.us/board-members",
       "host": "www.gardencity.k12.ny.us",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3611760",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3611880",
+      "unitKey": "census:117845",
       "name": "Gates Chili Central School District",
       "bucket": "school_board",
       "url": "https://www.gateschili.org/index.php?articleID=73938541&pageID=smartSiteFeed&psqFeed=true",
       "host": "www.gateschili.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3611880",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3612120",
+      "unitKey": "census:109948",
       "name": "Gilboa-Conesville Central School District",
       "bucket": "school_board",
       "url": "https://www.gilboa-conesville.k12.ny.us/67900_3",
       "host": "www.gilboa-conesville.k12.ny.us",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3612120",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -14854,12 +15090,15 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3612660",
+      "unitKey": "census:181456",
       "name": "Green Island Union Free School District",
       "bucket": "school_board",
       "url": "https://www.greenisland.org/board-of-education/members/",
       "host": "www.greenisland.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3612660",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -14868,7 +15107,9 @@
       "bucket": "school_board",
       "url": "https://www.greenburgh-graham.org/page/board-of-education/",
       "host": "www.greenburgh-graham.org",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "NY",
@@ -14877,70 +15118,93 @@
       "bucket": "school_board",
       "url": "https://www.greenburghnorthcastleschools.com/page/board-of-education/",
       "host": "www.greenburghnorthcastleschools.com",
-      "isPdf": false
+      "isPdf": false,
+      "unitKeyStatus": "blocked",
+      "unitKeyReason": "no_unique_key"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3612870",
+      "unitKey": "census:188437",
       "name": "Greenville Central School District",
       "bucket": "school_board",
       "url": "https://www.greenvillecsd.org/article/2855999/",
       "host": "www.greenvillecsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3612870",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3613020",
+      "unitKey": "census:117934",
       "name": "Groton Central School District",
       "bucket": "school_board",
       "url": "https://www.grotoncs.org/article/2920089/",
       "host": "www.grotoncs.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3613020",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3613230",
+      "unitKey": "census:210696",
       "name": "Haldane Central School District",
       "bucket": "school_board",
       "url": "https://www.haldaneschool.org/uploaded/2026-2027HaldaneCentralSchoolDistrict.pdf",
       "host": "www.haldaneschool.org",
-      "isPdf": true
+      "isPdf": true,
+      "originalUnitKey": "nces:3613230",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3613350",
+      "unitKey": "census:203478",
       "name": "Hamburg Central School District",
       "bucket": "school_board",
       "url": "https://www.hamburgschools.org/our_district/board_of_education",
       "host": "www.hamburgschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3613350",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3613470",
+      "unitKey": "census:117907",
       "name": "Hammondsport Central School District",
       "bucket": "school_board",
       "url": "https://www.hammondsportcsd.org/page/board-of-education/",
       "host": "www.hammondsportcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3613470",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3613590",
+      "unitKey": "census:181605",
       "name": "Hannibal Central School District",
       "bucket": "school_board",
       "url": "https://www.hannibalcsd.org/board-of-education-home",
       "host": "www.hannibalcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3613590",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3613830",
+      "unitKey": "census:117942",
       "name": "Hartford Central School District",
       "bucket": "school_board",
       "url": "https://www.hartfordcsd.org/index.php?articleID=80982925&pageID=smartSiteFeed&psqFeed=true",
       "host": "www.hartfordcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3613830",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -14953,12 +15217,15 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3614220",
+      "unitKey": "census:203482",
       "name": "Herkimer Central School District",
       "bucket": "school_board",
       "url": "https://www.herkimercsd.org/board-of-education/board-members/",
       "host": "www.herkimercsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3614220",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -14971,75 +15238,99 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3614340",
+      "unitKey": "census:181568",
       "name": "Hicksville Union Free School District",
       "bucket": "school_board",
       "url": "https://www.hicksvillepublicschools.org/boe-member-profiles",
       "host": "www.hicksvillepublicschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3614340",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3614460",
+      "unitKey": "census:188441",
       "name": "Hilton Central School District",
       "bucket": "school_board",
       "url": "https://www.hilton.k12.ny.us/page/board-members/",
       "host": "www.hilton.k12.ny.us",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3614460",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3614610",
+      "unitKey": "census:181603",
       "name": "Holley Central School District",
       "bucket": "school_board",
       "url": "https://www.holleycsd.org/BoardMembers.aspx",
       "host": "www.holleycsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3614610",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3614670",
+      "unitKey": "census:181592",
       "name": "Honeoye Central School District",
       "bucket": "school_board",
       "url": "https://www.honeoye.org/boe-home",
       "host": "www.honeoye.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3614670",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3614730",
+      "unitKey": "census:181613",
       "name": "Hoosic Valley Central School District",
       "bucket": "school_board",
       "url": "https://hoosicvalley.org/board-of-education/",
       "host": "hoosicvalley.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3614730",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3614820",
+      "unitKey": "census:109951",
       "name": "Hornell City School District",
       "bucket": "school_board",
       "url": "https://hornellcityschools.com/board-of-education/members/",
       "host": "hornellcityschools.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3614820",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3614850",
+      "unitKey": "census:181486",
       "name": "Horseheads Central School District",
       "bucket": "school_board",
       "url": "https://www.horseheadsdistrict.com/BOE.cfm",
       "host": "www.horseheadsdistrict.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3614850",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3615510",
+      "unitKey": "census:181566",
       "name": "Island Trees Union Free School District",
       "bucket": "school_board",
       "url": "https://www.islandtrees.org/board-of-education-members",
       "host": "www.islandtrees.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3615510",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15052,102 +15343,135 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3615870",
+      "unitKey": "census:117939",
       "name": "Johnsburg Central School District",
       "bucket": "school_board",
       "url": "https://www.johnsburgcsd.org/board-members",
       "host": "www.johnsburgcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3615870",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3616200",
+      "unitKey": "census:210692",
       "name": "Kendall Central School District",
       "bucket": "school_board",
       "url": "https://www.kendallschools.org/district2.cfm?subpage=3296",
       "host": "www.kendallschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3616200",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3616290",
+      "unitKey": "census:181681",
       "name": "Kingston City School District",
       "bucket": "school_board",
       "url": "https://kingstonwire.com/news/2026/05/20/school-budget-passes-easily/377iLk",
       "host": "kingstonwire.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3616290",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3616800",
+      "unitKey": "census:181608",
       "name": "Laurens Central School District",
       "bucket": "school_board",
       "url": "https://www.laurenscs.org/Downloads/Notice_Annual_Meeting_2026_2027.pdf",
       "host": "www.laurenscs.org",
-      "isPdf": true
+      "isPdf": true,
+      "originalUnitKey": "nces:3616800",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3616830",
+      "unitKey": "census:202273",
       "name": "Lawrence Union Free School District",
       "bucket": "school_board",
       "url": "https://www.lawrence.org/page/contact/",
       "host": "www.lawrence.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3616830",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3616950",
+      "unitKey": "census:117828",
       "name": "Le Roy Central School District",
       "bucket": "school_board",
       "url": "https://www.leroycsd.org/board-of-education",
       "host": "www.leroycsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3616950",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3617220",
+      "unitKey": "census:181673",
       "name": "Liberty Central School District",
       "bucket": "school_board",
       "url": "https://www.libertyk12.org/board-of-education/",
       "host": "www.libertyk12.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3617220",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3617380",
+      "unitKey": "census:210705",
       "name": "Lindenhurst Union Free School District",
       "bucket": "school_board",
       "url": "https://www.lindenhurstschools.org/boe",
       "host": "www.lindenhurstschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3617380",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3617640",
+      "unitKey": "census:109919",
       "name": "Livonia Central School District",
       "bucket": "school_board",
       "url": "https://www.livoniacsd.org/board-of-education-home",
       "host": "www.livoniacsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3617640",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3617700",
+      "unitKey": "census:210685",
       "name": "Locust Valley Central School District",
       "bucket": "school_board",
       "url": "https://www.locustvalleyschools.org/article/2921768/",
       "host": "www.locustvalleyschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3617700",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3617970",
+      "unitKey": "census:109939",
       "name": "Lyndonville Central School District",
       "bucket": "school_board",
       "url": "https://www.lyndonvillecsd.org/board-of-education-home",
       "host": "www.lyndonvillecsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3617970",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15160,111 +15484,147 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3618210",
+      "unitKey": "census:203488",
       "name": "Malverne Union Free School District",
       "bucket": "school_board",
       "url": "https://www.malverneschools.org/home",
       "host": "www.malverneschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3618210",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3618510",
+      "unitKey": "census:109903",
       "name": "Margaretville Central School District",
       "bucket": "school_board",
       "url": "https://www.margaretvillecs.org/page/board-of-education/",
       "host": "www.margaretvillecs.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3618510",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3618540",
+      "unitKey": "census:117945",
       "name": "Marion Central School District",
       "bucket": "school_board",
       "url": "https://www.marioncs.org/66365_2",
       "host": "www.marioncs.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3618540",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3618570",
+      "unitKey": "census:181683",
       "name": "Marlboro Central School District",
       "bucket": "school_board",
       "url": "https://www.marlboroschools.org/page/board-of-education/",
       "host": "www.marlboroschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3618570",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3618750",
+      "unitKey": "census:181529",
       "name": "Mayfield Central School District",
       "bucket": "school_board",
       "url": "https://www.mayfieldk12.com/board-of-education/members/",
       "host": "www.mayfieldk12.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3618750",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3618900",
+      "unitKey": "census:210699",
       "name": "Mechanicville City School District",
       "bucket": "school_board",
       "url": "https://www.mechanicville.org/board-of-education-home",
       "host": "www.mechanicville.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3618900",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3618990",
+      "unitKey": "census:109891",
       "name": "Menands Union Free School District",
       "bucket": "school_board",
       "url": "https://www.menands.org/board-of-education/",
       "host": "www.menands.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3618990",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3619110",
+      "unitKey": "census:202272",
       "name": "Merrick Union Free School District",
       "bucket": "school_board",
       "url": "https://merrick.community.diligentoneplatform.com/portal/members.aspx?id=19",
       "host": "merrick.community.diligentoneplatform.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3619110",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3619260",
+      "unitKey": "census:181634",
       "name": "Middleburgh Central School District",
       "bucket": "school_board",
       "url": "https://www.middleburghcsd.org/board-of-education/",
       "host": "www.middleburghcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3619260",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3619350",
+      "unitKey": "census:210694",
       "name": "Milford Central School District",
       "bucket": "school_board",
       "url": "https://www.milfordcentral.org/255223_3",
       "host": "www.milfordcentral.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3619350",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3619500",
+      "unitKey": "census:181572",
       "name": "Mineola Union Free School District",
       "bucket": "school_board",
       "url": "https://www.mineola.k12.ny.us/board-of-education-2",
       "host": "www.mineola.k12.ny.us",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3619500",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3619530",
+      "unitKey": "census:181522",
       "name": "Minerva Central School District",
       "bucket": "school_board",
       "url": "https://www.minervasd.org/boe",
       "host": "www.minervasd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3619530",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15277,66 +15637,87 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3619740",
+      "unitKey": "census:211573",
       "name": "Monticello Central School District",
       "bucket": "school_board",
       "url": "https://www.monticelloschools.net/board-of-education/",
       "host": "www.monticelloschools.net",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3619740",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3619860",
+      "unitKey": "census:109942",
       "name": "Morris Central School District",
       "bucket": "school_board",
       "url": "https://www.morriscsd.org/Downloads/Morris%20Budget%20Newsletter%202026.pdf",
       "host": "www.morriscsd.org",
-      "isPdf": true
+      "isPdf": true,
+      "originalUnitKey": "nces:3619860",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3620190",
+      "unitKey": "census:117893",
       "name": "Nanuet Union Free School District",
       "bucket": "school_board",
       "url": "https://www.nanuetsd.org/boardmembers",
       "host": "www.nanuetsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3620190",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3620370",
+      "unitKey": "census:117865",
       "name": "New Hartford Central School District",
       "bucket": "school_board",
       "url": "https://www.newhartfordschools.org/page/board-of-education-overview/",
       "host": "www.newhartfordschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3620370",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3620640",
+      "unitKey": "census:181693",
       "name": "Newark Central School District",
       "bucket": "school_board",
       "url": "https://www.newarkcsd.org/board-of-education-members",
       "host": "www.newarkcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3620640",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3620760",
+      "unitKey": "census:109931",
       "name": "Newfane Central School District",
       "bucket": "school_board",
       "url": "https://newfane.wnyric.org/482921_2",
       "host": "newfane.wnyric.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3620760",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3620790",
+      "unitKey": "census:181680",
       "name": "Newfield Central School District",
       "bucket": "school_board",
       "url": "https://www.newfieldschools.org/page/board-of-education",
       "host": "www.newfieldschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3620790",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15349,21 +15730,27 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3620940",
+      "unitKey": "census:203487",
       "name": "North Bellmore Union Free School District",
       "bucket": "school_board",
       "url": "https://www.northbellmoreschools.org/board-of-education-2",
       "host": "www.northbellmoreschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3620940",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3620970",
+      "unitKey": "census:181517",
       "name": "North Collins Central School District",
       "bucket": "school_board",
       "url": "https://www.northcollins.com/board_of_education",
       "host": "www.northcollins.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3620970",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15376,48 +15763,63 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3621000",
+      "unitKey": "census:210657",
       "name": "North Colonie Csd",
       "bucket": "school_board",
       "url": "https://www.northcolonie.org/article/2921031/",
       "host": "www.northcolonie.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3621000",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3631410",
+      "unitKey": "census:181612",
       "name": "North Greenbush Common School District (Williams)",
       "bucket": "school_board",
       "url": "https://www.northgreenbushcommon.org/boe.html",
       "host": "www.northgreenbushcommon.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3631410",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3616960",
+      "unitKey": "census:117938",
       "name": "North Warren Central School District",
       "bucket": "school_board",
       "url": "https://www.northwarrencsd.org/apps/news/article/2073567",
       "host": "www.northwarrencsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3616960",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3621300",
+      "unitKey": "census:117825",
       "name": "Northville Central School District",
       "bucket": "school_board",
       "url": "https://www.northvillecsd.org/board-of-education/members/",
       "host": "www.northvillecsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3621300",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3621330",
+      "unitKey": "census:181490",
       "name": "Norwich City School District",
       "bucket": "school_board",
       "url": "https://www.norwichcsd.org/page/board-of-education/",
       "host": "www.norwichcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3621330",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15430,147 +15832,195 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3621840",
+      "unitKey": "census:109963",
       "name": "Onteora Central School District",
       "bucket": "school_board",
       "url": "https://onteoraschoolwires.community.diligentoneplatform.com/document/cd0acd87-df28-4cba-b3a7-8faf7968b87d/",
       "host": "onteoraschoolwires.community.diligentoneplatform.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3621840",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3621930",
+      "unitKey": "census:181668",
       "name": "Oysterponds Union Free School District",
       "bucket": "school_board",
       "url": "https://www.oysterponds.org/board-of-education-home",
       "host": "www.oysterponds.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3621930",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3622530",
+      "unitKey": "census:188433",
       "name": "Pawling Central School District",
       "bucket": "school_board",
       "url": "https://www.pawlingschools.org/414114_2",
       "host": "www.pawlingschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3622530",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3622560",
+      "unitKey": "census:117896",
       "name": "Pearl River Union Free School District",
       "bucket": "school_board",
       "url": "https://www.pearlriver.org/board-member-profiles",
       "host": "www.pearlriver.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3622560",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3622650",
+      "unitKey": "census:117956",
       "name": "Peekskill City School District",
       "bucket": "school_board",
       "url": "https://www.peekskillcsd.org/home-2",
       "host": "www.peekskillcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3622650",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3608340",
+      "unitKey": "census:181531",
       "name": "Pembroke Central School District",
       "bucket": "school_board",
       "url": "https://www.pembrokecsd.org/page/board-of-education-home-page/",
       "host": "www.pembrokecsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3608340",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3622710",
+      "unitKey": "census:109920",
       "name": "Penfield Central School District",
       "bucket": "school_board",
       "url": "https://www.penfield.edu/47280_2",
       "host": "www.penfield.edu",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3622710",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3622770",
+      "unitKey": "census:213128",
       "name": "Perry Central School District",
       "bucket": "school_board",
       "url": "https://www.perrycsd.org/live_feeds/12392760/",
       "host": "www.perrycsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3622770",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3623010",
+      "unitKey": "census:211570",
       "name": "Pine Bush Central School District",
       "bucket": "school_board",
       "url": "https://www.pinebushschools.org/board-of-education/about-the-board/",
       "host": "www.pinebushschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3623010",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3623190",
+      "unitKey": "census:109929",
       "name": "Plainedge Union Free School District",
       "bucket": "school_board",
       "url": "https://www.plainedgeschools.org/meet-your-board-of-education",
       "host": "www.plainedgeschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3623190",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3623310",
+      "unitKey": "census:213056",
       "name": "Pleasantville Union Free School District",
       "bucket": "school_board",
       "url": "https://www.pleasantvilleschools.org/about-the-board",
       "host": "www.pleasantvilleschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3623310",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3623340",
+      "unitKey": "census:181705",
       "name": "Pocantico Hills Central School District",
       "bucket": "school_board",
       "url": "https://www.pocanticohills.org/184198_2",
       "host": "www.pocanticohills.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3623340",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3623370",
+      "unitKey": "census:203483",
       "name": "Poland Central School District",
       "bucket": "school_board",
       "url": "https://www.polandcs.org/board-of-education/",
       "host": "www.polandcs.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3623370",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3623760",
+      "unitKey": "census:210665",
       "name": "Poughkeepsie City School District",
       "bucket": "school_board",
       "url": "https://www.poughkeepsieschools.org/overview-31",
       "host": "www.poughkeepsieschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3623760",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3623790",
+      "unitKey": "census:181643",
       "name": "Prattsburgh Central School District",
       "bucket": "school_board",
       "url": "https://www.prattsburghcsd.org/48094_3",
       "host": "www.prattsburghcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3623790",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3623880",
+      "unitKey": "census:203498",
       "name": "Pulaski Central School District",
       "bucket": "school_board",
       "url": "https://www.pulaskicsd.org/about-the-board",
       "host": "www.pulaskicsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3623880",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15583,21 +16033,27 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3624240",
+      "unitKey": "census:181508",
       "name": "Red Hook Central School District",
       "bucket": "school_board",
       "url": "https://www.redhookcentralschools.org/board-home",
       "host": "www.redhookcentralschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3624240",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3624570",
+      "unitKey": "census:117886",
       "name": "Richfield Springs Central School District",
       "bucket": "school_board",
       "url": "https://www.richfieldcsd.org/current-board-members-and-term-expi",
       "host": "www.richfieldcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3624570",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15610,12 +16066,15 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3624930",
+      "unitKey": "census:210702",
       "name": "Romulus Central School District",
       "bucket": "school_board",
       "url": "https://romuluscsd.community.diligentoneplatform.com/portal/members.aspx?id=18",
       "host": "romuluscsd.community.diligentoneplatform.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3624930",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15628,66 +16087,87 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3625020",
+      "unitKey": "census:181674",
       "name": "Roscoe Central School District",
       "bucket": "school_board",
       "url": "https://www.roscoe.k12.ny.us/article/2055289",
       "host": "www.roscoe.k12.ny.us",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3625020",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3625110",
+      "unitKey": "census:203473",
       "name": "Roxbury Central School District",
       "bucket": "school_board",
       "url": "https://www.roxburycs.org/index.php?articleID=86930087&pageID=smartSiteFeed&psqFeed=true",
       "host": "www.roxburycs.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3625110",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3625470",
+      "unitKey": "census:181691",
       "name": "Salem Central School District",
       "bucket": "school_board",
       "url": "https://www.salemcsd.org/page/board-of-education/",
       "host": "www.salemcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3625470",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3600009",
+      "unitKey": "census:181496",
       "name": "Saranac Central School District",
       "bucket": "school_board",
       "url": "https://www.saranac.org/61594_3",
       "host": "www.saranac.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3600009",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3625770",
+      "unitKey": "census:202276",
       "name": "Saratoga Springs City Sd",
       "bucket": "school_board",
       "url": "https://www.saratogaschools.org/boe/board-members/",
       "host": "www.saratogaschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3625770",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3625950",
+      "unitKey": "census:181709",
       "name": "Scarsdale Union Free School District",
       "bucket": "school_board",
       "url": "https://www.scarsdaleschools.org/board-of-education-information",
       "host": "www.scarsdaleschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3625950",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3625980",
+      "unitKey": "census:203506",
       "name": "Schalmont Central School District",
       "bucket": "school_board",
       "url": "https://www.schalmont.org/district-office-services/board-of-education/board-members/",
       "host": "www.schalmont.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3625980",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15700,93 +16180,123 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3626070",
+      "unitKey": "census:181614",
       "name": "Schodack Central School District",
       "bucket": "school_board",
       "url": "https://www.schodack.k12.ny.us/2026/05/2026-2027-budget-approved/",
       "host": "www.schodack.k12.ny.us",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3626070",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3626160",
+      "unitKey": "census:181629",
       "name": "Schuylerville Central School District",
       "bucket": "school_board",
       "url": "https://www.schuylervilleschools.org/board-of-education/board-of-education-meetings-2/",
       "host": "www.schuylervilleschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3626160",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3626850",
+      "unitKey": "census:210663",
       "name": "Sidney Central School District",
       "bucket": "school_board",
       "url": "https://www.sidneycsd.org/page/boe/",
       "host": "www.sidneycsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3626850",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3627120",
+      "unitKey": "census:117946",
       "name": "Sodus Central School District",
       "bucket": "school_board",
       "url": "https://soduscsd.community.diligentoneplatform.com/portal/",
       "host": "soduscsd.community.diligentoneplatform.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3627120",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3627210",
+      "unitKey": "census:109890",
       "name": "South Colonie Central School District",
       "bucket": "school_board",
       "url": "https://www.southcolonieschools.org/meettheboard",
       "host": "www.southcolonieschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3627210",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3622140",
+      "unitKey": "census:203508",
       "name": "South Seneca Central School District",
       "bucket": "school_board",
       "url": "https://www.southseneca.org/board-of-education-home",
       "host": "www.southseneca.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3622140",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3606500",
+      "unitKey": "census:117808",
       "name": "Spackenkill Union Free School District",
       "bucket": "school_board",
       "url": "https://www.spackenkillschools.org/boe",
       "host": "www.spackenkillschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3606500",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3627780",
+      "unitKey": "census:210678",
       "name": "Spencerport Central School District",
       "bucket": "school_board",
       "url": "https://www.spencerportschools.org/312169_2",
       "host": "www.spencerportschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3627780",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3612990",
+      "unitKey": "census:203477",
       "name": "Springville-Griffith Institute Central School District",
       "bucket": "school_board",
       "url": "https://www.springvillegi.org/page/contact-the-board/",
       "host": "www.springvillegi.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3612990",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3628020",
+      "unitKey": "census:117804",
       "name": "Stamford Central School District",
       "bucket": "school_board",
       "url": "https://www.stamfordcs.org/live_feeds/12392788/",
       "host": "www.stamfordcs.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3628020",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15799,21 +16309,27 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3629160",
+      "unitKey": "census:117823",
       "name": "Tupper Lake Central School District",
       "bucket": "school_board",
       "url": "https://www.tupperlakecsd.net/staff-directory",
       "host": "www.tupperlakecsd.net",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3629160",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3629190",
+      "unitKey": "census:203495",
       "name": "Tuxedo Union Free School District",
       "bucket": "school_board",
       "url": "https://www.tuxedoufsd.org/article/2226724",
       "host": "www.tuxedoufsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3629190",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15826,12 +16342,15 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3629430",
+      "unitKey": "census:181563",
       "name": "Valley Stream 13 Union Free School District",
       "bucket": "school_board",
       "url": "https://valleystream13.com/wp-content/uploads/2026/07/05_19_26_SPECIAL_BOEMEETING_FINAL.pdf",
       "host": "valleystream13.com",
-      "isPdf": true
+      "isPdf": true,
+      "originalUnitKey": "nces:3629430",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15844,48 +16363,63 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3629670",
+      "unitKey": "census:202260",
       "name": "Voorheesville Central School District",
       "bucket": "school_board",
       "url": "https://www.voorheesville.org/board-of-education/board-members/",
       "host": "www.voorheesville.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3629670",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3629940",
+      "unitKey": "census:203520",
       "name": "Warsaw Central School District",
       "bucket": "school_board",
       "url": "https://warsawcsd.org/41102_2",
       "host": "warsawcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3629940",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3630210",
+      "unitKey": "census:109892",
       "name": "Watervliet City School District",
       "bucket": "school_board",
       "url": "https://www.watervlietcityschools.org/board-of-education/",
       "host": "www.watervlietcityschools.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3630210",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3630270",
+      "unitKey": "census:109961",
       "name": "Waverly Central School District",
       "bucket": "school_board",
       "url": "https://www.waverlyschools.com/page/board-of-education/",
       "host": "www.waverlyschools.com",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3630270",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3630330",
+      "unitKey": "census:181694",
       "name": "Wayne Central School District",
       "bucket": "school_board",
       "url": "https://www.waynecsd.org/board-members",
       "host": "www.waynecsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3630330",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15898,30 +16432,39 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3631050",
+      "unitKey": "census:181582",
       "name": "Westmoreland Central School District",
       "bucket": "school_board",
       "url": "https://www.westmorelandschool.org/article/2226577",
       "host": "www.westmorelandschool.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3631050",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3631800",
+      "unitKey": "census:181649",
       "name": "Wyandanch Union Free School District",
       "bucket": "school_board",
       "url": "https://www.wyandanch.k12.ny.us/98815_2",
       "host": "www.wyandanch.k12.ny.us",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3631800",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3631830",
+      "unitKey": "census:210697",
       "name": "Wynantskill Union Free School District",
       "bucket": "school_board",
       "url": "https://www.wynantskillufsd.org/district/board-of-education/",
       "host": "www.wynantskillufsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3631830",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
@@ -15934,21 +16477,27 @@
     },
     {
       "state": "NY",
-      "unitKey": "nces:3631950",
+      "unitKey": "census:210675",
       "name": "York Central School District",
       "bucket": "school_board",
       "url": "https://www.yorkcsd.org/board-members",
       "host": "www.yorkcsd.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3631950",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
-      "unitKey": "nces:3631980",
+      "unitKey": "census:131673",
       "name": "Yorktown Central School District",
       "bucket": "school_board",
       "url": "https://www.yorktown.org/about-us/informational-guidebook",
       "host": "www.yorktown.org",
-      "isPdf": false
+      "isPdf": false,
+      "originalUnitKey": "nces:3631980",
+      "unitKeyStatus": "resolved",
+      "unitKeyReason": "nces_school_series_match"
     },
     {
       "state": "NY",
