@@ -750,6 +750,10 @@ async function lostWhileAsked(browser: Browser): Promise<void> {
     // Nobody can say any more what the keys of the lost change were for: the text is not shown as good.
     await expect(b.page.getByText(/did not reach this device$/u)).toBeVisible();
     await seen(b.page, messages.requestAccept).click();
+    // Read is what arrived: "Seen" stands under the first text, and never under the lost one.
+    await expect(seen(a.page, messages.seen)).toBeVisible({ timeout: LIVE_MS });
+    const [mark, lost] = [seen(a.page, messages.seen), bubble(a.page, WHILE_AWAY)];
+    expect((await mark.boundingBox())?.y).toBeLessThan((await lost.boundingBox())?.y ?? 0);
     await say(b.page, ANSWER);
     await expect(bubble(a.page, ANSWER)).toBeVisible({ timeout: OPENED_MS });
     await say(a.page, AFTER);
