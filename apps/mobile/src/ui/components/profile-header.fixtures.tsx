@@ -131,7 +131,7 @@ export const STATES = {
   },
   ownProfileBioHeld: {
     ...OWN,
-    note: 'Your bio is being reviewed. Only you can see it for now.',
+    note: "Your bio is being reviewed. Others can't see it yet.",
     actions: own('gallery.profile-header-own-profile-bio-held'),
     testID: 'gallery.profile-header-own-profile-bio-held',
   },
