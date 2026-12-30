@@ -1,3 +1,4 @@
+# engine: step=checks
 name: pipeline-ghost-audit
 
 on:
@@ -10,6 +11,12 @@ on:
         description: Optional path to a JSON audit snapshot; empty runs a zero-change readiness check
         type: string
         default: ''
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -17,6 +24,9 @@ permissions:
 concurrency:
   group: pipeline-ghost-audit
   cancel-in-progress: false
+
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
 
 jobs:
   ghost-audit:

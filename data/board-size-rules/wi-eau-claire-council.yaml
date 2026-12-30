@@ -1,0 +1,25 @@
+# Verified Common Council board size and council-manager governance for Eau Claire, Wisconsin.
+# Under Wis. Stat. ch. 64 and the City of Eau Claire Charter, Eau Claire operates a Council-Manager
+# form of government with no directly elected mayor and an 11-member Common Council (1 Council
+# President elected at-large, 5 At-Large Council Members, and 5 District Council Members serving
+# staggered 3-year terms).
+schema_version: 1
+sources:
+  - url: https://eauclairewi.granicus.com/ViewPublisher.php?view_id=1
+    quote: Official City of Eau Claire Granicus portal documenting the 11-member Common Council (Council President at-large, 5 At-Large Council Members, and 5 District Council Members on staggered 3-year terms) under Wis. Stat. ch. 64 Council-Manager governance.
+  - url: https://cms2.revize.com/revize/eauclairecountywi/Documents/Departments/Elected%20Offices/County%20Clerk/Elections/Election%20Results/EauClaireFinalCanvasCertifcation04012025.pdf
+    quote: Eau Claire County Board of Canvassers official certified canvass statement for City of Eau Claire Common Council contests.
+sizes:
+  - state: WI
+    unit_key: census:177137
+    office_type_id: city-council
+    seats: 11
+    basis: charter_or_official_record
+    source: 0
+    seat_plan_source: 1
+    derived_from: 'City of Eau Claire Charter (Wis. Stat. ch. 64 Council-Manager): 11-seat Common Council (1 Council President at-large + 5 At-Large Council Members + 5 District Council Members, staggered 3-year terms; no elected mayor)'
+    arrangement: mixed
+    grade: A
+    term_years: 3
+    replaces_default: true
+removals: []

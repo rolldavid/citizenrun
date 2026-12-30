@@ -39,6 +39,7 @@ export const auth = {
       profile: 'Sign in to see your profile.',
       settings: 'Sign in to see your settings.',
       discussion: 'Anyone signed in can join this discussion.',
+      seeDiscussion: 'Sign in to see this discussion.',
       discuss:
         'Anyone signed in can join. Other members will see your name when you send a message.',
     },

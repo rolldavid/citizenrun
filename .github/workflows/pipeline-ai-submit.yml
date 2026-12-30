@@ -1,9 +1,10 @@
+# engine: step=ai
 name: pipeline-ai-submit
 
 on:
   schedule:
     - cron: '47 13 * * *' # daily (D-284)
-    - cron: '47 0-12,14-23 * * *' # hourly: open-window notices and calendars (PIPE-extract-on-change)
+    - cron: '47 0-12,14-23 * * *' # hourly: open-window notices and calendars (PIPE-extract-on-change); engine: catch-up=none
   workflow_dispatch:
     inputs:
       command:
@@ -20,6 +21,12 @@ on:
         description: Not used by the AI commands
         type: string
         default: all
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -34,9 +41,12 @@ concurrency:
 # so the AI ledger has one writer (D-283; PIPE-ai-ledger). Without the key the command logs
 # ai.skipped and the job passes (D-562). Logs print counts only (D-116); only the phrases-draft job
 # uploads an artifact, which holds public phrases only.
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   ai-submit:
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '47 13 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'ai-submit'))
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '47 13 * * *' || inputs.catch_up == '47 13 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'ai-submit'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120
@@ -82,7 +92,7 @@ jobs:
   # Every other hour of the day: open-window notice and calendar entries plus escalated pages
   # deferred earlier in the day once open batches settle, under the same ledger and group.
   ai-submit-urgent:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '47 0-12,14-23 * * *'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '47 0-12,14-23 * * *' || inputs.catch_up == '47 0-12,14-23 * * *')
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 30
@@ -111,7 +121,7 @@ jobs:
 
   # The calibration batch, by dispatch only (D-100).
   ai-calibrate:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'ai-calibrate'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'ai-calibrate'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 60
@@ -140,7 +150,7 @@ jobs:
 
   # The plain-language question drafts, by dispatch only (PIPE-data-phrases).
   phrases-draft:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'phrases-draft'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'phrases-draft'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 30
@@ -176,7 +186,7 @@ jobs:
 
   # Spike 22's label run, by dispatch only (PIPE-spike-labels); collected by the hourly ai-collect.
   spike-labels:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'spike-labels'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'spike-labels'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 240
@@ -208,7 +218,7 @@ jobs:
   # The position summary measurement's sample, by dispatch only (PIPE-ai-summary, D-943). Its
   # report writes the tiers file and the pricing records into the repository, so it runs by hand.
   summary-measure:
-    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'summary-measure'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'summary-measure'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 60

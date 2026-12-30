@@ -1,3 +1,4 @@
+# engine: step=checks
 name: ml-train
 on:
   workflow_dispatch:
@@ -8,15 +9,24 @@ on:
         options: [staging, production]
         required: true
         default: staging
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
   schedule: [{ cron: '43 9 * * 2' }] # weekly, Tuesday, after the weekly J-ml.export (OPS-wf-ml-train)
 permissions:
   contents: read
 concurrency:
   group: ml-train
   cancel-in-progress: false
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   train-seed:
-    if: github.event_name == 'workflow_dispatch' && inputs.source == 'seed'
+    if: (github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.source == 'seed'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     services: # the CI service containers, unchanged (D-253)
@@ -101,10 +111,10 @@ jobs:
         if: always()
         run: '! grep -qF ''group'' "$RUNNER_TEMP/train.log"'
   train-bucket:
-    if: (github.event_name == 'schedule' && vars.RAILWAY_PRODUCTION_READY == 'true') || (github.event_name == 'workflow_dispatch' && inputs.source == 'bucket')
+    if: ((github.event_name == 'schedule' || inputs.catch_up) && vars.RAILWAY_PRODUCTION_READY == 'true') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.source == 'bucket')
     runs-on: ubuntu-24.04
     timeout-minutes: 120
-    environment: ${{ github.event_name == 'schedule' && 'production' || inputs.environment }}
+    environment: ${{ (github.event_name == 'schedule' || inputs.catch_up) && 'production' || inputs.environment }}
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}

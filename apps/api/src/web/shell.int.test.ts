@@ -581,6 +581,8 @@ describe('logged-out redirects and route classes', () => {
       ['/explore/', {}],
       ['/explore', cookieHeader(auth.token)],
       ['/explore', cookieHeader('A'.repeat(43))],
+      // An address from when the list still held posts.
+      ['/explore?show=post', {}],
     ];
     for (const [path, headers] of requests) {
       const response = await send(testApp, 'GET', path, headers);
@@ -594,11 +596,12 @@ describe('logged-out redirects and route classes', () => {
     }
     // One word tells two answers apart: whether the request came with a session (`withViewer`).
     const said = bodies.map((body) => /<meta id="os-viewer"[^>]* content="(\w+)">/.exec(body)?.[1]);
-    expect(said).toEqual(['visitor', 'visitor', 'visitor', 'account', 'visitor']);
+    expect(said).toEqual(['visitor', 'visitor', 'visitor', 'account', 'visitor', 'visitor']);
     // An address that opens the map has no first view, so nothing is drawn that the app takes away.
-    const [visitor, map, slash, account, unknown] = bodies;
+    const [visitor, map, slash, account, unknown, old] = bodies;
     expect(slash).toBe(visitor);
     expect(unknown).toBe(visitor);
+    expect(old).toBe(visitor);
     expect(map).not.toContain('id="os-hero"');
     expect(visitor).toContain('<meta name="robots" content="index">');
     // Two accounts get the same page: nothing in it is anybody's.

@@ -145,14 +145,13 @@ describe('presentResultsHead', () => {
   });
 
   it('names the kinds shown when the offices are left out', () => {
-    const show = { office: false, candidate: true, post: true };
+    const show = { office: false, candidate: true };
     expect(headOf({ ...MIXED, total: null, filters: { ...MIXED.filters, show } })).toBe(
-      'Candidates · Posts',
+      'Candidates',
     );
-    expect((['office', 'candidate', 'post'] as const).map((kind) => presentKind(kind, t))).toEqual([
+    expect((['office', 'candidate'] as const).map((kind) => presentKind(kind, t))).toEqual([
       'Offices',
       'Candidates',
-      'Posts',
     ]);
   });
 
@@ -246,7 +245,7 @@ describe('presentPhaseHeadings', () => {
 
   it('guesses no part an answer does not name, and says no place over a list without offices', () => {
     expect(presentPhaseHeadings(phased([undefined, undefined]), t)).toEqual([null, null]);
-    const show = { office: false, candidate: true, post: true };
+    const show = { office: false, candidate: true };
     const kinds = phased(['mine', 'nation'], { filters: { ...MIXED.filters, show } });
     expect(presentPhaseHeadings(kinds, t)).toEqual([null, null]);
   });

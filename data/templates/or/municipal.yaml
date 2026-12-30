@@ -274,6 +274,22 @@ government_types:
           quote: A mayor shall be elected in 2004 and every fourth year thereafter for a term of four years, and shall serve until a successor is elected and qualified.
           citation: Eugene City Charter ch. III, § 7
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 31
+              year_offset: 1
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors221.html
+          quote: 'A councillor’s term of office shall begin at the first council meeting in the year immediately ensuing the year of the election of the councillor.'
+          citation: ORS 221.120(3)
         schedule: or_muni_general
         track_set: or_muni_nonpartisan
         partisan:
@@ -319,6 +335,22 @@ government_types:
           quote: The Mayor is elected at-large by the voters of the city for a two-year term.
           citation: Salem City Charter § 7
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 31
+              year_offset: 1
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors221.html
+          quote: 'A councillor’s term of office shall begin at the first council meeting in the year immediately ensuing the year of the election of the councillor.'
+          citation: ORS 221.120(3)
         schedule: or_muni_general
         track_set: or_muni_nonpartisan
         partisan:
@@ -622,6 +654,22 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 31
+              year_offset: 1
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors221.html
+          quote: 'A councillor’s term of office shall begin at the first council meeting in the year immediately ensuing the year of the election of the councillor.'
+          citation: ORS 221.120(3)
         schedule: or_muni_general
         track_set: or_muni_nonpartisan
         partisan:
@@ -652,6 +700,22 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 31
+              year_offset: 1
+          source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors221.html
+          quote: 'A councillor’s term of office shall begin at the first council meeting in the year immediately ensuing the year of the election of the councillor.'
+          citation: ORS 221.120(3)
         schedule: or_muni_general
         track_set: or_muni_nonpartisan
         partisan:

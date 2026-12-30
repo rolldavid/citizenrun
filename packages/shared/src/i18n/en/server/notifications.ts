@@ -382,6 +382,12 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] Moderation queue',
       body: 'Open reports: {{reports}}. Held media: {{heldMedia}}. Held text: {{heldText}}. Pending claims: {{claims}}. Unmatched filings: {{filings}}. Field reports: {{fieldReports}}. Removal requests: {{removals}}. Pending links: {{links}}. Record reports: {{recordReports}}. Overdue record reports: {{recordReportsOverdue}}. Active record holds: {{recordHolds}}.',
     },
+    // One line in the digests; `engineSince` is a day.
+    dataEngine: {
+      off: 'The data engine is off since {{engineSince}}. New data stops coming in until it is turned on again.',
+      catchingUp:
+        'The data engine is on again since {{engineSince}} and runs what was missed: {{engineDone}} of {{engineTotal}} done.',
+    },
     stuckItems: {
       subject: '[{{appName}} {{env}}] Items need attention: {{what}}',
       body: '{{count}} items of {{what}} were stuck or overdue.',

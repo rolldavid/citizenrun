@@ -4,8 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { parse, stringify } from 'yaml';
-import { loadSources } from '../lib/data-files.ts';
+import { loadSources, sourceHosts } from '../lib/data-files.ts';
 import { dataDir } from '../lib/paths.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
 import { DataFileError } from '../lib/yaml.ts';
 import {
   SocrataPayrollFileSchema,
@@ -13,6 +14,7 @@ import {
   StatutePayFileSchema,
   TitleMapFileSchema,
   loadSocrataPayroll,
+  loadStatutePayFile,
   loadStatutePayFiles,
   loadTitleMap,
   payDir,
@@ -20,6 +22,7 @@ import {
   socrataPayrollId,
   titleMapRegisters,
 } from './data-files.ts';
+import { citedParts } from './schema.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__', 'statutes');
 
@@ -81,6 +84,58 @@ describe('the files under data/pay/', () => {
     const top = (await readdir(payDir())).sort();
     for (const name of top) {
       expect(['socrata-payroll.yaml', 'statutes', 'title-maps']).toContain(name);
+    }
+  });
+
+  it('covers all 51 U.S. jurisdictions in data/pay/statutes with valid entries and citable sources', async () => {
+    const statutes = await loadStatutePayFiles();
+    const expectedStates = PIPELINE_STATES.map((s) => s.code).sort();
+    expect([...statutes.keys()].sort()).toEqual(expectedStates);
+
+    const sources = await loadSources();
+    const uncitable = new Set(
+      sources
+        .filter((row) => row.forbidden && !(row.mode === 'manual' && row.owner_item !== undefined))
+        .flatMap((row) => sourceHosts(row)),
+    );
+
+    for (const state of expectedStates) {
+      const file = await loadStatutePayFile(state);
+      expect(file, state).not.toBeNull();
+      expect(file?.state, state).toBe(state);
+      expect(file?.entries.length, state).toBeGreaterThanOrEqual(1);
+      for (const entry of file?.entries ?? []) {
+        for (const [part, node] of citedParts(entry)) {
+          const host = new URL(node.source_url).hostname;
+          expect(
+            [...uncitable].some((h) => host === h || host.endsWith(`.${h}`)),
+            `${state}:${entry.key}:${part}:${node.source_url}`,
+          ).toBe(false);
+        }
+      }
+    }
+
+    // Spot-check all 12 newly added jurisdictions (51/51 nationwide statute pay coverage).
+    const newlyAdded = [
+      ['AK', 'ak-supreme-court-full-time'],
+      ['AL', 'al-appellate-judges-full-time'],
+      ['AR', 'ar-governor'],
+      ['CT', 'ct-local-school-board-unpaid'],
+      ['DC', 'dc-anc-commissioner-unpaid'],
+      ['DE', 'de-school-board-unpaid'],
+      ['HI', 'hi-governor'],
+      ['IA', 'ia-school-board-unpaid'],
+      ['IL', 'il-supreme-court-justice'],
+      ['NH', 'nh-register-of-probate'],
+      ['TN', 'tn-governor'],
+      ['VT', 'vt-states-attorney-full-time'],
+    ] as const;
+    for (const [state, key] of newlyAdded) {
+      const file = statutes.get(state);
+      expect(
+        file?.entries.some((e) => e.key === key),
+        `${state} missing ${key}`,
+      ).toBe(true);
     }
   });
 

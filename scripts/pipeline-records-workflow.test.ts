@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import { withoutTwins } from '../pipeline/engine/twins.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 const RECORDS = '.github/workflows/pipeline-records.yml';
@@ -28,7 +29,7 @@ function asMap(value: unknown, what: string): YamlMap {
 }
 
 function text(file: string): string {
-  return readFileSync(join(repoRoot(), file), 'utf8');
+  return withoutTwins(readFileSync(join(repoRoot(), file), 'utf8'));
 }
 
 /** Parsed as YAML 1.2, as scripts/check-workflows.ts reads it, so the key `on` stays a string. */
@@ -594,7 +595,7 @@ describe('pipeline-records workflow', () => {
     expect(script.trimEnd().split('\n').at(-1)).toBe('fi');
     // The monthly draw runs only in the first seven days of the month.
     const words = steps(job(RECORDS, 'weekly-words')).map(runOf).join('\n');
-    expect(words).toContain('day=$((10#$(date -u +%d)))');
+    expect(words).toContain(`day="$(pnpm -s run engine:look-back day-of-month '19 8 * * 3')"`);
     expect(words).toContain('if [ "$day" -le 7 ]; then');
     expect(words).toContain('pnpm run pipeline records-audit --draw monthly');
   });

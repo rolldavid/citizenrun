@@ -90,8 +90,6 @@ export function presentKind(kind: ExploreKind, t: TFunction): string {
       return t('explore:filters.showOffices');
     case 'candidate':
       return t('explore:filters.showCandidates');
-    case 'post':
-      return t('explore:filters.showPosts');
     default:
       return assertNever(kind);
   }

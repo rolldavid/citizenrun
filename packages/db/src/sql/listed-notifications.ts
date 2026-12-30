@@ -202,14 +202,17 @@ export function listedTypeSql(type: SQL, reader: NoticeReader): SQL {
 }
 
 /** The candidacy stands in an election that was not taken back, and no report on it is open. */
-function candidacyLive(id: SQL): SQL {
+function candidacyLive(id: SQL, also: SQL = sql``): SQL {
   // index: candidacies_pkey, elections_pkey, reports_target
   return sql`exists (select 1 from candidacies lst_cl join elections lst_el on lst_el.id = lst_cl.election_id
-    where lst_cl.id = ${id} and lst_el.retired_at is null
+    where lst_cl.id = ${id} and lst_el.retired_at is null ${also}
       and not exists (select 1 from reports lst_rp
                       where lst_rp.target_type = 'candidacy' and lst_rp.target_id = lst_cl.id
                         and lst_rp.status = 'open'))`;
 }
+
+// A list may take a filing back and leave the committee, which nobody is told of as a filing.
+const IS_FILED = sql`lst_cl.status <> 'committee_registered'`;
 
 // The statuses with which each news of a candidacy still holds; a certified result takes none back.
 const HOLDS_WITH: Readonly<Record<CandidacyNews, readonly CandidacyStatus[]>> = {
@@ -329,7 +332,7 @@ export function listedNotificationSql(viewerId: string, reader: NoticeReader): S
         then ${officeLive(targetId('id'))} and ${personLive(targetId('person_id'))}
       when n.type = 'new_filing'
         then ${officeLive(targetId('id'))} and ${personLive(targetId('person_id'))}
-          and ${candidacyLive(targetId('candidacy_id'))}
+          and ${candidacyLive(targetId('candidacy_id'), sql`and ${IS_FILED}`)}
       when n.type = 'candidacy_changed'
         then ${officeLive(targetId('office_id'))} and ${personLive(targetId('person_id'))}
           and ${candidacyLive(targetId('id'))} and ${candidacyNewsStands()}
@@ -339,6 +342,8 @@ export function listedNotificationSql(viewerId: string, reader: NoticeReader): S
         then ${newsStands(holderNewsStands(OWN_NEWS))}
       when n.type = 'claim_prompt'
         then ${officeLive(targetId('office_id'))} and ${personLive(targetId('id'))}
+          and not exists (select 1 from candidacies lst_cl
+                          where lst_cl.id = ${targetId('candidacy_id')} and not (${IS_FILED}))
       when n.type = 'claim_decision' then ${personLive(targetId('person_id'))}
       when n.type = 'new_registration'
         then ${officeLive(targetId('office_id'))} and ${personLive(targetId('person_id'))}

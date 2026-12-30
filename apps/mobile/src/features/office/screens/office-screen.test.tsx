@@ -2288,6 +2288,13 @@ describe('the office page of a visitor with no session on the web', () => {
     ).toBeNull();
   });
 
+  /** The least heights of the places the rows stand in: the children of the list that holds them all. */
+  function roomsOf(rows: readonly HTMLElement[]): string[] {
+    let list = rows[0]?.parentElement ?? null;
+    while (list !== null && !rows.every((row) => list?.contains(row))) list = list.parentElement;
+    return [...(list?.children ?? [])].map((place) => getComputedStyle(place).minHeight);
+  }
+
   it('the declared runners wait while the placeholder shows', () => {
     setViewport(...COMPACT);
     const placeholder = dataOf(fixtures.officeLoggedOutPlaceholder);
@@ -2320,9 +2327,18 @@ describe('the office page of a visitor with no session on the web', () => {
     // Once the request has answered, the count and the rows take their place.
     draw(fixtures.officeLoggedOut);
     expect(runningHead()).toMatch(/^Who is running2/u);
-    expect(
-      within(screen.getByTestId('office.declared-runners')).queryByRole('progressbar'),
-    ).toBeNull();
+    const known = screen.getByTestId('office.declared-runners');
+    expect(within(known).queryByRole('progressbar')).toBeNull();
+    // Each has at least the height its loading row had, also where a short name leaves its tag room
+    // beside it: what stands under the rows stays where it is.
+    const rows = within(known).getAllByTestId(/^office\.declared-runner-\d+$/u);
+    expect(roomsOf(rows)).toEqual(['65px', '65px']);
+    setViewport(...EXPANDED);
+    draw(fixtures.officeLoggedOut);
+    expect(roomsOf(screen.getAllByTestId(/^office\.declared-runner-\d+$/u))).toEqual([
+      '56px',
+      '56px',
+    ]);
   });
 
   it('draws the page as it will stay where it is known that nobody says they are running', () => {

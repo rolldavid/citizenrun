@@ -58,6 +58,7 @@ import { loadStoredBodies } from '../../crawl/stored-bodies.ts';
 import { holderName } from '../../sources/state-local-rosters/types.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { officeLabel } from './match.ts';
+import { verifySameNameCountyPage, type SameNameCountyIndex } from './same-name-county-guard.ts';
 import {
   assignDualWardPair,
   dualWardOfficeMap,
@@ -537,6 +538,15 @@ export type BodyWinnerKey = {
   readonly left?: readonly string[];
 };
 
+/** County disambiguation context for body names that repeat across counties in one state. */
+export type SameNameCountyGuardContext = {
+  readonly state: string;
+  readonly index: SameNameCountyIndex;
+  readonly unitCounty: ReadonlyMap<string, string>;
+  readonly provenHostsByUnit?: ReadonlyMap<string, ReadonlySet<string>>;
+  readonly stateCounties?: ReadonlySet<string>;
+};
+
 export type BodyFactsInput = {
   readonly bodies: readonly GoverningBodyRow[];
   /** The state's offices. */
@@ -562,6 +572,12 @@ export type BodyFactsInput = {
    * a sitting alderperson on the same office slug when a page proves a two-per-ward pair.
    */
   readonly existingHolderKeysByOffice?: ReadonlyMap<string, string>;
+  /**
+   * Optional same-name different-county guard context. When set, pages for bodies whose name
+   * repeats in multiple counties within their state must mention the target county or reside on
+   * a proven county/municipal host before extracted members are accepted.
+   */
+  readonly sameNameCounty?: SameNameCountyGuardContext;
 };
 
 /** Maps governing-body office types to the board government kind expected by `readBodyPage`'s winner key. */
@@ -1727,8 +1743,32 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         disambiguatedSuffixes.set(base, extra);
       }
     }
+    const targetCountyForGuard = input.sameNameCounty?.unitCounty.get(body.unit_key);
+    const guardProvenHosts = input.sameNameCounty?.provenHostsByUnit?.get(body.unit_key);
     for (const { read, stored } of reads) {
       if (skipSchool && read.family === 'school_board') continue;
+      if (
+        input.sameNameCounty !== undefined &&
+        targetCountyForGuard !== undefined &&
+        read.members.length > 0
+      ) {
+        const countyCheck = verifySameNameCountyPage({
+          state: input.sameNameCounty.state,
+          bodyName: body.name,
+          targetCounty: targetCountyForGuard,
+          pageUrl: stored.url,
+          pageText: extractHtmlText(stored.html),
+          sameNameIndex: input.sameNameCounty.index,
+          ...(guardProvenHosts !== undefined ? { provenHosts: guardProvenHosts } : {}),
+          ...(input.sameNameCounty.stateCounties !== undefined
+            ? { stateCounties: input.sameNameCounty.stateCounties }
+            : {}),
+        });
+        if (!countyCheck.accepted) {
+          bump('same_name_county_rejected');
+          continue;
+        }
+      }
       for (const rawMember of read.members) {
         bump('members_read');
         const cleanedFull = cleanBodyMemberName(rawMember.name.full);

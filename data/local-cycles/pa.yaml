@@ -1,0 +1,73 @@
+# Verified statutory local election cycles for PA (25 P.S. § 2752, Election Code § 602).
+- state: PA
+  unit_key: census:173751
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: 25 P.S. § 2752
+  source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+  quote: The municipal election shall be held biennially on the Tuesday next following the first Monday of November in each odd-numbered year. All judges of courts of record of the various judicial districts and counties, and all county, city, borough, township, ward, school district, poor district and election officers shall be elected at the municipal election.
+  read_on: 2026-12-30
+- state: PA
+  unit_key: census:173811
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: 25 P.S. § 2752
+  source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+  quote: The municipal election shall be held biennially on the Tuesday next following the first Monday of November in each odd-numbered year. All judges of courts of record of the various judicial districts and counties, and all county, city, borough, township, ward, school district, poor district and election officers shall be elected at the municipal election.
+  read_on: 2026-12-30
+- state: PA
+  unit_key: census:205294
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: 25 P.S. § 2752
+  source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+  quote: The municipal election shall be held biennially on the Tuesday next following the first Monday of November in each odd-numbered year. All judges of courts of record of the various judicial districts and counties, and all county, city, borough, township, ward, school district, poor district and election officers shall be elected at the municipal election.
+  read_on: 2026-12-30
+- state: PA
+  unit_key: census:211234
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: 25 P.S. § 2752
+  source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+  quote: The municipal election shall be held biennially on the Tuesday next following the first Monday of November in each odd-numbered year. All judges of courts of record of the various judicial districts and counties, and all county, city, borough, township, ward, school district, poor district and election officers shall be elected at the municipal election.
+  read_on: 2026-12-30
+- state: PA
+  unit_key: census:112784
+  office_type_id: school-board
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: 25 P.S. § 2752
+  source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+  quote: The municipal election shall be held biennially on the Tuesday next following the first Monday of November in each odd-numbered year.
+  read_on: 2026-12-30
+- state: PA
+  unit_key: census:118425
+  office_type_id: school-board
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  status: held
+  citation: 25 P.S. § 2752
+  source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+  quote: The municipal election shall be held biennially on the Tuesday next following the first Monday of November in each odd-numbered year.
+  read_on: 2026-12-30

@@ -1,3 +1,4 @@
+# engine: step=people
 name: pipeline-local
 
 on:
@@ -24,6 +25,12 @@ on:
         type: choice
         options: ['false', 'true']
         default: 'false'
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -43,9 +50,12 @@ concurrency:
 # owns the ledger, and on exhausted or explicitly reused runs. A failed charter pass
 # remains visible and the keyless matrix can still use the last good evidence.
 # Logs print counts only, and no job uploads an artifact (D-116).
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   plan:
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '17 3 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command != 'snapshot-rosters'))
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '17 3 * * *' || inputs.catch_up == '17 3 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command != 'snapshot-rosters'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -70,7 +80,7 @@ jobs:
       - id: plan
         env:
           STATES: ${{ inputs.states || 'all' }}
-          EVENT: ${{ github.event_name }}
+          EVENT: ${{ inputs.catch_up && 'schedule' || github.event_name }}
           REUSE_CHARTERS: ${{ inputs.reuse_charters || 'false' }}
           CORPUS_KEY_SET: ${{ secrets.CORPUS_KEY != '' }}
         run: |
@@ -79,7 +89,7 @@ jobs:
           echo "budget=$(jq '[700 / ([(.states | length), 1] | max) | floor, 1] | max' "$RUNNER_TEMP/local-plan.json")" >> "$GITHUB_OUTPUT"
           corpus=false
           if [ "$CORPUS_KEY_SET" = "true" ]; then corpus=true; fi
-          if [ "$EVENT" = "schedule" ] && [ "$(date -u +%u)" = "7" ]; then corpus=false; fi
+          if [ "$EVENT" = "schedule" ] && [ "$(date -u +%u)" = "7" ]; then corpus=false; fi # engine: fixed
           if [ "${REUSE_CHARTERS:-false}" = "true" ] || jq -e '.corpusPaused == true' "$RUNNER_TEMP/local-plan.json" >/dev/null; then corpus=false; fi
           parallel=12
           echo "corpus=$corpus" >> "$GITHUB_OUTPUT"
@@ -146,7 +156,7 @@ jobs:
         run: pnpm run pipeline local-bodies --state "$STATE" --legistar-budget "$LEGISTAR_BUDGET"
 
   snapshot-rosters:
-    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '17 23 31 12 *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'snapshot-rosters'))
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '17 23 31 12 *' || inputs.catch_up == '17 23 31 12 *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'snapshot-rosters'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 30
@@ -165,5 +175,5 @@ jobs:
           STATES: ${{ inputs.states || 'all' }}
           PERIOD: ${{ inputs.period || '' }}
         run: |
-          period="${PERIOD:-$(date -u -d '12 hours ago' +%Y)-12-31}"
+          period="${PERIOD:-$(pnpm -s run engine:look-back last '17 23 31 12 *')}"
           pnpm run pipeline snapshot-rosters --period "$period" --state "$STATES"

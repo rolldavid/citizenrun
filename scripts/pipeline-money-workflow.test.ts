@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import { withoutTwins } from '../pipeline/engine/twins.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 // PIPE-wf-money: the weekly build, the state stage, the daily state lobbying run (D-945), the
@@ -44,7 +45,10 @@ function asMap(value: unknown, what: string): YamlMap {
 
 /** Parsed as YAML 1.2, as scripts/check-workflows.ts reads it, so the key `on` stays a string. */
 function workflow(): YamlMap {
-  return asMap(parse(readFileSync(join(repoRoot(), MONEY), 'utf8')) as unknown, MONEY);
+  return asMap(
+    parse(withoutTwins(readFileSync(join(repoRoot(), MONEY), 'utf8'))) as unknown,
+    MONEY,
+  );
 }
 
 function jobs(): Record<string, YamlMap> {
@@ -318,7 +322,7 @@ describe('pipeline-money workflow', () => {
 
   it('the dispatch job runs in the Playwright image pipeline-filings.yml uses, and the weekly, daily, categories, reports-pull, hand-off, promote and notice-list jobs declare no container', () => {
     const filings = asMap(
-      parse(readFileSync(join(repoRoot(), FILINGS), 'utf8')) as unknown,
+      parse(withoutTwins(readFileSync(join(repoRoot(), FILINGS), 'utf8'))) as unknown,
       FILINGS,
     );
     const image = asMap(asMap(filings.jobs, 'jobs').filings, 'job filings').container;
@@ -368,7 +372,7 @@ describe('pipeline-money workflow', () => {
 });
 
 const HAND_OFF_RUN =
-  'gh workflow run pipeline-money.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f command=chain -f from="$NEXT" -f dry_run="$DRY_RUN"';
+  'pnpm run engine:hand-on pipeline-money.yml command=chain from="$NEXT" dry_run="$DRY_RUN"';
 /** A shell line that runs the GitHub CLI. */
 const GH_CALL = /(?<![\w./$-])gh\s+[a-z]/;
 
@@ -484,7 +488,7 @@ describe('pipeline-money chain hand-off (D-1006)', () => {
     }
   });
 
-  it('the hand-off job runs on the runner, where gh is, with actions: write and only the token it dispatches with', () => {
+  it('the hand-off job runs on the runner with actions: write, the token it dispatches with and the bucket of its note', () => {
     const handOff = job('hand-off');
     expect(handOff.needs).toEqual(['dispatch', 'weekly']);
     expect(handOff['runs-on']).toBe('ubuntu-24.04');
@@ -494,13 +498,22 @@ describe('pipeline-money chain hand-off (D-1006)', () => {
     expect(handOff.permissions).toEqual({ contents: 'read', actions: 'write' });
     expect(handOff.env).toEqual({
       PIPELINE_HOST_DAILY_CAP: '0',
-      GH_TOKEN: '${{ github.token }}',
+      DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
+      DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
+      DATA_REGION: '${{ vars.DATA_REGION }}',
+      DATA_ACCESS_KEY_ID: '${{ secrets.DATA_ACCESS_KEY_ID }}',
+      DATA_SECRET_ACCESS_KEY: '${{ secrets.DATA_SECRET_ACCESS_KEY }}',
+      GITHUB_TOKEN: '${{ github.token }}',
       NEXT: '${{ needs.dispatch.outputs.next || needs.weekly.outputs.next }}',
       DRY_RUN:
         "${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}",
     });
-    expect(JSON.stringify(handOff)).not.toContain('secrets.');
-    expect(steps(handOff)).toEqual([{ run: HAND_OFF_RUN }]);
+    expect(
+      steps(handOff)
+        .map(({ uses }) => uses)
+        .slice(0, 2),
+    ).toEqual([expect.stringMatching(/^actions\/checkout@/), './.github/actions/setup']);
+    expect(steps(handOff).slice(2)).toEqual([{ run: HAND_OFF_RUN }]);
   });
 
   it('the hand-off runs after a successful chain phase or weekly trigger that names a next phase, and never after the build phase', () => {
@@ -588,23 +601,15 @@ describe('pipeline-money chain hand-off (D-1006)', () => {
       const handOff = runStep(HAND_OFF_RUN, {
         NEXT: next,
         DRY_RUN: 'true',
-        GITHUB_REPOSITORY: 'owner/repo',
-        GITHUB_REF_NAME: 'main',
       });
       expect(handOff.status, from).toBe(0);
+      // pipeline/engine/hand-on.ts takes the ref from the run.
       expect(handOff.calls, from).toEqual([
-        'workflow',
         'run',
+        'engine:hand-on',
         'pipeline-money.yml',
-        '--repo',
-        'owner/repo',
-        '--ref',
-        'main',
-        '-f',
         'command=chain',
-        '-f',
         `from=${next}`,
-        '-f',
         'dry_run=true',
       ]);
     }
@@ -1011,7 +1016,9 @@ describe('pipeline-money.yml and the state money refresh (D-945)', () => {
     const first = list.findIndex((step) => /pnpm (-s )?run pipeline /.test(runOf(step)));
     expect(first).toBe(stepOf(list, 'money-state-due'));
     expect(list[first]?.id).toBe('due');
-    expect(runOf(list[first] ?? {})).toContain('pnpm -s run pipeline money-state-due --days 2');
+    expect(runOf(list[first] ?? {})).toContain(
+      'pnpm -s run pipeline money-state-due --days "$(pnpm -s run engine:look-back days 2)"',
+    );
     // Every later step that runs, downloads or bundles waits for the due step to succeed and a
     // state to be due: a failed due step leaves its output empty, which is not '[]'.
     const ends = "steps.due.outcome == 'success' && steps.due.outputs.states != '[]'";

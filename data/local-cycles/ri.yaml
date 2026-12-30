@@ -1,0 +1,49 @@
+# Verified statutory local election cycles for RI (R.I. Gen. Laws § 17-18-5).
+- state: RI
+  unit_key: census:112807
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: R.I. Gen. Laws § 17-18-5
+  source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-18/17-18-5.htm
+  quote: A meeting of the electors of every city, town, senatorial district, representative district, and of every voting district shall be held biennially in the even years on the Tuesday next after the first Monday in November
+  read_on: 2026-12-30
+- state: RI
+  unit_key: census:174834
+  office_type_id: township-board
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: R.I. Gen. Laws § 17-18-5
+  source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-18/17-18-5.htm
+  quote: A meeting of the electors of every city, town, senatorial district, representative district, and of every voting district shall be held biennially in the even years on the Tuesday next after the first Monday in November
+  read_on: 2026-12-30
+- state: RI
+  unit_key: census:174839
+  office_type_id: township-board
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: R.I. Gen. Laws § 17-18-5
+  source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-18/17-18-5.htm
+  quote: A meeting of the electors of every city, town, senatorial district, representative district, and of every voting district shall be held biennially in the even years on the Tuesday next after the first Monday in November
+  read_on: 2026-12-30
+- state: RI
+  unit_key: census:174840
+  office_type_id: township-board
+  seat_label: null
+  first: 2028
+  every: 2
+  election_date: 2028-11-07
+  status: held
+  citation: R.I. Gen. Laws § 17-18-5
+  source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-18/17-18-5.htm
+  quote: A meeting of the electors of every city, town, senatorial district, representative district, and of every voting district shall be held biennially in the even years on the Tuesday next after the first Monday in November
+  read_on: 2026-12-30
