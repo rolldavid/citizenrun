@@ -984,7 +984,7 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
         url: 'https://www.montcalm.us/DocumentCenter/View/6395',
         format: 'dominion_sov',
         verified: true,
-        note: '2024 file is marked unofficial (printed 6 November 2024): take View/4988 or the canvass report from the same page. Township contests carry no township name in this layout',
+        note: 'Official November 2026 results printing Village of Howard City, Village of McBride, and Village of Pierson (2 full four-year and 4 short two-year trustee seats)',
       },
     },
   },

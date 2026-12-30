@@ -15,6 +15,7 @@ import { mergeRosterHolders, withoutContactData } from '../s09-local.ts';
 import {
   CO_NOTICE_BATCH,
   CO_NOTICE_NAME_ALIASES,
+  coNoticeRefreshDays,
   coloradoNotices,
   coloradoTargets,
 } from './co-notices.ts';
@@ -701,8 +702,8 @@ describe('Colorado transparency notices', () => {
     ]);
   });
 
-  it('registers all 131 alias pairs, refuses no-notice-on-file entries, and accepts Assistant Secretary / Asst. board titles', async () => {
-    expect(Object.keys(CO_NOTICE_NAME_ALIASES)).toHaveLength(131);
+  it('registers all 214 alias pairs, refuses no-notice-on-file entries, and accepts Assistant Secretary / Asst. board titles', async () => {
+    expect(Object.keys(CO_NOTICE_NAME_ALIASES)).toHaveLength(214);
 
     // Never join an entry that states no notice is on file.
     expect(isNoNoticeOnFile('Example Metropolitan District No. 4 (No Notice on File)')).toBe(true);
@@ -779,5 +780,135 @@ describe('Colorado transparency notices', () => {
     const out = await coloradoNotices(ctx, aliasInput, false, read);
     expect(out.counts).toMatchObject({ matched: 1, checked: 1, ok: 1, offices: 1, holders: 4 });
     expect(out.holdings.map((h) => h.name)).toContain('Drew Sample');
+  });
+
+  it('keeps names on a January typed-old-year slip while refusing truly old elections and non-January dates', () => {
+    // Clerk signed in Jan 2026 and accidentally typed 01/14/2025 with the valid May 4, 2027 election.
+    const janOldYearSlip = notice.replace('01/14/2026', '01/14/2025');
+    const parsedSlip = parseCoNotice(janOldYearSlip, link, 'Adams', '2026-12-20');
+    expect(parsedSlip.kind).toBe('ok');
+    if (parsedSlip.kind !== 'ok') throw new Error('expected ok');
+    expect(parsedSlip.data.datedUnsure).toBe(true);
+    expect(noticeSigningDay(parsedSlip.data)).toBeNull();
+    expect(parsedSlip.data.members.map((m) => m.name)).toEqual([
+      'Avery Example',
+      'Drew Sample',
+      'Jamie Baker',
+      'Riley Wilson',
+    ]);
+
+    // Truly old notices (May 2023 or May 2025 election) are NOT accepted via the year-slip rule.
+    const old2025Notice = notice
+      .replace('01/14/2026', '01/14/2023')
+      .replace('05/04/2027', '05/06/2025');
+    expect(parseCoNotice(old2025Notice, link, 'Adams', '2026-12-20').kind).toBe('dates');
+
+    const old2023Notice = notice
+      .replace('01/14/2026', '01/14/2022')
+      .replace('05/04/2027', '05/02/2023');
+    expect(parseCoNotice(old2023Notice, link, 'Adams', '2026-12-20').kind).toBe('dates');
+
+    // Non-January mismatch (04/30/2025 with 05/04/2027) remains rejected.
+    expect(
+      parseCoNotice(notice.replace('01/14/2026', '04/30/2025'), link, 'Adams', today).kind,
+    ).toBe('dates');
+  });
+
+  it('marks a one-year-old typed date as unsure with the read day when notice text changes in January and refreshes every 3 nights Jan 5-31', async () => {
+    expect(coNoticeRefreshDays('2026-12-20')).toBe(7);
+    expect(coNoticeRefreshDays('2027-01-04')).toBe(7);
+    expect(coNoticeRefreshDays('2027-01-05')).toBe(3);
+    expect(coNoticeRefreshDays('2027-01-15')).toBe(3);
+    expect(coNoticeRefreshDays('2027-01-31')).toBe(3);
+    expect(coNoticeRefreshDays('2027-02-01')).toBe(7);
+
+    const { ctx, bucket } = harness({}, new Date('2027-01-08T10:00:00.000Z'));
+    const first = await coloradoNotices(ctx, input, false, page(notice));
+    expect(first.counts).toMatchObject({ ok: 1, holders: 4 });
+
+    // Two days later inside Jan 5-31: still within 3-day cadence, not re-fetched.
+    const jan10 = { ...ctx, today: '2027-01-10', now: new Date('2027-01-10T10:00:00.000Z') };
+    const cached = await coloradoNotices(jan10, input, false, page(''));
+    expect(cached.counts).toMatchObject({ attempted: 0, prior: 1, holders: 4 });
+
+    // Three days later (Jan 11): renewed notice changes board member text while keeping old 01/14/2026 date.
+    const jan11 = { ...ctx, today: '2027-01-11', now: new Date('2027-01-11T10:00:00.000Z') };
+    const renewedWrongYear = notice.replace('Vacant', 'Morgan Quinn');
+    const renewed = await coloradoNotices(jan11, input, false, page(renewedWrongYear));
+    expect(renewed.counts).toMatchObject({ attempted: 1, ok: 1, holders: 5 });
+    expect(renewed.holdings.map((h) => h.name)).toContain('Morgan Quinn');
+
+    // Stored state marks the typed date unsure and records the read day (2027-01-11) as contentDay.
+    const rawState = await bucket.getBytes(rosterStateKey('CO', 'co_notices'));
+    expect(rawState).not.toBeNull();
+    const savedState = JSON.parse(new TextDecoder().decode(rawState ?? new Uint8Array())) as {
+      payload: {
+        entries: Array<{ contentDay: string | null; evidence: { datedUnsure?: boolean } | null }>;
+      };
+    };
+    expect(savedState.payload.entries[0]?.contentDay).toBe('2027-01-11');
+    expect(savedState.payload.entries[0]?.evidence?.datedUnsure).toBe(true);
+  });
+
+  it('resolves newly added Colorado district aliases with county guard enforced', async () => {
+    const newAliasUnit = jurisdiction('census:218079', {
+      kind: 'special_district',
+      state: 'CO',
+      name: 'Sterling Crossing Residential Metropolitan District',
+      census_active: true,
+      parent_key: 'tiger:county:08039',
+    });
+    const newAliasBoard = office('co-sterling-crossing-res-board', {
+      jurisdiction_key: newAliasUnit.source_key,
+      district_key: 'county_approx:' + newAliasUnit.source_key,
+      title: newAliasUnit.name + ' Board of Directors',
+      seats: 5,
+      body_size: 5,
+      office_type_id: 'special-district-other',
+    });
+    const newAliasRef = officeRef(newAliasBoard.slug, {
+      jurisdiction_kind: 'special_district',
+      jurisdiction_key: newAliasUnit.source_key,
+      county_geoid: '08039',
+      district_key: newAliasBoard.district_key,
+      office_type_id: newAliasBoard.office_type_id,
+      template_key: 'metropolitan-district-board',
+      schedule: 'co_district_regular',
+      seats: 5,
+      body_size: 5,
+      template_seats: 5,
+      elected_in_part: true,
+    });
+    const assocName = 'Elora Metropolitan District';
+    const aliasId = 'F'.repeat(18);
+    const aliasIndex = index(
+      entry(aliasId, assocName) +
+        Array.from({ length: 1002 }, (_, i) =>
+          entry(String(i).padStart(18, 'G'), 'Other District ' + String(i)),
+        ).join(''),
+    );
+    const aliasNotice = notice
+      .replace(name, assocName)
+      .replace('Adams and Weld Counties', 'Elbert County');
+    const { ctx } = harness({}, new Date(at));
+    const read: typeof readCoPage = (_, id) =>
+      Promise.resolve({ kind: 'ok', html: id === undefined ? aliasIndex : aliasNotice });
+    const out = await coloradoNotices(
+      ctx,
+      {
+        units: [newAliasUnit],
+        refs: [newAliasRef],
+        offices: [newAliasBoard],
+        blocked: new Set<string>(),
+      },
+      false,
+      read,
+    );
+    expect(out.counts).toMatchObject({ matched: 1, checked: 1, ok: 1, offices: 1, holders: 4 });
+    // Wrong county is still rejected even when alias matches.
+    const wrongCountyNotice = aliasNotice.replace('Elbert County', 'Douglas County');
+    expect(
+      parseCoNotice(wrongCountyNotice, { id: aliasId, name: assocName }, 'Elbert', today).kind,
+    ).toBe('dates');
   });
 });

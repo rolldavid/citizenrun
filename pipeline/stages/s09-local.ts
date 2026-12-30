@@ -1329,6 +1329,7 @@ import {
   IL_ISA_SHERIFFS,
   ilIsaSheriffTitle,
 } from '../sources/state-local-rosters/il-isa-sheriffs.ts';
+import { IL_CORONERS_ROSTER, ilCoronerTitle } from '../sources/state-local-rosters/il-coroners.ts';
 import { LA_LCCA_CLERKS, laLccaClerkTitle } from '../sources/state-local-rosters/la-lcca-clerks.ts';
 import {
   LA_LSA_SHERIFFS,
@@ -2947,6 +2948,7 @@ const exactTitles = new Map<
   [GA_CPCJ_PROBATE_JUDGES.key, gaCpcjProbateJudgeTitle],
   [IA_ILR_RECORDERS.key, iaIlrRecorderTitle],
   [IL_ISA_SHERIFFS.key, ilIsaSheriffTitle],
+  [IL_CORONERS_ROSTER.key, ilCoronerTitle],
   [LA_LCCA_CLERKS.key, laLccaClerkTitle],
   [LA_LSA_SHERIFFS.key, laLsaSheriffTitle],
   [MI_MSA_SHERIFFS.key, miMsaSheriffTitle],
