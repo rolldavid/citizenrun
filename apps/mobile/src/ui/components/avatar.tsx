@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { ShownPicture } from '@/lib/server-view';
 import { motion, useFade, useReducedMotion } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import type { Breakpoint } from '@/ui/shells/use-breakpoint';
@@ -83,7 +84,7 @@ const COVER = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as 
 /**
  * The photo of an avatar, filling its disc, or of a portrait, filling its plate. It is drawn once it has loaded, by a fade, and a photo
  * that never loads leaves the disc. Nothing is drawn over it, and no blurred preview stands in for
- * it (D-471).
+ * it (D-471). On a page whose photo the server drew already it stands from the first frame.
  */
 export function AvatarPhoto({ image }: { image: { key: string; url: string } }): JSX.Element {
   const reduced = useReducedMotion();
@@ -95,22 +96,25 @@ export function AvatarPhoto({ image }: { image: { key: string; url: string } }):
     reduced ? motion.duration.fade : motion.duration.photoFade,
   );
   return (
-    <Animated.View style={[COVER, fade]}>
-      <Suspense fallback={null}>
-        <PhotoImage
-          source={{ uri: image.url }}
-          recyclingKey={image.key}
-          contentFit="cover"
-          // The disc carries the person's name, or is hidden: the picture itself says nothing more.
-          alt=""
-          accessibilityLabel=""
-          style={COVER}
-          onLoad={() => {
-            setLoadedKey(image.key);
-          }}
-        />
-      </Suspense>
-    </Animated.View>
+    <>
+      <ShownPicture url={image.url} />
+      <Animated.View style={[COVER, fade]}>
+        <Suspense fallback={null}>
+          <PhotoImage
+            source={{ uri: image.url }}
+            recyclingKey={image.key}
+            contentFit="cover"
+            // The disc carries the person's name, or is hidden: the picture itself says nothing more.
+            alt=""
+            accessibilityLabel=""
+            style={COVER}
+            onLoad={() => {
+              setLoadedKey(image.key);
+            }}
+          />
+        </Suspense>
+      </Animated.View>
+    </>
   );
 }
 
