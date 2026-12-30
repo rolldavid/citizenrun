@@ -43,6 +43,8 @@ async function openTopics(page: Page) {
   await page.getByTestId(explore.topicsOpen).click();
   const panel = page.getByTestId(explore.topicsPanel);
   await expect(panel).toBeVisible();
+  // It is laid out unseen first, away from where it then stands.
+  await expect(panel).toHaveCSS('opacity', '1');
   return {
     panel,
     label: panel.getByTestId(explore.issueChip.id(TOPIC)),
