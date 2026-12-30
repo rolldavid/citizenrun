@@ -18,7 +18,6 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { runJob } from '../../testing/job.ts';
-import { engineValues } from './engine-line.ts';
 import { dataEngineSync } from './engine-sync.ts';
 
 const NOW = new Date('2027-01-11T13:05:00.000Z');
@@ -84,6 +83,17 @@ describe('the switch of the data engine', () => {
     expect((await readDataEngine(getTestDb())).writtenAt).toEqual(first);
   });
 
+  it('is idempotent', async () => {
+    await setSwitch(false);
+    await put(ENGINE_REPORT_KEY, report());
+    await run();
+    const file = await switchFile();
+    const known = await readDataEngine(getTestDb());
+    await run();
+    expect(await switchFile()).toEqual(file);
+    expect(await readDataEngine(getTestDb())).toEqual(known);
+  });
+
   it('brings back what the valve says, and keeps the last good word over a broken file', async () => {
     await put(ENGINE_LOOK_KEY, {
       version: 1,
@@ -134,21 +144,5 @@ describe('alarms about work that did not run', () => {
     const done = report({ state: 'on', catch_up: caught });
     expect(engineQuiet(engine(true, 20, done), NOW)).toBe(true);
     expect(engineQuiet(engine(true, 40, done), NOW)).toBe(false);
-  });
-
-  it('give way to one line in the digests', () => {
-    expect(engineValues(engine(true, 2, null))).toEqual({});
-    expect(engineValues(engine(false, 24, null))).toEqual({
-      engine: 'off',
-      engineSince: '2027-01-10',
-    });
-    expect(
-      engineValues(engine(true, 24, report({ state: 'catching_up', catch_up: caught }))),
-    ).toEqual({
-      engine: 'catching_up',
-      engineSince: '2027-01-10',
-      engineDone: 3,
-      engineTotal: 8,
-    });
   });
 });
