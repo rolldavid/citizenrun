@@ -3217,6 +3217,14 @@
       "state": "TX",
       "status": "law",
       "notes": "Texas May 1, 2027 uniform election filing window opens January 13, 2027 for Panhandle Groundwater Conservation District (Tex. Elec. Code secs. 143.007 and 144.005)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/sources/state-local-rosters/nyc-education-councils.ts",
+      "state": "NY",
+      "status": "review",
+      "notes": "NYC Community and Citywide Education Councils 2027 parent-elected application opening calendar date."
     }
   ]
 }
