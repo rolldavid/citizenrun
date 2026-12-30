@@ -4,6 +4,14 @@
 /** The room of the landing's headline, by window. */
 export const landingWords = { compact: 560, medium: 640, expanded: 860 } as const;
 
+/** The office on the first screen of a narrow window: where the words end over it, and its room. */
+export const landingFirst = {
+  ends: { compact: 442, medium: 486 },
+  room: 40,
+  aspect: 1.25,
+  least: 188, // lower than this it is not shown
+} as const;
+
 /** The measures of its moving scene. */
 export const landingScene = {
   tile: { compact: 206, medium: 260, expanded: 310 }, // the office in the hero, at most
