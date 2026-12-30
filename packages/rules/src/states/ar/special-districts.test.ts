@@ -24,8 +24,12 @@ import type { StateSuiteInput } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import {
+  AR_CONSERVATION_COHORT_2027,
+  AR_CONSERVATION_COHORT_2028,
+  AR_CONSERVATION_COHORT_2029,
   AR_DISTRICT_CONSERVATION,
   AR_DISTRICT_CONSERVATION_TYPE,
+  arConservationElectionDate,
   arSpecialDistrictsPart,
 } from './special-districts.ts';
 
@@ -66,6 +70,7 @@ const TRACK_KINDS: readonly (TrackKind | null)[] = [
 function directors(
   schedule = AR_DISTRICT_CONSERVATION,
   trackSet = AR_DISTRICT_CONSERVATION,
+  countyGeoid = '05119',
 ): OfficeRef {
   return fixtureOffice(
     'AR',
@@ -77,7 +82,7 @@ function directors(
       trackSet,
       termYears: null,
       staggerGroup: null,
-      countyGeoid: '05119',
+      countyGeoid,
       partisan: null,
       payAnnualCents: null,
       population: null,
@@ -123,14 +128,49 @@ describe('AR special-district rules', () => {
     expect(arSpecialDistrictsPart.runPlanOfficeTypes).toEqual([]);
   });
 
-  it('the conservation directors have no contest and no track', () => {
-    // P6 item 9: no source on a government host states the date or the filing.
-    const office = directors();
-    for (const year of [2022, 2024, 2025, 2026, 2027, 2028]) {
-      expect(rules.contests({ office, year }), String(year)).toEqual([]);
+  it('schedules all 75 county conservation districts on the Act 690 3-year March cohorts', () => {
+    // 25 counties in each cohort covering all 75 odd Arkansas county GEOIDs 05001..05149.
+    expect(AR_CONSERVATION_COHORT_2027.size).toBe(25);
+    expect(AR_CONSERVATION_COHORT_2028.size).toBe(25);
+    expect(AR_CONSERVATION_COHORT_2029.size).toBe(25);
+    const all = new Set([
+      ...AR_CONSERVATION_COHORT_2027,
+      ...AR_CONSERVATION_COHORT_2028,
+      ...AR_CONSERVATION_COHORT_2029,
+    ]);
+    expect(all.size).toBe(75);
+
+    // Every county in the 2027 cohort votes on Tuesday, March 2, 2027 (and again in 2030).
+    for (const geoid of AR_CONSERVATION_COHORT_2027) {
+      const office = directors(AR_DISTRICT_CONSERVATION, AR_DISTRICT_CONSERVATION, geoid);
+      expect(
+        rules.contests({ office, year: 2027 }).map((c) => c.date),
+        geoid,
+      ).toEqual(['2027-03-02']);
+      expect(rules.contests({ office, year: 2028 }), geoid).toEqual([]);
+      expect(rules.contests({ office, year: 2029 }), geoid).toEqual([]);
+      expect(arConservationElectionDate(geoid, 2030), geoid).toBe('2030-03-05');
     }
-    expect(rules.filingTracks({ office, contest: general('2026-11-03') })).toEqual([]);
-    expect(rules.certificationDate({ office, contest: general('2026-11-03') })).toBeNull();
+
+    // Spot-check Carroll (2027-03-02), Pulaski (2028-03-07), and Arkansas (2029-03-06).
+    const carroll = directors(AR_DISTRICT_CONSERVATION, AR_DISTRICT_CONSERVATION, '05015');
+    expect(rules.contests({ office: carroll, year: 2027 })).toMatchObject([
+      { date: '2027-03-02', kind: 'general', party: null, electsOutright: true },
+    ]);
+    const pulaski = directors(AR_DISTRICT_CONSERVATION, AR_DISTRICT_CONSERVATION, '05119');
+    expect(rules.contests({ office: pulaski, year: 2028 }).map((c) => c.date)).toEqual([
+      '2028-03-07',
+    ]);
+    const arkansas = directors(AR_DISTRICT_CONSERVATION, AR_DISTRICT_CONSERVATION, '05001');
+    expect(rules.contests({ office: arkansas, year: 2029 }).map((c) => c.date)).toEqual([
+      '2029-03-06',
+    ]);
+
+    // Regional water distribution districts do not emit conservation district contests.
+    const water: OfficeRef = { ...carroll, officeTypeId: 'water-district-board' };
+    expect(rules.contests({ office: water, year: 2027 })).toEqual([]);
+    expect(rules.filingTracks({ office: carroll, contest: general('2027-03-02') })).toEqual([]);
+    expect(rules.certificationDate({ office: carroll, contest: general('2027-03-02') })).toBeNull();
   });
 
   it('one track of each kind', () => {

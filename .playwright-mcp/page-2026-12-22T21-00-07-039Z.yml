@@ -1,0 +1,670 @@
+- generic [active] [ref=e1]:
+  - link "Skip to main content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e6]:
+        - link [ref=e8] [cursor=pointer]:
+          - /url: https://rivco.gov
+          - img "Riverside County Seal Logo" [ref=e9]
+        - link "Return to RivCo.gov" [ref=e11] [cursor=pointer]:
+          - /url: https://rivco.gov
+      - generic [ref=e12]:
+        - link [ref=e14] [cursor=pointer]:
+          - /url: /
+          - img "County of Riverside Registrar of Voters Logo" [ref=e15]
+        - generic [ref=e16]:
+          - text: 
+          - generic [ref=e18]:
+            - text: 
+            - navigation [ref=e19]:
+              - list [ref=e20]:
+                - listitem [ref=e21]:
+                  - button "About Us" [ref=e22] [cursor=pointer]
+                - listitem [ref=e23]:
+                  - button "Elections" [ref=e24]
+                - listitem [ref=e25]:
+                  - button "Candidate Resources" [ref=e26]
+                - listitem [ref=e27]:
+                  - button "Voter Info" [ref=e28]
+                - listitem [ref=e29]:
+                  - button "Pollworker Info" [ref=e30]
+                - listitem [ref=e31]:
+                  - button "Community" [ref=e32]
+                - listitem [ref=e33]:
+                  - button "Helpful Links" [ref=e34] [cursor=pointer]
+                - listitem [ref=e35]:
+                  - button "Contact Us" [ref=e36] [cursor=pointer]
+            - generic [ref=e37]:
+              - navigation [ref=e39]:
+                - generic [ref=e40]:
+                  - generic [ref=e41] [cursor=pointer]: Select language
+                  - combobox "Language" [ref=e42]:
+                    - option "English" [selected]
+                    - option "Español"
+              - button "Show search" [ref=e43] [cursor=pointer]: 
+              - list [ref=e46]:
+                - listitem [ref=e47]:
+                  - link "Follow us on Facebook" [ref=e48] [cursor=pointer]:
+                    - /url: https://www.facebook.com/people/Riverside-County-Registrar-of-Voters/100066598594713/
+                    - text: 
+                - listitem [ref=e49]:
+                  - link "Follow us on Twitter" [ref=e50] [cursor=pointer]:
+                    - /url: https://twitter.com/RivCoRegistrar
+                    - text: 
+                - listitem [ref=e51]:
+                  - link "Follow us on Instagram" [ref=e52] [cursor=pointer]:
+                    - /url: https://www.instagram.com/rivco_rov
+                    - text: 
+              - text:   
+    - article [ref=e57]:
+      - generic [ref=e59]:
+        - generic [ref=e64]:
+          - heading "Home" [level=2] [ref=e65]: Registrar of Voters
+          - paragraph [ref=e67]: County of Riverside
+          - link "Register to Vote" [ref=e69] [cursor=pointer]:
+            - /url: https://registertovote.ca.gov/
+        - generic [ref=e74]:
+          - generic [ref=e76]:
+            - link "November 3, 2026, General Election":
+              - /url: https://voteinfo.net/november-3-2026-general-election
+            - heading "November 3, 2026, General Election " [level=3] [ref=e79]
+          - generic [ref=e81]:
+            - link "June 2, 2026, Statewide Direct Primary Election":
+              - /url: https://voteinfo.net/june-2-2026-primary-election
+            - heading "June 2, 2026, Statewide Direct Primary Election " [level=3] [ref=e84]
+          - generic [ref=e86]:
+            - link "November 4, 2025, Statewide Special Election":
+              - /url: https://voteinfo.net/november-4-2025-statewide-special-election
+            - heading "November 4, 2025, Statewide Special Election " [level=3] [ref=e89]
+          - generic [ref=e91]:
+            - link "Voter's Choice Act Information":
+              - /url: https://voteinfo.net/votecenter
+            - heading "Voter's Choice Act Information " [level=3] [ref=e94]
+        - generic [ref=e96]:
+          - heading "Videos" [level=2] [ref=e98]
+          - region [ref=e101]:
+            - generic [ref=e105]:
+              - group [aria-hidden] [ref=e106]:
+                - article [ref=e107]:
+                  - iframe [ref=e111]:
+                    - generic [ref=f20e1]:
+                      - generic "YouTube Video Player" [ref=f20e3]
+                      - generic [ref=f20e5]:
+                        - generic:
+                          - generic:
+                            - generic [ref=f20e6] [cursor=pointer]
+                            - button "Play video" [ref=f20e10] [cursor=pointer]
+                            - button "Hide player controls" [ref=f20e12] [cursor=pointer]
+                            - generic [ref=f20e14]:
+                              - generic [ref=f20e21]:
+                                - generic [ref=f20e22]:
+                                  - link "Vote-by-Mail" [ref=f20e23] [cursor=pointer]:
+                                    - /url: https://www.youtube.com/watch?v=mM0xWq9aTfs
+                                  - link "Riverside County Registrar of Voters" [ref=f20e24] [cursor=pointer]:
+                                    - /url: /channel/UCl4E0CYzz8RJZEpnUT8nXxw
+                                - generic [ref=f20e26]:
+                                  - button [ref=f20e27] [cursor=pointer]
+                                  - generic [ref=f20e29]:
+                                    - generic: Riverside County Registrar of Voters
+                                    - generic: 144 subscribers
+                              - generic [ref=f20e30]:
+                                - button "Copy link" [ref=f20e33] [cursor=pointer]
+                                - link "Watch on YouTube" [ref=f20e44] [cursor=pointer]:
+                                  - /url: https://www.youtube.com/watch?v=mM0xWq9aTfs
+                                  - generic [ref=f20e45]: Watch on
+              - group [aria-hidden] [ref=e112]:
+                - article [ref=e113]:
+                  - iframe [ref=e117]:
+                    - generic [ref=f19e1]:
+                      - generic "YouTube Video Player" [ref=f19e3]
+                      - generic [ref=f19e5]:
+                        - generic:
+                          - generic:
+                            - generic [ref=f19e6] [cursor=pointer]
+                            - button "Play video" [ref=f19e10] [cursor=pointer]
+                            - button "Hide player controls" [ref=f19e12] [cursor=pointer]
+                            - generic [ref=f19e14]:
+                              - generic [ref=f19e21]:
+                                - generic [ref=f19e22]:
+                                  - link "Voting on the Accessible Voting Unit" [ref=f19e23] [cursor=pointer]:
+                                    - /url: https://www.youtube.com/watch?v=m-SH28f3wvU
+                                  - link "Riverside County Registrar of Voters" [ref=f19e24] [cursor=pointer]:
+                                    - /url: /channel/UCl4E0CYzz8RJZEpnUT8nXxw
+                                - generic [ref=f19e26]:
+                                  - button [ref=f19e27] [cursor=pointer]
+                                  - generic [ref=f19e29]:
+                                    - generic: Riverside County Registrar of Voters
+                                    - generic: 144 subscribers
+                              - generic [ref=f19e30]:
+                                - button "Copy link" [ref=f19e33] [cursor=pointer]
+                                - link "Watch on YouTube" [ref=f19e44] [cursor=pointer]:
+                                  - /url: https://www.youtube.com/watch?v=m-SH28f3wvU
+                                  - generic [ref=f19e45]: Watch on
+              - tabpanel [ref=e118]:
+                - article [ref=e119]:
+                  - iframe [ref=e123]:
+                    - generic [ref=f13e1]:
+                      - generic "YouTube Video Player" [ref=f13e3]
+                      - generic [ref=f13e5]:
+                        - generic:
+                          - generic:
+                            - generic [ref=f13e6] [cursor=pointer]
+                            - button "Play video" [ref=f13e10] [cursor=pointer]
+                            - button "Hide player controls" [ref=f13e12] [cursor=pointer]
+                            - generic [ref=f13e14]:
+                              - generic [ref=f13e21]:
+                                - generic [ref=f13e22]:
+                                  - link "Auto Signature Verification (ASV)" [ref=f13e23] [cursor=pointer]:
+                                    - /url: https://www.youtube.com/watch?v=LRZysHykgsg
+                                  - link "Riverside County Registrar of Voters" [ref=f13e24] [cursor=pointer]:
+                                    - /url: /channel/UCl4E0CYzz8RJZEpnUT8nXxw
+                                - generic [ref=f13e26]:
+                                  - button [ref=f13e27] [cursor=pointer]
+                                  - generic [ref=f13e29]:
+                                    - generic: Riverside County Registrar of Voters
+                                    - generic: 144 subscribers
+                              - generic [ref=f13e30]:
+                                - button "Copy link" [ref=f13e33] [cursor=pointer]
+                                - link "Watch on YouTube" [ref=f13e44] [cursor=pointer]:
+                                  - /url: https://www.youtube.com/watch?v=LRZysHykgsg
+                                  - generic [ref=f13e45]: Watch on
+              - tabpanel [ref=e124]:
+                - article [ref=e125]:
+                  - iframe [ref=e129]:
+                    - generic [ref=f14e1]:
+                      - generic "YouTube Video Player" [ref=f14e3]
+                      - generic [ref=f14e5]:
+                        - generic:
+                          - generic:
+                            - generic [ref=f14e6] [cursor=pointer]
+                            - button "Play video" [ref=f14e10] [cursor=pointer]
+                            - button "Hide player controls" [ref=f14e12] [cursor=pointer]
+                            - generic [ref=f14e14]:
+                              - generic [ref=f14e21]:
+                                - generic [ref=f14e22]:
+                                  - link "Logic and Accuracy" [ref=f14e23] [cursor=pointer]:
+                                    - /url: https://www.youtube.com/watch?v=ksD_m6wfOcM
+                                  - link "Riverside County Registrar of Voters" [ref=f14e24] [cursor=pointer]:
+                                    - /url: /channel/UCl4E0CYzz8RJZEpnUT8nXxw
+                                - generic [ref=f14e26]:
+                                  - button [ref=f14e27] [cursor=pointer]
+                                  - generic [ref=f14e29]:
+                                    - generic: Riverside County Registrar of Voters
+                                    - generic: 144 subscribers
+                              - generic [ref=f14e30]:
+                                - button "Copy link" [ref=f14e33] [cursor=pointer]
+                                - link "Watch on YouTube" [ref=f14e44] [cursor=pointer]:
+                                  - /url: https://www.youtube.com/watch?v=ksD_m6wfOcM
+                                  - generic [ref=f14e45]: Watch on
+              - tabpanel [ref=e130]:
+                - article [ref=e131]:
+                  - iframe [ref=e135]:
+                    - generic [ref=f15e1]:
+                      - generic "YouTube Video Player" [ref=f15e3]
+                      - generic [ref=f15e5]:
+                        - generic:
+                          - generic:
+                            - generic [ref=f15e6] [cursor=pointer]
+                            - button "Play video" [ref=f15e10] [cursor=pointer]
+                            - button "Hide player controls" [ref=f15e12] [cursor=pointer]
+                            - generic [ref=f15e14]:
+                              - generic [ref=f15e21]:
+                                - generic [ref=f15e22]:
+                                  - link "VOTE CENTER" [ref=f15e23] [cursor=pointer]:
+                                    - /url: https://www.youtube.com/watch?v=bCJqmD6gMAA
+                                  - link "Riverside County Registrar of Voters" [ref=f15e24] [cursor=pointer]:
+                                    - /url: /channel/UCl4E0CYzz8RJZEpnUT8nXxw
+                                - generic [ref=f15e26]:
+                                  - button [ref=f15e27] [cursor=pointer]
+                                  - generic [ref=f15e29]:
+                                    - generic: Riverside County Registrar of Voters
+                                    - generic: 144 subscribers
+                              - generic [ref=f15e30]:
+                                - button "Copy link" [ref=f15e33] [cursor=pointer]
+                                - link "Watch on YouTube" [ref=f15e44] [cursor=pointer]:
+                                  - /url: https://www.youtube.com/watch?v=bCJqmD6gMAA
+                                  - generic [ref=f15e45]: Watch on
+              - tabpanel [aria-hidden] [ref=e136]:
+                - article [ref=e137]:
+                  - iframe [ref=e141]:
+                    - generic [ref=f16e1]:
+                      - generic "YouTube Video Player" [ref=f16e3]
+                      - generic [ref=f16e5]:
+                        - generic:
+                          - generic:
+                            - generic [ref=f16e6] [cursor=pointer]
+                            - button "Play video" [ref=f16e10] [cursor=pointer]
+                            - button "Hide player controls" [ref=f16e12] [cursor=pointer]
+                            - generic [ref=f16e14]:
+                              - generic [ref=f16e21]:
+                                - generic [ref=f16e22]:
+                                  - link "Life of a Ballot" [ref=f16e23] [cursor=pointer]:
+                                    - /url: https://www.youtube.com/watch?v=ZzYZaXYdh4g
+                                  - link "Riverside County Registrar of Voters" [ref=f16e24] [cursor=pointer]:
+                                    - /url: /channel/UCl4E0CYzz8RJZEpnUT8nXxw
+                                - generic [ref=f16e26]:
+                                  - button [ref=f16e27] [cursor=pointer]
+                                  - generic [ref=f16e29]:
+                                    - generic: Riverside County Registrar of Voters
+                                    - generic: 144 subscribers
+                              - generic [ref=f16e30]:
+                                - button "Copy link" [ref=f16e33] [cursor=pointer]
+                                - link "Watch on YouTube" [ref=f16e44] [cursor=pointer]:
+                                  - /url: https://www.youtube.com/watch?v=ZzYZaXYdh4g
+                                  - generic [ref=f16e45]: Watch on
+              - tabpanel [aria-hidden] [ref=e142]:
+                - article [ref=e143]:
+                  - iframe [ref=e147]:
+                    - generic [ref=f17e1]:
+                      - generic "YouTube Video Player" [ref=f17e3]
+                      - generic [ref=f17e5]:
+                        - generic:
+                          - generic:
+                            - generic [ref=f17e6] [cursor=pointer]
+                            - button "Play video" [ref=f17e10] [cursor=pointer]
+                            - button "Hide player controls" [ref=f17e12] [cursor=pointer]
+                            - generic [ref=f17e14]:
+                              - generic [ref=f17e21]:
+                                - generic [ref=f17e22]:
+                                  - link "Vote-by-Mail" [ref=f17e23] [cursor=pointer]:
+                                    - /url: https://www.youtube.com/watch?v=mM0xWq9aTfs
+                                  - link "Riverside County Registrar of Voters" [ref=f17e24] [cursor=pointer]:
+                                    - /url: /channel/UCl4E0CYzz8RJZEpnUT8nXxw
+                                - generic [ref=f17e26]:
+                                  - button [ref=f17e27] [cursor=pointer]
+                                  - generic [ref=f17e29]:
+                                    - generic: Riverside County Registrar of Voters
+                                    - generic: 144 subscribers
+                              - generic [ref=f17e30]:
+                                - button "Copy link" [ref=f17e33] [cursor=pointer]
+                                - link "Watch on YouTube" [ref=f17e44] [cursor=pointer]:
+                                  - /url: https://www.youtube.com/watch?v=mM0xWq9aTfs
+                                  - generic [ref=f17e45]: Watch on
+              - tabpanel [aria-hidden] [ref=e148]:
+                - article [ref=e149]:
+                  - iframe [ref=e153]:
+                    - generic [ref=f18e1]:
+                      - generic "YouTube Video Player" [ref=f18e3]
+                      - generic [ref=f18e5]:
+                        - generic:
+                          - generic:
+                            - generic [ref=f18e6] [cursor=pointer]
+                            - button "Play video" [ref=f18e10] [cursor=pointer]
+                            - button "Hide player controls" [ref=f18e12] [cursor=pointer]
+                            - generic [ref=f18e14]:
+                              - generic [ref=f18e21]:
+                                - generic [ref=f18e22]:
+                                  - link "Voting on the Accessible Voting Unit" [ref=f18e23] [cursor=pointer]:
+                                    - /url: https://www.youtube.com/watch?v=m-SH28f3wvU
+                                  - link "Riverside County Registrar of Voters" [ref=f18e24] [cursor=pointer]:
+                                    - /url: /channel/UCl4E0CYzz8RJZEpnUT8nXxw
+                                - generic [ref=f18e26]:
+                                  - button [ref=f18e27] [cursor=pointer]
+                                  - generic [ref=f18e29]:
+                                    - generic: Riverside County Registrar of Voters
+                                    - generic: 144 subscribers
+                              - generic [ref=f18e30]:
+                                - button "Copy link" [ref=f18e33] [cursor=pointer]
+                                - link "Watch on YouTube" [ref=f18e44] [cursor=pointer]:
+                                  - /url: https://www.youtube.com/watch?v=m-SH28f3wvU
+                                  - generic [ref=f18e45]: Watch on
+              - group [aria-hidden] [ref=e154]:
+                - article [ref=e155]:
+                  - iframe [ref=e159]:
+                    - generic [ref=f21e1]:
+                      - generic "YouTube Video Player" [ref=f21e3]
+                      - generic [ref=f21e5]:
+                        - generic:
+                          - generic:
+                            - generic [ref=f21e6] [cursor=pointer]
+                            - button "Play video" [ref=f21e10] [cursor=pointer]
+                            - button "Hide player controls" [ref=f21e12] [cursor=pointer]
+                            - generic [ref=f21e14]:
+                              - generic [ref=f21e21]:
+                                - generic [ref=f21e22]:
+                                  - link "Auto Signature Verification (ASV)" [ref=f21e23] [cursor=pointer]:
+                                    - /url: https://www.youtube.com/watch?v=LRZysHykgsg
+                                  - link "Riverside County Registrar of Voters" [ref=f21e24] [cursor=pointer]:
+                                    - /url: /channel/UCl4E0CYzz8RJZEpnUT8nXxw
+                                - generic [ref=f21e26]:
+                                  - button [ref=f21e27] [cursor=pointer]
+                                  - generic [ref=f21e29]:
+                                    - generic: Riverside County Registrar of Voters
+                                    - generic: 144 subscribers
+                              - generic [ref=f21e30]:
+                                - button "Copy link" [ref=f21e33] [cursor=pointer]
+                                - link "Watch on YouTube" [ref=f21e44] [cursor=pointer]:
+                                  - /url: https://www.youtube.com/watch?v=LRZysHykgsg
+                                  - generic [ref=f21e45]: Watch on
+              - group [aria-hidden] [ref=e160]:
+                - article [ref=e161]:
+                  - iframe [ref=e165]:
+                    - generic [ref=f22e1]:
+                      - generic "YouTube Video Player" [ref=f22e3]
+                      - generic [ref=f22e5]:
+                        - generic:
+                          - generic:
+                            - generic [ref=f22e6] [cursor=pointer]
+                            - button "Play video" [ref=f22e10] [cursor=pointer]
+                            - button "Hide player controls" [ref=f22e12] [cursor=pointer]
+                            - generic [ref=f22e14]:
+                              - generic [ref=f22e21]:
+                                - generic [ref=f22e22]:
+                                  - link "Logic and Accuracy" [ref=f22e23] [cursor=pointer]:
+                                    - /url: https://www.youtube.com/watch?v=ksD_m6wfOcM
+                                  - link "Riverside County Registrar of Voters" [ref=f22e24] [cursor=pointer]:
+                                    - /url: /channel/UCl4E0CYzz8RJZEpnUT8nXxw
+                                - generic [ref=f22e26]:
+                                  - button [ref=f22e27] [cursor=pointer]
+                                  - generic [ref=f22e29]:
+                                    - generic: Riverside County Registrar of Voters
+                                    - generic: 144 subscribers
+                              - generic [ref=f22e30]:
+                                - button "Copy link" [ref=f22e33] [cursor=pointer]
+                                - link "Watch on YouTube" [ref=f22e44] [cursor=pointer]:
+                                  - /url: https://www.youtube.com/watch?v=ksD_m6wfOcM
+                                  - generic [ref=f22e45]: Watch on
+              - group [aria-hidden] [ref=e166]:
+                - article [ref=e167]:
+                  - iframe [ref=e171]:
+                    - generic [ref=f23e1]:
+                      - generic "YouTube Video Player" [ref=f23e3]
+                      - generic [ref=f23e5]:
+                        - generic:
+                          - generic:
+                            - generic [ref=f23e6] [cursor=pointer]
+                            - button "Play video" [ref=f23e10] [cursor=pointer]
+                            - button "Hide player controls" [ref=f23e12] [cursor=pointer]
+                            - generic [ref=f23e14]:
+                              - generic [ref=f23e21]:
+                                - generic [ref=f23e22]:
+                                  - link "VOTE CENTER" [ref=f23e23] [cursor=pointer]:
+                                    - /url: https://www.youtube.com/watch?v=bCJqmD6gMAA
+                                  - link "Riverside County Registrar of Voters" [ref=f23e24] [cursor=pointer]:
+                                    - /url: /channel/UCl4E0CYzz8RJZEpnUT8nXxw
+                                - generic [ref=f23e26]:
+                                  - button [ref=f23e27] [cursor=pointer]
+                                  - generic [ref=f23e29]:
+                                    - generic: Riverside County Registrar of Voters
+                                    - generic: 144 subscribers
+                              - generic [ref=f23e30]:
+                                - button "Copy link" [ref=f23e33] [cursor=pointer]
+                                - link "Watch on YouTube" [ref=f23e44] [cursor=pointer]:
+                                  - /url: https://www.youtube.com/watch?v=bCJqmD6gMAA
+                                  - generic [ref=f23e45]: Watch on
+              - group [aria-hidden] [ref=e172]:
+                - article [ref=e173]:
+                  - iframe [ref=e177]:
+                    - generic [ref=f24e1]:
+                      - generic "YouTube Video Player" [ref=f24e3]
+                      - generic [ref=f24e5]:
+                        - generic:
+                          - generic:
+                            - generic [ref=f24e6] [cursor=pointer]
+                            - button "Play video" [ref=f24e10] [cursor=pointer]
+                            - button "Hide player controls" [ref=f24e12] [cursor=pointer]
+                            - generic [ref=f24e14]:
+                              - generic [ref=f24e21]:
+                                - generic [ref=f24e22]:
+                                  - link "Life of a Ballot" [ref=f24e23] [cursor=pointer]:
+                                    - /url: https://www.youtube.com/watch?v=ZzYZaXYdh4g
+                                  - link "Riverside County Registrar of Voters" [ref=f24e24] [cursor=pointer]:
+                                    - /url: /channel/UCl4E0CYzz8RJZEpnUT8nXxw
+                                - generic [ref=f24e26]:
+                                  - button [ref=f24e27] [cursor=pointer]
+                                  - generic [ref=f24e29]:
+                                    - generic: Riverside County Registrar of Voters
+                                    - generic: 144 subscribers
+                              - generic [ref=f24e30]:
+                                - button "Copy link" [ref=f24e33] [cursor=pointer]
+                                - link "Watch on YouTube" [ref=f24e44] [cursor=pointer]:
+                                  - /url: https://www.youtube.com/watch?v=ZzYZaXYdh4g
+                                  - generic [ref=f24e45]: Watch on
+              - group [aria-hidden] [ref=e178]:
+                - article [ref=e179]:
+                  - iframe [ref=e183]:
+                    - generic [ref=f25e1]:
+                      - generic "YouTube Video Player" [ref=f25e3]
+                      - generic [ref=f25e5]:
+                        - generic:
+                          - generic:
+                            - generic [ref=f25e6] [cursor=pointer]
+                            - button "Play video" [ref=f25e10] [cursor=pointer]
+                            - button "Hide player controls" [ref=f25e12] [cursor=pointer]
+                            - generic [ref=f25e14]:
+                              - generic [ref=f25e21]:
+                                - generic [ref=f25e22]:
+                                  - link "Vote-by-Mail" [ref=f25e23] [cursor=pointer]:
+                                    - /url: https://www.youtube.com/watch?v=mM0xWq9aTfs
+                                  - link "Riverside County Registrar of Voters" [ref=f25e24] [cursor=pointer]:
+                                    - /url: /channel/UCl4E0CYzz8RJZEpnUT8nXxw
+                                - generic [ref=f25e26]:
+                                  - button [ref=f25e27] [cursor=pointer]
+                                  - generic [ref=f25e29]:
+                                    - generic: Riverside County Registrar of Voters
+                                    - generic: 144 subscribers
+                              - generic [ref=f25e30]:
+                                - button "Copy link" [ref=f25e33] [cursor=pointer]
+                                - link "Watch on YouTube" [ref=f25e44] [cursor=pointer]:
+                                  - /url: https://www.youtube.com/watch?v=mM0xWq9aTfs
+                                  - generic [ref=f25e45]: Watch on
+              - group [aria-hidden] [ref=e184]:
+                - article [ref=e185]:
+                  - iframe [ref=e189]:
+                    - generic [ref=f26e1]:
+                      - generic "YouTube Video Player" [ref=f26e3]
+                      - generic [ref=f26e5]:
+                        - generic:
+                          - generic:
+                            - generic [ref=f26e6] [cursor=pointer]
+                            - button "Play video" [ref=f26e10] [cursor=pointer]
+                            - button "Hide player controls" [ref=f26e12] [cursor=pointer]
+                            - generic [ref=f26e14]:
+                              - generic [ref=f26e21]:
+                                - generic [ref=f26e22]:
+                                  - link "Voting on the Accessible Voting Unit" [ref=f26e23] [cursor=pointer]:
+                                    - /url: https://www.youtube.com/watch?v=m-SH28f3wvU
+                                  - link "Riverside County Registrar of Voters" [ref=f26e24] [cursor=pointer]:
+                                    - /url: /channel/UCl4E0CYzz8RJZEpnUT8nXxw
+                                - generic [ref=f26e26]:
+                                  - button [ref=f26e27] [cursor=pointer]
+                                  - generic [ref=f26e29]:
+                                    - generic: Riverside County Registrar of Voters
+                                    - generic: 144 subscribers
+                              - generic [ref=f26e30]:
+                                - button "Copy link" [ref=f26e33] [cursor=pointer]
+                                - link "Watch on YouTube" [ref=f26e44] [cursor=pointer]:
+                                  - /url: https://www.youtube.com/watch?v=m-SH28f3wvU
+                                  - generic [ref=f26e45]: Watch on
+            - generic [ref=e190]:
+              - button "Previous slide" [ref=e191] [cursor=pointer]: 
+              - button "Next slide" [ref=e192] [cursor=pointer]: 
+              - tablist [ref=e193]:
+                - tab "1 of 3" [selected] [ref=e194] [cursor=pointer]
+                - tab "2 of 3" [ref=e195] [cursor=pointer]
+                - tab "3 of 3" [ref=e196] [cursor=pointer]
+                - tab "4 of 3" [ref=e197] [cursor=pointer]
+                - tab "5 of 3" [ref=e198] [cursor=pointer]
+                - tab "6 of 3" [ref=e199] [cursor=pointer]
+                - tab "7 of 3" [ref=e200] [cursor=pointer]
+        - generic [ref=e202]:
+          - heading "Media" [level=2] [ref=e204]
+          - generic [ref=e206]:
+            - link "Press Releases and Public Notices":
+              - /url: https://voteinfo.net/notices-and-press-releases
+            - heading "Press Releases and Public Notices " [level=3] [ref=e209]
+          - generic [ref=e218]:
+            - article [ref=e220]:
+              - generic [ref=e222]:
+                - generic [ref=e224]:
+                  - img "Placeholder image" [ref=e225]
+                  - img "CBS" [ref=e226]
+                - paragraph
+                - heading [level=3] [ref=e227]:
+                  - link "The County of Riverside Registrar of Voters offering Election Observer Tours" [ref=e228] [cursor=pointer]:
+                    - /url: https://voteinfo.net/news/county-riverside-registrar-voters-offering-election-observer-tours
+            - article [ref=e230]:
+              - generic [ref=e232]:
+                - generic [ref=e234]:
+                  - img "Placeholder image" [ref=e235]
+                  - img "Palm Springs NBC" [ref=e236]
+                - paragraph
+                - heading [level=3] [ref=e237]:
+                  - link "Riverside County Offers Election Observer Tours for Upcoming Election Cycle" [ref=e238] [cursor=pointer]:
+                    - /url: https://voteinfo.net/news/riverside-county-offers-election-observer-tours-upcoming-election-cycle
+            - article [ref=e240]:
+              - generic [ref=e242]:
+                - generic [ref=e244]:
+                  - img "Placeholder image" [ref=e245]
+                  - img "Patch Newspaper" [ref=e246]
+                - paragraph
+                - heading [level=3] [ref=e247]:
+                  - 'link "Patch: Voter Registration Deadline Approaching For March 5 Primary Election" [ref=e248] [cursor=pointer]':
+                    - /url: https://voteinfo.net/news/patch-voter-registration-deadline-approaching-march-5-primary-election
+            - article [ref=e250]:
+              - generic [ref=e252]:
+                - generic [ref=e254]:
+                  - img "Placeholder image" [ref=e255]
+                  - img "ABC" [ref=e256]
+                - paragraph
+                - heading [level=3] [ref=e257]:
+                  - link "Riverside County registrar gives tour of ballot processing facility ahead of November election" [ref=e258] [cursor=pointer]:
+                    - /url: https://voteinfo.net/news/riverside-county-registrar-gives-tour-ballot-processing-facility-ahead-november-election
+        - generic [ref=e263]:
+          - generic [ref=e265]:
+            - link "Voter Outreach and Education":
+              - /url: /voter-outreach-and-education-plan
+            - heading "Voter Outreach and Education " [level=3] [ref=e268]
+          - generic [ref=e270]:
+            - link "Committees":
+              - /url: /committees
+            - heading "Committees " [level=3] [ref=e273]
+          - generic [ref=e275]:
+            - link "FAQ's":
+              - /url: https://voteinfo.net/faqs#2392643287-3578878381
+            - heading "FAQ's " [level=3] [ref=e278]
+        - generic [ref=e282]:
+          - generic [ref=e283]:
+            - generic [ref=e289]:
+              - link "(opens in a new window)":
+                - /url: https://voterstatus.sos.ca.gov/
+                - article [ref=e290] [cursor=pointer]:
+                  - generic [ref=e291]:
+                    - generic [ref=e292]: Image
+                    - img "Voter Status Image_ENG_2024" [ref=e294]
+              - paragraph [ref=e295]
+              - paragraph [ref=e296]
+            - generic [ref=e302]:
+              - link "(opens in a new window)":
+                - /url: https://registertovote.ca.gov/
+                - article [ref=e303] [cursor=pointer]:
+                  - generic [ref=e304]:
+                    - generic [ref=e305]: Image
+                    - img "Register to Vote Image_ENG_2024" [ref=e307]
+              - paragraph [ref=e308]
+          - generic [ref=e315]:
+            - heading "Upcoming Holidays" [level=2] [ref=e316]
+            - paragraph [ref=e317]: "Per County Ordinance 358.8, Registrar of Voters offices will be closed on the following Holidays:"
+            - paragraph [ref=e318]:
+              - text: "New Year's Day:"
+              - strong [ref=e319]: Thursday, January 1
+              - text: "Day After New Year's Day:"
+              - strong [ref=e320]: Friday, January 2
+              - text: "Martin Luther King Jr. Day:"
+              - strong [ref=e321]: Monday, January 19
+              - text: "Abraham Lincoln's Birthday:"
+              - strong [ref=e322]: Thursday, February 12
+              - text: "George Washington's Birthday:"
+              - strong [ref=e323]: Monday, February 16
+              - text: "Memorial Day:"
+              - strong [ref=e324]: Monday, May 25
+              - text: "Independence Day:"
+              - strong [ref=e325]: Friday, July 3
+              - text: "Labor Day:"
+              - strong [ref=e326]: Monday, September 7
+              - text: "Columbus Day & Indigenous Peoples' Day:"
+              - strong [ref=e327]: Monday, October 12
+              - text: "Veterans' Day:"
+              - strong [ref=e328]: Wednesday, November 11
+              - text: "Thanksgiving Day:"
+              - strong [ref=e329]: Thursday, November 26
+              - text: "Day After Thanksgiving:"
+              - strong [ref=e330]: Friday, November 27
+              - text: "Christmas Day:"
+              - strong [ref=e331]: Friday, December 25
+    - contentinfo [ref=e332]:
+      - generic [ref=e334]:
+        - link [ref=e336] [cursor=pointer]:
+          - /url: /
+          - img "County of Riverside Registrar of Voters Logo" [ref=e337]
+        - generic [ref=e339]:
+          - generic [ref=e340]:
+            - text: 
+            - paragraph [ref=e341]: "2720 Gateway Drive, Riverside, CA 92507 Mailing Address: 2724 Gateway Drive, Riverside, CA 92507"
+          - generic [ref=e342]:
+            - link "(951) 486-7200" [ref=e343] [cursor=pointer]:
+              - /url: tel:(951) 486-7200
+            - link "(951) 486-7335" [ref=e344] [cursor=pointer]:
+              - /url: tel:(951) 486-7335
+        - generic [ref=e346]:
+          - heading "County of Riverside Registrar of Voters" [level=3] [ref=e347]
+          - list [ref=e348]:
+            - listitem [ref=e349]:
+              - link "Follow us on Facebook" [ref=e350] [cursor=pointer]:
+                - /url: https://www.facebook.com/people/Riverside-County-Registrar-of-Voters/100066598594713/
+                - text: 
+            - listitem [ref=e351]:
+              - link "Follow us on Twitter" [ref=e352] [cursor=pointer]:
+                - /url: https://twitter.com/RivCoRegistrar
+                - text: 
+            - listitem [ref=e353]:
+              - link "Follow us on Instagram" [ref=e354] [cursor=pointer]:
+                - /url: https://www.instagram.com/rivco_rov
+                - text: 
+      - generic [ref=e356]:
+        - link [ref=e358] [cursor=pointer]:
+          - /url: https://rivco.org
+          - img "Riverside County Seal Logo" [ref=e359]
+        - generic [ref=e360]:
+          - paragraph [ref=e361]:
+            - generic [ref=e362]: Copyright
+            - generic [ref=e363]: © 2026
+            - generic [ref=e364]: All Rights Reserved by The County of Riverside
+          - paragraph [ref=e365]:
+            - link "Accessibility" [ref=e366] [cursor=pointer]:
+              - /url: https://rivco.org/accessibility
+          - paragraph
+  - generic [ref=e367] [cursor=pointer]: 
+  - generic:
+    - generic:
+      - generic:
+        - generic: Accessibility menu
+        - generic: 
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - text: 
+              - generic: Contrast settings
+          - generic:
+            - generic:
+              - text: 
+              - generic: Font size
+          - generic:
+            - generic:
+              - text: 
+              - generic: Letter spacing
+          - generic:
+            - generic:
+              - text: 
+              - generic: Line height
+          - generic:
+            - generic:
+              - text: 
+              - generic: Images
+          - generic:
+            - generic:
+              - text: 
+              - generic: Font
+        - generic:  Reset the settings

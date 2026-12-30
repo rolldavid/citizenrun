@@ -1,0 +1,1109 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "lane": "ballot_measures",
+      "state": "AZ",
+      "kind": "county",
+      "body": "Pinal County",
+      "unit_key": "census:160817",
+      "url": "https://www.casagrandeaz.gov/738/2027-City-Charter-Special-Election"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "CA",
+      "kind": "city",
+      "body": "Cerritos city",
+      "unit_key": "census:161168",
+      "url": "https://www.cerritos.gov/city-government/elections/cerritos-special-municipal-election-february-9-2027/cerritos-special-municipal-election-english/"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "DE",
+      "kind": "school_district",
+      "body": "Brandywine School District",
+      "unit_key": "census:101857",
+      "url": "https://www.brandywineschools.org/referendum"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "ID",
+      "kind": "county",
+      "body": "Canyon County",
+      "unit_key": "census:207745",
+      "url": "https://elections.canyoncounty.id.gov/upcoming/"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "IL",
+      "kind": "county",
+      "body": "Cook County",
+      "unit_key": "census:102545",
+      "url": "https://www.cookcountyclerkil.gov/elections/2027-elections"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "IN",
+      "kind": "county",
+      "body": "Madison County",
+      "unit_key": "census:212196",
+      "url": "https://www.in.gov/dlgf/files/referendum-documentation2/2026-november-referendum-documents/26-033-Elwood-Community-School-Corporation-Operating-Determination.pdf"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "KS",
+      "kind": "county",
+      "body": "Douglas County",
+      "unit_key": "census:164630",
+      "url": "https://www.dgcoks.gov/sites/default/files/2026-09/ca_notice_spec_ques_election.pdf"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "LA",
+      "kind": "county",
+      "body": "Vernon Parish",
+      "unit_key": "census:166021",
+      "url": "https://voterportal.sos.la.gov/PropositionText/PropositionText/Detail?referendumId=12146"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "LA",
+      "kind": "county",
+      "body": "Calcasieu Parish",
+      "unit_key": "census:183800",
+      "url": "https://ourschoolboard.org/district/calcasieu-parish-school-board-la/news/cpsb-2026-10-district-33-bond-election"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "MO",
+      "kind": "school_district",
+      "body": "St. Louis City School District",
+      "unit_key": "census:180485",
+      "url": "https://ourschoolboard.org/district/saint-louis-city-public-schools-mo/news/slps-2026-april-2027-bond-proposal"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "MO",
+      "kind": "county",
+      "body": "Christian County",
+      "unit_key": "census:193623",
+      "url": "https://www.christiancountymo.gov/wp-content/uploads/Sample-BT-3-7.pdf"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "MT",
+      "kind": "county",
+      "body": "Missoula County",
+      "unit_key": "census:169422",
+      "url": "https://www.hellgate.k12.mt.us/our-district/school-board/election-information"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "NJ",
+      "kind": "county",
+      "body": "Morris County",
+      "unit_key": "census:109043",
+      "url": "https://www.morriscountynj.gov/Home/Tabs/Public-Legal-Notices/Public-Legal-Notices/PUBLIC-NOTICE-TO-VOTERS-IN-THE-SCHOOL-DISTRICT-OF-THE-CHATHAMS-Chatham-Borough-Chatham-Township"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "NY",
+      "kind": "school_district",
+      "body": "North Babylon Union Free School District",
+      "unit_key": "census:117909",
+      "url": "https://ourschoolboard.org/district/north-babylon-union-free-school-district-ny/news/north-babylon-union-free-school-district-ny-2026-10-15-north-babylon-january-2027-facilities-bond-vote"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "NY",
+      "kind": "school_district",
+      "body": "Ithaca City School District",
+      "unit_key": "census:181679",
+      "url": "https://www.ithacacityschools.org/article/2923964/"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "NY",
+      "kind": "school_district",
+      "body": "Highland Central School District",
+      "unit_key": "census:203515",
+      "url": "https://resources.finalsite.net/images/v1777991648/highlandk12org/yjudqvdzlqtwfgk3fkfn/2026_Highland_Budget_NL_webADA.pdf"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "OH",
+      "kind": "city",
+      "body": "Shreve village",
+      "unit_key": "census:132544",
+      "url": "https://www.waynecountyoh.gov/wp-content/uploads/2026/02/Pri-2026-Issues-on-Ballot-Summary.pdf"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "PA",
+      "kind": "township",
+      "body": "District township",
+      "unit_key": "census:174240",
+      "url": "https://jacksoncountyor.gov/departments/elections/may_18,_2027.php"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "RI",
+      "kind": "school_district",
+      "body": "Narragansett School District",
+      "unit_key": "census:121986",
+      "url": "https://narragansettri.gov/DocumentCenter/View/20914/Ad-for-general-election-Fire-stations-91826"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "El Paso Independent School District",
+      "unit_key": "census:118724",
+      "url": "https://www.episd.org/article/3667438/"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "TX",
+      "kind": "county",
+      "body": "Armstrong County",
+      "unit_key": "census:175850",
+      "url": "https://www.co.armstrong.tx.us/upload/page/5375/docs/2026%20General%20Election/Notice%20of%20Election%20CISD%20chpt%2049%20special%20election%20English%2011%2003%2026.pdf"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Holland Independent School District",
+      "unit_key": "census:213116",
+      "url": "https://www.hollandisd.org/vatre"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "WA",
+      "kind": "school_district",
+      "body": "Mount Vernon School District 320",
+      "unit_key": "census:183424",
+      "url": "https://mountvernonschools.org/capital-levy-2027"
+    },
+    {
+      "lane": "ballot_measures",
+      "state": "WI",
+      "kind": "school_district",
+      "body": "Siren School District",
+      "unit_key": "census:183481",
+      "url": "https://www.siren.k12.wi.us/our-district/referendum-2027/faq"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "AZ",
+      "kind": "city",
+      "body": "Apache Junction city",
+      "unit_key": "census:160845",
+      "url": "https://apachejunctionaz.gov/950/Campaign-Finance-Reports"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "CO",
+      "kind": "city",
+      "body": "Colorado Springs city",
+      "unit_key": "census:161362",
+      "url": "https://coloradosprings.gov/city-clerk/page/search-campaign-finance-filings"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "IN",
+      "kind": "county",
+      "body": "Monroe County",
+      "unit_key": "census:103752",
+      "url": "https://www.co.monroe.in.us/egov/apps/document/center.egov?id=19166&view=detail"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "IN",
+      "kind": "county",
+      "body": "Adams County",
+      "unit_key": "census:163419",
+      "url": "https://www.co.adams.in.us/412/2026-Campaign-Finance-Reports"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "KS",
+      "kind": "county",
+      "body": "Sedgwick County",
+      "unit_key": "census:164658",
+      "url": "https://www.sedgwick.gov/elections/reports/"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "MN",
+      "kind": "city",
+      "body": "Maplewood city",
+      "unit_key": "census:194660",
+      "url": "https://www.maplewoodmn.gov/2206/2026-Campaign-Financial-Reports"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "OH",
+      "kind": "city",
+      "body": "Lakewood city",
+      "unit_key": "census:132415",
+      "url": "https://lakewood.efile.systems/public/search/campaign"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "OH",
+      "kind": "city",
+      "body": "Newark city",
+      "unit_key": "census:209070",
+      "url": "https://www.boe.ohio.gov/licking/"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "TN",
+      "kind": "county",
+      "body": "Carter County",
+      "unit_key": "census:187542",
+      "url": "https://cartercountytn.gov/campaign_finance_reports/index.php"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "TX",
+      "kind": "city",
+      "body": "Edinburg city",
+      "unit_key": "census:113634",
+      "url": "https://www.cityofedinburg.com/government/city_secretary/campaign_finance_reports.php"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "TX",
+      "kind": "county",
+      "body": "Ellis County",
+      "unit_key": "census:175878",
+      "url": "http://www.elliscountytx.gov/742/Elected-Official-Campaign-Finance-Candid"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "TX",
+      "kind": "city",
+      "body": "Brownsville city",
+      "unit_key": "census:176022",
+      "url": "https://www.brownsvilletx.gov/2432/Campaign-Finance-Reports"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "TX",
+      "kind": "county",
+      "body": "Fort Bend County",
+      "unit_key": "census:183771",
+      "url": "https://electionsfinancereport.fortbendcountytx.gov/Home/Index"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "TX",
+      "kind": "city",
+      "body": "Victoria city",
+      "unit_key": "census:191634",
+      "url": "https://www.victoriatx.gov/210/Expenditure-Reports"
+    },
+    {
+      "lane": "campaign_money",
+      "state": "UT",
+      "kind": "city",
+      "body": "Spring City city",
+      "unit_key": "census:176500",
+      "url": "https://disclosures.utah.gov/Municipal/sanpete_2025"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "CO",
+      "kind": "city",
+      "body": "Denver",
+      "unit_key": "named:Denver",
+      "url": "https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Denver-Clerk-and-Recorder/Elections-Division/Campaign-Candidate-Resources/Candidate-and-Initiative-Tracking"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "DE",
+      "kind": "school_district",
+      "body": "Delaware school board election May 2027",
+      "unit_key": "named:Delaware school board election May 2027",
+      "url": "https://elections.delaware.gov/school/woodbridge/board/2027/index.html"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "GA",
+      "kind": "citylist",
+      "body": "Georgia special elections 2027",
+      "unit_key": "named:Georgia special elections 2027",
+      "url": "https://www.habershamga.com/news.cfm?id=9461"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "IL",
+      "kind": "city",
+      "body": "Elgin city",
+      "unit_key": "census:102716",
+      "url": "https://applications.kanecountyil.gov/ElectionWebsite/en-US/Candidates/List/33/NP"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "IL",
+      "kind": "city",
+      "body": "Lily Lake village",
+      "unit_key": "census:102719",
+      "url": "https://applications.kanecountyil.gov/ElectionWebsite/en-us/Candidates"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "IL",
+      "kind": "city",
+      "body": "Colona city",
+      "unit_key": "census:124941",
+      "url": "https://www.colonail.com/index.asp?DE=5CBDCB64-27A8-41C2-B95D-228955DFB111&SEC=5DC74825-3A48-4939-9DD2-1087A1FFEB4E"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "IL",
+      "kind": "city",
+      "body": "Southern View village",
+      "unit_key": "census:125061",
+      "url": "https://sangamonil.gov/departments/a-c/county-clerk/elections/candidates/2027-information.aspx"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "IL",
+      "kind": "city",
+      "body": "Peru city",
+      "unit_key": "census:162447",
+      "url": "https://www.peru.il.us/newsflash/792-april-6-2027-consolidated-election"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "IL",
+      "kind": "city",
+      "body": "Carterville city",
+      "unit_key": "census:162698",
+      "url": "https://www.visitcarterville.com/notices/municipal-election-filing-dates-for-the-april-6-2027-consolidated-election/"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "IL",
+      "kind": "city",
+      "body": "West Frankfort city",
+      "unit_key": "census:201619",
+      "url": "https://www.westfrankfort-il.gov/live-feed/"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "IL",
+      "kind": "city",
+      "body": "Chicago",
+      "unit_key": "named:Chicago",
+      "url": "https://cboeprod.blob.core.usgovcloudapi.net/prod/2026-11/Candidate%20List_20261125-1.pdf"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "KY",
+      "kind": "state",
+      "body": "Commonwealth of Kentucky",
+      "unit_key": "named:Commonwealth of Kentucky",
+      "url": "https://web.sos.ky.gov/CandidateFilings/default.aspx?id=27"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "LA",
+      "kind": "citylist",
+      "body": "Louisiana special elections 2027",
+      "unit_key": "named:Louisiana special elections 2027",
+      "url": "https://www.sos.la.gov/elections-voting/election-dates"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "MN",
+      "kind": "township",
+      "body": "Lakeside township",
+      "unit_key": "census:167705",
+      "url": "https://www.lakesidetownship.com/"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "MO",
+      "kind": "special_district",
+      "body": "Johnson County Fire Protection District",
+      "unit_key": "census:150657",
+      "url": "https://www.jocomo.gov/163/Elections"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "MO",
+      "kind": "city",
+      "body": "Marceline city",
+      "unit_key": "census:168977",
+      "url": "https://marcelinemo.us/press/in_04-26r.htm"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "NH",
+      "kind": "township",
+      "body": "Strafford town",
+      "unit_key": "census:170090",
+      "url": "https://strafford.nh.gov/wp-content/uploads/2026/12/2027-Town-Candidacy-Posting.pdf"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "NJ",
+      "kind": "fire",
+      "body": "fire district commissioner election February 2027 New Jersey",
+      "unit_key": "named:fire district commissioner election February 2027 New Jersey",
+      "url": "https://ebfd1board.org/wp-content/uploads/2026/12/NOTICE-OF-ELECTION-INITIAL-12.9.26.pdf"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "OK",
+      "kind": "county",
+      "body": "Tulsa County",
+      "unit_key": "county:Tulsa County",
+      "url": "https://www2.tulsacounty.org/media/stjfbfg4/candidatefiling_120926_500.pdf"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "SC",
+      "kind": "city",
+      "body": "Liberty city",
+      "unit_key": "census:174957",
+      "url": "https://pickensscelections.gov/"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "bookerisd.net",
+      "unit_key": "census:114232",
+      "url": "https://bookerisd.net/2027-trustee-election"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "www.kennedaleisd.net",
+      "unit_key": "census:118678",
+      "url": "https://www.kennedaleisd.net/about-us/school-board/elections"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "web.risd.org",
+      "unit_key": "census:118695",
+      "url": "https://web.risd.org/board/wp-content/uploads/Notice-of-Deadline-to-File-an-Application-for-Place-on-the-Ballot-May-2027-BOT-Election.pdf"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "www.kennedaleisd.net",
+      "unit_key": "census:118702",
+      "url": "https://www.kennedaleisd.net/about-us/school-board/elections"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "www.pasadenaisd.org",
+      "unit_key": "census:182980",
+      "url": "https://www.pasadenaisd.org/trustee-election-2027"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "www.kennedaleisd.net",
+      "unit_key": "census:183016",
+      "url": "https://www.kennedaleisd.net/about-us/school-board/elections"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "www.florenceisd.net",
+      "unit_key": "census:183177",
+      "url": "https://www.florenceisd.net/page/school-board/"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "www.decaturisd.us",
+      "unit_key": "census:183182",
+      "url": "https://www.decaturisd.us/page/trustee-election-information"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "www.kennedaleisd.net",
+      "unit_key": "census:202653",
+      "url": "https://www.kennedaleisd.net/about-us/school-board/elections"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "www.evantisd.org",
+      "unit_key": "census:202663",
+      "url": "https://www.evantisd.org/District/Board-Of-Trustees/Board-of-Trustee-Elections/index.html"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Centerville Independent School District",
+      "unit_key": "census:202682",
+      "url": "https://www.centerville.k12.tx.us/48854_2"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "www.gvisd.org",
+      "unit_key": "census:205527",
+      "url": "https://www.gvisd.org/schoolboard"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "www.vernonisd.org",
+      "unit_key": "census:211080",
+      "url": "https://www.vernonisd.org/documents/school-board/18813545"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "www.whitehouseisd.org",
+      "unit_key": "census:211612",
+      "url": "https://www.whitehouseisd.org/schoolboard"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "VA",
+      "kind": "city",
+      "body": "Purcellville town council special election",
+      "unit_key": "named:Purcellville town council special election",
+      "url": "https://www.elections.virginia.gov/media/candidatesandpacs/2027-candidate-bulletins/2027-03-09_Sp_Bulletin_Local_9-10-2026.pdf"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "WI",
+      "kind": "city",
+      "body": "Jackson village",
+      "unit_key": "census:136599",
+      "url": "https://villageofjacksonwi.gov/311/Candidates-for-Elected-Office"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "WI",
+      "kind": "township",
+      "body": "Johnstown town",
+      "unit_key": "census:136751",
+      "url": "https://townofjohnstownpowi.com/election-information/"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "WI",
+      "kind": "city",
+      "body": "Chenequa village",
+      "unit_key": "census:177267",
+      "url": "https://www.chenequa.org/type-a-notice-notice-of-spring-election-april-6-2027/"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "WI",
+      "kind": "school_district",
+      "body": "Gilman School District",
+      "unit_key": "census:183588",
+      "url": "https://www.gilman.k12.wi.us/school-board-candidacy-papers"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "WI",
+      "kind": "township",
+      "body": "Lincoln town",
+      "unit_key": "census:188046",
+      "url": "https://bloximages.chicago2.vip.townnews.com/theameryfreepress.com/content/tncms/assets/v3/editorial/a/e6/ae6cfdb0-d8f0-4542-b524-6242e524e347/6b21b44c92aba.pdf.pdf"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "WI",
+      "kind": "city",
+      "body": "Darien village",
+      "unit_key": "census:191846",
+      "url": "https://darienvillagewi.gov/election"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "WI",
+      "kind": "city",
+      "body": "North Freedom village",
+      "unit_key": "census:211483",
+      "url": "https://vonf.wi.gov/news-and-notices/type-a-notice-2027-spring-election/"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "WI",
+      "kind": "county",
+      "body": "Waushara County",
+      "unit_key": "county:Waushara County",
+      "url": "https://img1.wsimg.com/blobby/go/3c925f02-6e30-4e47-978c-a726de1e010b/downloads/0d19d0fd-c74f-4b4d-8b98-5bf8ea47d12f/Spring2027TypeACounty.pdf?ver=1795050026943"
+    },
+    {
+      "lane": "candidates_and_notices",
+      "state": "WI",
+      "kind": "city",
+      "body": "Madison",
+      "unit_key": "named:Madison",
+      "url": "https://www.cityofmadison.com/clerk/elections-voting/candidates-campaigns/candidate-filings"
+    },
+    {
+      "lane": "district_lines",
+      "state": "CA",
+      "kind": "county",
+      "body": "Colusa County",
+      "unit_key": "census:100617",
+      "url": "https://countyofcolusaca.gov/1000/14792/2020-Redistricting-Maps-Data"
+    },
+    {
+      "lane": "district_lines",
+      "state": "CA",
+      "kind": "city",
+      "body": "Palm Springs city",
+      "unit_key": "census:161236",
+      "url": "https://mappalmsprings.org/"
+    },
+    {
+      "lane": "district_lines",
+      "state": "CA",
+      "kind": "school",
+      "body": "Bass Lake Joint Union Elementary School District",
+      "unit_key": "census:178267",
+      "url": "https://www.basslakeschooldistrict.com/24412_2"
+    },
+    {
+      "lane": "district_lines",
+      "state": "CA",
+      "kind": "city",
+      "body": "Los Alamitos city",
+      "unit_key": "census:211209",
+      "url": "http://cityoflosalamitos.org/DocumentCenter/View/1560/NDC-Map-5-PDF"
+    },
+    {
+      "lane": "district_lines",
+      "state": "GA",
+      "kind": "school",
+      "body": "Greene County School District",
+      "unit_key": "census:102343",
+      "url": "https://www.greenecountyga.gov/DocumentCenter/View/254/District-Map-PDF"
+    },
+    {
+      "lane": "district_lines",
+      "state": "GA",
+      "kind": "county",
+      "body": "Lowndes County",
+      "unit_key": "census:161767",
+      "url": "https://www.valorgis.com/gypsy/rest/services/Valor/LowndesCommissionDistricts/MapServer/1"
+    },
+    {
+      "lane": "district_lines",
+      "state": "ID",
+      "kind": "school",
+      "body": "Kuna Joint School District 3",
+      "unit_key": "census:102526",
+      "url": "https://adacounty.id.gov/elections/wp-content/uploads/sites/38/Kuna-Zone-3.pdf"
+    },
+    {
+      "lane": "district_lines",
+      "state": "IL",
+      "kind": "city",
+      "body": "Maroa city",
+      "unit_key": "census:102766",
+      "url": "https://elections.il.gov/precinctmaps/Macon/2022_MAROA.pdf"
+    },
+    {
+      "lane": "district_lines",
+      "state": "IL",
+      "kind": "city",
+      "body": "Sterling city",
+      "unit_key": "census:125084",
+      "url": "https://www.sterling-il.gov/346/GIS-and-Maps"
+    },
+    {
+      "lane": "district_lines",
+      "state": "IL",
+      "kind": "city",
+      "body": "Waterloo city",
+      "unit_key": "census:162543",
+      "url": "https://www.waterloo.il.us/wp-content/uploads/Ward-Map-12-09-2022.pdf"
+    },
+    {
+      "lane": "district_lines",
+      "state": "IL",
+      "kind": "city",
+      "body": "Wood Dale city",
+      "unit_key": "census:207792",
+      "url": "https://www.wooddale.com/residents/ward-map"
+    },
+    {
+      "lane": "district_lines",
+      "state": "KS",
+      "kind": "county",
+      "body": "Rooks County",
+      "unit_key": "census:104656",
+      "url": "https://www.rookscountyks.gov/1216/Commissioner-Districts"
+    },
+    {
+      "lane": "district_lines",
+      "state": "KS",
+      "kind": "county",
+      "body": "Norton County",
+      "unit_key": "census:164649",
+      "url": "https://www.nortoncountyks.gov/departments/BoardofCountyCommissioners/CommissionersFAQ"
+    },
+    {
+      "lane": "district_lines",
+      "state": "MO",
+      "kind": "county",
+      "body": "Bates County",
+      "unit_key": "census:107551",
+      "url": "https://batesgis.integritygis.com/Geocortex/Essentials/REST/sites/Bates_County_MO/overviewmap/mapservices/0/layers/52"
+    },
+    {
+      "lane": "district_lines",
+      "state": "MO",
+      "kind": "county",
+      "body": "McDonald County",
+      "unit_key": "census:168748",
+      "url": "https://polkgis.integritygis.com/Geocortex/Essentials/REST/sites/McDonald_County_MO/map/mapservices/2/layers/35"
+    },
+    {
+      "lane": "district_lines",
+      "state": "MS",
+      "kind": "county",
+      "body": "Union County",
+      "unit_key": "census:107402",
+      "url": "https://newalbanyunionco.com/wp-content/uploads/2022/08/UNION-CO-SUPERVISOR-VOTING-DISTRICTS-2022.pdf"
+    },
+    {
+      "lane": "district_lines",
+      "state": "NJ",
+      "kind": "city",
+      "body": "Ocean City city",
+      "unit_key": "census:186539",
+      "url": "https://www.ocnj.us/media/City%20Hall/City%20Clerk/Ocean_City_Voting_Districts_Maps_2026_Update.pdf"
+    },
+    {
+      "lane": "district_lines",
+      "state": "OH",
+      "kind": "city",
+      "body": "Brecksville city",
+      "unit_key": "census:172354",
+      "url": "https://www.brecksville.oh.us/DocumentCenter/View/181/Brecksville-Voter-Map-PDF"
+    },
+    {
+      "lane": "district_lines",
+      "state": "SC",
+      "kind": "county",
+      "body": "Richland County",
+      "unit_key": "census:174866",
+      "url": "https://www.rfa.sc.gov/sites/rfa/files/2022-04/Richland_Final.pdf"
+    },
+    {
+      "lane": "how_to_run",
+      "state": "MO",
+      "kind": "city",
+      "body": "Lebanon city",
+      "unit_key": "census:168952",
+      "url": "https://www.lebanonmissouri.org/853/Elections"
+    },
+    {
+      "lane": "how_to_run",
+      "state": "NY",
+      "kind": "school_district",
+      "body": "Middletown City School District",
+      "unit_key": "census:186738",
+      "url": "https://www.nyssba.org/member-services/running-for-the-school-board/"
+    },
+    {
+      "lane": "how_to_run",
+      "state": "TX",
+      "kind": "city",
+      "body": "Haslet city",
+      "unit_key": "census:176385",
+      "url": "https://www.haslet.org/689/May-1-2027---General-Election"
+    },
+    {
+      "lane": "how_to_run",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Lockhart Independent School District",
+      "unit_key": "census:182874",
+      "url": "https://www.lockhartisd.org/about-us/election-center"
+    },
+    {
+      "lane": "how_to_run",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Midlothian Independent School District",
+      "unit_key": "census:182930",
+      "url": "https://resources.finalsite.net/images/v1769012087/misdgs/aef6dfrozzysqiyrziuo/2026NoticeofDeadlinetoFile_1.pdf"
+    },
+    {
+      "lane": "how_to_run",
+      "state": "WI",
+      "kind": "city",
+      "body": "Marshall village",
+      "unit_key": "census:177121",
+      "url": "https://www.marshall-wi.com/candidateinformation"
+    },
+    {
+      "lane": "pay",
+      "state": "IA",
+      "kind": "county",
+      "body": "Scott County",
+      "unit_key": "census:164271",
+      "url": "https://www.scottcountyiowa.us/board/pub/enclosures/2026/20260310_Special_Board_Meeting_830AM_Committee_of_the_Whole_835AM/08_Elected_Officials_Salaries_Resolution_FY27.pdf"
+    },
+    {
+      "lane": "pay",
+      "state": "TX",
+      "kind": "city",
+      "body": "Dallas city",
+      "unit_key": "census:187649",
+      "url": "https://dallascityhall.com/government/citysecretary/archives/Pages/Archives_Charter_amendments_ref.aspx"
+    },
+    {
+      "lane": "results",
+      "state": "CO",
+      "kind": "city",
+      "body": "Sedgwick town",
+      "unit_key": "census:161417",
+      "url": "https://www.coloradosos.gov/pubs/elections/Results/ENR/files/Sedgwick.pdf"
+    },
+    {
+      "lane": "results",
+      "state": "MA",
+      "kind": "township",
+      "body": "Ayer town",
+      "unit_key": "census:128141",
+      "url": "https://www.ayer.ma.us/DocumentCenter/View/14258/Annual-Town-Election-Official-Results-05122026"
+    },
+    {
+      "lane": "results",
+      "state": "MA",
+      "kind": "township",
+      "body": "Lynnfield town",
+      "unit_key": "census:183913",
+      "url": "https://www.lynnfieldma.gov/DocumentCenter/View/3044/April-14-2026-Annual-Town-Election-Official-Results-PDF"
+    },
+    {
+      "lane": "results",
+      "state": "MA",
+      "kind": "township",
+      "body": "Rockland town",
+      "unit_key": "census:208273",
+      "url": "https://rockland-ma.gov/DocumentCenter/View/5431/Official-Annual-Town-Election-Results-04112026"
+    },
+    {
+      "lane": "results",
+      "state": "ME",
+      "kind": "township",
+      "body": "Gray town",
+      "unit_key": "census:208211",
+      "url": "https://graymaine.org/1372/Election-Results-Documentation"
+    },
+    {
+      "lane": "results",
+      "state": "MI",
+      "kind": "township",
+      "body": "Baroda township",
+      "unit_key": "census:166884",
+      "url": "https://app.enhancedvoting.com/results/public/berrien-county-mi/elections/November_3_2026_General_Election/ballot-items/01000000-7f47-f606-eb74-08df20b896ea"
+    },
+    {
+      "lane": "results",
+      "state": "NH",
+      "kind": "school_district",
+      "body": "Portsmouth School District",
+      "unit_key": "census:108945",
+      "url": "https://files.portsmouthnh.gov/agendas/2025/City%20Clerk/11-04-2025%20Municipal%20Election%20Results%20Final.pdf"
+    },
+    {
+      "lane": "results",
+      "state": "NH",
+      "kind": "township",
+      "body": "Bristol town",
+      "unit_key": "census:130739",
+      "url": "https://www.bristolnh.gov/DocumentCenter/View/3161/2026-Town-Election-Results"
+    },
+    {
+      "lane": "results",
+      "state": "NH",
+      "kind": "township",
+      "body": "Litchfield town",
+      "unit_key": "census:170053",
+      "url": "http://www.litchfieldnh.gov/CivicAlerts.aspx?AID=112"
+    },
+    {
+      "lane": "results",
+      "state": "NY",
+      "kind": "township",
+      "body": "Conewango town",
+      "unit_key": "census:109607",
+      "url": "https://app.enhancedvoting.com/results/public/cattaraugus-county-ny/elections/GE25/ballot-items/01000000-029a-b262-0a6d-08de0c007a58"
+    },
+    {
+      "lane": "results",
+      "state": "NY",
+      "kind": "school_district",
+      "body": "Brushton-Moira Central School District",
+      "unit_key": "census:117822",
+      "url": "https://www.bmcsd.org/live-feed/?page_no=3"
+    },
+    {
+      "lane": "results",
+      "state": "NY",
+      "kind": "city",
+      "body": "Elmira Heights village",
+      "unit_key": "census:170471",
+      "url": "https://elmiraheights.gov/news-and-notices/village-general-election-winners/"
+    },
+    {
+      "lane": "results",
+      "state": "NY",
+      "kind": "city",
+      "body": "Clayville village",
+      "unit_key": "census:170569",
+      "url": "https://app.enhancedvoting.com/results/public/oneida-county-ny/elections/2026MarchVillageElection"
+    },
+    {
+      "lane": "results",
+      "state": "NY",
+      "kind": "school_district",
+      "body": "Schodack Central School District",
+      "unit_key": "census:181614",
+      "url": "https://www.schodack.k12.ny.us/2026/05/2026-2027-budget-approved/"
+    },
+    {
+      "lane": "results",
+      "state": "OH",
+      "kind": "city",
+      "body": "Milford Center village",
+      "unit_key": "census:172648",
+      "url": "https://www.unioncountyohio.gov/media/Agencies/Board%20of%20Elections/Election%20Summaries/Union%20-%20Official%20Canvass%20Election_Summary.pdf"
+    },
+    {
+      "lane": "results",
+      "state": "VT",
+      "kind": "township",
+      "body": "Castleton town",
+      "unit_key": "census:176629",
+      "url": "https://www.castletonvermont.org/town-clerk/town-clerk/news/election-results-3326-0"
+    },
+    {
+      "lane": "sample_ballots",
+      "state": "KY",
+      "kind": "county",
+      "body": "Nelson County",
+      "unit_key": "census:105348",
+      "url": "https://web.sos.ky.gov/ballots/Nelson%202026G.pdf"
+    },
+    {
+      "lane": "sample_ballots",
+      "state": "NM",
+      "kind": "county",
+      "body": "Otero County",
+      "unit_key": "census:131021",
+      "url": "https://co.otero.nm.us/DocumentCenter/View/10361/2026-General-Super-Sample"
+    },
+    {
+      "lane": "sample_ballots",
+      "state": "PA",
+      "kind": "county",
+      "body": "Elk County",
+      "unit_key": "census:173721",
+      "url": "https://countyofelkpa.gov/elk-county-offices/elections-voter-registration/sample-ballots/"
+    },
+    {
+      "lane": "sample_ballots",
+      "state": "PA",
+      "kind": "county",
+      "body": "Westmoreland County",
+      "unit_key": "census:212195",
+      "url": "https://apps.westmorelandcountypa.gov/elections/ElectionBallots/Ballots/Precincts.aspx"
+    },
+    {
+      "lane": "sample_ballots",
+      "state": "VA",
+      "kind": "county",
+      "body": "Lancaster County",
+      "unit_key": "census:194529",
+      "url": "https://www.lancova.com/documents/sample_ballot_2026_gen.pdf"
+    },
+    {
+      "lane": "term_and_next_vote",
+      "state": "CT",
+      "kind": "township",
+      "body": "Groton town",
+      "unit_key": "census:161502",
+      "url": "https://groton-ct.gov/government/council.php"
+    },
+    {
+      "lane": "term_and_next_vote",
+      "state": "MA",
+      "kind": "school_district",
+      "body": "Maynard School District",
+      "unit_key": "census:116812",
+      "url": "https://townofmaynard-ma.gov/471/School-Committee"
+    },
+    {
+      "lane": "term_and_next_vote",
+      "state": "MN",
+      "kind": "city",
+      "body": "Grand Meadow city",
+      "unit_key": "census:167559",
+      "url": "https://www.cityofgrandmeadow.com/elected-officials"
+    },
+    {
+      "lane": "term_and_next_vote",
+      "state": "OK",
+      "kind": "city",
+      "body": "Coweta city",
+      "unit_key": "census:133052",
+      "url": "https://www.cityofcoweta-ok.gov/206/City-Council"
+    },
+    {
+      "lane": "term_and_next_vote",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Wheeler Independent School District",
+      "unit_key": "census:118875",
+      "url": "https://www.wheelerisd.net/board-information"
+    },
+    {
+      "lane": "term_and_next_vote",
+      "state": "TX",
+      "kind": "school_district",
+      "body": "Odem-Edroy Independent School District",
+      "unit_key": "census:211063",
+      "url": "https://www.oeisd.org/oeisdschoolboard"
+    },
+    {
+      "lane": "term_and_next_vote",
+      "state": "WI",
+      "kind": "city",
+      "body": "Maine village",
+      "unit_key": "census:244878",
+      "url": "https://cdn.townweb.com/villageofmaine.org/wp-content/uploads/2026/11/Maine-2026-Fall-Winter-Newsletter.pdf"
+    }
+  ]
+}

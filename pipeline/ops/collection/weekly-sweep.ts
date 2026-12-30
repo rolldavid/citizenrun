@@ -26,6 +26,23 @@ import {
   type NewAddressKind,
   type OfficeFamily,
 } from './gap-ledger.ts';
+import {
+  DEFAULT_POST_TURNOVER_OFFSETS_DAYS,
+  loadTurnoverWindowsSync,
+  planDailyEngineDispatch,
+  type DailyEngineDispatchPlan,
+  type OfficeSpineWatch,
+  type TurnoverWindowsFile,
+} from './engine-spine.ts';
+import type { SiteHealthSnapshot } from './site-health.ts';
+import {
+  countyPapersForState,
+  hasUnreadHeldAddress,
+  loadHeldDiscoveries,
+  loadHeldDiscoveriesSync,
+  vacancyRssFeedsForState,
+  type HeldDiscoveriesIndex,
+} from '../../lib/held-discoveries.ts';
 
 export const WEEKLY_SWEEP_SHARD_COUNT = 7;
 
@@ -804,4 +821,186 @@ export function parseNewSweepAddressesCsv(csvText: string): readonly WeeklySweep
     });
   }
   return out;
+}
+
+/**
+ * Converts the committed address-only held discovery registries (`data/discovered/*.json` —
+ * held boards, council minutes, county local-vote papers & multi-board directories, other-lane
+ * URLs, and optional newspaper RSS feeds) into deduplicated `WeeklySweepTarget` rows so all five
+ * registries actively feed weekly discovery and monitoring.
+ */
+export function heldDiscoverySweepTargets(
+  options: {
+    readonly state?: string;
+    readonly includeRssFeeds?: boolean;
+    readonly index?: HeldDiscoveriesIndex;
+  } = {},
+): readonly WeeklySweepTarget[] {
+  const index = options.index ?? loadHeldDiscoveriesSync();
+  const stateFilter = options.state?.trim().toUpperCase();
+  const out: WeeklySweepTarget[] = [];
+  const seenUrls = new Set<string>();
+
+  const push = (target: WeeklySweepTarget) => {
+    if (stateFilter !== undefined && target.state !== stateFilter) return;
+    if (seenUrls.has(target.url)) return;
+    seenUrls.add(target.url);
+    out.push(target);
+  };
+
+  for (const entry of index.heldBoards.entries) {
+    push({
+      url: entry.url,
+      addressClass: 'own',
+      turn: 1,
+      unitKey: entry.unit_key ?? null,
+      state: entry.state,
+      openSeats: entry.seats_open ?? 0,
+      hostInCode: false,
+      requiresSiteCheck: true,
+    });
+  }
+
+  for (const entry of index.councilMinutes.entries) {
+    push({
+      url: entry.url,
+      addressClass: 'own',
+      turn: 2,
+      unitKey: entry.unit_key,
+      state: entry.state,
+      openSeats: 0,
+      hostInCode: false,
+      newAddressKind: 'board or meeting page',
+      requiresSiteCheck: true,
+    });
+  }
+
+  const countyPaperStates =
+    stateFilter !== undefined
+      ? [stateFilter]
+      : [
+          ...new Set([
+            ...index.countyPapers.county_papers.map((p) => p.state),
+            ...index.countyPapers.multi_board_directories.map((d) => d.state),
+          ]),
+        ].sort();
+  for (const st of countyPaperStates) {
+    const { countyPapers, multiBoardDirectories } = countyPapersForState(st, index);
+    for (const paper of countyPapers) {
+      push({
+        url: paper.url,
+        addressClass: 'list',
+        turn: 2,
+        unitKey: null,
+        state: paper.state,
+        openSeats: paper.open_seats_reached ?? 0,
+        hostInCode: false,
+        requiresSiteCheck: true,
+      });
+    }
+    for (const dir of multiBoardDirectories) {
+      push({
+        url: dir.url,
+        addressClass: 'list',
+        turn: 1,
+        unitKey: null,
+        state: dir.state,
+        openSeats: dir.seats_covered ?? 0,
+        hostInCode: false,
+        requiresSiteCheck: true,
+      });
+    }
+  }
+
+  for (const entry of index.otherLanes.entries) {
+    push({
+      url: entry.url,
+      addressClass: 'other',
+      turn: 3,
+      unitKey: /^census:\d{6}$/u.test(entry.unit_key) ? entry.unit_key : null,
+      state: entry.state,
+      openSeats: 0,
+      hostInCode: false,
+      requiresSiteCheck: true,
+    });
+  }
+
+  if (options.includeRssFeeds === true) {
+    const feeds =
+      stateFilter !== undefined
+        ? vacancyRssFeedsForState(stateFilter, index, false)
+        : index.vacancyRssFeeds.feeds;
+    for (const feed of feeds) {
+      const feedState = stateFilter ?? feed.states[0];
+      if (feedState === undefined) continue;
+      push({
+        url: feed.feed_url,
+        addressClass: 'other',
+        turn: 3,
+        unitKey: null,
+        state: feedState,
+        openSeats: 0,
+        hostInCode: false,
+        requiresSiteCheck: false,
+      });
+    }
+  }
+
+  return out;
+}
+
+/** Async loader variant that reads all held-discovery JSON registries and builds sweep targets. */
+export async function loadHeldDiscoverySweepTargets(
+  options: {
+    readonly state?: string;
+    readonly includeRssFeeds?: boolean;
+    readonly dir?: string;
+  } = {},
+): Promise<readonly WeeklySweepTarget[]> {
+  const index = await loadHeldDiscoveries(options.dir);
+  return heldDiscoverySweepTargets({
+    ...(options.state !== undefined ? { state: options.state } : {}),
+    ...(options.includeRssFeeds !== undefined ? { includeRssFeeds: options.includeRssFeeds } : {}),
+    index,
+  });
+}
+
+/**
+ * Pre-search gate: splits candidate unit keys or office slugs into those blocked by an unread
+ * free held address (`held`) vs those cleared for paid search (`allowed`).
+ */
+export function filterPaidSearchByHeldAddresses(
+  keys: readonly string[],
+  readUrlsOrKeys?: ReadonlySet<string>,
+  index: HeldDiscoveriesIndex = loadHeldDiscoveriesSync(),
+): { readonly allowed: readonly string[]; readonly held: readonly string[] } {
+  const allowed: string[] = [];
+  const held: string[] = [];
+  for (const key of keys) {
+    if (hasUnreadHeldAddress(key, readUrlsOrKeys, index)) {
+      held.push(key);
+    } else {
+      allowed.push(key);
+    }
+  }
+  return { allowed, held };
+}
+
+/**
+ * Runs the permanent self-updating engine dispatch planner against `data/turnover-windows.yaml`
+ * for the weekly/daily sweep ops path.
+ */
+export function planWeeklySweepEngineDispatch(input: {
+  readonly watches: readonly OfficeSpineWatch[];
+  readonly siteHealth?: SiteHealthSnapshot | null;
+  readonly today: string;
+  readonly turnoverWindows?: TurnoverWindowsFile;
+}): DailyEngineDispatchPlan {
+  const windows: TurnoverWindowsFile = input.turnoverWindows ??
+    loadTurnoverWindowsSync() ?? {
+      schema_version: 1,
+      verification_offsets_days: [...DEFAULT_POST_TURNOVER_OFFSETS_DAYS],
+      windows: [],
+    };
+  return planDailyEngineDispatch(input.watches, input.siteHealth ?? null, windows, input.today);
 }
