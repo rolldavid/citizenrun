@@ -326,6 +326,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ga-superior-clerks',
     'ga-dor-tax-commissioners',
     'ga-fulton-commission',
+    'ga-atlanta-council',
     'ga-appellate-judges',
     'ga-swcc-supervisors',
     'ga-dekalb-commission',

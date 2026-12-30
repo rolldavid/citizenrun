@@ -80803,3 +80803,72 @@
   notes: 'Reads the newest town-minutes PDF or image file per town from the public WordPress media JSON feed, enforces post-election freshness guards, requires roll-call confirmation, excludes guests and finance officers, and strips PII.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: civicclerk-rosters
+  kind: crawl_host
+  name: 'CivicClerk Multi-Tenant Sitting Governing Body Rosters'
+  publisher: 'Local governments publishing public meeting minutes on CivicClerk'
+  url: https://stjosephmo.api.civicclerk.com/v1/Events
+  terms_url: https://stjosephmo.portal.civicclerk.com/
+  terms_read_on: 2026-12-30
+  basis: 'Public CivicClerk OData API (/v1/Events and /v1/Meetings/<agendaId>) across 482 Census-PID-mapped municipalities, counties, and townships in 46 states listed in data/civicclerk-tenants.json; extracts sitting governing-body members from recorded votes and roll-call attendance with polite pacing (1 req/2s/host), stop-on-challenge/403/429, and zero PII.'
+  licence_spdx: null
+  attribution: 'Local governments publishing public meeting records through CivicClerk'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: US
+  fetch_class: api
+  notes: 'Multi-tenant CivicClerk OData API extractor covering 482 verified PID-mapped tenants from data/civicclerk-tenants.json (sitting rosters, live vacancy/resignation/appointment/oath/cancelled-election watch, and upcoming meeting schedules). Existing civicclerk-votes entry remains intact.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-atlanta-council
+  kind: crawl_host
+  name: 'Atlanta City Council and Mayor Official Roster'
+  publisher: 'City of Atlanta, Georgia'
+  url: https://citycouncil.atlantaga.gov/
+  terms_url: https://www.atlantaga.gov/government/mayor-s-office
+  terms_read_on: 2026-12-30
+  basis: 'Official City of Atlanta City Council and Mayor pages; extracts all 17 elected charter offices (Mayor, Council President, Posts 1-3 At Large, and Districts 1-12) with zero personal contact data.'
+  licence_spdx: null
+  attribution: 'City of Atlanta, Georgia'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: GA
+  hosts: [citycouncil.atlantaga.gov, www.atlantaga.gov]
+  fetch_class: adapter
+  mode: browser
+  mode_reason: refused_plain_client
+  mode_checked_on: 2026-12-30
+  notes: 'Browser-compatible official roster reader covering all 17 Atlanta charter seats (citycouncil.atlantaga.gov and www.atlantaga.gov/government/mayor-s-office) with immediate stop-on-challenge/403/429 and zero PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-fulton-qualifying
+  kind: adapter
+  name: 'Fulton County Municipal and Special Election Candidate Qualifying'
+  publisher: 'Fulton County Registration and Elections'
+  url: https://fultoncountyga.gov/inside-fulton-county/fulton-county-departments/registration-and-elections/candidate-information
+  terms_url: https://www.fultoncountyga.gov/Privacy-Statement
+  terms_read_on: 2026-12-30
+  basis: 'Official Fulton County Registration and Elections candidate information and municipal qualifying tables; public candidate names, offices, municipalities, qualifying dates, and ballot statuses only (no contact columns).'
+  licence_spdx: null
+  attribution: 'Fulton County Registration and Elections'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: GA
+  hosts: [fultoncountyga.gov]
+  fields:
+    [
+      'Candidate Name',
+      'Office Sought',
+      'Municipality',
+      'District',
+      'Party',
+      'Qualifying Date',
+      'Status',
+    ]
+  notes: 'HTML filing adapter for Fulton County Registration and Elections municipal and special-election qualifying tables (Atlanta and Fulton County municipalities). Handles empty pre-qualifying pages cleanly and drops any row containing personal contact data.'
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }

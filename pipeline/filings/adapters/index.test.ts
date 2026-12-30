@@ -104,6 +104,7 @@ describe('the filing adapter registry', () => {
       'fec',
       'fec-f2',
       'fl-elections',
+      'ga-fulton-qualifying',
       'id-sos',
       'il-sbe-finance',
       'ks-sos',
@@ -285,19 +286,7 @@ describe('the filing adapter registry', () => {
     // Connecticut publishes no current statewide list; Rhode Island's search answered a challenge.
     expect(none.find((entry) => entry.id === 'ct-sos')?.reason).toBe('no_list');
     expect(none.find((entry) => entry.id === 'ri-sos')?.reason).toBe('blocked');
-    for (const prefix of [
-      'ga-',
-      'ia-',
-      'nv-',
-      'az-',
-      'or-',
-      'al-',
-      'ar-',
-      'wi-',
-      'mi-',
-      'ct-',
-      'ri-',
-    ]) {
+    for (const prefix of ['ia-', 'nv-', 'az-', 'or-', 'al-', 'ar-', 'wi-', 'mi-', 'ct-', 'ri-']) {
       expect(
         listIds.some((id) => id.startsWith(prefix)),
         prefix,
@@ -342,6 +331,7 @@ describe('the filing adapter registry', () => {
       'ok-sbe': 'fragmented',
       'nd-sos': 'fragmented',
       'fl-elections': 'fragmented',
+      'ga-fulton-qualifying': 'single_file',
       'ks-sos': 'fragmented',
       'ak-apoc-registrations': 'single_file',
       'ak-elections': 'fragmented',
@@ -400,6 +390,7 @@ describe('the filing adapter registry', () => {
     // and school board candidate committees statewide.
     expect(adapterById('vt-sos')?.coversLocalOffices).toBe(true);
     expect(adapterById('il-sbe-finance')?.coversLocalOffices).toBe(true);
+    expect(adapterById('ga-fulton-qualifying')?.coversLocalOffices).toBe(true);
     for (const id of [
       'de-elections-general',
       'de-elections-primary',
