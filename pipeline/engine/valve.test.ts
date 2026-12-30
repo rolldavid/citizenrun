@@ -261,6 +261,22 @@ describe('turning the engine off and on', () => {
     expect(await engine.report()).toMatchObject({ state: 'on' });
   });
 
+  it('waits for as long as its group works off what else was missed', async () => {
+    const often = workflow('a-often.yml', [timer('0 3 * * *', { catchUp: 'each' })]);
+    const monthly = workflow('b-monthly.yml', [timer('13 4 1 * *')], { group: often.file });
+    const engine = new Engine([often, monthly], '2026-11-10T00:00');
+    engine.github.minutes = () => 300;
+    await engine.set(false);
+    await engine.look();
+    await engine.until('2026-12-20T00:00');
+    await engine.set(true);
+    await engine.until('2026-12-31T00:00');
+    const files = engine.caughtUp().map((run) => run.file);
+    expect(files.filter((file) => file === often.file)).toHaveLength(40);
+    expect(files.at(-1)).toBe(monthly.file);
+    expect(await engine.report()).toMatchObject({ state: 'on', catch_up: { failed: [] } });
+  });
+
   it('gives up a missed run that never finds its group free, and says so', async () => {
     // One keeps the group they share busy from its first run on; the other looks back, and waits.
     const shared = { group: 'shared', keepsWaiting: false };
@@ -665,6 +681,29 @@ describe('GitHub makes a scheduled run some minutes after its time', () => {
     expect(runsOf(engine)).toEqual(['workflow_dispatch 41 12 2 1,4,7,10 *']);
   });
 
+  it('waits with turning a workflow on when a late run could be of either of two timers', async () => {
+    const money = workflow('pipeline-money.yml', [
+      timer('41 12 2 1,4,7,10 *'),
+      timer('47 12 * * *'),
+    ]);
+    const engine = new Engine([money], '2027-01-02T00:00');
+    // GitHub would still make the run of the second one, but not of the first.
+    engine.github.late = (_file, cron) => (cron.startsWith('41') ? 5 : 25);
+    await engine.set(false);
+    await engine.look();
+    await engine.until('2027-01-02T12:50');
+    await engine.set(true);
+    await engine.look();
+    expect(engine.off()).toEqual([money.file]);
+    await engine.until('2027-01-02T14:00');
+    expect(engine.off()).toEqual([]);
+    await engine.until('2027-01-03T00:00');
+    expect(runsOf(engine).toSorted()).toEqual([
+      'workflow_dispatch 41 12 2 1,4,7,10 *',
+      'workflow_dispatch 47 12 * * *',
+    ]);
+  });
+
   it('leaves a waiting run alone when it may belong to either of two timers', async () => {
     const money = workflow('pipeline-money.yml', [
       timer('41 12 2 1,4,7,10 *'),
@@ -806,6 +845,37 @@ describe('what the engine began and still has to finish', () => {
 });
 
 describe('when something does not work', () => {
+  it('cancels what it started itself and still waits, and starts that again later', async () => {
+    const engine = new Engine([daily], '2026-12-01T05:00');
+    await engine.set(false);
+    await engine.look();
+    await engine.until('2026-12-02T12:00');
+    await engine.set(true);
+    // A person starts one in the same moment, so the one of the valve has to wait.
+    engine.github.minutes = (run) => (run.cron === '' ? 300 : 30);
+    const start = engine.github.start.bind(engine.github);
+    engine.github.start = (file, inputs) => {
+      engine.github.start = start;
+      engine.github.add(file, 'workflow_dispatch', '', {});
+      return start(file, inputs);
+    };
+    await engine.look();
+    const [first] = engine.caughtUp().filter((run) => run.cron !== '');
+    expect(first).toMatchObject({ begunAt: null, conclusion: null });
+    await engine.set(false);
+    await engine.look();
+    expect(first?.conclusion).toBe('cancelled');
+    await engine.until('2026-12-02T20:00');
+    await engine.set(true);
+    await engine.until('2026-12-02T23:00');
+    expect(
+      engine
+        .caughtUp()
+        .filter((run) => run.cron !== '')
+        .map((run) => run.conclusion),
+    ).toEqual(['cancelled', 'success']);
+  });
+
   it('has written down what it turns off before the first one is off', async () => {
     const engine = new Engine([daily, weekly], '2026-12-01T00:00');
     await engine.set(false);
