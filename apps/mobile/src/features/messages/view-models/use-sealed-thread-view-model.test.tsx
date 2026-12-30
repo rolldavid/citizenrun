@@ -321,6 +321,33 @@ describe('a private chat on this device', () => {
     expect(routerCalls).toEqual([{ op: 'replace', path: `/chats/dm/${ID}` }]);
   });
 
+  it('stays on screen while the device reads a request it has just opened', async () => {
+    answer(conversation({ state: 'request_incoming', canSend: false }));
+    const open = privateChats(FIXTURE_USER_ID);
+    const { data, result } = await render(open);
+    expect(data().composer.mode).toBe('request');
+    const lines = [privateText({ message: FIRST, body: 'Hello' })];
+    let read = (): void => undefined;
+    const reading = new Promise<void>((resolve) => {
+      read = resolve;
+    });
+    const thread = open.chats.thread.getMockImplementation();
+    open.chats.thread.mockImplementation(async (asked) => {
+      await reading;
+      return thread?.(asked) ?? null;
+    });
+    await run(() => {
+      open.now.chats = [{ ...known, isRequest: true }];
+      open.now.lines = lines;
+      open.tell();
+    });
+    expect(open.chats.thread).toHaveBeenCalled();
+    expect(result.current.status).toBe('ready');
+    expect(data().composer.mode).toBe('request');
+    await run(read);
+    expect(data().messages.items.map(({ message }) => message.body)).toEqual(['Hello']);
+  });
+
   it('says that another account has this name before the first text, and asks the server nothing for it', async () => {
     rememberRecipient(OTHER);
     const open = privateChats(FIXTURE_USER_ID, {

@@ -75,6 +75,8 @@ import { useOldMessages } from './use-old-messages';
 type Local = {
   /** Where the newest line stood as the chat was first drawn. */
   openedAt: number | null;
+  /** The page stood before the device had a chat of the two. */
+  openedWithout: boolean;
   sentHere: ReadonlySet<string>;
   answering: 'accept' | null;
   toast: ThreadToast | null;
@@ -84,6 +86,7 @@ type Local = {
 };
 const FRESH: Local = {
   openedAt: null,
+  openedWithout: false,
   sentHere: new Set(),
   answering: null,
   toast: null,
@@ -325,6 +328,9 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     [chats, chatId, showFailure],
   );
 
+  // A request the device has just opened arrives on a page that stands already: it stays, with whatever is
+  // open on it, while the first lines are read.
+  const isArriving = conversationId !== null && local.openedWithout && thread.isPending;
   const hasLines = list.data !== undefined && (threadId === null || thread.data !== undefined);
   const hasData =
     me !== null &&
@@ -336,7 +342,9 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     0,
   );
   const openedAt = local.openedAt ?? newestPlaced;
-  if (hasData && local.openedAt === null) setLocal((now) => ({ ...now, openedAt }));
+  if (hasData && local.openedAt === null) {
+    setLocal((now) => ({ ...now, openedAt, openedWithout: threadId === null }));
+  }
 
   const drawn = useMemo(
     () =>
@@ -608,7 +616,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const sources: QuerySource[] = [
     querySource(device),
     querySource(list),
-    ...(threadId === null ? [] : [querySource(thread)]),
+    ...(threadId === null || isArriving ? [] : [querySource(thread)]),
     querySource(conversationId === null ? lookup : conversationQuery),
     meSource,
   ];
