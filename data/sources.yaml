@@ -80102,32 +80102,28 @@
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 - id: il-county-2027
   kind: adapter
-  name: 'Illinois 2027 County Consolidated Election Candidate Filings'
-  publisher: 'Illinois County Clerks and Election Authorities'
+  name: 'Illinois 2027 Pike County Consolidated Election Candidate Filings'
+  publisher: 'Pike County Clerk'
   url: https://vr.platinumvrms.com/county/rslrequest/103?t=2
   terms_url: https://vr.platinumvrms.com/county/rslrequest/103?t=2
   terms_read_on: 2026-12-29
-  basis: 'Public Illinois county election authority candidate filing lists for the April 6, 2027 Consolidated Election (Pike Platinum VRMS HTML plus Kankakee, Peoria, LaSalle, and Ogle county lists); retains only public candidate names, offices, districts, filing dates, and ballot status.'
+  basis: 'Public Pike County Platinum VRMS candidate filing listing for the April 6, 2027 Illinois Consolidated Election; retains only public candidate names, offices, districts, filing dates, and ballot status.'
   licence_spdx: null
-  attribution: 'Illinois County Election Authorities'
+  attribution: 'Pike County Clerk'
   robots_checked_on: 2026-12-29
   ci_status: unknown
   state: IL
   hosts:
     - vr.platinumvrms.com
-    - www.kankakeecountyclerk.gov
-    - www.peoriaelections.gov
-    - lasallecountyil.gov
-    - www.oglecountyil.gov
   fetch_class: adapter
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
-  notes: 'Parses April 6, 2027 Illinois county consolidated candidate filings (Pike Platinum VRMS HTML plus Kankakee, Peoria, LaSalle regular/write-in, and Ogle rotated school lists) with single-token, placeholder, withdrawn, and cross-county district guards.'
+  notes: 'Parses April 6, 2027 Pike County Platinum VRMS HTML candidate filings with single-token, placeholder, withdrawn, and cross-county district guards.'
 - id: wi-local-2027
   kind: adapter
   name: 'Wisconsin 2027 Municipal Spring Election Candidate Filings'
   publisher: 'Wisconsin Municipal Clerks (Neenah and Eau Claire)'
-  url: https://www.ci.neenah.wi.us/common-council/
+  url: https://www.ci.neenah.wi.us/wp-content/uploads/2026/12/2027-Candidate-Listing-Spring-Election-updated-12-27-2026-1.pdf
   terms_url: https://www.ci.neenah.wi.us/common-council/
   terms_read_on: 2026-12-29
   basis: 'Public Wisconsin municipal clerk 2027 Spring Election candidate listings and noncandidacy notices (Neenah and Eau Claire); retains only public candidate names, aldermanic districts, filing dates, and ballot/noncandidacy status.'
@@ -80140,7 +80136,7 @@
   fetch_class: adapter
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
-  notes: 'Parses April 6, 2027 Wisconsin municipal candidate trackers (Neenah Common Council and Eau Claire City Council) and enforces the noncandidacy term-preservation guard so notices never shorten sitting terms.'
+  notes: 'Streams April 6, 2027 Wisconsin clerk candidate filing PDFs (Neenah Common Council and Eau Claire City Council), refuses to report empty without a clerk filing list, and enforces the noncandidacy term-preservation guard so notices never shorten sitting terms.'
 - id: mo-st-louis-2027
   kind: adapter
   name: 'City of St. Louis 2027 Municipal and School Candidate Filings'

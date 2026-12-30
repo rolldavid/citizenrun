@@ -1292,14 +1292,15 @@ describe('end-to-end runStateResults and deriveHolders guards', () => {
     });
 
     // Contests targeting explicit ward/district offices, placeholder-replaced Clay Center wards,
-    // and at-large USD 411 map with standard 4-segment source_key and certified: false, while
-    // multi-contest whole-unit boards (including Butler CC's At-Large + District 1 Position 1)
-    // share the 4-part contest key and are held back until a seat column is added.
-    expect(outcome.rows).toHaveLength(7);
-    expect(outcome.coverage.mapped).toBe(7);
+    // and at-large USD 411 map with standard 4-segment source_key, while multi-contest whole-unit
+    // boards (school boards, Butler CC, Water District 1) map with distinct 5-segment seat keys;
+    // all 19 rows remain certified: false and seat zero holders.
+    expect(outcome.rows).toHaveLength(19);
+    expect(outcome.coverage.mapped).toBe(19);
     expect(outcome.rows.every((r) => !r.certified)).toBe(true);
-    expect(outcome.rows.every((r) => r.source_key.split('|').length === 4)).toBe(true);
-    expect(new Set(outcome.rows.map((r) => r.office_key)).size).toBe(7);
+    expect(new Set(outcome.rows.map((r) => r.source_key)).size).toBe(19);
+    expect(outcome.rows.filter((r) => r.source_key.split('|').length === 4)).toHaveLength(8);
+    expect(outcome.rows.filter((r) => r.source_key.split('|').length === 5)).toHaveLength(11);
     expect(outcome.rows.map((r) => r.office_key)).toEqual(
       expect.arrayContaining([
         'ks-overland-park-city-city-council-ward-1',

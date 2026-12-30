@@ -459,4 +459,59 @@ describe('January organization-meeting discovery round', () => {
       maxPublicationLagDays: 15,
     });
   });
+
+  it('probes January 2027 organizational meetings from checkMinutesBody for eligible units and skips odd-year PA boroughs', async () => {
+    const janDocUrl = `${SITE}/AgendaCenter/ViewFile/Minutes/_01052027-409`;
+    const civicPlusProbe = `${SITE}/AgendaCenter/Search/?term=&CIDs=all,&startDate=01/01/2027&endDate=01/31/2027&dateRange=&dateSelector=`;
+    const probedUrls: string[] = [];
+
+    const bucket = createMemoryBucket();
+    const fetcher = scriptFetcher(bucket, (req) => {
+      probedUrls.push(req.url);
+      if (req.url === INDEX_URL) {
+        return {
+          body: '<html><body><h1>Minutes</h1><p>No January link yet</p></body></html>',
+          contentType: HTML,
+        };
+      }
+      if (req.url === civicPlusProbe) {
+        return {
+          body: `<html><body><a href="${janDocUrl}">Organizational Meeting Minutes</a></body></html>`,
+          contentType: HTML,
+        };
+      }
+      if (req.url === janDocUrl) {
+        return {
+          body: documentHtml(AGREED_TEXT),
+          contentType: HTML,
+        };
+      }
+      return undefined;
+    });
+
+    const ctx = s09Context(bucket, fetcher, { now: '2027-01-20T15:00:00.000Z' });
+    const nyCheck = await checkMinutesBody(ctx, 'NY', BODY, undefined, {
+      source_key: BODY.jurisdiction_key,
+      kind: 'township',
+      name: 'Fixture town',
+      website: `${SITE}/`,
+    });
+    expect(probedUrls).toContain(civicPlusProbe);
+    expect(nyCheck.counts['january_org_minutes']).toBe(1);
+    expect(nyCheck.row.documents.some((d) => d.url === janDocUrl && d.date === '2027-01-05')).toBe(
+      true,
+    );
+    expect(nyCheck.units.some((u) => u.date === '2027-01-05')).toBe(true);
+
+    // Pennsylvania boroughs organize only in even years, so 2027 must skip the January probe.
+    probedUrls.length = 0;
+    const paCheck = await checkMinutesBody(ctx, 'PA', BODY, undefined, {
+      source_key: BODY.jurisdiction_key,
+      kind: 'borough',
+      name: 'Fixture Borough',
+      website: `${SITE}/`,
+    });
+    expect(probedUrls).not.toContain(civicPlusProbe);
+    expect(paCheck.counts['january_org_minutes']).toBeUndefined();
+  });
 });

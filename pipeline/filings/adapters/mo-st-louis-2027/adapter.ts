@@ -1,14 +1,16 @@
 // City of St. Louis, Missouri 2027 Board of Election Commissioners candidate filing adapter
-// (`mo-st-louis-2027`). Extracts text-layer candidate entries from St. Louis's official PDF list
-// during `fetch` (stored as UTF-8 text in `raw/filings/MO/`) and parses primary and school board
-// entries synchronously in `parse` via `parseStLouisPrimaryFilings` / `parseStLouisSchoolFilings`.
+// (`mo-st-louis-2027`). Streams both St. Louis official PDF candidate lists in memory during
+// `fetch` (March 2, 2027 municipal primary and April 6, 2027 school board general, storing only
+// extracted UTF-8 JSON in `raw/filings/MO/` with zero raw PDFs left in cache) and parses both
+// synchronously in `parse` via `parseStLouisPrimaryFilings` / `parseStLouisSchoolFilings`.
 import { getDocumentProxy } from 'unpdf';
-import type { Fetcher, FetchResult } from '../../../lib/fetch/types.ts';
+import type { Fetcher, StreamResult } from '../../../lib/fetch/types.ts';
 import { putRawSnapshot } from '../../raw-snapshot.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type { AdapterContext, FilingAdapter, ParseResult, RawSnapshot } from '../../types.ts';
 import {
   MO_STL_PRIMARY_PDF_URL,
+  MO_STL_SCHOOL_PDF_URL,
   parseStLouisPrimaryFilings,
   parseStLouisSchoolFilings,
 } from './parse.ts';
@@ -17,15 +19,29 @@ import type { StLouisPdfEntry } from './parse.ts';
 export const MO_ST_LOUIS_2027_SOURCE_ID = 'mo-st-louis-2027';
 export const MO_ST_LOUIS_2027_STATE = 'MO';
 
-export type MoStLouis2027Envelope = {
-  readonly kind: 'primary' | 'school';
+const MAX_STL_PDF_BYTES = 10_000_000;
+
+export type MoStLouis2027Part = {
   readonly headerDate?: string | null;
   readonly sourceUrl?: string;
   readonly entries: readonly StLouisPdfEntry[];
 };
 
+export type MoStLouis2027Envelope =
+  | ({
+      readonly kind: 'primary';
+    } & MoStLouis2027Part)
+  | ({
+      readonly kind: 'school';
+    } & MoStLouis2027Part)
+  | {
+      readonly kind: 'combined';
+      readonly primary?: MoStLouis2027Part | null;
+      readonly school?: MoStLouis2027Part | null;
+    };
+
 const OFFICE_HEADING_RE =
-  /^(?:PRESIDENT\s+OF\s+THE\s+BOARD\s+OF\s+ALDERMEN|ALDERPERSON\s*,?\s*WARD\s+\d{1,2}.*|WARD\s+\d{1,2}.*|BOARD\s+OF\s+EDUCATION.*|SCHOOLS?\s+BOARD.*)$/iu;
+  /^(?:PRESIDENT\s+OF\s+THE\s+BOARD\s+OF\s+ALDERMEN|ALDERPERSON\s*,?\s*WARD\s+\d{1,2}.*|WARD\s+\d{1,2}.*|.*SCHOOLS?\s+BOARD.*|BOARD\s+OF\s+EDUCATION.*)$/iu;
 const CANDIDATE_LINE_RE =
   /^(\*)?\s*([A-Za-z][A-Za-z'’., -]{2,80}?)\s+(\d{1,2}\/\d{1,2}\/\d{2,4})$/u;
 
@@ -76,10 +92,34 @@ async function pdfBytesToLines(bytes: Uint8Array): Promise<readonly string[]> {
   return lines;
 }
 
+function isPart(value: unknown): value is MoStLouis2027Part {
+  if (typeof value !== 'object' || value === null) return false;
+  return Array.isArray((value as Record<string, unknown>)['entries']);
+}
+
 function isEnvelope(value: unknown): value is MoStLouis2027Envelope {
   if (typeof value !== 'object' || value === null) return false;
   const obj = value as Record<string, unknown>;
-  return (obj['kind'] === 'primary' || obj['kind'] === 'school') && Array.isArray(obj['entries']);
+  if (obj['kind'] === 'primary' || obj['kind'] === 'school') {
+    return isPart(obj);
+  }
+  if (obj['kind'] === 'combined') {
+    const primaryOk =
+      obj['primary'] === undefined || obj['primary'] === null || isPart(obj['primary']);
+    const schoolOk = obj['school'] === undefined || obj['school'] === null || isPart(obj['school']);
+    return primaryOk && schoolOk;
+  }
+  return false;
+}
+
+function partOpts(part: MoStLouis2027Part): {
+  readonly headerDate?: string | null;
+  readonly sourceUrl?: string;
+} {
+  return {
+    ...(part.headerDate !== undefined ? { headerDate: part.headerDate } : {}),
+    ...(part.sourceUrl !== undefined ? { sourceUrl: part.sourceUrl } : {}),
+  };
 }
 
 /** Pure synchronous parser for `mo-st-louis-2027` extracted text-layer JSON snapshots. */
@@ -97,17 +137,37 @@ export function parseMoStLouis2027(raw: Uint8Array): ParseResult {
   if (!isEnvelope(parsedJson)) {
     throw new FilingFormatError('mo-st-louis-2027 JSON snapshot has an invalid shape');
   }
-  const opts = {
-    ...(parsedJson.headerDate !== undefined ? { headerDate: parsedJson.headerDate } : {}),
-    ...(parsedJson.sourceUrl !== undefined ? { sourceUrl: parsedJson.sourceUrl } : {}),
+  if (parsedJson.kind === 'primary') {
+    return parseStLouisPrimaryFilings(parsedJson.entries, partOpts(parsedJson));
+  }
+  if (parsedJson.kind === 'school') {
+    return parseStLouisSchoolFilings(parsedJson.entries, partOpts(parsedJson));
+  }
+  const primaryOut =
+    parsedJson.primary !== undefined && parsedJson.primary !== null
+      ? parseStLouisPrimaryFilings(parsedJson.primary.entries, partOpts(parsedJson.primary))
+      : null;
+  const schoolOut =
+    parsedJson.school !== undefined && parsedJson.school !== null
+      ? parseStLouisSchoolFilings(parsedJson.school.entries, partOpts(parsedJson.school))
+      : null;
+  if (primaryOut === null && schoolOut === null) {
+    throw new FilingFormatError('mo-st-louis-2027 combined snapshot contains no filing lists');
+  }
+  return {
+    rows: [...(primaryOut?.rows ?? []), ...(schoolOut?.rows ?? [])],
+    errors: (primaryOut?.errors ?? 0) + (schoolOut?.errors ?? 0),
+    partyLabels: [
+      ...new Set([...(primaryOut?.partyLabels ?? []), ...(schoolOut?.partyLabels ?? [])]),
+    ].sort(),
+    statusLabels: [
+      ...new Set([...(primaryOut?.statusLabels ?? []), ...(schoolOut?.statusLabels ?? [])]),
+    ].sort(),
   };
-  return parsedJson.kind === 'primary'
-    ? parseStLouisPrimaryFilings(parsedJson.entries, opts)
-    : parseStLouisSchoolFilings(parsedJson.entries, opts);
 }
 
-function fetchError(
-  result: Exclude<FetchResult, { kind: 'ok' | 'not_modified' }>,
+function streamError(
+  result: Exclude<StreamResult, { kind: 'streamed' | 'not_modified' }>,
 ): FilingFetchError {
   switch (result.kind) {
     case 'disallowed':
@@ -119,36 +179,87 @@ function fetchError(
   }
 }
 
-/** Fetches St. Louis's 2027 candidate filing PDF, extracts its text-layer entries, and stores UTF-8 JSON. */
+async function streamPdfBytes(
+  fetcher: Fetcher,
+  url: string,
+): Promise<
+  | { readonly ok: true; readonly bytes: Uint8Array; readonly status: number }
+  | { readonly ok: false; readonly error: FilingFetchError }
+> {
+  const chunks: Uint8Array[] = [];
+  const res = await fetcher.stream(
+    {
+      url,
+      class: 'adapter',
+      state: MO_ST_LOUIS_2027_STATE,
+      purpose: `snapshot:${MO_ST_LOUIS_2027_SOURCE_ID}`,
+      maxBytes: MAX_STL_PDF_BYTES,
+      transientStream: true,
+    },
+    async (body) => {
+      for await (const chunk of body) {
+        if (!(chunk instanceof Uint8Array)) return 'abort';
+        chunks.push(chunk);
+      }
+      return 'done';
+    },
+  );
+  if (res.kind === 'not_modified') {
+    return { ok: false, error: new FilingFetchError('fetch_failed') };
+  }
+  if (res.kind !== 'streamed') {
+    return { ok: false, error: streamError(res) };
+  }
+  if (res.aborted || res.status !== 200) {
+    return { ok: false, error: new FilingFetchError('fetch_failed') };
+  }
+  return { ok: true, bytes: new Uint8Array(Buffer.concat(chunks)), status: res.status };
+}
+
+/**
+ * Streams both St. Louis 2027 candidate filing PDFs in memory (municipal primary + school board,
+ * leaving zero raw PDFs in cache), extracts their text-layer entries, and stores UTF-8 JSON.
+ */
 export async function fetchMoStLouis2027(
   ctx: AdapterContext,
   fetcher: Fetcher,
 ): Promise<RawSnapshot | null> {
-  const result = await fetcher.fetch({
-    url: MO_STL_PRIMARY_PDF_URL,
-    class: 'adapter',
-    state: MO_ST_LOUIS_2027_STATE,
-    purpose: `snapshot:${MO_ST_LOUIS_2027_SOURCE_ID}`,
-  });
-  if (result.kind === 'not_modified') return null;
-  if (result.kind !== 'ok') throw fetchError(result);
-  const rawBytes = await ctx.run.bucket.getBytes(result.cacheKey);
-  if (rawBytes === null) throw new FilingFetchError('fetch_failed');
-  const lines = await pdfBytesToLines(rawBytes);
+  const [primaryRes, schoolRes] = await Promise.all([
+    streamPdfBytes(fetcher, MO_STL_PRIMARY_PDF_URL),
+    streamPdfBytes(fetcher, MO_STL_SCHOOL_PDF_URL),
+  ]);
+  if (!primaryRes.ok && !schoolRes.ok) {
+    throw primaryRes.error;
+  }
+
+  const primaryEntries = primaryRes.ok
+    ? extractStLouisPdfEntries(await pdfBytesToLines(primaryRes.bytes))
+    : null;
+  const schoolEntries = schoolRes.ok
+    ? extractStLouisPdfEntries(await pdfBytesToLines(schoolRes.bytes))
+    : null;
+
   const envelope: MoStLouis2027Envelope = {
-    kind: 'primary',
-    sourceUrl: MO_STL_PRIMARY_PDF_URL,
-    entries: extractStLouisPdfEntries(lines),
+    kind: 'combined',
+    ...(primaryEntries !== null
+      ? { primary: { sourceUrl: MO_STL_PRIMARY_PDF_URL, entries: primaryEntries } }
+      : { primary: null }),
+    ...(schoolEntries !== null
+      ? { school: { sourceUrl: MO_STL_SCHOOL_PDF_URL, entries: schoolEntries } }
+      : { school: null }),
   };
+
   const body = new Uint8Array(Buffer.from(JSON.stringify(envelope), 'utf8'));
+  const url = primaryRes.ok ? MO_STL_PRIMARY_PDF_URL : MO_STL_SCHOOL_PDF_URL;
+  const status = primaryRes.ok ? primaryRes.status : schoolRes.ok ? schoolRes.status : 200;
   return putRawSnapshot(ctx.run.bucket, {
     state: MO_ST_LOUIS_2027_STATE,
     source: MO_ST_LOUIS_2027_SOURCE_ID,
     now: ctx.run.now,
     ext: 'txt',
     body,
-    url: MO_STL_PRIMARY_PDF_URL,
-    status: result.status,
+    url,
+    status,
   });
 }
 
