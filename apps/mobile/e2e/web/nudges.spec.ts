@@ -130,12 +130,12 @@ test.describe('a member who acts', () => {
   test('after_follow_office in the office footer slot', async ({ page }, testInfo) => {
     await freezeClock(page);
     await openOffice(page, readSeedFacts().officeWithDeadline);
-    const dealLine = page.getByTestId(office.dealLine);
+    const now = page.getByTestId(office.now);
     const actions = page.getByTestId(office.actions);
     const prompt = nudge(page, 'after_follow_office');
     await expect(prompt).toHaveCount(0);
     // Measured once the bar has gone: the page moves up when the bar leaves, not when the nudge comes.
-    const before = await boxOf(dealLine);
+    const before = await boxOf(now);
     await follow(page);
     await expect(prompt).toBeVisible();
     await expect(anyNudge(page)).toHaveCount(1);
@@ -151,7 +151,7 @@ test.describe('a member who acts', () => {
       expect(await precedes(prompt, actions)).toBe(true);
       expect(place.y + place.height).toBeLessThanOrEqual(card.y);
     }
-    const after = await boxOf(dealLine);
+    const after = await boxOf(now);
     for (const side of ['x', 'y', 'width', 'height'] as const) {
       expect(Math.abs(after[side] - before[side]), `the deal line's ${side}`).toBeLessThanOrEqual(
         STILL_PX,

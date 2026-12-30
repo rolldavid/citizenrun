@@ -1,4 +1,4 @@
-import { filledAt, formatDate, sentOrNull } from '@citizenrun/shared';
+import { filledAt, formatDate, sentOrNull, sureWindow, trackDispute } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -19,11 +19,8 @@ import { size, space } from '@/ui/tokens';
 import { KnownFacts } from './known-facts';
 import { planDeadline, planPhase, presentTrackFacts } from './present-run-plan';
 import type { BlockProps } from './run-plan-parts';
-import { SheetSource } from './source-row';
 
 type PlanHeaderBlockProps = BlockProps & {
-  /** Opens the sources of the closing date. */
-  onOpenDeadlineSources: () => void;
   /** What to do now: it stands right under the office, over its deadline. */
   nextStep?: ReactNode;
 };
@@ -39,15 +36,13 @@ const INCUMBENT: ViewStyle = { marginTop: space.x6 };
 
 /**
  * Blocks 1 and 2: what stands in the way of the plan, said first; then the office, whose name and
- * place are the way to its page, and the next step; then its deadline with its date, its confidence,
- * its source, the caution and the election office it means, on one card; then the dates of a holder's
- * own track.
+ * place are the way to its page, and the next step; then its deadline on one card, with the election
+ * office to ask where there is no date to give; then the dates of a holder's own track.
  */
 export function PlanHeaderBlock({
   data,
   t,
   ctx,
-  onOpenDeadlineSources,
   nextStep = null,
 }: PlanHeaderBlockProps): JSX.Element {
   const { declaration, plan } = data;
@@ -59,22 +54,26 @@ export function PlanHeaderBlock({
       : presentDeadlineBlock(
           {
             ...deadline,
-            onOpenSource: onOpenDeadlineSources,
             itemKey: `run:${declaration.id}:deadline`,
             // The day count changes with the clock: the id says so, and a journey's shot masks it.
             testID: 'run.deadline-live',
-            sourceTestID: 'run.deadline-source',
           },
           t,
           ctx,
         );
-  const electionOffice = presentElectionOffice(plan.electionOffice, t, ctx);
-  const notices: {
-    key: string;
-    kind: 'info' | 'warning';
-    text: string;
-    below?: JSX.Element;
-  }[] = [];
+  // The steps name the office to file with; it stands here only where the date is to be asked for.
+  const electionOffice =
+    block?.state === 'unknown' ? presentElectionOffice(plan.electionOffice, t) : null;
+  const { incumbentTrack: own } = plan;
+  const track =
+    own === null
+      ? []
+      : presentTrackFacts(
+          { ...own, ...sureWindow(own, trackDispute(own, plan.deadlineConflict)) },
+          t,
+          ctx,
+        );
+  const notices: { key: string; kind: 'info' | 'warning'; text: string }[] = [];
   if (ended) {
     notices.push({ key: 'ended', kind: 'info', text: t('run:notice.ended') });
   }
@@ -89,34 +88,18 @@ export function PlanHeaderBlock({
       }),
     });
   }
-  // Its last day while that is still to come: it says so with its source, and why there may be no
-  // election to plan for.
-  const ends = sentOrNull(plan.governmentEndsOn);
-  const endsOn = endedOn === null && ends !== null ? ends.value : null;
-  if (ends !== null && endsOn !== null) {
-    const date = formatDate(endsOn, ctx.locale, 'long');
+  // Its last day while that is still to come.
+  const endsOn = endedOn === null ? (sentOrNull(plan.governmentEndsOn)?.value ?? null) : null;
+  if (endsOn !== null) {
     notices.push({
       key: 'government-ends',
       kind: 'warning',
-      text:
-        plan.election === null
-          ? t('run:notice.governmentEndsNoElection', { date })
-          : t('run:notice.governmentEnds', { date }),
-      below: (
-        <SheetSource
-          proof={ends.meta}
-          t={t}
-          ctx={ctx}
-          onOpenSource={data.onOpenSource}
-          testID="run.notice-government-ends-source"
-        />
-      ),
+      text: t('run:notice.governmentEnds', { date: formatDate(endsOn, ctx.locale, 'long') }),
     });
   }
   if (endedOn === null && planPhase(data, ctx.now) === 'closed') {
     notices.push({ key: 'closed', kind: 'warning', text: t('run:notice.deadlinePassed') });
   }
-  // Of an office that is no longer listed no election is looked for.
   const retired = endedOn === null && declaration.office.retiredAt !== null;
   if (retired) {
     notices.push({ key: 'retired', kind: 'warning', text: t('office:notice.retired') });
@@ -147,7 +130,6 @@ export function PlanHeaderBlock({
               key={notice.key}
               kind={notice.kind}
               text={notice.text}
-              below={notice.below}
               testID={`run.notice-${notice.key}`}
             />
           ))}
@@ -176,12 +158,8 @@ export function PlanHeaderBlock({
       {nextStep}
       {block === null ? null : (
         <View style={DEADLINE}>
-          {/* A window nobody knows is headed by its field's name: the tag under it says it is not
-              known, and the block says so once. */}
           <DeadlineBlock
             {...block}
-            headline={block.state === 'unknown' ? t('office:field.filingDeadline') : block.headline}
-            // Whom the plan's "your election office" means, said once and first.
             office={
               electionOffice === null ? null : (
                 <ElectionOfficeRow
@@ -194,14 +172,10 @@ export function PlanHeaderBlock({
           />
         </View>
       )}
-      {plan.incumbentTrack === null ? null : (
+      {track.length === 0 ? null : (
         <View style={INCUMBENT}>
           <SectionHeader label={t('run:track.incumbent')} level={3} />
-          <KnownFacts
-            facts={presentTrackFacts(plan.incumbentTrack, t, ctx)}
-            idPrefix="run.incumbent"
-            t={t}
-          />
+          <KnownFacts facts={track} idPrefix="run.incumbent" />
         </View>
       )}
     </View>

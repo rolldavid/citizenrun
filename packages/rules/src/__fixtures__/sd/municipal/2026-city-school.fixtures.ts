@@ -1,9 +1,10 @@
 // The Secretary of State's 2026 city and school election calendars: the June 2 election under SL
-// 2025, ch 40 (petitions from February 2 to 5 p.m. on March 24, the Tuesday seventy days before)
-// and the November 3 election under SL 2026, ch 35 (from July 3 to 5 p.m. on August 18, the third
-// Tuesday of August). The calendar gives August 18 as the November withdrawal deadline too, where
-// SDCL 9-13-7.1 as amended gives the first Thursday after the filing deadline, so that case states
-// no withdrawal date.
+// 2025, ch 40 (5 p.m. on March 24, the Tuesday seventy days before) and the November 3 election
+// under SL 2026, ch 35 (5 p.m. on August 18, the third Tuesday of August). The calendar cites
+// SDCL 9-13-9's four-month rule for circulation (February 2 / July 3) where SDCL 9-13-37 sets
+// January 1 / June 1 in even-numbered years, and gives August 18 as the November withdrawal
+// deadline where SDCL 9-13-7.1 as amended gives the first Thursday after the filing deadline, so
+// those overridden fields are verified in the unit test rather than asserted from this calendar.
 import type { RulesFixture } from '../../../types.ts';
 import { municipalCases } from './offices.ts';
 
@@ -24,7 +25,6 @@ export const fixture: RulesFixture = {
       'sd-2026-muni-june',
       '2026-06-02',
       {
-        petitionOpens: '2026-02-02',
         closesOn: '2026-03-24',
         closesTime: '17:00',
         withdrawalDeadline: '2026-03-24',
@@ -34,7 +34,7 @@ export const fixture: RulesFixture = {
     ...municipalCases(
       'sd-2026-muni-november',
       '2026-11-03',
-      { petitionOpens: '2026-07-03', closesOn: '2026-08-18', closesTime: '17:00' },
+      { closesOn: '2026-08-18', closesTime: '17:00' },
       DATES,
     ),
   ],

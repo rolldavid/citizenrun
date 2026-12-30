@@ -102,7 +102,7 @@ async function write(
 
 async function counted(userId: string, switches = ON): Promise<number> {
   recorded.clear();
-  return countUnreadNotifications(recorded.db, userId, switches);
+  return countUnreadNotifications(recorded.db, userId, switches, NOW);
 }
 
 describe('the unread count behind hidden alerts', () => {
@@ -250,12 +250,12 @@ describe('the unread count behind hidden alerts', () => {
     ]);
     const newest = ids.slice(-5);
     const [during, after] = await Promise.all([
-      countUnreadNotifications(db, user.id, ON),
+      countUnreadNotifications(db, user.id, ON, NOW),
       db
         .update(notifications)
         .set({ readAt: NOW })
         .where(inArray(notifications.id, newest))
-        .then(() => countUnreadNotifications(db, user.id, ON)),
+        .then(() => countUnreadNotifications(db, user.id, ON, NOW)),
     ]);
     expect(after).toBe(5);
     expect(during).toBeGreaterThanOrEqual(5);

@@ -3185,6 +3185,38 @@
       "state": "IA",
       "status": "law",
       "notes": "Iowa Code 39.8 statutory end date for the 2024-2028 township term cycle."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/pay/ky-dlg.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Kentucky DLG 2026 statutory salary period end date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/pay/ky-dlg.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Kentucky statutory new-officer handover date for DLG salary step assignment."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/state-results/ny-dutchess.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "Statutory December 31, 2026 term end for 2025 two-year town and county seats under New York Even-Year Law (L. 2023, ch. 741)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-13",
+      "target": "pipeline/records/session-calendar.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Second Wednesday of January 2027: Illinois (Ill. Const. art. IV, sec. 5(a)), Michigan (Mich. Const. art. IV, sec. 13) and other 2027 regular legislative sessions convene."
     }
   ]
 }

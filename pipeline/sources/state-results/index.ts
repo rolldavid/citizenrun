@@ -121,8 +121,10 @@ import { SOURCE as nmSosResults } from './nm.ts';
 import { SOURCE as nvSosResults } from './nv.ts';
 import { nvClarkCountyResults } from './clark-county-nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
+import { nyDutchessResults } from './ny-dutchess.ts';
 import { nyGreeneResults } from './ny-greene.ts';
 import { nyOtsegoResults } from './ny-otsego.ts';
+import { nyWestchesterCanvassResults } from './ny-westchester-canvass.ts';
 import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
 import { ohCountyResults } from './oh-county-results.ts';
@@ -244,7 +246,14 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   NJ: [njDosResults],
   NM: [nmSosResults],
   NV: [nvSosResults, nvClarkCountyResults],
-  NY: [nySboeResults, nycSource, nyOtsegoResults, nyGreeneResults],
+  NY: [
+    nySboeResults,
+    nycSource,
+    nyOtsegoResults,
+    nyGreeneResults,
+    nyDutchessResults,
+    nyWestchesterCanvassResults,
+  ],
   OH: [ohSosResults, ohCountyResults, ohCountyCanvassResults],
   OK: [okSosResults],
   OR: [orSosResults, orCountyResults],
@@ -1745,6 +1754,7 @@ async function runSource(
               now: ctx.now,
               zone,
               storedDates: new Set(stored.keys()),
+              ...(source.backfillLimit !== undefined ? { limit: source.backfillLimit } : {}),
             })
           : []),
       ]),

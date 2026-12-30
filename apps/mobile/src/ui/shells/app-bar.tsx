@@ -19,7 +19,14 @@ import { size, space, z } from '@/ui/tokens';
 
 import { useBreakpoint } from './use-breakpoint';
 
-type BarAction = { icon: IconName; label: string; onPress: () => void; testID: string };
+type BarAction = {
+  icon: IconName;
+  label: string;
+  /** The action is on: a page that is saved. Its icon is the filled one the caller gives. */
+  selected?: boolean;
+  onPress: () => void;
+  testID: string;
+};
 
 type BarLook = Pick<IconButtonProps, 'variant' | 'ringInside'>;
 
@@ -250,6 +257,7 @@ function ScreenBar({
               icon={each.icon}
               {...barLook(onHero)}
               label={each.label}
+              {...(each.selected === undefined ? {} : { selected: each.selected })}
               testID={each.testID}
               onPress={each.onPress}
             />

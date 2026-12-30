@@ -217,7 +217,7 @@ describe('verified board sizes', () => {
     // Private municipal association rows from mma.org must never appear in verified board sizes.
     expect(
       file.sources.some((src) => {
-        const host = new URL(src.url).hostname;
+        const host = new URL(src.url).hostname.toLowerCase();
         return host === 'mma.org' || host.endsWith('.mma.org');
       }),
     ).toBe(false);

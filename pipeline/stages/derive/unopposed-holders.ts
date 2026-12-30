@@ -626,6 +626,7 @@ export function unopposedWinnersToResults(input: {
       winner: true,
     }));
 
+    const law = (group.statutoryBasis ?? '').trim();
     const parsed = BResultSchema.safeParse({
       source_key: sourceKey,
       office_key: group.officeSlug,
@@ -645,6 +646,15 @@ export function unopposedWinnersToResults(input: {
       certified: true,
       source_url: group.sourceUrl,
       checked_at: normalizeCheckedAt(input.checkedAt),
+      ...(law === ''
+        ? {}
+        : {
+            no_vote: {
+              seats: group.magnitude,
+              law: law.slice(0, 300),
+              law_url: null,
+            },
+          }),
     });
     if (!parsed.success) {
       skippedInvalid += group.winners.length;
@@ -883,12 +893,24 @@ export function resolveUnopposedWinnersToUnifiedInputs(input: {
       continue;
     }
 
+    const law = (winner.statutoryBasis?.trim() || resolvedRule.statute?.trim() || '').trim();
+    const rawStatuteUrl = resolvedRule.matchedRule?.statute_url ?? '';
+    const lawUrl = rawStatuteUrl !== '' ? rawStatuteUrl : null;
     inputs.push({
       officeSlug: office.slug,
       winner,
       ...(row.kind === undefined ? {} : { kind: row.kind }),
       ...(row.certified === undefined ? {} : { certified: row.certified }),
       dataset,
+      ...(law === ''
+        ? {}
+        : {
+            noVote: {
+              seats: winner.magnitude,
+              law,
+              lawUrl,
+            },
+          }),
     });
   }
 

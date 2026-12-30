@@ -194,15 +194,26 @@ describe('card checks', () => {
     ]);
   });
 
-  it('unknown is said once', () => {
+  it('no fact is said twice, and none is said to be missing', () => {
     for (const name of FIXTURE_NAMES) {
       const model = modelOf(RUN_AGAINST_FIXTURES[name]);
       const [first, second] = model.facts.map(factField);
-      const big = bigField(model.big);
-      expect(first, name).not.toBe(second);
-      expect([first, second], name).not.toContain(big);
+      if (second !== undefined) {
+        expect(first, name).not.toBe(second);
+      }
+      if (model.big !== null) {
+        expect([first, second], name).not.toContain(bigField(model.big));
+      }
     }
-    expect(bigField(modelOf(RUN_AGAINST_FIXTURES.allUnknown).big)).toBe('pay');
+  });
+
+  it('no card says that a fact is missing or where one was read', () => {
+    for (const name of FIXTURE_NAMES) {
+      const words = textsOf(markupOf(RUN_AGAINST_FIXTURES[name], 'light'))
+        .map((text) => text.content)
+        .join(' ');
+      expect(words, name).not.toMatch(/not known|(Pay|Filing|Votes)[^ ]*: |likely|confirm/iu);
+    }
   });
 
   it('a day count has its date', () => {
@@ -230,7 +241,7 @@ describe('card checks', () => {
         expect(contents, name).toContain(fact.dateLine);
         counted += 1;
       }
-      if (model.big.kind === 'figure' && bigField(model.big) === 'days') {
+      if (model.big?.kind === 'figure' && bigField(model.big) === 'days') {
         if (deadline === null) {
           throw new Error(`${name} counts days to a deadline it does not have`);
         }
@@ -391,13 +402,13 @@ describe('feed item checks', () => {
   it('the flag wins the one coral block', () => {
     const model = feedModelOf(FEED_RUN_AGAINST_FIXTURES.unpaidFlagWins);
     // The card has a status and may draw it, and its deadline is five days out.
-    expect(model.top.sticker).toBe('Likely open seat');
+    expect(model.top.sticker).toBe('Open seat');
     expect(model.facts[1]).toMatchObject({ value: '5', flag: true });
     const lines = feedLinesOf('unpaidFlagWins');
-    expect(lines).not.toContain('LIKELY OPEN SEAT');
+    expect(lines).not.toContain('OPEN SEAT');
     // The status stays where it always is, as the plain holder line.
-    expect(lines).toContain('Likely open seat');
-    expect(lines).toContain('holder not on the list');
+    expect(lines).toContain('Open seat');
+    expect(lines).toContain('seat is vacant');
     expect(lines).toContain('$0');
   });
 
@@ -426,7 +437,7 @@ describe('feed item checks', () => {
 
   it('each state reads as its fixture says', () => {
     expect(feedLinesOf('payUnknownFourLineTitle')).toEqual(
-      expect.arrayContaining(['about', '2,100', 'votes to win', 'Pay', 'not known yet']),
+      expect.arrayContaining(['about', '2,100', 'votes to win']),
     );
     expect(feedLinesOf('payUnknownFourLineTitle')).not.toContain('Carol Wynn');
     expect(feedLinesOf('perMeeting')).toEqual(
@@ -439,9 +450,7 @@ describe('feed item checks', () => {
     expect(feedLinesOf('filingClosed')).toEqual(
       expect.arrayContaining(['Filing has closed', 'closed', 'Filing']),
     );
-    expect(feedLinesOf('noElection')).toEqual(
-      expect.arrayContaining(['Election not known yet', 'not known yet', 'Next election']),
-    );
+    expect(feedLinesOf('noElection').join(' ')).not.toMatch(/election|filing|not known/iu);
     expect(feedLinesOf('noIssue')[0]).toBe('COUNTY OFFICE');
     expect(feedLinesOf('longestKickerAndSticker')[0]).toBe('CORPORATE SUBSIDIES');
     // The second holder line gives way to the figure tile; the name stays.

@@ -145,10 +145,13 @@ export function stripArCandidateTitles(raw: string): string {
   const leadingPatterns: readonly RegExp[] = [
     /^(?:County\s+)?Circuit\s+Clerk\s+/iu,
     /^County\s+(?:Clerk|Treasurer|Collector|Tax\s+Collector|Assessor|Coroner|Judge|Sheriff|Surveyor)\s+/iu,
-    /^City\s+(?:Clerk|Director|Attorney)\s+/iu,
+    /^(?:Circuit|District|Municipal)\s+Judge\s+/iu,
+    /^(?:City|Town)\s+(?:Council\s+(?:Member|Mbr\.?)|Councilmember|Alderman|Alderwoman|Alderperson|Clerk|Director|Attorney)\s+/iu,
+    /^State\s+(?:Representative|Rep\.?|Senator|Sen\.?)\s+/iu,
     /^Justice\s+of\s+the\s+Peace\s+/iu,
     /^J\.?P\.?\s+(?:(?:District\s+\d+|#?\d+|[IVX]{1,4})\s+)?/iu,
-    /^(?:Sheriff|Assessor|Treasurer|Collector|Coroner|Constable|Alderman|Alderwoman|Councilman|Councilwoman|Council\s+Member|Mayor|Hon\.?|Ms\.?|Mrs\.?|Mr\.?)\s+/iu,
+    /^(?:Council\s+(?:Member|Mbr\.?)|Councilmember|Alderman|Alderwoman|Alderperson|Councilman|Councilwoman)\s+/iu,
+    /^(?:Sheriff|Assessor|Treasurer|Collector|Coroner|Constable|Mayor|Judge|Hon\.?|Ms\.?|Mrs\.?|Mr\.?)\s+/iu,
   ];
   for (let pass = 0; pass < 2; pass += 1) {
     for (const pat of leadingPatterns) {

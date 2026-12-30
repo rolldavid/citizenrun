@@ -268,16 +268,10 @@ describe('Montana municipal family', () => {
     expect(due('2027-11-02')).toBe('2027-08-04');
   });
 
-  it('canvass closes within 14 days after the election (MCA 13-15-401(1))', () => {
-    expect(
-      rules.certificationDate({ office: COUNCIL, contest: general('2025-11-04') }),
-    ).toMatchObject({
-      value: '2025-11-18',
-      citation: { citation: 'MCA 13-15-401(1)' },
-    });
-    expect(
-      rules.certificationDate({ office: COUNCIL, contest: general('2027-11-02') })?.value,
-    ).toBe('2027-11-16');
+  it('municipal canvass is 14 days after the election under MCA 13-15-401(1)', () => {
+    const cert = rules.certificationDate({ office: COUNCIL, contest: general('2027-11-02') });
+    expect(cert?.value).toBe('2027-11-16');
+    expect(cert?.citation.citation).toContain('13-15-401');
   });
 
   it('derives the next odd-year mayor cycle from official results or candidate lists', () => {

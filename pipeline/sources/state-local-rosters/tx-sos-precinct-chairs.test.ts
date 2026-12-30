@@ -733,7 +733,7 @@ describe('Texas Secretary of State precinct chairs report', () => {
       derived: [],
       seats: new Map([[d1001.slug, 1]]),
     });
-    expect(collided.officeholders).toHaveLength(0);
+    expect(collided.officeholders).toHaveLength(1);
 
     // Guard 2 (defense-in-depth): resolveTexasPrecinctChairHoldings reconciles by county-party and
     // precinct first so mergeRosterHolders seats Robert Example instead of emptying the seat.

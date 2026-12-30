@@ -4,13 +4,12 @@ import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
 import { useFocusOnMount } from '@/ui/focus';
-import { space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
-import { EvidenceButton } from './evidence-button';
 import { WordSpace } from './fact-row';
 import { FigureCard, FigureHead } from './figure-head';
+import { Link } from './link';
 import { Text } from './text';
-import { UnderReview } from './under-review';
 
 export type MoneyRowProps = {
   /** Whose row it is, over the sentence; null for a row that names no one, which is its sentence. */
@@ -27,19 +26,18 @@ export type MoneyRowProps = {
   sideLine: string | null;
   /** Lines under the comparison, in the order given. */
   notes: readonly string[];
-  /** Opens the row's detail; null under review. */
-  receipt: { label: string; accessibilityLabel: string; onPress: () => void } | null;
-  underReview: boolean;
+  /** The committee's own page; null for a row of anyone else. */
+  committee: { label: string; said: string; href: string } | null;
   /** Reached by a deep link: focus moves here once. */
   focused: boolean;
   testID: string;
 };
 
-/** The id of the notice that stands in a held item's place in the Funding section. */
-const UNDER_REVIEW_ID = 'funding.under-review';
-
 const LINE: ViewStyle = { marginTop: space.x2 };
 const UNDER: ViewStyle = { marginTop: space.x1 };
+// The way to the committee's page, on a line as high as a target.
+const COMMITTEE: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const COMMITTEE_LINE = { role: 'caption' } as const;
 // A group that takes focus from code is no control, so it draws no ring of its own.
 const FOCUS_TARGET: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 
@@ -52,10 +50,9 @@ function FocusMover({ target }: { target: RefObject<ViewInstance | null> }): nul
 /**
  * C-MoneyRow: one filed fact about money, on a card of its own. The name and the amount lead, with
  * a thin bar under them; the whole sentence follows in the secondary caption with the comparison
- * and the notes, then the receipt row, the row's only target, which opens the detail. Every row is
- * drawn the same, in the text's ink: no channel, party or side has an icon or a color. A row with
- * no amount has no bar, and a row that names no one leads with its sentence. A held row is the
- * under-review notice and nothing else, in the row's place.
+ * and the notes, then the way to the committee's page, the row's only target. Every row is drawn the
+ * same, in the text's ink: no channel, party or side has an icon or a color. A row with no amount has
+ * no bar, and a row that names no one leads with its sentence.
  */
 export function MoneyRow({
   name,
@@ -63,20 +60,11 @@ export function MoneyRow({
   line,
   sideLine,
   notes,
-  receipt,
-  underReview,
+  committee,
   focused,
   testID,
 }: MoneyRowProps): JSX.Element {
   const group = useRef<ViewInstance>(null);
-
-  if (underReview) {
-    return (
-      <View testID={testID}>
-        <UnderReview text={line} testID={UNDER_REVIEW_ID} />
-      </View>
-    );
-  }
 
   // What the row says: its sentence, its comparison and its notes, one after another.
   const said = [line, ...(sideLine === null ? [] : [sideLine]), ...notes].join(' ');
@@ -114,8 +102,16 @@ export function MoneyRow({
             </Text>
           </View>
         ))}
-        {receipt === null ? null : (
-          <EvidenceButton receipt={receipt} testID={`${testID}-receipt`} />
+        {committee === null ? null : (
+          <Link
+            href={committee.href}
+            row={COMMITTEE}
+            line={COMMITTEE_LINE}
+            label={committee.said}
+            testID={`${testID}-committee`}
+          >
+            {committee.label}
+          </Link>
         )}
       </FigureCard>
     </View>

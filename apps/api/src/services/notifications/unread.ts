@@ -1,5 +1,12 @@
-import { alertTypesOn, hiddenAlertIds, listedNotificationSql } from '@citizenrun/db';
-import type { AlertSwitches, Db, Tx } from '@citizenrun/db';
+import {
+  OLDER_APP,
+  REMINDER_MAY_HIDE,
+  alertTypesOn,
+  hiddenAlertIds,
+  hiddenReminderIds,
+  listedNotificationSql,
+} from '@citizenrun/db';
+import type { AlertSwitches, Db, NoticeReader, Tx } from '@citizenrun/db';
 import { UNREAD_NOTIFICATIONS_CAP } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 
@@ -14,28 +21,39 @@ type AlertDbRow = { id: string; type: string; target: unknown };
 const ALERT_STEP = UNREAD_NOTIFICATIONS_CAP;
 
 /**
- * Rows of the user with read_at null that Activity lists, counted up to UNREAD_NOTIFICATIONS_CAP.
- * The vote and money rows are read newest first, ALERT_STEP at a time, past those that are hidden,
- * until the cap is reached or none is left; when the other rows reach it, none of them is read. In a
- * transaction, `switches` is what `readAhead` read before it opened.
+ * Rows of the user with read_at null that Activity lists for `reader`, counted up to
+ * UNREAD_NOTIFICATIONS_CAP. The vote and money rows are read newest first, ALERT_STEP at a time,
+ * past those that are hidden, until the cap is reached or none is left; when the other rows reach
+ * it, none of them is read. In a transaction, `switches` is what `readAhead` read before it opened.
  */
 export async function countUnreadNotifications(
   db: Db | Tx,
   userId: string,
   switches: AlertSwitches,
+  now: Date,
+  reader: NoticeReader = OLDER_APP,
 ): Promise<number> {
   const listed = listedNotificationSql(userId);
-  // index: notifications_unread
-  const rows = await db.execute<{ n: number }>(
-    sql`select count(*)::int as n from (
-          select 1 from notifications n
-          where n.user_id = ${userId}::uuid and n.read_at is null
-            and n.type not in ('new_vote', 'new_money') and ${listed}
-          limit ${UNREAD_NOTIFICATIONS_CAP}
-        ) t`,
+  const own = sql`n.user_id = ${userId}::uuid and n.read_at is null`;
+  // index: notifications_unread, elections_pkey
+  const rows = await db.execute<{ n: number; reminders: string[] }>(
+    sql`select (select count(*)::int from (
+                  select 1 from notifications n
+                  where ${own} and n.type not in ('new_vote', 'new_money')
+                    and (${REMINDER_MAY_HIDE}) is not true and ${listed}
+                  limit ${UNREAD_NOTIFICATIONS_CAP}
+                ) t) as n,
+               array(select n.id from notifications n
+                     where ${own} and ${REMINDER_MAY_HIDE} and ${listed}
+                     limit ${UNREAD_NOTIFICATIONS_CAP}) as reminders`,
     'objects',
   );
   let shown = rows[0]?.n ?? 0;
+  const reminders = rows[0]?.reminders ?? [];
+  if (reminders.length > 0 && shown < UNREAD_NOTIFICATIONS_CAP) {
+    const hidden = new Set(await hiddenReminderIds(db, userId, reader, now));
+    shown += reminders.filter((id) => !hidden.has(id)).length;
+  }
   const types = await alertTypesOn(switches);
   let before: string | null = null;
   let more = types.length > 0;

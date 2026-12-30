@@ -36,6 +36,15 @@ function namedSubject(named: Named, days: number, t: NotificationsT): string {
     : t('notifications:emailDeadlineReminder.subject', { office, count: days, ...PLAIN_TEXT });
 }
 
+function unsettledSubject(named: Named | null, t: NotificationsT): string {
+  return named === null
+    ? t('notifications:emailDeadlineReminder.subjectUnsettledGeneric', PLAIN_TEXT)
+    : t('notifications:emailDeadlineReminder.subjectUnsettled', {
+        office: named.office,
+        ...PLAIN_TEXT,
+      });
+}
+
 // The date, the closing time only when it is sourced (LR-2), the confidence and source of the
 // selected track when there is one, and the caution sentence (D-515).
 function namedParagraphs(named: Named, locale: string, t: NotificationsT): string[] {
@@ -69,20 +78,23 @@ function namedParagraphs(named: Named, locale: string, t: NotificationsT): strin
 /**
  * The opt-in filing-deadline reminder: the office, the date, the closing time or that it
  * is not known, the confidence, the source and the caution, with a button to the run plan. The
- * generic form for a private declaration names no office, slug or date and links to the profile.
+ * generic form for a private declaration names no office, slug or date and links to the profile. Where
+ * sources differ on the day, that it is not settled, and no day.
  * The footer carries the address, why, the unsubscribe link and the settings link.
  */
 export function deadlineReminderParts(data: Data, t: NotificationsT): EmailParts {
-  const { named } = data;
-  const subject =
-    named === null
+  const { named, unsettled } = data;
+  const subject = unsettled
+    ? unsettledSubject(named, t)
+    : named === null
       ? t('notifications:emailDeadlineReminder.subjectGeneric', {
           count: data.days,
           ...PLAIN_TEXT,
         })
       : namedSubject(named, data.days, t);
-  const paragraphs =
-    named === null
+  const paragraphs = unsettled
+    ? [t('notifications:emailDeadlineReminder.unsettledBody', PLAIN_TEXT)]
+    : named === null
       ? [
           t('notifications:emailDeadlineReminder.genericBody', PLAIN_TEXT),
           t('notifications:emailDeadlineReminder.caution', PLAIN_TEXT),

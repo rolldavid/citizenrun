@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { jurisdiction, office } from '../../bundle/testing/rows.ts';
+import { bodyOfficeOf } from '../../stages/local/bodies.ts';
+import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import {
   OR_METRO_COUNCIL,
   OR_METRO_COUNCIL_URL,
@@ -53,5 +56,61 @@ describe('or-metro-council', () => {
         readOn: '2026-12-23',
       }),
     ).toBeNull();
+  });
+
+  it('places Council President and Districts 1-6 onto Metro Council offices', () => {
+    const fullHtml = `
+      <html><body>
+        <h3 class="card__title"><a href="/president"><span>Metro Council President Alex Rivera</span></a></h3>
+        <h3 class="card__title"><a href="/d1"><span>Metro Councilor Morgan Chen - District 1</span></a></h3>
+        <h3 class="card__title"><a href="/d2"><span>Metro Councilor Casey Patel - District 2</span></a></h3>
+        <h3 class="card__title"><a href="/d3"><span>Metro Councilor Jordan Vance - District 3</span></a></h3>
+        <h3 class="card__title"><a href="/d4"><span>Metro Councilor Taylor Brooks - District 4</span></a></h3>
+        <h3 class="card__title"><a href="/d5"><span>Metro Councilor Robin Ellis - District 5</span></a></h3>
+        <h3 class="card__title"><a href="/d6"><span>Metro Councilor Quinn Alvarez - District 6</span></a></h3>
+      </body></html>
+    `;
+    const parsed = parseOrMetroCouncilHtml(fullHtml, {
+      sourceUrl: OR_METRO_COUNCIL_URL,
+      readOn: '2026-12-23',
+    });
+    expect(parsed?.rows).toHaveLength(7);
+    const unit = jurisdiction('census:155003', {
+      state: 'OR',
+      kind: 'special_district',
+      name: 'Metro',
+      census_active: true,
+    });
+    const records = [
+      office('or-metro-council-president', {
+        title: 'Metro Council President',
+        jurisdiction_key: unit.source_key,
+        office_type_id: 'special-district-other',
+        seats: 1,
+      }),
+      ...[1, 2, 3, 4, 5, 6].map((n) =>
+        office(`or-metro-councilor-district-${String(n)}`, {
+          title: `Metro Councilor, District ${String(n)}`,
+          jurisdiction_key: unit.source_key,
+          office_type_id: 'special-district-other',
+          seats: 1,
+        }),
+      ),
+    ];
+    const holders = (parsed?.rows ?? [])
+      .map(directoryHolderOf)
+      .filter((r): r is NonNullable<typeof r> => r !== null);
+    const placed = placeDirectoryRows({
+      today: '2026-12-23',
+      checkedAt: '2026-12-23T09:00:00.000Z',
+      units: [unit],
+      records: new Map(records.map((r) => [r.slug, r])),
+      offices: records.map(bodyOfficeOf),
+      rows: holders,
+    });
+    expect(placed.holdings).toHaveLength(7);
+    expect(placed.holdings.map((h) => h.officeKey).sort()).toEqual(
+      records.map((r) => r.slug).sort(),
+    );
   });
 });

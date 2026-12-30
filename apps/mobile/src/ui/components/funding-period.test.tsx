@@ -34,18 +34,15 @@ type Group = FundingPeriodProps['groups'][number];
 
 const STATE_NAMES = [
   'covered',
-  'notCovered',
+  'noReport',
   'typeBreakdown',
-  'noneHeld',
   'groupShort',
   'groupAll',
   'groupLoadingMore',
   'groupMoreFailed',
-  'groupUnchecked',
+  'noCommitteeMoney',
   'groupTopicRows',
   'stateScope',
-  'stateAsFiled',
-  'stateAsFiledNoSummary',
   'bundled',
   'platformTotal',
   'spending',
@@ -57,13 +54,11 @@ const ALL: Readonly<Record<StateName, FundingPeriodProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PRESSABLE = '[role="button"], [role="link"], a, button';
-const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 // The two sentences the component says itself, when a page of rows did not load.
 const FAILED = "This didn't load.";
 const RETRY = 'Try again';
-const UNKNOWN = 'not known yet';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -119,7 +114,7 @@ function given(props: FundingPeriodProps): Set<string> {
   if (glance !== null) {
     for (const figure of [...(glance.raised === null ? [] : [glance.raised]), ...glance.beside]) {
       add(figure.label);
-      add(figure.value ?? UNKNOWN);
+      add(figure.value);
     }
     glance.lines.forEach(add);
     add(glance.day);
@@ -127,28 +122,22 @@ function given(props: FundingPeriodProps): Set<string> {
   }
   for (const part of props.parts ?? []) {
     add(part.label);
-    add(part.value ?? UNKNOWN);
+    add(part.value);
   }
   for (const total of props.totals) {
     add(total.text);
-    add(total.report?.label);
   }
   add(props.coverageLine);
   for (const group of [...props.groups, ...(props.scopeGroups ?? [])]) {
     add(group.heading.text);
-    add(group.siteLink?.label);
-    add(group.siteLink?.host);
     for (const row of group.rows) {
       add(row.name);
       add(row.figure?.text);
       add(row.line);
       add(row.sideLine);
       row.notes.forEach(add);
-      add(row.receipt?.label);
+      add(row.committee?.label);
     }
-    add(group.noneLine?.text);
-    add(group.noneLine?.report?.label);
-    add(group.uncheckedLine);
     add(group.topicRows?.note);
     add(group.showAll?.label);
     add(group.more?.moreLabel);
@@ -232,12 +221,6 @@ describe('FundingPeriod', () => {
           expect(root.style.gap, name).toBe(`${String(space.x6)}px`);
           // Each total is a sentence in body, or a quiet one in the secondary caption.
           for (const total of fixture.totals) {
-            if (total.underReview) {
-              // A held total is the notice in the total's place.
-              const notice = within(root).getAllByText(total.text)[0];
-              expect(notice?.closest('[role="status"]'), name).not.toBeNull();
-              continue;
-            }
             const line = within(root).getByText(total.text);
             expect(parseFloat(line.style.fontSize), name).toBeCloseTo(
               (total.quiet ? 13 : 16) * scale,
@@ -280,8 +263,8 @@ describe('FundingPeriod', () => {
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.funding-period-${kebab(state)}`);
     }
-    expect(STATES.notCovered.groups).toHaveLength(0);
-    expect(STATES.notCovered.totals).toHaveLength(0);
+    expect(STATES.noReport.groups).toHaveLength(0);
+    expect(STATES.noReport.totals).toHaveLength(0);
     expect(STATES.typeBreakdown.totals.map((total) => total.id)).toEqual([
       'typeBreakdown',
       'typeBreakdownRow',
@@ -294,12 +277,12 @@ describe('FundingPeriod', () => {
     expect(onlyGroup('groupAll').more?.status).toBe('idle');
     expect(onlyGroup('groupLoadingMore').more?.status).toBe('loading');
     expect(onlyGroup('groupMoreFailed').more?.status).toBe('failed');
-    // No id stands twice on a page that draws every state, but the one every held item shares.
+    // No id stands twice on a page that draws every state.
     const ids = STATE_NAMES.flatMap((state) =>
       [draw(ALL[state]), ...draw(ALL[state]).querySelectorAll('[data-testid]')].map(
         (part) => part.getAttribute('data-testid') ?? '',
       ),
-    ).filter((id) => id !== 'funding.under-review');
+    );
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) {
       expect(id).toMatch(TEST_ID);
@@ -328,15 +311,8 @@ describe('FundingPeriod', () => {
       null,
       null,
     ]);
-    // A payment opens its filing; a subtotal and the people's total open nothing.
-    expect(items.map((item) => item.querySelector('[role="button"]') !== null)).toEqual([
-      false,
-      true,
-      true,
-      false,
-      true,
-      false,
-    ]);
+    // No row opens anything.
+    expect(block.querySelectorAll(PRESSABLE)).toHaveLength(0);
     // Every named row is drawn the same: one size, one weight, one color, no mark for a purpose.
     const lines = items.slice(0, -1).map((item) => item.querySelector<HTMLElement>('[dir="auto"]'));
     expect(new Set(lines.map((line) => line?.style.fontFamily)).size).toBe(1);
@@ -345,14 +321,14 @@ describe('FundingPeriod', () => {
     expect(block.querySelector('img, [role="meter"], [role="progressbar"]')).toBeNull();
   });
 
-  it("the scope's groups follow the period's own, and stand when the period is not covered", () => {
+  it("the scope's groups follow the period's own, and stand when the period has no report", () => {
     const [lobbying] = STATES.scopeGroup.scopeGroups;
     if (lobbying === undefined) {
       throw new Error('the state has no group of the scope');
     }
-    // Not covered: the one line, no group of the period, and the scope's group after the line.
+    // No report: the one line, no group of the period, and the scope's group after the line.
     const bare = draw(STATES.scopeGroup);
-    const line = within(bare).getByText('Funding for this office is not covered yet.');
+    const line = within(bare).getByText('The campaign declared it would stay under $1,000.');
     const block = within(bare).getByTestId(lobbying.testID);
     expect(line.compareDocumentPosition(block)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(within(block).getByRole('heading', { level: 3 }).textContent).toBe(
@@ -360,13 +336,13 @@ describe('FundingPeriod', () => {
     );
     expect(within(block).getAllByRole('listitem')).toHaveLength(2);
     expect(within(bare).getAllByRole('heading', { level: 3 })).toHaveLength(1);
-    // Covered: after the last group of the period.
+    // With a report: after the last group of the period.
     const covered = draw({ ...STATES.spending, scopeGroups: [lobbying] });
     const own = within(covered).getByTestId('gallery.funding-period-spending-group-spending');
     expect(own.compareDocumentPosition(within(covered).getByTestId(lobbying.testID))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
-    // A period that is not covered draws none of its own groups even when it is given some.
+    // A period with no report draws none of its own groups even when it is given some.
     const held = draw({ ...STATES.scopeGroup, groups: STATES.spending.groups });
     expect(within(held).queryByTestId('gallery.funding-period-spending-group-spending')).toBeNull();
   });
@@ -383,10 +359,10 @@ describe('FundingPeriod', () => {
     const first = within(root).getByTestId(onlyGroup('covered').testID);
     expect(raised.compareDocumentPosition(block)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(block.compareDocumentPosition(first)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    // Nothing without it, and nothing in a period that is not covered.
+    // Nothing without it, and nothing in a period with no report.
     expect(within(draw(STATES.covered)).queryByTestId('funding.sources')).toBeNull();
     expect(
-      within(draw({ ...STATES.notCovered, sources })).queryByTestId('funding.sources'),
+      within(draw({ ...STATES.noReport, sources })).queryByTestId('funding.sources'),
     ).toBeNull();
     expect(
       within(draw({ ...STATES.covered, sources: null })).queryByTestId('funding.sources'),
@@ -402,9 +378,7 @@ describe('FundingPeriod', () => {
         if (group.rows.length > 0) {
           // The rows are a list named by the group's heading.
           const list = inside.getByRole('list', { name: group.heading.text });
-          expect(within(list).getAllByRole('group'), state).toHaveLength(
-            group.rows.filter((row) => !row.underReview).length,
-          );
+          expect(within(list).getAllByRole('group'), state).toHaveLength(group.rows.length);
         }
         // "Show all", "Show more" and "Show fewer" are buttons named by their words.
         if (group.showAll !== null && group.more === null) {
@@ -416,39 +390,7 @@ describe('FundingPeriod', () => {
             group.more.status === 'idle',
           );
         }
-        if (group.noneLine?.report != null) {
-          expect(
-            within(inside.getByTestId(group.partTestIDs.noneLine)).getByRole('button', {
-              name: group.noneLine.report.label,
-            }),
-            state,
-          ).toBeDefined();
-        }
       }
-      for (const total of fixture.totals) {
-        if (total.report !== null && total.reportTestID !== null) {
-          const control = inside.getByTestId(total.reportTestID);
-          expect(control.getAttribute('role'), state).toBe('button');
-          expect(control.getAttribute('aria-label'), state).toBe(total.report.label);
-        }
-      }
-      // Each receipt row is a button named in words.
-      const receipts = [...fixture.groups, ...(fixture.scopeGroups ?? [])].flatMap((group) =>
-        group.rows.filter((row) => row.receipt !== null),
-      );
-      const longLabel = 'Filings · reports through Wednesday, September 30, 2026, for this row';
-      const shortLabel = 'Filings, for this row';
-      // A row of a filed fact with no through-date carries the short name.
-      const short = receipts.filter((row) => row.receipt?.accessibilityLabel === shortLabel);
-      expect(inside.queryAllByRole('button', { name: longLabel }), state).toHaveLength(
-        receipts.length - short.length,
-      );
-      expect(inside.queryAllByRole('button', { name: shortLabel }), state).toHaveLength(
-        short.length,
-      );
-      expect(short.length > 0, state).toBe(
-        state === 'bundled' || state === 'spending' || state === 'scopeGroup',
-      );
     }
   });
 
@@ -477,13 +419,6 @@ describe('FundingPeriod', () => {
           group.more?.status === 'idle',
         );
         expect(block.queryByTestId(parts.showFewer) !== null, state).toBe(group.more !== null);
-        expect(block.queryByTestId(parts.noneLine) !== null, state).toBe(group.noneLine !== null);
-        expect(block.queryByTestId(parts.noneReport) !== null, state).toBe(
-          group.noneLine != null && !group.noneLine.underReview && group.noneLine.report !== null,
-        );
-        expect(block.queryByTestId(parts.unchecked) !== null, state).toBe(
-          group.uncheckedLine !== null,
-        );
       }
       // Everything a person can press carries an id.
       for (const element of root.querySelectorAll(PRESSABLE)) {
@@ -514,11 +449,7 @@ describe('FundingPeriod', () => {
       }
     }
     vi.useRealTimers();
-    // Where motion is allowed, a press moves a receipt row, and nothing moves by itself.
-    const row = onlyGroup('groupShort').rows[0];
-    draw(STATES.groupShort, {}, { pressed: true });
-    const receipt = screen.getByTestId(`${row?.testID ?? ''}-receipt`);
-    expect(receipt.querySelector<HTMLElement>('[style*="transform"]')?.style.transform).toBe(MOVED);
+    // Nothing moves by itself.
     const still = draw(STATES.covered);
     for (const part of still.querySelectorAll<HTMLElement>('*')) {
       expect(AT_REST).toContain(part.style.transform);
@@ -531,7 +462,7 @@ describe('FundingPeriod', () => {
       const root = draw(ALL[state]);
       const controls = [...root.querySelectorAll<HTMLElement>(PRESSABLE)];
       for (const control of controls) {
-        // A receipt row is a target high; a small button is pressed past its drawing up to one.
+        // A small button is pressed past its drawing up to a target's height.
         expect(
           targetHeight(control),
           `${state} ${control.getAttribute('data-testid') ?? ''}`,
@@ -567,14 +498,12 @@ describe('FundingPeriod', () => {
       for (const node of words(root)) {
         expect(allowed.has(node.textContent), `${state}: ${node.textContent}`).toBe(true);
       }
-      // A group holds its heading, its rows, its one line and its controls, and nothing between.
+      // A group holds its heading, its rows and its controls, and nothing between.
       for (const group of fixture.groups) {
         const block = within(root).getByTestId(group.testID);
         const drawn = words(block).map((node) => node.textContent);
         expect(drawn[0], state).toBe(group.heading.text);
-        expect(drawn[1], state).toBe(
-          group.rows[0]?.name ?? group.rows[0]?.line ?? group.noneLine?.text ?? group.uncheckedLine,
-        );
+        expect(drawn[1], state).toBe(group.rows[0]?.name ?? group.rows[0]?.line);
       }
     }
   });
@@ -593,80 +522,6 @@ describe('FundingPeriod', () => {
     fireEvent.click(within(root).getByTestId(`${STATES.stateScope.glance.testID}-more`));
     expect(within(root).getByText(String(summary))).toBeTruthy();
     expect(root.textContent).not.toMatch(/raised|raising/i);
-  });
-
-  it.each([
-    ['as filed under the summary', 'stateAsFiled'],
-    ['as filed with no summary', 'stateAsFiledNoSummary'],
-  ] as const)('%s', (_name, state) => {
-    const root = draw(STATES[state]);
-    const summary = state === 'stateAsFiled';
-    const note = within(root).getByText('Totals for this state are shown as filed.');
-    const order = words(root);
-    if (summary) {
-      const amounts = within(root).getByTestId(STATES.stateAsFiled.glance.testID);
-      expect(amounts.compareDocumentPosition(note)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-      expect(amounts.textContent).toContain('$184,500');
-    } else {
-      expect(order[0]).toBe(note);
-    }
-    expect(note.style.fontSize).toBe('13px');
-    expect(note.style.color).toBe(written(color.light.textSecondary));
-  });
-
-  it('see all after the rows', () => {
-    const group = onlyGroup('stateScope');
-    if (group.siteLink === null) throw new Error('missing site link');
-    const root = draw({
-      ...STATES.stateScope,
-      groups: [{ ...group, siteLink: { ...group.siteLink, testID: 'funding.state-see-all' } }],
-    });
-    const items = within(root).getAllByRole('listitem');
-    expect(items).toHaveLength(5);
-    const link = within(root).getByRole('link', {
-      name: 'See all on the state site disclosure.example.org, opens in your browser',
-    });
-    expect(link).toBe(within(root).getByTestId('funding.state-see-all'));
-    expect(items.at(-1)?.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(link.getAttribute('href')).toBe('https://disclosure.example.org/search');
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer nofollow');
-    expect(link.getAttribute('target')).toBe('_blank');
-    const label = within(link).getByText('See all on the state site');
-    const host = within(link).getByText('disclosure.example.org');
-    // One space stands between them, so the link's text reads as its name does.
-    expect(link.textContent).toBe('See all on the state site disclosure.example.org');
-    expect(label.compareDocumentPosition(host)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(label.style.fontSize).toBe('16px');
-    expect(host.style.fontSize).toBe('12px');
-    expect(host.style.color).toBe(written(color.light.textSecondary));
-  });
-
-  it('names the state site link by every word it shows', () => {
-    for (const state of ['stateScope', 'stateAsFiled', 'stateAsFiledNoSummary'] as const) {
-      const group = onlyGroup(state);
-      if (group.siteLink === null) throw new Error('missing site link');
-      const link = within(draw(STATES[state])).getByTestId(group.siteLink.testID);
-      const name = link.getAttribute('aria-label') ?? '';
-      // The label and the site under it are both drawn in the link, so both are in its name.
-      expect(within(link).getByText(group.siteLink.label), state).toBeDefined();
-      expect(within(link).getByText(group.siteLink.host), state).toBeDefined();
-      expect(name.startsWith(`${group.siteLink.label} ${group.siteLink.host}`), state).toBe(true);
-      expect(name, state).toBe(
-        `${group.siteLink.label} ${group.siteLink.host}, opens in your browser`,
-      );
-    }
-  });
-
-  it('no site link elsewhere', () => {
-    for (const state of STATE_NAMES) {
-      const root = draw(ALL[state]);
-      for (const group of ALL[state].groups) {
-        const block = within(root).getByTestId(group.testID);
-        expect(
-          within(block).queryAllByRole('link', { name: /See all on the state site/ }),
-        ).toHaveLength(group.id === 'state' ? 1 : 0);
-      }
-    }
   });
 
   it('the Form 3L group', () => {
@@ -705,20 +560,18 @@ describe('FundingPeriod', () => {
       'Cash on hand',
       '$344,700',
       glance.day,
-      'What is behind these amounts',
+      'See the details',
     ]);
     fireEvent.click(inside.getByTestId(`${glance.testID}-more`));
     expect(
       inside.getByTestId('gallery.funding-period-covered-from-committees').textContent,
     ).toMatch(/Committees\s*\$180,000/);
     expect(raised.textContent).toContain(glance.detail?.lines[0]);
-    // The amount that is not known says so: no zero, and none worked out from the other two.
+    // An amount nobody filed has no place: no zero, and none worked out from the other two.
     const partly = draw(STATES.typeBreakdown);
     fireEvent.click(within(partly).getByTestId(`${STATES.typeBreakdown.glance.testID}-more`));
-    const people = within(partly).getByTestId(
-      'gallery.funding-period-type-breakdown-from-individuals',
-    );
-    expect(people.textContent).toMatch(/Named gifts\s*not known yet/);
+    expect(within(partly).queryByText('Named gifts')).toBeNull();
+    expect(partly.textContent).not.toMatch(/not known/i);
     // Nothing sent: no figure and no empty block.
     const none = draw({ ...STATES.covered, glance: null });
     expect(within(none).queryByText('Raised, 2025-26')).toBeNull();
@@ -729,13 +582,13 @@ describe('FundingPeriod', () => {
       glance: null,
       parts: [
         { id: 'committees', label: 'From committees', value: '$1,050,000,000', testID: 'part-a' },
-        { id: 'individuals', label: 'Named gifts', value: null, testID: 'part-b' },
+        { id: 'individuals', label: 'Named gifts', value: '$12,000', testID: 'part-b' },
       ],
     });
     expect(within(tiles).getByTestId('part-a').textContent).toMatch(
       /From committees\s*\$1,050,000,000/,
     );
-    expect(within(tiles).getByTestId('part-b').textContent).toMatch(/Named gifts\s*not known yet/);
+    expect(within(tiles).getByTestId('part-b').textContent).toMatch(/Named gifts\s*\$12,000/);
   });
 
   it('what others spent stands last, its rows right under its totals', () => {
@@ -788,144 +641,18 @@ describe('FundingPeriod', () => {
     ]);
   });
 
-  it('a period that is not covered draws its one line and no group', () => {
-    const root = draw(STATES.notCovered);
-    expect(root.textContent).toBe('Funding for this office is not covered yet.');
+  it('a period with no report says why in one line and draws no group', () => {
+    const root = draw(STATES.noReport);
+    expect(root.textContent).toBe('The campaign declared it would stay under $1,000.');
     expect(within(root).queryByRole('heading')).toBeNull();
     expect(within(root).queryByRole('list')).toBeNull();
     // The line decides: groups sent beside it are not drawn.
-    const both = draw({ ...STATES.covered, coverageLine: 'Funding is not covered yet.' });
+    const both = draw({
+      ...STATES.covered,
+      coverageLine: 'The campaign declared it would stay under $1,000.',
+    });
     expect(within(both).queryAllByRole('heading')).toHaveLength(0);
     expect(within(both).queryAllByRole('list')).toHaveLength(0);
-  });
-
-  it('a held line is the notice and nothing else', () => {
-    const root = draw(STATES.noneHeld);
-    // One in the totals and one under the heading of spending by others, under the section's id.
-    const held = within(root).getAllByTestId('funding.under-review');
-    expect(held).toHaveLength(2);
-    for (const notice of held) {
-      expect(notice.textContent).toBe('Under review');
-      expect(notice.querySelector('[role="status"]')).not.toBeNull();
-    }
-    const group = onlyGroup('noneHeld');
-    expect(
-      within(root)
-        .getByTestId(group.partTestIDs.noneLine)
-        .contains(held[1] ?? null),
-    ).toBe(true);
-    // A held line cannot be reported, and nothing in it or in its group can be pressed.
-    expect(within(root).queryByTestId(group.partTestIDs.noneReport)).toBeNull();
-    for (const part of [...held, within(root).getByTestId(group.testID)]) {
-      expect(part.querySelectorAll(PRESSABLE)).toHaveLength(0);
-    }
-    // A report control sent with a held line is not drawn either.
-    const report = { label: 'Report a problem', onPress: (): void => undefined };
-    const forced = draw({
-      ...STATES.noneHeld,
-      totals: STATES.noneHeld.totals.map((total) =>
-        total.underReview ? { ...total, report } : total,
-      ),
-      groups: STATES.noneHeld.groups.map((each) => ({
-        ...each,
-        noneLine: each.noneLine === null ? null : { ...each.noneLine, report },
-      })),
-    });
-    expect(within(forced).queryByRole('button', { name: report.label })).toBeNull();
-    expect(within(forced).getAllByTestId('funding.under-review')).toHaveLength(2);
-  });
-
-  it('the none line carries its report, and an unchecked line carries none', () => {
-    const onReport = vi.fn<() => void>();
-    const short = onlyGroup('groupShort');
-    const others = STATES.groupShort.groups[1] as Group;
-    draw({
-      ...STATES.groupShort,
-      groups: [
-        short,
-        {
-          ...others,
-          noneLine:
-            others.noneLine === null
-              ? null
-              : { ...others.noneLine, report: { label: 'Report a problem', onPress: onReport } },
-        },
-      ],
-    });
-    const none = screen.getByTestId(others.partTestIDs.noneLine);
-    expect(none.textContent).toContain('No independent spending naming Dana Fixture');
-    fireEvent.click(within(none).getByTestId(others.partTestIDs.noneReport));
-    expect(onReport).toHaveBeenCalledTimes(1);
-
-    // A check that could not be made is a line with no control; the zero in the totals has one.
-    const root = draw(STATES.groupUnchecked);
-    const group = onlyGroup('groupUnchecked');
-    const unchecked = within(root).getByTestId(group.partTestIDs.unchecked);
-    expect(unchecked.textContent).toBe(
-      'Spending by others for this period could not be checked yet.',
-    );
-    expect(within(root).getByTestId(group.testID).querySelectorAll(PRESSABLE)).toHaveLength(0);
-    expect(within(root).queryByTestId(group.partTestIDs.noneLine)).toBeNull();
-    const zero = STATES.groupUnchecked.totals[0];
-    expect(
-      within(root)
-        .getByTestId(zero?.reportTestID ?? '')
-        .getAttribute('aria-label'),
-    ).toBe('Report a problem');
-  });
-
-  it('a report control may be a link to the correction form', () => {
-    const others = STATES.groupShort.groups[1] as Group;
-    const form = { label: 'Report a problem with the correction form', href: '/support' };
-    const root = draw({
-      ...STATES.groupUnchecked,
-      totals: STATES.groupUnchecked.totals.map((total) =>
-        total.report === null ? total : { ...total, report: form },
-      ),
-      groups: [
-        {
-          ...others,
-          noneLine: others.noneLine === null ? null : { ...others.noneLine, report: form },
-        },
-      ],
-    });
-    const links = within(root).getAllByRole('link', { name: form.label });
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/support', '/support']);
-    expect(links.map((link) => link.getAttribute('data-testid'))).toEqual([
-      STATES.groupUnchecked.totals[0]?.reportTestID,
-      others.partTestIDs.noneReport,
-    ]);
-  });
-
-  it('offline form is disabled', () => {
-    const others = STATES.groupShort.groups[1] as Group;
-    const offline = { label: 'Needs a connection', disabled: true } as const;
-    const root = draw({
-      ...STATES.groupUnchecked,
-      totals: STATES.groupUnchecked.totals.map((total) =>
-        total.report === null ? total : { ...total, report: offline },
-      ),
-      groups: [
-        {
-          ...others,
-          noneLine: others.noneLine === null ? null : { ...others.noneLine, report: offline },
-        },
-      ],
-    });
-    // A total's control and a group's "none" control keep their ids, say why they cannot be used,
-    // and take no press.
-    const controls = within(root).getAllByRole('button', { name: offline.label });
-    expect(controls.map((control) => control.getAttribute('data-testid'))).toEqual([
-      STATES.groupUnchecked.totals[0]?.reportTestID,
-      others.partTestIDs.noneReport,
-    ]);
-    for (const control of controls) {
-      expect(control.getAttribute('aria-disabled')).toBe('true');
-      expect(control.getAttribute('href')).toBeNull();
-      expect(control.textContent).toBe(offline.label);
-      fireEvent.click(control);
-    }
-    expect(within(root).queryByRole('link', { name: offline.label })).toBeNull();
   });
 
   it('show all opens the group and says so; show fewer closes it', () => {

@@ -723,6 +723,39 @@ describe('J-score.offices', () => {
     expect(after.next_filing_deadline).toBe(days.daysAhead(40));
   });
 
+  it('an office whose closing day is in dispute keeps its election until the last of the days', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const spec = e3Spec(days);
+    spec.elections = [
+      {
+        date: days.daysAhead(400),
+        turnoutClass: 'presidential_general',
+        window: { opens: days.daysAgo(14), closes: days.daysAhead(10) },
+      },
+    ];
+    const { officeId, electionIds } = await insertScoredOffice(db, spec);
+    const [main, last] = [days.daysAhead(10), days.daysAhead(14)];
+    await db.execute(
+      sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
+                'field', 'closes_on',
+                'computed', jsonb_build_object('value', ${main}::text),
+                'scraped', jsonb_build_object('value', ${last}::text)))
+          where id = ${electionIds[0]}::uuid`,
+    );
+    const after = async (passed: number) => {
+      clock.advance(passed * DAY_MS);
+      await runJob(scoreOffices, NIGHTLY, { clock });
+      const { next_filing_deadline, next_election_id } = await storedScores(officeId);
+      return { next_filing_deadline, next_election_id };
+    };
+    const kept = { next_election_id: electionIds[0] };
+    expect(await after(0)).toEqual({ ...kept, next_filing_deadline: main });
+    expect(await after(12)).toEqual({ ...kept, next_filing_deadline: last });
+    expect(await after(3)).toEqual({ next_election_id: null, next_filing_deadline: null });
+  });
+
   it('a passed deadline moves next_election_id and writes one snapshot', async () => {
     const db = getTestDb();
     const clock = new FakeClock();

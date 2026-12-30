@@ -957,5 +957,96 @@ describe('Statutory start and end dates over typed days', () => {
     });
     expect(afterTurn.holdings[0]?.since).toBe('2027-01-01');
     expect(afterTurn.holdings[0]?.termEnd).toBe('2031-01-01');
+
+    // Partial year-only typed start ('2023') still resolves cleanly to the 2022 cycle (2023-2027).
+    const partialYearOutgoing = makeCountyPageHolding(
+      'tx-hays-county-treasurer',
+      'Sam',
+      'Outgoing',
+      'hays',
+      { since: '2023', termEnd: '2026-12-31' },
+    );
+    const partialOut = resolveTexasCountyTreasurerHoldings([partialYearOutgoing], {
+      today: '2027-01-02',
+      ballotsByOffice: buildTxSheriffBallotIndex({
+        today: '2027-01-02',
+        results,
+        role: 'county-treasurer',
+      }),
+    });
+    expect(partialOut.holdings[0]?.termEnd).toBe('2027-01-01');
+  });
+
+  it('lets two Texas state lists read after an older county page beat the 2024 winner, and holds when only one state source is newer', () => {
+    const results: Pick<
+      BResult,
+      'office_key' | 'election_date' | 'kind' | 'certified' | 'candidates'
+    >[] = [
+      {
+        office_key: 'tx-coke-county-sheriff',
+        election_date: '2024-11-05',
+        kind: 'general',
+        certified: true,
+        candidates: [{ name: 'Morgan Former', party: 'republican', votes: 1200, winner: true }],
+      },
+    ];
+    const ballotsByOffice = buildTxSheriffBallotIndex({ today: '2027-01-05', results });
+
+    const oldCountyPage = makeHolding({
+      kind: 'body_page',
+      officeKey: 'tx-coke-county-sheriff',
+      name: 'Morgan Former',
+      first: 'Morgan',
+      last: 'Former',
+      proof: {
+        source_url: 'https://www.co.coke.tx.us/page/coke.Sheriff',
+        quote: 'Sheriff Morgan Former',
+        confidence: 'medium',
+        checked_at: '2026-06-01T12:00:00.000Z',
+      },
+    });
+    const newerSos = makeHolding({
+      officeKey: 'tx-coke-county-sheriff',
+      directory: TX_SOS_COUNTY_OFFICERS.key,
+      name: 'Taylor Appointee',
+      first: 'Taylor',
+      last: 'Appointee',
+      proof: {
+        source_url: 'https://www.sos.state.tx.us/elections/voter/county.shtml',
+        quote: 'Coke County | Sheriff | Taylor Appointee',
+        confidence: 'medium',
+        checked_at: '2027-01-05T12:00:00.000Z',
+      },
+    });
+    const newerSat = makeHolding({
+      officeKey: 'tx-coke-county-sheriff',
+      directory: TX_SAT_SHERIFFS.key,
+      name: 'Taylor Appointee',
+      first: 'Taylor',
+      last: 'Appointee',
+      proof: {
+        source_url: TX_SAT_PAGE_URLS[0],
+        quote: 'Coke County | Sheriff Taylor Appointee',
+        confidence: 'medium',
+        checked_at: '2027-01-05T12:00:00.000Z',
+      },
+    });
+
+    // Both state lists read after the older county page beat the stale county page.
+    const bothNewer = resolveTexasCountySheriffHoldings([oldCountyPage, newerSos, newerSat], {
+      today: '2027-01-05',
+      ballotsByOffice,
+    });
+    expect(bothNewer.resolved).toBe(1);
+    expect(bothNewer.disputed).toEqual([]);
+    expect(bothNewer.holdings.every((h) => h.name === 'Taylor Appointee')).toBe(true);
+
+    // Only ONE state list newer than the older county page -> hold the seat as disputed.
+    const oneNewer = resolveTexasCountySheriffHoldings([oldCountyPage, newerSos], {
+      today: '2027-01-05',
+      ballotsByOffice,
+    });
+    expect(oneNewer.resolved).toBe(0);
+    expect(oneNewer.disputed).toEqual(['tx-coke-county-sheriff']);
   });
 });

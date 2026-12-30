@@ -13,14 +13,12 @@ import { space } from '@/ui/tokens';
 
 import type { BlockProps, WriteState } from './run-plan-parts';
 
-const PART: ViewStyle = { marginTop: space.x6 };
 const STOP: ViewStyle = { marginTop: space.x6, alignItems: 'flex-start' };
 const STOP_ALONE: ViewStyle = { alignItems: 'flex-start' };
 const NEEDS: ViewStyle = { marginTop: space.x2 };
 
 /**
- * Blocks 14 to 16: "I have filed", the way to stop running, asked before it is done, and the
- * caution that closes the page. Once the government has ended only the way to stop is left (D-1111).
+ * Blocks 14 and 15: "I have filed", and the way to stop running, asked before it is done. Once the government has ended only the way to stop is left (D-1111).
  */
 export function ClosingBlocks({ data, t, writable, stale }: BlockProps & WriteState): JSX.Element {
   const [asking, setAsking] = useState(false);
@@ -62,11 +60,6 @@ export function ClosingBlocks({ data, t, writable, stale }: BlockProps & WriteSt
           testID="run.withdraw"
         />
       </View>
-      {ended ? null : (
-        <View style={PART}>
-          <Text role="label">{t('common:confirmBeforeFiling')}</Text>
-        </View>
-      )}
       <Dialog
         open={asking}
         onClose={close}

@@ -178,11 +178,10 @@ describe('Indiana merged template', () => {
       ['Harrison County Treasurer', 'county-treasurer', 1, false],
     ]);
     expect(datesOf(run, HARRISON_COUNTY, 'Harrison County Sheriff')).toEqual(ELECTED_2026);
-    // Ohio County: the placeholder board and council (no source gives their sizes), and no
-    // prosecuting attorney of its own: it shares Dearborn's.
+    // Ohio County: the placeholder board of commissioners (county council now expands its statutory
+    // 3 at-large + 4 district seats), and no prosecuting attorney of its own: it shares Dearborn's.
     expect(rows(run, OHIO_COUNTY).filter((r) => r[3])).toEqual([
       ['Ohio County Board of Commissioners', 'county-executive', 1, true],
-      ['Ohio County Council', 'county-commission', 1, true],
     ]);
     expect(rows(run, OHIO_COUNTY).some((r) => r[1] === 'district-attorney')).toBe(false);
   });

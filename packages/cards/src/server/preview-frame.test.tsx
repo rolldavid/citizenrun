@@ -243,13 +243,13 @@ describe('preview frame checks', () => {
       expect(plates, fixture).toHaveLength(1);
       const [pill] = plates;
       expect(
-        pill !== undefined && isRectAt(pill, 560, 478, model.link.pillWidth, 56),
+        pill !== undefined && isRectAt(pill, 560, 538, model.link.pillWidth, 56),
         fixture,
       ).toBe(true);
       expect(pill?.attributes.get('rx'), fixture).toBe('28');
       expect(pill?.attributes.get('fill'), fixture).toBe(light.tintBlue);
       const column = textsOf(rightColumnOf(markup));
-      const links = column.filter((line) => line.attributes.get('y') === '516');
+      const links = column.filter((line) => line.attributes.get('y') === '576');
       expect(
         links.map((line) => [
           line.attributes.get('x'),
@@ -259,14 +259,13 @@ describe('preview frame checks', () => {
         ]),
         fixture,
       ).toEqual([['588', '600', '28', light.onTintBlue]]);
-      expect(model.link.baseline, fixture).toBe(516);
+      expect(model.link.baseline, fixture).toBe(576);
       // The right column is the model's lines, in order, each starting at x 560 and the link inside its pill.
       const lines = [
         ...model.title.lines,
         ...(model.second?.lines ?? []),
         ...model.third,
         model.link,
-        ...model.caution,
       ];
       expect(
         column.map((text) => [text.text, text.attributes.get('x'), text.attributes.get('y')]),
@@ -324,10 +323,6 @@ describe('preview frame checks', () => {
           line.text,
           measureText(line.text, { face: 'medium', size: sizes.deal }),
         ]),
-        ...model.caution.map((line): [string, number] => [
-          line.text,
-          measureText(line.text, { face: 'regular', size: sizes.caution }),
-        ]),
         [model.link.text, model.link.pillWidth],
       ];
       if (model.second !== null) {
@@ -345,13 +340,8 @@ describe('preview frame checks', () => {
       for (const line of model.third) {
         expect(line.baseline, `${fixture} "${line.text}"`).toBeLessThanOrEqual(thirdLastBaseline);
       }
-      expect(model.caution.length > 0, fixture).toBe(
-        fixture === 'office' || fixture === 'candidate',
-      );
       // The whole frame is used and nothing is drawn under its foot.
-      for (const line of model.caution) {
-        expect(line.baseline, fixture).toBeLessThan(SIZE.height);
-      }
+      expect(model.link.baseline, fixture).toBeLessThan(SIZE.height);
     }
   });
 

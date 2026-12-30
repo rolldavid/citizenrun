@@ -3,6 +3,7 @@
 // on all four money-exhaustion answers and 401/403 auth errors, once-per-month operator alerts
 // (80% per key, failover to key 2, both keys empty, 401/403), and `pipeline-stopped.json`
 // clearing/writing. Never logs any key value — only `key: 1` or `key: 2`.
+import { appendFileSync } from 'node:fs';
 import {
   LedgerSession,
   ProviderError,
@@ -29,6 +30,7 @@ import type {
   LedgerObject,
   LedgerWorkflow,
   MonthState,
+  PoolAlert,
 } from '@citizenrun/ai';
 import { newId } from '@citizenrun/shared';
 import type { PipelineEnv } from '../env.ts';
@@ -55,8 +57,102 @@ const ZERO_USAGE: AiUsage = {
   cacheReadTokens: 0,
 };
 
+export type PoolAlertDetails = {
+  readonly key?: AiKeySlot;
+  readonly reason?: string;
+  readonly spentMicroUsd?: number;
+  readonly budgetMicroUsd?: number;
+};
+
+function poolAlertIdFromPoolAlert(alert: PoolAlert): PoolAlertId {
+  switch (alert.kind) {
+    case 'key_80_percent':
+      return alert.key === 2 ? 'key_2_80_percent' : 'key_1_80_percent';
+    case 'failover_to_key_2':
+      return 'failover_to_key_2';
+    case 'all_keys_exhausted':
+      return 'all_keys_exhausted';
+    case 'key_auth_error':
+      return alert.key === 2 ? 'key_2_auth_error' : 'key_1_auth_error';
+  }
+}
+
+/** Human-readable operator notice for a pool alert; never contains any API key value. */
+export function formatPoolAlertNotice(
+  alertId: PoolAlertId,
+  details: PoolAlertDetails = {},
+): string {
+  switch (alertId) {
+    case 'key_1_80_percent':
+    case 'key_2_80_percent': {
+      const slot = details.key ?? (alertId === 'key_2_80_percent' ? 2 : 1);
+      const spent =
+        details.spentMicroUsd === undefined
+          ? ''
+          : ` ($${(details.spentMicroUsd / 1_000_000).toFixed(2)}`;
+      const budget =
+        details.budgetMicroUsd === undefined
+          ? ''
+          : ` of $${(details.budgetMicroUsd / 1_000_000).toFixed(2)})`;
+      return `AI key ${String(slot)} reached 80% of its monthly budget${spent}${budget}.`;
+    }
+    case 'failover_to_key_2':
+      return 'AI key 1 has no remaining room; failing over to key 2 for subsequent batches.';
+    case 'all_keys_exhausted':
+      return `All configured AI keys are exhausted${details.reason ? ` (${details.reason})` : ''}; batch submission paused until room opens or next month.`;
+    case 'key_1_auth_error':
+    case 'key_2_auth_error': {
+      const slot = details.key ?? (alertId === 'key_2_auth_error' ? 2 : 1);
+      return `AI key ${String(slot)} was refused by the API${details.reason ? ` (${details.reason})` : ''}; check or rotate the secret.`;
+    }
+  }
+}
+
+/**
+ * Delivers an operator-visible notification through GitHub Actions workflow annotations (when in
+ * CI) and `GITHUB_STEP_SUMMARY` (when configured). Never writes any API key value.
+ */
+export function deliverPoolAlert(
+  env: Pick<PipelineEnv, 'isCi' | 'GITHUB_STEP_SUMMARY'>,
+  alertId: PoolAlertId,
+  details: PoolAlertDetails = {},
+  writeAnnotation?: (level: 'warning' | 'error', line: string) => void,
+): { readonly severity: 'warning' | 'error'; readonly message: string } {
+  const severity: 'warning' | 'error' =
+    alertId === 'all_keys_exhausted' ||
+    alertId === 'key_1_auth_error' ||
+    alertId === 'key_2_auth_error'
+      ? 'error'
+      : 'warning';
+  const message = formatPoolAlertNotice(alertId, details);
+  const annotation = `::${severity} title=AI Key Pool::${message}`;
+  if (writeAnnotation !== undefined) {
+    writeAnnotation(severity, annotation);
+  } else if (env.isCi) {
+    if (severity === 'error') {
+      process.stderr.write(`${annotation}\n`);
+    } else {
+      process.stdout.write(`${annotation}\n`);
+    }
+  }
+  if (env.GITHUB_STEP_SUMMARY) {
+    try {
+      const prefix = severity === 'error' ? '**[AI Key Pool Error]**' : '**[AI Key Pool Warning]**';
+      appendFileSync(env.GITHUB_STEP_SUMMARY, `- ${prefix} ${message}\n`);
+    } catch {
+      // Never fail a pipeline run because a summary file could not be appended.
+    }
+  }
+  return { severity, message };
+}
+
 /** Builds the pipeline's AI client (1-key or 2-key pool) from environment variables. */
-export function createPipelineAi(env: PipelineEnv): AiClient | null {
+export function createPipelineAi(
+  env: PipelineEnv,
+  opts: {
+    readonly onAlert?: (alert: PoolAlert) => Promise<void> | void;
+  } = {},
+): AiClient | null {
   return createAiPoolFromKeys({
     key1: env.ANTHROPIC_API_KEY,
     key2: env.ANTHROPIC_API_KEY_2 ?? null,
@@ -69,6 +165,15 @@ export function createPipelineAi(env: PipelineEnv): AiClient | null {
         ? null
         : shareMicroUsd(env.AI_KEY_2_BUDGET_USD),
     ...(env.AI_KEY_ORDER === undefined ? {} : { order: env.AI_KEY_ORDER }),
+    onAlert: async (alert) => {
+      deliverPoolAlert(env, poolAlertIdFromPoolAlert(alert), {
+        ...(alert.key === undefined ? {} : { key: alert.key }),
+        ...(alert.reason === undefined ? {} : { reason: alert.reason }),
+        ...(alert.spentMicroUsd === undefined ? {} : { spentMicroUsd: alert.spentMicroUsd }),
+        ...(alert.budgetMicroUsd === undefined ? {} : { budgetMicroUsd: alert.budgetMicroUsd }),
+      });
+      await opts.onAlert?.(alert);
+    },
   });
 }
 
@@ -440,6 +545,7 @@ export class PipelinePoolContext {
     } else {
       this.#ctx.log.warn('ai_pool.alert', fields);
     }
+    deliverPoolAlert(this.#ctx.env, alertId, details);
     return true;
   }
 

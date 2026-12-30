@@ -131,4 +131,4 @@ export const HELD_VOTE: PersonVoteRow = votedWithNoTopic({
 });
 
 /** A vote with a line this build has no words for. */
-export const NEWER_VOTE: PersonVoteRow = votedWithNoTopic({ n: 146, sourceLine: NEWER_LINE });
+export const NEWER_VOTE: PersonVoteRow = votedWithNoTopic({ n: 146, plainWords: NEWER_LINE });

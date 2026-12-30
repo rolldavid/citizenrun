@@ -372,6 +372,6 @@ describe('L-notification-groups', () => {
     const { groups } = await selectGroupPage(db, admin.id, null, 20, NOW, SWITCHES);
     expect(groups.map((group) => group.headId)).toEqual([liked.id]);
     expect(await selectPinned(db, admin.id)).toEqual([]);
-    expect(await countUnreadNotifications(db, admin.id, SWITCHES)).toBe(1);
+    expect(await countUnreadNotifications(db, admin.id, SWITCHES, NOW)).toBe(1);
   });
 });

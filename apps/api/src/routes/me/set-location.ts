@@ -77,7 +77,7 @@ export function setLocationHandler(deps: Deps): Handler<RouterEnv, string, SetLo
     if (viewer === null) {
       throw new Error('The middleware chain set no viewer.');
     }
-    const { userId, sessionId, platform } = signedInOf(c);
+    const { userId, sessionId, platform, client } = signedInOf(c);
     const now = deps.clock.now();
     const result = await setLocation(deps, { viewer, platform, body, now });
     // Step 7, after the commit.
@@ -87,7 +87,7 @@ export function setLocationHandler(deps: Deps): Handler<RouterEnv, string, SetLo
       districts: await viewerDistricts(deps.db, result.districtIds),
       exactDistrictCount: result.exactIds.length,
       officeCount: await countOfficesInDistricts(deps.db, result.exactIds),
-      me: await loadMe(deps, { userId, sessionId, now }),
+      me: await loadMe(deps, { userId, sessionId, now, client }),
     });
   };
 }

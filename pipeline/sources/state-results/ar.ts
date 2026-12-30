@@ -4,6 +4,7 @@
 // reusing the Tally ENR JSON reader and browser-session export flow from `nd-enr.ts`.
 import { readFirstSheetSync } from '../../lib/xlsx-sync.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { stripArCandidateTitles } from '../state-local-rosters/ar-county-unopposed-notices.ts';
 import { createTallyEnrLiveDeps, fetchTallyEnrExport, readTallyEnrJson } from './nd-enr.ts';
 import type { NdEnrDeps } from './nd-enr.ts';
 import { downloadExport } from './store.ts';
@@ -124,7 +125,10 @@ function isJsonBytes(raw: Uint8Array): boolean {
   return false;
 }
 
-/** Resolves an Arkansas Tally ENR choice's party code and strips a matching leading party prefix from its name. */
+/**
+ * Resolves an Arkansas Tally ENR choice's party code, strips a matching leading party prefix, and
+ * strips leading/trailing ballot job titles via `stripArCandidateTitles`.
+ */
 export function arEnrPartyAndName(
   partyId: string,
   rawName: string,
@@ -140,17 +144,22 @@ export function arEnrPartyAndName(
     partyText = inferred ?? null;
   }
   const prefix = partyText === null ? undefined : PARTY_NAME_PREFIXES[partyText.toUpperCase()];
+  let afterParty = trimmed;
   if (prefix !== undefined) {
     const stripped = trimmed.replace(prefix, '').trim();
     if (stripped !== '') {
-      return { partyText, choiceName: stripped };
+      afterParty = stripped;
     }
   }
-  return { partyText, choiceName: trimmed };
+  const withoutTitle = stripArCandidateTitles(afterParty);
+  return { partyText, choiceName: withoutTitle !== '' ? withoutTitle : afterParty };
 }
 
 function arElectionLabel(date: string): string | null {
-  return date.slice(5, 7) === '11' ? 'General' : null;
+  const month = date.slice(5, 7);
+  if (month === '11') return 'General';
+  if (month === '12') return 'General Runoff';
+  return null;
 }
 
 /**
@@ -295,7 +304,7 @@ export function createArResults(deps: NdEnrDeps = AR_ENR_LIVE_DEPS): StateResult
     status: 'export',
     resolver: 'filing_map',
     certifiedLabel: AR_CERTIFIED_LABEL,
-    parserVersion: 2,
+    parserVersion: 3,
 
     listDates(): Promise<readonly string[] | null> {
       const dates = [

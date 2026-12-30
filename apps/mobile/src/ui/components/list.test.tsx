@@ -502,7 +502,7 @@ describe('List', () => {
   it('draws the top its screen hands it above everything of its own, in every state', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
-    const offline = 'No connection. This may be out of date.';
+    const offline = 'No connection.';
     // A screen that does not scroll under the bar of Home: the bar and the offline line are the
     // list's to draw, so they scroll away with its items.
     const under = (props: ListProps<Row>): HTMLElement => {

@@ -157,21 +157,91 @@ function termEndOf(value: string): string | null {
 
 type Columns = { readonly term: number; readonly title: number };
 
+/** The printed board member counts accepted as verified SC SPD board sizes (never even counts). */
+export const SC_SPD_VERIFIED_BOARD_SIZES: ReadonlySet<number> = new Set([3, 5, 7, 9]);
+
+export type ScSpdDistrictSummary = {
+  readonly county: string | null;
+  readonly name: string;
+  readonly heading: string;
+  readonly spdNumber: string;
+  readonly selectionMethodRaw: string;
+  readonly selection: SelectionMethod | null;
+  readonly memberCount: number;
+  readonly verifiedBoardSize: number | null;
+};
+
 /**
  * The directory's pages: one row per board member, under the district and county headings that
- * precede it. The member table runs from its `Board Member | Term | Title` heading to the
+ * precede it, plus one summary per district carrying its `Selection Method:` and verified odd
+ * board size (3, 5, 7, or 9) when elected. Even counts (vacancies) and appointed boards never
+ * store a board size. The member table runs from its `Board Member | Term | Title` heading to the
  * district's address and contact block, which is skipped whole.
  */
-export function parseScSpdDirectory(
+export function parseScSpdDistricts(
   pages: readonly (readonly PdfItem[])[],
   source: { readonly sourceUrl: string; readonly readOn: string },
-): { rows: DirectoryRow[]; unread: string[] } {
+): { rows: DirectoryRow[]; unread: string[]; districts: ScSpdDistrictSummary[] } {
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
+  const districts: ScSpdDistrictSummary[] = [];
   let county: string | null = null;
-  let district: { name: string; heading: string } | null = null;
+  let district: { name: string; heading: string; spdNumber: string } | null = null;
   let method = '';
   let columns: Columns | null = null;
+  type PendingMember = {
+    readonly holder: NonNullable<ReturnType<typeof holderName>>;
+    readonly name: string;
+    readonly term: string;
+    readonly role: string;
+  };
+  let pending: PendingMember[] = [];
+  let districtUnreadCount = 0;
+
+  const flushDistrict = (): void => {
+    if (district === null) return;
+    const selection = selectionOf(method);
+    const memberCount = pending.length + districtUnreadCount;
+    const verifiedBoardSize =
+      selection === 'elected' &&
+      districtUnreadCount === 0 &&
+      SC_SPD_VERIFIED_BOARD_SIZES.has(memberCount)
+        ? memberCount
+        : null;
+    districts.push({
+      county,
+      name: district.name,
+      heading: district.heading,
+      spdNumber: district.spdNumber,
+      selectionMethodRaw: method,
+      selection,
+      memberCount,
+      verifiedBoardSize,
+    });
+    for (const member of pending) {
+      rows.push(
+        directoryRow({
+          directory: SC_SPD_DIRECTORY.key,
+          unit: { state: 'SC', name: district.name, kind: 'special_district', county },
+          officeTitle: 'Board of Directors',
+          bodyName: 'Board of Directors',
+          holder: member.holder,
+          role: member.role === '' ? null : member.role,
+          termEnd: termEndOf(member.term),
+          bodySize: verifiedBoardSize,
+          selection,
+          sourceUrl: source.sourceUrl,
+          quote: words(
+            `${district.heading} | Selection Method: ${method} | ${member.name} | ${member.term} | ${member.role}`,
+          ),
+          readOn: source.readOn,
+        }),
+      );
+    }
+    pending = [];
+    districtUnreadCount = 0;
+  };
+
   for (const page of pages) {
     for (const line of linesOf(page)) {
       const texts = line.map((item) => item.str);
@@ -180,19 +250,26 @@ export function parseScSpdDirectory(
       const heading = texts.length === 1 && (line[0]?.x ?? 0) < HEADING_X_MAX;
       const districtMatch = heading ? DISTRICT.exec(first) : null;
       if (districtMatch !== null) {
-        district = { name: words(districtMatch[1] ?? ''), heading: first };
+        flushDistrict();
+        district = {
+          name: words(districtMatch[1] ?? ''),
+          heading: first,
+          spdNumber: districtMatch[2] ?? '',
+        };
         method = '';
         columns = null;
         continue;
       }
       const countyMatch = heading ? COUNTY.exec(first) : null;
       if (countyMatch !== null) {
+        flushDistrict();
         county = words(countyMatch[1] ?? '');
         district = null;
         columns = null;
         continue;
       }
       if (first === 'Address and Contact Information:') {
+        flushDistrict();
         columns = null;
         district = null;
         continue;
@@ -232,28 +309,27 @@ export function parseScSpdDirectory(
       );
       const holder = holderName(name);
       if (holder === null) {
+        districtUnreadCount += 1;
         unread.push(`${district.heading}: ${words(texts.join(' '))}`);
         continue;
       }
-      rows.push(
-        directoryRow({
-          directory: SC_SPD_DIRECTORY.key,
-          unit: { state: 'SC', name: district.name, kind: 'special_district', county },
-          officeTitle: 'Board of Directors',
-          bodyName: 'Board of Directors',
-          holder,
-          role: role === '' ? null : role,
-          termEnd: termEndOf(term),
-          selection: selectionOf(method),
-          sourceUrl: source.sourceUrl,
-          quote: words(
-            `${district.heading} | Selection Method: ${method} | ${name} | ${term} | ${role}`,
-          ),
-          readOn: source.readOn,
-        }),
-      );
+      pending.push({ holder, name, term, role });
     }
   }
+  flushDistrict();
+  return { rows, unread, districts };
+}
+
+/**
+ * The directory's pages: one row per board member, under the district and county headings that
+ * precede it. The member table runs from its `Board Member | Term | Title` heading to the
+ * district's address and contact block, which is skipped whole.
+ */
+export function parseScSpdDirectory(
+  pages: readonly (readonly PdfItem[])[],
+  source: { readonly sourceUrl: string; readonly readOn: string },
+): { rows: DirectoryRow[]; unread: string[] } {
+  const { rows, unread } = parseScSpdDistricts(pages, source);
   return { rows, unread };
 }
 

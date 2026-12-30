@@ -1,6 +1,6 @@
 import { buildLandingCardModel, landingCardSteps } from '@citizenrun/cards';
 import { LANDING_HERO_CSS, signInPath, size } from '@citizenrun/shared';
-import type { FieldMeta, OfficeSummary } from '@citizenrun/shared';
+import type { OfficeSummary } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { officeDetailFixture } from './__fixtures__/details.ts';
 import { pageTranslator } from './context.ts';
@@ -68,35 +68,10 @@ describe('landingHero', () => {
     expect(html.match(/href="\/sign-in\?next=%2Fmessages%3Fa%3D%22b"/g)).toHaveLength(2);
   });
 
-  it('leads to the sources of the pay and the deadline only where both have one', () => {
-    const proof: FieldMeta = {
-      sourceUrl: 'https://example.test/budget',
-      quote: 'The Treasurer is paid each year.',
-      confidence: 'medium',
-      checkedAt: '2026-11-09T12:00:00.000Z',
-      ruleCitation: null,
-      asOf: '2026-11-09',
-      stale: false,
-      secondSourceUrl: null,
-      conflict: null,
-    };
-    const written = (filingDeadline: FieldMeta | undefined): string =>
-      landingHero(
-        {
-          ...OFFICE,
-          slug: 'xd-treasurer',
-          fieldMeta: { payAnnualCents: proof, ...(filingDeadline && { filingDeadline }) },
-        },
-        '/sign-in',
-        CTX,
-      );
-    const link =
-      '<a href="/office/xd-treasurer">See\u00a0pay\u00a0and\u00a0deadline\u00a0sources</a>.';
-    expect(written(proof)).toContain(link);
-    for (const missing of [undefined, { ...proof, sourceUrl: null }]) {
-      expect(written(missing)).toContain('os-landing__source');
-      expect(written(missing)).not.toContain('sources');
-    }
+  it('names the office the sentence is about, and leads to no sources', () => {
+    const html = landingHero(OFFICE, '/sign-in', CTX);
+    expect(html).toContain('os-landing__source');
+    expect(html).not.toMatch(/sources/i);
   });
 
   it('with no office it says what the product shows and leaves no room for a card', () => {

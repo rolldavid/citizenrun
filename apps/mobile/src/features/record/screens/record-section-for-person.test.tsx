@@ -1,5 +1,6 @@
 import type { PersonRecord } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import type { RenderedLine } from '@citizenrun/shared/record';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -34,9 +35,11 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 }));
 
 const PERSON = { personId: DANA.id, slug: DANA.slug, personName: DANA.name, isOwner: false };
-const RECORD: PersonRecord = record({ bodies: [body()] });
+// A line of a newer server: the section says at its foot that this app has no words for it.
+const NEWER = { template: 'record.newer', values: {} } as unknown as RenderedLine;
+const RECORD: PersonRecord = record({ bodies: [body({ lines: [NEWER] })] });
 const LOADING = 'record.all-votes-loading';
-const FOOTERS = 'record.footers';
+const FOOT = 'record.note';
 const RETRY = 'record.section-retry';
 
 /** Draws the section with its record answered by `answer` and its newest votes by `votes`. */
@@ -80,21 +83,21 @@ describe('RecordSectionForPerson', () => {
   it('comes with its newest votes', async () => {
     const onAnswered = await draw(json(200, { items: SENATOR_VOTES, nextCursor: null }));
     expect(screen.queryByTestId(LOADING)).toBeNull();
-    expect(screen.getByTestId(FOOTERS)).toBeTruthy();
+    expect(screen.getByTestId(FOOT)).toBeTruthy();
     expect(onAnswered).toHaveBeenLastCalledWith(true);
   });
 
   it('holds back what stands under the votes, and not for good where they never come', async () => {
     const onAnswered = await draw({ kind: 'hang' });
     expect(screen.getByTestId(LOADING)).toBeTruthy();
-    expect(screen.queryByTestId(FOOTERS)).toBeNull();
+    expect(screen.queryByTestId(FOOT)).toBeNull();
     await pass(4_000);
-    expect(screen.queryByTestId(FOOTERS)).toBeNull();
+    expect(screen.queryByTestId(FOOT)).toBeNull();
     expect(onAnswered).not.toHaveBeenCalled();
     await pass(2_000);
     // The votes are still on their way; the rest of the page no longer waits for them.
     expect(screen.getByTestId(LOADING)).toBeTruthy();
-    expect(screen.getByTestId(FOOTERS)).toBeTruthy();
+    expect(screen.getByTestId(FOOT)).toBeTruthy();
     expect(onAnswered).toHaveBeenLastCalledWith(true);
   });
 
@@ -128,7 +131,7 @@ describe('RecordSectionForPerson', () => {
     await pass(100);
     expect(asked).toBe(3);
     expect(screen.queryByTestId(RETRY)).toBeNull();
-    expect(screen.getByTestId(FOOTERS)).toBeTruthy();
+    expect(screen.getByTestId(FOOT)).toBeTruthy();
     expect(onAnswered).toHaveBeenLastCalledWith(true);
   });
 
@@ -150,6 +153,6 @@ describe('RecordSectionForPerson', () => {
     arrive();
     await pass(100);
     expect(screen.queryByTestId(RETRY)).toBeNull();
-    expect(screen.getByTestId(FOOTERS)).toBeTruthy();
+    expect(screen.getByTestId(FOOT)).toBeTruthy();
   });
 });

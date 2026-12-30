@@ -11,11 +11,7 @@ import { space } from '@/ui/tokens';
 import { DeadlineRing } from './deadline-ring';
 import { Flag } from './flag';
 import { GroupCard } from './group-card';
-import { Notice } from './notice';
 import { ProgressCardFrame } from './progress-card';
-import { SourceLink } from './source-link';
-import type { SourceLinkProps } from './source-link';
-import { Tag } from './tag';
 import { Text } from './text';
 
 export type DeadlineBlockProps = {
@@ -27,16 +23,10 @@ export type DeadlineBlockProps = {
   headline: string;
   /** "5 days to file": takes the headline's place when open with seven days left or fewer. */
   flagLabel: string | null;
-  /** The closing date first, with a time only where a source states one; then where to file. */
+  /** The closing date first, with a time only where a source states one. */
   lines: readonly string[];
-  /** The deadline's source; null only when the state is 'unknown'. */
-  source: SourceLinkProps | null;
-  /** "Confirm with your election office." (D-515) */
-  caution: string;
-  /** A deadline conflict: both dates named, the earlier one shown. */
-  conflict?: string | null;
   itemKey?: string;
-  /** Whom to ask, under the caution that says to: a C-ElectionOfficeRow. */
+  /** Whom to ask where the page has no day to give: a C-ElectionOfficeRow. */
   office?: ReactNode;
   testID: string;
 };
@@ -44,22 +34,15 @@ export type DeadlineBlockProps = {
 /** The days left at which the headline becomes a flag. */
 const FLAG_FROM_DAYS = 7;
 
-const CONFLICT: ViewStyle = { marginBottom: space.x3 };
 const FLAG: ViewStyle = { alignSelf: 'flex-start', marginBottom: space.x2 };
-const UNKNOWN_TAG: ViewStyle = { marginTop: space.x2 };
-// The source row is a target high, so its words have their own room over and under them.
-const SOURCE: ViewStyle = { marginTop: space.x2 };
-const CAUTION_AFTER_SOURCE: ViewStyle = { marginTop: space.x1 };
-const CAUTION_AFTER_TAG: ViewStyle = { marginTop: space.x3 };
 const OFFICE: ViewStyle = { marginTop: space.x3 };
 
 /**
- * C-DeadlineBlock: the filing deadline of an office with its four parts: the date, the confidence
- * and the source in its source row, and the caution line, which every state draws, with the office
- * it means under it. All of it stands on one card. An open window shows the ring; with seven days
- * left or fewer its headline is a flag, followed by the closing date, and one that closes in more
- * days than are counted has no ring. Nothing here ticks or converts a
- * time, and only the ring's arc and the flag's one dip move (MO-deadline-ring).
+ * C-DeadlineBlock: the filing deadline of an office on one card. An open window shows the ring; with
+ * seven days left or fewer its headline is a flag, followed by the closing date, and one that closes
+ * in more days than are counted has no ring. A window with no day to give says so in its lines, with
+ * the office to ask under them. Nothing here ticks or converts a time, and only the ring's arc and the
+ * flag's one dip move (MO-deadline-ring).
  */
 export function DeadlineBlock({
   state,
@@ -67,9 +50,6 @@ export function DeadlineBlock({
   headline,
   flagLabel,
   lines,
-  source,
-  caution,
-  conflict = null,
   itemKey,
   office = null,
   testID,
@@ -99,12 +79,7 @@ export function DeadlineBlock({
   if (__DEV__ && open && daysLeft === null) {
     throw new Error('An open filing window needs its days left.');
   }
-  if (__DEV__ && state !== 'unknown' && source === null) {
-    throw new Error('A known filing window needs its source.');
-  }
 
-  // A window nobody knows has no date to print: its headline stands alone.
-  const shown = state === 'unknown' ? [] : lines;
   // The last day has nothing left to count: its flag says it, and no ring stands beside a zero.
   const counted = open && daysLeft !== null && daysLeft > 0 && daysLeft <= COUNTED_DAYS;
   const words = (
@@ -116,7 +91,7 @@ export function DeadlineBlock({
       ) : (
         <Text role="heading">{headline}</Text>
       )}
-      {shown.map((line, index) => (
+      {lines.map((line, index) => (
         // The lines of a block never reorder, so a line's place is its key.
         <Text key={index} role="body">
           {line}
@@ -125,31 +100,10 @@ export function DeadlineBlock({
     </>
   );
 
-  const foot = (
-    <>
-      {state === 'unknown' ? (
-        <View style={UNKNOWN_TAG}>
-          <Tag variant="unknown" />
-        </View>
-      ) : source === null ? null : (
-        <View style={SOURCE}>
-          <SourceLink {...source} />
-        </View>
-      )}
-      <View style={state === 'unknown' ? CAUTION_AFTER_TAG : CAUTION_AFTER_SOURCE}>
-        <Text role="label">{caution}</Text>
-      </View>
-      {office === null ? null : <View style={OFFICE}>{office}</View>}
-    </>
-  );
+  const foot = office === null ? null : <View style={OFFICE}>{office}</View>;
 
   return (
     <View testID={testID}>
-      {conflict === null ? null : (
-        <View style={CONFLICT}>
-          <Notice kind="warning" text={conflict} />
-        </View>
-      )}
       {counted ? (
         <ProgressCardFrame
           ring={

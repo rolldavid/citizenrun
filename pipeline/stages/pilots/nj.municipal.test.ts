@@ -225,9 +225,8 @@ describe('New Jersey municipal family', () => {
 
   it('a city on the city default', () => {
     // 40A:61-2: a mayor for four years; six council members from two wards for three years and one
-    // at large for four (a partisan city such as Elizabeth or Plainfield; Bayonne and Newark are
-    // moved to the May nonpartisan schedule by unit key).
-    expect(entriesFor('city', 'Elizabeth city')).toEqual([
+    // at large for four (for partisan cities not given a dedicated charter entry).
+    expect(entriesFor('city', 'Somers Point city')).toEqual([
       'city-council-at-large',
       'city-council-ward',
       'city-mayor',

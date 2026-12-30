@@ -1,6 +1,9 @@
 // End-to-end tests for the two-key Anthropic API pool in the pipeline:
 // covers all 8 mandatory scenarios from the two-key plan plus resting files, 80% alerts,
 // 401/403 alerts, 29-day unknown batch settlement, stopped-file clearing, and phrases-draft.
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   EXTRACT_PROMPT_VERSION,
   ProviderError,
@@ -36,7 +39,7 @@ import {
 } from './ledger.ts';
 import { SEED_PHRASES } from '../lib/data-files-phrases.ts';
 import { phraseDraftKey, runPhrasesDraft } from './phrases-draft.ts';
-import { createPipelineAi } from './pool-state.ts';
+import { createPipelineAi, deliverPoolAlert } from './pool-state.ts';
 import { customIdFor } from './prompts.ts';
 import { readQueue, writeQueue } from './queue.ts';
 import type { QueueEntry } from './queue.ts';
@@ -923,5 +926,114 @@ describe('pipeline two-key pool', () => {
     expect(keyMonthState(objects, 1)).toEqual({ settledMicroUsd: 0, reservedMicroUsd: 0 });
     expect(keyMonthState(objects, 2).settledMicroUsd).toBeGreaterThan(0);
     assertNoKeyLeaked(lines, bucket);
+  });
+
+  it('11. Collect frees open pre-bookings a day later when a failed/timed-out send created no batch', async () => {
+    const bucket = createMemoryBucket();
+    const [entry] = await seedEntries(bucket, 1);
+    if (!entry) throw new Error('missing seeded entry');
+    const cid = customIdFor(entry);
+    const createdAt = '2026-11-10T10:00:00.000Z';
+    const nextDay = new Date('2026-11-11T12:00:00.000Z');
+
+    // Pending manifest from a send that timed out and never created a batch.
+    await writeManifest(bucket, bucketKeys.aiBatchPendingManifest('pending-dead', 1), {
+      run_id: 'pending-dead',
+      created_at: createdAt,
+      purpose: 'extract',
+      model: 'claude-haiku-5-5',
+      prompt_versions: { A: EXTRACT_PROMPT_VERSION, B: SECOND_PASS_PROMPT_VERSION },
+      batch_id: null,
+      items: [
+        {
+          custom_id: cid,
+          text_sha256: entry.text_sha256,
+          pass: 'A',
+          refs: entry.refs,
+          fields: entry.fields,
+          entry,
+          reserved_micro_usd: 900,
+        },
+      ],
+    });
+    // Open pre-booking (`batch_id: null`) blocking key 1 budget, plus a stopped marker.
+    const preObj: LedgerObject = LedgerObjectSchema.parse({
+      run_id: 'submit-timeout-1-k1r',
+      workflow: 'ai-submit',
+      created_at: createdAt,
+      entries: [
+        {
+          kind: 'reserve',
+          reservation_id: '01900000-0000-7000-8000-000000000901',
+          custom_id: cid,
+          batch_id: null,
+          micro_usd: 900,
+          line: 'pages',
+          key: 1,
+        },
+      ],
+    });
+    await writeLedgerObject(bucket, MONTH, preObj);
+    await writeStopped(bucket, MONTH, 'share_exhausted', new Date(createdAt));
+
+    const k1 = new WorkspaceFakeAi('msgbatch_k1', () => nextDay);
+    const k2 = new WorkspaceFakeAi('msgbatch_k2', () => nextDay);
+    const pool = createAiPool({
+      slots: [
+        { slot: 1, client: k1, budgetMicroUsd: 900 },
+        { slot: 2, client: k2, budgetMicroUsd: 0 },
+      ],
+      now: () => nextDay,
+    });
+
+    const report = await runCollect(
+      fixtureContext(bucket, { now: nextDay, runId: 'collect-free-pending' }),
+      {
+        ai: pool,
+        budgetUsd: 10,
+        rebuildStates: () => Promise.resolve(),
+      },
+    );
+    expect(report).toMatchObject({ adopted: 0, exitCode: 0 });
+    const objects = await readLedgerObjects(bucket, MONTH);
+    expect(keyMonthState(objects, 1)).toEqual({ settledMicroUsd: 0, reservedMicroUsd: 0 });
+    expect(await readStopped(bucket, MONTH)).toBeNull();
+  });
+
+  it('12. deliverPoolAlert writes workflow annotations and GITHUB_STEP_SUMMARY without leaking keys', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pool-alert-'));
+    const summaryPath = join(dir, 'summary.md');
+    try {
+      const annotations: { level: 'warning' | 'error'; line: string }[] = [];
+      const env = { isCi: true, GITHUB_STEP_SUMMARY: summaryPath };
+      deliverPoolAlert(
+        env,
+        'key_1_80_percent',
+        { key: 1, spentMicroUsd: 160_000_000, budgetMicroUsd: 195_000_000 },
+        (level, line) => annotations.push({ level, line }),
+      );
+      deliverPoolAlert(env, 'failover_to_key_2', { key: 2 }, (level, line) =>
+        annotations.push({ level, line }),
+      );
+      deliverPoolAlert(env, 'all_keys_exhausted', { reason: 'budget' }, (level, line) =>
+        annotations.push({ level, line }),
+      );
+      deliverPoolAlert(env, 'key_1_auth_error', { key: 1, reason: 'http_401' }, (level, line) =>
+        annotations.push({ level, line }),
+      );
+
+      expect(annotations.map((a) => a.level)).toEqual(['warning', 'warning', 'error', 'error']);
+      expect(annotations[0]?.line).toContain('::warning title=AI Key Pool::');
+      expect(annotations[3]?.line).toContain('::error title=AI Key Pool::');
+      const summary = readFileSync(summaryPath, 'utf8');
+      expect(summary).toContain('AI key 1 reached 80%');
+      expect(summary).toContain('failing over to key 2');
+      expect(summary).toContain('All configured AI keys are exhausted');
+      expect(summary).toContain('AI key 1 was refused');
+      expect(summary).not.toContain(KEY_1);
+      expect(summary).not.toContain(KEY_2);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

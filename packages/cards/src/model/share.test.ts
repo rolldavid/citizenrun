@@ -66,16 +66,13 @@ describe('buildShareModel', () => {
     ).toBeNull();
   });
 
-  it('sources are replaced', () => {
+  it("the canvas is the office's own card, and nothing on it says where a fact was read", () => {
     const card = buildRunAgainstModel(known, t, FIXTURE_CTX, {
       stickerAllowed: true,
       photoHrefFor: () => null,
     });
-    expect(card.sources.length).toBeGreaterThan(0);
-    const share = shareOf(known);
-    expect(share.canvas.sources).toEqual([]);
-    // Everything above the sources is the card's own.
-    expect(share.canvas).toEqual({ ...card, sources: [] });
+    expect(shareOf(known).canvas).toEqual(card);
+    expect(JSON.stringify(shareOf(known))).not.toMatch(/source|checked|election office/iu);
   });
 
   it('the sticker is allowed', () => {
@@ -95,16 +92,6 @@ describe('buildShareModel', () => {
     expect(
       shareOf(RUN_AGAINST_FIXTURES.noHolder, { photoDataUri: photo }).canvas.top.photoHref,
     ).toBeNull();
-  });
-
-  it('the caution sentence', () => {
-    expect(shareOf(known).caution).toBe(t('cards:caution.shared'));
-    expect(shareOf(known).caution).toBe('Check filing details with your election office.');
-  });
-
-  it('no caution about filing once the government has ended', () => {
-    const ended: RunAgainstData = { ...known, office: { ...known.office, endedOn: '2026-06-30' } };
-    expect(shareOf(ended).caution).toBe('');
   });
 
   it('pure', () => {

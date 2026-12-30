@@ -1,3 +1,4 @@
+import type { RunPlan } from '@citizenrun/shared';
 import { useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -29,6 +30,15 @@ function countOf(text: string): number | null | 'invalid' {
 }
 
 /**
+ * Whether the plan has signatures to track: a number to reach, a day they are due or a count the
+ * person keeps. Zero signatures means the office asks for no petition.
+ */
+export function hasPetition({ signatures, petition }: RunPlan): boolean {
+  const { value } = signatures.required;
+  return value === null ? petition.due !== null || petition.collected !== null : value > 0;
+}
+
+/**
  * Block 9: the signatures gathered against the number needed, and the dialog that sets the count.
  * The figure changes when the server answers. The tracker's edit control has no disabled form, so
  * while the plan cannot be changed it does nothing, and offline its label says what it needs.
@@ -43,8 +53,7 @@ export function PetitionBlock({
   const { plan } = data;
   // The count being typed; null while the dialog is closed.
   const [draft, setDraft] = useState<string | null>(null);
-  // Zero signatures means the office asks for no petition; an unknown number is still tracked.
-  if (plan.signatures.required.value === 0) {
+  if (!hasPetition(plan)) {
     return null;
   }
   const petition = presentPetition(plan, t, ctx);

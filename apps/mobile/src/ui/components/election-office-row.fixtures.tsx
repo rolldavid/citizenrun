@@ -21,15 +21,8 @@ const COUNTY: ElectionOfficeRowProps = {
   name: 'County elections office',
   place: 'Wren County',
   number: PHONE,
-  note: null,
   call: call('County elections office'),
   page: null,
-  source: {
-    name: 'County elections office, see the source',
-    publisher: 'elections.wren.example',
-    url: PAGE,
-    checked: 'Checked Sun, Dec 20, 2026.',
-  },
   onOpenContact: () => Promise.resolve('opened'),
   testID: 'gallery.election-office-row',
 };
@@ -49,11 +42,6 @@ export const STATES = {
     call: null,
     page: OPEN,
     testID: 'gallery.election-office-row-page-only',
-  },
-  old: {
-    ...COUNTY,
-    note: 'May be out of date.',
-    testID: 'gallery.election-office-row-old',
   },
   longPlace: {
     ...COUNTY,

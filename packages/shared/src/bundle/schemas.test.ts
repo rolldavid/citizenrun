@@ -696,6 +696,53 @@ describe('bundle row schemas', () => {
     });
   });
 
+  it('a result carries no_vote only on an unopposed zero-vote row with winners within seats and a source_url', () => {
+    const base = {
+      ...ROW_FIXTURES.results,
+      contested: false,
+      total_votes: null,
+      winner_votes: null,
+      margin_votes: null,
+      candidates: [{ name: 'Alex Sample', party: null, votes: 0, winner: true }],
+    };
+    const noVote = {
+      seats: 1,
+      law: 'Fixture Stat. § 10-1',
+      law_url: 'https://example.invalid/statute',
+    };
+    expect(passes('results', { ...base, no_vote: noVote })).toBe(true);
+    expect(
+      passes('results', { ...base, total_votes: 0, no_vote: { ...noVote, law_url: null } }),
+    ).toBe(true);
+    expect(passes('results', { ...base, no_vote: null })).toBe(true);
+    expect(passes('results', { ...base, contested: true, no_vote: noVote })).toBe(false);
+    expect(passes('results', { ...base, total_votes: 12, no_vote: noVote })).toBe(false);
+    expect(passes('results', { ...base, source_url: null, no_vote: noVote })).toBe(false);
+    expect(
+      passes('results', {
+        ...base,
+        candidates: [
+          { name: 'Alex Sample', party: null, votes: 0, winner: true },
+          { name: 'Robin Example', party: null, votes: 0, winner: true },
+        ],
+        no_vote: noVote,
+      }),
+    ).toBe(false);
+    expect(
+      passes('results', {
+        ...base,
+        candidates: [{ name: 'Alex Sample', party: null, votes: 5, winner: true }],
+        no_vote: noVote,
+      }),
+    ).toBe(false);
+    expect(
+      passes('results', {
+        ...base,
+        no_vote: { ...noVote, law: '' },
+      }),
+    ).toBe(false);
+  });
+
   it('a field proof carries an agreeing second source and at most five conflicts', () => {
     const conflict = {
       value: '2027-12-01',

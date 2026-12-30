@@ -2,9 +2,6 @@ import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { winLineOf } from '@/lib/view-models/win';
-
-import { WIN_LINE_BUDGET } from './office-win-line';
 import {
   FIXTURE_NOW,
   LAST_RESULT_FIXTURES,
@@ -14,7 +11,6 @@ import {
 } from './office-summary.fixtures';
 import { presentLastResult } from './present-last-result';
 import { presentMapSheetOffice } from './present-map-sheet-office';
-import { presentWinLine } from './present-win';
 
 // The closing text is pure and lives in C-DeadlineLine's file. The parts that draw the line load
 // modules only a page or a phone can, and this project has neither; the text needs none of them.
@@ -25,8 +21,6 @@ vi.mock('@/ui/components/text', () => ({ Text: (): null => null }));
 const t = createI18n().getFixedT('en') as unknown as TFunction;
 const ctx = { locale: 'en', now: FIXTURE_NOW };
 
-/** What stands between two clauses of a win line. */
-const SEPARATOR = ' · ';
 /** A contested general on record. */
 const WON_BY = LAST_RESULT_FIXTURES.wonBy.lastResult;
 
@@ -63,7 +57,7 @@ describe('presentMapSheetOffice', () => {
       issueId: 'wages-workers',
       issueName: 'Wages',
       line: 'Fixture Alder, ZZ · pays $18,400 a year',
-      deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
+      deadline: { flagLabel: null, text: 'Filing closes: date unavailable' },
     });
     // No headline issue: the first of the office's issues leads; with none, no tile.
     expect(
@@ -73,7 +67,7 @@ describe('presentMapSheetOffice', () => {
       issueId: null,
       issueName: null,
       line: 'Fixture Alder, ZZ',
-      deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
+      deadline: { flagLabel: null, text: 'Filing closes: date unavailable' },
     });
     // An issue this build has no short name for keeps its tile and loses the label.
     expect(
@@ -106,7 +100,7 @@ describe('presentMapSheetOffice', () => {
       title: 'President',
       line: 'Fixture Nation, US · pays $400,000 a year',
       win: null,
-      deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
+      deadline: { flagLabel: null, text: 'Filing closes: date unavailable' },
       href: '/office/fixture-president',
     });
   });
@@ -143,9 +137,7 @@ describe('presentMapSheetOffice', () => {
 
   it("the win line in the result line's place", () => {
     const civic = presentMapSheetOffice(WIN_LINE_FIXTURES.civic, t, ctx);
-    expect(civic.win).toBe(
-      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · $50 fee · 0 signatures',
-    );
+    expect(civic.win).toBe('Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win');
     // The line stands where the last result stood: nothing else of the office changes with it.
     const { win: _line, ...withLine } = civic;
     const { win: _none, ...without } = presentMapSheetOffice(OFFICE_FIXTURES.known, t, ctx);
@@ -162,13 +154,13 @@ describe('presentMapSheetOffice', () => {
     ).toBe('Won by 10.4 points (5,400 votes) in 2024.');
     // Neither a line nor a result: no row.
     expect(presentMapSheetOffice(OFFICE_FIXTURES.known, t, ctx).win).toBeNull();
-    // A ballot clause with nothing in it says nothing, so the result stands.
+    // A line that holds no more than a fee says nothing here, so the result stands.
     const hollow = {
       ...OFFICE_FIXTURES.known,
       lastResult: WON_BY,
       winLine: {
         ...OFFICE_FIXTURES.known.winLine,
-        ballot: { deadline: null, feeCents: null, signatures: null },
+        ballot: { deadline: null, feeCents: 5_000, signatures: 25 },
       },
     };
     expect(presentMapSheetOffice(hollow, t, ctx).win).toBe(
@@ -177,58 +169,25 @@ describe('presentMapSheetOffice', () => {
   });
 
   it('a long win line keeps every figure whole', () => {
-    const whole = presentWinLine(winLineOf(WIN_LINE_FIXTURES.long), t, ctx.locale) ?? '';
-    const clauses = whole.split(SEPARATOR);
-    const drawn = presentMapSheetOffice(WIN_LINE_FIXTURES.long, t, ctx).win ?? '';
-    const kept = drawn.split(SEPARATOR);
-    // Shorter than the whole line, within its room, and made of whole clauses in their order.
-    expect(drawn.length).toBeLessThan(whole.length);
-    expect(drawn.length).toBeLessThanOrEqual(WIN_LINE_BUDGET.row);
-    expect(drawn).not.toMatch(/…|\.\.\./u);
-    expect(kept.every((clause) => clauses.includes(clause))).toBe(true);
-    expect(kept).toEqual(clauses.filter((clause) => kept.includes(clause)));
-    // Clauses leave from the end; the ballot clause, the last of the line, is the last to go.
-    expect(drawn.startsWith('Won by 3,402 votes in 2024 · 31.0% turnout')).toBe(true);
-    expect(drawn.endsWith('$1,250 fee · 1,500 signatures')).toBe(true);
-    expect(drawn).not.toMatch(/Voted yes|raised/u);
-    // A line of one clause is never shortened to nothing, whatever its length.
-    const lone = {
-      ...WIN_LINE_FIXTURES.long,
-      winLine: {
-        ...WIN_LINE_FIXTURES.long.winLine,
-        result: null,
-        turnout: null,
-        votes: null,
-        ballot: null,
-        record: null,
-      },
-    };
-    expect(presentMapSheetOffice(lone, t, ctx).win).toBe(
-      'Carolina Wynn-Abernathy Featherstonehaugh raised $1,152,000 (winners: about $980,000)',
+    expect(presentMapSheetOffice(WIN_LINE_FIXTURES.long, t, ctx).win).toBe(
+      'Won by 3,402 votes in 2024 · 31.0% turnout · 12,100 votes to win',
     );
   });
 
-  it('money and record clauses are drawn when sent and absent when null', () => {
+  it("a holder's money and record are never in the line, whatever the API sends", () => {
     const sent = WIN_LINE_FIXTURES.moneyRecord;
-    const roomy = {
+    const told = presentMapSheetOffice(sent, t, ctx).win;
+    expect(told).toContain('Unopposed in 2024');
+    expect(told).not.toMatch(/raised|Voted|Dana Okafor/u);
+    // With nothing else in the line, the last result stands in its place, else there is no row.
+    const alone = {
       ...sent,
-      winLine: { ...sent.winLine, turnout: null, votes: null, ballot: null },
+      lastResult: null,
+      winLine: { ...sent.winLine, result: null, turnout: null, votes: null, ballot: null },
     };
-    // As the API sends it, in the line's order; the record clause, the later of the two, has no room.
-    expect(presentMapSheetOffice(roomy, t, ctx).win).toBe(
-      'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',
-    );
-    const recordOnly = { ...roomy, winLine: { ...roomy.winLine, money: null } };
-    expect(presentMapSheetOffice(recordOnly, t, ctx).win).toBe(
-      'Unopposed in 2024 · Voted yes on Fixture Ord. 2026-14 (Housing costs)',
-    );
-    const moneyOnly = { ...roomy, winLine: { ...roomy.winLine, record: null } };
-    expect(presentMapSheetOffice(moneyOnly, t, ctx).win).toBe(
-      'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',
-    );
-    // Switched off or held: sent null, and nothing of them is drawn.
-    expect(presentMapSheetOffice(WIN_LINE_FIXTURES.civic, t, ctx).win).not.toMatch(
-      /raised|Voted|Dana Okafor/u,
+    expect(presentMapSheetOffice(alone, t, ctx).win).toBeNull();
+    expect(presentMapSheetOffice({ ...alone, lastResult: WON_BY }, t, ctx).win).toBe(
+      'Won by 10.4 points (5,400 votes) in 2024.',
     );
   });
 

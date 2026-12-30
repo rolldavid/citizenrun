@@ -1,10 +1,10 @@
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, rule, size, space } from '@/ui/tokens';
+import { color, size } from '@/ui/tokens';
 
 import { BasisSheet } from './basis-sheet';
 import type { BasisSheetProps } from './basis-sheet';
@@ -30,14 +30,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = [
-  'name',
-  'ownStatement',
-  'connectedOrg',
-  'underReview',
-  'loggedOut',
-  'closed',
-] as const;
+const STATE_NAMES = ['name', 'ownStatement', 'connectedOrg', 'underReview', 'closed'] as const;
 /** The states that draw a sheet. */
 const OPEN_STATES = STATE_NAMES.filter((state) => state !== 'closed');
 
@@ -74,17 +67,6 @@ function draw(props: BasisSheetProps, options: RenderWithProvidersOptions = {}):
 /** True when `after` stands later on the page than `before`. */
 function follows(before: Element, after: Element): boolean {
   return (before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-}
-
-/** How high a control can be pressed: its drawing and the reach above and below it. */
-function targetHeight(control: HTMLElement): number {
-  const drawn = control.querySelector<HTMLElement>('[style*="min-height"]');
-  const reach = control.firstElementChild;
-  const slop =
-    reach instanceof HTMLElement && reach.style.position === 'absolute'
-      ? -parseFloat(reach.style.top) - parseFloat(reach.style.bottom)
-      : 0;
-  return parseFloat(drawn?.style.minHeight ?? '0') + slop;
 }
 
 /** The lines the sheet draws itself: not its title and not a button's label. */
@@ -133,11 +115,11 @@ describe('BasisSheet', () => {
             expect(follows(last, held), name).toBe(true);
             last = held;
           }
-          // Then the committee's page, and the report control at the foot.
+          // Then the committee's page.
           const page = inside.getByTestId(`${fixture.testID}-committee`);
           expect(follows(last, page), name).toBe(true);
-          const control = inside.getByTestId(`${fixture.testID}-report`);
-          expect(follows(page, control), name).toBe(true);
+          // Nothing on it asks for a report.
+          expect(frame.textContent, name).not.toMatch(/report a problem/i);
           // Nothing stands for the committee or the topic but words.
           expect(frame.querySelectorAll('img, canvas, iframe'), name).toHaveLength(0);
         }
@@ -156,13 +138,12 @@ describe('BasisSheet', () => {
       expect(ALL[state].open, state).toBe(state !== 'closed');
       expect(ALL[state].committee.href, state).toMatch(/^\/committees\/C\d{8}$/);
     }
-    // One state per kind of basis, a held placement, and a reader with no session.
+    // One state per kind of basis, and a held placement.
     expect(STATES.name.basis).toContain('its name includes');
     expect(STATES.ownStatement.basis).toContain('its own description says');
     expect(STATES.connectedOrg.basis).toContain('as its connected organization');
     expect(STATES.underReview.basis).toBeNull();
     expect(STATES.underReview.reviewedOn).toBeNull();
-    expect('href' in STATES.loggedOut.report).toBe(true);
     // The own statement quotes the longest quotation a basis may carry.
     const quote = /says: '(.*)' \(/u.exec(STATES.ownStatement.basis)?.[1] ?? '';
     expect(quote).toHaveLength(300);
@@ -185,13 +166,6 @@ describe('BasisSheet', () => {
         const page = inside.getByRole('link', { name: fixture.committee.label });
         expect(page.getAttribute('href'), name).toBe(fixture.committee.href);
         expect(page.getAttribute('target'), name).toBeNull();
-        // The report control is a button, or for a reader with no session a link to the form.
-        if (fixture.report !== null && 'href' in fixture.report) {
-          const form = inside.getByRole('link', { name: fixture.report.label });
-          expect(form.getAttribute('href'), name).toBe(fixture.report.href);
-        } else if (fixture.report !== null) {
-          expect(inside.getByRole('button', { name: fixture.report.label }), name).toBeDefined();
-        }
       }
     }
   });
@@ -206,7 +180,6 @@ describe('BasisSheet', () => {
         expect(fixture.testID, name).toMatch(TEST_ID);
         expect(frame.getAttribute('data-testid'), name).toBe(fixture.testID);
         expect(within(frame).getByTestId(`${fixture.testID}-committee`), name).toBeDefined();
-        expect(within(frame).getByTestId(`${fixture.testID}-report`), name).toBeDefined();
         // Everything a person can press carries an id built on the sheet's.
         for (const element of frame.querySelectorAll(PRESSABLE)) {
           const id = element.getAttribute('data-testid') ?? '';
@@ -219,7 +192,6 @@ describe('BasisSheet', () => {
     setViewport(...COMPACT);
     const named = draw({ ...STATES.name, testID: 'method.basis-sheet' });
     expect(within(named).getByTestId('method.basis-sheet-committee')).toBeDefined();
-    expect(within(named).getByTestId('method.basis-sheet-report')).toBeDefined();
   });
 
   it('respects reduced motion', () => {
@@ -251,9 +223,6 @@ describe('BasisSheet', () => {
       const fixture = ALL[state];
       const frame = draw(fixture);
       const inside = within(frame);
-      // The small button at the foot is pressed past its drawing, up to a target's height.
-      const control = inside.getByTestId(`${fixture.testID}-report`);
-      expect(targetHeight(control), state).toBeGreaterThanOrEqual(size.target);
       // The committee's link is a target high, all of it inside the link.
       const room = inside
         .getByTestId(`${fixture.testID}-committee`)
@@ -301,55 +270,6 @@ describe('BasisSheet', () => {
     expect(within(both).getByTestId(`${STATES.underReview.testID}-committee`).textContent).toBe(
       STATES.underReview.committee.label,
     );
-  });
-
-  it('logged out is a link', () => {
-    setViewport(...COMPACT);
-    const onClose = vi.fn<() => void>();
-    const frame = draw({ ...STATES.loggedOut, onClose });
-    const control = within(frame).getByTestId(`${STATES.loggedOut.testID}-report`);
-    expect(control.getAttribute('role')).toBe('link');
-    expect(control.getAttribute('href')).toBe(STATES.loggedOut.report.href);
-    expect(control.textContent).toBe('Report a problem with the correction form');
-    expect(within(frame).queryByRole('button', { name: 'Report a problem' })).toBeNull();
-  });
-
-  it('offline form is disabled', () => {
-    setViewport(...COMPACT);
-    const onClose = vi.fn<() => void>();
-    const frame = draw({
-      ...STATES.name,
-      onClose,
-      report: { label: 'Needs a connection', disabled: true },
-    });
-    // The control keeps its id, says why it cannot be used, and takes no press.
-    const control = within(frame).getByTestId(`${STATES.name.testID}-report`);
-    expect(control.getAttribute('role')).toBe('button');
-    expect(control.getAttribute('aria-disabled')).toBe('true');
-    expect(control.getAttribute('href')).toBeNull();
-    expect(control.textContent).toBe('Needs a connection');
-    expect(() => {
-      fireEvent.click(control);
-    }).not.toThrow();
-    expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it('the report control reaches the caller, and no control draws no foot', () => {
-    setViewport(...COMPACT);
-    const onReport = vi.fn<() => void>();
-    const onClose = vi.fn<() => void>();
-    draw({ ...STATES.name, onClose, report: { label: 'Report a problem', onPress: onReport } });
-    // Its words stand on the edge of the words above them, not a button's side room further in.
-    const row = screen
-      .getByTestId(`${STATES.name.testID}-report`)
-      .closest<HTMLElement>('[style*="margin"]');
-    expect(row?.style.marginLeft).toBe(`${String(-(space.x2 + rule.hairline))}px`);
-    fireEvent.click(screen.getByTestId(`${STATES.name.testID}-report`));
-    expect(onReport).toHaveBeenCalledTimes(1);
-    // The sheet closes nothing itself: its caller decides what a report does to it.
-    expect(onClose).not.toHaveBeenCalled();
-    const bare = draw({ ...STATES.name, report: null });
-    expect(within(bare).queryByTestId(`${STATES.name.testID}-report`)).toBeNull();
   });
 
   it('closed draws nothing', () => {

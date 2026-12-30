@@ -711,7 +711,7 @@ export function tallyToResult(input: {
       total_votes: total,
       winner_votes: lowestWinnerVotes,
       margin_votes: marginVotes,
-      contested: namedCandidateCount > winnerLimit,
+      contested: namedCandidateCount > magnitude,
       candidates: listed.map((candidate) => ({
         name: candidate.name,
         party: candidate.party,
@@ -760,7 +760,7 @@ export function tallyToResult(input: {
       total_votes: total,
       winner_votes: null,
       margin_votes: null,
-      contested: namedCandidateCount > winnerLimit,
+      contested: namedCandidateCount > magnitude,
       candidates: listed,
       certified: input.certified,
       source_url: input.sourceUrl,
@@ -998,7 +998,7 @@ export function tallyToResult(input: {
       lowestNamedWinner === undefined || next === undefined || writeInHeldSeat || hasCutoffTie
         ? null
         : lowestNamedWinner.votes - next.votes,
-    contested: namedCandidateCount > winnerLimit,
+    contested: namedCandidateCount > magnitude,
     candidates: listed.map((candidate) => ({
       name: candidate.name,
       party: candidate.party,

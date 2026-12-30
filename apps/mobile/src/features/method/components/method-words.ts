@@ -7,7 +7,6 @@ import { useNow } from '@/lib/now';
 import type { FundingT, PresentCtx } from '@/ui/present/present-funding';
 import type { MethodPageT } from '@/ui/present/present-method';
 import type { MethodMoneyT } from '@/ui/present/present-method-money';
-import type { ReportSheetT } from '@/ui/present/present-report-sheet';
 
 const METHOD_NAMESPACES = ['method', 'funding', 'record', 'common', 'errors', 'profile'] as const;
 
@@ -28,8 +27,6 @@ export type MethodWords = {
   money: MethodMoneyT;
   /** For the basis sheet's presenter. */
   funding: FundingT;
-  /** For the report control and the report sheet. */
-  report: ReportSheetT;
   locale: string;
   ctx: PresentCtx;
 };
@@ -48,7 +45,6 @@ export function useMethodWords(): MethodWords {
       method: t as unknown as MethodPageT,
       money: t as unknown as MethodMoneyT,
       funding: t as unknown as FundingT,
-      report: t as unknown as ReportSheetT,
       locale,
       ctx: { locale, now },
     }),

@@ -148,7 +148,8 @@ describe('the platform fakes', () => {
       ownCalendarName: 'Fixture deadlines',
       titles: ['Fixture deadline'],
       reportTitleEnd: ' due',
-      lastLine: 'Fixture',
+      ownLines: ['Fixture'],
+      closingStart: 'Closes at ',
     });
 
     pdfFake.setRememberSupported(false);

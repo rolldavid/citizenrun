@@ -3,6 +3,7 @@ import { upgradeWebSocket } from '@hono/node-server';
 import type { WebSocketServerLike } from '@hono/node-server';
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { Context, MiddlewareHandler } from 'hono';
+import type { NoticeReader } from '@citizenrun/db';
 import { ApiError, WS_CLOSE, WS_MAX_CLIENT_FRAME_BYTES, WS_PATH, newId } from '@citizenrun/shared';
 import { WebSocket, WebSocketServer } from 'ws';
 import type { Deps } from '../deps.ts';
@@ -17,6 +18,7 @@ import {
   resolveSession,
 } from '../middleware/session.ts';
 import type { ApiEnv as RouterEnv, ApiRouteMeta } from '../router.ts';
+import { noticeReaderOf } from '../services/notifications/reader.ts';
 
 // E-WS-01: the one route registered without createRoute (D-438). It authenticates before it
 // upgrades (D-233) and runs none of the /v1 chain, so it applies the same client rule, the
@@ -94,7 +96,7 @@ export function readCredential(
   return { kind: 'none' };
 }
 
-type WsViewer = { userId: string; sessionId: string };
+type WsViewer = { userId: string; sessionId: string; reader: NoticeReader };
 
 /** The viewer each admitted upgrade's context carries from the guard to the socket's open. */
 type AdmittedViewers = WeakMap<Context, WsViewer>;
@@ -213,7 +215,11 @@ async function admit(
   if (!limited.ok) {
     throw new ApiError('rate_limited', { retryAfterSeconds: limited.retryAfterSeconds });
   }
-  return { userId: viewer.userId, sessionId: viewer.sessionId };
+  return {
+    userId: viewer.userId,
+    sessionId: viewer.sessionId,
+    reader: noticeReaderOf(deps, client),
+  };
 }
 
 /**

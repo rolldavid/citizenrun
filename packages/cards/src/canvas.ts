@@ -139,7 +139,7 @@ export const CANVAS = {
       words: 72,
       initials: 238,
     },
-    share: { caution: 42, wordmarkCap: 44, link: 40 },
+    share: { wordmarkCap: 44, link: 40 },
     // A shared thing's card. A title is [size, max lines]; a line under it steps down until it fits.
     shared: {
       poster: [
@@ -214,7 +214,6 @@ export const CANVAS = {
       handle: 30,
       deal: 38,
       link: 28,
-      caution: 28,
     },
   },
   art: {

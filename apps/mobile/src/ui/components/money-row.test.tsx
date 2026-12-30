@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
@@ -31,12 +31,10 @@ const STATE_NAMES = [
   'withNotes',
   'smallGroup',
   'underFloor',
-  'underReview',
   'focused',
   'long',
   'stateRow',
   'stateIe',
-  'matchedByName',
   'bundled',
   'bundledPeople',
   'bundledPeopleSmall',
@@ -44,24 +42,15 @@ const STATE_NAMES = [
 
 const ALL: Readonly<Record<StateName, MoneyRowProps>> = STATES;
 
-function receiptName(state: StateName): string {
-  return state === 'bundledPeopleSmall'
-    ? 'Filings, for this row'
-    : 'Filings · reports through Wednesday, September 30, 2026, for this row';
-}
-
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PRESSABLE = '[role="button"], [role="link"], a, button';
-const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
-const CHEVRON = 'M9.500 5l7 7-7 7';
-// The text styles a row may use, as family and size: the name, the amount, then body, caption, meta.
+// The text styles a row may use, as family and size: the name, the amount, then body and caption.
 const NAME = ['PlusJakartaSans-SemiBold', 14] as const;
 const AMOUNT = ['PlusJakartaSans-ExtraBold', 20] as const;
 const BODY = ['PlusJakartaSans-Regular', 16] as const;
 const CAPTION = ['PlusJakartaSans-Regular', 13] as const;
-const META = ['PlusJakartaSans-SemiBold', 12] as const;
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
 function written(value: string): string {
@@ -118,11 +107,6 @@ function barsOf(row: HTMLElement): HTMLElement[] {
   );
 }
 
-/** The view that moves on press: the one with a transform. */
-function mover(target: HTMLElement): HTMLElement | null {
-  return target.querySelector<HTMLElement>('[style*="transform"]');
-}
-
 describe('MoneyRow', () => {
   it('renders every state', () => {
     const errors = vi.spyOn(console, 'error');
@@ -133,9 +117,6 @@ describe('MoneyRow', () => {
           const fixture = ALL[state];
           const row = draw(fixture, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
-          if (fixture.underReview) {
-            continue;
-          }
           // The row stands on a raised card of its own.
           const card = row.firstElementChild as HTMLElement;
           expect(card.style.backgroundColor, name).toBe(written(color[theme].surface));
@@ -158,18 +139,12 @@ describe('MoneyRow', () => {
             expect(parseFloat(node.style.fontSize), name).toBeCloseTo(13 * scale);
             expect(node.style.color, name).toBe(written(color[theme].textSecondary));
           }
-          // The receipt row closes it: a secondary meta line and a small chevron.
-          const label = lines.at(-1) as HTMLElement;
-          expect(label.textContent, name).toBe(fixture.receipt?.label);
-          expect(parseFloat(label.style.fontSize), name).toBeCloseTo(12 * scale);
-          expect(label.style.color, name).toBe(written(color[theme].textSecondary));
-          const paths = [...row.querySelectorAll('path')];
-          expect(paths, name).toHaveLength(1);
-          expect(paths[0]?.getAttribute('d'), name).toBe(CHEVRON);
-          expect(paths[0]?.getAttribute('stroke'), name).toBe(color[theme].textSecondary);
-          expect(row.querySelector('svg')?.getAttribute('width'), name).toBe(
-            String(size.icon.small),
-          );
+          // The way to the committee's page closes the row that has one, a line of words and nothing else.
+          expect(
+            lines.slice(1 + under(fixture).length).map((node) => node.textContent),
+            name,
+          ).toEqual(fixture.committee === null ? [] : [fixture.committee.label]);
+          expect(row.querySelector('svg'), name).toBeNull();
         }
       }
     }
@@ -190,7 +165,6 @@ describe('MoneyRow', () => {
     // A small group shows no amount and no count.
     expect(STATES.smallGroup.line).not.toMatch(/\$/);
     expect(STATES.smallGroup.sideLine).toBeNull();
-    expect(STATES.underReview.receipt).toBeNull();
     expect(STATES.focused.focused).toBe(true);
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
@@ -200,22 +174,18 @@ describe('MoneyRow', () => {
     for (const state of STATE_NAMES) {
       const fixture = ALL[state];
       const row = draw(fixture);
-      if (fixture.underReview) {
-        expect(screen.queryByRole('group'), state).toBeNull();
-        expect(screen.getByRole('status').textContent, state).toBe(fixture.line);
-        continue;
-      }
       // The row is a group named by its sentence, its comparison and its notes, one after another.
       const said = [fixture.line, ...under(fixture)].join(' ');
       expect(screen.getByRole('group', { name: said }), state).toBe(row);
-      // Its one target is the receipt row, a button named in words.
-      const receipt = screen.getByRole('button', {
-        name: receiptName(state),
-      });
-      expect(row.contains(receipt), state).toBe(true);
-      expect(document.querySelectorAll(PRESSABLE), state).toHaveLength(1);
-      // The chevron is hidden: the name says what the row opens.
-      expect(receipt.querySelector('svg')?.closest('[aria-hidden="true"]'), state).not.toBeNull();
+      // Its one target is the way to the committee's page, spoken with whose page it is.
+      const links = [...document.querySelectorAll(PRESSABLE)];
+      expect(links, state).toHaveLength(fixture.committee === null ? 0 : 1);
+      if (fixture.committee !== null) {
+        const link = screen.getByRole('link', { name: fixture.committee.said });
+        expect(row.contains(link), state).toBe(true);
+        expect(link.getAttribute('href'), state).toBe(fixture.committee.href);
+        expect(link.getAttribute('data-testid'), state).toBe(`${fixture.testID}-committee`);
+      }
     }
   });
 
@@ -225,16 +195,6 @@ describe('MoneyRow', () => {
       const row = draw(fixture);
       expect(fixture.testID, state).toMatch(TEST_ID);
       expect(row.getAttribute('data-testid'), state).toBe(fixture.testID);
-      if (fixture.receipt !== null) {
-        expect(
-          screen
-            .getByRole('button', {
-              name: receiptName(state),
-            })
-            .getAttribute('data-testid'),
-          state,
-        ).toBe(`${fixture.testID}-receipt`);
-      }
       // Everything a person can press carries an id.
       for (const element of document.querySelectorAll(PRESSABLE)) {
         expect(element.getAttribute('data-testid') ?? '', state).toMatch(TEST_ID);
@@ -251,31 +211,20 @@ describe('MoneyRow', () => {
         expect(part.style.animationName, state).toBe('');
       }
     }
-    // The same press moves the receipt row where motion is allowed, and nothing else of the row.
-    const row = draw(STATES.withSideLine, {}, { pressed: true });
-    const receipt = screen.getByTestId(`${STATES.withSideLine.testID}-receipt`);
-    expect(mover(receipt)?.style.transform).toBe(MOVED);
-    expect(row.style.transform).toBe('');
-    expect(screen.getByText(STATES.withSideLine.line).style.transform).toBe('');
   });
 
   it('44-point targets', () => {
     for (const state of STATE_NAMES) {
       const fixture = ALL[state];
       draw(fixture);
-      if (fixture.receipt === null) {
+      if (fixture.committee === null) {
         continue;
       }
-      // The whole receipt row is the target, at least a target high, and reaches past the column
-      // by the room its fill keeps at each side, so its words stay on the column's edge.
-      const receipt = screen.getByTestId(`${fixture.testID}-receipt`);
-      const frame = receipt.querySelector<HTMLElement>('[style*="min-height"]');
+      const link = screen.getByTestId(`${fixture.testID}-committee`);
+      const frame = [link, ...link.querySelectorAll<HTMLElement>('*')].find(
+        (part) => part.style.minHeight !== '',
+      );
       expect(frame?.style.minHeight, state).toBe(`${String(size.target)}px`);
-      expect(frame?.parentElement?.style.paddingLeft, state).toBe(`${String(space.x2)}px`);
-      expect(receipt.style.marginLeft, state).toBe(`-${String(space.x2)}px`);
-      expect(receipt.style.marginRight, state).toBe(`-${String(space.x2)}px`);
-      // Its fill and its focus ring have the corner of every control.
-      expect(receipt.style.borderTopLeftRadius, state).toBe(`${String(radius.control)}px`);
     }
     expect(size.target).toBeGreaterThanOrEqual(44);
   });
@@ -288,49 +237,18 @@ describe('MoneyRow', () => {
         expect(node.style.maxHeight, state).toBe('');
         expect(node.style.cssText, state).not.toContain('line-clamp');
       }
-      // The receipt row grows with its words: a least height, and no height of its own.
+      // The link's row grows with its words: a least height, and no height of its own.
       for (const frame of row.querySelectorAll<HTMLElement>('[style*="min-height"]')) {
         expect(frame.style.height, state).toBe('');
       }
     }
   });
 
-  it('under review shows nothing of the row', () => {
-    for (const theme of ['light', 'dark'] as const) {
-      // A held row sent with everything a row may carry still draws only the notice.
-      const held: MoneyRowProps = {
-        ...STATES.withNotes,
-        line: 'Under review',
-        underReview: true,
-        testID: 'gallery.money-row-under-review',
-      };
-      for (const fixture of [STATES.underReview, held]) {
-        const row = draw(fixture, { theme });
-        expect(row.textContent, theme).toBe('Under review');
-        expect(words(row), theme).toHaveLength(1);
-        // The notice stands where the row stood, under the id every held item of the section has.
-        const notice = screen.getByTestId('funding.under-review');
-        expect(row.contains(notice), theme).toBe(true);
-        expect(notice.querySelector('[role="status"]')?.textContent, theme).toBe('Under review');
-        // No side line, no note, no receipt row and nothing to press.
-        expect(screen.queryByTestId(`${fixture.testID}-receipt`), theme).toBeNull();
-        expect(document.querySelectorAll(PRESSABLE), theme).toHaveLength(0);
-        expect(row.getAttribute('aria-label'), theme).toBeNull();
-      }
-    }
-  });
-
-  it('matched by name is the last note', () => {
-    const lines = words(draw(STATES.matchedByName));
-    expect(lines.at(-2)?.textContent).toBe('Matched to this person by name, office and district.');
-    expect(lines.at(-1)?.textContent).toBe(STATES.matchedByName.receipt.label);
-  });
-
   it('a small Form 3L group shows no figure', () => {
     const text = draw(STATES.bundledPeopleSmall).textContent;
     const dates = 'Tuesday, July 1, 2025 to Wednesday, December 31, 2025';
     expect(text).toBe(
-      `Fixture for Congress reported contributions bundled by fewer than 5 registered lobbyists, ${dates} (FEC Form 3L).Filings`,
+      `Fixture for Congress reported contributions bundled by fewer than 5 registered lobbyists, ${dates} (FEC Form 3L).`,
     );
     expect(text).not.toContain('$');
     expect(text.replace(dates, '').replace('fewer than 5', '').replace('Form 3L', '')).not.toMatch(
@@ -341,7 +259,6 @@ describe('MoneyRow', () => {
   it('leads with the name and the amount', () => {
     for (const state of STATE_NAMES) {
       const fixture = ALL[state];
-      if (fixture.underReview) continue;
       const drawn = words(draw(fixture));
       const lead = drawn.slice(0, drawn.indexOf(screen.getByText(fixture.line)));
       const expected = fixture.name === null ? [] : [fixture.name];
@@ -357,8 +274,9 @@ describe('MoneyRow', () => {
         expect(fixture.line, state).toContain(lead[1].textContent);
       }
       // The sentence itself is whole and plain.
-      const allowed = [BODY, CAPTION, META].map((style) => style.join(' '));
-      for (const node of drawn.slice(lead.length)) {
+      const allowed = [BODY, CAPTION].map((style) => style.join(' '));
+      const sentences = drawn.slice(lead.length).filter((node) => node.closest('a') === null);
+      for (const node of sentences) {
         expect(allowed, `${state}: ${node.textContent}`).toContain(styleOf(node).join(' '));
         expect(node.children, state).toHaveLength(0);
       }
@@ -402,7 +320,7 @@ describe('MoneyRow', () => {
     ).toBe('row');
   });
 
-  it('nothing is colored, and no channel has a mark', () => {
+  it('nothing but the link is colored, and no channel has a mark', () => {
     for (const theme of ['light', 'dark'] as const) {
       for (const state of STATE_NAMES) {
         const row = draw(ALL[state], { theme });
@@ -415,21 +333,10 @@ describe('MoneyRow', () => {
           expect(marks, state).not.toContain(part.style.backgroundColor);
           expect(marks, state).not.toContain(part.style.borderColor);
         }
-        // The only drawing is the receipt row's chevron, or the notice's mark on a held row.
-        expect(row.querySelectorAll('svg'), state).toHaveLength(1);
+        expect(row.querySelectorAll('svg'), state).toHaveLength(0);
         expect(row.querySelectorAll('img'), state).toHaveLength(0);
       }
     }
-  });
-
-  it('the receipt row opens the detail', () => {
-    const onPress = vi.fn<() => void>();
-    draw({ ...STATES.default, receipt: { ...STATES.default.receipt, onPress } });
-    fireEvent.click(screen.getByTestId(`${STATES.default.testID}-receipt`));
-    expect(onPress).toHaveBeenCalledTimes(1);
-    // The sentence is no target: a press on it opens nothing.
-    fireEvent.click(screen.getByText(STATES.default.line));
-    expect(onPress).toHaveBeenCalledTimes(1);
   });
 
   it('a row a deep link names takes the focus once', () => {

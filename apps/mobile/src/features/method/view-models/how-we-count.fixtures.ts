@@ -22,11 +22,9 @@ import {
   WILSON_Z,
   itemUrl,
   line,
-  reasonsFor,
 } from '@citizenrun/shared/record';
 
-import { publicPageVisitor, reportFlowStates } from '@/features/record/fixtures';
-import type { RecordReportFlow } from '@/features/record';
+import { publicPageVisitor } from '@/features/record/fixtures';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 
 import type { HowWeCountViewModel, TopicListItem, TopicListState } from './how-we-count.types';
@@ -558,16 +556,6 @@ function basisOn(item: TopicListItem): Ready['data']['basis'] {
   return { item, issueId: TOPIC_A, onOpen: noop, onClose: noop };
 }
 
-const TOPIC_REPORT: RecordReportFlow = {
-  ...reportFlowStates.reportIdleSignedIn,
-  target: {
-    targetType: 'entity_topic_link',
-    targetKey: ITEM_OWN_STATEMENT.reportTarget.targetKey,
-    subject: ITEM_OWN_STATEMENT.name,
-  },
-  reasons: reasonsFor('entity_topic_link'),
-};
-
 const LONG_PHRASE = textOf(RUBRIC_PHRASE_MAX, 'fixture long phrase words');
 const LONG_RUBRIC: Rubric = {
   ...RUBRIC,
@@ -613,10 +601,8 @@ function readyWith(money: MoneyMethod, data: Partial<Ready['data']> = {}, stale 
       onOpenTopic: noop,
       committeeHref: (fecId) => `/committees/${fecId}`,
       correctionsHref: '/corrections',
-      supportHref: 'https://example.test/support',
       anchor: null,
       basis: { item: null, issueId: null, onOpen: noop, onClose: noop },
-      report: reportFlowStates.reportIdleSignedIn,
       publicPage: null,
       onRefresh: noop,
       ...data,
@@ -721,9 +707,3 @@ export const howWeCountLongPhrases = readyWith(MONEY_WITH_TOPICS, {
 
 // Drawn at 130% text by its route entry.
 export const howWeCountTextScale = readyWith(MONEY_WITH_TOPICS, FULL_PARTS);
-
-export const howWeCountReportOpen = readyWith(MONEY_WITH_TOPICS, {
-  ...FULL_PARTS,
-  topicLists: topicList(TOPIC_A_LIST, 'ready'),
-  report: TOPIC_REPORT,
-});

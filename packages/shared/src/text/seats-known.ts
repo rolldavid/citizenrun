@@ -27,18 +27,10 @@ export function saysSeatsNotKnown(office: {
 }
 
 /**
- * How many holders of an office nobody can name, in the one wording of the app and the public pages
- * (D-1140): "3 holders not known yet", and "Holder not known yet" of an office of one. Null for none.
+ * How many more hold an office than the page names, in the one wording of the app and the public
+ * pages (D-1140): "3 more holders not listed". Null for none. It stands after the names, so nobody
+ * takes them for the whole board; an office of which no name is known says nothing (D-1175).
  */
-export function holdersNotKnownText(
-  office: { seats: number; seatsKnown?: boolean },
-  count: number,
-  t: TFunction,
-): string | null {
-  if (count <= 0) {
-    return null;
-  }
-  return office.seats === 1 && !seatsNotKnown(office)
-    ? t('office:holder.notKnownOne')
-    : t('office:holder.notKnown', { count });
+export function holdersNotKnownText(count: number, t: TFunction): string | null {
+  return count <= 0 ? null : t('office:holder.notKnown', { count });
 }

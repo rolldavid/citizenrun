@@ -36,7 +36,7 @@ function draw(props: ElectionOfficeRowProps, textScale: 1 | 1.3 = 1): HTMLElemen
 const nameOf = (element: Element): string | null => element.getAttribute('aria-label');
 
 describe('ElectionOfficeRow', () => {
-  it('has the same words and at most three controls at each width and text size', () => {
+  it('has the same words and at most two controls at each width and text size', () => {
     for (const [width, height] of VIEWPORTS) {
       setViewport(width, height);
       for (const textScale of [1, 1.3] as const) {
@@ -46,9 +46,8 @@ describe('ElectionOfficeRow', () => {
           expect(row.textContent).toContain(
             [props.name, props.place, props.number].filter((part) => part !== null).join(' '),
           );
-          expect(row.textContent.includes('May be out of date.')).toBe(props.note !== null);
-          expect(within(row).getAllByRole('button').map(nameOf)).toEqual(
-            [props.source.name, props.call?.name].filter((name) => name !== undefined),
+          expect(within(row).queryAllByRole('button').map(nameOf)).toEqual(
+            props.call === null ? [] : [props.call.name],
           );
           expect(within(row).queryAllByRole('link').map(nameOf)).toEqual(
             props.page === null ? [] : [props.page.name],
@@ -83,16 +82,5 @@ describe('ElectionOfficeRow', () => {
     onOpenContact.mockResolvedValue('failed');
     await press();
     expect(await screen.findByText(/^No app on this device/u)).toBeTruthy();
-  });
-
-  it('opens its footing on the name: the page it was read on and the day of the check', () => {
-    draw(STATES.phone);
-    const { source, testID } = STATES.phone;
-    expect(screen.queryByText(source.checked)).toBeNull();
-    fireEvent.click(screen.getByTestId(`${testID}-source`));
-    expect(screen.getByText(new RegExp(source.checked, 'u'))).toBeTruthy();
-    expect(
-      screen.getAllByRole('link').filter((link) => link.getAttribute('href') === source.url),
-    ).toHaveLength(1);
   });
 });

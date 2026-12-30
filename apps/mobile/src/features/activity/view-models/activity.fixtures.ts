@@ -663,6 +663,7 @@ function longRow(n: NotificationView): NotificationView {
       };
     case 'public_declaration':
     case 'deadline_reminder':
+    case 'deadline_unsettled':
     case 'deadline_changed':
     case 'government_ends':
     case 'result_certified':

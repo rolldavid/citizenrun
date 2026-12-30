@@ -1012,7 +1012,9 @@ export function claritySource(
     certifiedLabel,
     // A county source or statewide source with county children stores multiple exports per date.
     severalPerDate: scope === 'county' || withChildren,
-    backfillListedDates: state === 'IL',
+    // Backfill listed past Clarity elections conservatively (1 date per run) to avoid rate limits.
+    backfillListedDates: true,
+    backfillLimit: 1,
     // 2: a county site's party code ending a primary contest's name is the contest's party.
     // 3: a primary contest naming no party takes its candidates' one party code.
     // 4: preserve county on summary JSON, skip empty contest names, and parse -1 voteFor from titles.

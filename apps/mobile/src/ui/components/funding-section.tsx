@@ -6,34 +6,25 @@ import type { ViewInstance, ViewStyle } from 'react-native';
 import { focusTarget } from '@/ui/focus';
 import { rule, size, space } from '@/ui/tokens';
 
-import { Button, QUIET_EDGE } from './button';
 import { ChoiceControl } from './choice-control';
 import { FundingFooter } from './funding-footer';
 import { FundingGroup, FundingPeriod } from './funding-period';
 import type { FundingPeriodProps } from './funding-period';
-import { useLineTarget } from './line-target';
-import { Link } from './link';
 import { MoneyHistory } from './money-history';
 import type { MoneyHistoryProps } from './money-history';
 import { Rule } from './rule';
 import { useScreenScrollTo } from './screen';
 import { SectionHeader } from './section-header';
 import { Skeleton } from './skeleton';
-import { SourceLine } from './source-line';
-import type { SourceLineProps } from './source-line';
 import { Text } from './text';
 
 export type FundingSectionProps = {
   /** The section's heading. */
   title: string;
-  /** The link to how the section is counted. */
-  method: { label: string; href: string };
   scope?: {
     label: string;
     value: string;
     options: readonly { value: string; label: string }[];
-    /** The system the selected scope is filed with, worded; null when none is named. */
-    system: string | null;
     onChange: (value: string) => void;
   };
   /**
@@ -43,10 +34,8 @@ export type FundingSectionProps = {
   lobbying?: FundingPeriodProps['groups'][number] | null;
   /** The requested scope is waiting for its periods. */
   periodLoading: boolean;
-  /** The one line of a person with no covered period; then no period is drawn. */
+  /** The one line of a person of whom no report is asked; then no period is drawn. */
   coverageLine: string | null;
-  /** The page behind that line. */
-  coverageLink?: SourceLineProps | null;
   /** The line that says when the seat is next elected. */
   seatLine: string | null;
   /** The periods, newest first, each with its label. */
@@ -61,13 +50,12 @@ export type FundingSectionProps = {
   history?: MoneyHistoryProps | null;
   /** The way to that list, under the amounts of the selected period; null for none. */
   historyLink?: { label: string; testID: string } | null;
-  notShown: { text: string; href: string } | null;
   /** The fixed footer line. */
   footer: string;
   /** The note that stands when a line was left out. */
   newerLines: string | null;
   /** The ids of the parts that are siblings of the section's own id. */
-  partTestIDs: { method: string; scope: string; period: string; notShown: string; footer: string };
+  partTestIDs: { scope: string; period: string; footer: string };
   headingLevel: 2;
   testID: string;
 };
@@ -77,9 +65,6 @@ const SECTION: ViewStyle = { alignSelf: 'stretch', width: '100%', maxWidth: size
 const AFTER_HEADER: ViewStyle = { marginTop: space.x3 };
 const BLOCK: ViewStyle = { marginTop: space.x4 };
 const HISTORY: ViewStyle = { marginTop: space.x6 };
-const NOT_SHOWN = { role: 'caption', tone: 'secondary' } as const;
-// The line under the scope control, as wide as the column whatever the control's own width.
-const SYSTEM: ViewStyle = { alignSelf: 'stretch', marginTop: space.x2 };
 // A polite announcement for a change of period or scope.
 const SAID: ViewStyle = {
   position: 'absolute',
@@ -89,22 +74,19 @@ const SAID: ViewStyle = {
 };
 
 /**
- * C-FundingSection: the frame of a person's Funding section. The heading with the link to how it is
- * counted, the scope with the system it is filed with, the coverage or seat line, the period
+ * C-FundingSection: the frame of a person's Funding section. The heading, the
+ * scope, the seat line or why there is no report, the period
  * control, the selected period with a way to the list of all, the scope's own group, every period on
- * record, the not-shown line
- * and the fixed footer, in one column. The period control is nothing for one period,
+ * record and the fixed footer, in one column. The period control is nothing for one period,
  * cells side by side for two to four short names, and a list for more or longer ones. Choosing a period moves no focus
  * and is said as a status. The section has no total of its own and never picks a period.
  */
 export function FundingSection({
   title,
-  method,
   scope,
   lobbying,
   periodLoading,
   coverageLine,
-  coverageLink = null,
   seatLine,
   periods,
   periodsLabel,
@@ -113,14 +95,12 @@ export function FundingSection({
   period,
   history = null,
   historyLink = null,
-  notShown,
   footer,
   newerLines,
   partTestIDs,
   headingLevel,
   testID,
 }: FundingSectionProps): JSX.Element {
-  const notShownTarget = useLineTarget('caption', 'text');
   // Announce the requested scope only once its periods have arrived.
   const [said, setSaid] = useState<string | null>(null);
   const readyScope = periodLoading ? null : scope?.value;
@@ -155,21 +135,7 @@ export function FundingSection({
       style={SECTION}
       testID={testID}
     >
-      <SectionHeader
-        label={title}
-        level={headingLevel}
-        trailing={
-          <View style={QUIET_EDGE}>
-            <Button
-              variant="quiet"
-              size="sm"
-              label={method.label}
-              href={method.href}
-              testID={partTestIDs.method}
-            />
-          </View>
-        }
-      />
+      <SectionHeader label={title} level={headingLevel} />
       {scope === undefined ? null : (
         <View>
           <ChoiceControl
@@ -180,13 +146,6 @@ export function FundingSection({
             onChange={scope.onChange}
             testID={partTestIDs.scope}
           />
-          {scope.system === null ? null : (
-            <View style={SYSTEM} testID={`${partTestIDs.scope}-system`}>
-              <Text role="caption" tone="secondary" selectable={true}>
-                {scope.system}
-              </Text>
-            </View>
-          )}
         </View>
       )}
       {periodLoading ? (
@@ -204,7 +163,6 @@ export function FundingSection({
               <Text role="body" selectable={true}>
                 {coverageLine}
               </Text>
-              {coverageLink === null ? null : <SourceLine {...coverageLink} />}
             </View>
           ) : seatLine !== null ? (
             <View style={AFTER_HEADER}>
@@ -242,18 +200,6 @@ export function FundingSection({
           {history === null ? null : (
             <View style={HISTORY}>
               <MoneyHistory {...history} frame={historyFrame} />
-            </View>
-          )}
-          {notShown === null ? null : (
-            <View style={BLOCK}>
-              <Link
-                href={notShown.href}
-                line={NOT_SHOWN}
-                drawn={notShownTarget}
-                testID={partTestIDs.notShown}
-              >
-                {notShown.text}
-              </Link>
             </View>
           )}
         </>

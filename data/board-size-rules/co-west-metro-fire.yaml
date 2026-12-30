@@ -1,0 +1,18 @@
+# Verified Colorado fire protection district board size where the district operates
+# a seven-member board by district rather than the five-member statutory default.
+schema_version: 1
+sources:
+  - url: https://www.westmetrofire.org/board-of-directors
+    quote: 'West Metro Fire Protection District Board of Directors — seven elected directors representing Districts 1 through 7.'
+sizes:
+  - state: CO
+    unit_key: census:143788
+    office_type_id: fire-district-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'West Metro Fire Rescue Board of Directors lists seven elected directors (Districts 1 through 7), replacing the five-member C.R.S. 32-1-305 default.'
+    arrangement: district
+    grade: A
+    replaces_default: true
+removals: []

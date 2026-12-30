@@ -8,7 +8,6 @@ import { Link } from '@/ui/components/link';
 import { MoreRows, QUIET_FOCUS, useFirstRows } from '@/ui/components/more-rows';
 import type { WebFocusProps } from '@/ui/components/more-rows';
 import { SectionHeader } from '@/ui/components/section-header';
-import { SourceLine } from '@/ui/components/source-line';
 import { Table } from '@/ui/components/table';
 import { Text } from '@/ui/components/text';
 import { WordSpace } from '@/ui/components/word-space';
@@ -178,16 +177,6 @@ export function CommitteeLobbying({
                 rows={employer.rows}
                 testID={`${testID}-table`}
               />
-              {employer.notes.map((note) => (
-                <Text key={note} role="caption" tone="secondary">
-                  {note}
-                </Text>
-              ))}
-              <View>
-                {employer.sources.map((source) => (
-                  <SourceLine key={source.url} {...source} />
-                ))}
-              </View>
             </View>
           );
         })}

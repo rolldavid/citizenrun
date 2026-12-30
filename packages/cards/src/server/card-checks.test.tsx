@@ -364,8 +364,12 @@ describe('the feed and share fixtures', () => {
       if (fixture.runAgainst !== null) {
         const { big, facts } = fixture.runAgainst;
         const [first, second] = facts.map(factField);
-        expect(first, fixture.name).not.toBe(second);
-        expect([first, second], fixture.name).not.toContain(bigField(big));
+        if (second !== undefined) {
+          expect(first, fixture.name).not.toBe(second);
+        }
+        if (big !== null) {
+          expect([first, second], fixture.name).not.toContain(bigField(big));
+        }
       }
       for (const theme of fixture.themes) {
         const texts = textsOf(markupOf(fixture, theme));

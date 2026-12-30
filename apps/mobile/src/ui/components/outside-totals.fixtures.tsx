@@ -9,10 +9,6 @@ const HEAD = {
   title: 'Outside spending',
   note: 'Others spent this. The campaign did not receive it, and it is not part of the money raised.',
 };
-const SOURCE = {
-  text: 'Source: fec.gov',
-  url: 'https://www.fec.gov/data/',
-};
 export const INDEPENDENT: OutsideKind = {
   id: 'independent',
   label: 'Independent spending (2025-26)',
@@ -41,13 +37,6 @@ export const MEMBERS: OutsideKind = {
       value: '$42,100',
       said: `Organizations' communications to their own members supporting ${NAME} in 2025-26: $42,100.`,
     },
-    {
-      id: 'oppose',
-      label: 'Against',
-      value: null,
-      none: 'No spending against this person is listed',
-      said: "Organizations' messages to their own members. Against: No spending against this person is listed.",
-    },
   ],
 };
 const NAMING: OutsideKind = {
@@ -67,23 +56,20 @@ export const STATES = {
   default: {
     ...HEAD,
     kinds: [INDEPENDENT],
-    source: { ...SOURCE, testID: 'gallery.outside-totals-default-source' },
     testID: 'gallery.outside-totals-default',
   },
   everyKind: {
     ...HEAD,
     kinds: [INDEPENDENT, MEMBERS, NAMING],
-    source: null,
     testID: 'gallery.outside-totals-every-kind',
   },
   oneSide: {
     ...HEAD,
     kinds: [MEMBERS],
-    source: null,
     testID: 'gallery.outside-totals-one-side',
   },
-  // A state's file can hold spenders nobody has identified, so a side with no total is not known.
-  sideNotKnown: {
+  // A state's file can hold spenders nobody has identified.
+  soFar: {
     ...HEAD,
     kinds: [
       {
@@ -96,12 +82,10 @@ export const STATES = {
             value: '$81,200',
             said: `Independent spending supporting ${NAME}: $81,200.`,
           },
-          { id: 'oppose', label: 'Against', value: null, said: null },
         ],
       },
     ],
-    source: null,
-    testID: 'gallery.outside-totals-side-not-known',
+    testID: 'gallery.outside-totals-so-far',
   },
   long: {
     ...HEAD,
@@ -112,7 +96,6 @@ export const STATES = {
         sides: INDEPENDENT.sides.map((side) => ({ ...side, value: '$1,243,500,000' })),
       },
     ],
-    source: null,
     testID: 'gallery.outside-totals-long',
   },
 } as const satisfies Readonly<Record<string, OutsideTotalsProps>>;

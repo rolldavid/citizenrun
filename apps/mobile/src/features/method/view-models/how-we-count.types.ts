@@ -1,7 +1,7 @@
 import type { RecordCoverage, Rubric, TopicMoneyList } from '@citizenrun/shared';
 import type { MoneyMethod } from '@citizenrun/shared/api';
 
-import type { PublicPageChrome, RecordReportFlow, SectionState } from '@/features/record';
+import type { PublicPageChrome, SectionState } from '@/features/record';
 import type { Href } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
@@ -25,7 +25,6 @@ export type HowWeCountViewModel =
       onOpenTopic: (issueId: string) => void; // opens the topic and reads its first page of E-FND-05
       committeeHref: (fecId: string) => Href; // '/committees/<fecId>'
       correctionsHref: Href; // '/corrections'
-      supportHref: string; // the correction form, built as RecordReportFlow.supportHref is
       anchor: string | null; // the URL hash without '#': one of METHOD_ANCHORS or 'topic-<issueId>'
       basis: {
         // C-BasisSheet
@@ -34,7 +33,6 @@ export type HowWeCountViewModel =
         onOpen: (item: TopicListItem, issueId: string) => void;
         onClose: () => void;
       };
-      report: RecordReportFlow;
       publicPage: PublicPageChrome | null;
       onRefresh: () => void;
     }>

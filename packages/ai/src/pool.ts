@@ -172,14 +172,23 @@ export function isAiPool(client: AiClient | null | undefined): client is AiPool 
 }
 
 const TIMEOUT_LOOKUP_LIMIT = 20;
+const TIMEOUT_IN_PROGRESS_WINDOW_MS = 60_000;
 
 /**
  * After a timeout on `createBatch`, searches that SAME key's recent batches to see if the batch
- * was actually created with the exact same custom IDs (preventing a duplicate send).
+ * was actually created (preventing a duplicate send):
+ * 1. Exact custom-ID match against recent `ended` batches.
+ * 2. Unique `in_progress` batch matching request count and creation timestamp window around the
+ *    timed-out send (excluding batches already known to this pool).
  */
 async function findBatchByCustomIds(
   client: AiClient,
   items: readonly AiBatchItem[],
+  window?: {
+    readonly sentAtMs: number;
+    readonly nowMs: number;
+    readonly knownBatchIds: ReadonlyMap<string, AiKeySlot>;
+  },
 ): Promise<string | null> {
   const expected = new Set(items.map((item) => item.customId));
   let batches: readonly AiBatchInfo[];
@@ -202,6 +211,23 @@ async function findBatchByCustomIds(
     }
     if (found.size === expected.size && [...expected].every((id) => found.has(id))) {
       return batch.batchId;
+    }
+  }
+  if (window !== undefined) {
+    const earliest = window.sentAtMs - TIMEOUT_IN_PROGRESS_WINDOW_MS;
+    const latest = window.nowMs + TIMEOUT_IN_PROGRESS_WINDOW_MS;
+    const inProgressMatches = batches.filter((batch) => {
+      if (batch.status !== 'in_progress' || batch.requestCount !== expected.size) {
+        return false;
+      }
+      if (window.knownBatchIds.has(batch.batchId)) {
+        return false;
+      }
+      const createdMs = Date.parse(batch.createdAt);
+      return Number.isFinite(createdMs) && createdMs >= earliest && createdMs <= latest;
+    });
+    if (inProgressMatches.length === 1 && inProgressMatches[0] !== undefined) {
+      return inProgressMatches[0].batchId;
     }
   }
   return null;
@@ -365,6 +391,7 @@ export function createAiPool(opts: AiPoolOptions): AiPool {
       if (entry === undefined) {
         throw new RangeError(`No AI client configured for key ${String(slot)}`);
       }
+      const sentAtMs = nowFn().getTime();
       try {
         const result = await entry.client.createBatch(items);
         batchToSlot.set(result.batchId, slot);
@@ -372,8 +399,13 @@ export function createAiPool(opts: AiPoolOptions): AiPool {
         return result;
       } catch (err) {
         if (isTimeoutError(err)) {
-          // After a timeout, look for the batch by custom IDs under this same key first.
-          const recovered = await findBatchByCustomIds(entry.client, items);
+          // After a timeout, look for the batch under this same key first (ended by custom IDs,
+          // or a unique in-progress batch matching count and send window).
+          const recovered = await findBatchByCustomIds(entry.client, items, {
+            sentAtMs,
+            nowMs: nowFn().getTime(),
+            knownBatchIds: batchToSlot,
+          });
           if (recovered !== null) {
             batchToSlot.set(recovered, slot);
             return { batchId: recovered };
@@ -560,7 +592,7 @@ export function createAiPool(opts: AiPoolOptions): AiPool {
           throw err;
         }
       }
-      throw lastNotFound ?? lastAuth ?? new ProviderError(404, false, 'not_found_error');
+      throw lastAuth ?? lastNotFound ?? new ProviderError(404, false, 'not_found_error');
     },
 
     async *batchResults(batchId) {
@@ -600,7 +632,7 @@ export function createAiPool(opts: AiPoolOptions): AiPool {
         }
         return;
       }
-      throw lastNotFound ?? lastAuth ?? new ProviderError(404, false, 'not_found_error');
+      throw lastAuth ?? lastNotFound ?? new ProviderError(404, false, 'not_found_error');
     },
 
     async listBatches({ limit }) {

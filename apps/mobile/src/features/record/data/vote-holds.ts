@@ -52,7 +52,6 @@ export function holdRecordVotes(
   client: QueryClient,
   personId: string | null | undefined,
   targets: readonly ReportTarget[],
-  source: 'report' | 'read',
 ): void {
   if (targets.length === 0) return;
   const votes = new Set<string>();
@@ -67,13 +66,13 @@ export function holdRecordVotes(
     }
   }
 
-  // A report always confirms a new hold. A read counts only the holds it is first to see.
+  // A read counts only the holds it is first to see.
   const ledger = ledgerOf(client);
   let everyone = false;
   const people = new Set<string>();
   for (const target of targets) {
     const key = holdKey(target);
-    if (source === 'read' && ledger.seen.has(key)) continue;
+    if (ledger.seen.has(key)) continue;
     ledger.seen.add(key);
     if (target.targetType === 'measure_label') everyone = true;
     else if (target.targetType === 'member_vote' && personId) people.add(personId);
@@ -179,15 +178,6 @@ export function holdRecordVotes(
     {
       predicate: (query) => (everyone ? isSummary(query) : paths.has(query.queryKey[0])),
     },
-    { cancelRefetch: false },
-  );
-  if (source !== 'report') return;
-  // A confirmed hold also reads again the affected person's summary that no view shows now,
-  // while the reader is still online, so a later offline visit never counts the held row.
-  const confirmed = new Set<unknown>(paths);
-  if (personId) confirmed.add(getGetPersonRecordQueryKey(personId)[0]);
-  void client.refetchQueries(
-    { type: 'inactive', predicate: (query) => confirmed.has(query.queryKey[0]) },
     { cancelRefetch: false },
   );
 }

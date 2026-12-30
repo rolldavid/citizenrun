@@ -32,9 +32,7 @@ const STATE_NAMES = [
   'lopsided',
   'notVoting',
   'larger',
-  'voteUnderReview',
-  'measureUnderReview',
-  'resultUnknown',
+  'noResult',
   'local',
   'workedOut',
   'focused',
@@ -48,7 +46,7 @@ const PRESSABLE = '[role="button"], [role="link"], a, button';
 const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
-const RECEIPT_NAME = 'Official record · clerk.example.org';
+const RECEIPT_NAME = 'More about this vote';
 // The text styles a row uses, as family and size.
 const LABEL = ['PlusJakartaSans-SemiBold', 14] as const;
 const BODY = ['PlusJakartaSans-Regular', 16] as const;
@@ -100,36 +98,20 @@ function follows(before: Element, after: Element): boolean {
   return (before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
-/**
- * What a row says, in the order it is read, the receipt row's label left out. A held vote stops
- * after what it was on; a held measure keeps the vote and the roll call and drops its label.
- */
+/** What a row says, in the order it is read, the receipt row's label left out. */
 function said(props: VoteRowProps): string[] {
-  const held = props.underReview !== null;
-  const rollCall = !(held && props.vote === null);
   return [
     props.measure,
     props.meta,
     props.motion,
     ...(props.plainWords === null ? [] : [props.plainWords]),
-    ...(props.vote === null ? [] : [props.vote]),
-    ...(props.vote === null || props.workedOut == null ? [] : [props.workedOut]),
-    ...(rollCall
-      ? [
-          ...(props.tally === null ? [] : [props.tally]),
-          ...(props.tally === null && props.resultUnknown !== null ? [props.resultUnknown] : []),
-          ...(props.partyTallies === null ? [] : [props.partyTallies.text]),
-          ...props.markers,
-        ]
-      : []),
-    ...(held
-      ? []
-      : [
-          ...(props.effect === null ? [] : [props.effect]),
-          ...(props.counted === null ? [] : [props.counted]),
-          ...(props.provisionQuote === null ? [] : [props.provisionQuote]),
-        ]),
-    ...(props.underReview === null ? [] : [props.underReview]),
+    props.vote,
+    ...(props.tally === null ? [] : [props.tally]),
+    ...(props.partyTallies === null ? [] : [props.partyTallies.text]),
+    ...props.markers,
+    ...(props.effect === null ? [] : [props.effect]),
+    ...(props.outsideCount === null ? [] : [props.outsideCount]),
+    ...(props.provisionQuote === null ? [] : [props.provisionQuote]),
   ];
 }
 
@@ -189,17 +171,17 @@ describe('VoteRow', () => {
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.vote-row-${kebab(state)}`);
     }
-    // A listed row carries no effect and no counted line; a directed row carries both.
+    // Only a row of a counted body says what the measure would do, and only a vote outside the count
+    // says so.
     expect(STATES.listed.effect).toBeNull();
-    expect(STATES.listed.counted).toBeNull();
+    expect(STATES.listed.outsideCount).toBeNull();
     expect(STATES.directed.effect).not.toBeNull();
-    expect(STATES.directed.counted).not.toBeNull();
+    expect(STATES.directed.outsideCount).toBeNull();
+    expect(STATES.lopsided.outsideCount).not.toBeNull();
     expect(STATES.procedural.plainWords).not.toBeNull();
     expect(STATES.lopsided.markers).toEqual(['Lopsided vote']);
     expect(STATES.larger.provisionQuote).not.toBeNull();
-    expect(STATES.voteUnderReview.vote).toBeNull();
-    expect(STATES.measureUnderReview.vote).not.toBeNull();
-    expect(STATES.resultUnknown.tally).toBeNull();
+    expect(STATES.noResult.tally).toBeNull();
     expect(STATES.focused.focused).toBe(true);
     // The long state holds a title of 200 characters and a motion of 120.
     const title = /"(.*)"$/.exec(STATES.long.measure)?.[1];
@@ -243,10 +225,6 @@ describe('VoteRow', () => {
         screen.getByRole('button', { name: RECEIPT_NAME }).getAttribute('data-testid'),
         state,
       ).toBe(`${fixture.testID}-receipt`);
-      // A held row's notice has its own id.
-      expect(screen.queryByTestId(`${fixture.testID}-under-review`) !== null, state).toBe(
-        fixture.underReview !== null,
-      );
       // Everything a person can press carries an id.
       for (const element of document.querySelectorAll(PRESSABLE)) {
         expect(element.getAttribute('data-testid') ?? '', state).toMatch(TEST_ID);
@@ -338,15 +316,12 @@ describe('VoteRow', () => {
       'Approved 7-0.',
       RECEIPT_NAME,
     ]);
-    expect(STATES.local).toMatchObject({ effect: null, counted: null, partyTallies: null });
+    expect(STATES.local).toMatchObject({ effect: null, outsideCount: null, partyTallies: null });
   });
 
   it('vote after motion', () => {
     for (const state of STATE_NAMES) {
       const fixture = ALL[state];
-      if (fixture.vote === null) {
-        continue;
-      }
       draw(fixture);
       const vote = screen.getByText(fixture.vote);
       // What was voted on is read first: the measure, the date and body, the motion, and what a
@@ -358,10 +333,15 @@ describe('VoteRow', () => {
       for (const text of before) {
         expect(follows(screen.getByText(text), vote), `${state}: ${text}`).toBe(true);
       }
-      // The counts, the parties, the effect and the counted line come after the vote.
-      const after = [fixture.tally, fixture.partyTallies?.text, fixture.effect, fixture.counted];
+      // The counts, the parties, the effect and what stands outside the count come after the vote.
+      const after = [
+        fixture.tally,
+        fixture.partyTallies?.text,
+        fixture.effect,
+        fixture.outsideCount,
+      ];
       for (const text of after) {
-        if (typeof text === 'string' && fixture.underReview === null) {
+        if (typeof text === 'string') {
           expect(follows(vote, screen.getByText(text)), `${state}: ${text}`).toBe(true);
         }
       }
@@ -404,81 +384,17 @@ describe('VoteRow', () => {
       // Every option is drawn the same way.
       expect(new Set(drawn).size, theme).toBe(1);
     }
-    // The one tag a row may hold stands for a result that is not known, never for the vote.
-    const unknown = draw(STATES.resultUnknown);
-    const tag = screen.getByText(STATES.resultUnknown.resultUnknown);
-    expect(follows(screen.getByText(STATES.resultUnknown.vote), tag)).toBe(true);
-    expect(unknown.textContent).not.toContain('Result:');
-    // Where the result is known, no tag is drawn, whatever else is sent.
-    draw({ ...STATES.directed, resultUnknown: 'not known yet' });
-    expect(screen.queryByText('not known yet')).toBeNull();
+    // A roll call with no result keeps its vote and says nothing in place of the result.
+    const open = draw(STATES.noResult);
+    expect(screen.getByText(STATES.noResult.vote)).toBeDefined();
+    expect(open.textContent).not.toMatch(/Result:|not known/);
   });
 
-  it('a held vote hides the option', () => {
-    for (const theme of ['light', 'dark'] as const) {
-      // A held vote sent with everything a row may carry still shows only what it was on.
-      const full: VoteRowProps = {
-        ...STATES.larger,
-        vote: null,
-        underReview: 'Under review',
-        testID: 'gallery.vote-row-vote-under-review',
-      };
-      for (const fixture of [STATES.voteUnderReview, full]) {
-        const row = draw(fixture, { theme });
-        expect(
-          words(row).map((node) => node.textContent),
-          theme,
-        ).toEqual([
-          fixture.measure,
-          fixture.meta,
-          fixture.motion,
-          'Under review',
-          fixture.receipt?.label,
-        ]);
-        // No option, no counts, no party line, no marker, and nothing of the label.
-        for (const text of ['Voted yes', 'Voted no', 'Did not vote']) {
-          expect(screen.queryByText(text), theme).toBeNull();
-        }
-        expect(row.textContent, theme).not.toMatch(/yes|Result|Counted|Listed/);
-        // The notice stands where the vote stood, after the motion.
-        const notice = screen.getByTestId(`${fixture.testID}-under-review`);
-        expect(notice.querySelector('[role="status"]')?.textContent, theme).toBe('Under review');
-        expect(follows(screen.getByText(fixture.motion), notice), theme).toBe(true);
-        expect(row.getAttribute('aria-label'), theme).toBe(
-          [fixture.measure, fixture.meta, fixture.motion, 'Under review'].join(' '),
-        );
-      }
-    }
-  });
-
-  it('a held measure keeps the vote', () => {
-    // A held measure sent with a label's lines shows none of them.
-    const full: VoteRowProps = {
-      ...STATES.larger,
-      vote: 'Voted no',
-      underReview: 'Under review',
-      testID: 'gallery.vote-row-measure-under-review',
-    };
-    for (const fixture of [STATES.measureUnderReview, full]) {
-      const row = draw(fixture);
-      // The vote, the counts, the parties and the markers stay.
-      expect(styleOf(screen.getByText('Voted no'))).toEqual(BODY_STRONG);
-      expect(screen.getByText(fixture.tally ?? '')).not.toBeNull();
-      expect(screen.getByText(fixture.partyTallies?.text ?? '')).not.toBeNull();
-      for (const marker of fixture.markers) {
-        expect(screen.getByText(marker)).not.toBeNull();
-      }
-      // What the label said gives way to the notice.
-      for (const text of [fixture.effect, fixture.counted, fixture.provisionQuote]) {
-        if (text !== null) {
-          expect(screen.queryByText(text)).toBeNull();
-        }
-      }
-      const notice = screen.getByTestId(`${fixture.testID}-under-review`);
-      expect(notice.querySelector('[role="status"]')?.textContent).toBe('Under review');
-      expect(follows(screen.getByText('Voted no'), notice)).toBe(true);
-      expect(follows(notice, screen.getByTestId(`${fixture.testID}-receipt`))).toBe(true);
-      expect(row.contains(notice)).toBe(true);
+  it('no row says how it was checked or asks for a report', () => {
+    for (const state of STATE_NAMES) {
+      const text = draw(ALL[state]).textContent;
+      expect(text, state).not.toMatch(/under review|counted under our rules|does not say|report/i);
+      expect(text, state).not.toMatch(/example\.org/);
     }
   });
 
@@ -503,35 +419,5 @@ describe('VoteRow', () => {
     const other = draw(STATES.directed);
     expect(document.activeElement).not.toBe(other);
     expect(other.getAttribute('tabindex')).toBeNull();
-  });
-
-  it('the marker of where a vote was read keeps its place and carries its own id', () => {
-    const minutes = 'From the published minutes of Wednesday, March 4, 2026.';
-    const props: VoteRowProps = {
-      ...STATES.local,
-      markers: ['Lopsided vote', minutes, 'Approved 7-0.'],
-      sourceMarker: { index: 1, testID: 'record.vote-source-0' },
-    };
-    const row = draw(props);
-    const marker = screen.getByTestId('record.vote-source-0');
-    expect(marker.textContent).toBe(minutes);
-    expect(row.contains(marker)).toBe(true);
-    // It is a marker like the others: the same type, between the one before and the one after.
-    const [before, source, after] = props.markers.map((text) => screen.getByText(text));
-    expect(source?.style.cssText).toBe(before?.style.cssText);
-    expect(before !== undefined && follows(before, marker)).toBe(true);
-    expect(after !== undefined && follows(marker, after)).toBe(true);
-    // The row still says every line once, in order, and its group is named by them.
-    expect(words(row).map((node) => node.textContent)).toEqual([
-      ...said(props),
-      props.receipt?.label,
-    ]);
-    expect(screen.getByRole('group', { name: said(props).join(' ') })).toBe(row);
-    // A held vote takes its roll call's lines with it, the marker among them.
-    draw({ ...props, vote: null, underReview: 'Under review' });
-    expect(screen.queryByTestId('record.vote-source-0')).toBeNull();
-    // A row with no such marker draws no such id.
-    draw(STATES.local);
-    expect(screen.queryByTestId('record.vote-source-0')).toBeNull();
   });
 });

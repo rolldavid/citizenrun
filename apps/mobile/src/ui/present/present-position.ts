@@ -1,17 +1,16 @@
 import { formatDate } from '@citizenrun/shared';
 import type { TFunction, WinRecordTopic } from '@citizenrun/shared';
+import { recordTopicSentences } from '@citizenrun/shared/win-path';
 import type { CardContext } from '@citizenrun/cards';
 
 import type { PositionView } from '@/lib/view-models/win.types';
 import type { PositionSummaryProps } from '@/ui/components/position-summary';
 
-import { formatList } from './list';
 import { sourceDomain } from './present-sources';
-import { recordSentences } from './present-win';
 
 // A person's position on one issue as C-PositionSummary draws it (D-943, D-948). A model's
-// sentences are data and are drawn as sent; a fixed rule's are L-win-path's record sentences,
-// rendered from the facts the API sends. The two differ in the provenance line and nowhere else.
+// sentences are data and are drawn as sent; a fixed rule's are the record sentences, rendered from the
+// facts the API sends. The two are drawn alike, but for the mark under a model's.
 
 /** What a position's sentences are rendered with. */
 export type PositionContext = CardContext & {
@@ -48,59 +47,38 @@ function textOf(view: PositionView, t: TFunction, ctx: PositionContext): string 
   if (view.summary !== null) {
     return view.summary.sentences.map((sentence) => sentence.text).join(' ');
   }
-  return recordSentences(ctx.personName, topicOf(view), t, ctx.locale).join(' ');
-}
-
-/** "Based on 6 votes and 2 statements.": each kind that has an item, in the catalog's list form. */
-function basisOf(basis: PositionView['basis'], t: TFunction): string {
-  const counts: string[] = [];
-  if (basis.votes > 0) {
-    counts.push(t('common:position.basisVotes', { count: basis.votes }));
-  }
-  if (basis.bills > 0) {
-    counts.push(t('common:position.basisBills', { count: basis.bills }));
-  }
-  if (basis.statements > 0) {
-    counts.push(t('common:position.basisStatements', { count: basis.statements }));
-  }
-  return counts.length === 0 ? '' : t('common:position.basedOn', { list: formatList(counts, t) });
+  return recordTopicSentences(ctx.personName, topicOf(view), t, ctx.locale).join(' ');
 }
 
 /**
- * The words a summary rests on, each with its page. A quote is a person's own statement; its date
- * is the page's, known where the quote is the one the facts carry. A quote whose page is not https
- * is left out: it is never shown without its source.
+ * The person's own words on the issue, each with its page. The date is the page's, known where the
+ * quote is the one the facts carry. A quote whose page is not https is left out: it is never shown
+ * without the way to the whole of it.
  */
-function quotesOf(view: PositionView, t: TFunction, ctx: PositionContext): Quote[] {
+function quotesOf(view: PositionView, ctx: PositionContext): Quote[] {
   const { ownWords } = view.facts;
-  const kind = t('common:position.kind.statement');
-  return view.quotes.flatMap((quote) => {
-    const host = sourceDomain(quote.sourceUrl);
-    if (host === null) {
-      return [];
-    }
-    const dated =
-      ownWords !== null && ownWords.quote === quote.text && ownWords.sourceUrl === quote.sourceUrl;
-    return [
-      {
-        text: quote.text,
-        meta: dated
-          ? t('common:position.kindDated', {
-              kind,
-              date: formatDate(ownWords.pageDate, ctx.locale, 'medium'),
-            })
-          : kind,
-        url: quote.sourceUrl,
-        host,
-      },
-    ];
-  });
+  return view.quotes.flatMap((quote) =>
+    sourceDomain(quote.sourceUrl) === null
+      ? []
+      : [
+          {
+            text: quote.text,
+            date:
+              ownWords !== null &&
+              ownWords.quote === quote.text &&
+              ownWords.sourceUrl === quote.sourceUrl
+                ? formatDate(ownWords.pageDate, ctx.locale, 'weekdayMedium')
+                : null,
+            url: quote.sourceUrl,
+          },
+        ],
+  );
 }
 
 /**
  * C-PositionSummary's props for one position. `issue` names the issue where the page has a name of
  * its own for it; with none, the neutral topic name the API sends stands. Nothing here branches the
- * layout on who wrote the summary: only `provenance` differs.
+ * layout on who wrote the summary: only `mark` differs.
  */
 export function presentPosition(
   view: PositionView,
@@ -109,12 +87,11 @@ export function presentPosition(
   ctx: PositionContext,
   bind: PositionBind,
 ): PositionSummaryProps {
-  const quotes = quotesOf(view, t, ctx);
+  const quotes = quotesOf(view, ctx);
   return {
     issue: { name: issue?.name ?? view.topicName, tile: { issueId: view.issueId } },
     text: textOf(view, t, ctx),
-    basis: basisOf(view.basis, t),
-    provenance: view.summary === null ? t('common:position.byRule') : t('common:position.byModel'),
+    mark: view.summary === null ? null : t('common:position.byAi'),
     quotes,
     open: bind.open && quotes.length > 0,
     onToggle: bind.onToggle,
