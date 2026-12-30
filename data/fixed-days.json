@@ -3188,6 +3188,14 @@
     },
     {
       "finder": "line",
+      "day": "2027-01-13",
+      "target": "pipeline/records/session-calendar.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Illinois General Assembly 105th regular legislative session convenes on the second Wednesday of January (Ill. Const. art. IV, sec. 5)."
+    },
+    {
+      "finder": "line",
       "day": "2026-12-31",
       "target": "pipeline/sources/state-results/ny-dutchess.ts",
       "state": "NY",

@@ -10,15 +10,20 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { filingsRunContext, memoryBucket, writeStageOutput } from '../testing/filings.ts';
 import {
   dueThisRun,
+  evaluateFilingWindows,
   findSeasonCalendarGaps,
+  inspectWindowsFromTracks,
   isOpen,
   isSeasonWatchDue,
+  openWindowStateClock,
   openWindows,
+  resolveAuthorityZone,
   stateWindows,
   windowsFromSeasonFilings,
   windowsFromTracks,
 } from './windows.ts';
 import type { FilingWindow, OpenWindows } from './windows.ts';
+import { loadTimezoneRegister } from '../lib/timezones.ts';
 
 // Fixture tracks of two states and one county: WA (Pacific) and NC (Eastern) each have a statewide
 // window from 2027-01-13 to 2027-02-12; NC's county `census:999001` has its own window from
@@ -542,5 +547,97 @@ describe('2027 season table windows and calendar check', () => {
         role: 'election_date',
       },
     ]);
+  });
+
+  it('uses multi-zone filing authority clocks, records unknown/malformed windows, and assigns provisional daily search plus escalation when close date is unknown', async () => {
+    const register = await loadTimezoneRegister();
+    // Texas has Central default (America/Chicago) and Mountain override for El Paso (48141).
+    expect(resolveAuthorityZone(register, 'TX', null)).toBe('America/Chicago');
+    expect(resolveAuthorityZone(register, 'TX', 'county:48141')).toBe('America/Denver');
+
+    // At 2027-01-13T06:30:00Z it is 00:30 on Jan 13 in Central (Dallas/statewide) and 23:30 on
+    // Jan 12 in Mountain (El Paso). A window opening Jan 14 (lead day Jan 13) is open in Central
+    // but NOT yet open in Mountain!
+    const multiZoneNow = new Date('2027-01-13T06:30:00.000Z');
+    const evaluated = evaluateFilingWindows({
+      windows: [
+        {
+          state: 'TX',
+          jurisdictionKey: 'county:48113',
+          opensOn: '2027-01-14',
+          closesOn: '2027-02-01',
+          electionDate: '2027-05-01',
+        },
+        {
+          state: 'TX',
+          jurisdictionKey: 'county:48141',
+          opensOn: '2027-01-14',
+          closesOn: '2027-02-01',
+          electionDate: '2027-05-01',
+        },
+      ],
+      now: multiZoneNow,
+      zoneOf: (state, jurisdictionKey = null) =>
+        resolveAuthorityZone(register, state, jurisdictionKey),
+    });
+    expect(evaluated.open.jurisdictions.has('county:48113')).toBe(true);
+    expect(evaluated.open.jurisdictions.has('county:48141')).toBe(false);
+
+    // Unknown close date emits anomaly + provisional daily search and escalation; malformed window
+    // and unmatched office are recorded explicitly instead of disappearing silently.
+    const inspected = inspectWindowsFromTracks(
+      'TX',
+      [
+        {
+          officeSlug: 'tx-unknown-close',
+          electionDate: '2027-05-01',
+          opensOn: '2027-01-10',
+          closesOn: null,
+        },
+        {
+          officeSlug: 'tx-inverted-window',
+          electionDate: '2027-05-01',
+          opensOn: '2027-03-01',
+          closesOn: '2027-02-01',
+        },
+        {
+          officeSlug: 'tx-missing-office',
+          electionDate: '2027-05-01',
+          opensOn: '2027-01-10',
+          closesOn: '2027-02-01',
+        },
+      ],
+      [
+        { slug: 'tx-unknown-close', jurisdictionKey: 'state:TX' },
+        { slug: 'tx-inverted-window', jurisdictionKey: 'state:TX' },
+      ],
+    );
+    expect(inspected.windows).toEqual([]);
+    expect(inspected.provisionalSearches).toEqual([
+      {
+        state: 'TX',
+        officeSlug: 'tx-unknown-close',
+        jurisdictionKey: null,
+        electionDate: '2027-05-01',
+        cadence: 'daily',
+        escalate: true,
+        reason: 'unknown_close_date',
+      },
+    ]);
+    expect(
+      inspected.anomalies.map((a) => `${a.officeSlug ?? 'none'}:${a.kind}:${a.action}`),
+    ).toEqual([
+      'tx-inverted-window:malformed_window:record_and_escalate',
+      'tx-missing-office:unmatched_office:record_and_escalate',
+      'tx-unknown-close:unknown_close_date:provisional_daily_search_and_escalate',
+    ]);
+
+    // Unified clock propagates stage 5 anomalies and provisional searches.
+    const bucket = memoryBucket();
+    const clock = await openWindowStateClock(
+      filingsRunContext({ bucket, now: new Date('2027-01-08T16:00:00.000Z') }),
+      new Date('2027-01-08T16:00:00.000Z'),
+    );
+    expect(clock.openStates.has('KY')).toBe(true);
   });
 });

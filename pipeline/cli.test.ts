@@ -312,6 +312,7 @@ describe('the command line', () => {
         'contests-measure',
         'filings',
         'filings publish',
+        'filings special-watch',
         'filings replay',
         'filings seed',
         'money-bulk',
@@ -4744,5 +4745,21 @@ describe('daily-plan and adapter-health commands', () => {
     });
     expect(fetchCount).toBe(2);
     expect(await preset.head('pipeline-state/notices/mo-filing-notices.json')).not.toBeNull();
+  });
+
+  it('filings special-watch runs the daily special-order watch caller over all 16 entries and rejects unknown flags', async () => {
+    const preset = newMemoryBucket();
+    bucketCalls.memory = true;
+    bucketCalls.preset = preset;
+    const { deps } = fixtureDeps();
+    const errLines: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errLines.push(parts.map(String).join(' '));
+    });
+
+    expect(await main(['filings', 'special-watch', '--unknown', '1'], deps)).toBe(2);
+    printed.length = 0;
+    expect(await main(['filings', 'special-watch', '--dry-run'], deps)).toBe(0);
+    expect(printed.some((line) => line.includes('filings special-watch: 16 watches'))).toBe(true);
   });
 });
